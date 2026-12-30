@@ -1,0 +1,685 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-warrant",
+  "site": "sea.hunt",
+  "name": "The Warrant",
+  "notes": "Realm: The Silent Sea, level 10, Bounty (sea.hunt). Boss: The Undertow. Twist: Tailwind + Short of Breath. Designed by: Antigravity.\nMaritime geometry: Tightening clockwise downward shipwreck spiral losing two full storeys from High bluff (+8 m) through Outer current (+8 m), Listing frigate (+8 m), Rib chute (+4 m, hiding Keel pocket), and Inner eddy (0 m) into the solid flat Silt basin (0 m), exiting past the wreck to Torn rail (0 m) (4 bridges, 2 corridors, 3 stairs).\nBoss spec (10_undertow_court.jpg & 19_the_undertow.jpg): Colossal cracked porcelain warship figurehead goddess rigged with masts and twin bronze breathing vents rising out of a maelstrom of wrecks. Solid flat Silt basin (>= 40 m clear, faint flat silt swirl ONLY — NOT a pit!) so alternating sideways currents drag the player cleanly across warning lines; 28 x 13 x 8 m Hanging Hulk with downward ribs cantilevers >= 23 m north; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "high-bluff",
+      "type": "room",
+      "name": "High bluff",
+      "notes": "Wind-scoured +8 m salt cliff overlooking the entire stranded fleet curled in a tightening spiral around a dark silt bowl two storeys below.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -174,
+      "y": -152,
+      "angle": 0,
+      "w": 50,
+      "h": 38,
+      "shape": "polygon",
+      "role": "quay",
+      "clear": 0,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.44,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.4474
+        },
+        {
+          "x": 0.5,
+          "y": 0.3684
+        },
+        {
+          "x": 0.12,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4474
+        },
+        {
+          "x": -0.5,
+          "y": -0.2105
+        }
+      ]
+    },
+    {
+      "id": "outer-current",
+      "type": "room",
+      "name": "Outer current",
+      "notes": "High outer lip of the vortex basin ringed by listing hulls and salt-crusted capstans. Guarded by 1 Drowned Knight, 1 Anchor Carrier and 2 Keel Crabs.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -44,
+      "y": -158,
+      "angle": 0,
+      "w": 72,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4722,
+          "y": -0.4565
+        },
+        {
+          "x": 0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0435
+        },
+        {
+          "x": 0.3056,
+          "y": 0.5
+        },
+        {
+          "x": -0.4444,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "listing-frigate",
+      "type": "room",
+      "name": "Listing frigate",
+      "notes": "Cantilevered +8 m warship deck perched on the north-east rim, tilting steeply down toward the hanging keel ahead.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        },
+        {
+          "file": "04_the_warrant_hanging_hulk.png"
+        }
+      ],
+      "x": 96,
+      "y": -112,
+      "angle": 0,
+      "w": 58,
+      "h": 44,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4138,
+          "y": -0.5
+        },
+        {
+          "x": 0.4138,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3103,
+          "y": 0.5
+        },
+        {
+          "x": -0.4483,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.0909
+        }
+      ]
+    },
+    {
+      "id": "rib-chute",
+      "type": "room",
+      "name": "Rib chute",
+      "notes": "Mid-height +4 m terrace curving south through a tunnel of snapped oak hull ribs descending into the spiral. Guarded by 1 Anchor Carrier and 2 Pearl Widows; hides Keel pocket east.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": 102,
+      "y": 24,
+      "angle": 0,
+      "w": 70,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.4,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3429,
+          "y": 0.5
+        },
+        {
+          "x": -0.4286,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "keel-pocket",
+      "type": "room",
+      "name": "Keel pocket",
+      "notes": "Secret. Sheltered hull hollow behind a split keelbeam off the outer eastern edge of Rib chute.",
+      "refs": [
+        {
+          "file": "04_the_warrant_hanging_hulk.png"
+        }
+      ],
+      "x": 172,
+      "y": 24,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "inner-eddy",
+      "type": "room",
+      "name": "Inner eddy",
+      "notes": "Bottom 0 m salt-crusted eddy floor swirling beneath cantilevered ship timbers, curling west directly into Silt basin.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": 52,
+      "y": 134,
+      "angle": 0,
+      "w": 68,
+      "h": 36,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4706,
+          "y": -0.5
+        },
+        {
+          "x": 0.4412,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0556
+        },
+        {
+          "x": 0.2647,
+          "y": 0.5
+        },
+        {
+          "x": -0.4412,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.0556
+        }
+      ]
+    },
+    {
+      "id": "silt-basin",
+      "type": "room",
+      "name": "Silt basin",
+      "notes": "Bounty boss court at 0 m from 10_undertow_court.jpg: solid flat salt-and-silt bowl (>= 40 m clear) marked only by a faint flat whirlpool silt stain so alternating sideways currents drag the player cleanly across warning lines. 28 x 13 x 8 m Hanging Hulk (torn half-ship with downward ribs) cantilevers >= 23 m north; south rim <= 0.65 m. Boss: The Undertow.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_hanging_hulk.png"
+        }
+      ],
+      "x": -68,
+      "y": 42,
+      "angle": 0,
+      "w": 70,
+      "h": 68,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 0
+    },
+    {
+      "id": "torn-rail",
+      "type": "room",
+      "name": "Torn rail",
+      "notes": "Quiet broken-rail deck tucked behind the open side of the hanging wreck beneath the last hanging lantern.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": -182,
+      "y": 114,
+      "angle": 0,
+      "w": 46,
+      "h": 34,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.3913,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.4412
+        },
+        {
+          "x": 0.5,
+          "y": 0.3529
+        },
+        {
+          "x": 0.087,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4412
+        },
+        {
+          "x": -0.5,
+          "y": -0.1765
+        }
+      ]
+    },
+    {
+      "id": "p-bluff-outer",
+      "type": "corridor",
+      "name": "Rim salt ledge",
+      "notes": "High chalky salt rim tracing the outer spiral lip.",
+      "refs": [],
+      "a": {
+        "room": "high-bluff",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "outer-current",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-outer-frigate",
+      "type": "bridge",
+      "name": "Frigate gangplank",
+      "notes": "Creaking plank span stepping onto the listing northeast wreck.",
+      "refs": [],
+      "a": {
+        "room": "outer-current",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "listing-frigate",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-frigate-chute",
+      "type": "stairs",
+      "name": "Upper rib-chute steps",
+      "notes": "Steep timber-and-salt steps descending one full storey into Rib chute.",
+      "refs": [],
+      "a": {
+        "room": "listing-frigate",
+        "x": 0.05,
+        "y": 0.45
+      },
+      "b": {
+        "room": "rib-chute",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 4
+    },
+    {
+      "id": "p-chute-keel",
+      "type": "corridor",
+      "name": "Split-keel slot",
+      "notes": "Hidden crawlspace behind a fractured oak keelbeam.",
+      "refs": [],
+      "a": {
+        "room": "rib-chute",
+        "x": 0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "keel-pocket",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-chute-eddy",
+      "type": "stairs",
+      "name": "Lower eddy steps",
+      "notes": "Second -4 m descent down curled ship planks onto the 0 m basin floor.",
+      "refs": [],
+      "a": {
+        "room": "rib-chute",
+        "x": -0.2,
+        "y": 0.45
+      },
+      "b": {
+        "room": "inner-eddy",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-outer-basin",
+      "type": "stairs",
+      "name": "Spiral bypass chute",
+      "notes": "Long dramatic -8 m diagonal plank chute descending straight across the inner spiral.",
+      "refs": [],
+      "a": {
+        "room": "outer-current",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "silt-basin",
+        "x": 0.05,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 0
+    },
+    {
+      "id": "p-eddy-basin",
+      "type": "bridge",
+      "name": "Silt-basin boardwalk",
+      "notes": "Low timber boardwalk curving straight into The Undertow’s solid silt bowl.",
+      "refs": [],
+      "a": {
+        "room": "inner-eddy",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "silt-basin",
+        "x": 0.4,
+        "y": 0.35
+      },
+      "width": 13,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-basin-rail",
+      "type": "bridge",
+      "name": "Open-side boardwalk",
+      "notes": "Weathered plank walk slipping behind the wreck to the last lantern.",
+      "refs": [],
+      "a": {
+        "room": "silt-basin",
+        "x": -0.42,
+        "y": 0.32
+      },
+      "b": {
+        "room": "torn-rail",
+        "x": 0.42,
+        "y": -0.28
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-s10",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Standing on High bluff overlooking the tightening spiral of stranded wrecks.",
+      "refs": [],
+      "x": -182,
+      "y": -154,
+      "parent": "high-bluff"
+    },
+    {
+      "id": "ex-s10",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Bounty exit under the final swaying lantern behind the hanging ribs.",
+      "refs": [],
+      "x": -190,
+      "y": 118,
+      "parent": "torn-rail"
+    },
+    {
+      "id": "d-keel-pocket",
+      "type": "door",
+      "name": "Fractured keelbeam",
+      "notes": "Concealed seam behind splintered oak keel timbers.",
+      "refs": [],
+      "x": 136.5,
+      "y": 24,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "rib-chute",
+      "hidden": true
+    },
+    {
+      "id": "tr-keel-pocket",
+      "type": "treasure",
+      "name": "Vortex salvage chest",
+      "notes": "Barnacled brass chart-box hidden inside the keel.",
+      "refs": [],
+      "x": 176,
+      "y": 24,
+      "parent": "keel-pocket"
+    },
+    {
+      "id": "e-oc-knight",
+      "type": "enemy",
+      "name": "Outer Knight",
+      "notes": "",
+      "refs": [],
+      "x": -38,
+      "y": -164,
+      "parent": "outer-current",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-oc-carrier",
+      "type": "enemy",
+      "name": "Outer Carrier",
+      "notes": "",
+      "refs": [],
+      "x": -54,
+      "y": -152,
+      "parent": "outer-current",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-oc-crabs",
+      "type": "enemy",
+      "name": "Outer Crabs",
+      "notes": "",
+      "refs": [],
+      "x": -32,
+      "y": -148,
+      "parent": "outer-current",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-rc-carrier",
+      "type": "enemy",
+      "name": "Chute Carrier",
+      "notes": "",
+      "refs": [],
+      "x": 96,
+      "y": 18,
+      "parent": "rib-chute",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-rc-widows",
+      "type": "enemy",
+      "name": "Chute Widows",
+      "notes": "",
+      "refs": [],
+      "x": 110,
+      "y": 30,
+      "parent": "rib-chute",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-undertow",
+      "type": "boss",
+      "name": "The Undertow",
+      "notes": "Bounty boss (19_the_undertow.jpg). Colossal cracked porcelain figurehead goddess rigged with masts and twin bronze breathing vents. Ride alternating sideways currents across warning lines to strike her vents.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": -68,
+      "y": 38,
+      "parent": "silt-basin"
+    },
+    {
+      "id": "z-hanging-hulk",
+      "type": "zone",
+      "name": "Hanging hulk & downward ribs",
+      "notes": "28 x 13 x 8 m torn half-ship suspended overhead with downward-pointing oak ribs from 04_the_warrant_hanging_hulk.png set >= 23 m north of centre.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_hanging_hulk.png"
+        }
+      ],
+      "x": -68,
+      "y": 12,
+      "angle": 90,
+      "w": 8,
+      "h": 26,
+      "parent": "silt-basin",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 13
+    },
+    {
+      "id": "z-silt-stain",
+      "type": "zone",
+      "name": "Flat silt swirl stain",
+      "notes": "Flat faint whirlpool stain on SOLID ground — never a pit — framing the alternating current lanes.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": -68,
+      "y": 42,
+      "angle": 0,
+      "w": 34,
+      "h": 34,
+      "parent": "silt-basin",
+      "solid": false,
+      "kind": "guide",
+      "shape": "round",
+      "height": 0.1
+    },
+    {
+      "id": "z-basin-southrim",
+      "type": "zone",
+      "name": "Low basin curb",
+      "notes": "Strictly <= 0.65 m high so current warning lines stay clear across the entire silt bowl.",
+      "refs": [],
+      "x": -68,
+      "y": 74,
+      "angle": 90,
+      "w": 1.4,
+      "h": 22,
+      "parent": "silt-basin",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

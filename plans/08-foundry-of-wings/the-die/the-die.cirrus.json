@@ -1,0 +1,511 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-die",
+  "site": "foundry.a",
+  "name": "The Die",
+  "notes": "Realm: The Foundry of Wings, level 4, First duel (foundry.a). Boss: The Riveter. Twist: Shrapnel Saints. Designed by: Antigravity.\nIndustrial Gothic forge: Raised dry-line riveting wing curving SW->SE->N into the chained iron rotunda of The Riveter ringed by six 13 m rivet presses on a back arc (4 bridges, 2 corridors, 3 stairs).\nBoss spec (04_riveter_court.jpg & 31_the_riveter.jpg): Hulking hydraulic forge brute firing glowing chained rivets and swinging a massive hammer. Draw the 3.6 m hammer fall onto a 1.4 m glowing rivet — any built-in floor rivets stay dull; >= 40 m clear, six rivet presses strictly >= 23 m north, south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "staple-gate",
+      "type": "room",
+      "name": "Staple-bench entry",
+      "notes": "High iron gantry where two glowing copper staples are hammered across the third feather’s V-notch.",
+      "refs": [
+        {
+          "file": "02_the_die_mood.jpg"
+        }
+      ],
+      "x": -176,
+      "y": 128,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "bolting-aisle",
+      "type": "room",
+      "name": "Bolting aisle",
+      "notes": "Long smoke-wreathed iron hall lined with steam-driven pneumatic hoses. Guarded by 2 Rivet Saints, 1 Furnace Golem and 1 Wingless Smith.",
+      "refs": [
+        {
+          "file": "03_the_die_arena.jpg"
+        }
+      ],
+      "x": -76,
+      "y": 134,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "press-gallery",
+      "type": "room",
+      "name": "Press gallery",
+      "notes": "Elevated iron forge platform humming with hydraulic pistons. Guarded by 2 Molten Seraphs and 2 Wingless Smiths; hides Rivet-keg vault south.",
+      "refs": [
+        {
+          "file": "03_the_die_arena.jpg"
+        }
+      ],
+      "x": 52,
+      "y": 118,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0455
+        },
+        {
+          "x": 0.3333,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0909
+        }
+      ]
+    },
+    {
+      "id": "rivet-keg-vault",
+      "type": "room",
+      "name": "Rivet-keg vault",
+      "notes": "Secret. Heavy iron bolt-crib tucked behind stacked red-hot rivet kegs south of Press gallery.",
+      "refs": [
+        {
+          "file": "04_the_die_props_turnaround.jpg"
+        }
+      ],
+      "x": 52,
+      "y": 184,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "chain-hanger-walk",
+      "type": "room",
+      "name": "Wing-hanger gallery",
+      "notes": "High grated walkway passing suspended winged figures hanging from overhead chains.",
+      "refs": [
+        {
+          "file": "02_the_die_mood.jpg"
+        }
+      ],
+      "x": -22,
+      "y": 18,
+      "angle": 0,
+      "w": 54,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "rivet-rotunda",
+      "type": "room",
+      "name": "Riveter’s plate",
+      "notes": "Boss court from 04_riveter_court.jpg: round iron floor plate (>= 40 m clear; any built-in floor rivets stay dull so the live 1.4 m glowing rivet reads sharply!) beneath chained winged silhouettes and backed >= 23 m north by six 13 m tall Rivet Presses on a curved arc; south curb <= 0.65 m. Boss: The Riveter.",
+      "refs": [
+        {
+          "file": "01_the_die_climax.jpg"
+        },
+        {
+          "file": "04_the_die_props_turnaround.jpg"
+        }
+      ],
+      "x": 44,
+      "y": -92,
+      "angle": 0,
+      "w": 70,
+      "h": 68,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 8
+    },
+    {
+      "id": "dry-line-exit",
+      "type": "room",
+      "name": "Dry-line crane deck",
+      "notes": "High iron crane overlook stepping off the dry line toward The Launch Rails and The Warrant.",
+      "refs": [
+        {
+          "file": "01_the_die_climax.jpg"
+        }
+      ],
+      "x": 152,
+      "y": -152,
+      "angle": 0,
+      "w": 46,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-sg-ba",
+      "type": "corridor",
+      "name": "Pneumatic aisle",
+      "notes": "Iron-plated hall hissed over by steam manifolds.",
+      "refs": [],
+      "a": {
+        "room": "staple-gate",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "bolting-aisle",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-ba-pg",
+      "type": "stairs",
+      "name": "Hydraulic steps",
+      "notes": "Heavy bolted stairs rising east into Press gallery.",
+      "refs": [],
+      "a": {
+        "room": "bolting-aisle",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "press-gallery",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-pg-vault",
+      "type": "corridor",
+      "name": "Rivet-keg slot",
+      "notes": "Hidden iron hatch behind stacked bolt kegs.",
+      "refs": [],
+      "a": {
+        "room": "press-gallery",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "rivet-keg-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-ba-ch",
+      "type": "stairs",
+      "name": "Chain-loft stair",
+      "notes": "Open iron flight climbing north onto Wing-hanger gallery.",
+      "refs": [],
+      "a": {
+        "room": "bolting-aisle",
+        "x": 0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "chain-hanger-walk",
+        "x": -0.2,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-pg-ch",
+      "type": "bridge",
+      "name": "Piston catwalk",
+      "notes": "Grated iron catwalk linking Press gallery and Wing-hanger gallery.",
+      "refs": [],
+      "a": {
+        "room": "press-gallery",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "chain-hanger-walk",
+        "x": 0.4,
+        "y": 0.35
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-pg-rot",
+      "type": "bridge",
+      "name": "Press-line bridge",
+      "notes": "Heavy riveted iron bridge stepping straight onto The Riveter’s round plate.",
+      "refs": [],
+      "a": {
+        "room": "press-gallery",
+        "x": 0.05,
+        "y": -0.45
+      },
+      "b": {
+        "room": "rivet-rotunda",
+        "x": 0.1,
+        "y": 0.42
+      },
+      "width": 13,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-ch-rot",
+      "type": "bridge",
+      "name": "Chained-wing span",
+      "notes": "Secondary bridge entering Riveter’s plate from south-west.",
+      "refs": [],
+      "a": {
+        "room": "chain-hanger-walk",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "rivet-rotunda",
+        "x": -0.38,
+        "y": 0.32
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-rot-exit",
+      "type": "bridge",
+      "name": "Launch-rail span",
+      "notes": "Open iron sky-bridge leading toward The Launch Rails and The Warrant.",
+      "refs": [],
+      "a": {
+        "room": "rivet-rotunda",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "dry-line-exit",
+        "x": -0.42,
+        "y": 0.32
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "st-f4",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Following the copper-stapled wing onto The Die.",
+      "refs": [],
+      "x": -184,
+      "y": 128,
+      "parent": "staple-gate"
+    },
+    {
+      "id": "ex-f4",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens toward The Launch Rails and The Warrant.",
+      "refs": [],
+      "x": 160,
+      "y": -156,
+      "parent": "dry-line-exit"
+    },
+    {
+      "id": "d-rivet-keg",
+      "type": "door",
+      "name": "Bolt-crib panel",
+      "notes": "Concealed iron door behind rivet kegs.",
+      "refs": [],
+      "x": 52,
+      "y": 139.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "press-gallery",
+      "hidden": true
+    },
+    {
+      "id": "tr-rivet-keg",
+      "type": "treasure",
+      "name": "Copper-staple coffer",
+      "notes": "Gilded rivets and hydraulic core cache.",
+      "refs": [],
+      "x": 52,
+      "y": 188,
+      "parent": "rivet-keg-vault"
+    },
+    {
+      "id": "e-ba-riv",
+      "type": "enemy",
+      "name": "Bolting Rivet Saints",
+      "notes": "",
+      "refs": [],
+      "x": -84,
+      "y": 128,
+      "parent": "bolting-aisle",
+      "enemy": "rivetsaint",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ba-gol",
+      "type": "enemy",
+      "name": "Bolting Golem",
+      "notes": "",
+      "refs": [],
+      "x": -66,
+      "y": 134,
+      "parent": "bolting-aisle",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-ba-smi",
+      "type": "enemy",
+      "name": "Bolting Smith",
+      "notes": "",
+      "refs": [],
+      "x": -76,
+      "y": 144,
+      "parent": "bolting-aisle",
+      "enemy": "winglesssmith",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-pg-ser",
+      "type": "enemy",
+      "name": "Press Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": 44,
+      "y": 112,
+      "parent": "press-gallery",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-pg-smi",
+      "type": "enemy",
+      "name": "Press Smiths",
+      "notes": "",
+      "refs": [],
+      "x": 62,
+      "y": 124,
+      "parent": "press-gallery",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-riveter",
+      "type": "boss",
+      "name": "The Riveter",
+      "notes": "First Duel boss (31_the_riveter.jpg). Hydraulic forge brute firing glowing chained rivets. Draw his 3.6 m hammer fall directly onto the live 1.4 m glowing rivet.",
+      "refs": [
+        {
+          "file": "01_the_die_climax.jpg"
+        }
+      ],
+      "x": 44,
+      "y": -96,
+      "parent": "rivet-rotunda"
+    },
+    {
+      "id": "z-rivet-presses",
+      "type": "zone",
+      "name": "Six Rivet Presses (13 m arc)",
+      "notes": "Six 13 m hydraulic rivet presses arrayed along the far north arc strictly >= 23 m from centre.",
+      "refs": [
+        {
+          "file": "01_the_die_climax.jpg"
+        },
+        {
+          "file": "04_the_die_props_turnaround.jpg"
+        }
+      ],
+      "x": 44,
+      "y": -120,
+      "angle": 90,
+      "w": 6,
+      "h": 26,
+      "parent": "rivet-rotunda",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 13
+    },
+    {
+      "id": "z-die-southrim",
+      "type": "zone",
+      "name": "Low iron plate curb",
+      "notes": "Strictly <= 0.65 m high; built-in floor rivets stay dull so only live glowing targets read.",
+      "refs": [],
+      "x": 44,
+      "y": -60,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "rivet-rotunda",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

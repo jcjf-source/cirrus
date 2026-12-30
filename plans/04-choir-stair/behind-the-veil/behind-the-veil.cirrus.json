@@ -1,0 +1,558 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "behind-the-veil",
+  "site": "stair.secret",
+  "name": "Behind the Veil",
+  "notes": "Realm: The Choir Stair, level 12, Secret (stair.secret). Boss: The Rest. Twist: Thin Shadows + Second Verse. Designed by: Antigravity.\nClimb: 0 m -> +16 m across 7 rooms and 7 connectors (5 stairs, 1 corridor, 1 bridge — compact W->NE->NW ascending clockwork-comb hook).\nIdea: A hushed music box that has run down, still climbing upward in keeping with The Choir Stair’s relentless ascent while leaving the bright summit out of sight against black dusk sky. Start west at Crown hatch (0 m), climb SE into Winding key (+4 m), ascend east to Ratchet bed (+8 m, hiding Broken tooth vault), surge north-west up silent felt-tread stairs onto Damper shelf (+12 m), cross a hushed bridge onto Music box (+12 m) to face The Rest, and climb through the gap in the comb to Missing teeth (+16 m).\nBoss spec (12_the_rest_court.jpg): >= 40 m clear silent court; pinned brass cylinder & broken ivory keyboard steps strictly >= 22 m north of centre; toothed comb with black sky behind; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "crown-hatch",
+      "type": "room",
+      "name": "Crown hatch",
+      "notes": "Dark brass service hatch tucked behind the organ’s outer casing. Dead quiet; the bright rose summit is hidden from view.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_climb_mood.jpg"
+        }
+      ],
+      "x": -176,
+      "y": 134,
+      "angle": 0,
+      "w": 40,
+      "h": 38,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "winding-key",
+      "type": "room",
+      "name": "Winding key",
+      "notes": "Heavy brass spring-house dominated by a motionless iron winding key. Canon approach pack: Choir Prefect, 3 Choirlings, Choir Stall and Clapper Imp under Thin Shadows + Second Verse.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        }
+      ],
+      "x": -58,
+      "y": 146,
+      "angle": 0,
+      "w": 66,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 28,
+      "level": 4
+    },
+    {
+      "id": "ratchet-bed",
+      "type": "room",
+      "name": "Ratchet bed",
+      "notes": "Eastern toothed ratchet terrace poised above black cloud. Guarded by an Echo Page and 2 Choirlings; hides Broken tooth vault south-east.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_climb_mood.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_silent_comb.png"
+        }
+      ],
+      "x": 78,
+      "y": 86,
+      "angle": 0,
+      "w": 62,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4194,
+          "y": -0.5
+        },
+        {
+          "x": 0.4194,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1364
+        },
+        {
+          "x": 0.5,
+          "y": 0.3182
+        },
+        {
+          "x": 0.2581,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.2273
+        }
+      ]
+    },
+    {
+      "id": "broken-tooth-vault",
+      "type": "room",
+      "name": "Broken tooth vault",
+      "notes": "Secret. Silent velvet-lined drawer recessed behind a snapped steel comb tine on the east rim of Ratchet bed.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_silent_comb.png"
+        }
+      ],
+      "x": 142,
+      "y": 102,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "damper-shelf",
+      "type": "room",
+      "name": "Damper shelf",
+      "notes": "Long felt-padded wooden damper beam absorbing every footstep, looking west across a silent bridge toward the colossal pinned brass cylinder.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_climb_mood.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_silent_comb.png"
+        }
+      ],
+      "x": 32,
+      "y": -46,
+      "angle": 0,
+      "w": 62,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "music-box",
+      "type": "room",
+      "name": "Music box",
+      "notes": "Secret boss court from 12_the_rest_court.jpg: hushed, still flat stone floor (>= 40 m clear). Colossal pinned brass cylinder lies on broken ivory keyboard steps strictly >= 22 m north of centre, backed by a long toothed comb with a missing-tooth gap against black sky; south rim <= 0.65 m. Boss: The Rest.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_silent_comb.png"
+        }
+      ],
+      "x": -86,
+      "y": -86,
+      "angle": 0,
+      "w": 88,
+      "h": 66,
+      "shape": "octagon",
+      "role": "boss",
+      "clear": 40,
+      "level": 12
+    },
+    {
+      "id": "missing-teeth",
+      "type": "room",
+      "name": "Missing teeth",
+      "notes": "Silent summit ledge climbed through the broken gap in the steel comb teeth, looking out into calm starless dusk.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        }
+      ],
+      "x": -182,
+      "y": -144,
+      "angle": 0,
+      "w": 38,
+      "h": 32,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 16
+    },
+    {
+      "id": "p-hatch-key",
+      "type": "stairs",
+      "name": "Spring-house steps",
+      "notes": "Hushed brass-edged steps climbing SE into Winding key.",
+      "refs": [],
+      "a": {
+        "room": "crown-hatch",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "winding-key",
+        "x": -0.45,
+        "y": -0.1
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-key-ratchet",
+      "type": "stairs",
+      "name": "Ratchet climb",
+      "notes": "24 silent stone steps rising east along frozen pawl teeth.",
+      "refs": [],
+      "a": {
+        "room": "winding-key",
+        "x": 0.45,
+        "y": -0.15
+      },
+      "b": {
+        "room": "ratchet-bed",
+        "x": -0.45,
+        "y": 0.15
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-ratchet-vault",
+      "type": "corridor",
+      "name": "Snapped-tine slot",
+      "notes": "Narrow silent recess hidden behind a snapped steel comb tooth.",
+      "refs": [],
+      "a": {
+        "room": "ratchet-bed",
+        "x": 0.42,
+        "y": 0.15
+      },
+      "b": {
+        "room": "broken-tooth-vault",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-key-damper",
+      "type": "stairs",
+      "name": "Felt-tread shortcut",
+      "notes": "Long muffled +8 m stair climbing directly up the brass spring casing.",
+      "refs": [],
+      "a": {
+        "room": "winding-key",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "damper-shelf",
+        "x": -0.2,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 12
+    },
+    {
+      "id": "p-ratchet-damper",
+      "type": "stairs",
+      "name": "Damper ascent",
+      "notes": "Wide 24-step climb turning north-west onto Damper shelf.",
+      "refs": [],
+      "a": {
+        "room": "ratchet-bed",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "damper-shelf",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-damper-box",
+      "type": "bridge",
+      "name": "Silent comb bridge",
+      "notes": "Hushed felt-bound timber span crossing straight onto the Music box court.",
+      "refs": [],
+      "a": {
+        "room": "damper-shelf",
+        "x": -0.45,
+        "y": -0.15
+      },
+      "b": {
+        "room": "music-box",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "width": 14,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-box-teeth",
+      "type": "stairs",
+      "name": "Broken-key summit stair",
+      "notes": "Broken ivory-key steps ascending through the missing comb teeth to the quiet exit.",
+      "refs": [],
+      "a": {
+        "room": "music-box",
+        "x": -0.42,
+        "y": -0.38
+      },
+      "b": {
+        "room": "missing-teeth",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "main",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "st-12",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the quietest, darkest mechanism behind the organ.",
+      "refs": [],
+      "x": -182,
+      "y": 134,
+      "parent": "crown-hatch"
+    },
+    {
+      "id": "ex-12",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Quiet secret exit through the gap in the comb.",
+      "refs": [],
+      "x": -190,
+      "y": -148,
+      "parent": "missing-teeth"
+    },
+    {
+      "id": "d-tooth",
+      "type": "door",
+      "name": "Snapped comb tine",
+      "notes": "Loose steel tooth concealing Broken tooth vault.",
+      "refs": [],
+      "x": 108.5,
+      "y": 92,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "ratchet-bed",
+      "hidden": true
+    },
+    {
+      "id": "tr-tooth",
+      "type": "treasure",
+      "name": "Clockwork reliquary",
+      "notes": "Velvet-wrapped brass cylinder pins and relic chest.",
+      "refs": [],
+      "x": 146,
+      "y": 102,
+      "parent": "broken-tooth-vault"
+    },
+    {
+      "id": "e-wk-prefect",
+      "type": "enemy",
+      "name": "Winding Prefect",
+      "notes": "Canon Behind the Veil approach pack.",
+      "refs": [],
+      "x": -50,
+      "y": 138,
+      "parent": "winding-key",
+      "enemy": "prefect",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wk-stall",
+      "type": "enemy",
+      "name": "Winding Choir Stall",
+      "notes": "",
+      "refs": [],
+      "x": -60,
+      "y": 146,
+      "parent": "winding-key",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wk-choir",
+      "type": "enemy",
+      "name": "Winding Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -46,
+      "y": 152,
+      "parent": "winding-key",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 6
+    },
+    {
+      "id": "e-wk-imp",
+      "type": "enemy",
+      "name": "Winding Clapper Imp",
+      "notes": "",
+      "refs": [],
+      "x": -72,
+      "y": 152,
+      "parent": "winding-key",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-rb-page",
+      "type": "enemy",
+      "name": "Ratchet Echo Page",
+      "notes": "",
+      "refs": [],
+      "x": 82,
+      "y": 78,
+      "parent": "ratchet-bed",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-rb-choir",
+      "type": "enemy",
+      "name": "Ratchet Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": 70,
+      "y": 90,
+      "parent": "ratchet-bed",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-rest",
+      "type": "boss",
+      "name": "The Rest",
+      "notes": "Secret boss (16_the_rest.jpg). Every attack fills a bar of music it plays back as hazards — leave deliberate silent gaps.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        }
+      ],
+      "x": -86,
+      "y": -92,
+      "parent": "music-box"
+    },
+    {
+      "id": "z-cylinder",
+      "type": "zone",
+      "name": "Pinned brass cylinder",
+      "notes": "Monumental pinned brass music-box barrel resting on broken ivory steps >= 24 m north of centre.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_silent_comb.png"
+        }
+      ],
+      "x": -86,
+      "y": -114,
+      "angle": 90,
+      "w": 5,
+      "h": 22,
+      "parent": "music-box",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 6.5
+    },
+    {
+      "id": "z-comb",
+      "type": "zone",
+      "name": "Toothed comb & gap",
+      "notes": "Long steel toothed comb with a dark gap silhouetted against starless black sky.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_silent_comb.png"
+        }
+      ],
+      "x": -86,
+      "y": -118,
+      "angle": 90,
+      "w": 2.5,
+      "h": 28,
+      "parent": "music-box",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 8
+    },
+    {
+      "id": "z-box-inlay",
+      "type": "zone",
+      "name": "Silent measure ring",
+      "notes": "Faint tarnished brass ring inlaid in silent stone.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        }
+      ],
+      "x": -86,
+      "y": -86,
+      "angle": 0,
+      "w": 38,
+      "h": 38,
+      "parent": "music-box",
+      "solid": false,
+      "kind": "guide",
+      "shape": "round",
+      "height": 0.1
+    },
+    {
+      "id": "z-box-southrim",
+      "type": "zone",
+      "name": "Low south curb",
+      "notes": "Strictly <= 0.65 m high so every playback hazard reads cleanly.",
+      "refs": [],
+      "x": -86,
+      "y": -54,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "music-box",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.6
+    }
+  ]
+}

@@ -1,0 +1,514 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "behind-the-veil",
+  "site": "ivory.secret",
+  "name": "Behind the Veil",
+  "notes": "Realm: The Ivory Throne, level 12, Secret (ivory.secret). Boss: The Empty Armour. Twist: Glare + Procession. Designed by: Antigravity.\nGothic alpine hall: Quiet back-of-throne robing wing winding SW->SE->NE past curved oak armour rails into the secret robing rotunda of The Empty Armour (2 bridges, 3 corridors, 3 stairs).\nBoss spec (12_empty_armour_court.jpg & 30_the_empty_armour.jpg): Hollow floating gilded-ivory plate suit paired with a hovering luminous sword. Separate and destroy the loose sword (spawns dynamically 6 m out — NEVER build it in!) before the suit picks it up again; 18 x 12 x 6 m Harness Press curved oak rails with one missing suit silhouette sit strictly >= 23 m north (>= 40 m clear, south rim <= 0.65 m).",
+  "items": [
+    {
+      "id": "service-vestibule",
+      "type": "room",
+      "name": "Robing service door",
+      "notes": "Low oak-panelled service landing immediately behind the empty ivory throne, smelling of oil, wool padding, and cold limestone.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        }
+      ],
+      "x": -176,
+      "y": 128,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "arming-gallery",
+      "type": "room",
+      "name": "Arming gallery",
+      "notes": "Long stone robing room lined with tall oak armour stands draped in red gambesons. Guarded by 2 Ivory Pavisers, 1 Crown Lancer and 1 Oath Surgeon.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        }
+      ],
+      "x": -132,
+      "y": -4,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "harness-store",
+      "type": "room",
+      "name": "Harness store",
+      "notes": "Curved back-room vault stacked with spare ivory greaves, pauldrons, and polishes. Guarded by 2 Mirror Squires and 2 Crown Lancers; hides Tailor’s vault north.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        }
+      ],
+      "x": -18,
+      "y": -118,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4412,
+          "y": -0.5
+        },
+        {
+          "x": 0.4412,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3235,
+          "y": 0.5
+        },
+        {
+          "x": -0.4118,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "tailors-vault",
+      "type": "room",
+      "name": "Armourer’s vault",
+      "notes": "Secret. Hushed gilded-rivet workshop concealed behind a row of spare ivory breastplates north of Harness store.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_harness_press.png"
+        }
+      ],
+      "x": -18,
+      "y": -184,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "fitting-balcony",
+      "type": "room",
+      "name": "Fitting gallery",
+      "notes": "Elevated oak-railed fitting gallery overlooking the round robing rotunda below.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_harness_press.png"
+        }
+      ],
+      "x": 102,
+      "y": -46,
+      "angle": 0,
+      "w": 56,
+      "h": 40,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "robing-rotunda",
+      "type": "room",
+      "name": "Robing rotunda",
+      "notes": "Secret boss court from 12_empty_armour_court.jpg set inside the robing room behind the throne: clean round chequered floor (>= 40 m clear, ZERO built-in central sword — the loose sword spawns dynamically 6 m out!). 18 x 12 x 6 m curved oak Harness Press rails with one missing suit silhouette stand strictly >= 23 m north; south curb <= 0.65 m. Boss: The Empty Armour.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_harness_press.png"
+        }
+      ],
+      "x": 68,
+      "y": 86,
+      "angle": 0,
+      "w": 70,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 4
+    },
+    {
+      "id": "unarmed-balcony",
+      "type": "room",
+      "name": "Unarmed terrace",
+      "notes": "Quiet high alpine terrace opening beyond the curved oak rails where the long avenue of knights finally rises.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        }
+      ],
+      "x": 180,
+      "y": 154,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-serv-arm",
+      "type": "stairs",
+      "name": "Robing steps",
+      "notes": "Cold stone steps ascending into Arming gallery.",
+      "refs": [],
+      "a": {
+        "room": "service-vestibule",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "arming-gallery",
+        "x": -0.2,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-arm-harn",
+      "type": "corridor",
+      "name": "Gambeson cloister",
+      "notes": "Oak-lined robing corridor curving NE into Harness store.",
+      "refs": [],
+      "a": {
+        "room": "arming-gallery",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "harness-store",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-harn-vault",
+      "type": "corridor",
+      "name": "Breastplate rack gap",
+      "notes": "Hidden doorway behind hanging spare ivory breastplates.",
+      "refs": [],
+      "a": {
+        "room": "harness-store",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "tailors-vault",
+        "x": 0,
+        "y": 0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-harn-fit",
+      "type": "stairs",
+      "name": "Fitting-gallery stair",
+      "notes": "Oak-and-stone steps rising SE to Fitting gallery.",
+      "refs": [],
+      "a": {
+        "room": "harness-store",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "fitting-balcony",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-arm-rot",
+      "type": "bridge",
+      "name": "Direct robing bridge",
+      "notes": "Elevated gallery bridge cutting straight across to Robing rotunda.",
+      "refs": [],
+      "a": {
+        "room": "arming-gallery",
+        "x": 0.45,
+        "y": 0.2
+      },
+      "b": {
+        "room": "robing-rotunda",
+        "x": -0.42,
+        "y": -0.2
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-fit-rot",
+      "type": "stairs",
+      "name": "Robing rotunda descent",
+      "notes": "Wide ceremonial steps descending straight onto the robing floor.",
+      "refs": [],
+      "a": {
+        "room": "fitting-balcony",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "b": {
+        "room": "robing-rotunda",
+        "x": 0.15,
+        "y": -0.42
+      },
+      "width": 13,
+      "way": "main",
+      "level": 8,
+      "end": 4
+    },
+    {
+      "id": "p-harn-rot",
+      "type": "bridge",
+      "name": "Spare-rail catwalk",
+      "notes": "Slender oak-railed span crossing directly into the northern side of Robing rotunda.",
+      "refs": [],
+      "a": {
+        "room": "harness-store",
+        "x": 0.2,
+        "y": 0.45
+      },
+      "b": {
+        "room": "robing-rotunda",
+        "x": -0.15,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-rot-unarm",
+      "type": "corridor",
+      "name": "Empty-rail opening",
+      "notes": "Quiet doorway stepping out past the empty suit rail onto Unarmed terrace.",
+      "refs": [],
+      "a": {
+        "room": "robing-rotunda",
+        "x": 0.42,
+        "y": 0.32
+      },
+      "b": {
+        "room": "unarmed-balcony",
+        "x": -0.45,
+        "y": -0.28
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "st-i12",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Slipping through the service door into the robing room behind the throne.",
+      "refs": [],
+      "x": -182,
+      "y": 132,
+      "parent": "service-vestibule"
+    },
+    {
+      "id": "ex-i12",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Secret exit overlooking the misty peaks.",
+      "refs": [],
+      "x": 188,
+      "y": 158,
+      "parent": "unarmed-balcony"
+    },
+    {
+      "id": "d-tailor",
+      "type": "door",
+      "name": "Spare-plate shutter",
+      "notes": "Concealed oak door behind hanging ivory breastplates.",
+      "refs": [],
+      "x": -18,
+      "y": -139.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "harness-store",
+      "hidden": true
+    },
+    {
+      "id": "tr-tailor",
+      "type": "treasure",
+      "name": "Gilded-rivet coffer",
+      "notes": "Royal polishing cloth and relic chest.",
+      "refs": [],
+      "x": -18,
+      "y": -188,
+      "parent": "tailors-vault"
+    },
+    {
+      "id": "e-ag-pav",
+      "type": "enemy",
+      "name": "Arming Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": -140,
+      "y": -10,
+      "parent": "arming-gallery",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ag-lan",
+      "type": "enemy",
+      "name": "Arming Lancer",
+      "notes": "",
+      "refs": [],
+      "x": -122,
+      "y": -4,
+      "parent": "arming-gallery",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ag-sur",
+      "type": "enemy",
+      "name": "Arming Surgeon",
+      "notes": "",
+      "refs": [],
+      "x": -132,
+      "y": 4,
+      "parent": "arming-gallery",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-hs-sq",
+      "type": "enemy",
+      "name": "Harness Squires",
+      "notes": "",
+      "refs": [],
+      "x": -26,
+      "y": -124,
+      "parent": "harness-store",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-hs-lan",
+      "type": "enemy",
+      "name": "Harness Lancers",
+      "notes": "",
+      "refs": [],
+      "x": -10,
+      "y": -112,
+      "parent": "harness-store",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-empty",
+      "type": "boss",
+      "name": "The Empty Armour",
+      "notes": "Secret boss (30_the_empty_armour.jpg). Hollow gilded-ivory plate suit with a hovering golden sword. Destroy the loose sword (spawns 6 m out) before the suit reclaims it.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        }
+      ],
+      "x": 68,
+      "y": 82,
+      "parent": "robing-rotunda"
+    },
+    {
+      "id": "z-harness-press",
+      "type": "zone",
+      "name": "Curved oak armour rails",
+      "notes": "18 x 12 x 6 m curved oak Harness Press rails with one missing suit silhouette from 04_behind_the_veil_harness_press.png strictly >= 23 m north.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_harness_press.png"
+        }
+      ],
+      "x": 68,
+      "y": 59,
+      "angle": 90,
+      "w": 6,
+      "h": 18,
+      "parent": "robing-rotunda",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 12
+    },
+    {
+      "id": "z-veil7-southrim",
+      "type": "zone",
+      "name": "Low robing curb",
+      "notes": "Strictly <= 0.65 m high; zero built-in central sword so the live loose sword reads cleanly.",
+      "refs": [],
+      "x": 68,
+      "y": 118,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "robing-rotunda",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

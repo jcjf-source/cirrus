@@ -22,7 +22,7 @@ K.fog_fragment = `#ifdef USE_FOG
   #ifdef STANDARD
     // white ground gives nine tenths of a metre more to its fog, and its clouds hardly show;
     // a sky that is not violet gives half a metre more to its fog, and gets grey shadows from its clouds
-    gl_FragColor.rgb*=mix(vec3(1.),fract(fogFar)>.85?vec3(.9,.91,.93):fract(fogFar)>.25?vec3(.7,.72,.8):vec3(.66,.68,.90),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y));
+    gl_FragColor.rgb*=mix(vec3(1.),fract(fogFar)>.85?vec3(.9,.91,.93):fract(fogFar)>.25?vec3(.7,.72,.8):vec3(.66,.68,.90),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y)*(abs(fract(fogFar)-.6)<.02?.25:1.));
   #endif
   // nothing on the island he stands on is touched, and beyond it every ten metres count
   float air=1.-exp(-max(vFogDepth-50.,0.)*.0095), ff=max(air,smoothstep(-3.,-26.,vFP.y)*(fract(fogFar)>.85?.4:.72)); vec3 fc=fogColor;

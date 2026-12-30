@@ -1,0 +1,737 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-citadel",
+  "name": "The Citadel",
+  "notes": "Realm: The Thousand Lamps, level 9, Ruler (lamps.ruler). Boss: Ignace, the Lamplighter. Twist: Shrapnel Saints (slain throw sparks). Designed by: Antigravity.\nIdea: climbing into the hollow base of the colossal Candle Tower itself. Enter south through Tower portal and Ash vestibule, wrap round the 46 m drum via twin crescent galleries (west hiding Spent ash furnace; east holding the lantern ring skirmish), pause at Inner vestibule looking straight down into the blazing hollow, then descend into Ignace’s 48 m round brass drip-tray drum before crossing the rear apse sky-bridge toward The Shadow Play.\nThere is no pre-existing painting for Ignace’s interior (boss reference: concept-art/bosses/turnaround_ignace_open.png); concept art pack includes a fresh interior drum painting matching the 42 m tower / 46 m drum exterior.\nEnemy arc (strictly Realm 3 + shared, Shrapnel Saints twist): canon lamps.ruler four-way pack in Ash vestibule, Candlemother + Knight + Votaries in East lantern ring, then Realm Ruler Ignace, the Lamplighter.",
+  "items": [
+    {
+      "id": "tower-portal",
+      "type": "room",
+      "name": "Tower portal",
+      "notes": "Ceremonial archway at the very base of the 46 m Candle Tower drum, arriving from The Unlit Nave. Heat and drifting golden ash wash down the steps from the blazing hollow interior above.",
+      "refs": [],
+      "x": 0,
+      "y": 140,
+      "angle": 0,
+      "w": 30,
+      "h": 30,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "ash-vestibule",
+      "type": "room",
+      "name": "Ash vestibule",
+      "notes": "Vaulted brick-and-limestone antechamber beneath the tower’s drip tray, ringed with spent lantern hooks and warm ash drifts. Introduces Shrapnel Saints (the slain throw sparks where they fall) with the canon lamps.ruler pack: Porter, Wax Knight, Wick Runner and Lamp Thief.",
+      "refs": [
+        {
+          "file": "03_ash_vestibule_arena.jpg"
+        },
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 72,
+      "angle": 0,
+      "w": 72,
+      "h": 52,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 38,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.3611,
+          "y": -0.5
+        },
+        {
+          "x": 0.3611,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2308
+        },
+        {
+          "x": 0.4722,
+          "y": 0.3077
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.4722,
+          "y": 0.3077
+        },
+        {
+          "x": -0.5,
+          "y": -0.2308
+        }
+      ]
+    },
+    {
+      "id": "west-drip-ring",
+      "type": "room",
+      "name": "West drip ring",
+      "notes": "No enemies. Curved outer ring-gallery embracing the west curve of the 46 m Candle Tower drum, lined with tall Gothic arches coated in thick white frozen wax ribs. A soot-blackened iron ash-chute screen on the far west curve conceals the secret Furnace of spent ash.",
+      "refs": [
+        {
+          "file": "02_crescent_drip_ring_and_furnace.jpg"
+        },
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": -93,
+      "y": 6,
+      "angle": 0,
+      "w": 54,
+      "h": 76,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 6,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.4211
+        },
+        {
+          "x": 0.2778,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2368
+        },
+        {
+          "x": 0.4259,
+          "y": 0.2632
+        },
+        {
+          "x": 0.1296,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.3684
+        }
+      ]
+    },
+    {
+      "id": "spent-ash-furnace",
+      "type": "room",
+      "name": "Spent ash furnace",
+      "notes": "Secret. The Furnace of spent ash mentioned in the realm notes — a glowing circular grate beneath the tower where burned-out wicks and melted bronze scraps accumulate beside a gilded coffer.",
+      "refs": [
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": -164,
+      "y": 4,
+      "angle": 0,
+      "w": 26,
+      "h": 26,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 6
+    },
+    {
+      "id": "east-lantern-ring",
+      "type": "room",
+      "name": "East lantern ring",
+      "notes": "Curved eastern ring-chamber hung with rows of Ignace’s spare brass lanterns over open sky arches. Guarded by a Candlemother, Wax Knight and two Gilded Votaries throwing sparks on death under Shrapnel Saints; holds a chest along the outer east arch.",
+      "refs": [
+        {
+          "file": "02_crescent_drip_ring_and_furnace.jpg"
+        }
+      ],
+      "x": 96,
+      "y": 4,
+      "angle": 0,
+      "w": 38,
+      "h": 38,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 28,
+      "level": 6
+    },
+    {
+      "id": "inner-vestibule",
+      "type": "room",
+      "name": "Inner vestibule",
+      "notes": "No enemies. A hushed vaulted threshold crowning the north-west lip of the ring-walk, looking south-east down into the colossal blazing hollow of Ignace’s 46 m brass drip-tray drum before descending onto the floor.",
+      "refs": [
+        {
+          "file": "01_the_citadel_ignace_drum_climax.jpg"
+        }
+      ],
+      "x": -48,
+      "y": -100,
+      "angle": 0,
+      "w": 76,
+      "h": 32,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.3684,
+          "y": -0.5
+        },
+        {
+          "x": 0.3684,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3684,
+          "y": 0.5
+        },
+        {
+          "x": -0.3684,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "ignace-drum",
+      "type": "room",
+      "name": "Ignace’s drum",
+      "notes": "RULER BOSS ARENA: IGNACE, THE LAMPLIGHTER (lamps.ruler, Twist: Shrapnel Saints). Inside the hollow foot of the 46 m Candle Tower (matching the 42 m tower on its 46 m drum seen from outside). The floor is a vast, gleaming round brass drip tray with a completely empty 38 m+ circular combat centre; soaring white ribs of melted wax rise around the outer arches (>= 20 m from centre) and carry on up out of sight; the south side nearest the camera stays open (<= 0.65 m). Fight: \"Steal safe ground as the lantern coat opens\" — what Ignace lights burns you; what you extinguish becomes safe ground.",
+      "refs": [
+        {
+          "file": "01_the_citadel_ignace_drum_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -18,
+      "angle": 0,
+      "w": 48,
+      "h": 48,
+      "shape": "round",
+      "role": "boss",
+      "clear": 38,
+      "level": 8
+    },
+    {
+      "id": "apse-door",
+      "type": "room",
+      "name": "To Shadow Play",
+      "notes": "Vaulted apse doorway behind the Candle Tower opening Level 11 (The Shadow Play). A pale draped linen banner and three small brass lens prisms beside the arch foreshadow the shadow theatre ahead.",
+      "refs": [
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": 104,
+      "y": -144,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "portal-to-vestibule",
+      "type": "corridor",
+      "name": "The tower threshold",
+      "notes": "Broad warm stone steps climbing into the ash vestibule beneath the tower drum.",
+      "refs": [],
+      "a": {
+        "room": "tower-portal",
+        "x": 0,
+        "y": -0.4
+      },
+      "b": {
+        "room": "ash-vestibule",
+        "x": 0,
+        "y": 0.3846
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "vestibule-to-west",
+      "type": "stairs",
+      "name": "The west crescent stair",
+      "notes": "Sweeps west around the outside of the 46 m tower drum.",
+      "refs": [],
+      "a": {
+        "room": "ash-vestibule",
+        "x": -0.4167,
+        "y": -0.3077
+      },
+      "b": {
+        "room": "west-drip-ring",
+        "x": 0.1296,
+        "y": 0.3947
+      },
+      "width": 9,
+      "way": "main",
+      "level": 0,
+      "end": 6
+    },
+    {
+      "id": "west-to-furnace",
+      "type": "corridor",
+      "name": "Through the ash chute",
+      "notes": "Hidden behind a soot-blackened iron ash-chute grate along the west curve.",
+      "refs": [],
+      "a": {
+        "room": "west-drip-ring",
+        "x": -0.4259,
+        "y": -0.0263
+      },
+      "b": {
+        "room": "spent-ash-furnace",
+        "x": 0.3846,
+        "y": 0
+      },
+      "width": 4,
+      "way": "secret",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "vestibule-to-east",
+      "type": "stairs",
+      "name": "The east crescent stair",
+      "notes": "Sweeps east around the opposite arc of the tower drum beneath hanging lanterns.",
+      "refs": [],
+      "a": {
+        "room": "ash-vestibule",
+        "x": 0.4167,
+        "y": -0.3077
+      },
+      "b": {
+        "room": "east-lantern-ring",
+        "x": -0.3158,
+        "y": 0.3684
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 6
+    },
+    {
+      "id": "west-to-inner",
+      "type": "stairs",
+      "name": "The upper west arc",
+      "notes": "Completes the western crescent wrap around the giant tower drum.",
+      "refs": [],
+      "a": {
+        "room": "west-drip-ring",
+        "x": 0.0185,
+        "y": -0.3947
+      },
+      "b": {
+        "room": "inner-vestibule",
+        "x": -0.1579,
+        "y": 0.375
+      },
+      "width": 9,
+      "way": "main",
+      "level": 6,
+      "end": 8
+    },
+    {
+      "id": "east-to-drum",
+      "type": "stairs",
+      "name": "The east drum stair",
+      "notes": "Climbs directly west out of East lantern ring into the eastern arch of Ignace’s drum.",
+      "refs": [],
+      "a": {
+        "room": "east-lantern-ring",
+        "x": -0.4211,
+        "y": -0.2105
+      },
+      "b": {
+        "room": "ignace-drum",
+        "x": 0.4167,
+        "y": 0.0833
+      },
+      "width": 10,
+      "way": "side",
+      "level": 6,
+      "end": 8
+    },
+    {
+      "id": "inner-to-drum",
+      "type": "bridge",
+      "name": "The drum descent",
+      "notes": "Broad brass-rimmed stairs stepping straight down into the hollow 46 m brass drip tray of Ignace’s drum.",
+      "refs": [],
+      "a": {
+        "room": "inner-vestibule",
+        "x": 0.1579,
+        "y": 0.375
+      },
+      "b": {
+        "room": "ignace-drum",
+        "x": -0.2083,
+        "y": -0.4167
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "drum-to-apse",
+      "type": "bridge",
+      "name": "The apse sky-span",
+      "notes": "Long dramatic open-air stone bridge leaping north-east out of Ignace’s hollow tower drum toward the ruined apse of The Shadow Play!",
+      "refs": [],
+      "a": {
+        "room": "ignace-drum",
+        "x": 0.3333,
+        "y": -0.3333
+      },
+      "b": {
+        "room": "apse-door",
+        "x": -0.3571,
+        "y": 0.3571
+      },
+      "width": 10,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "west-ash-wall",
+      "type": "wall",
+      "name": "Iron ash-chute screen",
+      "notes": "Soot-blackened iron ash grate along the vertical west flat of the drum gallery.",
+      "refs": [],
+      "a": {
+        "room": "west-drip-ring",
+        "x": -0.4722,
+        "y": -0.2632
+      },
+      "b": {
+        "room": "west-drip-ring",
+        "x": -0.4722,
+        "y": 0.2105
+      },
+      "width": 0.8,
+      "height": 6
+    },
+    {
+      "id": "furnace-secret-door",
+      "type": "door",
+      "name": "Hidden ash grate",
+      "notes": "Force open the ash-chute grate to reach Spent ash furnace.",
+      "refs": [],
+      "x": -118.5,
+      "y": 4,
+      "parent": "west-drip-ring",
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "hidden": true
+    },
+    {
+      "id": "furnace-grate",
+      "type": "zone",
+      "name": "Furnace of spent ash",
+      "notes": "Glowing circular iron ash-grate beneath the Candle Tower (canon prop from 03-thousand-lamps.md).",
+      "refs": [
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": -170,
+      "y": 4,
+      "parent": "spent-ash-furnace",
+      "angle": 0,
+      "w": 3.6,
+      "h": 3.6,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 2.2
+    },
+    {
+      "id": "wax-rib-nw",
+      "type": "zone",
+      "name": "West towering wax rib",
+      "notes": "Soaring white melted-wax cathedral rib climbing up out of sight inside the 46 m drum (>= 21 m from centre).",
+      "refs": [
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_citadel_ignace_drum_climax.jpg"
+        }
+      ],
+      "x": -18.5,
+      "y": -34,
+      "parent": "ignace-drum",
+      "angle": -38,
+      "w": 3.2,
+      "h": 6.5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 16
+    },
+    {
+      "id": "wax-rib-ne",
+      "type": "zone",
+      "name": "East towering wax rib",
+      "notes": "Matching soaring white wax rib on the north-east drum arch.",
+      "refs": [
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_citadel_ignace_drum_climax.jpg"
+        }
+      ],
+      "x": 18.5,
+      "y": -34,
+      "parent": "ignace-drum",
+      "angle": 38,
+      "w": 3.2,
+      "h": 6.5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 16
+    },
+    {
+      "id": "drum-south-rim",
+      "type": "zone",
+      "name": "Low brass drip rim",
+      "notes": "Low carved brass drip-tray lip on the south camera edge (strictly <= 0.65 m high so the whole boss drum stays open).",
+      "refs": [
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_citadel_ignace_drum_climax.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 5.2,
+      "parent": "ignace-drum",
+      "angle": 90,
+      "w": 1.4,
+      "h": 20,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.65
+    },
+    {
+      "id": "shadow-preview",
+      "type": "zone",
+      "name": "Linen banner & prisms",
+      "notes": "Pale draped cloth and three small brass lens prisms foreshadowing Level 11 (The Shadow Play).",
+      "refs": [
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": 112,
+      "y": -138,
+      "parent": "apse-door",
+      "angle": 0,
+      "w": 2.4,
+      "h": 4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.2
+    },
+    {
+      "id": "start",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping inside the Candle Tower from The Unlit Nave.",
+      "refs": [],
+      "x": 0,
+      "y": 147,
+      "parent": "tower-portal"
+    },
+    {
+      "id": "vest-porter",
+      "type": "enemy",
+      "name": "Tower Porter",
+      "notes": "Canon lamps.ruler approach pack.",
+      "refs": [],
+      "x": -14,
+      "y": 68,
+      "parent": "ash-vestibule",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "vest-knight",
+      "type": "enemy",
+      "name": "Tower Wax Knight",
+      "notes": "Throws sparks on death under Shrapnel Saints.",
+      "refs": [],
+      "x": 14,
+      "y": 68,
+      "parent": "ash-vestibule",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "vest-runner",
+      "type": "enemy",
+      "name": "Tower Runner",
+      "notes": "Ignites the Porter’s spill.",
+      "refs": [],
+      "x": -10,
+      "y": 82,
+      "parent": "ash-vestibule",
+      "enemy": "wickrunner",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "vest-thief",
+      "type": "enemy",
+      "name": "Tower Thief",
+      "notes": "Empowers the Knight.",
+      "refs": [],
+      "x": 10,
+      "y": 82,
+      "parent": "ash-vestibule",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "east-candle",
+      "type": "enemy",
+      "name": "Ring Candlemother",
+      "notes": "Anchors the lantern ring under Shrapnel Saints.",
+      "refs": [],
+      "x": 96,
+      "y": -4,
+      "parent": "east-lantern-ring",
+      "enemy": "candle",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "east-knight",
+      "type": "enemy",
+      "name": "Ring Wax Knight",
+      "notes": "Guards the eastern crescent chest.",
+      "refs": [],
+      "x": 88,
+      "y": 10,
+      "parent": "east-lantern-ring",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "east-votaries",
+      "type": "enemy",
+      "name": "Ring votaries",
+      "notes": "Explode into sparks when slain.",
+      "refs": [],
+      "x": 104,
+      "y": 10,
+      "parent": "east-lantern-ring",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "boss-ignace",
+      "type": "boss",
+      "name": "Ignace, the Lamplighter",
+      "notes": "REALM RULER BOSS (lamps.ruler, Twist: Shrapnel Saints). Fight: \"Steal safe ground as the lantern coat opens.\" What he lights burns the player; what the player puts out becomes safe ground. The 48 m round brass drip-tray drum keeps a flat 38 m+ clear centre beneath soaring white wax ribs.",
+      "refs": [],
+      "x": 0,
+      "y": -25,
+      "parent": "ignace-drum"
+    },
+    {
+      "id": "chest-furnace",
+      "type": "treasure",
+      "name": "Ash furnace coffer",
+      "notes": "Beside the glowing grate in Spent ash furnace.",
+      "refs": [],
+      "x": -160,
+      "y": -2,
+      "parent": "spent-ash-furnace"
+    },
+    {
+      "id": "chest-east",
+      "type": "treasure",
+      "name": "Lantern ring chest",
+      "notes": "Along the outer east sky-arch of East lantern ring.",
+      "refs": [],
+      "x": 110,
+      "y": 4,
+      "parent": "east-lantern-ring"
+    },
+    {
+      "id": "chest-inner",
+      "type": "treasure",
+      "name": "Crown threshold chest",
+      "notes": "Tucked beside the north arch of Inner vestibule before descending into Ignace’s drum.",
+      "refs": [],
+      "x": -72,
+      "y": -100,
+      "parent": "inner-vestibule"
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "name": "Exit to The Shadow Play",
+      "notes": "Opens Level 11, The Shadow Play (Riddle in the ruined apse behind the tower).",
+      "refs": [],
+      "x": 110,
+      "y": -152,
+      "parent": "apse-door"
+    },
+    {
+      "id": "note-drum-scale",
+      "type": "note",
+      "name": "46 m brass drip drum",
+      "notes": "Ruler court (lamps.ruler, Ignace): 48 m round brass drip-tray floor matching the 42 m tower on its 46 m drum seen from outside. Empty 38 m+ centre; white wax ribs climb out of sight outside >= 21 m; south lip <= 0.65 m.",
+      "refs": [],
+      "x": 18,
+      "y": -42,
+      "parent": "ignace-drum"
+    }
+  ],
+  "site": "lamps.ruler"
+}

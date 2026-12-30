@@ -1,0 +1,660 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-sword-rack",
+  "site": "ivory.east",
+  "name": "The Sword Rack",
+  "notes": "Realm: The Ivory Throne, level 5, Procession (ivory.east). No boss. Twist: Thick Gilding. Designed by: Antigravity.\nGothic alpine hall: Two-storey walls made of 15 m tall point-down sword cages in a staggered line (one row conspicuously missing!) with the red carpet flashing through gap after gap, connected by upper catwalk bridges and a sweeping stair (4 bridges, 2 corridors, 4 stairs).\nJob: Intercept the procession marching through the sword-rack hall; let none escape.",
+  "items": [
+    {
+      "id": "armory-gate",
+      "type": "room",
+      "name": "East armory gate",
+      "notes": "High eastern armory portal behind the empty throne; towering cages of point-down greatswords stretch out ahead.",
+      "refs": [
+        {
+          "file": "02_the_sword_rack_mood.jpg"
+        }
+      ],
+      "x": -196,
+      "y": -72,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "upper-blade-walk",
+      "type": "room",
+      "name": "Upper rack gallery",
+      "notes": "Second-floor Gothic gallery overlooking the red carpet below through staggered 15 m sword cages. Guarded by 2 Ivory Pavisers, 1 Crown Lancer and 1 Oath Surgeon.",
+      "refs": [
+        {
+          "file": "03_the_sword_rack_arena.jpg"
+        }
+      ],
+      "x": -98,
+      "y": -74,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "missing-row-bay",
+      "type": "room",
+      "name": "Missing-row terrace",
+      "notes": "Upper eastern vantage where an entire row of ceremonial greatswords is conspicuously missing from its iron hooks.",
+      "refs": [
+        {
+          "file": "02_the_sword_rack_mood.jpg"
+        },
+        {
+          "file": "04_the_sword_rack_blade_screen.png"
+        }
+      ],
+      "x": -8,
+      "y": -112,
+      "angle": 0,
+      "w": 54,
+      "h": 40,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.05
+        },
+        {
+          "x": 0.2963,
+          "y": 0.5
+        },
+        {
+          "x": -0.4444,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1
+        }
+      ]
+    },
+    {
+      "id": "lower-carpet-aisle",
+      "type": "room",
+      "name": "Carpet blade-aisle",
+      "notes": "Lower 0 m chequered floor where the 6 m torn red carpet threads beneath overhanging sword bridges. Guarded by 2 Mirror Squires and 2 Crown Lancers; hides Hilt-smith vault south.",
+      "refs": [
+        {
+          "file": "03_the_sword_rack_arena.jpg"
+        }
+      ],
+      "x": -54,
+      "y": 44,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "hilt-smith-vault",
+      "type": "room",
+      "name": "Hilt-smith vault",
+      "notes": "Secret. Cold stone sword-polishing alcove tucked behind a locked point-down blade screen south of Carpet blade-aisle.",
+      "refs": [
+        {
+          "file": "04_the_sword_rack_blade_screen.png"
+        }
+      ],
+      "x": -54,
+      "y": 110,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "spiral-landing",
+      "type": "room",
+      "name": "Spiral bridgehead",
+      "notes": "Two-storey spiral stair landing bridging high above the procession floor.",
+      "refs": [
+        {
+          "file": "02_the_sword_rack_mood.jpg"
+        },
+        {
+          "file": "04_the_sword_rack_blade_screen.png"
+        }
+      ],
+      "x": 64,
+      "y": 16,
+      "angle": 0,
+      "w": 52,
+      "h": 40,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "blade-hall",
+      "type": "room",
+      "name": "Sword-rack court",
+      "notes": "Climax procession hall from 05_the_sword_rack.jpg: two-storey walls of staggered 14 x 15 x 4 m point-down sword cages bridged overhead while the red carpet passes straight under it all. Procession Wave Trigger launches 2 Thick Gilding waves.",
+      "refs": [
+        {
+          "file": "01_the_sword_rack.jpg"
+        },
+        {
+          "file": "04_the_sword_rack_blade_screen.png"
+        }
+      ],
+      "x": 158,
+      "y": 48,
+      "angle": 0,
+      "w": 70,
+      "h": 62,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 36,
+      "level": 0
+    },
+    {
+      "id": "lists-approach",
+      "type": "room",
+      "name": "Lists gallery exit",
+      "notes": "Mist-swept eastern hall leading out from the sword cages toward the jousting lanes of High Water.",
+      "refs": [
+        {
+          "file": "01_the_sword_rack.jpg"
+        }
+      ],
+      "x": 238,
+      "y": 128,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-arm-up",
+      "type": "corridor",
+      "name": "Upper rack cloister",
+      "notes": "Second-storey stone walk lined with hanging iron hilts.",
+      "refs": [],
+      "a": {
+        "room": "armory-gate",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "upper-blade-walk",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-up-miss",
+      "type": "bridge",
+      "name": "Missing-row bridge",
+      "notes": "Upper iron-railed bridge passing the empty sword hooks.",
+      "refs": [],
+      "a": {
+        "room": "upper-blade-walk",
+        "x": 0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "missing-row-bay",
+        "x": -0.45,
+        "y": 0.2
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-up-low",
+      "type": "stairs",
+      "name": "Armory spiral stair",
+      "notes": "Wide stone steps spiraling down to the red carpet level.",
+      "refs": [],
+      "a": {
+        "room": "upper-blade-walk",
+        "x": 0.15,
+        "y": 0.45
+      },
+      "b": {
+        "room": "lower-carpet-aisle",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-low-vault",
+      "type": "corridor",
+      "name": "Blade-screen gap",
+      "notes": "Hidden gap behind a staggered cage of point-down blades.",
+      "refs": [],
+      "a": {
+        "room": "lower-carpet-aisle",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "hilt-smith-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-miss-spir",
+      "type": "bridge",
+      "name": "Two-storey rack bridge",
+      "notes": "High dramatic bridge crossing above the staggered sword screens.",
+      "refs": [],
+      "a": {
+        "room": "missing-row-bay",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "spiral-landing",
+        "x": -0.3,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-low-spir",
+      "type": "stairs",
+      "name": "Mid-hall stair",
+      "notes": "Stone steps climbing up to Spiral bridgehead.",
+      "refs": [],
+      "a": {
+        "room": "lower-carpet-aisle",
+        "x": 0.45,
+        "y": -0.15
+      },
+      "b": {
+        "room": "spiral-landing",
+        "x": -0.45,
+        "y": 0.15
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-low-blade",
+      "type": "bridge",
+      "name": "Carpet underpass",
+      "notes": "Long red-carpeted floor running straight under the sword-rack bridge.",
+      "refs": [],
+      "a": {
+        "room": "lower-carpet-aisle",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "blade-hall",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 12,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-spir-blade",
+      "type": "stairs",
+      "name": "Sword-rack grand stair",
+      "notes": "Steep ceremonial stairs descending straight onto Sword-rack court.",
+      "refs": [],
+      "a": {
+        "room": "spiral-landing",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "b": {
+        "room": "blade-hall",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-miss-blade",
+      "type": "stairs",
+      "name": "East cage stair",
+      "notes": "Long eastern staircase dropping past towering blade cages onto the north edge of Sword-rack court.",
+      "refs": [],
+      "a": {
+        "room": "missing-row-bay",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "blade-hall",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-blade-exit",
+      "type": "bridge",
+      "name": "Lists causeway",
+      "notes": "Red-carpeted stone bridge leaving the sword cages toward High Water.",
+      "refs": [],
+      "a": {
+        "room": "blade-hall",
+        "x": 0.4,
+        "y": 0.4
+      },
+      "b": {
+        "room": "lists-approach",
+        "x": -0.4,
+        "y": -0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-i5",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the eastern wing through towering cages of point-down swords.",
+      "refs": [],
+      "x": -204,
+      "y": -72,
+      "parent": "armory-gate"
+    },
+    {
+      "id": "ex-i5",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opening out onto the long jousting lanes of High Water.",
+      "refs": [],
+      "x": 246,
+      "y": 134,
+      "parent": "lists-approach"
+    },
+    {
+      "id": "d-hilt-smith",
+      "type": "door",
+      "name": "Point-down sword gate",
+      "notes": "Concealed hinged blade cage hiding Hilt-smith vault.",
+      "refs": [],
+      "x": -54,
+      "y": 65.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "lower-carpet-aisle",
+      "hidden": true
+    },
+    {
+      "id": "tr-hilt-smith",
+      "type": "treasure",
+      "name": "Missing-row sword chest",
+      "notes": "Ivory-hilted greatswords from the missing upper row.",
+      "refs": [],
+      "x": -54,
+      "y": 114,
+      "parent": "hilt-smith-vault"
+    },
+    {
+      "id": "e-ub-pav",
+      "type": "enemy",
+      "name": "Rack Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": -106,
+      "y": -80,
+      "parent": "upper-blade-walk",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ub-lan",
+      "type": "enemy",
+      "name": "Rack Lancer",
+      "notes": "",
+      "refs": [],
+      "x": -88,
+      "y": -76,
+      "parent": "upper-blade-walk",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ub-sur",
+      "type": "enemy",
+      "name": "Rack Surgeon",
+      "notes": "",
+      "refs": [],
+      "x": -98,
+      "y": -64,
+      "parent": "upper-blade-walk",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-lc-sq",
+      "type": "enemy",
+      "name": "Carpet Squires",
+      "notes": "",
+      "refs": [],
+      "x": -62,
+      "y": 38,
+      "parent": "lower-carpet-aisle",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-lc-lan",
+      "type": "enemy",
+      "name": "Carpet Lancers",
+      "notes": "",
+      "refs": [],
+      "x": -44,
+      "y": 50,
+      "parent": "lower-carpet-aisle",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-i5-proc",
+      "type": "trigger",
+      "name": "Sword Rack Procession",
+      "notes": "Intercept the Thick Gilding procession marching under the sword cages.",
+      "refs": [],
+      "x": 158,
+      "y": 48,
+      "angle": 0,
+      "w": 50,
+      "h": 44,
+      "parent": "blade-hall"
+    },
+    {
+      "id": "e-sr-w1-pav",
+      "type": "enemy",
+      "name": "Procession W1 Pavisers",
+      "notes": "Locked vanguard.",
+      "refs": [],
+      "x": 144,
+      "y": 42,
+      "parent": "blade-hall",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i5-proc",
+      "wave": 1
+    },
+    {
+      "id": "e-sr-w1-lan",
+      "type": "enemy",
+      "name": "Procession W1 Lancer",
+      "notes": "Reach escort.",
+      "refs": [],
+      "x": 160,
+      "y": 40,
+      "parent": "blade-hall",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i5-proc",
+      "wave": 1
+    },
+    {
+      "id": "e-sr-w1-sq",
+      "type": "enemy",
+      "name": "Procession W1 Squires",
+      "notes": "Flank bucklers.",
+      "refs": [],
+      "x": 172,
+      "y": 48,
+      "parent": "blade-hall",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i5-proc",
+      "wave": 1
+    },
+    {
+      "id": "e-sr-w2-sur",
+      "type": "enemy",
+      "name": "Procession W2 Surgeons",
+      "notes": "Armour riveters.",
+      "refs": [],
+      "x": 150,
+      "y": 56,
+      "parent": "blade-hall",
+      "enemy": "oathsurgeon",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i5-proc",
+      "wave": 2
+    },
+    {
+      "id": "e-sr-w2-lan",
+      "type": "enemy",
+      "name": "Procession W2 Lancers",
+      "notes": "Rear lancers.",
+      "refs": [],
+      "x": 168,
+      "y": 56,
+      "parent": "blade-hall",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i5-proc",
+      "wave": 2
+    },
+    {
+      "id": "z-blade-screen-n",
+      "type": "zone",
+      "name": "North sword cages",
+      "notes": "14 x 15 x 4 m staggered cages of point-down swords from 04_the_sword_rack_blade_screen.png.",
+      "refs": [
+        {
+          "file": "01_the_sword_rack.jpg"
+        },
+        {
+          "file": "04_the_sword_rack_blade_screen.png"
+        }
+      ],
+      "x": 158,
+      "y": 21,
+      "angle": 90,
+      "w": 4,
+      "h": 22,
+      "parent": "blade-hall",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 15
+    },
+    {
+      "id": "z-blade-screen-s",
+      "type": "zone",
+      "name": "South sword cages",
+      "notes": "Mirror south blade cages outside the 36 m clear floor.",
+      "refs": [
+        {
+          "file": "01_the_sword_rack.jpg"
+        },
+        {
+          "file": "04_the_sword_rack_blade_screen.png"
+        }
+      ],
+      "x": 158,
+      "y": 75,
+      "angle": 90,
+      "w": 4,
+      "h": 22,
+      "parent": "blade-hall",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 15
+    }
+  ]
+}

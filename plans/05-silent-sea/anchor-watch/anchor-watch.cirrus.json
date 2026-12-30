@@ -1,0 +1,700 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "anchor-watch",
+  "site": "sea.a",
+  "name": "Anchor Watch",
+  "notes": "Realm: The Silent Sea, level 4, First duel (sea.a). Boss: The Anchorite. Twist: Shrapnel Saints. Designed by: Antigravity.\nMaritime geometry: SW->SE->NE->NW L-turn across salt flats and deep green brine channels, delaying the view of the toothed capstan drum until the final curved boardwalk onto the +4 m boss court (5 bridges, 2 corridors, 3 stairs).\nBoss spec (04_anchorite_court.jpg & 17_the_anchorite.jpg): The Anchorite drags a massive rusted ship’s anchor on a 4 m wide throw line and wears a spiked brass capstan-wheel halo. Keep Capstan court >= 40 m clear with ZERO built-in central bollard (the golden post spawns dynamically each phase so you circle it to wind his chain shorter!). Half broken hauling capstan drum (12 x 8 x 5 m) sits >= 22 m north-west; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "warp-shed",
+      "type": "room",
+      "name": "Warp shed",
+      "notes": "Low tarred-oak ropewalk shed on the south-west salt shelf where heavy rusted hemp cables lie coiled in white crust.",
+      "refs": [
+        {
+          "file": "02_anchor_watch_mood.jpg"
+        }
+      ],
+      "x": -184,
+      "y": 128,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "flood-cut",
+      "type": "room",
+      "name": "Flood cut",
+      "notes": "Deep sea-green brine channel cutting between two cracked salt shelves. Guarded by 4 sentries (1 Anchor Carrier, 2 Pearl Widows, 1 Keel Crab).",
+      "refs": [
+        {
+          "file": "03_anchor_watch_arena.jpg"
+        }
+      ],
+      "x": -84,
+      "y": 128,
+      "angle": 0,
+      "w": 66,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.3939,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.087
+        },
+        {
+          "x": 0.3636,
+          "y": 0.5
+        },
+        {
+          "x": -0.3939,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.087
+        }
+      ]
+    },
+    {
+      "id": "haul-road",
+      "type": "room",
+      "name": "Haul road",
+      "notes": "Long flat salt drag-way scored by a colossal chain furrow running east beneath the snapped arm of a fallen capstan; hides Chain locker south-east.",
+      "refs": [
+        {
+          "file": "02_anchor_watch_mood.jpg"
+        },
+        {
+          "file": "04_anchor_watch_broken_capstan.png"
+        }
+      ],
+      "x": 58,
+      "y": 128,
+      "angle": 0,
+      "w": 86,
+      "h": 42,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.381
+        },
+        {
+          "x": -0.1628,
+          "y": -0.5
+        },
+        {
+          "x": 0.4651,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.1905
+        },
+        {
+          "x": 0.2791,
+          "y": 0.5
+        },
+        {
+          "x": -0.4651,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.1429
+        }
+      ]
+    },
+    {
+      "id": "chain-locker",
+      "type": "room",
+      "name": "Chain locker",
+      "notes": "Secret. Rusted iron chain-well sunk behind a fallen oak capstan arm off the south-east rim of Haul road.",
+      "refs": [
+        {
+          "file": "04_anchor_watch_broken_capstan.png"
+        }
+      ],
+      "x": 124,
+      "y": 168,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "cable-shoal",
+      "type": "room",
+      "name": "Cable shoal",
+      "notes": "Mid-channel brine island strung with sunken anchor links, bridging north toward the boss court’s raised salt shelf.",
+      "refs": [
+        {
+          "file": "02_anchor_watch_mood.jpg"
+        }
+      ],
+      "x": -36,
+      "y": 22,
+      "angle": 0,
+      "w": 54,
+      "h": 40,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4074,
+          "y": -0.5
+        },
+        {
+          "x": 0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.1
+        },
+        {
+          "x": 0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.4444,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1
+        }
+      ]
+    },
+    {
+      "id": "ratchet-teeth",
+      "type": "room",
+      "name": "Ratchet teeth",
+      "notes": "Elevated +4 m east salt shelf stamped with giant iron ratchet-pawl impressions. Guarded by 1 Drowned Knight, 1 Anchor Carrier and 1 Keel Crab before the final curved boardwalk.",
+      "refs": [
+        {
+          "file": "03_anchor_watch_arena.jpg"
+        },
+        {
+          "file": "04_anchor_watch_broken_capstan.png"
+        }
+      ],
+      "x": 92,
+      "y": 16,
+      "angle": 0,
+      "w": 68,
+      "h": 50,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 28,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4412,
+          "y": -0.5
+        },
+        {
+          "x": 0.3824,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.08
+        },
+        {
+          "x": 0.3529,
+          "y": 0.5
+        },
+        {
+          "x": -0.4118,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.08
+        }
+      ]
+    },
+    {
+      "id": "capstan-court",
+      "type": "room",
+      "name": "Capstan court",
+      "notes": "Boss court from 04_anchorite_court.jpg: wide open flat cracked-salt pan (>= 40 m clear) ringed by curved wooden boardwalks and stranded wrecks. NEVER build in a central post — the golden bollard spawns dynamically each phase! Broken half-capstan drum (12 x 8 x 5 m) sits >= 22 m NW; south curb <= 0.65 m. Boss: The Anchorite.",
+      "refs": [
+        {
+          "file": "01_anchor_watch_climax.jpg"
+        },
+        {
+          "file": "04_anchor_watch_broken_capstan.png"
+        }
+      ],
+      "x": -12,
+      "y": -104,
+      "angle": 0,
+      "w": 68,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 4
+    },
+    {
+      "id": "pawl-ledge",
+      "type": "room",
+      "name": "Pawl ledge",
+      "notes": "Quiet north-western ratchet shelf following the snapped iron cable to its broken end, opening onward to Admiralty Pier and The Warrant.",
+      "refs": [
+        {
+          "file": "01_anchor_watch_climax.jpg"
+        }
+      ],
+      "x": -116,
+      "y": -158,
+      "angle": 0,
+      "w": 48,
+      "h": 36,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4167,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.4444
+        },
+        {
+          "x": 0.5,
+          "y": 0.3889
+        },
+        {
+          "x": 0.125,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4444
+        },
+        {
+          "x": -0.5,
+          "y": -0.1667
+        }
+      ]
+    },
+    {
+      "id": "p-warp-flood",
+      "type": "bridge",
+      "name": "Warp gangplank",
+      "notes": "Plank bridge crossing from the ropewalk shed into Flood cut.",
+      "refs": [],
+      "a": {
+        "room": "warp-shed",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "flood-cut",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-flood-haul",
+      "type": "corridor",
+      "name": "Chain-furrow flat",
+      "notes": "Wide salt pan carved by the dragged anchor furrow.",
+      "refs": [],
+      "a": {
+        "room": "flood-cut",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "haul-road",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-haul-locker",
+      "type": "corridor",
+      "name": "Capstan-arm crawl",
+      "notes": "Hidden rusted hatch tucked under a snapped oak capstan bar.",
+      "refs": [],
+      "a": {
+        "room": "haul-road",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "chain-locker",
+        "x": -0.35,
+        "y": -0.25
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-flood-shoal",
+      "type": "bridge",
+      "name": "Flood-cut trestle",
+      "notes": "Low timber boardwalk spanning the green channel.",
+      "refs": [],
+      "a": {
+        "room": "flood-cut",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "cable-shoal",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-haul-ratchet",
+      "type": "stairs",
+      "name": "Ratchet shelf climb",
+      "notes": "Steep stone-and-salt shelf steps rising +4 m beneath the snapped capstan arm.",
+      "refs": [],
+      "a": {
+        "room": "haul-road",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "ratchet-teeth",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-shoal-ratchet",
+      "type": "stairs",
+      "name": "Drift-timber steps",
+      "notes": "Weathered timber steps climbing east onto Ratchet teeth.",
+      "refs": [],
+      "a": {
+        "room": "cable-shoal",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "ratchet-teeth",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-shoal-court",
+      "type": "stairs",
+      "name": "West salt-shelf ramp",
+      "notes": "Direct stepped salt ramp ascending onto the southern boardwalk of Capstan court.",
+      "refs": [],
+      "a": {
+        "room": "cable-shoal",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "capstan-court",
+        "x": -0.1,
+        "y": 0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-ratchet-court",
+      "type": "bridge",
+      "name": "Curved capstan boardwalk",
+      "notes": "Sweeping curved oak boardwalk stepping straight onto The Anchorite’s salt court.",
+      "refs": [],
+      "a": {
+        "room": "ratchet-teeth",
+        "x": -0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "capstan-court",
+        "x": 0.38,
+        "y": 0.35
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-court-pawl",
+      "type": "bridge",
+      "name": "Snapped-cable walk",
+      "notes": "Weathered boardwalk tracing the broken iron cable out to Pawl ledge.",
+      "refs": [],
+      "a": {
+        "room": "capstan-court",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "pawl-ledge",
+        "x": 0.42,
+        "y": 0.32
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-warp-shoal",
+      "type": "bridge",
+      "name": "West brine catwalk",
+      "notes": "Secondary northern boardwalk from Warp shed straight across the channel.",
+      "refs": [],
+      "a": {
+        "room": "warp-shed",
+        "x": 0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "cable-shoal",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-s4",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping out from Keep It Dark along the heavy strained warp cable.",
+      "refs": [],
+      "x": -192,
+      "y": 128,
+      "parent": "warp-shed"
+    },
+    {
+      "id": "ex-s4",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Broken cable end opening toward Admiralty Pier and The Warrant.",
+      "refs": [],
+      "x": -124,
+      "y": -162,
+      "parent": "pawl-ledge"
+    },
+    {
+      "id": "d-chain-locker",
+      "type": "door",
+      "name": "Rusted locker hatch",
+      "notes": "Flush iron plate hidden under a splintered capstan bar.",
+      "refs": [],
+      "x": 94,
+      "y": 146,
+      "angle": 35,
+      "w": 4,
+      "h": 1.2,
+      "parent": "haul-road",
+      "hidden": true
+    },
+    {
+      "id": "tr-chain-locker",
+      "type": "treasure",
+      "name": "Anchor-smith’s coffer",
+      "notes": "Gilded shackle links and relic chest.",
+      "refs": [],
+      "x": 128,
+      "y": 170,
+      "parent": "chain-locker"
+    },
+    {
+      "id": "e-fc-carrier",
+      "type": "enemy",
+      "name": "Flood Cut Carrier",
+      "notes": "",
+      "refs": [],
+      "x": -80,
+      "y": 122,
+      "parent": "flood-cut",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-fc-widows",
+      "type": "enemy",
+      "name": "Flood Cut Widows",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": 134,
+      "parent": "flood-cut",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-fc-crab",
+      "type": "enemy",
+      "name": "Flood Cut Crab",
+      "notes": "",
+      "refs": [],
+      "x": -72,
+      "y": 136,
+      "parent": "flood-cut",
+      "enemy": "keelcrab",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-rt-knight",
+      "type": "enemy",
+      "name": "Ratchet Knight",
+      "notes": "",
+      "refs": [],
+      "x": 96,
+      "y": 8,
+      "parent": "ratchet-teeth",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-rt-carrier",
+      "type": "enemy",
+      "name": "Ratchet Carrier",
+      "notes": "",
+      "refs": [],
+      "x": 82,
+      "y": 20,
+      "parent": "ratchet-teeth",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-rt-crab",
+      "type": "enemy",
+      "name": "Ratchet Crab",
+      "notes": "",
+      "refs": [],
+      "x": 102,
+      "y": 26,
+      "parent": "ratchet-teeth",
+      "enemy": "keelcrab",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-anchorite",
+      "type": "boss",
+      "name": "The Anchorite",
+      "notes": "First Duel boss (17_the_anchorite.jpg). Barnacled porcelain-and-iron juggernaut with spiked capstan halo dragging a giant rusted anchor. Circle the dynamically spawned golden bollard to catch and shorten his 4 m chain.",
+      "refs": [
+        {
+          "file": "01_anchor_watch_climax.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -108,
+      "parent": "capstan-court"
+    },
+    {
+      "id": "z-broken-capstan",
+      "type": "zone",
+      "name": "Broken hauling drum",
+      "notes": "12 x 8 x 5 m broken half-capstan with snapped bars from 04_anchor_watch_broken_capstan.png set >= 22 m north-west of centre (zero central bollard built in!).",
+      "refs": [
+        {
+          "file": "01_anchor_watch_climax.jpg"
+        },
+        {
+          "file": "04_anchor_watch_broken_capstan.png"
+        }
+      ],
+      "x": -22,
+      "y": -130,
+      "angle": 90,
+      "w": 5,
+      "h": 12,
+      "parent": "capstan-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 8
+    },
+    {
+      "id": "z-capstan-southrim",
+      "type": "zone",
+      "name": "Low boardwalk curb",
+      "notes": "Strictly <= 0.65 m high so The Anchorite’s 4 m chain sweep stays completely legible.",
+      "refs": [],
+      "x": -12,
+      "y": -73,
+      "angle": 90,
+      "w": 1.2,
+      "h": 22,
+      "parent": "capstan-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

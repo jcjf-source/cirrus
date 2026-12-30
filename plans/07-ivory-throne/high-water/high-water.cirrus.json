@@ -1,0 +1,647 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "high-water",
+  "site": "ivory.tide",
+  "name": "High Water",
+  "notes": "Realm: The Ivory Throne, level 6, The Tide (ivory.tide). No boss. Twist: Glare. Designed by: Antigravity.\nGothic alpine hall: Long parallel red-carpeted jousting lanes separated by low tilt barriers ending at a 5 m Judge’s Box before opening onto the wide Tide lists floor (flat inlaid floor line continuing the barrier direction) below a throne and hanging scales (4 bridges, 3 corridors, 2 stairs).\nJob: Hold the lists court until The Tide ebbs.",
+  "items": [
+    {
+      "id": "tilt-paddock",
+      "type": "room",
+      "name": "Tilt paddock",
+      "notes": "Eastern staging yard where twin crimson carpets split around the start of the low stone jousting barrier.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 194,
+      "y": -12,
+      "angle": 0,
+      "w": 44,
+      "h": 42,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "north-tilt-lane",
+      "type": "room",
+      "name": "North jousting lane",
+      "notes": "Long northern red-carpeted tilt lane bordered by kneeling knights. Guarded by 2 Crown Lancers, 1 Ivory Paviser and 1 Mirror Squire.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        }
+      ],
+      "x": 82,
+      "y": -62,
+      "angle": 0,
+      "w": 76,
+      "h": 40,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "south-tilt-lane",
+      "type": "room",
+      "name": "South jousting lane",
+      "notes": "Mirror southern red-carpeted lane opposite the low stone tilt rail. Guarded by 2 Ivory Pavisers and 2 Oath Surgeons; hides Herald’s box south.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        }
+      ],
+      "x": 82,
+      "y": 56,
+      "angle": 0,
+      "w": 76,
+      "h": 40,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "heralds-box",
+      "type": "room",
+      "name": "Herald’s vault",
+      "notes": "Secret. Recessed scorekeeper’s chamber tucked beneath the southern kneeling-knight stands.",
+      "refs": [
+        {
+          "file": "04_high_water_tilt_rail.png"
+        }
+      ],
+      "x": 82,
+      "y": 122,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "judges-stand",
+      "type": "room",
+      "name": "Judge’s box landing",
+      "notes": "Elevated +4 m stone Judge’s Box where the physical 5 m tilt barriers terminate and look down onto the open lists court.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        },
+        {
+          "file": "04_high_water_tilt_rail.png"
+        }
+      ],
+      "x": -18,
+      "y": 0,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "lists-tide-court",
+      "type": "room",
+      "name": "Jousting lists court",
+      "notes": "Climax Tide court from 06_the_lists.jpg: wide flat chequered floor below hanging golden scales and a high throne; the physical tilt barriers stop short of the fight while a flat flush line carries their direction across the middle. Hold out against 3 Glare Tide surges.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_high_water_tilt_rail.png"
+        }
+      ],
+      "x": -118,
+      "y": 0,
+      "angle": 0,
+      "w": 72,
+      "h": 62,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 38,
+      "level": 0
+    },
+    {
+      "id": "measure-arch-exit",
+      "type": "room",
+      "name": "Lists arch exit",
+      "notes": "High stone archway beyond the scales opening toward The Lists and The King’s Measure.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        }
+      ],
+      "x": -216,
+      "y": -54,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-pad-nlane",
+      "type": "corridor",
+      "name": "North carpet run",
+      "notes": "Crimson-carpeted jousting lane running west.",
+      "refs": [],
+      "a": {
+        "room": "tilt-paddock",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "north-tilt-lane",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-pad-slane",
+      "type": "corridor",
+      "name": "South carpet run",
+      "notes": "Mirror southern jousting lane running west.",
+      "refs": [],
+      "a": {
+        "room": "tilt-paddock",
+        "x": -0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "south-tilt-lane",
+        "x": 0.45,
+        "y": -0.15
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-nlane-slane",
+      "type": "bridge",
+      "name": "Barrier breach walk",
+      "notes": "Open marble cross-lane bridging a gap in the low tilt rail.",
+      "refs": [],
+      "a": {
+        "room": "north-tilt-lane",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "south-tilt-lane",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-slane-herald",
+      "type": "corridor",
+      "name": "Scorekeeper’s slot",
+      "notes": "Hidden doorway beneath the southern kneeling-knight tiers.",
+      "refs": [],
+      "a": {
+        "room": "south-tilt-lane",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "heralds-box",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-nlane-judge",
+      "type": "stairs",
+      "name": "North box steps",
+      "notes": "Stone steps climbing onto the raised Judge’s box.",
+      "refs": [],
+      "a": {
+        "room": "north-tilt-lane",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "b": {
+        "room": "judges-stand",
+        "x": 0.35,
+        "y": -0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-slane-judge",
+      "type": "stairs",
+      "name": "South box steps",
+      "notes": "Mirror steps rising onto Judge’s box landing.",
+      "refs": [],
+      "a": {
+        "room": "south-tilt-lane",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "b": {
+        "room": "judges-stand",
+        "x": 0.35,
+        "y": 0.4
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-nlane-lists",
+      "type": "bridge",
+      "name": "North tilt bridge",
+      "notes": "Direct level bridge carrying the northern red carpet straight into the lists.",
+      "refs": [],
+      "a": {
+        "room": "north-tilt-lane",
+        "x": -0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "lists-tide-court",
+        "x": 0.35,
+        "y": -0.4
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-judge-lists",
+      "type": "stairs",
+      "name": "Judge’s stair",
+      "notes": "Broad marble stairs stepping down from Judge’s box onto the open lists floor.",
+      "refs": [],
+      "a": {
+        "room": "judges-stand",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "lists-tide-court",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-lists-exit",
+      "type": "stairs",
+      "name": "Scales stairhead",
+      "notes": "Ceremonial stone steps rising toward The Lists.",
+      "refs": [],
+      "a": {
+        "room": "lists-tide-court",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "measure-arch-exit",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "st-i6",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the twin red-carpet jousting lanes from The Sword Rack.",
+      "refs": [],
+      "x": 202,
+      "y": -12,
+      "parent": "tilt-paddock"
+    },
+    {
+      "id": "ex-i6",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Heading onward into The Lists.",
+      "refs": [],
+      "x": -224,
+      "y": -58,
+      "parent": "measure-arch-exit"
+    },
+    {
+      "id": "d-herald",
+      "type": "door",
+      "name": "Stand backing door",
+      "notes": "Concealed marble door under the southern stands.",
+      "refs": [],
+      "x": 82,
+      "y": 77.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "south-tilt-lane",
+      "hidden": true
+    },
+    {
+      "id": "tr-herald",
+      "type": "treasure",
+      "name": "Herald’s trophy chest",
+      "notes": "Gilded tilt-pennons and relic coffer.",
+      "refs": [],
+      "x": 82,
+      "y": 126,
+      "parent": "heralds-box"
+    },
+    {
+      "id": "e-nl-lan",
+      "type": "enemy",
+      "name": "North Lancers",
+      "notes": "",
+      "refs": [],
+      "x": 74,
+      "y": -68,
+      "parent": "north-tilt-lane",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-nl-pav",
+      "type": "enemy",
+      "name": "North Paviser",
+      "notes": "",
+      "refs": [],
+      "x": 92,
+      "y": -62,
+      "parent": "north-tilt-lane",
+      "enemy": "ivorypaviser",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-nl-sq",
+      "type": "enemy",
+      "name": "North Squire",
+      "notes": "",
+      "refs": [],
+      "x": 82,
+      "y": -54,
+      "parent": "north-tilt-lane",
+      "enemy": "mirrorsquire",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sl-pav",
+      "type": "enemy",
+      "name": "South Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": 74,
+      "y": 50,
+      "parent": "south-tilt-lane",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-sl-sur",
+      "type": "enemy",
+      "name": "South Surgeons",
+      "notes": "",
+      "refs": [],
+      "x": 92,
+      "y": 62,
+      "parent": "south-tilt-lane",
+      "enemy": "oathsurgeon",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-i6-tide",
+      "type": "trigger",
+      "name": "The Lists Tide",
+      "notes": "Hold the jousting lists floor through 3 surging Glare Tide waves.",
+      "refs": [],
+      "x": -118,
+      "y": 0,
+      "angle": 0,
+      "w": 50,
+      "h": 44,
+      "parent": "lists-tide-court"
+    },
+    {
+      "id": "e-lt-w1-hd",
+      "type": "enemy",
+      "name": "Tide W1 Hounds",
+      "notes": "Fast Tide rush down the carpet.",
+      "refs": [],
+      "x": -132,
+      "y": -8,
+      "parent": "lists-tide-court",
+      "enemy": "hound",
+      "count": 9,
+      "radius": 7,
+      "trigger": "trig-i6-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-lt-w1-lan",
+      "type": "enemy",
+      "name": "Tide W1 Crown Lancer",
+      "notes": "Lists guard.",
+      "refs": [],
+      "x": -104,
+      "y": 10,
+      "parent": "lists-tide-court",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i6-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-lt-w1-sq",
+      "type": "enemy",
+      "name": "Tide W1 Mirror Squire",
+      "notes": "Counter guard.",
+      "refs": [],
+      "x": -118,
+      "y": -14,
+      "parent": "lists-tide-court",
+      "enemy": "mirrorsquire",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i6-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-lt-w2-fl",
+      "type": "enemy",
+      "name": "Tide W2 Fledglings",
+      "notes": "Second swarm.",
+      "refs": [],
+      "x": -104,
+      "y": -10,
+      "parent": "lists-tide-court",
+      "enemy": "fledge",
+      "count": 9,
+      "radius": 7,
+      "trigger": "trig-i6-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-lt-w2-pav",
+      "type": "enemy",
+      "name": "Tide W2 Ivory Paviser",
+      "notes": "Shield guard.",
+      "refs": [],
+      "x": -132,
+      "y": 10,
+      "parent": "lists-tide-court",
+      "enemy": "ivorypaviser",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i6-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-lt-w2-sur",
+      "type": "enemy",
+      "name": "Tide W2 Oath Surgeon",
+      "notes": "Healer guard.",
+      "refs": [],
+      "x": -118,
+      "y": 16,
+      "parent": "lists-tide-court",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i6-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-lt-w3-hd",
+      "type": "enemy",
+      "name": "Tide W3 Hounds",
+      "notes": "Final Tide surge.",
+      "refs": [],
+      "x": -118,
+      "y": 0,
+      "parent": "lists-tide-court",
+      "enemy": "hound",
+      "count": 10,
+      "radius": 8,
+      "trigger": "trig-i6-tide",
+      "wave": 3
+    },
+    {
+      "id": "e-lt-w3-lan",
+      "type": "enemy",
+      "name": "Tide W3 Crown Lancer",
+      "notes": "Final wave lancer.",
+      "refs": [],
+      "x": -102,
+      "y": 0,
+      "parent": "lists-tide-court",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i6-tide",
+      "wave": 3
+    },
+    {
+      "id": "e-lt-w3-pav",
+      "type": "enemy",
+      "name": "Tide W3 Ivory Paviser",
+      "notes": "Final wave paviser.",
+      "refs": [],
+      "x": -134,
+      "y": 0,
+      "parent": "lists-tide-court",
+      "enemy": "ivorypaviser",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i6-tide",
+      "wave": 3
+    },
+    {
+      "id": "z-tilt-line",
+      "type": "zone",
+      "name": "Flush tilt floor line",
+      "notes": "Flat flush floor inlay carrying the jousting barrier’s line across the open lists court.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        }
+      ],
+      "x": -118,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 1.4,
+      "parent": "lists-tide-court",
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "z-lists-scales",
+      "type": "zone",
+      "name": "Throne & hanging scales",
+      "notes": "Elevated judge’s throne and hanging scales on the far north rim.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_high_water_tilt_rail.png"
+        }
+      ],
+      "x": -118,
+      "y": -28,
+      "angle": 90,
+      "w": 4,
+      "h": 14,
+      "parent": "lists-tide-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 12
+    }
+  ]
+}

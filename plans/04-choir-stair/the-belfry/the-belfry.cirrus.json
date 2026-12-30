@@ -1,0 +1,611 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-belfry",
+  "site": "stair.b",
+  "name": "The Belfry",
+  "notes": "Realm: The Choir Stair, level 7, Second duel (stair.b). Boss: The Bell Without a Tongue. Twist: Shrapnel Saints. Designed by: Antigravity.\nClimb: 0 m -> +16 m across 8 rooms and 9 connectors (6 stairs, 2 corridors, 1 bridge — clockwise ascending bell-foundry spiral).\nIdea: A cracked bell with nothing inside it. Start SE at Foundry gate (0 m), climb west into Casting pit (+4 m, hiding Bronze slag niche), spiral north-west to Moulding floor (+8 m) and east into Foundry gallery (+8 m), climb north to Ringing threshold (+12 m), cross an open foundry bridge onto Ringing floor (+12 m) to duel The Bell Without a Tongue, and finish up a summit stair to Clapper bed (+16 m).\nBoss spec (07_clapper_court.jpg): >= 38 m clear circle; empty cracked belfry 4.8 m high strictly >= 20 m north of centre with readable open gap behind it; clapper on trestles at east rim; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "foundry-gate",
+      "type": "room",
+      "name": "Foundry gate",
+      "notes": "Soot-darkened bronze bell-foundry threshold on the east rim. A dull hollow ring drifts down from the belfry overhead.",
+      "refs": [
+        {
+          "file": "02_the_belfry_climb_mood.jpg"
+        }
+      ],
+      "x": 132,
+      "y": 136,
+      "angle": 0,
+      "w": 40,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "casting-pit",
+      "type": "room",
+      "name": "Casting pit",
+      "notes": "Stepped loam-and-stone casting yard with cracked clay bell moulds lining the rim. Canon approach pack: Clapper Imp and Choir Stall under Shrapnel Saints; hides Bronze slag niche south-west.",
+      "refs": [
+        {
+          "file": "03_the_belfry_arena.jpg"
+        }
+      ],
+      "x": 8,
+      "y": 136,
+      "angle": 0,
+      "w": 62,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "bronze-slag-niche",
+      "type": "room",
+      "name": "Bronze slag niche",
+      "notes": "Secret. Recessed casting-core alcove concealed behind broken bronze-bell moulds on the west edge of Casting pit.",
+      "refs": [
+        {
+          "file": "04_the_belfry_empty_belfry.png"
+        }
+      ],
+      "x": -58,
+      "y": 148,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "moulding-floor",
+      "type": "room",
+      "name": "Moulding floor",
+      "notes": "West foundry loft scattered with timber sweep-boards and cracked bronze test-bells. Guarded by an Echo Page, 2 Choirlings and a Clapper Imp.",
+      "refs": [
+        {
+          "file": "03_the_belfry_arena.jpg"
+        },
+        {
+          "file": "04_the_belfry_empty_belfry.png"
+        }
+      ],
+      "x": -108,
+      "y": 36,
+      "angle": 0,
+      "w": 66,
+      "h": 48,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 28,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1667
+        },
+        {
+          "x": 0.5,
+          "y": 0.2917
+        },
+        {
+          "x": 0.2727,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2083
+        },
+        {
+          "x": -0.5,
+          "y": -0.2083
+        }
+      ]
+    },
+    {
+      "id": "foundry-gallery",
+      "type": "room",
+      "name": "Foundry gallery",
+      "notes": "Inner stone catwalk overlooking the cooling pits below, giving an alternate stair climb directly up to the south edge of Ringing floor.",
+      "refs": [
+        {
+          "file": "02_the_belfry_climb_mood.jpg"
+        }
+      ],
+      "x": 22,
+      "y": 32,
+      "angle": 0,
+      "w": 54,
+      "h": 34,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "ringing-threshold",
+      "type": "room",
+      "name": "Ringing threshold",
+      "notes": "High north-western landing beneath heavy oak bell-beams, framing a clear approach across the open foundry span onto Ringing floor.",
+      "refs": [
+        {
+          "file": "02_the_belfry_climb_mood.jpg"
+        },
+        {
+          "file": "04_the_belfry_empty_belfry.png"
+        }
+      ],
+      "x": -66,
+      "y": -78,
+      "angle": 0,
+      "w": 48,
+      "h": 36,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "ringing-floor",
+      "type": "room",
+      "name": "Ringing floor",
+      "notes": "Boss court from 07_clapper_court.jpg: wide flat circular inlaid floor (>= 38 m clear). One colossal cracked empty bell hangs in an open 4.8 m belfry >= 20 m north of centre with an unobstructed line behind it so the player can bait its clapper into stunning it; detached clapper rests on oak trestles at the east rim; south rim <= 0.65 m. Boss: The Bell Without a Tongue.",
+      "refs": [
+        {
+          "file": "01_the_belfry_climax.jpg"
+        },
+        {
+          "file": "04_the_belfry_empty_belfry.png"
+        }
+      ],
+      "x": 54,
+      "y": -84,
+      "angle": 0,
+      "w": 78,
+      "h": 66,
+      "shape": "octagon",
+      "role": "boss",
+      "clear": 38,
+      "level": 12
+    },
+    {
+      "id": "clapper-bed",
+      "type": "room",
+      "name": "Clapper bed",
+      "notes": "Summit hoist terrace north-east of the belfry where replacement iron clappers sit chained against violet clouds, opening onward to Final Refrain and The Warrant.",
+      "refs": [
+        {
+          "file": "01_the_belfry_climax.jpg"
+        }
+      ],
+      "x": 148,
+      "y": -148,
+      "angle": 0,
+      "w": 40,
+      "h": 32,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 16
+    },
+    {
+      "id": "p-gate-pit",
+      "type": "stairs",
+      "name": "Foundry entry flight",
+      "notes": "24 weathered basalt steps climbing west into Casting pit.",
+      "refs": [],
+      "a": {
+        "room": "foundry-gate",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "casting-pit",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-pit-niche",
+      "type": "corridor",
+      "name": "Mould-break passage",
+      "notes": "Short vaulted opening hidden behind cracked clay bell moulds.",
+      "refs": [],
+      "a": {
+        "room": "casting-pit",
+        "x": -0.42,
+        "y": 0.15
+      },
+      "b": {
+        "room": "bronze-slag-niche",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-pit-mould",
+      "type": "stairs",
+      "name": "Loam-yard ascent",
+      "notes": "Wide spiral stair climbing NW to Moulding floor.",
+      "refs": [],
+      "a": {
+        "room": "casting-pit",
+        "x": -0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "moulding-floor",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-gate-gallery",
+      "type": "stairs",
+      "name": "East foundry shortcut",
+      "notes": "Long soaring +8 m stair climbing straight up the inner foundry wall.",
+      "refs": [],
+      "a": {
+        "room": "foundry-gate",
+        "x": -0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "foundry-gallery",
+        "x": 0.35,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 8
+    },
+    {
+      "id": "p-mould-gallery",
+      "type": "corridor",
+      "name": "Sweep-board arcade",
+      "notes": "Covered stone gallery linking Moulding floor east to Foundry gallery.",
+      "refs": [],
+      "a": {
+        "room": "moulding-floor",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "foundry-gallery",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-mould-threshold",
+      "type": "stairs",
+      "name": "Bell-beam stair",
+      "notes": "Steep 24-step climb up to the northern ringing beams.",
+      "refs": [],
+      "a": {
+        "room": "moulding-floor",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "ringing-threshold",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-gallery-ringing",
+      "type": "stairs",
+      "name": "South belfry ascent",
+      "notes": "Direct flanking stair ascending into the southern edge of Ringing floor.",
+      "refs": [],
+      "a": {
+        "room": "foundry-gallery",
+        "x": 0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "ringing-floor",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-threshold-ringing",
+      "type": "bridge",
+      "name": "Open belfry span",
+      "notes": "Dramatic timber-and-stone bridge stepping onto the cracked-bell boss court.",
+      "refs": [],
+      "a": {
+        "room": "ringing-threshold",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "ringing-floor",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 13,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-ringing-bed",
+      "type": "stairs",
+      "name": "Clapper-hoist climb",
+      "notes": "Victory staircase climbing up to the summit hoist terrace.",
+      "refs": [],
+      "a": {
+        "room": "ringing-floor",
+        "x": 0.42,
+        "y": -0.4
+      },
+      "b": {
+        "room": "clapper-bed",
+        "x": -0.42,
+        "y": 0.38
+      },
+      "width": 11,
+      "way": "main",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "st-7",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the eastern bell foundry from The Pendulum.",
+      "refs": [],
+      "x": 140,
+      "y": 136,
+      "parent": "foundry-gate"
+    },
+    {
+      "id": "ex-7",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "High belfry archway leading to Final Refrain and The Warrant.",
+      "refs": [],
+      "x": 156,
+      "y": -154,
+      "parent": "clapper-bed"
+    },
+    {
+      "id": "d-slag",
+      "type": "door",
+      "name": "Cracked mould wall",
+      "notes": "Hollow clay bell-mould casing concealing Bronze slag niche.",
+      "refs": [],
+      "x": -22.5,
+      "y": 142,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "casting-pit",
+      "hidden": true
+    },
+    {
+      "id": "tr-slag",
+      "type": "treasure",
+      "name": "Founder’s reliquary",
+      "notes": "Gilded bronze casting tools and bounty chest.",
+      "refs": [],
+      "x": -62,
+      "y": 148,
+      "parent": "bronze-slag-niche"
+    },
+    {
+      "id": "e-pit-imp",
+      "type": "enemy",
+      "name": "Casting Clapper Imp",
+      "notes": "Canon Belfry approach disruptor.",
+      "refs": [],
+      "x": 16,
+      "y": 130,
+      "parent": "casting-pit",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-pit-stall",
+      "type": "enemy",
+      "name": "Casting Choir Stall",
+      "notes": "Canon Belfry approach cover.",
+      "refs": [],
+      "x": -2,
+      "y": 140,
+      "parent": "casting-pit",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-mld-page",
+      "type": "enemy",
+      "name": "Moulding Echo Page",
+      "notes": "",
+      "refs": [],
+      "x": -118,
+      "y": 28,
+      "parent": "moulding-floor",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-mld-choir",
+      "type": "enemy",
+      "name": "Moulding Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -104,
+      "y": 34,
+      "parent": "moulding-floor",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-mld-imp",
+      "type": "enemy",
+      "name": "Moulding Imp",
+      "notes": "",
+      "refs": [],
+      "x": -98,
+      "y": 46,
+      "parent": "moulding-floor",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "b-bell",
+      "type": "boss",
+      "name": "The Bell Without a Tongue",
+      "notes": "Second Duel boss (14_the_bell_without_a_tongue.jpg). Stand behind the bell so its own swinging clapper strikes and stuns it.",
+      "refs": [
+        {
+          "file": "01_the_belfry_climax.jpg"
+        }
+      ],
+      "x": 54,
+      "y": -90,
+      "parent": "ringing-floor"
+    },
+    {
+      "id": "z-empty-belfry",
+      "type": "zone",
+      "name": "Empty cracked belfry",
+      "notes": "4.8 m high open belfry holding the hollow cracked bell strictly >= 22 m north of centre, leaving a clean readable gap behind the bell.",
+      "refs": [
+        {
+          "file": "01_the_belfry_climax.jpg"
+        },
+        {
+          "file": "04_the_belfry_empty_belfry.png"
+        }
+      ],
+      "x": 54,
+      "y": -112,
+      "angle": 90,
+      "w": 4.5,
+      "h": 10,
+      "parent": "ringing-floor",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4.8
+    },
+    {
+      "id": "z-clapper-trestles",
+      "type": "zone",
+      "name": "Clapper on trestles",
+      "notes": "Detached iron bell-clapper laid on oak trestles at the far east rim (>= 28 m from centre).",
+      "refs": [
+        {
+          "file": "01_the_belfry_climax.jpg"
+        },
+        {
+          "file": "04_the_belfry_empty_belfry.png"
+        }
+      ],
+      "x": 86,
+      "y": -84,
+      "angle": 0,
+      "w": 3.6,
+      "h": 8,
+      "parent": "ringing-floor",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.8
+    },
+    {
+      "id": "z-belfry-ring",
+      "type": "zone",
+      "name": "Ringing inlay",
+      "notes": "Thin brass floor inlay framing the round duel court.",
+      "refs": [
+        {
+          "file": "01_the_belfry_climax.jpg"
+        }
+      ],
+      "x": 54,
+      "y": -84,
+      "angle": 0,
+      "w": 36,
+      "h": 36,
+      "parent": "ringing-floor",
+      "solid": false,
+      "kind": "guide",
+      "shape": "round",
+      "height": 0.1
+    },
+    {
+      "id": "z-belfry-southrim",
+      "type": "zone",
+      "name": "Low south parapet",
+      "notes": "Strictly <= 0.65 m high for unobstructed duel sightlines.",
+      "refs": [],
+      "x": 54,
+      "y": -52,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "ringing-floor",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.6
+    }
+  ]
+}

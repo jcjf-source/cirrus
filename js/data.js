@@ -402,6 +402,32 @@ export const PALETTES = {
     mote: [0xffe08a, 0x9af6ff],
   },
 };
+// The halls of the lamps that are built from a plan: the same night, clearer and colder, built by js/lamp_halls.js
+PALETTES.hall = {
+  ...PALETTES.cloister,
+  style: 'hall',
+  sky: [0x0a1220, 0x465163, 0x1c2738],
+  fog: 0x333c4a,
+  sea: 0x333b48,
+  mist: 70,
+  clear: true, // hardly a shadow of a cloud on the floor
+  cloud: [0x989fa9, 0x565d69, 0x222a36],
+  hemi: [0xa3a5b4, 0x7d6650],
+  light: { dir: [-11, 20, 19], sun: 1.45, sky: 1.8 },
+  grade: { ao: 1.15, low: [0.95, 0.98, 1.04], high: [1.01, 1.01, 0.96], sat: 0.9, expo: 0.9, glow: 0.42, lift: 1.12, clear: 0.5 },
+};
+// The Tithe Door: deep night. The stone is nearly dark but for the moon along its edges, and a candle lights no more than what stands beside it
+PALETTES.tithe = {
+  ...PALETTES.hall,
+  sky: [0x060b16, 0x2c3648, 0x121a28],
+  fog: 0x1f2735,
+  sea: 0x1d2432,
+  cloud: [0x7a8594, 0x414a59, 0x192130],
+  sun: 0xe6e4e2, // the moon
+  hemi: [0x9298b2, 0x4d4845],
+  light: { dir: [-11, 20, 19], sun: 1.35, sky: 1.05 },
+  candles: [0.72, 0.5],
+};
 export const ISLES = {
   a: ['Halcyon', 'Gentle', 'Blessed', 'Evermorning', 'Golden', 'Merciful', 'Shining', 'Weeping'],
   b: ['Terrace', 'Orchard', 'Cloister', 'Reach', 'Steps', 'Garden', 'Causeway', 'Rest'],

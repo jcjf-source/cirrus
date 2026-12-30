@@ -30,6 +30,7 @@ const SOCKETS = {
   lamps: () => import('./mesh/sockets_lamps.js'),
   stair: () => import('./mesh/sockets_stair.js'),
 };
+export const NIGHT_RECORDS = {}; // where the flames are on the models of the planned halls
 const asked = {}, here = {}, mats = {}, stages = {};
 // A borrowed palette never opts a voyage into the architecture of another realm.
 // Leave a failed bundle entirely on the original scenery until the next load.
@@ -54,6 +55,8 @@ export const fetchProps = (realm) =>
         },
       ));
 const take = (realm, set) => { for (const [name, parts] of Object.entries(set)) here[name] ??= { realm, parts, geo: {} }; };
+// What a stage built from a plan needs (js/plan_stages.js): its models, cut from the painting of the lamps
+export const fetchHalls = (slug) => (asked['halls/' + slug] ??= Promise.all([import(`./mesh/halls/${slug}.js`), import(`./mesh/halls/${slug}-sockets.js`)]).then(([m, s]) => { take('lamps', m.default); NIGHT_RECORDS.halls = { ...NIGHT_RECORDS.halls, ...s.default }; return true; }, (e) => { delete asked['halls/' + slug]; console.warn(e); return false; }));
 export const propHere = (name) => !!here[name];
 export const propParts = (name) => Object.keys(here[name].parts);
 

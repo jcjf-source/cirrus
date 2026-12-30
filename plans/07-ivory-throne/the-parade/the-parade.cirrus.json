@@ -1,0 +1,651 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-parade",
+  "site": "ivory.west",
+  "name": "The Parade",
+  "notes": "Realm: The Ivory Throne, level 2, Vanquish (ivory.west). No boss. Twist: Thick Gilding (+35% enemy HP). Designed by: Antigravity.\nGothic alpine hall: Marching BACK south-west past the lowered visors of stepped kneeling-knight stands and spear lockers along an outer cloud-open Gothic arcade (4 bridges, 3 corridors, 3 stairs).\nJob: Survive two waves across the huge chequered Parade court.",
+  "items": [
+    {
+      "id": "west-turn-arch",
+      "type": "room",
+      "name": "North-west muster arch",
+      "notes": "Cold misty portal leaving the empty throne; every kneeling knight ahead now faces you with visor lowered.",
+      "refs": [
+        {
+          "file": "02_the_parade_mood.jpg"
+        }
+      ],
+      "x": 156,
+      "y": -152,
+      "angle": 0,
+      "w": 44,
+      "h": 36,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "visor-row",
+      "type": "room",
+      "name": "Lowered-visor gallery",
+      "notes": "Long chequered marble nave lined with 12 x 6 x 6 m stepped Muster Stands and spear lockers. Holds the Parade pack (2 Pavisers, 1 Lancer, 1 Oath Surgeon); hides Locker crypt north.",
+      "refs": [
+        {
+          "file": "03_the_parade_arena.jpg"
+        },
+        {
+          "file": "04_the_parade_muster_stand.png"
+        }
+      ],
+      "x": 44,
+      "y": -148,
+      "angle": 0,
+      "w": 70,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "locker-crypt",
+      "type": "room",
+      "name": "Spear-locker vault",
+      "notes": "Secret. Recessed armoury alcove concealed behind a missing spear-locker bay north of Lowered-visor gallery.",
+      "refs": [
+        {
+          "file": "04_the_parade_muster_stand.png"
+        }
+      ],
+      "x": 44,
+      "y": -212,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "cloud-gap-walk",
+      "type": "room",
+      "name": "Open-cloud colonnade",
+      "notes": "Outer western arcade open directly to swirling alpine cloud with one gap in the opposite row of kneeling knights. Guarded by 2 Mirror Squires and 2 Crown Lancers.",
+      "refs": [
+        {
+          "file": "02_the_parade_mood.jpg"
+        }
+      ],
+      "x": -84,
+      "y": -84,
+      "angle": 0,
+      "w": 64,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0455
+        },
+        {
+          "x": 0.3125,
+          "y": 0.5
+        },
+        {
+          "x": -0.4375,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.0455
+        }
+      ]
+    },
+    {
+      "id": "flag-landing",
+      "type": "room",
+      "name": "Pennant landing",
+      "notes": "Inner chequered landing slung with hanging fire-bowls linking both sides of the inspection hall.",
+      "refs": [
+        {
+          "file": "02_the_parade_mood.jpg"
+        }
+      ],
+      "x": 42,
+      "y": -18,
+      "angle": 0,
+      "w": 52,
+      "h": 38,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "review-aisle",
+      "type": "room",
+      "name": "Review aisle",
+      "notes": "Cold high-windowed approach turning east onto the vast Parade chequered square.",
+      "refs": [
+        {
+          "file": "02_the_parade_mood.jpg"
+        }
+      ],
+      "x": -112,
+      "y": 46,
+      "angle": 0,
+      "w": 56,
+      "h": 42,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "parade-square",
+      "type": "room",
+      "name": "Grand Parade square",
+      "notes": "Climax court from 02_the_parade.jpg: huge black-and-pearl chequered floor crossed by the 6 m torn crimson carpet, flanked by blocks of kneeling knights and 12 x 6 x 6 m stepped Muster Stands + spear lockers in front of a Gothic chapel door. Survive two Thick Gilding waves.",
+      "refs": [
+        {
+          "file": "01_the_parade.jpg"
+        },
+        {
+          "file": "04_the_parade_muster_stand.png"
+        }
+      ],
+      "x": 8,
+      "y": 108,
+      "angle": 0,
+      "w": 72,
+      "h": 60,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 38,
+      "level": 0
+    },
+    {
+      "id": "chapel-porch-exit",
+      "type": "room",
+      "name": "Quiet chapel porch",
+      "notes": "Raised marble threshold outside the tall Gothic doors of Keep It Dark.",
+      "refs": [
+        {
+          "file": "01_the_parade.jpg"
+        }
+      ],
+      "x": 124,
+      "y": 168,
+      "angle": 0,
+      "w": 46,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-arch-visor",
+      "type": "corridor",
+      "name": "Inspection hall",
+      "notes": "Chequered marble aisle lined with silent visored knights.",
+      "refs": [],
+      "a": {
+        "room": "west-turn-arch",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "visor-row",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-visor-crypt",
+      "type": "corridor",
+      "name": "Empty locker bay",
+      "notes": "Hidden doorway inside the empty spear-locker recess.",
+      "refs": [],
+      "a": {
+        "room": "visor-row",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "locker-crypt",
+        "x": 0,
+        "y": 0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-visor-cloud",
+      "type": "stairs",
+      "name": "Cloud-wall stairs",
+      "notes": "Broad marble stairs descending to the cloud-open outer colonnade.",
+      "refs": [],
+      "a": {
+        "room": "visor-row",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "cloud-gap-walk",
+        "x": 0.4,
+        "y": -0.35
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-visor-flag",
+      "type": "stairs",
+      "name": "Pennant steps",
+      "notes": "Direct marble descent into Pennant landing.",
+      "refs": [],
+      "a": {
+        "room": "visor-row",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "flag-landing",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-cloud-flag",
+      "type": "bridge",
+      "name": "Mist-arch bridge",
+      "notes": "Open Gothic bridge spanning a misty mountain chasm.",
+      "refs": [],
+      "a": {
+        "room": "cloud-gap-walk",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "flag-landing",
+        "x": -0.42,
+        "y": -0.2
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-cloud-review",
+      "type": "bridge",
+      "name": "Outer cloud bridge",
+      "notes": "Exposed alpine stone bridge along the cloud edge.",
+      "refs": [],
+      "a": {
+        "room": "cloud-gap-walk",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "b": {
+        "room": "review-aisle",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-review-parade",
+      "type": "corridor",
+      "name": "Carpet parade walk",
+      "notes": "Wide chequered entrance opening onto Grand Parade square.",
+      "refs": [],
+      "a": {
+        "room": "review-aisle",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "parade-square",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-flag-parade",
+      "type": "bridge",
+      "name": "Fire-bowl span",
+      "notes": "Direct bridge stepping beneath hanging fire bowls onto the square.",
+      "refs": [],
+      "a": {
+        "room": "flag-landing",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "parade-square",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-parade-exit",
+      "type": "stairs",
+      "name": "Chapel approach steps",
+      "notes": "Ceremonial steps climbing up to the quiet chapel door.",
+      "refs": [],
+      "a": {
+        "room": "parade-square",
+        "x": 0.42,
+        "y": 0.32
+      },
+      "b": {
+        "room": "chapel-porch-exit",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "st-i2",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Marching back along the western wing past lowered visors.",
+      "refs": [],
+      "x": 164,
+      "y": -152,
+      "parent": "west-turn-arch"
+    },
+    {
+      "id": "ex-i2",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opening into the quiet room of Keep It Dark.",
+      "refs": [],
+      "x": 132,
+      "y": 172,
+      "parent": "chapel-porch-exit"
+    },
+    {
+      "id": "d-locker-crypt",
+      "type": "door",
+      "name": "Spear-rack shutter",
+      "notes": "Concealed dark oak panel behind stacked spears.",
+      "refs": [],
+      "x": 44,
+      "y": -169.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "visor-row",
+      "hidden": true
+    },
+    {
+      "id": "tr-locker-crypt",
+      "type": "treasure",
+      "name": "Parade-master’s chest",
+      "notes": "Gilded lance tips and relic chest.",
+      "refs": [],
+      "x": 44,
+      "y": -216,
+      "parent": "locker-crypt"
+    },
+    {
+      "id": "e-vr-pav",
+      "type": "enemy",
+      "name": "Visor Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": 34,
+      "y": -154,
+      "parent": "visor-row",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-vr-lan",
+      "type": "enemy",
+      "name": "Visor Lancer",
+      "notes": "",
+      "refs": [],
+      "x": 54,
+      "y": -152,
+      "parent": "visor-row",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-vr-sur",
+      "type": "enemy",
+      "name": "Visor Surgeon",
+      "notes": "",
+      "refs": [],
+      "x": 44,
+      "y": -138,
+      "parent": "visor-row",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-cg-sq",
+      "type": "enemy",
+      "name": "Cloud Mirror Squires",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": -90,
+      "parent": "cloud-gap-walk",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-cg-lan",
+      "type": "enemy",
+      "name": "Cloud Lancers",
+      "notes": "",
+      "refs": [],
+      "x": -74,
+      "y": -78,
+      "parent": "cloud-gap-walk",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-i2-vanq",
+      "type": "trigger",
+      "name": "Grand Parade Inspection",
+      "notes": "Survive two Thick Gilding waves on the chequered parade floor.",
+      "refs": [],
+      "x": 8,
+      "y": 108,
+      "angle": 0,
+      "w": 50,
+      "h": 42,
+      "parent": "parade-square"
+    },
+    {
+      "id": "e-ps-w1-pav",
+      "type": "enemy",
+      "name": "W1 Ivory Pavisers",
+      "notes": "Locked shield wall.",
+      "refs": [],
+      "x": -8,
+      "y": 102,
+      "parent": "parade-square",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i2-vanq",
+      "wave": 1
+    },
+    {
+      "id": "e-ps-w1-lan",
+      "type": "enemy",
+      "name": "W1 Crown Lancer",
+      "notes": "Shoulder-rested thrust.",
+      "refs": [],
+      "x": 18,
+      "y": 100,
+      "parent": "parade-square",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i2-vanq",
+      "wave": 1
+    },
+    {
+      "id": "e-ps-w1-sur",
+      "type": "enemy",
+      "name": "W1 Oath Surgeon",
+      "notes": "Rivets shields shut.",
+      "refs": [],
+      "x": 8,
+      "y": 120,
+      "parent": "parade-square",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i2-vanq",
+      "wave": 1
+    },
+    {
+      "id": "e-ps-w2-pav",
+      "type": "enemy",
+      "name": "W2 Ivory Pavisers",
+      "notes": "Second shield formation.",
+      "refs": [],
+      "x": -8,
+      "y": 118,
+      "parent": "parade-square",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i2-vanq",
+      "wave": 2
+    },
+    {
+      "id": "e-ps-w2-sq",
+      "type": "enemy",
+      "name": "W2 Mirror Squires",
+      "notes": "Reflective bucklers.",
+      "refs": [],
+      "x": 22,
+      "y": 116,
+      "parent": "parade-square",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i2-vanq",
+      "wave": 2
+    },
+    {
+      "id": "e-ps-w2-lan",
+      "type": "enemy",
+      "name": "W2 Crown Lancers",
+      "notes": "Final inspection thrust.",
+      "refs": [],
+      "x": 8,
+      "y": 94,
+      "parent": "parade-square",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i2-vanq",
+      "wave": 2
+    },
+    {
+      "id": "z-muster-stand-n",
+      "type": "zone",
+      "name": "North stepped stands",
+      "notes": "12 x 6 x 6 m stepped kneeling-knight stands & spear lockers from 04_the_parade_muster_stand.png.",
+      "refs": [
+        {
+          "file": "01_the_parade.jpg"
+        },
+        {
+          "file": "04_the_parade_muster_stand.png"
+        }
+      ],
+      "x": 8,
+      "y": 82,
+      "angle": 90,
+      "w": 6,
+      "h": 20,
+      "parent": "parade-square",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 6
+    },
+    {
+      "id": "z-muster-stand-s",
+      "type": "zone",
+      "name": "South stepped stands",
+      "notes": "Mirror south stepped muster stands outside the 38 m clear chequered square.",
+      "refs": [
+        {
+          "file": "01_the_parade.jpg"
+        },
+        {
+          "file": "04_the_parade_muster_stand.png"
+        }
+      ],
+      "x": 8,
+      "y": 134,
+      "angle": 90,
+      "w": 6,
+      "h": 20,
+      "parent": "parade-square",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 6
+    }
+  ]
+}

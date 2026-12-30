@@ -1,0 +1,665 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "behind-the-veil",
+  "name": "Behind the Veil",
+  "notes": "Realm: The Thousand Lamps, level 12, Secret (lamps.secret). Boss: The Uncounted Soul. Twist: Glare + Long Candles. Designed by: Antigravity.\nIdea: a tight, hushed 7-room archive Z-bend behind the shadow cloth opening suddenly into the monumental 62 m three-storey library rotunda of everyone nobody counted. Enter south-east, slip west through Unnamed lamps, split across upper Reading aisles (hiding Hoisting loft) and sunken Crane yard, and step into Uncounted rotunda beneath its open starry dome before emerging into The quiet rooms.\nThe boss room is the painting: concept-art/realms/03_thousand_lamps/stages/11_uncounted_soul_court.jpg (boss: concept-art/bosses/roster/03_thousand_lamps/12_the_uncounted_soul.jpg).\nEnemy arc (strictly Realm 3 + shared, Glare + Long Candles): canon lamps.secret waxworks pack + Thief in Unnamed lamps, Candlemother + Knight + Votaries in Crane yard, then Secret Boss The Uncounted Soul.",
+  "items": [
+    {
+      "id": "uncounted-door",
+      "type": "room",
+      "name": "Uncounted door",
+      "notes": "Hushed sealed archive doorway hidden behind the cloth of The Shadow Play. Dusty shelves of blank, unnumbered bronze lanterns line the curved stonework.",
+      "refs": [],
+      "x": 140,
+      "y": 128,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "unnamed-lamps",
+      "type": "room",
+      "name": "Unnamed lamps",
+      "notes": "Store of unnamed lamps — rows of unlit lanterns shelved to the vaults around a broad dark flagstone court. Introduces Glare (+25% damage) + Long Candles (+2% life/sec) with the canon lamps.secret waxworks pack (Porter, Wax Knight, Wick Runner) plus a Lamp Thief.",
+      "refs": [
+        {
+          "file": "03_unnamed_lamps_arena.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": 43,
+      "y": 127,
+      "angle": 0,
+      "w": 82,
+      "h": 58,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 38,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.3293,
+          "y": -0.5
+        },
+        {
+          "x": 0.3293,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2586
+        },
+        {
+          "x": 0.5,
+          "y": 0.2586
+        },
+        {
+          "x": 0.3293,
+          "y": 0.5
+        },
+        {
+          "x": -0.3293,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2586
+        },
+        {
+          "x": -0.5,
+          "y": -0.2586
+        }
+      ]
+    },
+    {
+      "id": "reading-aisles",
+      "type": "room",
+      "name": "Reading aisles",
+      "notes": "No enemies. Tall hushed library stacks filled with dusty wax-dripped tithe rolls of everyone nobody counted. A sliding shelf-bay on the east edge conceals the secret Hoisting loft.",
+      "refs": [
+        {
+          "file": "02_reading_aisles_and_crane_yard.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": 10,
+      "y": 14,
+      "angle": 0,
+      "w": 56,
+      "h": 44,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 3,
+      "points": [
+        {
+          "x": -0.3571,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.4091
+        },
+        {
+          "x": 0.5,
+          "y": 0.3636
+        },
+        {
+          "x": -0.2857,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "hoisting-loft",
+      "type": "room",
+      "name": "Hoisting loft",
+      "notes": "Secret. Circular winch loft tucked behind the sliding tithe-roll shelves of Reading aisles, housing a shuttered bronze lantern and antique cloth screen (canon props) beside a secret coffer.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": 84,
+      "y": 14,
+      "angle": 0,
+      "w": 24,
+      "h": 24,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 3
+    },
+    {
+      "id": "crane-yard",
+      "type": "room",
+      "name": "Crane yard",
+      "notes": "Sunken open-roofed courtyard beneath the timber archive cranes visible in the upper bays of 11_uncounted_soul_court.jpg. Guarded by a Candlemother, Wax Knight and two Gilded Votaries hitting hard and regenerating under Glare + Long Candles; holds a chest beside the crane base.",
+      "refs": [
+        {
+          "file": "02_reading_aisles_and_crane_yard.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": -74,
+      "y": 84,
+      "angle": 0,
+      "w": 36,
+      "h": 36,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 24,
+      "level": -2
+    },
+    {
+      "id": "uncounted-rotunda",
+      "type": "room",
+      "name": "Uncounted rotunda",
+      "notes": "The painting (concept-art/realms/03_thousand_lamps/stages/11_uncounted_soul_court.jpg) and Secret Boss arena: THE UNCOUNTED SOUL (lamps.secret, Twist: Glare + Long Candles). A breathtaking three-storey circular archive rotunda open to the starry sky, every bay crammed with wax-draped shelves and wooden cranes. Fight: \"Only its shadow can be struck. Stand in the lamplight to strike at its shadow, then leave before the lamp goes dark.\" OPEN CHOICE (noted in 03-thousand-lamps.md): the ornate Bronze Library Lantern on circular steps is placed cleanly on the north-east rim (>= 20.5 m from centre) to guarantee a flat 38 m+ unobstructed fighting ring — or pull it to dead centre if you prefer the fight to orbit the lantern like the painting.",
+      "refs": [
+        {
+          "file": "01_uncounted_soul_rotunda_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": -92,
+      "y": -64,
+      "angle": 0,
+      "w": 62,
+      "h": 62,
+      "shape": "round",
+      "role": "boss",
+      "clear": 38,
+      "level": 3
+    },
+    {
+      "id": "quiet-rooms",
+      "type": "room",
+      "name": "The quiet rooms",
+      "notes": "Calm starlit terrace beyond the rotunda — echoing \"When the realm is won: A thousand small, dark, peaceful rooms.\" Awards the Eclipse fragment face.",
+      "refs": [],
+      "x": -132,
+      "y": -158,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 3
+    },
+    {
+      "id": "door-to-lamps",
+      "type": "corridor",
+      "name": "The archive passage",
+      "notes": "Short narrow vaulted archive corridor slipping west behind the cloth.",
+      "refs": [],
+      "a": {
+        "room": "uncounted-door",
+        "x": -0.4286,
+        "y": 0
+      },
+      "b": {
+        "room": "unnamed-lamps",
+        "x": 0.4268,
+        "y": 0.0172
+      },
+      "width": 9,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "lamps-to-aisles",
+      "type": "stairs",
+      "name": "The ledger stair",
+      "notes": "Broad stone stairs climbing north into the quiet three-storey reading stacks.",
+      "refs": [],
+      "a": {
+        "room": "unnamed-lamps",
+        "x": -0.1098,
+        "y": -0.431
+      },
+      "b": {
+        "room": "reading-aisles",
+        "x": 0.1429,
+        "y": 0.3636
+      },
+      "width": 9,
+      "way": "main",
+      "level": 0,
+      "end": 3
+    },
+    {
+      "id": "aisles-to-loft",
+      "type": "corridor",
+      "name": "Behind the shelves",
+      "notes": "Hidden behind a sliding shelf of unnumbered tithe rolls on the east wall.",
+      "refs": [],
+      "a": {
+        "room": "reading-aisles",
+        "x": 0.4286,
+        "y": 0
+      },
+      "b": {
+        "room": "hoisting-loft",
+        "x": -0.4167,
+        "y": 0
+      },
+      "width": 4,
+      "way": "secret",
+      "level": 3,
+      "end": 3
+    },
+    {
+      "id": "lamps-to-crane",
+      "type": "stairs",
+      "name": "The service drop",
+      "notes": "Descends into the sunken open-roofed crane courtyard.",
+      "refs": [],
+      "a": {
+        "room": "unnamed-lamps",
+        "x": -0.4268,
+        "y": -0.1552
+      },
+      "b": {
+        "room": "crane-yard",
+        "x": 0.3889,
+        "y": 0.2222
+      },
+      "width": 8,
+      "way": "side",
+      "level": 0,
+      "end": -2
+    },
+    {
+      "id": "aisles-to-rotunda",
+      "type": "bridge",
+      "name": "The rotunda arch",
+      "notes": "High level arched library bridge spanning straight into the monumental circular rotunda.",
+      "refs": [],
+      "a": {
+        "room": "reading-aisles",
+        "x": -0.3929,
+        "y": -0.3182
+      },
+      "b": {
+        "room": "uncounted-rotunda",
+        "x": 0.3548,
+        "y": 0.2581
+      },
+      "width": 11,
+      "way": "main",
+      "level": 3,
+      "end": 3
+    },
+    {
+      "id": "crane-to-rotunda",
+      "type": "stairs",
+      "name": "The hoist ascent",
+      "notes": "Long dramatic ascent rising straight up out of the sunken crane yard into the rotunda floor.",
+      "refs": [],
+      "a": {
+        "room": "crane-yard",
+        "x": -0.1111,
+        "y": -0.4444
+      },
+      "b": {
+        "room": "uncounted-rotunda",
+        "x": 0.0645,
+        "y": 0.4516
+      },
+      "width": 9,
+      "way": "side",
+      "level": -2,
+      "end": 3
+    },
+    {
+      "id": "rotunda-to-exit",
+      "type": "bridge",
+      "name": "The quiet stair",
+      "notes": "Climbs quietly out of the broken dome into the starlit peace beyond the veil.",
+      "refs": [],
+      "a": {
+        "room": "uncounted-rotunda",
+        "x": -0.2258,
+        "y": -0.4194
+      },
+      "b": {
+        "room": "quiet-rooms",
+        "x": 0.2143,
+        "y": 0.4286
+      },
+      "width": 10,
+      "way": "main",
+      "level": 3,
+      "end": 3
+    },
+    {
+      "id": "aisles-east-wall",
+      "type": "wall",
+      "name": "Sliding tithe shelves",
+      "notes": "Tall rolling library shelving packed with unnumbered tithe rolls along the vertical east flat.",
+      "refs": [],
+      "a": {
+        "room": "reading-aisles",
+        "x": 0.4732,
+        "y": -0.2727
+      },
+      "b": {
+        "room": "reading-aisles",
+        "x": 0.4732,
+        "y": 0.2273
+      },
+      "width": 0.8,
+      "height": 6
+    },
+    {
+      "id": "loft-secret-door",
+      "type": "door",
+      "name": "Hidden shelf bay",
+      "notes": "Slide open the unnumbered shelf bay to enter Hoisting loft.",
+      "refs": [],
+      "x": 36.5,
+      "y": 14,
+      "parent": "reading-aisles",
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "hidden": true
+    },
+    {
+      "id": "shuttered-lantern-prop",
+      "type": "zone",
+      "name": "Shuttered lantern & screen",
+      "notes": "Canon props: shuttered bronze archive lantern paired with a pale cloth screen inside Hoisting loft.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": 90,
+      "y": 14,
+      "parent": "hoisting-loft",
+      "angle": 0,
+      "w": 2.4,
+      "h": 3.6,
+      "solid": true,
+      "kind": "objective",
+      "shape": "rect",
+      "height": 2.4
+    },
+    {
+      "id": "crane-base-prop",
+      "type": "zone",
+      "name": "Timber archive crane",
+      "notes": "Heavy wooden hoisting crane rising out of the sunken courtyard.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": -88,
+      "y": 84,
+      "parent": "crane-yard",
+      "angle": 0,
+      "w": 3.2,
+      "h": 3.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 7.5
+    },
+    {
+      "id": "rotunda-lantern-steps",
+      "type": "zone",
+      "name": "Lantern steps",
+      "notes": "Walkable circular stone steps beneath the grand Bronze Library Lantern.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        },
+        {
+          "file": "01_uncounted_soul_rotunda_climax.jpg"
+        }
+      ],
+      "x": -75,
+      "y": -80,
+      "parent": "uncounted-rotunda",
+      "angle": 0,
+      "w": 9,
+      "h": 9,
+      "solid": false,
+      "kind": "guide",
+      "shape": "round",
+      "height": 0.1
+    },
+    {
+      "id": "rotunda-bronze-lantern",
+      "type": "zone",
+      "name": "Grand Bronze Lantern",
+      "notes": "The glowing Bronze Library Lantern from 11_uncounted_soul_court.jpg. Positioned on the NE rim (>= 20.5 m from centre) for a wide 38 m+ fighting circle; see note on optionally centring it like the painting.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        },
+        {
+          "file": "01_uncounted_soul_rotunda_climax.jpg"
+        }
+      ],
+      "x": -75,
+      "y": -80,
+      "parent": "uncounted-rotunda",
+      "angle": 0,
+      "w": 4.2,
+      "h": 4.2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 5.2
+    },
+    {
+      "id": "rotunda-south-rim",
+      "type": "zone",
+      "name": "Low south archive curb",
+      "notes": "Low wax-crusted library rim curb kept <= 0.65 m on the south camera edge.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        },
+        {
+          "file": "01_uncounted_soul_rotunda_climax.jpg"
+        }
+      ],
+      "x": -92,
+      "y": -34.2,
+      "parent": "uncounted-rotunda",
+      "angle": 90,
+      "w": 1.4,
+      "h": 22,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.65
+    },
+    {
+      "id": "start",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping behind the shadow cloth after solving The Shadow Play.",
+      "refs": [],
+      "x": 146,
+      "y": 128,
+      "parent": "uncounted-door"
+    },
+    {
+      "id": "lamps-porter",
+      "type": "enemy",
+      "name": "Archive Porter",
+      "notes": "Canon lamps.secret waxworks pack.",
+      "refs": [],
+      "x": 30,
+      "y": 118,
+      "parent": "unnamed-lamps",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "lamps-knight",
+      "type": "enemy",
+      "name": "Archive Wax Knight",
+      "notes": "Hits 25% harder and regenerates under Glare + Long Candles.",
+      "refs": [],
+      "x": 54,
+      "y": 118,
+      "parent": "unnamed-lamps",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "lamps-runner",
+      "type": "enemy",
+      "name": "Archive Runner",
+      "notes": "Ignites the Porter’s spill.",
+      "refs": [],
+      "x": 34,
+      "y": 136,
+      "parent": "unnamed-lamps",
+      "enemy": "wickrunner",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "lamps-thief",
+      "type": "enemy",
+      "name": "Archive Thief",
+      "notes": "Scoops flame for the Knight.",
+      "refs": [],
+      "x": 54,
+      "y": 136,
+      "parent": "unnamed-lamps",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "crane-candle",
+      "type": "enemy",
+      "name": "Crane Candlemother",
+      "notes": "Anchors the sunken crane yard.",
+      "refs": [],
+      "x": -74,
+      "y": 76,
+      "parent": "crane-yard",
+      "enemy": "candle",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "crane-knight",
+      "type": "enemy",
+      "name": "Crane Wax Knight",
+      "notes": "Guards the sunken courtyard chest.",
+      "refs": [],
+      "x": -66,
+      "y": 90,
+      "parent": "crane-yard",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "crane-votaries",
+      "type": "enemy",
+      "name": "Crane votaries",
+      "notes": "Regenerate under Long Candles.",
+      "refs": [],
+      "x": -80,
+      "y": 92,
+      "parent": "crane-yard",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "boss-uncounted-soul",
+      "type": "boss",
+      "name": "The Uncounted Soul",
+      "notes": "SECRET BOSS (lamps.secret, Twist: Glare + Long Candles). Fight: \"Stand in the lamplight to strike at its shadow.\" Move the lamp to draw its shadow within reach, then leave the gold light pool before it goes dark.",
+      "refs": [],
+      "x": -96,
+      "y": -74,
+      "parent": "uncounted-rotunda"
+    },
+    {
+      "id": "chest-loft",
+      "type": "treasure",
+      "name": "Hoist coffer",
+      "notes": "Beside the shuttered lantern and cloth screen in Hoisting loft.",
+      "refs": [],
+      "x": 80,
+      "y": 10,
+      "parent": "hoisting-loft"
+    },
+    {
+      "id": "chest-crane",
+      "type": "treasure",
+      "name": "Crane yard chest",
+      "notes": "Beside the timber crane base in Crane yard.",
+      "refs": [],
+      "x": -74,
+      "y": 98,
+      "parent": "crane-yard"
+    },
+    {
+      "id": "chest-rotunda",
+      "type": "treasure",
+      "name": "Uncounted reliquary",
+      "notes": "Tucked in a quiet west shelf-bay of Uncounted rotunda.",
+      "refs": [],
+      "x": -116,
+      "y": -64,
+      "parent": "uncounted-rotunda"
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "name": "Claim Eclipse Face",
+      "notes": "Completes Behind the Veil and awards the Eclipse fragment face.",
+      "refs": [],
+      "x": -136,
+      "y": -166,
+      "parent": "quiet-rooms"
+    },
+    {
+      "id": "note-lantern-choice",
+      "type": "note",
+      "name": "Rim vs centre lamp",
+      "notes": "Open choice from 03-thousand-lamps.md: Bronze Lantern sits on the NE rim (>= 20.5 m from centre) to keep a 38 m+ clear ring; move it to dead centre if you want the fight to orbit it like 11_uncounted_soul_court.jpg.",
+      "refs": [],
+      "x": -66,
+      "y": -90,
+      "parent": "uncounted-rotunda"
+    }
+  ],
+  "site": "lamps.secret"
+}

@@ -1,0 +1,854 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "first-breath",
+  "site": "stair.arrival",
+  "name": "First Breath",
+  "notes": "Realm: The Choir Stair, level 1, Landing (stair.arrival). No boss. Twist: Second Verse. Designed by: Antigravity.\nClimb: 0 m -> +16 m across 9 rooms and 11 connectors (8 stairs, 1 corridor, 2 bridges — stair-rich ship-bow fork).\nIdea: The foot of the great organ with one distant glimpse of the ruby rose window far above. Start at The narthex (0 m), climb into Hall of cantors (+2 m), and mount the wide steps up to The wind chest (+6 m), whose monumental prow splits the route west (Choir gallery +8 m, hiding The reliquary) and east (The flying walk +8 m). Both flanks climb into The high choir (+12 m), then ascend the sweeping Speaking front grand stair (+16 m) where two gilded oak bell frames flank the round inlaid floor below towering silver organ pipes.\nJob: Strike both bells (both clearly visible from the combat circle) and clear the guard (canon wave: Choir Prefect, 3 Choirlings, Clapper Imp).",
+  "items": [
+    {
+      "id": "narthex",
+      "type": "room",
+      "name": "The narthex",
+      "notes": "Open-air landing at the base of the colossal organ. Cool violet dusk and drifting cloud; far north above the towering silver pipes, the distant ruby rose window glints like a coin.",
+      "refs": [
+        {
+          "file": "02_first_breath_climb_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 178,
+      "angle": 0,
+      "w": 30,
+      "h": 28,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "hall-of-cantors",
+      "type": "room",
+      "name": "Hall of cantors",
+      "notes": "First terraced stone apron with low brass floor inlays and lilac blossom trees at the rim. Canon approach pack: Echo Page backed by 3 Choirlings under Second Verse.",
+      "refs": [
+        {
+          "file": "02_first_breath_climb_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 114,
+      "angle": 0,
+      "w": 52,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 2
+    },
+    {
+      "id": "wind-chest",
+      "type": "room",
+      "name": "The wind chest",
+      "notes": "Monumental oak-and-brass wind chest protruding south like the bow of a ship, with thick brass wind-ducts forking west and east under twin banks of silver pipes.",
+      "refs": [
+        {
+          "file": "02_first_breath_climb_mood.jpg"
+        },
+        {
+          "file": "04_first_breath_wind_chest.png"
+        }
+      ],
+      "x": 0,
+      "y": 44,
+      "angle": 0,
+      "w": 86,
+      "h": 36,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 6,
+      "points": [
+        {
+          "x": -0.3023,
+          "y": -0.5
+        },
+        {
+          "x": 0.3023,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1111
+        },
+        {
+          "x": 0.5,
+          "y": 0.2222
+        },
+        {
+          "x": 0.186,
+          "y": 0.5
+        },
+        {
+          "x": -0.186,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2222
+        },
+        {
+          "x": -0.5,
+          "y": -0.1111
+        }
+      ]
+    },
+    {
+      "id": "choir-gallery",
+      "type": "room",
+      "name": "Choir gallery",
+      "notes": "West pipe-flank gallery overlooking the wind ducts. A Choir Stall marches forward shielding 2 Choirlings; behind a loose carved wainscot on the west edge hides The reliquary.",
+      "refs": [
+        {
+          "file": "03_first_breath_arena.jpg"
+        }
+      ],
+      "x": -76,
+      "y": -16,
+      "angle": 0,
+      "w": 46,
+      "h": 40,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 22,
+      "level": 8
+    },
+    {
+      "id": "reliquary",
+      "type": "room",
+      "name": "Reliquary",
+      "notes": "Secret. Recessed tuning-pipe reliquary tucked behind the west choir stalls, guarded by a Clapper Imp and Choirling protecting an oak offertory chest.",
+      "refs": [
+        {
+          "file": "04_first_breath_wind_chest.png"
+        }
+      ],
+      "x": -132,
+      "y": -16,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "flying-walk",
+      "type": "room",
+      "name": "The flying walk",
+      "notes": "East sky-exposed terrace braced by dark stone flying buttresses over violet cloud. Two Clapper Imps and an Echo Page patrol the wide flagstones.",
+      "refs": [
+        {
+          "file": "03_first_breath_arena.jpg"
+        }
+      ],
+      "x": 76,
+      "y": -16,
+      "angle": 0,
+      "w": 46,
+      "h": 40,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 22,
+      "level": 8
+    },
+    {
+      "id": "high-choir",
+      "type": "room",
+      "name": "The high choir",
+      "notes": "Sweeping upper staging terrace where both west and east climbs reunite below the massive Speaking Front stairs. Guarded by a Choir Stall, 2 Choirlings and a Clapper Imp; lilac trees frame the outer balustrades.",
+      "refs": [
+        {
+          "file": "03_first_breath_arena.jpg"
+        },
+        {
+          "file": "04_first_breath_wind_chest.png"
+        }
+      ],
+      "x": 0,
+      "y": -86,
+      "angle": 0,
+      "w": 88,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 34,
+      "level": 12,
+      "points": [
+        {
+          "x": -0.3864,
+          "y": -0.5
+        },
+        {
+          "x": 0.3864,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1818
+        },
+        {
+          "x": 0.5,
+          "y": 0.2273
+        },
+        {
+          "x": 0.3409,
+          "y": 0.5
+        },
+        {
+          "x": -0.3409,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2273
+        },
+        {
+          "x": -0.5,
+          "y": -0.1818
+        }
+      ]
+    },
+    {
+      "id": "east-pipe-terrace",
+      "type": "room",
+      "name": "East pipe terrace",
+      "notes": "Airy cantilevered stone perch connected by a narrow brass-railed bridge off High choir, offering a clear elevated sightline onto the eastern bell frame and upper stairs.",
+      "refs": [
+        {
+          "file": "02_first_breath_climb_mood.jpg"
+        }
+      ],
+      "x": 78,
+      "y": -94,
+      "angle": 0,
+      "w": 30,
+      "h": 32,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "speaking-front",
+      "type": "room",
+      "name": "The speaking front",
+      "notes": "Climax court directly from 01_first_breath.jpg: a broad inlaid round combat floor before the towering silver organ facade and glowing ruby door rose. Two wooden bell frames stand west and east in full view of the fight. Strike both bells and clear the canon guard (Choir Prefect, 3 Choirlings, Clapper Imp).",
+      "refs": [
+        {
+          "file": "01_first_breath.jpg"
+        },
+        {
+          "file": "04_first_breath_wind_chest.png"
+        }
+      ],
+      "x": 0,
+      "y": -178,
+      "angle": 0,
+      "w": 72,
+      "h": 56,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 36,
+      "level": 16
+    },
+    {
+      "id": "p-narthex-cantors",
+      "type": "stairs",
+      "name": "Entry steps",
+      "notes": "12 broad blue-black stone steps rising into the first apron.",
+      "refs": [],
+      "a": {
+        "room": "narthex",
+        "x": 0,
+        "y": -0.5
+      },
+      "b": {
+        "room": "hall-of-cantors",
+        "x": 0,
+        "y": 0.5
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 2
+    },
+    {
+      "id": "p-cantors-windchest",
+      "type": "stairs",
+      "name": "Wind-chest grand flight",
+      "notes": "Monumental 24-step climb directly up to the ship-bow prow of the wind chest.",
+      "refs": [],
+      "a": {
+        "room": "hall-of-cantors",
+        "x": 0,
+        "y": -0.5
+      },
+      "b": {
+        "room": "wind-chest",
+        "x": 0,
+        "y": 0.5
+      },
+      "width": 14,
+      "way": "main",
+      "level": 2,
+      "end": 6
+    },
+    {
+      "id": "p-windchest-west",
+      "type": "stairs",
+      "name": "West duct stair",
+      "notes": "West climbing flight rising beside thick brass wind-ducts.",
+      "refs": [],
+      "a": {
+        "room": "wind-chest",
+        "x": -0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "choir-gallery",
+        "x": 0.25,
+        "y": 0.5
+      },
+      "width": 9,
+      "way": "main",
+      "level": 6,
+      "end": 8
+    },
+    {
+      "id": "p-windchest-east",
+      "type": "stairs",
+      "name": "East duct stair",
+      "notes": "East climbing flight out toward the open violet sky.",
+      "refs": [],
+      "a": {
+        "room": "wind-chest",
+        "x": 0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "flying-walk",
+        "x": -0.25,
+        "y": 0.5
+      },
+      "width": 9,
+      "way": "side",
+      "level": 6,
+      "end": 8
+    },
+    {
+      "id": "p-gallery-reliquary",
+      "type": "corridor",
+      "name": "Wainscot passage",
+      "notes": "Narrow vaulted stone passage hidden behind carved choir panelling.",
+      "refs": [],
+      "a": {
+        "room": "choir-gallery",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "reliquary",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-gallery-flying",
+      "type": "bridge",
+      "name": "Brass-duct cross bridge",
+      "notes": "Open sky-bridge spanning above the wind chest between west and east flanks.",
+      "refs": [],
+      "a": {
+        "room": "choir-gallery",
+        "x": 0.5,
+        "y": 0
+      },
+      "b": {
+        "room": "flying-walk",
+        "x": -0.5,
+        "y": 0
+      },
+      "width": 8,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-gallery-high",
+      "type": "stairs",
+      "name": "West choir ascent",
+      "notes": "Steep 24-step organ climb into High choir.",
+      "refs": [],
+      "a": {
+        "room": "choir-gallery",
+        "x": 0.2,
+        "y": -0.5
+      },
+      "b": {
+        "room": "high-choir",
+        "x": -0.42,
+        "y": 0.35
+      },
+      "width": 10,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-flying-high",
+      "type": "stairs",
+      "name": "East flying ascent",
+      "notes": "Open-air stair cantilevered along the east flying buttresses.",
+      "refs": [],
+      "a": {
+        "room": "flying-walk",
+        "x": -0.2,
+        "y": -0.5
+      },
+      "b": {
+        "room": "high-choir",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-high-eastterrace",
+      "type": "bridge",
+      "name": "Pipe-flank catwalk",
+      "notes": "High brass-railed sky bridge onto the eastern lookout perch.",
+      "refs": [],
+      "a": {
+        "room": "high-choir",
+        "x": 0.5,
+        "y": -0.1
+      },
+      "b": {
+        "room": "east-pipe-terrace",
+        "x": -0.5,
+        "y": 0.1
+      },
+      "width": 7,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-high-speaking",
+      "type": "stairs",
+      "name": "Speaking front grand stair",
+      "notes": "Sweeping 24-step ceremonial staircase rising to the organ facade and twin bells.",
+      "refs": [],
+      "a": {
+        "room": "high-choir",
+        "x": 0,
+        "y": -0.5
+      },
+      "b": {
+        "room": "speaking-front",
+        "x": 0,
+        "y": 0.5
+      },
+      "width": 16,
+      "way": "main",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "p-eastterrace-speaking",
+      "type": "stairs",
+      "name": "East belfry steps",
+      "notes": "Flanking climb entering beside the east bell frame.",
+      "refs": [],
+      "a": {
+        "room": "east-pipe-terrace",
+        "x": -0.2,
+        "y": -0.5
+      },
+      "b": {
+        "room": "speaking-front",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "width": 8,
+      "way": "side",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "st-1",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Faces north toward the soaring organ facade and distant rose window.",
+      "refs": [],
+      "x": 0,
+      "y": 184,
+      "parent": "narthex"
+    },
+    {
+      "id": "ex-1",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Ruby-lit organ portal opening into The Rehearsal (west) and The Bell Walk (east).",
+      "refs": [],
+      "x": 0,
+      "y": -198,
+      "parent": "speaking-front"
+    },
+    {
+      "id": "d-reliquary",
+      "type": "door",
+      "name": "Hidden wainscot door",
+      "notes": "Concealed seam in the west carved oak choir stalls.",
+      "refs": [],
+      "x": -98.5,
+      "y": -16,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "choir-gallery",
+      "hidden": true
+    },
+    {
+      "id": "tr-reliquary",
+      "type": "treasure",
+      "name": "Reliquary chest",
+      "notes": "Gilded pitch-pipe coffer inside the secret reliquary.",
+      "refs": [],
+      "x": -138,
+      "y": -16,
+      "parent": "reliquary"
+    },
+    {
+      "id": "e-cantors-page",
+      "type": "enemy",
+      "name": "Cantor Echo Page",
+      "notes": "Holds the upper step beside the brass inlay.",
+      "refs": [],
+      "x": 0,
+      "y": 104,
+      "parent": "hall-of-cantors",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-cantors-choir",
+      "type": "enemy",
+      "name": "Cantor Choirlings",
+      "notes": "Canon First Breath approach trio.",
+      "refs": [],
+      "x": 0,
+      "y": 118,
+      "parent": "hall-of-cantors",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 5
+    },
+    {
+      "id": "e-west-stall",
+      "type": "enemy",
+      "name": "West Choir Stall",
+      "notes": "Advances slowly down the west aisle.",
+      "refs": [],
+      "x": -76,
+      "y": -12,
+      "parent": "choir-gallery",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-west-choir",
+      "type": "enemy",
+      "name": "Gallery Choirlings",
+      "notes": "Sheltered behind the moving pew.",
+      "refs": [],
+      "x": -82,
+      "y": -24,
+      "parent": "choir-gallery",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "e-rel-imp",
+      "type": "enemy",
+      "name": "Reliquary Clapper Imp",
+      "notes": "",
+      "refs": [],
+      "x": -128,
+      "y": -12,
+      "parent": "reliquary",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-rel-choir",
+      "type": "enemy",
+      "name": "Reliquary Choirling",
+      "notes": "",
+      "refs": [],
+      "x": -134,
+      "y": -22,
+      "parent": "reliquary",
+      "enemy": "choir",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-east-imps",
+      "type": "enemy",
+      "name": "Flying Walk Imps",
+      "notes": "Swing brass weights across the open terrace.",
+      "refs": [],
+      "x": 72,
+      "y": -14,
+      "parent": "flying-walk",
+      "enemy": "imp",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-east-page",
+      "type": "enemy",
+      "name": "Flying Walk Echo Page",
+      "notes": "",
+      "refs": [],
+      "x": 84,
+      "y": -22,
+      "parent": "flying-walk",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-high-stall",
+      "type": "enemy",
+      "name": "High Choir Stall",
+      "notes": "",
+      "refs": [],
+      "x": -6,
+      "y": -82,
+      "parent": "high-choir",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-high-choir",
+      "type": "enemy",
+      "name": "High Choir Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": 8,
+      "y": -90,
+      "parent": "high-choir",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-high-imp",
+      "type": "enemy",
+      "name": "High Choir Clapper Imp",
+      "notes": "Lead its brass swing across the front of the Choir Stall to topple it.",
+      "refs": [],
+      "x": 20,
+      "y": -82,
+      "parent": "high-choir",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "trig-speaking",
+      "type": "trigger",
+      "name": "Speaking Front Guard",
+      "notes": "Fires when stepping onto the round inlaid court. Strike both flanking bells and defeat the guard.",
+      "refs": [],
+      "x": 0,
+      "y": -172,
+      "angle": 0,
+      "w": 46,
+      "h": 32,
+      "parent": "speaking-front"
+    },
+    {
+      "id": "e-speak-prefect",
+      "type": "enemy",
+      "name": "Speaking Front Prefect",
+      "notes": "Counts three fingers before the Choirlings fire together; strike a bell to interrupt.",
+      "refs": [],
+      "x": 0,
+      "y": -184,
+      "parent": "speaking-front",
+      "enemy": "prefect",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-speaking",
+      "wave": 1
+    },
+    {
+      "id": "e-speak-choir",
+      "type": "enemy",
+      "name": "Speaking Front Choirlings",
+      "notes": "Canon guard trio.",
+      "refs": [],
+      "x": -12,
+      "y": -178,
+      "parent": "speaking-front",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 6,
+      "trigger": "trig-speaking",
+      "wave": 1
+    },
+    {
+      "id": "e-speak-imp",
+      "type": "enemy",
+      "name": "Speaking Front Imp",
+      "notes": "Canon guard disruptor.",
+      "refs": [],
+      "x": 14,
+      "y": -176,
+      "parent": "speaking-front",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-speaking",
+      "wave": 1
+    },
+    {
+      "id": "z-windchest-prow",
+      "type": "zone",
+      "name": "Wind chest",
+      "notes": "Central oak-and-brass bellows prow from 04_first_breath_wind_chest.png splitting player flow west and east.",
+      "refs": [
+        {
+          "file": "04_first_breath_wind_chest.png"
+        }
+      ],
+      "x": 0,
+      "y": 44,
+      "angle": 0,
+      "w": 14,
+      "h": 10,
+      "parent": "wind-chest",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4.5
+    },
+    {
+      "id": "z-bell-west",
+      "type": "zone",
+      "name": "West oak bell frame",
+      "notes": "Interactive gilded bronze bell in carved oak frame on the west rim — in full sight from the fight.",
+      "refs": [
+        {
+          "file": "01_first_breath.jpg"
+        },
+        {
+          "file": "04_first_breath_wind_chest.png"
+        }
+      ],
+      "x": -24,
+      "y": -184,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "speaking-front",
+      "solid": true,
+      "kind": "objective",
+      "shape": "rect",
+      "height": 4.2
+    },
+    {
+      "id": "z-bell-east",
+      "type": "zone",
+      "name": "East oak bell frame",
+      "notes": "Interactive gilded bronze bell in carved oak frame on the east rim — in full sight from the fight.",
+      "refs": [
+        {
+          "file": "01_first_breath.jpg"
+        },
+        {
+          "file": "04_first_breath_wind_chest.png"
+        }
+      ],
+      "x": 24,
+      "y": -184,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "speaking-front",
+      "solid": true,
+      "kind": "objective",
+      "shape": "rect",
+      "height": 4.2
+    },
+    {
+      "id": "z-organ-facade",
+      "type": "zone",
+      "name": "Silver organ pipe front",
+      "notes": "Towering ranks of silver organ pipes rising behind the ruby rose portal (north rim strictly outside the 36 m clear circle).",
+      "refs": [
+        {
+          "file": "01_first_breath.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -203,
+      "angle": 90,
+      "w": 5,
+      "h": 42,
+      "parent": "speaking-front",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 22
+    },
+    {
+      "id": "z-inlay-ring",
+      "type": "zone",
+      "name": "Rose inlay",
+      "notes": "Thin golden-brass petal lines inlaid flush in the blue-black flagstones.",
+      "refs": [
+        {
+          "file": "01_first_breath.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -176,
+      "angle": 0,
+      "w": 26,
+      "h": 26,
+      "parent": "speaking-front",
+      "solid": false,
+      "kind": "guide",
+      "shape": "round",
+      "height": 0.1
+    }
+  ]
+}

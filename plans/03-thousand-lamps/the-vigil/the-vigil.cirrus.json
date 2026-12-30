@@ -1,0 +1,1328 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-vigil",
+  "name": "The Vigil",
+  "notes": "Realm: The Thousand Lamps, level 5, Procession (lamps.east). No boss. Twist: Long Candles (enemies mend 2% life/sec). Designed by: Antigravity.\nIdea: a bold 90-degree L-shaped East Aisle stepping straight out of The Tithe Door’s east arch. March due east along twin parallel galleries (inner Weeping Saint cloister vs outer hanging Lantern Walk bridge + far south-east secret Wax Chapel), pivot 90 degrees north at the four-lantern court of Thousand Flames, and intercept the Vigil procession down the monumental straight lantern-lined causeway pointing straight at Ignace’s Candle Tower.\nThe climax room is the painting: concept-art/realms/03_thousand_lamps/stages/05_the_vigil.jpg. Straight 42 m × 86 m stone causeway lined with four tall wrought-bronze standing lanterns, open sky-arcades and hanging chandeliers.\nEnemy arc (strictly Realm 3 + shared, Long Candles twist): canon lamps.east approach pack (2 Wick Runners, Lamp Thief, Votaries) in Unspoken names, Porter + Candlemother on Vigil terrace, full four-way rehearsal in Thousand flames, then the exact 8-foe canon procession (W1: 2 Runners, Porter, Thief; W2: Wax Knight, 3 Votaries) down The Vigil causeway.",
+  "items": [
+    {
+      "id": "first-lamp",
+      "type": "room",
+      "name": "The first lamp",
+      "notes": "Quiet arrival landing right outside the east door of The Tithe Door. A single tall wrought-bronze standing lantern burns warmly beside the threshold as distant processional bells toll across the eastern cloud-arcades.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": -164,
+      "y": 0,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "unspoken-names",
+      "type": "room",
+      "name": "Unspoken names",
+      "notes": "Open memorial court lined with wax-crusted stone plinths and an unlit standing lantern beside the north pier. Introduces Long Candles (+2% enemy life/sec) with the canon lamps.east approach pack (2 Wick Runners + 1 Lamp Thief) backed by two Gilded Votaries.",
+      "refs": [],
+      "x": -95,
+      "y": 0,
+      "angle": 0,
+      "w": 78,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 38,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.3462,
+          "y": -0.5
+        },
+        {
+          "x": 0.3462,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2391
+        },
+        {
+          "x": 0.5,
+          "y": 0.2391
+        },
+        {
+          "x": 0.3462,
+          "y": 0.5
+        },
+        {
+          "x": -0.3462,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2391
+        },
+        {
+          "x": -0.5,
+          "y": -0.2391
+        }
+      ]
+    },
+    {
+      "id": "weeping-saint",
+      "type": "room",
+      "name": "The weeping saint",
+      "notes": "No enemies. Long straight cathedral side-cloister running east, lined along the north wall with pointed Gothic alcoves housing hooded weeping stone saints whose outstretched hands drip frozen curtains of pale ivory wax.",
+      "refs": [
+        {
+          "file": "02_weeping_saint_and_lantern_walk.jpg"
+        },
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 9,
+      "y": -14,
+      "angle": 0,
+      "w": 90,
+      "h": 28,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4556,
+          "y": -0.5
+        },
+        {
+          "x": 0.4333,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1429
+        },
+        {
+          "x": 0.4333,
+          "y": 0.4286
+        },
+        {
+          "x": -0.3889,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0714
+        }
+      ]
+    },
+    {
+      "id": "lantern-walk",
+      "type": "room",
+      "name": "The lantern walk",
+      "notes": "No enemies. Breezy open-sided Gothic colonnade hanging south above the starry cloud sea with iron ring chandeliers swaying on heavy chains and floating ruined islets drifting below.",
+      "refs": [
+        {
+          "file": "02_weeping_saint_and_lantern_walk.jpg"
+        }
+      ],
+      "x": -21,
+      "y": 65,
+      "angle": 0,
+      "w": 74,
+      "h": 34,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 5,
+      "points": [
+        {
+          "x": -0.3919,
+          "y": -0.5
+        },
+        {
+          "x": 0.3649,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0882
+        },
+        {
+          "x": 0.3649,
+          "y": 0.4412
+        },
+        {
+          "x": -0.3108,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0294
+        }
+      ]
+    },
+    {
+      "id": "vigil-terrace",
+      "type": "room",
+      "name": "Vigil terrace",
+      "notes": "Exposed octagonal bastion reached across a long open sky-bridge from The lantern walk. Lit by two brass lanterns; guarded by a Tallow Porter, Candlemother and two Gilded Votaries under Long Candles. A cracked memorial tablet along the FAR EAST wall conceals the hidden Wax chapel.",
+      "refs": [],
+      "x": 72,
+      "y": 66,
+      "angle": 0,
+      "w": 36,
+      "h": 36,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 28,
+      "level": 5
+    },
+    {
+      "id": "wax-chapel",
+      "type": "room",
+      "name": "Wax chapel",
+      "notes": "Secret. Intact circular vigil chapel hidden behind the cracked memorial tablet on the far east edge of Vigil terrace. Houses a gilded vigil lantern and an offering coffer.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 124,
+      "y": 66,
+      "angle": 0,
+      "w": 24,
+      "h": 24,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 5
+    },
+    {
+      "id": "thousand-flames",
+      "type": "room",
+      "name": "Thousand flames",
+      "notes": "Grand east elbow where both parallel approaches meet and the cathedral route pivots 90 degrees straight north toward Ignace’s Candle Tower. Four tall standing vigil lanterns ring the 44 m+ open medallion floor (northern pair lit, southern pair unlit). Full four-way rehearsal (Wax Knight, Porter, two Wick Runners, Lamp Thief) before the procession.",
+      "refs": [
+        {
+          "file": "03_thousand_flames_arena.jpg"
+        },
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 114,
+      "y": -22,
+      "angle": 0,
+      "w": 80,
+      "h": 56,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 44,
+      "level": 6,
+      "points": [
+        {
+          "x": -0.325,
+          "y": -0.5
+        },
+        {
+          "x": 0.325,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.25
+        },
+        {
+          "x": 0.5,
+          "y": 0.25
+        },
+        {
+          "x": 0.325,
+          "y": 0.5
+        },
+        {
+          "x": -0.325,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.25
+        },
+        {
+          "x": -0.5,
+          "y": -0.25
+        }
+      ]
+    },
+    {
+      "id": "west-vigil-arcade",
+      "type": "room",
+      "name": "West arcade",
+      "notes": "No enemies. Matches the vaulted left-hand side-arcade from 05_the_vigil.jpg, reached via a quiet level corridor from Thousand flames before crossing a short stone arch bridge straight onto the lantern causeway.",
+      "refs": [
+        {
+          "file": "01_the_vigil_climax.jpg"
+        }
+      ],
+      "x": 59,
+      "y": -95,
+      "angle": 0,
+      "w": 42,
+      "h": 34,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 6,
+      "points": [
+        {
+          "x": -0.3571,
+          "y": -0.5
+        },
+        {
+          "x": 0.3571,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0882
+        },
+        {
+          "x": 0.3571,
+          "y": 0.4412
+        },
+        {
+          "x": -0.2619,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0294
+        }
+      ]
+    },
+    {
+      "id": "east-vigil-terrace",
+      "type": "room",
+      "name": "East terrace",
+      "notes": "No enemies. High arched east terrace matching the right-hand overlook in 05_the_vigil.jpg. Looks across the whole straight lantern-lined causeway with Ignace’s blazing Candle Tower closing the north horizon before descending onto the bridge.",
+      "refs": [
+        {
+          "file": "01_the_vigil_climax.jpg"
+        }
+      ],
+      "x": 178,
+      "y": -110,
+      "angle": 0,
+      "w": 26,
+      "h": 26,
+      "shape": "round",
+      "role": "gallery",
+      "clear": 0,
+      "level": 9
+    },
+    {
+      "id": "vigil-causeway",
+      "type": "room",
+      "name": "The Vigil causeway",
+      "notes": "The painting (concept-art/realms/03_thousand_lamps/stages/05_the_vigil.jpg) and climax of the level. NO BOSS (Procession — lamps.east, Twist: Long Candles). A monumental straight 42 m × 86 m Gothic stone causeway spanning due north directly toward Ignace’s blazing Candle Tower, flanked by open sky-arcades and hanging iron chandeliers. Four tall wrought-bronze standing lanterns line the west and east balustrades (x = 120 +- 17.5 m), leaving a clear 32 m+ wide × 86 m long crossing (exceeding the 30 m procession rule). JOB: stop the canon 8-foe procession escort (W1: 2 Wick Runners, 1 Porter, 1 Lamp Thief; W2: 1 Wax Knight, 3 Votaries); scoop fire from the south carry-fire dish to light a standing lantern and stun the escort through Long Candles regeneration.",
+      "refs": [
+        {
+          "file": "01_the_vigil_climax.jpg"
+        },
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 120,
+      "y": -162,
+      "angle": 0,
+      "w": 42,
+      "h": 86,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 32,
+      "level": 6
+    },
+    {
+      "id": "spindle-door",
+      "type": "room",
+      "name": "To The Spindle",
+      "notes": "Vaulted north bridgehead at the head of the causeway where Ignace’s Candle Tower looms overhead. A heavy bronze floor-spool wound with taut glowing red wick-threads foreshadows Level 6 (The Spindle).",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 120,
+      "y": -252,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 6
+    },
+    {
+      "id": "lamp-to-names",
+      "type": "corridor",
+      "name": "The vigil threshold",
+      "notes": "Short broad stone steps stepping straight east into the memorial court.",
+      "refs": [],
+      "a": {
+        "room": "first-lamp",
+        "x": 0.3571,
+        "y": 0
+      },
+      "b": {
+        "room": "unspoken-names",
+        "x": -0.3974,
+        "y": 0
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "names-to-saint",
+      "type": "corridor",
+      "name": "The saint arcade",
+      "notes": "Vaulted stone cloister passage leading straight east past weeping alcoves.",
+      "refs": [],
+      "a": {
+        "room": "unspoken-names",
+        "x": 0.4231,
+        "y": -0.2174
+      },
+      "b": {
+        "room": "weeping-saint",
+        "x": -0.4111,
+        "y": 0
+      },
+      "width": 9,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "names-to-walk",
+      "type": "stairs",
+      "name": "The sky-arcade climb",
+      "notes": "Long open stone staircase climbing south-east onto the cantilevered sky colonnade.",
+      "refs": [],
+      "a": {
+        "room": "unspoken-names",
+        "x": 0.3462,
+        "y": 0.3478
+      },
+      "b": {
+        "room": "lantern-walk",
+        "x": -0.2838,
+        "y": -0.3235
+      },
+      "width": 8,
+      "way": "side",
+      "level": 0,
+      "end": 5
+    },
+    {
+      "id": "walk-to-terrace",
+      "type": "bridge",
+      "name": "The hanging span",
+      "notes": "Dramatic long open-air stone bridge spanning a cloud chasm beneath hanging iron chains.",
+      "refs": [],
+      "a": {
+        "room": "lantern-walk",
+        "x": 0.3919,
+        "y": 0.0294
+      },
+      "b": {
+        "room": "vigil-terrace",
+        "x": -0.3889,
+        "y": 0
+      },
+      "width": 7,
+      "way": "side",
+      "level": 5,
+      "end": 5
+    },
+    {
+      "id": "terrace-to-chapel",
+      "type": "corridor",
+      "name": "Behind the memorial tablet",
+      "notes": "Hidden behind a cracked wax-sealed memorial tablet on the far east wall of Vigil terrace.",
+      "refs": [],
+      "a": {
+        "room": "vigil-terrace",
+        "x": 0.3889,
+        "y": 0
+      },
+      "b": {
+        "room": "wax-chapel",
+        "x": -0.3333,
+        "y": 0
+      },
+      "width": 4,
+      "way": "secret",
+      "level": 5,
+      "end": 5
+    },
+    {
+      "id": "terrace-to-flames",
+      "type": "stairs",
+      "name": "The east elbow stair",
+      "notes": "Long sweeping stair climbing north-east from the outer bastion into the elbow court.",
+      "refs": [],
+      "a": {
+        "room": "vigil-terrace",
+        "x": 0.2778,
+        "y": -0.3333
+      },
+      "b": {
+        "room": "thousand-flames",
+        "x": -0.025,
+        "y": 0.3571
+      },
+      "width": 9,
+      "way": "side",
+      "level": 5,
+      "end": 6
+    },
+    {
+      "id": "saint-to-flames",
+      "type": "stairs",
+      "name": "The inner nave stair",
+      "notes": "Climbs up out of the hushed weeping cloister onto the bright octagon of Thousand flames.",
+      "refs": [],
+      "a": {
+        "room": "weeping-saint",
+        "x": 0.4111,
+        "y": -0.0714
+      },
+      "b": {
+        "room": "thousand-flames",
+        "x": -0.4,
+        "y": 0.0357
+      },
+      "width": 9,
+      "way": "main",
+      "level": 0,
+      "end": 6
+    },
+    {
+      "id": "flames-to-west",
+      "type": "corridor",
+      "name": "The west arch walk",
+      "notes": "Level vaulted gallery skirting the west side of the causeway beneath pointed arches.",
+      "refs": [],
+      "a": {
+        "room": "thousand-flames",
+        "x": -0.375,
+        "y": -0.3929
+      },
+      "b": {
+        "room": "west-vigil-arcade",
+        "x": 0.0714,
+        "y": 0.3235
+      },
+      "width": 8,
+      "way": "main",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "west-to-causeway",
+      "type": "bridge",
+      "name": "The left causeway arch",
+      "notes": "Short broad stone arch span stepping straight from the left arcade onto the lantern-lined causeway.",
+      "refs": [],
+      "a": {
+        "room": "west-vigil-arcade",
+        "x": 0.3571,
+        "y": -0.2647
+      },
+      "b": {
+        "room": "vigil-causeway",
+        "x": -0.381,
+        "y": 0.3488
+      },
+      "width": 10,
+      "way": "main",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "flames-to-east",
+      "type": "stairs",
+      "name": "The high terrace stair",
+      "notes": "Steep arched staircase rising along the outer cliff drop to the high eastern overlook.",
+      "refs": [],
+      "a": {
+        "room": "thousand-flames",
+        "x": 0.4,
+        "y": -0.3571
+      },
+      "b": {
+        "room": "east-vigil-terrace",
+        "x": -0.2308,
+        "y": 0.3846
+      },
+      "width": 7,
+      "way": "side",
+      "level": 6,
+      "end": 9
+    },
+    {
+      "id": "east-to-causeway",
+      "type": "stairs",
+      "name": "The right causeway stair",
+      "notes": "Descends under the right-hand sky-arches straight onto the eastern side of the causeway.",
+      "refs": [],
+      "a": {
+        "room": "east-vigil-terrace",
+        "x": -0.3846,
+        "y": -0.2308
+      },
+      "b": {
+        "room": "vigil-causeway",
+        "x": 0.381,
+        "y": 0.3023
+      },
+      "width": 9,
+      "way": "side",
+      "level": 9,
+      "end": 6
+    },
+    {
+      "id": "causeway-to-exit",
+      "type": "bridge",
+      "name": "The tower head stair",
+      "notes": "Grand straight stone steps climbing straight off the causeway toward the glowing red threads of The Spindle.",
+      "refs": [],
+      "a": {
+        "room": "vigil-causeway",
+        "x": 0,
+        "y": -0.4651
+      },
+      "b": {
+        "room": "spindle-door",
+        "x": 0,
+        "y": 0.3571
+      },
+      "width": 11,
+      "way": "main",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "terrace-memorial-wall",
+      "type": "wall",
+      "name": "Weeping memorial screen",
+      "notes": "Carved memorial tablet wall lining the far east flat of Vigil terrace. One cracked panel leaks warm golden lamplight along its wax-sealed rim.",
+      "refs": [],
+      "a": {
+        "room": "vigil-terrace",
+        "x": 0.4583,
+        "y": -0.1806
+      },
+      "b": {
+        "room": "vigil-terrace",
+        "x": 0.4583,
+        "y": 0.1806
+      },
+      "width": 0.8,
+      "height": 6.5
+    },
+    {
+      "id": "chapel-secret-door",
+      "type": "door",
+      "name": "Hidden memorial tablet",
+      "notes": "Strike the cracked wax-sealed memorial tablet on the east rim to reveal Wax chapel.",
+      "refs": [],
+      "x": 88.5,
+      "y": 66,
+      "parent": "vigil-terrace",
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "hidden": true
+    },
+    {
+      "id": "arrival-lantern",
+      "type": "zone",
+      "name": "First standing lantern",
+      "notes": "Tall wrought-bronze standing vigil lantern burning warmly at the entrance to the East Aisle.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": -164,
+      "y": -10,
+      "parent": "first-lamp",
+      "angle": 0,
+      "w": 1.8,
+      "h": 1.8,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4.2
+    },
+    {
+      "id": "names-lantern-n",
+      "type": "zone",
+      "name": "Unlit vigil lantern",
+      "notes": "Standing bronze lantern standard beside the north pier; light it to stun nearby escorts.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": -95,
+      "y": -20.5,
+      "parent": "unspoken-names",
+      "angle": 0,
+      "w": 1.8,
+      "h": 1.8,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4.2
+    },
+    {
+      "id": "names-plinth-s",
+      "type": "zone",
+      "name": "Wax-crusted plinth",
+      "notes": "Low stone memorial plinth crusted with hundreds of melted pillar candles along the south edge.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": -95,
+      "y": 20.5,
+      "parent": "unspoken-names",
+      "angle": 90,
+      "w": 2.4,
+      "h": 14,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.8
+    },
+    {
+      "id": "saint-niches-n",
+      "type": "zone",
+      "name": "Weeping saint alcoves",
+      "notes": "Pointed Gothic alcoves housing hooded weeping stone saints dripping frozen curtains of pale ivory wax.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 10,
+      "y": -25.5,
+      "parent": "weeping-saint",
+      "angle": 90,
+      "w": 2.4,
+      "h": 34,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 6.5
+    },
+    {
+      "id": "chapel-lantern",
+      "type": "zone",
+      "name": "Gilded vigil lantern",
+      "notes": "Ornate gilded brass vigil lantern burning steadily inside the sealed secret chapel.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 130,
+      "y": 66,
+      "parent": "wax-chapel",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 3.4
+    },
+    {
+      "id": "flames-lamp-nw",
+      "type": "zone",
+      "name": "North-west lantern",
+      "notes": "Lit bronze lantern standard illuminating the north-west corner.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 84,
+      "y": -42,
+      "parent": "thousand-flames",
+      "angle": 0,
+      "w": 1.8,
+      "h": 1.8,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4.2
+    },
+    {
+      "id": "flames-lamp-ne",
+      "type": "zone",
+      "name": "North-east lantern",
+      "notes": "Lit bronze lantern standard illuminating the north-east corner.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 144,
+      "y": -42,
+      "parent": "thousand-flames",
+      "angle": 0,
+      "w": 1.8,
+      "h": 1.8,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4.2
+    },
+    {
+      "id": "flames-lamp-sw",
+      "type": "zone",
+      "name": "South-west unlit lantern",
+      "notes": "Unlit bronze lantern standard ready to kindle with carried fire.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 84,
+      "y": -2,
+      "parent": "thousand-flames",
+      "angle": 0,
+      "w": 1.8,
+      "h": 1.8,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4.2
+    },
+    {
+      "id": "flames-lamp-se",
+      "type": "zone",
+      "name": "South-east unlit lantern",
+      "notes": "Unlit bronze lantern standard ready to kindle with carried fire.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 144,
+      "y": -2,
+      "parent": "thousand-flames",
+      "angle": 0,
+      "w": 1.8,
+      "h": 1.8,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4.2
+    },
+    {
+      "id": "causeway-line",
+      "type": "zone",
+      "name": "Processional inlaid spine",
+      "notes": "Central carved bronze compass-medallion paving running straight north down the causeway toward Ignace’s Candle Tower.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_vigil_climax.jpg"
+        }
+      ],
+      "x": 120,
+      "y": -162,
+      "parent": "vigil-causeway",
+      "angle": 0,
+      "w": 3,
+      "h": 74,
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "causeway-flame-source",
+      "type": "zone",
+      "name": "South carry-fire dish",
+      "notes": "Low hammered-bronze fire bowl at the south foot of the causeway — scoop fire here to kindle any of the four standing lanterns.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_vigil_climax.jpg"
+        }
+      ],
+      "x": 120,
+      "y": -126,
+      "parent": "vigil-causeway",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.3
+    },
+    {
+      "id": "causeway-lamp-sw",
+      "type": "zone",
+      "name": "South-west vigil lantern",
+      "notes": "PROCESSION LANTERN (west line, south pair). Light as the vanguard passes to stun the escort.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_vigil_climax.jpg"
+        }
+      ],
+      "x": 102.5,
+      "y": -146,
+      "parent": "vigil-causeway",
+      "angle": 0,
+      "w": 1.8,
+      "h": 1.8,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4.2
+    },
+    {
+      "id": "causeway-lamp-se",
+      "type": "zone",
+      "name": "South-east vigil lantern",
+      "notes": "PROCESSION LANTERN (east line, south pair). Light to stun passing escorts.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_vigil_climax.jpg"
+        }
+      ],
+      "x": 137.5,
+      "y": -146,
+      "parent": "vigil-causeway",
+      "angle": 0,
+      "w": 1.8,
+      "h": 1.8,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4.2
+    },
+    {
+      "id": "causeway-lamp-nw",
+      "type": "zone",
+      "name": "North-west vigil lantern",
+      "notes": "PROCESSION LANTERN (west line, north pair). Positioned to catch the Wave 2 Wax Knight and Votary escort.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_vigil_climax.jpg"
+        }
+      ],
+      "x": 102.5,
+      "y": -178,
+      "parent": "vigil-causeway",
+      "angle": 0,
+      "w": 1.8,
+      "h": 1.8,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4.2
+    },
+    {
+      "id": "causeway-lamp-ne",
+      "type": "zone",
+      "name": "North-east vigil lantern",
+      "notes": "PROCESSION LANTERN (east line, north pair). Positioned along the upper causeway rail.",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_vigil_climax.jpg"
+        }
+      ],
+      "x": 137.5,
+      "y": -178,
+      "parent": "vigil-causeway",
+      "angle": 0,
+      "w": 1.8,
+      "h": 1.8,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4.2
+    },
+    {
+      "id": "causeway-south-parapet",
+      "type": "zone",
+      "name": "Low wax south parapet",
+      "notes": "Low carved stone balustrade crusted with melted ivory candles along the south camera edge (strictly <= 0.65 m high).",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_vigil_climax.jpg"
+        }
+      ],
+      "x": 120,
+      "y": -119.8,
+      "parent": "vigil-causeway",
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.65
+    },
+    {
+      "id": "spindle-preview-spool",
+      "type": "zone",
+      "name": "Red wick spool",
+      "notes": "Heavy cast-bronze floor spool wound with taut glowing red wick-threads stretching north — foreshadowing Level 6 (The Spindle).",
+      "refs": [
+        {
+          "file": "04_the_vigil_props_turnaround.jpg"
+        }
+      ],
+      "x": 110,
+      "y": -252,
+      "parent": "spindle-door",
+      "angle": 0,
+      "w": 2.8,
+      "h": 2.8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 2.6
+    },
+    {
+      "id": "vigil-procession",
+      "type": "trigger",
+      "name": "Wake the Vigil procession",
+      "notes": "Spans both the west arch bridge and east terrace stair onto the causeway. Launches the exact canon 8-foe lamps.east procession escort from js/sites.js.",
+      "refs": [],
+      "x": 120,
+      "y": -135,
+      "parent": "vigil-causeway",
+      "angle": 0,
+      "w": 30,
+      "h": 8
+    },
+    {
+      "id": "start",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping out of the east door of The Tithe Door.",
+      "refs": [],
+      "x": -170,
+      "y": 0,
+      "parent": "first-lamp"
+    },
+    {
+      "id": "names-runners",
+      "type": "enemy",
+      "name": "Memorial runners",
+      "notes": "Canon lamps.east approach vanguard weaving between memorial plinths.",
+      "refs": [],
+      "x": -106,
+      "y": -8,
+      "parent": "unspoken-names",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "names-thief",
+      "type": "enemy",
+      "name": "Memorial thief",
+      "notes": "Darts to scoop flame and empower the Votaries.",
+      "refs": [],
+      "x": -84,
+      "y": -8,
+      "parent": "unspoken-names",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "names-votaries",
+      "type": "enemy",
+      "name": "Memorial votaries",
+      "notes": "Mend 2% life/sec under Long Candles — teaches focusing targets down.",
+      "refs": [],
+      "x": -92,
+      "y": 8,
+      "parent": "unspoken-names",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "terrace-porter",
+      "type": "enemy",
+      "name": "Terrace Porter",
+      "notes": "Guards the open octagonal bastion above the cloud chasm.",
+      "refs": [],
+      "x": 72,
+      "y": 57,
+      "parent": "vigil-terrace",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "terrace-candle",
+      "type": "enemy",
+      "name": "Terrace Candlemother",
+      "notes": "Supports the Porter and Votaries under Long Candles.",
+      "refs": [],
+      "x": 64,
+      "y": 70,
+      "parent": "vigil-terrace",
+      "enemy": "candle",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "terrace-votaries",
+      "type": "enemy",
+      "name": "Terrace votaries",
+      "notes": "Flank the secret memorial screen on the east rail.",
+      "refs": [],
+      "x": 78,
+      "y": 72,
+      "parent": "vigil-terrace",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "flames-knight",
+      "type": "enemy",
+      "name": "Court Wax Knight",
+      "notes": "Heavy guardian anchoring the northern lit lanterns.",
+      "refs": [],
+      "x": 124,
+      "y": -30,
+      "parent": "thousand-flames",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "flames-porter",
+      "type": "enemy",
+      "name": "Court Porter",
+      "notes": "Spills cold wax across the sun-compass medallion.",
+      "refs": [],
+      "x": 102,
+      "y": -30,
+      "parent": "thousand-flames",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "flames-runners",
+      "type": "enemy",
+      "name": "Court runners",
+      "notes": "Ignite the Porter’s spill across the middle floor.",
+      "refs": [],
+      "x": 102,
+      "y": -14,
+      "parent": "thousand-flames",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "flames-thief",
+      "type": "enemy",
+      "name": "Court thief",
+      "notes": "Rushes toward the lit northern standards.",
+      "refs": [],
+      "x": 124,
+      "y": -14,
+      "parent": "thousand-flames",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "proc-w1-runners",
+      "type": "enemy",
+      "name": "Procession Runners",
+      "notes": "WAVE 1 (Vanguard). Lead the procession down the west lantern line.",
+      "refs": [],
+      "x": 111,
+      "y": -158,
+      "parent": "vigil-causeway",
+      "trigger": "vigil-procession",
+      "wave": 1,
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "proc-w1-porter",
+      "type": "enemy",
+      "name": "Procession Porter",
+      "notes": "WAVE 1 (Vanguard). Marches down the east side laying cold wax behind the Runners.",
+      "refs": [],
+      "x": 128,
+      "y": -158,
+      "parent": "vigil-causeway",
+      "trigger": "vigil-procession",
+      "wave": 1,
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "proc-w1-thief",
+      "type": "enemy",
+      "name": "Procession Thief",
+      "notes": "WAVE 1 (Vanguard). Tries to siphon flame before the player can stun the escort.",
+      "refs": [],
+      "x": 120,
+      "y": -172,
+      "parent": "vigil-causeway",
+      "trigger": "vigil-procession",
+      "wave": 1,
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "proc-w2-knight",
+      "type": "enemy",
+      "name": "Escort Wax Knight",
+      "notes": "WAVE 2 (Main Escort). Heavy armoured core of the procession — light a north lantern to stun and soften its guard.",
+      "refs": [],
+      "x": 112,
+      "y": -190,
+      "parent": "vigil-causeway",
+      "trigger": "vigil-procession",
+      "wave": 2,
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "proc-w2-votaries",
+      "type": "enemy",
+      "name": "Escort Votaries",
+      "notes": "WAVE 2 (Main Escort). Three Gilded Votaries marching tightly around the Wax Knight under Long Candles.",
+      "refs": [],
+      "x": 128,
+      "y": -190,
+      "parent": "vigil-causeway",
+      "trigger": "vigil-procession",
+      "wave": 2,
+      "enemy": "votary",
+      "count": 3,
+      "radius": 5
+    },
+    {
+      "id": "chest-chapel",
+      "type": "treasure",
+      "name": "Chapel offering",
+      "notes": "Beside the gilded vigil lantern in Wax chapel.",
+      "refs": [],
+      "x": 120,
+      "y": 62,
+      "parent": "wax-chapel"
+    },
+    {
+      "id": "chest-terrace",
+      "type": "treasure",
+      "name": "Bastion chest",
+      "notes": "On the southern cliff rail of Vigil terrace.",
+      "refs": [],
+      "x": 72,
+      "y": 80,
+      "parent": "vigil-terrace"
+    },
+    {
+      "id": "chest-overlook",
+      "type": "treasure",
+      "name": "Overlook strongbox",
+      "notes": "Reward for climbing to East terrace overlooking the causeway.",
+      "refs": [],
+      "x": 184,
+      "y": -110,
+      "parent": "east-vigil-terrace"
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "name": "Exit to The Spindle",
+      "notes": "Opens Level 6, The Spindle (The Tide). Glowing red wick-threads stretch north from the bronze floor-spool.",
+      "refs": [],
+      "x": 120,
+      "y": -259,
+      "parent": "spindle-door"
+    },
+    {
+      "id": "note-overlook-vigil",
+      "type": "note",
+      "name": "Watch the procession",
+      "notes": "From East terrace (+9 m), look straight across the lantern-lined causeway and Ignace’s blazing Candle Tower before descending onto the bridge.",
+      "refs": [],
+      "x": 174,
+      "y": -124,
+      "parent": "east-vigil-terrace"
+    },
+    {
+      "id": "note-procession-lamps",
+      "type": "note",
+      "name": "4 lanterns · 86 m run",
+      "notes": "Procession job (lamps.east, no boss, Long Candles): clear 32 m+ wide × 86 m long crossing (> 30 m rule). Four standing lanterns line the rails; carry fire from the south dish to stun the escort.",
+      "refs": [],
+      "x": 138,
+      "y": -206,
+      "parent": "vigil-causeway"
+    }
+  ],
+  "site": "lamps.east"
+}

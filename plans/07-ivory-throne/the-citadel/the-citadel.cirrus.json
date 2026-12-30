@@ -1,0 +1,636 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-citadel",
+  "site": "ivory.ruler",
+  "name": "The Citadel",
+  "notes": "Realm: The Ivory Throne, level 9, Ruler (ivory.ruler). Boss: Sorrel, the First to Kneel. Twist: Second Verse. Designed by: Antigravity.\nGothic alpine hall: Dramatic SE->NW->NE monumental approach behind the opened Great Doors leading onto the five-carpet round seal court facing the empty ivory throne (3 bridges, 2 corridors, 5 stairs).\nBoss spec (09_sorrel_court.jpg & turnaround_sorrel_cracked_champion.png): Sorrel stands on the central seal facing the empty throne; 16 x 5 x 6 m low galleries hold 8 kneeling knights with EXACTLY ONE scuffed empty place and broken fastening clearly readable during combat; keep the background dark and still so his open-palm counter pause reads unmistakably (>= 42 m clear, south rim <= 0.65 m).",
+  "items": [
+    {
+      "id": "opened-vestibule",
+      "type": "room",
+      "name": "Opened-door vestibule",
+      "notes": "Cold grand threshold just beyond the opened Great Doors, looking across misty arches toward the five-carpet seal.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": 162,
+      "y": 168,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "oath-nave",
+      "type": "room",
+      "name": "First-oath nave",
+      "notes": "Broad black-and-pearl chequered hall lit by hanging iron fire-bowls. Guarded by 2 Ivory Pavisers, 1 Crown Lancer and 1 Oath Surgeon.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        }
+      ],
+      "x": 42,
+      "y": 162,
+      "angle": 0,
+      "w": 74,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 28,
+      "level": 4
+    },
+    {
+      "id": "broken-clasp-hall",
+      "type": "room",
+      "name": "Broken-clasp gallery",
+      "notes": "Western shadowed hall lined with empty bronze armour-fastening racks. Guarded by 2 Mirror Squires and 2 Crown Lancers; hides Clasp crypt west.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        }
+      ],
+      "x": -92,
+      "y": 92,
+      "angle": 0,
+      "w": 64,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0455
+        },
+        {
+          "x": 0.3125,
+          "y": 0.5
+        },
+        {
+          "x": -0.4375,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.0909
+        }
+      ]
+    },
+    {
+      "id": "clasp-crypt",
+      "type": "room",
+      "name": "Broken-fastening vault",
+      "notes": "Secret. Quiet dark chamber holding Sorrel’s snapped knee-clasp behind a cold stone screen.",
+      "refs": [
+        {
+          "file": "04_the_citadel_vacant_rank.png"
+        }
+      ],
+      "x": -160,
+      "y": 92,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "silent-transept",
+      "type": "room",
+      "name": "Silent transept",
+      "notes": "Eastern raised transept overlooking the five converging red carpets below. Guarded by 2 Ivory Pavisers, 1 Mirror Squire and 1 Oath Surgeon.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": 68,
+      "y": 42,
+      "angle": 0,
+      "w": 70,
+      "h": 44,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 28,
+      "level": 8
+    },
+    {
+      "id": "east-seal-balcony",
+      "type": "room",
+      "name": "East seal stairhead",
+      "notes": "High shaded gallery feeding one of the five crimson carpets onto Sorrel’s seal.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -52,
+      "angle": 0,
+      "w": 46,
+      "h": 36,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "sorrel-seal-court",
+      "type": "room",
+      "name": "Five-carpet seal court",
+      "notes": "Ruler court from 09_sorrel_court.jpg: round dark-edged marble seal where five crimson carpets meet (>= 42 m clear). 16 x 5 x 6 m Vacant Rank low galleries for 8 kneeling knights (with EXACTLY ONE scuffed empty place and broken fastening!) stand >= 24 m north against a dark still background so Sorrel’s open-palm counter reads unmistakably; south curb <= 0.65 m. Boss: Sorrel, the First to Kneel.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_vacant_rank.png"
+        }
+      ],
+      "x": -12,
+      "y": -138,
+      "angle": 0,
+      "w": 76,
+      "h": 70,
+      "shape": "round",
+      "role": "boss",
+      "clear": 42,
+      "level": 12
+    },
+    {
+      "id": "witness-vestibule",
+      "type": "room",
+      "name": "Post-throne gallery",
+      "notes": "Quiet high hall opening behind the kneeling ranks toward the three witnesses of Three Signs.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -234,
+      "angle": 0,
+      "w": 52,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "p-op-oath",
+      "type": "stairs",
+      "name": "Opened-door steps",
+      "notes": "Broad stone stairs climbing west into First-oath nave.",
+      "refs": [],
+      "a": {
+        "room": "opened-vestibule",
+        "x": -0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "oath-nave",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-oath-clasp",
+      "type": "stairs",
+      "name": "West clasp stair",
+      "notes": "Sweeping marble stairs rising NW to Broken-clasp gallery.",
+      "refs": [],
+      "a": {
+        "room": "oath-nave",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "broken-clasp-hall",
+        "x": 0.4,
+        "y": 0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-clasp-crypt",
+      "type": "corridor",
+      "name": "Fastening-rack slot",
+      "notes": "Hidden doorway behind a dark oak armour rack.",
+      "refs": [],
+      "a": {
+        "room": "broken-clasp-hall",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "clasp-crypt",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-oath-tran",
+      "type": "stairs",
+      "name": "East transept flight",
+      "notes": "Direct marble stair climbing north-east to Silent transept.",
+      "refs": [],
+      "a": {
+        "room": "oath-nave",
+        "x": 0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "silent-transept",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-clasp-tran",
+      "type": "bridge",
+      "name": "Misty nave bridge",
+      "notes": "High Gothic stone bridge spanning alpine mist.",
+      "refs": [],
+      "a": {
+        "room": "broken-clasp-hall",
+        "x": 0.45,
+        "y": -0.15
+      },
+      "b": {
+        "room": "silent-transept",
+        "x": -0.45,
+        "y": 0.15
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-tran-ebalc",
+      "type": "stairs",
+      "name": "East seal steps",
+      "notes": "Steep red-carpeted stairs ascending to East seal stairhead.",
+      "refs": [],
+      "a": {
+        "room": "silent-transept",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "east-seal-balcony",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-clasp-seal",
+      "type": "stairs",
+      "name": "West carpet stair",
+      "notes": "Long soaring western crimson-carpet climb onto Sorrel’s seal.",
+      "refs": [],
+      "a": {
+        "room": "broken-clasp-hall",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "sorrel-seal-court",
+        "x": -0.38,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-tran-seal",
+      "type": "stairs",
+      "name": "Centre carpet stair",
+      "notes": "Central grand flight climbing straight onto the five-carpet seal.",
+      "refs": [],
+      "a": {
+        "room": "silent-transept",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "sorrel-seal-court",
+        "x": 0.1,
+        "y": 0.42
+      },
+      "width": 12,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-ebalc-seal",
+      "type": "bridge",
+      "name": "East carpet span",
+      "notes": "High stone bridge stepping flat onto Sorrel’s seal.",
+      "refs": [],
+      "a": {
+        "room": "east-seal-balcony",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "sorrel-seal-court",
+        "x": 0.42,
+        "y": 0.22
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-seal-wit",
+      "type": "corridor",
+      "name": "Dark-back passage",
+      "notes": "Quiet shadowed threshold behind the vacant rank leading to Three Signs.",
+      "refs": [],
+      "a": {
+        "room": "sorrel-seal-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "witness-vestibule",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 14,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "st-i9",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping through the opened Great Doors toward the one knight who stood up.",
+      "refs": [],
+      "x": 170,
+      "y": 168,
+      "parent": "opened-vestibule"
+    },
+    {
+      "id": "ex-i9",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Leads onward to Three Signs.",
+      "refs": [],
+      "x": -12,
+      "y": -240,
+      "parent": "witness-vestibule"
+    },
+    {
+      "id": "d-clasp-crypt",
+      "type": "door",
+      "name": "Armour-rack shutter",
+      "notes": "Concealed dark-stone panel behind empty armour racks.",
+      "refs": [],
+      "x": -123.5,
+      "y": 92,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "broken-clasp-hall",
+      "hidden": true
+    },
+    {
+      "id": "tr-clasp-crypt",
+      "type": "treasure",
+      "name": "Snapped-clasp coffer",
+      "notes": "Sorrel’s broken knee-pin and relic chest.",
+      "refs": [],
+      "x": -164,
+      "y": 92,
+      "parent": "clasp-crypt"
+    },
+    {
+      "id": "e-on9-pav",
+      "type": "enemy",
+      "name": "Oath Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": 32,
+      "y": 156,
+      "parent": "oath-nave",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-on9-lan",
+      "type": "enemy",
+      "name": "Oath Lancer",
+      "notes": "",
+      "refs": [],
+      "x": 52,
+      "y": 158,
+      "parent": "oath-nave",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-on9-sur",
+      "type": "enemy",
+      "name": "Oath Surgeon",
+      "notes": "",
+      "refs": [],
+      "x": 42,
+      "y": 170,
+      "parent": "oath-nave",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-bc9-sq",
+      "type": "enemy",
+      "name": "Clasp Squires",
+      "notes": "",
+      "refs": [],
+      "x": -100,
+      "y": 86,
+      "parent": "broken-clasp-hall",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-bc9-lan",
+      "type": "enemy",
+      "name": "Clasp Lancers",
+      "notes": "",
+      "refs": [],
+      "x": -84,
+      "y": 98,
+      "parent": "broken-clasp-hall",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-st9-pav",
+      "type": "enemy",
+      "name": "Transept Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": 60,
+      "y": 36,
+      "parent": "silent-transept",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-st9-sq",
+      "type": "enemy",
+      "name": "Transept Squire",
+      "notes": "",
+      "refs": [],
+      "x": 78,
+      "y": 38,
+      "parent": "silent-transept",
+      "enemy": "mirrorsquire",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-st9-sur",
+      "type": "enemy",
+      "name": "Transept Surgeon",
+      "notes": "",
+      "refs": [],
+      "x": 68,
+      "y": 52,
+      "parent": "silent-transept",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-sorrel",
+      "type": "boss",
+      "name": "Sorrel, the First to Kneel",
+      "notes": "Realm 7 Ruler boss (turnaround_sorrel_cracked_champion.png). Stands on the five-carpet seal facing the empty throne. Recognise his open palm against the dark still background and hold your blow through the counter.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -142,
+      "parent": "sorrel-seal-court"
+    },
+    {
+      "id": "z-vacant-rank-w",
+      "type": "zone",
+      "name": "Kneeling rank west (4)",
+      "notes": "West half of the 16 x 5 x 6 m Vacant Rank low galleries from 04_the_citadel_vacant_rank.png (one scuffed empty kneeling place with broken fastening!).",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_vacant_rank.png"
+        }
+      ],
+      "x": -26,
+      "y": -166,
+      "angle": 0,
+      "w": 6,
+      "h": 12,
+      "parent": "sorrel-seal-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 5
+    },
+    {
+      "id": "z-vacant-rank-e",
+      "type": "zone",
+      "name": "Kneeling rank east (3+gap)",
+      "notes": "East half of the kneeling galleries with the unmistakable empty scuffed place; central passage stays open to Post-throne gallery.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_vacant_rank.png"
+        }
+      ],
+      "x": 2,
+      "y": -166,
+      "angle": 0,
+      "w": 6,
+      "h": 12,
+      "parent": "sorrel-seal-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 5
+    },
+    {
+      "id": "z-sorrel-southrim",
+      "type": "zone",
+      "name": "Low seal curb",
+      "notes": "Strictly <= 0.65 m high for clear visibility on the five-carpet seal.",
+      "refs": [],
+      "x": -12,
+      "y": -104,
+      "angle": 90,
+      "w": 1.4,
+      "h": 28,
+      "parent": "sorrel-seal-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

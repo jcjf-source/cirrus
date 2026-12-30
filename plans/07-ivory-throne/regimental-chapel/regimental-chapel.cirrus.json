@@ -1,0 +1,535 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "regimental-chapel",
+  "site": "ivory.a",
+  "name": "Regimental Chapel",
+  "notes": "Realm: The Ivory Throne, level 4, First duel (ivory.a). Boss: The Standard Bearer. Twist: Falling Candles. Designed by: Antigravity.\nGothic alpine hall: Four-carpet cross-axis approach converging on the pale octagonal terrace of The Standard Bearer ringed by dull fixed crossed standards (10 x 14 x 5 m) so the 3 breakable banner guards (7 m out) stand out (4 bridges, 2 corridors, 3 stairs).\nBoss spec (04_standard_bearer_court.jpg & 27_the_standard_bearer.jpg): Cracked-ivory faceless paladin with crimson banners impaled through his pauldrons. Break each banner 7 m out to open a gap in the advancing ranks; keep >= 40 m clear and south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "banner-porch",
+      "type": "room",
+      "name": "Pennon vestibule",
+      "notes": "Cold mountain hall hung with faded torn regimental standards fluttering in alpine drafts.",
+      "refs": [
+        {
+          "file": "02_regimental_chapel_mood.jpg"
+        }
+      ],
+      "x": -176,
+      "y": 134,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "west-flag-hall",
+      "type": "room",
+      "name": "Standard armory",
+      "notes": "Long stone hall lined with bronze banner sockets and kneeling escort guards. Guarded by 2 Ivory Pavisers, 1 Crown Lancer and 1 Oath Surgeon.",
+      "refs": [
+        {
+          "file": "03_regimental_chapel_arena.jpg"
+        }
+      ],
+      "x": -82,
+      "y": 128,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "colour-guard-court",
+      "type": "room",
+      "name": "Colour-guard wing",
+      "notes": "Eastern raised gallery where two crimson carpets cross. Guarded by 2 Mirror Squires and 1 Crown Lancer; hides Standard-vault south.",
+      "refs": [
+        {
+          "file": "03_regimental_chapel_arena.jpg"
+        }
+      ],
+      "x": 42,
+      "y": 118,
+      "angle": 0,
+      "w": 64,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0455
+        },
+        {
+          "x": 0.3125,
+          "y": 0.5
+        },
+        {
+          "x": -0.4375,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0909
+        }
+      ]
+    },
+    {
+      "id": "standard-vault",
+      "type": "room",
+      "name": "Standard vault",
+      "notes": "Secret. Furled silk-banner reliquary tucked behind crossed pike-racks south of Colour-guard wing.",
+      "refs": [
+        {
+          "file": "04_regimental_chapel_standard_fan.png"
+        }
+      ],
+      "x": 42,
+      "y": 182,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "west-carpet-bridgehead",
+      "type": "room",
+      "name": "West carpet terrace",
+      "notes": "Elevated misty terrace feeding the western of the four carpets into Standard court.",
+      "refs": [
+        {
+          "file": "02_regimental_chapel_mood.jpg"
+        }
+      ],
+      "x": -98,
+      "y": -28,
+      "angle": 0,
+      "w": 52,
+      "h": 40,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "standard-court",
+      "type": "room",
+      "name": "Regimental octagon",
+      "notes": "Boss court from 04_standard_bearer_court.jpg: pale round inlaid floor inside an octagonal mountain terrace where four red carpets meet (>= 40 m clear). Dull high fixed 10 x 14 x 5 m Crossed Standards stand strictly >= 23 m out at the far entrances so the 3 active breakable banner guards (7 m out) read unmistakably; south curb <= 0.65 m. Boss: The Standard Bearer.",
+      "refs": [
+        {
+          "file": "01_regimental_chapel_climax.jpg"
+        },
+        {
+          "file": "04_regimental_chapel_standard_fan.png"
+        }
+      ],
+      "x": 24,
+      "y": -46,
+      "angle": 0,
+      "w": 70,
+      "h": 68,
+      "shape": "octagon",
+      "role": "boss",
+      "clear": 40,
+      "level": 4
+    },
+    {
+      "id": "throne-loggia",
+      "type": "room",
+      "name": "Regimental throne loggia",
+      "notes": "Elevated terrace beyond the back throne opening onward to Audience Court and The Warrant.",
+      "refs": [
+        {
+          "file": "01_regimental_chapel_climax.jpg"
+        }
+      ],
+      "x": 132,
+      "y": -124,
+      "angle": 0,
+      "w": 46,
+      "h": 36,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-pen-arm",
+      "type": "corridor",
+      "name": "Pennon corridor",
+      "notes": "Cold marble hall draped in motionless faded crimson standards.",
+      "refs": [],
+      "a": {
+        "room": "banner-porch",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "west-flag-hall",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-arm-col",
+      "type": "stairs",
+      "name": "Regimental steps",
+      "notes": "Wide pale stone stairs ascending east into Colour-guard wing.",
+      "refs": [],
+      "a": {
+        "room": "west-flag-hall",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "colour-guard-court",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-col-vault",
+      "type": "corridor",
+      "name": "Pike-rack recess",
+      "notes": "Hidden doorway behind crossed regimental pikes.",
+      "refs": [],
+      "a": {
+        "room": "colour-guard-court",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "standard-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-arm-wcap",
+      "type": "stairs",
+      "name": "West carpet stair",
+      "notes": "Cold stone flight climbing north to West carpet terrace.",
+      "refs": [],
+      "a": {
+        "room": "west-flag-hall",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "west-carpet-bridgehead",
+        "x": 0.05,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-wcap-court",
+      "type": "bridge",
+      "name": "West carpet span",
+      "notes": "Red-carpeted Gothic bridge feeding the west entrance of Regimental octagon.",
+      "refs": [],
+      "a": {
+        "room": "west-carpet-bridgehead",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "standard-court",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 12,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-col-court",
+      "type": "bridge",
+      "name": "South carpet span",
+      "notes": "Sweeping red-carpeted bridge entering the boss octagon from the south.",
+      "refs": [],
+      "a": {
+        "room": "colour-guard-court",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "standard-court",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-court-loggia",
+      "type": "stairs",
+      "name": "Back-throne stairs",
+      "notes": "Ceremonial steps climbing past the back throne to Regimental throne loggia.",
+      "refs": [],
+      "a": {
+        "room": "standard-court",
+        "x": 0.4,
+        "y": -0.4
+      },
+      "b": {
+        "room": "throne-loggia",
+        "x": -0.42,
+        "y": 0.35
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-col-loggia",
+      "type": "stairs",
+      "name": "East cliff span",
+      "notes": "Steep exterior cliff stair bypassing the east terrace up to Throne loggia.",
+      "refs": [],
+      "a": {
+        "room": "colour-guard-court",
+        "x": 0.42,
+        "y": -0.38
+      },
+      "b": {
+        "room": "throne-loggia",
+        "x": 0.15,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "st-i4",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving from Keep It Dark toward the four banners.",
+      "refs": [],
+      "x": -184,
+      "y": 134,
+      "parent": "banner-porch"
+    },
+    {
+      "id": "ex-i4",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens toward Audience Court and The Warrant.",
+      "refs": [],
+      "x": 140,
+      "y": -128,
+      "parent": "throne-loggia"
+    },
+    {
+      "id": "d-std-vault",
+      "type": "door",
+      "name": "Pike-rack shutter",
+      "notes": "Concealed oak rack hiding Standard vault.",
+      "refs": [],
+      "x": 42,
+      "y": 139.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "colour-guard-court",
+      "hidden": true
+    },
+    {
+      "id": "tr-std-vault",
+      "type": "treasure",
+      "name": "Furled regimental coffer",
+      "notes": "Gold-tasselled standard finials and relic chest.",
+      "refs": [],
+      "x": 42,
+      "y": 186,
+      "parent": "standard-vault"
+    },
+    {
+      "id": "e-wf-pav",
+      "type": "enemy",
+      "name": "Armory Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": -90,
+      "y": 122,
+      "parent": "west-flag-hall",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-wf-lan",
+      "type": "enemy",
+      "name": "Armory Lancer",
+      "notes": "",
+      "refs": [],
+      "x": -72,
+      "y": 126,
+      "parent": "west-flag-hall",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wf-sur",
+      "type": "enemy",
+      "name": "Armory Surgeon",
+      "notes": "",
+      "refs": [],
+      "x": -82,
+      "y": 136,
+      "parent": "west-flag-hall",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-cg-sq",
+      "type": "enemy",
+      "name": "Colour Squires",
+      "notes": "",
+      "refs": [],
+      "x": 34,
+      "y": 112,
+      "parent": "colour-guard-court",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-cg-lan",
+      "type": "enemy",
+      "name": "Colour Lancer",
+      "notes": "",
+      "refs": [],
+      "x": 52,
+      "y": 124,
+      "parent": "colour-guard-court",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-standard",
+      "type": "boss",
+      "name": "The Standard Bearer",
+      "notes": "First Duel boss (27_the_standard_bearer.jpg). Faceless ivory paladin with crimson banners through his shoulders. Break each of the 3 active standards (7 m out) to open a gap in the advancing ranks.",
+      "refs": [
+        {
+          "file": "01_regimental_chapel_climax.jpg"
+        }
+      ],
+      "x": 24,
+      "y": -50,
+      "parent": "standard-court"
+    },
+    {
+      "id": "z-std-fan-nw",
+      "type": "zone",
+      "name": "Dull crossed standards (NW)",
+      "notes": "10 x 14 x 5 m fixed dull crossed standards from 04_regimental_chapel_standard_fan.png set >= 23 m out so live banners stand out.",
+      "refs": [
+        {
+          "file": "01_regimental_chapel_climax.jpg"
+        },
+        {
+          "file": "04_regimental_chapel_standard_fan.png"
+        }
+      ],
+      "x": 2,
+      "y": -70,
+      "angle": 45,
+      "w": 5,
+      "h": 10,
+      "parent": "standard-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 14
+    },
+    {
+      "id": "z-std-fan-ne",
+      "type": "zone",
+      "name": "Dull crossed standards (NE)",
+      "notes": "Mirror fixed high dull standards on the NE rim.",
+      "refs": [
+        {
+          "file": "01_regimental_chapel_climax.jpg"
+        },
+        {
+          "file": "04_regimental_chapel_standard_fan.png"
+        }
+      ],
+      "x": 46,
+      "y": -70,
+      "angle": -45,
+      "w": 5,
+      "h": 10,
+      "parent": "standard-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 14
+    },
+    {
+      "id": "z-reg-southrim",
+      "type": "zone",
+      "name": "Low octagonal curb",
+      "notes": "Strictly <= 0.65 m high for unobstructed view of all four carpet lanes.",
+      "refs": [],
+      "x": 24,
+      "y": -14,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "standard-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

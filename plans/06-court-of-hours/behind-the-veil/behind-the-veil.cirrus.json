@@ -1,0 +1,514 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "behind-the-veil",
+  "site": "hours.secret",
+  "name": "Behind the Veil",
+  "notes": "Realm: The Court of Hours, level 12, Secret (hours.secret). Boss: Yesterday’s Champion. Twist: Procession + Second Verse. Designed by: Antigravity.\nHorological architecture: Descending NW->SW->SE->N down the concealed shaft under the clock face into the hushed 13th-hour counterplate vault (2 bridges, 2 corridors, 4 stairs).\nBoss spec (12_yesterdays_champion_court.jpg & 25_yesterdays_champion.jpg): Cracked clockwork knight filled with swirling golden sand who dashes along the exact route the player just walked! Keep Back-of-Noon dial high-contrast and completely uncluttered (>= 40 m clear, zero painted fighters!) so the player’s recorded line reads unmistakably; dark 24 x 18 x 8 m Back of Noon counterplate & narrow 13th slot stand >= 24 m north; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "shaft-landing",
+      "type": "room",
+      "name": "Under-hub landing",
+      "notes": "Cool shadowed marble landing at the top of the concealed under-dial stair shaft, looking down into dark bronze clockwork ribs.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        }
+      ],
+      "x": -176,
+      "y": -124,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "pin-gallery",
+      "type": "room",
+      "name": "Pin gallery",
+      "notes": "Dim underside gallery studded with massive protruding brass clock pins. Guarded by 2 Second Hands, 1 Time Leech and 1 Clockwork Confessor.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        }
+      ],
+      "x": -134,
+      "y": 8,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "counterweight-pit",
+      "type": "room",
+      "name": "Counterweight pit",
+      "notes": "Lowest shaded chamber directly beneath the great city dial, crossed by broken bronze spans. Guarded by 2 Hourglass Wraiths and 2 Second Hands; hides Forgotten-tick vault south.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        }
+      ],
+      "x": -24,
+      "y": 118,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4412,
+          "y": -0.5
+        },
+        {
+          "x": 0.4412,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3235,
+          "y": 0.5
+        },
+        {
+          "x": -0.4118,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "forgotten-tick-vault",
+      "type": "room",
+      "name": "Forgotten-tick vault",
+      "notes": "Secret. Silent dark-bronze reliquary tucked behind a snapped counterplate spring south of Counterweight pit.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_thirteenth_hour.png"
+        }
+      ],
+      "x": -24,
+      "y": 184,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "broken-span-ledge",
+      "type": "room",
+      "name": "Broken-span ledge",
+      "notes": "Elevated eastern gallery beside a snapped bronze arch looking west onto the dark Back of Noon court.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_thirteenth_hour.png"
+        }
+      ],
+      "x": 98,
+      "y": 46,
+      "angle": 0,
+      "w": 56,
+      "h": 40,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "thirteenth-dial",
+      "type": "room",
+      "name": "Thirteenth-hour dial",
+      "notes": "Secret boss court from 12_yesterdays_champion_court.jpg (leaving out the two painted fighters): clear high-contrast marble-and-bronze dial (>= 40 m clear so the player’s recorded dash line reads cleanly!) arched by a broken bronze span and backed >= 24 m north by the 24 x 18 x 8 m dark Back of Noon counterplate & narrow 13th slot; south curb <= 0.65 m. Boss: Yesterday’s Champion.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_thirteenth_hour.png"
+        }
+      ],
+      "x": 64,
+      "y": -84,
+      "angle": 0,
+      "w": 70,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 0
+    },
+    {
+      "id": "thirteenth-slot-exit",
+      "type": "room",
+      "name": "The thirteenth slot",
+      "notes": "Narrow quiet terrace stepping straight through the thirteenth slot out into clear morning cloud.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        }
+      ],
+      "x": 176,
+      "y": -152,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-shaft-pin",
+      "type": "stairs",
+      "name": "Under-dial steps",
+      "notes": "Steep shaded marble steps descending behind the clock face.",
+      "refs": [],
+      "a": {
+        "room": "shaft-landing",
+        "x": 0.15,
+        "y": 0.45
+      },
+      "b": {
+        "room": "pin-gallery",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 4
+    },
+    {
+      "id": "p-pin-pit",
+      "type": "stairs",
+      "name": "Counterweight flight",
+      "notes": "Wide steps descending to the lowest 0 m under-dial floor.",
+      "refs": [],
+      "a": {
+        "room": "pin-gallery",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "counterweight-pit",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-pit-vault",
+      "type": "corridor",
+      "name": "Snapped-spring slot",
+      "notes": "Hidden doorway behind a broken bronze recoil spring.",
+      "refs": [],
+      "a": {
+        "room": "counterweight-pit",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "forgotten-tick-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-pit-ledge",
+      "type": "stairs",
+      "name": "Broken-span steps",
+      "notes": "Bronze-edged steps climbing east onto Broken-span ledge.",
+      "refs": [],
+      "a": {
+        "room": "counterweight-pit",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "broken-span-ledge",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-pin-dial",
+      "type": "stairs",
+      "name": "Direct back-face stair",
+      "notes": "Long shadowed descent cutting straight into the west edge of Thirteenth-hour dial.",
+      "refs": [],
+      "a": {
+        "room": "pin-gallery",
+        "x": 0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "thirteenth-dial",
+        "x": -0.42,
+        "y": 0.2
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-ledge-dial",
+      "type": "stairs",
+      "name": "Thirteenth-hour descent",
+      "notes": "Wide ceremonial stairs stepping down onto Yesterday’s Champion’s dial.",
+      "refs": [],
+      "a": {
+        "room": "broken-span-ledge",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "thirteenth-dial",
+        "x": 0.15,
+        "y": 0.42
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-pit-dial",
+      "type": "bridge",
+      "name": "Under-gear causeway",
+      "notes": "Low bronze bridge spanning straight across the gear void onto the dial.",
+      "refs": [],
+      "a": {
+        "room": "counterweight-pit",
+        "x": 0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "thirteenth-dial",
+        "x": -0.15,
+        "y": 0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-dial-slot",
+      "type": "corridor",
+      "name": "Thirteenth slot",
+      "notes": "Narrow dramatic passage through the dark counterplate’s thirteenth slot.",
+      "refs": [],
+      "a": {
+        "room": "thirteenth-dial",
+        "x": 0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "thirteenth-slot-exit",
+        "x": -0.45,
+        "y": 0.28
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-h12",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping down behind the great clock face toward the thirteenth hour.",
+      "refs": [],
+      "x": -182,
+      "y": -128,
+      "parent": "shaft-landing"
+    },
+    {
+      "id": "ex-h12",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Quiet secret exit through the thirteenth slot.",
+      "refs": [],
+      "x": 184,
+      "y": -156,
+      "parent": "thirteenth-slot-exit"
+    },
+    {
+      "id": "d-spring",
+      "type": "door",
+      "name": "Recoil-spring hatch",
+      "notes": "Concealed bronze plate behind a snapped coil.",
+      "refs": [],
+      "x": -24,
+      "y": 139.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "counterweight-pit",
+      "hidden": true
+    },
+    {
+      "id": "tr-spring",
+      "type": "treasure",
+      "name": "Yesterday’s coffer",
+      "notes": "Sand-filled brass sword pommel and relic chest.",
+      "refs": [],
+      "x": -24,
+      "y": 188,
+      "parent": "forgotten-tick-vault"
+    },
+    {
+      "id": "e-pg-sh",
+      "type": "enemy",
+      "name": "Pin Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -142,
+      "y": 2,
+      "parent": "pin-gallery",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-pg-tl",
+      "type": "enemy",
+      "name": "Pin Leech",
+      "notes": "",
+      "refs": [],
+      "x": -124,
+      "y": 8,
+      "parent": "pin-gallery",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-pg-cf",
+      "type": "enemy",
+      "name": "Pin Confessor",
+      "notes": "",
+      "refs": [],
+      "x": -134,
+      "y": 16,
+      "parent": "pin-gallery",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-cp-wr",
+      "type": "enemy",
+      "name": "Pit Wraiths",
+      "notes": "",
+      "refs": [],
+      "x": -32,
+      "y": 112,
+      "parent": "counterweight-pit",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-cp-sh",
+      "type": "enemy",
+      "name": "Pit Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -16,
+      "y": 124,
+      "parent": "counterweight-pit",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-yesterday",
+      "type": "boss",
+      "name": "Yesterday’s Champion",
+      "notes": "Secret boss (25_yesterdays_champion.jpg). Cracked clockwork knight swirling with golden sand who dashes along the exact line you just walked.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        }
+      ],
+      "x": 64,
+      "y": -88,
+      "parent": "thirteenth-dial"
+    },
+    {
+      "id": "z-back-of-noon",
+      "type": "zone",
+      "name": "Back of Noon counterplate",
+      "notes": "24 x 18 x 8 m dark counterplate with bare pins and narrow 13th slot from 04_behind_the_veil_thirteenth_hour.png strictly >= 24 m north.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_thirteenth_hour.png"
+        }
+      ],
+      "x": 64,
+      "y": -112,
+      "angle": 90,
+      "w": 8,
+      "h": 24,
+      "parent": "thirteenth-dial",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 18
+    },
+    {
+      "id": "z-veil6-southrim",
+      "type": "zone",
+      "name": "Low counterplate curb",
+      "notes": "Strictly <= 0.65 m high so the player’s recorded route line reads unmistakably.",
+      "refs": [],
+      "x": 64,
+      "y": -52,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "thirteenth-dial",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

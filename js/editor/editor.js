@@ -264,14 +264,15 @@ export class Editor {
   }
   async openPlan(name) {
     const found = await this.folder.read(name),
-      kept = await this.store?.read('plans/' + name).catch(() => null);
+      kept = await this.store?.read('plans/' + name).catch(() => null),
+      art = found.art ?? [];
     // Changes that never reached the file. If the file has moved on as well,
     // saving them brings up the choice between the two.
     if (kept?.pending && !matches(kept.doc, found.doc)) {
-      this.open(decode(kept.doc), kept, false, { ...kept.file });
+      this.open(decode(kept.doc), kept, false, { ...kept.file, art });
       return;
     }
-    this.open(decode(found.doc), kept, false, { name, stamp: found.stamp, clean: true });
+    this.open(decode(found.doc), kept, false, { name, stamp: found.stamp, clean: true, art });
   }
   // Shows what somebody else saved while this window was in the background.
   async checkFile() {
@@ -279,9 +280,18 @@ export class Editor {
       idle = () => f && f === this.file && f.stamp && !this.unwritten && !f.busy && !this.testing && !this.modal.open && !this.draft;
     if (!idle()) return;
     const now = await this.folder.read(f.name).catch(() => null);
-    if (!now || now.stamp === f.stamp || !idle()) return;
+    if (!now || !idle()) return;
+    const art = now.art ?? [];
+    const artChanged = JSON.stringify(art) !== JSON.stringify(f.art ?? []);
+    if (now.stamp === f.stamp) {
+      if (artChanged) {
+        f.art = art;
+        this.refreshPanel(true);
+      }
+      return;
+    }
     try {
-      this.open(decode(now.doc), this.record(), false, { name: f.name, stamp: now.stamp, clean: true });
+      this.open(decode(now.doc), this.record(), false, { name: f.name, stamp: now.stamp, clean: true, art });
       this.toast('This level has been changed in the plans folder. You are looking at the new version.', 6000);
     } catch {
       // not a whole plan yet

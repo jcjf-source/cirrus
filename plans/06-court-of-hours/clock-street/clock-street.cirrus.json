@@ -1,0 +1,639 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "clock-street",
+  "site": "hours.east",
+  "name": "Clock Street",
+  "notes": "Realm: The Court of Hours, level 5, Procession (hours.east). No boss. Twist: Tailwind. Designed by: Antigravity.\nHorological architecture: The longest straight sightline in the realm — a sunlit dial causeway flanked by 17 m tall clockmakers’ fronts with swinging overhead weights and a huge armillary globe closing the eastern horizon, paired with a south-side winding shop loop (4 bridges, 3 corridors, 2 stairs).\nJob: Intercept the procession racing down Clock Street; let none escape.",
+  "items": [
+    {
+      "id": "three-gate",
+      "type": "room",
+      "name": "Three o’clock square",
+      "notes": "Western entrance to Clock Street looking straight east down a monumental marble causeway of dials toward a distant golden globe of rings.",
+      "refs": [
+        {
+          "file": "02_clock_street_mood.jpg"
+        }
+      ],
+      "x": -202,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 42,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "mainspring-row",
+      "type": "room",
+      "name": "Mainspring row",
+      "notes": "First straight stretch of the clockmakers’ causeway with 17 m guild fronts on both sides. Holds the canon Clock Street pack: 1 Time Leech + 2 Hourglass Wraiths + 1 Second Hand!",
+      "refs": [
+        {
+          "file": "03_clock_street_arena.jpg"
+        }
+      ],
+      "x": -106,
+      "y": -4,
+      "angle": 0,
+      "w": 68,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "missing-bay-alley",
+      "type": "room",
+      "name": "Missing-bay workshop",
+      "notes": "Elevated shaded guild terrace accessed through the canon missing eastern bay; overlooks the swinging weights below. Guarded by 2 Second Hands and 2 Clockwork Confessors; hides Mainspring vault south.",
+      "refs": [
+        {
+          "file": "02_clock_street_mood.jpg"
+        },
+        {
+          "file": "04_clock_street_clock_front.png"
+        }
+      ],
+      "x": -18,
+      "y": 96,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0909
+        },
+        {
+          "x": 0.303,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "mainspring-vault",
+      "type": "room",
+      "name": "Mainspring vault",
+      "notes": "Secret. Quiet brass-coil storeroom hidden behind a tall stopped regulator clock south of Missing-bay workshop.",
+      "refs": [
+        {
+          "file": "04_clock_street_clock_front.png"
+        }
+      ],
+      "x": -18,
+      "y": 162,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "pendulum-archway",
+      "type": "room",
+      "name": "Weight promenade",
+      "notes": "Unbroken straight dial causeway with 5 m golden pendulum weights swinging overhead between tall guild galleries.",
+      "refs": [
+        {
+          "file": "02_clock_street_mood.jpg"
+        },
+        {
+          "file": "04_clock_street_clock_front.png"
+        }
+      ],
+      "x": 8,
+      "y": -10,
+      "angle": 0,
+      "w": 68,
+      "h": 40,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "guild-overlook",
+      "type": "room",
+      "name": "Guild clerestory",
+      "notes": "Upper clockmakers’ balcony looping back onto the main eastern avenue ahead of the final procession square.",
+      "refs": [
+        {
+          "file": "02_clock_street_mood.jpg"
+        }
+      ],
+      "x": 102,
+      "y": 86,
+      "angle": 0,
+      "w": 52,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "globe-causeway",
+      "type": "room",
+      "name": "Armillary causeway",
+      "notes": "Climax procession square from 05_clock_street.jpg: wide marble dial flanked by 8 x 17 x 5 m repeating Clockmakers’ Fronts and closed at the east end by a soaring golden globe of rings. Procession Wave Trigger launches 2 waves along the avenue.",
+      "refs": [
+        {
+          "file": "01_clock_street.jpg"
+        },
+        {
+          "file": "04_clock_street_clock_front.png"
+        }
+      ],
+      "x": 124,
+      "y": -14,
+      "angle": 0,
+      "w": 70,
+      "h": 58,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 36,
+      "level": 0
+    },
+    {
+      "id": "armillary-terrace",
+      "type": "room",
+      "name": "Globe terrace",
+      "notes": "Sunlit circular plaza directly beneath the great turning globe of rings, opening onward toward High Water.",
+      "refs": [
+        {
+          "file": "01_clock_street.jpg"
+        }
+      ],
+      "x": 228,
+      "y": -14,
+      "angle": 0,
+      "w": 42,
+      "h": 36,
+      "shape": "round",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-three-main",
+      "type": "bridge",
+      "name": "Dial causeway west",
+      "notes": "Straight inlaid-dial marble causeway above sunlit cloud.",
+      "refs": [],
+      "a": {
+        "room": "three-gate",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "mainspring-row",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-main-pend",
+      "type": "bridge",
+      "name": "Swinging-weight span",
+      "notes": "Direct straight sightline running east down Clock Street.",
+      "refs": [],
+      "a": {
+        "room": "mainspring-row",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "pendulum-archway",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-main-alley",
+      "type": "stairs",
+      "name": "Missing-bay steps",
+      "notes": "Marble stairs turning south through the missing guild bay.",
+      "refs": [],
+      "a": {
+        "room": "mainspring-row",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "missing-bay-alley",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-alley-vault",
+      "type": "corridor",
+      "name": "Regulator back-door",
+      "notes": "Hidden doorway inside a tall motionless regulator clock case.",
+      "refs": [],
+      "a": {
+        "room": "missing-bay-alley",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "mainspring-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-alley-overlook",
+      "type": "corridor",
+      "name": "Clockmakers’ arcade",
+      "notes": "Shaded upper guild gallery smelling of brass oil and cedar.",
+      "refs": [],
+      "a": {
+        "room": "missing-bay-alley",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "guild-overlook",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-pend-globe",
+      "type": "bridge",
+      "name": "Dial causeway east",
+      "notes": "Continuation of the straight marble sightline into the procession court.",
+      "refs": [],
+      "a": {
+        "room": "pendulum-archway",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "globe-causeway",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-overlook-globe",
+      "type": "stairs",
+      "name": "Guild-front steps",
+      "notes": "Broad marble steps descending back onto the sunlit Armillary causeway.",
+      "refs": [],
+      "a": {
+        "room": "guild-overlook",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "globe-causeway",
+        "x": -0.05,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-globe-terr",
+      "type": "bridge",
+      "name": "Ring-globe span",
+      "notes": "Wide ceremonial marble bridge out beneath the great globe of rings.",
+      "refs": [],
+      "a": {
+        "room": "globe-causeway",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "armillary-terrace",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-pend-alley",
+      "type": "stairs",
+      "name": "Mid-street colonnade",
+      "notes": "Side marble steps rising from Weight promenade into Missing-bay workshop.",
+      "refs": [],
+      "a": {
+        "room": "pendulum-archway",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "missing-bay-alley",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "st-h5",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Looking straight east down the longest sightline in The Court of Hours.",
+      "refs": [],
+      "x": -210,
+      "y": 0,
+      "parent": "three-gate"
+    },
+    {
+      "id": "ex-h5",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Passing beneath the golden globe toward High Water.",
+      "refs": [],
+      "x": 236,
+      "y": -14,
+      "parent": "armillary-terrace"
+    },
+    {
+      "id": "d-mainspring",
+      "type": "door",
+      "name": "Stopped regulator door",
+      "notes": "Concealed hinged clock-face door hiding Mainspring vault.",
+      "refs": [],
+      "x": -18,
+      "y": 117.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "missing-bay-alley",
+      "hidden": true
+    },
+    {
+      "id": "tr-mainspring",
+      "type": "treasure",
+      "name": "Master horologist’s chest",
+      "notes": "Coiled golden mainsprings and relic cache.",
+      "refs": [],
+      "x": -18,
+      "y": 166,
+      "parent": "mainspring-vault"
+    },
+    {
+      "id": "e-mr-tl",
+      "type": "enemy",
+      "name": "Street Time Leech",
+      "notes": "Signature Clock Street pack leader.",
+      "refs": [],
+      "x": -100,
+      "y": -10,
+      "parent": "mainspring-row",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-mr-wr",
+      "type": "enemy",
+      "name": "Street Hourglass Wraiths",
+      "notes": "Circle their sand piles to break the Leech thread and catch both returning.",
+      "refs": [],
+      "x": -114,
+      "y": 2,
+      "parent": "mainspring-row",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-mr-sh",
+      "type": "enemy",
+      "name": "Street Second Hand",
+      "notes": "",
+      "refs": [],
+      "x": -94,
+      "y": 4,
+      "parent": "mainspring-row",
+      "enemy": "secondhand",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-mb-sh",
+      "type": "enemy",
+      "name": "Workshop Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -24,
+      "y": 90,
+      "parent": "missing-bay-alley",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-mb-cf",
+      "type": "enemy",
+      "name": "Workshop Confessors",
+      "notes": "",
+      "refs": [],
+      "x": -10,
+      "y": 102,
+      "parent": "missing-bay-alley",
+      "enemy": "clockworkconfessor",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-h5-proc",
+      "type": "trigger",
+      "name": "Clock Street Procession",
+      "notes": "Intercept the fast Tailwind procession racing east toward the great globe.",
+      "refs": [],
+      "x": 124,
+      "y": -14,
+      "angle": 0,
+      "w": 50,
+      "h": 42,
+      "parent": "globe-causeway"
+    },
+    {
+      "id": "e-cp-w1-sh",
+      "type": "enemy",
+      "name": "Procession W1 Second Hands",
+      "notes": "Fast vanguard.",
+      "refs": [],
+      "x": 110,
+      "y": -20,
+      "parent": "globe-causeway",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h5-proc",
+      "wave": 1
+    },
+    {
+      "id": "e-cp-w1-tl",
+      "type": "enemy",
+      "name": "Procession W1 Time Leech",
+      "notes": "Tether pressure.",
+      "refs": [],
+      "x": 126,
+      "y": -10,
+      "parent": "globe-causeway",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h5-proc",
+      "wave": 1
+    },
+    {
+      "id": "e-cp-w1-wr",
+      "type": "enemy",
+      "name": "Procession W1 Wraiths",
+      "notes": "Sand-pile escort.",
+      "refs": [],
+      "x": 138,
+      "y": -18,
+      "parent": "globe-causeway",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h5-proc",
+      "wave": 1
+    },
+    {
+      "id": "e-cp-w2-cf",
+      "type": "enemy",
+      "name": "Procession W2 Confessors",
+      "notes": "Repeat-strike boosters.",
+      "refs": [],
+      "x": 116,
+      "y": -6,
+      "parent": "globe-causeway",
+      "enemy": "clockworkconfessor",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h5-proc",
+      "wave": 2
+    },
+    {
+      "id": "e-cp-w2-sh",
+      "type": "enemy",
+      "name": "Procession W2 Second Hands",
+      "notes": "Rear guard.",
+      "refs": [],
+      "x": 134,
+      "y": -6,
+      "parent": "globe-causeway",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h5-proc",
+      "wave": 2
+    },
+    {
+      "id": "z-clock-front-n",
+      "type": "zone",
+      "name": "North clockmakers’ fronts",
+      "notes": "8 x 17 x 5 m repeating tall clockmakers’ gallery fronts from 04_clock_street_clock_front.png along the north side.",
+      "refs": [
+        {
+          "file": "01_clock_street.jpg"
+        },
+        {
+          "file": "04_clock_street_clock_front.png"
+        }
+      ],
+      "x": 124,
+      "y": -39,
+      "angle": 90,
+      "w": 5,
+      "h": 24,
+      "parent": "globe-causeway",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 17
+    },
+    {
+      "id": "z-clock-front-s",
+      "type": "zone",
+      "name": "South clockmakers’ fronts",
+      "notes": "Mirror south clockmakers’ gallery fronts outside the 36 m clear avenue.",
+      "refs": [
+        {
+          "file": "01_clock_street.jpg"
+        },
+        {
+          "file": "04_clock_street_clock_front.png"
+        }
+      ],
+      "x": 124,
+      "y": 11,
+      "angle": 90,
+      "w": 5,
+      "h": 24,
+      "parent": "globe-causeway",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 17
+    }
+  ]
+}

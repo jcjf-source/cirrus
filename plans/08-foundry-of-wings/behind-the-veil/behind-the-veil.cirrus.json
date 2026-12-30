@@ -1,0 +1,535 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "behind-the-veil",
+  "site": "foundry.secret",
+  "name": "Behind the Veil",
+  "notes": "Realm: The Foundry of Wings, level 12, Secret (foundry.secret). Boss: The First Feather. Twist: Shrapnel Saints + Falling Candles. Designed by: Antigravity.\nIndustrial Gothic forge: Sunken under-factory scrap conveyor winding NW->SW->SE->N directly beneath the casting line (where the V-notched wing has finally split!) into the dark iron court of The First Feather (2 bridges, 3 corridors, 3 stairs).\nBoss spec (12_first_feather_court.jpg & 34_the_first_feather.jpg): Colossal charred-iron & porcelain rejected feather ringed by orbiting molten daggers — each hit adds a blade to its volley (3 up to 18 in a half circle!). Build the 20 x 18 x 10 m Great Anvil & hanging black rejected wing BEHIND the court >= 24 m north (leaving the flush outline of a single feather on the >= 40 m clear iron floor!), south curb <= 0.65 m.",
+  "items": [
+    {
+      "id": "scrap-conveyor-head",
+      "type": "room",
+      "name": "Scrap return head",
+      "notes": "Dark oil-slicked landing underneath the casting line; through a high iron grating far above, Iron Apron is barely visible.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        }
+      ],
+      "x": -176,
+      "y": -124,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "reject-bin-hall",
+      "type": "room",
+      "name": "Reject-bin alley",
+      "notes": "Low soot-darkened conveyor corridor heaped with bent, split, and melted iron feathers. Guarded by 1 Furnace Golem, 2 Wingless Smiths and 1 Rivet Saint.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        }
+      ],
+      "x": -132,
+      "y": 8,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": -4
+    },
+    {
+      "id": "split-notch-pit",
+      "type": "room",
+      "name": "Split-notch furnace",
+      "notes": "Lowest remelt chamber where the third feather’s V-notch finally snapped clean apart. Guarded by 2 Molten Seraphs and 2 Rivet Saints; hides Remelt vault south.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        }
+      ],
+      "x": -20,
+      "y": 118,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": -8,
+      "points": [
+        {
+          "x": -0.4412,
+          "y": -0.5
+        },
+        {
+          "x": 0.4412,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3235,
+          "y": 0.5
+        },
+        {
+          "x": -0.4118,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "remelt-vault",
+      "type": "room",
+      "name": "Remelt crib",
+      "notes": "Secret. Soot-blackened crucible locker tucked behind shattered iron feathers south of Split-notch furnace.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": -20,
+      "y": 184,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": -8
+    },
+    {
+      "id": "slag-conveyor-ledge",
+      "type": "room",
+      "name": "Conveyor catwalk",
+      "notes": "Grated catwalk suspended over the dark motionless scrap belt looking west onto Anvil court.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": 100,
+      "y": 46,
+      "angle": 0,
+      "w": 56,
+      "h": 40,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": -4
+    },
+    {
+      "id": "first-feather-court",
+      "type": "room",
+      "name": "Rejected-wing court",
+      "notes": "Secret boss court from 12_first_feather_court.jpg: wide dark high-contrast iron floor (>= 40 m clear so all 3->18 glowing volley blades stand out against dark iron!) inlaid flush with the outline of a single feather. The 20 x 18 x 10 m Great Anvil & colossal hanging black rejected wing stand behind the court >= 24 m north; south curb <= 0.65 m. Boss: The First Feather.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": 66,
+      "y": -84,
+      "angle": 0,
+      "w": 70,
+      "h": 68,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": -8
+    },
+    {
+      "id": "cooled-mould-exit",
+      "type": "room",
+      "name": "Cooled-mould exit",
+      "notes": "Quiet cooled remelt doorway stepping out beneath the foundry clouds where the last mould has cooled.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        }
+      ],
+      "x": 178,
+      "y": -152,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -8
+    },
+    {
+      "id": "p-sc-rb",
+      "type": "stairs",
+      "name": "Scrap-chute stair",
+      "notes": "Oily iron stairs descending under the casting line.",
+      "refs": [],
+      "a": {
+        "room": "scrap-conveyor-head",
+        "x": 0.15,
+        "y": 0.45
+      },
+      "b": {
+        "room": "reject-bin-hall",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-rb-sn",
+      "type": "stairs",
+      "name": "Remelt descent",
+      "notes": "Steep soot-dusted steps descending to the lowest -8 m remelt floor.",
+      "refs": [],
+      "a": {
+        "room": "reject-bin-hall",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "split-notch-pit",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": -4,
+      "end": -8
+    },
+    {
+      "id": "p-sn-vault",
+      "type": "corridor",
+      "name": "Broken-wing slot",
+      "notes": "Hidden iron door behind snapped black iron feathers.",
+      "refs": [],
+      "a": {
+        "room": "split-notch-pit",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "remelt-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-sn-cl",
+      "type": "stairs",
+      "name": "Conveyor climb",
+      "notes": "Iron-tread stairs climbing NE onto Conveyor catwalk.",
+      "refs": [],
+      "a": {
+        "room": "split-notch-pit",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "slag-conveyor-ledge",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": -8,
+      "end": -4
+    },
+    {
+      "id": "p-rb-ff",
+      "type": "stairs",
+      "name": "Direct conveyor stair",
+      "notes": "Dark scrap-belt flight cutting straight down into Rejected-wing court.",
+      "refs": [],
+      "a": {
+        "room": "reject-bin-hall",
+        "x": 0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "first-feather-court",
+        "x": -0.42,
+        "y": 0.2
+      },
+      "width": 10,
+      "way": "side",
+      "level": -4,
+      "end": -8
+    },
+    {
+      "id": "p-cl-ff",
+      "type": "stairs",
+      "name": "Anvil-court steps",
+      "notes": "Wide iron steps descending directly onto The First Feather’s floor.",
+      "refs": [],
+      "a": {
+        "room": "slag-conveyor-ledge",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "first-feather-court",
+        "x": 0.15,
+        "y": 0.42
+      },
+      "width": 13,
+      "way": "main",
+      "level": -4,
+      "end": -8
+    },
+    {
+      "id": "p-sn-ff",
+      "type": "bridge",
+      "name": "Remelt-pit bridge",
+      "notes": "Low dark iron bridge crossing directly across the scrap pit.",
+      "refs": [],
+      "a": {
+        "room": "split-notch-pit",
+        "x": 0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "first-feather-court",
+        "x": -0.15,
+        "y": 0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-ff-exit",
+      "type": "corridor",
+      "name": "Cooled-flue passage",
+      "notes": "Silent dark furnace flue opening out to Cooled-mould exit.",
+      "refs": [],
+      "a": {
+        "room": "first-feather-court",
+        "x": 0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "cooled-mould-exit",
+        "x": -0.45,
+        "y": 0.28
+      },
+      "width": 11,
+      "way": "main",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "st-f12",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the dark scrap return beneath the Foundry of Wings.",
+      "refs": [],
+      "x": -182,
+      "y": -128,
+      "parent": "scrap-conveyor-head"
+    },
+    {
+      "id": "ex-f12",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Quiet secret exit below the cooled foundry line.",
+      "refs": [],
+      "x": 186,
+      "y": -156,
+      "parent": "cooled-mould-exit"
+    },
+    {
+      "id": "d-remelt",
+      "type": "door",
+      "name": "Bent-feather bulkhead",
+      "notes": "Concealed iron door behind snapped feathers.",
+      "refs": [],
+      "x": -20,
+      "y": 139.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "split-notch-pit",
+      "hidden": true
+    },
+    {
+      "id": "tr-remelt",
+      "type": "treasure",
+      "name": "Split-notch reliquary",
+      "notes": "Copper staples and unmelted golden feather core.",
+      "refs": [],
+      "x": -20,
+      "y": 188,
+      "parent": "remelt-vault"
+    },
+    {
+      "id": "e-rb-gol",
+      "type": "enemy",
+      "name": "Reject Golem",
+      "notes": "",
+      "refs": [],
+      "x": -140,
+      "y": 2,
+      "parent": "reject-bin-hall",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-rb-smi",
+      "type": "enemy",
+      "name": "Reject Smiths",
+      "notes": "",
+      "refs": [],
+      "x": -124,
+      "y": 6,
+      "parent": "reject-bin-hall",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-rb-riv",
+      "type": "enemy",
+      "name": "Reject Rivet Saint",
+      "notes": "",
+      "refs": [],
+      "x": -132,
+      "y": 16,
+      "parent": "reject-bin-hall",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sn-ser",
+      "type": "enemy",
+      "name": "Notch Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": -28,
+      "y": 112,
+      "parent": "split-notch-pit",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-sn-riv",
+      "type": "enemy",
+      "name": "Notch Rivets",
+      "notes": "",
+      "refs": [],
+      "x": -12,
+      "y": 124,
+      "parent": "split-notch-pit",
+      "enemy": "rivetsaint",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-feather",
+      "type": "boss",
+      "name": "The First Feather",
+      "notes": "Secret boss (34_the_first_feather.jpg). Colossal charred-iron rejected feather ringed by orbiting molten daggers. Every blow adds another blade (3 up to 18) until you herd the pieces into the furnace.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        }
+      ],
+      "x": 66,
+      "y": -88,
+      "parent": "first-feather-court"
+    },
+    {
+      "id": "z-great-anvil",
+      "type": "zone",
+      "name": "Great Anvil & hanging black wing",
+      "notes": "20 x 18 x 10 m great anvil under a single colossal rejected black wing placed BEHIND the court strictly >= 24 m north.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": 66,
+      "y": -112,
+      "angle": 90,
+      "w": 8,
+      "h": 20,
+      "parent": "first-feather-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 18
+    },
+    {
+      "id": "z-feather-inlay",
+      "type": "zone",
+      "name": "Flush feather outline",
+      "notes": "Subtle flush outline of a single notched feather inlaid in the dark iron floor.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        }
+      ],
+      "x": 66,
+      "y": -84,
+      "angle": 0,
+      "w": 8,
+      "h": 28,
+      "parent": "first-feather-court",
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "z-veil8-southrim",
+      "type": "zone",
+      "name": "Low iron rim",
+      "notes": "Strictly <= 0.65 m high so every glowing blade volley reads crisply against the iron.",
+      "refs": [],
+      "x": 66,
+      "y": -50,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "first-feather-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

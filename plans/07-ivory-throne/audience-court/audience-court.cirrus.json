@@ -1,0 +1,651 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "audience-court",
+  "site": "ivory.gate",
+  "name": "Audience Court",
+  "notes": "Realm: The Ivory Throne, level 8, Honour guard (ivory.gate). No boss. Twist: Thick Gilding. Designed by: Antigravity.\nGothic alpine hall: Both returning wings reunite facing the OTHER SIDE of the 15 m tall bronze-repaired Great Doors (30 x 22 x 10 m twin towers with the diagonal bronze repair clearly visible on both faces!). Two Honour Guard champions wait on the near side before the great doors open onto Sorrel (3 bridges, 3 corridors, 4 stairs).\nJob: Defeat both Honour Guard champions before the Great Doors.",
+  "items": [
+    {
+      "id": "return-confluence",
+      "type": "room",
+      "name": "Returning confluence",
+      "notes": "Northern landing where both the returning west wing and east wing meet, marching south along the red carpet back toward the great doors.",
+      "refs": [
+        {
+          "file": "02_audience_court_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -198,
+      "angle": 0,
+      "w": 76,
+      "h": 38,
+      "shape": "polygon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.3421,
+          "y": -0.5
+        },
+        {
+          "x": 0.3421,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1053
+        },
+        {
+          "x": 0.4474,
+          "y": 0.5
+        },
+        {
+          "x": -0.4474,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1053
+        }
+      ]
+    },
+    {
+      "id": "west-visor-wing",
+      "type": "room",
+      "name": "West witness wing",
+      "notes": "West Gothic nave where every kneeling knight now stares straight toward you. Guarded by 2 Ivory Pavisers, 1 Crown Lancer and 1 Oath Surgeon.",
+      "refs": [
+        {
+          "file": "03_audience_court_arena.jpg"
+        }
+      ],
+      "x": -102,
+      "y": -98,
+      "angle": 0,
+      "w": 58,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "east-visor-wing",
+      "type": "room",
+      "name": "East witness wing",
+      "notes": "Mirror east witness nave with the nicked shield unmistakable on its near flank. Guarded by 2 Mirror Squires and 2 Crown Lancers; hides Bronze-mender vault east.",
+      "refs": [
+        {
+          "file": "03_audience_court_arena.jpg"
+        }
+      ],
+      "x": 102,
+      "y": -98,
+      "angle": 0,
+      "w": 58,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "bronze-mender-vault",
+      "type": "room",
+      "name": "Bronze-mender vault",
+      "notes": "Secret. Small mason’s repair alcove holding bronze clamps matching the diagonal scar on the Great Doors.",
+      "refs": [
+        {
+          "file": "04_audience_court_great_doors.png"
+        }
+      ],
+      "x": 168,
+      "y": -98,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "long-arcade",
+      "type": "room",
+      "name": "Long audience arcade",
+      "notes": "Monumental columned nave where the red carpet aims straight south at the towering golden Great Doors. Guarded by 2 Ivory Pavisers, 1 Mirror Squire and 1 Oath Surgeon.",
+      "refs": [
+        {
+          "file": "02_audience_court_mood.jpg"
+        },
+        {
+          "file": "04_audience_court_great_doors.png"
+        }
+      ],
+      "x": 0,
+      "y": -12,
+      "angle": 0,
+      "w": 86,
+      "h": 46,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 30,
+      "level": 4
+    },
+    {
+      "id": "east-tower-gallery",
+      "type": "room",
+      "name": "East tower overlook",
+      "notes": "High misty flank balcony looking directly across at the diagonal bronze repair on the Great Doors.",
+      "refs": [
+        {
+          "file": "02_audience_court_mood.jpg"
+        }
+      ],
+      "x": 94,
+      "y": 54,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "great-door-court",
+      "type": "room",
+      "name": "Audience Court",
+      "notes": "Climax honour-guard court from 08_audience_court.jpg: wide chequered forecourt on the near side of the 30 x 22 x 10 m Great Doors (15 m golden leaves in a 14 m opening between two towers, marked by a bold diagonal bronze repair!). Honour Guard Wave Trigger wakes both champions (±4 m left/right of centre).",
+      "refs": [
+        {
+          "file": "01_audience_court.jpg"
+        },
+        {
+          "file": "04_audience_court_great_doors.png"
+        }
+      ],
+      "x": 0,
+      "y": 108,
+      "angle": 0,
+      "w": 72,
+      "h": 66,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 38,
+      "level": 8
+    },
+    {
+      "id": "threshold-beyond",
+      "type": "room",
+      "name": "Open-door threshold",
+      "notes": "Wide threshold stepping through the opened Great Doors straight into Sorrel’s Citadel.",
+      "refs": [
+        {
+          "file": "01_audience_court.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 206,
+      "angle": 0,
+      "w": 48,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-ret-west",
+      "type": "stairs",
+      "name": "West witness flight",
+      "notes": "Broad stone steps rising SW into West witness wing.",
+      "refs": [],
+      "a": {
+        "room": "return-confluence",
+        "x": -0.4,
+        "y": 0.42
+      },
+      "b": {
+        "room": "west-visor-wing",
+        "x": 0.3,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-ret-east",
+      "type": "stairs",
+      "name": "East witness flight",
+      "notes": "Mirror steps rising SE into East witness wing.",
+      "refs": [],
+      "a": {
+        "room": "return-confluence",
+        "x": 0.4,
+        "y": 0.42
+      },
+      "b": {
+        "room": "east-visor-wing",
+        "x": -0.3,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-w-e-wing",
+      "type": "bridge",
+      "name": "Witness bridge",
+      "notes": "Open mountain-mist bridge spanning between both witness wings.",
+      "refs": [],
+      "a": {
+        "room": "west-visor-wing",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "east-visor-wing",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-east-mender",
+      "type": "corridor",
+      "name": "Mason’s repair slot",
+      "notes": "Hidden doorway behind stacked bronze door-clamps.",
+      "refs": [],
+      "a": {
+        "room": "east-visor-wing",
+        "x": 0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "bronze-mender-vault",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-west-arc",
+      "type": "bridge",
+      "name": "West arcade span",
+      "notes": "Wide Gothic bridge converging onto Long audience arcade.",
+      "refs": [],
+      "a": {
+        "room": "west-visor-wing",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "long-arcade",
+        "x": -0.4,
+        "y": -0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-east-arc",
+      "type": "bridge",
+      "name": "East arcade span",
+      "notes": "Mirror east bridge onto Long audience arcade.",
+      "refs": [],
+      "a": {
+        "room": "east-visor-wing",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "long-arcade",
+        "x": 0.4,
+        "y": -0.38
+      },
+      "width": 12,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-arc-tower",
+      "type": "corridor",
+      "name": "Tower flank gallery",
+      "notes": "Shaded gallery leading east beneath the door tower.",
+      "refs": [],
+      "a": {
+        "room": "long-arcade",
+        "x": 0.42,
+        "y": 0.32
+      },
+      "b": {
+        "room": "east-tower-gallery",
+        "x": -0.42,
+        "y": -0.32
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-arc-court",
+      "type": "stairs",
+      "name": "Audience grand stair",
+      "notes": "Sweeping red-carpeted marble stair climbing up to Audience Court.",
+      "refs": [],
+      "a": {
+        "room": "long-arcade",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "great-door-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 15,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-tower-court",
+      "type": "stairs",
+      "name": "East door-tower stair",
+      "notes": "Flanking stone stair entering beside the eastern tower.",
+      "refs": [],
+      "a": {
+        "room": "east-tower-gallery",
+        "x": -0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "great-door-court",
+        "x": 0.42,
+        "y": -0.25
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-court-beyond",
+      "type": "corridor",
+      "name": "Great Doors opening",
+      "notes": "The 14 m towering golden Great Doors opening cleanly into Sorrel’s court.",
+      "refs": [],
+      "a": {
+        "room": "great-door-court",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "threshold-beyond",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 14,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "st-i8",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Marching back south toward the bronze-repaired Great Doors.",
+      "refs": [],
+      "x": 0,
+      "y": -206,
+      "parent": "return-confluence"
+    },
+    {
+      "id": "ex-i8",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "The Great Doors swing wide onto Sorrel, the First to Kneel.",
+      "refs": [],
+      "x": 0,
+      "y": 214,
+      "parent": "threshold-beyond"
+    },
+    {
+      "id": "d-mender",
+      "type": "door",
+      "name": "Bronze clamp panel",
+      "notes": "Concealed seam behind spare bronze braces.",
+      "refs": [],
+      "x": 130.5,
+      "y": -98,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "east-visor-wing",
+      "hidden": true
+    },
+    {
+      "id": "tr-mender",
+      "type": "treasure",
+      "name": "Door-mender’s chest",
+      "notes": "Gilded repair rivets and relic coffer.",
+      "refs": [],
+      "x": 172,
+      "y": -98,
+      "parent": "bronze-mender-vault"
+    },
+    {
+      "id": "e-wv-pav",
+      "type": "enemy",
+      "name": "West Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": -108,
+      "y": -104,
+      "parent": "west-visor-wing",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-wv-lan",
+      "type": "enemy",
+      "name": "West Lancer",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": -98,
+      "parent": "west-visor-wing",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wv-sur",
+      "type": "enemy",
+      "name": "West Surgeon",
+      "notes": "",
+      "refs": [],
+      "x": -102,
+      "y": -88,
+      "parent": "west-visor-wing",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ev-sq",
+      "type": "enemy",
+      "name": "East Squires",
+      "notes": "",
+      "refs": [],
+      "x": 96,
+      "y": -104,
+      "parent": "east-visor-wing",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ev-lan",
+      "type": "enemy",
+      "name": "East Lancers",
+      "notes": "",
+      "refs": [],
+      "x": 110,
+      "y": -92,
+      "parent": "east-visor-wing",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-la-pav",
+      "type": "enemy",
+      "name": "Arcade Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": -14,
+      "y": -18,
+      "parent": "long-arcade",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-la-sq",
+      "type": "enemy",
+      "name": "Arcade Squire",
+      "notes": "",
+      "refs": [],
+      "x": 14,
+      "y": -16,
+      "parent": "long-arcade",
+      "enemy": "mirrorsquire",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-la-sur",
+      "type": "enemy",
+      "name": "Arcade Surgeon",
+      "notes": "",
+      "refs": [],
+      "x": 0,
+      "y": -2,
+      "parent": "long-arcade",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-i8-champ",
+      "type": "trigger",
+      "name": "Audience Honour Guard",
+      "notes": "Wakes both Audience Court champions (±4 m left/right of centre) before the Great Doors.",
+      "refs": [],
+      "x": 0,
+      "y": 108,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "parent": "great-door-court"
+    },
+    {
+      "id": "e-ac-c1",
+      "type": "enemy",
+      "name": "Champion Ivory Paviser",
+      "notes": "Honour Guard bulwark 4 m west of centre.",
+      "refs": [],
+      "x": -4,
+      "y": 108,
+      "parent": "great-door-court",
+      "enemy": "ivorypaviser",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i8-champ",
+      "wave": 1
+    },
+    {
+      "id": "e-ac-c2",
+      "type": "enemy",
+      "name": "Champion Crown Lancer",
+      "notes": "Honour Guard lancer 4 m east of centre.",
+      "refs": [],
+      "x": 4,
+      "y": 108,
+      "parent": "great-door-court",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i8-champ",
+      "wave": 1
+    },
+    {
+      "id": "z-gdoor-w",
+      "type": "zone",
+      "name": "West Great Door tower",
+      "notes": "West 22 m tower of the 30 x 22 x 10 m Great Doors from 04_audience_court_great_doors.png (14 m clear opening between towers).",
+      "refs": [
+        {
+          "file": "01_audience_court.jpg"
+        },
+        {
+          "file": "04_audience_court_great_doors.png"
+        }
+      ],
+      "x": -15,
+      "y": 136,
+      "angle": 0,
+      "w": 8,
+      "h": 10,
+      "parent": "great-door-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 22
+    },
+    {
+      "id": "z-gdoor-e",
+      "type": "zone",
+      "name": "East Great Door tower",
+      "notes": "East 22 m tower carrying the diagonal-bronze-repaired door leaf.",
+      "refs": [
+        {
+          "file": "01_audience_court.jpg"
+        },
+        {
+          "file": "04_audience_court_great_doors.png"
+        }
+      ],
+      "x": 15,
+      "y": 136,
+      "angle": 0,
+      "w": 8,
+      "h": 10,
+      "parent": "great-door-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 22
+    }
+  ]
+}

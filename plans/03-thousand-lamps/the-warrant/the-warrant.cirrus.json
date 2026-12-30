@@ -1,0 +1,791 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-warrant",
+  "name": "The Warrant",
+  "notes": "Realm: The Thousand Lamps, level 10, Bounty (lamps.hunt). Boss: The Snuffer. Twist: Falling Candles + Thick Gilding. Designed by: Antigravity.\nIdea: the cold horseshoe walk behind the cathedral crossing. Start north-west among swinging dead lanterns, dip south through Silent passage and Dead candle store (hiding Brass hands niche), cross a long silent sky-bridge east through Aisle of saints, and climb north-east into The Snuffer’s 56 m round bell court. A high upper walk cuts across to Further terrace overlooking the giant bell.\nThe boss room is the painting: concept-art/realms/03_thousand_lamps/stages/09_the_snuffer_court.jpg (boss: concept-art/bosses/roster/03_thousand_lamps/11_the_snuffer.jpg). Painted bell and last fire sit outside the 38 m+ fighting circle.\nEnemy arc (strictly Realm 3 + shared, Falling Candles + Thick Gilding): canon lamps.hunt pack + Wax Knight in Dead candle store, Candlemother + Knight + Runners + Thief in Aisle of saints, then Bounty boss The Snuffer.",
+  "items": [
+    {
+      "id": "dead-lanterns",
+      "type": "room",
+      "name": "Dead lanterns",
+      "notes": "Cold wind-swept landing behind the west crossing where dozens of snuffed iron lanterns swing empty in the dark. The hollow metallic groan of a giant hanging bell echoes from far across the south-eastern gulf.",
+      "refs": [],
+      "x": -168,
+      "y": -110,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 6
+    },
+    {
+      "id": "silent-passage",
+      "type": "room",
+      "name": "Silent passage",
+      "notes": "No enemies. A hushed cold gallery running south behind the cathedral transept, lined with unlit bronze sconces and thin ribbons of white smoke.",
+      "refs": [
+        {
+          "file": "02_silent_passage_and_upper_walk.jpg"
+        }
+      ],
+      "x": -146,
+      "y": -14,
+      "angle": 0,
+      "w": 44,
+      "h": 76,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 6,
+      "points": [
+        {
+          "x": -0.3636,
+          "y": -0.5
+        },
+        {
+          "x": 0.3182,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2895
+        },
+        {
+          "x": 0.4091,
+          "y": 0.3421
+        },
+        {
+          "x": 0.0455,
+          "y": 0.5
+        },
+        {
+          "x": -0.4091,
+          "y": 0.4211
+        },
+        {
+          "x": -0.5,
+          "y": -0.1053
+        }
+      ]
+    },
+    {
+      "id": "dead-candle-store",
+      "type": "room",
+      "name": "Dead candle store",
+      "notes": "Low vault stacked around the edges with crates of snuffed stub-candles. Introduces Falling Candles + Thick Gilding (+35% enemy life) with the canon lamps.hunt pack (Tallow Porter + Wick Runner) joined by a Wax Knight and two Votaries.",
+      "refs": [
+        {
+          "file": "03_dead_candle_store_arena.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": -85,
+      "y": 83,
+      "angle": 0,
+      "w": 82,
+      "h": 58,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 40,
+      "level": 2,
+      "points": [
+        {
+          "x": -0.3293,
+          "y": -0.5
+        },
+        {
+          "x": 0.3293,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2586
+        },
+        {
+          "x": 0.5,
+          "y": 0.2586
+        },
+        {
+          "x": 0.3293,
+          "y": 0.5
+        },
+        {
+          "x": -0.3293,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2586
+        },
+        {
+          "x": -0.5,
+          "y": -0.2586
+        }
+      ]
+    },
+    {
+      "id": "brass-hands-niche",
+      "type": "room",
+      "name": "Brass hands niche",
+      "notes": "Secret. Small sheltered vault behind a collapsed stub-crate stack on the south wall, holding two sculpted brass hands cupping a tiny living wick (canon prop from 03-thousand-lamps.md) beside a bounty coffer.",
+      "refs": [
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": -85,
+      "y": 154,
+      "angle": 0,
+      "w": 24,
+      "h": 24,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 2
+    },
+    {
+      "id": "aisle-of-saints",
+      "type": "room",
+      "name": "Aisle of saints",
+      "notes": "Ruined open-air colonnade of weeping stone saints reached across a long silent bridge above the cloud sea. Guarded by a Candlemother, Lamp Thief, Wax Knight and two Wick Runners under Thick Gilding.",
+      "refs": [],
+      "x": 44,
+      "y": 74,
+      "angle": 0,
+      "w": 80,
+      "h": 56,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 38,
+      "level": 2,
+      "points": [
+        {
+          "x": -0.325,
+          "y": -0.5
+        },
+        {
+          "x": 0.325,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.25
+        },
+        {
+          "x": 0.5,
+          "y": 0.25
+        },
+        {
+          "x": 0.325,
+          "y": 0.5
+        },
+        {
+          "x": -0.325,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.25
+        },
+        {
+          "x": -0.5,
+          "y": -0.25
+        }
+      ]
+    },
+    {
+      "id": "further-terrace",
+      "type": "room",
+      "name": "Further terrace",
+      "notes": "No enemies. Matches the upper ruined-arcade walk looking down into The Snuffer’s round court from 09_the_snuffer_court.jpg — lets you study the house-sized hanging bell and last fire bowl before dropping in, and bridges straight from Silent passage as a high shortcut.",
+      "refs": [
+        {
+          "file": "01_snuffer_court_climax.jpg"
+        },
+        {
+          "file": "02_silent_passage_and_upper_walk.jpg"
+        }
+      ],
+      "x": 4,
+      "y": -31,
+      "angle": 0,
+      "w": 60,
+      "h": 34,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 6,
+      "points": [
+        {
+          "x": -0.4,
+          "y": -0.5
+        },
+        {
+          "x": 0.3667,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0882
+        },
+        {
+          "x": 0.3667,
+          "y": 0.4412
+        },
+        {
+          "x": -0.3333,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0294
+        }
+      ]
+    },
+    {
+      "id": "snuffer-court",
+      "type": "room",
+      "name": "Snuffer’s court",
+      "notes": "The painting (concept-art/realms/03_thousand_lamps/stages/09_the_snuffer_court.jpg) and Bounty boss arena: THE SNUFFER (lamps.hunt, Twist: Falling Candles + Thick Gilding). Round 56 m court ringed by a two-storey ruined arcade. The colossal iron girder and house-sized Snuffer Bell hanging above the last fire on its steps stand cleanly at the far north rim (>= 20.5 m from centre, outside the 38 m+ clear fighting circle!). Four low bronze carry-fire braziers ring the outer rim so the player can race to reach the threatened flame before the bell drops (two flames in phase 2); south balustrade stays <= 0.65 m.",
+      "refs": [
+        {
+          "file": "01_snuffer_court_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": 112,
+      "y": -32,
+      "angle": 0,
+      "w": 56,
+      "h": 56,
+      "shape": "round",
+      "role": "boss",
+      "clear": 38,
+      "level": 5
+    },
+    {
+      "id": "warrant-exit",
+      "type": "room",
+      "name": "Bounty arch",
+      "notes": "East cliffside arch claiming the Bounty reward (100 shards) after defeating The Snuffer.",
+      "refs": [],
+      "x": 182,
+      "y": -88,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 5
+    },
+    {
+      "id": "lanterns-to-silent",
+      "type": "corridor",
+      "name": "The dark steps",
+      "notes": "Dark wind-swept vaulted corridor leading south past swinging snuffed lanterns.",
+      "refs": [],
+      "a": {
+        "room": "dead-lanterns",
+        "x": 0.2857,
+        "y": 0.4286
+      },
+      "b": {
+        "room": "silent-passage",
+        "x": -0.0909,
+        "y": -0.4211
+      },
+      "width": 9,
+      "way": "main",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "silent-to-store",
+      "type": "stairs",
+      "name": "The tallow stair",
+      "notes": "Descends south-east into the low candle storage vault.",
+      "refs": [],
+      "a": {
+        "room": "silent-passage",
+        "x": 0.1818,
+        "y": 0.3947
+      },
+      "b": {
+        "room": "dead-candle-store",
+        "x": -0.2805,
+        "y": -0.3966
+      },
+      "width": 9,
+      "way": "main",
+      "level": 6,
+      "end": 2
+    },
+    {
+      "id": "store-to-niche",
+      "type": "corridor",
+      "name": "Behind the stub crates",
+      "notes": "Hidden behind stacked candle-stub crates along the south wall.",
+      "refs": [],
+      "a": {
+        "room": "dead-candle-store",
+        "x": 0,
+        "y": 0.431
+      },
+      "b": {
+        "room": "brass-hands-niche",
+        "x": 0,
+        "y": -0.4167
+      },
+      "width": 4,
+      "way": "secret",
+      "level": 2,
+      "end": 2
+    },
+    {
+      "id": "store-to-saints",
+      "type": "bridge",
+      "name": "The silent bridgehead",
+      "notes": "Long level open-air stone bridge spanning east across the dark cloud drop.",
+      "refs": [],
+      "a": {
+        "room": "dead-candle-store",
+        "x": 0.4512,
+        "y": -0.0517
+      },
+      "b": {
+        "room": "aisle-of-saints",
+        "x": -0.425,
+        "y": 0
+      },
+      "width": 10,
+      "way": "main",
+      "level": 2,
+      "end": 2
+    },
+    {
+      "id": "silent-to-terrace",
+      "type": "bridge",
+      "name": "The upper arcade walk",
+      "notes": "High shortcut stair cutting straight east across the cathedral back toward Further terrace.",
+      "refs": [],
+      "a": {
+        "room": "silent-passage",
+        "x": 0.4091,
+        "y": -0.1316
+      },
+      "b": {
+        "room": "further-terrace",
+        "x": -0.4,
+        "y": -0.0294
+      },
+      "width": 8,
+      "way": "side",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "saints-to-terrace",
+      "type": "stairs",
+      "name": "The bell overlook stair",
+      "notes": "Climbs up onto the high upper arcade wall overlooking The Snuffer’s giant bell.",
+      "refs": [],
+      "a": {
+        "room": "aisle-of-saints",
+        "x": -0.25,
+        "y": -0.3929
+      },
+      "b": {
+        "room": "further-terrace",
+        "x": 0.1,
+        "y": 0.3235
+      },
+      "width": 8,
+      "way": "side",
+      "level": 2,
+      "end": 6
+    },
+    {
+      "id": "saints-to-court",
+      "type": "stairs",
+      "name": "The snuffer steps",
+      "notes": "Broad vaulted ascent climbing north-east straight into Snuffer’s court.",
+      "refs": [],
+      "a": {
+        "room": "aisle-of-saints",
+        "x": 0.275,
+        "y": -0.3929
+      },
+      "b": {
+        "room": "snuffer-court",
+        "x": -0.25,
+        "y": 0.3929
+      },
+      "width": 11,
+      "way": "main",
+      "level": 2,
+      "end": 5
+    },
+    {
+      "id": "terrace-to-court",
+      "type": "stairs",
+      "name": "The west arcade stair",
+      "notes": "Descends directly from the upper gallery walk into the west arch of Snuffer’s court.",
+      "refs": [],
+      "a": {
+        "room": "further-terrace",
+        "x": 0.4,
+        "y": -0.0294
+      },
+      "b": {
+        "room": "snuffer-court",
+        "x": -0.4286,
+        "y": 0
+      },
+      "width": 9,
+      "way": "side",
+      "level": 6,
+      "end": 5
+    },
+    {
+      "id": "court-to-exit",
+      "type": "corridor",
+      "name": "The warrant stair",
+      "notes": "Climbs north-east out past the hanging bell girder to the Bounty arch.",
+      "refs": [],
+      "a": {
+        "room": "snuffer-court",
+        "x": 0.3571,
+        "y": -0.3214
+      },
+      "b": {
+        "room": "warrant-exit",
+        "x": -0.3571,
+        "y": 0.2857
+      },
+      "width": 10,
+      "way": "main",
+      "level": 5,
+      "end": 5
+    },
+    {
+      "id": "store-south-wall",
+      "type": "wall",
+      "name": "Collapsed stub crates",
+      "notes": "Stacked wooden crates of cold melted stub candles lining the south wall.",
+      "refs": [],
+      "a": {
+        "room": "dead-candle-store",
+        "x": -0.1829,
+        "y": 0.4741
+      },
+      "b": {
+        "room": "dead-candle-store",
+        "x": 0.1829,
+        "y": 0.4741
+      },
+      "width": 0.8,
+      "height": 4.5
+    },
+    {
+      "id": "niche-secret-door",
+      "type": "door",
+      "name": "Hidden crate gap",
+      "notes": "Smash through the loose crate stack to reach Brass hands niche.",
+      "refs": [],
+      "x": -85,
+      "y": 110.5,
+      "parent": "dead-candle-store",
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "hidden": true
+    },
+    {
+      "id": "brass-hands-prop",
+      "type": "zone",
+      "name": "Tiny wick in brass hands",
+      "notes": "Canon prop: two sculpted brass hands shielding a single tiny living flame.",
+      "refs": [
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": -85,
+      "y": 160,
+      "parent": "brass-hands-niche",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.8
+    },
+    {
+      "id": "snuffer-bell-girder",
+      "type": "zone",
+      "name": "Giant Bell & Last Fire",
+      "notes": "The house-sized hanging iron Snuffer Bell suspended from its heavy girder above the last fire on steps (09_the_snuffer_court.jpg). Stands strictly >= 20.5 m north of centre so the 38 m+ fighting circle stays wide open.",
+      "refs": [
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        },
+        {
+          "file": "01_snuffer_court_climax.jpg"
+        }
+      ],
+      "x": 112,
+      "y": -55,
+      "parent": "snuffer-court",
+      "angle": 90,
+      "w": 4.4,
+      "h": 14,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 13
+    },
+    {
+      "id": "snuffer-brazier-w",
+      "type": "zone",
+      "name": "West rim brazier",
+      "notes": "Carry-fire rim brazier on the west arcade edge (22 m from centre).",
+      "refs": [
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        },
+        {
+          "file": "01_snuffer_court_climax.jpg"
+        }
+      ],
+      "x": 90,
+      "y": -32,
+      "parent": "snuffer-court",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.4
+    },
+    {
+      "id": "snuffer-brazier-e",
+      "type": "zone",
+      "name": "East rim brazier",
+      "notes": "Carry-fire rim brazier on the east arcade edge.",
+      "refs": [
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        },
+        {
+          "file": "01_snuffer_court_climax.jpg"
+        }
+      ],
+      "x": 134,
+      "y": -32,
+      "parent": "snuffer-court",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.4
+    },
+    {
+      "id": "snuffer-south-rail",
+      "type": "zone",
+      "name": "Low south balustrade",
+      "notes": "Low wax-draped south stone balustrade kept <= 0.65 m high for open camera sightlines.",
+      "refs": [
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        },
+        {
+          "file": "01_snuffer_court_climax.jpg"
+        }
+      ],
+      "x": 112,
+      "y": -5.2,
+      "parent": "snuffer-court",
+      "angle": 90,
+      "w": 1.4,
+      "h": 20,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.65
+    },
+    {
+      "id": "start",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the walk behind the crossing (unlocked after winning both duels).",
+      "refs": [],
+      "x": -174,
+      "y": -116,
+      "parent": "dead-lanterns"
+    },
+    {
+      "id": "store-porter",
+      "type": "enemy",
+      "name": "Store Porter",
+      "notes": "Canon lamps.hunt approach pack.",
+      "refs": [],
+      "x": -98,
+      "y": 76,
+      "parent": "dead-candle-store",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "store-runner",
+      "type": "enemy",
+      "name": "Store Runner",
+      "notes": "Ignites wax trails under Falling Candles.",
+      "refs": [],
+      "x": -74,
+      "y": 74,
+      "parent": "dead-candle-store",
+      "enemy": "wickrunner",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "store-knight",
+      "type": "enemy",
+      "name": "Store Wax Knight",
+      "notes": "Tough under Thick Gilding (+35% life).",
+      "refs": [],
+      "x": -84,
+      "y": 92,
+      "parent": "dead-candle-store",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "saints-candle",
+      "type": "enemy",
+      "name": "Saint Candlemother",
+      "notes": "Anchors the saint colonnade.",
+      "refs": [],
+      "x": 44,
+      "y": 62,
+      "parent": "aisle-of-saints",
+      "enemy": "candle",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "saints-knight",
+      "type": "enemy",
+      "name": "Saint Wax Knight",
+      "notes": "Guards the eastern bridge exit.",
+      "refs": [],
+      "x": 30,
+      "y": 78,
+      "parent": "aisle-of-saints",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "saints-runners",
+      "type": "enemy",
+      "name": "Saint runners",
+      "notes": "Pair with Lamp Thief under Thick Gilding.",
+      "refs": [],
+      "x": 58,
+      "y": 80,
+      "parent": "aisle-of-saints",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "saints-thief",
+      "type": "enemy",
+      "name": "Saint Thief",
+      "notes": "Empowers the Knight.",
+      "refs": [],
+      "x": 44,
+      "y": 86,
+      "parent": "aisle-of-saints",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "boss-snuffer",
+      "type": "boss",
+      "name": "The Snuffer",
+      "notes": "BOUNTY BOSS (lamps.hunt, Falling Candles + Thick Gilding). Fight: \"Reach the little flame before the bell drops.\" Carry fire between the rim braziers while a giant bell tries to cage you (two threatened flames in phase 2). Giant painted bell & last fire sit behind the 38 m+ fighting circle.",
+      "refs": [],
+      "x": 112,
+      "y": -38,
+      "parent": "snuffer-court"
+    },
+    {
+      "id": "chest-niche",
+      "type": "treasure",
+      "name": "Bounty coffer",
+      "notes": "Beside the tiny wick held in two brass hands inside Brass hands niche.",
+      "refs": [],
+      "x": -85,
+      "y": 150,
+      "parent": "brass-hands-niche"
+    },
+    {
+      "id": "chest-terrace",
+      "type": "treasure",
+      "name": "Upper walk chest",
+      "notes": "Reward along Further terrace overlooking The Snuffer’s bell.",
+      "refs": [],
+      "x": 6,
+      "y": -36,
+      "parent": "further-terrace"
+    },
+    {
+      "id": "chest-saints",
+      "type": "treasure",
+      "name": "Colonnade chest",
+      "notes": "Tucked beside a saint plinth at the east end of Aisle of saints.",
+      "refs": [],
+      "x": 74,
+      "y": 74,
+      "parent": "aisle-of-saints"
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "name": "Claim Warrant",
+      "notes": "Completes the Bounty (100 shards) for defeating The Snuffer.",
+      "refs": [],
+      "x": 190,
+      "y": -94,
+      "parent": "warrant-exit"
+    },
+    {
+      "id": "note-bell-rim",
+      "type": "note",
+      "name": "Bell outside ring",
+      "notes": "Bounty court (lamps.hunt, The Snuffer): painted giant girder, hanging bell and last fire stand >= 20.5 m north of centre, keeping a 38 m+ clear fighting circle. Two rim braziers at +-22 m.",
+      "refs": [],
+      "x": 130,
+      "y": -56,
+      "parent": "snuffer-court"
+    }
+  ],
+  "site": "lamps.hunt"
+}

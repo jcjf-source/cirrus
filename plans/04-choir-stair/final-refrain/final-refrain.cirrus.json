@@ -1,0 +1,704 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "final-refrain",
+  "site": "stair.gate",
+  "name": "Final Refrain",
+  "notes": "Realm: The Choir Stair, level 8, Honour guard (stair.gate). No boss. Twist: Thin Shadows (-30% Umbra gain). Designed by: Antigravity.\nClimb: 0 m -> +18 m across 8 rooms and 10 connectors (7 stairs, 1 corridor, 2 bridges — west-to-east converging twin-stair Y-funnel).\nIdea: Where the western pipe road and eastern bell road finally join on one great spreading fan stair. Start far west at Forked porch (0 m), climb into Lower choir (+4 m), split north along Pipe stair (+8 m) and south along Bell stair (+8 m, hiding Refrain vault), converge onto Fan apron (+14 m) and cross a broad triumphal bridge onto Champion floor (+14 m) where two working bells stand at the foot of the spreading stair to topple the Champion Stall, then climb to Rose slit (+18 m).\nJob: Topple the Champion Choir Stall with a bell and defeat both Honour Guard champions (Choir Stall & Clapper Imp starting ±4 m left/right of middle).",
+  "items": [
+    {
+      "id": "forked-porch",
+      "type": "room",
+      "name": "Forked porch",
+      "notes": "Western convergence landing where silver pipes on the north rail meet bronze bell-arches on the south rail.",
+      "refs": [
+        {
+          "file": "02_final_refrain_climb_mood.jpg"
+        }
+      ],
+      "x": -196,
+      "y": 0,
+      "angle": 0,
+      "w": 38,
+      "h": 42,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "lower-choir",
+      "type": "room",
+      "name": "Lower choir",
+      "notes": "Broad staging hall uniting both sides of the climb. Canon approach pack: Choir Prefect, 3 Choirlings, Choir Stall and Clapper Imp under Thin Shadows.",
+      "refs": [
+        {
+          "file": "03_final_refrain_arena.jpg"
+        }
+      ],
+      "x": -112,
+      "y": 0,
+      "angle": 0,
+      "w": 66,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 28,
+      "level": 4
+    },
+    {
+      "id": "pipe-stair",
+      "type": "room",
+      "name": "Pipe stair",
+      "notes": "North terraced ascent flanked by towering silver organ pipes. Guarded by an Echo Page and 2 Choirlings.",
+      "refs": [
+        {
+          "file": "02_final_refrain_climb_mood.jpg"
+        },
+        {
+          "file": "04_final_refrain_fan_stair.png"
+        }
+      ],
+      "x": -24,
+      "y": -76,
+      "angle": 0,
+      "w": 52,
+      "h": 42,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 22,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.381
+        },
+        {
+          "x": -0.2308,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.4286
+        },
+        {
+          "x": 0.2308,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "bell-stair",
+      "type": "room",
+      "name": "Bell stair",
+      "notes": "South terraced ascent framed by ruined pointed bell arches over violet clouds. Guarded by 2 Clapper Imps and a Gilded Votary; hides Refrain vault further south.",
+      "refs": [
+        {
+          "file": "02_final_refrain_climb_mood.jpg"
+        },
+        {
+          "file": "04_final_refrain_fan_stair.png"
+        }
+      ],
+      "x": -24,
+      "y": 76,
+      "angle": 0,
+      "w": 52,
+      "h": 42,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 22,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.2308,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.4286
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.2308,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.381
+        }
+      ]
+    },
+    {
+      "id": "refrain-vault",
+      "type": "room",
+      "name": "Refrain vault",
+      "notes": "Secret. Recessed hymn-plate reliquary tucked behind a ruined south bell arch off Bell stair.",
+      "refs": [
+        {
+          "file": "04_final_refrain_fan_stair.png"
+        }
+      ],
+      "x": -24,
+      "y": 140,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "fan-apron",
+      "type": "room",
+      "name": "Fan apron",
+      "notes": "Monumental high landing where the pipe stairs and bell stairs merge into one sweeping stone apron before the Champion floor.",
+      "refs": [
+        {
+          "file": "03_final_refrain_arena.jpg"
+        },
+        {
+          "file": "04_final_refrain_fan_stair.png"
+        }
+      ],
+      "x": 56,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 52,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 14
+    },
+    {
+      "id": "champion-floor",
+      "type": "room",
+      "name": "Champion floor",
+      "notes": "Climax honour-guard court from 08_final_refrain.jpg: wide circular inlaid floor before the tall spired ruby-windowed facade, with ruined arches on the flank. Two interactive bells stand at the western foot of the spreading stair to topple the Champion Choir Stall; Champions (Choir Stall & Clapper Imp) start ±4 m left/right of centre.",
+      "refs": [
+        {
+          "file": "01_final_refrain.jpg"
+        },
+        {
+          "file": "04_final_refrain_fan_stair.png"
+        }
+      ],
+      "x": 150,
+      "y": 0,
+      "angle": 0,
+      "w": 88,
+      "h": 66,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 40,
+      "level": 14
+    },
+    {
+      "id": "rose-slit",
+      "type": "room",
+      "name": "Rose slit",
+      "notes": "High narrow lancet terrace glowing crimson from the colossal Rose Window now towering directly above in The Citadel.",
+      "refs": [
+        {
+          "file": "01_final_refrain.jpg"
+        }
+      ],
+      "x": 238,
+      "y": -56,
+      "angle": 0,
+      "w": 40,
+      "h": 36,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 18
+    },
+    {
+      "id": "p-porch-lower",
+      "type": "stairs",
+      "name": "Convergence steps",
+      "notes": "Broad 24-step climb onto the Lower choir deck.",
+      "refs": [],
+      "a": {
+        "room": "forked-porch",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "lower-choir",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-lower-pipe",
+      "type": "stairs",
+      "name": "North pipe flight",
+      "notes": "Ascending organ-pipe stair curving north-east.",
+      "refs": [],
+      "a": {
+        "room": "lower-choir",
+        "x": 0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "pipe-stair",
+        "x": -0.4,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-lower-bell",
+      "type": "stairs",
+      "name": "South bell flight",
+      "notes": "Mirror bell-arch stair curving south-east.",
+      "refs": [],
+      "a": {
+        "room": "lower-choir",
+        "x": 0.3,
+        "y": 0.45
+      },
+      "b": {
+        "room": "bell-stair",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-pipe-bell",
+      "type": "bridge",
+      "name": "Organ-to-bell span",
+      "notes": "Dramatic north-south sky bridge uniting the pipe and bell roads over the cloud gulf.",
+      "refs": [],
+      "a": {
+        "room": "pipe-stair",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "bell-stair",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-bell-vault",
+      "type": "corridor",
+      "name": "Ruined arch passage",
+      "notes": "Short stone passage hidden behind a broken bell-arch pillar.",
+      "refs": [],
+      "a": {
+        "room": "bell-stair",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "refrain-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-pipe-apron",
+      "type": "stairs",
+      "name": "North fan stair",
+      "notes": "Soaring +6 m spreading stair sweeping into Fan apron.",
+      "refs": [],
+      "a": {
+        "room": "pipe-stair",
+        "x": 0.4,
+        "y": 0.35
+      },
+      "b": {
+        "room": "fan-apron",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 14
+    },
+    {
+      "id": "p-bell-apron",
+      "type": "stairs",
+      "name": "South fan stair",
+      "notes": "Mirror +6 m spreading stair converging onto Fan apron.",
+      "refs": [],
+      "a": {
+        "room": "bell-stair",
+        "x": 0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "fan-apron",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 12,
+      "way": "side",
+      "level": 8,
+      "end": 14
+    },
+    {
+      "id": "p-pipe-champ",
+      "type": "stairs",
+      "name": "High pipe overlook stair",
+      "notes": "Long elevated flank climb entering north-west of Champion floor.",
+      "refs": [],
+      "a": {
+        "room": "pipe-stair",
+        "x": 0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "champion-floor",
+        "x": -0.3,
+        "y": -0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 14
+    },
+    {
+      "id": "p-apron-champ",
+      "type": "bridge",
+      "name": "Spreading fan bridge",
+      "notes": "Wide ceremonial apron span stepping straight between the twin honour-guard bells.",
+      "refs": [],
+      "a": {
+        "room": "fan-apron",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "champion-floor",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 16,
+      "way": "main",
+      "level": 14,
+      "end": 14
+    },
+    {
+      "id": "p-champ-rose",
+      "type": "stairs",
+      "name": "Rose-slit grand climb",
+      "notes": "Triumphal final flight climbing toward The Citadel.",
+      "refs": [],
+      "a": {
+        "room": "champion-floor",
+        "x": 0.4,
+        "y": -0.4
+      },
+      "b": {
+        "room": "rose-slit",
+        "x": -0.42,
+        "y": 0.38
+      },
+      "width": 13,
+      "way": "main",
+      "level": 14,
+      "end": 18
+    },
+    {
+      "id": "st-8",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Where the west and east routes meet before the final ascent.",
+      "refs": [],
+      "x": -204,
+      "y": 0,
+      "parent": "forked-porch"
+    },
+    {
+      "id": "ex-8",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Crimson-lit threshold opening into The Citadel.",
+      "refs": [],
+      "x": 246,
+      "y": -62,
+      "parent": "rose-slit"
+    },
+    {
+      "id": "d-refrain",
+      "type": "door",
+      "name": "Fallen arch keystone",
+      "notes": "Concealed seam in the ruined south bell arches.",
+      "refs": [],
+      "x": -24,
+      "y": 96.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "bell-stair",
+      "hidden": true
+    },
+    {
+      "id": "tr-refrain",
+      "type": "treasure",
+      "name": "Honour-guard coffer",
+      "notes": "Gilded pitch-plate cache behind the ruined arches.",
+      "refs": [],
+      "x": -24,
+      "y": 144,
+      "parent": "refrain-vault"
+    },
+    {
+      "id": "e-lc-prefect",
+      "type": "enemy",
+      "name": "Lower Choir Prefect",
+      "notes": "Canon Final Refrain approach commander.",
+      "refs": [],
+      "x": -104,
+      "y": -10,
+      "parent": "lower-choir",
+      "enemy": "prefect",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-lc-stall",
+      "type": "enemy",
+      "name": "Lower Choir Stall",
+      "notes": "",
+      "refs": [],
+      "x": -112,
+      "y": 0,
+      "parent": "lower-choir",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-lc-choir",
+      "type": "enemy",
+      "name": "Lower Choir Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -100,
+      "y": 6,
+      "parent": "lower-choir",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 6
+    },
+    {
+      "id": "e-lc-imp",
+      "type": "enemy",
+      "name": "Lower Choir Imp",
+      "notes": "",
+      "refs": [],
+      "x": -124,
+      "y": 10,
+      "parent": "lower-choir",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-ps-page",
+      "type": "enemy",
+      "name": "Pipe Stair Echo Page",
+      "notes": "",
+      "refs": [],
+      "x": -20,
+      "y": -82,
+      "parent": "pipe-stair",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ps-choir",
+      "type": "enemy",
+      "name": "Pipe Stair Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -30,
+      "y": -70,
+      "parent": "pipe-stair",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-bs-imps",
+      "type": "enemy",
+      "name": "Bell Stair Imps",
+      "notes": "",
+      "refs": [],
+      "x": -28,
+      "y": 72,
+      "parent": "bell-stair",
+      "enemy": "imp",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-bs-votary",
+      "type": "enemy",
+      "name": "Bell Stair Votary",
+      "notes": "",
+      "refs": [],
+      "x": -18,
+      "y": 82,
+      "parent": "bell-stair",
+      "enemy": "votary",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-champions",
+      "type": "trigger",
+      "name": "Honour Guard Champions",
+      "notes": "Awakens the canon Honour Guard duo (±4 m left/right of middle). Ring either bell to topple the Champion Stall.",
+      "refs": [],
+      "x": 150,
+      "y": 0,
+      "angle": 0,
+      "w": 56,
+      "h": 44,
+      "parent": "champion-floor"
+    },
+    {
+      "id": "e-champ-stall",
+      "type": "enemy",
+      "name": "Champion Choir Stall",
+      "notes": "Canon champion starting 4 m left/north of middle; toppled by the bells.",
+      "refs": [],
+      "x": 150,
+      "y": -4,
+      "parent": "champion-floor",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-champions",
+      "wave": 1
+    },
+    {
+      "id": "e-champ-imp",
+      "type": "enemy",
+      "name": "Champion Clapper Imp",
+      "notes": "Canon champion starting 4 m right/south of middle.",
+      "refs": [],
+      "x": 150,
+      "y": 4,
+      "parent": "champion-floor",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-champions",
+      "wave": 1
+    },
+    {
+      "id": "z-fan-bell-n",
+      "type": "zone",
+      "name": "North foot bell",
+      "notes": "Working bronze bell standing at the northern foot of the spreading apron to topple the Champion Stall.",
+      "refs": [
+        {
+          "file": "01_final_refrain.jpg"
+        },
+        {
+          "file": "04_final_refrain_fan_stair.png"
+        }
+      ],
+      "x": 120,
+      "y": -16,
+      "angle": 0,
+      "w": 4,
+      "h": 4,
+      "parent": "champion-floor",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4
+    },
+    {
+      "id": "z-fan-bell-s",
+      "type": "zone",
+      "name": "South foot bell",
+      "notes": "Mirror working bronze bell standing at the southern foot of the spreading apron.",
+      "refs": [
+        {
+          "file": "01_final_refrain.jpg"
+        },
+        {
+          "file": "04_final_refrain_fan_stair.png"
+        }
+      ],
+      "x": 120,
+      "y": 16,
+      "angle": 0,
+      "w": 4,
+      "h": 4,
+      "parent": "champion-floor",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4
+    },
+    {
+      "id": "z-fan-inlay",
+      "type": "zone",
+      "name": "Refrain circle",
+      "notes": "Round inlaid stone floor before the spired ruby window.",
+      "refs": [
+        {
+          "file": "01_final_refrain.jpg"
+        }
+      ],
+      "x": 150,
+      "y": 0,
+      "angle": 0,
+      "w": 36,
+      "h": 36,
+      "parent": "champion-floor",
+      "solid": false,
+      "kind": "guide",
+      "shape": "round",
+      "height": 0.1
+    }
+  ]
+}

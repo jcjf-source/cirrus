@@ -1,0 +1,666 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "keep-it-dark",
+  "site": "hours.watch",
+  "name": "Keep It Dark",
+  "notes": "Realm: The Court of Hours, level 3, Altar (hours.watch). No boss. Twist: Procession (champion-led packs). Designed by: Antigravity.\nHorological architecture: Shaded marble counting house stacked with tall walls of little time-drawers climbing W->E->N onto the grand round Balance Court (03_the_loan_office.jpg) where the Altar sits dead centre and the 18 x 13 x 6 m Hanging Scales stand at the back terrace (3 bridges, 3 corridors, 4 stairs).\nJob: Wake the central altar and guard it for 28 seconds.",
+  "items": [
+    {
+      "id": "teller-vestibule",
+      "type": "room",
+      "name": "Teller vestibule",
+      "notes": "Cool shaded marble foyer lined with brass time-receipt grilles and quiet ticking ledgers.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": -182,
+      "y": 112,
+      "angle": 0,
+      "w": 42,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "drawer-aisle",
+      "type": "room",
+      "name": "Drawer aisle",
+      "notes": "Tall marble gallery flanked by floor-to-ceiling mahogany-and-brass time-drawer towers. Guarded by 2 Second Hands, 1 Time Leech and 1 Clockwork Confessor.",
+      "refs": [
+        {
+          "file": "03_keep_it_dark_arena.jpg"
+        }
+      ],
+      "x": -86,
+      "y": 118,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "unclaimed-vault",
+      "type": "room",
+      "name": "Unclaimed vault",
+      "notes": "Secret. Recessed marble strongroom hidden behind a sliding column of numbered brass drawers.",
+      "refs": [
+        {
+          "file": "04_keep_it_dark_ledger_scales.png"
+        }
+      ],
+      "x": -86,
+      "y": 182,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "assay-gallery",
+      "type": "room",
+      "name": "Assay gallery",
+      "notes": "Sun-slotted counting hall with brass balance tables and hanging counterweight chains. Guarded by 2 Hourglass Wraiths and 2 Clockwork Confessors.",
+      "refs": [
+        {
+          "file": "03_keep_it_dark_arena.jpg"
+        }
+      ],
+      "x": 34,
+      "y": 108,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0909
+        },
+        {
+          "x": 0.3636,
+          "y": 0.5
+        },
+        {
+          "x": -0.4545,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0909
+        }
+      ]
+    },
+    {
+      "id": "ledger-mezzanine",
+      "type": "room",
+      "name": "Ledger mezzanine",
+      "notes": "Cool upper counting balcony overlooking the drawer towers and framing the great hanging scales ahead.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": -64,
+      "y": 4,
+      "angle": 0,
+      "w": 54,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "weight-bridge-head",
+      "type": "room",
+      "name": "Counterweight loft",
+      "notes": "Eastern open-air gallery where 5 m hanging brass pendulum weights swing slowly past sunlit marble arches.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": 112,
+      "y": 8,
+      "angle": 0,
+      "w": 52,
+      "h": 40,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "balance-court",
+      "type": "room",
+      "name": "Balance court",
+      "notes": "Climax altar court from 03_the_loan_office.jpg: huge round marble floor ringed by drawer-filled clock towers. Central 3.5 m Altar sits dead centre (22 m+ clear circling room all round!) while the 18 x 13 x 6 m Hanging Scales (14 m beam) stand on the back north terrace. Holds 3 altar waves.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        },
+        {
+          "file": "04_keep_it_dark_ledger_scales.png"
+        }
+      ],
+      "x": 32,
+      "y": -106,
+      "angle": 0,
+      "w": 68,
+      "h": 66,
+      "shape": "round",
+      "role": "arena",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "audit-balcony",
+      "type": "room",
+      "name": "Audit balcony",
+      "notes": "High sunlit terrace behind the 14 m brass scale beam, opening onward to The Loan Office.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        }
+      ],
+      "x": 142,
+      "y": -162,
+      "angle": 0,
+      "w": 46,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-tell-drawer",
+      "type": "corridor",
+      "name": "Counting-house hall",
+      "notes": "Cool marble corridor walled with thousands of tiny brass time-drawers.",
+      "refs": [],
+      "a": {
+        "room": "teller-vestibule",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "drawer-aisle",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-drawer-vault",
+      "type": "corridor",
+      "name": "Sliding-drawer slot",
+      "notes": "Narrow hidden passage behind a movable column of ledger drawers.",
+      "refs": [],
+      "a": {
+        "room": "drawer-aisle",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "unclaimed-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-drawer-assay",
+      "type": "stairs",
+      "name": "Assay marble steps",
+      "notes": "Broad white marble stairs climbing east into Assay gallery.",
+      "refs": [],
+      "a": {
+        "room": "drawer-aisle",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "assay-gallery",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-drawer-mezz",
+      "type": "stairs",
+      "name": "Ledger staircase",
+      "notes": "Shaded gallery steps rising north to Ledger mezzanine.",
+      "refs": [],
+      "a": {
+        "room": "drawer-aisle",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "ledger-mezzanine",
+        "x": -0.05,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-assay-loft",
+      "type": "corridor",
+      "name": "Weight arcade",
+      "notes": "Tall shaded colonnade passing hanging brass weights.",
+      "refs": [],
+      "a": {
+        "room": "assay-gallery",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "weight-bridge-head",
+        "x": -0.2,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-mezz-loft",
+      "type": "bridge",
+      "name": "Counting-house bridge",
+      "notes": "Open marble bridge spanning across the tall drawer-tower atrium.",
+      "refs": [],
+      "a": {
+        "room": "ledger-mezzanine",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "weight-bridge-head",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-loft-balance",
+      "type": "stairs",
+      "name": "Scale-terrace stairs",
+      "notes": "Ceremonial steps climbing onto the circular Balance court.",
+      "refs": [],
+      "a": {
+        "room": "weight-bridge-head",
+        "x": -0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "balance-court",
+        "x": 0.35,
+        "y": 0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-mezz-balance",
+      "type": "stairs",
+      "name": "West balance stairs",
+      "notes": "Mirror sunlit flight entering Balance court from south-west.",
+      "refs": [],
+      "a": {
+        "room": "ledger-mezzanine",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "balance-court",
+        "x": -0.35,
+        "y": 0.38
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-balance-audit",
+      "type": "bridge",
+      "name": "Scale-beam bridge",
+      "notes": "Open bridge passing beside the colossal 14 m scale beam to Audit balcony.",
+      "refs": [],
+      "a": {
+        "room": "balance-court",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "audit-balcony",
+        "x": -0.45,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-loft-audit",
+      "type": "stairs",
+      "name": "High loft catwalk",
+      "notes": "Steep exterior marble stair rising along the east drawer tower to Audit balcony.",
+      "refs": [],
+      "a": {
+        "room": "weight-bridge-head",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "audit-balcony",
+        "x": -0.05,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "st-h3",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the quiet marble counting house where time is weighed.",
+      "refs": [],
+      "x": -190,
+      "y": 112,
+      "parent": "teller-vestibule"
+    },
+    {
+      "id": "ex-h3",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Looking ahead toward the hourglass dome of The Loan Office.",
+      "refs": [],
+      "x": 150,
+      "y": -166,
+      "parent": "audit-balcony"
+    },
+    {
+      "id": "d-unclaimed",
+      "type": "door",
+      "name": "False drawer bank",
+      "notes": "Concealed brass seam in the southern wall of drawers.",
+      "refs": [],
+      "x": -86,
+      "y": 139.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "drawer-aisle",
+      "hidden": true
+    },
+    {
+      "id": "tr-unclaimed",
+      "type": "treasure",
+      "name": "Unclaimed time-ledger",
+      "notes": "Gilded balance weights and sealed relic ledger.",
+      "refs": [],
+      "x": -86,
+      "y": 186,
+      "parent": "unclaimed-vault"
+    },
+    {
+      "id": "e-da-sh",
+      "type": "enemy",
+      "name": "Aisle Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": 112,
+      "parent": "drawer-aisle",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-da-tl",
+      "type": "enemy",
+      "name": "Aisle Time Leech",
+      "notes": "",
+      "refs": [],
+      "x": -76,
+      "y": 114,
+      "parent": "drawer-aisle",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-da-cf",
+      "type": "enemy",
+      "name": "Aisle Confessor",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": 126,
+      "parent": "drawer-aisle",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ag-wr",
+      "type": "enemy",
+      "name": "Assay Wraiths",
+      "notes": "",
+      "refs": [],
+      "x": 26,
+      "y": 102,
+      "parent": "assay-gallery",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ag-cf",
+      "type": "enemy",
+      "name": "Assay Confessors",
+      "notes": "",
+      "refs": [],
+      "x": 42,
+      "y": 114,
+      "parent": "assay-gallery",
+      "enemy": "clockworkconfessor",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-h3-altar",
+      "type": "trigger",
+      "name": "Counting House Altar",
+      "notes": "Wake the central altar and hold for 28 seconds across 3 champion-led Procession waves.",
+      "refs": [],
+      "x": 32,
+      "y": -106,
+      "angle": 0,
+      "w": 46,
+      "h": 44,
+      "parent": "balance-court"
+    },
+    {
+      "id": "e-kh-w1-sh",
+      "type": "enemy",
+      "name": "Altar W1 Second Hands",
+      "notes": "Wave 1 skirmishers.",
+      "refs": [],
+      "x": 16,
+      "y": -112,
+      "parent": "balance-court",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h3-altar",
+      "wave": 1
+    },
+    {
+      "id": "e-kh-w1-tl",
+      "type": "enemy",
+      "name": "Altar W1 Time Leech",
+      "notes": "Wave 1 tether.",
+      "refs": [],
+      "x": 48,
+      "y": -112,
+      "parent": "balance-court",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h3-altar",
+      "wave": 1
+    },
+    {
+      "id": "e-kh-w2-wr",
+      "type": "enemy",
+      "name": "Altar W2 Wraiths",
+      "notes": "Wave 2 sand ambushers.",
+      "refs": [],
+      "x": 18,
+      "y": -94,
+      "parent": "balance-court",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h3-altar",
+      "wave": 2
+    },
+    {
+      "id": "e-kh-w2-cf",
+      "type": "enemy",
+      "name": "Altar W2 Confessors",
+      "notes": "Wave 2 winders.",
+      "refs": [],
+      "x": 46,
+      "y": -94,
+      "parent": "balance-court",
+      "enemy": "clockworkconfessor",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h3-altar",
+      "wave": 2
+    },
+    {
+      "id": "e-kh-w3-sh",
+      "type": "enemy",
+      "name": "Altar W3 Second Hands",
+      "notes": "Wave 3 rush.",
+      "refs": [],
+      "x": 32,
+      "y": -122,
+      "parent": "balance-court",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h3-altar",
+      "wave": 3
+    },
+    {
+      "id": "e-kh-w3-wr",
+      "type": "enemy",
+      "name": "Altar W3 Wraiths",
+      "notes": "Wave 3 closers.",
+      "refs": [],
+      "x": 32,
+      "y": -90,
+      "parent": "balance-court",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h3-altar",
+      "wave": 3
+    },
+    {
+      "id": "z-balance-altar",
+      "type": "zone",
+      "name": "Counting altar",
+      "notes": "3.5 m central altar with 22 m+ clear circling floor all round.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        }
+      ],
+      "x": 32,
+      "y": -106,
+      "angle": 0,
+      "w": 3.5,
+      "h": 3.5,
+      "parent": "balance-court",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 2.2
+    },
+    {
+      "id": "z-ledger-scales",
+      "type": "zone",
+      "name": "Hanging scales (14 m beam)",
+      "notes": "18 x 13 x 6 m brass hanging scales and tall drawer walls from 04_keep_it_dark_ledger_scales.png moved to the back north terrace.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        },
+        {
+          "file": "04_keep_it_dark_ledger_scales.png"
+        }
+      ],
+      "x": 32,
+      "y": -133,
+      "angle": 90,
+      "w": 6,
+      "h": 18,
+      "parent": "balance-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 13
+    }
+  ]
+}

@@ -501,7 +501,8 @@ export class UI {
   }
   down(id, source) {
     const g = this.g;
-    if (g.exploring && id !== 'dodge') return;
+    // A hidden panel can accept a strike while the visitor is within reach.
+    if (g.exploring && id !== 'dodge' && !(id === 'attack' && g.world?.lay?.canStrike?.(g.p))) return;
     if (g.mode !== 'play' || g.paused || g.leaving || g.p?.dead || g.cine?.lock) return;
     audioStart();
     if (g.labClock?.held && id !== 'flask' && !this.i.touch && this.i.seen) {

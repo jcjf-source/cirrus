@@ -1,0 +1,674 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "borrowed-time",
+  "site": "hours.west",
+  "name": "Borrowed Time",
+  "notes": "Realm: The Court of Hours, level 2, Vanquish (hours.west). No boss. Twist: Tailwind. Designed by: Antigravity.\nHorological architecture: Curved outer clock-rim arc sweeping SE->SW->NW past three shrinking 7 m hourglass arcade bays, ending on the bare-works dial court (02_borrowed_time.jpg) with spilled sand and a pendulum gate (3 bridges, 3 corridors, 4 stairs).\nJob: Survive two waves across the spilled-sand dial floor.",
+  "items": [
+    {
+      "id": "seven-porch",
+      "type": "room",
+      "name": "Seven o’clock porch",
+      "notes": "Marble outer-rim terrace at 7 o’clock where the first full 7 m brass hourglass pours a steady golden stream.",
+      "refs": [
+        {
+          "file": "02_borrowed_time_mood.jpg"
+        }
+      ],
+      "x": 142,
+      "y": 152,
+      "angle": 0,
+      "w": 42,
+      "h": 36,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "first-glass-bay",
+      "type": "room",
+      "name": "First glass court",
+      "notes": "Sunlit marble arc dusted with fine pale sand. Guarded by 1 Time Leech, 2 Hourglass Wraiths and 1 Second Hand.",
+      "refs": [
+        {
+          "file": "03_borrowed_time_arena.jpg"
+        }
+      ],
+      "x": 26,
+      "y": 156,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3333,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "sand-chute-vault",
+      "type": "room",
+      "name": "Sand chute vault",
+      "notes": "Secret. Quiet glassblower’s sand-drain room tucked beneath the first hourglass plinth.",
+      "refs": [
+        {
+          "file": "04_borrowed_time_sand_arcade.png"
+        }
+      ],
+      "x": 26,
+      "y": 218,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "second-glass-arc",
+      "type": "room",
+      "name": "Half-spent arcade",
+      "notes": "Curved covered marble gallery where the second giant hourglass is already half empty. Guarded by 2 Second Hands and 2 Clockwork Confessors.",
+      "refs": [
+        {
+          "file": "02_borrowed_time_mood.jpg"
+        },
+        {
+          "file": "04_borrowed_time_sand_arcade.png"
+        }
+      ],
+      "x": -98,
+      "y": 96,
+      "angle": 0,
+      "w": 64,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.4063,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.087
+        },
+        {
+          "x": 0.3438,
+          "y": 0.5
+        },
+        {
+          "x": -0.4375,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.087
+        }
+      ]
+    },
+    {
+      "id": "inner-gear-walk",
+      "type": "room",
+      "name": "Inner gear deck",
+      "notes": "Exposed open-sky catwalk over giant turning brass escapement teeth bridging the inner side of the curve.",
+      "refs": [
+        {
+          "file": "02_borrowed_time_mood.jpg"
+        }
+      ],
+      "x": 4,
+      "y": 34,
+      "angle": 0,
+      "w": 52,
+      "h": 38,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "third-glass-bend",
+      "type": "room",
+      "name": "Last-grain bend",
+      "notes": "Third curved arcade bay whose 7 m hourglass holds only a thin trickle of sand left.",
+      "refs": [
+        {
+          "file": "04_borrowed_time_sand_arcade.png"
+        }
+      ],
+      "x": -138,
+      "y": -28,
+      "angle": 0,
+      "w": 58,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "bare-works-dial",
+      "type": "room",
+      "name": "Bare-works dial",
+      "notes": "Climax court from 02_borrowed_time.jpg: vast open dial with its brass works laid bare and golden sand spilled over the marble, curved 13 x 14 x 7 m Sand Arcade along the west arc and tall pendulum gate to the east. Two waves surge across the dial.",
+      "refs": [
+        {
+          "file": "01_borrowed_time.jpg"
+        },
+        {
+          "file": "04_borrowed_time_sand_arcade.png"
+        }
+      ],
+      "x": -28,
+      "y": -112,
+      "angle": 0,
+      "w": 70,
+      "h": 68,
+      "shape": "round",
+      "role": "arena",
+      "clear": 38,
+      "level": 8
+    },
+    {
+      "id": "pendulum-gate-exit",
+      "type": "room",
+      "name": "Nine o’clock gate",
+      "notes": "Tall sunlit marble archway crowned by a swinging golden pendulum, leading onward to the counting house of Keep It Dark.",
+      "refs": [
+        {
+          "file": "01_borrowed_time.jpg"
+        }
+      ],
+      "x": -126,
+      "y": -182,
+      "angle": 0,
+      "w": 46,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-seven-first",
+      "type": "corridor",
+      "name": "Outer rim promenade",
+      "notes": "Curved marble walkway swept with spilled hourglass sand.",
+      "refs": [],
+      "a": {
+        "room": "seven-porch",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "first-glass-bay",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-first-vault",
+      "type": "corridor",
+      "name": "Sand-drain hatch",
+      "notes": "Concealed brass grille beneath the first hourglass pedestal.",
+      "refs": [],
+      "a": {
+        "room": "first-glass-bay",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "sand-chute-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-first-second",
+      "type": "stairs",
+      "name": "Curved arcade steps",
+      "notes": "Broad white marble stairs curving NW along the dial arc.",
+      "refs": [],
+      "a": {
+        "room": "first-glass-bay",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "b": {
+        "room": "second-glass-arc",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-first-gear",
+      "type": "stairs",
+      "name": "Inner gear stairs",
+      "notes": "Exposed brass-railed stairs rising onto the open gear deck.",
+      "refs": [],
+      "a": {
+        "room": "first-glass-bay",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "inner-gear-walk",
+        "x": 0.05,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-second-gear",
+      "type": "bridge",
+      "name": "Escapement bridge",
+      "notes": "Open bridge spanning above spinning golden clock wheels.",
+      "refs": [],
+      "a": {
+        "room": "second-glass-arc",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "inner-gear-walk",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-second-third",
+      "type": "corridor",
+      "name": "Shrinking-sand cloister",
+      "notes": "Cool shaded marble arcade beneath towering hourglass bays.",
+      "refs": [],
+      "a": {
+        "room": "second-glass-arc",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "third-glass-bend",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-third-dial",
+      "type": "stairs",
+      "name": "Sand-spill steps",
+      "notes": "Wide marble flight rising onto the sunlit Bare-works dial.",
+      "refs": [],
+      "a": {
+        "room": "third-glass-bend",
+        "x": 0.38,
+        "y": -0.4
+      },
+      "b": {
+        "room": "bare-works-dial",
+        "x": -0.4,
+        "y": 0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-gear-dial",
+      "type": "stairs",
+      "name": "Hub-rim flight",
+      "notes": "Direct open-sky stair climbing from Inner gear deck onto the dial.",
+      "refs": [],
+      "a": {
+        "room": "inner-gear-walk",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "bare-works-dial",
+        "x": 0.1,
+        "y": 0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-dial-gate",
+      "type": "bridge",
+      "name": "Pendulum gate span",
+      "notes": "Sunlit bridge passing beneath the swinging pendulum arch.",
+      "refs": [],
+      "a": {
+        "room": "bare-works-dial",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "pendulum-gate-exit",
+        "x": 0.42,
+        "y": 0.32
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-third-gate",
+      "type": "stairs",
+      "name": "Outer-rim bypass",
+      "notes": "High outer-rim marble flight climbing straight to Nine o’clock gate.",
+      "refs": [],
+      "a": {
+        "room": "third-glass-bend",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "pendulum-gate-exit",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "st-h2",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Following the curved western rim past shrinking hourglasses.",
+      "refs": [],
+      "x": 150,
+      "y": 152,
+      "parent": "seven-porch"
+    },
+    {
+      "id": "ex-h2",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Stepping through the pendulum gate toward Keep It Dark.",
+      "refs": [],
+      "x": -134,
+      "y": -186,
+      "parent": "pendulum-gate-exit"
+    },
+    {
+      "id": "d-sand-chute",
+      "type": "door",
+      "name": "Brass sand-drain grille",
+      "notes": "Concealed floor-edge grille under the first hourglass.",
+      "refs": [],
+      "x": 26,
+      "y": 177.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "first-glass-bay",
+      "hidden": true
+    },
+    {
+      "id": "tr-sand-chute",
+      "type": "treasure",
+      "name": "Hourglass sand-chest",
+      "notes": "Gilded quartz-sand reliquary.",
+      "refs": [],
+      "x": 26,
+      "y": 222,
+      "parent": "sand-chute-vault"
+    },
+    {
+      "id": "e-fg-tl",
+      "type": "enemy",
+      "name": "First Glass Leech",
+      "notes": "",
+      "refs": [],
+      "x": 20,
+      "y": 150,
+      "parent": "first-glass-bay",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-fg-wr",
+      "type": "enemy",
+      "name": "First Glass Wraiths",
+      "notes": "",
+      "refs": [],
+      "x": 34,
+      "y": 160,
+      "parent": "first-glass-bay",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-fg-sh",
+      "type": "enemy",
+      "name": "First Glass Second Hand",
+      "notes": "",
+      "refs": [],
+      "x": 14,
+      "y": 164,
+      "parent": "first-glass-bay",
+      "enemy": "secondhand",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sg-sh",
+      "type": "enemy",
+      "name": "Arcade Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": 90,
+      "parent": "second-glass-arc",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-sg-cf",
+      "type": "enemy",
+      "name": "Arcade Confessors",
+      "notes": "",
+      "refs": [],
+      "x": -106,
+      "y": 102,
+      "parent": "second-glass-arc",
+      "enemy": "clockworkconfessor",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-h2-vanq",
+      "type": "trigger",
+      "name": "Borrowed Time Waves",
+      "notes": "Survive two waves across the spilled-sand bare-works dial.",
+      "refs": [],
+      "x": -28,
+      "y": -112,
+      "angle": 0,
+      "w": 48,
+      "h": 46,
+      "parent": "bare-works-dial"
+    },
+    {
+      "id": "e-bt-w1-sh",
+      "type": "enemy",
+      "name": "W1 Second Hands",
+      "notes": "Fast Tailwind lungers.",
+      "refs": [],
+      "x": -42,
+      "y": -118,
+      "parent": "bare-works-dial",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h2-vanq",
+      "wave": 1
+    },
+    {
+      "id": "e-bt-w1-wr",
+      "type": "enemy",
+      "name": "W1 Hourglass Wraiths",
+      "notes": "Return to their sand piles.",
+      "refs": [],
+      "x": -14,
+      "y": -118,
+      "parent": "bare-works-dial",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h2-vanq",
+      "wave": 1
+    },
+    {
+      "id": "e-bt-w1-tl",
+      "type": "enemy",
+      "name": "W1 Time Leech",
+      "notes": "Pressures movement around sand piles.",
+      "refs": [],
+      "x": -28,
+      "y": -96,
+      "parent": "bare-works-dial",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h2-vanq",
+      "wave": 1
+    },
+    {
+      "id": "e-bt-w2-cf",
+      "type": "enemy",
+      "name": "W2 Confessors",
+      "notes": "Wind keys in allies’ backs.",
+      "refs": [],
+      "x": -42,
+      "y": -102,
+      "parent": "bare-works-dial",
+      "enemy": "clockworkconfessor",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h2-vanq",
+      "wave": 2
+    },
+    {
+      "id": "e-bt-w2-wr",
+      "type": "enemy",
+      "name": "W2 Hourglass Wraiths",
+      "notes": "Ambusher pair.",
+      "refs": [],
+      "x": -14,
+      "y": -102,
+      "parent": "bare-works-dial",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h2-vanq",
+      "wave": 2
+    },
+    {
+      "id": "e-bt-w2-sh",
+      "type": "enemy",
+      "name": "W2 Second Hands",
+      "notes": "Final fast wave.",
+      "refs": [],
+      "x": -28,
+      "y": -124,
+      "parent": "bare-works-dial",
+      "enemy": "secondhand",
+      "count": 3,
+      "radius": 6,
+      "trigger": "trig-h2-vanq",
+      "wave": 2
+    },
+    {
+      "id": "z-sand-arcade",
+      "type": "zone",
+      "name": "Three-bay sand arcade",
+      "notes": "13 x 14 x 7 m curved three-bay hourglass arcade from 04_borrowed_time_sand_arcade.png on the outer west rim.",
+      "refs": [
+        {
+          "file": "01_borrowed_time.jpg"
+        },
+        {
+          "file": "04_borrowed_time_sand_arcade.png"
+        }
+      ],
+      "x": -56,
+      "y": -112,
+      "angle": 0,
+      "w": 7,
+      "h": 16,
+      "parent": "bare-works-dial",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 14
+    }
+  ]
+}

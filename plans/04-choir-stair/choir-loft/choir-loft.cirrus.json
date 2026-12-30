@@ -1,0 +1,626 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "choir-loft",
+  "site": "stair.a",
+  "name": "Choir Loft",
+  "notes": "Realm: The Choir Stair, level 4, First duel (stair.a). Boss: The Precentor. Twist: Falling Candles. Designed by: Antigravity.\nClimb: 0 m -> +16 m across 8 rooms and 9 connectors (6 stairs, 2 corridors, 1 bridge — ascending L-shaped pipe-wall climb).\nIdea: A conductor’s balcony jutting out from a towering wall of silver pipes. Start far SW at Organ door (0 m), climb east through Voicing room (+4 m) and Pipe backs (+8 m, hiding Tuning chest), cross Sounding board (+8 m), climb north-east to Metronome stairhead (+12 m), cross a dramatic open-sky bridge onto Baton loft (+12 m) to face The Precentor, and finish up a summit stair to Beat rail (+16 m).\nBoss spec (04_precentor_court.jpg): >= 38 m clear circle; tall metronome & rostrum strictly >= 19 m from centre; dark sky gap behind the baton; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "organ-door",
+      "type": "room",
+      "name": "Organ door",
+      "notes": "Heavy oak-and-iron service door set into the western organ masonry. A faint rhythmic ticking echoes far to the north-east.",
+      "refs": [
+        {
+          "file": "02_choir_loft_climb_mood.jpg"
+        }
+      ],
+      "x": -184,
+      "y": 114,
+      "angle": 0,
+      "w": 34,
+      "h": 36,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "voicing-room",
+      "type": "room",
+      "name": "Voicing room",
+      "notes": "Timber pipe-tuning chamber lined with silver display pipes on racks. Canon approach pack: Clapper Imp and 2 Choirlings under Falling Candles.",
+      "refs": [
+        {
+          "file": "03_choir_loft_arena.jpg"
+        }
+      ],
+      "x": -112,
+      "y": 114,
+      "angle": 0,
+      "w": 54,
+      "h": 40,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "pipe-backs",
+      "type": "room",
+      "name": "Pipe backs",
+      "notes": "Backstage catwalk behind massive organ wind-pipes where purple dusk filters between silver cylinders. Guarded by an Echo Page, 2 Choirlings and a Clapper Imp; hides Tuning chest south.",
+      "refs": [
+        {
+          "file": "02_choir_loft_climb_mood.jpg"
+        },
+        {
+          "file": "04_choir_loft_baton_loft.png"
+        }
+      ],
+      "x": -36,
+      "y": 94,
+      "angle": 0,
+      "w": 54,
+      "h": 42,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.381
+        },
+        {
+          "x": -0.2593,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.4286
+        },
+        {
+          "x": 0.2222,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tuning-chest",
+      "type": "room",
+      "name": "Tuning chest",
+      "notes": "Secret. Small gilded bellows cupboard hidden behind a removable pipe-chest grille on the north-west wall of Pipe backs.",
+      "refs": [
+        {
+          "file": "04_choir_loft_baton_loft.png"
+        }
+      ],
+      "x": -96,
+      "y": 30,
+      "angle": 0,
+      "w": 24,
+      "h": 24,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "sounding-board",
+      "type": "room",
+      "name": "Sounding board",
+      "notes": "Long resonant oak deck jutting eastward along the lower pipe case, humming gently with every beat of the distant metronome.",
+      "refs": [
+        {
+          "file": "02_choir_loft_climb_mood.jpg"
+        }
+      ],
+      "x": 56,
+      "y": 108,
+      "angle": 0,
+      "w": 66,
+      "h": 36,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "metronome-stairhead",
+      "type": "room",
+      "name": "Metronome stairhead",
+      "notes": "Elevated east landing directly beneath the giant metronome shadow, guarded by a Choir Prefect and 3 Choirlings before the final bridge onto the conductor’s balcony.",
+      "refs": [
+        {
+          "file": "03_choir_loft_arena.jpg"
+        }
+      ],
+      "x": 112,
+      "y": 16,
+      "angle": 0,
+      "w": 52,
+      "h": 44,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 26,
+      "level": 12
+    },
+    {
+      "id": "baton-loft",
+      "type": "room",
+      "name": "Baton loft",
+      "notes": "Boss court from 04_precentor_court.jpg: wide circular inlaid floor cantilevered from the great wall of silver pipes. Tall metronome and conductor’s rostrum sit strictly >= 19 m north-west of centre with a quiet dark gap behind the baton; south balustrade <= 0.65 m. Boss: The Precentor.",
+      "refs": [
+        {
+          "file": "01_choir_loft_climax.jpg"
+        },
+        {
+          "file": "04_choir_loft_baton_loft.png"
+        }
+      ],
+      "x": 88,
+      "y": -86,
+      "angle": 0,
+      "w": 72,
+      "h": 62,
+      "shape": "octagon",
+      "role": "boss",
+      "clear": 38,
+      "level": 12
+    },
+    {
+      "id": "beat-rail",
+      "type": "room",
+      "name": "Beat rail",
+      "notes": "High quiet overlook perched north-east of the conductor’s balcony, opening toward Final Refrain and The Warrant.",
+      "refs": [
+        {
+          "file": "01_choir_loft_climax.jpg"
+        }
+      ],
+      "x": 158,
+      "y": -148,
+      "angle": 0,
+      "w": 34,
+      "h": 30,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 16
+    },
+    {
+      "id": "p-door-voicing",
+      "type": "stairs",
+      "name": "Voicing steps",
+      "notes": "Broad timber-and-stone steps ascending into the voicing chamber.",
+      "refs": [],
+      "a": {
+        "room": "organ-door",
+        "x": 0.5,
+        "y": 0
+      },
+      "b": {
+        "room": "voicing-room",
+        "x": -0.5,
+        "y": 0
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-voicing-pipebacks",
+      "type": "stairs",
+      "name": "Pipe-back flight",
+      "notes": "Steep 24-step climb winding behind the great display pipes.",
+      "refs": [],
+      "a": {
+        "room": "voicing-room",
+        "x": 0.5,
+        "y": -0.15
+      },
+      "b": {
+        "room": "pipe-backs",
+        "x": -0.5,
+        "y": 0.15
+      },
+      "width": 10,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-pipebacks-chest",
+      "type": "corridor",
+      "name": "Bellows hatchway",
+      "notes": "Low oak hatch behind a removable tuning-pipe screen.",
+      "refs": [],
+      "a": {
+        "room": "pipe-backs",
+        "x": -0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "tuning-chest",
+        "x": 0.35,
+        "y": 0.4
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-pipebacks-sounding",
+      "type": "corridor",
+      "name": "Resonance gallery",
+      "notes": "Oak-panelled corridor echoing with the metronome beat.",
+      "refs": [],
+      "a": {
+        "room": "pipe-backs",
+        "x": 0.5,
+        "y": 0
+      },
+      "b": {
+        "room": "sounding-board",
+        "x": -0.5,
+        "y": 0
+      },
+      "width": 10,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-voicing-sounding",
+      "type": "stairs",
+      "name": "Outer voicing stair",
+      "notes": "Long sweeping exterior stair bypassing Pipe backs along the south rim.",
+      "refs": [],
+      "a": {
+        "room": "voicing-room",
+        "x": 0.3,
+        "y": 0.5
+      },
+      "b": {
+        "room": "sounding-board",
+        "x": -0.35,
+        "y": 0.5
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-sounding-stairhead",
+      "type": "stairs",
+      "name": "Metronome ascent",
+      "notes": "Wide 24-step climb turning sharply north toward the conductor’s loft.",
+      "refs": [],
+      "a": {
+        "room": "sounding-board",
+        "x": 0.4,
+        "y": -0.5
+      },
+      "b": {
+        "room": "metronome-stairhead",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-pipebacks-loft",
+      "type": "stairs",
+      "name": "High pipe-loft stairs",
+      "notes": "High cantilevered flank climb emerging west of Baton loft.",
+      "refs": [],
+      "a": {
+        "room": "pipe-backs",
+        "x": 0.2,
+        "y": -0.5
+      },
+      "b": {
+        "room": "baton-loft",
+        "x": -0.45,
+        "y": 0.3
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-stairhead-loft",
+      "type": "bridge",
+      "name": "Conductor’s span",
+      "notes": "Dramatic open-air stone bridge stepping flat onto the Baton loft boss court.",
+      "refs": [],
+      "a": {
+        "room": "metronome-stairhead",
+        "x": -0.15,
+        "y": -0.5
+      },
+      "b": {
+        "room": "baton-loft",
+        "x": 0.2,
+        "y": 0.5
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-loft-rail",
+      "type": "stairs",
+      "name": "Beat-rail victory stair",
+      "notes": "Final climb out of the conductor’s balcony to the summit rail.",
+      "refs": [],
+      "a": {
+        "room": "baton-loft",
+        "x": 0.42,
+        "y": -0.42
+      },
+      "b": {
+        "room": "beat-rail",
+        "x": -0.4,
+        "y": 0.4
+      },
+      "width": 10,
+      "way": "main",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "st-4",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the western pipe-wall from The Open Book.",
+      "refs": [],
+      "x": -192,
+      "y": 114,
+      "parent": "organ-door"
+    },
+    {
+      "id": "ex-4",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Summit arch leading toward Final Refrain and The Warrant.",
+      "refs": [],
+      "x": 166,
+      "y": -154,
+      "parent": "beat-rail"
+    },
+    {
+      "id": "d-tuning",
+      "type": "door",
+      "name": "Pipe-chest screen",
+      "notes": "Concealed brass seam in the north-western pipe casing.",
+      "refs": [],
+      "x": -55,
+      "y": 76,
+      "angle": 35,
+      "w": 3.6,
+      "h": 1.2,
+      "parent": "pipe-backs",
+      "hidden": true
+    },
+    {
+      "id": "tr-tuning",
+      "type": "treasure",
+      "name": "Precentor’s tuning chest",
+      "notes": "Hidden brass metronome weights and relic cache.",
+      "refs": [],
+      "x": -100,
+      "y": 28,
+      "parent": "tuning-chest"
+    },
+    {
+      "id": "e-voi-imp",
+      "type": "enemy",
+      "name": "Voicing Clapper Imp",
+      "notes": "Canon Choir Loft approach pack.",
+      "refs": [],
+      "x": -104,
+      "y": 110,
+      "parent": "voicing-room",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-voi-choir",
+      "type": "enemy",
+      "name": "Voicing Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -118,
+      "y": 120,
+      "parent": "voicing-room",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-pb-page",
+      "type": "enemy",
+      "name": "Pipe-back Echo Page",
+      "notes": "",
+      "refs": [],
+      "x": -28,
+      "y": 84,
+      "parent": "pipe-backs",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-pb-choir",
+      "type": "enemy",
+      "name": "Pipe-back Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -44,
+      "y": 92,
+      "parent": "pipe-backs",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-pb-imp",
+      "type": "enemy",
+      "name": "Pipe-back Imp",
+      "notes": "",
+      "refs": [],
+      "x": -30,
+      "y": 102,
+      "parent": "pipe-backs",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-ms-prefect",
+      "type": "enemy",
+      "name": "Stairhead Prefect",
+      "notes": "Final warm-up volley before The Precentor.",
+      "refs": [],
+      "x": 116,
+      "y": 8,
+      "parent": "metronome-stairhead",
+      "enemy": "prefect",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ms-choir",
+      "type": "enemy",
+      "name": "Stairhead Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": 104,
+      "y": 22,
+      "parent": "metronome-stairhead",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 6
+    },
+    {
+      "id": "b-precentor",
+      "type": "boss",
+      "name": "The Precentor",
+      "notes": "First Duel boss (13_the_precentor.jpg). Interrupt a conducting gesture with a hard blow before the third count ends to change which choir attacks next.",
+      "refs": [
+        {
+          "file": "01_choir_loft_climax.jpg"
+        }
+      ],
+      "x": 88,
+      "y": -94,
+      "parent": "baton-loft"
+    },
+    {
+      "id": "z-metronome",
+      "type": "zone",
+      "name": "Tall metronome & needle",
+      "notes": "Monumental brass-and-oak beat indicator >= 22 m NW of centre, keeping the fighting circle completely clear.",
+      "refs": [
+        {
+          "file": "01_choir_loft_climax.jpg"
+        },
+        {
+          "file": "04_choir_loft_baton_loft.png"
+        }
+      ],
+      "x": 64,
+      "y": -106,
+      "angle": 0,
+      "w": 5,
+      "h": 7,
+      "parent": "baton-loft",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 12
+    },
+    {
+      "id": "z-rostrum",
+      "type": "zone",
+      "name": "Conductor’s rostrum",
+      "notes": "Carved oak conductor’s stand set strictly >= 22 m north of centre with a dark open sky gap behind the baton.",
+      "refs": [
+        {
+          "file": "01_choir_loft_climax.jpg"
+        },
+        {
+          "file": "04_choir_loft_baton_loft.png"
+        }
+      ],
+      "x": 88,
+      "y": -114,
+      "angle": 90,
+      "w": 4,
+      "h": 12,
+      "parent": "baton-loft",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.2
+    },
+    {
+      "id": "z-loft-inlay",
+      "type": "zone",
+      "name": "Beat inlay",
+      "notes": "Thin inlaid brass lines dividing the round floor into rhythm quarters.",
+      "refs": [
+        {
+          "file": "01_choir_loft_climax.jpg"
+        }
+      ],
+      "x": 88,
+      "y": -86,
+      "angle": 0,
+      "w": 36,
+      "h": 36,
+      "parent": "baton-loft",
+      "solid": false,
+      "kind": "guide",
+      "shape": "round",
+      "height": 0.1
+    },
+    {
+      "id": "z-loft-southrim",
+      "type": "zone",
+      "name": "Low south balustrade",
+      "notes": "Strictly <= 0.65 m high so the camera never loses sight of the gladiator or falling candles.",
+      "refs": [],
+      "x": 88,
+      "y": -56,
+      "angle": 90,
+      "w": 1.4,
+      "h": 22,
+      "parent": "baton-loft",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.6
+    }
+  ]
+}

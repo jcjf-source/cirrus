@@ -1,0 +1,649 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-warrant",
+  "site": "stair.hunt",
+  "name": "The Warrant",
+  "notes": "Realm: The Choir Stair, level 10, Bounty (stair.hunt). Boss: The Glass Soloist. Twist: Glare + Full Choir. Designed by: Antigravity.\nClimb: 0 m -> +18 m across 8 rooms and 9 connectors (6 stairs, 2 corridors, 1 bridge — NW->SE->NE crescent glass-wing balcony).\nIdea: A fragile stained-glass wing jutting off the upper landing at +18 m. Start NW in Glazing shop (0 m), climb south into Annealing bench (+4 m), sweep round the crescent through Outer cut (+8 m, hiding Silvering closet) and Inner cut (+8 m), surge up +6 m stairs onto Lead seam (+14 m), mount the sweeping stairs onto the completely unmarked Glass wing (+18 m) to duel The Glass Soloist, and step out onto Wing tip (+18 m).\nBoss spec (10_glass_soloist_court.jpg): >= 40 m clear completely UNMARKED plain floor (zero inlays or coloured marks so only the violet pane shadow reads!); 3 red-windowed chapels & tall mirrors strictly >= 22 m north/east; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "glazing-shop",
+      "type": "room",
+      "name": "Glazing shop",
+      "notes": "North-western stained-glass workshop strewn with lead cames and ruby glass offcuts high over violet dusk clouds.",
+      "refs": [
+        {
+          "file": "02_the_warrant_climb_mood.jpg"
+        }
+      ],
+      "x": -182,
+      "y": -118,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "annealing-bench",
+      "type": "room",
+      "name": "Annealing bench",
+      "notes": "Long cooling terrace glowing faint violet from stacked glass sheets. Canon approach pack: Echo Page and Dawnhart joined by 2 Choirlings under Glare + Full Choir.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -144,
+      "y": -22,
+      "angle": 0,
+      "w": 60,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "outer-cut",
+      "type": "room",
+      "name": "Outer cut",
+      "notes": "Curved south-western rim of the broken glass wing hanging over empty sky. Guarded by a Choir Stall, 2 Choirlings and a Clapper Imp; hides Silvering closet south.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        },
+        {
+          "file": "04_the_warrant_glass_wing.png"
+        }
+      ],
+      "x": -84,
+      "y": 86,
+      "angle": 0,
+      "w": 62,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4516,
+          "y": -0.5
+        },
+        {
+          "x": 0.4516,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1304
+        },
+        {
+          "x": 0.5,
+          "y": 0.3043
+        },
+        {
+          "x": 0.1935,
+          "y": 0.5
+        },
+        {
+          "x": -0.4194,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.1304
+        }
+      ]
+    },
+    {
+      "id": "silvering-closet",
+      "type": "room",
+      "name": "Silvering closet",
+      "notes": "Secret. Quicksilver-and-mirror alcove concealed behind tall lead-framed ruby panels on the south edge of Outer cut.",
+      "refs": [
+        {
+          "file": "04_the_warrant_glass_wing.png"
+        }
+      ],
+      "x": -84,
+      "y": 152,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "inner-cut",
+      "type": "room",
+      "name": "Inner cut",
+      "notes": "Inner faceted mirror terrace overlooking the lower crescent chasm and framing the three glowing red chapels ahead.",
+      "refs": [
+        {
+          "file": "02_the_warrant_climb_mood.jpg"
+        },
+        {
+          "file": "04_the_warrant_glass_wing.png"
+        }
+      ],
+      "x": -18,
+      "y": -16,
+      "angle": 0,
+      "w": 56,
+      "h": 42,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "lead-seam",
+      "type": "room",
+      "name": "Lead seam",
+      "notes": "High narrow leaded-stone ridge reached by a steep +6 m climb, pivoting north-east up to the boss balcony.",
+      "refs": [
+        {
+          "file": "02_the_warrant_climb_mood.jpg"
+        }
+      ],
+      "x": 58,
+      "y": 72,
+      "angle": 0,
+      "w": 66,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 14
+    },
+    {
+      "id": "glass-wing",
+      "type": "room",
+      "name": "Glass wing",
+      "notes": "Bounty boss court at +18 m from 10_glass_soloist_court.jpg: wide completely UNMARKED plain dark flagstone floor (>= 40 m clear, ZERO floor inlays or coloured reflections so only the true pane’s violet shadow reads!). Three red-windowed chapels and tall flanking mirrors stand strictly >= 24 m along the north/north-east arc with open sky behind the middle frame; south rim <= 0.65 m. Boss: The Glass Soloist.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_glass_wing.png"
+        }
+      ],
+      "x": 132,
+      "y": -32,
+      "angle": 0,
+      "w": 84,
+      "h": 68,
+      "shape": "octagon",
+      "role": "boss",
+      "clear": 40,
+      "level": 18
+    },
+    {
+      "id": "wing-tip",
+      "type": "room",
+      "name": "Wing tip",
+      "notes": "Pointed stained-glass balcony prow jutting out into the starry violet dusk beyond the three empty frames.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": 194,
+      "y": -118,
+      "angle": 0,
+      "w": 40,
+      "h": 32,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 18,
+      "points": [
+        {
+          "x": -0.4,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.1875
+        },
+        {
+          "x": 0.1,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1875
+        }
+      ]
+    },
+    {
+      "id": "p-shop-bench",
+      "type": "stairs",
+      "name": "Glazier’s steps",
+      "notes": "Broad stone steps climbing south +4 m onto Annealing bench.",
+      "refs": [],
+      "a": {
+        "room": "glazing-shop",
+        "x": 0.15,
+        "y": 0.45
+      },
+      "b": {
+        "room": "annealing-bench",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-bench-outer",
+      "type": "stairs",
+      "name": "Outer-cut ascent",
+      "notes": "Wide crescent stairs climbing onto the exposed outer rim.",
+      "refs": [],
+      "a": {
+        "room": "annealing-bench",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "outer-cut",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-bench-inner",
+      "type": "stairs",
+      "name": "Inner-cut steps",
+      "notes": "Flanking stone stairs climbing east into Inner cut.",
+      "refs": [],
+      "a": {
+        "room": "annealing-bench",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "inner-cut",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-outer-inner",
+      "type": "bridge",
+      "name": "Leaded transom bridge",
+      "notes": "Delicate leaded-glass sky-bridge linking the outer and inner arcs.",
+      "refs": [],
+      "a": {
+        "room": "outer-cut",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "inner-cut",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-outer-closet",
+      "type": "corridor",
+      "name": "Mirror-frame slot",
+      "notes": "Hidden seam behind tall ruby glazing panels.",
+      "refs": [],
+      "a": {
+        "room": "outer-cut",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "silvering-closet",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-outer-seam",
+      "type": "stairs",
+      "name": "Crescent +6 m climb",
+      "notes": "Soaring +6 m stone staircase sweeping east onto Lead seam.",
+      "refs": [],
+      "a": {
+        "room": "outer-cut",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "lead-seam",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 14
+    },
+    {
+      "id": "p-inner-seam",
+      "type": "stairs",
+      "name": "Inner seam climb",
+      "notes": "Steep flanking +6 m climb joining Lead seam from the north.",
+      "refs": [],
+      "a": {
+        "room": "inner-cut",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "lead-seam",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 14
+    },
+    {
+      "id": "p-seam-wing",
+      "type": "stairs",
+      "name": "Glass-wing grand flight",
+      "notes": "Monumental climb rising onto the +18 m Glass Soloist balcony.",
+      "refs": [],
+      "a": {
+        "room": "lead-seam",
+        "x": 0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "glass-wing",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 14,
+      "way": "main",
+      "level": 14,
+      "end": 18
+    },
+    {
+      "id": "p-wing-tip",
+      "type": "corridor",
+      "name": "Middle frame opening",
+      "notes": "Open sky-framed threshold stepping out onto the pointed Wing tip.",
+      "refs": [],
+      "a": {
+        "room": "glass-wing",
+        "x": 0.38,
+        "y": -0.42
+      },
+      "b": {
+        "room": "wing-tip",
+        "x": -0.35,
+        "y": 0.4
+      },
+      "width": 10,
+      "way": "main",
+      "level": 18,
+      "end": 18
+    },
+    {
+      "id": "st-10",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the stained-glass wing off the upper landing.",
+      "refs": [],
+      "x": -190,
+      "y": -124,
+      "parent": "glazing-shop"
+    },
+    {
+      "id": "ex-10",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Bounty exit perched at the very tip of the glass wing.",
+      "refs": [],
+      "x": 202,
+      "y": -124,
+      "parent": "wing-tip"
+    },
+    {
+      "id": "d-silvering",
+      "type": "door",
+      "name": "Ruby glazing seam",
+      "notes": "Concealed bronze latch in the southern ruby glass panels.",
+      "refs": [],
+      "x": -84,
+      "y": 108.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "outer-cut",
+      "hidden": true
+    },
+    {
+      "id": "tr-silvering",
+      "type": "treasure",
+      "name": "Glazier’s bounty coffer",
+      "notes": "Mirror-backed gilt chest hidden behind the panes.",
+      "refs": [],
+      "x": -84,
+      "y": 156,
+      "parent": "silvering-closet"
+    },
+    {
+      "id": "e-ab-page",
+      "type": "enemy",
+      "name": "Annealing Echo Page",
+      "notes": "Canon Warrant approach support.",
+      "refs": [],
+      "x": -138,
+      "y": -28,
+      "parent": "annealing-bench",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ab-hart",
+      "type": "enemy",
+      "name": "Annealing Dawnhart",
+      "notes": "Canon Warrant approach Dawnhart.",
+      "refs": [],
+      "x": -150,
+      "y": -16,
+      "parent": "annealing-bench",
+      "enemy": "hart",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ab-choir",
+      "type": "enemy",
+      "name": "Annealing Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -134,
+      "y": -14,
+      "parent": "annealing-bench",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-oc-stall",
+      "type": "enemy",
+      "name": "Outer Cut Stall",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": 82,
+      "parent": "outer-cut",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-oc-choir",
+      "type": "enemy",
+      "name": "Outer Cut Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -74,
+      "y": 90,
+      "parent": "outer-cut",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-oc-imp",
+      "type": "enemy",
+      "name": "Outer Cut Imp",
+      "notes": "",
+      "refs": [],
+      "x": -96,
+      "y": 94,
+      "parent": "outer-cut",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "b-soloist",
+      "type": "boss",
+      "name": "The Glass Soloist",
+      "notes": "Bounty boss (15_the_glass_soloist.jpg). Three panes rise and only one casts a violet shadow on the unmarked floor; strike the shadowed reflection before the panes fire.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": 132,
+      "y": -36,
+      "parent": "glass-wing"
+    },
+    {
+      "id": "z-chapel-mid",
+      "type": "zone",
+      "name": "Middle frame & mirrors",
+      "notes": "Central red-windowed chapel and tall flanking mirrors >= 28 m north of centre with open sky behind the middle frame.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_glass_wing.png"
+        }
+      ],
+      "x": 132,
+      "y": -62,
+      "angle": 90,
+      "w": 4,
+      "h": 16,
+      "parent": "glass-wing",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 12
+    },
+    {
+      "id": "z-chapel-w",
+      "type": "zone",
+      "name": "West red chapel",
+      "notes": "Flanking western stained-glass chapel outside the 40 m+ clear floor.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_glass_wing.png"
+        }
+      ],
+      "x": 98,
+      "y": -48,
+      "angle": 35,
+      "w": 5,
+      "h": 10,
+      "parent": "glass-wing",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 10
+    },
+    {
+      "id": "z-chapel-e",
+      "type": "zone",
+      "name": "East red chapel",
+      "notes": "Mirror eastern stained-glass chapel framing the half-ring.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_glass_wing.png"
+        }
+      ],
+      "x": 166,
+      "y": -48,
+      "angle": -35,
+      "w": 5,
+      "h": 10,
+      "parent": "glass-wing",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 10
+    },
+    {
+      "id": "z-wing-southrim",
+      "type": "zone",
+      "name": "Low south glass curb",
+      "notes": "Strictly <= 0.65 m high; ZERO floor inlays in Glass wing so only the violet pane shadow reads.",
+      "refs": [],
+      "x": 132,
+      "y": 0,
+      "angle": 90,
+      "w": 1.4,
+      "h": 26,
+      "parent": "glass-wing",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.6
+    }
+  ]
+}

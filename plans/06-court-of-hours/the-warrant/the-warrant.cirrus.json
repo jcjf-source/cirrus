@@ -1,0 +1,555 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-warrant",
+  "site": "hours.hunt",
+  "name": "The Warrant",
+  "notes": "Realm: The Court of Hours, level 10, Bounty (hours.hunt). Boss: The Late Courier. Twist: Second Verse + Tailwind. Designed by: Antigravity.\nHorological architecture: Outer minute-track parcel terraces curving NW->S->NE around the sunken sorting ring of The Late Courier, strewn with lost trunks, mailbags, and pigeonhole wings (4 bridges, 2 corridors, 3 stairs).\nBoss spec (10_late_courier_court.jpg & 24_the_late_courier.jpg): Four-winged porcelain courier lugging towering wax-sealed parcels and pocket watches. Keep the diagonal between sorting desks completely open (>= 40 m clear) so you can cross 8 m to intercept parcels before they replay old attacks; 12 x 9 x 5 m Dispatch Post stands >= 22 m north; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "minute-station",
+      "type": "room",
+      "name": "Minute-track quay",
+      "notes": "Outer marble courier platform cluttered with brass dispatch bells and unclaimed leather mailbags.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -184,
+      "y": -126,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "baggage-terrace",
+      "type": "room",
+      "name": "Baggage terrace",
+      "notes": "Stepped sunlit terrace lined with stacked brass-bound travel trunks. Guarded by 2 Second Hands, 1 Time Leech and 1 Hourglass Wraith.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -138,
+      "y": -22,
+      "angle": 0,
+      "w": 62,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4516,
+          "y": -0.5
+        },
+        {
+          "x": 0.4516,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0455
+        },
+        {
+          "x": 0.3226,
+          "y": 0.5
+        },
+        {
+          "x": -0.4516,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.0455
+        }
+      ]
+    },
+    {
+      "id": "dead-letter-arc",
+      "type": "room",
+      "name": "Dead-letter arcade",
+      "notes": "Broken shaded marble arcade overflowing with wax-sealed parcels that arrived years too late. Guarded by 2 Hourglass Wraiths and 2 Clockwork Confessors; hides Lost-post vault south.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -72,
+      "y": 92,
+      "angle": 0,
+      "w": 64,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "lost-post-vault",
+      "type": "room",
+      "name": "Lost-post vault",
+      "notes": "Secret. Recessed parcel sorting cage hidden behind stacked leather trunks south of Dead-letter arcade.",
+      "refs": [
+        {
+          "file": "04_the_warrant_dispatch_post.png"
+        }
+      ],
+      "x": -72,
+      "y": 158,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "pendulum-sorting-hall",
+      "type": "room",
+      "name": "Pendulum mail hall",
+      "notes": "Inner marble terrace overlooking the sunken fallen-blade dial ring from above.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        },
+        {
+          "file": "04_the_warrant_dispatch_post.png"
+        }
+      ],
+      "x": -14,
+      "y": -18,
+      "angle": 0,
+      "w": 54,
+      "h": 40,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "pigeonhole-ridge",
+      "type": "room",
+      "name": "Pigeonhole terrace",
+      "notes": "Curved eastern sorting walk stacked with brass dispatch tubes descending into the sunken ring.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": 64,
+      "y": 78,
+      "angle": 0,
+      "w": 60,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "dispatch-ring",
+      "type": "room",
+      "name": "Sunken dispatch ring",
+      "notes": "Bounty boss court from 10_late_courier_court.jpg: sunken marble ring with a fallen sundial blade on the outer terrace and wide empty diagonal between desks (>= 40 m clear so parcels 8 m away can be intercepted immediately!). 12 x 9 x 5 m feathered-wing Dispatch Post stands >= 22 m north; south curb <= 0.65 m. Boss: The Late Courier.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_dispatch_post.png"
+        }
+      ],
+      "x": 132,
+      "y": -32,
+      "angle": 0,
+      "w": 70,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 0
+    },
+    {
+      "id": "express-pier",
+      "type": "room",
+      "name": "Express pier",
+      "notes": "High outer minute-track departure bridge beyond the sunken ring.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": 202,
+      "y": -124,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-min-bag",
+      "type": "stairs",
+      "name": "Minute-track steps",
+      "notes": "Sunlit marble steps descending onto Baggage terrace.",
+      "refs": [],
+      "a": {
+        "room": "minute-station",
+        "x": 0.2,
+        "y": 0.45
+      },
+      "b": {
+        "room": "baggage-terrace",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 4
+    },
+    {
+      "id": "p-bag-dead",
+      "type": "bridge",
+      "name": "Trunk-line bridge",
+      "notes": "Open sky-bridge strewn with forgotten courier satchels.",
+      "refs": [],
+      "a": {
+        "room": "baggage-terrace",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "dead-letter-arc",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-bag-hall",
+      "type": "bridge",
+      "name": "Inner mail span",
+      "notes": "Direct sunlit bridge into Pendulum mail hall.",
+      "refs": [],
+      "a": {
+        "room": "baggage-terrace",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "pendulum-sorting-hall",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-dead-vault",
+      "type": "corridor",
+      "name": "Trunk-stack gap",
+      "notes": "Hidden doorway tucked behind brass-bound courier trunks.",
+      "refs": [],
+      "a": {
+        "room": "dead-letter-arc",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "lost-post-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-dead-hall",
+      "type": "bridge",
+      "name": "Broken-arcade bridge",
+      "notes": "Marble bridge linking Dead-letter arcade back to the inner sorting hall.",
+      "refs": [],
+      "a": {
+        "room": "dead-letter-arc",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "pendulum-sorting-hall",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-dead-ridge",
+      "type": "corridor",
+      "name": "Parcel colonnade",
+      "notes": "Shaded marble sorting passage lined with numbered pigeonholes.",
+      "refs": [],
+      "a": {
+        "room": "dead-letter-arc",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "pigeonhole-ridge",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-hall-ring",
+      "type": "stairs",
+      "name": "West sunken steps",
+      "notes": "Broad marble stairs stepping down into the sunken dispatch ring.",
+      "refs": [],
+      "a": {
+        "room": "pendulum-sorting-hall",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "dispatch-ring",
+        "x": -0.42,
+        "y": 0.05
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-ridge-ring",
+      "type": "stairs",
+      "name": "Sorting ring stairs",
+      "notes": "Wide stepped descent straight onto the Late Courier’s sunken dial.",
+      "refs": [],
+      "a": {
+        "room": "pigeonhole-ridge",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "dispatch-ring",
+        "x": -0.3,
+        "y": 0.4
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-ring-express",
+      "type": "stairs",
+      "name": "Express ascent",
+      "notes": "Sunlit marble flight climbing out of the sunken ring to Express pier.",
+      "refs": [],
+      "a": {
+        "room": "dispatch-ring",
+        "x": 0.38,
+        "y": -0.4
+      },
+      "b": {
+        "room": "express-pier",
+        "x": -0.38,
+        "y": 0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "st-h10",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the outer minute track in pursuit of The Late Courier.",
+      "refs": [],
+      "x": -192,
+      "y": -130,
+      "parent": "minute-station"
+    },
+    {
+      "id": "ex-h10",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Bounty exit perched on the outer minute track.",
+      "refs": [],
+      "x": 210,
+      "y": -130,
+      "parent": "express-pier"
+    },
+    {
+      "id": "d-lost-post",
+      "type": "door",
+      "name": "Stacked trunk partition",
+      "notes": "Concealed brass hatch behind fallen courier trunks.",
+      "refs": [],
+      "x": -72,
+      "y": 113.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "dead-letter-arc",
+      "hidden": true
+    },
+    {
+      "id": "tr-lost-post",
+      "type": "treasure",
+      "name": "Undelivered royal parcel",
+      "notes": "Wax-sealed gilt strongbox.",
+      "refs": [],
+      "x": -72,
+      "y": 162,
+      "parent": "lost-post-vault"
+    },
+    {
+      "id": "e-bt-sh",
+      "type": "enemy",
+      "name": "Baggage Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -146,
+      "y": -28,
+      "parent": "baggage-terrace",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-bt-tl",
+      "type": "enemy",
+      "name": "Baggage Leech",
+      "notes": "",
+      "refs": [],
+      "x": -128,
+      "y": -18,
+      "parent": "baggage-terrace",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-bt-wr",
+      "type": "enemy",
+      "name": "Baggage Wraith",
+      "notes": "",
+      "refs": [],
+      "x": -140,
+      "y": -12,
+      "parent": "baggage-terrace",
+      "enemy": "hourglasswraith",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-dl-wr",
+      "type": "enemy",
+      "name": "Dead-Letter Wraiths",
+      "notes": "",
+      "refs": [],
+      "x": -80,
+      "y": 86,
+      "parent": "dead-letter-arc",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-dl-cf",
+      "type": "enemy",
+      "name": "Dead-Letter Confessors",
+      "notes": "",
+      "refs": [],
+      "x": -62,
+      "y": 98,
+      "parent": "dead-letter-arc",
+      "enemy": "clockworkconfessor",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-courier",
+      "type": "boss",
+      "name": "The Late Courier",
+      "notes": "Bounty boss (24_the_late_courier.jpg). Four-winged porcelain courier lugging towering wax-sealed parcels. Cross the open diagonal to intercept parcels ~8 m away before they replay earlier attacks.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": 132,
+      "y": -36,
+      "parent": "dispatch-ring"
+    },
+    {
+      "id": "z-dispatch-post",
+      "type": "zone",
+      "name": "Feathered Dispatch Post",
+      "notes": "12 x 9 x 5 m feathered sorting wings & pigeonhole wall from 04_the_warrant_dispatch_post.png strictly >= 22 m north of centre.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_dispatch_post.png"
+        }
+      ],
+      "x": 132,
+      "y": -59,
+      "angle": 90,
+      "w": 5,
+      "h": 12,
+      "parent": "dispatch-ring",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 9
+    },
+    {
+      "id": "z-warr-southrim",
+      "type": "zone",
+      "name": "Low sunken terrace rim",
+      "notes": "Strictly <= 0.65 m high; keep the entire diagonal clear for sprinting to delayed parcels.",
+      "refs": [],
+      "x": 132,
+      "y": -1,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "dispatch-ring",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

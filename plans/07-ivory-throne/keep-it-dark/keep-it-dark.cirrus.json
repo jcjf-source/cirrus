@@ -1,0 +1,628 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "keep-it-dark",
+  "site": "ivory.watch",
+  "name": "Keep It Dark",
+  "notes": "Realm: The Ivory Throne, level 3, Altar (ivory.watch). No boss. Twist: Glare (+25% enemy damage). Designed by: Antigravity.\nGothic alpine hall: The only quiet room in the hall — hushed side galleries converging into the 19 m tall triple-windowed Reliquary Apse (03_regimental_chapel.jpg) where the Altar stands forward of the rail with a full circle around it (3 bridges, 3 corridors, 3 stairs).\nJob: Wake the altar forward of the rail and guard it for 28 seconds.",
+  "items": [
+    {
+      "id": "quiet-narthex",
+      "type": "room",
+      "name": "Quiet narthex",
+      "notes": "Hushed pale-stone vestibule washed in grey mountain daylight filtering through tall empty lancets.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": -182,
+      "y": -112,
+      "angle": 0,
+      "w": 42,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "west-transept-walk",
+      "type": "room",
+      "name": "West gallery nave",
+      "notes": "Quiet pale colonnade hung with motionless faded crimson banners. Guarded by 2 Ivory Pavisers, 1 Crown Lancer and 1 Mirror Squire; hides Reliquary vestry west.",
+      "refs": [
+        {
+          "file": "03_keep_it_dark_arena.jpg"
+        }
+      ],
+      "x": -96,
+      "y": -16,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "reliquary-vestry",
+      "type": "room",
+      "name": "Reliquary vestry",
+      "notes": "Secret. Silent stone candle-vestry hidden behind a carved statue niche west of West gallery nave.",
+      "refs": [
+        {
+          "file": "04_keep_it_dark_reliquary_apse.png"
+        }
+      ],
+      "x": -164,
+      "y": -16,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "south-cloister",
+      "type": "room",
+      "name": "South stone cloister",
+      "notes": "Elevated shaded gallery overlooking the lower chapel floor through carved stone trefoils. Guarded by 2 Mirror Squires and 2 Oath Surgeons.",
+      "refs": [
+        {
+          "file": "03_keep_it_dark_arena.jpg"
+        }
+      ],
+      "x": -18,
+      "y": 96,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3333,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "north-gallery",
+      "type": "room",
+      "name": "North triforium",
+      "notes": "Quiet upper side gallery framing the three towering 19 m pale chapel windows ahead.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": 28,
+      "y": -86,
+      "angle": 0,
+      "w": 56,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "chapel-nave",
+      "type": "room",
+      "name": "Reliquary chapel",
+      "notes": "Climax altar court from 03_regimental_chapel.jpg: quiet Gothic chapel beneath three 19 m pale mountain windows with stone figures in the deep reveals (18 x 19 x 6 m Reliquary Apse at east rim). The 3.5 m Altar stands forward of the rail dead centre with 22 m+ full circling room! Holds 3 Glare waves for 28 seconds.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        },
+        {
+          "file": "04_keep_it_dark_reliquary_apse.png"
+        }
+      ],
+      "x": 112,
+      "y": 12,
+      "angle": 0,
+      "w": 66,
+      "h": 64,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "apse-passage",
+      "type": "room",
+      "name": "Sacristy exit",
+      "notes": "Hushed sacristy terrace opening past the tall windows toward Regimental Chapel.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        }
+      ],
+      "x": 208,
+      "y": 12,
+      "angle": 0,
+      "w": 42,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-nar-wtran",
+      "type": "corridor",
+      "name": "Hushed aisle",
+      "notes": "Quiet red-carpeted aisle stepping south-east into the chapel wing.",
+      "refs": [],
+      "a": {
+        "room": "quiet-narthex",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "west-transept-walk",
+        "x": -0.3,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-wtran-vestry",
+      "type": "corridor",
+      "name": "Statue-niche slot",
+      "notes": "Concealed stone doorway behind a deep carved statue niche.",
+      "refs": [],
+      "a": {
+        "room": "west-transept-walk",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "reliquary-vestry",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-wtran-south",
+      "type": "stairs",
+      "name": "South gallery stair",
+      "notes": "Cold marble steps climbing up to South stone cloister.",
+      "refs": [],
+      "a": {
+        "room": "west-transept-walk",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "south-cloister",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-wtran-north",
+      "type": "stairs",
+      "name": "North triforium stair",
+      "notes": "Mirror marble steps climbing onto North triforium.",
+      "refs": [],
+      "a": {
+        "room": "west-transept-walk",
+        "x": 0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "north-gallery",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-south-north",
+      "type": "bridge",
+      "name": "Nave choir bridge",
+      "notes": "Slender stone bridge spanning the quiet nave between both side galleries.",
+      "refs": [],
+      "a": {
+        "room": "south-cloister",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "north-gallery",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-south-chapel",
+      "type": "stairs",
+      "name": "South rail descent",
+      "notes": "Broad marble steps descending onto the chequered Reliquary chapel floor.",
+      "refs": [],
+      "a": {
+        "room": "south-cloister",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "chapel-nave",
+        "x": -0.35,
+        "y": 0.4
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-north-chapel",
+      "type": "stairs",
+      "name": "North rail descent",
+      "notes": "Mirror north steps descending beside the kneeling chapel knights.",
+      "refs": [],
+      "a": {
+        "room": "north-gallery",
+        "x": 0.38,
+        "y": 0.38
+      },
+      "b": {
+        "room": "chapel-nave",
+        "x": -0.35,
+        "y": -0.4
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-chapel-sac",
+      "type": "corridor",
+      "name": "Apse side archway",
+      "notes": "Tall pointed doorway passing beside the triple windows to Sacristy exit.",
+      "refs": [],
+      "a": {
+        "room": "chapel-nave",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "apse-passage",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-i3",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the quietest chapel in The Ivory Throne.",
+      "refs": [],
+      "x": -188,
+      "y": -116,
+      "parent": "quiet-narthex"
+    },
+    {
+      "id": "ex-i3",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Stepping onward toward Regimental Chapel.",
+      "refs": [],
+      "x": 216,
+      "y": 12,
+      "parent": "apse-passage"
+    },
+    {
+      "id": "d-vestry",
+      "type": "door",
+      "name": "Statue-niche slab",
+      "notes": "Concealed carved marble seam.",
+      "refs": [],
+      "x": -128.5,
+      "y": -16,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "west-transept-walk",
+      "hidden": true
+    },
+    {
+      "id": "tr-vestry",
+      "type": "treasure",
+      "name": "Silent chalice chest",
+      "notes": "Silver oath-chalice and relic box.",
+      "refs": [],
+      "x": -168,
+      "y": -16,
+      "parent": "reliquary-vestry"
+    },
+    {
+      "id": "e-wt-pav",
+      "type": "enemy",
+      "name": "Nave Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": -104,
+      "y": -22,
+      "parent": "west-transept-walk",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-wt-lan",
+      "type": "enemy",
+      "name": "Nave Lancer",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": -18,
+      "parent": "west-transept-walk",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wt-sq",
+      "type": "enemy",
+      "name": "Nave Squire",
+      "notes": "",
+      "refs": [],
+      "x": -96,
+      "y": -6,
+      "parent": "west-transept-walk",
+      "enemy": "mirrorsquire",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sc-sq",
+      "type": "enemy",
+      "name": "Cloister Squires",
+      "notes": "",
+      "refs": [],
+      "x": -26,
+      "y": 90,
+      "parent": "south-cloister",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-sc-sur",
+      "type": "enemy",
+      "name": "Cloister Surgeons",
+      "notes": "",
+      "refs": [],
+      "x": -8,
+      "y": 102,
+      "parent": "south-cloister",
+      "enemy": "oathsurgeon",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-i3-altar",
+      "type": "trigger",
+      "name": "Quiet Chapel Altar",
+      "notes": "Wake the forward altar and defend it for 28 seconds under Glare.",
+      "refs": [],
+      "x": 112,
+      "y": 12,
+      "angle": 0,
+      "w": 46,
+      "h": 44,
+      "parent": "chapel-nave"
+    },
+    {
+      "id": "e-ka-w1-pav",
+      "type": "enemy",
+      "name": "Altar W1 Pavisers",
+      "notes": "Wave 1 shield wall.",
+      "refs": [],
+      "x": 96,
+      "y": 6,
+      "parent": "chapel-nave",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i3-altar",
+      "wave": 1
+    },
+    {
+      "id": "e-ka-w1-sq",
+      "type": "enemy",
+      "name": "Altar W1 Mirror Squires",
+      "notes": "Wave 1 counterattackers.",
+      "refs": [],
+      "x": 128,
+      "y": 6,
+      "parent": "chapel-nave",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i3-altar",
+      "wave": 1
+    },
+    {
+      "id": "e-ka-w2-lan",
+      "type": "enemy",
+      "name": "Altar W2 Crown Lancers",
+      "notes": "Wave 2 reach threats.",
+      "refs": [],
+      "x": 98,
+      "y": 26,
+      "parent": "chapel-nave",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i3-altar",
+      "wave": 2
+    },
+    {
+      "id": "e-ka-w2-sur",
+      "type": "enemy",
+      "name": "Altar W2 Oath Surgeons",
+      "notes": "Wave 2 healers.",
+      "refs": [],
+      "x": 126,
+      "y": 26,
+      "parent": "chapel-nave",
+      "enemy": "oathsurgeon",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i3-altar",
+      "wave": 2
+    },
+    {
+      "id": "e-ka-w3-pav",
+      "type": "enemy",
+      "name": "Altar W3 Pavisers",
+      "notes": "Final shield push.",
+      "refs": [],
+      "x": 112,
+      "y": -4,
+      "parent": "chapel-nave",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i3-altar",
+      "wave": 3
+    },
+    {
+      "id": "e-ka-w3-lan",
+      "type": "enemy",
+      "name": "Altar W3 Crown Lancers",
+      "notes": "Final Glare lancers.",
+      "refs": [],
+      "x": 112,
+      "y": 28,
+      "parent": "chapel-nave",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i3-altar",
+      "wave": 3
+    },
+    {
+      "id": "z-chapel-altar",
+      "type": "zone",
+      "name": "Forward chapel altar",
+      "notes": "3.5 m central altar set forward of the apse rail with full 22 m+ circling floor.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        }
+      ],
+      "x": 112,
+      "y": 12,
+      "angle": 0,
+      "w": 3.5,
+      "h": 3.5,
+      "parent": "chapel-nave",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 2.2
+    },
+    {
+      "id": "z-apse-windows-n",
+      "type": "zone",
+      "name": "Triple windows north reveal",
+      "notes": "North pier of the 18 x 19 x 6 m triple pale chapel windows from 04_keep_it_dark_reliquary_apse.png (leaving east passage open to Sacristy exit).",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        },
+        {
+          "file": "04_keep_it_dark_reliquary_apse.png"
+        }
+      ],
+      "x": 138,
+      "y": -10,
+      "angle": 0,
+      "w": 6,
+      "h": 12,
+      "parent": "chapel-nave",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 19
+    },
+    {
+      "id": "z-apse-windows-s",
+      "type": "zone",
+      "name": "Triple windows south reveal",
+      "notes": "South pier of the 19 m tall window reveals with carved stone figures.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        },
+        {
+          "file": "04_keep_it_dark_reliquary_apse.png"
+        }
+      ],
+      "x": 138,
+      "y": 34,
+      "angle": 0,
+      "w": 6,
+      "h": 12,
+      "parent": "chapel-nave",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 19
+    }
+  ]
+}

@@ -1,0 +1,576 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-warrant",
+  "site": "ivory.hunt",
+  "name": "The Warrant",
+  "notes": "Realm: The Ivory Throne, level 10, Bounty (ivory.hunt). Boss: The Last Juror. Twist: Procession + Thick Gilding. Designed by: Antigravity.\nGothic alpine hall: Open mountain-side judicial terrace curving SW->NW->E onto the round chequered Verdict Board ringed by empty stone jury chairs and ONE crimson chair (16 x 9 x 6 m) (4 bridges, 2 corridors, 3 stairs).\nBoss spec (10_last_juror_court.jpg & 29_the_last_juror.jpg): Blindfolded twin-faced porcelain judge enthroned in crimson holding fire-and-light scales. A 16 m board of 2 m squares lies under your feet; stand on the verdict tile (~6 m from centre) to choose which sentence to face (>= 40 m clear, south rim <= 0.65 m).",
+  "items": [
+    {
+      "id": "bailiff-landing",
+      "type": "room",
+      "name": "Bailiff’s terrace",
+      "notes": "Cold open mountain ledge outside the judicial wing, flanked by empty stone witness stools.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -184,
+      "y": 122,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "docket-gallery",
+      "type": "room",
+      "name": "Docket gallery",
+      "notes": "High colonnaded gallery stacked with wax-sealed parchment sentences. Guarded by 2 Ivory Pavisers, 1 Crown Lancer and 1 Mirror Squire.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -138,
+      "y": 18,
+      "angle": 0,
+      "w": 62,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4516,
+          "y": -0.5
+        },
+        {
+          "x": 0.4516,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0455
+        },
+        {
+          "x": 0.3226,
+          "y": 0.5
+        },
+        {
+          "x": -0.4516,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.0455
+        }
+      ]
+    },
+    {
+      "id": "deliberation-hall",
+      "type": "room",
+      "name": "Deliberation hall",
+      "notes": "Chilled marble chamber filled with twelve empty carved stone jury chairs. Guarded by 2 Mirror Squires and 2 Oath Surgeons; hides Seal-press vault north.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -68,
+      "y": -96,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "seal-press-vault",
+      "type": "room",
+      "name": "Seal-press vault",
+      "notes": "Secret. Recessed parchment-and-wax alcove hidden behind the twelfth empty stone jury chair.",
+      "refs": [
+        {
+          "file": "04_the_warrant_jury_bench.png"
+        }
+      ],
+      "x": -68,
+      "y": -162,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "bench-overlook",
+      "type": "room",
+      "name": "Gallery of appeals",
+      "notes": "Open-air mountain terrace looking east across the swirling clouds straight at the crimson chair on Verdict terrace.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        },
+        {
+          "file": "04_the_warrant_jury_bench.png"
+        }
+      ],
+      "x": -12,
+      "y": 18,
+      "angle": 0,
+      "w": 54,
+      "h": 40,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "summons-walk",
+      "type": "room",
+      "name": "Summons terrace",
+      "notes": "Exposed north-eastern cliffside walk stepping straight onto the 16 m chequered board.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": 68,
+      "y": -76,
+      "angle": 0,
+      "w": 58,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "verdict-terrace",
+      "type": "room",
+      "name": "Verdict terrace",
+      "notes": "Bounty boss court from 10_last_juror_court.jpg: open alpine round chequered terrace (>= 40 m clear, featuring the 16 m board of 2 m squares under your feet!). 16 x 9 x 6 m empty stone Jury Bench tier with ONE crimson chair stands strictly >= 23 m north; south curb <= 0.65 m. Boss: The Last Juror.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_jury_bench.png"
+        }
+      ],
+      "x": 132,
+      "y": 34,
+      "angle": 0,
+      "w": 70,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 8
+    },
+    {
+      "id": "acquittal-prow",
+      "type": "room",
+      "name": "Acquittal overlook",
+      "notes": "High stone balcony jutting into alpine mist beyond the jury benches.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": 202,
+      "y": 128,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-bail-dock",
+      "type": "stairs",
+      "name": "Bailiff steps",
+      "notes": "Cold marble steps climbing north onto Docket gallery.",
+      "refs": [],
+      "a": {
+        "room": "bailiff-landing",
+        "x": 0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "docket-gallery",
+        "x": -0.2,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-dock-delib",
+      "type": "bridge",
+      "name": "Docket bridge",
+      "notes": "Open Gothic bridge spanning misty peaks.",
+      "refs": [],
+      "a": {
+        "room": "docket-gallery",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "deliberation-hall",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-dock-app",
+      "type": "bridge",
+      "name": "Appeals span",
+      "notes": "Direct stone bridge into Gallery of appeals.",
+      "refs": [],
+      "a": {
+        "room": "docket-gallery",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "bench-overlook",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-delib-vault",
+      "type": "corridor",
+      "name": "Twelfth-chair slot",
+      "notes": "Hidden stone recess behind the twelfth empty jury chair.",
+      "refs": [],
+      "a": {
+        "room": "deliberation-hall",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "seal-press-vault",
+        "x": 0,
+        "y": 0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-delib-app",
+      "type": "bridge",
+      "name": "Juror’s bridge",
+      "notes": "Slender marble bridge linking Deliberation hall and Gallery of appeals.",
+      "refs": [],
+      "a": {
+        "room": "deliberation-hall",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "bench-overlook",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-delib-sum",
+      "type": "corridor",
+      "name": "Summons cloister",
+      "notes": "Shaded marble arcade lined with brass gavel hooks.",
+      "refs": [],
+      "a": {
+        "room": "deliberation-hall",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "summons-walk",
+        "x": -0.45,
+        "y": -0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-app-verd",
+      "type": "stairs",
+      "name": "West verdict stair",
+      "notes": "Broad stone stairs ascending east onto Verdict terrace.",
+      "refs": [],
+      "a": {
+        "room": "bench-overlook",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "verdict-terrace",
+        "x": -0.42,
+        "y": -0.05
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-sum-verd",
+      "type": "stairs",
+      "name": "Summons grand stair",
+      "notes": "Ceremonial stairs climbing straight onto the 16 m chequered Verdict board.",
+      "refs": [],
+      "a": {
+        "room": "summons-walk",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "verdict-terrace",
+        "x": -0.3,
+        "y": -0.4
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-verd-acq",
+      "type": "bridge",
+      "name": "Acquittal span",
+      "notes": "Open alpine bridge stepping out onto Acquittal overlook.",
+      "refs": [],
+      "a": {
+        "room": "verdict-terrace",
+        "x": 0.38,
+        "y": 0.4
+      },
+      "b": {
+        "room": "acquittal-prow",
+        "x": -0.38,
+        "y": -0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "st-i10",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping out onto the open mountain terrace of The Last Juror.",
+      "refs": [],
+      "x": -192,
+      "y": 126,
+      "parent": "bailiff-landing"
+    },
+    {
+      "id": "ex-i10",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Bounty exit perched over the grey alpine clouds.",
+      "refs": [],
+      "x": 210,
+      "y": 134,
+      "parent": "acquittal-prow"
+    },
+    {
+      "id": "d-seal-press",
+      "type": "door",
+      "name": "Jury-chair backing",
+      "notes": "Concealed marble slab behind the twelfth chair.",
+      "refs": [],
+      "x": -68,
+      "y": -117.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "deliberation-hall",
+      "hidden": true
+    },
+    {
+      "id": "tr-seal-press",
+      "type": "treasure",
+      "name": "Crimson-seal coffer",
+      "notes": "Wax-seal press and gilt judicial box.",
+      "refs": [],
+      "x": -68,
+      "y": -166,
+      "parent": "seal-press-vault"
+    },
+    {
+      "id": "e-dg-pav",
+      "type": "enemy",
+      "name": "Docket Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": -146,
+      "y": 12,
+      "parent": "docket-gallery",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-dg-lan",
+      "type": "enemy",
+      "name": "Docket Lancer",
+      "notes": "",
+      "refs": [],
+      "x": -128,
+      "y": 18,
+      "parent": "docket-gallery",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-dg-sq",
+      "type": "enemy",
+      "name": "Docket Squire",
+      "notes": "",
+      "refs": [],
+      "x": -140,
+      "y": 26,
+      "parent": "docket-gallery",
+      "enemy": "mirrorsquire",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-dh-sq",
+      "type": "enemy",
+      "name": "Deliberation Squires",
+      "notes": "",
+      "refs": [],
+      "x": -76,
+      "y": -102,
+      "parent": "deliberation-hall",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-dh-sur",
+      "type": "enemy",
+      "name": "Deliberation Surgeons",
+      "notes": "",
+      "refs": [],
+      "x": -58,
+      "y": -90,
+      "parent": "deliberation-hall",
+      "enemy": "oathsurgeon",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-juror",
+      "type": "boss",
+      "name": "The Last Juror",
+      "notes": "Bounty boss (29_the_last_juror.jpg). Blindfolded twin-faced porcelain judge enthroned in crimson holding fire-and-light scales. Stand on the verdict tile (~6 m from centre) to choose your sentence.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": 132,
+      "y": 30,
+      "parent": "verdict-terrace"
+    },
+    {
+      "id": "z-jury-bench",
+      "type": "zone",
+      "name": "Jury bench & crimson chair",
+      "notes": "16 x 9 x 6 m tiered stone jury seats with one crimson chair from 04_the_warrant_jury_bench.png strictly >= 23 m north of centre.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_jury_bench.png"
+        }
+      ],
+      "x": 132,
+      "y": 6,
+      "angle": 90,
+      "w": 6,
+      "h": 16,
+      "parent": "verdict-terrace",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 9
+    },
+    {
+      "id": "z-verdict-board",
+      "type": "zone",
+      "name": "16 m chequered verdict board",
+      "notes": "Flush 16 m chequered board of 2 m black-and-pearl squares under the player’s feet.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": 132,
+      "y": 34,
+      "angle": 0,
+      "w": 16,
+      "h": 16,
+      "parent": "verdict-terrace",
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "z-juror-southrim",
+      "type": "zone",
+      "name": "Low alpine curb",
+      "notes": "Strictly <= 0.65 m high on the open mountain terrace.",
+      "refs": [],
+      "x": 132,
+      "y": 66,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "verdict-terrace",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

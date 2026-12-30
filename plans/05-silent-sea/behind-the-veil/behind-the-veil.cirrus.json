@@ -1,0 +1,688 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "behind-the-veil",
+  "site": "sea.secret",
+  "name": "Behind the Veil",
+  "notes": "Realm: The Silent Sea, level 12, Secret (sea.secret). Boss: The Drowned Lighthouse. Twist: Thin Shadows + Tailwind. Designed by: Antigravity.\nMaritime geometry: NW->S->E flooded-reef causeway descending from Keeper’s house (+4 m) across Service bridge (0 m), threading Lens stores (0 m, hiding Fresnel vault) and Lower reef (0 m) out onto the dim Foundation raft (0 m), then climbing north along the unlit side to Blind side (+4 m) (4 bridges, 2 corridors, 3 stairs).\nBoss spec (12_drowned_lighthouse_court.jpg & 20_the_drowned_lighthouse.jpg): Colossal walking stone-and-verdigris-copper lighthouse golem with a blazing brass Fresnel lantern head. Its revolving light sweeps in 22.5° steps leaving a solid bridge in its wake — follow the beam, never run ahead! Keep Foundation raft >= 40 m clear and keep the 18 x 23 x 10 m leaning Fallen Lantern Tower (25° right, >= 24 m NE) DIM so the boss’s beam is the sole bright light; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "keepers-house",
+      "type": "room",
+      "name": "Keeper’s house",
+      "notes": "Storm-beaten +4 m stone lighthouse keeper’s cottage where the crooked copper tip above the squall finally resolves into a broken leaning tower.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        }
+      ],
+      "x": -182,
+      "y": -118,
+      "angle": 0,
+      "w": 48,
+      "h": 40,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "service-bridge",
+      "type": "room",
+      "name": "Service bridge",
+      "notes": "Low salt-slicked timber-and-stone causeway descending onto the flooded reef. Guarded by 2 Drowned Knights and 2 Keel Crabs.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        }
+      ],
+      "x": -112,
+      "y": 16,
+      "angle": 0,
+      "w": 72,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.4167,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0435
+        },
+        {
+          "x": 0.3056,
+          "y": 0.5
+        },
+        {
+          "x": -0.4167,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0435
+        }
+      ]
+    },
+    {
+      "id": "lens-stores",
+      "type": "room",
+      "name": "Lens stores",
+      "notes": "Twin shattered glass-and-masonry Fresnel lens depots flanking the reef approach. Guarded by 1 Anchor Carrier, 2 Pearl Widows and 1 Drowned Knight; hides Fresnel vault west.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_fallen_light.png"
+        }
+      ],
+      "x": -46,
+      "y": 136,
+      "angle": 0,
+      "w": 76,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4474,
+          "y": -0.5
+        },
+        {
+          "x": 0.4474,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0435
+        },
+        {
+          "x": 0.3421,
+          "y": 0.5
+        },
+        {
+          "x": -0.4211,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0435
+        }
+      ]
+    },
+    {
+      "id": "fresnel-vault",
+      "type": "room",
+      "name": "Fresnel vault",
+      "notes": "Secret. Dark velvet-lined prism storeroom recessed behind cracked brass lens crates west of Lens stores.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_fallen_light.png"
+        }
+      ],
+      "x": -126,
+      "y": 148,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "tide-gauge-shoal",
+      "type": "room",
+      "name": "Tide-gauge shoal",
+      "notes": "Submerged stone reef shelf marked by tall verdigris tide-gauge posts, offering a quick wet boardwalk shortcut east.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        }
+      ],
+      "x": 14,
+      "y": 16,
+      "angle": 0,
+      "w": 54,
+      "h": 38,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0526
+        },
+        {
+          "x": 0.2963,
+          "y": 0.5
+        },
+        {
+          "x": -0.4444,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.0526
+        }
+      ]
+    },
+    {
+      "id": "lower-reef",
+      "type": "room",
+      "name": "Lower reef",
+      "notes": "Flooded low-tide basalt reef scattered with splintered hulls right below the leaning tower’s shadow. Guarded by 1 Anchor Carrier and 2 Keel Crabs.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        }
+      ],
+      "x": 88,
+      "y": 126,
+      "angle": 0,
+      "w": 70,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.4,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3429,
+          "y": 0.5
+        },
+        {
+          "x": -0.4286,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "foundation-raft",
+      "type": "room",
+      "name": "Foundation raft",
+      "notes": "Secret boss court at 0 m from 12_drowned_lighthouse_court.jpg: wide dim salt-and-masonry raft ringed by broken hulls (>= 40 m clear). 18 x 23 x 10 m Fallen Lantern Tower leans 25° right strictly >= 24 m NE and stays DIM so only the boss’s revolving 22.5° light beam shines; south rim <= 0.65 m. Boss: The Drowned Lighthouse.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_fallen_light.png"
+        }
+      ],
+      "x": 132,
+      "y": -16,
+      "angle": 0,
+      "w": 70,
+      "h": 68,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 0
+    },
+    {
+      "id": "blind-side",
+      "type": "room",
+      "name": "Blind side",
+      "notes": "Unlit +4 m stone terrace climbed behind the shattered back of the leaning lens, looking down the entire flooded approach.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_fallen_light.png"
+        }
+      ],
+      "x": 148,
+      "y": -148,
+      "angle": 0,
+      "w": 56,
+      "h": 34,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0588
+        },
+        {
+          "x": 0.2857,
+          "y": 0.5
+        },
+        {
+          "x": -0.4286,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1176
+        }
+      ]
+    },
+    {
+      "id": "p-house-service",
+      "type": "stairs",
+      "name": "Keeper’s causeway stair",
+      "notes": "Wet stone keeper’s stairs descending from the cottage bluff onto the flooded reef.",
+      "refs": [],
+      "a": {
+        "room": "keepers-house",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "service-bridge",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-service-lens",
+      "type": "corridor",
+      "name": "Depot causeway",
+      "notes": "Cracked salt road running south between the twin lens depots.",
+      "refs": [],
+      "a": {
+        "room": "service-bridge",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "lens-stores",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-lens-fresnel",
+      "type": "corridor",
+      "name": "Prism-crate gap",
+      "notes": "Hidden doorway behind cracked mahogany prism crates.",
+      "refs": [],
+      "a": {
+        "room": "lens-stores",
+        "x": -0.42,
+        "y": 0.1
+      },
+      "b": {
+        "room": "fresnel-vault",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-service-shoal",
+      "type": "bridge",
+      "name": "Tide-gauge boardwalk",
+      "notes": "Creaking plank walkway skipping east across the tide gauges.",
+      "refs": [],
+      "a": {
+        "room": "service-bridge",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "tide-gauge-shoal",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-lens-reef",
+      "type": "bridge",
+      "name": "Reef trestle",
+      "notes": "Timber boardwalk stepping out over dark green shallows onto Lower reef.",
+      "refs": [],
+      "a": {
+        "room": "lens-stores",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "lower-reef",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-shoal-raft",
+      "type": "bridge",
+      "name": "Dim reef span",
+      "notes": "Direct low boardwalk onto the western rim of Foundation raft.",
+      "refs": [],
+      "a": {
+        "room": "tide-gauge-shoal",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "foundation-raft",
+        "x": -0.42,
+        "y": 0.1
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-reef-raft",
+      "type": "bridge",
+      "name": "Foundation gangplank",
+      "notes": "Heavy planked raft-bridge leading straight into The Drowned Lighthouse’s arena.",
+      "refs": [],
+      "a": {
+        "room": "lower-reef",
+        "x": 0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "foundation-raft",
+        "x": -0.15,
+        "y": 0.42
+      },
+      "width": 13,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-raft-blind",
+      "type": "stairs",
+      "name": "Unlit rear stair",
+      "notes": "Dark stone stairs climbing behind the leaning lens onto Blind side.",
+      "refs": [],
+      "a": {
+        "room": "foundation-raft",
+        "x": 0.1,
+        "y": -0.42
+      },
+      "b": {
+        "room": "blind-side",
+        "x": -0.05,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-shoal-blind",
+      "type": "stairs",
+      "name": "North reef steps",
+      "notes": "Weathered outer reef steps climbing north-east to Blind side.",
+      "refs": [],
+      "a": {
+        "room": "tide-gauge-shoal",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "blind-side",
+        "x": -0.42,
+        "y": 0.35
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "st-s12",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Leaving Keeper’s house down the causeway toward the leaning lantern tower.",
+      "refs": [],
+      "x": -188,
+      "y": -124,
+      "parent": "keepers-house"
+    },
+    {
+      "id": "ex-s12",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Secret exit looking back through the shattered dark lens down the whole approach.",
+      "refs": [],
+      "x": 156,
+      "y": -154,
+      "parent": "blind-side"
+    },
+    {
+      "id": "d-fresnel",
+      "type": "door",
+      "name": "Prism crate bulkhead",
+      "notes": "Concealed crate partition hiding Fresnel vault.",
+      "refs": [],
+      "x": -83.5,
+      "y": 140,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "lens-stores",
+      "hidden": true
+    },
+    {
+      "id": "tr-fresnel",
+      "type": "treasure",
+      "name": "Keeper’s Fresnel chest",
+      "notes": "Uncut crystal prism lenses and brass relic chest.",
+      "refs": [],
+      "x": -130,
+      "y": 148,
+      "parent": "fresnel-vault"
+    },
+    {
+      "id": "e-sb-knights",
+      "type": "enemy",
+      "name": "Causeway Knights",
+      "notes": "",
+      "refs": [],
+      "x": -104,
+      "y": 10,
+      "parent": "service-bridge",
+      "enemy": "drownedknight",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-sb-crabs",
+      "type": "enemy",
+      "name": "Causeway Crabs",
+      "notes": "",
+      "refs": [],
+      "x": -120,
+      "y": 24,
+      "parent": "service-bridge",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ls-carrier",
+      "type": "enemy",
+      "name": "Lens Carrier",
+      "notes": "",
+      "refs": [],
+      "x": -40,
+      "y": 128,
+      "parent": "lens-stores",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ls-widows",
+      "type": "enemy",
+      "name": "Lens Widows",
+      "notes": "",
+      "refs": [],
+      "x": -56,
+      "y": 142,
+      "parent": "lens-stores",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ls-knight",
+      "type": "enemy",
+      "name": "Lens Knight",
+      "notes": "",
+      "refs": [],
+      "x": -34,
+      "y": 142,
+      "parent": "lens-stores",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-lr-carrier",
+      "type": "enemy",
+      "name": "Reef Carrier",
+      "notes": "",
+      "refs": [],
+      "x": 94,
+      "y": 120,
+      "parent": "lower-reef",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-lr-crabs",
+      "type": "enemy",
+      "name": "Reef Crabs",
+      "notes": "",
+      "refs": [],
+      "x": 80,
+      "y": 132,
+      "parent": "lower-reef",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-lighthouse",
+      "type": "boss",
+      "name": "The Drowned Lighthouse",
+      "notes": "Secret boss (20_the_drowned_lighthouse.jpg). Colossal walking masonry-and-verdigris lighthouse golem. Follow its revolving 22.5° light-beam bridge — never run ahead of it.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        }
+      ],
+      "x": 132,
+      "y": -20,
+      "parent": "foundation-raft"
+    },
+    {
+      "id": "z-fallen-tower",
+      "type": "zone",
+      "name": "Fallen lantern tower (dim)",
+      "notes": "18 x 23 x 10 m shattered masonry lighthouse tower leaning 25° right from 04_behind_the_veil_fallen_light.png strictly >= 24 m NE; kept DIM so only the boss’s beam shines.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil_climax.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_fallen_light.png"
+        }
+      ],
+      "x": 146,
+      "y": -42,
+      "angle": 25,
+      "w": 10,
+      "h": 18,
+      "parent": "foundation-raft",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 23
+    },
+    {
+      "id": "z-raft-southrim",
+      "type": "zone",
+      "name": "Low raft timber curb",
+      "notes": "Strictly <= 0.65 m high so the 22.5° revolving light bridge reads across the entire raft.",
+      "refs": [],
+      "x": 132,
+      "y": 16,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "foundation-raft",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

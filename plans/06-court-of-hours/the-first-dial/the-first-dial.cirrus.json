@@ -1,0 +1,688 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-first-dial",
+  "site": "hours.arrival",
+  "name": "The First Dial",
+  "notes": "Realm: The Court of Hours, level 1, Landing (hours.arrival). No boss. Twist: Second Verse. Designed by: Antigravity.\nHorological architecture: Six o’clock marble sundial terrace above sunlit cloud with a dark shadow line pointing north to Noon Gate; rim splits visibly west (toward 9 / Borrowed Time) and east (toward 3 / Clock Street) (4 bridges, 2 corridors, 4 stairs).\nLandmark: Dawn blade (12 x 11 x 6 m bronze sundial hand in split marble shoe) on the northern edge of First dial, casting a flush dark shadow line toward noon.",
+  "items": [
+    {
+      "id": "six-landing",
+      "type": "room",
+      "name": "Six o’clock landing",
+      "notes": "Bright marble arrival terrace at the 6 o’clock rim. A crisp dark meridian shadow runs north across sunlit clouds toward the distant gap of Noon Gate.",
+      "refs": [
+        {
+          "file": "02_the_first_dial_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 186,
+      "angle": 0,
+      "w": 40,
+      "h": 34,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "gnomon-apron",
+      "type": "room",
+      "name": "Gnomon apron",
+      "notes": "Sun-washed marble court inlaid with Roman numeral VI and brass gear-rings. Guarded by 2 Second Hands, 1 Hourglass Wraith and 1 Clockwork Confessor.",
+      "refs": [
+        {
+          "file": "03_the_first_dial_arena.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 108,
+      "angle": 0,
+      "w": 64,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "west-rim-walk",
+      "type": "room",
+      "name": "West hour rim",
+      "notes": "Curving marble rim leaning west toward 9 o’clock and Borrowed Time. Guarded by 1 Time Leech and 2 Hourglass Wraiths; hides Escapement niche west.",
+      "refs": [
+        {
+          "file": "02_the_first_dial_mood.jpg"
+        }
+      ],
+      "x": -94,
+      "y": 24,
+      "angle": 0,
+      "w": 52,
+      "h": 42,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4615,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.381
+        },
+        {
+          "x": 0.1538,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1905
+        }
+      ]
+    },
+    {
+      "id": "escapement-niche",
+      "type": "room",
+      "name": "Escapement niche",
+      "notes": "Secret. Quiet shadowed gear-housing recessed behind a gilded marble obelisk west of West hour rim.",
+      "refs": [
+        {
+          "file": "04_the_first_dial_dawn_blade.png"
+        }
+      ],
+      "x": -162,
+      "y": 24,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "east-rim-walk",
+      "type": "room",
+      "name": "East hour rim",
+      "notes": "Mirror eastern sunlit terrace framing the straight perspective of Clock Street ahead. Guarded by 2 Second Hands and 1 Clockwork Confessor.",
+      "refs": [
+        {
+          "file": "03_the_first_dial_arena.jpg"
+        }
+      ],
+      "x": 94,
+      "y": 24,
+      "angle": 0,
+      "w": 52,
+      "h": 42,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.4615,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1905
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.1538,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.381
+        }
+      ]
+    },
+    {
+      "id": "obelisk-span",
+      "type": "room",
+      "name": "Obelisk gallery",
+      "notes": "Central sunlit marble bridgehead aligned on the dark shadow line between west and east rims.",
+      "refs": [
+        {
+          "file": "02_the_first_dial_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 18,
+      "angle": 0,
+      "w": 42,
+      "h": 34,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "first-dial-court",
+      "type": "room",
+      "name": "First dial terrace",
+      "notes": "Climax sundial court from 01_the_first_dial.jpg: broad octagonal marble sundial terrace with the 12 x 11 x 6 m Dawn Blade leaning at the north rim before a broken gear arch and turning globe; both west and east city branches stay visible from the landing fight. Wave Trigger wakes the 7-foe landing party.",
+      "refs": [
+        {
+          "file": "01_the_first_dial.jpg"
+        },
+        {
+          "file": "04_the_first_dial_dawn_blade.png"
+        }
+      ],
+      "x": 0,
+      "y": -96,
+      "angle": 0,
+      "w": 68,
+      "h": 62,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 36,
+      "level": 4
+    },
+    {
+      "id": "noon-sightline",
+      "type": "room",
+      "name": "Noon sightline",
+      "notes": "High marble terrace behind the Dawn Blade where the dark shadow line points straight across the clouds at Noon Gate.",
+      "refs": [
+        {
+          "file": "01_the_first_dial.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -188,
+      "angle": 0,
+      "w": 44,
+      "h": 32,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-six-apron",
+      "type": "corridor",
+      "name": "Sixth-hour avenue",
+      "notes": "Sunlit marble promenade lined with brass Roman numerals.",
+      "refs": [],
+      "a": {
+        "room": "six-landing",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "gnomon-apron",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-apron-west",
+      "type": "stairs",
+      "name": "West rim steps",
+      "notes": "Broad white marble stairs curving west toward 9 o’clock.",
+      "refs": [],
+      "a": {
+        "room": "gnomon-apron",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "west-rim-walk",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-apron-east",
+      "type": "stairs",
+      "name": "East rim steps",
+      "notes": "Mirror marble stairs climbing east toward 3 o’clock.",
+      "refs": [],
+      "a": {
+        "room": "gnomon-apron",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "east-rim-walk",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-apron-obelisk",
+      "type": "stairs",
+      "name": "Shadow-line stairs",
+      "notes": "Direct central steps climbing along the dark shadow line.",
+      "refs": [],
+      "a": {
+        "room": "gnomon-apron",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "obelisk-span",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-west-niche",
+      "type": "corridor",
+      "name": "Obelisk seam",
+      "notes": "Hidden doorway behind a brass-ringed marble obelisk.",
+      "refs": [],
+      "a": {
+        "room": "west-rim-walk",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "escapement-niche",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-west-obelisk",
+      "type": "bridge",
+      "name": "West dial bridge",
+      "notes": "Open marble sky-bridge flanked by turning golden gears.",
+      "refs": [],
+      "a": {
+        "room": "west-rim-walk",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "obelisk-span",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-east-obelisk",
+      "type": "bridge",
+      "name": "East dial bridge",
+      "notes": "Mirror eastern sky-bridge over sunlit clouds.",
+      "refs": [],
+      "a": {
+        "room": "east-rim-walk",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "obelisk-span",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-west-dial",
+      "type": "bridge",
+      "name": "West sundial span",
+      "notes": "Sweeping sunlit bridge onto the octagonal sundial court.",
+      "refs": [],
+      "a": {
+        "room": "west-rim-walk",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "first-dial-court",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-east-dial",
+      "type": "bridge",
+      "name": "East sundial span",
+      "notes": "Mirror eastern bridge onto the sundial terrace.",
+      "refs": [],
+      "a": {
+        "room": "east-rim-walk",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "first-dial-court",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-dial-sight",
+      "type": "stairs",
+      "name": "Dawn-blade steps",
+      "notes": "Ceremonial marble steps rising beside the Dawn Blade toward the Noon sightline.",
+      "refs": [],
+      "a": {
+        "room": "first-dial-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "noon-sightline",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "st-h1",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving at 6 o’clock with Noon Gate visible far north across the dial.",
+      "refs": [],
+      "x": 0,
+      "y": 192,
+      "parent": "six-landing"
+    },
+    {
+      "id": "ex-h1",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Splits west to Borrowed Time and east to Clock Street.",
+      "refs": [],
+      "x": 0,
+      "y": -194,
+      "parent": "noon-sightline"
+    },
+    {
+      "id": "d-esc-niche",
+      "type": "door",
+      "name": "Obelisk brass panel",
+      "notes": "Concealed marble seam behind the western obelisk.",
+      "refs": [],
+      "x": -119.5,
+      "y": 24,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "west-rim-walk",
+      "hidden": true
+    },
+    {
+      "id": "tr-esc-niche",
+      "type": "treasure",
+      "name": "Horologist’s coffer",
+      "notes": "Gilded pocket-astrolabe cache.",
+      "refs": [],
+      "x": -166,
+      "y": 24,
+      "parent": "escapement-niche"
+    },
+    {
+      "id": "e-ga-sh",
+      "type": "enemy",
+      "name": "Apron Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -10,
+      "y": 102,
+      "parent": "gnomon-apron",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ga-wr",
+      "type": "enemy",
+      "name": "Apron Hourglass Wraith",
+      "notes": "",
+      "refs": [],
+      "x": 14,
+      "y": 106,
+      "parent": "gnomon-apron",
+      "enemy": "hourglasswraith",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ga-cf",
+      "type": "enemy",
+      "name": "Apron Confessor",
+      "notes": "",
+      "refs": [],
+      "x": 0,
+      "y": 118,
+      "parent": "gnomon-apron",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wr-tl",
+      "type": "enemy",
+      "name": "West Time Leech",
+      "notes": "",
+      "refs": [],
+      "x": -90,
+      "y": 18,
+      "parent": "west-rim-walk",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wr-wr",
+      "type": "enemy",
+      "name": "West Hourglass Wraiths",
+      "notes": "",
+      "refs": [],
+      "x": -100,
+      "y": 30,
+      "parent": "west-rim-walk",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-er-sh",
+      "type": "enemy",
+      "name": "East Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": 90,
+      "y": 18,
+      "parent": "east-rim-walk",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-er-cf",
+      "type": "enemy",
+      "name": "East Confessor",
+      "notes": "",
+      "refs": [],
+      "x": 100,
+      "y": 30,
+      "parent": "east-rim-walk",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-h1-land",
+      "type": "trigger",
+      "name": "First Dial Landing Party",
+      "notes": "Clear the 7-foe landing party beneath the Dawn Blade.",
+      "refs": [],
+      "x": 0,
+      "y": -96,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "parent": "first-dial-court"
+    },
+    {
+      "id": "e-fd-sh",
+      "type": "enemy",
+      "name": "Dial Second Hands",
+      "notes": "Stab-stab-freeze skirmishers.",
+      "refs": [],
+      "x": -14,
+      "y": -104,
+      "parent": "first-dial-court",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h1-land",
+      "wave": 1
+    },
+    {
+      "id": "e-fd-wr",
+      "type": "enemy",
+      "name": "Dial Hourglass Wraiths",
+      "notes": "Sand-pile ambushers.",
+      "refs": [],
+      "x": 14,
+      "y": -104,
+      "parent": "first-dial-court",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h1-land",
+      "wave": 1
+    },
+    {
+      "id": "e-fd-tl",
+      "type": "enemy",
+      "name": "Dial Time Leech",
+      "notes": "Slows skill recovery via visible thread.",
+      "refs": [],
+      "x": 0,
+      "y": -86,
+      "parent": "first-dial-court",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h1-land",
+      "wave": 1
+    },
+    {
+      "id": "e-fd-cf",
+      "type": "enemy",
+      "name": "Dial Confessors",
+      "notes": "Wind keys in allies’ backs.",
+      "refs": [],
+      "x": 0,
+      "y": -110,
+      "parent": "first-dial-court",
+      "enemy": "clockworkconfessor",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h1-land",
+      "wave": 1
+    },
+    {
+      "id": "z-dawn-blade",
+      "type": "zone",
+      "name": "Dawn blade sundial hand",
+      "notes": "12 x 11 x 6 m bronze sundial hand in a split marble shoe from 04_the_first_dial_dawn_blade.png on the north rim.",
+      "refs": [
+        {
+          "file": "01_the_first_dial.jpg"
+        },
+        {
+          "file": "04_the_first_dial_dawn_blade.png"
+        }
+      ],
+      "x": 0,
+      "y": -121,
+      "angle": 90,
+      "w": 6,
+      "h": 12,
+      "parent": "first-dial-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 11
+    },
+    {
+      "id": "z-shadow-line",
+      "type": "zone",
+      "name": "Shadow line to noon",
+      "notes": "Flush dark inlaid shadow line pointing north from the Dawn Blade toward Noon Gate.",
+      "refs": [
+        {
+          "file": "01_the_first_dial.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -96,
+      "angle": 0,
+      "w": 1.8,
+      "h": 38,
+      "parent": "first-dial-court",
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    }
+  ]
+}

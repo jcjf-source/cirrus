@@ -1537,6 +1537,7 @@ export const Combat = (Base) =>
       this.trail.update(dt, !this.quiver && !this.bell && !!h.clip && (c === 'spin' || (/^s(wing|lam)|leap/.test(c) && f > 0.22 && f < 0.75)), h.b, h.t, h.root.position);
       if (p.moving > 0.5 && Math.random() < dt * 9)
         this.fx.mote(p.x + rand(-0.2, 0.2), floor + 0.1, p.z + rand(-0.2, 0.2), { vy: 0.6, c: 0xffffff, s: 0.35, l: 0.4 });
+      w.setting?.watch?.(this, dt); // what a stage does when he comes near
       if (this.exploring) return;
       const B = w.lay.P[this.bossAt],
         on = w.platformAt(p.x, p.z);

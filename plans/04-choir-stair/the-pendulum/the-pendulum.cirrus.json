@@ -1,0 +1,784 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-pendulum",
+  "site": "stair.tide",
+  "name": "The Pendulum",
+  "notes": "Realm: The Choir Stair, level 6, The Tide (stair.tide). No boss. Twist: Glare. Designed by: Antigravity.\nClimb: 0 m -> +16 m across 8 rooms and 11 connectors (8 stairs, 2 corridors, 1 bridge — east-to-west stepped clock-well ring).\nIdea: A colossal golden pendulum swings through the heart of a towering clockwork chapel well. Start far east at Clock landing (0 m), climb into Counterweights (+4 m, hiding Escapement pocket) and loop around the clock-well via Ratchet walk (+8 m) and Smooth return (+8 m), ascend west onto the monumental unmarked Pendulum floor (+12 m) flanked by north Chapel balcony (+12 m), and climb to Upper bearing (+16 m) at the NW summit.\nJob: Draw The Tide (canon tideGuards: Page, Imp, Choirling, Stall + Fledgling swarms) into the 7.2 x 3 m pendulum sweep on the completely unmarked flat floor, then step clear before it swings.",
+  "items": [
+    {
+      "id": "clock-landing",
+      "type": "room",
+      "name": "Clock landing",
+      "notes": "Eastern stone pier beside colossal slow-turning bronze escapement gears. Deep rhythmic whooshing of the giant pendulum booms from the west.",
+      "refs": [
+        {
+          "file": "02_the_pendulum_climb_mood.jpg"
+        }
+      ],
+      "x": 184,
+      "y": 24,
+      "angle": 0,
+      "w": 38,
+      "h": 38,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "counterweights",
+      "type": "room",
+      "name": "Counterweights",
+      "notes": "South-eastern clock-well floor lined with hanging cast-iron weight shafts. Canon approach pack: Choir Stall and 3 Choirlings; hides Escapement pocket behind the southern counterweight shaft.",
+      "refs": [
+        {
+          "file": "03_the_pendulum_arena.jpg"
+        }
+      ],
+      "x": 102,
+      "y": 86,
+      "angle": 0,
+      "w": 62,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "escapement-pocket",
+      "type": "room",
+      "name": "Escapement pocket",
+      "notes": "Secret. Recessed oil-and-gear maintenance niche behind a lowered bronze counterweight plate.",
+      "refs": [
+        {
+          "file": "04_the_pendulum_pendulum_yoke.png"
+        }
+      ],
+      "x": 102,
+      "y": 148,
+      "angle": 0,
+      "w": 24,
+      "h": 24,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "ratchet-walk",
+      "type": "room",
+      "name": "Ratchet walk",
+      "notes": "North-eastern stepped ratchet gallery overlooking the central clock-well. Guarded by a Clapper Imp, 2 Choirlings and an Echo Page.",
+      "refs": [
+        {
+          "file": "02_the_pendulum_climb_mood.jpg"
+        },
+        {
+          "file": "04_the_pendulum_pendulum_yoke.png"
+        }
+      ],
+      "x": 64,
+      "y": -52,
+      "angle": 0,
+      "w": 54,
+      "h": 42,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1429
+        },
+        {
+          "x": 0.5,
+          "y": 0.2857
+        },
+        {
+          "x": 0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.2381
+        }
+      ]
+    },
+    {
+      "id": "smooth-return",
+      "type": "room",
+      "name": "Smooth return",
+      "notes": "Quiet curved-balustrade southern landing matching Ratchet walk across the gear chasm, looking up toward the ruby-lit chapels.",
+      "refs": [
+        {
+          "file": "02_the_pendulum_climb_mood.jpg"
+        }
+      ],
+      "x": -12,
+      "y": 74,
+      "angle": 0,
+      "w": 52,
+      "h": 40,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "pendulum-floor",
+      "type": "room",
+      "name": "Pendulum floor",
+      "notes": "Climax Tide court from 06_the_pendulum.jpg: vast completely UNMARKED dark blue-black flagstone floor (zero decorative floor inlays so the pendulum sweep warning is the only line on it!), framed by a soaring stone arch carrying the great golden wheel and pendulum yoke overhead, with red-lit chapels standing round at three heights. Holds 3 Tide waves (canon guards + Fledgling swarms).",
+      "refs": [
+        {
+          "file": "01_the_pendulum.jpg"
+        },
+        {
+          "file": "04_the_pendulum_pendulum_yoke.png"
+        }
+      ],
+      "x": -92,
+      "y": -6,
+      "angle": 0,
+      "w": 98,
+      "h": 70,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 44,
+      "level": 12
+    },
+    {
+      "id": "chapel-balcony",
+      "type": "room",
+      "name": "Chapel balcony",
+      "notes": "Ruby-lit north chapel arcade perched level with Pendulum floor, giving a breather alcove and second stair ascent toward Upper bearing.",
+      "refs": [
+        {
+          "file": "01_the_pendulum.jpg"
+        }
+      ],
+      "x": -92,
+      "y": -98,
+      "angle": 0,
+      "w": 46,
+      "h": 32,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "upper-bearing",
+      "type": "room",
+      "name": "Upper bearing",
+      "notes": "High north-western stone bearing chamber crowning the pendulum arch, opening onward to The Belfry.",
+      "refs": [
+        {
+          "file": "01_the_pendulum.jpg"
+        },
+        {
+          "file": "04_the_pendulum_pendulum_yoke.png"
+        }
+      ],
+      "x": -182,
+      "y": -74,
+      "angle": 0,
+      "w": 42,
+      "h": 34,
+      "shape": "octagon",
+      "role": "hall",
+      "clear": 0,
+      "level": 16
+    },
+    {
+      "id": "p-clock-weights",
+      "type": "stairs",
+      "name": "Counterweight steps",
+      "notes": "Broad stone steps rising SW toward the iron weight shafts.",
+      "refs": [],
+      "a": {
+        "room": "clock-landing",
+        "x": -0.4,
+        "y": 0.35
+      },
+      "b": {
+        "room": "counterweights",
+        "x": 0.45,
+        "y": -0.3
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-weights-pocket",
+      "type": "corridor",
+      "name": "Weight-shaft niche",
+      "notes": "Narrow dark stone passage behind the lowered counterweight plate.",
+      "refs": [],
+      "a": {
+        "room": "counterweights",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "escapement-pocket",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-clock-ratchet",
+      "type": "stairs",
+      "name": "North escapement climb",
+      "notes": "Long dramatic +8 m sweeping stone stair climbing straight up the north gear-well.",
+      "refs": [],
+      "a": {
+        "room": "clock-landing",
+        "x": -0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "ratchet-walk",
+        "x": 0.48,
+        "y": 0.2
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 8
+    },
+    {
+      "id": "p-weights-ratchet",
+      "type": "stairs",
+      "name": "Inner gear stair",
+      "notes": "Steep stone climb beside the central bronze gear wheel.",
+      "refs": [],
+      "a": {
+        "room": "counterweights",
+        "x": -0.1,
+        "y": -0.5
+      },
+      "b": {
+        "room": "ratchet-walk",
+        "x": 0.1,
+        "y": 0.5
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-weights-smooth",
+      "type": "stairs",
+      "name": "South return flight",
+      "notes": "Wide 24-step climb curving west along the south clock-well.",
+      "refs": [],
+      "a": {
+        "room": "counterweights",
+        "x": -0.5,
+        "y": -0.05
+      },
+      "b": {
+        "room": "smooth-return",
+        "x": 0.5,
+        "y": 0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-ratchet-smooth",
+      "type": "bridge",
+      "name": "Clock-well cross bridge",
+      "notes": "Suspended iron-and-stone span crossing the spinning gear pit.",
+      "refs": [],
+      "a": {
+        "room": "ratchet-walk",
+        "x": -0.35,
+        "y": 0.48
+      },
+      "b": {
+        "room": "smooth-return",
+        "x": 0.25,
+        "y": -0.5
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-smooth-pendulum",
+      "type": "stairs",
+      "name": "South pendulum stair",
+      "notes": "Broad climb stepping onto the unobstructed southern half of Pendulum floor.",
+      "refs": [],
+      "a": {
+        "room": "smooth-return",
+        "x": -0.45,
+        "y": -0.35
+      },
+      "b": {
+        "room": "pendulum-floor",
+        "x": 0.3,
+        "y": 0.45
+      },
+      "width": 13,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-ratchet-pendulum",
+      "type": "stairs",
+      "name": "North pendulum stair",
+      "notes": "Flanking climb entering the northern side of Pendulum floor.",
+      "refs": [],
+      "a": {
+        "room": "ratchet-walk",
+        "x": -0.5,
+        "y": 0.1
+      },
+      "b": {
+        "room": "pendulum-floor",
+        "x": 0.45,
+        "y": -0.25
+      },
+      "width": 12,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-pendulum-chapel",
+      "type": "corridor",
+      "name": "Red-chapel arcade",
+      "notes": "Short ruby-lit chapel doorway linking Pendulum floor to Chapel balcony.",
+      "refs": [],
+      "a": {
+        "room": "pendulum-floor",
+        "x": 0,
+        "y": -0.5
+      },
+      "b": {
+        "room": "chapel-balcony",
+        "x": 0,
+        "y": 0.5
+      },
+      "width": 10,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-pendulum-bearing",
+      "type": "stairs",
+      "name": "Bearing grand ascent",
+      "notes": "Sweeping west climb up to the pendulum’s summit stone bearing.",
+      "refs": [],
+      "a": {
+        "room": "pendulum-floor",
+        "x": -0.48,
+        "y": -0.25
+      },
+      "b": {
+        "room": "upper-bearing",
+        "x": 0.4,
+        "y": 0.35
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "p-chapel-bearing",
+      "type": "stairs",
+      "name": "Chapel choir steps",
+      "notes": "Secondary elevated stair from the ruby chapel arcade to the summit.",
+      "refs": [],
+      "a": {
+        "room": "chapel-balcony",
+        "x": -0.5,
+        "y": 0.1
+      },
+      "b": {
+        "room": "upper-bearing",
+        "x": 0.45,
+        "y": -0.2
+      },
+      "width": 8,
+      "way": "side",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "st-6",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving from The Bell Walk on the east side of the clock-well.",
+      "refs": [],
+      "x": 190,
+      "y": 24,
+      "parent": "clock-landing"
+    },
+    {
+      "id": "ex-6",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "High bearing archway ascending toward The Belfry.",
+      "refs": [],
+      "x": -190,
+      "y": -78,
+      "parent": "upper-bearing"
+    },
+    {
+      "id": "d-escapement",
+      "type": "door",
+      "name": "Counterweight plate",
+      "notes": "Flush bronze maintenance plate behind the south iron chains.",
+      "refs": [],
+      "x": 102,
+      "y": 106.5,
+      "angle": 0,
+      "w": 3.6,
+      "h": 1.2,
+      "parent": "counterweights",
+      "hidden": true
+    },
+    {
+      "id": "tr-escapement",
+      "type": "treasure",
+      "name": "Horologist’s coffer",
+      "notes": "Hidden gilt gear-box and relic cache.",
+      "refs": [],
+      "x": 102,
+      "y": 152,
+      "parent": "escapement-pocket"
+    },
+    {
+      "id": "e-cw-stall",
+      "type": "enemy",
+      "name": "Counterweight Stall",
+      "notes": "Canon Pendulum approach pack.",
+      "refs": [],
+      "x": 96,
+      "y": 84,
+      "parent": "counterweights",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-cw-choir",
+      "type": "enemy",
+      "name": "Counterweight Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": 110,
+      "y": 90,
+      "parent": "counterweights",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 6
+    },
+    {
+      "id": "e-rat-imp",
+      "type": "enemy",
+      "name": "Ratchet Clapper Imp",
+      "notes": "",
+      "refs": [],
+      "x": 58,
+      "y": -50,
+      "parent": "ratchet-walk",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-rat-choir",
+      "type": "enemy",
+      "name": "Ratchet Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": 70,
+      "y": -58,
+      "parent": "ratchet-walk",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-rat-page",
+      "type": "enemy",
+      "name": "Ratchet Echo Page",
+      "notes": "",
+      "refs": [],
+      "x": 54,
+      "y": -62,
+      "parent": "ratchet-walk",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-tide",
+      "type": "trigger",
+      "name": "The Pendulum Tide",
+      "notes": "Triggers three relentless Tide surges across the unmarked floor. Bait crowds into the swinging golden pendulum.",
+      "refs": [],
+      "x": -92,
+      "y": -6,
+      "angle": 0,
+      "w": 62,
+      "h": 46,
+      "parent": "pendulum-floor"
+    },
+    {
+      "id": "e-t1-fledge",
+      "type": "enemy",
+      "name": "Tide W1 Fledglings",
+      "notes": "Fast Tide swarm — kite across the pendulum arc.",
+      "refs": [],
+      "x": -72,
+      "y": -16,
+      "parent": "pendulum-floor",
+      "enemy": "fledge",
+      "count": 8,
+      "radius": 7,
+      "trigger": "trig-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-t1-page",
+      "type": "enemy",
+      "name": "Tide W1 Echo Page",
+      "notes": "Canon tideGuard.",
+      "refs": [],
+      "x": -108,
+      "y": -22,
+      "parent": "pendulum-floor",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-t1-imp",
+      "type": "enemy",
+      "name": "Tide W1 Clapper Imp",
+      "notes": "Canon tideGuard.",
+      "refs": [],
+      "x": -78,
+      "y": 12,
+      "parent": "pendulum-floor",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-t2-fledge",
+      "type": "enemy",
+      "name": "Tide W2 Fledglings",
+      "notes": "Larger Tide wave from the west rim.",
+      "refs": [],
+      "x": -112,
+      "y": 8,
+      "parent": "pendulum-floor",
+      "enemy": "fledge",
+      "count": 10,
+      "radius": 8,
+      "trigger": "trig-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-t2-stall",
+      "type": "enemy",
+      "name": "Tide W2 Choir Stall",
+      "notes": "Canon tideGuard.",
+      "refs": [],
+      "x": -78,
+      "y": -20,
+      "parent": "pendulum-floor",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-t2-choir",
+      "type": "enemy",
+      "name": "Tide W2 Choirling",
+      "notes": "Canon tideGuard.",
+      "refs": [],
+      "x": -86,
+      "y": -24,
+      "parent": "pendulum-floor",
+      "enemy": "choir",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-t3-fledge",
+      "type": "enemy",
+      "name": "Tide W3 Fledglings",
+      "notes": "Final Tide surge.",
+      "refs": [],
+      "x": -82,
+      "y": 16,
+      "parent": "pendulum-floor",
+      "enemy": "fledge",
+      "count": 10,
+      "radius": 8,
+      "trigger": "trig-tide",
+      "wave": 3
+    },
+    {
+      "id": "e-t3-page",
+      "type": "enemy",
+      "name": "Tide W3 Echo Page",
+      "notes": "Canon tideGuard.",
+      "refs": [],
+      "x": -110,
+      "y": -18,
+      "parent": "pendulum-floor",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-tide",
+      "wave": 3
+    },
+    {
+      "id": "e-t3-imp",
+      "type": "enemy",
+      "name": "Tide W3 Clapper Imp",
+      "notes": "Canon tideGuard.",
+      "refs": [],
+      "x": -74,
+      "y": -6,
+      "parent": "pendulum-floor",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-tide",
+      "wave": 3
+    },
+    {
+      "id": "e-t3-stall",
+      "type": "enemy",
+      "name": "Tide W3 Choir Stall",
+      "notes": "Canon tideGuard.",
+      "refs": [],
+      "x": -104,
+      "y": 14,
+      "parent": "pendulum-floor",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-tide",
+      "wave": 3
+    },
+    {
+      "id": "z-pendulum-sweep",
+      "type": "zone",
+      "name": "Pendulum sweep hazard",
+      "notes": "7.2 x 3.0 m sweeping golden pendulum hazard following the player and reversing direction; ample flat unmarked floor on all sides.",
+      "refs": [
+        {
+          "file": "01_the_pendulum.jpg"
+        },
+        {
+          "file": "04_the_pendulum_pendulum_yoke.png"
+        }
+      ],
+      "x": -92,
+      "y": -6,
+      "angle": 0,
+      "w": 7.2,
+      "h": 3,
+      "parent": "pendulum-floor",
+      "solid": false,
+      "kind": "hazard",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "z-pendulum-pier-w",
+      "type": "zone",
+      "name": "West pendulum arch pier",
+      "notes": "Massive stone support pier on the outer west edge carrying the overhead golden wheel and pendulum yoke.",
+      "refs": [
+        {
+          "file": "01_the_pendulum.jpg"
+        },
+        {
+          "file": "04_the_pendulum_pendulum_yoke.png"
+        }
+      ],
+      "x": -134,
+      "y": -6,
+      "angle": 0,
+      "w": 5,
+      "h": 10,
+      "parent": "pendulum-floor",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 18
+    },
+    {
+      "id": "z-pendulum-pier-e",
+      "type": "zone",
+      "name": "East pendulum arch pier",
+      "notes": "Matching eastern stone support pier outside the 44 m+ clear floor.",
+      "refs": [
+        {
+          "file": "01_the_pendulum.jpg"
+        },
+        {
+          "file": "04_the_pendulum_pendulum_yoke.png"
+        }
+      ],
+      "x": -50,
+      "y": -6,
+      "angle": 0,
+      "w": 5,
+      "h": 10,
+      "parent": "pendulum-floor",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 18
+    }
+  ]
+}

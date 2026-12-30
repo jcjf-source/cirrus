@@ -1,0 +1,452 @@
+// A pier belongs to one bay grid, including its counterpart on the other wall.
+// Apertures and the ends of parapets come from the compiled floor, never a map image.
+import { closeArea } from '../pack.js';
+import { arch, jambs, pier, rib, wall, within, tracery } from '../gothic.js';
+import { border } from '../ground.js';
+import { CASTER, T } from '../../gfx.js';
+import { crown } from '../wax.js';
+import { ledgeLights } from './lights.js';
+
+const { abs, max, min, round } = Math;
+const SIDES = [-1, 1];
+export const bays = [-355, -347, -339, -331, -323, -315];
+const back = 1.45;
+
+export function rail(c, S, e, low) {
+  const y = e.y;
+  if (low || e.L < 1.35) {
+    S.along(e, 0.02, y, 0.41, 0.55, { tone: 0.49 });
+    S.along(e, 0.02, y + 0.41, 0.16, 0.63, { tone: 0.74, b: 0.04 });
+    return;
+  }
+  const cells = max(1, round(e.L / 6.5)), h = 1.12;
+  for (let i = 0; i <= cells; i++) {
+    const [x, z] = e.at((i / cells - 0.5) * e.L);
+    c.newel(S, x, z, { yaw: e.yaw, y, h: 1.46, w: 0.58, tone: 0.61 });
+  }
+  S.rail(e, { y, h, tone: 0.58 });
+}
+
+// One or two storeys with a continuous string course that carries the upper piers.
+export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false, solid = false, screen=false } = {}) {
+  const storey = h + (lines[1] - lines[0]) * 0.8 + 0.8;
+  const count = upper ? 2 : 1;
+  const first = lines[0], last = lines.at(-1);
+  for (let j = 0; j < count; j++) {
+    const y = e.y + storey * j, radius = r * (j ? 0.78 : 1), spring = h;
+    for (const u of lines) {
+      const [x, z] = e.at(u, v);
+      pier(S, x, z, { y, h: spring, r: radius, yaw: e.yaw, n: 6, tone: 0.58 });
+      // The spandrels rise over the capitals to meet the gallery.
+      S.part('pier', () => {
+        S.block(x, y + (storey + spring) / 2, z, radius * 1.42, storey - spring + 0.09, 1.45, e.yaw, 0.46);
+      });
+    }
+    for (let i = 1; i < lines.length; i++) {
+      const step = lines[i] - lines[i - 1], u = (lines[i] + lines[i - 1]) / 2, w = step - 1.65 * radius;
+      const o = { u, w, y, q: 0.74, spring, orders: j ? 2 : 3, t: 0.32 * radius, deep: 1.85, back: 0.19, v, tone: j ? 0.51 : 0.63, piece: 0.78 };
+      arch(S, e, o);
+      if (j && screen) tracery(S,e,{...o,tone:0.562,bar:0.226,shaft:true});
+      const open = within(w, spring, o.q, 0.25);
+      wall(S, e, { from: u - step / 2, to: u + step / 2, y: solid ? y : y + spring, top: y + storey - 0.39,
+        hole: solid ? undefined : (t, Y) => open(t - u, Y - y), h: 0.74, w: 1.6,
+        d: solid ? 2.12 : 1.32, v: solid ? v + 0.91 : v + 0.08, tone: solid ? 0.38 : 0.52, rough: 0.36 });
+    }
+    const [x, z] = e.at((first + last) / 2, v);
+    S.block(x, y + storey - 0.32, z, last - first + 2.3 * r, 0.66, 2.68, e.yaw, 0.66);
+    S.block(x, y + storey - 0.79, z, last - first + 2.1 * r, 0.28, 2.25, e.yaw, 0.42);
+  }
+  return storey;
+}
+
+// An infill returns round the corner to the next wall. All three courses
+// use the same mitre, including the plinth behind the outside column.
+export function returns(S, e, lo, hi, height, v, depth = 2.15) {
+  const [a,b] = S.span(e, v+depth/2);
+  for (const [from,to] of (lo === null ? [[a,b]] : [[a,lo],[hi,b]])) {
+    if (to-from < 0.1) continue;
+    const [x,z] = e.at((from+to)/2,v), L = to-from + 0.08;
+    S.part('wall', () => {
+      S.block(x,e.y+height/2,z,L,height,depth,e.yaw,0.43,{b:0.026});
+      for (const h of [0.3,1.83,height-0.58,height-0.2]) {
+        S.block(x,e.y+h,z,L+0.045,0.305,depth+0.23,e.yaw,0.54);
+      }
+    });
+  }
+}
+
+function side(p, e) {
+  const north = e.n[1] < -0.56, west = e.n[0] < -0.65;
+  switch (p.id) {
+    case 'tallow-loft': return west && e.n[1] < 0.1 ? 'wall' : '';
+    case 'receiving-hearth': return west || north ? 'wall' : '';
+    case 'rendering-kilns': return west && e.x < -97 ? 'flue' : north || e.n[0] < -0.6 ? 'wall' : '';
+    case 'dipping-arcade': return abs(e.n[0]) > 0.9 ? 'arches' : '';
+    case 'sluice-crossing': return west || north ? 'wall' : e.n[0] > 0.98 ? 'arches' : '';
+    case 'wick-store': return west || north ? 'wall' : '';
+    case 'casting-hall':
+      if (abs(e.n[0]) > 0.99) return 'nave';
+      if (north && e.L > 16) return 'screen';
+      break;
+    case 'mid-landing': return north ? 'niche' : '';
+    case 'west-gallery': return west || north ? 'wall' : '';
+    case 'east-gallery': return e.n[0] > 0.97 ? 'arches' : '';
+    case 'first-lights': return north ? 'arches' : '';
+  }
+  return '';
+}
+
+// A return sits on a broad plinth. From a lower crossing the back
+// of the outside skin and the diagonal cut in the original shore are
+// visible unless masonry spans the full width between them.
+export function plinth(c,S,e,out,id) {
+  c.sole(S,e,out,{down:5.2,more:0.422});
+  const [a,b]=S.span(e,out), mid=(a+b)/2, L=b-a;
+  const [x,z]=e.at(mid,(out-0.889)/2);
+  S.part('foundation',()=>{
+    S.block(x,e.y-2.758,z,L+0.371,5.469,out+0.926,e.yaw,0.318,{b:0.044});
+    for(const t of [-1,1]) {
+      const u=mid+t*(L/2-0.394);
+      for (const [h,d,v] of [[-0.826,1.65,0],[-2.39,1.48,0.086],[-3.784,1.371,0.23],[-4.988,1.187,0.341]]) {
+        const [X,Z]=e.at(u,(out-1.136)/2-v);
+        S.block(X,e.y+h,Z,1.024,d,out+1.018,e.yaw,0.448,{b:0.065});
+      }
+      if (S.fit) for (const y of [-1.066,-4.43]) {
+        const [ax,az]=e.at(u,-0.116),[bx,bz]=e.at(u,out-0.24);
+        S.fit.seams.push({what:id+' plinth',a:[ax,e.y+y,az],b:[bx,e.y+y,bz]});
+      }
+    }
+  });
+  if (L<8.004) return;
+  const n=Math.ceil(L/7.75);
+  for(let i=0;i<n;i++) {
+    const [a1,b1]=e.at(a+(i+0.5)*L/n,0.618);
+    const seed=(Math.abs(Math.trunc(a1*197+b1*13))+113);
+    c.rock(S,a1,b1,5.806,e.y-4.691,seed,1.344+seed%7*0.183);
+  }
+}
+
+export function perimeter(c, p, S, X, M) {
+  const roundRoom = p.outline.length > 20;
+  for (const e of c.edges(p.id)) {
+    border(S, e, { w: p.id === 'casting-hall' ? 1.55 : 0.97 });
+    const kind = e.L > 6 ? side(p, e) : '';
+    if (kind && kind !== 'flue') {
+      plinth(c,S,e,kind==='niche' ? 5.17:3.8,p.id);
+      c.skirt(S, e, { down: 2.1 });
+      if (kind === 'niche') continue;
+      if (kind !== 'wall') rail(c, S, e);
+      if (kind === 'nave') continue;
+      const n = max(1, round((e.L - 2.8) / (kind === 'screen' ? 9 : 7.5)));
+      const lines = Array.from({ length: n + 1 }, (_, i) => (i / n - 0.5) * (e.L - 2.8));
+      const tall = kind === 'screen';
+      const high = tall ? 7.4 : p.id === 'dipping-arcade' ? 6.5 : 4.3;
+      const upper = tall || p.id === 'east-gallery';
+      const storey = arcade(S, e, lines, { solid: kind === 'wall', upper, h: high, r: tall ? 0.99 : 0.69, screen:tall });
+      ledgeLights(c,p,S,X,M,e,lines,high,tall ? 0.99 : 0.69,storey,kind==='wall');
+      returns(S,e,lines[0],lines.at(-1),storey * (upper ? 2 : 1),back);
+      if (kind === 'wall') {
+        // The plinth closes the gap under the recessed stonework.
+        S.along(e, 0.82, p.y, 0.48, 2.1, { tone: 0.5 });
+        S.along(e, 0.86, p.y + 0.48, 0.13, 2.28, { tone: 0.65 });
+      }
+    } else {
+      c.skirt(S, e);
+      if (kind !== 'flue') rail(c, S, e, p.id === 'casting-hall' && e.n[1] > 0.45);
+    }
+    if (!roundRoom && e.L>5 && (!kind || kind==='flue')) {
+      for (const [t] of c.modules(e.L, 8)) {
+        const [x, z] = e.at(t, kind ? -1.6 : -3);
+        c.rock(S, x, z, 4.9, p.y, 100 + (c.R(5000) | 0), c.R(1.25, 2.2));
+      }
+    }
+  }
+  if (roundRoom) c.rock(S, p.x, p.z, p.id === 'cooling-terrace' ? 17 : 13, p.y, 230, 1.15);
+}
+
+// Whole webs, rather than a row of ribs seen against sky. The reverse face
+// is the exterior roof, half a metre above the curved soffit.
+function roof(S, at, from, to, end=at, tone=0.41) {
+  const v = [], n = 48, m = 6;
+  function point(i,j,up) {
+    const [x,y] = at(i/n), [u,v]=end(i/n), f=j/m;
+    return [x+(u-x)*f,y+(v-y)*f+0.32+0.46*up+Math.sin(Math.PI*f)*0.54,from+(to-from)*f];
+  }
+  for (let j=0; j<m; j++) for (let i=0; i<n; i++) {
+    for (const up of [0,1]) {
+      const a=point(i,j,up), b=point(i+1,j,up), d=point(i,j+1,up), e=point(i+1,j+1,up);
+      if (up) v.push(...a,...d,...e, ...a,...e,...b);
+      else v.push(...a,...b,...e, ...a,...e,...d);
+    }
+  }
+  // Close the exposed end grain between the soffit and the roof tiles.
+  for (const j of [0,m]) for (let i=0;i<n;i++) {
+    const a=point(i,j,0), b=point(i+1,j,0), d=point(i,j,1), e=point(i+1,j,1);
+    if (j) v.push(...a,...b,...e,...a,...e,...d);
+    else v.push(...a,...e,...b,...a,...d,...e);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(v,3));
+  g.computeVertexNormals();
+  S.part('web', () => S.add(g,[0,0,0],{ tone, size: 6, jit: 0 }));
+}
+
+function highScreen(c,S,e,y) {
+  // The main staircase is open to the niche beneath this arch.
+  const spring = 16.3, w = 14.41, q = 0.71;
+  const o = { y, w, q, spring, orders: 4, deep: 2.6, t: 0.49, piece: 0.92, tone: 0.65 };
+  for (const s of SIDES) {
+    const [x,z] = e.at(s*8.3);
+    pier(S,x,z,{ y, h:spring, r:1.09, n:8, tone:0.56 });
+    S.part('pier', () => S.block(x,y+22.6,z,1.46,12.7,2.26,e.yaw,0.43));
+  }
+  arch(S,e,o);
+  const aperture = within(w,y+spring,q,0.44);
+  wall(S,e,{ y:y+spring, top:y+29.4, d:2.05, v:0.12, w:1.9, h:0.86, hole:aperture, tone:0.4 });
+  S.along(e,0,y+28.85,0.63,2.42,{ tone:0.54 });
+}
+
+// The hall and its two-storey arcades share six transverse lines. The bay centres
+// -351, -335 and -319 hold the pouring vessels. Across the nave the openings face them.
+export function nave(c, p, M) {
+  const { S, X } = c.area('foundry walls'), { S: deck } = c.area('foundry vault');
+  const pendant = c.area('foundry pendants');
+  c.calm.add('foundry pendants');
+  const edges = c.edges(p.id);
+  for (const s of SIDES) {
+    const e = edges.find((k) => k.n[0] * s > 0.99);
+    const lines = bays.map((z) => (z - e.z) * e.t[1]).sort((a, b) => a - b);
+    const storey = arcade(S, e, lines, { h: 7.4, r: 1.03, upper: true, solid: s < 0 });
+    ledgeLights(c,p,S,X,M,e,lines,7.4,1.03,storey,s<0);
+    returns(S,e,lines[0],lines.at(-1),storey*2,back);
+  }
+  const front = c.edge([-8.37,-365.45],[8.37,-365.45],[0,1]);
+  highScreen(c,S,front,p.y);
+  // Wrap the clipped north-east corner, over its own foundation.
+  const end = edges.find(k => k.n[0] > 0.5 && k.n[1] < -0.5 && k.L > 8);
+  // The clipped corner shares the same carried floor as the side arcade.
+  // Its parapet was built as part of the screen above.
+  plinth(c,S,end,3.8,p.id);
+  returns(S,end,null,null,29.2,back);
+  const vault = { peak: p.y+38, d:1.5, w:1.32, q:0.54, n:48, tone:0.48 };
+  const cross = z => [[-35-back,p.y+22,z],[35+back,p.y+22,z]];
+  const ribs = bays.map(z => rib(deck,...cross(z),vault));
+  const stops = [-365.45,...bays,-306];
+  for (let i=1; i<stops.length; i++) {
+    roof(deck,ribs[0],stops[i-1],stops[i]);
+    const x = 0, z = stops[i], l = z-stops[i-1];
+    deck.block(x,p.y+38,z-l/2,0.92,1.15,l+0.08,0,0.47);
+  }
+  // Scribe the gable to the vault itself. The north gallery sees this
+  // silhouette from behind, above the arches of the screen.
+  const top=[];
+  for(let j=0;j<=96;j++) {
+    const [x,y]=ribs[0](j/96);
+    if (y>p.y+28.321) top.push([x,y+0.348]);
+  }
+  const face=new T.Shape();
+  face.moveTo(top[0][0],p.y+27.384);
+  for(const [x,y] of top) face.lineTo(x,y);
+  face.lineTo(top.at(-1)[0],p.y+27.384);
+  face.closePath();
+  deck.add(new T.ExtrudeGeometry(face,{depth:2.274,bevelEnabled:false}),[0,0,-366.611],{tone:0.416,size:6.926});
+  for(let j=2;j<top.length;j+=2) {
+    const [x,y]=top[j-2],[u,v]=top[j];
+    deck.block((x+u)/2,(y+v)/2,-365.558,Math.hypot(u-x,v-y)+0.086,0.884,2.694,0,0.614,
+      {roll:Math.atan2(v-y,u-x),b:0.078});
+  }
+  // The near crown hangs off the south end, outside the combat floor.
+  // The lantern at each cheek of the stair is carried by a separate corbel.
+  const [A,Y] = ribs.at(-1)(0.26);
+  deck.block(A,Y,-309.81,0.72,0.79,11.81,0,0.41);
+  deck.block(A,Y-0.51,-304.52,1.18,0.42,1.18,0,0.58);
+  crown(c,pendant.S,pendant.X,[A,p.y+13.47,-304.52],1.359,p.y+15.64,Y-0.61,{ k:0.93, main:0.32 });
+  for (const s of SIDES) {
+    const x = 10.14*s;
+    deck.block(9.2*s,p.y+20.08,-365.45,2.93,0.96,1.56,0,0.57);
+    deck.block(x,p.y+20.08,-367.22,0.6,0.68,6.1,0,0.44);
+    crown(c,pendant.S,pendant.X,[x,p.y+10.65,-369.31],1.7,p.y+13.28,p.y+20.04,{k:1.16});
+  }
+  c.watching.push(({ cam }) => {
+    const overHall=cam.position.z > -379 && cam.position.z < -287 && abs(cam.position.x)<50;
+    const layer = overHall && cam.position.y>p.y+21.4 ? CASTER : 0;
+    for (const m of c.made['foundry vault']) m.layers.set(layer);
+  });
+}
+
+// Bricks return behind the corbels of the central barrel vault. The
+// small windows have deep reveals and an iron grille over the flue.
+function highFlue(c,S,p,lines) {
+  const y=p.y, e=c.edge([-98.06,lines.at(-1)],[-98.06,lines[0]],[1,0]);
+  const slots=[-148.72,-141.3,-138,-134.7,-126.97];
+  const aperture=within(1.107,1.79,0.618,0.068);
+  wall(S,e,{y:y+8.062,top:y+11.825,h:0.388,w:1.071,d:2.187,v:0.24,tone:[0.518,0.339,0.267],
+    hole:(u,h)=>slots.some(z=>h>y+8.863 && aperture(u+z-e.z,h-y-8.863))});
+  S.along(e,0.002,y+11.58,0.413,2.522,{tone:0.487});
+  for (const z of slots) {
+    const o={y:y+8.863,u:e.z-z,w:1.107,spring:1.79,q:0.618,t:0.143,piece:0.289,
+      deep:1.311,v:-0.762,orders:2,tone:0.613};
+    jambs(S,e,o);
+    arch(S,e,o);
+    S.block(-97.344,y+8.85,z,1.573,0.257,2.017,0,0.637);
+    for(let j=-1;j<=1;j++) S.block(-97.581,y+9.886,z+j*0.317,0.084,2.327,0.073,0,0.183);
+    S.block(-97.58,y+9.744,z,0.097,0.085,1.523,0,0.201);
+  }
+  // Buttresses either side of the weak mortar. The coping is continuous
+  // across all three bays, including the two outside returns.
+  for(const z of lines) {
+    for(const [h,d,b,w] of [[0.371,0.742,1.752,0.768],[3.832,6.284,1.176,0.48],[7.257,0.78,1.591,0.724],
+      [7.913,0.549,1.998,0.86]]) {
+      S.block(-96.386,y+h,z,w,d,b,0,0.514);
+    }
+    c.solid(-96.386,z,0.412,0.799);
+  }
+  for(const z of [-153.13,-122.14]) {
+    S.block(-98.225,y+9.862,z,2.576,3.92,1.617,0,0.482);
+  }
+}
+
+// The vault over the kilns follows the kink of the east parapet. In the
+// store the western feet stand on the very same bay lines as the curtains.
+export function canopy(c,p,S) {
+  const kiln=p.id==='rendering-kilns', y=p.y;
+  const id=p.id+' vault', deck=c.area(id).S;
+  const h=kiln ? 11.46:7.61, peak=y+(kiln ? 22.63 : 13.71);
+  // Intersect a transverse rib with the actual room boundary.
+  const edges=c.edges(p.id);
+  const at=(s,z)=>{
+    const e=edges.find(e=>s*e.n[0]>0.82 && z>=Math.min(e.a[1],e.b[1]) && z<=Math.max(e.a[1],e.b[1]));
+    return e.x+(z-e.z)*e.t[0]/e.t[1]+(s<0 && kiln ? 0.431 : 1.45/e.n[0]);
+  };
+  for (const e of edges) if (e.n[0]>0.84 && e.L>10) plinth(c,S,e,3.2,p.id);
+  const lines=kiln ? [-152.7,-144.84,-131.16,-122.43] : [-282.561,-276,-269.414];
+  if (kiln) highFlue(c,S,p,lines);
+  const rows=lines.map(z=>{
+    const feet=SIDES.map(s=>{
+      const x=at(s,z);
+      if (s===-1 && kiln) {
+        // Bond the corbel into the flue's coping instead of adding another
+        // column between the cracked arch and the workshop floor.
+        S.part('pier',()=>{
+          S.block(x,y+9.744,z,1.398,3.562,1.394,0,0.46);
+          S.block(x+0.41,y+9.957,z,1.039,1.443,1.46,0,0.52,{pitch:0.22});
+          S.block(x,y+h-0.116,z,2.33,0.361,2.17,0,0.55);
+        });
+      } else if (s<0) {
+        // A corbel below the vault dies into the solid west wall.
+        S.part('pier',()=>{
+          S.block(x,y+h-1.432,z,1.452,2.953,1.16,0,0.43);
+          S.block(x,y+h-0.183,z,1.885,0.429,1.495,0,0.56);
+        });
+      } else pier(S,x,z,{y,h,r:kiln ? 0.853:0.692,n:6,tone:0.51});
+      return [x,y+h,z];
+    });
+    return {feet,curve:rib(deck,...feet,{peak,w:kiln ? 1.11:0.743,d:0.863,n:kiln?42:26,q:0.56,tone:kiln ? [0.562,0.38,0.282] : 0.429})};
+  });
+  for (let j=1;j<rows.length;j++) {
+    const a=rows[j-1],b=rows[j];
+    roof(deck,a.curve,lines[j-1],lines[j],b.curve,kiln ? [0.382,0.231,0.164]:0.389);
+    for (let i=0;i<2;i++) {
+      rib(deck,a.feet[i],b.feet[i],{peak:y+h+(lines[j]-lines[j-1])*0.37,w:0.677,d:0.693,n:14,tone:0.439});
+    }
+    for (let i=1;i<8;i++) {
+      const [x1,y1,z1]=a.curve(i/8), [x2,,z2]=b.curve(i/8);
+      const dx=x2-x1, dz=z2-z1, ridge=i===4;
+      deck.block((x1+x2)/2,y1+0.387,(z1+z2)/2,ridge ? 0.61:0.304,ridge ? 0.986:0.721,Math.hypot(dx,dz)+0.021,
+        Math.atan2(dx,dz),kiln ? [0.436,0.31,0.247] : 0.46,{b:0.056});
+    }
+  }
+  closeArea(c,id);
+  c.watching.push(({cam})=>{
+    const overhead=Math.abs(cam.position.z-p.z)<(kiln ? 35:27) && Math.abs(cam.position.x-p.x)<p.bound;
+    const layer=overhead && cam.position.y>y+h-0.24 ? CASTER : 0;
+    for(const q of c.made[id]) q.layers.set(layer);
+  });
+}
+
+export function recess(c, p, S) {
+  const e = c.edges(p.id).find((k) => k.n[1] < -0.99), y = p.y;
+  const o = { y, w:5.4, spring:2.83, q:0.67, t:0.315, orders:4, v:1.03, deep:2.2, tone:0.58 };
+  wall(S, e, { y, top:y+7.89, v:2.65, d:2.12, tone:0.31, w:1.62, h:0.63, rough:0.42 });
+  wall(S, e, { y, top:y+7.71, v:1.28, d:2.08, tone:0.59, hole:within(o.w,y+o.spring,o.q), w:1.38, h:0.53 });
+  jambs(S, e, o);
+  arch(S, e, o);
+  const top = y+8.07;
+  S.ledge(e, { y:top, v:2.89, band:0.35, deep:2.84 });
+  for (let i=-3; i<=3; i++) {
+    const [x,z] = e.at(i*e.L/6,0.54);
+    S.post(x,z,{ y:top, h:1.25, w:0.6 });
+  }
+  S.rail(e,{y:top,h:1.04,v:0.54});
+  // The niche is dark at the back. There is an extinguished candle on its steps.
+  for (let i=0; i<3; i++) S.block(p.x,y+0.117+i*0.23,e.z-0.28,5.15-i*0.8,0.237,2.41-i*0.56,0,0.48);
+  S.post(p.x,e.z-0.46,{y:y+0.69,h:1.44,w:0.94,tone:0.46});
+  c.area(p.id).X.candle(p.x,y+2.13,e.z-0.46,0.35,0.54,{burn:false});
+}
+
+// The treads cannot cap an empty shell. Carry each flight and its landings
+// on a sloped core, keyed into the masonry of both islands.
+function undercroft(c, S, b) {
+  const yaw = Math.atan2(b.d[0],b.d[1]);
+  const at = t => [b.A[0]+b.d[0]*t, b.A[1]+b.d[1]*t];
+  for (const [t0,t1,y0,y1] of b.parts) {
+    const [x,z] = at((t0+t1)/2), pitch = -Math.atan2(y1-y0,t1-t0);
+    S.block(x,(y0+y1)/2-1.12,z,2*b.w-0.45,1.91,Math.hypot(t1-t0,y1-y0)+0.23,yaw,0.36,{pitch,b:0.08});
+  }
+  for (const t of [b.s0+0.18,b.s1-0.18]) {
+    const [x,z] = at(t), y = c.lay.ground(x,z);
+    S.block(x,y-3.213,z,2*b.w+0.35,6.293,3.31,yaw,0.36);
+    S.block(x,y-3.41,z,2*b.w+0.75,0.5,3.682,yaw,0.56);
+    S.block(x,y-5.731,z,b.w*1.907,0.681,3.82,yaw,0.495);
+    for(const s of SIDES) {
+      const a=x+s*b.w*b.d[1]*0.518, d=z-s*b.w*b.d[0]*0.518;
+      c.rock(S,a,d,Math.min(6.26,0.718*b.w+1.52),y-4.892,
+        Math.abs(Math.trunc(11*a+37*d))+712,1.624);
+    }
+  }
+  if (b.id.startsWith('landing-to-')) {
+    for (const e of c.sides(b)) if (e.n[1] > 0.55) {
+      const n = Math.ceil(e.L/2);
+      for (let i=0; i<n; i++) {
+        const u = ((i+0.5)/n - 0.5)*e.L, [x,z] = e.at(u,0.13);
+        const height = e.y0 + (e.y1-e.y0)*(i+0.5)/n;
+        S.block(x,height-6.15,z,e.L/n-0.01,11.3,1.57,e.yaw,0.44);
+        S.block(x,height-1.52,z,e.L/n+0.15,0.38,1.95,e.yaw,0.61);
+      }
+    }
+  }
+}
+
+// The two shores of a diagonal crossing need not end where the centre line
+// does. Extend only the level landings to the actual exposed floor edges.
+// Include short transverse cuts where a wide road starts outside the room.
+function exposed(c,b) {
+  const parts=b.parts.map(([a,d,u,v],i) => [
+    !i && u===v ? 0 : a, i===b.parts.length-1 && u===v ? b.L : d, u,v,
+  ]);
+  const sides = c.sides({ ...b,parts });
+  for (const {a,b:end,n,source} of c.lay.edges) {
+    if (source.item.id !== b.id || abs(n.x*b.d[0]+n.y*b.d[1]) < 0.98) continue;
+    const y=source.heightAt(a);
+    sides.push(c.edge([a.x,a.y],[end.x,end.y],[n.x,n.y],{y,y0:y,y1:y,road:b,cap:true}));
+  }
+  return sides;
+}
+
+export function crossing(c, b) {
+  const { S } = c.area(b.id);
+  c.paved(b, c.look[c.lay.P[b.b].id]);
+  undercroft(c,S,b);
+  const sides = exposed(c,b);
+  for (const e of sides) {
+    c.base = e.y;
+    if (e.slope) c.banister(S, e, { tone: 0.54 });
+    else {
+      c.skirt(S, e, { down: 4.1 });
+      border(S, e, { w: 0.68 });
+      rail(c, S, e);
+      S.fit?.seams.push({what:b.id+' parapet',a:[e.a[0],e.y+0.097,e.a[1]],b:[e.b[0],e.y+0.097,e.b[1]]});
+    }
+  }
+  return sides;
+}

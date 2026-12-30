@@ -1,0 +1,555 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-loan-office",
+  "site": "hours.a",
+  "name": "The Loan Office",
+  "notes": "Realm: The Court of Hours, level 4, First duel (hours.a). Boss: The Borrower. Twist: Second Verse. Designed by: Antigravity.\nHorological architecture: Shaded SW->SE->N ledger vaults climbing up to the sunlit broken-dome hourglass rotunda of The Borrower (3 bridges, 3 corridors, 4 stairs).\nBoss spec (04_borrower_court.jpg & 22_the_borrower.jpg): Six-armed porcelain clockwork thief wielding clock-hand daggers who steals your dodge and fires a 4.5 m delayed circle + 16 m thrust. Keep the centre quiet (>= 40 m clear, zero central clutter); giant hourglasses and 18 x 16 x 8 m broken clock-hand fan stand strictly >= 22 m out; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "pawn-threshold",
+      "type": "room",
+      "name": "Pawn threshold",
+      "notes": "Marble pawn-broker’s porch stacked with surrendered pocket-watches and sealed brass hour-chits.",
+      "refs": [
+        {
+          "file": "02_the_loan_office_mood.jpg"
+        }
+      ],
+      "x": -178,
+      "y": 128,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "collateral-hall",
+      "type": "room",
+      "name": "Collateral hall",
+      "notes": "Shaded colonnade lined with glass cases holding stopped golden pendulums. Guarded by 1 Time Leech, 2 Second Hands and 1 Hourglass Wraith.",
+      "refs": [
+        {
+          "file": "03_the_loan_office_arena.jpg"
+        }
+      ],
+      "x": -76,
+      "y": 136,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "interest-arcade",
+      "type": "room",
+      "name": "Interest arcade",
+      "notes": "Stepped curved marble arcade with cracked sand-glasses leaking pale gold dust. Guarded by 2 Hourglass Wraiths and 1 Clockwork Confessor; hides Pledge vault south.",
+      "refs": [
+        {
+          "file": "03_the_loan_office_arena.jpg"
+        }
+      ],
+      "x": 54,
+      "y": 122,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0909
+        },
+        {
+          "x": 0.3333,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0909
+        }
+      ]
+    },
+    {
+      "id": "pledge-vault",
+      "type": "room",
+      "name": "Pledge vault",
+      "notes": "Secret. Locked brass-grate collateral cage tucked behind a burst hourglass south of Interest arcade.",
+      "refs": [
+        {
+          "file": "04_the_loan_office_debt_crown.png"
+        }
+      ],
+      "x": 54,
+      "y": 186,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "foreclosure-walk",
+      "type": "room",
+      "name": "Foreclosure gallery",
+      "notes": "Open-air marble walk looking north toward the shattered ribs and towering house-sized hourglasses of Borrower’s rotunda.",
+      "refs": [
+        {
+          "file": "02_the_loan_office_mood.jpg"
+        }
+      ],
+      "x": -22,
+      "y": 22,
+      "angle": 0,
+      "w": 54,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "debt-antechamber",
+      "type": "room",
+      "name": "Debt stairhead",
+      "notes": "High sunlit landing directly outside the hourglass rotunda, stepping across a clean marble bridge onto the boss floor.",
+      "refs": [
+        {
+          "file": "02_the_loan_office_mood.jpg"
+        },
+        {
+          "file": "04_the_loan_office_debt_crown.png"
+        }
+      ],
+      "x": 96,
+      "y": 14,
+      "angle": 0,
+      "w": 52,
+      "h": 42,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "borrower-rotunda",
+      "type": "room",
+      "name": "Borrower’s rotunda",
+      "notes": "Boss court from 04_borrower_court.jpg: quiet, clean round marble floor (>= 40 m clear) ringed outside >= 22 m by house-sized hourglasses and the 18 x 16 x 8 m broken fan of clock hands round a burst hourglass under a shattered ribbed dome; south curb <= 0.65 m. Boss: The Borrower.",
+      "refs": [
+        {
+          "file": "01_the_loan_office_climax.jpg"
+        },
+        {
+          "file": "04_the_loan_office_debt_crown.png"
+        }
+      ],
+      "x": 16,
+      "y": -98,
+      "angle": 0,
+      "w": 70,
+      "h": 68,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 8
+    },
+    {
+      "id": "forfeit-terrace",
+      "type": "room",
+      "name": "Forfeit terrace",
+      "notes": "High sunlit balcony beyond the broken dome opening toward Noon Gate and The Warrant.",
+      "refs": [
+        {
+          "file": "01_the_loan_office_climax.jpg"
+        }
+      ],
+      "x": 124,
+      "y": -162,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-pawn-coll",
+      "type": "corridor",
+      "name": "Pawn colonnade",
+      "notes": "Cool marble arcade lined with stopped pocket watches.",
+      "refs": [],
+      "a": {
+        "room": "pawn-threshold",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "collateral-hall",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-coll-int",
+      "type": "stairs",
+      "name": "Interest marble steps",
+      "notes": "Wide white stairs rising east into Interest arcade.",
+      "refs": [],
+      "a": {
+        "room": "collateral-hall",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "interest-arcade",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-int-pledge",
+      "type": "corridor",
+      "name": "Burst-glass hatch",
+      "notes": "Hidden brass grate tucked behind spilled golden sand.",
+      "refs": [],
+      "a": {
+        "room": "interest-arcade",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "pledge-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-coll-fore",
+      "type": "stairs",
+      "name": "West vault stair",
+      "notes": "Shaded staircase climbing north onto Foreclosure gallery.",
+      "refs": [],
+      "a": {
+        "room": "collateral-hall",
+        "x": 0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "foreclosure-walk",
+        "x": -0.2,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-int-fore",
+      "type": "bridge",
+      "name": "Ledger sky-bridge",
+      "notes": "Sunlit marble bridge linking both +4 m counting galleries.",
+      "refs": [],
+      "a": {
+        "room": "interest-arcade",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "foreclosure-walk",
+        "x": 0.4,
+        "y": 0.35
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-int-debt",
+      "type": "stairs",
+      "name": "Debt grand flight",
+      "notes": "Broad sunlit steps climbing north-east to Debt stairhead.",
+      "refs": [],
+      "a": {
+        "room": "interest-arcade",
+        "x": 0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "debt-antechamber",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-fore-rotunda",
+      "type": "stairs",
+      "name": "Rotunda west stair",
+      "notes": "Direct marble climb onto the southern edge of Borrower’s rotunda.",
+      "refs": [],
+      "a": {
+        "room": "foreclosure-walk",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "borrower-rotunda",
+        "x": -0.15,
+        "y": 0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-debt-rotunda",
+      "type": "bridge",
+      "name": "Hourglass threshold span",
+      "notes": "Clean sunlit bridge stepping straight onto The Borrower’s quiet floor.",
+      "refs": [],
+      "a": {
+        "room": "debt-antechamber",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "borrower-rotunda",
+        "x": 0.38,
+        "y": 0.32
+      },
+      "width": 13,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-rotunda-forf",
+      "type": "bridge",
+      "name": "Broken-dome bridge",
+      "notes": "Open marble bridge leaving the shattered dome toward Noon Gate.",
+      "refs": [],
+      "a": {
+        "room": "borrower-rotunda",
+        "x": 0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "forfeit-terrace",
+        "x": -0.42,
+        "y": 0.32
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "st-h4",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving from Keep It Dark at the outer doors of The Loan Office.",
+      "refs": [],
+      "x": -186,
+      "y": 128,
+      "parent": "pawn-threshold"
+    },
+    {
+      "id": "ex-h4",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens toward Noon Gate and The Warrant.",
+      "refs": [],
+      "x": 132,
+      "y": -166,
+      "parent": "forfeit-terrace"
+    },
+    {
+      "id": "d-pledge",
+      "type": "door",
+      "name": "Brass collateral grate",
+      "notes": "Concealed grate behind a cracked hourglass.",
+      "refs": [],
+      "x": 54,
+      "y": 143.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "interest-arcade",
+      "hidden": true
+    },
+    {
+      "id": "tr-pledge",
+      "type": "treasure",
+      "name": "Redeemed pledge box",
+      "notes": "Gilded hourglass shard and relic coffer.",
+      "refs": [],
+      "x": 54,
+      "y": 190,
+      "parent": "pledge-vault"
+    },
+    {
+      "id": "e-ch-tl",
+      "type": "enemy",
+      "name": "Collateral Leech",
+      "notes": "",
+      "refs": [],
+      "x": -82,
+      "y": 130,
+      "parent": "collateral-hall",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ch-sh",
+      "type": "enemy",
+      "name": "Collateral Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -68,
+      "y": 134,
+      "parent": "collateral-hall",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ch-wr",
+      "type": "enemy",
+      "name": "Collateral Wraith",
+      "notes": "",
+      "refs": [],
+      "x": -76,
+      "y": 144,
+      "parent": "collateral-hall",
+      "enemy": "hourglasswraith",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ia-wr",
+      "type": "enemy",
+      "name": "Interest Wraiths",
+      "notes": "",
+      "refs": [],
+      "x": 46,
+      "y": 116,
+      "parent": "interest-arcade",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ia-cf",
+      "type": "enemy",
+      "name": "Interest Confessor",
+      "notes": "",
+      "refs": [],
+      "x": 64,
+      "y": 128,
+      "parent": "interest-arcade",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-borrower",
+      "type": "boss",
+      "name": "The Borrower",
+      "notes": "First Duel boss (22_the_borrower.jpg). Six-armed porcelain clockwork thief who steals your dodge and follows with a 4.5 m delayed circle + 16 m thrust. Bait with a quick strike.",
+      "refs": [
+        {
+          "file": "01_the_loan_office_climax.jpg"
+        }
+      ],
+      "x": 16,
+      "y": -102,
+      "parent": "borrower-rotunda"
+    },
+    {
+      "id": "z-debt-crown",
+      "type": "zone",
+      "name": "Clock-hand fan & burst glass",
+      "notes": "18 x 16 x 8 m broken fan of clock hands round a burst hourglass from 04_the_loan_office_debt_crown.png strictly >= 22 m north of centre.",
+      "refs": [
+        {
+          "file": "01_the_loan_office_climax.jpg"
+        },
+        {
+          "file": "04_the_loan_office_debt_crown.png"
+        }
+      ],
+      "x": 16,
+      "y": -125,
+      "angle": 90,
+      "w": 8,
+      "h": 18,
+      "parent": "borrower-rotunda",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 16
+    },
+    {
+      "id": "z-loan-southrim",
+      "type": "zone",
+      "name": "Low marble rim",
+      "notes": "Strictly <= 0.65 m high; keep the middle quiet so The Borrower’s delayed strike reads clearly.",
+      "refs": [],
+      "x": 16,
+      "y": -66,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "borrower-rotunda",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

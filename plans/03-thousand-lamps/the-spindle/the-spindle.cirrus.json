@@ -1,0 +1,1056 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-spindle",
+  "name": "The Spindle",
+  "notes": "Realm: The Thousand Lamps, level 6, The Tide (lamps.tide). No boss. Twist: Falling Candles. Designed by: Antigravity.\nIdea: a four-armed sky crossroads floating over the cloud sea. Enter south-west through Shuttle gate and Spinners’ yard, explore an outer sky-ring of giant bronze tension drums (with a hidden Shuttle vault off South spool), and hold the colossal central Crossing as glowing red wick-lines ignite beneath surging Tide waves.\nThe climax room is the painting: concept-art/realms/03_thousand_lamps/stages/06_the_spindle.jpg. Four crossing walks with Gate tower on the upper-left and Wax shrine on the upper-right.\nEnemy arc (strictly Realm 3 + shared/Tide, Falling Candles twist): canon lamps.tide approach pack in Spinners’ yard, Porter + Thief at South spool, then 3 Tide waves of Candle Pilgrims (~60 total in game) paired with all four canon tideGuards (Wick Runner, Porter, Lamp Thief, Wax Knight) on The crossing.",
+  "items": [
+    {
+      "id": "shuttle-gate",
+      "type": "room",
+      "name": "Shuttle gate",
+      "notes": "Arrival bridgehead from The Vigil. Glowing red taut wick-threads run out of an iron floor tensioner straight north-east toward the sky crossroads.",
+      "refs": [],
+      "x": -132,
+      "y": 132,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "spinners-yard",
+      "type": "room",
+      "name": "Spinners’ yard",
+      "notes": "Open stone spinning court laced with twin recessed bronze guide tracks and stacked wax spools along the western edge. Introduces Falling Candles with the canon lamps.tide approach pack (Wax Knight + 2 Gilded Votaries) plus two Wick Runners.",
+      "refs": [
+        {
+          "file": "03_spinners_yard_arena.jpg"
+        },
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        }
+      ],
+      "x": -88,
+      "y": 67,
+      "angle": 0,
+      "w": 76,
+      "h": 58,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 38,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.3158,
+          "y": -0.5
+        },
+        {
+          "x": 0.3158,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2586
+        },
+        {
+          "x": 0.5,
+          "y": 0.2586
+        },
+        {
+          "x": 0.3158,
+          "y": 0.5
+        },
+        {
+          "x": -0.3158,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2586
+        },
+        {
+          "x": -0.5,
+          "y": -0.2586
+        }
+      ]
+    },
+    {
+      "id": "south-spool",
+      "type": "room",
+      "name": "South spool",
+      "notes": "Cantilevered octagonal spool bastion anchoring the southern end of the burning wick-line. Guarded by a Tallow Porter and Lamp Thief beside a giant bronze tension drum. A loose wax-clogged loom screen along the south-east wall hides the secret Shuttle vault.",
+      "refs": [
+        {
+          "file": "02_outer_spool_sky_walk.jpg"
+        },
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        }
+      ],
+      "x": 44,
+      "y": 108,
+      "angle": 0,
+      "w": 36,
+      "h": 36,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "shuttle-vault",
+      "type": "room",
+      "name": "Shuttle vault",
+      "notes": "Secret. Intact circular bobbin chamber tucked behind the east spool screen of South spool, holding a gilded copper shuttle reel and treasure coffer.",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        }
+      ],
+      "x": 96,
+      "y": 108,
+      "angle": 0,
+      "w": 24,
+      "h": 24,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "the-crossing",
+      "type": "room",
+      "name": "The crossing",
+      "notes": "The painting (concept-art/realms/03_thousand_lamps/stages/06_the_spindle.jpg) and climax of the level. NO BOSS (The Tide — lamps.tide, Twist: Falling Candles). Four walks cross high over the midnight cloud sea, anchored by four giant cast-bronze drums at the edges stretching TWO LONG GLOWING RED BURNING WICK-LINES across the open stones with wide clear floor on both sides. JOB: hold the crossing until the Tide goes out — lure the surging Candle Pilgrim swarms (30–60 total in game, represented by 3 waves of Pilgrims + canon tideGuards: Wick Runner, Tallow Porter, Lamp Thief, Wax Knight) across the glowing red lines and step off before they ignite!",
+      "refs": [
+        {
+          "file": "01_the_spindle_climax.jpg"
+        },
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "w": 74,
+      "h": 74,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 44,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.2703,
+          "y": -0.5
+        },
+        {
+          "x": 0.2703,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2703
+        },
+        {
+          "x": 0.5,
+          "y": 0.2703
+        },
+        {
+          "x": 0.2703,
+          "y": 0.5
+        },
+        {
+          "x": -0.2703,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2703
+        },
+        {
+          "x": -0.5,
+          "y": -0.2703
+        }
+      ]
+    },
+    {
+      "id": "gate-tower",
+      "type": "room",
+      "name": "Gate tower",
+      "notes": "No enemies. Matches the tall Gothic gate-tower archway climbing off the upper-left of 06_the_spindle.jpg. Loops west-to-south back down to Spinners’ yard or north-east across the sky span to the shrine, giving a high overlook over the burning red threads.",
+      "refs": [
+        {
+          "file": "01_the_spindle_climax.jpg"
+        },
+        {
+          "file": "02_outer_spool_sky_walk.jpg"
+        }
+      ],
+      "x": -94,
+      "y": -56,
+      "angle": 0,
+      "w": 30,
+      "h": 30,
+      "shape": "octagon",
+      "role": "hall",
+      "clear": 0,
+      "level": 7
+    },
+    {
+      "id": "wax-shrine",
+      "type": "room",
+      "name": "Wax shrine",
+      "notes": "No enemies. Matches the open arched candle shrine at the head of the upper-right staircase in 06_the_spindle.jpg, holding an altar offering chest overlooking the glowing red threads below.",
+      "refs": [
+        {
+          "file": "01_the_spindle_climax.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -62,
+      "angle": 0,
+      "w": 32,
+      "h": 32,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 7
+    },
+    {
+      "id": "north-reel",
+      "type": "room",
+      "name": "North reel",
+      "notes": "No enemies. High northern tensioning drum linking Gate tower and Wax shrine across the cloud drop, completing the outer sky-ring around The crossing.",
+      "refs": [
+        {
+          "file": "02_outer_spool_sky_walk.jpg"
+        }
+      ],
+      "x": -2,
+      "y": -130,
+      "angle": 0,
+      "w": 26,
+      "h": 26,
+      "shape": "round",
+      "role": "gallery",
+      "clear": 0,
+      "level": 7
+    },
+    {
+      "id": "last-thread",
+      "type": "room",
+      "name": "The last thread",
+      "notes": "Exit arch beyond Wax shrine where the red threads terminate in a heavy iron weigh-scale and wax-sealed ledger stand — foreshadowing Level 7 (The Processional: The Wax Bailiff).",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        }
+      ],
+      "x": 156,
+      "y": -124,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 7
+    },
+    {
+      "id": "gate-to-yard",
+      "type": "stairs",
+      "name": "The shuttle stair",
+      "notes": "Short worn stair climbing north-east into Spinners’ yard.",
+      "refs": [],
+      "a": {
+        "room": "shuttle-gate",
+        "x": 0.3571,
+        "y": -0.3571
+      },
+      "b": {
+        "room": "spinners-yard",
+        "x": -0.1842,
+        "y": 0.3621
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "yard-to-crossing",
+      "type": "bridge",
+      "name": "The southwest walk",
+      "notes": "Direct stone ramp rising straight onto the central crossroads.",
+      "refs": [],
+      "a": {
+        "room": "spinners-yard",
+        "x": 0.3947,
+        "y": -0.3276
+      },
+      "b": {
+        "room": "the-crossing",
+        "x": -0.3514,
+        "y": 0.3514
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "yard-to-spool",
+      "type": "bridge",
+      "name": "The lower spool span",
+      "notes": "Long sweeping stone viaduct curving east toward the southern tension spool.",
+      "refs": [],
+      "a": {
+        "room": "spinners-yard",
+        "x": 0.4211,
+        "y": 0.3276
+      },
+      "b": {
+        "room": "south-spool",
+        "x": -0.4444,
+        "y": 0
+      },
+      "width": 8,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "spool-to-crossing",
+      "type": "bridge",
+      "name": "The red-thread bridge",
+      "notes": "Level open-air sky-bridge carrying a taut glowing red wick straight into the crossing.",
+      "refs": [],
+      "a": {
+        "room": "south-spool",
+        "x": 0,
+        "y": -0.4722222222222222
+      },
+      "b": {
+        "room": "the-crossing",
+        "x": 0.3783783783783784,
+        "y": 0.32432432432432434
+      },
+      "width": 10,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "spool-to-vault",
+      "type": "corridor",
+      "name": "Behind the spool screen",
+      "notes": "Hidden behind a wax-clogged loom screen on the east flat of South spool.",
+      "refs": [],
+      "a": {
+        "room": "south-spool",
+        "x": 0.3889,
+        "y": 0
+      },
+      "b": {
+        "room": "shuttle-vault",
+        "x": -0.4167,
+        "y": 0
+      },
+      "width": 4,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "yard-to-tower",
+      "type": "stairs",
+      "name": "The west arcade stair",
+      "notes": "Long outer sky-arcade climbing north to the Gate tower arch.",
+      "refs": [],
+      "a": {
+        "room": "spinners-yard",
+        "x": -0.0789,
+        "y": -0.3966
+      },
+      "b": {
+        "room": "gate-tower",
+        "x": 0,
+        "y": 0.4667
+      },
+      "width": 7,
+      "way": "side",
+      "level": 4,
+      "end": 7
+    },
+    {
+      "id": "crossing-to-tower",
+      "type": "stairs",
+      "name": "The gate tower stair",
+      "notes": "Matches the grand upper-left staircase climbing into the tall Gothic gate arch in 06_the_spindle.jpg.",
+      "refs": [],
+      "a": {
+        "room": "the-crossing",
+        "x": -0.4054,
+        "y": -0.3243
+      },
+      "b": {
+        "room": "gate-tower",
+        "x": 0.4,
+        "y": 0.2667
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 7
+    },
+    {
+      "id": "crossing-to-shrine",
+      "type": "stairs",
+      "name": "The shrine stair",
+      "notes": "Matches the grand upper-right staircase climbing into the open candle shrine in 06_the_spindle.jpg.",
+      "refs": [],
+      "a": {
+        "room": "the-crossing",
+        "x": 0.4054,
+        "y": -0.3243
+      },
+      "b": {
+        "room": "wax-shrine",
+        "x": -0.375,
+        "y": 0.3125
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 7
+    },
+    {
+      "id": "tower-to-reel",
+      "type": "bridge",
+      "name": "The north-west span",
+      "notes": "High arch walk descending gently across the clouds to the northern drum.",
+      "refs": [],
+      "a": {
+        "room": "gate-tower",
+        "x": 0.4,
+        "y": -0.3333
+      },
+      "b": {
+        "room": "north-reel",
+        "x": -0.3846,
+        "y": 0.2308
+      },
+      "width": 7,
+      "way": "side",
+      "level": 7,
+      "end": 7
+    },
+    {
+      "id": "reel-to-shrine",
+      "type": "bridge",
+      "name": "The north-east span",
+      "notes": "Completes the high sky-ring across to Wax shrine.",
+      "refs": [],
+      "a": {
+        "room": "north-reel",
+        "x": 0.3846,
+        "y": 0.2308
+      },
+      "b": {
+        "room": "wax-shrine",
+        "x": -0.375,
+        "y": -0.3125
+      },
+      "width": 7,
+      "way": "side",
+      "level": 7,
+      "end": 7
+    },
+    {
+      "id": "crossing-to-north",
+      "type": "stairs",
+      "name": "The north thread walk",
+      "notes": "Direct north arm running parallel to the glowing red wick up to the northern drum.",
+      "refs": [],
+      "a": {
+        "room": "the-crossing",
+        "x": 0,
+        "y": -0.4595
+      },
+      "b": {
+        "room": "north-reel",
+        "x": 0,
+        "y": 0.4615
+      },
+      "width": 8,
+      "way": "side",
+      "level": 4,
+      "end": 7
+    },
+    {
+      "id": "shrine-to-exit",
+      "type": "corridor",
+      "name": "The weigh-gate arch",
+      "notes": "Vaulted stone gallery running north-east out of Wax shrine toward The Processional.",
+      "refs": [],
+      "a": {
+        "room": "wax-shrine",
+        "x": 0.3125,
+        "y": -0.3125
+      },
+      "b": {
+        "room": "last-thread",
+        "x": -0.3571,
+        "y": 0.3571
+      },
+      "width": 9,
+      "way": "main",
+      "level": 7,
+      "end": 7
+    },
+    {
+      "id": "spool-loom-wall",
+      "type": "wall",
+      "name": "Waxed loom screen",
+      "notes": "Wax-clogged timber loom screen lining the east flat of South spool.",
+      "refs": [],
+      "a": {
+        "room": "south-spool",
+        "x": 0.4583,
+        "y": -0.1806
+      },
+      "b": {
+        "room": "south-spool",
+        "x": 0.4583,
+        "y": 0.1806
+      },
+      "width": 0.8,
+      "height": 5.5
+    },
+    {
+      "id": "spool-secret-door",
+      "type": "door",
+      "name": "Hidden loom panel",
+      "notes": "Cut the slack wax threads to open Shuttle vault.",
+      "refs": [],
+      "x": 60.5,
+      "y": 108,
+      "parent": "south-spool",
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "hidden": true
+    },
+    {
+      "id": "gate-tensioner",
+      "type": "zone",
+      "name": "Entry wick tensioner",
+      "notes": "Cast-iron floor anchor feeding taut red wick north-east.",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        }
+      ],
+      "x": -140,
+      "y": 126,
+      "parent": "shuttle-gate",
+      "angle": 0,
+      "w": 2.6,
+      "h": 2.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 2.2
+    },
+    {
+      "id": "yard-spool-w",
+      "type": "zone",
+      "name": "Stacked wax spools",
+      "notes": "Timber bobbin racks along the west edge outside the 38 m fighting disc.",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        }
+      ],
+      "x": -121,
+      "y": 67,
+      "parent": "spinners-yard",
+      "angle": 0,
+      "w": 2.6,
+      "h": 16,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3
+    },
+    {
+      "id": "vault-bobbin",
+      "type": "zone",
+      "name": "Gilded shuttle reel",
+      "notes": "Antique gilded copper shuttle reel inside Shuttle vault.",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        }
+      ],
+      "x": 102,
+      "y": 108,
+      "parent": "shuttle-vault",
+      "angle": 0,
+      "w": 2.2,
+      "h": 2.2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 2.4
+    },
+    {
+      "id": "wick-line-ns",
+      "type": "zone",
+      "name": "North-south burning wick",
+      "notes": "GLOWING RED BURNING WICK (62 m long, clear floor on both sides!). Lure Tide swarms across this red line and step off before it ignites.",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_spindle_climax.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "parent": "the-crossing",
+      "angle": 0,
+      "w": 2.2,
+      "h": 62,
+      "solid": false,
+      "kind": "hazard",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "wick-line-ew",
+      "type": "zone",
+      "name": "East-west burning wick",
+      "notes": "SECOND CROSSING RED WICK (62 m long perpendicular thread). Creates four clean fighting quadrants around the central compass medallion.",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_spindle_climax.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "parent": "the-crossing",
+      "angle": 90,
+      "w": 2.2,
+      "h": 62,
+      "solid": false,
+      "kind": "hazard",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "drum-nw",
+      "type": "zone",
+      "name": "North-west bronze drum",
+      "notes": "Giant cast-bronze spool drum wound with glowing red wick on the north-west rail (outside the 44 m clear disc).",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_spindle_climax.jpg"
+        }
+      ],
+      "x": -25,
+      "y": -25,
+      "parent": "the-crossing",
+      "angle": -45,
+      "w": 3.6,
+      "h": 6.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.2
+    },
+    {
+      "id": "drum-ne",
+      "type": "zone",
+      "name": "North-east bronze drum",
+      "notes": "Giant cast-bronze spool drum on the north-east rail.",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_spindle_climax.jpg"
+        }
+      ],
+      "x": 25,
+      "y": -25,
+      "parent": "the-crossing",
+      "angle": 45,
+      "w": 3.6,
+      "h": 6.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.2
+    },
+    {
+      "id": "drum-sw",
+      "type": "zone",
+      "name": "South-west bronze drum",
+      "notes": "Giant cast-bronze spool drum on the south-west rail.",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_spindle_climax.jpg"
+        }
+      ],
+      "x": -25,
+      "y": 25,
+      "parent": "the-crossing",
+      "angle": 45,
+      "w": 3.6,
+      "h": 6.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.2
+    },
+    {
+      "id": "drum-se",
+      "type": "zone",
+      "name": "South-east bronze drum",
+      "notes": "Giant cast-bronze spool drum on the south-east rail.",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_spindle_climax.jpg"
+        }
+      ],
+      "x": 25,
+      "y": 25,
+      "parent": "the-crossing",
+      "angle": -45,
+      "w": 3.6,
+      "h": 6.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.2
+    },
+    {
+      "id": "crossing-south-rail",
+      "type": "zone",
+      "name": "Low south balustrade",
+      "notes": "Low wax-draped south stone balustrade kept <= 0.65 m for open camera sightlines.",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_spindle_climax.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 35.8,
+      "parent": "the-crossing",
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.65
+    },
+    {
+      "id": "bailiff-scale-preview",
+      "type": "zone",
+      "name": "Debt weigh-scale",
+      "notes": "Heavy bronze balance-scale and wax ledger table foreshadowing Level 7 (The Processional: The Wax Bailiff).",
+      "refs": [
+        {
+          "file": "04_the_spindle_props_turnaround.jpg"
+        }
+      ],
+      "x": 148,
+      "y": -132,
+      "parent": "last-thread",
+      "angle": 0,
+      "w": 2.6,
+      "h": 2.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 2.8
+    },
+    {
+      "id": "spindle-tide",
+      "type": "trigger",
+      "name": "Wake The Tide",
+      "notes": "Triggers The Tide holdout across the crossing (canon lamps.tide guards + surging Candle Pilgrim swarms).",
+      "refs": [],
+      "x": -12,
+      "y": 12,
+      "parent": "the-crossing",
+      "angle": 45,
+      "w": 24,
+      "h": 10
+    },
+    {
+      "id": "start",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving from The Vigil.",
+      "refs": [],
+      "x": -136,
+      "y": 138,
+      "parent": "shuttle-gate"
+    },
+    {
+      "id": "yard-knight",
+      "type": "enemy",
+      "name": "Spinner Wax Knight",
+      "notes": "Canon lamps.tide approach anchor.",
+      "refs": [],
+      "x": -76,
+      "y": 56,
+      "parent": "spinners-yard",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "yard-votaries",
+      "type": "enemy",
+      "name": "Spinner votaries",
+      "notes": "Support the Wax Knight under Falling Candles.",
+      "refs": [],
+      "x": -96,
+      "y": 60,
+      "parent": "spinners-yard",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "yard-runners",
+      "type": "enemy",
+      "name": "Yard runners",
+      "notes": "Lay intersecting trails across the yard.",
+      "refs": [],
+      "x": -82,
+      "y": 78,
+      "parent": "spinners-yard",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "spool-porter",
+      "type": "enemy",
+      "name": "Spool Tallow Porter",
+      "notes": "Guards the southern tension drum.",
+      "refs": [],
+      "x": 44,
+      "y": 100,
+      "parent": "south-spool",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "spool-thief",
+      "type": "enemy",
+      "name": "Spool thief",
+      "notes": "Flanks beside the secret loom wall.",
+      "refs": [],
+      "x": 38,
+      "y": 114,
+      "parent": "south-spool",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "tide-w1-pilgrims",
+      "type": "enemy",
+      "name": "First Tide (Pilgrims)",
+      "notes": "WAVE 1 (represents ~20 Candle Pilgrims). Pour down from the north-west; kite them across the glowing red lines.",
+      "refs": [],
+      "x": -14,
+      "y": -14,
+      "parent": "the-crossing",
+      "trigger": "spindle-tide",
+      "wave": 1,
+      "enemy": "pilgrim",
+      "count": 12,
+      "radius": 7
+    },
+    {
+      "id": "tide-w1-runner",
+      "type": "enemy",
+      "name": "Tide Wick Runner",
+      "notes": "WAVE 1 (canon tideGuard). Ignites stray crossing lines.",
+      "refs": [],
+      "x": 14,
+      "y": -14,
+      "parent": "the-crossing",
+      "trigger": "spindle-tide",
+      "wave": 1,
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "tide-w2-pilgrims",
+      "type": "enemy",
+      "name": "Second Tide (Pilgrims)",
+      "notes": "WAVE 2 (represents ~20 Candle Pilgrims). Flood across the south-east arm.",
+      "refs": [],
+      "x": 16,
+      "y": 12,
+      "parent": "the-crossing",
+      "trigger": "spindle-tide",
+      "wave": 2,
+      "enemy": "pilgrim",
+      "count": 12,
+      "radius": 7
+    },
+    {
+      "id": "tide-w2-guards",
+      "type": "enemy",
+      "name": "Porter & Lamp Thief",
+      "notes": "WAVE 2 (canon tideGuard). Slows the centre while the Tide closes in.",
+      "refs": [],
+      "x": 0,
+      "y": -20,
+      "parent": "the-crossing",
+      "trigger": "spindle-tide",
+      "wave": 2,
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "tide-w2-thief",
+      "type": "enemy",
+      "name": "Tide Lamp Thief",
+      "notes": "WAVE 2 (canon tideGuard). Empowers the Tide wave.",
+      "refs": [],
+      "x": -18,
+      "y": 0,
+      "parent": "the-crossing",
+      "trigger": "spindle-tide",
+      "wave": 2,
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "tide-w3-pilgrims",
+      "type": "enemy",
+      "name": "Final Tide (Pilgrims)",
+      "notes": "WAVE 3 (represents ~20 Candle Pilgrims). Final surge until the Tide recedes.",
+      "refs": [],
+      "x": 0,
+      "y": 18,
+      "parent": "the-crossing",
+      "trigger": "spindle-tide",
+      "wave": 3,
+      "enemy": "pilgrim",
+      "count": 12,
+      "radius": 7
+    },
+    {
+      "id": "tide-w3-knight",
+      "type": "enemy",
+      "name": "Tide Wax Knight",
+      "notes": "WAVE 3 (canon tideGuard). Heavy anchor to burn on the red line.",
+      "refs": [],
+      "x": 18,
+      "y": 0,
+      "parent": "the-crossing",
+      "trigger": "spindle-tide",
+      "wave": 3,
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "chest-vault",
+      "type": "treasure",
+      "name": "Shuttle coffer",
+      "notes": "Beside the gilded shuttle reel in Shuttle vault.",
+      "refs": [],
+      "x": 92,
+      "y": 104,
+      "parent": "shuttle-vault"
+    },
+    {
+      "id": "chest-shrine",
+      "type": "treasure",
+      "name": "Shrine offering",
+      "notes": "Beside the candle altar in Wax shrine.",
+      "refs": [],
+      "x": 98,
+      "y": -68,
+      "parent": "wax-shrine"
+    },
+    {
+      "id": "chest-reel",
+      "type": "treasure",
+      "name": "North drum chest",
+      "notes": "Reward for looping round the high northern sky-ring.",
+      "refs": [],
+      "x": -2,
+      "y": -137,
+      "parent": "north-reel"
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "name": "Exit to The Processional",
+      "notes": "Opens Level 7, The Processional: The Wax Bailiff (Second Duel).",
+      "refs": [],
+      "x": 162,
+      "y": -130,
+      "parent": "last-thread"
+    },
+    {
+      "id": "note-red-lines",
+      "type": "note",
+      "name": "2 burning red wicks",
+      "notes": "The Tide job (lamps.tide, no boss, Falling Candles): two perpendicular 62 m glowing red wick-lines cross the 44 m+ open floor. Lure Pilgrim swarms + canon tideGuards onto the red lines and step off before ignition.",
+      "refs": [],
+      "x": 16,
+      "y": -36,
+      "parent": "the-crossing"
+    },
+    {
+      "id": "note-gate-view",
+      "type": "note",
+      "name": "Overlook crossing",
+      "notes": "From Gate tower (+7 m), look down diagonally across all four bronze spool drums and the glowing red crossroads before descending.",
+      "refs": [],
+      "x": -102,
+      "y": -70,
+      "parent": "gate-tower"
+    }
+  ],
+  "site": "lamps.tide"
+}

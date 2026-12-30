@@ -28,6 +28,7 @@ const builders = {
   winter: ['winter', () => import('./winter.js'), 'glass-winter'],
   garden: ['garden', () => import('./garden.js')],
   unsetting: ['unsetting', () => import('./unsetting.js')],
+  hall: ['lamps', () => import('./lamp_halls.js')],
 };
 const settings = new Map();
 export function loadSetting(style) {
@@ -196,7 +197,8 @@ class Ground {
         o.x = this.lock.x + (dx / d) * m;
         o.z = this.lock.z + (dz / d) * m;
       }
-    } else clampToLand(L, o, pad);
+    } else if (L.keep) L.keep(o, pad); // the floor of a drawn plan
+    else clampToLand(L, o, pad);
     const x = o.x, z = o.z, near = solids && this.rocksBy(x, z, pad);
     if (near)
       for (let i = 0; i < near.length; i++) {
@@ -239,12 +241,12 @@ class Ground {
     return this.rocks.get(Math.floor(x / 6) * 1000 + Math.floor(z / 6));
   }
   platformAt(x, z) {
-    return floorAt(this.lay.P, x, z);
+    return this.lay.room ? this.lay.room(x, z) : floorAt(this.lay.P, x, z);
   }
 
   /* ---------- sky ---------- */
   sky() {
-    this.fog = new T.Fog(this.pal.fog, this.pal.mist ?? 48, this.pal.bright ? 215.9 : this.pal.style ? (this.pal.violet ? 215.75 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
+    this.fog = new T.Fog(this.pal.fog, this.pal.mist ?? 48, this.pal.bright ? 215.9 : this.pal.style ? (this.pal.violet ? 215.75 : this.pal.clear ? 215.6 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
     if (this.pal.bright) this.fog.color.multiplyScalar(GAIN);
     this.g.add((this.dome = skyDome(this.pal, this.time, this.rich)));
   }
@@ -257,7 +259,7 @@ class Ground {
       B.z1 = Math.max(B.z1, p.z);
     }
     this.g.add(cloudSea(this.pal, this.time, this.lay.P, this.rich));
-    if (this.pal.style && !this.pal.bright) return void this.g.add(...storm(this.pal, this.time, this.R, this.lay.P, this.rich));
+    if (this.pal.style && !this.pal.bright) return void this.g.add(...storm(this.pal, this.time, this.R, this.lay.P, this.rich, this.lay.view?.outerClouds));
     this.g.add(cumulus(this.pal, this.time, this.R, B, this.lay.P, this.rich));
   }
 

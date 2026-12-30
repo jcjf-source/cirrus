@@ -1,0 +1,691 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-causeway",
+  "site": "ivory.arrival",
+  "name": "The Causeway",
+  "notes": "Realm: The Ivory Throne, level 1, Landing (ivory.arrival). No boss. Twist: Procession. Designed by: Antigravity.\nGothic alpine hall: Start before the great bronze-repaired doors and march north along the 6 m torn red carpet past the BACKS of kneeling ivory knights toward an empty throne of ivory spikes under an 18 m stone canopy — then turn to see all their lowered visors facing the doors behind you! (4 bridges, 3 corridors, 3 stairs).\nJob: Clear the landing party before the empty throne.",
+  "items": [
+    {
+      "id": "bronze-door-entry",
+      "type": "room",
+      "name": "Great door landing",
+      "notes": "Cold mist-washed Gothic landing just inside the towering bronze-repaired great doors. A torn 6 m crimson carpet leads straight north past the backs of kneeling ivory knights.",
+      "refs": [
+        {
+          "file": "02_the_causeway_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 198,
+      "angle": 0,
+      "w": 46,
+      "h": 36,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "outer-nave",
+      "type": "room",
+      "name": "Outer kneeling nave",
+      "notes": "Open-arched mountain bridge hall lined with rows of motionless kneeling knights facing south; one knight’s shield bears a distinctive nick. Holds the canon Parade pack: 2 Ivory Pavisers, 1 Crown Lancer, 1 Oath Surgeon.",
+      "refs": [
+        {
+          "file": "03_the_causeway_arena.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 114,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "west-cloister",
+      "type": "room",
+      "name": "West alpine arcade",
+      "notes": "Elevated shaded Gothic cloister overlooking misty grey crags. Guarded by 2 Mirror Squires and 1 Crown Lancer; hides Nicked-shield niche west.",
+      "refs": [
+        {
+          "file": "02_the_causeway_mood.jpg"
+        }
+      ],
+      "x": -102,
+      "y": 24,
+      "angle": 0,
+      "w": 54,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3636
+        },
+        {
+          "x": 0.1481,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1818
+        }
+      ]
+    },
+    {
+      "id": "nicked-shield-niche",
+      "type": "room",
+      "name": "Shield-bearer’s niche",
+      "notes": "Secret. Recessed armoury alcove tucked behind an empty kneeling plinth west of West alpine arcade.",
+      "refs": [
+        {
+          "file": "04_the_causeway_vacant_canopy.png"
+        }
+      ],
+      "x": -168,
+      "y": 24,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "east-cloister",
+      "type": "room",
+      "name": "East alpine arcade",
+      "notes": "Mirror eastern mountain-mist colonnade hung with burning iron fire-bowls. Guarded by 2 Ivory Pavisers and 1 Oath Surgeon.",
+      "refs": [
+        {
+          "file": "03_the_causeway_arena.jpg"
+        }
+      ],
+      "x": 102,
+      "y": 24,
+      "angle": 0,
+      "w": 54,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1818
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.1481,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.3636
+        }
+      ]
+    },
+    {
+      "id": "carpet-span",
+      "type": "room",
+      "name": "Red-carpet bridgehead",
+      "notes": "Central stone pier carrying the 6 m crimson carpet between open misty mountain arches.",
+      "refs": [
+        {
+          "file": "02_the_causeway_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 18,
+      "angle": 0,
+      "w": 48,
+      "h": 38,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "vacant-dais",
+      "type": "room",
+      "name": "Vacant throne dais",
+      "notes": "Climax landing court from 01_the_causeway.jpg: black-and-pearl chequered marble floor leading up to the 20 x 18 x 10 m Vacant Canopy & spiked empty ivory throne (dark gap behind the ivory points). Wave Trigger wakes the 7-foe landing party; looking back south shows the diagonal bronze repair on the distant great doors.",
+      "refs": [
+        {
+          "file": "01_the_causeway.jpg"
+        },
+        {
+          "file": "04_the_causeway_vacant_canopy.png"
+        }
+      ],
+      "x": 0,
+      "y": -104,
+      "angle": 0,
+      "w": 68,
+      "h": 64,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 36,
+      "level": 4
+    },
+    {
+      "id": "turn-gallery",
+      "type": "room",
+      "name": "Behind-throne turn",
+      "notes": "Quiet misty overlook behind the empty throne splitting back west into The Parade and east into The Sword Rack.",
+      "refs": [
+        {
+          "file": "01_the_causeway.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -198,
+      "angle": 0,
+      "w": 46,
+      "h": 32,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-door-nave",
+      "type": "bridge",
+      "name": "Processional bridge",
+      "notes": "Long Gothic stone bridge carrying the 6 m red carpet over alpine mist.",
+      "refs": [],
+      "a": {
+        "room": "bronze-door-entry",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "outer-nave",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-nave-span",
+      "type": "bridge",
+      "name": "Carpet arch span",
+      "notes": "Direct red-carpet bridge flanked by silent kneeling knights.",
+      "refs": [],
+      "a": {
+        "room": "outer-nave",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "carpet-span",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-nave-west",
+      "type": "stairs",
+      "name": "West arcade stair",
+      "notes": "Cold marble stairs rising NW into West alpine arcade.",
+      "refs": [],
+      "a": {
+        "room": "outer-nave",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "west-cloister",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-nave-east",
+      "type": "stairs",
+      "name": "East arcade stair",
+      "notes": "Mirror Gothic stairs rising NE into East alpine arcade.",
+      "refs": [],
+      "a": {
+        "room": "outer-nave",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "east-cloister",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-west-niche",
+      "type": "corridor",
+      "name": "Empty-plinth slot",
+      "notes": "Hidden doorway behind a recessed kneeling-knight plinth.",
+      "refs": [],
+      "a": {
+        "room": "west-cloister",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "nicked-shield-niche",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-west-dais",
+      "type": "bridge",
+      "name": "West dais span",
+      "notes": "High stone bridge stepping onto the west side of Vacant throne dais.",
+      "refs": [],
+      "a": {
+        "room": "west-cloister",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "vacant-dais",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-east-dais",
+      "type": "bridge",
+      "name": "East dais span",
+      "notes": "Mirror east bridge onto the throne dais.",
+      "refs": [],
+      "a": {
+        "room": "east-cloister",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "vacant-dais",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-span-dais",
+      "type": "stairs",
+      "name": "Six throne steps",
+      "notes": "Ceremonial marble steps carrying the red carpet straight to the empty throne.",
+      "refs": [],
+      "a": {
+        "room": "carpet-span",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "vacant-dais",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 13,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-dais-turn",
+      "type": "corridor",
+      "name": "Dark-gap passage",
+      "notes": "Passage slipping past the canopy flanks to Turn gallery.",
+      "refs": [],
+      "a": {
+        "room": "vacant-dais",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "turn-gallery",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "st-i1",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Great bronze-repaired doors stand at your back; the red carpet leads north.",
+      "refs": [],
+      "x": 0,
+      "y": 204,
+      "parent": "bronze-door-entry"
+    },
+    {
+      "id": "ex-i1",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Turns back west into The Parade and east into The Sword Rack.",
+      "refs": [],
+      "x": 0,
+      "y": -204,
+      "parent": "turn-gallery"
+    },
+    {
+      "id": "d-nick-niche",
+      "type": "door",
+      "name": "Plinth backing slab",
+      "notes": "Concealed marble slab behind a kneeling plinth.",
+      "refs": [],
+      "x": -128.5,
+      "y": 24,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "west-cloister",
+      "hidden": true
+    },
+    {
+      "id": "tr-nick-niche",
+      "type": "treasure",
+      "name": "Oath-keeper’s chest",
+      "notes": "Polished ivory vambraces and relic coffer.",
+      "refs": [],
+      "x": -172,
+      "y": 24,
+      "parent": "nicked-shield-niche"
+    },
+    {
+      "id": "e-on-pav",
+      "type": "enemy",
+      "name": "Nave Pavisers",
+      "notes": "Lock shields together to block frontal blows.",
+      "refs": [],
+      "x": -10,
+      "y": 108,
+      "parent": "outer-nave",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-on-lan",
+      "type": "enemy",
+      "name": "Nave Crown Lancer",
+      "notes": "Rests its lance on a Paviser’s shoulder.",
+      "refs": [],
+      "x": 10,
+      "y": 106,
+      "parent": "outer-nave",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-on-sur",
+      "type": "enemy",
+      "name": "Nave Oath Surgeon",
+      "notes": "Kneels to rivet wounded allies shut.",
+      "refs": [],
+      "x": 0,
+      "y": 122,
+      "parent": "outer-nave",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wc-sq",
+      "type": "enemy",
+      "name": "West Mirror Squires",
+      "notes": "",
+      "refs": [],
+      "x": -108,
+      "y": 18,
+      "parent": "west-cloister",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-wc-lan",
+      "type": "enemy",
+      "name": "West Lancer",
+      "notes": "",
+      "refs": [],
+      "x": -94,
+      "y": 30,
+      "parent": "west-cloister",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ec-pav",
+      "type": "enemy",
+      "name": "East Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": 96,
+      "y": 18,
+      "parent": "east-cloister",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ec-sur",
+      "type": "enemy",
+      "name": "East Surgeon",
+      "notes": "",
+      "refs": [],
+      "x": 108,
+      "y": 30,
+      "parent": "east-cloister",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-i1-land",
+      "type": "trigger",
+      "name": "Causeway Landing Party",
+      "notes": "Clear the 7-foe honour escort before the empty ivory throne.",
+      "refs": [],
+      "x": 0,
+      "y": -104,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "parent": "vacant-dais"
+    },
+    {
+      "id": "e-vd-pav",
+      "type": "enemy",
+      "name": "Dais Pavisers",
+      "notes": "Shield wall.",
+      "refs": [],
+      "x": -14,
+      "y": -112,
+      "parent": "vacant-dais",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i1-land",
+      "wave": 1
+    },
+    {
+      "id": "e-vd-lan",
+      "type": "enemy",
+      "name": "Dais Lancers",
+      "notes": "Reach strikers.",
+      "refs": [],
+      "x": 14,
+      "y": -112,
+      "parent": "vacant-dais",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i1-land",
+      "wave": 1
+    },
+    {
+      "id": "e-vd-sq",
+      "type": "enemy",
+      "name": "Dais Mirror Squires",
+      "notes": "Counterattackers.",
+      "refs": [],
+      "x": -10,
+      "y": -92,
+      "parent": "vacant-dais",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i1-land",
+      "wave": 1
+    },
+    {
+      "id": "e-vd-sur",
+      "type": "enemy",
+      "name": "Dais Oath Surgeon",
+      "notes": "Rivets armour shut.",
+      "refs": [],
+      "x": 12,
+      "y": -92,
+      "parent": "vacant-dais",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-i1-land",
+      "wave": 1
+    },
+    {
+      "id": "z-canopy-w",
+      "type": "zone",
+      "name": "Canopy west pier",
+      "notes": "West pier of the 20 x 18 x 10 m Vacant Canopy & spiked throne from 04_the_causeway_vacant_canopy.png (leaving the pass-through open to Turn gallery).",
+      "refs": [
+        {
+          "file": "01_the_causeway.jpg"
+        },
+        {
+          "file": "04_the_causeway_vacant_canopy.png"
+        }
+      ],
+      "x": -12,
+      "y": -131,
+      "angle": 0,
+      "w": 6,
+      "h": 8,
+      "parent": "vacant-dais",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 18
+    },
+    {
+      "id": "z-canopy-e",
+      "type": "zone",
+      "name": "Canopy east pier",
+      "notes": "East pier of the 18 m stone canopy framing the empty ivory throne.",
+      "refs": [
+        {
+          "file": "01_the_causeway.jpg"
+        },
+        {
+          "file": "04_the_causeway_vacant_canopy.png"
+        }
+      ],
+      "x": 12,
+      "y": -131,
+      "angle": 0,
+      "w": 6,
+      "h": 8,
+      "parent": "vacant-dais",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 18
+    },
+    {
+      "id": "z-cause-carpet",
+      "type": "zone",
+      "name": "6 m crimson carpet",
+      "notes": "Torn 6 m red ceremonial carpet running across black-and-pearl chequered marble.",
+      "refs": [
+        {
+          "file": "01_the_causeway.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -104,
+      "angle": 0,
+      "w": 6,
+      "h": 44,
+      "parent": "vacant-dais",
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    }
+  ]
+}

@@ -1,0 +1,634 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "hot-metal",
+  "site": "foundry.east",
+  "name": "Hot Metal",
+  "notes": "Realm: The Foundry of Wings, level 5, Procession (foundry.east). No boss. Twist: Thick Gilding. Designed by: Antigravity.\nIndustrial Gothic forge: Lower eastern wet line running beside tipping 15 m ladles pouring streams of molten gold-orange metal into parallel troughs (running ALONGSIDE the procession lane, never across it!) while lava spills off the front edge into stormy clouds (4 bridges, 3 corridors, 2 stairs).\nJob: Intercept the procession beside the molten pours; let none escape.",
+  "items": [
+    {
+      "id": "crucible-wharf",
+      "type": "room",
+      "name": "Crucible wharf",
+      "notes": "Lower wet-line apron glowing molten orange from beneath, with the dry-line hammer deck visible high overhead.",
+      "refs": [
+        {
+          "file": "02_hot_metal_mood.jpg"
+        }
+      ],
+      "x": -202,
+      "y": -48,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "slag-runway",
+      "type": "room",
+      "name": "Slag runway",
+      "notes": "Broad iron road bordered along its flanks by bright pouring channels. Holds the canon Hot Metal pack: 1 Molten Seraph, 1 Furnace Golem, 1 Rivet Saint, 1 Wingless Smith!",
+      "refs": [
+        {
+          "file": "03_hot_metal_arena.jpg"
+        }
+      ],
+      "x": -106,
+      "y": -42,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "trough-ledge",
+      "type": "room",
+      "name": "Upper ladle walk",
+      "notes": "Elevated copper-railed catwalk passing beside the 15 m tipping ladle trunnions.",
+      "refs": [
+        {
+          "file": "02_hot_metal_mood.jpg"
+        },
+        {
+          "file": "04_hot_metal_props_turnaround.jpg"
+        }
+      ],
+      "x": -14,
+      "y": -124,
+      "angle": 0,
+      "w": 56,
+      "h": 40,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.05
+        },
+        {
+          "x": 0.2857,
+          "y": 0.5
+        },
+        {
+          "x": -0.4286,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1
+        }
+      ]
+    },
+    {
+      "id": "pour-terrace",
+      "type": "room",
+      "name": "Tipping-ladle bay",
+      "notes": "Heat-shimmering terrace where lava cascades off the southern lip into stormy cloud below. Guarded by 2 Molten Seraphs and 2 Wingless Smiths; hides Crucible vault south.",
+      "refs": [
+        {
+          "file": "03_hot_metal_arena.jpg"
+        }
+      ],
+      "x": -14,
+      "y": 56,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3333,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "crucible-vault",
+      "type": "room",
+      "name": "Crucible vault",
+      "notes": "Secret. Brick-lined alloy-ingot vault recessed behind a cooled black slag trough south of Tipping-ladle bay.",
+      "refs": [
+        {
+          "file": "04_hot_metal_props_turnaround.jpg"
+        }
+      ],
+      "x": -14,
+      "y": 122,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "pouring-avenue",
+      "type": "room",
+      "name": "Molten pour court",
+      "notes": "Climax procession court from 05_hot_metal.jpg: twin 14 x 15 x 12 m hanging ladles pour bright golden streams into parallel black troughs running cleanly ALONGSIDE the wide procession road (never across it!) before spilling off the edge into cloud. Procession Wave Trigger launches 2 waves.",
+      "refs": [
+        {
+          "file": "01_hot_metal.jpg"
+        },
+        {
+          "file": "04_hot_metal_props_turnaround.jpg"
+        }
+      ],
+      "x": 114,
+      "y": -22,
+      "angle": 0,
+      "w": 74,
+      "h": 62,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 36,
+      "level": 0
+    },
+    {
+      "id": "quench-gate-exit",
+      "type": "room",
+      "name": "Steam-sluice exit",
+      "notes": "Cloud-fringed iron deck where glowing orange channels give way to rising white quench steam of High Water.",
+      "refs": [
+        {
+          "file": "01_hot_metal.jpg"
+        }
+      ],
+      "x": 216,
+      "y": 48,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-cw-sr",
+      "type": "corridor",
+      "name": "Crucible track",
+      "notes": "Flush-railed iron approach lit orange from parallel troughs.",
+      "refs": [],
+      "a": {
+        "room": "crucible-wharf",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "slag-runway",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-sr-tl",
+      "type": "stairs",
+      "name": "Ladle-trunnion stair",
+      "notes": "Steep iron stairs climbing up beside the giant ladle chains.",
+      "refs": [],
+      "a": {
+        "room": "slag-runway",
+        "x": 0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "trough-ledge",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-sr-pt",
+      "type": "bridge",
+      "name": "Lava-chasm bridge",
+      "notes": "Heat-shielded iron bridge crossing a bright pouring channel.",
+      "refs": [],
+      "a": {
+        "room": "slag-runway",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "pour-terrace",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-pt-vault",
+      "type": "corridor",
+      "name": "Cooled-trough slot",
+      "notes": "Hidden iron hatch behind a hardened slag trough.",
+      "refs": [],
+      "a": {
+        "room": "pour-terrace",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "crucible-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-sr-pa",
+      "type": "bridge",
+      "name": "Parallel pour span",
+      "notes": "Direct iron bridge flanked on both sides by molten channels.",
+      "refs": [],
+      "a": {
+        "room": "slag-runway",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "pouring-avenue",
+        "x": -0.45,
+        "y": -0.05
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-tl-pa",
+      "type": "stairs",
+      "name": "Ladle-deck descent",
+      "notes": "Bolted iron stairs dropping back down onto Molten pour court.",
+      "refs": [],
+      "a": {
+        "room": "trough-ledge",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "pouring-avenue",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-pt-pa",
+      "type": "bridge",
+      "name": "Cloud-lip bridge",
+      "notes": "Wide iron span skirting the lava waterfall onto Molten pour court.",
+      "refs": [],
+      "a": {
+        "room": "pour-terrace",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "pouring-avenue",
+        "x": -0.35,
+        "y": 0.4
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-pa-exit",
+      "type": "corridor",
+      "name": "Steam-sluice track",
+      "notes": "Iron floor rails running out into the white mist of High Water.",
+      "refs": [],
+      "a": {
+        "room": "pouring-avenue",
+        "x": 0.42,
+        "y": 0.32
+      },
+      "b": {
+        "room": "quench-gate-exit",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-f5",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the lower wet line beside glowing molten troughs.",
+      "refs": [],
+      "x": -210,
+      "y": -48,
+      "parent": "crucible-wharf"
+    },
+    {
+      "id": "ex-f5",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Leading onward into the steaming quench baths of High Water.",
+      "refs": [],
+      "x": 224,
+      "y": 52,
+      "parent": "quench-gate-exit"
+    },
+    {
+      "id": "d-crucible",
+      "type": "door",
+      "name": "Slag-trough hatch",
+      "notes": "Concealed iron bulkhead behind cooled slag.",
+      "refs": [],
+      "x": -14,
+      "y": 77.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "pour-terrace",
+      "hidden": true
+    },
+    {
+      "id": "tr-crucible",
+      "type": "treasure",
+      "name": "Pure-gold alloy coffer",
+      "notes": "Cast golden wing-feathers and relic chest.",
+      "refs": [],
+      "x": -14,
+      "y": 126,
+      "parent": "crucible-vault"
+    },
+    {
+      "id": "e-sr-ser",
+      "type": "enemy",
+      "name": "Runway Seraph",
+      "notes": "Signature Hot Metal pack.",
+      "refs": [],
+      "x": -112,
+      "y": -48,
+      "parent": "slag-runway",
+      "enemy": "moltenseraph",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sr-gol",
+      "type": "enemy",
+      "name": "Runway Golem",
+      "notes": "",
+      "refs": [],
+      "x": -98,
+      "y": -42,
+      "parent": "slag-runway",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-sr-riv",
+      "type": "enemy",
+      "name": "Runway Rivet Saint",
+      "notes": "",
+      "refs": [],
+      "x": -114,
+      "y": -34,
+      "parent": "slag-runway",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sr-smi",
+      "type": "enemy",
+      "name": "Runway Smith",
+      "notes": "",
+      "refs": [],
+      "x": -94,
+      "y": -32,
+      "parent": "slag-runway",
+      "enemy": "winglesssmith",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-pt-ser",
+      "type": "enemy",
+      "name": "Pour Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": -22,
+      "y": 50,
+      "parent": "pour-terrace",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-pt-smi",
+      "type": "enemy",
+      "name": "Pour Smiths",
+      "notes": "",
+      "refs": [],
+      "x": -4,
+      "y": 62,
+      "parent": "pour-terrace",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-f5-proc",
+      "type": "trigger",
+      "name": "Hot Metal Procession",
+      "notes": "Intercept the Thick Gilding procession moving cleanly between parallel molten pours.",
+      "refs": [],
+      "x": 114,
+      "y": -22,
+      "angle": 0,
+      "w": 50,
+      "h": 44,
+      "parent": "pouring-avenue"
+    },
+    {
+      "id": "e-hm-p1-gol",
+      "type": "enemy",
+      "name": "Procession W1 Golem",
+      "notes": "Lead siege brute.",
+      "refs": [],
+      "x": 100,
+      "y": -26,
+      "parent": "pouring-avenue",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-f5-proc",
+      "wave": 1
+    },
+    {
+      "id": "e-hm-p1-ser",
+      "type": "enemy",
+      "name": "Procession W1 Seraphs",
+      "notes": "Diving escorts.",
+      "refs": [],
+      "x": 124,
+      "y": -28,
+      "parent": "pouring-avenue",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f5-proc",
+      "wave": 1
+    },
+    {
+      "id": "e-hm-p1-riv",
+      "type": "enemy",
+      "name": "Procession W1 Rivet Saint",
+      "notes": "Flank pinner.",
+      "refs": [],
+      "x": 114,
+      "y": -10,
+      "parent": "pouring-avenue",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-f5-proc",
+      "wave": 1
+    },
+    {
+      "id": "e-hm-p2-smi",
+      "type": "enemy",
+      "name": "Procession W2 Smiths",
+      "notes": "Forge escort.",
+      "refs": [],
+      "x": 104,
+      "y": -12,
+      "parent": "pouring-avenue",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f5-proc",
+      "wave": 2
+    },
+    {
+      "id": "e-hm-p2-gol",
+      "type": "enemy",
+      "name": "Procession W2 Golem",
+      "notes": "Rear guard brute.",
+      "refs": [],
+      "x": 126,
+      "y": -12,
+      "parent": "pouring-avenue",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-f5-proc",
+      "wave": 2
+    },
+    {
+      "id": "z-ladle-n",
+      "type": "zone",
+      "name": "North tipping ladle & trough",
+      "notes": "14 x 15 x 12 m hanging molten ladle pouring along the north flank — parallel to the procession.",
+      "refs": [
+        {
+          "file": "01_hot_metal.jpg"
+        },
+        {
+          "file": "04_hot_metal_props_turnaround.jpg"
+        }
+      ],
+      "x": 114,
+      "y": -50,
+      "angle": 90,
+      "w": 6,
+      "h": 18,
+      "parent": "pouring-avenue",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 15
+    },
+    {
+      "id": "z-ladle-s",
+      "type": "zone",
+      "name": "South tipping ladle & trough",
+      "notes": "Mirror south ladle pouring into a black trough spilling off into cloud.",
+      "refs": [
+        {
+          "file": "01_hot_metal.jpg"
+        },
+        {
+          "file": "04_hot_metal_props_turnaround.jpg"
+        }
+      ],
+      "x": 114,
+      "y": 6,
+      "angle": 90,
+      "w": 6,
+      "h": 18,
+      "parent": "pouring-avenue",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 15
+    }
+  ]
+}

@@ -1,0 +1,589 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "three-signs",
+  "site": "ivory.clue",
+  "name": "Three Signs",
+  "notes": "Realm: The Ivory Throne, level 11, Riddle (ivory.clue). No boss. Twist: Thick Gilding. Designed by: Antigravity.\nGothic alpine hall: E->W->N circular witness-hall approach converging on the round hall where three kneeling knights on carved plinths (Folded Standard, Lance, Empty Helm) gaze directly at three golden floor seals, with the edge of a service door visible behind the throne (3 bridges, 3 corridors, 2 stairs).\nJob: Clear the wardens and walk the three signs in order 3, 1, 2 clockwise from the far side.",
+  "items": [
+    {
+      "id": "oath-cloister",
+      "type": "room",
+      "name": "Witness cloister",
+      "notes": "Quiet pale corridor leaving Sorrel’s court toward the circular hall of the three kneeling witnesses.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": 184,
+      "y": 118,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "folded-standard-hall",
+      "type": "room",
+      "name": "Standard-carving aisle",
+      "notes": "Chilled hall marked by a relief of a folded banner. Guarded by 2 Ivory Pavisers, 1 Crown Lancer and 1 Oath Surgeon.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": 62,
+      "y": 122,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "lance-gallery",
+      "type": "room",
+      "name": "Lance-carving gallery",
+      "notes": "Elevated western gallery bearing carved lance reliefs along its pillars. Guarded by 2 Mirror Squires and 2 Crown Lancers; hides Witness vestry west.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": -86,
+      "y": 78,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.303,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "witness-vestry",
+      "type": "room",
+      "name": "Empty-helm niche",
+      "notes": "Secret. Quiet stone recess tucked behind a carved empty helm plinth west of Lance-carving gallery.",
+      "refs": [
+        {
+          "file": "04_three_signs_witness_plinth.png"
+        }
+      ],
+      "x": -156,
+      "y": 78,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "helm-balcony",
+      "type": "room",
+      "name": "Helm balcony",
+      "notes": "North-western alpine balcony framing the round hall of witnesses ahead.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        },
+        {
+          "file": "04_three_signs_witness_plinth.png"
+        }
+      ],
+      "x": -62,
+      "y": -62,
+      "angle": 0,
+      "w": 58,
+      "h": 40,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "witness-rotunda",
+      "type": "room",
+      "name": "Hall of Three Witnesses",
+      "notes": "Climax riddle hall from 11_three_signs_ivory.jpg: round hall with the empty throne at the back and 3 kneeling witnesses on carved 6 x 5 x 5 m plinths (Folded Standard, Lance, Empty Helm) gazing straight at 3 golden seals. Clear the 6 wardens, then walk signs 3, 1, 2 clockwise from the far side to reveal the service door behind the throne.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_witness_plinth.png"
+        }
+      ],
+      "x": 72,
+      "y": -32,
+      "angle": 0,
+      "w": 66,
+      "h": 66,
+      "shape": "round",
+      "role": "arena",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "robing-door-landing",
+      "type": "room",
+      "name": "Service door landing",
+      "notes": "Narrow stone landing behind the throne where the concealed robing-room service door opens into Behind the Veil.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        }
+      ],
+      "x": 194,
+      "y": -142,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-oc-fs",
+      "type": "corridor",
+      "name": "Witness corridor",
+      "notes": "Quiet marble aisle running west.",
+      "refs": [],
+      "a": {
+        "room": "oath-cloister",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "folded-standard-hall",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-fs-lg",
+      "type": "stairs",
+      "name": "Lance gallery stairs",
+      "notes": "Broad stone steps rising NW into Lance-carving gallery.",
+      "refs": [],
+      "a": {
+        "room": "folded-standard-hall",
+        "x": -0.45,
+        "y": -0.15
+      },
+      "b": {
+        "room": "lance-gallery",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-lg-vest",
+      "type": "corridor",
+      "name": "Helm-relief slot",
+      "notes": "Hidden stone seam behind a carved empty helm.",
+      "refs": [],
+      "a": {
+        "room": "lance-gallery",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "witness-vestry",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-lg-hb",
+      "type": "bridge",
+      "name": "Misty witness bridge",
+      "notes": "Open Gothic bridge heading north to Helm balcony.",
+      "refs": [],
+      "a": {
+        "room": "lance-gallery",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "helm-balcony",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-fs-rot",
+      "type": "stairs",
+      "name": "South witness stair",
+      "notes": "Direct marble stair climbing straight up into Hall of Three Witnesses.",
+      "refs": [],
+      "a": {
+        "room": "folded-standard-hall",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "witness-rotunda",
+        "x": -0.05,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-hb-rot",
+      "type": "bridge",
+      "name": "North witness bridge",
+      "notes": "Wide stone bridge stepping directly onto the round witness floor.",
+      "refs": [],
+      "a": {
+        "room": "helm-balcony",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "witness-rotunda",
+        "x": -0.42,
+        "y": -0.1
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-rot-rob",
+      "type": "corridor",
+      "name": "Behind-throne service door",
+      "notes": "Revealed service door behind the empty throne leading into the robing room.",
+      "refs": [],
+      "a": {
+        "room": "witness-rotunda",
+        "x": 0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "robing-door-landing",
+        "x": -0.42,
+        "y": 0.32
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-hb-rob",
+      "type": "bridge",
+      "name": "Outer service catwalk",
+      "notes": "High alpine parapet skirting north of the rotunda to Service door landing.",
+      "refs": [],
+      "a": {
+        "room": "helm-balcony",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "robing-door-landing",
+        "x": -0.45,
+        "y": -0.05
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "st-i11",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Following the quiet passage after Sorrel toward the three witnesses.",
+      "refs": [],
+      "x": 192,
+      "y": 118,
+      "parent": "oath-cloister"
+    },
+    {
+      "id": "ex-i11",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Stepping through the service door into the robing room of Behind the Veil.",
+      "refs": [],
+      "x": 202,
+      "y": -146,
+      "parent": "robing-door-landing"
+    },
+    {
+      "id": "d-wit-vest",
+      "type": "door",
+      "name": "Empty-helm slab",
+      "notes": "Concealed marble slab behind the helm carving.",
+      "refs": [],
+      "x": -118.5,
+      "y": 78,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "lance-gallery",
+      "hidden": true
+    },
+    {
+      "id": "tr-wit-vest",
+      "type": "treasure",
+      "name": "Witness’s reliquary",
+      "notes": "Ivory signet and gilded oath-scroll.",
+      "refs": [],
+      "x": -160,
+      "y": 78,
+      "parent": "witness-vestry"
+    },
+    {
+      "id": "e-fs-pav",
+      "type": "enemy",
+      "name": "Standard Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": 54,
+      "y": 116,
+      "parent": "folded-standard-hall",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-fs-lan",
+      "type": "enemy",
+      "name": "Standard Lancer",
+      "notes": "",
+      "refs": [],
+      "x": 72,
+      "y": 122,
+      "parent": "folded-standard-hall",
+      "enemy": "crownlancer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-fs-sur",
+      "type": "enemy",
+      "name": "Standard Surgeon",
+      "notes": "",
+      "refs": [],
+      "x": 60,
+      "y": 130,
+      "parent": "folded-standard-hall",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-lg-sq",
+      "type": "enemy",
+      "name": "Lance Squires",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": 72,
+      "parent": "lance-gallery",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-lg-lan",
+      "type": "enemy",
+      "name": "Lance Lancers",
+      "notes": "",
+      "refs": [],
+      "x": -78,
+      "y": 84,
+      "parent": "lance-gallery",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-i11-ward",
+      "type": "trigger",
+      "name": "Three Witnesses Wardens",
+      "notes": "Clear the 6 wardens, then walk the three golden floor seals in order 3, 1, 2 clockwise.",
+      "refs": [],
+      "x": 72,
+      "y": -32,
+      "angle": 0,
+      "w": 44,
+      "h": 44,
+      "parent": "witness-rotunda"
+    },
+    {
+      "id": "e-wr-pav",
+      "type": "enemy",
+      "name": "Warden Pavisers",
+      "notes": "Shield wardens.",
+      "refs": [],
+      "x": 60,
+      "y": -40,
+      "parent": "witness-rotunda",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i11-ward",
+      "wave": 1
+    },
+    {
+      "id": "e-wr-lan",
+      "type": "enemy",
+      "name": "Warden Lancers",
+      "notes": "Reach wardens.",
+      "refs": [],
+      "x": 84,
+      "y": -40,
+      "parent": "witness-rotunda",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i11-ward",
+      "wave": 1
+    },
+    {
+      "id": "e-wr-sq",
+      "type": "enemy",
+      "name": "Warden Squires",
+      "notes": "Counter wardens.",
+      "refs": [],
+      "x": 72,
+      "y": -16,
+      "parent": "witness-rotunda",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-i11-ward",
+      "wave": 1
+    },
+    {
+      "id": "z-wit-1",
+      "type": "zone",
+      "name": "Witness 1 (Standard)",
+      "notes": "Kneeling witness on carved Folded-Standard plinth gazing south at seal 1 (order: second of 3, 1, 2!).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_witness_plinth.png"
+        }
+      ],
+      "x": 72,
+      "y": -58,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "witness-rotunda",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 5
+    },
+    {
+      "id": "z-wit-2",
+      "type": "zone",
+      "name": "Witness 2 (Lance)",
+      "notes": "Kneeling witness on carved Lance plinth gazing NW at seal 2 (order: third!).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_witness_plinth.png"
+        }
+      ],
+      "x": 96,
+      "y": -18,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "witness-rotunda",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 5
+    },
+    {
+      "id": "z-wit-3",
+      "type": "zone",
+      "name": "Witness 3 (Empty helm)",
+      "notes": "Kneeling witness on carved Empty-Helm plinth gazing NE at seal 3 (order: FIRST — 3, 1, 2!).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_witness_plinth.png"
+        }
+      ],
+      "x": 48,
+      "y": -18,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "witness-rotunda",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 5
+    }
+  ]
+}

@@ -90,6 +90,10 @@ test('the plans folder lists, opens and saves, and never replaces a version the 
   const art = join(dir, '03-thousand-lamps/waxworks/painting.png');
   writeFileSync(art, 'art');
   assert.deepEqual(readdirSync(join(art, '..')).sort(), ['painting.png', 'waxworks.cirrus.json', 'waxworks.map.jpg']);
+  assert.deepEqual((await folder.read(home2)).art, [{ file: 'painting.png', name: 'painting', src: '/plans/03-thousand-lamps/waxworks/painting.png' }]);
+  const withRef = { ...first, items: [{ ...first.items[0], refs: [{ file: 'painting.png' }] }] };
+  assert.deepEqual(decode(withRef).items[0].refs, [{ file: 'painting.png' }]);
+  assert.throws(() => decode({ ...first, items: [{ ...first.items[0], refs: [{ file: '../painting.png' }] }] }));
   // Out again: the art stays, and a folder left empty goes
   const other = '03-thousand-lamps/the-spindle/the-spindle';
   await folder.move(home2, other, last);

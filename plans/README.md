@@ -10,13 +10,13 @@ Give each level a brief: the realm, which of its twelve levels it is ([the full 
 
 To look at a plan, run `npm run editor` and choose **Open**. Pick the realm, then the level. Pin notes on anything that is wrong. They save to the file as you go, so you can ask for a revision straight away. When the new version is ready, come back to the editor window and it appears.
 
-Each level has its own folder inside its realm's, such as `05-silent-sea/the-citadel/`. Keep the level's concept art in there, under any name. It stays on your computer: git ignores every picture in these folders except the drawn maps, which end in `.map.jpg`. An image that you attach to a plan with **Add** is different. It is saved inside the plan, so it goes to GitHub with it.
+Each level has its own folder inside its realm's, such as `05-silent-sea/the-citadel/`. Keep the level's concept art in there, under any name. It stays on your computer: git ignores every picture in these folders except the drawn maps, which end in `.map.jpg`. You can link a folder picture to a room or zone by filename (`{ "file": "painting.jpg" }` in `refs`, or from the editor's art gallery) so modellers and the editor show which picture belongs where without copying image data into GitHub. An image attached from elsewhere with **Add** is embedded inside the plan instead.
 
 ## For the AI
 
 1. Read the brief. Find the level in [LEVELS.md](LEVELS.md), which says whether it has a boss and what the player does there. From The Thousand Lamps on, read its realm's page in [realms](realms/) too. Look up the realm in [REALMS.md](../docs/realms/REALMS.md), its bosses in [BOSSES.md](../BOSSES.md) and the look of the game in [ART_DIRECTION.md](../ART_DIRECTION.md).
-2. Look at every picture in the level's own folder, if it has one. Those are its concept art, and the level should match them closely. Never copy them into the plan.
-3. Study the plans already here. Run `npm run plan` to have them described and drawn. Plans by James show what he likes.
+2. Look at every picture in the level's own folder, if it has one. Those are its concept art, and the level should match them closely. Never embed image data into the plan; link each room or zone to its local file by name (`refs: [{ "file": "01_climax.jpg" }]`).
+3. Study the plans already here, especially every `.map.jpg` already in the same realm folder (`plans/<realm>/`). Run `npm run plan` to have them described and drawn. Plans by James show what he likes. **Never copy a previous plan's room skeleton, coordinates or layout script and reskin it.**
 4. Decide what the player sees, does and remembers in each room before you place anything.
 5. Write `plans/<realm>/<level>/<level>.cirrus.json`. The realm's folder has the same name as the realm's page in [realms](realms/), such as `05-silent-sea`. Realms 1 and 2 are `01-halcyon-shelf` and `02-painted-orchards`. The level's folder and file are both its name in small letters with hyphens, such as `the-citadel/the-citadel.cirrus.json`. If that level already has a plan that is not yours, put yours beside it with a number: `the-citadel/the-citadel-2.cirrus.json`. Put the level's chart ID in the plan's `site`, and `Designed by:` with your name in its notes. The editor uses these to list it. A throwaway script is fine for the sums. Keep it out of the repository.
 6. Run `npm run plan -- plans/<realm>/<level>/<level>.cirrus.json`. **Look at the map it saves beside the plan**, which ends in `.map.jpg`. Put every problem right, think about every remark, and go round again until you would be glad to walk it.
@@ -27,17 +27,20 @@ Change only your own plans. Leave James's plans as they are unless he asks. Jame
 ## What makes a good plan
 
 - **One idea that you could tell a friend.** If two of your levels could swap names, one of them needs a new idea.
+- **A silhouette of its own.** No two levels in the same realm should look alike on the map. Vary the macro shape (an L-bend or dogleg, a switchback or coiling climb, a hub with wings, a symmetrical twin-aisle nave, a cliff-edge traverse, a straight processional avenue with side terraces), vary room count and height arc (climbing, descending, crossing a ridge), and move loops and secrets around instead of repeating the same left-secret / right-overlook pattern.
+- **Let the job and realm route pick the shape.** Match the map to what the place actually is: a winding house coils or switches back; a procession builds toward a long straight crossing; an east-aisle level can enter from the west and turn north instead of always marching straight bottom-to-top.
 - **A route that turns.** 250 to 500 m from start to exit, measured straight. The main route bends, climbs or doubles back.
 - **Choices.** At least one loop or second way round, and one secret worth finding.
 - **Rhythm.** Follow a tight passage with a wide room, a fight with a quiet view, a climb with a look back.
 - **Room to fight.** The example gives its fights 42 to 48 m of clear floor and its boss 33 m. Reserve areas for pillars, wrecks and machines. They turn an empty floor into a place.
 - **Different shapes.** Mix ovals, octagons and freeform rooms. A row of rectangles looks like an office.
+- **Varied connectors.** Mix `stairs`, `corridor` and `bridge` rather than linking every room with the same type, and vary their lengths — pair short thresholds and tight doorways with longer arches, walks and climbs.
 - **The right ending.** Only five of a realm's twelve levels have a boss. Give the others a last room that suits their job. The Waxworks example has a boss marker, but Waxworks has no boss in the game.
 - **Notes.** Say what stands in each room, where the light comes from and what the player should notice. Whoever builds the level works from these.
 
 ## The file
 
-Every item needs an `id`, `type`, `name`, `notes` and `refs`. Leave `refs` as `[]`. Use readable ids of letters, digits, `-` and `_`. This is a whole plan. It has every type except `corridor` and `bridge`, which are written like `stairs`:
+Every item needs an `id`, `type`, `name`, `notes` and `refs`. Leave `refs` as `[]`, or link local concept art in the level's folder with `{ "file": "filename.jpg" }`. Use readable ids of letters, digits, `-` and `_`. This is a whole plan. It has every type except `corridor` and `bridge`, which are written like `stairs`:
 
 ```json
 {

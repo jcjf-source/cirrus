@@ -31,7 +31,8 @@ function floorPlan({ world: { lay: { P, B } }, p, s }, yaw) {
     return `<path d="M${a.x} ${a.z} ${curve} L${c.x} ${c.z}" stroke-width="${2 * b.w}"/>`;
   }).join('');
   const rooms = P.map((q, i) => {
-    const shape = q.hull ?
+    const shape = q.outline ?
+      `<polygon points="${q.outline.map(([x, z]) => [x - q.x, z - q.z].join(',')).join(' ')}"/>` : q.hull ?
       `<polygon points="${q.hull.map(s => [s.nx * s.d + s.nz * s.lo, s.nz * s.d - s.nx * s.lo].join(',')).join(' ')}"/>` :
       `<circle r="${q.r}"/>`;
     const near = Math.abs(p.x - q.x) < 8 && Math.abs(p.z - q.z) < 6;
@@ -150,8 +151,9 @@ export function explorePanel(g, ui) {
     if (camera.overlooking && (g.in.mx || g.in.my || g.p.act?.id === 'dodge')) camera.overlook(false);
     if (!camera.active) {
       // The fixed cameras also need to clear the correct storey.
-      if (g.world.lay.stages) hole.value.set(1.6, 1, g.rise || 0);
-      else hole.value.set(1, .88, 0);
+      const aperture = g.world.lay.view?.aperture;
+      if (g.world.lay.stages || aperture) hole.value.set(aperture || 1.6, 1, g.rise || 0);
+      else hole.value.set(1, .88, g.world.hall ? g.rise || 0 : 0);
     }
     const i = here(), stop = g.world.lay.P[i];
     if (!stop || stop === last) return;

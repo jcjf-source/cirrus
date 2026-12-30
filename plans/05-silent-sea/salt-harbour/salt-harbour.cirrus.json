@@ -1,0 +1,735 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "salt-harbour",
+  "site": "sea.arrival",
+  "name": "Salt Harbour",
+  "notes": "Realm: The Silent Sea, level 1, Landing (sea.arrival). No boss. Twist: Tailwind (+20% enemy speed). Designed by: Antigravity.\nMaritime geometry: +4 m stone fish-market bluff descending onto the drained 0 m salt seabed across cracked salt flats, green brine boardwalks, and stranded wreck hulls (5 bridges, 2 corridors, 2 stairs).\nIdea: A whole fleet within walking distance. From Fish market (+4 m), see the colossal iron chain to port, a broken run of ship ribs to starboard, and the stranded 110 m flagship broadside across the middle. Descend the slipway into The dry dock (0 m), split between Split fairway (with the 16 x 3 x 8 m Split Slipway landmark) and Old ferry (hiding Wrecked bow cove behind a half-buried prow), cross green-channel boardwalks to Launch bed (0 m), and finish out on Launch tongue.\nJob: Clear the 7-guard landing party on the cracked salt mooring platform.",
+  "items": [
+    {
+      "id": "fish-market",
+      "type": "room",
+      "name": "Fish market",
+      "notes": "Weathered stone harbour quay perched +4 m above the drained seabed. From the parapet the great iron chain runs west, skeletal ship ribs curve east, and Admiral Vesper’s stranded flagship sits broadside across the middle.",
+      "refs": [
+        {
+          "file": "02_salt_harbour_mood.jpg"
+        }
+      ],
+      "x": -12,
+      "y": 186,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "dry-dock",
+      "type": "room",
+      "name": "The dry dock",
+      "notes": "Cracked chalk-white salt basin at the foot of the harbour slipway, scattered with rusted mooring bollards and salt-rimed keel blocks. Guarded by 4 seabed sentries (1 Drowned Knight, 2 Keel Crabs, 1 Pearl Widow).",
+      "refs": [
+        {
+          "file": "03_salt_harbour_arena.jpg"
+        }
+      ],
+      "x": -16,
+      "y": 108,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.3939,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1364
+        },
+        {
+          "x": 0.4545,
+          "y": 0.4091
+        },
+        {
+          "x": 0.1818,
+          "y": 0.5
+        },
+        {
+          "x": -0.4545,
+          "y": 0.4545
+        },
+        {
+          "x": -0.5,
+          "y": -0.0909
+        }
+      ]
+    },
+    {
+      "id": "split-fairway",
+      "type": "room",
+      "name": "Split fairway",
+      "notes": "Broad pale-salt shelf divided by the 16 x 3 x 8 m Split Slipway landmark (one stone shoulder intact, one stripped to bare timber runners) with a buried 3.2 m anchor chain crossing flush beneath.",
+      "refs": [
+        {
+          "file": "02_salt_harbour_mood.jpg"
+        },
+        {
+          "file": "04_salt_harbour_split_slip.png"
+        }
+      ],
+      "x": -92,
+      "y": 18,
+      "angle": 0,
+      "w": 68,
+      "h": 42,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.3333
+        },
+        {
+          "x": -0.1765,
+          "y": -0.5
+        },
+        {
+          "x": 0.4412,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0952
+        },
+        {
+          "x": 0.3235,
+          "y": 0.5
+        },
+        {
+          "x": -0.3824,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.1429
+        }
+      ]
+    },
+    {
+      "id": "old-ferry",
+      "type": "room",
+      "name": "Old ferry",
+      "notes": "Beached tarred-oak harbour ferry listing gently in shallow green brine, reached across weathered timber boardwalks. Introduces the signature Mooring pack (1 Anchor Carrier + 2 Pearl Widows); hides Wrecked bow cove east.",
+      "refs": [
+        {
+          "file": "03_salt_harbour_arena.jpg"
+        }
+      ],
+      "x": 74,
+      "y": 32,
+      "angle": 0,
+      "w": 64,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.375,
+          "y": -0.5
+        },
+        {
+          "x": 0.2813,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1304
+        },
+        {
+          "x": 0.4375,
+          "y": 0.3478
+        },
+        {
+          "x": 0.125,
+          "y": 0.5
+        },
+        {
+          "x": -0.4375,
+          "y": 0.4348
+        },
+        {
+          "x": -0.5,
+          "y": -0.087
+        }
+      ]
+    },
+    {
+      "id": "wrecked-bow-cove",
+      "type": "room",
+      "name": "Bow cove",
+      "notes": "Secret. Sheltered brine pocket tucked behind the half-buried 7.3 x 6.7 x 8.3 m wrecked prow off the starboard side of Old ferry.",
+      "refs": [
+        {
+          "file": "04_salt_harbour_split_slip.png"
+        }
+      ],
+      "x": 138,
+      "y": 38,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "salt-bar",
+      "type": "room",
+      "name": "Salt bar",
+      "notes": "Exposed white salt sandbar curving past towering blackened oak ship ribs and swaying amber buoy lamps.",
+      "refs": [
+        {
+          "file": "02_salt_harbour_mood.jpg"
+        }
+      ],
+      "x": -74,
+      "y": -76,
+      "angle": 0,
+      "w": 52,
+      "h": 38,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.2632
+        },
+        {
+          "x": -0.1538,
+          "y": -0.5
+        },
+        {
+          "x": 0.4231,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.1579
+        },
+        {
+          "x": 0.2692,
+          "y": 0.5
+        },
+        {
+          "x": -0.3846,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.1053
+        }
+      ]
+    },
+    {
+      "id": "launch-bed",
+      "type": "room",
+      "name": "Launch bed",
+      "notes": "Climax mooring court from 01_salt_harbour.jpg: cracked salt stone platform ringed by iron bollards, a wooden winch, and amber buoy lamps floating in cold green water. Wave Trigger launches the 7-foe landing party.",
+      "refs": [
+        {
+          "file": "01_salt_harbour.jpg"
+        },
+        {
+          "file": "04_salt_harbour_split_slip.png"
+        }
+      ],
+      "x": 24,
+      "y": -108,
+      "angle": 0,
+      "w": 66,
+      "h": 60,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 34,
+      "level": 0
+    },
+    {
+      "id": "launch-tongue",
+      "type": "room",
+      "name": "Launch tongue",
+      "notes": "Exposed timber slipway runners jutting north-east across green shallows straight toward the towering broadside stern of the flagship.",
+      "refs": [
+        {
+          "file": "01_salt_harbour.jpg"
+        }
+      ],
+      "x": 102,
+      "y": -172,
+      "angle": 0,
+      "w": 36,
+      "h": 36,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.3889,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.2222
+        },
+        {
+          "x": 0.1111,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4444
+        },
+        {
+          "x": -0.5,
+          "y": -0.1667
+        }
+      ]
+    },
+    {
+      "id": "p-market-dock",
+      "type": "stairs",
+      "name": "Harbour slipway",
+      "notes": "Wide salt-crusted stone slipway descending from Fish market onto the seabed.",
+      "refs": [],
+      "a": {
+        "room": "fish-market",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "dry-dock",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-market-ferry",
+      "type": "stairs",
+      "name": "East ferry steps",
+      "notes": "Weathered timber jetty steps sloping down the east bluff to Old ferry.",
+      "refs": [],
+      "a": {
+        "room": "fish-market",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "old-ferry",
+        "x": -0.2,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-dock-fairway",
+      "type": "corridor",
+      "name": "Salt-pan fairway",
+      "notes": "Cracked white salt flat crossing flushed over buried iron chain links.",
+      "refs": [],
+      "a": {
+        "room": "dry-dock",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "split-fairway",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-dock-ferry",
+      "type": "bridge",
+      "name": "Ferry gangplank",
+      "notes": "Creaking tarred-oak boardwalk laid over shallow green brine.",
+      "refs": [],
+      "a": {
+        "room": "dry-dock",
+        "x": 0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "old-ferry",
+        "x": -0.45,
+        "y": 0.25
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-ferry-cove",
+      "type": "corridor",
+      "name": "Splintered hull gap",
+      "notes": "Low crawlway through torn starboard ribs into the wrecked bow pocket.",
+      "refs": [],
+      "a": {
+        "room": "old-ferry",
+        "x": 0.42,
+        "y": 0.1
+      },
+      "b": {
+        "room": "wrecked-bow-cove",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-fairway-bar",
+      "type": "bridge",
+      "name": "Rib-line boardwalk",
+      "notes": "Weathered timber duckboards threading past giant blackened ship ribs.",
+      "refs": [],
+      "a": {
+        "room": "split-fairway",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "salt-bar",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-ferry-bed",
+      "type": "bridge",
+      "name": "Channel trestle",
+      "notes": "Long piling-supported boardwalk spanning open sea-green brine.",
+      "refs": [],
+      "a": {
+        "room": "old-ferry",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "launch-bed",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-bar-bed",
+      "type": "bridge",
+      "name": "Mooring boardwalk",
+      "notes": "Heavy tarred planks stepping straight onto the cracked salt platform.",
+      "refs": [],
+      "a": {
+        "room": "salt-bar",
+        "x": 0.42,
+        "y": -0.2
+      },
+      "b": {
+        "room": "launch-bed",
+        "x": -0.45,
+        "y": 0.15
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-bed-tongue",
+      "type": "bridge",
+      "name": "Slipway runners",
+      "notes": "Half-stripped oak launch runners reaching out toward the flagship.",
+      "refs": [],
+      "a": {
+        "room": "launch-bed",
+        "x": 0.4,
+        "y": -0.42
+      },
+      "b": {
+        "room": "launch-tongue",
+        "x": -0.4,
+        "y": 0.38
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-s1",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Looking north across the drained salt harbour toward the stranded flagship.",
+      "refs": [],
+      "x": -12,
+      "y": 192,
+      "parent": "fish-market"
+    },
+    {
+      "id": "ex-s1",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens west to The Mooring and east to Pearl Divers.",
+      "refs": [],
+      "x": 108,
+      "y": -178,
+      "parent": "launch-tongue"
+    },
+    {
+      "id": "d-bow-cove",
+      "type": "door",
+      "name": "Broken hull bulkhead",
+      "notes": "Loose splintered oak planks hiding Wrecked bow cove.",
+      "refs": [],
+      "x": 105.5,
+      "y": 36,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "old-ferry",
+      "hidden": true
+    },
+    {
+      "id": "tr-bow-cove",
+      "type": "treasure",
+      "name": "Shipwright’s chest",
+      "notes": "Barnacle-crusted brass chest tucked under the wrecked prow.",
+      "refs": [],
+      "x": 142,
+      "y": 38,
+      "parent": "wrecked-bow-cove"
+    },
+    {
+      "id": "e-dd-knight",
+      "type": "enemy",
+      "name": "Dry Dock Knight",
+      "notes": "Drags a blade through a dry wake across the salt.",
+      "refs": [],
+      "x": -22,
+      "y": 102,
+      "parent": "dry-dock",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-dd-crabs",
+      "type": "enemy",
+      "name": "Dry Dock Keel Crabs",
+      "notes": "",
+      "refs": [],
+      "x": -6,
+      "y": 112,
+      "parent": "dry-dock",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-dd-widow",
+      "type": "enemy",
+      "name": "Dry Dock Pearl Widow",
+      "notes": "",
+      "refs": [],
+      "x": -26,
+      "y": 116,
+      "parent": "dry-dock",
+      "enemy": "pearlwidow",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-of-carrier",
+      "type": "enemy",
+      "name": "Ferry Anchor Carrier",
+      "notes": "Signature Mooring pack leader — reel a pearl along its chain!",
+      "refs": [],
+      "x": 76,
+      "y": 26,
+      "parent": "old-ferry",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-of-widows",
+      "type": "enemy",
+      "name": "Ferry Pearl Widows",
+      "notes": "",
+      "refs": [],
+      "x": 66,
+      "y": 38,
+      "parent": "old-ferry",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-landing",
+      "type": "trigger",
+      "name": "Harbour Landing Party",
+      "notes": "Triggers the 7-foe canon landing party on the cracked salt platform.",
+      "refs": [],
+      "x": 24,
+      "y": -108,
+      "angle": 0,
+      "w": 46,
+      "h": 42,
+      "parent": "launch-bed"
+    },
+    {
+      "id": "e-lb-knights",
+      "type": "enemy",
+      "name": "Landing Drowned Knights",
+      "notes": "Duel across the cracked salt flagstones.",
+      "refs": [],
+      "x": 14,
+      "y": -118,
+      "parent": "launch-bed",
+      "enemy": "drownedknight",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-landing",
+      "wave": 1
+    },
+    {
+      "id": "e-lb-crabs",
+      "type": "enemy",
+      "name": "Landing Keel Crabs",
+      "notes": "Flank along the mooring posts.",
+      "refs": [],
+      "x": 34,
+      "y": -114,
+      "parent": "launch-bed",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-landing",
+      "wave": 1
+    },
+    {
+      "id": "e-lb-carrier",
+      "type": "enemy",
+      "name": "Landing Anchor Carrier",
+      "notes": "Pulls across the open salt platform.",
+      "refs": [],
+      "x": 24,
+      "y": -102,
+      "parent": "launch-bed",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-landing",
+      "wave": 1
+    },
+    {
+      "id": "e-lb-widows",
+      "type": "enemy",
+      "name": "Landing Pearl Widows",
+      "notes": "Bank rolling pearls off the low stone kerb.",
+      "refs": [],
+      "x": 18,
+      "y": -96,
+      "parent": "launch-bed",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-landing",
+      "wave": 1
+    },
+    {
+      "id": "z-split-slip",
+      "type": "zone",
+      "name": "Split slipway",
+      "notes": "16 x 3 x 8 m landmark from 04_salt_harbour_split_slip.png: two stone shoulders flanking an 8 m strip of pale salt, one side stripped of boards.",
+      "refs": [
+        {
+          "file": "04_salt_harbour_split_slip.png"
+        }
+      ],
+      "x": -92,
+      "y": 4,
+      "angle": 90,
+      "w": 6,
+      "h": 16,
+      "parent": "split-fairway",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3
+    },
+    {
+      "id": "z-harbour-winch",
+      "type": "zone",
+      "name": "Timber winch",
+      "notes": "Weathered oak capstan winch on the far north edge of Launch bed, outside the 34 m clear disc.",
+      "refs": [
+        {
+          "file": "01_salt_harbour.jpg"
+        }
+      ],
+      "x": 24,
+      "y": -133,
+      "angle": 90,
+      "w": 4,
+      "h": 8,
+      "parent": "launch-bed",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.2
+    }
+  ]
+}

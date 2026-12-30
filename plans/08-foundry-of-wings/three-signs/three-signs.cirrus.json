@@ -1,0 +1,602 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "three-signs",
+  "site": "foundry.clue",
+  "name": "Three Signs",
+  "notes": "Realm: The Foundry of Wings, level 11, Riddle (foundry.clue). No boss. Twist: Thick Gilding. Designed by: Antigravity.\nIndustrial Gothic forge: NE->W->S->centre weighing-house circuit converging on the clear stone court under three 6 m hanging dishes (Golden Feathers, Square Ingots, Burning Coals) with chains and shadows kept cleanly off the ground between them (3 bridges, 2 corridors, 3 stairs).\nJob: Clear the 6 wardens and walk the three load signs in order 1, 3, 2 clockwise from the far side.",
+  "items": [
+    {
+      "id": "assay-gate",
+      "type": "room",
+      "name": "Assay stairhead",
+      "notes": "Iron walkway behind Oria’s furnace overlooking three huge hanging weighing pans swaying softly below.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": 184,
+      "y": -124,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "feather-scale-hall",
+      "type": "room",
+      "name": "Feather-pan gallery",
+      "notes": "High stone gallery heaped with rejected golden wing-feathers. Guarded by 2 Wingless Smiths, 1 Molten Seraph and 1 Rivet Saint.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": 56,
+      "y": -126,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "ingot-store",
+      "type": "room",
+      "name": "Ingot stack hall",
+      "notes": "Heavy lower iron hall piled with stamped square steel ingots. Guarded by 1 Furnace Golem, 1 Molten Seraph and 2 Rivet Saints; hides Tare-weight vault west.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": -88,
+      "y": -82,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.303,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "tare-weight-vault",
+      "type": "room",
+      "name": "Tare-weight vault",
+      "notes": "Secret. Quiet iron balance-weight vault hidden behind stacked square ingots west of Ingot stack hall.",
+      "refs": [
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": -158,
+      "y": -82,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "coal-bunker-walk",
+      "type": "room",
+      "name": "Burning-coal ledge",
+      "notes": "Smouldering iron bunker glowing dull red beneath the third weighing dish.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": -64,
+      "y": 62,
+      "angle": 0,
+      "w": 60,
+      "h": 42,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "three-pans-court",
+      "type": "room",
+      "name": "Three-Pans court",
+      "notes": "Climax riddle court from 11_three_signs_foundry.jpg: clean open floor beneath three distinct 6 m hanging dishes (1: Golden Feathers, 2: Square Ingots, 3: Burning Coals) — chains and shadows kept off the ground between them! Clear the 6 wardens, then walk signs 1, 3, 2 clockwise from the far side to open the scrap-return chute.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 74,
+      "y": 34,
+      "angle": 0,
+      "w": 66,
+      "h": 66,
+      "shape": "round",
+      "role": "arena",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "scrap-return-drop",
+      "type": "room",
+      "name": "Scrap-return chute",
+      "notes": "Dark sunken iron chute descending directly underneath the casting line into Behind the Veil.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        }
+      ],
+      "x": 194,
+      "y": 142,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -4
+    },
+    {
+      "id": "p-ag-fs",
+      "type": "corridor",
+      "name": "Assay aisle",
+      "notes": "Flush-railed iron hall running west.",
+      "refs": [],
+      "a": {
+        "room": "assay-gate",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "feather-scale-hall",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-fs-is",
+      "type": "stairs",
+      "name": "Ingot-store stairs",
+      "notes": "Heavy bolted stairs descending SW into Ingot stack hall.",
+      "refs": [],
+      "a": {
+        "room": "feather-scale-hall",
+        "x": -0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "ingot-store",
+        "x": 0.45,
+        "y": -0.15
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-is-vault",
+      "type": "corridor",
+      "name": "Ingot-stack slot",
+      "notes": "Hidden iron hatch tucked behind square steel ingots.",
+      "refs": [],
+      "a": {
+        "room": "ingot-store",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "tare-weight-vault",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-is-cb",
+      "type": "bridge",
+      "name": "Coal-bunker bridge",
+      "notes": "Grated iron bridge spanning above glowing coal chutes.",
+      "refs": [],
+      "a": {
+        "room": "ingot-store",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "coal-bunker-walk",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-fs-tp",
+      "type": "stairs",
+      "name": "North pan steps",
+      "notes": "Iron steps descending straight onto Three-Pans court.",
+      "refs": [],
+      "a": {
+        "room": "feather-scale-hall",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "three-pans-court",
+        "x": -0.05,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-cb-tp",
+      "type": "bridge",
+      "name": "South pan bridge",
+      "notes": "Wide iron span stepping flat onto Three-Pans court.",
+      "refs": [],
+      "a": {
+        "room": "coal-bunker-walk",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "three-pans-court",
+        "x": -0.42,
+        "y": 0.1
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-tp-drop",
+      "type": "stairs",
+      "name": "Under-line scrap steps",
+      "notes": "Dark iron steps dropping under the casting line to Scrap-return chute.",
+      "refs": [],
+      "a": {
+        "room": "three-pans-court",
+        "x": 0.4,
+        "y": 0.35
+      },
+      "b": {
+        "room": "scrap-return-drop",
+        "x": -0.42,
+        "y": -0.32
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-cb-drop",
+      "type": "stairs",
+      "name": "Bunker chute stair",
+      "notes": "Steep soot-blackened service stair descending to Scrap-return chute.",
+      "refs": [],
+      "a": {
+        "room": "coal-bunker-walk",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "scrap-return-drop",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "st-f11",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping behind Oria’s furnace toward the three great hanging dishes.",
+      "refs": [],
+      "x": 192,
+      "y": -124,
+      "parent": "assay-gate"
+    },
+    {
+      "id": "ex-f11",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Descending into the dark scrap return of Behind the Veil.",
+      "refs": [],
+      "x": 202,
+      "y": 146,
+      "parent": "scrap-return-drop"
+    },
+    {
+      "id": "d-tare-weight",
+      "type": "door",
+      "name": "Ingot-stack plate",
+      "notes": "Concealed iron door behind square ingots.",
+      "refs": [],
+      "x": -120.5,
+      "y": -82,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "ingot-store",
+      "hidden": true
+    },
+    {
+      "id": "tr-tare-weight",
+      "type": "treasure",
+      "name": "Assayer’s coffer",
+      "notes": "Brass balance weights and pure golden feather.",
+      "refs": [],
+      "x": -162,
+      "y": -82,
+      "parent": "tare-weight-vault"
+    },
+    {
+      "id": "e-fs11-smi",
+      "type": "enemy",
+      "name": "Feather Smiths",
+      "notes": "",
+      "refs": [],
+      "x": 48,
+      "y": -132,
+      "parent": "feather-scale-hall",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-fs11-ser",
+      "type": "enemy",
+      "name": "Feather Seraph",
+      "notes": "",
+      "refs": [],
+      "x": 66,
+      "y": -126,
+      "parent": "feather-scale-hall",
+      "enemy": "moltenseraph",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-fs11-riv",
+      "type": "enemy",
+      "name": "Feather Rivet Saint",
+      "notes": "",
+      "refs": [],
+      "x": 54,
+      "y": -118,
+      "parent": "feather-scale-hall",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-is11-gol",
+      "type": "enemy",
+      "name": "Ingot Golem",
+      "notes": "",
+      "refs": [],
+      "x": -94,
+      "y": -88,
+      "parent": "ingot-store",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-is11-ser",
+      "type": "enemy",
+      "name": "Ingot Seraph",
+      "notes": "",
+      "refs": [],
+      "x": -80,
+      "y": -86,
+      "parent": "ingot-store",
+      "enemy": "moltenseraph",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-is11-riv",
+      "type": "enemy",
+      "name": "Ingot Rivets",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": -74,
+      "parent": "ingot-store",
+      "enemy": "rivetsaint",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-f11-ward",
+      "type": "trigger",
+      "name": "Three Pans Wardens",
+      "notes": "Clear the 6 wardens, then walk the three load signs in order 1, 3, 2 clockwise.",
+      "refs": [],
+      "x": 74,
+      "y": 34,
+      "angle": 0,
+      "w": 44,
+      "h": 44,
+      "parent": "three-pans-court"
+    },
+    {
+      "id": "e-tp-smi",
+      "type": "enemy",
+      "name": "Warden Smiths",
+      "notes": "Forge wardens.",
+      "refs": [],
+      "x": 62,
+      "y": 26,
+      "parent": "three-pans-court",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f11-ward",
+      "wave": 1
+    },
+    {
+      "id": "e-tp-ser",
+      "type": "enemy",
+      "name": "Warden Seraphs",
+      "notes": "Diving wardens.",
+      "refs": [],
+      "x": 86,
+      "y": 26,
+      "parent": "three-pans-court",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f11-ward",
+      "wave": 1
+    },
+    {
+      "id": "e-tp-riv",
+      "type": "enemy",
+      "name": "Warden Rivets",
+      "notes": "Pinning wardens.",
+      "refs": [],
+      "x": 74,
+      "y": 48,
+      "parent": "three-pans-court",
+      "enemy": "rivetsaint",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f11-ward",
+      "wave": 1
+    },
+    {
+      "id": "z-pan-1",
+      "type": "zone",
+      "name": "Load 1 (Golden feathers)",
+      "notes": "6 m hanging dish heaped with golden feathers (order: FIRST of 1, 3, 2 clockwise!).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 74,
+      "y": 8,
+      "angle": 0,
+      "w": 6,
+      "h": 6,
+      "parent": "three-pans-court",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 12
+    },
+    {
+      "id": "z-pan-2",
+      "type": "zone",
+      "name": "Load 2 (Square ingots)",
+      "notes": "6 m hanging dish stacked with square ingots (order: third!).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 97,
+      "y": 46,
+      "angle": 0,
+      "w": 6,
+      "h": 6,
+      "parent": "three-pans-court",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 12
+    },
+    {
+      "id": "z-pan-3",
+      "type": "zone",
+      "name": "Load 3 (Burning coals)",
+      "notes": "6 m hanging dish glowing with burning coals (order: SECOND!).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 51,
+      "y": 46,
+      "angle": 0,
+      "w": 6,
+      "h": 6,
+      "parent": "three-pans-court",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 12
+    }
+  ]
+}

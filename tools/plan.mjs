@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { dist, overlap, round } from '../js/editor/geometry.js';
 import { foes } from '../js/editor/foes.js';
@@ -19,8 +19,32 @@ const ending = '.cirrus.json';
 const m = v => (Number.isFinite(v) ? round(v, 10) + ' m' : 'none');
 const height = v => (v > 0 ? '+' : '') + round(v, 10) + ' m';
 
+// Scale- and translation-invariant room silhouette so cloned layouts within a realm stand out.
+function silhouette(doc) {
+  const pts = doc.items.filter(p => p.type === 'room').map(p => ({ x: p.x, y: p.y }));
+  if (pts.length < 5) return null;
+  const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+  const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+  const centred = pts.map(p => ({ x: p.x - cx, y: p.y - cy }));
+  const rms = Math.sqrt(centred.reduce((s, p) => s + p.x * p.x + p.y * p.y, 0) / pts.length);
+  return rms > 1e-6 ? centred.map(p => ({ x: p.x / rms, y: p.y / rms })) : null;
+}
+function layoutGap(a, b) {
+  if (!a || !b || Math.abs(a.length - b.length) > Math.max(2, Math.round(Math.max(a.length, b.length) * 0.2))) return Infinity;
+  const chamfer = (u, v) => {
+    const one = (from, to) => from.reduce((s, p) => s + Math.min(...to.map(q => Math.hypot(p.x - q.x, p.y - q.y))), 0) / from.length;
+    return (one(u, v) + one(v, u)) / 2;
+  };
+  return Math.min(chamfer(a, b), chamfer(a, b.map(p => ({ x: -p.x, y: p.y }))));
+}
+export function similarLayouts(doc, peers = []) {
+  const mine = silhouette(doc);
+  if (!mine) return [];
+  return peers.filter(other => layoutGap(mine, silhouette(other)) < 0.16).map(other => other.name);
+}
+
 // Everything the editor would say about a plan. Problems must be put right. Remarks are only worth a thought.
-export function review(doc) {
+export function review(doc, peers = []) {
   const report = survey(doc), { floor } = report;
   const name = id => floor.index.get(id)?.name;
   const problems = [...report.issues, ...audit(report)].map(({ id, message }) => (id ? `${name(id)}: ${message}` : message));
@@ -32,15 +56,28 @@ export function review(doc) {
   } else if (start && exit) remarks.push('Paths marked as the main route do not join the start to the exit.');
   if (floor.rooms.length > 3 && floor.roads.length < floor.rooms.length) remarks.push('Nothing loops back. Think about a shortcut or a second way round.');
   if (floor.rooms.length > 3 && Math.max(...levels) === Math.min(...levels)) remarks.push('Every room is at the same height.');
+  if (floor.roads.length >= 6) {
+    const kinds = { stairs: 0, corridor: 0, bridge: 0 };
+    for (const c of floor.roads) kinds[c.item.type]++;
+    const counts = Object.values(kinds);
+    if (counts.filter(n => n > 0).length < 2 || Math.max(...counts) / floor.roads.length > 0.75)
+      remarks.push('Most connections are the same kind. Mix stairs, corridors and bridges.');
+  }
   floor.rooms.forEach((a, i) => floor.rooms.slice(0, i).forEach(b => {
     if (overlap(a.box, b.box, -1) && dist(a.center, b.center) < (Math.min(a.box.w, a.box.h) + Math.min(b.box.w, b.box.h)) / 2) remarks.push(`${b.item.name} and ${a.item.name} overlap.`);
   }));
+  for (const twin of similarLayouts(doc, peers))
+    remarks.push(`This layout looks very similar to ${twin}. Give it a silhouette of its own.`);
   return { report, problems, remarks };
 }
 
 export function describe(doc, { report, problems, remarks }) {
   const { floor } = report, name = id => floor.index.get(id)?.name, out = [], add = (...lines) => out.push(...lines);
   const quote = (p, indent) => p.notes && add(...p.notes.trim().split('\n').map(l => indent + '“' + l.trim() + '”'));
+  const refs = (p, indent) => {
+    const names = (p.refs ?? []).map(r => r.file ?? r.builtin ?? r.name).filter(Boolean);
+    if (names.length) add(indent + 'art: ' + names.join(', '));
+  };
   const pack = p => (p.type === 'boss' ? p.name : `${p.count} x ${foeTypes[p.enemy]}${foes[p.enemy].planned ? ' (not made yet)' : ''}`);
   const at = p => `at x ${round(p.x, 10)}, y ${round(p.y, 10)}`;
   add(doc.name, problems.length ? `${problems.length} to put right:` : 'Checks passed', ...problems.map(p => '  ! ' + p));
@@ -50,6 +87,7 @@ export function describe(doc, { report, problems, remarks }) {
   add('', `Rooms (${floor.rooms.length}). x runs east and y runs south`);
   for (const { item: r, center } of floor.rooms) {
     add(`  ${r.name} [${r.id}]: ${roles[r.role]}, ${r.shape} ${m(r.w)} x ${m(r.h)}, height ${height(r.level)}, ${at(center)}, clear floor ${m(report.free.get(r.id))}${r.clear ? ` (wants ${m(r.clear)})` : ''}`);
+    refs(r, '      ');
     quote(r, '      ');
   }
   add('', `Paths (${floor.roads.length})`);
@@ -64,6 +102,7 @@ export function describe(doc, { report, problems, remarks }) {
     const where = isMarker(p) || p.w ? floor.rooms.find(c => c.item.id === p.parent)?.item.name ?? at(p) : floor.index.get(p.a.room)?.name ?? 'across the plan';
     add(`  ${typeNames[p.type]}${p.name === typeNames[p.type] ? '' : ` “${p.name}”`} [${p.id}]: ${where}${p.type === 'zone' ? `, ${zoneKinds[p.kind].name.toLowerCase()}, ${p.shape === 'round' ? 'round ' : ''}${m(p.w)} x ${m(p.h)}, ${p.solid ? m(p.height) + ' high' : 'can be walked over'}` : ''}${p.type === 'trigger' ? `, ${m(p.w)} x ${m(p.h)}` : ''}${p.type === 'enemy' ? ', ' + pack(p) : ''}${p.trigger ? `, comes in wave ${p.wave} of “${name(p.trigger)}”` : ''}`);
     if (p.type === 'trigger') for (const w of wavesOf(doc.items, p)) add(`      wave ${w.wave}: ${w.packs.map(pack).join(', ')}`);
+    refs(p, '      ');
     quote(p, '      ');
   }
   return out.join('\n');
@@ -132,6 +171,19 @@ async function draw(plans) {
   return why;
 }
 
+function realmPeers(file, plansRoot) {
+  const levelDir = dirname(file), realmDir = dirname(levelDir);
+  if (dirname(realmDir) !== plansRoot || !existsSync(realmDir)) return [];
+  const peers = [];
+  for (const rel of readdirSync(realmDir, { recursive: true })) {
+    if (!rel.endsWith(ending)) continue;
+    const other = join(realmDir, rel);
+    if (dirname(other) === levelDir) continue;
+    try { peers.push(decode(JSON.parse(readFileSync(other, 'utf8')))); } catch { /* broken peer is reported on its own run */ }
+  }
+  return peers;
+}
+
 async function run(args) {
   const picture = !args.includes('--no-picture'), folder = join(root, 'plans');
   const named = args.filter(a => !a.startsWith('--')).map(a => resolve(a));
@@ -143,7 +195,7 @@ async function run(args) {
     console.log(`\n=== ${label}`);
     try {
       if (!file.endsWith(ending)) throw Error(`The name of a plan ends in ${ending}`);
-      const doc = decode(JSON.parse(readFileSync(file, 'utf8'))), found = review(doc);
+      const doc = decode(JSON.parse(readFileSync(file, 'utf8'))), found = review(doc, realmPeers(file, folder));
       console.log(describe(doc, found));
       if (found.problems.length) process.exitCode = 1;
       if (doc.items.length) plans.push({ doc, label, picture: file.slice(0, -ending.length) + '.map.jpg' });

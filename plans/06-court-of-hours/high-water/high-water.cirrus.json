@@ -1,0 +1,693 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "high-water",
+  "site": "hours.tide",
+  "name": "High Water",
+  "notes": "Realm: The Court of Hours, level 6, The Tide (hours.tide). No boss. Twist: Procession. Designed by: Antigravity.\nHorological architecture: Diagonal SE->NW ascent looking down through marble arches into colossal spinning gears before crossing the 13.8 m wide Brass Clock-Hand Bridge (with a weight swinging beneath it!) onto the square-sized Tide dial under a cliffside clockmakers’ chapel (4 bridges, 2 corridors, 4 stairs).\nJob: Hold the sunlit dial square until The Tide ebbs.",
+  "items": [
+    {
+      "id": "pinion-landing",
+      "type": "room",
+      "name": "Pinion landing",
+      "notes": "Lower marble terrace pierced by wide stone viewing arches looking straight down into colossal slow-turning golden gears.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 176,
+      "y": 136,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "gear-gallery",
+      "type": "room",
+      "name": "Gear-pit arcade",
+      "notes": "Open-balustrade gallery overlooking the gear void. Guarded by 1 Time Leech, 2 Hourglass Wraiths and 1 Clockwork Confessor; hides Oil-pan vault south.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        }
+      ],
+      "x": 64,
+      "y": 128,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "oil-pan-vault",
+      "type": "room",
+      "name": "Oil-pan vault",
+      "notes": "Secret. Quiet bronze gear-lubrication alcove tucked beneath the southern viewing arch.",
+      "refs": [
+        {
+          "file": "04_high_water_hand_bridge.png"
+        }
+      ],
+      "x": 64,
+      "y": 192,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "chapel-cliff-walk",
+      "type": "room",
+      "name": "Cliffside terrace",
+      "notes": "Sunlit marble walk clinging to the rocky cliff below the clockmakers’ chapel, offering an elevated flanking stair.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 102,
+      "y": 4,
+      "angle": 0,
+      "w": 56,
+      "h": 40,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.05
+        },
+        {
+          "x": 0.2857,
+          "y": 0.5
+        },
+        {
+          "x": -0.4286,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1
+        }
+      ]
+    },
+    {
+      "id": "hand-pivot",
+      "type": "room",
+      "name": "Hand-bridge pivot",
+      "notes": "Circular brass hub anchoring the fixed 13.8 m wide Clock-Hand Bridge that points north-west over moving gears. Guarded by 2 Second Hands and 1 Clockwork Confessor.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        },
+        {
+          "file": "04_high_water_hand_bridge.png"
+        }
+      ],
+      "x": -46,
+      "y": 56,
+      "angle": 0,
+      "w": 56,
+      "h": 44,
+      "shape": "round",
+      "role": "arena",
+      "clear": 24,
+      "level": 8
+    },
+    {
+      "id": "swing-wheel-court",
+      "type": "room",
+      "name": "Double-weight dial",
+      "notes": "Climax Tide court from 06_the_long_swing.jpg: dial the size of a city square with two weights swinging overhead from one giant wheel and a clockmakers’ chapel tucked under the cliff behind. Holds 3 relentless Tide surges (Fledgling/Pilgrim crowds + champion-led Court guards).",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_high_water_hand_bridge.png"
+        }
+      ],
+      "x": -86,
+      "y": -78,
+      "angle": 0,
+      "w": 70,
+      "h": 64,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 38,
+      "level": 8
+    },
+    {
+      "id": "chapel-cloister",
+      "type": "room",
+      "name": "Chapel cloister",
+      "notes": "Shaded cliff-wall chapel arcade flanking the east edge of Double-weight dial.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        }
+      ],
+      "x": 22,
+      "y": -104,
+      "angle": 0,
+      "w": 48,
+      "h": 36,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "hub-gate-exit",
+      "type": "room",
+      "name": "Chapel stairhead",
+      "notes": "High marble terrace stepping off the clock-hand square toward the hub of The Long Swing.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        }
+      ],
+      "x": -168,
+      "y": -152,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-pin-gear",
+      "type": "stairs",
+      "name": "Gear-pit steps",
+      "notes": "White marble steps climbing west over the open gear arches.",
+      "refs": [],
+      "a": {
+        "room": "pinion-landing",
+        "x": -0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "gear-gallery",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-pin-cliff",
+      "type": "stairs",
+      "name": "Cliff-foot stairs",
+      "notes": "Sweeping stone steps ascending the eastern cliff wall.",
+      "refs": [],
+      "a": {
+        "room": "pinion-landing",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "chapel-cliff-walk",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-gear-oil",
+      "type": "corridor",
+      "name": "Archway service slot",
+      "notes": "Narrow bronze-doored niche tucked under the southern arch.",
+      "refs": [],
+      "a": {
+        "room": "gear-gallery",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "oil-pan-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-gear-pivot",
+      "type": "stairs",
+      "name": "Pivot hub stairs",
+      "notes": "Broad sunlit steps rising onto the brass hand-bridge hub.",
+      "refs": [],
+      "a": {
+        "room": "gear-gallery",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "hand-pivot",
+        "x": 0.4,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-gear-cliff",
+      "type": "bridge",
+      "name": "Gear-chasm span",
+      "notes": "Open bridge directly above colossal interlocking golden gears.",
+      "refs": [],
+      "a": {
+        "room": "gear-gallery",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "chapel-cliff-walk",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-pivot-dial",
+      "type": "bridge",
+      "name": "Brass clock-hand bridge",
+      "notes": "Signature 13.8 m wide fixed brass clock-hand bridge with a golden weight swinging beneath it!",
+      "refs": [],
+      "a": {
+        "room": "hand-pivot",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "swing-wheel-court",
+        "x": 0.15,
+        "y": 0.45
+      },
+      "width": 14,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-cliff-cloister",
+      "type": "stairs",
+      "name": "Chapel cliff stair",
+      "notes": "Steep marble stairs climbing to the cliffside clockmakers’ chapel.",
+      "refs": [],
+      "a": {
+        "room": "chapel-cliff-walk",
+        "x": -0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "chapel-cloister",
+        "x": 0.3,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-cloister-dial",
+      "type": "corridor",
+      "name": "Chapel west portal",
+      "notes": "Shaded chapel archway opening flat onto Double-weight dial.",
+      "refs": [],
+      "a": {
+        "room": "chapel-cloister",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "swing-wheel-court",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-dial-exit",
+      "type": "bridge",
+      "name": "Hub approach span",
+      "notes": "Sunlit bridge stepping away from the double weights toward The Long Swing.",
+      "refs": [],
+      "a": {
+        "room": "swing-wheel-court",
+        "x": -0.42,
+        "y": -0.38
+      },
+      "b": {
+        "room": "hub-gate-exit",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-pivot-exit",
+      "type": "bridge",
+      "name": "Outer weight catwalk",
+      "notes": "Long airy sky-bridge skirting west of the dial square.",
+      "refs": [],
+      "a": {
+        "room": "hand-pivot",
+        "x": -0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "hub-gate-exit",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "st-h6",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving from Clock Street above the turning golden gears.",
+      "refs": [],
+      "x": 184,
+      "y": 140,
+      "parent": "pinion-landing"
+    },
+    {
+      "id": "ex-h6",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Heading onward into the hub of The Long Swing.",
+      "refs": [],
+      "x": -176,
+      "y": -156,
+      "parent": "hub-gate-exit"
+    },
+    {
+      "id": "d-oil-pan",
+      "type": "door",
+      "name": "Bronze arch panel",
+      "notes": "Concealed oil-vault panel beneath the gear viewing arch.",
+      "refs": [],
+      "x": 64,
+      "y": 149.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "gear-gallery",
+      "hidden": true
+    },
+    {
+      "id": "tr-oil-pan",
+      "type": "treasure",
+      "name": "Gilded oil-canister chest",
+      "notes": "Polished brass gear-tools and cache.",
+      "refs": [],
+      "x": 64,
+      "y": 196,
+      "parent": "oil-pan-vault"
+    },
+    {
+      "id": "e-gg-tl",
+      "type": "enemy",
+      "name": "Gear Pit Leech",
+      "notes": "",
+      "refs": [],
+      "x": 58,
+      "y": 122,
+      "parent": "gear-gallery",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-gg-wr",
+      "type": "enemy",
+      "name": "Gear Pit Wraiths",
+      "notes": "",
+      "refs": [],
+      "x": 74,
+      "y": 130,
+      "parent": "gear-gallery",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-gg-cf",
+      "type": "enemy",
+      "name": "Gear Pit Confessor",
+      "notes": "",
+      "refs": [],
+      "x": 56,
+      "y": 138,
+      "parent": "gear-gallery",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-hp-sh",
+      "type": "enemy",
+      "name": "Pivot Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -40,
+      "y": 50,
+      "parent": "hand-pivot",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-hp-cf",
+      "type": "enemy",
+      "name": "Pivot Confessor",
+      "notes": "",
+      "refs": [],
+      "x": -54,
+      "y": 62,
+      "parent": "hand-pivot",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-h6-tide",
+      "type": "trigger",
+      "name": "The Clock-Hand Tide",
+      "notes": "Hold the double-weight dial square through 3 surging Tide waves.",
+      "refs": [],
+      "x": -86,
+      "y": -78,
+      "angle": 0,
+      "w": 50,
+      "h": 44,
+      "parent": "swing-wheel-court"
+    },
+    {
+      "id": "e-ht6-w1-fl",
+      "type": "enemy",
+      "name": "Tide W1 Fledglings",
+      "notes": "Fast Tide rush.",
+      "refs": [],
+      "x": -100,
+      "y": -70,
+      "parent": "swing-wheel-court",
+      "enemy": "fledge",
+      "count": 9,
+      "radius": 7,
+      "trigger": "trig-h6-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-ht6-w1-sh",
+      "type": "enemy",
+      "name": "Tide W1 Second Hand",
+      "notes": "Champion-led Tide guard.",
+      "refs": [],
+      "x": -72,
+      "y": -88,
+      "parent": "swing-wheel-court",
+      "enemy": "secondhand",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h6-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-ht6-w1-tl",
+      "type": "enemy",
+      "name": "Tide W1 Time Leech",
+      "notes": "Tether guard.",
+      "refs": [],
+      "x": -86,
+      "y": -94,
+      "parent": "swing-wheel-court",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h6-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-ht6-w2-pil",
+      "type": "enemy",
+      "name": "Tide W2 Pilgrims",
+      "notes": "Pressing Tide crowd.",
+      "refs": [],
+      "x": -72,
+      "y": -68,
+      "parent": "swing-wheel-court",
+      "enemy": "pilgrim",
+      "count": 9,
+      "radius": 7,
+      "trigger": "trig-h6-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-ht6-w2-wr",
+      "type": "enemy",
+      "name": "Tide W2 Wraith",
+      "notes": "Sand ambusher.",
+      "refs": [],
+      "x": -100,
+      "y": -88,
+      "parent": "swing-wheel-court",
+      "enemy": "hourglasswraith",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h6-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-ht6-w2-cf",
+      "type": "enemy",
+      "name": "Tide W2 Confessor",
+      "notes": "Winder guard.",
+      "refs": [],
+      "x": -86,
+      "y": -62,
+      "parent": "swing-wheel-court",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h6-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-ht6-w3-fl",
+      "type": "enemy",
+      "name": "Tide W3 Fledglings",
+      "notes": "Final cresting Tide.",
+      "refs": [],
+      "x": -86,
+      "y": -78,
+      "parent": "swing-wheel-court",
+      "enemy": "fledge",
+      "count": 10,
+      "radius": 8,
+      "trigger": "trig-h6-tide",
+      "wave": 3
+    },
+    {
+      "id": "e-ht6-w3-sh",
+      "type": "enemy",
+      "name": "Tide W3 Second Hand",
+      "notes": "Final wave guard.",
+      "refs": [],
+      "x": -70,
+      "y": -78,
+      "parent": "swing-wheel-court",
+      "enemy": "secondhand",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h6-tide",
+      "wave": 3
+    },
+    {
+      "id": "e-ht6-w3-wr",
+      "type": "enemy",
+      "name": "Tide W3 Wraith",
+      "notes": "Final wave guard.",
+      "refs": [],
+      "x": -102,
+      "y": -78,
+      "parent": "swing-wheel-court",
+      "enemy": "hourglasswraith",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h6-tide",
+      "wave": 3
+    },
+    {
+      "id": "z-hand-chapel",
+      "type": "zone",
+      "name": "Clockmakers’ chapel & wheel",
+      "notes": "Cliffside clockmakers’ chapel and overhead double-weight wheel from 04_high_water_hand_bridge.png outside the 38 m clear dial.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_high_water_hand_bridge.png"
+        }
+      ],
+      "x": -86,
+      "y": -106,
+      "angle": 90,
+      "w": 6,
+      "h": 20,
+      "parent": "swing-wheel-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 13
+    }
+  ]
+}

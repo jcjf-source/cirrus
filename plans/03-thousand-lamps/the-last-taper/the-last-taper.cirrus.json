@@ -1,0 +1,1448 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-last-taper",
+  "name": "The Last Taper",
+  "notes": "Realm: The Thousand Lamps, level 3, Altar (lamps.watch). No boss. Designed by: Antigravity.\nIdea: the choir is going out, bay by bay, into the open sky. Enter past dead stubs into The choir that went out, choose the sheltered candle-storage loft (with a hidden sheltered flame chapel) or the collapsed open-air cliff ambulatory, converge on the cold wax-choked transept, and climb into the half-missing round choir of The Last Taper where one giant candle still burns at the edge of the drop.\nThe climax room is the painting: concept-art/realms/03_thousand_lamps/stages/03_the_last_taper.jpg. Dark ruined Gothic stone over night clouds; warm light is scarce and fragile until the blazing central Taper.\nEnemy arc (strictly Realm 3 + shared/Tide, Thick Gilding twist): Lamp Thief + Votaries fighting over the lone brazier in the dark choir, Wax Knight + Runners on the windy east pier, full four-way pack in the transept, then the canon 3-wave Altar defence (Porter+Votaries, Runners+Pilgrims, Knight+Thief) around The Last Taper.\nDrawn at four fifths of its first size, so that the rooms are as large as in the pictures: the round choir is 46 m across and the side braziers stand 17 m from the Taper.",
+  "items": [
+    {
+      "id": "pilgrims-porch",
+      "type": "room",
+      "name": "Pilgrims’ porch",
+      "notes": "Quiet arrival terrace past Waxworks. A small bronze fire bowl still burns beside the west archway, while rows of cold extinguished candle stubs coat the low stone benches. Cold blue night mist drifts in from the open east side where the cathedral roof has already collapsed.",
+      "refs": [],
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "w": 22.4,
+      "h": 22.4,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "extinguished-choir",
+      "type": "room",
+      "name": "The choir that went out",
+      "notes": "A wide dark choir bay where hundreds of tall altar candles have gone cold, thin wisps of white smoke still rising into the shattered vaults. Moonlight through the blown-out east lancets lights the cracked paving; a single live bronze brazier burns by the west pier. Teaches guarding fire under Thick Gilding: a Lamp Thief tries to steal loose embers to empower three sturdy Gilded Votaries.",
+      "refs": [
+        {
+          "file": "02_choir_that_went_out_and_ambulatory.jpg"
+        },
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -53.6,
+      "angle": 0,
+      "w": 51.2,
+      "h": 36.8,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 30.4,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.3438,
+          "y": 0.5
+        },
+        {
+          "x": 0.3438,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.2391
+        },
+        {
+          "x": 0.4375,
+          "y": -0.2826
+        },
+        {
+          "x": 0.2188,
+          "y": -0.5
+        },
+        {
+          "x": -0.3125,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1957
+        },
+        {
+          "x": -0.5,
+          "y": 0.2826
+        }
+      ]
+    },
+    {
+      "id": "chandlers-loft",
+      "type": "room",
+      "name": "The chandlers’ loft",
+      "notes": "No enemies. A hushed, sheltered gallery lined along the west wall with wooden shelves of unlit spare tapers, coils of pale wick and stone saint niches. Narrow broken windows on the east look out over the collapsed cliff ambulatory below. Past the bend, cold wind whistles faintly through a blind reliquary screen on the west wall, hiding a secret door.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": -52.8,
+      "y": -119.2,
+      "angle": 0,
+      "w": 32,
+      "h": 65.6,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4,
+          "y": 0.5
+        },
+        {
+          "x": 0.35,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3293
+        },
+        {
+          "x": 0.45,
+          "y": 0.0122
+        },
+        {
+          "x": 0.35,
+          "y": -0.1585
+        },
+        {
+          "x": 0.35,
+          "y": -0.4268
+        },
+        {
+          "x": 0.05,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.061
+        },
+        {
+          "x": -0.4,
+          "y": 0.1098
+        },
+        {
+          "x": -0.45,
+          "y": 0.3537
+        }
+      ]
+    },
+    {
+      "id": "kept-wick",
+      "type": "room",
+      "name": "The kept wick",
+      "notes": "Secret. A small intact circular chapel completely shielded from the night wind. At its centre, a tall glass bell-jar protects a single steady golden flame beside an antique gilded coffer — someone kept one spare fire sheltered here against the dark.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": -94.4,
+      "y": -136,
+      "angle": 0,
+      "w": 19.2,
+      "h": 19.2,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "fallen-ambulatory",
+      "type": "room",
+      "name": "The fallen ambulatory",
+      "notes": "No enemies. A dramatic open-air cliff ledge where the eastern choir wall has sheared completely away into the cloud sea. Broken flying buttress ribs arch overhead into empty night air. Looking north-west up past the jagged piers gives the first distant glimpse of the warm golden halo from The Last Taper high on the rim.",
+      "refs": [
+        {
+          "file": "02_choir_that_went_out_and_ambulatory.jpg"
+        }
+      ],
+      "x": 44,
+      "y": -100.8,
+      "angle": 0,
+      "w": 40,
+      "h": 41.6,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.38,
+          "y": 0.4615
+        },
+        {
+          "x": 0.22,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.2308
+        },
+        {
+          "x": 0.46,
+          "y": -0.3077
+        },
+        {
+          "x": 0.1,
+          "y": -0.5
+        },
+        {
+          "x": -0.38,
+          "y": -0.3846
+        },
+        {
+          "x": -0.5,
+          "y": 0.1538
+        }
+      ]
+    },
+    {
+      "id": "buttress-pier",
+      "type": "room",
+      "name": "The buttress pier",
+      "notes": "An exposed octagonal stone bastion anchored to the base of a ruined flying buttress over sheer cloud. Cold indigo moonlight washes the cracked floor while one guttering brass lantern flickers beside a treasure chest on the far east rail. Guarded by a Wax Knight and two Wick Runners who weave across the windy stone.",
+      "refs": [],
+      "x": 59.2,
+      "y": -147.2,
+      "angle": 0,
+      "w": 28.8,
+      "h": 28.8,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 22.4,
+      "level": 4
+    },
+    {
+      "id": "snuffed-transept",
+      "type": "room",
+      "name": "The snuffed transept",
+      "notes": "Both routes meet on a grand half-ruined transept floor choked with cold rivers of white solidified wax and fallen vault ribs along the perimeter. Two burning wall-braziers stand at the north-west and north-east piers, throwing warm pools of amber across the dark stones. Combines Porter, Wick Runners, Lamp Thief and Votaries across a wide 35 m fighting floor before the climb to the altar.",
+      "refs": [
+        {
+          "file": "03_the_snuffed_transept_arena.jpg"
+        },
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": 12,
+      "y": -189.6,
+      "angle": 0,
+      "w": 56,
+      "h": 46.4,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 35.2,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.3286,
+          "y": 0.5
+        },
+        {
+          "x": 0.3,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.2586
+        },
+        {
+          "x": 0.5,
+          "y": -0.2241
+        },
+        {
+          "x": 0.3,
+          "y": -0.5
+        },
+        {
+          "x": -0.3,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.2586
+        },
+        {
+          "x": -0.5,
+          "y": 0.2241
+        }
+      ]
+    },
+    {
+      "id": "saints-cloister",
+      "type": "room",
+      "name": "The saints’ cloister",
+      "notes": "No enemies. A tight, solemn curved arcade lined with hooded stone saints standing in pointed niches, each holding an empty unlit bronze dish. Warm golden firelight spills down the steps ahead from The Last Taper, pulling the eye toward the lone surviving flame.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": -39.2,
+      "y": -242.4,
+      "angle": 0,
+      "w": 33.6,
+      "h": 33.6,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 7,
+      "points": [
+        {
+          "x": -0.3571,
+          "y": 0.5
+        },
+        {
+          "x": 0.2619,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.2143
+        },
+        {
+          "x": 0.4524,
+          "y": -0.2619
+        },
+        {
+          "x": 0.119,
+          "y": -0.5
+        },
+        {
+          "x": -0.3095,
+          "y": -0.4524
+        },
+        {
+          "x": -0.5,
+          "y": -0.0714
+        },
+        {
+          "x": -0.4524,
+          "y": 0.3095
+        }
+      ]
+    },
+    {
+      "id": "broken-pinnacle",
+      "type": "room",
+      "name": "The broken pinnacle",
+      "notes": "No enemies. A high ruined flying-buttress landing hovering over the cloud drop. Looking back south frames the dark Snuffed Transept and Fallen Ambulatory; looking north-west across the abyss reveals the entire collapsed eastern half of The Last Taper with its single giant burning candle and flowing rivers of pale wax before you descend to the east rim.",
+      "refs": [
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        }
+      ],
+      "x": 52.8,
+      "y": -238.4,
+      "angle": 0,
+      "w": 19.2,
+      "h": 19.2,
+      "shape": "round",
+      "role": "gallery",
+      "clear": 0,
+      "level": 10
+    },
+    {
+      "id": "last-taper",
+      "type": "room",
+      "name": "The Last Taper",
+      "notes": "The painting (concept-art/realms/03_thousand_lamps/stages/03_the_last_taper.jpg) and climax of the level. NO BOSS. The half-collapsed remains of a grand round Gothic choir perched sheer over the night clouds. Four concentric circular stone steps at the centre hold a heavy bronze lotus with ONE HUGE BURNING CANDLE (approx. 3.5 m wide base; a clear ring 16 m wide runs all the way round the central lotus). Thick white rivers of wax cascade down the steps and pour over the low broken south and east balustrades (kept under 0.65 m so the play camera stays open). Curved vaulted bays with stone saints in pointed niches close the west arc, while the entire east side has fallen open to the starry sky, with a wrought-iron ring chandelier hanging overhead. JOB (Altar — guard 28 s, 3 waves, Thick Gilding): carry fire from the West Saint Brazier or East Cliff Brazier (each 22 m from the lotus — ~3.6 s sprint) to mend the Taper while defending it against all three waves.",
+      "refs": [
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        },
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -297.6,
+      "angle": 0,
+      "w": 46,
+      "h": 46,
+      "shape": "round",
+      "role": "arena",
+      "clear": 0,
+      "level": 7
+    },
+    {
+      "id": "sky-overlook",
+      "type": "room",
+      "name": "The sky arch",
+      "notes": "No enemies. A slender ruined buttress landing jutting north-east past the broken choir wall, framed by the pointed sky arch seen on the far right of the painting. Holds a treasure chest looking across the cloud sea toward the distant cathedral skyline.",
+      "refs": [
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        }
+      ],
+      "x": 35.2,
+      "y": -328,
+      "angle": 0,
+      "w": 16,
+      "h": 16,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 7
+    },
+    {
+      "id": "winding-threshold",
+      "type": "room",
+      "name": "To The Last Wick",
+      "notes": "An intact vaulted landing north-west of the choir where the west arcade continues toward the transept. Heavy coils of braided hemp rope and a long unlit black fuse hang from a timber windlass frame beside the north arch — foreshadowing Sister Wick’s winding house ahead.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": -20.8,
+      "y": -364.8,
+      "angle": 0,
+      "w": 19.2,
+      "h": 19.2,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 7
+    },
+    {
+      "id": "porch-to-choir",
+      "type": "corridor",
+      "name": "The ash steps",
+      "notes": "Broad worn steps coated in cold pale wax droplets.",
+      "refs": [],
+      "a": {
+        "room": "pilgrims-porch",
+        "x": 0,
+        "y": -0.3571
+      },
+      "b": {
+        "room": "extinguished-choir",
+        "x": 0,
+        "y": 0.3261
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "choir-to-loft",
+      "type": "stairs",
+      "name": "The chandlers’ stair",
+      "notes": "Climbs under intact stone vaults into the quiet candle-storage gallery.",
+      "refs": [],
+      "a": {
+        "room": "extinguished-choir",
+        "x": -0.375,
+        "y": -0.2826
+      },
+      "b": {
+        "room": "chandlers-loft",
+        "x": 0.05,
+        "y": 0.378
+      },
+      "width": 9,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "loft-to-kept",
+      "type": "corridor",
+      "name": "Behind the reliquary screen",
+      "notes": "Hidden behind a blind carved stone panel on the west wall where cold draughts vanish.",
+      "refs": [],
+      "a": {
+        "room": "chandlers-loft",
+        "x": -0.35,
+        "y": -0.2561
+      },
+      "b": {
+        "room": "kept-wick",
+        "x": 0.25,
+        "y": 0
+      },
+      "width": 4,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "choir-to-ambulatory",
+      "type": "bridge",
+      "name": "The broken lancet",
+      "notes": "Steps down through a shattered east lancet straight out onto the windy cliff rim.",
+      "refs": [],
+      "a": {
+        "room": "extinguished-choir",
+        "x": 0.375,
+        "y": -0.2391
+      },
+      "b": {
+        "room": "fallen-ambulatory",
+        "x": -0.14,
+        "y": 0.2692
+      },
+      "width": 8,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "ambulatory-to-pier",
+      "type": "stairs",
+      "name": "The flying walk",
+      "notes": "A narrow open-air stone bridge climbing along the sheer cloud drop under broken buttress arches.",
+      "refs": [],
+      "a": {
+        "room": "fallen-ambulatory",
+        "x": 0.06,
+        "y": -0.3462
+      },
+      "b": {
+        "room": "buttress-pier",
+        "x": -0.1111,
+        "y": 0.3333
+      },
+      "width": 7,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "pier-to-transept",
+      "type": "bridge",
+      "name": "The east transept stair",
+      "notes": "Re-enters the ruined transept beneath wax-draped arches.",
+      "refs": [],
+      "a": {
+        "room": "buttress-pier",
+        "x": -0.3333,
+        "y": -0.3333
+      },
+      "b": {
+        "room": "snuffed-transept",
+        "x": 0.3571,
+        "y": 0.2586
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "loft-to-transept",
+      "type": "corridor",
+      "name": "The west transept door",
+      "notes": "Steps out of the storage loft onto the wide cold transept floor.",
+      "refs": [],
+      "a": {
+        "room": "chandlers-loft",
+        "x": 0.2,
+        "y": -0.4024
+      },
+      "b": {
+        "room": "snuffed-transept",
+        "x": -0.3286,
+        "y": 0.3276
+      },
+      "width": 9,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "transept-to-cloister",
+      "type": "stairs",
+      "name": "The cloister steps",
+      "notes": "Narrows into the solemn saint-lined cloister.",
+      "refs": [],
+      "a": {
+        "room": "snuffed-transept",
+        "x": -0.3,
+        "y": -0.3621
+      },
+      "b": {
+        "room": "saints-cloister",
+        "x": 0.119,
+        "y": 0.3095
+      },
+      "width": 8,
+      "way": "main",
+      "level": 4,
+      "end": 7
+    },
+    {
+      "id": "cloister-to-taper",
+      "type": "corridor",
+      "name": "The choir threshold",
+      "notes": "Broad opening onto the round choir floor; the huge burning Taper fills the view dead ahead.",
+      "refs": [],
+      "a": {
+        "room": "saints-cloister",
+        "x": 0.2619,
+        "y": -0.3095
+      },
+      "b": {
+        "room": "last-taper",
+        "x": -0.2258,
+        "y": 0.3871
+      },
+      "width": 11,
+      "way": "main",
+      "level": 7,
+      "end": 7
+    },
+    {
+      "id": "transept-to-pinnacle",
+      "type": "stairs",
+      "name": "The buttress climb",
+      "notes": "Steep open stone stairs climbing onto a ruined flying-buttress overlook.",
+      "refs": [],
+      "a": {
+        "room": "snuffed-transept",
+        "x": 0.3571,
+        "y": -0.3276
+      },
+      "b": {
+        "room": "broken-pinnacle",
+        "x": -0.25,
+        "y": 0.25
+      },
+      "width": 7,
+      "way": "side",
+      "level": 4,
+      "end": 10
+    },
+    {
+      "id": "pinnacle-to-taper",
+      "type": "stairs",
+      "name": "The cliffside steps",
+      "notes": "Steps down past broken pinnacles straight onto the open east balustrade of The Last Taper.",
+      "refs": [],
+      "a": {
+        "room": "broken-pinnacle",
+        "x": -0.3333,
+        "y": -0.3333
+      },
+      "b": {
+        "room": "last-taper",
+        "x": 0.3226,
+        "y": 0.2903
+      },
+      "width": 8,
+      "way": "side",
+      "level": 10,
+      "end": 7
+    },
+    {
+      "id": "taper-to-sky",
+      "type": "bridge",
+      "name": "The flying arch",
+      "notes": "Narrow flying-buttress bridge seen on the right of the painting, spanning the open cloud drop.",
+      "refs": [],
+      "a": {
+        "room": "last-taper",
+        "x": 0.3548,
+        "y": -0.2903
+      },
+      "b": {
+        "room": "sky-overlook",
+        "x": -0.2,
+        "y": 0.2
+      },
+      "width": 5,
+      "way": "side",
+      "level": 7,
+      "end": 7
+    },
+    {
+      "id": "taper-to-exit",
+      "type": "bridge",
+      "name": "The winding stair",
+      "notes": "Climbs through the surviving north-west Gothic arch toward Sister Wick’s winding house, coils of rope already visible ahead.",
+      "refs": [],
+      "a": {
+        "room": "last-taper",
+        "x": -0.1935,
+        "y": -0.4194
+      },
+      "b": {
+        "room": "winding-threshold",
+        "x": 0.0833,
+        "y": 0.3333
+      },
+      "width": 10,
+      "way": "main",
+      "level": 7,
+      "end": 7
+    },
+    {
+      "id": "loft-reliquary-wall",
+      "type": "wall",
+      "name": "Blind reliquary screen",
+      "notes": "Carved stone saint-screen lining the west edge of the loft. One pointed panel in the middle sits slightly ajar with warm golden light leaking along its bottom sill.",
+      "refs": [],
+      "a": {
+        "room": "chandlers-loft",
+        "x": -0.4625,
+        "y": -0.0854
+      },
+      "b": {
+        "room": "chandlers-loft",
+        "x": -0.4625,
+        "y": -0.4512
+      },
+      "width": 0.8,
+      "height": 7
+    },
+    {
+      "id": "reliquary-secret-door",
+      "type": "door",
+      "name": "Hidden reliquary panel",
+      "notes": "Strike the carved blind panel to reveal The kept wick chapel behind it.",
+      "refs": [],
+      "x": -67.6,
+      "y": -136,
+      "parent": "chandlers-loft",
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "hidden": true
+    },
+    {
+      "id": "porch-brazier",
+      "type": "zone",
+      "name": "Porch fire bowl",
+      "notes": "Small bronze brazier burning by the arrival arch — the last sheltered fire before the dark choir.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": -8,
+      "y": -3.2,
+      "parent": "pilgrims-porch",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.4
+    },
+    {
+      "id": "porch-dead-candles",
+      "type": "zone",
+      "name": "Extinguished benches",
+      "notes": "Stone benches crusted with cold unlit candle stubs.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": 9.7,
+      "y": 1.6,
+      "parent": "pilgrims-porch",
+      "angle": 0,
+      "w": 2,
+      "h": 8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1
+    },
+    {
+      "id": "choir-west-brazier",
+      "type": "zone",
+      "name": "Lone choir brazier",
+      "notes": "Only live fire in the dark choir — the Lamp Thief makes a beeline here to steal embers.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": -9.4,
+      "y": -48.8,
+      "parent": "extinguished-choir",
+      "angle": 0,
+      "w": 2.2,
+      "h": 2.2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.6
+    },
+    {
+      "id": "choir-cold-wax",
+      "type": "zone",
+      "name": "Solidified wax drift",
+      "notes": "Broad pale fan of cold solidified wax glistening under cold moonlight across the flagstones.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": 8,
+      "y": -54.4,
+      "parent": "extinguished-choir",
+      "angle": 25,
+      "w": 10,
+      "h": 7,
+      "solid": false,
+      "kind": "guide",
+      "shape": "round",
+      "height": 0.1
+    },
+    {
+      "id": "loft-shelves",
+      "type": "zone",
+      "name": "Unlit taper racks",
+      "notes": "Tall dark timber racks stacked neatly with hundreds of pale unlit altar tapers.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": -64.1,
+      "y": -100.8,
+      "parent": "chandlers-loft",
+      "angle": 0,
+      "w": 2.4,
+      "h": 20,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.8
+    },
+    {
+      "id": "kept-flame-jar",
+      "type": "zone",
+      "name": "Sheltered flame bell-jar",
+      "notes": "A brass-rimmed glass bell-jar sheltering one steady golden flame from the wind.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": -94.4,
+      "y": -141.6,
+      "parent": "kept-wick",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 2.2
+    },
+    {
+      "id": "transept-brazier-nw",
+      "type": "zone",
+      "name": "North-west brazier",
+      "notes": "Burning bronze wall-brazier lighting the north-west quadrant.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": 2.4,
+      "y": -208.8,
+      "parent": "snuffed-transept",
+      "angle": 0,
+      "w": 2.2,
+      "h": 2.2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.6
+    },
+    {
+      "id": "transept-brazier-ne",
+      "type": "zone",
+      "name": "North-east brazier",
+      "notes": "Burning bronze wall-brazier lighting the north-east quadrant.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": 21.6,
+      "y": -208.8,
+      "parent": "snuffed-transept",
+      "angle": 0,
+      "w": 2.2,
+      "h": 2.2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.6
+    },
+    {
+      "id": "transept-fallen-rib",
+      "type": "zone",
+      "name": "Fallen vault rib",
+      "notes": "Shattered Gothic ceiling rib resting on the far west edge outside the 35 m fighting circle.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -177.6,
+      "parent": "snuffed-transept",
+      "angle": -18,
+      "w": 4.2,
+      "h": 11,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.8
+    },
+    {
+      "id": "taper-steps",
+      "type": "zone",
+      "name": "Four circular altar steps",
+      "notes": "Four concentric round stone steps rising around the bronze lotus, draped in white rivers of melted wax. Fully walkable so the player runs up to mend the Taper.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -297.6,
+      "parent": "last-taper",
+      "angle": 0,
+      "w": 13,
+      "h": 13,
+      "solid": false,
+      "kind": "guide",
+      "shape": "round",
+      "height": 0.2
+    },
+    {
+      "id": "taper-altar",
+      "type": "zone",
+      "name": "The Last Taper (Altar)",
+      "notes": "THE ALTAR (approx. 3.5–3.8 m lotus base, 5.5 m tall). One giant pale candle blazing in a carved bronze lotus basin beneath a hanging wrought-iron ring chandelier. Guard for 28 s; carry fire from either side lamp to mend it.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -297.6,
+      "parent": "last-taper",
+      "angle": 0,
+      "w": 3.8,
+      "h": 3.8,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 5.5
+    },
+    {
+      "id": "west-side-lamp",
+      "type": "zone",
+      "name": "West saint brazier",
+      "notes": "CARRY-FIRE LAMP (17 m west of the Taper, ~2.8 s run). Bronze fire bowl burning beneath the hooded stone saint niches along the intact west choir wall.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        }
+      ],
+      "x": -17,
+      "y": -297.6,
+      "parent": "last-taper",
+      "angle": 0,
+      "w": 2.2,
+      "h": 2.2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.6
+    },
+    {
+      "id": "east-side-lamp",
+      "type": "zone",
+      "name": "East cliff brazier",
+      "notes": "CARRY-FIRE LAMP (17 m east of the Taper, ~2.8 s run). Bronze fire bowl perched beside the wax-draped broken east balustrade over the sheer cloud drop.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        }
+      ],
+      "x": 17,
+      "y": -297.6,
+      "parent": "last-taper",
+      "angle": 0,
+      "w": 2.2,
+      "h": 2.2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.6
+    },
+    {
+      "id": "west-saint-niche-s",
+      "type": "zone",
+      "name": "South-west saint niche",
+      "notes": "Pointed Gothic wall bay holding a weathered stone saint statue and hanging bronze oil lamp.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        }
+      ],
+      "x": -21.98,
+      "y": -294.51,
+      "parent": "last-taper",
+      "angle": -8,
+      "w": 1.5,
+      "h": 5.4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 8
+    },
+    {
+      "id": "west-saint-niche-n",
+      "type": "zone",
+      "name": "North-west saint niche",
+      "notes": "Second curved choir bay with stone saint statue and hanging lantern, matching the left side of the painting.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        }
+      ],
+      "x": -21.34,
+      "y": -303.72,
+      "parent": "last-taper",
+      "angle": 16,
+      "w": 1.5,
+      "h": 5.4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 8
+    },
+    {
+      "id": "wax-river-south",
+      "type": "zone",
+      "name": "Spilled wax river",
+      "notes": "Thick pale white river of solidified wax flowing south from the circular altar steps down to the broken foreground balustrade.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -282.9,
+      "parent": "last-taper",
+      "angle": 0,
+      "w": 3.2,
+      "h": 16.4,
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "wax-river-east",
+      "type": "zone",
+      "name": "East cliff wax spill",
+      "notes": "Secondary river of white wax spilling south-east over the shattered balustrade into the cloud abyss.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        }
+      ],
+      "x": 13.84,
+      "y": -293.63,
+      "parent": "last-taper",
+      "angle": 106,
+      "w": 2.8,
+      "h": 15,
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "south-low-balustrade",
+      "type": "zone",
+      "name": "Broken south balustrade",
+      "notes": "Low ruined stone balustrade hung with chains and frozen wax icicles. Kept under 0.65 m so the play camera stays completely unobstructed.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_last_taper_climax.jpg"
+        }
+      ],
+      "x": 1.5,
+      "y": -275.7,
+      "parent": "last-taper",
+      "angle": 0,
+      "w": 16,
+      "h": 1.6,
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.65
+    },
+    {
+      "id": "rope-windlass",
+      "type": "zone",
+      "name": "Unlit fuse & windlass",
+      "notes": "Timber rope-winding drum and coils of braided black fuse beside the exit arch, foreshadowing Sister Wick’s winding house.",
+      "refs": [
+        {
+          "file": "04_the_last_taper_props_turnaround.jpg"
+        }
+      ],
+      "x": -27.6,
+      "y": -366.4,
+      "parent": "winding-threshold",
+      "angle": 0,
+      "w": 3.4,
+      "h": 4.4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.6
+    },
+    {
+      "id": "taper-watch",
+      "type": "trigger",
+      "name": "Wake The Last Taper",
+      "notes": "Spans both the west Saints’ Cloister entry and east Broken Pinnacle descent into the round choir. Wakes the Altar defence (28 s in game; 3 waves matching lamps.watch in js/sites.js).",
+      "refs": [],
+      "x": 0,
+      "y": -283.6,
+      "parent": "last-taper",
+      "angle": 0,
+      "w": 30,
+      "h": 6
+    },
+    {
+      "id": "start",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving from Waxworks.",
+      "refs": [],
+      "x": 0,
+      "y": 4.8,
+      "parent": "pilgrims-porch"
+    },
+    {
+      "id": "choir-thief",
+      "type": "enemy",
+      "name": "Choir lamp thief",
+      "notes": "Darts straight for the lone west brazier to scoop flame and kindle the Votaries.",
+      "refs": [],
+      "x": -9.6,
+      "y": -57.6,
+      "parent": "extinguished-choir",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "choir-votaries",
+      "type": "enemy",
+      "name": "Unlit votaries",
+      "notes": "Three Gilded Votaries under Thick Gilding (+35% life).",
+      "refs": [],
+      "x": 4.8,
+      "y": -56,
+      "parent": "extinguished-choir",
+      "enemy": "votary",
+      "count": 3,
+      "radius": 5
+    },
+    {
+      "id": "pier-knight",
+      "type": "enemy",
+      "name": "Buttress Wax Knight",
+      "notes": "Guards the exposed cliffside bastion beside the chest.",
+      "refs": [],
+      "x": 60,
+      "y": -153.6,
+      "parent": "buttress-pier",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "pier-runners",
+      "type": "enemy",
+      "name": "Cliff runners",
+      "notes": "Weave around the open octagon laying wicks.",
+      "refs": [],
+      "x": 52.8,
+      "y": -143.2,
+      "parent": "buttress-pier",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "transept-porter",
+      "type": "enemy",
+      "name": "Transept porter",
+      "notes": "Spills cold wax across the west side of the transept.",
+      "refs": [],
+      "x": 1.6,
+      "y": -188.8,
+      "parent": "snuffed-transept",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "transept-runners",
+      "type": "enemy",
+      "name": "Transept runners",
+      "notes": "Ignite the Porter’s spill across the middle of the floor.",
+      "refs": [],
+      "x": 12.8,
+      "y": -195.2,
+      "parent": "snuffed-transept",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "transept-thief",
+      "type": "enemy",
+      "name": "Transept thief",
+      "notes": "Rushes toward the north-east brazier to buff allies.",
+      "refs": [],
+      "x": 25.6,
+      "y": -192,
+      "parent": "snuffed-transept",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "transept-votaries",
+      "type": "enemy",
+      "name": "Transept votaries",
+      "notes": "Advance down the centre under Thick Gilding.",
+      "refs": [],
+      "x": 16,
+      "y": -179.2,
+      "parent": "snuffed-transept",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "taper-w1-porter",
+      "type": "enemy",
+      "name": "Altar Porter",
+      "notes": "WAVE 1. Enters from the north-west saint niches and spills wax between the West Saint Brazier and the Taper.",
+      "refs": [],
+      "x": -12.8,
+      "y": -307.2,
+      "parent": "last-taper",
+      "trigger": "taper-watch",
+      "wave": 1,
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "taper-w1-votaries",
+      "type": "enemy",
+      "name": "Altar Votaries",
+      "notes": "WAVE 1. Advance directly on the central Taper.",
+      "refs": [],
+      "x": -4,
+      "y": -313.6,
+      "parent": "last-taper",
+      "trigger": "taper-watch",
+      "wave": 1,
+      "enemy": "votary",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "taper-w2-pilgrims",
+      "type": "enemy",
+      "name": "Candle Pilgrims",
+      "notes": "WAVE 2 (swarm). Rush up the circular steps to snuff The Last Taper while the player sprints for fire.",
+      "refs": [],
+      "x": 6.4,
+      "y": -313.6,
+      "parent": "last-taper",
+      "trigger": "taper-watch",
+      "wave": 2,
+      "enemy": "pilgrim",
+      "count": 4,
+      "radius": 5
+    },
+    {
+      "id": "taper-w2-runners",
+      "type": "enemy",
+      "name": "Rim Runners",
+      "notes": "WAVE 2. Sweep in from the open east rim to cut off the sprint to the East Cliff Brazier.",
+      "refs": [],
+      "x": 14.4,
+      "y": -306.4,
+      "parent": "last-taper",
+      "trigger": "taper-watch",
+      "wave": 2,
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "taper-w3-knight",
+      "type": "enemy",
+      "name": "Snuffing Knight",
+      "notes": "WAVE 3. Heavy armoured finisher marching in from the south-east rim onto the Taper.",
+      "refs": [],
+      "x": 11.2,
+      "y": -288.8,
+      "parent": "last-taper",
+      "trigger": "taper-watch",
+      "wave": 3,
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "taper-w3-thief",
+      "type": "enemy",
+      "name": "Altar Lamp Thief",
+      "notes": "WAVE 3. Tries to steal fire from the West Saint Brazier before the player can carry it back to mend the Taper.",
+      "refs": [],
+      "x": -12,
+      "y": -288.8,
+      "parent": "last-taper",
+      "trigger": "taper-watch",
+      "wave": 3,
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "chest-kept",
+      "type": "treasure",
+      "name": "Secret coffer",
+      "notes": "Beside the sheltered flame bell-jar in The kept wick.",
+      "refs": [],
+      "x": -94.4,
+      "y": -132.8,
+      "parent": "kept-wick"
+    },
+    {
+      "id": "chest-pier",
+      "type": "treasure",
+      "name": "Buttress chest",
+      "notes": "On the windy east rail of The buttress pier.",
+      "refs": [],
+      "x": 68.8,
+      "y": -147.2,
+      "parent": "buttress-pier"
+    },
+    {
+      "id": "chest-pinnacle",
+      "type": "treasure",
+      "name": "Pinnacle strongbox",
+      "notes": "Reward for climbing up to the Broken Pinnacle overlook.",
+      "refs": [],
+      "x": 56.8,
+      "y": -235.2,
+      "parent": "broken-pinnacle"
+    },
+    {
+      "id": "chest-sky",
+      "type": "treasure",
+      "name": "Sky arch offering",
+      "notes": "At the end of the narrow flying arch beyond The Last Taper.",
+      "refs": [],
+      "x": 37.6,
+      "y": -330.4,
+      "parent": "sky-overlook"
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "name": "Exit to The Last Wick",
+      "notes": "Opens level 4, The Last Wick: Sister Wick (first duel). Coils of hemp fuse hang beside the arch.",
+      "refs": [],
+      "x": -20.8,
+      "y": -369.6,
+      "parent": "winding-threshold"
+    },
+    {
+      "id": "note-overlook-taper",
+      "type": "note",
+      "name": "First full sight",
+      "notes": "From The broken pinnacle (+8 m), frame a dramatic open-sky view across the drop into the collapsed eastern side of The Last Taper and its single giant burning candle.",
+      "refs": [],
+      "x": 52.8,
+      "y": -248.8,
+      "parent": "broken-pinnacle"
+    },
+    {
+      "id": "note-altar-carry",
+      "type": "note",
+      "name": "17 m to each lamp",
+      "notes": "Altar job (lamps.watch, no boss): guard The Last Taper for 28 s across 3 waves under Thick Gilding. Both side braziers sit 17 m from the lotus (~2.8 s sprint, well inside the 7 s carried-flame timer). Keep south/east rim under 0.65 m.",
+      "refs": [],
+      "x": 14.4,
+      "y": -318.4,
+      "parent": "last-taper"
+    }
+  ],
+  "site": "lamps.watch"
+}

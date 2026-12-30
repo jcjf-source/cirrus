@@ -1,0 +1,627 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-hammer",
+  "site": "foundry.west",
+  "name": "The Hammer",
+  "notes": "Realm: The Foundry of Wings, level 2, Vanquish (foundry.west). No boss. Twist: Thick Gilding. Designed by: Antigravity.\nIndustrial Gothic forge: Raised west dry-line deck marching past three 14 m tall iron hammer frames (12 m apart) looking down on the steam of the lower wet line, ending on the four-pit dry deck (02_the_hammer.jpg) (4 bridges, 2 corridors, 3 stairs).\nJob: Survive two waves crossing the dry deck in front of the crane hammer.",
+  "items": [
+    {
+      "id": "dry-line-entry",
+      "type": "room",
+      "name": "Dry-line entry",
+      "notes": "High iron gantry deck above rising steam clouds; rhythmic booming of three drop-hammers shakes the stone.",
+      "refs": [
+        {
+          "file": "02_the_hammer_mood.jpg"
+        }
+      ],
+      "x": -182,
+      "y": 118,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "first-hammer-bay",
+      "type": "room",
+      "name": "First hammer bay",
+      "notes": "First 14 m square drop-hammer frame straddling glowing floor channels. Guarded by 1 Furnace Golem, 2 Wingless Smiths and 1 Rivet Saint.",
+      "refs": [
+        {
+          "file": "03_the_hammer_arena.jpg"
+        }
+      ],
+      "x": -76,
+      "y": 124,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "second-hammer-deck",
+      "type": "room",
+      "name": "Second hammer deck",
+      "notes": "Elevated +8 m forge deck beside the second hammering frame. Guarded by 2 Molten Seraphs and 2 Rivet Saints; hides Anvil-die vault east.",
+      "refs": [
+        {
+          "file": "03_the_hammer_arena.jpg"
+        }
+      ],
+      "x": 46,
+      "y": 86,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3333,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "anvil-die-vault",
+      "type": "room",
+      "name": "Anvil-die vault",
+      "notes": "Secret. Soot-stained die-smith’s locker tucked behind spare square hammer heads east of Second hammer deck.",
+      "refs": [
+        {
+          "file": "04_the_hammer_props_turnaround.jpg"
+        }
+      ],
+      "x": 114,
+      "y": 92,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "steam-overlook",
+      "type": "room",
+      "name": "Steam-line overlook",
+      "notes": "Open-balustrade upper dry deck gazing straight down onto the steaming wet line below.",
+      "refs": [
+        {
+          "file": "02_the_hammer_mood.jpg"
+        },
+        {
+          "file": "04_the_hammer_props_turnaround.jpg"
+        }
+      ],
+      "x": -64,
+      "y": 4,
+      "angle": 0,
+      "w": 54,
+      "h": 38,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "third-hammer-frame",
+      "type": "room",
+      "name": "Third hammer frame",
+      "notes": "Final 14 m iron hammer frame opening onto rising white steam from the lower line.",
+      "refs": [
+        {
+          "file": "02_the_hammer_mood.jpg"
+        }
+      ],
+      "x": 56,
+      "y": -42,
+      "angle": 0,
+      "w": 56,
+      "h": 40,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "four-pit-deck",
+      "type": "room",
+      "name": "Crane-hammer deck",
+      "notes": "Climax court from 02_the_hammer.jpg: four railed molten pits surrounding a flat dry stone fighting court with glowing floor channels and a 12 x 14 x 7 m overhead crane hammer on the west edge. Two Thick Gilding waves surge across the dry deck.",
+      "refs": [
+        {
+          "file": "01_the_hammer.jpg"
+        },
+        {
+          "file": "04_the_hammer_props_turnaround.jpg"
+        }
+      ],
+      "x": -38,
+      "y": -118,
+      "angle": 0,
+      "w": 70,
+      "h": 64,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 36,
+      "level": 8
+    },
+    {
+      "id": "mould-bridge-exit",
+      "type": "room",
+      "name": "Mould-hall bridgehead",
+      "notes": "High iron gantry opening onward to the glowing hinged wing mould of Keep It Dark.",
+      "refs": [
+        {
+          "file": "01_the_hammer.jpg"
+        }
+      ],
+      "x": -154,
+      "y": -162,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "p-dle-fh",
+      "type": "corridor",
+      "name": "Hammer rail walk",
+      "notes": "Flush-railed iron walkway under glowing orange floor channels.",
+      "refs": [],
+      "a": {
+        "room": "dry-line-entry",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "first-hammer-bay",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-fh-sh",
+      "type": "stairs",
+      "name": "Drop-hammer steps",
+      "notes": "Bolted iron stairs climbing east onto the +8 m dry deck.",
+      "refs": [],
+      "a": {
+        "room": "first-hammer-bay",
+        "x": 0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "second-hammer-deck",
+        "x": -0.45,
+        "y": 0.2
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-sh-vault",
+      "type": "corridor",
+      "name": "Hammer-head gap",
+      "notes": "Hidden doorway behind stacked spare iron hammer heads.",
+      "refs": [],
+      "a": {
+        "room": "second-hammer-deck",
+        "x": 0.42,
+        "y": 0.05
+      },
+      "b": {
+        "room": "anvil-die-vault",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-fh-ov",
+      "type": "stairs",
+      "name": "Steam-edge stair",
+      "notes": "Open iron stair climbing north to Steam-line overlook.",
+      "refs": [],
+      "a": {
+        "room": "first-hammer-bay",
+        "x": 0.05,
+        "y": -0.45
+      },
+      "b": {
+        "room": "steam-overlook",
+        "x": -0.05,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-sh-ov",
+      "type": "bridge",
+      "name": "Dry-line gantry bridge",
+      "notes": "High catwalk suspended over rising steam.",
+      "refs": [],
+      "a": {
+        "room": "second-hammer-deck",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "steam-overlook",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-sh-th",
+      "type": "bridge",
+      "name": "Third-frame span",
+      "notes": "Heavy iron bridge carrying flush rails to Third hammer frame.",
+      "refs": [],
+      "a": {
+        "room": "second-hammer-deck",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "third-hammer-frame",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-th-four",
+      "type": "bridge",
+      "name": "Crane-deck bridge",
+      "notes": "Wide iron span stepping straight onto the dry Crane-hammer deck.",
+      "refs": [],
+      "a": {
+        "room": "third-hammer-frame",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "four-pit-deck",
+        "x": 0.42,
+        "y": 0.32
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-ov-four",
+      "type": "bridge",
+      "name": "West steam span",
+      "notes": "Direct open catwalk into the southern edge of Crane-hammer deck.",
+      "refs": [],
+      "a": {
+        "room": "steam-overlook",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "four-pit-deck",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-four-exit",
+      "type": "stairs",
+      "name": "Mould-gantry steps",
+      "notes": "Steep bolted iron stairs climbing west toward Keep It Dark.",
+      "refs": [],
+      "a": {
+        "room": "four-pit-deck",
+        "x": -0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "mould-bridge-exit",
+        "x": 0.45,
+        "y": 0.2
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "st-f2",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Following the raised dry line past the roaring hammers.",
+      "refs": [],
+      "x": -190,
+      "y": 118,
+      "parent": "dry-line-entry"
+    },
+    {
+      "id": "ex-f2",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Heading onward to the hinged wing mould of Keep It Dark.",
+      "refs": [],
+      "x": -162,
+      "y": -166,
+      "parent": "mould-bridge-exit"
+    },
+    {
+      "id": "d-anvil-die",
+      "type": "door",
+      "name": "Hammer-head shutter",
+      "notes": "Concealed iron panel behind stacked forge hammers.",
+      "refs": [],
+      "x": 78.5,
+      "y": 89,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "second-hammer-deck",
+      "hidden": true
+    },
+    {
+      "id": "tr-anvil-die",
+      "type": "treasure",
+      "name": "Die-smith’s strongbox",
+      "notes": "Forged copper staples and gilded ingots.",
+      "refs": [],
+      "x": 118,
+      "y": 92,
+      "parent": "anvil-die-vault"
+    },
+    {
+      "id": "e-fh-gol",
+      "type": "enemy",
+      "name": "First Hammer Golem",
+      "notes": "",
+      "refs": [],
+      "x": -82,
+      "y": 118,
+      "parent": "first-hammer-bay",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-fh-smi",
+      "type": "enemy",
+      "name": "First Hammer Smiths",
+      "notes": "",
+      "refs": [],
+      "x": -68,
+      "y": 122,
+      "parent": "first-hammer-bay",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-fh-riv",
+      "type": "enemy",
+      "name": "First Hammer Rivet Saint",
+      "notes": "",
+      "refs": [],
+      "x": -76,
+      "y": 134,
+      "parent": "first-hammer-bay",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sh-ser",
+      "type": "enemy",
+      "name": "Second Hammer Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": 38,
+      "y": 80,
+      "parent": "second-hammer-deck",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-sh-riv",
+      "type": "enemy",
+      "name": "Second Hammer Rivets",
+      "notes": "",
+      "refs": [],
+      "x": 56,
+      "y": 92,
+      "parent": "second-hammer-deck",
+      "enemy": "rivetsaint",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-f2-vanq",
+      "type": "trigger",
+      "name": "Dry-Deck Hammer Waves",
+      "notes": "Survive two Thick Gilding waves across the dry deck before the crane hammer.",
+      "refs": [],
+      "x": -38,
+      "y": -118,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "parent": "four-pit-deck"
+    },
+    {
+      "id": "e-hm-w1-smi",
+      "type": "enemy",
+      "name": "W1 Wingless Smiths",
+      "notes": "Blazing anvils.",
+      "refs": [],
+      "x": -52,
+      "y": -124,
+      "parent": "four-pit-deck",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f2-vanq",
+      "wave": 1
+    },
+    {
+      "id": "e-hm-w1-ser",
+      "type": "enemy",
+      "name": "W1 Molten Seraphs",
+      "notes": "Liquid-metal divers.",
+      "refs": [],
+      "x": -24,
+      "y": -124,
+      "parent": "four-pit-deck",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f2-vanq",
+      "wave": 1
+    },
+    {
+      "id": "e-hm-w1-riv",
+      "type": "enemy",
+      "name": "W1 Rivet Saint",
+      "notes": "Hot-wire trapper.",
+      "refs": [],
+      "x": -38,
+      "y": -104,
+      "parent": "four-pit-deck",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-f2-vanq",
+      "wave": 1
+    },
+    {
+      "id": "e-hm-w2-gol",
+      "type": "enemy",
+      "name": "W2 Furnace Golems",
+      "notes": "Heavy scrap cones.",
+      "refs": [],
+      "x": -50,
+      "y": -108,
+      "parent": "four-pit-deck",
+      "enemy": "furnacegolem",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f2-vanq",
+      "wave": 2
+    },
+    {
+      "id": "e-hm-w2-ser",
+      "type": "enemy",
+      "name": "W2 Molten Seraphs",
+      "notes": "Second dive wave.",
+      "refs": [],
+      "x": -26,
+      "y": -108,
+      "parent": "four-pit-deck",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f2-vanq",
+      "wave": 2
+    },
+    {
+      "id": "e-hm-w2-smi",
+      "type": "enemy",
+      "name": "W2 Wingless Smiths",
+      "notes": "Final forge smiths.",
+      "refs": [],
+      "x": -38,
+      "y": -132,
+      "parent": "four-pit-deck",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f2-vanq",
+      "wave": 2
+    },
+    {
+      "id": "z-crane-hammer",
+      "type": "zone",
+      "name": "Crane hammer frame (14 m)",
+      "notes": "12 x 14 x 7 m overhead iron crane hammer frame on the west rim outside the 36 m clear deck.",
+      "refs": [
+        {
+          "file": "01_the_hammer.jpg"
+        },
+        {
+          "file": "04_the_hammer_props_turnaround.jpg"
+        }
+      ],
+      "x": -66,
+      "y": -118,
+      "angle": 0,
+      "w": 7,
+      "h": 14,
+      "parent": "four-pit-deck",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 14
+    }
+  ]
+}

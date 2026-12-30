@@ -1,0 +1,616 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-launch-rails",
+  "site": "foundry.gate",
+  "name": "The Launch Rails",
+  "notes": "Realm: The Foundry of Wings, level 8, Honour guard (foundry.gate). No boss. Twist: Thick Gilding. Designed by: Antigravity.\nIndustrial Gothic forge: Dry line (north) and wet line (south) converge onto the widest, shallowest end-wall court in the realm where the foundry wall opens sideways (west) to stormy sky between two 20 m open iron wind-vane towers (16 m gap!), exiting SIDEWAYS along the long iron launch bridge into cloud (4 bridges, 2 corridors, 4 stairs).\nJob: Defeat both Honour Guard champions guarding the sideways launch rails.",
+  "items": [
+    {
+      "id": "line-merge-yard",
+      "type": "room",
+      "name": "Furnace merge yard",
+      "notes": "Eastern foundry hall where the dry-line crane and wet-line rails reunite in front of roaring forge furnaces.",
+      "refs": [
+        {
+          "file": "02_the_launch_rails_mood.jpg"
+        }
+      ],
+      "x": 196,
+      "y": 0,
+      "angle": 0,
+      "w": 46,
+      "h": 56,
+      "shape": "polygon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.4286
+        },
+        {
+          "x": 0.3913,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3913,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4286
+        }
+      ]
+    },
+    {
+      "id": "north-dry-spur",
+      "type": "room",
+      "name": "North crane spur",
+      "notes": "Upper northern assembly track delivering the finished riveted wing pair. Guarded by 2 Wingless Smiths, 1 Molten Seraph and 1 Rivet Saint.",
+      "refs": [
+        {
+          "file": "03_the_launch_rails_arena.jpg"
+        }
+      ],
+      "x": 98,
+      "y": -98,
+      "angle": 0,
+      "w": 60,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "south-wet-spur",
+      "type": "room",
+      "name": "South furnace spur",
+      "notes": "Lower southern furnace apron glowing orange beside the sky-wall wind gusts. Guarded by 1 Furnace Golem and 2 Molten Seraphs; hides Vane-house vault south.",
+      "refs": [
+        {
+          "file": "03_the_launch_rails_arena.jpg"
+        }
+      ],
+      "x": 98,
+      "y": 98,
+      "angle": 0,
+      "w": 60,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "vane-house-vault",
+      "type": "room",
+      "name": "Wind-vane vault",
+      "notes": "Secret. Drafty iron instrument locker hidden beneath the southern weather-vane tower footing.",
+      "refs": [
+        {
+          "file": "04_the_launch_rails_props_turnaround.jpg"
+        }
+      ],
+      "x": 98,
+      "y": 164,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "furnace-apron",
+      "type": "room",
+      "name": "Furnace apron",
+      "notes": "Broad iron staging platform flanked by glowing furnaces on the east and the wide sky-wall opening directly west. Guarded by 1 Furnace Golem, 1 Molten Seraph, 1 Rivet Saint and 1 Wingless Smith.",
+      "refs": [
+        {
+          "file": "02_the_launch_rails_mood.jpg"
+        }
+      ],
+      "x": 12,
+      "y": 0,
+      "angle": 0,
+      "w": 56,
+      "h": 76,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 28,
+      "level": 4
+    },
+    {
+      "id": "launch-rails-court",
+      "type": "room",
+      "name": "Launch Rails deck",
+      "notes": "Climax honour-guard court from 08_the_launch_rails.jpg: the widest and shallowest final room in the realm (running N-S along the open stormy sky wall!), framed by twin 20 m open iron Weather-Vane Lamp Towers (16 m gap!) with flush iron launch rails running straight SIDEWAYS (west) out into open cloud. Honour Guard Wave Trigger wakes both champions (±4 m north/south of centre).",
+      "refs": [
+        {
+          "file": "01_the_launch_rails.jpg"
+        },
+        {
+          "file": "04_the_launch_rails_props_turnaround.jpg"
+        }
+      ],
+      "x": -108,
+      "y": 0,
+      "angle": 0,
+      "w": 62,
+      "h": 86,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 38,
+      "level": 4
+    },
+    {
+      "id": "sky-rail-bridgehead",
+      "type": "room",
+      "name": "Sky-rail bridgehead",
+      "notes": "Exposed iron launch rail jutting sideways into stormy clouds toward Oria’s turntable Citadel.",
+      "refs": [
+        {
+          "file": "01_the_launch_rails.jpg"
+        }
+      ],
+      "x": -224,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-lm-nd",
+      "type": "stairs",
+      "name": "Dry-spur stair",
+      "notes": "Bolted iron stairs climbing NW to North crane spur.",
+      "refs": [],
+      "a": {
+        "room": "line-merge-yard",
+        "x": -0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "north-dry-spur",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-lm-sw",
+      "type": "corridor",
+      "name": "Furnace lane",
+      "notes": "Molten-lit stone lane running SW to South furnace spur.",
+      "refs": [],
+      "a": {
+        "room": "line-merge-yard",
+        "x": -0.3,
+        "y": 0.45
+      },
+      "b": {
+        "room": "south-wet-spur",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-sw-vault",
+      "type": "corridor",
+      "name": "Footing hatch",
+      "notes": "Hidden iron hatch tucked under the southern furnace buttress.",
+      "refs": [],
+      "a": {
+        "room": "south-wet-spur",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "vane-house-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-nd-fa",
+      "type": "bridge",
+      "name": "North gantry span",
+      "notes": "Open iron bridge converging onto Furnace apron.",
+      "refs": [],
+      "a": {
+        "room": "north-dry-spur",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "furnace-apron",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-sw-fa",
+      "type": "stairs",
+      "name": "South furnace steps",
+      "notes": "Heavy iron stairs climbing NW onto Furnace apron.",
+      "refs": [],
+      "a": {
+        "room": "south-wet-spur",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "furnace-apron",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-nd-lr",
+      "type": "bridge",
+      "name": "North sky-wall catwalk",
+      "notes": "High wind-swept iron bridge skirting north into Launch Rails deck.",
+      "refs": [],
+      "a": {
+        "room": "north-dry-spur",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "launch-rails-court",
+        "x": 0.35,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-sw-lr",
+      "type": "stairs",
+      "name": "South sky-wall flight",
+      "notes": "Exposed storm-lit stairs ascending into the south side of Launch Rails deck.",
+      "refs": [],
+      "a": {
+        "room": "south-wet-spur",
+        "x": -0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "launch-rails-court",
+        "x": 0.35,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-fa-lr",
+      "type": "bridge",
+      "name": "Launch rail feed",
+      "notes": "Wide flush-railed bridge stepping directly onto Launch Rails deck.",
+      "refs": [],
+      "a": {
+        "room": "furnace-apron",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "launch-rails-court",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 14,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-lr-sky",
+      "type": "bridge",
+      "name": "Sideways launch rails",
+      "notes": "Long iconic iron launch bridge shooting sideways through the 16 m tower gap into open cloud!",
+      "refs": [],
+      "a": {
+        "room": "launch-rails-court",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "sky-rail-bridgehead",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 16,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "st-f8",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Where the dry and wet lines reunite before the open stormy sky.",
+      "refs": [],
+      "x": 204,
+      "y": 0,
+      "parent": "line-merge-yard"
+    },
+    {
+      "id": "ex-f8",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Sideways launch rail pointing straight into Oria’s Citadel.",
+      "refs": [],
+      "x": -232,
+      "y": 0,
+      "parent": "sky-rail-bridgehead"
+    },
+    {
+      "id": "d-vane-house",
+      "type": "door",
+      "name": "Furnace footing door",
+      "notes": "Concealed bolted hatch under the southern furnace.",
+      "refs": [],
+      "x": 98,
+      "y": 119.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "south-wet-spur",
+      "hidden": true
+    },
+    {
+      "id": "tr-vane-house",
+      "type": "treasure",
+      "name": "Wind-vane strongbox",
+      "notes": "Brass anemometer and copper flight staples.",
+      "refs": [],
+      "x": 98,
+      "y": 168,
+      "parent": "vane-house-vault"
+    },
+    {
+      "id": "e-nd-smi",
+      "type": "enemy",
+      "name": "Dry Spur Smiths",
+      "notes": "",
+      "refs": [],
+      "x": 92,
+      "y": -104,
+      "parent": "north-dry-spur",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-nd-ser",
+      "type": "enemy",
+      "name": "Dry Spur Seraph",
+      "notes": "",
+      "refs": [],
+      "x": 108,
+      "y": -98,
+      "parent": "north-dry-spur",
+      "enemy": "moltenseraph",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-nd-riv",
+      "type": "enemy",
+      "name": "Dry Spur Rivet Saint",
+      "notes": "",
+      "refs": [],
+      "x": 96,
+      "y": -88,
+      "parent": "north-dry-spur",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sw-gol",
+      "type": "enemy",
+      "name": "Wet Spur Golem",
+      "notes": "",
+      "refs": [],
+      "x": 92,
+      "y": 92,
+      "parent": "south-wet-spur",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-sw-ser",
+      "type": "enemy",
+      "name": "Wet Spur Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": 106,
+      "y": 104,
+      "parent": "south-wet-spur",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-fa-gol",
+      "type": "enemy",
+      "name": "Apron Golem",
+      "notes": "",
+      "refs": [],
+      "x": 4,
+      "y": -12,
+      "parent": "furnace-apron",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-fa-ser",
+      "type": "enemy",
+      "name": "Apron Seraph",
+      "notes": "",
+      "refs": [],
+      "x": 22,
+      "y": -10,
+      "parent": "furnace-apron",
+      "enemy": "moltenseraph",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-fa-riv",
+      "type": "enemy",
+      "name": "Apron Rivet",
+      "notes": "",
+      "refs": [],
+      "x": 6,
+      "y": 14,
+      "parent": "furnace-apron",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-fa-smi",
+      "type": "enemy",
+      "name": "Apron Smith",
+      "notes": "",
+      "refs": [],
+      "x": 20,
+      "y": 14,
+      "parent": "furnace-apron",
+      "enemy": "winglesssmith",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-f8-champ",
+      "type": "trigger",
+      "name": "Launch Rails Honour Guard",
+      "notes": "Wakes the two Thick Gilding champions (±4 m north/south of centre) guarding the sideways launch rails.",
+      "refs": [],
+      "x": -108,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 52,
+      "parent": "launch-rails-court"
+    },
+    {
+      "id": "e-lr-c1",
+      "type": "enemy",
+      "name": "Champion Furnace Golem",
+      "notes": "Honour Guard siege brute 4 m north of centre.",
+      "refs": [],
+      "x": -108,
+      "y": -4,
+      "parent": "launch-rails-court",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-f8-champ",
+      "wave": 1
+    },
+    {
+      "id": "e-lr-c2",
+      "type": "enemy",
+      "name": "Champion Molten Seraph",
+      "notes": "Honour Guard diver 4 m south of centre.",
+      "refs": [],
+      "x": -108,
+      "y": 4,
+      "parent": "launch-rails-court",
+      "enemy": "moltenseraph",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-f8-champ",
+      "wave": 1
+    },
+    {
+      "id": "z-vane-tower-n",
+      "type": "zone",
+      "name": "North Weather-Vane Tower (20 m)",
+      "notes": "North 20 m open iron lamp tower with turning wind arrow (16 m sky gap between towers!).",
+      "refs": [
+        {
+          "file": "01_the_launch_rails.jpg"
+        },
+        {
+          "file": "04_the_launch_rails_props_turnaround.jpg"
+        }
+      ],
+      "x": -134,
+      "y": -16,
+      "angle": 0,
+      "w": 8,
+      "h": 8,
+      "parent": "launch-rails-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 20
+    },
+    {
+      "id": "z-vane-tower-s",
+      "type": "zone",
+      "name": "South Weather-Vane Tower (20 m)",
+      "notes": "Mirror south 20 m open iron tower flanking the sideways launch bridge.",
+      "refs": [
+        {
+          "file": "01_the_launch_rails.jpg"
+        },
+        {
+          "file": "04_the_launch_rails_props_turnaround.jpg"
+        }
+      ],
+      "x": -134,
+      "y": 16,
+      "angle": 0,
+      "w": 8,
+      "h": 8,
+      "parent": "launch-rails-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 20
+    }
+  ]
+}

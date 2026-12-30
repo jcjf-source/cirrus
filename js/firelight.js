@@ -2,7 +2,7 @@
 // also lays a pool of light on the floor, which brightens the stone that is there and does not paint over it.
 import { T, clamp, damp } from './gfx.js';
 import { NOISE } from './fxkit.js';
-import { hero, hole, OPENING } from './props.js';
+import { hero, hole, thin, OPENING } from './props.js';
 
 export const EMBER = 0xffb35c;
 export const CANDLE = 0xffbd6c; // paler and yellower than a brazier
@@ -119,7 +119,7 @@ const boards = (list, w, h, foot, order, vs, fs, uniforms, open) => {
       blending: T.CustomBlending,
       blendSrc: T.OneFactor,
       blendDst: T.OneMinusSrcAlphaFactor,
-      uniforms: open ? { ...uniforms, hp: hero, hole } : uniforms,
+      uniforms: open ? { ...uniforms, hp: hero, hole, thin } : uniforms,
       // it faces you but goes on burning upwards
       vertexShader: `${open ? OPENING : ''}attribute vec4 at; uniform float t; varying vec2 u; varying float s; void main(){ float size=at.w${open ? '*opening(at.xyz)' : ''}; u=vec2(uv.x*2.-1.,position.y); s=fract(at.x*.317+at.z*.731)*17.;
         vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); up=normalize(vec3(up.xy,up.z*.35)); vec4 p=viewMatrix*vec4(at.xyz,1.); ${vs} gl_Position=projectionMatrix*p; }`,

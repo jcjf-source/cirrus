@@ -1,0 +1,810 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-rehearsal",
+  "site": "stair.west",
+  "name": "The Rehearsal",
+  "notes": "Realm: The Choir Stair, level 2, Vanquish (stair.west). No boss. Twist: Glare (+25% enemy damage). Designed by: Antigravity.\nClimb: 0 m -> +16 m across 8 rooms and 10 connectors (7 stairs, 2 corridors, 1 bridge — steep zig-zag banked choir switchback).\nIdea: Steep banks of oak choir pews inside the west organ case, forcing the route to double back as you climb tier by tier with enemies elevated above you. Start SW in Tuning porch (0 m), climb east to Lower stalls (+4 m, hiding Under-pew vault), double back west across Cross passage (+8 m) and a high under-pew sky bridge into Double aisle (+8 m), ascend NW to Upper stall gallery (+12 m), then sweep east into the Rehearsal hall amphitheatre (+12 m) and climb to Director’s box (+16 m).\nJob: Survive two waves in Rehearsal hall; strike the accessible bell to interrupt the Choir Prefect.",
+  "items": [
+    {
+      "id": "tuning-porch",
+      "type": "room",
+      "name": "Tuning porch",
+      "notes": "West organ-case threshold smelling of cedar resin and cold stone. High overhead, stacked banks of choir pews vanish into violet gloom.",
+      "refs": [
+        {
+          "file": "02_the_rehearsal_climb_mood.jpg"
+        }
+      ],
+      "x": -138,
+      "y": 128,
+      "angle": 0,
+      "w": 32,
+      "h": 34,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "lower-stalls",
+      "type": "room",
+      "name": "Lower stalls",
+      "notes": "First banked pew court where the canon Rehearsal pack waits: Choir Prefect, 3 Choirlings behind a Choir Stall, plus a Clapper Imp to knock the stall over. A single brass bell hangs on the north rim.",
+      "refs": [
+        {
+          "file": "03_the_rehearsal_arena.jpg"
+        },
+        {
+          "file": "04_the_rehearsal_stall_bank.png"
+        }
+      ],
+      "x": -42,
+      "y": 118,
+      "angle": 0,
+      "w": 56,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 28,
+      "level": 4
+    },
+    {
+      "id": "under-pew-vault",
+      "type": "room",
+      "name": "Under-pew vault",
+      "notes": "Secret. Hollow dark timber chamber crouched beneath the sloping lower pew risers, accessed via a disguised kick-panel on the east side of Lower stalls.",
+      "refs": [
+        {
+          "file": "04_the_rehearsal_stall_bank.png"
+        }
+      ],
+      "x": 36,
+      "y": 134,
+      "angle": 0,
+      "w": 26,
+      "h": 26,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "cross-passage",
+      "type": "room",
+      "name": "Cross passage",
+      "notes": "Mid-height east switchback terrace under a tall ruby lancet window. Connects straight north up a flanking climb to Rehearsal hall or west across the hollow chasm bridge.",
+      "refs": [
+        {
+          "file": "02_the_rehearsal_climb_mood.jpg"
+        }
+      ],
+      "x": 62,
+      "y": 46,
+      "angle": 0,
+      "w": 56,
+      "h": 36,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.3929,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1667
+        },
+        {
+          "x": 0.5,
+          "y": 0.3333
+        },
+        {
+          "x": 0.3214,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.2222
+        }
+      ]
+    },
+    {
+      "id": "double-aisle",
+      "type": "room",
+      "name": "Double aisle",
+      "notes": "Twin tiered pew aisles on the west switchback. Guarded by an Echo Page, 2 Choirlings and a Clapper Imp who punish careless corners under Glare.",
+      "refs": [
+        {
+          "file": "03_the_rehearsal_arena.jpg"
+        }
+      ],
+      "x": -66,
+      "y": 32,
+      "angle": 0,
+      "w": 56,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 8
+    },
+    {
+      "id": "upper-stall-gallery",
+      "type": "room",
+      "name": "Upper stall gallery",
+      "notes": "High west choir-master terrace backed by massive silver display pipes, looking east across the steep pew banks of Rehearsal hall.",
+      "refs": [
+        {
+          "file": "02_the_rehearsal_climb_mood.jpg"
+        }
+      ],
+      "x": -108,
+      "y": -68,
+      "angle": 0,
+      "w": 48,
+      "h": 38,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "rehearsal-hall",
+      "type": "room",
+      "name": "Rehearsal hall",
+      "notes": "Climax amphitheatre from 02_the_rehearsal.jpg: two sloping 3-row blocks of worn oak pews face each other across a flat inlaid round combat floor with a red window behind. Working bell stands within easy dash reach at the west edge. Two canon waves: W1 (Imp, Page, 2 Choirlings), W2 (Prefect, 3 Choirlings, Stall, Imp).",
+      "refs": [
+        {
+          "file": "01_the_rehearsal.jpg"
+        },
+        {
+          "file": "04_the_rehearsal_stall_bank.png"
+        }
+      ],
+      "x": 24,
+      "y": -74,
+      "angle": 0,
+      "w": 88,
+      "h": 66,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 40,
+      "level": 12,
+      "points": [
+        {
+          "x": -0.3864,
+          "y": -0.5
+        },
+        {
+          "x": 0.3864,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2727
+        },
+        {
+          "x": 0.5,
+          "y": 0.2727
+        },
+        {
+          "x": 0.3864,
+          "y": 0.5
+        },
+        {
+          "x": -0.3864,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2727
+        },
+        {
+          "x": -0.5,
+          "y": -0.2727
+        }
+      ]
+    },
+    {
+      "id": "directors-box",
+      "type": "room",
+      "name": "Director’s box",
+      "notes": "Elevated choir-director’s loge crowning the north-east rim of the amphitheatre, overlooking the banked pews below and opening north toward The Open Book.",
+      "refs": [
+        {
+          "file": "01_the_rehearsal.jpg"
+        }
+      ],
+      "x": 112,
+      "y": -138,
+      "angle": 0,
+      "w": 36,
+      "h": 32,
+      "shape": "octagon",
+      "role": "hall",
+      "clear": 0,
+      "level": 16
+    },
+    {
+      "id": "p-porch-lower",
+      "type": "stairs",
+      "name": "Tuning stair",
+      "notes": "24-step climb from the organ threshold into the lower choir stalls.",
+      "refs": [],
+      "a": {
+        "room": "tuning-porch",
+        "x": 0.5,
+        "y": -0.1
+      },
+      "b": {
+        "room": "lower-stalls",
+        "x": -0.5,
+        "y": 0.1
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-lower-vault",
+      "type": "corridor",
+      "name": "Hollow riser crawl",
+      "notes": "Low dark timber passage tucked under the tiered pew deck.",
+      "refs": [],
+      "a": {
+        "room": "lower-stalls",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "b": {
+        "room": "under-pew-vault",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-lower-cross",
+      "type": "stairs",
+      "name": "East switchback flight",
+      "notes": "Wide stone stairs climbing northeast to the first switchback landing.",
+      "refs": [],
+      "a": {
+        "room": "lower-stalls",
+        "x": 0.35,
+        "y": -0.5
+      },
+      "b": {
+        "room": "cross-passage",
+        "x": -0.25,
+        "y": 0.5
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-lower-double",
+      "type": "stairs",
+      "name": "Direct pew stair",
+      "notes": "Steeper shortcut flight climbing straight up the west stalls.",
+      "refs": [],
+      "a": {
+        "room": "lower-stalls",
+        "x": -0.25,
+        "y": -0.5
+      },
+      "b": {
+        "room": "double-aisle",
+        "x": 0.15,
+        "y": 0.5
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-cross-double",
+      "type": "bridge",
+      "name": "Under-pew sky bridge",
+      "notes": "Open stone-and-timber bridge spanning across the hollow pew-bank chasm.",
+      "refs": [],
+      "a": {
+        "room": "cross-passage",
+        "x": -0.5,
+        "y": -0.1
+      },
+      "b": {
+        "room": "double-aisle",
+        "x": 0.5,
+        "y": 0.1
+      },
+      "width": 9,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-double-upper",
+      "type": "stairs",
+      "name": "West bank climb",
+      "notes": "Long switchback flight climbing up to the upper west organ loft.",
+      "refs": [],
+      "a": {
+        "room": "double-aisle",
+        "x": -0.35,
+        "y": -0.5
+      },
+      "b": {
+        "room": "upper-stall-gallery",
+        "x": 0.2,
+        "y": 0.5
+      },
+      "width": 10,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-cross-hall",
+      "type": "stairs",
+      "name": "East amphitheatre stairs",
+      "notes": "Sweeping eastern stair climbing directly onto the Rehearsal hall flank.",
+      "refs": [],
+      "a": {
+        "room": "cross-passage",
+        "x": 0.15,
+        "y": -0.5
+      },
+      "b": {
+        "room": "rehearsal-hall",
+        "x": 0.35,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-upper-hall",
+      "type": "corridor",
+      "name": "Pipe-case cloister",
+      "notes": "Timber-and-stone organ cloister opening flat onto the Rehearsal hall floor.",
+      "refs": [],
+      "a": {
+        "room": "upper-stall-gallery",
+        "x": 0.5,
+        "y": -0.05
+      },
+      "b": {
+        "room": "rehearsal-hall",
+        "x": -0.48,
+        "y": 0
+      },
+      "width": 10,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-hall-box",
+      "type": "stairs",
+      "name": "Director’s stair",
+      "notes": "Broad celebratory flight rising to the choir-director’s summit box.",
+      "refs": [],
+      "a": {
+        "room": "rehearsal-hall",
+        "x": 0.42,
+        "y": -0.45
+      },
+      "b": {
+        "room": "directors-box",
+        "x": -0.4,
+        "y": 0.4
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "p-upper-box",
+      "type": "stairs",
+      "name": "High chorister steps",
+      "notes": "High narrow stone stair tracing the organ gallery wall to the box.",
+      "refs": [],
+      "a": {
+        "room": "upper-stall-gallery",
+        "x": 0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "directors-box",
+        "x": -0.5,
+        "y": -0.15
+      },
+      "width": 8,
+      "way": "side",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "st-2",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving from First Breath into the west organ case.",
+      "refs": [],
+      "x": -144,
+      "y": 134,
+      "parent": "tuning-porch"
+    },
+    {
+      "id": "ex-2",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Summit stair doorway leading onward to The Open Book.",
+      "refs": [],
+      "x": 118,
+      "y": -146,
+      "parent": "directors-box"
+    },
+    {
+      "id": "d-underpew",
+      "type": "door",
+      "name": "Concealed riser panel",
+      "notes": "Hinged oak kick-panel under the east lower stalls.",
+      "refs": [],
+      "x": -14.5,
+      "y": 129,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "lower-stalls",
+      "hidden": true
+    },
+    {
+      "id": "tr-underpew",
+      "type": "treasure",
+      "name": "Pitch-book coffer",
+      "notes": "Hidden brass coffer tucked beneath the rehearsal pews.",
+      "refs": [],
+      "x": 40,
+      "y": 134,
+      "parent": "under-pew-vault"
+    },
+    {
+      "id": "e-low-prefect",
+      "type": "enemy",
+      "name": "Lower Prefect",
+      "notes": "Leads the canon Rehearsal pack.",
+      "refs": [],
+      "x": -36,
+      "y": 106,
+      "parent": "lower-stalls",
+      "enemy": "prefect",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-low-stall",
+      "type": "enemy",
+      "name": "Lower Choir Stall",
+      "notes": "",
+      "refs": [],
+      "x": -44,
+      "y": 114,
+      "parent": "lower-stalls",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-low-choir",
+      "type": "enemy",
+      "name": "Lower Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -46,
+      "y": 104,
+      "parent": "lower-stalls",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 5
+    },
+    {
+      "id": "e-low-imp",
+      "type": "enemy",
+      "name": "Lower Clapper Imp",
+      "notes": "",
+      "refs": [],
+      "x": -28,
+      "y": 122,
+      "parent": "lower-stalls",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-dbl-page",
+      "type": "enemy",
+      "name": "Aisle Echo Page",
+      "notes": "",
+      "refs": [],
+      "x": -74,
+      "y": 22,
+      "parent": "double-aisle",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-dbl-choir",
+      "type": "enemy",
+      "name": "Aisle Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -62,
+      "y": 26,
+      "parent": "double-aisle",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-dbl-imp",
+      "type": "enemy",
+      "name": "Aisle Clapper Imp",
+      "notes": "",
+      "refs": [],
+      "x": -56,
+      "y": 38,
+      "parent": "double-aisle",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "trig-rehearsal",
+      "type": "trigger",
+      "name": "Two-Wave Rehearsal",
+      "notes": "Triggers two escalating rehearsal waves on the flat amphitheatre floor.",
+      "refs": [],
+      "x": 24,
+      "y": -74,
+      "angle": 0,
+      "w": 54,
+      "h": 42,
+      "parent": "rehearsal-hall"
+    },
+    {
+      "id": "e-reh-w1-imp",
+      "type": "enemy",
+      "name": "Wave 1 Clapper Imp",
+      "notes": "Wave 1 disruptor.",
+      "refs": [],
+      "x": 14,
+      "y": -66,
+      "parent": "rehearsal-hall",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-rehearsal",
+      "wave": 1
+    },
+    {
+      "id": "e-reh-w1-page",
+      "type": "enemy",
+      "name": "Wave 1 Echo Page",
+      "notes": "Wave 1 ranged support.",
+      "refs": [],
+      "x": 36,
+      "y": -86,
+      "parent": "rehearsal-hall",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-rehearsal",
+      "wave": 1
+    },
+    {
+      "id": "e-reh-w1-choir",
+      "type": "enemy",
+      "name": "Wave 1 Choirlings",
+      "notes": "Wave 1 singers.",
+      "refs": [],
+      "x": 24,
+      "y": -84,
+      "parent": "rehearsal-hall",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-rehearsal",
+      "wave": 1
+    },
+    {
+      "id": "e-reh-w2-prefect",
+      "type": "enemy",
+      "name": "Wave 2 Choir Prefect",
+      "notes": "Strike the hall bell on its third finger count to break the volley.",
+      "refs": [],
+      "x": 24,
+      "y": -92,
+      "parent": "rehearsal-hall",
+      "enemy": "prefect",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-rehearsal",
+      "wave": 2
+    },
+    {
+      "id": "e-reh-w2-stall",
+      "type": "enemy",
+      "name": "Wave 2 Choir Stall",
+      "notes": "Shields the Wave 2 choir.",
+      "refs": [],
+      "x": 22,
+      "y": -78,
+      "parent": "rehearsal-hall",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-rehearsal",
+      "wave": 2
+    },
+    {
+      "id": "e-reh-w2-choir",
+      "type": "enemy",
+      "name": "Wave 2 Choirlings",
+      "notes": "Canon Wave 2 trio.",
+      "refs": [],
+      "x": 34,
+      "y": -82,
+      "parent": "rehearsal-hall",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 6,
+      "trigger": "trig-rehearsal",
+      "wave": 2
+    },
+    {
+      "id": "e-reh-w2-imp",
+      "type": "enemy",
+      "name": "Wave 2 Clapper Imp",
+      "notes": "Can topple the Wave 2 Stall if baited across its path.",
+      "refs": [],
+      "x": 8,
+      "y": -74,
+      "parent": "rehearsal-hall",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-rehearsal",
+      "wave": 2
+    },
+    {
+      "id": "z-low-bell",
+      "type": "zone",
+      "name": "Lower rehearsal bell",
+      "notes": "Working bronze bell frame to break the Lower stalls Prefect.",
+      "refs": [],
+      "x": -42,
+      "y": 100,
+      "angle": 0,
+      "w": 3.5,
+      "h": 3.5,
+      "parent": "lower-stalls",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 3.5
+    },
+    {
+      "id": "z-pew-bank-w",
+      "type": "zone",
+      "name": "West sloping pew bank",
+      "notes": "3-row steep oak choir stall bank from 04_the_rehearsal_stall_bank.png bounding the west side of the floor.",
+      "refs": [
+        {
+          "file": "01_the_rehearsal.jpg"
+        },
+        {
+          "file": "04_the_rehearsal_stall_bank.png"
+        }
+      ],
+      "x": -12,
+      "y": -74,
+      "angle": 0,
+      "w": 8,
+      "h": 34,
+      "parent": "rehearsal-hall",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 5.5
+    },
+    {
+      "id": "z-pew-bank-e",
+      "type": "zone",
+      "name": "East sloping pew bank",
+      "notes": "Mirror 3-row steep oak choir stall bank bounding the east side of the floor.",
+      "refs": [
+        {
+          "file": "01_the_rehearsal.jpg"
+        },
+        {
+          "file": "04_the_rehearsal_stall_bank.png"
+        }
+      ],
+      "x": 60,
+      "y": -74,
+      "angle": 0,
+      "w": 8,
+      "h": 34,
+      "parent": "rehearsal-hall",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 5.5
+    },
+    {
+      "id": "z-hall-bell",
+      "type": "zone",
+      "name": "Amphitheatre strike bell",
+      "notes": "Accessible bronze interruption bell at the south-centre rim of the round floor.",
+      "refs": [
+        {
+          "file": "01_the_rehearsal.jpg"
+        }
+      ],
+      "x": 24,
+      "y": -48,
+      "angle": 0,
+      "w": 4,
+      "h": 4,
+      "parent": "rehearsal-hall",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 3.8
+    },
+    {
+      "id": "z-hall-ring",
+      "type": "zone",
+      "name": "Inlaid floor",
+      "notes": "Flat blue-black flagstone circle with brass compass inlay.",
+      "refs": [
+        {
+          "file": "01_the_rehearsal.jpg"
+        }
+      ],
+      "x": 24,
+      "y": -74,
+      "angle": 0,
+      "w": 34,
+      "h": 34,
+      "parent": "rehearsal-hall",
+      "solid": false,
+      "kind": "guide",
+      "shape": "round",
+      "height": 0.1
+    }
+  ]
+}

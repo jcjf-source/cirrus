@@ -4,6 +4,7 @@
 import { NODES, REGIONS, approachLength, voyage } from './atlas.js';
 import { BOSSES } from './bosses.js';
 import { REALMS } from './realms.js';
+import { plannedStage } from './plan_stages.js';
 
 const slugOf = (name) => name.toLowerCase().replace(/[’']/g, '').replace(/^the /, '').replace(/[^a-z]+/g, '-');
 const catalogue = Object.fromEntries(REALMS.map(({ id }, i) => [id, REGIONS[id].map((n, j) => ({
@@ -21,12 +22,14 @@ export function stageVoyage(account, realm, slug) {
   const s = stageOf(realm, slug);
   const v = s && voyage(account.chart, account.heroes[account.active], NODES[s.node], 0, false, s.seed);
   // The crew in Explore has beaten every court. Keep the approach that a first visit has.
-  return v ? { ...v, length: approachLength({ records: {} }, NODES[s.node]), hall: null, stage: s.slug, walk: true, first: false, omens: [] } : null;
+  const plan = plannedStage(realm, slug);
+  return v ? { ...v, ...(plan && { pal: plan.pal }), length: approachLength({ records: {} }, NODES[s.node]), hall: null, stage: s.slug, walk: true, first: false, omens: [] } : null;
 }
 
 // Names for the rooms of a stage on the map. They are not put in p.stop, which tells the builders that this is the long walk.
 export function roomName(stage, P, i) {
   const p = P[i];
+  if (p.called) return p.called; // as it is named on the plan
   if (p.boss) return stage.title;
   if (p.kind === 'vault') return 'The vault';
   if (!i) return 'The landing';

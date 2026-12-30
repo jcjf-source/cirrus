@@ -1,0 +1,811 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-shadow-play",
+  "name": "The Shadow Play",
+  "notes": "Realm: The Thousand Lamps, level 11, Riddle (lamps.clue). No boss. Twist: Thick Gilding. Designed by: Antigravity.\nIdea: a ruined apse shadow theatre behind the Candle Tower. Enter south-west at Latecomers’ landing and Empty benches, fan out across backstage Cutting room (hiding Lens closet) and upper Lamp hoist rigging, climb the iconic lower-left staircase onto The Shadow Play apse, clear the wardens and strike the three brass projectors in sequence to slip Behind the cloth.\nThe climax room is the painting: concept-art/realms/03_thousand_lamps/stages/10_the_shadow_play.jpg. Pale hanging shadow cloth on north steps, three floor projectors on plinths, lower-left entry stairs.\nEnemy arc (strictly Realm 3 + shared, Thick Gilding): canon lamps.clue approach (Lamp Thief, Candlemother, Votaries) in Empty benches, Wax Knight + Runners in Lamp hoist, then exact js/sites.js lamps.clue wardens (Lamp Thief, Porter, 2 Wick Runners) on stage.",
+  "items": [
+    {
+      "id": "latecomers-landing",
+      "type": "room",
+      "name": "Latecomers’ landing",
+      "notes": "Quiet apse portico behind the Candle Tower. Flickering cut-paper tree shadows dance across the weathered stone arch from a hidden brass projector high overhead.",
+      "refs": [],
+      "x": -148,
+      "y": 128,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "empty-benches",
+      "type": "room",
+      "name": "Empty benches",
+      "notes": "A ruined open-air audience nave lined along the edges with tilted stone pews and cold wax pools. Introduces the canon lamps.clue approach pack (Lamp Thief + Candlemother) backed by two sturdy Gilded Votaries under Thick Gilding (+35% life).",
+      "refs": [
+        {
+          "file": "03_empty_benches_arena.jpg"
+        },
+        {
+          "file": "04_the_shadow_play_props_turnaround.jpg"
+        }
+      ],
+      "x": -86,
+      "y": 63,
+      "angle": 0,
+      "w": 80,
+      "h": 58,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 38,
+      "level": 2,
+      "points": [
+        {
+          "x": -0.325,
+          "y": -0.5
+        },
+        {
+          "x": 0.325,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2586
+        },
+        {
+          "x": 0.5,
+          "y": 0.2586
+        },
+        {
+          "x": 0.325,
+          "y": 0.5
+        },
+        {
+          "x": -0.325,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2586
+        },
+        {
+          "x": -0.5,
+          "y": -0.2586
+        }
+      ]
+    },
+    {
+      "id": "cutting-room",
+      "type": "room",
+      "name": "Cutting room",
+      "notes": "No enemies. Backstage workshop hung with crooked wooden tree-silhouettes, spare pale linen bolts and blackened tin stencils. A false backdrop rack along the west wall conceals the secret Lens closet.",
+      "refs": [
+        {
+          "file": "02_cutting_room_and_backstage.jpg"
+        },
+        {
+          "file": "04_the_shadow_play_props_turnaround.jpg"
+        }
+      ],
+      "x": -114,
+      "y": -36,
+      "angle": 0,
+      "w": 52,
+      "h": 56,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 2,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.4286
+        },
+        {
+          "x": 0.3462,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.25
+        },
+        {
+          "x": 0.4231,
+          "y": 0.3571
+        },
+        {
+          "x": 0.1154,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.3929
+        }
+      ]
+    },
+    {
+      "id": "lens-closet",
+      "type": "room",
+      "name": "Lens closet",
+      "notes": "Secret. Small circular optics room behind the backdrop rack holding polished brass mirrors, amber prism lenses and a gilded coffer.",
+      "refs": [
+        {
+          "file": "04_the_shadow_play_props_turnaround.jpg"
+        }
+      ],
+      "x": -184,
+      "y": -36,
+      "angle": 0,
+      "w": 24,
+      "h": 24,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 2
+    },
+    {
+      "id": "lamp-hoist",
+      "type": "room",
+      "name": "Lamp hoist",
+      "notes": "High timber-and-stone rigging balcony overlooking the apse drop, strung with counterweight pulleys that haul heavy brass projectors up onto the stage. Guarded by a Wax Knight and two Wick Runners; holds a chest beside the east hoist drum.",
+      "refs": [
+        {
+          "file": "04_the_shadow_play_props_turnaround.jpg"
+        }
+      ],
+      "x": 12,
+      "y": 62,
+      "angle": 0,
+      "w": 36,
+      "h": 36,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 28,
+      "level": 5
+    },
+    {
+      "id": "stage-foot",
+      "type": "room",
+      "name": "Stage stair",
+      "notes": "No enemies. Intimate landing at the foot of the grand lower-left staircase seen in 10_the_shadow_play.jpg — warm beams from the three floor projectors cut diagonally across the mist ahead.",
+      "refs": [
+        {
+          "file": "01_the_shadow_play_climax.jpg"
+        }
+      ],
+      "x": -26,
+      "y": -30,
+      "angle": 0,
+      "w": 26,
+      "h": 26,
+      "shape": "octagon",
+      "role": "hall",
+      "clear": 0,
+      "level": 2
+    },
+    {
+      "id": "shadow-play",
+      "type": "room",
+      "name": "The Shadow Play",
+      "notes": "The painting (concept-art/realms/03_thousand_lamps/stages/10_the_shadow_play.jpg) and Riddle climax of the level. NO BOSS (Riddle — lamps.clue, Twist: Thick Gilding). A ruined semicircular cathedral apse suspended over night clouds. A great pale 4.2 m+ Shadow Cloth Screen hangs between two bronze poles on raised steps at the far north apse, alive with crooked tree shadows. Three brass projector lamps on stone plinths stand ~6 m from the stage centre (one far, one near-right, one near-left, matching LEVELS.md) with 22 m+ wide open fighting floor all around them. JOB: clear the canon lamps.clue wardens (1 Lamp Thief, 1 Tallow Porter, 2 Wick Runners), then strike each projector as its light hits the screen to part the cloth!",
+      "refs": [
+        {
+          "file": "01_the_shadow_play_climax.jpg"
+        },
+        {
+          "file": "04_the_shadow_play_props_turnaround.jpg"
+        }
+      ],
+      "x": 34,
+      "y": -84,
+      "angle": 0,
+      "w": 80,
+      "h": 60,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 0,
+      "level": 5,
+      "points": [
+        {
+          "x": -0.3,
+          "y": -0.5
+        },
+        {
+          "x": 0.3,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2
+        },
+        {
+          "x": 0.5,
+          "y": 0.3
+        },
+        {
+          "x": 0.3,
+          "y": 0.5
+        },
+        {
+          "x": -0.3,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.3
+        },
+        {
+          "x": -0.5,
+          "y": -0.2
+        }
+      ]
+    },
+    {
+      "id": "behind-the-cloth",
+      "type": "room",
+      "name": "Behind the cloth",
+      "notes": "Concealed apse chamber directly behind the pale shadow screen, revealing the sealed iron door to Level 12 (Behind the Veil: The Uncounted Soul).",
+      "refs": [],
+      "x": 84,
+      "y": -152,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 5
+    },
+    {
+      "id": "late-to-benches",
+      "type": "stairs",
+      "name": "The foyer steps",
+      "notes": "Short stone steps rising into the ruined audience pews.",
+      "refs": [],
+      "a": {
+        "room": "latecomers-landing",
+        "x": 0.3571,
+        "y": -0.3571
+      },
+      "b": {
+        "room": "empty-benches",
+        "x": -0.325,
+        "y": 0.3621
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 2
+    },
+    {
+      "id": "benches-to-cutting",
+      "type": "corridor",
+      "name": "The backstage walk",
+      "notes": "Level backstage corridor hung with spare linen drops.",
+      "refs": [],
+      "a": {
+        "room": "empty-benches",
+        "x": -0.2,
+        "y": -0.431
+      },
+      "b": {
+        "room": "cutting-room",
+        "x": 0.0385,
+        "y": 0.4286
+      },
+      "width": 9,
+      "way": "main",
+      "level": 2,
+      "end": 2
+    },
+    {
+      "id": "cutting-to-lens",
+      "type": "corridor",
+      "name": "Behind the backdrop",
+      "notes": "Hidden behind the crooked-tree backdrop rack on the west wall.",
+      "refs": [],
+      "a": {
+        "room": "cutting-room",
+        "x": -0.4231,
+        "y": 0
+      },
+      "b": {
+        "room": "lens-closet",
+        "x": 0.4167,
+        "y": 0
+      },
+      "width": 4,
+      "way": "secret",
+      "level": 2,
+      "end": 2
+    },
+    {
+      "id": "benches-to-hoist",
+      "type": "stairs",
+      "name": "The rigging climb",
+      "notes": "Climbs steeply east onto the elevated projector-rigging balcony.",
+      "refs": [],
+      "a": {
+        "room": "empty-benches",
+        "x": 0.45,
+        "y": 0.0517
+      },
+      "b": {
+        "room": "lamp-hoist",
+        "x": -0.3889,
+        "y": 0.1111
+      },
+      "width": 8,
+      "way": "side",
+      "level": 2,
+      "end": 5
+    },
+    {
+      "id": "cutting-to-stage",
+      "type": "corridor",
+      "name": "The wings steps",
+      "notes": "Steps out of the backstage workshop to the lower-left foot of the apse stage.",
+      "refs": [],
+      "a": {
+        "room": "cutting-room",
+        "x": 0.4231,
+        "y": 0.0714
+      },
+      "b": {
+        "room": "stage-foot",
+        "x": -0.3846,
+        "y": 0
+      },
+      "width": 9,
+      "way": "main",
+      "level": 2,
+      "end": 2
+    },
+    {
+      "id": "hoist-to-stage",
+      "type": "stairs",
+      "name": "The catwalk descent",
+      "notes": "Descends north-west from the rigging loft down to the stage foot.",
+      "refs": [],
+      "a": {
+        "room": "lamp-hoist",
+        "x": -0.2778,
+        "y": -0.3889
+      },
+      "b": {
+        "room": "stage-foot",
+        "x": 0.2308,
+        "y": 0.3846
+      },
+      "width": 8,
+      "way": "side",
+      "level": 5,
+      "end": 2
+    },
+    {
+      "id": "hoist-to-apse",
+      "type": "bridge",
+      "name": "The east proscenium walk",
+      "notes": "High ruined-arch walkway skirting the east drop straight onto the side of the apse stage.",
+      "refs": [],
+      "a": {
+        "room": "lamp-hoist",
+        "x": 0.3333,
+        "y": -0.3889
+      },
+      "b": {
+        "room": "shadow-play",
+        "x": 0.3,
+        "y": 0.4333
+      },
+      "width": 8,
+      "way": "side",
+      "level": 5,
+      "end": 5
+    },
+    {
+      "id": "stage-to-apse",
+      "type": "stairs",
+      "name": "The lower-left stair",
+      "notes": "Matches the iconic lower-left stone staircase climbing onto the projector stage in 10_the_shadow_play.jpg!",
+      "refs": [],
+      "a": {
+        "room": "stage-foot",
+        "x": 0.3077,
+        "y": -0.3077
+      },
+      "b": {
+        "room": "shadow-play",
+        "x": -0.3,
+        "y": 0.3333
+      },
+      "width": 11,
+      "way": "main",
+      "level": 2,
+      "end": 5
+    },
+    {
+      "id": "apse-to-exit",
+      "type": "bridge",
+      "name": "Past the shadow cloth",
+      "notes": "Narrow stone span slipping behind the glowing pale cloth toward the sealed archive of Behind the Veil.",
+      "refs": [],
+      "a": {
+        "room": "shadow-play",
+        "x": 0.225,
+        "y": -0.4
+      },
+      "b": {
+        "room": "behind-the-cloth",
+        "x": -0.2857,
+        "y": 0.3571
+      },
+      "width": 8,
+      "way": "main",
+      "level": 5,
+      "end": 5
+    },
+    {
+      "id": "cutting-west-wall",
+      "type": "wall",
+      "name": "Crooked backdrop rack",
+      "notes": "Timber frame hung with crooked tree silhouettes along the vertical west flat.",
+      "refs": [],
+      "a": {
+        "room": "cutting-room",
+        "x": -0.4712,
+        "y": -0.25
+      },
+      "b": {
+        "room": "cutting-room",
+        "x": -0.4712,
+        "y": 0.25
+      },
+      "width": 0.8,
+      "height": 5.5
+    },
+    {
+      "id": "lens-secret-door",
+      "type": "door",
+      "name": "Hidden backdrop flap",
+      "notes": "Part the painted linen backdrop to open Lens closet.",
+      "refs": [],
+      "x": -138.5,
+      "y": -36,
+      "parent": "cutting-room",
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "hidden": true
+    },
+    {
+      "id": "lens-prism-bench",
+      "type": "zone",
+      "name": "Brass optics table",
+      "notes": "Polished brass mirror lenses and amber prism lanterns inside Lens closet.",
+      "refs": [
+        {
+          "file": "04_the_shadow_play_props_turnaround.jpg"
+        }
+      ],
+      "x": -190,
+      "y": -36,
+      "parent": "lens-closet",
+      "angle": 0,
+      "w": 2.2,
+      "h": 4.2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "rect",
+      "height": 1.4
+    },
+    {
+      "id": "shadow-cloth-screen",
+      "type": "zone",
+      "name": "Great Shadow Cloth Screen",
+      "notes": "Great pale cloth hung between two bronze poles on raised apse steps (game screen 4.2 m wide, framed wider architecturally to match 10_the_shadow_play.jpg).",
+      "refs": [
+        {
+          "file": "04_the_shadow_play_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_shadow_play_climax.jpg"
+        }
+      ],
+      "x": 34,
+      "y": -105,
+      "parent": "shadow-play",
+      "angle": 90,
+      "w": 1.8,
+      "h": 12,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 8.5
+    },
+    {
+      "id": "projector-far",
+      "type": "zone",
+      "name": "Far brass projector",
+      "notes": "RIDDLE SIGN 1 (6 m north of centre). Strike as its beam hits the pale screen!",
+      "refs": [
+        {
+          "file": "04_the_shadow_play_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_shadow_play_climax.jpg"
+        }
+      ],
+      "x": 34,
+      "y": -90,
+      "parent": "shadow-play",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.6
+    },
+    {
+      "id": "projector-left",
+      "type": "zone",
+      "name": "Near-left brass projector",
+      "notes": "RIDDLE SIGN 2 (near-left, ~6 m from centre). Brass lantern on carved plinth throwing diagonal beam onto screen.",
+      "refs": [
+        {
+          "file": "04_the_shadow_play_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_shadow_play_climax.jpg"
+        }
+      ],
+      "x": 28,
+      "y": -80,
+      "parent": "shadow-play",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.6
+    },
+    {
+      "id": "projector-right",
+      "type": "zone",
+      "name": "Near-right brass projector",
+      "notes": "RIDDLE SIGN 3 (near-right, ~6 m from centre). Third brass projector on carved plinth.",
+      "refs": [
+        {
+          "file": "04_the_shadow_play_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_shadow_play_climax.jpg"
+        }
+      ],
+      "x": 40,
+      "y": -80,
+      "parent": "shadow-play",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.6
+    },
+    {
+      "id": "apse-south-rail",
+      "type": "zone",
+      "name": "Low stage balustrade",
+      "notes": "Low candle-crusted stone balustrade along the south edge (<= 0.65 m high for open camera sightlines).",
+      "refs": [
+        {
+          "file": "04_the_shadow_play_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_shadow_play_climax.jpg"
+        }
+      ],
+      "x": 34,
+      "y": -55.2,
+      "parent": "shadow-play",
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.65
+    },
+    {
+      "id": "shadow-wardens",
+      "type": "trigger",
+      "name": "Wake stage wardens",
+      "notes": "Wakes the exact canon lamps.clue wardens from js/sites.js (1 Lamp Thief, 1 Tallow Porter, 2 Wick Runners) as you climb the lower-left stair onto the stage.",
+      "refs": [],
+      "x": 20,
+      "y": -68,
+      "parent": "shadow-play",
+      "angle": -30,
+      "w": 22,
+      "h": 8
+    },
+    {
+      "id": "start",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving behind the Candle Tower after defeating Ignace.",
+      "refs": [],
+      "x": -154,
+      "y": 134,
+      "parent": "latecomers-landing"
+    },
+    {
+      "id": "benches-thief",
+      "type": "enemy",
+      "name": "Foyer Lamp Thief",
+      "notes": "Canon lamps.clue approach pack.",
+      "refs": [],
+      "x": -96,
+      "y": 56,
+      "parent": "empty-benches",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "benches-candle",
+      "type": "enemy",
+      "name": "Foyer Candlemother",
+      "notes": "Throws warm shadows across the pews.",
+      "refs": [],
+      "x": -74,
+      "y": 56,
+      "parent": "empty-benches",
+      "enemy": "candle",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "benches-votaries",
+      "type": "enemy",
+      "name": "Foyer votaries",
+      "notes": "Sturdy under Thick Gilding (+35% life).",
+      "refs": [],
+      "x": -86,
+      "y": 74,
+      "parent": "empty-benches",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "hoist-knight",
+      "type": "enemy",
+      "name": "Hoist Wax Knight",
+      "notes": "Guards the rigging pulleys and east chest.",
+      "refs": [],
+      "x": 14,
+      "y": 56,
+      "parent": "lamp-hoist",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "hoist-runners",
+      "type": "enemy",
+      "name": "Hoist runners",
+      "notes": "Weave around the counterweight ropes.",
+      "refs": [],
+      "x": 6,
+      "y": 70,
+      "parent": "lamp-hoist",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "stage-porter",
+      "type": "enemy",
+      "name": "Stage Porter",
+      "notes": "WAVE 1 (canon lamps.clue warden). Spills cold wax around the left projector.",
+      "refs": [],
+      "x": 14,
+      "y": -92,
+      "parent": "shadow-play",
+      "trigger": "shadow-wardens",
+      "wave": 1,
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "stage-thief",
+      "type": "enemy",
+      "name": "Stage Lamp Thief",
+      "notes": "WAVE 1 (canon lamps.clue warden). Darts between the three brass projectors.",
+      "refs": [],
+      "x": 52,
+      "y": -92,
+      "parent": "shadow-play",
+      "trigger": "shadow-wardens",
+      "wave": 1,
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "stage-runners",
+      "type": "enemy",
+      "name": "Stage Runners",
+      "notes": "WAVE 1 (canon lamps.clue wardens). Cross behind the beams before the riddle begins.",
+      "refs": [],
+      "x": 52,
+      "y": -74,
+      "parent": "shadow-play",
+      "trigger": "shadow-wardens",
+      "wave": 1,
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "chest-lens",
+      "type": "treasure",
+      "name": "Optics coffer",
+      "notes": "Beside the brass lens bench in Lens closet.",
+      "refs": [],
+      "x": -180,
+      "y": -32,
+      "parent": "lens-closet"
+    },
+    {
+      "id": "chest-hoist",
+      "type": "treasure",
+      "name": "Rigging chest",
+      "notes": "Beside the east pulley drum in Lamp hoist.",
+      "refs": [],
+      "x": 24,
+      "y": 62,
+      "parent": "lamp-hoist"
+    },
+    {
+      "id": "chest-cloth",
+      "type": "treasure",
+      "name": "Backstage strongbox",
+      "notes": "Tucked beside the sealed door in Behind the cloth.",
+      "refs": [],
+      "x": 76,
+      "y": -156,
+      "parent": "behind-the-cloth"
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "name": "Exit to Behind the Veil",
+      "notes": "Opens Level 12, Behind the Veil: The Uncounted Soul (Secret Boss).",
+      "refs": [],
+      "x": 90,
+      "y": -160,
+      "parent": "behind-the-cloth"
+    },
+    {
+      "id": "note-riddle-beams",
+      "type": "note",
+      "name": "3 projectors · 6 m",
+      "notes": "Riddle job (lamps.clue, no boss, Thick Gilding): clear the canon wardens (Porter, Thief, 2 Runners), then strike each of the 3 brass projectors (~6 m from stage centre) as its beam hits the pale shadow cloth.",
+      "refs": [],
+      "x": 54,
+      "y": -112,
+      "parent": "shadow-play"
+    }
+  ],
+  "site": "lamps.clue"
+}

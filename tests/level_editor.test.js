@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { review } from '../tools/plan.mjs';
 import { bounds, contains, dist, polygon, reshape, simple } from '../js/editor/geometry.js';
 import {
   attachWall,
@@ -422,4 +423,16 @@ test('the checks reject enemies from later realms while allowing local, shared a
   assert.deepEqual(withFoe('prefect', null), []);
   assert.match(withFoe('prefect')[0] ?? '', /Choir Prefect.*Choir Stair.*after.*Thousand Lamps/);
   assert.match(withFoe('keelcrab', 'shelf.arrival')[0] ?? '', /Keel Crab.*Silent Sea.*after.*Halcyon Shelf/);
+});
+
+test('plan review flags sibling plans that reuse the same room silhouette', () => {
+  const make = (name, coords) => ({
+    ...plan(...coords.map(([x, y]) => room(x, y, 24, 24)), marker('start', coords[0][0], coords[0][1]), marker('exit', coords.at(-1)[0], coords.at(-1)[1])),
+    name,
+  });
+  const spine = make('Spine A', [[0, 0], [0, -60], [-70, -130], [60, -140], [10, -210], [-40, -280], [0, -350]]);
+  const reskin = make('Spine B', [[10, 5], [12, -58], [-62, -126], [68, -136], [18, -206], [-32, -274], [8, -346]]);
+  const dogleg = make('Dogleg C', [[-120, 0], [-50, 0], [30, 10], [110, 0], [110, -80], [110, -170], [110, -260]]);
+  assert.match(review(reskin, [spine]).remarks.join('\n'), /very similar to Spine A/);
+  assert.doesNotMatch(review(dogleg, [spine]).remarks.join('\n'), /very similar/);
 });

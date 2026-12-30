@@ -275,7 +275,16 @@ async function settle(app, choice) {
 }
 
 function gallery(app) {
-  const item = app.selected;
+  const item = app.selected,
+    local = app.file?.art ?? [];
+  const localCards = local
+    .map((r, i) => {
+      const attached = item?.refs.some(q => q.file === r.file);
+      return `<button type="button" class="tile" data-folder-study="${i}">
+      <img src="${r.src}" alt=""><span>${esc(r.name)}${attached ? icon('check', 16) : ''}</span>
+    </button>`;
+    })
+    .join('');
   const cards = Object.entries(reference)
     .map(([id, r]) => {
       const attached = item?.refs.some(q => q.builtin === id);
@@ -284,21 +293,30 @@ function gallery(app) {
     </button>`;
     })
     .join('');
-  modal(
-    app,
-    'Waxworks art',
-    `<p>${item ? 'Open a study to attach it to <strong>' + esc(item.name) + '</strong>.' : 'Open a study to see it at full size. Select a room or object to attach a study.'}</p>
-      <div class="studies">${cards}</div>`,
-    '',
-    'gallery',
-  );
+  const intro = `<p>${item ? 'Open a study to link it to <strong>' + esc(item.name) + '</strong>.' : 'Open a study to see it at full size. Select a room or object to link a study.'}</p>`;
+  const body = local.length
+    ? `${intro}<h3>This level’s folder</h3><div class="studies">${localCards}</div><h3>Waxworks art</h3><div class="studies">${cards}</div>`
+    : `${intro}<div class="studies">${cards}</div>`;
+  modal(app, local.length ? 'Concept & reference art' : 'Waxworks art', body, '', 'gallery');
 }
-function lightbox(app, r, id) {
+function lightbox(app, r, opts = {}) {
   const item = app.selected,
-    attached = item?.refs.some(q => q.builtin === id);
-  const back = btn('gallery', 'left', 'Waxworks art', null, 'outlined');
-  const add = item && !attached ? `<button class="primary" data-attach="${id}">${icon('plus')}Attach to selection</button>` : '';
-  modal(app, r.name, '', id ? back + add : '', 'lightbox');
+    id = typeof opts === 'string' ? opts : opts.builtin,
+    folderIndex = typeof opts === 'object' ? opts.folder : undefined,
+    local = app.file?.art ?? [];
+  const attached = id ? item?.refs.some(q => q.builtin === id) : r.file ? item?.refs.some(q => q.file === r.file) : false;
+  const back = btn('gallery', 'left', local.length ? 'All art' : 'Waxworks art', null, 'outlined');
+  const prev = folderIndex > 0 ? `<button type="button" class="outlined" data-folder-art="${folderIndex - 1}">${icon('left', 15)}Previous</button>` : '';
+  const next = folderIndex != null && folderIndex < local.length - 1 ? `<button type="button" class="outlined" data-folder-art="${folderIndex + 1}">Next${icon('right', 15)}</button>` : '';
+  const add = item && !attached
+    ? id
+      ? `<button class="primary" data-attach="${id}">${icon('plus')}Attach to selection</button>`
+      : r.file
+        ? `<button class="primary" data-attach-file="${esc(r.file)}">${icon('plus')}Link to selection</button>`
+        : ''
+    : '';
+  const foot = (id || opts.fromGallery ? back : '') + prev + next + add;
+  modal(app, r.name, '', foot, 'lightbox');
   const image = new Image();
   image.alt = r.name;
   image.src = r.src;
@@ -656,10 +674,20 @@ export function bind(app) {
         );
       }
       if (d.view !== undefined) {
-        const r = imageOf(app.selected.refs[+d.view]);
-        lightbox(app, r);
+        const ref = app.selected.refs[+d.view],
+          r = imageOf(ref, app.file),
+          folder = ref.file ? app.file?.art?.findIndex(a => a.file === ref.file) : -1;
+        lightbox(app, r, folder >= 0 ? { folder } : {});
       }
-      if (d.study) lightbox(app, reference[d.study], d.study);
+      if (d.folderArt !== undefined) {
+        const i = +d.folderArt;
+        if (app.file?.art?.[i]) lightbox(app, app.file.art[i], { folder: i });
+      }
+      if (d.folderStudy !== undefined) {
+        const i = +d.folderStudy;
+        if (app.file?.art?.[i]) lightbox(app, app.file.art[i], { folder: i, fromGallery: true });
+      }
+      if (d.study) lightbox(app, reference[d.study], { builtin: d.study });
       if (d.attach && app.selected) {
         const before = app.begin();
         if (app.selected.refs.length >= 12) throw Error('Each item holds up to 12 reference images.');
@@ -668,6 +696,15 @@ export function bind(app) {
         app.finish(before, true);
         el('[data-drop]')?.scrollIntoView({ block: 'nearest' });
         app.toast('Reference attached');
+      }
+      if (d.attachFile && app.selected) {
+        const before = app.begin();
+        if (app.selected.refs.length >= 12) throw Error('Each item holds up to 12 reference images.');
+        app.selected.refs.push({ file: d.attachFile });
+        app.modal.close();
+        app.finish(before, true);
+        el('[data-drop]')?.scrollIntoView({ block: 'nearest' });
+        app.toast('Concept art linked');
       }
       if (d.remove !== undefined) {
         const before = app.begin();

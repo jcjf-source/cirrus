@@ -1,0 +1,636 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-citadel",
+  "site": "foundry.ruler",
+  "name": "The Citadel",
+  "notes": "Realm: The Foundry of Wings, level 9, Ruler (foundry.ruler). Boss: Oria, Who Taught Iron to Fly. Twist: Falling Candles. Designed by: Antigravity.\nIndustrial Gothic forge: Dramatic SW->E->NW->N furnace ascent converging onto Oria’s massive stationary turntable under a broken iron-and-glass dome backed by the 44 x 26 x 12 m Gantry, finished hanging wing pair, and winged three-stream furnace (3 bridges, 2 corridors, 5 stairs).\nBoss spec (09_oria_court.jpg & 35_oria_ruler.jpg): Six-winged molten-iron seraph ruler wielding a blazing crucible-hammer. Two wing guards stand 8 m out firing 24 m lines — break both to ground the forge! Keep turntable >= 44 m clear and dark behind her six glowing wings; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "turntable-entry",
+      "type": "room",
+      "name": "Gantry threshold",
+      "notes": "High iron rail landing arriving off The Launch Rails beneath the cracked glass dome of Oria’s forge.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": -158,
+      "y": 174,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "crucible-nave",
+      "type": "room",
+      "name": "Crucible nave",
+      "notes": "Towering pale-stone and black-iron hall lit orange from three molten floor channels. Guarded by 1 Furnace Golem, 2 Wingless Smiths and 1 Rivet Saint.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        }
+      ],
+      "x": -36,
+      "y": 168,
+      "angle": 0,
+      "w": 74,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 28,
+      "level": 4
+    },
+    {
+      "id": "wing-assembly-loft",
+      "type": "room",
+      "name": "Wing assembly bay",
+      "notes": "Eastern forge loft where finished copper-stapled wings hang on iron chains. Guarded by 2 Molten Seraphs and 2 Rivet Saints; hides Master-staple vault east.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        }
+      ],
+      "x": 96,
+      "y": 94,
+      "angle": 0,
+      "w": 64,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0909
+        },
+        {
+          "x": 0.3438,
+          "y": 0.5
+        },
+        {
+          "x": -0.4375,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "master-staple-vault",
+      "type": "room",
+      "name": "Master-staple vault",
+      "notes": "Secret. Dark iron tool-crib hidden behind a suspended wing-pair rack east of Wing assembly bay.",
+      "refs": [
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": 164,
+      "y": 94,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "bellows-transept",
+      "type": "room",
+      "name": "Bellows transept",
+      "notes": "Western iron gallery roaring with colossal leather-and-bronze forge bellows. Guarded by 1 Furnace Golem, 2 Molten Seraphs and 1 Wingless Smith.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": -64,
+      "y": 42,
+      "angle": 0,
+      "w": 70,
+      "h": 44,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 28,
+      "level": 8
+    },
+    {
+      "id": "west-dome-balcony",
+      "type": "room",
+      "name": "West dome stairhead",
+      "notes": "High iron balcony level with Oria’s stationary turntable under the broken dome.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": -86,
+      "y": -54,
+      "angle": 0,
+      "w": 46,
+      "h": 36,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "oria-turntable",
+      "type": "room",
+      "name": "Oria’s turntable",
+      "notes": "Ruler court from 09_oria_court.jpg: massive stationary iron-and-stone turntable under a broken glass dome (>= 44 m clear so both 24 m wing-guard lines read cleanly!). 44 x 26 x 12 m Gantry & finished notched wing pair hang >= 27 m north in front of the dark-backed three-stream winged furnace; south curb <= 0.65 m. Boss: Oria, Who Taught Iron to Fly.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": 16,
+      "y": -142,
+      "angle": 0,
+      "w": 78,
+      "h": 74,
+      "shape": "round",
+      "role": "boss",
+      "clear": 44,
+      "level": 12
+    },
+    {
+      "id": "furnace-back-exit",
+      "type": "room",
+      "name": "Behind-furnace gallery",
+      "notes": "Quiet cooled iron terrace behind the last furnace opening onward to Three Signs.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        }
+      ],
+      "x": 16,
+      "y": -240,
+      "angle": 0,
+      "w": 54,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "p-te-cn",
+      "type": "stairs",
+      "name": "Crucible steps",
+      "notes": "Broad iron-edged stairs ascending east into Crucible nave.",
+      "refs": [],
+      "a": {
+        "room": "turntable-entry",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "crucible-nave",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-cn-wa",
+      "type": "stairs",
+      "name": "Assembly grand stair",
+      "notes": "Wide industrial stairs rising NE into Wing assembly bay.",
+      "refs": [],
+      "a": {
+        "room": "crucible-nave",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "wing-assembly-loft",
+        "x": -0.4,
+        "y": 0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-wa-vault",
+      "type": "corridor",
+      "name": "Wing-rack slot",
+      "notes": "Hidden doorway behind hanging finished iron wings.",
+      "refs": [],
+      "a": {
+        "room": "wing-assembly-loft",
+        "x": 0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "master-staple-vault",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-cn-bt",
+      "type": "stairs",
+      "name": "Bellows direct flight",
+      "notes": "Steep bolted flight rising NW into Bellows transept.",
+      "refs": [],
+      "a": {
+        "room": "crucible-nave",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "bellows-transept",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-wa-bt",
+      "type": "bridge",
+      "name": "Forge-chasm bridge",
+      "notes": "Open iron sky-bridge crossing above glowing molten runs.",
+      "refs": [],
+      "a": {
+        "room": "wing-assembly-loft",
+        "x": -0.45,
+        "y": -0.15
+      },
+      "b": {
+        "room": "bellows-transept",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-bt-wd",
+      "type": "stairs",
+      "name": "West dome steps",
+      "notes": "Iron stairs ascending to West dome stairhead.",
+      "refs": [],
+      "a": {
+        "room": "bellows-transept",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "west-dome-balcony",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-wa-oria",
+      "type": "stairs",
+      "name": "East turntable climb",
+      "notes": "Long soaring eastern climb converging onto Oria’s turntable.",
+      "refs": [],
+      "a": {
+        "room": "wing-assembly-loft",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "oria-turntable",
+        "x": 0.38,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-bt-oria",
+      "type": "stairs",
+      "name": "Centre turntable climb",
+      "notes": "Central grand stair rising straight onto the iron turntable.",
+      "refs": [],
+      "a": {
+        "room": "bellows-transept",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "oria-turntable",
+        "x": -0.1,
+        "y": 0.42
+      },
+      "width": 12,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-wd-oria",
+      "type": "bridge",
+      "name": "West turntable span",
+      "notes": "Heavy iron bridge stepping flat onto Oria’s turntable.",
+      "refs": [],
+      "a": {
+        "room": "west-dome-balcony",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "oria-turntable",
+        "x": -0.42,
+        "y": 0.22
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-oria-back",
+      "type": "corridor",
+      "name": "Furnace flue opening",
+      "notes": "Wide shadowed archway passing cleanly under the 44 m gantry to Behind-furnace gallery.",
+      "refs": [],
+      "a": {
+        "room": "oria-turntable",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "furnace-back-exit",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 14,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "st-f9",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Approaching the broken glass dome of Oria’s forge.",
+      "refs": [],
+      "x": -166,
+      "y": 174,
+      "parent": "turntable-entry"
+    },
+    {
+      "id": "ex-f9",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Leads onward to the three hanging pans of Three Signs.",
+      "refs": [],
+      "x": 16,
+      "y": -246,
+      "parent": "furnace-back-exit"
+    },
+    {
+      "id": "d-master-staple",
+      "type": "door",
+      "name": "Wing-rack shutter",
+      "notes": "Concealed iron door behind suspended wings.",
+      "refs": [],
+      "x": 127.5,
+      "y": 94,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "wing-assembly-loft",
+      "hidden": true
+    },
+    {
+      "id": "tr-master-staple",
+      "type": "treasure",
+      "name": "Oria’s master coffer",
+      "notes": "Gilded crucible tongs and copper feather pins.",
+      "refs": [],
+      "x": 168,
+      "y": 94,
+      "parent": "master-staple-vault"
+    },
+    {
+      "id": "e-cn-gol",
+      "type": "enemy",
+      "name": "Nave Golem",
+      "notes": "",
+      "refs": [],
+      "x": -44,
+      "y": 162,
+      "parent": "crucible-nave",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-cn-smi",
+      "type": "enemy",
+      "name": "Nave Smiths",
+      "notes": "",
+      "refs": [],
+      "x": -26,
+      "y": 166,
+      "parent": "crucible-nave",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-cn-riv",
+      "type": "enemy",
+      "name": "Nave Rivet Saint",
+      "notes": "",
+      "refs": [],
+      "x": -36,
+      "y": 176,
+      "parent": "crucible-nave",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wa-ser",
+      "type": "enemy",
+      "name": "Assembly Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": 88,
+      "y": 88,
+      "parent": "wing-assembly-loft",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-wa-riv",
+      "type": "enemy",
+      "name": "Assembly Rivets",
+      "notes": "",
+      "refs": [],
+      "x": 104,
+      "y": 100,
+      "parent": "wing-assembly-loft",
+      "enemy": "rivetsaint",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-bt-gol",
+      "type": "enemy",
+      "name": "Bellows Golem",
+      "notes": "",
+      "refs": [],
+      "x": -72,
+      "y": 36,
+      "parent": "bellows-transept",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-bt-ser",
+      "type": "enemy",
+      "name": "Bellows Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": -54,
+      "y": 40,
+      "parent": "bellows-transept",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-bt-smi",
+      "type": "enemy",
+      "name": "Bellows Smith",
+      "notes": "",
+      "refs": [],
+      "x": -64,
+      "y": 52,
+      "parent": "bellows-transept",
+      "enemy": "winglesssmith",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-oria",
+      "type": "boss",
+      "name": "Oria, Who Taught Iron to Fly",
+      "notes": "Realm 8 Ruler boss (35_oria_ruler.jpg). Six-winged molten-iron seraph ruler with crucible hammer. Break both wing guards (8 m out, 24 m lines) to ground the forge.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        }
+      ],
+      "x": 16,
+      "y": -146,
+      "parent": "oria-turntable"
+    },
+    {
+      "id": "z-gantry-w",
+      "type": "zone",
+      "name": "44 m Gantry west tower",
+      "notes": "West pier of the 44 x 26 x 12 m overhead crane gantry & finished hanging wing pair (keeping central passage open to Behind-furnace gallery).",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": -6,
+      "y": -173,
+      "angle": 0,
+      "w": 8,
+      "h": 12,
+      "parent": "oria-turntable",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 26
+    },
+    {
+      "id": "z-gantry-e",
+      "type": "zone",
+      "name": "44 m Gantry east tower",
+      "notes": "East 26 m pier supporting the overhead gantry beam and dark-backed winged furnace.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": 38,
+      "y": -173,
+      "angle": 0,
+      "w": 8,
+      "h": 12,
+      "parent": "oria-turntable",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 26
+    },
+    {
+      "id": "z-oria-southrim",
+      "type": "zone",
+      "name": "Low turntable curb",
+      "notes": "Strictly <= 0.65 m high so both 24 m wing-guard fire lines read cleanly.",
+      "refs": [],
+      "x": 16,
+      "y": -106,
+      "angle": 90,
+      "w": 1.4,
+      "h": 28,
+      "parent": "oria-turntable",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

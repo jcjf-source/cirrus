@@ -1,0 +1,752 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-citadel",
+  "site": "stair.ruler",
+  "name": "The Citadel",
+  "notes": "Realm: The Choir Stair, level 9, Ruler (stair.ruler). Boss: Evensong, the Voice of All. Twist: Second Verse. Designed by: Antigravity.\nClimb: 0 m -> +20 m across 9 rooms and 10 connectors (7 stairs, 2 corridors, 1 bridge — sweeping S-curved grand cathedral nave ascent to the +20 m summit).\nIdea: The whole cracked Rose Window at last, burning crimson above Evensong’s throne at +20 m. Start SW in Low vestibule (0 m), climb east into Screen gallery (+4 m) and Choir screen (+8 m, hiding Cradle crypt), sweep back west into Nave of voices (+12 m), ascend twin flanking clerestory galleries (Triforium terrace +16 m & East clerestory +16 m bridged across the nave), mount twin monumental staircases onto High choir (+20 m) to face Evensong, and step through the dark behind-throne passage to Rose cradle (+20 m).\nBoss spec (09_evensong_court.jpg): >= 44 m clear court at +20 m; cracked Rose Window + stone throne + 7.2 m three speaking mouths strictly >= 24 m north with dark opening behind her; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "low-vestibule",
+      "type": "room",
+      "name": "Low vestibule",
+      "notes": "Base of the upper nave where ruby rose-light finally spills down across the blue-black flagstones.",
+      "refs": [
+        {
+          "file": "02_the_citadel_climb_mood.jpg"
+        }
+      ],
+      "x": -138,
+      "y": 196,
+      "angle": 0,
+      "w": 40,
+      "h": 36,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "screen-gallery",
+      "type": "room",
+      "name": "Screen gallery",
+      "notes": "Lower rood-screen apron framed by bronze organ stanchions. Canon approach pack: Choir Prefect, 3 Choirlings and Echo Page under Second Verse.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        }
+      ],
+      "x": -24,
+      "y": 178,
+      "angle": 0,
+      "w": 76,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 28,
+      "level": 4
+    },
+    {
+      "id": "choir-screen",
+      "type": "room",
+      "name": "Choir screen",
+      "notes": "Eastern carved-stone choir screen terrace jutting out over the lower violet clouds. Guarded by a Choir Stall, 2 Choirlings and a Clapper Imp; hides Cradle crypt east.",
+      "refs": [
+        {
+          "file": "02_the_citadel_climb_mood.jpg"
+        },
+        {
+          "file": "04_the_citadel_rose_cradle.png"
+        }
+      ],
+      "x": 98,
+      "y": 108,
+      "angle": 0,
+      "w": 62,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4194,
+          "y": -0.5
+        },
+        {
+          "x": 0.4194,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1818
+        },
+        {
+          "x": 0.5,
+          "y": 0.2727
+        },
+        {
+          "x": 0.2903,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.2273
+        }
+      ]
+    },
+    {
+      "id": "cradle-crypt",
+      "type": "room",
+      "name": "Cradle crypt",
+      "notes": "Secret. Hidden brass-pipe crypt behind the carved eastern rood screen.",
+      "refs": [
+        {
+          "file": "04_the_citadel_rose_cradle.png"
+        }
+      ],
+      "x": 166,
+      "y": 108,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "nave-of-voices",
+      "type": "room",
+      "name": "Nave of voices",
+      "notes": "Vast western upper nave resonating with Evensong’s distant chord. Guarded by a Choir Prefect, Echo Page, 3 Choirlings and a Gilded Votary.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        }
+      ],
+      "x": -58,
+      "y": 56,
+      "angle": 0,
+      "w": 76,
+      "h": 46,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 30,
+      "level": 12
+    },
+    {
+      "id": "triforium-terrace",
+      "type": "room",
+      "name": "Triforium terrace",
+      "notes": "High west clerestory terrace level with the lower ribs of the giant Rose Window.",
+      "refs": [
+        {
+          "file": "02_the_citadel_climb_mood.jpg"
+        }
+      ],
+      "x": -84,
+      "y": -46,
+      "angle": 0,
+      "w": 48,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 16
+    },
+    {
+      "id": "east-clerestory",
+      "type": "room",
+      "name": "East clerestory",
+      "notes": "Mirror east clerestory gallery linked to Triforium terrace by a dramatic high nave bridge.",
+      "refs": [
+        {
+          "file": "02_the_citadel_climb_mood.jpg"
+        }
+      ],
+      "x": 76,
+      "y": -46,
+      "angle": 0,
+      "w": 48,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 16
+    },
+    {
+      "id": "high-choir",
+      "type": "room",
+      "name": "High choir",
+      "notes": "Ruler court at +20 m from 09_evensong_court.jpg: monumental inlaid round floor (>= 44 m clear) flanked by organ towers, with the cracked Rose Window, stone throne, and 7.2 m three speaking mouths strictly >= 26 m north of centre against a dark opening; south rim <= 0.65 m. Boss: Evensong, the Voice of All.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_rose_cradle.png"
+        }
+      ],
+      "x": 0,
+      "y": -158,
+      "angle": 0,
+      "w": 98,
+      "h": 76,
+      "shape": "octagon",
+      "role": "boss",
+      "clear": 44,
+      "level": 20
+    },
+    {
+      "id": "rose-cradle",
+      "type": "room",
+      "name": "Rose cradle",
+      "notes": "Quiet hushed gallery directly behind the cracked Rose Window cradle, where one last note lingers in the violet silence before The Silent Keys.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_rose_cradle.png"
+        }
+      ],
+      "x": 0,
+      "y": -242,
+      "angle": 0,
+      "w": 62,
+      "h": 32,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 20
+    },
+    {
+      "id": "p-vest-screen",
+      "type": "stairs",
+      "name": "Vestibule grand steps",
+      "notes": "Broad 24-step climb onto the lower rood screen.",
+      "refs": [],
+      "a": {
+        "room": "low-vestibule",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "screen-gallery",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-screen-choir",
+      "type": "stairs",
+      "name": "East screen flight",
+      "notes": "Sweeping diagonal stair rising east toward Choir screen.",
+      "refs": [],
+      "a": {
+        "room": "screen-gallery",
+        "x": 0.45,
+        "y": -0.35
+      },
+      "b": {
+        "room": "choir-screen",
+        "x": -0.4,
+        "y": 0.4
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-choir-crypt",
+      "type": "corridor",
+      "name": "Rood-screen niche",
+      "notes": "Hidden doorway behind carved choir-screen tracery.",
+      "refs": [],
+      "a": {
+        "room": "choir-screen",
+        "x": 0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "cradle-crypt",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-screen-nave",
+      "type": "stairs",
+      "name": "West nave shortcut",
+      "notes": "Monumental +8 m direct stair ascending the west flank of the nave.",
+      "refs": [],
+      "a": {
+        "room": "screen-gallery",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "nave-of-voices",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 12
+    },
+    {
+      "id": "p-choir-nave",
+      "type": "stairs",
+      "name": "Crossing grand stairs",
+      "notes": "Wide S-curve stair crossing back west into Nave of voices.",
+      "refs": [],
+      "a": {
+        "room": "choir-screen",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "b": {
+        "room": "nave-of-voices",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-nave-trif",
+      "type": "stairs",
+      "name": "West triforium climb",
+      "notes": "Steep 24-step climb up to Triforium terrace.",
+      "refs": [],
+      "a": {
+        "room": "nave-of-voices",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "triforium-terrace",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "p-choir-east",
+      "type": "stairs",
+      "name": "East clerestory climb",
+      "notes": "Long dramatic +8 m outer staircase scaling the east organ flank.",
+      "refs": [],
+      "a": {
+        "room": "choir-screen",
+        "x": -0.05,
+        "y": -0.45
+      },
+      "b": {
+        "room": "east-clerestory",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 16
+    },
+    {
+      "id": "p-trif-east",
+      "type": "bridge",
+      "name": "Clerestory nave bridge",
+      "notes": "Dizzying sky-bridge spanning the upper nave below the Rose Window.",
+      "refs": [],
+      "a": {
+        "room": "triforium-terrace",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "east-clerestory",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 10,
+      "way": "side",
+      "level": 16,
+      "end": 16
+    },
+    {
+      "id": "p-trif-high",
+      "type": "stairs",
+      "name": "West summit grand stair",
+      "notes": "Ceremonial final climb up to the +20 m Ruler court.",
+      "refs": [],
+      "a": {
+        "room": "triforium-terrace",
+        "x": 0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "high-choir",
+        "x": -0.4,
+        "y": 0.38
+      },
+      "width": 14,
+      "way": "main",
+      "level": 16,
+      "end": 20
+    },
+    {
+      "id": "p-east-high",
+      "type": "stairs",
+      "name": "East summit grand stair",
+      "notes": "Mirror eastern climb arriving beside Evensong’s organ towers.",
+      "refs": [],
+      "a": {
+        "room": "east-clerestory",
+        "x": -0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "high-choir",
+        "x": 0.4,
+        "y": 0.38
+      },
+      "width": 12,
+      "way": "side",
+      "level": 16,
+      "end": 20
+    },
+    {
+      "id": "p-high-cradle",
+      "type": "corridor",
+      "name": "Dark throne opening",
+      "notes": "Quiet shadowed threshold behind the throne leading into Rose cradle.",
+      "refs": [],
+      "a": {
+        "room": "high-choir",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "rose-cradle",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 20,
+      "end": 20
+    },
+    {
+      "id": "st-9",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Starting the final +20 m summit climb toward the great Rose Window.",
+      "refs": [],
+      "x": -146,
+      "y": 198,
+      "parent": "low-vestibule"
+    },
+    {
+      "id": "ex-9",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Silent passage behind the Rose Window opening onto The Silent Keys.",
+      "refs": [],
+      "x": 0,
+      "y": -248,
+      "parent": "rose-cradle"
+    },
+    {
+      "id": "d-cradle-crypt",
+      "type": "door",
+      "name": "Carved tracery seam",
+      "notes": "Concealed hinged section of the eastern choir screen.",
+      "refs": [],
+      "x": 128.5,
+      "y": 108,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "choir-screen",
+      "hidden": true
+    },
+    {
+      "id": "tr-cradle-crypt",
+      "type": "treasure",
+      "name": "Unison reliquary",
+      "notes": "Gilded rose-glass shards and relic coffer.",
+      "refs": [],
+      "x": 170,
+      "y": 108,
+      "parent": "cradle-crypt"
+    },
+    {
+      "id": "e-sg-prefect",
+      "type": "enemy",
+      "name": "Screen Prefect",
+      "notes": "Canon Citadel approach commander.",
+      "refs": [],
+      "x": -18,
+      "y": 170,
+      "parent": "screen-gallery",
+      "enemy": "prefect",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sg-choir",
+      "type": "enemy",
+      "name": "Screen Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -30,
+      "y": 178,
+      "parent": "screen-gallery",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 6
+    },
+    {
+      "id": "e-sg-page",
+      "type": "enemy",
+      "name": "Screen Echo Page",
+      "notes": "",
+      "refs": [],
+      "x": -10,
+      "y": 184,
+      "parent": "screen-gallery",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-cs-stall",
+      "type": "enemy",
+      "name": "Choir Screen Stall",
+      "notes": "",
+      "refs": [],
+      "x": 94,
+      "y": 104,
+      "parent": "choir-screen",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-cs-choir",
+      "type": "enemy",
+      "name": "Choir Screen Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": 104,
+      "y": 114,
+      "parent": "choir-screen",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-cs-imp",
+      "type": "enemy",
+      "name": "Choir Screen Imp",
+      "notes": "",
+      "refs": [],
+      "x": 88,
+      "y": 116,
+      "parent": "choir-screen",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-nv-prefect",
+      "type": "enemy",
+      "name": "Nave Prefect",
+      "notes": "",
+      "refs": [],
+      "x": -54,
+      "y": 46,
+      "parent": "nave-of-voices",
+      "enemy": "prefect",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-nv-page",
+      "type": "enemy",
+      "name": "Nave Echo Page",
+      "notes": "",
+      "refs": [],
+      "x": -72,
+      "y": 54,
+      "parent": "nave-of-voices",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-nv-choir",
+      "type": "enemy",
+      "name": "Nave Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -58,
+      "y": 62,
+      "parent": "nave-of-voices",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 6
+    },
+    {
+      "id": "e-nv-votary",
+      "type": "enemy",
+      "name": "Nave Votary",
+      "notes": "",
+      "refs": [],
+      "x": -44,
+      "y": 58,
+      "parent": "nave-of-voices",
+      "enemy": "votary",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-evensong",
+      "type": "boss",
+      "name": "Evensong, the Voice of All",
+      "notes": "Realm 4 Ruler boss (turnaround_evensong_shattered_unison.png). Every move starts on a beat; follow the rhythm as her three faces split into canon.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -164,
+      "parent": "high-choir"
+    },
+    {
+      "id": "z-rose-throne",
+      "type": "zone",
+      "name": "Rose throne & 3 mouths",
+      "notes": "Stone throne, cracked Rose Window cradle, and 7.2 m three speaking mouths strictly >= 28 m north of centre with a dark opening behind her.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_rose_cradle.png"
+        }
+      ],
+      "x": 0,
+      "y": -190,
+      "angle": 90,
+      "w": 5,
+      "h": 18,
+      "parent": "high-choir",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 7.2
+    },
+    {
+      "id": "z-organ-tower-w",
+      "type": "zone",
+      "name": "West organ tower",
+      "notes": "Flanking silver-pipe tower strictly outside the 44 m+ clear combat floor.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        }
+      ],
+      "x": -40,
+      "y": -168,
+      "angle": 0,
+      "w": 6,
+      "h": 14,
+      "parent": "high-choir",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 24
+    },
+    {
+      "id": "z-organ-tower-e",
+      "type": "zone",
+      "name": "East organ tower",
+      "notes": "Mirror east organ tower framing the summit court.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        }
+      ],
+      "x": 40,
+      "y": -168,
+      "angle": 0,
+      "w": 6,
+      "h": 14,
+      "parent": "high-choir",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 24
+    },
+    {
+      "id": "z-citadel-inlay",
+      "type": "zone",
+      "name": "Summit rose inlay",
+      "notes": "Vast inlaid brass rose-circle on the +20 m High choir floor.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -158,
+      "angle": 0,
+      "w": 40,
+      "h": 40,
+      "parent": "high-choir",
+      "solid": false,
+      "kind": "guide",
+      "shape": "round",
+      "height": 0.1
+    },
+    {
+      "id": "z-citadel-southrim",
+      "type": "zone",
+      "name": "Low south balustrade",
+      "notes": "Strictly <= 0.65 m high for complete readability under Evensong’s flock.",
+      "refs": [],
+      "x": 0,
+      "y": -121,
+      "angle": 90,
+      "w": 1.4,
+      "h": 28,
+      "parent": "high-choir",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.6
+    }
+  ]
+}

@@ -438,7 +438,10 @@ function paint() {
 export const wind = { value: 0 },
   hero = { value: new T.Vector3(0, 0, 99) },
   // how much wider that hole is than usual, how much of it stays filled in, and the height of the floor under him
-  hole = { value: new T.Vector3(1, 0.88, 0) };
+  hole = { value: new T.Vector3(1, 0.88, 0) },
+  // In a level with walls and towers of its own (js/lamp_halls.js) a small opening is not enough: what stands high between the camera and the
+  // hero, or right before the camera, goes for metres round. 0 is off, as everywhere else
+  thin = { value: 0 };
 let mat = null;
 export function propMat() {
   if (mat) return mat;
@@ -455,6 +458,7 @@ export function seeThrough(s) {
   s.uniforms.w = wind;
   s.uniforms.hp = hero;
   s.uniforms.hole = hole;
+  s.uniforms.thin = thin;
   s.vertexShader =
     'attribute float sway; uniform float w; uniform vec3 hp, hole; varying vec3 vHp; varying float vTall;\n' +
     s.vertexShader
@@ -468,21 +472,49 @@ export function seeThrough(s) {
         `#include <fog_vertex>
       vHp=(viewMatrix*vec4(hp.x,hp.y+1.05,hp.z,1.)).xyz; vec4 stands=vec4(transformed,1.);
       #ifdef USE_INSTANCING
-        if(hole.x>1.001) stands=instanceMatrix*stands; // in a painted stage: what hangs on a wall goes with the wall
+        if(hole.x>1.001||abs(hole.z)>.001) stands=instanceMatrix*stands; // in a painted stage: what hangs on a wall goes with the wall. And hole.z is a height in the world
       #endif
       vTall=(modelMatrix*stands).y-hole.z;`,
       );
   s.fragmentShader =
-    'varying vec3 vHp; varying float vTall; uniform vec3 hole;\n' +
+    'varying vec3 vHp; varying float vTall;\n' + cutout +
     s.fragmentShader.replace(
       '#include <clipping_planes_fragment>',
       `#include <clipping_planes_fragment>
-    if(vTall>.55&&vViewPosition.z<-vHp.z-.9){ float wide=hole.x*(1.+2.2*(hole.x-1.)*(1.+vViewPosition.z/vHp.z)), k=(1.-smoothstep(1.3*wide,2.2*wide,length((vHp.xy/vHp.z-vViewPosition.xy/vViewPosition.z)*vHp.z)))*smoothstep(.55,1.15,vTall)*hole.y; if(k>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; }`,
+      if(hideAt(vHp,-vViewPosition,vTall)>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard;`,
     );
 }
-// The same hole for a light: how much is left (0 to 1) of what burns at `at`, so that no flame hangs where its candle has gone
-export const OPENING = `uniform vec3 hp, hole; float opening(vec3 at){ vec3 H=(viewMatrix*vec4(hp.x,hp.y+1.05,hp.z,1.)).xyz, c=(viewMatrix*vec4(at,1.)).xyz; if(c.z<H.z+.9||c.z>-.01) return 1.;
-  float wide=hole.x*(1.+2.2*(hole.x-1.)*(1.-c.z/H.z)); return 1.-smoothstep(.55,1.15,at.y-hole.z)*hole.y*(1.-smoothstep(1.3*wide,2.2*wide,length((H.xy/H.z-c.xy/c.z)*H.z))); }\n`;
+
+// Use the same aperture for the wall, the wax on it and its light.
+// With full clearance in a hall, project the obstruction onto the floor
+// to tell which side of the player it is on. The usual 90 cm depth guard
+// would leave a close curtain or the rail directly in front of their legs.
+const cutout = `uniform vec3 hole; uniform float thin;
+float hideAt(vec3 H,vec3 p,float h) {
+  bool full=thin>0. && hole.y>=1.;
+  float dz=p.z-H.z;
+  if(p.z>-.01 || h<=(full?.16:.55) || dz<(full?-1.:.9)) return 0.;
+  float f=p.z/H.z, off=length((H.xy/H.z-p.xy/p.z)*H.z);
+  float wide=hole.x*(1.+2.2*(hole.x-1.)*(1.-f));
+  float strength=smoothstep(.55,1.15,h);
+  if(full) {
+    float along=dz-(h-1.05)*viewMatrix[1].z;
+    strength=smoothstep(.16,.41,h)*max(smoothstep(.01,.17,along),smoothstep(.24,.86,dz));
+  }
+  float k=strength*hole.y*(1.-smoothstep(1.3*wide,2.2*wide,off));
+  if(thin>0.) {
+    float sides=(1.-smoothstep(5.,8.5,off))*(1.-smoothstep(.87,.95,f));
+    k=max(k,max(1.-smoothstep(.42,.58,f),sides)*smoothstep(3.4,4.8,h)*thin);
+  }
+  return k;
+}\n`;
+
+// What is left of a flame where its supporting stone has faded.
+export const OPENING = cutout + `uniform vec3 hp;
+float opening(vec3 at) {
+  vec3 H=(viewMatrix*vec4(hp.x,hp.y+1.05,hp.z,1.)).xyz;
+  return 1.-hideAt(H,(viewMatrix*vec4(at,1.)).xyz,at.y-hole.z);
+}\n`;
 /* ---------- the builder ---------- */
 // Sculptures carry the lavender they were first painted with. While a tone is set, (colour) => void repaints whatever is put.
 let tone = null,

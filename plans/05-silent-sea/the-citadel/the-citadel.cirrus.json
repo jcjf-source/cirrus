@@ -1,0 +1,706 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-citadel",
+  "site": "sea.ruler",
+  "name": "The Citadel",
+  "notes": "Realm: The Silent Sea, level 9, Ruler (sea.ruler). Boss: Admiral Vesper, the Last Ashore. Twist: Falling Candles. Designed by: Antigravity.\nMaritime geometry: SW->NE naval boarding arc climbing from the 0 m seabed waterline (The offing & Victualling wharf) onto +4 m Lighter pontoons, boarding the actual 110 x 50 x 38 m stranded flagship at +8 m (Forecastle & Quarterdeck), and exiting down starboard stairs to Dispatch boat (+4 m) (4 bridges, 2 corridors, 4 stairs).\nBoss spec (09_vesper_court.jpg & 21_admiral_vesper_ruler.jpg): Towering iron-and-gold naval giant fused into the gilded stern of the flagship. His broadside sweeps the whole deck back and forth with a single 5 m gap — keep Quarterdeck >= 40 m clear with ALL cannons, raised gratings, and rigging strictly outside the combat disc! 30 x 16 x 10 m Stern Gallery (twin stair wings, 18 m middle, 4 m helm wheel under forked crown of broken ribs) stands >= 24 m aft (north); foreground south gunwale <= 0.65 m.",
+  "items": [
+    {
+      "id": "the-offing",
+      "type": "room",
+      "name": "The offing",
+      "notes": "Cracked salt pan directly below the towering black port bow of the 110 m stranded flagship.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": -182,
+      "y": 142,
+      "angle": 0,
+      "w": 48,
+      "h": 40,
+      "shape": "polygon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4167,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.45
+        },
+        {
+          "x": 0.5,
+          "y": 0.35
+        },
+        {
+          "x": 0.125,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.45
+        },
+        {
+          "x": -0.5,
+          "y": -0.2
+        }
+      ]
+    },
+    {
+      "id": "victualling-wharf",
+      "type": "room",
+      "name": "Victualling wharf",
+      "notes": "Wide timber-and-salt supply wharf divided along its outer edge by a fallen mainmast yard. Guarded by 1 Drowned Knight, 1 Anchor Carrier and 2 Pearl Widows; hides Bosun’s hold south.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        }
+      ],
+      "x": -62,
+      "y": 146,
+      "angle": 0,
+      "w": 86,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 28,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4651,
+          "y": -0.5
+        },
+        {
+          "x": 0.4419,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.087
+        },
+        {
+          "x": 0.3256,
+          "y": 0.5
+        },
+        {
+          "x": -0.4419,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.087
+        }
+      ]
+    },
+    {
+      "id": "bosuns-hold",
+      "type": "room",
+      "name": "Bosun’s hold",
+      "notes": "Secret. Tar-scented hull storeroom tucked beneath the fallen yard on the south edge of Victualling wharf.",
+      "refs": [
+        {
+          "file": "04_the_citadel_stern_gallery.png"
+        }
+      ],
+      "x": -62,
+      "y": 208,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "lighter",
+      "type": "room",
+      "name": "Lighter",
+      "notes": "Broad flat-bottomed +4 m cargo pontoon moored hard against the flagship’s hull, reached via boarding ramps. Guarded by 1 Anchor Carrier and 2 Keel Crabs.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": 58,
+      "y": 72,
+      "angle": 0,
+      "w": 62,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4194,
+          "y": -0.5
+        },
+        {
+          "x": 0.4194,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.087
+        },
+        {
+          "x": 0.3871,
+          "y": 0.5
+        },
+        {
+          "x": -0.4194,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.087
+        }
+      ]
+    },
+    {
+      "id": "port-gangway",
+      "type": "room",
+      "name": "Port gangway",
+      "notes": "Raised +4 m scaffolding stage bolted along the flagship’s port gunports, offering a direct steep climb up to Forecastle.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": -72,
+      "y": 34,
+      "angle": 0,
+      "w": 52,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "forecastle",
+      "type": "room",
+      "name": "Forecastle",
+      "notes": "High +8 m forward oak deck of the stranded flagship, scattered with coiled anchor hawsers and broken bowsprit rigging. Guarded by 2 Drowned Knights and 2 Pearl Widows under Falling Candles.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        },
+        {
+          "file": "04_the_citadel_stern_gallery.png"
+        }
+      ],
+      "x": -24,
+      "y": -52,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0909
+        },
+        {
+          "x": 0.303,
+          "y": 0.5
+        },
+        {
+          "x": -0.4545,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "quarterdeck",
+      "type": "room",
+      "name": "Quarterdeck",
+      "notes": "Ruler court at +8 m from 09_vesper_court.jpg: wide open weathered oak deck of the 110 m flagship (>= 40 m clear — cannons, raised gratings, and rigging kept strictly outside the broadside ring!). 30 x 16 x 10 m Stern Gallery with twin stair wings, 4 m helm wheel, and forked crown of broken ribs rises >= 24 m aft (north); south gunwale <= 0.65 m. Boss: Admiral Vesper, the Last Ashore.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_stern_gallery.png"
+        }
+      ],
+      "x": 92,
+      "y": -98,
+      "angle": 0,
+      "w": 74,
+      "h": 68,
+      "shape": "octagon",
+      "role": "boss",
+      "clear": 40,
+      "level": 8
+    },
+    {
+      "id": "dispatch-boat",
+      "type": "room",
+      "name": "Dispatch boat",
+      "notes": "Small gilded +4 m naval dispatch boat hanging off the starboard quarter, looking back along the flagship’s long line of gunports toward Three Signs.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        }
+      ],
+      "x": 194,
+      "y": -158,
+      "angle": 0,
+      "w": 42,
+      "h": 32,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.381,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.4375
+        },
+        {
+          "x": 0.5,
+          "y": 0.25
+        },
+        {
+          "x": 0.0952,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4375
+        },
+        {
+          "x": -0.5,
+          "y": -0.1875
+        }
+      ]
+    },
+    {
+      "id": "p-offing-wharf",
+      "type": "corridor",
+      "name": "Salt apron",
+      "notes": "Cracked salt approach running east beneath the towering bow.",
+      "refs": [],
+      "a": {
+        "room": "the-offing",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "victualling-wharf",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-wharf-hold",
+      "type": "corridor",
+      "name": "Fallen-yard crawl",
+      "notes": "Low hull hatch hidden under the fallen mainmast yard.",
+      "refs": [],
+      "a": {
+        "room": "victualling-wharf",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "bosuns-hold",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-wharf-lighter",
+      "type": "stairs",
+      "name": "Lighter boarding ramp",
+      "notes": "Steep plank-and-cleat ramp climbing +4 m onto the cargo lighter.",
+      "refs": [],
+      "a": {
+        "room": "victualling-wharf",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "lighter",
+        "x": -0.4,
+        "y": 0.4
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-wharf-port",
+      "type": "stairs",
+      "name": "Port scaffold steps",
+      "notes": "Naval timber ladders ascending the port scaffold stage.",
+      "refs": [],
+      "a": {
+        "room": "victualling-wharf",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "port-gangway",
+        "x": 0.05,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-port-lighter",
+      "type": "bridge",
+      "name": "Gunport catwalk",
+      "notes": "Narrow rope-railed plank bridge linking both +4 m boarding stages.",
+      "refs": [],
+      "a": {
+        "room": "port-gangway",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "lighter",
+        "x": -0.45,
+        "y": -0.15
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-lighter-fore",
+      "type": "stairs",
+      "name": "Midship boarding stair",
+      "notes": "Wide ship-side oak staircase climbing +4 m onto the +8 m flagship deck.",
+      "refs": [],
+      "a": {
+        "room": "lighter",
+        "x": -0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "forecastle",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-port-fore",
+      "type": "stairs",
+      "name": "Port shrouds stair",
+      "notes": "Steep boarding steps climbing straight onto the port forecastle.",
+      "refs": [],
+      "a": {
+        "room": "port-gangway",
+        "x": 0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "forecastle",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-fore-quarter",
+      "type": "bridge",
+      "name": "Main waist deck",
+      "notes": "Broad planked flagship waist deck stepping directly onto Admiral Vesper’s Quarterdeck.",
+      "refs": [],
+      "a": {
+        "room": "forecastle",
+        "x": 0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "quarterdeck",
+        "x": -0.45,
+        "y": 0.2
+      },
+      "width": 15,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-lighter-quarter",
+      "type": "stairs",
+      "name": "Starboard waist stair",
+      "notes": "Flanking ship-side accommodation ladder climbing directly to the Quarterdeck waist.",
+      "refs": [],
+      "a": {
+        "room": "lighter",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "quarterdeck",
+        "x": -0.05,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-quarter-boat",
+      "type": "stairs",
+      "name": "Starboard stern stair",
+      "notes": "Gilded companionway slipping past the starboard stern down to Dispatch boat.",
+      "refs": [],
+      "a": {
+        "room": "quarterdeck",
+        "x": 0.42,
+        "y": -0.4
+      },
+      "b": {
+        "room": "dispatch-boat",
+        "x": -0.42,
+        "y": 0.38
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 4
+    },
+    {
+      "id": "st-s9",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Standing below the colossal stranded flagship’s port bow.",
+      "refs": [],
+      "x": -190,
+      "y": 142,
+      "parent": "the-offing"
+    },
+    {
+      "id": "ex-s9",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Dispatch boat looking back along the flagship’s gunports toward Three Signs.",
+      "refs": [],
+      "x": 202,
+      "y": -162,
+      "parent": "dispatch-boat"
+    },
+    {
+      "id": "d-bosun",
+      "type": "door",
+      "name": "Tarred hold hatch",
+      "notes": "Concealed wooden hatch tucked under the fallen yard.",
+      "refs": [],
+      "x": -62,
+      "y": 168.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "victualling-wharf",
+      "hidden": true
+    },
+    {
+      "id": "tr-bosun",
+      "type": "treasure",
+      "name": "Flagship pay-chest",
+      "notes": "Iron-strapped naval gold coffer.",
+      "refs": [],
+      "x": -62,
+      "y": 212,
+      "parent": "bosuns-hold"
+    },
+    {
+      "id": "e-vw-knight",
+      "type": "enemy",
+      "name": "Wharf Knight",
+      "notes": "",
+      "refs": [],
+      "x": -54,
+      "y": 138,
+      "parent": "victualling-wharf",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-vw-carrier",
+      "type": "enemy",
+      "name": "Wharf Carrier",
+      "notes": "",
+      "refs": [],
+      "x": -74,
+      "y": 146,
+      "parent": "victualling-wharf",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-vw-widows",
+      "type": "enemy",
+      "name": "Wharf Widows",
+      "notes": "",
+      "refs": [],
+      "x": -52,
+      "y": 154,
+      "parent": "victualling-wharf",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-lg-carrier",
+      "type": "enemy",
+      "name": "Lighter Carrier",
+      "notes": "",
+      "refs": [],
+      "x": 62,
+      "y": 66,
+      "parent": "lighter",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-lg-crabs",
+      "type": "enemy",
+      "name": "Lighter Crabs",
+      "notes": "",
+      "refs": [],
+      "x": 52,
+      "y": 78,
+      "parent": "lighter",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-fc-knights",
+      "type": "enemy",
+      "name": "Forecastle Knights",
+      "notes": "",
+      "refs": [],
+      "x": -18,
+      "y": -58,
+      "parent": "forecastle",
+      "enemy": "drownedknight",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-fc-widows",
+      "type": "enemy",
+      "name": "Forecastle Widows",
+      "notes": "",
+      "refs": [],
+      "x": -32,
+      "y": -46,
+      "parent": "forecastle",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-vesper",
+      "type": "boss",
+      "name": "Admiral Vesper, the Last Ashore",
+      "notes": "Realm 5 Ruler boss (21_admiral_vesper_ruler.jpg). Towering barnacled naval giant fused into the gilded stern. Find the single 5 m gap in his sweeping broadside before the guns turn.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -104,
+      "parent": "quarterdeck"
+    },
+    {
+      "id": "z-stern-gallery",
+      "type": "zone",
+      "name": "Stern gallery & helm wheel",
+      "notes": "30 x 16 x 10 m flagship stern gallery from 04_the_citadel_stern_gallery.png (twin stair wings, 4 m wheel, forked crown of broken ribs) set >= 24 m aft (north) of centre.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_stern_gallery.png"
+        }
+      ],
+      "x": 92,
+      "y": -126,
+      "angle": 90,
+      "w": 8,
+      "h": 28,
+      "parent": "quarterdeck",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 16
+    },
+    {
+      "id": "z-vesper-southrim",
+      "type": "zone",
+      "name": "Low south gunwale",
+      "notes": "Strictly <= 0.65 m high; cannons, gratings and rigging stay outside the 40 m clear deck ring.",
+      "refs": [],
+      "x": 92,
+      "y": -65,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "quarterdeck",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.6
+    }
+  ]
+}

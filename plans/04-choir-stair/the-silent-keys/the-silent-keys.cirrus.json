@@ -1,0 +1,624 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-silent-keys",
+  "site": "stair.clue",
+  "name": "The Silent Keys",
+  "notes": "Realm: The Choir Stair, level 11, Riddle (stair.clue). No boss. Twist: Full Choir. Designed by: Antigravity.\nClimb: 0 m -> +16 m across 8 rooms and 9 connectors (6 stairs, 2 corridors, 1 bridge — NE->W->SW->SE backstage organ-case dogleg climb).\nIdea: Backstage behind the great organ — the backs of the pipes and the backs of the keys. Start NE in Stop cupboard (0 m), climb west into Valve room (+4 m) and Tracker hall (+8 m), cross an oak tracker-rod bridge south to Service turn (+8 m, hiding Ivory bin west), climb south-east through Warden passage (+12 m) into the wooden console court of Silent keys (+12 m) where three consoles stand in a shallow V, and ascend ivory-and-ebony keyboard steps to Case opening (+16 m).\nJob: Clear the canon wardens (Echo Page, Clapper Imp, Choir Stall, 2 Choirlings), watch the 4-key flash sequence across the three consoles, and walk the same order.",
+  "items": [
+    {
+      "id": "stop-cupboard",
+      "type": "room",
+      "name": "Stop cupboard",
+      "notes": "Hushed mahogany draw-stop chamber directly behind the organ facade, lined with labelled ivory stop-knobs.",
+      "refs": [
+        {
+          "file": "02_the_silent_keys_climb_mood.jpg"
+        }
+      ],
+      "x": 176,
+      "y": -162,
+      "angle": 0,
+      "w": 42,
+      "h": 40,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "valve-room",
+      "type": "room",
+      "name": "Valve room",
+      "notes": "Shadowed leather-and-pine pallet-valve gallery humming softly with trapped wind. Canon approach pack: Echo Page and 2 Gilded Votaries.",
+      "refs": [
+        {
+          "file": "03_the_silent_keys_arena.jpg"
+        }
+      ],
+      "x": 62,
+      "y": -144,
+      "angle": 0,
+      "w": 62,
+      "h": 40,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "tracker-hall",
+      "type": "room",
+      "name": "Tracker hall",
+      "notes": "Long backstage organ-case hall strung with thousands of vertical pine tracker-rods rising into the gloom above.",
+      "refs": [
+        {
+          "file": "02_the_silent_keys_climb_mood.jpg"
+        },
+        {
+          "file": "04_the_silent_keys_key_bed.png"
+        }
+      ],
+      "x": -84,
+      "y": -104,
+      "angle": 0,
+      "w": 72,
+      "h": 42,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4167,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.381
+        },
+        {
+          "x": 0.1944,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1905
+        }
+      ]
+    },
+    {
+      "id": "service-turn",
+      "type": "room",
+      "name": "Service turn",
+      "notes": "South-western timber turnaround where horizontal roller-boards pivot toward the console well. Guarded by a Choir Stall, 2 Choirlings and a Clapper Imp; hides Ivory bin west.",
+      "refs": [
+        {
+          "file": "03_the_silent_keys_arena.jpg"
+        }
+      ],
+      "x": -92,
+      "y": 22,
+      "angle": 0,
+      "w": 56,
+      "h": 44,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 24,
+      "level": 8
+    },
+    {
+      "id": "ivory-bin",
+      "type": "room",
+      "name": "Ivory bin",
+      "notes": "Secret. Dark walnut spare-key cupboard tucked behind a loose roller-board shutter on the west wall of Service turn.",
+      "refs": [
+        {
+          "file": "04_the_silent_keys_key_bed.png"
+        }
+      ],
+      "x": -160,
+      "y": 22,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "warden-passage",
+      "type": "room",
+      "name": "Warden passage",
+      "notes": "Elevated organ-chest passage guarding the approach to the keyboards. Holds the canon warden pack: Echo Page, Clapper Imp, Choir Stall and 2 Choirlings under Full Choir.",
+      "refs": [
+        {
+          "file": "03_the_silent_keys_arena.jpg"
+        }
+      ],
+      "x": -6,
+      "y": 134,
+      "angle": 0,
+      "w": 72,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 28,
+      "level": 12
+    },
+    {
+      "id": "silent-keys",
+      "type": "room",
+      "name": "Silent keys",
+      "notes": "Climax riddle court from 11_the_silent_keys.jpg: round inlaid floor in front of a grand wooden organ console, with three keyboard consoles standing in a shallow V (middle console nearer the player, >= 5 m clear round each!). Watch the 4-key flash sequence, then walk the same order.",
+      "refs": [
+        {
+          "file": "01_the_silent_keys.jpg"
+        },
+        {
+          "file": "04_the_silent_keys_key_bed.png"
+        }
+      ],
+      "x": 112,
+      "y": 92,
+      "angle": 0,
+      "w": 70,
+      "h": 56,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "case-opening",
+      "type": "room",
+      "name": "Case opening",
+      "notes": "High wooden organ-case hatchway climbed via keyboard-shaped steps, stepping out into the dark stillness of Behind the Veil.",
+      "refs": [
+        {
+          "file": "01_the_silent_keys.jpg"
+        }
+      ],
+      "x": 206,
+      "y": 108,
+      "angle": 0,
+      "w": 42,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 16
+    },
+    {
+      "id": "p-stop-valve",
+      "type": "stairs",
+      "name": "Draw-stop steps",
+      "notes": "Creaking oak service steps ascending west into Valve room.",
+      "refs": [],
+      "a": {
+        "room": "stop-cupboard",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "valve-room",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-valve-tracker",
+      "type": "stairs",
+      "name": "Tracker-rod stairs",
+      "notes": "Wide backstage flight climbing through rows of vertical pine rods.",
+      "refs": [],
+      "a": {
+        "room": "valve-room",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "tracker-hall",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-tracker-turn",
+      "type": "bridge",
+      "name": "Roller-board catwalk",
+      "notes": "Timber catwalk spanning the dark hollow bellows pit.",
+      "refs": [],
+      "a": {
+        "room": "tracker-hall",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "service-turn",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-valve-turn",
+      "type": "stairs",
+      "name": "Backstage diagonal stair",
+      "notes": "Steep carpenter’s stair cutting directly across the organ loft.",
+      "refs": [],
+      "a": {
+        "room": "valve-room",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "service-turn",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-turn-ivory",
+      "type": "corridor",
+      "name": "Roller-board hatch",
+      "notes": "Narrow wooden slot concealed behind a spare roller-board.",
+      "refs": [],
+      "a": {
+        "room": "service-turn",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "ivory-bin",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-turn-warden",
+      "type": "stairs",
+      "name": "Warden chest stairs",
+      "notes": "Broad 24-step climb ascending SE into Warden passage.",
+      "refs": [],
+      "a": {
+        "room": "service-turn",
+        "x": 0.3,
+        "y": 0.45
+      },
+      "b": {
+        "room": "warden-passage",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-turn-keys",
+      "type": "stairs",
+      "name": "Console bypass flight",
+      "notes": "High narrow organ-tuner’s stair reaching the north side of Silent keys.",
+      "refs": [],
+      "a": {
+        "room": "service-turn",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "silent-keys",
+        "x": -0.45,
+        "y": -0.1
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-warden-keys",
+      "type": "corridor",
+      "name": "Mahogany console arch",
+      "notes": "Tall dark-wood case doorway opening straight onto the three keyboards.",
+      "refs": [],
+      "a": {
+        "room": "warden-passage",
+        "x": 0.45,
+        "y": -0.3
+      },
+      "b": {
+        "room": "silent-keys",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-keys-case",
+      "type": "stairs",
+      "name": "Keyboard grand steps",
+      "notes": "Signature ivory-and-ebony keyboard steps climbing out to Case opening.",
+      "refs": [],
+      "a": {
+        "room": "silent-keys",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "case-opening",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 13,
+      "way": "main",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "st-11",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping behind the Rose Window into the organ’s wooden machinery.",
+      "refs": [],
+      "x": 184,
+      "y": -162,
+      "parent": "stop-cupboard"
+    },
+    {
+      "id": "ex-11",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Dark opening leading onward to Behind the Veil.",
+      "refs": [],
+      "x": 214,
+      "y": 108,
+      "parent": "case-opening"
+    },
+    {
+      "id": "d-ivory",
+      "type": "door",
+      "name": "Loose roller-board",
+      "notes": "Concealed walnut maintenance panel hiding Ivory bin.",
+      "refs": [],
+      "x": -119.5,
+      "y": 22,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "service-turn",
+      "hidden": true
+    },
+    {
+      "id": "tr-ivory",
+      "type": "treasure",
+      "name": "Organ-builder’s chest",
+      "notes": "Spare ivory keys and gilded tuner’s tools.",
+      "refs": [],
+      "x": -164,
+      "y": 22,
+      "parent": "ivory-bin"
+    },
+    {
+      "id": "e-vr-page",
+      "type": "enemy",
+      "name": "Valve Echo Page",
+      "notes": "Canon Silent Keys approach support.",
+      "refs": [],
+      "x": 56,
+      "y": -150,
+      "parent": "valve-room",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-vr-votary",
+      "type": "enemy",
+      "name": "Valve Gilded Votaries",
+      "notes": "",
+      "refs": [],
+      "x": 68,
+      "y": -138,
+      "parent": "valve-room",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-st-stall",
+      "type": "enemy",
+      "name": "Service Turn Stall",
+      "notes": "",
+      "refs": [],
+      "x": -94,
+      "y": 18,
+      "parent": "service-turn",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-st-choir",
+      "type": "enemy",
+      "name": "Service Turn Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -84,
+      "y": 28,
+      "parent": "service-turn",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-st-imp",
+      "type": "enemy",
+      "name": "Service Turn Imp",
+      "notes": "",
+      "refs": [],
+      "x": -102,
+      "y": 28,
+      "parent": "service-turn",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-wp-page",
+      "type": "enemy",
+      "name": "Warden Echo Page",
+      "notes": "Canon Silent Keys warden pack.",
+      "refs": [],
+      "x": 6,
+      "y": 126,
+      "parent": "warden-passage",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wp-imp",
+      "type": "enemy",
+      "name": "Warden Clapper Imp",
+      "notes": "",
+      "refs": [],
+      "x": -18,
+      "y": 138,
+      "parent": "warden-passage",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-wp-stall",
+      "type": "enemy",
+      "name": "Warden Choir Stall",
+      "notes": "",
+      "refs": [],
+      "x": -6,
+      "y": 132,
+      "parent": "warden-passage",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wp-choir",
+      "type": "enemy",
+      "name": "Warden Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": 8,
+      "y": 140,
+      "parent": "warden-passage",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "z-key-left",
+      "type": "zone",
+      "name": "North keyboard console",
+      "notes": "First console of the shallow V (>= 5 m clear all round). Flashes in the 4-note sequence.",
+      "refs": [
+        {
+          "file": "01_the_silent_keys.jpg"
+        },
+        {
+          "file": "04_the_silent_keys_key_bed.png"
+        }
+      ],
+      "x": 112,
+      "y": 76,
+      "angle": 25,
+      "w": 3.2,
+      "h": 5.2,
+      "parent": "silent-keys",
+      "solid": true,
+      "kind": "objective",
+      "shape": "rect",
+      "height": 1.6
+    },
+    {
+      "id": "z-key-mid",
+      "type": "zone",
+      "name": "Middle keyboard console",
+      "notes": "Centre console positioned nearer the entering player (>= 5 m clear all round).",
+      "refs": [
+        {
+          "file": "01_the_silent_keys.jpg"
+        },
+        {
+          "file": "04_the_silent_keys_key_bed.png"
+        }
+      ],
+      "x": 102,
+      "y": 92,
+      "angle": 0,
+      "w": 3.2,
+      "h": 5.2,
+      "parent": "silent-keys",
+      "solid": true,
+      "kind": "objective",
+      "shape": "rect",
+      "height": 1.6
+    },
+    {
+      "id": "z-key-right",
+      "type": "zone",
+      "name": "South keyboard console",
+      "notes": "Third console completing the shallow V (>= 5 m clear all round).",
+      "refs": [
+        {
+          "file": "01_the_silent_keys.jpg"
+        },
+        {
+          "file": "04_the_silent_keys_key_bed.png"
+        }
+      ],
+      "x": 112,
+      "y": 108,
+      "angle": -25,
+      "w": 3.2,
+      "h": 5.2,
+      "parent": "silent-keys",
+      "solid": true,
+      "kind": "objective",
+      "shape": "rect",
+      "height": 1.6
+    }
+  ]
+}

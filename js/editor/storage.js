@@ -25,8 +25,13 @@ const id = s => {
   return s;
 };
 const socket = q => (q.room ? { room: id(q.room), x: num(q.x, -0.51, 0.51), y: num(q.y, -0.51, 0.51) } : point(q));
+const imageFile = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,120}\.(png|jpe?g|webp|gif)$/iu;
 const picture = q => {
   if (q.builtin) return { builtin: choice(reference, q.builtin) };
+  if (q.file) {
+    validate(typeof q.file === 'string' && imageFile.test(q.file), 'Reference filenames must be plain image names in this level’s folder.');
+    return q.name ? { file: q.file, name: text(q.name, 120) } : { file: q.file };
+  }
   validate(
     typeof q.src === 'string' &&
       q.src.length < 12 * 1024 * 1024 &&

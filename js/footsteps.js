@@ -52,5 +52,6 @@ export function footing(world, { x, z }, pools) {
 
 // is there anything to drip on? A little in from the rim, so that no puddle hangs over it
 export function grounded({ lay }, x, z, pad = 0.2) {
+  if (lay.shapeOf) return !!lay.shapeOf(x, z);
   return floorAt(lay.P, x, z, pad) >= 0 || onCrossing(lay, x, z, pad);
 }

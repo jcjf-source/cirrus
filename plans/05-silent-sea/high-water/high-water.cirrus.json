@@ -1,0 +1,709 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "high-water",
+  "site": "sea.tide",
+  "name": "High Water",
+  "notes": "Realm: The Silent Sea, level 6, The Tide (sea.tide). No boss. Twist: Thin Shadows. Designed by: Antigravity.\nMaritime geometry: SE->SW->NW->NE double-dogleg climbing from sheltered Block yard (0 m) up massive wet granite revetment stairs onto the +8 m storm-lashed sea-wall crown above the ONLY moving waves left in the realm, then descending to Outfall (+4 m) (2 bridges, 3 corridors, 5 stairs).\nIdea: On top of a sea wall, above the only waves left. Climb out of the lee of the granite blocks onto Storm walk (+8 m) and hold the broad flat Breach (+8 m, 06_the_breakwater.jpg, framed by the 8 x 6 x 4 m Breached Sea Wall jammed with ship timbers) until The Tide ebbs, then descend to the broken drain at Outfall (+4 m).",
+  "items": [
+    {
+      "id": "block-yard",
+      "type": "room",
+      "name": "Block yard",
+      "notes": "Sheltered masonry yard behind the towering granite sea wall, stacked with wet salt-crusted ashlar blocks and iron lifting lewises.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 142,
+      "y": 162,
+      "angle": 0,
+      "w": 46,
+      "h": 44,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "inner-arm",
+      "type": "room",
+      "name": "Inner arm",
+      "notes": "First +4 m stone revetment walk tucked on the sheltered inner face of the breakwater. Guarded by 2 Drowned Knights and 2 Keel Crabs; hides Sluice casemate south.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        }
+      ],
+      "x": 6,
+      "y": 134,
+      "angle": 0,
+      "w": 72,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "sluice-casemate",
+      "type": "room",
+      "name": "Sluice vault",
+      "notes": "Secret. Echoing wet granite culvert hidden behind jammed storm timbers on the south side of Inner arm.",
+      "refs": [
+        {
+          "file": "04_high_water_sea_wall.png"
+        }
+      ],
+      "x": 6,
+      "y": 194,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "outer-corner",
+      "type": "room",
+      "name": "Outer corner",
+      "notes": "Exposed western granite bastion where cold green surf and white sea-spray finally crash over the sea wall.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        },
+        {
+          "file": "04_high_water_sea_wall.png"
+        }
+      ],
+      "x": -112,
+      "y": 56,
+      "angle": 0,
+      "w": 56,
+      "h": 44,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.3636
+        },
+        {
+          "x": -0.2143,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.4091
+        },
+        {
+          "x": 0.2143,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4545
+        }
+      ]
+    },
+    {
+      "id": "storm-walk",
+      "type": "room",
+      "name": "Storm walk",
+      "notes": "High +8 m crown parapet of the sea wall, sheer wet granite plunging into crashing surf to the north-west and tiny wrecks far below. Guarded by 1 Anchor Carrier and 2 Pearl Widows.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        },
+        {
+          "file": "04_high_water_sea_wall.png"
+        }
+      ],
+      "x": -72,
+      "y": -62,
+      "angle": 0,
+      "w": 68,
+      "h": 40,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 8
+    },
+    {
+      "id": "timber-breakwater",
+      "type": "room",
+      "name": "Timber breakwater",
+      "notes": "Stranded wreck deck wedged tight against the leeward granite wall, offering an alternate jammed-timber ascent straight up into Breach.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 84,
+      "y": 32,
+      "angle": 0,
+      "w": 56,
+      "h": 40,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.05
+        },
+        {
+          "x": 0.2857,
+          "y": 0.5
+        },
+        {
+          "x": -0.4286,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1
+        }
+      ]
+    },
+    {
+      "id": "breach",
+      "type": "room",
+      "name": "Breach",
+      "notes": "Climax Tide crown from 06_the_breakwater.jpg: broad level +8 m sea-wall top (>= 38 m clear) framed along the seaward north edge by the 8 x 6 x 4 m Breached Wall with colossal ship timbers jammed between granite courses, white foam boiling below. Hold out against 3 Tide waves (Fledgling/Hound swarms + seabed guards).",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_high_water_sea_wall.png"
+        }
+      ],
+      "x": 48,
+      "y": -94,
+      "angle": 0,
+      "w": 66,
+      "h": 62,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 38,
+      "level": 8
+    },
+    {
+      "id": "outfall",
+      "type": "room",
+      "name": "Outfall",
+      "notes": "Lower +4 m broken granite storm-drain terrace facing straight into the moving ocean swell, opening onward toward The Breakwater.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        }
+      ],
+      "x": 168,
+      "y": -142,
+      "angle": 0,
+      "w": 48,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-yard-inner",
+      "type": "stairs",
+      "name": "Revetment stone stairs",
+      "notes": "Heavy wet granite steps climbing west onto the sheltered inner wall.",
+      "refs": [],
+      "a": {
+        "room": "block-yard",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "inner-arm",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-yard-wreck",
+      "type": "stairs",
+      "name": "Lee-wreck gangway steps",
+      "notes": "Steep plank steps climbing onto the wreck wedged against the wall.",
+      "refs": [],
+      "a": {
+        "room": "block-yard",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "timber-breakwater",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-inner-sluice",
+      "type": "corridor",
+      "name": "Storm culvert slot",
+      "notes": "Wet granite drain opening hidden behind jammed oak flotsam.",
+      "refs": [],
+      "a": {
+        "room": "inner-arm",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "sluice-casemate",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-inner-corner",
+      "type": "corridor",
+      "name": "Inner wall walk",
+      "notes": "Broad granite wall-walk curving out toward the surf.",
+      "refs": [],
+      "a": {
+        "room": "inner-arm",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "outer-corner",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-inner-wreck",
+      "type": "bridge",
+      "name": "Lee catwalk",
+      "notes": "Timber bridge linking the inner wall across to the leeward wreck.",
+      "refs": [],
+      "a": {
+        "room": "inner-arm",
+        "x": 0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "timber-breakwater",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-corner-storm",
+      "type": "stairs",
+      "name": "Crown bastion stairs",
+      "notes": "Spray-drenched granite steps climbing to the +8 m sea-wall crown.",
+      "refs": [],
+      "a": {
+        "room": "outer-corner",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "storm-walk",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-storm-breach",
+      "type": "corridor",
+      "name": "Sea-wall crown",
+      "notes": "Wide level granite parapet looking straight down into crashing surf.",
+      "refs": [],
+      "a": {
+        "room": "storm-walk",
+        "x": 0.45,
+        "y": -0.15
+      },
+      "b": {
+        "room": "breach",
+        "x": -0.45,
+        "y": 0.15
+      },
+      "width": 13,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-wreck-breach",
+      "type": "stairs",
+      "name": "Jammed-timber climb",
+      "notes": "Steep makeshift stairs wedged straight up through the timber breach.",
+      "refs": [],
+      "a": {
+        "room": "timber-breakwater",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "breach",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-breach-outfall",
+      "type": "stairs",
+      "name": "Service drain stair",
+      "notes": "Wet stone service stair descending east to the broken storm outfall.",
+      "refs": [],
+      "a": {
+        "room": "breach",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "outfall",
+        "x": -0.45,
+        "y": -0.1
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 4
+    },
+    {
+      "id": "p-wreck-outfall",
+      "type": "bridge",
+      "name": "Drain-head plank bridge",
+      "notes": "Low timber bypass hugging the sheltered side of the drain.",
+      "refs": [],
+      "a": {
+        "room": "timber-breakwater",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "outfall",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "st-s6",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving behind the sea wall from Pearl Divers.",
+      "refs": [],
+      "x": 150,
+      "y": 162,
+      "parent": "block-yard"
+    },
+    {
+      "id": "ex-s6",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Broken stone drain facing the swell, leading toward The Breakwater.",
+      "refs": [],
+      "x": 178,
+      "y": -142,
+      "parent": "outfall"
+    },
+    {
+      "id": "d-sluice",
+      "type": "door",
+      "name": "Jammed flotsam gate",
+      "notes": "Wedged ship-timber beams hiding Sluice casemate.",
+      "refs": [],
+      "x": 6,
+      "y": 154.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "inner-arm",
+      "hidden": true
+    },
+    {
+      "id": "tr-sluice",
+      "type": "treasure",
+      "name": "Storm-ward coffer",
+      "notes": "Watertight brass salvage box inside the wet drain.",
+      "refs": [],
+      "x": 6,
+      "y": 198,
+      "parent": "sluice-casemate"
+    },
+    {
+      "id": "e-ia-knights",
+      "type": "enemy",
+      "name": "Inner Arm Knights",
+      "notes": "",
+      "refs": [],
+      "x": 16,
+      "y": 128,
+      "parent": "inner-arm",
+      "enemy": "drownedknight",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ia-crabs",
+      "type": "enemy",
+      "name": "Inner Arm Crabs",
+      "notes": "",
+      "refs": [],
+      "x": -6,
+      "y": 140,
+      "parent": "inner-arm",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-sw-carrier",
+      "type": "enemy",
+      "name": "Storm Walk Carrier",
+      "notes": "",
+      "refs": [],
+      "x": -66,
+      "y": -66,
+      "parent": "storm-walk",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sw-widows",
+      "type": "enemy",
+      "name": "Storm Walk Widows",
+      "notes": "",
+      "refs": [],
+      "x": -80,
+      "y": -56,
+      "parent": "storm-walk",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-high-tide",
+      "type": "trigger",
+      "name": "The High-Water Tide",
+      "notes": "Hold the +8 m sea-wall crown through 3 relentless Tide surges until the water ebbs.",
+      "refs": [],
+      "x": 48,
+      "y": -94,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "parent": "breach"
+    },
+    {
+      "id": "e-ht-w1-fledge",
+      "type": "enemy",
+      "name": "Tide W1 Fledglings",
+      "notes": "Fast Tide swarm pouring over the breach.",
+      "refs": [],
+      "x": 34,
+      "y": -84,
+      "parent": "breach",
+      "enemy": "fledge",
+      "count": 9,
+      "radius": 7,
+      "trigger": "trig-high-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-ht-w1-crab",
+      "type": "enemy",
+      "name": "Tide W1 Keel Crab",
+      "notes": "Canon Tide guard.",
+      "refs": [],
+      "x": 62,
+      "y": -104,
+      "parent": "breach",
+      "enemy": "keelcrab",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-high-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-ht-w1-widow",
+      "type": "enemy",
+      "name": "Tide W1 Pearl Widow",
+      "notes": "Canon Tide guard.",
+      "refs": [],
+      "x": 36,
+      "y": -106,
+      "parent": "breach",
+      "enemy": "pearlwidow",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-high-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-ht-w2-hounds",
+      "type": "enemy",
+      "name": "Tide W2 Hounds",
+      "notes": "Charging Tide pack across the flat granite top.",
+      "refs": [],
+      "x": 62,
+      "y": -84,
+      "parent": "breach",
+      "enemy": "hound",
+      "count": 8,
+      "radius": 7,
+      "trigger": "trig-high-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-ht-w2-knight",
+      "type": "enemy",
+      "name": "Tide W2 Drowned Knight",
+      "notes": "Canon Tide guard.",
+      "refs": [],
+      "x": 48,
+      "y": -110,
+      "parent": "breach",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-high-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-ht-w2-carrier",
+      "type": "enemy",
+      "name": "Tide W2 Anchor Carrier",
+      "notes": "Canon Tide guard.",
+      "refs": [],
+      "x": 48,
+      "y": -78,
+      "parent": "breach",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-high-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-ht-w3-fledge",
+      "type": "enemy",
+      "name": "Tide W3 Fledglings",
+      "notes": "Final cresting Tide surge.",
+      "refs": [],
+      "x": 48,
+      "y": -94,
+      "parent": "breach",
+      "enemy": "fledge",
+      "count": 10,
+      "radius": 8,
+      "trigger": "trig-high-tide",
+      "wave": 3
+    },
+    {
+      "id": "e-ht-w3-knight",
+      "type": "enemy",
+      "name": "Tide W3 Drowned Knight",
+      "notes": "Final wave elite.",
+      "refs": [],
+      "x": 34,
+      "y": -98,
+      "parent": "breach",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-high-tide",
+      "wave": 3
+    },
+    {
+      "id": "e-ht-w3-crab",
+      "type": "enemy",
+      "name": "Tide W3 Keel Crab",
+      "notes": "Final wave flanker.",
+      "refs": [],
+      "x": 62,
+      "y": -98,
+      "parent": "breach",
+      "enemy": "keelcrab",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-high-tide",
+      "wave": 3
+    },
+    {
+      "id": "z-sea-wall-breach",
+      "type": "zone",
+      "name": "Breached sea wall",
+      "notes": "8 x 6 x 4 m modular breached granite sea wall with jammed oak ship timbers from 04_high_water_sea_wall.png along the seaward north cliff edge.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_high_water_sea_wall.png"
+        }
+      ],
+      "x": 48,
+      "y": -121,
+      "angle": 90,
+      "w": 4,
+      "h": 24,
+      "parent": "breach",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 6
+    }
+  ]
+}

@@ -1,0 +1,917 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-processional",
+  "name": "The Processional",
+  "notes": "Realm: The Thousand Lamps, level 7, Second Duel (lamps.b). Boss: The Wax Bailiff. Twist: Falling Candles. Designed by: Antigravity.\nIdea: a descending counter-clockwise hook through the East Transept court of unpaid debts. Enter high in the north-east (+6 m), sweep west through The weighbridge and Counting house (hiding Mould cellar), drop to the hot lower Hall of measures (+1 m), then climb back east under the hanging bronze bell into The Wax Bailiff’s 58 m round press court (+5 m). A high Bell gantry sky-bridge offers a direct central shortcut.\nThe boss room is the painting: concept-art/realms/03_thousand_lamps/stages/07_wax_bailiff_court.jpg (boss: concept-art/bosses/roster/03_thousand_lamps/10_the_wax_bailiff.jpg). Completely open 42 m+ floor for his 4.2 m molten-wax charge.\nEnemy arc (strictly Realm 3 + shared, Falling Candles twist): canon lamps.b handoff pack (Lamp Thief + Wax Knight + Votaries) on The weighbridge, full four-way molten-vat rehearsal in Hall of measures, then the Second Duel with The Wax Bailiff.",
+  "items": [
+    {
+      "id": "debtors-landing",
+      "type": "room",
+      "name": "Debtors’ landing",
+      "notes": "High arrival terrace stepping out of The Spindle into the East Transept court of debts. Stacks of wax-stamped tithe ledgers and iron balance beams line the west parapet; the deep tolling of the Bailiff’s overhead bell echoes far below to the south-east.",
+      "refs": [],
+      "x": 40,
+      "y": -210,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 6
+    },
+    {
+      "id": "the-weighbridge",
+      "type": "room",
+      "name": "The weighbridge",
+      "notes": "A sunken scale-platform inlaid with giant brass weigh-beams where debtors’ tallow tithes were measured. Introduces the canon lamps.b handoff pack (Lamp Thief + Wax Knight) backed by two Gilded Votaries under Falling Candles.",
+      "refs": [
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        }
+      ],
+      "x": -61,
+      "y": -192,
+      "angle": 0,
+      "w": 78,
+      "h": 56,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 38,
+      "level": 6,
+      "points": [
+        {
+          "x": -0.3205,
+          "y": -0.5
+        },
+        {
+          "x": 0.3205,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.25
+        },
+        {
+          "x": 0.5,
+          "y": 0.25
+        },
+        {
+          "x": 0.3205,
+          "y": 0.5
+        },
+        {
+          "x": -0.3205,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.25
+        },
+        {
+          "x": -0.5,
+          "y": -0.25
+        }
+      ]
+    },
+    {
+      "id": "counting-house",
+      "type": "room",
+      "name": "Counting house",
+      "notes": "No enemies. A shadowed ledger-aisle lined with tall wax-encrusted counting desks and hanging bronze balance pans. A heavy false ledger cabinet on the west wall conceals the secret Mould cellar.",
+      "refs": [
+        {
+          "file": "02_counting_house_and_bell_gantry.jpg"
+        },
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        }
+      ],
+      "x": -145,
+      "y": -114,
+      "angle": 0,
+      "w": 50,
+      "h": 84,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.34,
+          "y": -0.5
+        },
+        {
+          "x": 0.38,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.3095
+        },
+        {
+          "x": 0.42,
+          "y": 0.3571
+        },
+        {
+          "x": 0.14,
+          "y": 0.5
+        },
+        {
+          "x": -0.38,
+          "y": 0.4524
+        },
+        {
+          "x": -0.5,
+          "y": 0.119
+        },
+        {
+          "x": -0.46,
+          "y": -0.3333
+        }
+      ]
+    },
+    {
+      "id": "mould-cellar",
+      "type": "room",
+      "name": "Mould cellar",
+      "notes": "Secret. Intact circular casting cellar behind the ledger wall, holding a bronze casting trough with an unfinished giant wax shoulder plate (matching the prop note) and a locked bailiff’s coffer.",
+      "refs": [
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        }
+      ],
+      "x": -198,
+      "y": -114,
+      "angle": 0,
+      "w": 24,
+      "h": 24,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "hall-of-measures",
+      "type": "room",
+      "name": "Hall of measures",
+      "notes": "Lowest vault of the east transept, a grand 44 m+ clear octagonal hall bordered by glowing tallow casting troughs and iron counterweights. Full four-way rehearsal (Wax Knight, Tallow Porter, two Wick Runners, Lamp Thief) teaching how to pull armoured knights through molten pools before facing The Wax Bailiff.",
+      "refs": [
+        {
+          "file": "03_hall_of_measures_arena.jpg"
+        },
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        }
+      ],
+      "x": -123,
+      "y": -3,
+      "angle": 0,
+      "w": 86,
+      "h": 62,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 44,
+      "level": 1,
+      "points": [
+        {
+          "x": -0.314,
+          "y": -0.5
+        },
+        {
+          "x": 0.314,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2419
+        },
+        {
+          "x": 0.5,
+          "y": 0.2419
+        },
+        {
+          "x": 0.314,
+          "y": 0.5
+        },
+        {
+          "x": -0.314,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2419
+        },
+        {
+          "x": -0.5,
+          "y": -0.2419
+        }
+      ]
+    },
+    {
+      "id": "bell-gantry",
+      "type": "room",
+      "name": "Bell gantry",
+      "notes": "No enemies. High central gallery linking The weighbridge straight south-east toward the press court, bypassing the lower western counting house while framing a dramatic upper view of the giant bell and screw press.",
+      "refs": [
+        {
+          "file": "02_counting_house_and_bell_gantry.jpg"
+        }
+      ],
+      "x": -44,
+      "y": -92,
+      "angle": 0,
+      "w": 32,
+      "h": 32,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 6
+    },
+    {
+      "id": "foot-of-press",
+      "type": "room",
+      "name": "Foot of the press",
+      "notes": "No enemies. A hushed vaulted threshold beneath the massive bronze gearing of the Bailiff’s court. Melted white wax drips steadily down the steps ahead.",
+      "refs": [
+        {
+          "file": "01_wax_bailiff_court_climax.jpg"
+        }
+      ],
+      "x": -15,
+      "y": 33,
+      "angle": 0,
+      "w": 62,
+      "h": 42,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 1,
+      "points": [
+        {
+          "x": -0.371,
+          "y": -0.5
+        },
+        {
+          "x": 0.3387,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1667
+        },
+        {
+          "x": 0.4032,
+          "y": 0.3571
+        },
+        {
+          "x": 0.0484,
+          "y": 0.5
+        },
+        {
+          "x": -0.4032,
+          "y": 0.3095
+        },
+        {
+          "x": -0.5,
+          "y": -0.119
+        }
+      ]
+    },
+    {
+      "id": "bailiff-court",
+      "type": "room",
+      "name": "Bailiff’s court",
+      "notes": "The painting (concept-art/realms/03_thousand_lamps/stages/07_wax_bailiff_court.jpg) and Second Duel boss arena: THE WAX BAILIFF (lamps.b). Vast 58 m round stone court with a completely empty 39.6 m+ flat circular floor (well above the 33 m minimum — zero interior solids so his 4.2 m wide charge and 2.2 m molten wax footprints run cleanly to the rim!). The colossal Judgement Screw Press stands on raised steps at the far north-east rim (>= 20.5 m from centre), framed by glowing wax vats and bronze braziers; the giant bronze Bell hangs overhead on the near side; low broken balustrades stay <= 0.65 m on the south camera edge.",
+      "refs": [
+        {
+          "file": "01_wax_bailiff_court_climax.jpg"
+        },
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        }
+      ],
+      "x": 104,
+      "y": 18,
+      "angle": 0,
+      "w": 58,
+      "h": 58,
+      "shape": "round",
+      "role": "boss",
+      "clear": 38,
+      "level": 4
+    },
+    {
+      "id": "bailiff-exit",
+      "type": "room",
+      "name": "Nave east gate",
+      "notes": "Vaulted exit arch unlocked when The Wax Bailiff falls, lighting the east transept wicks and opening Level 8 (The Unlit Nave) — plus Level 10 (The Warrant) once both duels are won.",
+      "refs": [],
+      "x": 184,
+      "y": 52,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "landing-to-weigh",
+      "type": "corridor",
+      "name": "The debtor steps",
+      "notes": "Vaulted stone debtor corridor leading straight west onto the weighbridge floor.",
+      "refs": [],
+      "a": {
+        "room": "debtors-landing",
+        "x": -0.4286,
+        "y": 0.1429
+      },
+      "b": {
+        "room": "the-weighbridge",
+        "x": 0.4487,
+        "y": -0.0714
+      },
+      "width": 10,
+      "way": "main",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "weigh-to-counting",
+      "type": "stairs",
+      "name": "The ledger stair",
+      "notes": "Steps down beneath vaulted ledger alcoves.",
+      "refs": [],
+      "a": {
+        "room": "the-weighbridge",
+        "x": -0.3974,
+        "y": 0.3571
+      },
+      "b": {
+        "room": "counting-house",
+        "x": 0.14,
+        "y": -0.4048
+      },
+      "width": 9,
+      "way": "main",
+      "level": 6,
+      "end": 4
+    },
+    {
+      "id": "counting-to-cellar",
+      "type": "corridor",
+      "name": "Behind the ledger case",
+      "notes": "Hidden behind a false ledger cabinet on the west wall.",
+      "refs": [],
+      "a": {
+        "room": "counting-house",
+        "x": -0.38,
+        "y": 0
+      },
+      "b": {
+        "room": "mould-cellar",
+        "x": 0.4167,
+        "y": 0
+      },
+      "width": 4,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "counting-to-measures",
+      "type": "stairs",
+      "name": "The cellar drop",
+      "notes": "Descends steeply into the hot lower casting vaults.",
+      "refs": [],
+      "a": {
+        "room": "counting-house",
+        "x": 0.06,
+        "y": 0.4286
+      },
+      "b": {
+        "room": "hall-of-measures",
+        "x": -0.0814,
+        "y": -0.4032
+      },
+      "width": 9,
+      "way": "main",
+      "level": 4,
+      "end": 1
+    },
+    {
+      "id": "weigh-to-gantry",
+      "type": "bridge",
+      "name": "The belfry span",
+      "notes": "High level open-air stone bridge cutting straight south above the transept drop.",
+      "refs": [],
+      "a": {
+        "room": "the-weighbridge",
+        "x": 0.0641,
+        "y": 0.4286
+      },
+      "b": {
+        "room": "bell-gantry",
+        "x": -0.0625,
+        "y": -0.375
+      },
+      "width": 8,
+      "way": "side",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "gantry-to-foot",
+      "type": "stairs",
+      "name": "The bellman’s stair",
+      "notes": "Long vaulted descent dropping down beside the belfry chains.",
+      "refs": [],
+      "a": {
+        "room": "bell-gantry",
+        "x": 0.1875,
+        "y": 0.375
+      },
+      "b": {
+        "room": "foot-of-press",
+        "x": -0.1129,
+        "y": -0.3571
+      },
+      "width": 8,
+      "way": "side",
+      "level": 6,
+      "end": 1
+    },
+    {
+      "id": "measures-to-foot",
+      "type": "bridge",
+      "name": "The press climb",
+      "notes": "Climbs out of the lower vaults toward the rumbling screw press.",
+      "refs": [],
+      "a": {
+        "room": "hall-of-measures",
+        "x": 0.4535,
+        "y": 0.2097
+      },
+      "b": {
+        "room": "foot-of-press",
+        "x": -0.371,
+        "y": -0.0714
+      },
+      "width": 10,
+      "way": "main",
+      "level": 1,
+      "end": 1
+    },
+    {
+      "id": "foot-to-court",
+      "type": "stairs",
+      "name": "The judgement stair",
+      "notes": "Monumental ceremonial stair rising directly under the hanging bronze bell into Bailiff’s court.",
+      "refs": [],
+      "a": {
+        "room": "foot-of-press",
+        "x": 0.371,
+        "y": -0.0238
+      },
+      "b": {
+        "room": "bailiff-court",
+        "x": -0.4483,
+        "y": 0.069
+      },
+      "width": 12,
+      "way": "main",
+      "level": 1,
+      "end": 4
+    },
+    {
+      "id": "gantry-to-court",
+      "type": "stairs",
+      "name": "The upper press arch",
+      "notes": "High arched balcony stair entering the north-west rim of Bailiff’s court.",
+      "refs": [],
+      "a": {
+        "room": "bell-gantry",
+        "x": 0.4375,
+        "y": 0.3125
+      },
+      "b": {
+        "room": "bailiff-court",
+        "x": -0.3448,
+        "y": -0.3448
+      },
+      "width": 9,
+      "way": "side",
+      "level": 6,
+      "end": 4
+    },
+    {
+      "id": "court-to-exit",
+      "type": "corridor",
+      "name": "The east wick stair",
+      "notes": "Climbs south-east behind the screw press toward The Unlit Nave.",
+      "refs": [],
+      "a": {
+        "room": "bailiff-court",
+        "x": 0.4138,
+        "y": 0.2069
+      },
+      "b": {
+        "room": "bailiff-exit",
+        "x": -0.4286,
+        "y": -0.1429
+      },
+      "width": 10,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "counting-ledger-wall",
+      "type": "wall",
+      "name": "False ledger cabinet",
+      "notes": "Tall oak-and-iron ledger shelves lining the west wall; one heavy shelf swings inward.",
+      "refs": [],
+      "a": {
+        "room": "counting-house",
+        "x": -0.45,
+        "y": -0.1905
+      },
+      "b": {
+        "room": "counting-house",
+        "x": -0.45,
+        "y": 0.1905
+      },
+      "width": 0.8,
+      "height": 6
+    },
+    {
+      "id": "cellar-secret-door",
+      "type": "door",
+      "name": "Hidden ledger door",
+      "notes": "Open the false ledger cabinet to reach Mould cellar.",
+      "refs": [],
+      "x": -167.5,
+      "y": -114,
+      "parent": "counting-house",
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "hidden": true
+    },
+    {
+      "id": "weigh-beam-n",
+      "type": "zone",
+      "name": "Giant weigh-beam",
+      "notes": "Brass balance-beam set along the north edge outside the 38 m fighting circle.",
+      "refs": [
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        }
+      ],
+      "x": -60,
+      "y": -216.5,
+      "parent": "the-weighbridge",
+      "angle": 90,
+      "w": 2.4,
+      "h": 20,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.6
+    },
+    {
+      "id": "cellar-trough",
+      "type": "zone",
+      "name": "Wax plate casting trough",
+      "notes": "Stone casting trough holding an unfinished giant wax shoulder plate.",
+      "refs": [
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        }
+      ],
+      "x": -204,
+      "y": -114,
+      "parent": "mould-cellar",
+      "angle": 0,
+      "w": 2.6,
+      "h": 5.2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "rect",
+      "height": 1.4
+    },
+    {
+      "id": "measures-vat-n",
+      "type": "zone",
+      "name": "Molten wax vat",
+      "notes": "Steaming molten tallow channel along the north curb — pull the Wax Knight through it to crack his shield.",
+      "refs": [
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        }
+      ],
+      "x": -122,
+      "y": -30.5,
+      "parent": "hall-of-measures",
+      "angle": 90,
+      "w": 2.6,
+      "h": 14,
+      "solid": false,
+      "kind": "hazard",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "measures-vat-s",
+      "type": "zone",
+      "name": "South casting trough",
+      "notes": "Low stone wax-casting trough along the south rim.",
+      "refs": [
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        }
+      ],
+      "x": -122,
+      "y": 24.5,
+      "parent": "hall-of-measures",
+      "angle": 90,
+      "w": 2.6,
+      "h": 14,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.6
+    },
+    {
+      "id": "judgement-press",
+      "type": "zone",
+      "name": "Judgement Screw Press",
+      "notes": "The monumental iron-and-oak Judgement Screw Press with twin spoked gearwheels from 07_wax_bailiff_court.jpg. Sits strictly >= 20.5 m from centre on raised steps so the entire 39.6 m+ circular court stays clear for the Bailiff’s 4.2 m charge.",
+      "refs": [
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        },
+        {
+          "file": "01_wax_bailiff_court_climax.jpg"
+        }
+      ],
+      "x": 117.98225036806186,
+      "y": -0.022718492873739036,
+      "parent": "bailiff-court",
+      "angle": -55,
+      "w": 4.6,
+      "h": 10.942339637448457,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 10.5
+    },
+    {
+      "id": "bailiff-brazier-nw",
+      "type": "zone",
+      "name": "North-west court brazier",
+      "notes": "Glowing bronze rim brazier framing the screw press.",
+      "refs": [
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        },
+        {
+          "file": "01_wax_bailiff_court_climax.jpg"
+        }
+      ],
+      "x": 88,
+      "y": -2,
+      "parent": "bailiff-court",
+      "angle": 0,
+      "w": 2.2,
+      "h": 2.2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.6
+    },
+    {
+      "id": "bailiff-brazier-e",
+      "type": "zone",
+      "name": "East court brazier",
+      "notes": "Second glowing bronze rim brazier beside the melted wax vat.",
+      "refs": [
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        },
+        {
+          "file": "01_wax_bailiff_court_climax.jpg"
+        }
+      ],
+      "x": 126,
+      "y": 16,
+      "parent": "bailiff-court",
+      "angle": 0,
+      "w": 2.2,
+      "h": 2.2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.6
+    },
+    {
+      "id": "bailiff-south-rail",
+      "type": "zone",
+      "name": "Low south balustrade",
+      "notes": "Low broken stone balustrade crusted with candles along the south rim (strictly <= 0.65 m high for open camera sightlines; giant bronze bell hangs high overhead above the near edge).",
+      "refs": [
+        {
+          "file": "04_the_processional_props_turnaround.jpg"
+        },
+        {
+          "file": "01_wax_bailiff_court_climax.jpg"
+        }
+      ],
+      "x": 104,
+      "y": 45.8,
+      "parent": "bailiff-court",
+      "angle": 90,
+      "w": 1.4,
+      "h": 22,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.65
+    },
+    {
+      "id": "start",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving from The Spindle.",
+      "refs": [],
+      "x": 46,
+      "y": -214,
+      "parent": "debtors-landing"
+    },
+    {
+      "id": "weigh-knight",
+      "type": "enemy",
+      "name": "Weighbridge Knight",
+      "notes": "Canon lamps.b handoff anchor.",
+      "refs": [],
+      "x": -72,
+      "y": -196,
+      "parent": "the-weighbridge",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "weigh-thief",
+      "type": "enemy",
+      "name": "Weighbridge Thief",
+      "notes": "Darts to light the Wax Knight’s blade.",
+      "refs": [],
+      "x": -52,
+      "y": -198,
+      "parent": "the-weighbridge",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "weigh-votaries",
+      "type": "enemy",
+      "name": "Debt votaries",
+      "notes": "Press under Falling Candles.",
+      "refs": [],
+      "x": -60,
+      "y": -180,
+      "parent": "the-weighbridge",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "measures-knight",
+      "type": "enemy",
+      "name": "Vault Wax Knight",
+      "notes": "Lead him across the north molten vat to soften his shield.",
+      "refs": [],
+      "x": -108,
+      "y": -10,
+      "parent": "hall-of-measures",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "measures-porter",
+      "type": "enemy",
+      "name": "Vault Porter",
+      "notes": "Spills cold wax across the centre.",
+      "refs": [],
+      "x": -134,
+      "y": -10,
+      "parent": "hall-of-measures",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "measures-runners",
+      "type": "enemy",
+      "name": "Vault runners",
+      "notes": "Ignite the Porter’s cold wax pools.",
+      "refs": [],
+      "x": -130,
+      "y": 8,
+      "parent": "hall-of-measures",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "measures-thief",
+      "type": "enemy",
+      "name": "Vault lamp thief",
+      "notes": "Tries to buff the Vault Wax Knight.",
+      "refs": [],
+      "x": -108,
+      "y": 10,
+      "parent": "hall-of-measures",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "boss-wax-bailiff",
+      "type": "boss",
+      "name": "The Wax Bailiff",
+      "notes": "SECOND DUEL BOSS (lamps.b). Fight: \"Lead him back to the molten wax to melt his armour.\" He hardens until he charges through his own 2.2 m molten wax footprints; his 4.2 m wide charge runs to the rim, so the entire 39.6 m+ centre of Bailiff’s court is kept completely unobstructed.",
+      "refs": [],
+      "x": 110,
+      "y": 8,
+      "parent": "bailiff-court"
+    },
+    {
+      "id": "chest-cellar",
+      "type": "treasure",
+      "name": "Bailiff’s strongbox",
+      "notes": "Beside the wax shoulder-plate casting trough in Mould cellar.",
+      "refs": [],
+      "x": -192,
+      "y": -110,
+      "parent": "mould-cellar"
+    },
+    {
+      "id": "chest-gantry",
+      "type": "treasure",
+      "name": "Belfry coffer",
+      "notes": "Reward along the high Bell gantry shortcut.",
+      "refs": [],
+      "x": -44,
+      "y": -102,
+      "parent": "bell-gantry"
+    },
+    {
+      "id": "chest-measures",
+      "type": "treasure",
+      "name": "Weigh-vault chest",
+      "notes": "Tucked beside the south casting trough in Hall of measures.",
+      "refs": [],
+      "x": -156,
+      "y": 12,
+      "parent": "hall-of-measures"
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "name": "Exit to The Unlit Nave",
+      "notes": "Opens Level 8 (The Unlit Nave) and unlocks Level 10 (The Warrant) once both duels are won.",
+      "refs": [],
+      "x": 192,
+      "y": 55,
+      "parent": "bailiff-exit"
+    },
+    {
+      "id": "note-bell-view",
+      "type": "note",
+      "name": "Bell & press view",
+      "notes": "From Bell gantry (+6 m), frame a high dramatic view across the transept straight onto the hanging bronze bell and Judgement Screw Press.",
+      "refs": [],
+      "x": -34,
+      "y": -106,
+      "parent": "bell-gantry"
+    },
+    {
+      "id": "note-empty-ring",
+      "type": "note",
+      "name": "39 m+ empty ring",
+      "notes": "Boss court (lamps.b, The Wax Bailiff): zero interior solids so his 4.2 m charge and 2.2 m molten pools run cleanly to the rim. Screw press sits >= 20.5 m from centre; south balustrade <= 0.65 m; bell hangs high overhead.",
+      "refs": [],
+      "x": 122,
+      "y": -8,
+      "parent": "bailiff-court"
+    }
+  ],
+  "site": "lamps.b"
+}

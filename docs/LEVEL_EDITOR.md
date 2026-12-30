@@ -73,6 +73,8 @@ For a plan outside the realms, **Saved** means stored in this browser on this si
 
 ### Modelling coordinates
 
+The rules for turning a plan into a 3D level are in [Building a level in 3D](BUILDING_LEVELS.md).
+
 - A `cirrus-plan` version 1 document has a name, notes and an `items` array. Each item has its own ID, name, notes and references.
 - Plan `x` is east and `y` is south. In the game these correspond to X and Z. The inspector shows north as negative plan `y`. Elevation is world Y. Units are metres. Positive rotation is clockwise in the plan.
 - Rooms use centre, width `w`, depth `h`, angle and elevation `level`. Freeform points and optional anchors are local fractions of the box, measured from its centre before rotation.

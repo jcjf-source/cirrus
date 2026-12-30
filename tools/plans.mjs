@@ -7,17 +7,30 @@ import { decode } from '../js/editor/storage.js';
 
 const ending = '.cirrus.json', address = '/plans-folder/', limit = 60 * 1024 * 1024;
 const word = '[\\p{L}\\p{N}][\\p{L}\\p{N}_-]{0,99}', named = new RegExp(`^(${word}/){0,2}${word}$`, 'u');
+const artExt = /\.(png|jpe?g|webp|gif)$/i;
+const artLabel = file => file.replace(artExt, '').replace(/[_-]+/g, ' ').trim();
 // Says which version of a file somebody has. Git may change the line endings, which is not a new version.
 const stampOf = text => createHash('sha256').update(text.replaceAll('\r\n', '\n')).digest('hex').slice(0, 20);
 
 export function plansFolder(dir) {
   const path = name => join(dir, name + ending), known = new Map();
+  function artOf(name) {
+    if (!name.includes('/')) return [];
+    const folder = name.slice(0, name.lastIndexOf('/')), stem = name.slice(name.lastIndexOf('/') + 1);
+    try {
+      return readdirSync(join(dir, folder), { withFileTypes: true })
+        .filter(d => d.isFile() && artExt.test(d.name) && !d.name.endsWith('.map.jpg') && d.name !== stem + '.jpg')
+        .map(d => d.name)
+        .sort()
+        .map(file => ({ file, name: artLabel(file), src: `/plans/${folder}/${encodeURIComponent(file)}` }));
+    } catch { return []; }
+  }
   function read(name) {
     let text;
     try { text = readFileSync(path(name), 'utf8'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
     let doc = null;
     try { doc = JSON.parse(text); } catch { /* somebody may be half way through writing it */ }
-    return { doc, stamp: stampOf(text) };
+    return { doc, stamp: stampOf(text), art: artOf(name) };
   }
   function entry(file) {
     const name = file.slice(0, -ending.length), { mtimeMs, size } = statSync(path(name)), old = known.get(name);

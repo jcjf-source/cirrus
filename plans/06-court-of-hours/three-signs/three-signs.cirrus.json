@@ -1,0 +1,589 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "three-signs",
+  "site": "hours.clue",
+  "name": "Three Signs",
+  "notes": "Realm: The Court of Hours, level 11, Riddle (hours.clue). No boss. Twist: Tailwind. Designed by: Antigravity.\nHorological architecture: NE->W->S->centre marble observatory loop descending slightly toward the laid-open great dial ringed by three 6 m Witness Spheres (Sun, Crescent, Dark Bead) whose converging beams reveal a stair going down to the 13th hour (3 bridges, 2 corridors, 3 stairs).\nJob: Clear the wardens and follow the three signs in order 1, 2, 3 clockwise from the far side.",
+  "items": [
+    {
+      "id": "observatory-porch",
+      "type": "room",
+      "name": "Observatory porch",
+      "notes": "High sunlit terrace behind Meridian’s armillary where three golden light beams converge on the open dial below.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": 176,
+      "y": -124,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "sun-instrument-walk",
+      "type": "room",
+      "name": "Solar gallery",
+      "notes": "Open marble balustrade aligned on the Sun sphere’s sightline. Guarded by 2 Second Hands, 1 Time Leech and 1 Clockwork Confessor.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": 52,
+      "y": -126,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "crescent-arcade",
+      "type": "room",
+      "name": "Crescent arcade",
+      "notes": "Curved western gallery gleaming with silver crescent inlays. Guarded by 2 Hourglass Wraiths and 2 Second Hands; hides Astrolabe closet west.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": -88,
+      "y": -82,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.303,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "astrolabe-closet",
+      "type": "room",
+      "name": "Astrolabe closet",
+      "notes": "Secret. Dark velvet-lined brass lens cupboard tucked behind a mirror panel west of Crescent arcade.",
+      "refs": [
+        {
+          "file": "04_three_signs_witness_sphere.png"
+        }
+      ],
+      "x": -158,
+      "y": -82,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "bead-terrace",
+      "type": "room",
+      "name": "Dark-bead terrace",
+      "notes": "Southern shaded terrace framing the third dark-glass witness sphere against bright blue sky.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        },
+        {
+          "file": "04_three_signs_witness_sphere.png"
+        }
+      ],
+      "x": -64,
+      "y": 62,
+      "angle": 0,
+      "w": 60,
+      "h": 42,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "open-works-dial",
+      "type": "room",
+      "name": "Open-works dial",
+      "notes": "Climax riddle court from 11_three_signs_hours.jpg: the great dial with its brass works laid open, ringed at its rim by three 4.8 x 6 x 4.8 m Witness Spheres (Sun, Crescent, Dark Bead) casting converging beams onto the hub. Clear the wardens, then walk signs 1, 2, 3 clockwise from the far side to open the downward stair.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_witness_sphere.png"
+        }
+      ],
+      "x": 74,
+      "y": 34,
+      "angle": 0,
+      "w": 64,
+      "h": 64,
+      "shape": "round",
+      "role": "arena",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "thirteenth-shaft",
+      "type": "room",
+      "name": "Shaft stairhead",
+      "notes": "Dark stone-rimmed stairwell uncovered beneath the hub pointing down into the thirteenth hour of Behind the Veil.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        }
+      ],
+      "x": 192,
+      "y": 140,
+      "angle": 0,
+      "w": 44,
+      "h": 36,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-obs-sun",
+      "type": "stairs",
+      "name": "Observatory steps",
+      "notes": "Sunlit marble stairs descending west into Solar gallery.",
+      "refs": [],
+      "a": {
+        "room": "observatory-porch",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "sun-instrument-walk",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 4
+    },
+    {
+      "id": "p-sun-cres",
+      "type": "bridge",
+      "name": "Crescent sky-bridge",
+      "notes": "Open bridge spanning above golden gear trains.",
+      "refs": [],
+      "a": {
+        "room": "sun-instrument-walk",
+        "x": -0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "crescent-arcade",
+        "x": 0.45,
+        "y": -0.15
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-cres-closet",
+      "type": "corridor",
+      "name": "Mirror lens slot",
+      "notes": "Hidden brass seam behind a silvered calibration mirror.",
+      "refs": [],
+      "a": {
+        "room": "crescent-arcade",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "astrolabe-closet",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-cres-bead",
+      "type": "bridge",
+      "name": "Meridian catwalk",
+      "notes": "Long marble bridge heading south to Dark-bead terrace.",
+      "refs": [],
+      "a": {
+        "room": "crescent-arcade",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "bead-terrace",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-sun-dial",
+      "type": "stairs",
+      "name": "North dial descent",
+      "notes": "Broad marble stairs stepping down onto the northern sphere of Open-works dial.",
+      "refs": [],
+      "a": {
+        "room": "sun-instrument-walk",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "open-works-dial",
+        "x": -0.05,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-bead-dial",
+      "type": "stairs",
+      "name": "South dial descent",
+      "notes": "Wide sunlit stairs descending directly onto the laid-open clock works.",
+      "refs": [],
+      "a": {
+        "room": "bead-terrace",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "open-works-dial",
+        "x": -0.42,
+        "y": 0.1
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-dial-shaft",
+      "type": "corridor",
+      "name": "Under-hub passage",
+      "notes": "Revealed dark stone stairhead leading down under the city.",
+      "refs": [],
+      "a": {
+        "room": "open-works-dial",
+        "x": 0.4,
+        "y": 0.35
+      },
+      "b": {
+        "room": "thirteenth-shaft",
+        "x": -0.42,
+        "y": -0.32
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-bead-shaft",
+      "type": "stairs",
+      "name": "Lower rim bridge",
+      "notes": "Outer stone steps descending along the southern rim to Shaft stairhead.",
+      "refs": [],
+      "a": {
+        "room": "bead-terrace",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "thirteenth-shaft",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "st-h11",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Following three converging golden beams down toward the open dial.",
+      "refs": [],
+      "x": 184,
+      "y": -124,
+      "parent": "observatory-porch"
+    },
+    {
+      "id": "ex-h11",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Descending down the hidden shaft toward Behind the Veil.",
+      "refs": [],
+      "x": 200,
+      "y": 144,
+      "parent": "thirteenth-shaft"
+    },
+    {
+      "id": "d-astrolabe",
+      "type": "door",
+      "name": "Calibration mirror panel",
+      "notes": "Concealed silvered brass panel hiding Astrolabe closet.",
+      "refs": [],
+      "x": -120.5,
+      "y": -82,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "crescent-arcade",
+      "hidden": true
+    },
+    {
+      "id": "tr-astrolabe",
+      "type": "treasure",
+      "name": "Witness-lens coffer",
+      "notes": "Dark glass bead and gilt sphere parts.",
+      "refs": [],
+      "x": -162,
+      "y": -82,
+      "parent": "astrolabe-closet"
+    },
+    {
+      "id": "e-si-sh",
+      "type": "enemy",
+      "name": "Solar Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": 44,
+      "y": -132,
+      "parent": "sun-instrument-walk",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-si-tl",
+      "type": "enemy",
+      "name": "Solar Leech",
+      "notes": "",
+      "refs": [],
+      "x": 62,
+      "y": -126,
+      "parent": "sun-instrument-walk",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-si-cf",
+      "type": "enemy",
+      "name": "Solar Confessor",
+      "notes": "",
+      "refs": [],
+      "x": 50,
+      "y": -118,
+      "parent": "sun-instrument-walk",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ca-wr",
+      "type": "enemy",
+      "name": "Crescent Wraiths",
+      "notes": "",
+      "refs": [],
+      "x": -94,
+      "y": -88,
+      "parent": "crescent-arcade",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ca-sh",
+      "type": "enemy",
+      "name": "Crescent Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -80,
+      "y": -76,
+      "parent": "crescent-arcade",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-h11-ward",
+      "type": "trigger",
+      "name": "Witness Dial Wardens",
+      "notes": "Clear the 6 wardens, then walk the three sphere signs in order 1, 2, 3 clockwise.",
+      "refs": [],
+      "x": 74,
+      "y": 34,
+      "angle": 0,
+      "w": 44,
+      "h": 44,
+      "parent": "open-works-dial"
+    },
+    {
+      "id": "e-wd-sh",
+      "type": "enemy",
+      "name": "Warden Second Hands",
+      "notes": "Fast Tailwind wardens.",
+      "refs": [],
+      "x": 62,
+      "y": 26,
+      "parent": "open-works-dial",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h11-ward",
+      "wave": 1
+    },
+    {
+      "id": "e-wd-wr",
+      "type": "enemy",
+      "name": "Warden Wraiths",
+      "notes": "Sand ambushers.",
+      "refs": [],
+      "x": 86,
+      "y": 26,
+      "parent": "open-works-dial",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h11-ward",
+      "wave": 1
+    },
+    {
+      "id": "e-wd-cf",
+      "type": "enemy",
+      "name": "Warden Confessors",
+      "notes": "Support pair.",
+      "refs": [],
+      "x": 74,
+      "y": 48,
+      "parent": "open-works-dial",
+      "enemy": "clockworkconfessor",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-h11-ward",
+      "wave": 1
+    },
+    {
+      "id": "z-sphere-1",
+      "type": "zone",
+      "name": "Witness 1 (Sun)",
+      "notes": "4.8 x 6 x 4.8 m armillary sphere holding a golden sun (sign 1 of 1, 2, 3 clockwise!).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_witness_sphere.png"
+        }
+      ],
+      "x": 74,
+      "y": 8,
+      "angle": 0,
+      "w": 4.8,
+      "h": 4.8,
+      "parent": "open-works-dial",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 6
+    },
+    {
+      "id": "z-sphere-2",
+      "type": "zone",
+      "name": "Witness 2 (Crescent)",
+      "notes": "Second 6 m witness sphere holding a silver crescent (sign 2).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_witness_sphere.png"
+        }
+      ],
+      "x": 97,
+      "y": 46,
+      "angle": 0,
+      "w": 4.8,
+      "h": 4.8,
+      "parent": "open-works-dial",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 6
+    },
+    {
+      "id": "z-sphere-3",
+      "type": "zone",
+      "name": "Witness 3 (Dark bead)",
+      "notes": "Third 6 m witness sphere holding a dark glass bead (sign 3).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_witness_sphere.png"
+        }
+      ],
+      "x": 51,
+      "y": 46,
+      "angle": 0,
+      "w": 4.8,
+      "h": 4.8,
+      "parent": "open-works-dial",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 6
+    }
+  ]
+}

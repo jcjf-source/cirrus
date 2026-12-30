@@ -1,0 +1,868 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-unlit-nave",
+  "name": "The Unlit Nave",
+  "notes": "Realm: The Thousand Lamps, level 8, Honour Guard (lamps.gate). No boss. Twist: Glare (enemies hit 25% harder). Designed by: Antigravity.\nIdea: crossing behind the shut Bronze Choir Screen you saw from The Tithe Door. Enter from the west through sunken unlit bays, choose the vaulted Veiled saint chantry (hiding Kept light to the south) or the high Inner gallery balcony peering back through the bronze screen, then pivot perpendicular straight north down the roofless Unlit Nave to defeat both Honour Guard champions beneath Ignace’s Candle Tower.\nThe climax room is the painting: concept-art/realms/03_thousand_lamps/stages/08_the_unlit_nave.jpg. Bronze Choir Screen fills the left wall; two glowing candle rows run straight to the Candle Tower.\nEnemy arc (strictly Realm 3 + shared, Glare twist): canon lamps.gate waxworks pack in Aisle of the unlit, Candlemother + Runners + Votaries on Inner threshold, then the exact Honour Guard champion pair (Tallow Porter & Wax Knight, +-4 m from centre) in The Unlit Nave.",
+  "items": [
+    {
+      "id": "sunken-porch",
+      "type": "room",
+      "name": "Sunken porch",
+      "notes": "Inner cathedral landing reached after winning either duel. Tall broken piers frame a shaft of pale cold light filtering through the back of the great Bronze Choir Screen further east.",
+      "refs": [],
+      "x": -180,
+      "y": 90,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": -2
+    },
+    {
+      "id": "aisle-of-unlit",
+      "type": "room",
+      "name": "Aisle of the unlit",
+      "notes": "A sunken dark nave bay where the cathedral roof has fallen away into starlight. Introduces Glare (+25% enemy damage) with the canon lamps.gate waxworks pack (Tallow Porter, Wax Knight, Wick Runner) plus a Lamp Thief.",
+      "refs": [],
+      "x": -99,
+      "y": 87,
+      "angle": 0,
+      "w": 78,
+      "h": 58,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 38,
+      "level": -2,
+      "points": [
+        {
+          "x": -0.3205,
+          "y": -0.5
+        },
+        {
+          "x": 0.3205,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2586
+        },
+        {
+          "x": 0.5,
+          "y": 0.2586
+        },
+        {
+          "x": 0.3205,
+          "y": 0.5
+        },
+        {
+          "x": -0.3205,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2586
+        },
+        {
+          "x": -0.5,
+          "y": -0.2586
+        }
+      ]
+    },
+    {
+      "id": "veiled-saint",
+      "type": "room",
+      "name": "Veiled saint",
+      "notes": "No enemies. A hushed vaulted chantry along the inner flank of the cathedral where a veiled marble saint holds a cold bronze dish. A cracked panel in the south wall hides the secret Kept light chamber.",
+      "refs": [
+        {
+          "file": "02_inner_gallery_and_bronze_screen.jpg"
+        },
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        }
+      ],
+      "x": 3,
+      "y": 93,
+      "angle": 0,
+      "w": 74,
+      "h": 38,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": -2,
+      "points": [
+        {
+          "x": -0.3919,
+          "y": -0.5
+        },
+        {
+          "x": 0.3919,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1316
+        },
+        {
+          "x": 0.3919,
+          "y": 0.5
+        },
+        {
+          "x": -0.3108,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0789
+        }
+      ]
+    },
+    {
+      "id": "kept-light",
+      "type": "room",
+      "name": "Kept light",
+      "notes": "Secret. Intact circular sanctuary tucked south beneath the broken nave wall, preserving one bright steady flame lamp and an antique offering coffer.",
+      "refs": [
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        }
+      ],
+      "x": 4,
+      "y": 152,
+      "angle": 0,
+      "w": 24,
+      "h": 24,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": -2
+    },
+    {
+      "id": "inner-gallery",
+      "type": "room",
+      "name": "Inner gallery",
+      "notes": "No enemies. Elevated broken clerestory balcony running right along the back of the great Bronze Choir Screen — through its Gothic filigree you can look back at the Tithe Door forecourt you stood in at the start of the realm, before stepping down into The Unlit Nave.",
+      "refs": [
+        {
+          "file": "02_inner_gallery_and_bronze_screen.jpg"
+        },
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        }
+      ],
+      "x": -55,
+      "y": 6,
+      "angle": 0,
+      "w": 54,
+      "h": 40,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.3889,
+          "y": -0.5
+        },
+        {
+          "x": 0.3519,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1
+        },
+        {
+          "x": 0.3889,
+          "y": 0.45
+        },
+        {
+          "x": -0.2407,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.05
+        }
+      ]
+    },
+    {
+      "id": "inner-threshold",
+      "type": "room",
+      "name": "Inner threshold",
+      "notes": "Wide roofless fore-court where the lower Veiled saint loop and upper Inner gallery meet. Guarded by a Candlemother, two Wick Runners and two Gilded Votaries hitting hard under Glare before the Honour Guard.",
+      "refs": [
+        {
+          "file": "03_inner_threshold_arena.jpg"
+        },
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        }
+      ],
+      "x": 36,
+      "y": 4,
+      "angle": 0,
+      "w": 80,
+      "h": 56,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 40,
+      "level": 2,
+      "points": [
+        {
+          "x": -0.325,
+          "y": -0.5
+        },
+        {
+          "x": 0.325,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.25
+        },
+        {
+          "x": 0.5,
+          "y": 0.25
+        },
+        {
+          "x": 0.325,
+          "y": 0.5
+        },
+        {
+          "x": -0.325,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.25
+        },
+        {
+          "x": -0.5,
+          "y": -0.25
+        }
+      ]
+    },
+    {
+      "id": "unlit-nave",
+      "type": "room",
+      "name": "The Unlit Nave",
+      "notes": "The painting (concept-art/realms/03_thousand_lamps/stages/08_the_unlit_nave.jpg) and climax of the level. NO BOSS (Honour Guard — lamps.gate, Twist: Glare). A monumental roofless cathedral nave crossing perpendicular to the Bronze Choir Screen that fills its entire LEFT (west) wall with pale golden light glowing through its tracery. Two long lines of floor candles lead straight north over broken flagstones toward Ignace’s blazing Candle Tower. JOB: Honour Guard — the two canon champions (Tallow Porter at x - 4 m, Wax Knight at x + 4 m of the middle, matching LEVELS.md & js/sites.js) guard the way; scoop flame from the south fire dish to light the nearby west or east nave lamps and soften the Wax Knight!",
+      "refs": [
+        {
+          "file": "01_the_unlit_nave_climax.jpg"
+        },
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        }
+      ],
+      "x": 48,
+      "y": -106,
+      "angle": 0,
+      "w": 56,
+      "h": 78,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 36,
+      "level": 2
+    },
+    {
+      "id": "towers-foot",
+      "type": "room",
+      "name": "Tower’s foot",
+      "notes": "Wide ceremonial stairhead at the very foot of Ignace’s blazing 46 m Candle Tower drum, opening Level 9 (The Citadel: Ignace, the Lamplighter).",
+      "refs": [
+        {
+          "file": "01_the_unlit_nave_climax.jpg"
+        }
+      ],
+      "x": 48,
+      "y": -196,
+      "angle": 0,
+      "w": 30,
+      "h": 30,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 2
+    },
+    {
+      "id": "porch-to-aisle",
+      "type": "corridor",
+      "name": "The sunken steps",
+      "notes": "Short dark stair dropping down into the sunken nave bay.",
+      "refs": [],
+      "a": {
+        "room": "sunken-porch",
+        "x": 0.5,
+        "y": -0.0714
+      },
+      "b": {
+        "room": "aisle-of-unlit",
+        "x": -0.4231,
+        "y": 0.0172
+      },
+      "width": 10,
+      "way": "main",
+      "level": -2,
+      "end": -2
+    },
+    {
+      "id": "aisle-to-saint",
+      "type": "corridor",
+      "name": "The chantry walk",
+      "notes": "Level vaulted stone corridor running east under intact ribs.",
+      "refs": [],
+      "a": {
+        "room": "aisle-of-unlit",
+        "x": 0.4487,
+        "y": 0.0862
+      },
+      "b": {
+        "room": "veiled-saint",
+        "x": -0.4189,
+        "y": -0.0263
+      },
+      "width": 9,
+      "way": "main",
+      "level": -2,
+      "end": -2
+    },
+    {
+      "id": "saint-to-kept",
+      "type": "corridor",
+      "name": "Behind the veil panel",
+      "notes": "Hidden behind a cracked stone panel on the south wall of Veiled saint.",
+      "refs": [],
+      "a": {
+        "room": "veiled-saint",
+        "x": 0.0135,
+        "y": 0.4474
+      },
+      "b": {
+        "room": "kept-light",
+        "x": 0,
+        "y": -0.4167
+      },
+      "width": 4,
+      "way": "secret",
+      "level": -2,
+      "end": -2
+    },
+    {
+      "id": "saint-to-threshold",
+      "type": "stairs",
+      "name": "The inner nave stair",
+      "notes": "Climbs north out of the chantry onto the roofless inner threshold.",
+      "refs": [],
+      "a": {
+        "room": "veiled-saint",
+        "x": 0.2297,
+        "y": -0.3947
+      },
+      "b": {
+        "room": "inner-threshold",
+        "x": -0.05,
+        "y": 0.3929
+      },
+      "width": 10,
+      "way": "main",
+      "level": -2,
+      "end": 2
+    },
+    {
+      "id": "aisle-to-gallery",
+      "type": "stairs",
+      "name": "The screen stair",
+      "notes": "Steep outer stair climbing onto the clerestory balcony behind the Bronze Screen.",
+      "refs": [],
+      "a": {
+        "room": "aisle-of-unlit",
+        "x": 0.2179,
+        "y": -0.431
+      },
+      "b": {
+        "room": "inner-gallery",
+        "x": -0.1296,
+        "y": 0.35
+      },
+      "width": 8,
+      "way": "side",
+      "level": -2,
+      "end": 4
+    },
+    {
+      "id": "gallery-to-threshold",
+      "type": "stairs",
+      "name": "The filigree drop",
+      "notes": "Drops down beside the bronze tracery into Inner threshold.",
+      "refs": [],
+      "a": {
+        "room": "inner-gallery",
+        "x": 0.4259,
+        "y": -0.05
+      },
+      "b": {
+        "room": "inner-threshold",
+        "x": -0.425,
+        "y": 0
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 2
+    },
+    {
+      "id": "gallery-to-nave",
+      "type": "stairs",
+      "name": "The screen-door stair",
+      "notes": "Matches the grand left-hand staircase stepping through the open Bronze Screen doorway straight into The Unlit Nave in 08_the_unlit_nave.jpg!",
+      "refs": [],
+      "a": {
+        "room": "inner-gallery",
+        "x": 0.3889,
+        "y": -0.35
+      },
+      "b": {
+        "room": "unlit-nave",
+        "x": -0.4286,
+        "y": 0.3077
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 2
+    },
+    {
+      "id": "threshold-to-nave",
+      "type": "bridge",
+      "name": "The nave ascent",
+      "notes": "Broad roofless stone bridge lined with flickering candle rows spanning straight into The Unlit Nave.",
+      "refs": [],
+      "a": {
+        "room": "inner-threshold",
+        "x": 0.1,
+        "y": -0.4286
+      },
+      "b": {
+        "room": "unlit-nave",
+        "x": 0,
+        "y": 0.4615
+      },
+      "width": 12,
+      "way": "main",
+      "level": 2,
+      "end": 2
+    },
+    {
+      "id": "nave-to-tower",
+      "type": "bridge",
+      "name": "The tower steps",
+      "notes": "Monumental candle-lined steps seen at the far end of 08_the_unlit_nave.jpg, leading straight into the blazing Candle Tower.",
+      "refs": [],
+      "a": {
+        "room": "unlit-nave",
+        "x": 0,
+        "y": -0.4615
+      },
+      "b": {
+        "room": "towers-foot",
+        "x": 0,
+        "y": 0.4
+      },
+      "width": 12,
+      "way": "main",
+      "level": 2,
+      "end": 2
+    },
+    {
+      "id": "saint-south-wall",
+      "type": "wall",
+      "name": "Cracked chantry screen",
+      "notes": "Carved stone chantry wall along the south edge; warm light leaks along one cracked seam.",
+      "refs": [],
+      "a": {
+        "room": "veiled-saint",
+        "x": -0.1486,
+        "y": 0.4605
+      },
+      "b": {
+        "room": "veiled-saint",
+        "x": 0.1757,
+        "y": 0.4605
+      },
+      "width": 0.8,
+      "height": 5.5
+    },
+    {
+      "id": "kept-secret-door",
+      "type": "door",
+      "name": "Hidden veil panel",
+      "notes": "Strike the cracked panel to open Kept light.",
+      "refs": [],
+      "x": 4,
+      "y": 110.5,
+      "parent": "veiled-saint",
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "hidden": true
+    },
+    {
+      "id": "kept-flame-lamp",
+      "type": "zone",
+      "name": "Kept sanctuary lamp",
+      "notes": "Steady golden sanctuary lamp sheltered inside Kept light.",
+      "refs": [
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        }
+      ],
+      "x": 4,
+      "y": 158,
+      "parent": "kept-light",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 2.8
+    },
+    {
+      "id": "bronze-choir-screen",
+      "type": "zone",
+      "name": "Bronze Choir Screen",
+      "notes": "The towering Gothic bronze filigree screen from 08_the_unlit_nave.jpg filling the entire left (west) wall, glowing with pale light from The Tithe Door behind it.",
+      "refs": [
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_unlit_nave_climax.jpg"
+        }
+      ],
+      "x": 21.5,
+      "y": -106,
+      "parent": "unlit-nave",
+      "angle": 0,
+      "w": 2.2,
+      "h": 66,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 12
+    },
+    {
+      "id": "nave-candles-w",
+      "type": "zone",
+      "name": "West candle row",
+      "notes": "Long glowing line of floor candles guiding the eye straight north toward Ignace’s Candle Tower.",
+      "refs": [
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_unlit_nave_climax.jpg"
+        }
+      ],
+      "x": 37,
+      "y": -106,
+      "parent": "unlit-nave",
+      "angle": 0,
+      "w": 1.4,
+      "h": 62,
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "nave-candles-e",
+      "type": "zone",
+      "name": "East candle row",
+      "notes": "Parallel line of floor candles flanking the central combat lane.",
+      "refs": [
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_unlit_nave_climax.jpg"
+        }
+      ],
+      "x": 59,
+      "y": -106,
+      "parent": "unlit-nave",
+      "angle": 0,
+      "w": 1.4,
+      "h": 62,
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "nave-flame-dish",
+      "type": "zone",
+      "name": "Nave carry-fire dish",
+      "notes": "Burning bronze dish at the south entrance — scoop fire to light the side lamps and soften the Wax Knight champion.",
+      "refs": [
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_unlit_nave_climax.jpg"
+        }
+      ],
+      "x": 48,
+      "y": -73,
+      "parent": "unlit-nave",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 1.3
+    },
+    {
+      "id": "nave-lamp-w",
+      "type": "zone",
+      "name": "West champion lamp",
+      "notes": "Unlit bronze lamp standing right beside the Bronze Screen within easy reach of the Honour Guard fight.",
+      "refs": [
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_unlit_nave_climax.jpg"
+        }
+      ],
+      "x": 29,
+      "y": -106,
+      "parent": "unlit-nave",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 3.8
+    },
+    {
+      "id": "nave-lamp-e",
+      "type": "zone",
+      "name": "East champion lamp",
+      "notes": "Second unlit bronze lamp along the eastern arcade within reach of the Wax Knight.",
+      "refs": [
+        {
+          "file": "04_the_unlit_nave_props_turnaround.jpg"
+        },
+        {
+          "file": "01_the_unlit_nave_climax.jpg"
+        }
+      ],
+      "x": 67,
+      "y": -106,
+      "parent": "unlit-nave",
+      "angle": 0,
+      "w": 2,
+      "h": 2,
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 3.8
+    },
+    {
+      "id": "start",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving from either duel (The Last Wick or The Processional).",
+      "refs": [],
+      "x": -186,
+      "y": 90,
+      "parent": "sunken-porch"
+    },
+    {
+      "id": "aisle-porter",
+      "type": "enemy",
+      "name": "Nave Porter",
+      "notes": "Canon lamps.gate approach pack.",
+      "refs": [],
+      "x": -108,
+      "y": 78,
+      "parent": "aisle-of-unlit",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "aisle-knight",
+      "type": "enemy",
+      "name": "Nave Wax Knight",
+      "notes": "Heavy anchor under Glare (+25% damage).",
+      "refs": [],
+      "x": -86,
+      "y": 78,
+      "parent": "aisle-of-unlit",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "aisle-runner",
+      "type": "enemy",
+      "name": "Nave Runner",
+      "notes": "Ignites the Porter’s spill.",
+      "refs": [],
+      "x": -104,
+      "y": 96,
+      "parent": "aisle-of-unlit",
+      "enemy": "wickrunner",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "aisle-thief",
+      "type": "enemy",
+      "name": "Nave Thief",
+      "notes": "Scoops flame for the Knight.",
+      "refs": [],
+      "x": -86,
+      "y": 98,
+      "parent": "aisle-of-unlit",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "thresh-candle",
+      "type": "enemy",
+      "name": "Threshold Candlemother",
+      "notes": "Anchors the roofless threshold.",
+      "refs": [],
+      "x": 36,
+      "y": -6,
+      "parent": "inner-threshold",
+      "enemy": "candle",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "thresh-runners",
+      "type": "enemy",
+      "name": "Threshold runners",
+      "notes": "Weave across the broken flagstones.",
+      "refs": [],
+      "x": 20,
+      "y": 8,
+      "parent": "inner-threshold",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "thresh-votaries",
+      "type": "enemy",
+      "name": "Threshold votaries",
+      "notes": "Hit 25% harder under Glare.",
+      "refs": [],
+      "x": 52,
+      "y": 8,
+      "parent": "inner-threshold",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "champion-porter",
+      "type": "enemy",
+      "name": "Champion: Tallow Porter",
+      "notes": "HONOUR GUARD CHAMPION (4 m west of centre, matching LEVELS.md & js/sites.js). Floods the nave floor with cold wax while protecting the Wax Knight.",
+      "refs": [],
+      "x": 44,
+      "y": -106,
+      "parent": "unlit-nave",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "champion-knight",
+      "type": "enemy",
+      "name": "Champion: Wax Knight",
+      "notes": "HONOUR GUARD CHAMPION (4 m east of centre, matching LEVELS.md & js/sites.js). Light either nearby nave lamp to soften his armour and defeat both champions!",
+      "refs": [],
+      "x": 52,
+      "y": -106,
+      "parent": "unlit-nave",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "chest-kept",
+      "type": "treasure",
+      "name": "Sanctuary coffer",
+      "notes": "Beside the kept lamp in Kept light.",
+      "refs": [],
+      "x": 4,
+      "y": 148,
+      "parent": "kept-light"
+    },
+    {
+      "id": "chest-gallery",
+      "type": "treasure",
+      "name": "Screen balcony chest",
+      "notes": "Reward along Inner gallery looking back through the bronze screen toward The Tithe Door.",
+      "refs": [],
+      "x": -64,
+      "y": -4,
+      "parent": "inner-gallery"
+    },
+    {
+      "id": "chest-foot",
+      "type": "treasure",
+      "name": "Tower offering",
+      "notes": "Beside the ceremonial entrance to the Candle Tower.",
+      "refs": [],
+      "x": 58,
+      "y": -196,
+      "parent": "towers-foot"
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "name": "Exit to The Citadel",
+      "notes": "Enters the hollow foot of the Candle Tower — Level 9, The Citadel: Ignace, the Lamplighter.",
+      "refs": [],
+      "x": 48,
+      "y": -206,
+      "parent": "towers-foot"
+    },
+    {
+      "id": "note-screen-view",
+      "type": "note",
+      "name": "Back of the screen",
+      "notes": "From Inner gallery (+3 m), let the player see right through the bronze filigree back into Level 1’s Tithe Door forecourt before dropping into The Unlit Nave.",
+      "refs": [],
+      "x": -52,
+      "y": -20,
+      "parent": "inner-gallery"
+    },
+    {
+      "id": "note-honour-guard",
+      "type": "note",
+      "name": "Champions +-4 m",
+      "notes": "Honour Guard job (lamps.gate, no boss, Glare): Tallow Porter (-4 m) and Wax Knight (+4 m) start flanking the middle of The Unlit Nave; scoop fire from the south dish to light the west/east lamps and soften the Wax Knight.",
+      "refs": [],
+      "x": 64,
+      "y": -144,
+      "parent": "unlit-nave"
+    }
+  ],
+  "site": "lamps.gate"
+}

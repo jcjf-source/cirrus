@@ -64,7 +64,8 @@ import { BellView } from './bell_view.js';
 import { ArrowView } from './arrow_view.js';
 import { swingTargets, strikeScenery } from './partitions.js';
 import { walkSite, walkVoyage } from './explore.js';
-import { stageVoyage } from './realm_stages.js';
+import { stageNow, stageVoyage } from './realm_stages.js';
+import { fetchPlanned, plannedLayout, plannedStage } from './plan_stages.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
 const breath = () => new Promise((r) => setTimeout(r)),
@@ -73,7 +74,9 @@ const breath = () => new Promise((r) => setTimeout(r)),
 const portraitVisible = canvas => canvas.isConnected &&
   (!document.querySelector('#panel')?.hidden || !!canvas.closest('#lab-fitting[open]'));
 
+const planned = v => v.walk && v.stage && plannedStage(v.realm, v.stage);
 function voyageLayout(v) {
+  if (planned(v)) return plannedLayout(v, stageNow(v).title);
   const lay = layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length, venue(v), NODES[v.node], v.walk && !v.stage);
   if (v.stage) lay.walking = true; // a stage in Explore keeps its mission's rooms, with the landmarks of the walk
   return lay;
@@ -253,7 +256,7 @@ class Core {
   // A failed painting leaves the original props in play until the next visit.
   loadScenery(v, progress) {
     const set = loadSetting(D.PALETTES[v.pal].style);
-    if (set) return awaitScenery([set, v.walk && fetchProps(v.realm), fetchUnlit()], progress);
+    if (set) return awaitScenery([set, v.walk && fetchProps(v.realm), planned(v) && fetchPlanned(v), fetchUnlit()], progress);
     // the fallen head lies in the Hall of Thank-Yous, and only where nobody else has furnished it
     const style = D.PALETTES[v.pal].style,
       kinds = voyageLayout(v).P.map((p) => (p.boss ? 'boss' : p.kind)),
@@ -1182,6 +1185,15 @@ class Core {
       c.position.set(this.look.x + sx, Math.sin(pitch) * D + sy + rise, this.look.z + Math.cos(pitch) * D + sz);
       c.lookAt(this.look.x + sx * 0.75, SIGHT + rise, this.look.z + sz * 0.75);
       c.rotateZ(Math.sin(T1 * 0.9) * q * 0.035);
+      // a drawn stage can have the camera sink behind him on the way to something worth seeing
+      const low = this.p && !this.practice?.wide ? this.world.lay.film?.(this.p) || 0 : 0;
+      if (low) {
+        const a = lerp(pitch, 0.24, low), d = D * (1 + 0.1 * low);
+        c.position.set(this.look.x + sx, Math.sin(a) * d + sy + rise + 1.2 * low, this.look.z + Math.cos(a) * d + sz);
+        c.lookAt(this.look.x + sx * 0.75, SIGHT + rise + 4.6 * low, this.look.z - 6 * low + sz * 0.75);
+        c.fov += 14 * low;
+        c.updateProjectionMatrix();
+      }
       if (this.cine) {
         const k = this.cine,
           a = k.at(clamp(k.t / k.dur, 0, 1)),

@@ -1,0 +1,689 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-breakwater",
+  "site": "sea.b",
+  "name": "The Breakwater",
+  "notes": "Realm: The Silent Sea, level 7, Second duel (sea.b). Boss: Mother of Pearls. Twist: Second Verse. Designed by: Antigravity.\nMaritime geometry: NE->NW->S->SW crescent descent from the dry +4 m oyster-shell strand down through a split valve into the sunken 0 m Nacre bed, then climbing back up +4 m onto West hinge (3 bridges, 2 corridors, 4 stairs).\nBoss spec (07_mother_of_pearls_court.jpg & 18_mother_of_pearls.jpg): Four-armed porcelain-masked marine sovereign seated in an iridescent giant clam throne cradling an orb pearl. Four shells open in turn at 6 m radius — reaching the first stops the cascade! Keep Nacre bed >= 40 m clear with ZERO bright pearl floor inlays; 16 x 10 x 5 m 5-ribbed Nacre Fan stands >= 22 m north (dull outside, iridescent pink-green on the cut inner faces); south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "high-strand",
+      "type": "room",
+      "name": "High strand",
+      "notes": "Dry chalky +4 m shell ridge overlooking a line of giant sunken oyster valves and bleached ship ribs below.",
+      "refs": [
+        {
+          "file": "02_the_breakwater_mood.jpg"
+        }
+      ],
+      "x": 176,
+      "y": -138,
+      "angle": 0,
+      "w": 48,
+      "h": 40,
+      "shape": "polygon",
+      "role": "quay",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4167,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.45
+        },
+        {
+          "x": 0.5,
+          "y": 0.35
+        },
+        {
+          "x": 0.1667,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.45
+        },
+        {
+          "x": -0.5,
+          "y": -0.2
+        }
+      ]
+    },
+    {
+      "id": "mother-bank",
+      "type": "room",
+      "name": "Mother bank",
+      "notes": "Broad dry rim studded with encrusted outer shells. Guarded by 1 Anchor Carrier, 2 Pearl Widows and 1 Keel Crab under Second Verse; hides Pearl fissure north.",
+      "refs": [
+        {
+          "file": "03_the_breakwater_arena.jpg"
+        }
+      ],
+      "x": 52,
+      "y": -132,
+      "angle": 0,
+      "w": 72,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.4167,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.087
+        },
+        {
+          "x": 0.3333,
+          "y": 0.5
+        },
+        {
+          "x": -0.4167,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.087
+        }
+      ]
+    },
+    {
+      "id": "pearl-fissure",
+      "type": "room",
+      "name": "Pearl fissure",
+      "notes": "Secret. Pink-and-green nacre pocket tucked behind a colossal calcified oyster hinge north of Mother bank.",
+      "refs": [
+        {
+          "file": "04_the_breakwater_nacre_fan.png"
+        }
+      ],
+      "x": 52,
+      "y": -196,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "the-saddle",
+      "type": "room",
+      "name": "The saddle",
+      "notes": "Curved +4 m chalk ridge curving west above the sunken oyster basin, framing the iridescent inner cut of the distant Nacre Fan.",
+      "refs": [
+        {
+          "file": "02_the_breakwater_mood.jpg"
+        },
+        {
+          "file": "04_the_breakwater_nacre_fan.png"
+        }
+      ],
+      "x": -86,
+      "y": -104,
+      "angle": 0,
+      "w": 72,
+      "h": 38,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4722,
+          "y": -0.3684
+        },
+        {
+          "x": -0.1667,
+          "y": -0.5
+        },
+        {
+          "x": 0.4722,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.2105
+        },
+        {
+          "x": 0.2222,
+          "y": 0.5
+        },
+        {
+          "x": -0.4444,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0526
+        }
+      ]
+    },
+    {
+      "id": "coral-shelf",
+      "type": "room",
+      "name": "Coral shelf",
+      "notes": "Lower 0 m eastern reef ledge encrusted with pale coral and barnacled ribs offering a direct eastern descent into the oyster basin.",
+      "refs": [
+        {
+          "file": "02_the_breakwater_mood.jpg"
+        }
+      ],
+      "x": 96,
+      "y": -14,
+      "angle": 0,
+      "w": 54,
+      "h": 40,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.1
+        },
+        {
+          "x": 0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.4444,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1
+        }
+      ]
+    },
+    {
+      "id": "empty-valves",
+      "type": "room",
+      "name": "Empty valves",
+      "notes": "Sunken 0 m western basin entered through an immense split oyster valve, lined with giant dull hollow shells. Guarded by 2 Drowned Knights and 2 Keel Crabs.",
+      "refs": [
+        {
+          "file": "03_the_breakwater_arena.jpg"
+        }
+      ],
+      "x": -126,
+      "y": 24,
+      "angle": 0,
+      "w": 70,
+      "h": 52,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 28,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.4,
+          "y": -0.4615
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3429,
+          "y": 0.5
+        },
+        {
+          "x": -0.3714,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0769
+        }
+      ]
+    },
+    {
+      "id": "nacre-bed",
+      "type": "room",
+      "name": "Nacre bed",
+      "notes": "Boss court from 07_mother_of_pearls_court.jpg: sunken pale dull-salt floor with shallow stone rim steps (>= 40 m clear, ZERO bright pearl inlays on the floor so the 4 opening shells at 6 m radius read unmistakably!). 16 x 10 x 5 m 5-ribbed Nacre Fan rises >= 22 m north-east; south rim <= 0.65 m. Boss: Mother of Pearls.",
+      "refs": [
+        {
+          "file": "01_the_breakwater_climax.jpg"
+        },
+        {
+          "file": "04_the_breakwater_nacre_fan.png"
+        }
+      ],
+      "x": 18,
+      "y": 92,
+      "angle": 0,
+      "w": 68,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 0
+    },
+    {
+      "id": "west-hinge",
+      "type": "room",
+      "name": "West hinge",
+      "notes": "Raised +4 m western limestone hinge overlooking the dull encrusted outer backs of the five ribs, opening toward Admiralty Pier and The Warrant.",
+      "refs": [
+        {
+          "file": "01_the_breakwater_climax.jpg"
+        }
+      ],
+      "x": -108,
+      "y": 152,
+      "angle": 0,
+      "w": 54,
+      "h": 34,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0588
+        },
+        {
+          "x": 0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.4444,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1176
+        }
+      ]
+    },
+    {
+      "id": "p-strand-bank",
+      "type": "corridor",
+      "name": "Shell-rim track",
+      "notes": "Dry chalky shell-crusted ridge leading west onto Mother bank.",
+      "refs": [],
+      "a": {
+        "room": "high-strand",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "mother-bank",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-bank-fissure",
+      "type": "corridor",
+      "name": "Calcified hinge cleft",
+      "notes": "Narrow fissure hidden behind an overgrown oyster hinge.",
+      "refs": [],
+      "a": {
+        "room": "mother-bank",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "pearl-fissure",
+        "x": 0,
+        "y": 0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-bank-saddle",
+      "type": "bridge",
+      "name": "Oyster-cut boardwalk",
+      "notes": "Timber walk bridging a dry tidal notch along the upper rim.",
+      "refs": [],
+      "a": {
+        "room": "mother-bank",
+        "x": -0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "the-saddle",
+        "x": 0.45,
+        "y": -0.15
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-bank-coral",
+      "type": "stairs",
+      "name": "East reef steps",
+      "notes": "Stepped coral ledges dropping down to the 0 m eastern reef.",
+      "refs": [],
+      "a": {
+        "room": "mother-bank",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "coral-shelf",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-saddle-valves",
+      "type": "stairs",
+      "name": "Split-valve descent",
+      "notes": "Shallow curved stone-and-shell steps descending through an immense split oyster valve.",
+      "refs": [],
+      "a": {
+        "room": "the-saddle",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "empty-valves",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-coral-nacre",
+      "type": "bridge",
+      "name": "East nacre boardwalk",
+      "notes": "Low plank walkway spanning shallow brine pools onto Nacre bed.",
+      "refs": [],
+      "a": {
+        "room": "coral-shelf",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "nacre-bed",
+        "x": 0.35,
+        "y": -0.35
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-valves-nacre",
+      "type": "bridge",
+      "name": "Oyster-bed boardwalk",
+      "notes": "Weathered oak trestle crossing shallow pools onto Mother of Pearls’ basin.",
+      "refs": [],
+      "a": {
+        "room": "empty-valves",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "nacre-bed",
+        "x": -0.42,
+        "y": -0.2
+      },
+      "width": 13,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-nacre-hinge",
+      "type": "stairs",
+      "name": "West hinge steps",
+      "notes": "Shallow curved limestone steps climbing out of the oyster bed to West hinge.",
+      "refs": [],
+      "a": {
+        "room": "nacre-bed",
+        "x": -0.42,
+        "y": 0.32
+      },
+      "b": {
+        "room": "west-hinge",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-valves-hinge",
+      "type": "stairs",
+      "name": "Outer shell stair",
+      "notes": "Steep coral-encrusted steps climbing directly from Empty valves up to West hinge.",
+      "refs": [],
+      "a": {
+        "room": "empty-valves",
+        "x": 0.05,
+        "y": 0.45
+      },
+      "b": {
+        "room": "west-hinge",
+        "x": -0.05,
+        "y": -0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "st-s7",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving along the dry shell strand from High Water.",
+      "refs": [],
+      "x": 184,
+      "y": -142,
+      "parent": "high-strand"
+    },
+    {
+      "id": "ex-s7",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Looking back over the five ribs before heading to Admiralty Pier and The Warrant.",
+      "refs": [],
+      "x": -118,
+      "y": 156,
+      "parent": "west-hinge"
+    },
+    {
+      "id": "d-pearl-fissure",
+      "type": "door",
+      "name": "Calcified shell plate",
+      "notes": "Flush shell crust concealing Pearl fissure.",
+      "refs": [],
+      "x": 52,
+      "y": -154.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "mother-bank",
+      "hidden": true
+    },
+    {
+      "id": "tr-pearl-fissure",
+      "type": "treasure",
+      "name": "Nacre reliquary",
+      "notes": "Iridescent pearl-inlaid coffer.",
+      "refs": [],
+      "x": 52,
+      "y": -200,
+      "parent": "pearl-fissure"
+    },
+    {
+      "id": "e-mb-carrier",
+      "type": "enemy",
+      "name": "Bank Anchor Carrier",
+      "notes": "",
+      "refs": [],
+      "x": 56,
+      "y": -138,
+      "parent": "mother-bank",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-mb-widows",
+      "type": "enemy",
+      "name": "Bank Pearl Widows",
+      "notes": "",
+      "refs": [],
+      "x": 42,
+      "y": -126,
+      "parent": "mother-bank",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-mb-crab",
+      "type": "enemy",
+      "name": "Bank Keel Crab",
+      "notes": "",
+      "refs": [],
+      "x": 66,
+      "y": -124,
+      "parent": "mother-bank",
+      "enemy": "keelcrab",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ev-knights",
+      "type": "enemy",
+      "name": "Valves Drowned Knights",
+      "notes": "",
+      "refs": [],
+      "x": -118,
+      "y": 18,
+      "parent": "empty-valves",
+      "enemy": "drownedknight",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ev-crabs",
+      "type": "enemy",
+      "name": "Valves Keel Crabs",
+      "notes": "",
+      "refs": [],
+      "x": -134,
+      "y": 32,
+      "parent": "empty-valves",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-mother",
+      "type": "boss",
+      "name": "Mother of Pearls",
+      "notes": "Second Duel boss (18_mother_of_pearls.jpg). Four-armed marine sovereign inside a giant clam throne. Four shells open in turn at 6 m radius — reach the first pearl to stop the cascade.",
+      "refs": [
+        {
+          "file": "01_the_breakwater_climax.jpg"
+        }
+      ],
+      "x": 18,
+      "y": 88,
+      "parent": "nacre-bed"
+    },
+    {
+      "id": "z-nacre-fan",
+      "type": "zone",
+      "name": "Five-rib Nacre Fan",
+      "notes": "16 x 10 x 5 m fan of five curved ribs from 04_the_breakwater_nacre_fan.png (dull encrusted outside, pink-green nacre on inner cuts) strictly >= 22 m north of centre.",
+      "refs": [
+        {
+          "file": "01_the_breakwater_climax.jpg"
+        },
+        {
+          "file": "04_the_breakwater_nacre_fan.png"
+        }
+      ],
+      "x": 24,
+      "y": 65,
+      "angle": 90,
+      "w": 5,
+      "h": 16,
+      "parent": "nacre-bed",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 10
+    },
+    {
+      "id": "z-nacre-southrim",
+      "type": "zone",
+      "name": "Low rim steps",
+      "notes": "Strictly <= 0.65 m high; ZERO bright pearl inlays on Nacre bed so opening shells read immediately.",
+      "refs": [],
+      "x": 18,
+      "y": 123,
+      "angle": 90,
+      "w": 1.4,
+      "h": 22,
+      "parent": "nacre-bed",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

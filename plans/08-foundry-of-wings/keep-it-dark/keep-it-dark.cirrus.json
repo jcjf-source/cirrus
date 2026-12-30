@@ -1,0 +1,607 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "keep-it-dark",
+  "site": "foundry.watch",
+  "name": "Keep It Dark",
+  "notes": "Realm: The Foundry of Wings, level 3, Altar (foundry.watch). No boss. Twist: Shrapnel Saints. Designed by: Antigravity.\nIndustrial Gothic forge: S->N->E stepped moulding floor culminating in the glowing pit-ringed Wing-Mould Court (03_the_die.jpg) where the 3.5 m Altar stands dead centre and the 14 x 12.5 x 12 m hinged Wing Mould (10 m lid lifted to 70° on chains!) glows on the far rim (3 bridges, 3 corridors, 3 stairs).\nJob: Wake the central altar and guard it for 28 seconds.",
+  "items": [
+    {
+      "id": "sand-cast-entry",
+      "type": "room",
+      "name": "Sand-cast entry",
+      "notes": "Sooty stone gallery piled with blackened casting sand and copper alignment pins.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": -168,
+      "y": 134,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "pattern-floor",
+      "type": "room",
+      "name": "Pattern floor",
+      "notes": "Long glowing-slotted hall where wax-and-iron wing patterns are checked for notches. Guarded by 1 Furnace Golem, 2 Wingless Smiths and 1 Rivet Saint; hides Pattern vault west.",
+      "refs": [
+        {
+          "file": "03_keep_it_dark_arena.jpg"
+        }
+      ],
+      "x": -86,
+      "y": 48,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "pattern-vault",
+      "type": "room",
+      "name": "Notched-pattern vault",
+      "notes": "Secret. Recessed brick drying kiln hidden behind an iron core-box west of Pattern floor.",
+      "refs": [
+        {
+          "file": "04_keep_it_dark_props_turnaround.jpg"
+        }
+      ],
+      "x": -156,
+      "y": 48,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "chain-hoist-loft",
+      "type": "room",
+      "name": "Chain-hoist loft",
+      "notes": "Elevated iron loft rattling with the colossal hoist chains that lift the 10 m wing-mould lid ahead. Guarded by 2 Molten Seraphs and 2 Rivet Saints.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        },
+        {
+          "file": "04_keep_it_dark_props_turnaround.jpg"
+        }
+      ],
+      "x": -52,
+      "y": -74,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3333,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "slag-balcony",
+      "type": "room",
+      "name": "Slag-pit walkway",
+      "notes": "Lower catwalk skirting bright glowing slag pits below the wing mould.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": 44,
+      "y": 54,
+      "angle": 0,
+      "w": 56,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "wing-mould-court",
+      "type": "room",
+      "name": "Wing-mould court",
+      "notes": "Climax altar court from 03_the_die.jpg: glowing slag pits ring a dark stone floor; the 3.5 m Altar sits dead centre (22 m+ full circling room!) while the 14 x 12.5 x 12 m Wing Mould with its 10 m hinged lid raised on chains to 70° blazes along the north edge. Holds 3 Shrapnel Saints altar waves for 28 seconds.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        },
+        {
+          "file": "04_keep_it_dark_props_turnaround.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -48,
+      "angle": 0,
+      "w": 68,
+      "h": 68,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "die-approach-exit",
+      "type": "room",
+      "name": "Mould-chain exit",
+      "notes": "High iron threshold stepping past the glowing mould toward The Die and The Riveter.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        }
+      ],
+      "x": 194,
+      "y": -48,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-sc-pat",
+      "type": "corridor",
+      "name": "Core-box lane",
+      "notes": "Sand-dusted iron hall leading north-east into Pattern floor.",
+      "refs": [],
+      "a": {
+        "room": "sand-cast-entry",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "pattern-floor",
+        "x": -0.3,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-pat-vault",
+      "type": "corridor",
+      "name": "Kiln-brick slot",
+      "notes": "Hidden iron door behind stacked sand-cast core boxes.",
+      "refs": [],
+      "a": {
+        "room": "pattern-floor",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "pattern-vault",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-pat-hoist",
+      "type": "stairs",
+      "name": "Hoist-loft stair",
+      "notes": "Steep iron stairs climbing north to Chain-hoist loft.",
+      "refs": [],
+      "a": {
+        "room": "pattern-floor",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "chain-hoist-loft",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-pat-slag",
+      "type": "stairs",
+      "name": "Slag-walk steps",
+      "notes": "Iron-railed steps rising east onto Slag-pit walkway.",
+      "refs": [],
+      "a": {
+        "room": "pattern-floor",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "slag-balcony",
+        "x": -0.45,
+        "y": -0.05
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-hoist-slag",
+      "type": "bridge",
+      "name": "Mould-pit bridge",
+      "notes": "Open grating bridge glowing orange from molten pits below.",
+      "refs": [],
+      "a": {
+        "room": "chain-hoist-loft",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "slag-balcony",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-hoist-mould",
+      "type": "stairs",
+      "name": "Mould-lid steps",
+      "notes": "Broad stone-and-iron stairs ascending directly into Wing-mould court.",
+      "refs": [],
+      "a": {
+        "room": "chain-hoist-loft",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "wing-mould-court",
+        "x": -0.45,
+        "y": -0.1
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-slag-mould",
+      "type": "stairs",
+      "name": "South pit ascent",
+      "notes": "Flanking iron steps climbing north onto Wing-mould court.",
+      "refs": [],
+      "a": {
+        "room": "slag-balcony",
+        "x": 0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "wing-mould-court",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-mould-exit",
+      "type": "bridge",
+      "name": "Rivet-line bridge",
+      "notes": "Flush-railed bridge carrying the fresh cast wing east toward The Die.",
+      "refs": [],
+      "a": {
+        "room": "wing-mould-court",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "die-approach-exit",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "st-f3",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Following the casting line toward the colossal wing mould.",
+      "refs": [],
+      "x": -174,
+      "y": 140,
+      "parent": "sand-cast-entry"
+    },
+    {
+      "id": "ex-f3",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opening onward to The Die and The Riveter.",
+      "refs": [],
+      "x": 202,
+      "y": -48,
+      "parent": "die-approach-exit"
+    },
+    {
+      "id": "d-pattern-vault",
+      "type": "door",
+      "name": "Core-box bulkhead",
+      "notes": "Concealed iron door behind sand-cast moulds.",
+      "refs": [],
+      "x": -118.5,
+      "y": 48,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "pattern-floor",
+      "hidden": true
+    },
+    {
+      "id": "tr-pattern-vault",
+      "type": "treasure",
+      "name": "Master-pattern chest",
+      "notes": "Copper feather-staples and gilded forge cache.",
+      "refs": [],
+      "x": -160,
+      "y": 48,
+      "parent": "pattern-vault"
+    },
+    {
+      "id": "e-pf-gol",
+      "type": "enemy",
+      "name": "Pattern Golem",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": 42,
+      "parent": "pattern-floor",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-pf-smi",
+      "type": "enemy",
+      "name": "Pattern Smiths",
+      "notes": "",
+      "refs": [],
+      "x": -78,
+      "y": 46,
+      "parent": "pattern-floor",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-pf-riv",
+      "type": "enemy",
+      "name": "Pattern Rivet Saint",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": 56,
+      "parent": "pattern-floor",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ch-ser",
+      "type": "enemy",
+      "name": "Hoist Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": -60,
+      "y": -80,
+      "parent": "chain-hoist-loft",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ch-riv",
+      "type": "enemy",
+      "name": "Hoist Rivets",
+      "notes": "",
+      "refs": [],
+      "x": -42,
+      "y": -68,
+      "parent": "chain-hoist-loft",
+      "enemy": "rivetsaint",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-f3-altar",
+      "type": "trigger",
+      "name": "Wing Mould Altar",
+      "notes": "Wake the central altar and defend it for 28 seconds under Shrapnel Saints.",
+      "refs": [],
+      "x": 92,
+      "y": -48,
+      "angle": 0,
+      "w": 46,
+      "h": 44,
+      "parent": "wing-mould-court"
+    },
+    {
+      "id": "e-wm-w1-smi",
+      "type": "enemy",
+      "name": "Altar W1 Smiths",
+      "notes": "Wave 1 smiths.",
+      "refs": [],
+      "x": 76,
+      "y": -54,
+      "parent": "wing-mould-court",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f3-altar",
+      "wave": 1
+    },
+    {
+      "id": "e-wm-w1-ser",
+      "type": "enemy",
+      "name": "Altar W1 Seraphs",
+      "notes": "Wave 1 divers.",
+      "refs": [],
+      "x": 108,
+      "y": -54,
+      "parent": "wing-mould-court",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f3-altar",
+      "wave": 1
+    },
+    {
+      "id": "e-wm-w2-gol",
+      "type": "enemy",
+      "name": "Altar W2 Golem",
+      "notes": "Wave 2 siege.",
+      "refs": [],
+      "x": 92,
+      "y": -32,
+      "parent": "wing-mould-court",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-f3-altar",
+      "wave": 2
+    },
+    {
+      "id": "e-wm-w2-riv",
+      "type": "enemy",
+      "name": "Altar W2 Rivets",
+      "notes": "Wave 2 wires.",
+      "refs": [],
+      "x": 80,
+      "y": -34,
+      "parent": "wing-mould-court",
+      "enemy": "rivetsaint",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f3-altar",
+      "wave": 2
+    },
+    {
+      "id": "e-wm-w3-ser",
+      "type": "enemy",
+      "name": "Altar W3 Seraphs",
+      "notes": "Final divers.",
+      "refs": [],
+      "x": 92,
+      "y": -64,
+      "parent": "wing-mould-court",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f3-altar",
+      "wave": 3
+    },
+    {
+      "id": "e-wm-w3-smi",
+      "type": "enemy",
+      "name": "Altar W3 Smiths",
+      "notes": "Final smiths.",
+      "refs": [],
+      "x": 106,
+      "y": -36,
+      "parent": "wing-mould-court",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f3-altar",
+      "wave": 3
+    },
+    {
+      "id": "z-mould-altar",
+      "type": "zone",
+      "name": "Foundry altar",
+      "notes": "3.5 m central altar with 22 m+ full circling room.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -48,
+      "angle": 0,
+      "w": 3.5,
+      "h": 3.5,
+      "parent": "wing-mould-court",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 2.2
+    },
+    {
+      "id": "z-wing-mould",
+      "type": "zone",
+      "name": "Hinged Wing Mould (70° lid)",
+      "notes": "14 x 12.5 x 12 m glowing wing mould with 10 m hinged lid lifted on chains at the north rim.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        },
+        {
+          "file": "04_keep_it_dark_props_turnaround.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -76,
+      "angle": 90,
+      "w": 8,
+      "h": 16,
+      "parent": "wing-mould-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 12.5
+    }
+  ]
+}

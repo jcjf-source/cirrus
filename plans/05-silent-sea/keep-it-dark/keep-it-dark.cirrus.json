@@ -1,0 +1,734 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "keep-it-dark",
+  "site": "sea.watch",
+  "name": "Keep It Dark",
+  "notes": "Realm: The Silent Sea, level 3, Altar (sea.watch). No boss. Twist: Thin Shadows (-30% Umbra gain). Designed by: Antigravity.\nMaritime geometry: SW->NW->SE coastal headland double-turn putting the colossal Twin Anchors first to port, then dead ahead framing the round altar platform (3 bridges, 3 corridors, 3 stairs).\nIdea: The light that must go out. Start SW on Towpath (0 m), pass Lamp stores (0 m, hiding Oil cellar), climb onto the +4 m headland of The capes and Keeper’s stair, then descend onto the circular stone Lantern foot (0 m, 03_anchor_watch.jpg) where the Altar stands dead centre and the 12 x 12 x 5 m Twin Anchors & Storm Lantern cage stand at the far back rim. Slip past the right fluke to Service platform.\nJob: Wake the altar and guard it for 28 seconds across 3 waves (15 foes total).",
+  "items": [
+    {
+      "id": "towpath",
+      "type": "room",
+      "name": "Towpath",
+      "notes": "Low salt-crusted towpath bordering a sluggish green channel. Far north-east, two colossal anchor flukes rise like dark gallows above the mist.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": -178,
+      "y": 124,
+      "angle": 0,
+      "w": 38,
+      "h": 36,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "lamp-stores",
+      "type": "room",
+      "name": "Lamp stores",
+      "notes": "Tar-blackened stone whale-oil sheds along the salt edge. Guarded by 1 Drowned Knight and 2 Pearl Widows; hides Oil cellar west.",
+      "refs": [
+        {
+          "file": "03_keep_it_dark_arena.jpg"
+        }
+      ],
+      "x": -112,
+      "y": 42,
+      "angle": 0,
+      "w": 66,
+      "h": 42,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.381
+        },
+        {
+          "x": -0.2121,
+          "y": -0.5
+        },
+        {
+          "x": 0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.1429
+        },
+        {
+          "x": 0.2727,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.1905
+        }
+      ]
+    },
+    {
+      "id": "oil-cellar",
+      "type": "room",
+      "name": "Oil cellar",
+      "notes": "Secret. Sunken iron-bound lamp-oil store tucked behind stacked tar casks on the west rim of Lamp stores.",
+      "refs": [
+        {
+          "file": "04_keep_it_dark_anchor_frame.png"
+        }
+      ],
+      "x": -178,
+      "y": 42,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "the-capes",
+      "type": "room",
+      "name": "The capes",
+      "notes": "Windswept +4 m shingle headland swinging north-east so the colossal Twin Anchors first silhouette to port over the drained sea.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": -68,
+      "y": -74,
+      "angle": 0,
+      "w": 72,
+      "h": 40,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.3889,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.05
+        },
+        {
+          "x": 0.3056,
+          "y": 0.5
+        },
+        {
+          "x": -0.4167,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.05
+        }
+      ]
+    },
+    {
+      "id": "keepers-stair",
+      "type": "room",
+      "name": "Keeper’s stair",
+      "notes": "High stone keeper’s headland turning south-east so the Twin Anchors & suspended storm lantern now frame the round altar dead ahead. Guarded by 1 Anchor Carrier, 1 Pearl Widow and 2 Keel Crabs.",
+      "refs": [
+        {
+          "file": "03_keep_it_dark_arena.jpg"
+        },
+        {
+          "file": "04_keep_it_dark_anchor_frame.png"
+        }
+      ],
+      "x": 46,
+      "y": -86,
+      "angle": 0,
+      "w": 68,
+      "h": 40,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "fluke-causeway",
+      "type": "room",
+      "name": "Fluke causeway",
+      "notes": "Low salt-pan shoal threading the channel south of the capes, allowing a fast low-tide route toward Lantern foot.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": -8,
+      "y": 34,
+      "angle": 0,
+      "w": 54,
+      "h": 36,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.4074,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0556
+        },
+        {
+          "x": 0.2963,
+          "y": 0.5
+        },
+        {
+          "x": -0.4444,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1111
+        }
+      ]
+    },
+    {
+      "id": "lantern-foot",
+      "type": "room",
+      "name": "Lantern foot",
+      "notes": "Climax altar court from 03_anchor_watch.jpg: circular stone platform ringed by four colossal chained anchors standing in white salt. The 3.5 m Altar sits dead centre (22 m+ clear circling room all round!) while the 12 x 12 x 5 m Twin Anchors & Storm Lantern stand at the back NE rim. Holds 3 waves (15 foes total) for 28 seconds.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        },
+        {
+          "file": "04_keep_it_dark_anchor_frame.png"
+        }
+      ],
+      "x": 102,
+      "y": 22,
+      "angle": 0,
+      "w": 64,
+      "h": 62,
+      "shape": "round",
+      "role": "arena",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "service-platform",
+      "type": "room",
+      "name": "Service platform",
+      "notes": "Cold service jetty reached by slipping past the right anchor fluke, looking back at the extinguished lantern tower.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        }
+      ],
+      "x": 194,
+      "y": 58,
+      "angle": 0,
+      "w": 44,
+      "h": 32,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-tow-stores",
+      "type": "corridor",
+      "name": "Salt towpath",
+      "notes": "Cracked salt track leading north-east into Lamp stores.",
+      "refs": [],
+      "a": {
+        "room": "towpath",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "lamp-stores",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-stores-cellar",
+      "type": "corridor",
+      "name": "Tar-cask bulkhead",
+      "notes": "Short stone vault opening behind stacked whale-oil casks.",
+      "refs": [],
+      "a": {
+        "room": "lamp-stores",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "oil-cellar",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-stores-capes",
+      "type": "stairs",
+      "name": "Headland timber steps",
+      "notes": "Steep driftwood-and-stone steps ascending onto The capes.",
+      "refs": [],
+      "a": {
+        "room": "lamp-stores",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "the-capes",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-stores-fluke",
+      "type": "bridge",
+      "name": "Channel plank walk",
+      "notes": "Low tarred boardwalk spanning the green channel.",
+      "refs": [],
+      "a": {
+        "room": "lamp-stores",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "fluke-causeway",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-capes-keeper",
+      "type": "corridor",
+      "name": "Cape crest path",
+      "notes": "High rocky ridge turning toward the giant anchors.",
+      "refs": [],
+      "a": {
+        "room": "the-capes",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "keepers-stair",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-capes-fluke",
+      "type": "stairs",
+      "name": "Bluff shingle stair",
+      "notes": "Rough stone steps dropping off the cape onto the lower salt bar.",
+      "refs": [],
+      "a": {
+        "room": "the-capes",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "fluke-causeway",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-keeper-lantern",
+      "type": "stairs",
+      "name": "Keeper’s grand steps",
+      "notes": "Stone steps descending straight onto the circular altar platform.",
+      "refs": [],
+      "a": {
+        "room": "keepers-stair",
+        "x": 0.3,
+        "y": 0.45
+      },
+      "b": {
+        "room": "lantern-foot",
+        "x": -0.2,
+        "y": -0.42
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-fluke-lantern",
+      "type": "bridge",
+      "name": "West anchor boardwalk",
+      "notes": "Timber gangway stepping onto the west rim of Lantern foot.",
+      "refs": [],
+      "a": {
+        "room": "fluke-causeway",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "lantern-foot",
+        "x": -0.42,
+        "y": 0.1
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-lantern-service",
+      "type": "bridge",
+      "name": "Right-fluke gangway",
+      "notes": "Plank walkway slipping past the towering right anchor fluke.",
+      "refs": [],
+      "a": {
+        "room": "lantern-foot",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "b": {
+        "room": "service-platform",
+        "x": -0.45,
+        "y": -0.15
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-s3",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Heading north-east along the towpath toward the beacon.",
+      "refs": [],
+      "x": -184,
+      "y": 130,
+      "parent": "towpath"
+    },
+    {
+      "id": "ex-s3",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Leaving the extinguished beacon behind toward Anchor Watch.",
+      "refs": [],
+      "x": 204,
+      "y": 62,
+      "parent": "service-platform"
+    },
+    {
+      "id": "d-oil-cellar",
+      "type": "door",
+      "name": "Tarred bulkhead",
+      "notes": "Concealed seam behind iron-hooped oil barrels.",
+      "refs": [],
+      "x": -144.5,
+      "y": 42,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "lamp-stores",
+      "hidden": true
+    },
+    {
+      "id": "tr-oil-cellar",
+      "type": "treasure",
+      "name": "Keeper’s strongbox",
+      "notes": "Tarnished brass lantern lenses and cache.",
+      "refs": [],
+      "x": -182,
+      "y": 42,
+      "parent": "oil-cellar"
+    },
+    {
+      "id": "e-ls-knight",
+      "type": "enemy",
+      "name": "Stores Knight",
+      "notes": "",
+      "refs": [],
+      "x": -104,
+      "y": 34,
+      "parent": "lamp-stores",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ls-widows",
+      "type": "enemy",
+      "name": "Stores Pearl Widows",
+      "notes": "",
+      "refs": [],
+      "x": -118,
+      "y": 48,
+      "parent": "lamp-stores",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ks-carrier",
+      "type": "enemy",
+      "name": "Keeper Anchor Carrier",
+      "notes": "",
+      "refs": [],
+      "x": 50,
+      "y": -90,
+      "parent": "keepers-stair",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ks-widow",
+      "type": "enemy",
+      "name": "Keeper Pearl Widow",
+      "notes": "",
+      "refs": [],
+      "x": 36,
+      "y": -84,
+      "parent": "keepers-stair",
+      "enemy": "pearlwidow",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ks-crabs",
+      "type": "enemy",
+      "name": "Keeper Keel Crabs",
+      "notes": "",
+      "refs": [],
+      "x": 56,
+      "y": -78,
+      "parent": "keepers-stair",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-dark-altar",
+      "type": "trigger",
+      "name": "Beacon Altar Defence",
+      "notes": "Wake the central altar and defend it for 28 seconds across 3 waves (15 foes total).",
+      "refs": [],
+      "x": 102,
+      "y": 22,
+      "angle": 0,
+      "w": 46,
+      "h": 44,
+      "parent": "lantern-foot"
+    },
+    {
+      "id": "e-da-w1-crabs",
+      "type": "enemy",
+      "name": "Altar W1 Keel Crabs",
+      "notes": "First flankers.",
+      "refs": [],
+      "x": 84,
+      "y": 16,
+      "parent": "lantern-foot",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-dark-altar",
+      "wave": 1
+    },
+    {
+      "id": "e-da-w1-widows",
+      "type": "enemy",
+      "name": "Altar W1 Pearl Widows",
+      "notes": "Roll pearls round the stone curb.",
+      "refs": [],
+      "x": 120,
+      "y": 16,
+      "parent": "lantern-foot",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-dark-altar",
+      "wave": 1
+    },
+    {
+      "id": "e-da-w2-carrier",
+      "type": "enemy",
+      "name": "Altar W2 Anchor Carrier",
+      "notes": "Pulls fighters away from the altar.",
+      "refs": [],
+      "x": 102,
+      "y": 4,
+      "parent": "lantern-foot",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-dark-altar",
+      "wave": 2
+    },
+    {
+      "id": "e-da-w2-knights",
+      "type": "enemy",
+      "name": "Altar W2 Drowned Knights",
+      "notes": "Dry-wake pressure.",
+      "refs": [],
+      "x": 88,
+      "y": 34,
+      "parent": "lantern-foot",
+      "enemy": "drownedknight",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-dark-altar",
+      "wave": 2
+    },
+    {
+      "id": "e-da-w2-crabs",
+      "type": "enemy",
+      "name": "Altar W2 Keel Crabs",
+      "notes": "Pinch from the east.",
+      "refs": [],
+      "x": 118,
+      "y": 32,
+      "parent": "lantern-foot",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-dark-altar",
+      "wave": 2
+    },
+    {
+      "id": "e-da-w3-carriers",
+      "type": "enemy",
+      "name": "Altar W3 Anchor Carriers",
+      "notes": "Final surge pullers.",
+      "refs": [],
+      "x": 92,
+      "y": 6,
+      "parent": "lantern-foot",
+      "enemy": "anchorcarrier",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-dark-altar",
+      "wave": 3
+    },
+    {
+      "id": "e-da-w3-knights",
+      "type": "enemy",
+      "name": "Altar W3 Drowned Knights",
+      "notes": "Final wave duellists.",
+      "refs": [],
+      "x": 112,
+      "y": 8,
+      "parent": "lantern-foot",
+      "enemy": "drownedknight",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-dark-altar",
+      "wave": 3
+    },
+    {
+      "id": "e-da-w3-widows",
+      "type": "enemy",
+      "name": "Altar W3 Pearl Widows",
+      "notes": "Completes the 15-foe canon altar count.",
+      "refs": [],
+      "x": 102,
+      "y": 38,
+      "parent": "lantern-foot",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-dark-altar",
+      "wave": 3
+    },
+    {
+      "id": "z-dark-altar",
+      "type": "zone",
+      "name": "Beacon altar",
+      "notes": "3.5 m wide central altar with 22 m+ clear circling room on every side.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        }
+      ],
+      "x": 102,
+      "y": 22,
+      "angle": 0,
+      "w": 3.5,
+      "h": 3.5,
+      "parent": "lantern-foot",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 2.2
+    },
+    {
+      "id": "z-twin-anchors",
+      "type": "zone",
+      "name": "Twin anchors & storm lantern",
+      "notes": "12 x 12 x 5 m landmark from 04_keep_it_dark_anchor_frame.png standing at the back NE rim (5 m clear opening beneath the swaying lantern cage).",
+      "refs": [
+        {
+          "file": "01_keep_it_dark_climax.jpg"
+        },
+        {
+          "file": "04_keep_it_dark_anchor_frame.png"
+        }
+      ],
+      "x": 114,
+      "y": -2,
+      "angle": 45,
+      "w": 5,
+      "h": 12,
+      "parent": "lantern-foot",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 12
+    }
+  ]
+}

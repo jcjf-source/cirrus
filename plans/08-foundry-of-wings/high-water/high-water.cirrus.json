@@ -1,0 +1,628 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "high-water",
+  "site": "foundry.tide",
+  "name": "High Water",
+  "notes": "Realm: The Foundry of Wings, level 6, The Tide (foundry.tide). No boss. Twist: Shrapnel Saints. Designed by: Antigravity.\nIndustrial Gothic forge: Steaming wet-line quench halls converging onto the clear front deck of the twin 10 x 10 m Sunken Baths (notched wing feather breaking the surface of the first bath, second bath empty, 4 m grating between them!) (3 bridges, 3 corridors, 3 stairs).\nJob: Hold the clear deck in front of the steaming baths until The Tide ebbs.",
+  "items": [
+    {
+      "id": "steam-sluice-in",
+      "type": "room",
+      "name": "Condenser gate",
+      "notes": "Billowing white steam drifts across dark stone gratings from the giant quenching vats ahead.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 184,
+      "y": 124,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "brine-pipe-hall",
+      "type": "room",
+      "name": "Condenser hall",
+      "notes": "Copper-piped cooling gallery slick with condensation. Guarded by 2 Wingless Smiths, 1 Furnace Golem and 1 Rivet Saint; hides Valve-pit vault south.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        }
+      ],
+      "x": 76,
+      "y": 128,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "valve-pit-vault",
+      "type": "room",
+      "name": "Steam-valve vault",
+      "notes": "Secret. Quiet copper-valved pump chamber tucked behind sweating cistern pipes south of Condenser hall.",
+      "refs": [
+        {
+          "file": "04_high_water_props_turnaround.jpg"
+        }
+      ],
+      "x": 76,
+      "y": 194,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "cistern-gantry",
+      "type": "room",
+      "name": "Cistern gantry",
+      "notes": "Raised +4 m iron catwalk passing hanging winged figures suspended above the steam.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 102,
+      "y": 2,
+      "angle": 0,
+      "w": 54,
+      "h": 40,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "boiler-court",
+      "type": "room",
+      "name": "Boiler gallery",
+      "notes": "Steaming copper-hooded forge deck overlooking the sunken quench tanks. Guarded by 2 Molten Seraphs and 2 Rivet Saints.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        }
+      ],
+      "x": -44,
+      "y": 88,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.5
+        },
+        {
+          "x": 0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3333,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "quench-baths-deck",
+      "type": "room",
+      "name": "Sunken-baths deck",
+      "notes": "Climax Tide deck from 06_cooling_ponds.jpg: clear open fighting deck in front of the 16 x 6 x 12 m twin 10 x 10 m Sunken Quench Baths (notched wing rising out of the first bath, second empty, 4 m grating between them) with winged figures hanging overhead. Hold out against 3 Shrapnel Saints Tide waves.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_high_water_props_turnaround.jpg"
+        }
+      ],
+      "x": -72,
+      "y": -56,
+      "angle": 0,
+      "w": 74,
+      "h": 68,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 38,
+      "level": 0
+    },
+    {
+      "id": "cooling-arch-exit",
+      "type": "room",
+      "name": "Quench-hood arch",
+      "notes": "Copper-framed iron stairhead rising out of the steam toward Cooling Ponds.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        }
+      ],
+      "x": -176,
+      "y": -124,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-ss-bp",
+      "type": "corridor",
+      "name": "Condenser aisle",
+      "notes": "Wet stone aisle lined with sweating copper coolant pipes.",
+      "refs": [],
+      "a": {
+        "room": "steam-sluice-in",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "brine-pipe-hall",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-bp-vault",
+      "type": "corridor",
+      "name": "Pump-pipe slot",
+      "notes": "Hidden copper hatch behind vertical condenser pipes.",
+      "refs": [],
+      "a": {
+        "room": "brine-pipe-hall",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "valve-pit-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-bp-cis",
+      "type": "stairs",
+      "name": "Cistern ladder stair",
+      "notes": "Iron-tread stairs ascending north onto Cistern gantry.",
+      "refs": [],
+      "a": {
+        "room": "brine-pipe-hall",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "cistern-gantry",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-bp-boil",
+      "type": "stairs",
+      "name": "Boiler deck stair",
+      "notes": "Broad iron steps climbing NW onto Boiler gallery.",
+      "refs": [],
+      "a": {
+        "room": "brine-pipe-hall",
+        "x": -0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "boiler-court",
+        "x": 0.45,
+        "y": 0.2
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-cis-boil",
+      "type": "bridge",
+      "name": "Overhead steam catwalk",
+      "notes": "Grated catwalk suspended above billowing white quench mist.",
+      "refs": [],
+      "a": {
+        "room": "cistern-gantry",
+        "x": -0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "boiler-court",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-cis-baths",
+      "type": "stairs",
+      "name": "East bath steps",
+      "notes": "Wet iron steps descending straight onto Sunken-baths deck.",
+      "refs": [],
+      "a": {
+        "room": "cistern-gantry",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "b": {
+        "room": "quench-baths-deck",
+        "x": 0.45,
+        "y": 0.2
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-boil-baths",
+      "type": "stairs",
+      "name": "Quench-deck descent",
+      "notes": "Wide wet steps descending onto the clear deck before the twin baths.",
+      "refs": [],
+      "a": {
+        "room": "boiler-court",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "quench-baths-deck",
+        "x": 0.05,
+        "y": 0.45
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-baths-exit",
+      "type": "stairs",
+      "name": "Hood-gallery stair",
+      "notes": "Copper-railed steps rising NW toward Cooling Ponds.",
+      "refs": [],
+      "a": {
+        "room": "quench-baths-deck",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "cooling-arch-exit",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "st-f6",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the billowing white steam of the quench hall.",
+      "refs": [],
+      "x": 192,
+      "y": 124,
+      "parent": "steam-sluice-in"
+    },
+    {
+      "id": "ex-f6",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens onward to Cooling Ponds and The Quench.",
+      "refs": [],
+      "x": -184,
+      "y": -128,
+      "parent": "cooling-arch-exit"
+    },
+    {
+      "id": "d-valve-pit",
+      "type": "door",
+      "name": "Copper valve door",
+      "notes": "Concealed verdigris door behind coolant pipes.",
+      "refs": [],
+      "x": 76,
+      "y": 149.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "brine-pipe-hall",
+      "hidden": true
+    },
+    {
+      "id": "tr-valve-pit",
+      "type": "treasure",
+      "name": "Tempered-copper coffer",
+      "notes": "Quenched bronze wing-pins and relic chest.",
+      "refs": [],
+      "x": 76,
+      "y": 198,
+      "parent": "valve-pit-vault"
+    },
+    {
+      "id": "e-bp-smi",
+      "type": "enemy",
+      "name": "Condenser Smiths",
+      "notes": "",
+      "refs": [],
+      "x": 68,
+      "y": 122,
+      "parent": "brine-pipe-hall",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-bp-gol",
+      "type": "enemy",
+      "name": "Condenser Golem",
+      "notes": "",
+      "refs": [],
+      "x": 86,
+      "y": 128,
+      "parent": "brine-pipe-hall",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-bp-riv",
+      "type": "enemy",
+      "name": "Condenser Rivet Saint",
+      "notes": "",
+      "refs": [],
+      "x": 74,
+      "y": 138,
+      "parent": "brine-pipe-hall",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-bc-ser",
+      "type": "enemy",
+      "name": "Boiler Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": -52,
+      "y": 82,
+      "parent": "boiler-court",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-bc-riv",
+      "type": "enemy",
+      "name": "Boiler Rivets",
+      "notes": "",
+      "refs": [],
+      "x": -34,
+      "y": 94,
+      "parent": "boiler-court",
+      "enemy": "rivetsaint",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-f6-tide",
+      "type": "trigger",
+      "name": "The Quench-Bath Tide",
+      "notes": "Hold the clear deck before the steaming sunken baths through 3 Tide waves.",
+      "refs": [],
+      "x": -72,
+      "y": -56,
+      "angle": 0,
+      "w": 50,
+      "h": 44,
+      "parent": "quench-baths-deck"
+    },
+    {
+      "id": "e-qb-w1-fl",
+      "type": "enemy",
+      "name": "Tide W1 Fledglings",
+      "notes": "Fast Tide rush out of the steam.",
+      "refs": [],
+      "x": -86,
+      "y": -48,
+      "parent": "quench-baths-deck",
+      "enemy": "fledge",
+      "count": 9,
+      "radius": 7,
+      "trigger": "trig-f6-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-qb-w1-ser",
+      "type": "enemy",
+      "name": "Tide W1 Molten Seraph",
+      "notes": "Diving guard.",
+      "refs": [],
+      "x": -58,
+      "y": -66,
+      "parent": "quench-baths-deck",
+      "enemy": "moltenseraph",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-f6-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-qb-w1-riv",
+      "type": "enemy",
+      "name": "Tide W1 Rivet Saint",
+      "notes": "Hot-wire guard.",
+      "refs": [],
+      "x": -72,
+      "y": -72,
+      "parent": "quench-baths-deck",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-f6-tide",
+      "wave": 1
+    },
+    {
+      "id": "e-qb-w2-pil",
+      "type": "enemy",
+      "name": "Tide W2 Pilgrims",
+      "notes": "Second Tide crowd.",
+      "refs": [],
+      "x": -58,
+      "y": -46,
+      "parent": "quench-baths-deck",
+      "enemy": "pilgrim",
+      "count": 9,
+      "radius": 7,
+      "trigger": "trig-f6-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-qb-w2-gol",
+      "type": "enemy",
+      "name": "Tide W2 Furnace Golem",
+      "notes": "Heavy scrap cone.",
+      "refs": [],
+      "x": -86,
+      "y": -66,
+      "parent": "quench-baths-deck",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-f6-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-qb-w2-smi",
+      "type": "enemy",
+      "name": "Tide W2 Wingless Smith",
+      "notes": "Forge guard.",
+      "refs": [],
+      "x": -72,
+      "y": -40,
+      "parent": "quench-baths-deck",
+      "enemy": "winglesssmith",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-f6-tide",
+      "wave": 2
+    },
+    {
+      "id": "e-qb-w3-fl",
+      "type": "enemy",
+      "name": "Tide W3 Fledglings",
+      "notes": "Final cresting Tide.",
+      "refs": [],
+      "x": -72,
+      "y": -56,
+      "parent": "quench-baths-deck",
+      "enemy": "fledge",
+      "count": 10,
+      "radius": 8,
+      "trigger": "trig-f6-tide",
+      "wave": 3
+    },
+    {
+      "id": "e-qb-w3-ser",
+      "type": "enemy",
+      "name": "Tide W3 Molten Seraph",
+      "notes": "Final wave diver.",
+      "refs": [],
+      "x": -56,
+      "y": -56,
+      "parent": "quench-baths-deck",
+      "enemy": "moltenseraph",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-f6-tide",
+      "wave": 3
+    },
+    {
+      "id": "e-qb-w3-gol",
+      "type": "enemy",
+      "name": "Tide W3 Furnace Golem",
+      "notes": "Final wave brute.",
+      "refs": [],
+      "x": -88,
+      "y": -56,
+      "parent": "quench-baths-deck",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-f6-tide",
+      "wave": 3
+    },
+    {
+      "id": "z-quench-baths",
+      "type": "zone",
+      "name": "Twin Sunken Baths (notched wing)",
+      "notes": "16 x 6 x 12 m twin 10 x 10 m sunken steaming quench baths (notched feather breaking first surface, second empty) outside the 38 m clear front deck.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_high_water_props_turnaround.jpg"
+        }
+      ],
+      "x": -72,
+      "y": -85,
+      "angle": 90,
+      "w": 8,
+      "h": 22,
+      "parent": "quench-baths-deck",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 6
+    }
+  ]
+}

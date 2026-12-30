@@ -1,0 +1,714 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "three-signs",
+  "site": "sea.clue",
+  "name": "Three Signs",
+  "notes": "Realm: The Silent Sea, level 11, Riddle (sea.clue). No boss. Twist: Short of Breath. Designed by: Antigravity.\nMaritime geometry: Wide east-to-west exposed salt table where three survey bearings shorten toward a carved round compass-rose platform (Sighting table 0 m, 11_three_signs_sea.jpg), finishing up +4 m on Observation slit where the crooked distant mast resolves into a lantern tower (4 bridges, 3 corridors, 2 stairs).\nJob: Clear the 6 wardens and walk the three compass signs in order 2, 1, 3 (clockwise from the far side), aligned with the three 1.6 x 3.2 x 1.6 m cut-out brass Sighting Lamps (Fluke, Shell, Ray).",
+  "items": [
+    {
+      "id": "lead-line",
+      "type": "room",
+      "name": "Lead line",
+      "notes": "Eastern salt-table survey post strung with knotted sounding lines pointing westward toward a crooked mast on the distant skyline.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": 194,
+      "y": 48,
+      "angle": 0,
+      "w": 46,
+      "h": 38,
+      "shape": "polygon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.3947
+        },
+        {
+          "x": 0.4348,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.1579
+        },
+        {
+          "x": 0.2609,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.2105
+        }
+      ]
+    },
+    {
+      "id": "first-bearing",
+      "type": "room",
+      "name": "First bearing",
+      "notes": "First bronze surveyor’s dial set into white salt crust; sightline points north-west toward the distant wreck. Guarded by 1 Drowned Knight, 1 Anchor Carrier and 2 Pearl Widows.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": 102,
+      "y": 112,
+      "angle": 0,
+      "w": 70,
+      "h": 48,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4571,
+          "y": -0.5
+        },
+        {
+          "x": 0.4,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3429,
+          "y": 0.5
+        },
+        {
+          "x": -0.4,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0833
+        }
+      ]
+    },
+    {
+      "id": "sounding-field",
+      "type": "room",
+      "name": "Sounding field",
+      "notes": "Long flat exposed white salt strip dotted with plumb-weights and half-buried brass survey stakes; hides Chart shack north.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        },
+        {
+          "file": "04_three_signs_sighting_lamp.png"
+        }
+      ],
+      "x": 64,
+      "y": -46,
+      "angle": 0,
+      "w": 86,
+      "h": 38,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4651,
+          "y": -0.5
+        },
+        {
+          "x": 0.4651,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.1053
+        },
+        {
+          "x": 0.3256,
+          "y": 0.5
+        },
+        {
+          "x": -0.4419,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0526
+        }
+      ]
+    },
+    {
+      "id": "chart-shack",
+      "type": "room",
+      "name": "Chart shack",
+      "notes": "Secret. Driftwood hydrographer’s hut hidden behind canvas storm-screens on the north rim of Sounding field.",
+      "refs": [
+        {
+          "file": "04_three_signs_sighting_lamp.png"
+        }
+      ],
+      "x": 64,
+      "y": -112,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "last-bearing",
+      "type": "room",
+      "name": "Last bearing",
+      "notes": "Second coastal survey bench where the distant crooked mast sits dead on the brass wire. Guarded by 1 Anchor Carrier and 2 Keel Crabs.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": -42,
+      "y": 108,
+      "angle": 0,
+      "w": 72,
+      "h": 48,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.4167,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0417
+        },
+        {
+          "x": 0.3056,
+          "y": 0.5
+        },
+        {
+          "x": -0.4167,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0417
+        }
+      ]
+    },
+    {
+      "id": "sighting-table",
+      "type": "room",
+      "name": "Sighting table",
+      "notes": "Climax riddle court from 11_three_signs_sea.jpg: round stone platform carved with a giant compass rose, ringed at its outer rim by 3 brass Sighting Lamps (Fluke, Shell, Ray) projecting sightlines onto 3 flush compass signs at 6 m radius. Clear the 6 wardens, then walk signs 2, 1, 3 clockwise from the far side.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_sighting_lamp.png"
+        }
+      ],
+      "x": -92,
+      "y": -32,
+      "angle": 0,
+      "w": 62,
+      "h": 62,
+      "shape": "round",
+      "role": "arena",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "observation-slit",
+      "type": "room",
+      "name": "Observation slit",
+      "notes": "Raised +4 m wooden sighting stage climbed past the last lamp; looking along its brass sighting slit reveals that the distant crooked mast is the Drowned Lighthouse’s lantern cage.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        }
+      ],
+      "x": -188,
+      "y": -116,
+      "angle": 0,
+      "w": 52,
+      "h": 36,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4231,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.4444
+        },
+        {
+          "x": 0.5,
+          "y": 0.3333
+        },
+        {
+          "x": 0.1154,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4444
+        },
+        {
+          "x": -0.5,
+          "y": -0.1667
+        }
+      ]
+    },
+    {
+      "id": "p-lead-first",
+      "type": "corridor",
+      "name": "First sounding strip",
+      "notes": "Flat white salt track following the first survey line.",
+      "refs": [],
+      "a": {
+        "room": "lead-line",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "first-bearing",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-lead-field",
+      "type": "bridge",
+      "name": "North brine plank",
+      "notes": "Weathered timber boardwalk cutting straight across to Sounding field.",
+      "refs": [],
+      "a": {
+        "room": "lead-line",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "sounding-field",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-first-field",
+      "type": "bridge",
+      "name": "Lead-weight trestle",
+      "notes": "Plank causeway spanning a wide green brine channel.",
+      "refs": [],
+      "a": {
+        "room": "first-bearing",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "sounding-field",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-field-shack",
+      "type": "corridor",
+      "name": "Canvas screen path",
+      "notes": "Short salt trail tucked behind weathered canvas wind-screens.",
+      "refs": [],
+      "a": {
+        "room": "sounding-field",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "chart-shack",
+        "x": 0,
+        "y": 0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-first-last",
+      "type": "corridor",
+      "name": "South salt bar",
+      "notes": "Wide cracked white salt bar stretching west to Last bearing.",
+      "refs": [],
+      "a": {
+        "room": "first-bearing",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "last-bearing",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-field-table",
+      "type": "bridge",
+      "name": "Compass north walk",
+      "notes": "Long timber boardwalk stepping onto the eastern compass rim.",
+      "refs": [],
+      "a": {
+        "room": "sounding-field",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "sighting-table",
+        "x": 0.42,
+        "y": -0.1
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-last-table",
+      "type": "bridge",
+      "name": "Compass south walk",
+      "notes": "Broad plank bridge stepping onto the south rim of Sighting table.",
+      "refs": [],
+      "a": {
+        "room": "last-bearing",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "sighting-table",
+        "x": 0.2,
+        "y": 0.42
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-table-slit",
+      "type": "stairs",
+      "name": "Sighting stage steps",
+      "notes": "Weathered timber stairs climbing +4 m up to the brass sighting slit.",
+      "refs": [],
+      "a": {
+        "room": "sighting-table",
+        "x": -0.4,
+        "y": -0.38
+      },
+      "b": {
+        "room": "observation-slit",
+        "x": 0.4,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-field-slit",
+      "type": "stairs",
+      "name": "Surveyor’s flank steps",
+      "notes": "High salt-bar drift steps skirting north of the compass rose to Observation slit.",
+      "refs": [],
+      "a": {
+        "room": "sounding-field",
+        "x": -0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "observation-slit",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "st-s11",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping out onto the vast salt table after Admiral Vesper’s flagship.",
+      "refs": [],
+      "x": 202,
+      "y": 48,
+      "parent": "lead-line"
+    },
+    {
+      "id": "ex-s11",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Sighting straight at the crooked copper lantern cage of Behind the Veil.",
+      "refs": [],
+      "x": -196,
+      "y": -120,
+      "parent": "observation-slit"
+    },
+    {
+      "id": "d-chart-shack",
+      "type": "door",
+      "name": "Canvas wind-screen",
+      "notes": "Lashed sailcloth flap hiding Chart shack.",
+      "refs": [],
+      "x": 64,
+      "y": -65.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "sounding-field",
+      "hidden": true
+    },
+    {
+      "id": "tr-chart-shack",
+      "type": "treasure",
+      "name": "Hydrographer’s chest",
+      "notes": "Brass sextant and rolled salt-flat charts.",
+      "refs": [],
+      "x": 64,
+      "y": -116,
+      "parent": "chart-shack"
+    },
+    {
+      "id": "e-fb-knight",
+      "type": "enemy",
+      "name": "Bearing Knight",
+      "notes": "",
+      "refs": [],
+      "x": 96,
+      "y": 106,
+      "parent": "first-bearing",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-fb-carrier",
+      "type": "enemy",
+      "name": "Bearing Carrier",
+      "notes": "",
+      "refs": [],
+      "x": 112,
+      "y": 112,
+      "parent": "first-bearing",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-fb-widows",
+      "type": "enemy",
+      "name": "Bearing Widows",
+      "notes": "",
+      "refs": [],
+      "x": 96,
+      "y": 120,
+      "parent": "first-bearing",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-lb-carrier",
+      "type": "enemy",
+      "name": "Last Bearing Carrier",
+      "notes": "",
+      "refs": [],
+      "x": -38,
+      "y": 102,
+      "parent": "last-bearing",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-lb-crabs",
+      "type": "enemy",
+      "name": "Last Bearing Crabs",
+      "notes": "",
+      "refs": [],
+      "x": -50,
+      "y": 114,
+      "parent": "last-bearing",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-signs-wardens",
+      "type": "trigger",
+      "name": "Compass Rose Wardens",
+      "notes": "Clear the 6 canon wardens before walking the three compass signs in order 2, 1, 3.",
+      "refs": [],
+      "x": -92,
+      "y": -32,
+      "angle": 0,
+      "w": 42,
+      "h": 42,
+      "parent": "sighting-table"
+    },
+    {
+      "id": "e-sw-knights",
+      "type": "enemy",
+      "name": "Warden Knights",
+      "notes": "Compass rose duellists.",
+      "refs": [],
+      "x": -104,
+      "y": -36,
+      "parent": "sighting-table",
+      "enemy": "drownedknight",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-signs-wardens",
+      "wave": 1
+    },
+    {
+      "id": "e-sw-carriers",
+      "type": "enemy",
+      "name": "Warden Carriers",
+      "notes": "Anchor pullers.",
+      "refs": [],
+      "x": -80,
+      "y": -36,
+      "parent": "sighting-table",
+      "enemy": "anchorcarrier",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-signs-wardens",
+      "wave": 1
+    },
+    {
+      "id": "e-sw-widows",
+      "type": "enemy",
+      "name": "Warden Widows",
+      "notes": "Completes the 6 canon wardens.",
+      "refs": [],
+      "x": -92,
+      "y": -18,
+      "parent": "sighting-table",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-signs-wardens",
+      "wave": 1
+    },
+    {
+      "id": "z-lamp-fluke",
+      "type": "zone",
+      "name": "Sighting lamp 1 (Fluke)",
+      "notes": "1.6 x 3.2 x 1.6 m brass sighting lamp with anchor-fluke shutter at far north rim (order: second!).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_sighting_lamp.png"
+        }
+      ],
+      "x": -92,
+      "y": -56,
+      "angle": 0,
+      "w": 2.4,
+      "h": 2.4,
+      "parent": "sighting-table",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 3.2
+    },
+    {
+      "id": "z-lamp-shell",
+      "type": "zone",
+      "name": "Sighting lamp 2 (Shell)",
+      "notes": "Second brass sighting lamp with shell-lip shutter at SE rim (order: FIRST — 2, 1, 3 clockwise!).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_sighting_lamp.png"
+        }
+      ],
+      "x": -71,
+      "y": -20,
+      "angle": 0,
+      "w": 2.4,
+      "h": 2.4,
+      "parent": "sighting-table",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 3.2
+    },
+    {
+      "id": "z-lamp-ray",
+      "type": "zone",
+      "name": "Sighting lamp 3 (Ray)",
+      "notes": "Third brass sighting lamp with broken-ray shutter at SW rim (order: third!).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_sighting_lamp.png"
+        }
+      ],
+      "x": -113,
+      "y": -20,
+      "angle": 0,
+      "w": 2.4,
+      "h": 2.4,
+      "parent": "sighting-table",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 3.2
+    }
+  ]
+}

@@ -4,7 +4,20 @@ import { endpoints, foeTypes, isFoe, isLine, maxWaves, pathKinds, reference, rol
 import { icon } from './icons.js';
 import { btn, colourOf, esc } from './shell.js';
 
-export const imageOf = r => (r.builtin ? reference[r.builtin] : r);
+const fileLabel = f => f.replace(/\.(png|jpe?g|webp|gif)$/i, '').replace(/[_-]+/g, ' ').trim();
+const folderSrc = (file, name) => {
+  const path = file?.name;
+  if (!path || !path.includes('/')) return '';
+  return `/plans/${path.slice(0, path.lastIndexOf('/'))}/${encodeURIComponent(name)}`;
+};
+export const imageOf = (r, file) => {
+  if (r.builtin) return reference[r.builtin];
+  if (r.file) {
+    const hit = file?.art?.find(a => a.file === r.file);
+    return { file: r.file, name: r.name || hit?.name || fileLabel(r.file), src: hit?.src || folderSrc(file, r.file) };
+  }
+  return r;
+};
 const field = (key, label, value, unit = 'm', min = -10000, max = 10000, step = 'any') =>
   `<label class="field"><span>${label}</span>${unit ? '<i>' + unit + '</i>' : ''}<input aria-label="${label}" data-prop="${key}" type="number" inputmode="decimal" step="${step}" min="${min}" max="${max}" value="${round(value)}"></label>`;
 const choice = (key, label, value, options, wide = false) =>
@@ -34,12 +47,13 @@ const title = (
 ) => `<section class="head"><div class="item-kind" style="color:${p.type === 'room' ? 'var(--gold)' : colourOf(p) || 'var(--gold)'}">${icon(p.type || 'layers', 15)} ${kind}</div>
   <label class="item-title"><input aria-label="Name" data-prop="name" type="text" maxlength="80" value="${esc(p.name)}" title="Click to rename">${icon('pen', 14)}</label></section>`;
 
-function art(p) {
+function art(p, app) {
+  const galleryTitle = app.file?.art?.length ? 'Level & built-in art' : 'Waxworks art';
   return `<section data-drop>
-    <h3 class="refs-title">Reference art <span>${btn('gallery', 'image', '', 'Waxworks art', 'btn-sub')}${btn('art', 'plus', 'Add', 'Attach image', 'btn-sub')}</span></h3>
+    <h3 class="refs-title">Reference art <span>${btn('gallery', 'image', '', galleryTitle, 'btn-sub')}${btn('art', 'plus', 'Add', 'Attach image', 'btn-sub')}</span></h3>
     <div class="artwork">${p.refs
       .map((q, i) => {
-        const image = imageOf(q);
+        const image = imageOf(q, app.file);
         return `<div class="reference">
         <button type="button" data-view="${i}" aria-label="View ${esc(image.name)}"><img alt="${esc(image.name)}" src="${image.src}" draggable="false"></button>
         <button type="button" title="Detach image" aria-label="Detach image" data-remove="${i}">${icon('x', 15)}</button>
@@ -47,6 +61,21 @@ function art(p) {
       })
       .join('')}</div>
     ${p.refs.length ? '' : `<label for="art" class="file-button">${icon('image', 16)} Drop or choose images</label>`}
+  </section>`;
+}
+function folderArt(app) {
+  const list = app.file?.art;
+  if (!list?.length) return '';
+  return `<section>
+    <h3 class="refs-title">Concept art <span>${list.length}</span></h3>
+    <div class="artwork">${list
+      .map(
+        (image, i) => `<div class="reference">
+        <button type="button" data-folder-art="${i}" title="${esc(image.file)}" aria-label="View ${esc(image.name)}"><img alt="${esc(image.name)}" src="${image.src}" draggable="false"></button>
+      </div>`,
+      )
+      .join('')}</div>
+    <p class="caption">From this level’s folder. Click to inspect, or select a room to link one without copying image data into the plan.</p>
   </section>`;
 }
 
@@ -192,7 +221,7 @@ function objectFields(app, p) {
   return (
     (info || geometry ? group('', info + geometry) : '') +
     warning +
-    (p.type === 'room' || p.refs.length ? art(p) + notes : notes + art(p)) +
+    (p.type === 'room' || p.refs.length ? art(p, app) + notes : notes + art(p, app)) +
     extra
   );
 }
@@ -319,7 +348,9 @@ export function inspector(app, keep = false) {
             'outlined wide all',
           ),
       ) +
-      `<section>${note(doc)}</section><section><p>Select a room to edit its dimensions, add notes or attach reference art.</p></section>`;
+      `<section>${note(doc)}</section>` +
+      folderArt(app) +
+      `<section><p>Select a room to edit its dimensions, add notes or attach reference art.</p></section>`;
     buttons(btn('export', 'export', 'Export plan', 'Export a portable copy', 'outlined'));
   }
   panel.scrollTop = scroll;

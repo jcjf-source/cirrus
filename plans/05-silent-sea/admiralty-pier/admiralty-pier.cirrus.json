@@ -1,0 +1,748 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "admiralty-pier",
+  "site": "sea.gate",
+  "name": "Admiralty Pier",
+  "notes": "Realm: The Silent Sea, level 8, Honour guard (sea.gate). No boss. Twist: Short of Breath. Designed by: Antigravity.\nMaritime geometry: South-to-north symmetrical twin-shore convergence where west (chain) and east (wrecks) meet on Twin landings (0 m), flank through Magazine pier and Prize pier (hiding Powder hulk), reunite across Muster bridge (0 m), climb onto Muster yard (+4 m) before the 22 x 14 x 8 m Crossed-Cannon Stern Gate, and pinch through Last gangway (+4 m) toward the flagship (5 bridges, 2 corridors, 3 stairs).\nJob: Defeat both Honour Guard champions (Champion Drowned Knight & Champion Anchor Carrier) on Muster yard before squeezing through the crossed cannon gate.",
+  "items": [
+    {
+      "id": "twin-landings",
+      "type": "room",
+      "name": "Twin landings",
+      "notes": "Broad southern tidal apron where the west chain shore and east wreck shore empty together onto the same naval approach.",
+      "refs": [
+        {
+          "file": "02_admiralty_pier_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 196,
+      "angle": 0,
+      "w": 86,
+      "h": 38,
+      "shape": "polygon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4419,
+          "y": -0.5
+        },
+        {
+          "x": 0.4419,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.1053
+        },
+        {
+          "x": 0.3488,
+          "y": 0.5
+        },
+        {
+          "x": -0.3488,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.1053
+        }
+      ]
+    },
+    {
+      "id": "magazine-pier",
+      "type": "room",
+      "name": "Magazine pier",
+      "notes": "Western tarred-oak naval jetty stacked with salt-spoiled powder barrels and shot pyramids. Guarded by 1 Anchor Carrier and 2 Pearl Widows.",
+      "refs": [
+        {
+          "file": "03_admiralty_pier_arena.jpg"
+        }
+      ],
+      "x": -98,
+      "y": 96,
+      "angle": 0,
+      "w": 56,
+      "h": 58,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1034
+        },
+        {
+          "x": 0.5,
+          "y": 0.2759
+        },
+        {
+          "x": 0.2143,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4138
+        },
+        {
+          "x": -0.5,
+          "y": -0.1724
+        }
+      ]
+    },
+    {
+      "id": "prize-pier",
+      "type": "room",
+      "name": "Prize pier",
+      "notes": "Mirror eastern naval pier displaying captured brass ship bells and splintered mast spars. Guarded by 1 Drowned Knight and 2 Keel Crabs; hides Powder hulk east.",
+      "refs": [
+        {
+          "file": "03_admiralty_pier_arena.jpg"
+        }
+      ],
+      "x": 98,
+      "y": 96,
+      "angle": 0,
+      "w": 56,
+      "h": 58,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1724
+        },
+        {
+          "x": 0.5,
+          "y": 0.4138
+        },
+        {
+          "x": -0.2143,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2759
+        },
+        {
+          "x": -0.5,
+          "y": -0.1034
+        }
+      ]
+    },
+    {
+      "id": "powder-hulk",
+      "type": "room",
+      "name": "Powder hulk",
+      "notes": "Secret. Flooded-bilge powder magazine inside a stripped warship hull tucked off the east rim of Prize pier.",
+      "refs": [
+        {
+          "file": "04_admiralty_pier_gun_gate.png"
+        }
+      ],
+      "x": 164,
+      "y": 96,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "muster-bridge",
+      "type": "room",
+      "name": "Muster bridge",
+      "notes": "Broad central timber-and-salt staging bridge where both piers reunite in sight of the two severed warship sterns and their crossed giant cannons ahead. Guarded by 1 Drowned Knight, 1 Anchor Carrier, 1 Pearl Widow and 1 Keel Crab.",
+      "refs": [
+        {
+          "file": "02_admiralty_pier_mood.jpg"
+        },
+        {
+          "file": "04_admiralty_pier_gun_gate.png"
+        }
+      ],
+      "x": 0,
+      "y": 14,
+      "angle": 0,
+      "w": 92,
+      "h": 48,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 30,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4348,
+          "y": -0.5
+        },
+        {
+          "x": 0.4348,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.125
+        },
+        {
+          "x": 0.5,
+          "y": 0.25
+        },
+        {
+          "x": 0.3696,
+          "y": 0.5
+        },
+        {
+          "x": -0.3696,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.25
+        },
+        {
+          "x": -0.5,
+          "y": -0.125
+        }
+      ]
+    },
+    {
+      "id": "gunners-spur",
+      "type": "room",
+      "name": "Gunner’s spur",
+      "notes": "Low timber flank pontoon projecting north-west below the port cannon stern, giving a second climbing approach onto Muster yard.",
+      "refs": [
+        {
+          "file": "02_admiralty_pier_mood.jpg"
+        }
+      ],
+      "x": -94,
+      "y": -42,
+      "angle": 0,
+      "w": 46,
+      "h": 36,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "muster-yard",
+      "type": "room",
+      "name": "Muster yard",
+      "notes": "Climax honour-guard court from 08_admiralty_pier.jpg: wide raised +4 m timber-and-stone drill yard directly before the 22 x 14 x 8 m Crossed-Cannon Stern Gate (10 m central opening framing the Admiral’s wheel on the flagship beyond!). Honour Guard Wave Trigger wakes both champions (±4 m left/right of centre).",
+      "refs": [
+        {
+          "file": "01_admiralty_pier.jpg"
+        },
+        {
+          "file": "04_admiralty_pier_gun_gate.png"
+        }
+      ],
+      "x": 0,
+      "y": -104,
+      "angle": 0,
+      "w": 68,
+      "h": 60,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 38,
+      "level": 4
+    },
+    {
+      "id": "last-gangway",
+      "type": "room",
+      "name": "Last gangway",
+      "notes": "First truly narrow place in The Silent Sea: a 28 m tight oak gangway squeezing north beneath the crossed cannon barrels to an open helm-wheel socket staring straight at the flagship.",
+      "refs": [
+        {
+          "file": "01_admiralty_pier.jpg"
+        },
+        {
+          "file": "04_admiralty_pier_gun_gate.png"
+        }
+      ],
+      "x": 0,
+      "y": -198,
+      "angle": 0,
+      "w": 28,
+      "h": 44,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-twin-mag",
+      "type": "bridge",
+      "name": "Port pier boardwalk",
+      "notes": "Heavy naval boardwalk heading NW onto Magazine pier.",
+      "refs": [],
+      "a": {
+        "room": "twin-landings",
+        "x": -0.4,
+        "y": -0.42
+      },
+      "b": {
+        "room": "magazine-pier",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-twin-prize",
+      "type": "bridge",
+      "name": "Starboard pier boardwalk",
+      "notes": "Mirror boardwalk heading NE onto Prize pier.",
+      "refs": [],
+      "a": {
+        "room": "twin-landings",
+        "x": 0.4,
+        "y": -0.42
+      },
+      "b": {
+        "room": "prize-pier",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-mag-prize",
+      "type": "bridge",
+      "name": "Cross-channel pontoon",
+      "notes": "Long timber float linking Magazine pier and Prize pier across cold green brine.",
+      "refs": [],
+      "a": {
+        "room": "magazine-pier",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "prize-pier",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-prize-powder",
+      "type": "corridor",
+      "name": "Powder-port hatch",
+      "notes": "Concealed gunport hatch opening into the stripped powder hulk.",
+      "refs": [],
+      "a": {
+        "room": "prize-pier",
+        "x": 0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "powder-hulk",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-mag-muster",
+      "type": "bridge",
+      "name": "Port muster walk",
+      "notes": "Broad plank bridge converging onto Muster bridge.",
+      "refs": [],
+      "a": {
+        "room": "magazine-pier",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "muster-bridge",
+        "x": -0.42,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-prize-muster",
+      "type": "bridge",
+      "name": "Starboard muster walk",
+      "notes": "Mirror eastern plank walk converging onto Muster bridge.",
+      "refs": [],
+      "a": {
+        "room": "prize-pier",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "muster-bridge",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-mag-spur",
+      "type": "corridor",
+      "name": "Low salt spit",
+      "notes": "Exposed narrow salt-pan spit running north to Gunner’s spur.",
+      "refs": [],
+      "a": {
+        "room": "magazine-pier",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "gunners-spur",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-muster-yard",
+      "type": "stairs",
+      "name": "Admiralty muster steps",
+      "notes": "Broad timber-and-stone steps ascending onto the +4 m drill yard.",
+      "refs": [],
+      "a": {
+        "room": "muster-bridge",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "muster-yard",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 14,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-spur-yard",
+      "type": "stairs",
+      "name": "Port gun-stern stairs",
+      "notes": "Flanking naval companionway climbing onto the west edge of Muster yard.",
+      "refs": [],
+      "a": {
+        "room": "gunners-spur",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "muster-yard",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-yard-gangway",
+      "type": "corridor",
+      "name": "Crossed-cannon pinch",
+      "notes": "The 10 m narrow opening directly under the crossed giant cannon barrels.",
+      "refs": [],
+      "a": {
+        "room": "muster-yard",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "last-gangway",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "st-s8",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Where both west and east Silent Sea routes meet before Admiralty Pier.",
+      "refs": [],
+      "x": 0,
+      "y": 204,
+      "parent": "twin-landings"
+    },
+    {
+      "id": "ex-s8",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Open helm-wheel socket looking through missing planks straight onto Admiral Vesper’s flagship.",
+      "refs": [],
+      "x": 0,
+      "y": -212,
+      "parent": "last-gangway"
+    },
+    {
+      "id": "d-powder-hulk",
+      "type": "door",
+      "name": "Bolted gunport",
+      "notes": "Concealed tarred gunport shutter leading to Powder hulk.",
+      "refs": [],
+      "x": 125.5,
+      "y": 96,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "prize-pier",
+      "hidden": true
+    },
+    {
+      "id": "tr-powder-hulk",
+      "type": "treasure",
+      "name": "Admiralty prize chest",
+      "notes": "Gilded naval astrolabe and brass cache.",
+      "refs": [],
+      "x": 168,
+      "y": 96,
+      "parent": "powder-hulk"
+    },
+    {
+      "id": "e-mp-carrier",
+      "type": "enemy",
+      "name": "Magazine Carrier",
+      "notes": "",
+      "refs": [],
+      "x": -94,
+      "y": 88,
+      "parent": "magazine-pier",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-mp-widows",
+      "type": "enemy",
+      "name": "Magazine Widows",
+      "notes": "",
+      "refs": [],
+      "x": -104,
+      "y": 102,
+      "parent": "magazine-pier",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-pp-knight",
+      "type": "enemy",
+      "name": "Prize Knight",
+      "notes": "",
+      "refs": [],
+      "x": 94,
+      "y": 88,
+      "parent": "prize-pier",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-pp-crabs",
+      "type": "enemy",
+      "name": "Prize Crabs",
+      "notes": "",
+      "refs": [],
+      "x": 104,
+      "y": 104,
+      "parent": "prize-pier",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-mb-knight",
+      "type": "enemy",
+      "name": "Muster Knight",
+      "notes": "",
+      "refs": [],
+      "x": -12,
+      "y": 8,
+      "parent": "muster-bridge",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-mb-carrier",
+      "type": "enemy",
+      "name": "Muster Carrier",
+      "notes": "",
+      "refs": [],
+      "x": 12,
+      "y": 8,
+      "parent": "muster-bridge",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-mb-widow",
+      "type": "enemy",
+      "name": "Muster Widow",
+      "notes": "",
+      "refs": [],
+      "x": -10,
+      "y": 20,
+      "parent": "muster-bridge",
+      "enemy": "pearlwidow",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-mb-crab",
+      "type": "enemy",
+      "name": "Muster Crab",
+      "notes": "",
+      "refs": [],
+      "x": 10,
+      "y": 20,
+      "parent": "muster-bridge",
+      "enemy": "keelcrab",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-admiralty",
+      "type": "trigger",
+      "name": "Admiralty Honour Guard",
+      "notes": "Wakes the two naval Honour Guard champions (±4 m left/right of middle) guarding the Crossed-Cannon Gate.",
+      "refs": [],
+      "x": 0,
+      "y": -104,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "parent": "muster-yard"
+    },
+    {
+      "id": "e-adm-champ-1",
+      "type": "enemy",
+      "name": "Champion Drowned Knight",
+      "notes": "Honour Guard duellist starting 4 m west of middle.",
+      "refs": [],
+      "x": -4,
+      "y": -104,
+      "parent": "muster-yard",
+      "enemy": "drownedknight",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-admiralty",
+      "wave": 1
+    },
+    {
+      "id": "e-adm-champ-2",
+      "type": "enemy",
+      "name": "Champion Anchor Carrier",
+      "notes": "Honour Guard puller starting 4 m east of middle.",
+      "refs": [],
+      "x": 4,
+      "y": -104,
+      "parent": "muster-yard",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-admiralty",
+      "wave": 1
+    },
+    {
+      "id": "z-gun-gate-w",
+      "type": "zone",
+      "name": "Port cannon stern",
+      "notes": "Port gilded warship stern tower of the 22 x 14 x 8 m Crossed-Cannon Gate from 04_admiralty_pier_gun_gate.png (10 m clear opening between towers).",
+      "refs": [
+        {
+          "file": "01_admiralty_pier.jpg"
+        },
+        {
+          "file": "04_admiralty_pier_gun_gate.png"
+        }
+      ],
+      "x": -14,
+      "y": -130,
+      "angle": 0,
+      "w": 6,
+      "h": 8,
+      "parent": "muster-yard",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 14
+    },
+    {
+      "id": "z-gun-gate-e",
+      "type": "zone",
+      "name": "Starboard cannon stern",
+      "notes": "Mirror starboard severed stern tower carrying the crossing overhead gun barrel.",
+      "refs": [
+        {
+          "file": "01_admiralty_pier.jpg"
+        },
+        {
+          "file": "04_admiralty_pier_gun_gate.png"
+        }
+      ],
+      "x": 14,
+      "y": -130,
+      "angle": 0,
+      "w": 6,
+      "h": 8,
+      "parent": "muster-yard",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 14
+    }
+  ]
+}

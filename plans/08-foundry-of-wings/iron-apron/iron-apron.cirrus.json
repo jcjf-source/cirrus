@@ -1,0 +1,704 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "iron-apron",
+  "site": "foundry.arrival",
+  "name": "Iron Apron",
+  "notes": "Realm: The Foundry of Wings, level 1, Landing (foundry.arrival). No boss. Twist: Falling Candles. Designed by: Antigravity.\nIndustrial Gothic forge: Sideways west-to-east iron receiving line with flush rails running past the empty notched wing mould, a floor grating revealing the scrap return conveyor below, and splitting into the raised Dry Line (north/west) and lower Wet Line (south/east) (4 bridges, 3 corridors, 3 stairs).\nJob: Clear the landing party beneath the 22 x 16 x 8 m Weighing Beam holding bent reclaimed feathers.",
+  "items": [
+    {
+      "id": "queue-gate",
+      "type": "room",
+      "name": "Reclamation gate",
+      "notes": "Stormy iron yard entrance where flush tram-rails carry an empty notched wing mould alongside the way in.",
+      "refs": [
+        {
+          "file": "02_iron_apron_mood.jpg"
+        }
+      ],
+      "x": -196,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "mould-bay",
+      "type": "room",
+      "name": "Notched-mould apron",
+      "notes": "Black-iron and pale Gothic stone yard lit orange from below by pouring channels; a wide floor grating reveals the scrap return line beneath. Holds the signature Hot Metal pack: 1 Molten Seraph, 1 Furnace Golem, 1 Rivet Saint, 1 Wingless Smith.",
+      "refs": [
+        {
+          "file": "03_iron_apron_arena.jpg"
+        }
+      ],
+      "x": -104,
+      "y": 0,
+      "angle": 0,
+      "w": 68,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "dry-line-deck",
+      "type": "room",
+      "name": "Upper dry-line deck",
+      "notes": "Raised +4 m iron gantry looking down onto the pouring ladles of the lower wet line. Guarded by 2 Wingless Smiths and 1 Rivet Saint.",
+      "refs": [
+        {
+          "file": "02_iron_apron_mood.jpg"
+        }
+      ],
+      "x": -14,
+      "y": -92,
+      "angle": 0,
+      "w": 58,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4483,
+          "y": -0.5
+        },
+        {
+          "x": 0.4483,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3103,
+          "y": 0.5
+        },
+        {
+          "x": -0.4483,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.0909
+        }
+      ]
+    },
+    {
+      "id": "wet-line-trough",
+      "type": "room",
+      "name": "Lower pour-trough",
+      "notes": "Molten-lit casting trough beside tipping bronze ladles. Guarded by 1 Furnace Golem and 2 Molten Seraphs; hides Scrap-chute vault south.",
+      "refs": [
+        {
+          "file": "03_iron_apron_arena.jpg"
+        }
+      ],
+      "x": -14,
+      "y": 92,
+      "angle": 0,
+      "w": 58,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4483,
+          "y": -0.5
+        },
+        {
+          "x": 0.4483,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0909
+        },
+        {
+          "x": 0.3103,
+          "y": 0.5
+        },
+        {
+          "x": -0.4483,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "scrap-chute-vault",
+      "type": "room",
+      "name": "Scrap-chute vault",
+      "notes": "Secret. Soot-blackened salvage cage tucked behind a bent-feather scrap bin south of Lower pour-trough.",
+      "refs": [
+        {
+          "file": "04_iron_apron_props_turnaround.jpg"
+        }
+      ],
+      "x": -14,
+      "y": 158,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "crane-span-hub",
+      "type": "room",
+      "name": "Crane-gantry deck",
+      "notes": "Elevated iron grating directly beneath the overhead travelling crane carrying the notched wing eastward.",
+      "refs": [
+        {
+          "file": "02_iron_apron_mood.jpg"
+        },
+        {
+          "file": "04_iron_apron_props_turnaround.jpg"
+        }
+      ],
+      "x": 64,
+      "y": 0,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "weighing-apron",
+      "type": "room",
+      "name": "Weighing apron",
+      "notes": "Climax landing yard from 01_iron_apron.jpg: iron yard crossed by flush rails with molten metal pouring down the left and the 22 x 16 x 8 m Weighing Beam (one pan heaped with bent reclaimed feathers) framing the north rim. Wave Trigger wakes the 7-foe landing party.",
+      "refs": [
+        {
+          "file": "01_iron_apron.jpg"
+        },
+        {
+          "file": "04_iron_apron_props_turnaround.jpg"
+        }
+      ],
+      "x": 158,
+      "y": 0,
+      "angle": 0,
+      "w": 68,
+      "h": 64,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 36,
+      "level": 0
+    },
+    {
+      "id": "line-split-exit",
+      "type": "room",
+      "name": "Casting-line split",
+      "notes": "Wide iron rail switch splitting up to The Hammer (dry line) and along to Hot Metal (wet line).",
+      "refs": [
+        {
+          "file": "01_iron_apron.jpg"
+        }
+      ],
+      "x": 248,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-qg-mb",
+      "type": "corridor",
+      "name": "Flush rail entry",
+      "notes": "Iron-plated floor with flush wing-cart rails running east.",
+      "refs": [],
+      "a": {
+        "room": "queue-gate",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "mould-bay",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-mb-dry",
+      "type": "stairs",
+      "name": "Dry-line gantry stair",
+      "notes": "Clanking iron-tread stairs climbing onto the raised dry line.",
+      "refs": [],
+      "a": {
+        "room": "mould-bay",
+        "x": 0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "dry-line-deck",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-mb-wet",
+      "type": "corridor",
+      "name": "Pour-channel lane",
+      "notes": "Slag-lit stone aisle running beside molten runnels.",
+      "refs": [],
+      "a": {
+        "room": "mould-bay",
+        "x": 0.3,
+        "y": 0.45
+      },
+      "b": {
+        "room": "wet-line-trough",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-wet-scrap",
+      "type": "corridor",
+      "name": "Scrap-bin slot",
+      "notes": "Hidden riveted bulkhead behind bent iron feathers.",
+      "refs": [],
+      "a": {
+        "room": "wet-line-trough",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "scrap-chute-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-dry-crane",
+      "type": "bridge",
+      "name": "Overhead crane catwalk",
+      "notes": "Open iron catwalk high above the pouring floor.",
+      "refs": [],
+      "a": {
+        "room": "dry-line-deck",
+        "x": 0.4,
+        "y": 0.38
+      },
+      "b": {
+        "room": "crane-span-hub",
+        "x": -0.38,
+        "y": -0.4
+      },
+      "width": 10,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-wet-crane",
+      "type": "stairs",
+      "name": "Crucible ladder stair",
+      "notes": "Steep bolted iron stairs rising from the wet line to Crane-gantry deck.",
+      "refs": [],
+      "a": {
+        "room": "wet-line-trough",
+        "x": 0.4,
+        "y": -0.38
+      },
+      "b": {
+        "room": "crane-span-hub",
+        "x": -0.38,
+        "y": 0.4
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-dry-apron",
+      "type": "stairs",
+      "name": "North scale steps",
+      "notes": "Iron-and-stone steps descending onto the northern rail of Weighing apron.",
+      "refs": [],
+      "a": {
+        "room": "dry-line-deck",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "weighing-apron",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-wet-apron",
+      "type": "bridge",
+      "name": "Molten-runnel bridge",
+      "notes": "Heat-shimmering iron bridge spanning glowing pouring trenches.",
+      "refs": [],
+      "a": {
+        "room": "wet-line-trough",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "weighing-apron",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-crane-apron",
+      "type": "stairs",
+      "name": "Weigh-yard descent",
+      "notes": "Wide bolted steps dropping straight onto Weighing apron.",
+      "refs": [],
+      "a": {
+        "room": "crane-span-hub",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "weighing-apron",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-apron-split",
+      "type": "bridge",
+      "name": "Rail switch bridge",
+      "notes": "Flush-railed iron bridge crossing a steaming cloud gap to Casting-line split.",
+      "refs": [],
+      "a": {
+        "room": "weighing-apron",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "line-split-exit",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-f1",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the casting factory beside the empty notched wing mould.",
+      "refs": [],
+      "x": -204,
+      "y": 0,
+      "parent": "queue-gate"
+    },
+    {
+      "id": "ex-f1",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Splits to The Hammer (dry line) and Hot Metal (wet line).",
+      "refs": [],
+      "x": 256,
+      "y": 0,
+      "parent": "line-split-exit"
+    },
+    {
+      "id": "d-scrap-chute",
+      "type": "door",
+      "name": "Riveted scrap bulkhead",
+      "notes": "Concealed iron plate behind reclaimed feathers.",
+      "refs": [],
+      "x": -14,
+      "y": 113.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "wet-line-trough",
+      "hidden": true
+    },
+    {
+      "id": "tr-scrap-chute",
+      "type": "treasure",
+      "name": "Reclaimed feather coffer",
+      "notes": "Copper staples and gilded foundry ingots.",
+      "refs": [],
+      "x": -14,
+      "y": 162,
+      "parent": "scrap-chute-vault"
+    },
+    {
+      "id": "e-mb-ser",
+      "type": "enemy",
+      "name": "Apron Molten Seraph",
+      "notes": "Dives leaving a pool of liquid metal.",
+      "refs": [],
+      "x": -108,
+      "y": -10,
+      "parent": "mould-bay",
+      "enemy": "moltenseraph",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-mb-gol",
+      "type": "enemy",
+      "name": "Apron Furnace Golem",
+      "notes": "Draws in scrap then fires a cone.",
+      "refs": [],
+      "x": -96,
+      "y": 4,
+      "parent": "mould-bay",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-mb-riv",
+      "type": "enemy",
+      "name": "Apron Rivet Saint",
+      "notes": "Nails glowing bolts with hot wire.",
+      "refs": [],
+      "x": -112,
+      "y": 10,
+      "parent": "mould-bay",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-mb-smi",
+      "type": "enemy",
+      "name": "Apron Wingless Smith",
+      "notes": "Heats blanks on an anvil.",
+      "refs": [],
+      "x": -92,
+      "y": -8,
+      "parent": "mould-bay",
+      "enemy": "winglesssmith",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-dl-smi",
+      "type": "enemy",
+      "name": "Dry-Line Smiths",
+      "notes": "",
+      "refs": [],
+      "x": -20,
+      "y": -98,
+      "parent": "dry-line-deck",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-dl-riv",
+      "type": "enemy",
+      "name": "Dry-Line Rivet Saint",
+      "notes": "",
+      "refs": [],
+      "x": -6,
+      "y": -86,
+      "parent": "dry-line-deck",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wl-gol",
+      "type": "enemy",
+      "name": "Wet-Line Golem",
+      "notes": "",
+      "refs": [],
+      "x": -20,
+      "y": 86,
+      "parent": "wet-line-trough",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-wl-ser",
+      "type": "enemy",
+      "name": "Wet-Line Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": -6,
+      "y": 98,
+      "parent": "wet-line-trough",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-f1-land",
+      "type": "trigger",
+      "name": "Iron Apron Landing Party",
+      "notes": "Clear the 7-foe foundry guard beneath the giant weighing beam.",
+      "refs": [],
+      "x": 158,
+      "y": 0,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "parent": "weighing-apron"
+    },
+    {
+      "id": "e-wa-smi",
+      "type": "enemy",
+      "name": "Apron Smiths",
+      "notes": "Blazing forge smiths.",
+      "refs": [],
+      "x": 144,
+      "y": -8,
+      "parent": "weighing-apron",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f1-land",
+      "wave": 1
+    },
+    {
+      "id": "e-wa-gol",
+      "type": "enemy",
+      "name": "Apron Golem",
+      "notes": "Siege brute.",
+      "refs": [],
+      "x": 168,
+      "y": -8,
+      "parent": "weighing-apron",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-f1-land",
+      "wave": 1
+    },
+    {
+      "id": "e-wa-ser",
+      "type": "enemy",
+      "name": "Apron Seraphs",
+      "notes": "Diving flankers.",
+      "refs": [],
+      "x": 148,
+      "y": 12,
+      "parent": "weighing-apron",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f1-land",
+      "wave": 1
+    },
+    {
+      "id": "e-wa-riv",
+      "type": "enemy",
+      "name": "Apron Rivet Saints",
+      "notes": "Wire pinners.",
+      "refs": [],
+      "x": 170,
+      "y": 12,
+      "parent": "weighing-apron",
+      "enemy": "rivetsaint",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-f1-land",
+      "wave": 1
+    },
+    {
+      "id": "z-weigh-beam",
+      "type": "zone",
+      "name": "Weighing beam & bent feathers",
+      "notes": "22 x 16 x 8 m stone-framed weighing beam with one pan heaped with bent feathers.",
+      "refs": [
+        {
+          "file": "01_iron_apron.jpg"
+        },
+        {
+          "file": "04_iron_apron_props_turnaround.jpg"
+        }
+      ],
+      "x": 158,
+      "y": -28,
+      "angle": 90,
+      "w": 8,
+      "h": 22,
+      "parent": "weighing-apron",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 16
+    },
+    {
+      "id": "z-scrap-grate",
+      "type": "zone",
+      "name": "Scrap-return floor grating",
+      "notes": "Flush iron grating showing the dark scrap conveyor far below.",
+      "refs": [
+        {
+          "file": "04_iron_apron_props_turnaround.jpg"
+        }
+      ],
+      "x": -104,
+      "y": 0,
+      "angle": 0,
+      "w": 14,
+      "h": 6,
+      "parent": "mould-bay",
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    }
+  ]
+}

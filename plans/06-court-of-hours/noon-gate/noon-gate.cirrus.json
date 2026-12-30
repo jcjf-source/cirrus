@@ -1,0 +1,651 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "noon-gate",
+  "site": "hours.gate",
+  "name": "Noon Gate",
+  "notes": "Realm: The Court of Hours, level 8, Honour guard (hours.gate). No boss. Twist: Tailwind. Designed by: Antigravity.\nHorological architecture: Twin western and eastern hour-roads converging up marble stairs onto the sunlit fire-bowl dial before the 30 x 21 x 8 m Noon Gate (two towers with a 16 m gap and a clean wedge of blue sky where noon was torn out!) (3 bridges, 2 corridors, 5 stairs).\nJob: Defeat the two Honour Guard champions on the wide court before the threshold.",
+  "items": [
+    {
+      "id": "eleventh-landing",
+      "type": "room",
+      "name": "Eleven-and-one terrace",
+      "notes": "Wide southern convergence plaza where the 9 o’clock west road and 3 o’clock east road reunite facing Noon Gate far north.",
+      "refs": [
+        {
+          "file": "02_noon_gate_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 198,
+      "angle": 0,
+      "w": 76,
+      "h": 38,
+      "shape": "polygon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4474,
+          "y": -0.5
+        },
+        {
+          "x": 0.4474,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.1053
+        },
+        {
+          "x": 0.3421,
+          "y": 0.5
+        },
+        {
+          "x": -0.3421,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.1053
+        }
+      ]
+    },
+    {
+      "id": "west-chime-court",
+      "type": "room",
+      "name": "Eleven o’clock court",
+      "notes": "Western sunlit marble tier lined with brass brazier bowls. Guarded by 1 Time Leech, 2 Second Hands and 1 Clockwork Confessor.",
+      "refs": [
+        {
+          "file": "03_noon_gate_arena.jpg"
+        }
+      ],
+      "x": -102,
+      "y": 102,
+      "angle": 0,
+      "w": 58,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "east-chime-court",
+      "type": "room",
+      "name": "One o’clock court",
+      "notes": "Mirror eastern marble tier housing a tall stopped clock with noon torn out. Guarded by 2 Hourglass Wraiths and 2 Second Hands; hides Missing-stone vault east.",
+      "refs": [
+        {
+          "file": "03_noon_gate_arena.jpg"
+        }
+      ],
+      "x": 102,
+      "y": 102,
+      "angle": 0,
+      "w": 58,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "missing-stone-vault",
+      "type": "room",
+      "name": "Missing-stone vault",
+      "notes": "Secret. Recessed marble vault holding the torn-out twelfth keystone behind the east tower base.",
+      "refs": [
+        {
+          "file": "04_noon_gate_noon_gate.png"
+        }
+      ],
+      "x": 168,
+      "y": 102,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "sun-stair-landing",
+      "type": "room",
+      "name": "Solar apron",
+      "notes": "Broad elevated marble staging terrace directly below the sweeping stairs to Noon Gate, with fire bowls blazing along the balustrade. Guarded by 2 Second Hands, 1 Time Leech and 1 Clockwork Confessor.",
+      "refs": [
+        {
+          "file": "02_noon_gate_mood.jpg"
+        },
+        {
+          "file": "04_noon_gate_noon_gate.png"
+        }
+      ],
+      "x": 0,
+      "y": 16,
+      "angle": 0,
+      "w": 86,
+      "h": 44,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 30,
+      "level": 8
+    },
+    {
+      "id": "west-tower-ledge",
+      "type": "room",
+      "name": "West tower gallery",
+      "notes": "High open-sky flank balcony below the western 21 m clock tower.",
+      "refs": [
+        {
+          "file": "02_noon_gate_mood.jpg"
+        }
+      ],
+      "x": -92,
+      "y": -52,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "noon-forecourt",
+      "type": "room",
+      "name": "Noon Gate dial",
+      "notes": "Climax honour-guard court from 08_noon_gate.jpg: wide sunlit dial ringed with golden bowls of fire directly in front of the 30 x 21 x 8 m Noon Gate (two towering clock bastions with a 16 m gap and a clean wedge of blue sky where noon should be!). Honour Guard Wave Trigger wakes both champions (±4 m left/right of centre).",
+      "refs": [
+        {
+          "file": "01_noon_gate.jpg"
+        },
+        {
+          "file": "04_noon_gate_noon_gate.png"
+        }
+      ],
+      "x": 0,
+      "y": -108,
+      "angle": 0,
+      "w": 72,
+      "h": 66,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 38,
+      "level": 12
+    },
+    {
+      "id": "noon-threshold",
+      "type": "room",
+      "name": "Noon threshold",
+      "notes": "Sun-drenched threshold passing cleanly through the 16 m split-sun gap toward Meridian’s Citadel; looking back south, the Dawn Blade at 6 o’clock is a thin black line.",
+      "refs": [
+        {
+          "file": "01_noon_gate.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -206,
+      "angle": 0,
+      "w": 48,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "p-el-west",
+      "type": "stairs",
+      "name": "Eleven o’clock flight",
+      "notes": "Broad sunlit marble steps ascending NW.",
+      "refs": [],
+      "a": {
+        "room": "eleventh-landing",
+        "x": -0.4,
+        "y": -0.42
+      },
+      "b": {
+        "room": "west-chime-court",
+        "x": 0.3,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-el-east",
+      "type": "stairs",
+      "name": "One o’clock flight",
+      "notes": "Mirror marble steps ascending NE.",
+      "refs": [],
+      "a": {
+        "room": "eleventh-landing",
+        "x": 0.4,
+        "y": -0.42
+      },
+      "b": {
+        "room": "east-chime-court",
+        "x": -0.3,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-west-east",
+      "type": "bridge",
+      "name": "Chime-court span",
+      "notes": "Open sunlit bridge linking Eleven and One o’clock courts above cloud.",
+      "refs": [],
+      "a": {
+        "room": "west-chime-court",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "east-chime-court",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-east-vault",
+      "type": "corridor",
+      "name": "Keystone recess",
+      "notes": "Hidden doorway inside the torn-noon clock base.",
+      "refs": [],
+      "a": {
+        "room": "east-chime-court",
+        "x": 0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "missing-stone-vault",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-west-apron",
+      "type": "stairs",
+      "name": "West solar stairs",
+      "notes": "Wide marble climb converging onto Solar apron.",
+      "refs": [],
+      "a": {
+        "room": "west-chime-court",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "sun-stair-landing",
+        "x": -0.4,
+        "y": 0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-east-apron",
+      "type": "stairs",
+      "name": "East solar stairs",
+      "notes": "Mirror eastern climb onto Solar apron.",
+      "refs": [],
+      "a": {
+        "room": "east-chime-court",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "sun-stair-landing",
+        "x": 0.4,
+        "y": 0.38
+      },
+      "width": 12,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-apron-ledge",
+      "type": "bridge",
+      "name": "West tower bridge",
+      "notes": "Airy marble bridge skirting west toward the clock tower.",
+      "refs": [],
+      "a": {
+        "room": "sun-stair-landing",
+        "x": -0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "west-tower-ledge",
+        "x": 0.42,
+        "y": 0.32
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-apron-noon",
+      "type": "stairs",
+      "name": "Noon Gate grand stair",
+      "notes": "Monumental sunlit staircase climbing straight to the fire-bowl dial.",
+      "refs": [],
+      "a": {
+        "room": "sun-stair-landing",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "noon-forecourt",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 15,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-ledge-noon",
+      "type": "stairs",
+      "name": "Tower-flank steps",
+      "notes": "Flanking marble stair entering beside the western clock tower.",
+      "refs": [],
+      "a": {
+        "room": "west-tower-ledge",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "noon-forecourt",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-noon-thresh",
+      "type": "corridor",
+      "name": "Split-sun opening",
+      "notes": "Wide 16 m sunlit opening cleanly between the two 21 m clock towers.",
+      "refs": [],
+      "a": {
+        "room": "noon-forecourt",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "noon-threshold",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 16,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "st-h8",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Facing north up the sunlit tiers toward the split golden sun of Noon Gate.",
+      "refs": [],
+      "x": 0,
+      "y": 206,
+      "parent": "eleventh-landing"
+    },
+    {
+      "id": "ex-h8",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Stepping through Noon Gate into Meridian’s Citadel.",
+      "refs": [],
+      "x": 0,
+      "y": -214,
+      "parent": "noon-threshold"
+    },
+    {
+      "id": "d-keystone",
+      "type": "door",
+      "name": "Torn-clock panel",
+      "notes": "Concealed marble door inside the eastern clock casing.",
+      "refs": [],
+      "x": 130.5,
+      "y": 102,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "east-chime-court",
+      "hidden": true
+    },
+    {
+      "id": "tr-keystone",
+      "type": "treasure",
+      "name": "Twelfth-hour coffer",
+      "notes": "Gilded sun-wedge and relic cache.",
+      "refs": [],
+      "x": 172,
+      "y": 102,
+      "parent": "missing-stone-vault"
+    },
+    {
+      "id": "e-wc-tl",
+      "type": "enemy",
+      "name": "Eleven Leech",
+      "notes": "",
+      "refs": [],
+      "x": -96,
+      "y": 94,
+      "parent": "west-chime-court",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wc-sh",
+      "type": "enemy",
+      "name": "Eleven Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -110,
+      "y": 106,
+      "parent": "west-chime-court",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-wc-cf",
+      "type": "enemy",
+      "name": "Eleven Confessor",
+      "notes": "",
+      "refs": [],
+      "x": -94,
+      "y": 110,
+      "parent": "west-chime-court",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ec-wr",
+      "type": "enemy",
+      "name": "One Wraiths",
+      "notes": "",
+      "refs": [],
+      "x": 96,
+      "y": 94,
+      "parent": "east-chime-court",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ec-sh",
+      "type": "enemy",
+      "name": "One Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": 110,
+      "y": 108,
+      "parent": "east-chime-court",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-sa-sh",
+      "type": "enemy",
+      "name": "Apron Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -14,
+      "y": 10,
+      "parent": "sun-stair-landing",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-sa-tl",
+      "type": "enemy",
+      "name": "Apron Leech",
+      "notes": "",
+      "refs": [],
+      "x": 14,
+      "y": 10,
+      "parent": "sun-stair-landing",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sa-cf",
+      "type": "enemy",
+      "name": "Apron Confessor",
+      "notes": "",
+      "refs": [],
+      "x": 0,
+      "y": 24,
+      "parent": "sun-stair-landing",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-h8-champ",
+      "type": "trigger",
+      "name": "Noon Gate Honour Guard",
+      "notes": "Wakes the two Noon Gate champions (±4 m left/right of centre).",
+      "refs": [],
+      "x": 0,
+      "y": -108,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "parent": "noon-forecourt"
+    },
+    {
+      "id": "e-ng-c1",
+      "type": "enemy",
+      "name": "Champion Second Hand",
+      "notes": "Honour Guard duellist 4 m west of centre.",
+      "refs": [],
+      "x": -4,
+      "y": -108,
+      "parent": "noon-forecourt",
+      "enemy": "secondhand",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h8-champ",
+      "wave": 1
+    },
+    {
+      "id": "e-ng-c2",
+      "type": "enemy",
+      "name": "Champion Hourglass Wraith",
+      "notes": "Honour Guard ambusher 4 m east of centre.",
+      "refs": [],
+      "x": 4,
+      "y": -108,
+      "parent": "noon-forecourt",
+      "enemy": "hourglasswraith",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-h8-champ",
+      "wave": 1
+    },
+    {
+      "id": "z-noon-tower-w",
+      "type": "zone",
+      "name": "West Noon tower",
+      "notes": "West 21 m clock tower of the 30 x 21 x 8 m Noon Gate from 04_noon_gate_noon_gate.png (16 m sky gap between towers).",
+      "refs": [
+        {
+          "file": "01_noon_gate.jpg"
+        },
+        {
+          "file": "04_noon_gate_noon_gate.png"
+        }
+      ],
+      "x": -16,
+      "y": -135,
+      "angle": 0,
+      "w": 8,
+      "h": 10,
+      "parent": "noon-forecourt",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 21
+    },
+    {
+      "id": "z-noon-tower-e",
+      "type": "zone",
+      "name": "East Noon tower (torn clock)",
+      "notes": "East 21 m tower housing the tall clock with noon torn out.",
+      "refs": [
+        {
+          "file": "01_noon_gate.jpg"
+        },
+        {
+          "file": "04_noon_gate_noon_gate.png"
+        }
+      ],
+      "x": 16,
+      "y": -135,
+      "angle": 0,
+      "w": 8,
+      "h": 10,
+      "parent": "noon-forecourt",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 21
+    }
+  ]
+}

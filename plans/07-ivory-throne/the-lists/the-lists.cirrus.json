@@ -1,0 +1,511 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-lists",
+  "site": "ivory.b",
+  "name": "The Lists",
+  "notes": "Realm: The Ivory Throne, level 7, Second duel (ivory.b). Boss: The King’s Measure. Twist: Shrapnel Saints. Designed by: Antigravity.\nGothic alpine hall: NE->W->S->SE measuring-gallery loop ending on the black-marble square ruled with FAINT gold lines inside an octagon of kneeling knights below the 20 x 16 x 7 m Royal Gauge & Scales (3 bridges, 2 corridors, 4 stairs).\nBoss spec (07_kings_measure_court.jpg & 28_the_kings_measure.jpg): Needle-footed ivory duellist wielding a giant notched golden rule-sword. Marks a 28 m wide line across the player then thrusts 24 m along his own line — keep >= 42 m completely clear with gold floor lines FAINT; south curb <= 0.65 m.",
+  "items": [
+    {
+      "id": "measure-porch",
+      "type": "room",
+      "name": "Calibration porch",
+      "notes": "Cold misty entry etched with bronze cubit ticks along the balustrade.",
+      "refs": [
+        {
+          "file": "02_the_lists_mood.jpg"
+        }
+      ],
+      "x": 176,
+      "y": -134,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "notch-gallery",
+      "type": "room",
+      "name": "Notched gallery",
+      "notes": "Long black-and-pearl measuring hall hung with calibrated brass chains. Guarded by 2 Crown Lancers, 1 Ivory Paviser and 1 Oath Surgeon; hides Assay crypt north.",
+      "refs": [
+        {
+          "file": "03_the_lists_arena.jpg"
+        }
+      ],
+      "x": 52,
+      "y": -128,
+      "angle": 0,
+      "w": 68,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "assay-crypt",
+      "type": "room",
+      "name": "Royal cubit vault",
+      "notes": "Secret. Quiet dark marble chest-room holding the master golden measuring rod north of Notched gallery.",
+      "refs": [
+        {
+          "file": "04_the_lists_royal_gauge.png"
+        }
+      ],
+      "x": 52,
+      "y": -194,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "counterweight-cloister",
+      "type": "room",
+      "name": "Balance cloister",
+      "notes": "Shaded western Gothic gallery framing the hanging judicial scales ahead. Guarded by 2 Mirror Squires and 2 Ivory Pavisers.",
+      "refs": [
+        {
+          "file": "02_the_lists_mood.jpg"
+        }
+      ],
+      "x": -84,
+      "y": -74,
+      "angle": 0,
+      "w": 64,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3125,
+          "y": 0.5
+        },
+        {
+          "x": -0.4375,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.0455
+        }
+      ]
+    },
+    {
+      "id": "east-rule-walk",
+      "type": "room",
+      "name": "East rule balcony",
+      "notes": "Open-air mountain balcony peering down at the black marble square of King’s Measure court.",
+      "refs": [
+        {
+          "file": "02_the_lists_mood.jpg"
+        }
+      ],
+      "x": 84,
+      "y": 8,
+      "angle": 0,
+      "w": 52,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "measure-court",
+      "type": "room",
+      "name": "King’s Measure court",
+      "notes": "Boss court from 07_kings_measure_court.jpg: wide square of black marble ruled with FAINT gold lines inside an octagon of kneeling knights (>= 42 m clear so both the 28 m cross-line and 24 m lance thrust stay completely unobstructed!). 20 x 16 x 7 m notched Royal Gauge & Scales hang strictly >= 25 m north; south curb <= 0.65 m. Boss: The King’s Measure.",
+      "refs": [
+        {
+          "file": "01_the_lists_climax.jpg"
+        },
+        {
+          "file": "04_the_lists_royal_gauge.png"
+        }
+      ],
+      "x": -16,
+      "y": 86,
+      "angle": 0,
+      "w": 74,
+      "h": 68,
+      "shape": "octagon",
+      "role": "boss",
+      "clear": 42,
+      "level": 8
+    },
+    {
+      "id": "verdict-arch-exit",
+      "type": "room",
+      "name": "Measure arch exit",
+      "notes": "High misty marble terrace beyond the octagon opening toward Audience Court and The Warrant.",
+      "refs": [
+        {
+          "file": "01_the_lists_climax.jpg"
+        }
+      ],
+      "x": -134,
+      "y": 152,
+      "angle": 0,
+      "w": 46,
+      "h": 36,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-mp-ng",
+      "type": "stairs",
+      "name": "Cubit steps",
+      "notes": "Cold black-and-pearl stairs climbing west into Notched gallery.",
+      "refs": [],
+      "a": {
+        "room": "measure-porch",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "notch-gallery",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-ng-crypt",
+      "type": "corridor",
+      "name": "Rod-case niche",
+      "notes": "Hidden stone doorway behind a vertical bronze gauge rod.",
+      "refs": [],
+      "a": {
+        "room": "notch-gallery",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "assay-crypt",
+        "x": 0,
+        "y": 0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-ng-bal",
+      "type": "bridge",
+      "name": "Scale-arm bridge",
+      "notes": "Open Gothic bridge suspended over alpine mist.",
+      "refs": [],
+      "a": {
+        "room": "notch-gallery",
+        "x": -0.45,
+        "y": 0.2
+      },
+      "b": {
+        "room": "counterweight-cloister",
+        "x": 0.45,
+        "y": -0.2
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-ng-erule",
+      "type": "corridor",
+      "name": "East balance hall",
+      "notes": "Shaded eastern gallery flanking the measuring hall.",
+      "refs": [],
+      "a": {
+        "room": "notch-gallery",
+        "x": 0.15,
+        "y": 0.45
+      },
+      "b": {
+        "room": "east-rule-walk",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-bal-court",
+      "type": "stairs",
+      "name": "West lists ascent",
+      "notes": "Broad black-marble steps ascending onto the west side of King’s Measure court.",
+      "refs": [],
+      "a": {
+        "room": "counterweight-cloister",
+        "x": 0.2,
+        "y": 0.45
+      },
+      "b": {
+        "room": "measure-court",
+        "x": -0.25,
+        "y": -0.42
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-erule-court",
+      "type": "stairs",
+      "name": "East lists ascent",
+      "notes": "Mirror eastern steps rising onto the octagon.",
+      "refs": [],
+      "a": {
+        "room": "east-rule-walk",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "measure-court",
+        "x": 0.4,
+        "y": -0.32
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-bal-exit",
+      "type": "stairs",
+      "name": "Outer lists flight",
+      "notes": "Long mountain-edge stair running south-west to Measure arch exit.",
+      "refs": [],
+      "a": {
+        "room": "counterweight-cloister",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "b": {
+        "room": "verdict-arch-exit",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-court-exit",
+      "type": "bridge",
+      "name": "Verdict span",
+      "notes": "Open marble bridge stepping off the ruled black-marble octagon.",
+      "refs": [],
+      "a": {
+        "room": "measure-court",
+        "x": -0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "verdict-arch-exit",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "st-i7",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving from High Water toward the royal balance.",
+      "refs": [],
+      "x": 184,
+      "y": -138,
+      "parent": "measure-porch"
+    },
+    {
+      "id": "ex-i7",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens toward Audience Court and The Warrant.",
+      "refs": [],
+      "x": -142,
+      "y": 156,
+      "parent": "verdict-arch-exit"
+    },
+    {
+      "id": "d-assay-crypt",
+      "type": "door",
+      "name": "Gauge-rod shutter",
+      "notes": "Concealed black-marble slab behind the gauge rod.",
+      "refs": [],
+      "x": 52,
+      "y": -149.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "notch-gallery",
+      "hidden": true
+    },
+    {
+      "id": "tr-assay-crypt",
+      "type": "treasure",
+      "name": "Master cubit chest",
+      "notes": "Gilded balance weights and relic coffer.",
+      "refs": [],
+      "x": 52,
+      "y": -198,
+      "parent": "assay-crypt"
+    },
+    {
+      "id": "e-ng-lan",
+      "type": "enemy",
+      "name": "Notch Lancers",
+      "notes": "",
+      "refs": [],
+      "x": 44,
+      "y": -134,
+      "parent": "notch-gallery",
+      "enemy": "crownlancer",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ng-pav",
+      "type": "enemy",
+      "name": "Notch Paviser",
+      "notes": "",
+      "refs": [],
+      "x": 62,
+      "y": -126,
+      "parent": "notch-gallery",
+      "enemy": "ivorypaviser",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ng-sur",
+      "type": "enemy",
+      "name": "Notch Surgeon",
+      "notes": "",
+      "refs": [],
+      "x": 50,
+      "y": -118,
+      "parent": "notch-gallery",
+      "enemy": "oathsurgeon",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-bc-sq",
+      "type": "enemy",
+      "name": "Cloister Squires",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": -80,
+      "parent": "counterweight-cloister",
+      "enemy": "mirrorsquire",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-bc-pav",
+      "type": "enemy",
+      "name": "Cloister Pavisers",
+      "notes": "",
+      "refs": [],
+      "x": -74,
+      "y": -68,
+      "parent": "counterweight-cloister",
+      "enemy": "ivorypaviser",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-measure",
+      "type": "boss",
+      "name": "The King’s Measure",
+      "notes": "Second Duel boss (28_the_kings_measure.jpg). Needle-footed ivory duellist wielding a notched golden rule-sword. Cross his 28 m lance line while the 24 m thrust is still drawing back.",
+      "refs": [
+        {
+          "file": "01_the_lists_climax.jpg"
+        }
+      ],
+      "x": -16,
+      "y": 82,
+      "parent": "measure-court"
+    },
+    {
+      "id": "z-royal-gauge",
+      "type": "zone",
+      "name": "Notched Royal Gauge & Scales",
+      "notes": "20 x 16 x 7 m notched bronze rule beneath giant golden scales from 04_the_lists_royal_gauge.png strictly >= 25 m north of centre.",
+      "refs": [
+        {
+          "file": "01_the_lists_climax.jpg"
+        },
+        {
+          "file": "04_the_lists_royal_gauge.png"
+        }
+      ],
+      "x": -16,
+      "y": 56,
+      "angle": 90,
+      "w": 7,
+      "h": 20,
+      "parent": "measure-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 16
+    },
+    {
+      "id": "z-meas-southrim",
+      "type": "zone",
+      "name": "Low octagonal curb",
+      "notes": "Strictly <= 0.65 m high; keep floor rule lines faint so lance warnings never get lost.",
+      "refs": [],
+      "x": -16,
+      "y": 118,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "measure-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

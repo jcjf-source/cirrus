@@ -1,0 +1,555 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-warrant",
+  "site": "foundry.hunt",
+  "name": "The Warrant",
+  "notes": "Realm: The Foundry of Wings, level 10, Bounty (foundry.hunt). Boss: The Flight Test. Twist: Falling Candles + Thick Gilding. Designed by: Antigravity.\nIndustrial Gothic forge: Storm-swept broken test-launch wing curving NW->S->NE out onto a sheared twisted-iron trial platform suspended over grey clouds beneath a 36.5 m trial rig beam (4 bridges, 2 corridors, 3 stairs).\nBoss spec (10_flight_test_court.jpg & 33_the_flight_test.jpg): Skeletal clockwork-and-iron prototype angel with jet-flamed ragged metal wings. Dodge its 25 m dive (+4 m landing burst) to crash it through its own bent launch rails; keep >= 42 m clear, 40 x 22 x 10 m trial rig beam >= 24 m north, twisted rails bending away at far east edge, south curb <= 0.65 m.",
+  "items": [
+    {
+      "id": "trial-hangar",
+      "type": "room",
+      "name": "Trial hangar",
+      "notes": "Wind-rattled open iron shed strewn with bent prototype struts and scorched test logs.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -184,
+      "y": -124,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "wind-tunnel-deck",
+      "type": "room",
+      "name": "Wind-tunnel deck",
+      "notes": "Open-ribbed iron gallery howling with storm crosswinds. Guarded by 2 Molten Seraphs, 1 Rivet Saint and 1 Wingless Smith.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -138,
+      "y": -20,
+      "angle": 0,
+      "w": 62,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4516,
+          "y": -0.5
+        },
+        {
+          "x": 0.4516,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0455
+        },
+        {
+          "x": 0.3226,
+          "y": 0.5
+        },
+        {
+          "x": -0.4516,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.0455
+        }
+      ]
+    },
+    {
+      "id": "ballast-walk",
+      "type": "room",
+      "name": "Ballast terrace",
+      "notes": "Lower weighted iron deck lined with cast-iron flight-test counterweights. Guarded by 1 Furnace Golem and 2 Rivet Saints; hides Prototype vault south.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -70,
+      "y": 94,
+      "angle": 0,
+      "w": 64,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "prototype-vault",
+      "type": "room",
+      "name": "Prototype vault",
+      "notes": "Secret. Scorched copper-and-iron blueprint crib hidden behind cracked ballast blocks south of Ballast terrace.",
+      "refs": [
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": -70,
+      "y": 160,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "anemometer-spur",
+      "type": "room",
+      "name": "Anemometer spur",
+      "notes": "Inner open-sky platform gazing east straight at the bare flapping trial frame hanging from its 36.5 m beam.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -16,
+      "angle": 0,
+      "w": 54,
+      "h": 40,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "catapult-ramp",
+      "type": "room",
+      "name": "Catapult track",
+      "notes": "Flush-railed iron approach sloping upward onto the twisted broken launch deck.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": 66,
+      "y": 78,
+      "angle": 0,
+      "w": 60,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "broken-launch-deck",
+      "type": "room",
+      "name": "Broken Launch Platform",
+      "notes": "Bounty boss court from 10_flight_test_court.jpg: wide open iron trial deck (>= 42 m clear for its 25 m dive + 4 m crash burst!) with twisted broken launch rails bending off into stormy cloud on the far east edge and the 40 x 22 x 10 m Trial Rig Beam + bare flapping frame strictly >= 24 m north; south curb <= 0.65 m. Boss: The Flight Test.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": 132,
+      "y": -32,
+      "angle": 0,
+      "w": 74,
+      "h": 68,
+      "shape": "octagon",
+      "role": "boss",
+      "clear": 42,
+      "level": 4
+    },
+    {
+      "id": "bent-rail-tip",
+      "type": "room",
+      "name": "Bent-rail overlook",
+      "notes": "Precarious iron catwalk hugging the twisted rails over stormy cloud.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": 206,
+      "y": -124,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-th-wt",
+      "type": "bridge",
+      "name": "Hangar sky-bridge",
+      "notes": "Rattling iron bridge crossing storm gusts.",
+      "refs": [],
+      "a": {
+        "room": "trial-hangar",
+        "x": 0.2,
+        "y": 0.45
+      },
+      "b": {
+        "room": "wind-tunnel-deck",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-wt-bal",
+      "type": "stairs",
+      "name": "Ballast stairs",
+      "notes": "Steep iron steps descending onto Ballast terrace.",
+      "refs": [],
+      "a": {
+        "room": "wind-tunnel-deck",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "ballast-walk",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-wt-anem",
+      "type": "bridge",
+      "name": "Crosswind bridge",
+      "notes": "Exposed bridge linking straight into Anemometer spur.",
+      "refs": [],
+      "a": {
+        "room": "wind-tunnel-deck",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "anemometer-spur",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-bal-vault",
+      "type": "corridor",
+      "name": "Ballast-block slot",
+      "notes": "Hidden bolted hatch behind iron ballast weights.",
+      "refs": [],
+      "a": {
+        "room": "ballast-walk",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "prototype-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-bal-anem",
+      "type": "stairs",
+      "name": "Anemometer ladder",
+      "notes": "Steep bolted steps climbing back up to Anemometer spur.",
+      "refs": [],
+      "a": {
+        "room": "ballast-walk",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "anemometer-spur",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-bal-cat",
+      "type": "corridor",
+      "name": "Catapult trackway",
+      "notes": "Flush-railed iron approach lined with snapped launch cables.",
+      "refs": [],
+      "a": {
+        "room": "ballast-walk",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "catapult-ramp",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-anem-deck",
+      "type": "bridge",
+      "name": "Trial-rig span",
+      "notes": "High iron bridge stepping flat onto the broken launch deck.",
+      "refs": [],
+      "a": {
+        "room": "anemometer-spur",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "broken-launch-deck",
+        "x": -0.42,
+        "y": 0.05
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-cat-deck",
+      "type": "stairs",
+      "name": "Launch ramp stairs",
+      "notes": "Broad iron ramp stairs rising directly onto Broken Launch Platform.",
+      "refs": [],
+      "a": {
+        "room": "catapult-ramp",
+        "x": 0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "broken-launch-deck",
+        "x": -0.3,
+        "y": 0.4
+      },
+      "width": 13,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-deck-tip",
+      "type": "bridge",
+      "name": "Twisted-rail catwalk",
+      "notes": "Exposed bridge skirting the twisted launch rails over open cloud.",
+      "refs": [],
+      "a": {
+        "room": "broken-launch-deck",
+        "x": 0.38,
+        "y": -0.4
+      },
+      "b": {
+        "room": "bent-rail-tip",
+        "x": -0.38,
+        "y": 0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "st-f10",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping out onto the storm-swept test platform.",
+      "refs": [],
+      "x": -192,
+      "y": -128,
+      "parent": "trial-hangar"
+    },
+    {
+      "id": "ex-f10",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Bounty exit beside the sheared launch rails.",
+      "refs": [],
+      "x": 214,
+      "y": -128,
+      "parent": "bent-rail-tip"
+    },
+    {
+      "id": "d-proto",
+      "type": "door",
+      "name": "Ballast-weight hatch",
+      "notes": "Concealed iron door behind cast-iron weights.",
+      "refs": [],
+      "x": -70,
+      "y": 115.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "ballast-walk",
+      "hidden": true
+    },
+    {
+      "id": "tr-proto",
+      "type": "treasure",
+      "name": "Failed-flight strongbox",
+      "notes": "Scorched brass thruster nozzle and relic chest.",
+      "refs": [],
+      "x": -70,
+      "y": 164,
+      "parent": "prototype-vault"
+    },
+    {
+      "id": "e-wt-ser",
+      "type": "enemy",
+      "name": "Tunnel Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": -146,
+      "y": -26,
+      "parent": "wind-tunnel-deck",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-wt-riv",
+      "type": "enemy",
+      "name": "Tunnel Rivet Saint",
+      "notes": "",
+      "refs": [],
+      "x": -128,
+      "y": -16,
+      "parent": "wind-tunnel-deck",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-wt-smi",
+      "type": "enemy",
+      "name": "Tunnel Smith",
+      "notes": "",
+      "refs": [],
+      "x": -140,
+      "y": -10,
+      "parent": "wind-tunnel-deck",
+      "enemy": "winglesssmith",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-bw-gol",
+      "type": "enemy",
+      "name": "Ballast Golem",
+      "notes": "",
+      "refs": [],
+      "x": -78,
+      "y": 88,
+      "parent": "ballast-walk",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-bw-riv",
+      "type": "enemy",
+      "name": "Ballast Rivets",
+      "notes": "",
+      "refs": [],
+      "x": -60,
+      "y": 100,
+      "parent": "ballast-walk",
+      "enemy": "rivetsaint",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-flight",
+      "type": "boss",
+      "name": "The Flight Test",
+      "notes": "Bounty boss (33_the_flight_test.jpg). Skeletal jet-winged prototype angel. Dodge its 25 m dive (+4 m landing burst) to send it crashing through its own launch rails.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        }
+      ],
+      "x": 132,
+      "y": -36,
+      "parent": "broken-launch-deck"
+    },
+    {
+      "id": "z-trial-rig",
+      "type": "zone",
+      "name": "Trial Rig Beam (36.5 m) & frame",
+      "notes": "40 x 22 x 10 m overhead trial crane beam & bare flapping wing frame strictly >= 24 m north.",
+      "refs": [
+        {
+          "file": "01_the_warrant_climax.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": 132,
+      "y": -62,
+      "angle": 90,
+      "w": 8,
+      "h": 30,
+      "parent": "broken-launch-deck",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 22
+    },
+    {
+      "id": "z-flight-southrim",
+      "type": "zone",
+      "name": "Low launch-deck curb",
+      "notes": "Strictly <= 0.65 m high; twisted rails bend away beyond the far east edge.",
+      "refs": [],
+      "x": 132,
+      "y": 0,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "broken-launch-deck",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

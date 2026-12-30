@@ -1,0 +1,715 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-bell-walk",
+  "site": "stair.east",
+  "name": "The Bell Walk",
+  "notes": "Realm: The Choir Stair, level 5, Procession (stair.east). No boss. Twist: Second Verse. Designed by: Antigravity.\nClimb: 0 m -> +18 m across 8 rooms and 9 connectors (6 stairs, 1 corridor, 2 bridges — long rising SW->NE sky-viaduct).\nIdea: A thin open-air viaduct on tall pointed arches climbing diagonally along the outside of the organ, flying buttresses plunging into violet cloud below. Start far SW at Bell yard (0 m), climb NE into Toll house (+4 m), split between Arch backs (+8 m) and the outer buttress Chain walk (+8 m, hiding Rope cradle), surge up a steep 6 m flight to Belfry overlook (+14 m), cross the signature viaduct bridge onto the broad Processional span (+14 m), and finish up to Empty frame (+18 m).\nJob: Stop the 9-foe canon procession across the broad lane; strike working bells (distinct from distant decorative arches) to stun the escort.",
+  "items": [
+    {
+      "id": "bell-yard",
+      "type": "room",
+      "name": "Bell yard",
+      "notes": "Wind-swept eastern yard outside the organ wall, littered with cast bronze bells awaiting hoist.",
+      "refs": [
+        {
+          "file": "02_the_bell_walk_climb_mood.jpg"
+        }
+      ],
+      "x": -178,
+      "y": 134,
+      "angle": 0,
+      "w": 38,
+      "h": 36,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "toll-house",
+      "type": "room",
+      "name": "Toll house",
+      "notes": "Open-archway toll gate spanning the first viaduct piers. Canon approach pack: 2 Clapper Imps and a Gilded Votary.",
+      "refs": [
+        {
+          "file": "03_the_bell_walk_arena.jpg"
+        }
+      ],
+      "x": -112,
+      "y": 88,
+      "angle": 0,
+      "w": 54,
+      "h": 42,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "arch-backs",
+      "type": "room",
+      "name": "Arch backs",
+      "notes": "Inner flank walk hugging the dark masonry buttresses of the church, where lilac trees cling to stone planters.",
+      "refs": [
+        {
+          "file": "02_the_bell_walk_climb_mood.jpg"
+        }
+      ],
+      "x": -84,
+      "y": 2,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "chain-walk",
+      "type": "room",
+      "name": "Chain walk",
+      "notes": "Outer sky-buttress spur rattling with iron bell-chains over the abyss. Guarded by a Choir Stall and 2 Choirlings; hides Rope cradle behind stacked chain drums.",
+      "refs": [
+        {
+          "file": "03_the_bell_walk_arena.jpg"
+        },
+        {
+          "file": "04_the_bell_walk_bell_viaduct.png"
+        }
+      ],
+      "x": 34,
+      "y": 82,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 22,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4167,
+          "y": -0.5
+        },
+        {
+          "x": 0.4167,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1429
+        },
+        {
+          "x": 0.5,
+          "y": 0.3333
+        },
+        {
+          "x": 0.2083,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1905
+        }
+      ]
+    },
+    {
+      "id": "rope-cradle",
+      "type": "room",
+      "name": "Rope cradle",
+      "notes": "Secret. Coiled hemp-and-brass rope store recessed inside the outer flying buttress pier.",
+      "refs": [
+        {
+          "file": "04_the_bell_walk_bell_viaduct.png"
+        }
+      ],
+      "x": 96,
+      "y": 94,
+      "angle": 0,
+      "w": 24,
+      "h": 24,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "belfry-overlook",
+      "type": "room",
+      "name": "Belfry overlook",
+      "notes": "High open pier reached after a breathtaking +6 m stair surge, framing the full diagonal sweep of the Processional span ahead.",
+      "refs": [
+        {
+          "file": "02_the_bell_walk_climb_mood.jpg"
+        },
+        {
+          "file": "04_the_bell_walk_bell_viaduct.png"
+        }
+      ],
+      "x": 22,
+      "y": -26,
+      "angle": 0,
+      "w": 46,
+      "h": 38,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 14
+    },
+    {
+      "id": "processional-span",
+      "type": "room",
+      "name": "Processional span",
+      "notes": "Climax sky-viaduct from 05_the_bell_walk.jpg: broad unobstructed procession lane (>= 34 m clear) flanked by two clearly marked interactive oak-and-bronze bells, kept cleanly separate from the high decorative arches overhead. Holds the exact 9-foe canon procession across 2 waves.",
+      "refs": [
+        {
+          "file": "01_the_bell_walk.jpg"
+        },
+        {
+          "file": "04_the_bell_walk_bell_viaduct.png"
+        }
+      ],
+      "x": 110,
+      "y": -86,
+      "angle": 0,
+      "w": 98,
+      "h": 56,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 34,
+      "level": 14,
+      "points": [
+        {
+          "x": -0.449,
+          "y": -0.5
+        },
+        {
+          "x": 0.449,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.25
+        },
+        {
+          "x": 0.5,
+          "y": 0.25
+        },
+        {
+          "x": 0.449,
+          "y": 0.5
+        },
+        {
+          "x": -0.449,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.25
+        },
+        {
+          "x": -0.5,
+          "y": -0.25
+        }
+      ]
+    },
+    {
+      "id": "empty-frame",
+      "type": "room",
+      "name": "Empty frame",
+      "notes": "Highest viaduct pier crowned by an eerie empty pointed bell arch silhouetted against the dusk clouds, opening toward The Pendulum.",
+      "refs": [
+        {
+          "file": "01_the_bell_walk.jpg"
+        }
+      ],
+      "x": 194,
+      "y": -148,
+      "angle": 0,
+      "w": 40,
+      "h": 32,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 18
+    },
+    {
+      "id": "p-yard-toll",
+      "type": "stairs",
+      "name": "Yard ascent",
+      "notes": "24 stone steps climbing diagonally onto the viaduct deck.",
+      "refs": [],
+      "a": {
+        "room": "bell-yard",
+        "x": 0.45,
+        "y": -0.35
+      },
+      "b": {
+        "room": "toll-house",
+        "x": -0.45,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-toll-arch",
+      "type": "stairs",
+      "name": "Inner buttress stair",
+      "notes": "Steep stone climb tucked along the organ wall.",
+      "refs": [],
+      "a": {
+        "room": "toll-house",
+        "x": 0.15,
+        "y": -0.48
+      },
+      "b": {
+        "room": "arch-backs",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-toll-chain",
+      "type": "stairs",
+      "name": "Outer chain steps",
+      "notes": "Exposed sky-stair climbing out to the outer chain buttress.",
+      "refs": [],
+      "a": {
+        "room": "toll-house",
+        "x": 0.5,
+        "y": 0.1
+      },
+      "b": {
+        "room": "chain-walk",
+        "x": -0.5,
+        "y": 0.1
+      },
+      "width": 10,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-arch-chain",
+      "type": "bridge",
+      "name": "Flying-buttress bridge",
+      "notes": "High narrow stone bridge spanning above the cloud drop.",
+      "refs": [],
+      "a": {
+        "room": "arch-backs",
+        "x": 0.45,
+        "y": 0.35
+      },
+      "b": {
+        "room": "chain-walk",
+        "x": -0.4,
+        "y": -0.4
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-chain-rope",
+      "type": "corridor",
+      "name": "Buttress vault slot",
+      "notes": "Short stone passage concealed behind iron bell-chain drums.",
+      "refs": [],
+      "a": {
+        "room": "chain-walk",
+        "x": 0.42,
+        "y": 0.15
+      },
+      "b": {
+        "room": "rope-cradle",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-arch-overlook",
+      "type": "stairs",
+      "name": "Long viaduct climb",
+      "notes": "Dramatic +6 m soaring stair flight scaling two tiers in one sweep.",
+      "refs": [],
+      "a": {
+        "room": "arch-backs",
+        "x": 0.45,
+        "y": -0.35
+      },
+      "b": {
+        "room": "belfry-overlook",
+        "x": -0.45,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 14
+    },
+    {
+      "id": "p-chain-overlook",
+      "type": "stairs",
+      "name": "East chain ascent",
+      "notes": "Steep open-air +6 m stair climbing directly up the buttress spine.",
+      "refs": [],
+      "a": {
+        "room": "chain-walk",
+        "x": -0.05,
+        "y": -0.5
+      },
+      "b": {
+        "room": "belfry-overlook",
+        "x": 0.1,
+        "y": 0.5
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 14
+    },
+    {
+      "id": "p-overlook-span",
+      "type": "bridge",
+      "name": "Grand viaduct arch",
+      "notes": "Signature pointed-arch viaduct bridge stepping onto the wide Processional span.",
+      "refs": [],
+      "a": {
+        "room": "belfry-overlook",
+        "x": 0.45,
+        "y": -0.35
+      },
+      "b": {
+        "room": "processional-span",
+        "x": -0.48,
+        "y": 0.25
+      },
+      "width": 14,
+      "way": "main",
+      "level": 14,
+      "end": 14
+    },
+    {
+      "id": "p-span-empty",
+      "type": "stairs",
+      "name": "Empty-frame summit stair",
+      "notes": "Final 24-step climb up to the silent empty bell frame.",
+      "refs": [],
+      "a": {
+        "room": "processional-span",
+        "x": 0.45,
+        "y": -0.35
+      },
+      "b": {
+        "room": "empty-frame",
+        "x": -0.45,
+        "y": 0.35
+      },
+      "width": 12,
+      "way": "main",
+      "level": 14,
+      "end": 18
+    },
+    {
+      "id": "st-5",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Looking NE along the soaring sky-viaduct.",
+      "refs": [],
+      "x": -184,
+      "y": 140,
+      "parent": "bell-yard"
+    },
+    {
+      "id": "ex-5",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Passing under the empty bell arch toward The Pendulum.",
+      "refs": [],
+      "x": 202,
+      "y": -154,
+      "parent": "empty-frame"
+    },
+    {
+      "id": "d-rope",
+      "type": "door",
+      "name": "Chain-drum grille",
+      "notes": "Concealed wrought-iron door behind stacked rope coils.",
+      "refs": [],
+      "x": 57.5,
+      "y": 88,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "chain-walk",
+      "hidden": true
+    },
+    {
+      "id": "tr-rope",
+      "type": "treasure",
+      "name": "Bell-founder’s cache",
+      "notes": "Bronze tuning forks and gilded offerings.",
+      "refs": [],
+      "x": 100,
+      "y": 94,
+      "parent": "rope-cradle"
+    },
+    {
+      "id": "e-toll-imps",
+      "type": "enemy",
+      "name": "Toll Clapper Imps",
+      "notes": "Canon Bell Walk approach disruptors.",
+      "refs": [],
+      "x": -106,
+      "y": 84,
+      "parent": "toll-house",
+      "enemy": "imp",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-toll-votary",
+      "type": "enemy",
+      "name": "Toll Gilded Votary",
+      "notes": "",
+      "refs": [],
+      "x": -118,
+      "y": 92,
+      "parent": "toll-house",
+      "enemy": "votary",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ch-stall",
+      "type": "enemy",
+      "name": "Chain Walk Stall",
+      "notes": "",
+      "refs": [],
+      "x": 32,
+      "y": 78,
+      "parent": "chain-walk",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ch-choir",
+      "type": "enemy",
+      "name": "Chain Walk Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": 42,
+      "y": 86,
+      "parent": "chain-walk",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-procession",
+      "type": "trigger",
+      "name": "Bell Walk Procession",
+      "notes": "Launches the canon 9-foe east procession along the broad viaduct lane.",
+      "refs": [],
+      "x": 110,
+      "y": -86,
+      "angle": 0,
+      "w": 62,
+      "h": 36,
+      "parent": "processional-span"
+    },
+    {
+      "id": "e-proc-w1-imps",
+      "type": "enemy",
+      "name": "Procession W1 Imps",
+      "notes": "Vanguard disruptors.",
+      "refs": [],
+      "x": 90,
+      "y": -82,
+      "parent": "processional-span",
+      "enemy": "imp",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-procession",
+      "wave": 1
+    },
+    {
+      "id": "e-proc-w1-stall",
+      "type": "enemy",
+      "name": "Procession W1 Stall",
+      "notes": "Rolling cover for the procession.",
+      "refs": [],
+      "x": 108,
+      "y": -86,
+      "parent": "processional-span",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-procession",
+      "wave": 1
+    },
+    {
+      "id": "e-proc-w1-choir",
+      "type": "enemy",
+      "name": "Procession W1 Choirlings",
+      "notes": "Escort singers.",
+      "refs": [],
+      "x": 122,
+      "y": -90,
+      "parent": "processional-span",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-procession",
+      "wave": 1
+    },
+    {
+      "id": "e-proc-w2-prefect",
+      "type": "enemy",
+      "name": "Procession W2 Prefect",
+      "notes": "Strike a working bell to stun the escort.",
+      "refs": [],
+      "x": 132,
+      "y": -94,
+      "parent": "processional-span",
+      "enemy": "prefect",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-procession",
+      "wave": 2
+    },
+    {
+      "id": "e-proc-w2-choir",
+      "type": "enemy",
+      "name": "Procession W2 Choirling",
+      "notes": "Rear guard singer.",
+      "refs": [],
+      "x": 124,
+      "y": -82,
+      "parent": "processional-span",
+      "enemy": "choir",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-procession",
+      "wave": 2
+    },
+    {
+      "id": "e-proc-w2-page",
+      "type": "enemy",
+      "name": "Procession W2 Echo Page",
+      "notes": "Repeats the escort volleys.",
+      "refs": [],
+      "x": 138,
+      "y": -86,
+      "parent": "processional-span",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-procession",
+      "wave": 2
+    },
+    {
+      "id": "e-proc-w2-votary",
+      "type": "enemy",
+      "name": "Procession W2 Gilded Votary",
+      "notes": "Completes the exact 9-foe canon procession.",
+      "refs": [],
+      "x": 118,
+      "y": -96,
+      "parent": "processional-span",
+      "enemy": "votary",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-procession",
+      "wave": 2
+    },
+    {
+      "id": "z-work-bell-1",
+      "type": "zone",
+      "name": "Working bell (west)",
+      "notes": "Interactive oak-and-bronze striking bell clearly separated from decorative stone arches.",
+      "refs": [
+        {
+          "file": "01_the_bell_walk.jpg"
+        },
+        {
+          "file": "04_the_bell_walk_bell_viaduct.png"
+        }
+      ],
+      "x": 76,
+      "y": -104,
+      "angle": 0,
+      "w": 4,
+      "h": 4,
+      "parent": "processional-span",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4
+    },
+    {
+      "id": "z-work-bell-2",
+      "type": "zone",
+      "name": "Working bell (east)",
+      "notes": "Second interactive bell on the far flank of the procession lane.",
+      "refs": [
+        {
+          "file": "01_the_bell_walk.jpg"
+        },
+        {
+          "file": "04_the_bell_walk_bell_viaduct.png"
+        }
+      ],
+      "x": 140,
+      "y": -68,
+      "angle": 0,
+      "w": 4,
+      "h": 4,
+      "parent": "processional-span",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 4
+    },
+    {
+      "id": "z-empty-arch",
+      "type": "zone",
+      "name": "Empty decorative bell frame",
+      "notes": "Silent vacant stone bell arch marking the viaduct summit.",
+      "refs": [
+        {
+          "file": "01_the_bell_walk.jpg"
+        }
+      ],
+      "x": 194,
+      "y": -162,
+      "angle": 90,
+      "w": 3,
+      "h": 14,
+      "parent": "empty-frame",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 8.5
+    }
+  ]
+}

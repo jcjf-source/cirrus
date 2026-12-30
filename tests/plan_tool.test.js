@@ -42,10 +42,20 @@ test('the guides give the same length for a level as the editor', () => {
 });
 
 test('the plan command tells the waves and the kind of each area', () => {
-  const doc = example(), text = describe(doc, review(doc));
+  const doc = example();
+  doc.items[1].refs = [{ file: '01_climax.jpg' }];
+  const text = describe(doc, review(doc));
+  assert.match(text, /The court \[court\]:.*\n      art: 01_climax\.jpg/);
   assert.match(text, /Past the font.*\n      wave 1: 3 x Wick Runner\n      wave 2: 2 x Wax Knight/);
   assert.match(text, /The heavy guard.*comes in wave 2 of “Past the font”/);
   assert.match(text, /Dry font.*objective, round 5 m x 5 m, 2 m high/);
+});
+
+test('plan review remarks when a larger level relies on a single connector kind', () => {
+  const rs = Array.from({ length: 7 }, (_, i) => room(i * 60, (i % 2) * 30));
+  const paths = rs.slice(1).map((r, i) => line('corridor', pin(rs[i]), pin(r)));
+  const doc = { ...blank('All corridors'), items: [...rs, ...paths, marker('start', 0, 0, rs[0].id), marker('exit', 360, 0, rs[6].id)] };
+  assert.match(review(doc).remarks.join('\n'), /Mix stairs, corridors and bridges/);
 });
 
 test('the example plan is the Waxworks of the editor', () => {

@@ -1,0 +1,586 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-long-swing",
+  "site": "hours.b",
+  "name": "The Long Swing",
+  "notes": "Realm: The Court of Hours, level 7, Second duel (hours.b). Boss: The Pendulum Twins. Twist: Falling Candles. Designed by: Antigravity.\nHorological architecture: E->W twin symmetrical arcs converging onto the hub’s great four-quartered dial beneath the 30 x 17 x 6 m carved Twin Beam (4 bridges, 2 corridors, 4 stairs).\nBoss spec (07_pendulum_twins_court.jpg & 23_the_pendulum_twins.jpg): Twin porcelain-and-brass scythe acrobats swinging one beat apart from points 8 m left and right of middle. Keep Hub dial >= 40 m clear with the real weights hung beyond the far north edge so only the crossing warnings sweep the centre; south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "hub-vestibule",
+      "type": "room",
+      "name": "Hub vestibule",
+      "notes": "Eastern hub terrace where two rhythmic beats echo slightly out of phase across sunlit marble.",
+      "refs": [
+        {
+          "file": "02_the_long_swing_mood.jpg"
+        }
+      ],
+      "x": 194,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 42,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "north-arc",
+      "type": "room",
+      "name": "North counter-arc",
+      "notes": "Curved north marble gallery overlooking the first quadrant channel. Guarded by 2 Second Hands and 1 Clockwork Confessor.",
+      "refs": [
+        {
+          "file": "03_the_long_swing_arena.jpg"
+        }
+      ],
+      "x": 86,
+      "y": -86,
+      "angle": 0,
+      "w": 64,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3125,
+          "y": 0.5
+        },
+        {
+          "x": -0.4375,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "south-arc",
+      "type": "room",
+      "name": "South counter-arc",
+      "notes": "Mirror southern curved gallery overlooking the opposite channel. Guarded by 1 Time Leech and 2 Hourglass Wraiths; hides Beat-box vault south.",
+      "refs": [
+        {
+          "file": "03_the_long_swing_arena.jpg"
+        }
+      ],
+      "x": 86,
+      "y": 86,
+      "angle": 0,
+      "w": 64,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3125,
+          "y": 0.5
+        },
+        {
+          "x": -0.4375,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "beat-box-vault",
+      "type": "room",
+      "name": "Beat-box vault",
+      "notes": "Secret. Resonant brass chime-chamber tucked beneath the southern counter-arc.",
+      "refs": [
+        {
+          "file": "04_the_long_swing_twin_beam.png"
+        }
+      ],
+      "x": 86,
+      "y": 152,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "pivot-gallery",
+      "type": "room",
+      "name": "Central pivot gallery",
+      "notes": "Shaded marble hub passage bridging between north and south counter-arcs.",
+      "refs": [
+        {
+          "file": "02_the_long_swing_mood.jpg"
+        }
+      ],
+      "x": 64,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 40,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "hub-dial",
+      "type": "room",
+      "name": "Quartered hub dial",
+      "notes": "Boss court from 07_pendulum_twins_court.jpg: great marble dial cut visually into four quadrants by flush recessed channels (>= 40 m clear). 30 x 17 x 6 m Twin Beam & twin gate towers stand strictly >= 24 m north so the real weights hang beyond the far edge while warnings sweep from ±8 m across the centre; south curb <= 0.65 m. Boss: The Pendulum Twins.",
+      "refs": [
+        {
+          "file": "01_the_long_swing_climax.jpg"
+        },
+        {
+          "file": "04_the_long_swing_twin_beam.png"
+        }
+      ],
+      "x": -58,
+      "y": 0,
+      "angle": 0,
+      "w": 72,
+      "h": 68,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 8
+    },
+    {
+      "id": "west-gate-tower",
+      "type": "room",
+      "name": "West counterweight tower",
+      "notes": "North-western marble tower overlook framing the twin gate bridge from the side.",
+      "refs": [
+        {
+          "file": "01_the_long_swing_climax.jpg"
+        }
+      ],
+      "x": -144,
+      "y": -68,
+      "angle": 0,
+      "w": 44,
+      "h": 34,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "escapement-exit",
+      "type": "room",
+      "name": "Hub crown terrace",
+      "notes": "Sunlit western terrace beyond the hub dial opening toward Noon Gate and The Warrant.",
+      "refs": [
+        {
+          "file": "01_the_long_swing_climax.jpg"
+        }
+      ],
+      "x": -182,
+      "y": 42,
+      "angle": 0,
+      "w": 44,
+      "h": 36,
+      "shape": "octagon",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-hub-north",
+      "type": "stairs",
+      "name": "North arc stairs",
+      "notes": "Broad white marble stairs curving north-west.",
+      "refs": [],
+      "a": {
+        "room": "hub-vestibule",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "north-arc",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-hub-south",
+      "type": "stairs",
+      "name": "South arc stairs",
+      "notes": "Mirror marble stairs curving south-west.",
+      "refs": [],
+      "a": {
+        "room": "hub-vestibule",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "south-arc",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-north-pivot",
+      "type": "corridor",
+      "name": "North hub gallery",
+      "notes": "Shaded marble passage linking north arc to the central pivot.",
+      "refs": [],
+      "a": {
+        "room": "north-arc",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "pivot-gallery",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-south-pivot",
+      "type": "corridor",
+      "name": "South hub gallery",
+      "notes": "Mirror shaded passage from south arc to the central pivot.",
+      "refs": [],
+      "a": {
+        "room": "south-arc",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "pivot-gallery",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-south-vault",
+      "type": "corridor",
+      "name": "Chime-box slot",
+      "notes": "Hidden doorway behind a brass beat-regulator wall.",
+      "refs": [],
+      "a": {
+        "room": "south-arc",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "beat-box-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-north-dial",
+      "type": "stairs",
+      "name": "North hub ascent",
+      "notes": "Sunlit marble flight ascending onto the north-east quadrant of Hub dial.",
+      "refs": [],
+      "a": {
+        "room": "north-arc",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "b": {
+        "room": "hub-dial",
+        "x": 0.35,
+        "y": -0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-south-dial",
+      "type": "stairs",
+      "name": "South hub ascent",
+      "notes": "Mirror sunlit flight ascending onto the south-east quadrant.",
+      "refs": [],
+      "a": {
+        "room": "south-arc",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "b": {
+        "room": "hub-dial",
+        "x": 0.35,
+        "y": 0.38
+      },
+      "width": 12,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-dial-tower",
+      "type": "bridge",
+      "name": "Gate-tower span",
+      "notes": "High marble bridge onto the west counterweight tower.",
+      "refs": [],
+      "a": {
+        "room": "hub-dial",
+        "x": -0.4,
+        "y": -0.32
+      },
+      "b": {
+        "room": "west-gate-tower",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-dial-exit",
+      "type": "bridge",
+      "name": "West hub bridge",
+      "notes": "Open sky-bridge stepping west off the quartered dial.",
+      "refs": [],
+      "a": {
+        "room": "hub-dial",
+        "x": -0.42,
+        "y": 0.2
+      },
+      "b": {
+        "room": "escapement-exit",
+        "x": 0.45,
+        "y": -0.15
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-tower-exit",
+      "type": "bridge",
+      "name": "Counterweight catwalk",
+      "notes": "Secondary bridge linking the west tower down to Hub crown terrace.",
+      "refs": [],
+      "a": {
+        "room": "west-gate-tower",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "b": {
+        "room": "escapement-exit",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "st-h7",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the great clock hub from High Water.",
+      "refs": [],
+      "x": 202,
+      "y": 0,
+      "parent": "hub-vestibule"
+    },
+    {
+      "id": "ex-h7",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens toward Noon Gate and The Warrant.",
+      "refs": [],
+      "x": -190,
+      "y": 42,
+      "parent": "escapement-exit"
+    },
+    {
+      "id": "d-beat-box",
+      "type": "door",
+      "name": "Brass chime panel",
+      "notes": "Concealed brass seam along the southern counter-arc.",
+      "refs": [],
+      "x": 86,
+      "y": 107.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "south-arc",
+      "hidden": true
+    },
+    {
+      "id": "tr-beat-box",
+      "type": "treasure",
+      "name": "Twin-pendulum coffer",
+      "notes": "Matched golden pendulum bobs and relic chest.",
+      "refs": [],
+      "x": 86,
+      "y": 156,
+      "parent": "beat-box-vault"
+    },
+    {
+      "id": "e-na-sh",
+      "type": "enemy",
+      "name": "North Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": 80,
+      "y": -92,
+      "parent": "north-arc",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-na-cf",
+      "type": "enemy",
+      "name": "North Confessor",
+      "notes": "",
+      "refs": [],
+      "x": 94,
+      "y": -80,
+      "parent": "north-arc",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sa-tl",
+      "type": "enemy",
+      "name": "South Time Leech",
+      "notes": "",
+      "refs": [],
+      "x": 80,
+      "y": 80,
+      "parent": "south-arc",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sa-wr",
+      "type": "enemy",
+      "name": "South Wraiths",
+      "notes": "",
+      "refs": [],
+      "x": 92,
+      "y": 92,
+      "parent": "south-arc",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-twins",
+      "type": "boss",
+      "name": "The Pendulum Twins",
+      "notes": "Second Duel boss (23_the_pendulum_twins.jpg). Twin porcelain-and-brass scythe acrobats swinging from ±8 m left/right of middle. Stay clear of the centre and cross their paths to make them collide.",
+      "refs": [
+        {
+          "file": "01_the_long_swing_climax.jpg"
+        }
+      ],
+      "x": -58,
+      "y": -4,
+      "parent": "hub-dial"
+    },
+    {
+      "id": "z-twin-beam",
+      "type": "zone",
+      "name": "Carved Twin Beam & weights",
+      "notes": "30 x 17 x 6 m bronze bridge beam on twin piers from 04_the_long_swing_twin_beam.png strictly >= 24 m north so the real weights hang beyond the far rim.",
+      "refs": [
+        {
+          "file": "01_the_long_swing_climax.jpg"
+        },
+        {
+          "file": "04_the_long_swing_twin_beam.png"
+        }
+      ],
+      "x": -58,
+      "y": -29,
+      "angle": 90,
+      "w": 6,
+      "h": 30,
+      "parent": "hub-dial",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 17
+    },
+    {
+      "id": "z-hub-southrim",
+      "type": "zone",
+      "name": "Low quadrant curb",
+      "notes": "Strictly <= 0.65 m high for clear visibility across the four quadrant channels.",
+      "refs": [],
+      "x": -58,
+      "y": 32,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "hub-dial",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

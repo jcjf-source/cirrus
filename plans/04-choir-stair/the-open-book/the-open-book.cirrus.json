@@ -1,0 +1,803 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-open-book",
+  "site": "stair.watch",
+  "name": "The Open Book",
+  "notes": "Realm: The Choir Stair, level 3, Altar (stair.watch). No boss. Twist: Full Choir (+40% enemies). Designed by: Antigravity.\nClimb: 0 m -> +16 m across 8 rooms and 11 connectors (8 stairs, 1 corridor, 2 bridges — symmetrical open-book butterfly).\nIdea: The whole floor plan reads like an open hymnal climbing upward. Start south in Bindery (0 m), ascend the brass spine into Gutter (+4 m), flare wide west and east onto Left leaf (+8 m, hiding Bookmark alcove) and Right leaf (+8 m) bridged across central Spine overlook (+8 m), then climb all three approaches into the monumental Reading floor (+12 m) where the gilded Lectern Altar stands dead centre, and finish up a broad grand stair to Last page (+16 m).\nJob: Guard the book lectern altar through 3 canon waves (W1: Imp + 2 Votaries; W2: Prefect + 3 Choirlings; W3: Page + Stall), using bells on both approaches.",
+  "items": [
+    {
+      "id": "bindery",
+      "type": "room",
+      "name": "Bindery",
+      "notes": "Quiet parchment-and-brass landing at the foot of the open book. A gleam of inlaid brass marks the central spine rising straight north.",
+      "refs": [
+        {
+          "file": "02_the_open_book_climb_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 178,
+      "angle": 0,
+      "w": 42,
+      "h": 34,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "gutter",
+      "type": "room",
+      "name": "Gutter",
+      "notes": "Narrow crease between the rising stone leaves, inlaid with a bright brass spine. Canon approach pack: Choir Prefect and 3 Choirlings.",
+      "refs": [
+        {
+          "file": "02_the_open_book_climb_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 108,
+      "angle": 0,
+      "w": 66,
+      "h": 40,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "left-leaf",
+      "type": "room",
+      "name": "Left leaf",
+      "notes": "Broad pale-flagstone western page bathed in ruby window light, tilted outward over violet clouds. Guarded by a Choir Stall, 2 Choirlings and a Clapper Imp; hides Bookmark alcove behind an outer west lectern wall.",
+      "refs": [
+        {
+          "file": "03_the_open_book_arena.jpg"
+        },
+        {
+          "file": "04_the_open_book_page_gallery.png"
+        }
+      ],
+      "x": -116,
+      "y": 22,
+      "angle": 0,
+      "w": 62,
+      "h": 54,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 30,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.3704
+        },
+        {
+          "x": -0.1935,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.4074
+        },
+        {
+          "x": 0.5,
+          "y": 0.4074
+        },
+        {
+          "x": -0.1935,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.3704
+        }
+      ]
+    },
+    {
+      "id": "spine-overlook",
+      "type": "room",
+      "name": "Spine overlook",
+      "notes": "Elevated brass-clasped hinge suspended directly between Left leaf and Right leaf, linked to both by twin open sky-bridges.",
+      "refs": [
+        {
+          "file": "02_the_open_book_climb_mood.jpg"
+        },
+        {
+          "file": "04_the_open_book_page_gallery.png"
+        }
+      ],
+      "x": 0,
+      "y": 22,
+      "angle": 0,
+      "w": 36,
+      "h": 40,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "right-leaf",
+      "type": "room",
+      "name": "Right leaf",
+      "notes": "Mirror eastern page lit deep ruby by tall tracery windows. Guarded by an Echo Page, 2 Gilded Votaries and a Choirling.",
+      "refs": [
+        {
+          "file": "03_the_open_book_arena.jpg"
+        },
+        {
+          "file": "04_the_open_book_page_gallery.png"
+        }
+      ],
+      "x": 116,
+      "y": 22,
+      "angle": 0,
+      "w": 62,
+      "h": 54,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 30,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.4074
+        },
+        {
+          "x": 0.1935,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.3704
+        },
+        {
+          "x": 0.5,
+          "y": 0.3704
+        },
+        {
+          "x": 0.1935,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4074
+        }
+      ]
+    },
+    {
+      "id": "bookmark-alcove",
+      "type": "room",
+      "name": "Bookmark alcove",
+      "notes": "Secret. Small gilded ribbon-vault tucked past the outer margin of Left leaf behind a false illuminated folio niche.",
+      "refs": [
+        {
+          "file": "04_the_open_book_page_gallery.png"
+        }
+      ],
+      "x": -176,
+      "y": 22,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "reading-floor",
+      "type": "room",
+      "name": "Reading floor",
+      "notes": "Climax altar court from 03_the_open_book.jpg: broad circular floor with the 3.5 m gilded Book Lectern Altar dead centre (22 m+ clear circling room on every side!) and interactive brass bells flanking both west and east stairs. Holds 3 canon altar waves under Full Choir.",
+      "refs": [
+        {
+          "file": "01_the_open_book.jpg"
+        },
+        {
+          "file": "04_the_open_book_page_gallery.png"
+        }
+      ],
+      "x": 0,
+      "y": -86,
+      "angle": 0,
+      "w": 108,
+      "h": 66,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "last-page",
+      "type": "room",
+      "name": "Last page",
+      "notes": "High colophon terrace crowning the north edge of the book, looking onward toward the west pipe-wall of Choir Loft.",
+      "refs": [
+        {
+          "file": "01_the_open_book.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -182,
+      "angle": 0,
+      "w": 52,
+      "h": 32,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 16
+    },
+    {
+      "id": "p-bindery-gutter",
+      "type": "stairs",
+      "name": "Spine entry stairs",
+      "notes": "Broad 24-step climb onto the brass book spine.",
+      "refs": [],
+      "a": {
+        "room": "bindery",
+        "x": 0,
+        "y": -0.5
+      },
+      "b": {
+        "room": "gutter",
+        "x": 0,
+        "y": 0.5
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-gutter-left",
+      "type": "stairs",
+      "name": "West leaf stairs",
+      "notes": "Sweeping diagonal flight climbing out onto Left leaf.",
+      "refs": [],
+      "a": {
+        "room": "gutter",
+        "x": -0.45,
+        "y": -0.35
+      },
+      "b": {
+        "room": "left-leaf",
+        "x": 0.35,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-gutter-right",
+      "type": "stairs",
+      "name": "East leaf stairs",
+      "notes": "Mirror diagonal flight climbing out onto Right leaf.",
+      "refs": [],
+      "a": {
+        "room": "gutter",
+        "x": 0.45,
+        "y": -0.35
+      },
+      "b": {
+        "room": "right-leaf",
+        "x": -0.35,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-gutter-spine",
+      "type": "stairs",
+      "name": "Brass spine steps",
+      "notes": "Straight brass-inlaid stairs ascending the central hinge.",
+      "refs": [],
+      "a": {
+        "room": "gutter",
+        "x": 0,
+        "y": -0.5
+      },
+      "b": {
+        "room": "spine-overlook",
+        "x": 0,
+        "y": 0.5
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-left-spine",
+      "type": "bridge",
+      "name": "West hinge bridge",
+      "notes": "Open stone-and-brass bridge linking Left leaf to the spine.",
+      "refs": [],
+      "a": {
+        "room": "left-leaf",
+        "x": 0.5,
+        "y": 0
+      },
+      "b": {
+        "room": "spine-overlook",
+        "x": -0.5,
+        "y": 0
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-right-spine",
+      "type": "bridge",
+      "name": "East hinge bridge",
+      "notes": "Mirror open bridge linking Right leaf to the spine.",
+      "refs": [],
+      "a": {
+        "room": "right-leaf",
+        "x": -0.5,
+        "y": 0
+      },
+      "b": {
+        "room": "spine-overlook",
+        "x": 0.5,
+        "y": 0
+      },
+      "width": 9,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-left-alcove",
+      "type": "corridor",
+      "name": "Margin niche passage",
+      "notes": "Short recessed stone passage hidden behind a folio frame.",
+      "refs": [],
+      "a": {
+        "room": "left-leaf",
+        "x": -0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "bookmark-alcove",
+        "x": 0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-left-reading",
+      "type": "stairs",
+      "name": "West reading climb",
+      "notes": "Wide 24-step stair ascending onto the west bell approach of Reading floor.",
+      "refs": [],
+      "a": {
+        "room": "left-leaf",
+        "x": 0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "reading-floor",
+        "x": -0.45,
+        "y": 0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-right-reading",
+      "type": "stairs",
+      "name": "East reading climb",
+      "notes": "Mirror 24-step stair ascending onto the east bell approach of Reading floor.",
+      "refs": [],
+      "a": {
+        "room": "right-leaf",
+        "x": -0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "reading-floor",
+        "x": 0.45,
+        "y": 0.3
+      },
+      "width": 12,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-spine-reading",
+      "type": "stairs",
+      "name": "Central spine flight",
+      "notes": "Direct central climb aiming straight at the gilded Book Lectern Altar.",
+      "refs": [],
+      "a": {
+        "room": "spine-overlook",
+        "x": 0,
+        "y": -0.5
+      },
+      "b": {
+        "room": "reading-floor",
+        "x": 0,
+        "y": 0.5
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-reading-last",
+      "type": "stairs",
+      "name": "Colophon grand stair",
+      "notes": "Ceremonial final climb out of Reading floor to Last page.",
+      "refs": [],
+      "a": {
+        "room": "reading-floor",
+        "x": 0,
+        "y": -0.5
+      },
+      "b": {
+        "room": "last-page",
+        "x": 0,
+        "y": 0.5
+      },
+      "width": 14,
+      "way": "main",
+      "level": 12,
+      "end": 16
+    },
+    {
+      "id": "st-3",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Looking straight north up the inlaid brass spine.",
+      "refs": [],
+      "x": 0,
+      "y": 186,
+      "parent": "bindery"
+    },
+    {
+      "id": "ex-3",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "High folio arch ascending toward Choir Loft.",
+      "refs": [],
+      "x": 0,
+      "y": -188,
+      "parent": "last-page"
+    },
+    {
+      "id": "d-bookmark",
+      "type": "door",
+      "name": "False folio panel",
+      "notes": "Flush bronze-bound margin slab hiding Bookmark alcove.",
+      "refs": [],
+      "x": -146.5,
+      "y": 22,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "left-leaf",
+      "hidden": true
+    },
+    {
+      "id": "tr-bookmark",
+      "type": "treasure",
+      "name": "Gilded ribbon coffer",
+      "notes": "Illuminated manuscript chest tucked in the outer margin.",
+      "refs": [],
+      "x": -182,
+      "y": 22,
+      "parent": "bookmark-alcove"
+    },
+    {
+      "id": "e-gut-prefect",
+      "type": "enemy",
+      "name": "Gutter Prefect",
+      "notes": "Canon Open Book approach commander.",
+      "refs": [],
+      "x": 0,
+      "y": 98,
+      "parent": "gutter",
+      "enemy": "prefect",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-gut-choir",
+      "type": "enemy",
+      "name": "Gutter Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": 0,
+      "y": 112,
+      "parent": "gutter",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 6
+    },
+    {
+      "id": "e-ll-stall",
+      "type": "enemy",
+      "name": "Left Leaf Stall",
+      "notes": "",
+      "refs": [],
+      "x": -110,
+      "y": 18,
+      "parent": "left-leaf",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ll-choir",
+      "type": "enemy",
+      "name": "Left Leaf Choirlings",
+      "notes": "",
+      "refs": [],
+      "x": -124,
+      "y": 14,
+      "parent": "left-leaf",
+      "enemy": "choir",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ll-imp",
+      "type": "enemy",
+      "name": "Left Leaf Imp",
+      "notes": "",
+      "refs": [],
+      "x": -114,
+      "y": 34,
+      "parent": "left-leaf",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-rl-page",
+      "type": "enemy",
+      "name": "Right Leaf Page",
+      "notes": "",
+      "refs": [],
+      "x": 122,
+      "y": 14,
+      "parent": "right-leaf",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-rl-votary",
+      "type": "enemy",
+      "name": "Right Leaf Votaries",
+      "notes": "",
+      "refs": [],
+      "x": 110,
+      "y": 26,
+      "parent": "right-leaf",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-rl-choir",
+      "type": "enemy",
+      "name": "Right Leaf Choirling",
+      "notes": "",
+      "refs": [],
+      "x": 116,
+      "y": 36,
+      "parent": "right-leaf",
+      "enemy": "choir",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-altar",
+      "type": "trigger",
+      "name": "Book Lectern Altar",
+      "notes": "Begins the 3-wave altar defence around the gilded book lectern.",
+      "refs": [],
+      "x": 0,
+      "y": -86,
+      "angle": 0,
+      "w": 62,
+      "h": 46,
+      "parent": "reading-floor"
+    },
+    {
+      "id": "e-alt-w1-imp",
+      "type": "enemy",
+      "name": "Altar W1 Clapper Imp",
+      "notes": "Wave 1 disruptor.",
+      "refs": [],
+      "x": -22,
+      "y": -74,
+      "parent": "reading-floor",
+      "enemy": "imp",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-altar",
+      "wave": 1
+    },
+    {
+      "id": "e-alt-w1-votary",
+      "type": "enemy",
+      "name": "Altar W1 Gilded Votaries",
+      "notes": "Canon Wave 1 Votaries.",
+      "refs": [],
+      "x": 22,
+      "y": -74,
+      "parent": "reading-floor",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 6,
+      "trigger": "trig-altar",
+      "wave": 1
+    },
+    {
+      "id": "e-alt-w2-prefect",
+      "type": "enemy",
+      "name": "Altar W2 Choir Prefect",
+      "notes": "Canon Wave 2 Prefect; strike either approach bell to disrupt.",
+      "refs": [],
+      "x": 0,
+      "y": -106,
+      "parent": "reading-floor",
+      "enemy": "prefect",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-altar",
+      "wave": 2
+    },
+    {
+      "id": "e-alt-w2-choir",
+      "type": "enemy",
+      "name": "Altar W2 Choirlings",
+      "notes": "Canon Wave 2 Choirlings.",
+      "refs": [],
+      "x": -18,
+      "y": -100,
+      "parent": "reading-floor",
+      "enemy": "choir",
+      "count": 3,
+      "radius": 6,
+      "trigger": "trig-altar",
+      "wave": 2
+    },
+    {
+      "id": "e-alt-w3-page",
+      "type": "enemy",
+      "name": "Altar W3 Echo Page",
+      "notes": "Canon Wave 3 Echo Page.",
+      "refs": [],
+      "x": 22,
+      "y": -100,
+      "parent": "reading-floor",
+      "enemy": "page",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-altar",
+      "wave": 3
+    },
+    {
+      "id": "e-alt-w3-stall",
+      "type": "enemy",
+      "name": "Altar W3 Choir Stall",
+      "notes": "Canon Wave 3 Choir Stall.",
+      "refs": [],
+      "x": -14,
+      "y": -96,
+      "parent": "reading-floor",
+      "enemy": "stall",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-altar",
+      "wave": 3
+    },
+    {
+      "id": "z-book-altar",
+      "type": "zone",
+      "name": "Gilded book lectern altar",
+      "notes": "3.5 m wide gilded lectern with open illuminated book at the centre of Reading floor; ample clear space to circle all round.",
+      "refs": [
+        {
+          "file": "01_the_open_book.jpg"
+        },
+        {
+          "file": "04_the_open_book_page_gallery.png"
+        }
+      ],
+      "x": 0,
+      "y": -86,
+      "angle": 0,
+      "w": 3.5,
+      "h": 3.5,
+      "parent": "reading-floor",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 2.4
+    },
+    {
+      "id": "z-bell-w",
+      "type": "zone",
+      "name": "West approach bell",
+      "notes": "Hanging bronze bell frame beside the west leaf stair approach.",
+      "refs": [
+        {
+          "file": "01_the_open_book.jpg"
+        }
+      ],
+      "x": -36,
+      "y": -78,
+      "angle": 0,
+      "w": 3.6,
+      "h": 3.6,
+      "parent": "reading-floor",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 3.6
+    },
+    {
+      "id": "z-bell-e",
+      "type": "zone",
+      "name": "East approach bell",
+      "notes": "Hanging bronze bell frame beside the east leaf stair approach.",
+      "refs": [
+        {
+          "file": "01_the_open_book.jpg"
+        }
+      ],
+      "x": 36,
+      "y": -78,
+      "angle": 0,
+      "w": 3.6,
+      "h": 3.6,
+      "parent": "reading-floor",
+      "solid": true,
+      "kind": "objective",
+      "shape": "round",
+      "height": 3.6
+    },
+    {
+      "id": "z-brass-spine",
+      "type": "zone",
+      "name": "Brass spine inlay",
+      "notes": "Flush brass spine band guiding the eye north up the centre of the level.",
+      "refs": [
+        {
+          "file": "02_the_open_book_climb_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 108,
+      "angle": 0,
+      "w": 2.4,
+      "h": 34,
+      "parent": "gutter",
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    }
+  ]
+}

@@ -1,0 +1,545 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "cooling-ponds",
+  "site": "foundry.b",
+  "name": "Cooling Ponds",
+  "notes": "Realm: The Foundry of Wings, level 7, Second duel (foundry.b). Boss: The Quench. Twist: Second Verse. Designed by: Antigravity.\nIndustrial Gothic forge: Steaming copper-hooded SW->SE->NE->NW U-hook circuit converging onto the round Cooling Ponds court backed by three 14 m flared copper steam hoods (3 bridges, 2 corridors, 4 stairs).\nBoss spec (07_quench_court.jpg & 32_the_quench.jpg): Four-winged verdigris-copper & porcelain furnace-belly seraph venting white steam and dripping molten gold. Cool vent alternates ±5 m left/right of middle while a 5.5 m strike hits the other side — keep >= 40 m clear, three 14 m copper hoods strictly >= 24 m north, south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "copper-vestibule",
+      "type": "room",
+      "name": "Copper-hood entry",
+      "notes": "Verdigris-stained iron entry reverberating with hissing steam valves and dripping hot condensation.",
+      "refs": [
+        {
+          "file": "02_cooling_ponds_mood.jpg"
+        }
+      ],
+      "x": -164,
+      "y": 134,
+      "angle": 0,
+      "w": 44,
+      "h": 40,
+      "shape": "octagon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "south-vent-aisle",
+      "type": "room",
+      "name": "South cold aisle",
+      "notes": "Chilled iron gallery fed by mountain wind ducts opposite the steam. Guarded by 1 Furnace Golem and 2 Wingless Smiths; hides Chill-duct vault south.",
+      "refs": [
+        {
+          "file": "03_cooling_ponds_arena.jpg"
+        }
+      ],
+      "x": -42,
+      "y": 136,
+      "angle": 0,
+      "w": 66,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.4242,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.303,
+          "y": 0.5
+        },
+        {
+          "x": -0.4242,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "chill-duct-vault",
+      "type": "room",
+      "name": "Chill-duct vault",
+      "notes": "Secret. Frost-rimmed bronze intake chamber hidden behind louvered cold-air shutters south of South cold aisle.",
+      "refs": [
+        {
+          "file": "04_cooling_ponds_props_turnaround.jpg"
+        }
+      ],
+      "x": -42,
+      "y": 202,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "north-vent-aisle",
+      "type": "room",
+      "name": "East steam aisle",
+      "notes": "Elevated eastern grating deck above steaming cooling channels. Guarded by 2 Molten Seraphs and 1 Rivet Saint.",
+      "refs": [
+        {
+          "file": "03_cooling_ponds_arena.jpg"
+        }
+      ],
+      "x": 96,
+      "y": 68,
+      "angle": 0,
+      "w": 64,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3125,
+          "y": 0.5
+        },
+        {
+          "x": -0.4375,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "grille-hub",
+      "type": "room",
+      "name": "Four-grille hub",
+      "notes": "Western iron grating balancing hot steam and cold mountain drafts beside the quench ring.",
+      "refs": [
+        {
+          "file": "02_cooling_ponds_mood.jpg"
+        }
+      ],
+      "x": -114,
+      "y": 12,
+      "angle": 0,
+      "w": 48,
+      "h": 38,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "quench-court",
+      "type": "room",
+      "name": "Cooling Ponds ring",
+      "notes": "Boss court from 07_quench_court.jpg: round iron-and-stone floor (>= 40 m clear) ringed by steaming water troughs and grilles crossed in four places. Three 14 m flared copper steam hoods rise >= 24 m north; cool vent alternates ±5 m left/right of middle; south curb <= 0.65 m. Boss: The Quench.",
+      "refs": [
+        {
+          "file": "01_cooling_ponds_climax.jpg"
+        },
+        {
+          "file": "04_cooling_ponds_props_turnaround.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -74,
+      "angle": 0,
+      "w": 72,
+      "h": 68,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 0
+    },
+    {
+      "id": "launch-line-exit",
+      "type": "room",
+      "name": "Tempered-wing deck",
+      "notes": "Open cool iron terrace where the cooled notched wing rolls out toward The Launch Rails and The Warrant.",
+      "refs": [
+        {
+          "file": "01_cooling_ponds_climax.jpg"
+        }
+      ],
+      "x": 124,
+      "y": -142,
+      "angle": 0,
+      "w": 46,
+      "h": 36,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-cv-sv",
+      "type": "stairs",
+      "name": "Cold-draft steps",
+      "notes": "Cold iron stairs climbing east into South cold aisle.",
+      "refs": [],
+      "a": {
+        "room": "copper-vestibule",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "south-vent-aisle",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-cv-gh",
+      "type": "stairs",
+      "name": "West grille steps",
+      "notes": "Steep iron stairs climbing north to Four-grille hub.",
+      "refs": [],
+      "a": {
+        "room": "copper-vestibule",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "grille-hub",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-sv-vault",
+      "type": "corridor",
+      "name": "Louvered duct slot",
+      "notes": "Hidden copper louver door leading to Chill-duct vault.",
+      "refs": [],
+      "a": {
+        "room": "south-vent-aisle",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "chill-duct-vault",
+        "x": 0,
+        "y": -0.35
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-sv-nv",
+      "type": "bridge",
+      "name": "Condenser span",
+      "notes": "Open iron bridge crossing steaming cooling trenches.",
+      "refs": [],
+      "a": {
+        "room": "south-vent-aisle",
+        "x": 0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "north-vent-aisle",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-sv-gh",
+      "type": "bridge",
+      "name": "Draft grating span",
+      "notes": "Slotted iron grating linking cold aisle and west hub.",
+      "refs": [],
+      "a": {
+        "room": "south-vent-aisle",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "grille-hub",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-nv-qc",
+      "type": "stairs",
+      "name": "East trough descent",
+      "notes": "Wet iron steps descending across the south-east water trough onto Cooling Ponds ring.",
+      "refs": [],
+      "a": {
+        "room": "north-vent-aisle",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "b": {
+        "room": "quench-court",
+        "x": 0.38,
+        "y": 0.35
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-gh-qc",
+      "type": "stairs",
+      "name": "West trough descent",
+      "notes": "Mirror wet iron steps stepping down onto the west edge of Cooling Ponds ring.",
+      "refs": [],
+      "a": {
+        "room": "grille-hub",
+        "x": 0.38,
+        "y": -0.38
+      },
+      "b": {
+        "room": "quench-court",
+        "x": -0.4,
+        "y": 0.32
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-qc-exit",
+      "type": "bridge",
+      "name": "North trough grille",
+      "notes": "Wide iron grille crossing the northern steaming trough to Tempered-wing deck.",
+      "refs": [],
+      "a": {
+        "room": "quench-court",
+        "x": 0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "launch-line-exit",
+        "x": -0.45,
+        "y": 0.25
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-nv-exit",
+      "type": "stairs",
+      "name": "East steam climb",
+      "notes": "Long outer steam-deck stair descending straight along the eastern wall to Tempered-wing deck.",
+      "refs": [],
+      "a": {
+        "room": "north-vent-aisle",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "launch-line-exit",
+        "x": 0.05,
+        "y": 0.45
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "st-f7",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the copper-hooded quenching court from High Water.",
+      "refs": [],
+      "x": -172,
+      "y": 134,
+      "parent": "copper-vestibule"
+    },
+    {
+      "id": "ex-f7",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens toward The Launch Rails and The Warrant.",
+      "refs": [],
+      "x": 132,
+      "y": -146,
+      "parent": "launch-line-exit"
+    },
+    {
+      "id": "d-chill-duct",
+      "type": "door",
+      "name": "Copper louver panel",
+      "notes": "Concealed bronze louver door.",
+      "refs": [],
+      "x": -42,
+      "y": 157.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "south-vent-aisle",
+      "hidden": true
+    },
+    {
+      "id": "tr-chill-duct",
+      "type": "treasure",
+      "name": "Quench-master’s chest",
+      "notes": "Verdigris-copper wing casing and relic box.",
+      "refs": [],
+      "x": -42,
+      "y": 206,
+      "parent": "chill-duct-vault"
+    },
+    {
+      "id": "e-nv-ser",
+      "type": "enemy",
+      "name": "East Seraphs",
+      "notes": "",
+      "refs": [],
+      "x": 90,
+      "y": 62,
+      "parent": "north-vent-aisle",
+      "enemy": "moltenseraph",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-nv-riv",
+      "type": "enemy",
+      "name": "East Rivet Saint",
+      "notes": "",
+      "refs": [],
+      "x": 104,
+      "y": 74,
+      "parent": "north-vent-aisle",
+      "enemy": "rivetsaint",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sv-gol",
+      "type": "enemy",
+      "name": "South Golem",
+      "notes": "",
+      "refs": [],
+      "x": -48,
+      "y": 130,
+      "parent": "south-vent-aisle",
+      "enemy": "furnacegolem",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-sv-smi",
+      "type": "enemy",
+      "name": "South Smiths",
+      "notes": "",
+      "refs": [],
+      "x": -34,
+      "y": 142,
+      "parent": "south-vent-aisle",
+      "enemy": "winglesssmith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-quench",
+      "type": "boss",
+      "name": "The Quench",
+      "notes": "Second Duel boss (32_the_quench.jpg). Four-winged verdigris furnace-belly seraph. Reach the alternating cool vent (±5 m left/right of middle) before the metal hardens and avoid the 5.5 m blast on the opposite side.",
+      "refs": [
+        {
+          "file": "01_cooling_ponds_climax.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -78,
+      "parent": "quench-court"
+    },
+    {
+      "id": "z-copper-hoods",
+      "type": "zone",
+      "name": "Three Flared Copper Hoods (14 m)",
+      "notes": "Three 14 m flared verdigris-copper steam hoods standing strictly >= 24 m north of centre.",
+      "refs": [
+        {
+          "file": "01_cooling_ponds_climax.jpg"
+        },
+        {
+          "file": "04_cooling_ponds_props_turnaround.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -103,
+      "angle": 90,
+      "w": 8,
+      "h": 24,
+      "parent": "quench-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 14
+    },
+    {
+      "id": "z-quench-southrim",
+      "type": "zone",
+      "name": "Low trough grille curb",
+      "notes": "Strictly <= 0.65 m high so both alternating vent positions read clearly.",
+      "refs": [],
+      "x": -12,
+      "y": -42,
+      "angle": 90,
+      "w": 1.4,
+      "h": 24,
+      "parent": "quench-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

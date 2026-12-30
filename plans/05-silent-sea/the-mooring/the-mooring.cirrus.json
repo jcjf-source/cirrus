@@ -1,0 +1,786 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-mooring",
+  "site": "sea.west",
+  "name": "The Mooring",
+  "notes": "Realm: The Silent Sea, level 2, Vanquish (sea.west). No boss. Twist: Short of Breath (+50% dodge cooldown). Designed by: Antigravity.\nMaritime geometry: West-to-east iron-chain bearing along 10 m cast-iron mooring piers with a deep bitten shingle bank to the south and an elevated +4 m Drum seat at the east cleft (5 bridges, 2 corridors, 3 stairs).\nIdea: Follow the iron. Massive 3.2 m chain links sag between cast-iron piers along the north bearing while the bell buoy sits high and dry on a secret north ridge. Fight across South shingle and Torn bank, then hold Warping ground (02_the_mooring.jpg) against two open-ground waves before climbing east to Drum seat (+4 m).\nJob: Survive two open-ground waves on Warping ground.",
+  "items": [
+    {
+      "id": "anchor-yard",
+      "type": "room",
+      "name": "Anchor yard",
+      "notes": "Flat salt pan where the colossal 3.2 m iron chain first emerges from buried chalk crust and heads straight east through cast-iron piers.",
+      "refs": [
+        {
+          "file": "02_the_mooring_mood.jpg"
+        }
+      ],
+      "x": -196,
+      "y": 12,
+      "angle": 0,
+      "w": 46,
+      "h": 38,
+      "shape": "polygon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4348,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.4211
+        },
+        {
+          "x": 0.5,
+          "y": 0.4211
+        },
+        {
+          "x": 0.2174,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4737
+        },
+        {
+          "x": -0.5,
+          "y": -0.2632
+        }
+      ]
+    },
+    {
+      "id": "south-shingle",
+      "type": "room",
+      "name": "South shingle",
+      "notes": "Broad shell-shingle spit jutting south into cold green brine shallows. Holds the canon Mooring pack + flanker (1 Anchor Carrier, 2 Pearl Widows, 1 Keel Crab).",
+      "refs": [
+        {
+          "file": "03_the_mooring_arena.jpg"
+        }
+      ],
+      "x": -108,
+      "y": 92,
+      "angle": 0,
+      "w": 66,
+      "h": 48,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 28,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.3939,
+          "y": -0.5
+        },
+        {
+          "x": 0.4242,
+          "y": -0.4583
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.3636,
+          "y": 0.5
+        },
+        {
+          "x": -0.2727,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.125
+        }
+      ]
+    },
+    {
+      "id": "chain-pier",
+      "type": "room",
+      "name": "Chain pier",
+      "notes": "North bank lined with 10 m cast-iron mooring posts carrying looping anchor chain eastward; hides driftwood steps climbing north to Bell buoy ridge.",
+      "refs": [
+        {
+          "file": "02_the_mooring_mood.jpg"
+        },
+        {
+          "file": "04_the_mooring_chain_pier.png"
+        }
+      ],
+      "x": -86,
+      "y": -42,
+      "angle": 0,
+      "w": 60,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "bell-buoy-ridge",
+      "type": "room",
+      "name": "Bell buoy ridge",
+      "notes": "Secret. High dry shingle ridge +4 m above the channel where the 4.6 x 6 x 3.9 m iron Bell Buoy rests tilted beside a salvage coffer.",
+      "refs": [
+        {
+          "file": "04_the_mooring_chain_pier.png"
+        }
+      ],
+      "x": -86,
+      "y": -124,
+      "angle": 0,
+      "w": 30,
+      "h": 30,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "torn-bank",
+      "type": "room",
+      "name": "Torn bank",
+      "notes": "Eroded southern salt cliff exposing hanging loops of anchor chain against open green water. Guarded by 2 Drowned Knights and 2 Keel Crabs.",
+      "refs": [
+        {
+          "file": "03_the_mooring_arena.jpg"
+        }
+      ],
+      "x": -6,
+      "y": 108,
+      "angle": 0,
+      "w": 66,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4545,
+          "y": -0.4348
+        },
+        {
+          "x": 0.3939,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.087
+        },
+        {
+          "x": 0.2727,
+          "y": 0.5
+        },
+        {
+          "x": -0.3939,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0435
+        }
+      ]
+    },
+    {
+      "id": "sunken-shoal",
+      "type": "room",
+      "name": "Sunken figurehead shoal",
+      "notes": "Shallow brine bar ringed by half-submerged gilded sea-serpent and winged ship figureheads gleaming beside amber buoy lamps.",
+      "refs": [
+        {
+          "file": "02_the_mooring_mood.jpg"
+        }
+      ],
+      "x": 26,
+      "y": -54,
+      "angle": 0,
+      "w": 54,
+      "h": 40,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.4444,
+          "y": -0.5
+        },
+        {
+          "x": 0.4074,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.05
+        },
+        {
+          "x": 0.2963,
+          "y": 0.5
+        },
+        {
+          "x": -0.4074,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1
+        }
+      ]
+    },
+    {
+      "id": "warping-ground",
+      "type": "room",
+      "name": "Warping ground",
+      "notes": "Climax platform from 02_the_mooring.jpg: stone pier overlaid with weathered oak decking and ringed by 10 m cast-iron chain piers joined with heavy sagging links. Two open-ground waves (16 foes total) surge across the deck.",
+      "refs": [
+        {
+          "file": "01_the_mooring.jpg"
+        },
+        {
+          "file": "04_the_mooring_chain_pier.png"
+        }
+      ],
+      "x": 92,
+      "y": 34,
+      "angle": 0,
+      "w": 68,
+      "h": 58,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 34,
+      "level": 0
+    },
+    {
+      "id": "drum-seat",
+      "type": "room",
+      "name": "Drum seat",
+      "notes": "Elevated +4 m stone capstan drum seat crowning the east cleft above the final iron link, looking onward toward Keep It Dark.",
+      "refs": [
+        {
+          "file": "01_the_mooring.jpg"
+        }
+      ],
+      "x": 194,
+      "y": -18,
+      "angle": 0,
+      "w": 44,
+      "h": 40,
+      "shape": "octagon",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-yard-shingle",
+      "type": "corridor",
+      "name": "Shingle spit track",
+      "notes": "Wide salt-and-shell bar curving south-east along the bight.",
+      "refs": [],
+      "a": {
+        "room": "anchor-yard",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "south-shingle",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-yard-pier",
+      "type": "bridge",
+      "name": "North chain boardwalk",
+      "notes": "Plank walkway hugging the cast-iron chain posts.",
+      "refs": [],
+      "a": {
+        "room": "anchor-yard",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "chain-pier",
+        "x": -0.45,
+        "y": 0.15
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-pier-ridge",
+      "type": "stairs",
+      "name": "Driftwood ridge steps",
+      "notes": "Steep plank-and-shingle steps hidden behind a kelp-draped piling screen.",
+      "refs": [],
+      "a": {
+        "room": "chain-pier",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "bell-buoy-ridge",
+        "x": 0,
+        "y": 0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-shingle-torn",
+      "type": "bridge",
+      "name": "Tidal cut boardwalk",
+      "notes": "Low timber bridge crossing a deep green brine bite.",
+      "refs": [],
+      "a": {
+        "room": "south-shingle",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "torn-bank",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-pier-shoal",
+      "type": "bridge",
+      "name": "Figurehead trestle",
+      "notes": "Open boardwalk threading past half-sunk golden figureheads.",
+      "refs": [],
+      "a": {
+        "room": "chain-pier",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "sunken-shoal",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-torn-shoal",
+      "type": "bridge",
+      "name": "Hanging-chain span",
+      "notes": "Long plank causeway crossing beneath swinging anchor loops.",
+      "refs": [],
+      "a": {
+        "room": "torn-bank",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "sunken-shoal",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-torn-warp",
+      "type": "corridor",
+      "name": "Open salt pan",
+      "notes": "Broad flat salt expanse entering Warping ground from south-west.",
+      "refs": [],
+      "a": {
+        "room": "torn-bank",
+        "x": 0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "warping-ground",
+        "x": -0.4,
+        "y": 0.38
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-shoal-warp",
+      "type": "bridge",
+      "name": "Warping deck bridge",
+      "notes": "Wide heavy-timber pier stepping onto the octagonal chain platform.",
+      "refs": [],
+      "a": {
+        "room": "sunken-shoal",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "warping-ground",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-warp-drum",
+      "type": "stairs",
+      "name": "East cleft stone steps",
+      "notes": "Broad stone sea-steps rising through the east cleft to Drum seat.",
+      "refs": [],
+      "a": {
+        "room": "warping-ground",
+        "x": 0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "drum-seat",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-shoal-drum",
+      "type": "stairs",
+      "name": "North embankment steps",
+      "notes": "Weathered stone stairs climbing straight up the north chain ridge.",
+      "refs": [],
+      "a": {
+        "room": "sunken-shoal",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "drum-seat",
+        "x": -0.45,
+        "y": -0.15
+      },
+      "width": 9,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "st-s2",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Following the colossal iron chain eastward across the salt.",
+      "refs": [],
+      "x": -204,
+      "y": 12,
+      "parent": "anchor-yard"
+    },
+    {
+      "id": "ex-s2",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Empty stone drum seat looking onward toward Keep It Dark.",
+      "refs": [],
+      "x": 202,
+      "y": -22,
+      "parent": "drum-seat"
+    },
+    {
+      "id": "d-buoy-ridge",
+      "type": "door",
+      "name": "Kelp piling screen",
+      "notes": "Loose driftwood shutter concealing the climb to Bell buoy ridge.",
+      "refs": [],
+      "x": -86,
+      "y": -63.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "chain-pier",
+      "hidden": true
+    },
+    {
+      "id": "tr-buoy-ridge",
+      "type": "treasure",
+      "name": "Buoy-tender’s chest",
+      "notes": "Rusted brass salvage box tucked beneath the dry Bell Buoy.",
+      "refs": [],
+      "x": -86,
+      "y": -128,
+      "parent": "bell-buoy-ridge"
+    },
+    {
+      "id": "e-ss-carrier",
+      "type": "enemy",
+      "name": "Shingle Anchor Carrier",
+      "notes": "",
+      "refs": [],
+      "x": -104,
+      "y": 86,
+      "parent": "south-shingle",
+      "enemy": "anchorcarrier",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ss-widows",
+      "type": "enemy",
+      "name": "Shingle Pearl Widows",
+      "notes": "",
+      "refs": [],
+      "x": -114,
+      "y": 98,
+      "parent": "south-shingle",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ss-crab",
+      "type": "enemy",
+      "name": "Shingle Keel Crab",
+      "notes": "",
+      "refs": [],
+      "x": -94,
+      "y": 96,
+      "parent": "south-shingle",
+      "enemy": "keelcrab",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-tb-knights",
+      "type": "enemy",
+      "name": "Torn Bank Knights",
+      "notes": "",
+      "refs": [],
+      "x": -12,
+      "y": 104,
+      "parent": "torn-bank",
+      "enemy": "drownedknight",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-tb-crabs",
+      "type": "enemy",
+      "name": "Torn Bank Crabs",
+      "notes": "",
+      "refs": [],
+      "x": 6,
+      "y": 114,
+      "parent": "torn-bank",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-mooring",
+      "type": "trigger",
+      "name": "Mooring Vanquish Waves",
+      "notes": "Triggers two escalating open-ground waves (16 foes total) across the timber-decked chain platform.",
+      "refs": [],
+      "x": 92,
+      "y": 34,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "parent": "warping-ground"
+    },
+    {
+      "id": "e-mw1-carriers",
+      "type": "enemy",
+      "name": "W1 Anchor Carriers",
+      "notes": "Chain pullers from opposite piers.",
+      "refs": [],
+      "x": 78,
+      "y": 22,
+      "parent": "warping-ground",
+      "enemy": "anchorcarrier",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-mooring",
+      "wave": 1
+    },
+    {
+      "id": "e-mw1-widows",
+      "type": "enemy",
+      "name": "W1 Pearl Widows",
+      "notes": "Roll pearls across the timber deck.",
+      "refs": [],
+      "x": 106,
+      "y": 22,
+      "parent": "warping-ground",
+      "enemy": "pearlwidow",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-mooring",
+      "wave": 1
+    },
+    {
+      "id": "e-mw1-crabs",
+      "type": "enemy",
+      "name": "W1 Keel Crabs",
+      "notes": "Scuttle in from the south planks.",
+      "refs": [],
+      "x": 92,
+      "y": 46,
+      "parent": "warping-ground",
+      "enemy": "keelcrab",
+      "count": 3,
+      "radius": 6,
+      "trigger": "trig-mooring",
+      "wave": 1
+    },
+    {
+      "id": "e-mw2-knights",
+      "type": "enemy",
+      "name": "W2 Drowned Knights",
+      "notes": "Dry-wake duellists under Short of Breath.",
+      "refs": [],
+      "x": 78,
+      "y": 42,
+      "parent": "warping-ground",
+      "enemy": "drownedknight",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-mooring",
+      "wave": 2
+    },
+    {
+      "id": "e-mw2-carriers",
+      "type": "enemy",
+      "name": "W2 Anchor Carriers",
+      "notes": "Cross-platform anchor throws.",
+      "refs": [],
+      "x": 106,
+      "y": 42,
+      "parent": "warping-ground",
+      "enemy": "anchorcarrier",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-mooring",
+      "wave": 2
+    },
+    {
+      "id": "e-mw2-widows",
+      "type": "enemy",
+      "name": "W2 Pearl Widows",
+      "notes": "Heavy pearl artillery.",
+      "refs": [],
+      "x": 92,
+      "y": 18,
+      "parent": "warping-ground",
+      "enemy": "pearlwidow",
+      "count": 3,
+      "radius": 6,
+      "trigger": "trig-mooring",
+      "wave": 2
+    },
+    {
+      "id": "e-mw2-crabs",
+      "type": "enemy",
+      "name": "W2 Keel Crabs",
+      "notes": "Flankers completing the 16-foe canon count.",
+      "refs": [],
+      "x": 92,
+      "y": 34,
+      "parent": "warping-ground",
+      "enemy": "keelcrab",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-mooring",
+      "wave": 2
+    },
+    {
+      "id": "z-chain-pier-n",
+      "type": "zone",
+      "name": "North chain pier",
+      "notes": "10 m cast-iron mooring pier from 04_the_mooring_chain_pier.png carrying the colossal anchor chain along the north rim.",
+      "refs": [
+        {
+          "file": "01_the_mooring.jpg"
+        },
+        {
+          "file": "04_the_mooring_chain_pier.png"
+        }
+      ],
+      "x": 92,
+      "y": 9,
+      "angle": 0,
+      "w": 6,
+      "h": 6,
+      "parent": "warping-ground",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 10
+    },
+    {
+      "id": "z-chain-pier-s",
+      "type": "zone",
+      "name": "South chain pier",
+      "notes": "Mirror 10 m cast-iron mooring post on the south rim outside the 34 m clear disc.",
+      "refs": [
+        {
+          "file": "01_the_mooring.jpg"
+        },
+        {
+          "file": "04_the_mooring_chain_pier.png"
+        }
+      ],
+      "x": 92,
+      "y": 59,
+      "angle": 0,
+      "w": 6,
+      "h": 6,
+      "parent": "warping-ground",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 10
+    },
+    {
+      "id": "z-bell-buoy",
+      "type": "zone",
+      "name": "High-and-dry bell buoy",
+      "notes": "Existing seaBuoy landmark stranded dry on the northern shingle ridge.",
+      "refs": [
+        {
+          "file": "04_the_mooring_chain_pier.png"
+        }
+      ],
+      "x": -86,
+      "y": -118,
+      "angle": 0,
+      "w": 4.6,
+      "h": 4.6,
+      "parent": "bell-buoy-ridge",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 6
+    }
+  ]
+}

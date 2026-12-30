@@ -1,0 +1,639 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-citadel",
+  "site": "hours.ruler",
+  "name": "The Citadel",
+  "notes": "Realm: The Court of Hours, level 9, Ruler (hours.ruler). Boss: Meridian, the Stolen Noon. Twist: Shrapnel Saints. Designed by: Antigravity.\nHorological architecture: Grand SW->E->NW->N marble ascent converging by three ceremonial flights onto the huge 78 x 72 m solar dial before the 32 x 24 x 16 m turning Armillary Sphere, preserving a clear southern view back toward the thin black Dawn Blade at 6 o’clock (3 bridges, 2 corridors, 5 stairs).\nBoss spec (09_meridian_court.jpg & 26_meridian_ruler.jpg): Enthroned solar-haloed ruler backed by a giant golden armillary sphere. Eight 16 m strikes radiate 45° apart and replay as the clock hand sweeps — keep all 8 directions completely unobstructed (>= 44 m clear) and south rim <= 0.65 m.",
+  "items": [
+    {
+      "id": "zenith-vestibule",
+      "type": "room",
+      "name": "Zenith vestibule",
+      "notes": "Bright marble foyer directly north of Noon Gate, flooded with blazing zenith sunlight.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": -156,
+      "y": 174,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "equinox-walk",
+      "type": "room",
+      "name": "Equinox hall",
+      "notes": "Wide colonnaded sunlit hall lined with turning golden astrolabe rings. Guarded by 2 Second Hands, 1 Time Leech and 1 Clockwork Confessor.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        }
+      ],
+      "x": -34,
+      "y": 166,
+      "angle": 0,
+      "w": 74,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 28,
+      "level": 4
+    },
+    {
+      "id": "solstice-gallery",
+      "type": "room",
+      "name": "Solstice gallery",
+      "notes": "Eastern cantilevered marble terrace glowing with golden gear reflections. Guarded by 2 Hourglass Wraiths and 2 Clockwork Confessors; hides Zenith vault east.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        }
+      ],
+      "x": 96,
+      "y": 92,
+      "angle": 0,
+      "w": 64,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 26,
+      "level": 8,
+      "points": [
+        {
+          "x": -0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.4375,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0909
+        },
+        {
+          "x": 0.3438,
+          "y": 0.5
+        },
+        {
+          "x": -0.4375,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0455
+        }
+      ]
+    },
+    {
+      "id": "zenith-vault",
+      "type": "room",
+      "name": "Zenith vault",
+      "notes": "Secret. Hidden brass-lens observatory room behind a tall solar-dial screen east of Solstice gallery.",
+      "refs": [
+        {
+          "file": "04_the_citadel_solar_armillary.png"
+        }
+      ],
+      "x": 164,
+      "y": 92,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "round",
+      "role": "vault",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "ecliptic-court",
+      "type": "room",
+      "name": "Ecliptic terrace",
+      "notes": "Western high marble terrace looking straight up at the colossal 24 m Solar Armillary between two broken wall halves. Guarded by 2 Second Hands, 1 Time Leech and 1 Hourglass Wraith.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": -64,
+      "y": 42,
+      "angle": 0,
+      "w": 70,
+      "h": 44,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 28,
+      "level": 8
+    },
+    {
+      "id": "west-ring-landing",
+      "type": "room",
+      "name": "West ring stairhead",
+      "notes": "Elevated western gallery feeding the left of the three ceremonial stairs into Meridian’s dial.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": -86,
+      "y": -54,
+      "angle": 0,
+      "w": 46,
+      "h": 36,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "meridian-dial",
+      "type": "room",
+      "name": "Meridian’s dial",
+      "notes": "Ruler court from 09_meridian_court.jpg: massive sunlit marble dial with moving hands (>= 44 m clear so all eight 45° 16 m strike directions read crystal-clear!). 32 x 24 x 16 m Solar Armillary globe turns strictly >= 26 m north between broken marble wall halves; south rim <= 0.65 m leaving a clean sightline south to the Dawn Blade at 6 o’clock. Boss: Meridian, the Stolen Noon.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_solar_armillary.png"
+        }
+      ],
+      "x": 16,
+      "y": -142,
+      "angle": 0,
+      "w": 78,
+      "h": 72,
+      "shape": "round",
+      "role": "boss",
+      "clear": 44,
+      "level": 12
+    },
+    {
+      "id": "armillary-cradle",
+      "type": "room",
+      "name": "Armillary cradle",
+      "notes": "Quiet sky-ringed gallery directly behind the turning golden armillary, opening onward to Three Signs.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_solar_armillary.png"
+        }
+      ],
+      "x": 16,
+      "y": -238,
+      "angle": 0,
+      "w": 54,
+      "h": 34,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "p-zen-eq",
+      "type": "stairs",
+      "name": "Zenith steps",
+      "notes": "Broad marble steps rising east into Equinox hall.",
+      "refs": [],
+      "a": {
+        "room": "zenith-vestibule",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "equinox-walk",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-eq-sol",
+      "type": "stairs",
+      "name": "Solstice grand stair",
+      "notes": "Sweeping diagonal marble climb to Solstice gallery.",
+      "refs": [],
+      "a": {
+        "room": "equinox-walk",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "solstice-gallery",
+        "x": -0.4,
+        "y": 0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-sol-vault",
+      "type": "corridor",
+      "name": "Solar-screen slot",
+      "notes": "Hidden doorway behind a gilded brass solar-dial screen.",
+      "refs": [],
+      "a": {
+        "room": "solstice-gallery",
+        "x": 0.42,
+        "y": 0
+      },
+      "b": {
+        "room": "zenith-vault",
+        "x": -0.35,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-eq-ecl",
+      "type": "stairs",
+      "name": "Ecliptic direct flight",
+      "notes": "Sunlit marble flight cutting north-west into Ecliptic terrace.",
+      "refs": [],
+      "a": {
+        "room": "equinox-walk",
+        "x": -0.2,
+        "y": -0.45
+      },
+      "b": {
+        "room": "ecliptic-court",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-sol-ecl",
+      "type": "bridge",
+      "name": "Ecliptic sky-bridge",
+      "notes": "Open marble sky-bridge crossing above luminous golden clouds.",
+      "refs": [],
+      "a": {
+        "room": "solstice-gallery",
+        "x": -0.45,
+        "y": -0.15
+      },
+      "b": {
+        "room": "ecliptic-court",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-ecl-wring",
+      "type": "stairs",
+      "name": "West ring climb",
+      "notes": "Steep white marble steps climbing up to West ring stairhead.",
+      "refs": [],
+      "a": {
+        "room": "ecliptic-court",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "west-ring-landing",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-sol-merid",
+      "type": "stairs",
+      "name": "East armillary stair",
+      "notes": "Long soaring eastern flight converging straight onto Meridian’s dial.",
+      "refs": [],
+      "a": {
+        "room": "solstice-gallery",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "meridian-dial",
+        "x": 0.38,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-ecl-merid",
+      "type": "stairs",
+      "name": "Centre zenith stair",
+      "notes": "Central ceremonial stair climbing straight into the eight-sector dial.",
+      "refs": [],
+      "a": {
+        "room": "ecliptic-court",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "meridian-dial",
+        "x": -0.1,
+        "y": 0.42
+      },
+      "width": 12,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-wring-merid",
+      "type": "bridge",
+      "name": "West dial span",
+      "notes": "Broad marble bridge stepping flat onto Meridian’s dial.",
+      "refs": [],
+      "a": {
+        "room": "west-ring-landing",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "meridian-dial",
+        "x": -0.42,
+        "y": 0.22
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-merid-cradle",
+      "type": "corridor",
+      "name": "Armillary archway",
+      "notes": "Wide sunlit threshold passing under the turning golden rings to Armillary cradle.",
+      "refs": [],
+      "a": {
+        "room": "meridian-dial",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "armillary-cradle",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 14,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "st-h9",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Starting the sunlit climb to the Stolen Noon.",
+      "refs": [],
+      "x": -164,
+      "y": 174,
+      "parent": "zenith-vestibule"
+    },
+    {
+      "id": "ex-h9",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opening onward toward the three witness spheres of Three Signs.",
+      "refs": [],
+      "x": 16,
+      "y": -244,
+      "parent": "armillary-cradle"
+    },
+    {
+      "id": "d-zenith-vault",
+      "type": "door",
+      "name": "Solar-dial screen",
+      "notes": "Concealed brass seam in the eastern solar dial.",
+      "refs": [],
+      "x": 127.5,
+      "y": 92,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "solstice-gallery",
+      "hidden": true
+    },
+    {
+      "id": "tr-zenith-vault",
+      "type": "treasure",
+      "name": "Stolen-noon reliquary",
+      "notes": "Gilded solar astrolabe and relic chest.",
+      "refs": [],
+      "x": 168,
+      "y": 92,
+      "parent": "zenith-vault"
+    },
+    {
+      "id": "e-eq-sh",
+      "type": "enemy",
+      "name": "Equinox Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -44,
+      "y": 160,
+      "parent": "equinox-walk",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-eq-tl",
+      "type": "enemy",
+      "name": "Equinox Leech",
+      "notes": "",
+      "refs": [],
+      "x": -24,
+      "y": 162,
+      "parent": "equinox-walk",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-eq-cf",
+      "type": "enemy",
+      "name": "Equinox Confessor",
+      "notes": "",
+      "refs": [],
+      "x": -34,
+      "y": 174,
+      "parent": "equinox-walk",
+      "enemy": "clockworkconfessor",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-sg-wr",
+      "type": "enemy",
+      "name": "Solstice Wraiths",
+      "notes": "",
+      "refs": [],
+      "x": 88,
+      "y": 86,
+      "parent": "solstice-gallery",
+      "enemy": "hourglasswraith",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-sg-cf",
+      "type": "enemy",
+      "name": "Solstice Confessors",
+      "notes": "",
+      "refs": [],
+      "x": 104,
+      "y": 98,
+      "parent": "solstice-gallery",
+      "enemy": "clockworkconfessor",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ec-sh",
+      "type": "enemy",
+      "name": "Ecliptic Second Hands",
+      "notes": "",
+      "refs": [],
+      "x": -72,
+      "y": 36,
+      "parent": "ecliptic-court",
+      "enemy": "secondhand",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-ec-tl",
+      "type": "enemy",
+      "name": "Ecliptic Leech",
+      "notes": "",
+      "refs": [],
+      "x": -54,
+      "y": 38,
+      "parent": "ecliptic-court",
+      "enemy": "timeleech",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-ec-wr",
+      "type": "enemy",
+      "name": "Ecliptic Wraith",
+      "notes": "",
+      "refs": [],
+      "x": -64,
+      "y": 52,
+      "parent": "ecliptic-court",
+      "enemy": "hourglasswraith",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-meridian",
+      "type": "boss",
+      "name": "Meridian, the Stolen Noon",
+      "notes": "Realm 6 Ruler boss (26_meridian_ruler.jpg). Enthroned solar-haloed ruler backed by the giant armillary. Eight 16 m strikes radiate 45° apart and replay as the clock hand sweeps past.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        }
+      ],
+      "x": 16,
+      "y": -146,
+      "parent": "meridian-dial"
+    },
+    {
+      "id": "z-armillary-w",
+      "type": "zone",
+      "name": "Armillary west pier",
+      "notes": "West 24 m pier of the 32 x 24 x 16 m turning golden Solar Armillary from 04_the_citadel_solar_armillary.png, leaving a clean 16 m opening under the rings to Armillary cradle.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_solar_armillary.png"
+        }
+      ],
+      "x": -6,
+      "y": -172,
+      "angle": 0,
+      "w": 7,
+      "h": 10,
+      "parent": "meridian-dial",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 24
+    },
+    {
+      "id": "z-armillary-e",
+      "type": "zone",
+      "name": "Armillary east pier",
+      "notes": "Mirror east 24 m pier cradling the giant rotating golden armillary rings.",
+      "refs": [
+        {
+          "file": "01_the_citadel_climax.jpg"
+        },
+        {
+          "file": "04_the_citadel_solar_armillary.png"
+        }
+      ],
+      "x": 38,
+      "y": -172,
+      "angle": 0,
+      "w": 7,
+      "h": 10,
+      "parent": "meridian-dial",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 24
+    },
+    {
+      "id": "z-merid-southrim",
+      "type": "zone",
+      "name": "Low south rim",
+      "notes": "Strictly <= 0.65 m high so all eight strike lines and the view back to 6 o’clock stay clear.",
+      "refs": [],
+      "x": 16,
+      "y": -108,
+      "angle": 90,
+      "w": 1.4,
+      "h": 28,
+      "parent": "meridian-dial",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}
