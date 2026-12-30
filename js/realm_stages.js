@@ -33,6 +33,7 @@ export function stageVoyage(account, realm, slug) {
 export function roomName(stage, P, i) {
   const p = P[i];
   if (p.boss) return stage.title;
+  if (p.called) return p.called;
   if (p.kind === 'vault') return 'The vault';
   if (!i) return 'The landing';
   return P.filter((q) => q.kind !== 'vault').length > 3 ? 'Approach ' + i : 'The approach';

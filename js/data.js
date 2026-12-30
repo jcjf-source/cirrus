@@ -402,6 +402,28 @@ export const PALETTES = {
     mote: [0xffe08a, 0x9af6ff],
   },
 };
+// A stage that has a sky of its own, painted with it: only what differs from the rest of its realm
+const STAGE_SKIES = {
+  // Clock Street, after its painting: a clear morning over high cloud, warm sun from the left and cool shade
+  east: {
+    bright: true,
+    sky: [0x3c76b2, 0xcfc4ae, 0x79a6cc],
+    fog: 0xb9b7ae, heap: 1, rays: [[-34, -14, -22, 3.4], [-24, -10, -48, 4.2], [-6, -4, -66, 4.6]],
+    mist: 104,
+    cloud: [0xeedfc2, 0x8b95a4, 0x4a6480],
+    mote: [0x4a3c26, 0x5a4c34],
+    rock: [0x3a3331, 0x8a7360],
+    sun: 0xffdfae,
+    hemi: [0xb3c4dc, 0xb7a688],
+    light: { dir: [-25, 21, 3], sun: 4.0, sky: 1.24 },
+    orb: { dir: [-0.86, 0.42, -0.3], size: 0.05 },
+    grade: { ao: 1.2, low: [0.97, 0.985, 1.03], high: [1.025, 1.0, 0.965], vig: [0.84, 0.82, 0.8], con: 1.13, sat: 1.0, expo: 0.7 },
+    away: [0.13, 0.142, 0.175],
+    shade: [0.045, 0.046, 0.06],
+  },
+};
+const dressed = {};
+export const paletteOf = (name, stage) => (name === 'meridian' && STAGE_SKIES[stage] ? (dressed[stage] ??= { ...PALETTES[name], ...STAGE_SKIES[stage] }) : PALETTES[name]);
 // The Choir Stair's high galleries. Keep the Practice courts on their original palette.
 PALETTES.choir = {
   ...PALETTES.reliquary, style: 'choir',

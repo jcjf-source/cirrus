@@ -125,7 +125,8 @@ export function lamp(w, x, y, z, scale = 1) {
 export function architecture(w) {
   const bal = baluster(), pier = buttress();
   const rock = new T.Color(w.pal.rock[0]), sand = new T.Color(w.pal.rock[1]), grass = new T.Color(0x726242);
-  function edge(p, idx) {
+  // bare: without its rail, for a floor that brings its own
+  function edge(p, idx, bare) {
     const K = new Kit(), L = new Land(), { rad, E } = p.out;
     cliff(L, { edge: a => rad(a) - .37, ns: 7.9 * idx, depth: .92 + p.r / 30,
       seg: 74, at: [0, -2.18, 0], grass, r0: rock, r1: sand });
@@ -140,7 +141,7 @@ export function architecture(w) {
       block(section, l + .09, .48, -.26, stone, 1.98);
       block(section, l + .09, .21, -.31, bronze, 2.04);
       block(section, l + .16, .23, -2.35, cast, 1.66);
-      if (!way && l > .08) {
+      if (!way && !bare && l > .08) {
         rail(section, l, bal, cos(mid) > .5 ? .74 : 1);
         if (since > 3.2 || E.at(i - 1).way) {
           K.put(pier, place(A.x, 0, A.z, n));
