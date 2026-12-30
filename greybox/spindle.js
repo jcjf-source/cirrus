@@ -28,7 +28,10 @@ export default {
       ['Two drums had no floor', 'The notes for South spool and North reel describe a drum that the plan never places. I added both. South spool only has room for one 5.2 m high.'],
       ['Spinners’ yard has more in the painting', 'I added the twin tracks, the ring and the fire bowls, and stepped the floor down 0.34 m. The plan has only the racks.'],
     ],
-    changed: ['Anchors stand at the west, east and south ends of the wicks. The north wick runs on up the stair.', 'The shrine has the altar from the painting.', 'The wick down the South spool bridge comes from the painting of the sky walk.'],
+    changed: [
+      'Your direction, a derelict cathedral, now runs through the whole level: clustered piers, arches that have lost a half, ragged walls, west fronts with rose windows, flying buttresses, and fallen stone along the walls.',
+      'After your review: twelve great towers, four ruined churches, five giant winding wheels and five aqueducts now rise round the level, with chains between them. Every room and bridge stands on masonry that goes down into the clouds. All of it is out of reach.',
+      'Anchors stand at the west, east and south ends of the wicks. The north wick runs on up the stair.', 'The shrine has the altar from the painting.', 'The wick down the South spool bridge comes from the painting of the sky walk.'],
   },
   views: [
     { name: 'The crossing', art: 'spindle-1', at: [8, 27, 46], look: [-2, 4, -8], stand: [0, 10] },
@@ -38,7 +41,7 @@ export default {
   ],
   build(k) {
     const { at, arcade, spool, anchor, bowl, gate, add, mul, onPath } = k, red = C.wick;
-    arcade('shuttle-gate', 'wn', { h: 8 });
+    arcade('shuttle-gate', 'wn', { h: 10 });
     k.beside('gate-to-yard', 9, (p, y) => k.piece('post').box(p, 0.9, 0.9, y - 1, 2, C.pale));
 
     // two bronze tracks run across the yard from the way in to the crossing, under a bronze ring; bowls stand at the ways out
@@ -46,14 +49,15 @@ export default {
     for (const s of [-1.6, 1.6]) { const o = add(y, mul(n, s)); k.line(add(o, mul(d, -19.5)), add(o, mul(d, 19.5)), 0.9, 4 - 0.34, C.inlay); k.line(add(o, mul(d, -19.5)), add(o, mul(d, 19.5)), 0.35, 4 - 0.33, red); }
     k.band(y, 12, 0.7, 4 - 0.31);
     for (const id of ['gate-to-yard', 'yard-to-crossing', 'yard-to-spool', 'yard-to-tower']) { const c = k.room(id), s = id === 'gate-to-yard' ? c.leave - 2.6 : c.entry + 2.6; for (const q of [-1, 1]) { const p = onPath(c, s, q * (c.item.width / 2 + 1.5)); if (k.free(p, 0.8)) bowl(p, 4, { r: 0.9, h: 1.7 }); } }
-    k.backwall('spinners-yard', 'n', { h: 1.6 });
+    arcade('spinners-yard', 'ne', { h: 10, broken: 3 });
 
     // The long walk with a wick down its middle: drum, fire bowls on piers, and a gate of two towers at its far end
     const walk = k.room('spool-to-crossing'), a = onPath(walk, walk.entry), b = onPath(walk, walk.leave);
     k.line(a, b, 0.8, 4, red); k.line({ x: 52.4, y: 96 }, a, 0.5, 4, red);
     k.beside('spool-to-crossing', 12, (p, h) => { k.piece('pier').box(p, 1.3, 1.3, h - 6, 7.4, C.stone); bowl(p, h + 1.4, { r: 0.7, h: 0.9 }); }, { out: 1, from: 9 });
     gate('spool-to-crossing', walk.leave - 9, { h: 17 });
-    const e = at('south-spool'); k.piece('winding tower').box({ x: e.x + 18.2, y: e.y - 18.2 }, 8, 8, -4, 24, C.stone, 45);
+    const e = at('south-spool'); k.keep({ x: e.x + 21, y: e.y - 21 }, 13, 32, { angle: 45 });
+    arcade('south-spool', 'nwe', { h: 10, broken: 3 });
     k.beside('yard-to-spool', 14, (p, h) => k.piece('chain post').box(p, 0.8, 0.8, h - 1.5, 3.4, C.stone));
     k.backwall('shuttle-vault', 'nwe', { h: 6 });
 
@@ -72,8 +76,22 @@ export default {
     for (const id of ['crossing-to-tower', 'crossing-to-shrine']) k.beside(id, 10, (p, h) => k.piece('post').box(p, 1, 1, h - 1.5, 2.7, C.pale), { from: 9 });
     k.beside('yard-to-tower', 12, (p, h) => k.piece('arcade pier').box(p, 1, 1, h - 6, 11, C.stone));
     k.beside('tower-to-reel', 15, (p, h) => k.piece('chain post').box(p, 0.8, 0.8, h - 1.5, 3.4, C.stone)); k.beside('reel-to-shrine', 15, (p, h) => k.piece('chain post').box(p, 0.8, 0.8, h - 1.5, 3.4, C.stone));
-    arcade('north-reel', 'n', { h: 9 }); k.vault('shrine-to-exit'); arcade('last-thread', 'n', { h: 8 });
+    arcade('north-reel', 'n', { h: 9 }); k.vault('shrine-to-exit'); arcade('last-thread', 'ne', { h: 10 });
     k.tower({ x: 30, y: -215 }, -30, [[11, 34], [9, 14, 1], [7, 12, 1], [5, 10, 1], [2.5, 14]]);
+
+    // The far city. Two great towers flank the north stair, wheels as tall as churches wind the wicks, and aqueducts tie it together.
+    // The tallest stand north of a floor, never between it and the camera
+    k.keep({ x: -37, y: -73 }, 19, 40); k.keep({ x: 38, y: -67 }, 20, 50); k.keep({ x: -130, y: -92 }, 26, 56, { angle: 20 }); k.keep({ x: -64, y: -4 }, 17, 30, { angle: 12 }); k.keep({ x: 72, y: -8 }, 18, 34, { angle: -15 });
+    k.keep({ x: -168, y: 78 }, 22, 44, { angle: 30 }); k.keep({ x: 176, y: -168 }, 26, 50, { angle: 45 }); k.keep({ x: 104, y: 72 }, 18, 26); k.keep({ x: -78, y: -170 }, 24, 46, { angle: 10 });
+    k.nave({ x: 90, y: -115 }, 22, 46, 26, { angle: 90 }); k.nave({ x: -146, y: 6 }, 24, 62, 20, { angle: 78 }); k.nave({ x: -14, y: -196 }, 28, 74, 24, { angle: 4 });
+    k.mill({ x: -2, y: -166 }, 14, 21, 90); k.mill({ x: 74, y: 34 }, 2, 17, 62); k.mill({ x: -58, y: -122 }, 12, 16, 118); k.mill({ x: 54, y: -128 }, 10, 15, 55); k.mill({ x: -126, y: 30 }, 6, 12, 80);
+    k.aqueduct({ x: 84, y: -14 }, { x: 236, y: -58 }, 16, { broken: 5 }); k.aqueduct({ x: -148, y: -100 }, { x: -262, y: -60 }, 20, { broken: 4 }); k.aqueduct({ x: 26, y: -176 }, { x: 160, y: -186 }, 26, { broken: 5 }); k.aqueduct({ x: -92, y: -182 }, { x: -210, y: -170 }, 24, { broken: 4 });
+    k.facade({ x: -131, y: 67 }, 42, 26, 4, 90); k.facade({ x: -95, y: -80 }, 32, 32, 7); k.facade({ x: 156, y: -146 }, 32, 28, 7);
+    // lower roofs under the crossing's south side, where nothing may stand up into the view
+    k.nave({ x: -8, y: 66 }, 20, 44, -15, { angle: 8, base: -60 }); k.keep({ x: 74, y: 66 }, 14, -6, { spire: 9, base: -60 }); k.keep({ x: -30, y: 124 }, 16, -10, { spire: 10, base: -60 }); k.aqueduct({ x: -40, y: 128 }, { x: 22, y: 146 }, -8, { base: -60 });
+    for (const [a, b, s] of [[[-37, 34, -73], [40, 38, -67], 9], [[-37, 30, -73], [-94, 26, -60], 6], [[40, 38, -67], [84, 20, -56], 6], [[-64, 24, -4], [-37, 34, -73], 8], [[72, 28, -8], [40, 38, -67], 8], [[-130, 44, -92], [-37, 38, -73], 12], [[60, 24, 90], [72, 26, -8], 10]]) k.chain(a, b, s);
+    for (const r of k.floor.roads) k.legs(r.item.id, 18); k.feet(k.floor.rooms.map((r) => r.item.id));
+    for (const [x, z, y, r] of [[150, 30, 0, 20], [190, 90, -10, 26], [-190, 140, -8, 22], [-210, 20, 4, 24], [130, 160, -14, 20], [-90, 160, -16, 16]]) k.islet({ x, y: z }, y, r, 16);
 
     const great = (i, h) => spool(i, h, { h: i.height, len: i.h, angle: i.angle + 90, gear: true }), hook = (angle) => (i, h) => anchor(i, h, angle);
     return {

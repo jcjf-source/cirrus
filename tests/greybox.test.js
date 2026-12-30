@@ -24,6 +24,10 @@ for (const level of [vigil, spindle, processional]) {
     const near = (p) => [...got].some((k) => { const [i, j] = k.split(',').map(Number); return Math.hypot(i - p.x, j - p.y) < 2.5; });
     for (const i of plan.items) if (['room', 'treasure', 'enemy', 'boss', 'exit'].includes(i.type)) assert.ok(near(i.type === 'room' ? floor.shapes.get(i.id).center : i), i.id);
   });
+  test(level.title + ': every mass has a place and a size', () => {
+    for (const b of [built.ground, built.flats, ...built.rims]) assert.ok(b.positions.every(Number.isFinite));
+    for (const p of built.pieces) assert.ok(p.batch.positions.every(Number.isFinite), p.what);
+  });
   test(level.title + ': nobody walks through a grey mass', () => {
     assert.deepEqual(clashes(built, walkable).filter((c) => !c.startsWith('hidden door')), []); // hidden doors are drawn, but stand open
   });

@@ -10,11 +10,15 @@ import spindle from './spindle.js';
 import processional from './processional.js';
 
 const levels = [vigil, spindle, processional], $ = (id) => document.getElementById(id), { sin, cos, min, max, hypot, PI } = Math;
-const clamp = (v, a, b) => min(b, max(a, v)), night = 0x171c27;
+const clamp = (v, a, b) => min(b, max(a, v)), night = 0x2a3446;
 const canvas = $('world'), scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, 0.3, 1600);
 scene.background = new T.Color(night);
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { $('wait').textContent = 'This browser can’t show 3D here. Try opening the page in Chrome.'; throw Error('no WebGL'); }
+
+// haze and a floor of cloud, so that what is far away looks far away
+const haze = new T.Fog(0x2a3446, 90, 520); scene.fog = haze;
+{ const sea = new T.Mesh(new T.CircleGeometry(1400, 48).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0x2a3446 })); sea.position.y = -36; scene.add(sea); }
 
 // the hero, 1.8 m
 const hero = new T.Group(), skin = (c) => new T.MeshBasicMaterial({ color: c });
@@ -93,11 +97,11 @@ function frame(t) {
   if (view) { camera.fov = camera.aspect >= 1.6 ? 58 : clamp((2 * Math.atan(Math.tan((58 * PI) / 360) * (1.7 / camera.aspect)) * 180) / PI, 58, 96); camera.position.set(...view.at); camera.lookAt(...view.look); }
   else if (mode === 'map') { if (!map.d) { const B = built.floor.bounds; camera.fov = 40; map.d = 1.2 * max(B.h * 0.95, B.w / camera.aspect) / (2 * Math.tan(PI / 9)); map.x = B.x; map.y = B.y; } camera.fov = 40; camera.position.set(map.x, sin(pitch) * map.d, map.y + cos(pitch) * map.d); camera.lookAt(map.x, 0, map.y); }
   else { const d = away * (1 + tall * 0.55); eye = { x: p.x + sin(yaw) * cos(pitch) * d, y: p.y + cos(yaw) * cos(pitch) * d }; const Y = h + 1.2 + sin(pitch) * d; camera.fov = (mode === 'low' ? 55 : 42) + tall * 14; camera.position.set(eye.x, Y, eye.y); camera.lookAt(p.x, h + 1.4, p.y); }
-  camera.near = mode === 'map' && !view ? map.d * 0.25 : 0.4; joy.hidden = !!view || mode === 'map'; $('keys').classList.toggle('row', joy.hidden); camera.updateProjectionMatrix();
+  scene.fog = mode === 'map' && !view ? null : haze; camera.near = mode === 'map' && !view ? map.d * 0.25 : 0.4; joy.hidden = !!view || mode === 'map'; $('keys').classList.toggle('row', joy.hidden); camera.updateProjectionMatrix();
   // whatever stands between the camera and the hero steps aside
-  for (const o of shown.fade) { let away_ = false; if (eye) { const a = h + 1, b = camera.position.y, hit = o.sides.flatMap(([s, e]) => cuts(p, eye, s, e)); if (contains(o.poly, eye)) hit.push(1); if (hit.length) { const y0 = a + (b - a) * min(...hit), y1 = a + (b - a) * max(...hit); away_ = y0 < o.top + 0.5 && y1 > o.low - 0.5; }
+  for (const o of shown.fade) { let away_ = false; if (eye && hypot(o.x - p.x, o.y - p.y) < o.r + 70) { const a = h + 1, b = camera.position.y, side = { x: cos(yaw) * 0.8, y: -sin(yaw) * 0.8 }, hit = [-1, 0, 1].flatMap((k) => { const s0 = { x: p.x + side.x * k, y: p.y + side.y * k }; return o.sides.flatMap(([s, e]) => cuts(s0, eye, s, e)); }); if (contains(o.poly, eye)) hit.push(1); if (hit.length) { const y0 = a + (b - a) * min(...hit), y1 = a + (b - a) * max(...hit); away_ = y0 < o.top + 0.5 && y1 > o.low - 0.5; }
     // or fills the picture from close by
-    if (mode === 'game' && o.poly.some((q) => hypot(q.x - eye.x, q.y - eye.y) < 11) && o.top > h + 3) away_ = true; } o.mesh.visible = !away_; }
+    if (mode === 'game' && o.reach && o.poly.some((q) => hypot(q.x - eye.x, q.y - eye.y) < 11) && o.top > h + 3) away_ = true; } if (mode === 'map' && !view && o.what === 'roof') away_ = true; o.mesh.visible = !away_; }
   if (c && document.activeElement !== $('room') && c.item.type === 'room') $('room').value = c.item.id;
   $('info').textContent = view ? '' : mode === 'map' ? 'Drag to move, pinch to zoom, tap a room to go there' : c ? `${c.item.name || 'On the way'}, ${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1)} m` : '';
   renderer.render(scene, camera); canvas.dataset.ready = now.slug;
