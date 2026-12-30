@@ -2,7 +2,7 @@
 
 The choices below refer to paths inside the private `concept-art/realms/` archive. It contains three isometric paintings for each realm after Halcyon Shelf. See [the game and asset guide](../../README.md#working-on-second) for where to put a local copy.
 
-For realms 3 and 4, see the [scenery modelling brief](lamps-and-choir/README.md), [in-game comparisons](lamps-and-choir/REFERENCE.md) and [73-model checklist](lamps-and-choir/models.csv). The [landmark catalogue](landmarks/README.md) covers realms 5–12.
+The sizes of the 73 scenery models for realms 3 and 4 are in [tools/scenery_models.csv](../../tools/scenery_models.csv).
 
 ## Locked Selections
 

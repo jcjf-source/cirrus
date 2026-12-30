@@ -7,7 +7,7 @@ import lamps from '../js/mesh/props_lamps.js';
 import stair from '../js/mesh/props_stair.js';
 
 const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
-const brief = read('../docs/realms/lamps-and-choir/models.csv').trim().split('\n').slice(1).map((l) => l.split(',')).map(([batch, realm, id, , w, h, d]) => ({ batch, realm, id, size: [+w, +h, +d] }));
+const brief = read('../tools/scenery_models.csv').trim().split('\n').slice(1).map((l) => l.split(',')).map(([batch, realm, id, , w, h, d]) => ({ batch, realm, id, size: [+w, +h, +d] }));
 const packs = { lamps, stair }, notes = { lamps: JSON.parse(read('../tools/propsockets_lamps.json')), stair: JSON.parse(read('../tools/propsockets_stair.json')) };
 // what turns or slides by itself, and round which axis: from the brief
 const MOVING = {

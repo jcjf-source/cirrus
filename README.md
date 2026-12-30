@@ -63,13 +63,11 @@ The address updates when you select a stop, arena or view. Try [the ship graveya
 | [The Garden of Eclipses](http://localhost:8000/?explore=garden) | Curved paths around a central glasshouse |
 | [The Unsetting](http://localhost:8000/?explore=unsetting) | Split approaches to a scorched solar ring |
 
-The [landmark guide](docs/realms/landmarks/README.md#where-to-find-them) links directly to the twelve new models on these walks.
-
 ### Climb the Choir Stair
 
 At **First Breath**, follow the brass lines from the compass. The pipe seals lead left to the choir stalls. The bell seals lead right to the [viaduct](http://localhost:8000/?explore=stair&stage=bell-walk&look). Both routes meet at the fan stair. Follow the roses up to [Evensong](http://localhost:8000/?explore=stair&stage=evensong&look) or the wing west to [The Glass Soloist](http://localhost:8000/?explore=stair&stage=glass-soloist&look). Behind the organ, look for a keyboard and a broken comb on the way to [The Rest](http://localhost:8000/?explore=stair&stage=rest&look).
 
-The [twelve stages](docs/realms/lamps-and-choir/README.md#j--the-twelve-stages-of-the-choir-stair) share a single landscape. Use **Map** to find the side passages, or select a stage name to jump to its opening view. **The original walk** and the [original arenas](http://localhost:8000/?explore=stair) are still available.
+The twelve stages share a single landscape. Use **Map** to find the side passages, or select a stage name to jump to its opening view. **The original walk** and the [original arenas](http://localhost:8000/?explore=stair) are still available.
 
 Choose **Overlook** beside the stage name to see the climb from outside. Try [the open bell](http://localhost:8000/?explore=stair&stage=belfry&look=overlook) and drag down to look up into its mouth. Change stages to compare the vaults. Use the eye button to reset the angle. Move or press **Return** to resume your walk.
 
@@ -404,7 +402,7 @@ The full prototype remains available here, including 12 realms, 144 sites and al
 - **The Descent** takes you to the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
 - **Beyond** contains six optional trials. All six are unlocked for testing.
 
-The Thousand Lamps and the Choir Stair are available in Practice. Visit [Sister Wick](http://localhost:8000/?dev=wick), [the Wax Bailiff](http://localhost:8000/?dev=bailiff) or [Ignace](http://localhost:8000/?dev=lamp) to see the candle galleries. Compare [the Precentor](http://localhost:8000/?dev=precentor), [the Bell Without a Tongue](http://localhost:8000/?dev=clapper) and [Evensong](http://localhost:8000/?dev=choir) on the organ steps. The generators for the [scenery packs](docs/realms/lamps-and-choir/README.md) include hinge and wick positions. Run `node tools/dress_night.mjs` after updating those measurements or either floor study, then `node tools/preload.mjs` to refresh the game build.
+The Thousand Lamps and the Choir Stair are available in Practice. Visit [Sister Wick](http://localhost:8000/?dev=wick), [the Wax Bailiff](http://localhost:8000/?dev=bailiff) or [Ignace](http://localhost:8000/?dev=lamp) to see the candle galleries. Compare [the Precentor](http://localhost:8000/?dev=precentor), [the Bell Without a Tongue](http://localhost:8000/?dev=clapper) and [Evensong](http://localhost:8000/?dev=choir) on the organ steps. The generators for the scenery packs include hinge and wick positions. Run `node tools/dress_night.mjs` after updating those measurements or either floor study, then `node tools/preload.mjs` to refresh the game build.
 
 Each of the eight lesser courts changes at half life. A **LETHAL** warning means a direct hit can kill at full health.
 
@@ -686,7 +684,7 @@ If **Unsaved** appears on Menu, open it to read what happened. A storage failure
 
 The [playtest compatibility checks](tests/playtest-compatibility.test.js) use a [fixed example crew](tests/playtest-v2.json) exported after clearing both realms. Keep that sample for future migration tests. A [longer inventory check](tests/loot_lifecycle.test.js) carries the same crew through 70 rematches, reloads with rewards still falling, swaps builds and checks every item ID after salvage. Existing items need their original slot and base, power IDs and trophy rolls to remain readable when new drops change.
 
-Run `node --test "tests/*.test.js"` from the root to check routes, unlocks, save migration, items and fragment triggers. This keeps temporary test copies under `handover/` out of the run. No package installation is needed.
+Run `node --test "tests/*.test.js"` from the root to check routes, unlocks, save migration, items and fragment triggers. No package installation is needed.
 
 After changing `charMat`, `paints` or `rags`, open **Gear** and select **Inspect**. Check the armour, cloth and Blade view, then close the panel and check the world lighting. The portrait renderer extends these shaders when it first draws the mannequin. A missing shader line raises a `darkroom` error in the browser console.
 

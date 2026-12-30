@@ -1,4 +1,4 @@
-// Everything of The Thousand Lamps, in the order of the brief (docs/realms/lamps-and-choir/models.csv).
+// Everything of The Thousand Lamps, in the order of the brief (tools/scenery_models.csv).
 import { LAMPS_A } from './props_lamps.mjs';
 import { LAMPS_B } from './props_lamps2.mjs';
 import { LAMPS_C } from './props_lamps3.mjs';
