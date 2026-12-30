@@ -4,18 +4,18 @@ This folder holds level plans, drawn by a person in the [level editor](../docs/L
 
 ## For the person asking
 
-Give each level a brief: the realm, the mood, one main idea, and a painting if there is one. For example:
+Give each level a brief: the realm, which of its twelve levels it is ([the full list, with bosses](LEVELS.md)), the mood, one main idea, and a painting if there is one. For example:
 
-> Read `plans/README.md`, then design a level for the Silent Sea. A wrecked flagship lies across the middle, so you fight round it, then through it. Lonely, wide and open. End on the admiral's deck.
+> Read `plans/README.md`, then design The Citadel of the Silent Sea, where Admiral Vesper waits. A wrecked flagship lies across the middle, so you fight round it, then through it. Lonely, wide and open. End on the admiral's deck.
 
 To look at a plan, run `npm run editor` and drop the file onto the page. Pin notes on anything that is wrong, choose **Export**, and put the file back here under the same name. Then ask for a revision.
 
 ## For the AI
 
-1. Read the brief. Look up the realm in [REALMS.md](../docs/realms/REALMS.md), its bosses in [BOSSES.md](../BOSSES.md) and the look of the game in [ART_DIRECTION.md](../ART_DIRECTION.md).
+1. Read the brief. Find the level in [LEVELS.md](LEVELS.md), which says whether it has a boss and what the player does there. From The Thousand Lamps on, read its realm's page in [realms](realms/) too. Look up the realm in [REALMS.md](../docs/realms/REALMS.md), its bosses in [BOSSES.md](../BOSSES.md) and the look of the game in [ART_DIRECTION.md](../ART_DIRECTION.md).
 2. Study the plans already here. Run `npm run plan` to have them described and drawn. Plans by James show what he likes.
 3. Decide what the player sees, does and remembers in each room before you place anything.
-4. Write `plans/<name>.cirrus.json`, where the file name is the level's name in small letters with hyphens. A throwaway script is fine for the sums. Keep it out of the repository.
+4. Write `plans/<name>.cirrus.json`, where the file name is the level's name in small letters with hyphens. Many levels share a name, so put the realm in it: "The Citadel, Silent Sea" is `the-citadel-silent-sea`. A throwaway script is fine for the sums. Keep it out of the repository.
 5. Run `npm run plan -- plans/<name>.cirrus.json`. **Look at the picture it saves beside the plan.** Put every problem right, think about every remark, and go round again until you would be glad to walk it.
 6. Say in a few lines what the idea is, how the route runs and what you are unsure about. Only James can say whether it is fun, so never claim that it is.
 
@@ -29,6 +29,7 @@ Change only your own plans. Leave James's plans as they are unless he asks. To r
 - **Rhythm.** Follow a tight passage with a wide room, a fight with a quiet view, a climb with a look back.
 - **Room to fight.** The example gives its fights 42 to 48 m of clear floor and its boss 33 m. Reserve areas for pillars, wrecks and machines. They turn an empty floor into a place.
 - **Different shapes.** Mix ovals, octagons and freeform rooms. A row of rectangles looks like an office.
+- **The right ending.** Only five of a realm's twelve levels have a boss. Give the others a last room that suits their job. The Waxworks example has a boss marker, but Waxworks has no boss in the game.
 - **Notes.** Say what stands in each room, where the light comes from and what the player should notice. Whoever builds the level works from these.
 
 ## The file
