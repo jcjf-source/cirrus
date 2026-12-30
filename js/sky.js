@@ -14,7 +14,7 @@ const paints = (pal) => {
   const k = pal.bright ? GAIN : 1;
   return { lit: col(pal.cloud[0], k), shade: col(pal.cloud[1], k), deep: col(pal.cloud[2], k), hor: col(pal.sky[1], k), sun: col(pal.sun), G: { value: orbOf(pal) } };
 };
-const flags = (pal) => ({ ...(pal.style && !pal.bright && !pal.fair && { STORM: 1 }), ...(pal.style && pal.plain && { NIGHT: 1 }), ...(pal.stars && { STARS: 1 }), ...(pal.milky && { MILKY: 1 }), ...(pal.bright && { BRIGHT: 1 }), ...(pal.orb.moon && { MOON: 1 }), ...(pal.fair && { FAIR: 1 }) });
+const flags = (pal) => ({ ...(pal.style && !pal.bright && { STORM: 1 }), ...(pal.style && pal.plain && { NIGHT: 1 }), ...(pal.stars && { STARS: 1 }), ...(pal.milky && { MILKY: 1 }), ...(pal.bright && { BRIGHT: 1 }), ...(pal.orb.moon && { MOON: 1 }) });
 // Water, ink and clouds all fade into the same sunlit air as the dome.
 export const AIR = `uniform vec3 hor,sun,G;
 vec3 airAt(vec3 V){ float n=max(dot(V,G),0.), m=n*n; m*=m*m*n; return hor+sun*(m*.16+pow(n,60.)*.2); }`;
@@ -60,11 +60,11 @@ export function skyDome(pal, time, rich) {
       side: T.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: { ...paints(pal), pic: { value: pic.texture }, ...(pal.milky && { N: NOISE }), ...(pal.orb.moon && { tile: { value: seaTile(rich).texture } }), t: time, thin: { value: pal.veil?.[2] ?? 0.45 }, zen: col(pal.sky[0], k), mid: col(pal.sky[2], k), size: { value: pal.orb.size } },
+      uniforms: { ...paints(pal), pic: { value: pic.texture }, ...(pal.milky && { N: NOISE }), ...(pal.orb.moon && { tile: { value: seaTile(rich).texture } }), t: time, zen: col(pal.sky[0], k), mid: col(pal.sky[2], k), size: { value: pal.orb.size } },
       // the painted halls have a quieter sky: half as many stars, smaller, over a greyer blue
       defines: { ...flags(pal), ...(pal.style === 'hall' ? { FEW: '.1', DIM: '.58', FINE: '.72', HALL: 1 } : { FEW: '0.', DIM: '1.', FINE: '1.' }) },
       vertexShader: NOLIFT + 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
-      fragmentShader: `varying vec3 v; uniform sampler2D pic,tile,N; uniform float t,size,thin; uniform vec3 zen,mid; ${PAINT}${PANO}
+      fragmentShader: `varying vec3 v; uniform sampler2D pic,tile,N; uniform float t,size; uniform vec3 zen,mid; ${PAINT}${PANO}
       #if defined(MOON) || defined(STARS)
         float cell(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
         vec3 stars(vec3 d){ vec2 g=d.xz/(max(d.y,0.)+.35)*34., id=floor(g); float k=cell(id); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); return vec3(1.3,1.22,1.5)*smoothstep(.09,0.,length(o))*step(.85,k)*smoothstep(.05,.3,d.y)*(.55+.45*sin(t*2.+k*60.)); }
@@ -73,13 +73,7 @@ export function skyDome(pal, time, rich) {
         vec3 d=normalize(v); float h=d.y, near=max(dot(d,G),0.);
         // it drifts to and fro, so slowly that one only notices having looked away
         vec2 u=panoOf(d); u.x+=sin(t*.012)*.01; vec4 p=textureLod(pic,u,0.); float S=p.r*p.r*2., A=p.g*p.g;
-        
-        #ifdef FAIR
-          // painted from high up with the horizon near the top of the picture: the blue begins close above it
-          vec3 c=mix(hor,mid,smoothstep(.0,.045,h)); c=mix(c,zen,smoothstep(.04,.16,h));
-        #else
-          vec3 c=mix(hor,mid,smoothstep(.02,.3,h)); c=mix(c,zen,smoothstep(.2,.8,h));
-        #endif
+        vec3 c=mix(hor,mid,smoothstep(.02,.3,h)); c=mix(c,zen,smoothstep(.2,.8,h));
         #ifndef MILKY
           c+=sun*(pow(near,7.)*.16+pow(near,60.)*.2)*(1.-max(h,0.)*.6);
         #endif
@@ -134,20 +128,13 @@ export function skyDome(pal, time, rich) {
             north=smoothstep(.62,.12,abs(d.x+.02))*smoothstep(0.,-.4,d.z)*smoothstep(.03,.13,h), hole=mix(.42,.69,north);
           float cover=p.a*smoothstep(hole-.07,hole+.1,n+.16*p.a);
           c=mix(c,k,cover*mix(1.,.3,smoothstep(.12,.55,h))); // the banks lie low. Overhead they are a veil the stars show through
-        #elif defined(FAIR)
-          c=mix(c,k,smoothstep(.2,1.,p.a)*mix(thin,1.,smoothstep(.12,.4,h)*.6)); // the great heaps are cards of their own (banks): here are only the veils between them
         #else
           c=mix(c,k,p.a);
         #endif
         #ifdef HALL
           c=mix(c,dot(c,vec3(.3,.59,.11))*vec3(.84,.98,1.22),.3);
         #endif
-        
-        #ifdef FAIR
-          c=mix(airAt(d),c,smoothstep(-.02,.03,h));
-        #else
-          c=mix(airAt(d),c,smoothstep(.0,.088,h));
-        #endif
+        c=mix(airAt(d),c,smoothstep(.0,.088,h));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,
@@ -160,7 +147,7 @@ export function skyDome(pal, time, rich) {
   const seed = (((pal.sky[0] ^ pal.sun ^ pal.fog) >>> 0) % 97) * 0.37;
   d.onBeforeRender = (r) => {
     bakeSea(r);
-    bakeSky(r, pic, G, { seed: pal.veil?.[0] ?? seed, open: pal.veil?.[1] ?? (pal.orb.moon ? 1.4 : 1) });
+    bakeSky(r, pic, G, { seed, open: pal.orb.moon ? 1.4 : 1 });
   };
   d.free = () => pic.dispose();
   return d;
@@ -206,15 +193,9 @@ export function cloudSea(pal, time, isles, rich) {
           // under the painted halls lies one soft bank of mist: no dark water between the clouds, and no line where it meets the sky
           vec3 mist=airAt(normalize(vec3(V.x,.03,V.z))); low=mix(low,mist*.8,.5+.3*b.a); far=smoothstep(35.,210.,D);
         #endif
-        
-        #ifdef FAIR
-          far=smoothstep(150.,390.,D)*.8;
-        #endif
         vec3 c=mix(low,cloudAt(S*mix(.3,1.,dk),A*mix(.7,1.,dk)),a.a);
         #ifdef HALL
           c=mix(c,mist,max(far,smoothstep(.3,.04,-V.y)));
-        #elif defined(FAIR)
-          c=mix(c,airAt(V),max(far,smoothstep(.075,.0,-V.y)));
         #else
           c=mix(c,airAt(V),max(far,smoothstep(.2,.02,-V.y)));
         #endif
@@ -286,8 +267,6 @@ const quads = (n, put, m, order) => {
         float S=d.r*d.r*(.16+1.1*open)+(1.-d.a)*near*near*.8*open; vec3 c=cloudAt(S,d.g*d.g);
         #ifdef HEAP
           c=mix(c,shade,.35)*1.3+lit*.16*smoothstep(0.,1.,d.g)*smoothstep(.2,.9,d.a); c=mix(c,airAt(V),.2); a*=.95;
-        #elif defined(FAIR)
-          c=mix(c,airAt(V),smoothstep(70.,380.,D)*.6);
         #else
           c=mix(c,airAt(V),smoothstep(50.,300.,D)*.85);
         #endif
@@ -343,9 +322,6 @@ export function collar(pal, time, R, isles, rich) {
   );
 }
 
-// Clouds where a painting has them. list: [x, y, z, width, how solid 0..1, which of the eight 0..1, turn, height to width]
-export const banks = (pal, time, list, rich) => baked(quads(list.length, (i) => { const [x, y, z, s, a = 1, k = 0, r = 0, tall = HIGHT] = list[i]; return [[x, y, z, s], [k, tall, r, a]]; }, clouds(pal, time, rich), 5.5));
-
 // fair weather: white heaps standing in the sea, near and far
 export function cumulus(pal, time, R, B, isles, rich) {
   const n = rich ? 44 : 28, heap = pal.heap ? (rich ? 16 : 10) : 0, home = isles.find((p) => p.boss) ?? isles[0], // more of them piled up to the north, where the camera looks
@@ -357,7 +333,7 @@ export function cumulus(pal, time, R, B, isles, rich) {
       (i) => {
         if (i >= n) { const k = i - n, near = k % 3 === 0; return [[home.x - 105 + ((k + R(0.1, 0.9)) / heap) * 210, near ? R(-46, -38) : R(0, 18), home.z - (near ? R(152, 166) : R(178, 212)), near ? R(34, 44) : R(48, 70)], [R(), HIGHT * R(0.85, 1), 0, 1]]; }
         for (let guard = 0; guard < 30; guard++) {
-          const far = i < n * (pal.fair ? 0.8 : 0.45),
+          const far = i < n * 0.45,
             a = R(TAU),
             d = far ? R(110, 230) : R(26, 105),
             x = cx + Math.sin(a) * d,

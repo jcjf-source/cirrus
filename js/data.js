@@ -1,5 +1,4 @@
 // Everything a designer would tune: skills, modifiers, enemies, islands. Items, stars and realms have files of their own.
-import { FAIR, courtLight } from './court/light.js';
 import { ORCHARD_FOES } from './orchard.js';
 import { SHELF_FOES } from './shelf.js';
 import { LAMP_FOES } from './lamplit.js';
@@ -436,8 +435,6 @@ PALETTES.choir = {
 };
 // The painted halls of the lamps: the same night, built by js/lamp_halls.js
 PALETTES.hall = { ...PALETTES.cloister, style: 'hall', sky: [0x0a1220, 0x465163, 0x1c2738], fog: 0x3b4451, sea: 0x3a424e, cloud: [0x989fa9, 0x565d69, 0x222a36], hemi: [0xa3a5b4, 0x7d6650], light: { dir: [-11, 20, 19], sun: 1.0, sky: 1.75 }, grade: { ao: 1.15, low: [0.95, 0.98, 1.04], high: [1.01, 1.01, 0.96], sat: 0.9, expo: 0.9, glow: 0.42, lift: 1.12, clear: 0.5 } };
-// The painted stages of the Court of Hours, each with the light of its own painting (js/court/light.js)
-for (const [slug, light] of Object.entries(courtLight)) PALETTES['court-' + slug] = { ...PALETTES.meridian, ...FAIR, ...light, grade: { ...FAIR.grade, ...light.grade }, light: { ...FAIR.light, ...light.light } };
 export const ISLES = {
   a: ['Halcyon', 'Gentle', 'Blessed', 'Evermorning', 'Golden', 'Merciful', 'Shining', 'Weeping'],
   b: ['Terrace', 'Orchard', 'Cloister', 'Reach', 'Steps', 'Garden', 'Causeway', 'Rest'],

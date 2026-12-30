@@ -10,7 +10,7 @@ test('Explore lists the stages of all twelve realms and takes the painted ones w
   const { account } = practiceCrew('choir');
   for (const { id } of REALMS) {
     const list = stagesFor(id), own = painted.stagesFor(id);
-    assert.equal(own.length > 0, ['lamps', 'stair', 'hours'].includes(id), id);
+    assert.equal(own.length > 0, id === 'lamps' || id === 'stair', id);
     if (own.length) assert.equal(list, own);
     else assert.deepEqual(list.map(s => s.node), REGIONS[id].map(n => n.id));
     assert.equal(new Set(list.map(s => s.slug)).size, list.length, id);

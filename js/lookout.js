@@ -230,7 +230,7 @@ export function lookout(g, ui, button, hint, changed, hole) {
       if (!shot) mix = Math.max(0, mix - passed / .8);
       if (view?.shot && mix > 0) {
         const p = g.world.lay.P[view.room], [hx, hz] = p.enter ?? [0, 0];
-        paintedView(camera, view.shot, x - p.x - hx, rise - (view.rise ?? p.y), z - p.z - hz, mix * mix * (3 - 2 * mix));
+        paintedView(camera, view.shot, x - p.x - hx, rise - p.y, z - p.z - hz, mix * mix * (3 - 2 * mix));
       } else if (camera.view) camera.clearViewOffset();
       camera.updateProjectionMatrix();
     },

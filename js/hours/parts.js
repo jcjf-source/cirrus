@@ -49,15 +49,15 @@ export function panel(K, x, y, z, w, h, { m = M.pale, ground = M.marble, t = 0.0
   if (ground) plate(K, moved(I, x, y), z - 0.02, z + 0.012, ground, { back: false, b: 0.004 });
 }
 // A column with a swelling shaft, a gilt collar and a leafed capital. h: its whole height
-export function column(K, x, y, z, h, r, { m = M.pale, flutes = false, g = M.brass, leaf = M.gold } = {}) {
-  const c = r * 2.3, b = r * 1.1, q = [x, y, z];
+export function column(K, x, y, z, h, r, { m = M.pale, flutes = false } = {}) {
+  const c = r * 2.3, b = r * 1.1, q = [x, y, z], g = M.brass;
   slab(K, x, y, z, r * 2.9, b * 0.36, r * 2.9, m, { b: 0.02 });
   turned(K, [[r * 1.4, b * 0.36], [r * 1.42, b * 0.5], [r * 1.3, b * 0.62, g], [r * 1.12, b * 0.7, g], [r * 1.2, b * 0.85, g], [r * 1.1, b, g], [r, b * 1.12]], m, { n: 14, p: q });
   turned(K, [[r, b * 1.12], [r * 1.03, h * 0.36], [r * 0.86, h - c - 0.05]], m, { n: flutes ? 28 : 14, ripple: flutes ? 0.035 : 0, p: q });
   turned(K, [[r * 0.98, h - c - 0.08], [r * 1.08, h - c - 0.04], [r * 0.98, h - c]], g, { n: 14, p: q });
   turned(K, [[r * 0.9, h - c], [r * 1.0, h - c * 0.55], [r * 1.5, h - c * 0.16], [r * 1.55, h - c * 0.12]], g, { n: 14, p: q });
   const n = sides(8, 6); // two rows of leaves, each curling outwards
-  for (const [y0, l, k] of [[h - c, c * 0.5, 0], [h - c * 0.62, c * 0.5, 0.5]]) for (let i = 0; i < n; i++) { const a = ((i + k) / n) * TAU, P = [[r * 0.98, 0], [r * 1.18, l * 0.55], [r * 1.42, l * 0.95], [r * 1.62, l * 0.86]].map(([d, v]) => [x + sin(a) * d, y + y0 + v, z + cos(a) * d]); strip(K, P, r * 0.66, r * 0.16, k ? leaf : g, [sin(a), 0, cos(a)], (t) => 1.05 - 0.5 * t); }
+  for (const [y0, l, k] of [[h - c, c * 0.5, 0], [h - c * 0.62, c * 0.5, 0.5]]) for (let i = 0; i < n; i++) { const a = ((i + k) / n) * TAU, P = [[r * 0.98, 0], [r * 1.18, l * 0.55], [r * 1.42, l * 0.95], [r * 1.62, l * 0.86]].map(([d, v]) => [x + sin(a) * d, y + y0 + v, z + cos(a) * d]); strip(K, P, r * 0.66, r * 0.16, k ? M.gold : g, [sin(a), 0, cos(a)], (t) => 1.05 - 0.5 * t); }
   slab(K, x, y + h - c * 0.14, z, r * 3.1, c * 0.14, r * 3.1, m, { b: 0.02 });
 }
 export function finial(K, x, y, z, h, m = M.gold) {
