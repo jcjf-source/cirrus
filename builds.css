@@ -120,7 +120,7 @@ button.build-item:not(.empty) { border: none; }
 .assign-list { flex: auto; min-height: 0; padding: 10px var(--inset) 14px; }
 .assign-list > p { color: #dfcfb1; padding: 10px 0 14px; }
 .assign-row {
-  padding: 10px; display: grid; gap: 2px 12px; align-items: center; cursor: pointer;
+  padding: 10px; display: grid; gap: 2px 12px; align-items: center; cursor: var(--cursor-pointer);
   grid-template-columns: auto minmax(0,1.3fr) minmax(235px,1fr); border: 1px solid transparent;
   border-top-color: #f1c27a47;
 }
@@ -129,7 +129,7 @@ button.build-item:not(.empty) { border: none; }
 .assign-row > span > b { font: bold 17px var(--serif); color: #f6e3b5; }
 .assign-row small { display: block; color: #d8ccb9; font-size: 14px; }
 .assign-row .swap-effect { margin-block: 3px; }
-.assign-row:has(input:disabled) { cursor: default; opacity: .72; }
+.assign-row:has(input:disabled) { cursor: var(--cursor-default); opacity: .72; }
 .assign-row:has(:checked) { background: #b4843038; border-color: #e6bd74a3; }
 .assign-row:has(:focus-visible) { outline: 2px solid var(--rose); }
 .draft-footer {

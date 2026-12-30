@@ -35,7 +35,7 @@ body.exploring.touch #skills .t-dodge {
 }
 #walk-tools #walk-name { margin-right: auto; }
 #walk-tools #walk-name:has(+ .walk-lens #walk-stage:not([hidden])) { margin-right: 0; }
-#walk-tools #walk-stage { margin-right: auto; padding: 8px 10px; min-height: 44px; cursor: pointer; touch-action: manipulation; }
+#walk-tools #walk-stage { margin-right: auto; padding: 8px 10px; min-height: 44px; cursor: var(--cursor-pointer); touch-action: manipulation; }
 /* Keep the exterior lens beside the stage it frames, even on a phone. */
 .walk-lens { display: contents; }
 .walk-lens:has(#walk-overlook:not([hidden])) { display: flex; gap: inherit; align-items: center; margin-right: auto; min-width: 0; }
@@ -234,7 +234,7 @@ body.exploring.touch #skills .t-dodge {
 }
 .walk-map > polygon { fill: #715c3f; }
 .walk-map > path { fill: none; stroke: #715c3f; }
-.walk-map g { fill: #55432d; stroke: #dfbc80; stroke-width: .55; cursor: pointer; }
+.walk-map g { fill: #55432d; stroke: #dfbc80; stroke-width: .55; cursor: var(--cursor-pointer); }
 .walk-map .walk-active { fill: #93583d; stroke: #ffe3a1; }
 .walk-map text { text-anchor: middle; font: bold 7px var(--sans); fill: #ffedca; stroke: none; }
 .walk-map .walk-you { fill: #70effc; stroke: #0b3e5a; stroke-width: .62; pointer-events: none; }

@@ -1012,6 +1012,9 @@ export class UI {
       p = g.p,
       s = g.s,
       st = g.st;
+    const aim = !!p && !this.walk && !this.i.touch && g.mode === 'play' && !g.paused && !g.leaving && !g.cine && !p.dead && !this.covered;
+    this.set('_aim', aim, (v) => document.body.classList.toggle('combat-aim', v));
+    this.set('_aimOn', aim && !!(this.i.attack || this.i.secondary), (v) => document.body.classList.toggle('combat-aim-active', v));
     if (!p) return;
     if (this.walk) {
       this.walk.update();

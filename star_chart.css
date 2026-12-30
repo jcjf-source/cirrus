@@ -107,7 +107,7 @@ body.touch .pick kbd { display: none; }
 .path-gifts .locked span { box-shadow: none; border-color: #98847180; }
 .path-gifts p { font-size: 14px; margin-top: 3px; }
 #paths footer { padding-block: 12px 16px; border-top: 1px solid #d1ac6f4d; background: #0c0a10aa; }
-#paths label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+#paths label { display: flex; align-items: center; gap: 10px; cursor: var(--cursor-pointer); }
 #paths label small { color: var(--soft); font-size: 13px; }
 #paths label input { flex: none; width: 19px; height: 19px; accent-color: #eac27a; margin: 0; }
 #paths footer button { min-width: 192px; font-size: 17px; }

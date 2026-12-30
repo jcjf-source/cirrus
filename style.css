@@ -51,6 +51,18 @@
   --sb: env(safe-area-inset-bottom, 0px);
   --sl: env(safe-area-inset-left, 0px);
   --sr: env(safe-area-inset-right, 0px);
+  --cursor-default: url('art/ui/cursor-default.png') 3 3, auto;
+  --cursor-pointer: url('art/ui/cursor-pointer.png') 3 3, pointer;
+  --cursor-aim: url('art/ui/cursor-aim.png') 24 24, crosshair;
+  --cursor-aim-active: url('art/ui/cursor-aim-active.png') 24 24, crosshair;
+}
+@supports (cursor: image-set(url('art/ui/cursor-default.png') 1x, url('art/ui/cursor-default-2x.png') 2x) 3 3, auto) {
+  :root {
+    --cursor-default: image-set(url('art/ui/cursor-default.png') 1x, url('art/ui/cursor-default-2x.png') 2x) 3 3, auto;
+    --cursor-pointer: image-set(url('art/ui/cursor-pointer.png') 1x, url('art/ui/cursor-pointer-2x.png') 2x) 3 3, pointer;
+    --cursor-aim: image-set(url('art/ui/cursor-aim.png') 1x, url('art/ui/cursor-aim-2x.png') 2x) 24 24, crosshair;
+    --cursor-aim-active: image-set(url('art/ui/cursor-aim-active.png') 1x, url('art/ui/cursor-aim-active-2x.png') 2x) 24 24, crosshair;
+  }
 }
 * {
   box-sizing: border-box;
@@ -72,6 +84,17 @@ body {
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
+  cursor: var(--cursor-default);
+}
+body.combat-aim #view {
+  cursor: var(--cursor-aim);
+}
+body.combat-aim.combat-aim-active #view {
+  cursor: var(--cursor-aim-active);
+}
+a[href],
+select:not(:disabled) {
+  cursor: var(--cursor-pointer);
 }
 h1,
 h2,
@@ -110,7 +133,7 @@ button {
   color: inherit;
   min-height: 44px;
   padding: 8px 16px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   touch-action: manipulation;
   /* a painted plate, stretched by its middle. A rule that sets "border" on a button takes the plate away as well */
   border: 1.5px solid transparent;
@@ -137,7 +160,7 @@ g:focus-visible {
 }
 button:disabled {
   color: #a99260;
-  cursor: default;
+  cursor: var(--cursor-default);
   filter: none;
   text-shadow: none;
   border-image: url('art/ui/btn-quiet.webp') 26 30 fill / 13px 15px;
@@ -2230,7 +2253,7 @@ body > section {
 .star-performance td:nth-child(3) { color: #c2d6de; font-weight: 400; }
 .star-performance p { margin: 6px 0; color: #f1d4ac; font-size: 14px; line-height: 1.45; }
 .star-performance details { line-height: 1.45; color: #cfc4b3; }
-.star-performance summary { padding-block: 7px; color: #e3be81; cursor: pointer; }
+.star-performance summary { padding-block: 7px; color: #e3be81; cursor: var(--cursor-pointer); }
 .star-performance summary:focus-visible { outline: 2px solid var(--rose); }
 .star-ideas { grid-template-columns: repeat(auto-fit, minmax(min(266px,100%),1fr)); }
 .star-idea { display: flex; flex-direction: column; align-items: stretch; }
@@ -2336,7 +2359,7 @@ button.report-threat:hover, button.report-threat:focus-visible { background: #cc
 .report-pairs { display: grid; gap: 5px; border-top: 1px solid #be9e5738; padding-block: 10px; color: #cfbf9d; }
 .report-pairs b { color: var(--ink); }
 .report-side details, .report-context { margin-top: 10px; border-top: 1px solid #ad90554f; padding-top: 4px; }
-#combat-report summary { color: #edd4a7; padding-block: 9px; cursor: pointer; font: 16px/1.4 var(--serif); }
+#combat-report summary { color: #edd4a7; padding-block: 9px; cursor: var(--cursor-pointer); font: 16px/1.4 var(--serif); }
 #combat-report summary::marker { color: var(--gilt); }
 .report-log > div { display: grid; align-items: center; grid-template-columns: auto 1fr auto; column-gap: 10px; margin-bottom: 8px; }
 .report-log time { color: var(--soft); font-size: 13px; }
@@ -2550,7 +2573,7 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
   border-block: 1px solid #b39f7044;
 }
 .trial-facts b { font: 700 20px var(--serif); }
-#trial-preview summary { cursor: pointer; padding: 10px 0; color: #e8cb9a; }
+#trial-preview summary { cursor: var(--cursor-pointer); padding: 10px 0; color: #e8cb9a; }
 #trial-preview details p { margin-block: 6px; }
 @media (min-width: 681px) and (max-width: 780px) {
   .trial-options select { padding-inline: 4px; font-size: 15px; }
@@ -2599,7 +2622,7 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
   min-height: 40px;
   align-items: center;
   gap: 7px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   color: #f3d39e;
 }
 #only-changes { accent-color: #e3c183; width: 19px; height: 19px; margin: 0; }
@@ -2634,7 +2657,7 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
 .sheet-row b, .sheet-source b { margin-left: auto; text-align: right; }
 .sheet-row b, .sheet-skill b { font-variant-numeric: tabular-nums; color: #f8edcd; }
 .sheet-row > span, .sheet-source span { flex: 1; }
-#stat-sheet summary { list-style: none; cursor: pointer; touch-action: manipulation; }
+#stat-sheet summary { list-style: none; cursor: var(--cursor-pointer); touch-action: manipulation; }
 #stat-sheet summary::-webkit-details-marker { display: none; }
 #stat-sheet summary:focus-visible { outline: 2px solid var(--rose); outline-offset: -2px; }
 #stat-sheet summary::before, div.sheet-row::before {
@@ -3564,7 +3587,7 @@ body:has(#dead:not([hidden])) #hud {
 .hunt-pieces img { width: 36px; height: 36px; }
 .hunt-pieces .owned { color: #9de8c8; }
 .works .graft { display: block; }
-.graft summary { cursor: pointer; color: #ffdf9d; font: 700 19px/1.4 var(--serif); padding-block: 6px; }
+.graft summary { cursor: var(--cursor-pointer); color: #ffdf9d; font: 700 19px/1.4 var(--serif); padding-block: 6px; }
 .graft small { font: 13px var(--sans); color: var(--soft); margin-inline-start: 6px; }
 .graft label { display: block; color: var(--soft); font-size: 14px; margin-block: 8px; }
 .graft select { margin-top: 4px; }
@@ -4491,7 +4514,7 @@ u.top::after {
   cursor: grab;
 }
 #chart:active { cursor: grabbing; }
-#chart g[data-k], #chart text { cursor: pointer; }
+#chart g[data-k], #chart text { cursor: var(--cursor-pointer); }
 #chart text {
   font: var(--t) var(--sans);
   fill: #e9dfcb;
@@ -4581,7 +4604,7 @@ u.top::after {
   border: 1px solid #ac935f99;
   background: #19181d;
   color: #ffe9b8;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   touch-action: manipulation;
 }
 #find-star:focus-visible { outline: 2px solid var(--rose); }
@@ -5085,7 +5108,7 @@ h4 {
 #bag-review.single { height: fit-content; }
 #bag-review.single .review-row {
   grid-template-columns: auto minmax(0,1fr);
-  cursor: default;
+  cursor: var(--cursor-default);
   margin-block-start: 8px;
 }
 .review-scroll { padding: 14px 20px 16px; flex: 1 1 auto; min-height: 74px; }
@@ -5105,7 +5128,7 @@ h4 {
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   color: var(--ink);
   background: #0d0c1285;
   border: 1px solid #dfbd8145;
@@ -5244,7 +5267,7 @@ body.steady #skills .no { animation: denied-quiet 0.35s ease-out; }
 .pause-play details { border-bottom: 1px solid #a88b5840; }
 .pause-play summary {
   color: var(--gilt);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   min-height: 44px;
   padding: 12px 4px;
   font: 700 16px/1.3 var(--serif);
@@ -5346,7 +5369,7 @@ body.steady #skills .no { animation: denied-quiet 0.35s ease-out; }
 #combat-options summary {
   color: var(--gilt);
   padding: 11px 6px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   font: 700 16px/1.3 var(--serif);
   text-align: center;
   touch-action: manipulation;
@@ -5388,7 +5411,7 @@ body.steady #skills .no { animation: denied-quiet 0.35s ease-out; }
   height: 44px;
   margin: 0;
   background: none;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   touch-action: pan-y;
 }
 .levels input::-webkit-slider-runnable-track {
