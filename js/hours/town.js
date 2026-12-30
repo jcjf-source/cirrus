@@ -84,7 +84,7 @@ export function crack(K, x, z, l, yaw, weeds = true) { const S = new Kit(), P = 
 /* ---------- Jack of the clock ---------- */
 // A man of brass, slim and jointed, his face without a feature; both his hands are on a long hammer. [x, y, z] of each joint, s: the side
 function jack({ spear = false } = {}) {
-  const K = new Kit(), g = M.brass, d = M.bronze, o = M.gold, limb = (P, r, m, size) => tube(K, P, r, m, { n: 8, size });
+  const K = new Kit(), g = M.brass, d = M.brass, o = M.gold, limb = (P, r, m, size) => tube(K, P, r, m, { n: 8, size });
   both((s) => {
     limb([[s * 0.13, 1.0, 0], [s * 0.16, 0.82, 0.03], [s * 0.165, 0.56, 0.03]], 0.105, g, (t) => 1.12 - 0.35 * t); ball(K, [s * 0.165, 0.54, 0.035], 0.085, o, 9); turned(K, [[0.03, -0.02], [0.075, 0], [0.03, 0.03]], o, { n: 8, axis: 'z', p: [s * 0.165, 0.54, 0.12] });
     limb([[s * 0.165, 0.52, 0.02], [s * 0.17, 0.36, -0.015], [s * 0.17, 0.1, 0]], 0.085, g, (t) => 0.95 + 0.3 * sin(t * 2.6) - 0.35 * t); block(K, [s * 0.175, 0.05, 0.07], [0.13, 0.1, 0.32], d, { b: 0.04 }); turned(K, [[0.085, 0.09], [0.1, 0.11], [0.075, 0.16]], o, { n: 9, p: [s * 0.17, 0, 0] });

@@ -466,6 +466,8 @@ class Ground {
         const y = this.lay.ground ? p.y : 0;
         L.push([x, y, z, w, x + (pal.style ? D[0] / D[1] : -0.53) * h, y + h, z + (pal.style ? D[2] / D[1] : 0.28) * h, R(0.13, 0.25) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : pal.bright ? 1.25 : 1)]);
       }
+    const home = this.lay.P.find((p) => p.boss);
+    if (pal.rays && home) for (const [x, y, z, w] of pal.rays) L.push([home.x + x, y, home.z + z, w, home.x + x + (D[0] / D[1]) * 42, y + 42, home.z + z + (D[2] / D[1]) * 42, 0.17]);
     for (const [x, y, z, w] of this.falls) L.push([x, SEA, z + w * 0.8, w / 2, x, y, z, -1]);
     // a phone draws every other shaft: they are wide, and each is paid for by the pixel
     if (L.length) this.g.add(shafts(this.rich ? L : L.filter((q, i) => q[7] < 0 || i % 2), new T.Color(pal.bright ? 0xffdca6 : pal.sun), this.time, this.push));

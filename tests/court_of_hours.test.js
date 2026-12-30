@@ -13,7 +13,7 @@ const { city } = await import('../js/hours/vista.js');
 
 const keys = REGIONS.hours.map((n) => n.key), CLEAR = 18.5, STEP = 0.7;
 // Clock Street keeps its props inside the railing. The game holds everybody within 16 metres of the middle, so they have the strip beyond that
-const ROOM = { east: 16.5 }, COST = { east: [480000, 225000] };
+const ROOM = { east: 16.5 }, COST = { east: [840000, 360000] };
 const count = (m) => m.count ?? 1, spot = new T.Matrix4();
 // Where the i-th copy of a mesh stands in the world
 const copy = (m, i) => { if (!m.isInstancedMesh) return m.matrixWorld; m.getMatrixAt(i, spot); return spot.premultiply(m.matrixWorld); };

@@ -324,13 +324,14 @@ export function collar(pal, time, R, isles, rich) {
 
 // fair weather: white heaps standing in the sea, near and far
 export function cumulus(pal, time, R, B, isles, rich) {
-  const n = rich ? 44 : 28,
+  const n = rich ? 44 : 28, heap = pal.heap ? (rich ? 16 : 10) : 0, home = isles.find((p) => p.boss) ?? isles[0], // more of them piled up to the north, where the camera looks
     cx = (B.x0 + B.x1) / 2,
     cz = (B.z0 + B.z1) / 2;
   return baked(
     quads(
-      n,
+      n + heap,
       (i) => {
+        if (i >= n) { const k = i - n, near = k % 3 === 0; return [[home.x - 105 + ((k + R(0.1, 0.9)) / heap) * 210, near ? R(-46, -38) : R(0, 18), home.z - (near ? R(152, 166) : R(178, 212)), near ? R(34, 44) : R(48, 70)], [R(), HIGHT * R(0.85, 1), 0, 1]]; }
         for (let guard = 0; guard < 30; guard++) {
           const far = i < n * 0.45,
             a = R(TAU),
@@ -338,9 +339,10 @@ export function cumulus(pal, time, R, B, isles, rich) {
             x = cx + Math.sin(a) * d,
             z = cz + Math.cos(a) * d * 1.2,
             s = (far ? R(46, 84) : R(15, 34)) * (pal.bright ? 1.2 : 1);
-          if (isles.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + s * 0.55 + 2)) continue;
+          if (heap && Math.abs(x - home.x) < 26 + s * 0.6 && z < home.z && z > home.z - 150) continue; // the way it looks stays open
+          if (isles.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + s * 0.55 + (pal.heap ? 9 : 2))) continue;
           return [
-            [x, far ? SEA + s * 0.24 : R(-25, -16), z, s],
+            [x, far ? SEA + s * 0.24 : R(-25, -16) - (pal.heap ? 7 : 0), z, s],
             [R(), HIGHT * R(0.8, 1), 0, far ? 1 : R(0.8, 1)],
           ];
         }

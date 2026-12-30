@@ -20,7 +20,7 @@ export function tower({ dial = true, dome = false, time = [2, 7] } = {}) {
   return K;
 }
 // one span of a viaduct, l long, its road at 0
-function viaduct(l, n = 3) {
+export function viaduct(l, n = 3) {
   const K = new Kit(), q = l / n; block(K, [0, -0.5, 0], [l, 1, 2.6], M.ivory, { b: 0 }); block(K, [0, 0.12, 0], [l, 0.3, 3], M.pale, { b: 0.05 });
   for (let i = 0; i < n; i++) { const x = (i + 0.5) * q - l / 2; hoop(K, q / 2 - 0.7, q / 2 + 0.3, 1.1, M.ivory, { p: [x, -q / 2 - 1, 0], a0: 0, a1: PI, n: 10, b: 0.05 }); }
   for (let i = 0; i <= n; i++) slab(K, i * q - l / 2, -34, 0, 1.6, 34, 2.3, M.wall, { b: 0.05 }); return K;

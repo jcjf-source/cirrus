@@ -55,15 +55,15 @@ float dice(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
   vec3 vx=dFdx(vViewPosition), vy=dFdy(vViewPosition); float cv=-dot(dFdx(vNormal),vx)/max(dot(vx,vx),1e-7)-dot(dFdy(vNormal),vy)/max(dot(vy,vy),1e-7), fold=smoothstep(1.,14.,-cv), worn=smoothstep(4.,20.,cv);
   float soft=texture2D(uGrain,vec2(q.x+q.y*.3,q.y)*.043+.2).a, run=lies?0.:smoothstep(.5,.78,texture2D(uGrain,vec2(vGp.x+vGp.z,vGp.y*.07)*.19).a)*.75;
   if(L<4.5||L>15.5||(L>11.5&&L<15.5)){ // stone
-    vec3 base=C*vec3(.70,.715,.755)*tone; if(L>2.5&&L<3.5) base=mix(base,vec3(dot(base,vec3(.33)))*vec3(1.03,1.,.94),.6)*.92; if(L>16.5) base*=vec3(.8,.77,.72); if(L>3.5&&L<4.5) base=C*mix(vec3(1.),vec3(.84,.9,1.02),soft);
+    vec3 base=C*vec3(.69,.69,.69)*tone; if(L<1.5&&lies) base*=.8; if(L>2.5&&L<3.5) base=mix(base,vec3(dot(base,vec3(.33)))*vec3(1.03,1.,.94),.6)*.92; if(L>16.5) base*=vec3(.8,.77,.72); if(L>3.5&&L<4.5) base=C*mix(vec3(1.),vec3(.84,.9,1.02),soft);
     diffuseColor.rgb=base*S; diffuseColor.rgb*=1.-.26*joint; diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.57,.5),run*(L<2.5?.55:.8)); diffuseColor.rgb*=mix(vec3(.93,.95,.98),vec3(1.05,1.03,.99),smoothstep(.3,.7,soft));
-    diffuseColor.rgb*=1.-.5*fold; diffuseColor.rgb=mix(diffuseColor.rgb,base*1.22,worn*.5); rough+=.12*run-.08*worn;
+    diffuseColor.rgb*=1.-.5*fold; diffuseColor.rgb*=mix(vec3(1.),vec3(.6,.55,.47),smoothstep(-.15,-.6,vGn.y)); diffuseColor.rgb=mix(diffuseColor.rgb,base*1.22,worn*.5); rough+=.12*run-.08*worn;
     if(L>2.5&&L<4.5){ float moss=smoothstep(.45,.85,vGn.y+.5*(1.-D.b))*smoothstep(.5,.62,soft+.22*(A.g-.4)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.14,.055)*(.5+1.1*A.g),moss); rough=mix(rough,.95,moss); }
-    if(L>11.5&&L<15.5){ diffuseColor.rgb=mix(diffuseColor.rgb*.8,vec3(.56,.36,.13)*(.72+.6*D.b*A.r),metal); rough=mix(rough,.34+.3*A.a,metal); metal*=.92; } else metal=0.;
+    if(L>11.5&&L<15.5){ diffuseColor.rgb=mix(diffuseColor.rgb*.8,vec3(.44,.31,.15)*(.72+.6*D.b*A.r),metal); rough=mix(rough,.46+.3*A.a,metal); metal*=.92; } else metal=0.;
   } else if(L<6.5||(L>10.5&&L<11.5)){ // metal: the paint only says how light it is
-    vec3 alloy=L<5.5?vec3(1.52,.99,.44):L<6.5?vec3(1.62,1.04,.4):vec3(1.16,1.,.8); if(L<5.5){ l=mix(l,.33,.6); metal=mix(1.,metal,.62); S=mix(vec3(dot(S,vec3(.33))),S,.55); } if(L>5.5&&L<6.5) l=mix(l,.5,.6);
+    vec3 alloy=L<5.5?vec3(1.62,1.06,.48):L<6.5?vec3(1.62,1.04,.4):vec3(1.16,1.,.8); if(L<5.5){ l=mix(l,.33,.6); metal=mix(1.,metal,.62); S=mix(vec3(dot(S,vec3(.33))),S,.55); } if(L>5.5&&L<6.5){ l=mix(l,.42,.7); rough+=.1; }
     diffuseColor.rgb=l*mix(vec3(1.),alloy,.25+.75*metal)*S; diffuseColor.rgb*=1.-.62*fold; diffuseColor.rgb*=1.+.35*worn; diffuseColor.rgb*=.78+.4*soft; rough=clamp(rough+.2*fold-.1*worn+.14*(soft-.5),.12,.95);
-  } else if(L<7.5){ diffuseColor.rgb=mix(C,vec3(1.03,1.,.97)*(l*1.35+.016),.86)*S*1.3; metal=0.; diffuseColor.rgb*=1.-.4*fold+.5*worn;
+  } else if(L<7.5){ diffuseColor.rgb=mix(C,vec3(1.08,1.,.88)*(l*1.5+.02),.95)*mix(vec3(.62),S,.35)*1.3; metal=0.; diffuseColor.rgb*=1.-.4*fold+.5*worn;
   } else if(L<8.5){ diffuseColor.rgb=C*S; diffuseColor.rgb*=1.-.4*fold+.25*worn;
   } else if(L<9.5){ diffuseColor.rgb=C*(.5+1.2*A.g*soft); rough=.96; metal=0.; hollow=1.;
   } else { hot=1.; metal=0.; }
@@ -81,13 +81,14 @@ export function surfaceMat(rich = true) {
       s.vertexShader = PARS + s.vertexShader.replace('if(sway>0.)', 'vLay=floor(sway*255.+.5); vTrim=uv; if(false)');
       s.fragmentShader = PARS + s.fragmentShader.replace('void main() {', FRAG + 'void main() {').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>' + LAY)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          if(!(dot(vNormal,vNormal)>1e-3)) normal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
           { vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float d=dot(sx,r1); normal=normalize(abs(d)*normal-sign(d)*(gH.x*r1+gH.y*r2)+normal*1e-9); }`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          { vec3 wn=inverseTransformDirection(normalize(vNormal),viewMatrix); totalEmissiveRadiance+=diffuseColor.rgb*(vec3(1.,.9,.74)*.09*max(0.,.35-wn.y)+hot*vec3(1.25,.9,.5)); }`)
+          { vec3 wn=inverseTransformDirection(normalize(vNormal+1e-5),viewMatrix); totalEmissiveRadiance+=diffuseColor.rgb*(vec3(1.,.9,.74)*.09*max(0.,.35-wn.y)+hot*vec3(1.25,.9,.5)); }`)
         // the air here is clear and cool; only what goes down towards the cloud is lost in it
         .replace('#include <fog_fragment>', `
           gl_FragColor.rgb*=mix(vec3(1.),vec3(.8,.83,.88),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y));
-          { float air=1.-exp(-max(vFogDepth-58.,0.)*.0052), low=smoothstep(-5.,-25.,vFP.y+1.6*sin(vFP.x*.16+sin(vFP.z*.13)*1.7)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(1.,1.12,low),max(air*mix(1.,.38,metalnessFactor*smoothstep(80.,100.,vFogDepth)),low*.8)); }`)
+          { float air=1.-exp(-max(vFogDepth-50.,0.)*.0066), low=smoothstep(-7.,-34.,vFP.y+1.6*sin(vFP.x*.16+sin(vFP.z*.13)*1.7)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(1.,1.12,low),max(min(air,.52)*mix(1.,.2,smoothstep(-100.,-108.,vFP.z)*step(-9.,vFP.y)*step(.3,metalnessFactor)),low*.72)); }`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           reflectedLight.indirectDiffuse*=hollow; reflectedLight.indirectSpecular*=hollow; reflectedLight.directDiffuse*=.45+.55*hollow; reflectedLight.directSpecular*=hollow;`);
     };

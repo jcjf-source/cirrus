@@ -45,7 +45,7 @@ export function clockFront({ stone = false } = {}) {
   for (let i = 1; i < roof.length; i++) for (let k = 0; k < 4; k++) { const [a, b] = [roof[i - 1], roof[i]], q = ([w, d, y], j) => [[w, d], [-w, d], [-w, -d], [w, -d]].map(([x, z]) => [x, C + y, 0.86 + z])[(k + j) % 4], P = [q(a, 1), q(a, 0), q(b, 0), q(b, 1)]; leaf(K, P, M.roof); rod(K, q(a, 0), q(b, 0), bar(0.09, 0.09, 0.01), M.brass); }
   if (!stone) slab(K, 0, C + 2.48, 0.86, 1.6, 0.12, 1.12, M.brass); for (const x of [-0.66, 0.66]) for (const z of [0.4, 1.32]) if (stone) spike(K, x * 1.55, C + 1.4, z < 1 ? 0.2 : 1.56, 0.2, 1.3); else spike(K, x, C + 2.6, z, 0.16, 0.84); if (!stone) for (const z of [0.4, 1.32]) block(K, [0, C + 2.86, z], [1.2, 0.05, 0.05], M.brass); if (rich() && !stone) for (let i = 0; i < 7; i++) for (const z of [0.4, 1.32]) block(K, [-0.48 + i * 0.16, C + 2.75, z], [0.035, 0.26, 0.035], M.gold, { b: 0.005 });
   // the service side: pulleys, their weights on long cords, and the hoist doors
-  for (const s of [-1, 1]) { const N = new Kit(); cog(N, 0.72, 20, 0.14, M.bronze, { p: [s * 2.2, T - 1.2, 0], spokes: 6 }); K.put(N, place(0, 0, -1.4, PI)); for (const x of [s * 1.6, s * 2.8]) { rod(K, [x, T - 1.2, -1.45], [x, 7.4, -1.45], 0.035, M.iron, 5); slab(K, x, 6.7, -1.45, 0.24, 0.8, 0.24, M.iron); } }
+  for (const s of [-1, 1]) { const N = new Kit(); cog(N, 0.72, 20, 0.14, M.bronze, { p: [s * 2.2, T - 1.2, 0], spokes: 6 }); K.put(N, place(0, 0, -1.4, PI)); if (!stone) for (const x of [s * 1.6, s * 2.8]) { rod(K, [x, T - 1.2, -1.45], [x, 7.4, -1.45], 0.035, M.iron, 5); slab(K, x, 6.7, -1.45, 0.24, 0.8, 0.24, M.iron); } }
   for (const y of [Y + 0.2, Y + 2.0]) { slab(K, 0, y, -0.98, 1.4, 1.4, 0.12, M.oak); slab(K, 0, y - 0.1, -1.02, 1.7, 0.12, 0.3, M.pale); }
   return K;
 }
