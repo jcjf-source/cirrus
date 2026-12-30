@@ -62,7 +62,7 @@ button.primary:active:not(:disabled){background:#d9a559}
 .toolbox section{padding:12px 0;border-bottom:1px solid var(--border)}
 .toolbox section:last-of-type{border-bottom:0}
 .toolbox h3{padding:3px 10px 9px;color:#8e99a7}
-.toolbox button{width:100%;gap:12px;justify-content:flex-start;height:clamp(33px,4.1vh,42px);padding:0 11px;border-radius:6px;font-size:13px;font-weight:500}
+.toolbox button{width:100%;gap:12px;justify-content:flex-start;height:clamp(31px,3.8vh,42px);padding:0 11px;border-radius:6px;font-size:13px;font-weight:500}
 .toolbox button svg{color:var(--tool,#b2bdc9)}
 .toolbox button[aria-pressed=true],.pill.active{border-color:#d4a3565c;background:#e5af521c;color:var(--gold-bright)}
 .toolbox button[aria-pressed=true] svg,.toolbox button[aria-pressed=true] kbd{color:var(--gold)}
@@ -126,6 +126,7 @@ button.primary:active:not(:disabled){background:#d9a559}
 .subtle{color:var(--muted)}
 .outlined,.file-button,.pill{border:1px solid #39424d;background:#20262e;color:#dbe0e7;font-size:12.5px}
 .wide{width:100%}
+.find-trigger{align-self:end;height:34px}.value.wave{align-items:flex-start}.value.wave>span{line-height:24px;color:#cbe86b;white-space:nowrap}.value.wave>div{display:grid;justify-items:end;min-width:0}.value.wave button.ellipsis{max-width:100%}
 .btn-sub{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px;height:24px;letter-spacing:0;color:var(--gold);padding:0 3px}
 #item-actions{display:flex;align-items:center;gap:7px;margin-top:auto;padding:13px 16px;border-top:1px solid var(--border)}
 #item-actions:empty{display:none}
@@ -194,12 +195,36 @@ dialog>header button{width:32px;padding:0}
 .tile span{padding:12px;font-size:13px}
 .tile:has(:checked){border-color:var(--gold);color:var(--gold-bright)}
 .text-btn{color:var(--gold);padding:0 6px;font-size:13px}
-.project-card{display:flex;gap:5px;align-items:center}
-.project-card button:first-child,.issue{flex:1;height:auto;justify-content:flex-start;white-space:normal;text-align:left;padding:12px;min-width:0}
+.issue{flex:1;height:auto;justify-content:flex-start;white-space:normal;text-align:left;padding:12px;min-width:0}
 .issue svg{color:var(--gold)}
-.project-card button:first-child span,.issue span{display:block;overflow-wrap:anywhere;line-height:1.45;min-width:0}
+.issue span{display:block;overflow-wrap:anywhere;line-height:1.45;min-width:0}
 .content button small{display:block;color:#98a6b6;font-size:12px;margin-top:4px}
-.project-card .current{color:var(--gold)}
+.shelf-tabs i,.shelf-levels i{font:600 12px var(--mono);color:var(--dull);width:18px;flex:none;text-align:right}
+dialog.shelf{width:880px}
+dialog.shelf .content{grid-template-columns:262px minmax(0,1fr);gap:0;padding:0;align-items:stretch}
+.shelf-tabs{display:flex;flex-direction:column;gap:2px;padding:12px 10px;border-right:1px solid var(--border);background:#151a20}
+.shelf-tabs button{justify-content:flex-start;gap:9px;padding:0 9px;height:36px;font-size:13px}
+.shelf-tabs span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.shelf-tabs button small{margin:0;font-size:11.5px}
+.shelf-tabs .current{background:#ffffff10;color:var(--gold-bright)}
+.shelf-levels{padding:14px 12px 16px;min-width:0;min-height:560px}
+.shelf-levels h3{font:700 18px var(--face);color:#f4f0e8;padding:0 10px 8px}
+.shelf-levels>p{padding:0 10px 10px}
+.shelf-row{display:flex;gap:4px;align-items:center}
+.shelf-row button:first-child,.shelf-level{display:flex;flex:1;min-width:0;height:auto;min-height:44px;align-items:center;justify-content:flex-start;gap:11px;padding:5px 10px;text-align:left;white-space:normal;line-height:1.3;font-weight:500;font-size:14px}
+.shelf-row span{flex:1 1 44%;min-width:0;overflow-wrap:anywhere}
+.shelf-row button small,.shelf-level small{display:block;margin-top:1px;font-size:12px;font-weight:400;color:#98a6b6}
+.shelf-row em{flex:1 1 50%;min-width:0;font-style:normal;text-align:right;overflow-wrap:anywhere}
+.shelf-row em strong{font-weight:500}
+.shelf-row em svg{display:inline;vertical-align:-2px;margin-right:5px}
+.shelf-row .current,.shelf-row .current em small{color:var(--gold-bright)}
+.shelf-row .bare span{color:#98a3af}
+.shelf-row .bare:not(:hover):not(:focus-visible) em{opacity:.6}
+.shelf-many{margin-left:29px;border-left:1px solid var(--border);padding-left:6px}
+.shelf-many .shelf-row em,.shelf-levels:not(:has(i)) .shelf-row em{text-align:left}
+#project-realm{color:var(--muted);font-weight:500;font-size:14px;white-space:nowrap}
+#project-realm:empty{display:none}
+#project-realm::after{content:'/';margin-left:11px;color:var(--dull)}
 .dialog-error{color:var(--danger);padding:0 22px 20px;overflow-wrap:anywhere}
 .readout{display:grid;grid-template-columns:1fr 1fr;font-size:13px;gap:8px 19px;color:#b9c4d2}
 .readout b{text-align:right;font:500 13px var(--mono);color:#ffda96}
@@ -219,7 +244,7 @@ dialog.gallery{width:824px}
 .lightbox img{display:block;max-width:min(91vw,1550px);max-height:calc(97dvh - 133px);object-fit:contain}
 @media(max-height:827px){
   :root{--top:61px;--foot:32px}
-  .toolbox section{padding:8px 0}.toolbox h3{padding:4px 10px 6px}.toolbox button{height:clamp(29px,4.03vh,34px)}
+  .toolbox section{padding:8px 0}.toolbox h3{padding:4px 10px 6px}.toolbox button{height:clamp(28px,3.75vh,34px)}
   .toolbox .tools-footer{padding:5px 0}.panel section{padding:13px 15px}.fields{gap:9px 11px}
   .tabs{height:44px}.panel h3{margin-bottom:9px}.reference:first-child button:first-child{aspect-ratio:2.52}
   #item-actions{padding:9px 13px}
@@ -235,6 +260,7 @@ dialog.gallery{width:824px}
   .tabs{padding-inline:10px}
 }
 @media(max-width:1040px){
+  #project-realm{display:none}
   :root{--left:62px;--right:263px}
   .logo{width:auto;flex:none;padding:0 12px 0 12px;gap:6px;font-size:15px}
   .logo small{font-size:8px}
@@ -270,6 +296,10 @@ dialog.gallery{width:824px}
   #editor:not(.show-panel) .toolbox button[aria-pressed=true]{color:#ffce7a}
 }
 @media(max-width:620px){
+  dialog.shelf .content{grid-template-columns:minmax(0,1fr)}
+  .shelf-tabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border);padding:8px}
+  .shelf-tabs button{flex:none}
+  .shelf-levels{min-height:0}
   .commands .cmd-open,.commands .cmd-new,.commands .cmd-export,.commands .cmd-help,#saved{display:none}
   .top{padding-right:7px;gap:2px}.logo{padding:0 6px}.logo svg{width:27px}
   .commands .launch{padding:0 9px;gap:4px}
@@ -346,6 +376,7 @@ dialog.gallery{width:824px}
 #length{color:var(--gold-bright)}
 #trial-map{top:20px;right:20px;cursor:crosshair;pointer-events:auto}
 #life{display:flex;align-items:center;gap:9px;font-size:12px;color:#eee;margin-top:9px}
+#waves{font-size:12.5px;font-weight:600;color:#cbe86b;margin-top:8px}
 #life meter{flex:1;min-width:0;accent-color:var(--green)}
 #notice{top:22%;left:50%;transform:translateX(-50%);padding:9px 18px;color:var(--gold-bright);text-align:center;max-width:min(75vw,600px);font-size:14px;overflow-wrap:anywhere;max-height:26%;overflow:hidden}
 .play-keys{display:flex;align-items:center;gap:21px;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;padding:11px 19px;white-space:nowrap}

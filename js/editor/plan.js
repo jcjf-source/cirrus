@@ -1,5 +1,5 @@
 import { waxworksStudy } from './waxworks.js';
-import { LAMP_FOES } from '../lamplit.js';
+import { foeTypes } from './foes.js';
 import {
   add,
   contains,
@@ -36,6 +36,7 @@ export const tools = {
   boss: ['Boss', '3'],
   treasure: ['Treasure', '4'],
   exit: ['Exit', '5'],
+  trigger: ['Wave trigger', '6'],
   note: ['Note', 'N'],
 };
 export const markerTypes = ['start', 'enemy', 'boss', 'treasure', 'exit', 'note'];
@@ -43,8 +44,13 @@ export const pathTypes = ['corridor', 'stairs', 'bridge'];
 export const isMarker = p => markerTypes.includes(p?.type);
 export const isPath = p => pathTypes.includes(p?.type);
 export const isLine = p => isPath(p) || p?.type === 'wall';
-export const isBox = p => ['room', 'zone', 'door'].includes(p?.type);
-export const foeTypes = Object.fromEntries(Object.entries(LAMP_FOES).map(([id, f]) => [id, f.name]));
+export const isBox = p => ['room', 'zone', 'door', 'trigger'].includes(p?.type);
+// Who fights. They can be there from the start, or come in a wave.
+export const isFoe = p => p?.type === 'enemy' || p?.type === 'boss';
+export const maxWaves = 9;
+// How far a level should run in metres, straight from start to exit. Advice only.
+export const span = { min: 250, max: 500 };
+export { foeTypes };
 export const roles = { hall: 'Hall', arena: 'Combat', gallery: 'Side room', vault: 'Secret', boss: 'Boss arena', quay: 'Entrance' };
 export const shapes = { rect: 'Rectangle', round: 'Circle / oval', octagon: 'Octagon', polygon: 'Freeform' };
 export const typeNames = {
@@ -53,6 +59,21 @@ export const typeNames = {
   enemy: 'Enemy pack',
   start: 'Player start',
 };
+// What a reserved area stands for. Whether it blocks the way can still be changed on each one.
+export const zoneKinds = {
+  architecture: { name: 'Architecture', solid: true, height: 3 },
+  hazard: { name: 'Hazard floor', solid: false, height: 0.1 },
+  objective: { name: 'Objective', solid: true, height: 2 },
+  guide: { name: 'Floor inlay', solid: false, height: 0.1 },
+};
+export const zoneShapes = { rect: 'Box', round: 'Cylinder' };
+export function setKind(p, kind) {
+  const { name, solid, height } = zoneKinds[kind];
+  if (p.name === typeNames.zone || Object.values(zoneKinds).some(k => k.name === p.name)) p.name = name;
+  if (solid !== p.solid) Object.assign(p, { solid, height });
+  p.kind = kind;
+  return p;
+}
 export const pathKinds = { main: 'Main route', side: 'Shortcut', secret: 'Secret path' };
 
 export const uid = () => globalThis.crypto?.randomUUID?.() ?? 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -87,12 +108,23 @@ export function room(x, y, w = 42, h = 36, name, shape = 'rect') {
 export function box(type, x, y, w, h) {
   if (type === 'room') return room(x, y, w, h);
   const common = { ...base(type), x, y, w, h, angle: 0 };
-  return type === 'zone' ? { ...common, solid: true, height: 3 } : { ...common, hidden: false };
+  if (type === 'trigger') return common;
+  return type === 'zone' ? { ...common, kind: 'architecture', shape: 'rect', solid: true, height: 3 } : { ...common, hidden: false };
 }
 export function marker(type, x, y, parent) {
   const p = { ...base(type), x, y, parent: parent ?? null };
   if (type === 'enemy') Object.assign(p, { enemy: 'porter', count: 3, radius: 4 });
   return p;
+}
+// The waves a trigger brings, in order: [{ wave: 1, packs: [...] }, ...]
+export function wavesOf(items, trigger) {
+  const waves = new Map();
+  for (const p of items) if (isFoe(p) && p.trigger === trigger.id) waves.set(p.wave, [...(waves.get(p.wave) ?? []), p]);
+  return [...waves].sort(([a], [b]) => a - b).map(([wave, packs]) => ({ wave, packs }));
+}
+export function release(p) {
+  delete p.trigger;
+  delete p.wave;
 }
 export function line(type, a, b, width) {
   const p = { ...base(type), a, b, width: width ?? { wall: 0.6, corridor: 10, bridge: 9, stairs: 8 }[type] };
@@ -160,6 +192,7 @@ export function remove(doc, ids) {
   doc.items = doc.items.filter(p => !ids.has(p.id) && !(isLine(p) && ids.has(p.a.room) && ids.has(p.b.room)));
   for (const item of doc.items) {
     if (ids.has(item.parent)) item.parent = null;
+    if (ids.has(item.trigger)) release(item);
     if (isLine(item)) for (const key of ['a', 'b']) if (ids.has(item[key].room)) item[key] = resolve(item[key], index);
   }
 }
@@ -177,6 +210,7 @@ export function copies(doc, ids, offset, rename = true) {
     q.id = idMap.get(p.id);
     if (rename && p.type === 'room') q.name = p.name.slice(0, 74) + ' copy';
     if (p.parent) q.parent = idMap.get(p.parent) || null;
+    if (p.trigger) q.trigger = idMap.get(p.trigger) ?? p.trigger; // a copied pack still comes with the same trigger
     if (!isLine(p)) Object.assign(q, add(q, offset));
     else
       for (const key of ['a', 'b']) {

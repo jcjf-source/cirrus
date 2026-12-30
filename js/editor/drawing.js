@@ -20,11 +20,11 @@ import {
   unit,
   world,
 } from './geometry.js';
-import { endpoints, isLine, isMarker, isPath, middle, origin } from './plan.js';
+import { endpoints, isLine, isMarker, isPath, middle, origin, wavesOf } from './plan.js';
 import { handles, navigatorView, toScreen, toWorld } from './viewport.js';
 import { onPath } from './floor.js';
 import { strokes } from './icons.js';
-import { colours } from './shell.js';
+import { colourOf, colours } from './shell.js';
 
 const ink = '#0e131b',
   gold = '#ffcf7c',
@@ -40,6 +40,7 @@ const style = {
   quay: ['#325856', '#203c43', '#8dc4b1'],
   boss: ['#594253', '#392b40', '#d2939d'],
 };
+const zoneText = { architecture: '#e7daff', hazard: '#ffd3b8', objective: '#ffe9ad', guide: '#ecd9b4' };
 const shapes = new Map();
 function strokeIcon(g, id, x, y, size, colour, weight = 1.85) {
   if (!shapes.has(id)) shapes.set(id, new Path2D(strokes[id]));
@@ -360,6 +361,13 @@ function drawBoundary(g, s, view, chosen) {
   pen(g, '#1c283ca0', 0.9);
 }
 
+// Fill when it blocks the way, fill when it does not, and the strength of the hatching
+const zoneInk = {
+  architecture: ['#403b53', '#4d465756', '47'],
+  hazard: ['#8c2f17', '#c5421a80', '70'],
+  objective: ['#5c4617', '#7a5c1c70', ''],
+  guide: ['#a5824a', '#a5824a80', ''],
+};
 function drawObject(g, p, v, active, over) {
   const at = toScreen(v, p);
   if (isMarker(p)) {
@@ -376,11 +384,16 @@ function drawObject(g, p, v, active, over) {
       circle(g, q, 6.8, tone, '#131921', 1.2);
       text(g, { x: q.x, y: q.y + 0.5 }, String(p.count), 'bold 10px ' + mono, ink);
     }
+    if (p.trigger && v.zoom >= 2.8) {
+      const q = { x: at.x + size * 0.82, y: at.y + size * 0.86 };
+      rect(g, q.x - 10, q.y - 6.5, 20, 13, colours.trigger, '#131921', 4);
+      text(g, { x: q.x, y: q.y + 0.5 }, 'W' + p.wave, 'bold 9.5px ' + mono, ink);
+    }
     return;
   }
   const w = p.w * v.zoom,
     h = p.h * v.zoom;
-  const tone = active ? gold : over ? pale : colours[p.type];
+  const tone = active ? gold : over ? pale : colourOf(p);
   g.save();
   g.translate(at.x, at.y);
   g.rotate(p.angle * rad);
@@ -393,20 +406,43 @@ function drawObject(g, p, v, active, over) {
     g.arc(-w / 2, 0, w, 0, Math.PI / 2);
     g.lineTo(-w / 2, 0);
     pen(g, tone + 'b0', 1);
-  } else {
-    rect(g, -w / 2, -h / 2, w, h, p.solid ? '#403b53' : '#4d465756');
-    g.save();
-    g.clip();
-    g.beginPath();
-    for (let x = -w / 2 - h; x < w / 2; x += Math.max(8, v.zoom * 0.9)) {
-      g.moveTo(x, h / 2);
-      g.lineTo(x + h, -h / 2);
-    }
-    pen(g, tone + '47');
-    g.restore();
+  } else if (p.type === 'trigger') {
+    rect(g, -w / 2, -h / 2, w, h, active ? '#ffcf7c1f' : '#cbe86b1f');
     g.beginPath();
     g.rect(-w / 2, -h / 2, w, h);
-    pen(g, tone, 1.3, p.solid ? [] : [4, 4]);
+    pen(g, tone, active || over ? 2 : 1.5, [8, 4]);
+    g.rotate(-p.angle * rad);
+    strokeIcon(g, 'trigger', 0, 0, clamp(Math.min(w, h) * 0.5, 9, 20), tone, 2);
+  } else {
+    const [tint, clear, hatch] = zoneInk[p.kind];
+    const outline = () => {
+      g.beginPath();
+      if (p.shape === 'round') g.ellipse(0, 0, w / 2, h / 2, 0, 0, 2 * Math.PI);
+      else g.rect(-w / 2, -h / 2, w, h);
+    };
+    outline();
+    fill(g, p.solid ? tint : clear);
+    if (hatch) {
+      g.save();
+      g.clip();
+      g.beginPath();
+      for (let x = -w / 2 - h; x < w / 2; x += Math.max(8, v.zoom * 0.9)) {
+        g.moveTo(x, h / 2);
+        g.lineTo(x + h, -h / 2);
+      }
+      pen(g, tone + hatch, p.kind === 'hazard' ? 2.5 : 1);
+      g.restore();
+    }
+    outline();
+    pen(g, tone, p.kind === 'guide' && !active ? 0.8 : 1.3, p.solid || p.kind !== 'architecture' ? [] : [4, 4]);
+    // A lamp is about a metre wide. Keep it in sight when the whole level is on screen.
+    if (p.kind === 'objective') {
+      const size = clamp(Math.min(w, h) * 0.3, 4.8, 9);
+      const star = Array.from({ length: 8 }, (_, i) => mul(dir(i * 45 - 90 - p.angle), i % 2 ? size * 0.4 : size));
+      trace(g, star);
+      fill(g, tone);
+      pen(g, ink, 0.8);
+    }
   }
   g.restore();
 }
@@ -417,8 +453,9 @@ function labels(g, app, view, cells) {
   const { doc, selected, layers } = app;
   const S = p => toScreen(view, p);
   const busy = layers.marks
-    ? doc.items.filter(isMarker).map(p => {
+    ? doc.items.filter(p => isMarker(p) || p.type === 'trigger').map(p => {
         const q = S(p);
+        if (p.type === 'trigger') return { x0: q.x - 50, x1: q.x + 50, y0: q.y - 14, y1: q.y + 28 };
         return { x0: q.x - 14, x1: q.x + 14, y0: q.y - 14, y1: q.y + 14 };
       })
     : [];
@@ -489,11 +526,13 @@ function labels(g, app, view, cells) {
   }
   if (layers.marks)
     for (const p of doc.items) {
-      if (p.type !== 'note' && (p.type !== 'zone' || !p.name || p.w * view.zoom < 48)) continue;
+      if (p.type !== 'note' && (!['zone', 'trigger'].includes(p.type) || !p.name || p.w * view.zoom < 48)) continue;
       const at = S(p),
         name = p.name.slice(0, 25);
       if (p.type === 'zone') {
-        text(g, at, name, '600 12px sans-serif', '#e7daff', true);
+        text(g, p.kind === 'objective' ? add(at, { x: 0, y: 17 }) : at, name, '600 12px sans-serif', zoneText[p.kind], true);
+      } else if (p.type === 'trigger') {
+        text(g, add(at, { x: 0, y: 19 }), name, '600 12px sans-serif', colours.trigger, true);
       } else {
         const x = Math.min(view.w - 4 - name.length * 7, at.x + 24);
         const q = { x: x + name.length * 3.45, y: at.y };
@@ -504,7 +543,7 @@ function labels(g, app, view, cells) {
 function dimensions(g, p, view, selected) {
   const S = q => toScreen(view, q);
   const angle = p.angle;
-  const box = ['room', 'door', 'zone'].includes(p.type);
+  const box = ['room', 'door', 'zone', 'trigger'].includes(p.type);
   if (box) {
     const corners = strip(world(p, { x: -p.w / 2, y: 0 }), world(p, { x: p.w / 2, y: 0 }), p.h).map(S);
     trace(g, corners);
@@ -594,6 +633,14 @@ function rubberBand(g, app, v) {
   }
 }
 
+// Which packs a trigger calls. On screen only for what is in hand, so a busy plan stays legible.
+function waveLinks(g, doc, S, shown) {
+  for (const w of doc.items)
+    if (w.type === 'trigger')
+      for (const { packs } of wavesOf(doc.items, w))
+        for (const p of packs) if (shown(w) || shown(p)) line(g, S(w), S(p), colours.trigger + 'b0', 1.4, [3, 4]);
+}
+
 export function paint(g, app, v = app.view, clean = false) {
   const { doc, layers, report } = app,
     floor = report.floor;
@@ -646,6 +693,10 @@ export function paint(g, app, v = app.view, clean = false) {
       line(g, S(s.a), S(s.b), colour, Math.max(3, s.thick * 2 * v.zoom));
     }
   for (const p of doc.items) if (p.type === 'zone' || p.type === 'door') drawObject(g, p, v, active(p), hover(p));
+  if (layers.marks) {
+    for (const p of doc.items) if (p.type === 'trigger') drawObject(g, p, v, active(p), hover(p));
+    waveLinks(g, doc, S, p => clean || active(p) || hover(p));
+  }
   if (layers.marks) for (const p of doc.items) if (isMarker(p)) drawObject(g, p, v, active(p), hover(p));
   if (layers.labels) labels(g, clean ? { ...app, selected: null, layers } : app, v, rooms);
   if (!clean) {

@@ -8,23 +8,26 @@ Give each level a brief: the realm, which of its twelve levels it is ([the full 
 
 > Read `plans/README.md`, then design The Citadel of the Silent Sea, where Admiral Vesper waits. A wrecked flagship lies across the middle, so you fight round it, then through it. Lonely, wide and open. End on the admiral's deck.
 
-To look at a plan, run `npm run editor` and drop the file onto the page. Pin notes on anything that is wrong, choose **Export**, and put the file back here under the same name. Then ask for a revision.
+To look at a plan, run `npm run editor` and choose **Open**. Pick the realm, then the level. Pin notes on anything that is wrong. They save to the file as you go, so you can ask for a revision straight away. When the new version is ready, come back to the editor window and it appears.
+
+Each level has its own folder inside its realm's, such as `05-silent-sea/the-citadel/`. Keep the level's concept art in there, under any name. It stays on your computer: git ignores every picture in these folders except the drawn maps, which end in `.map.jpg`. An image that you attach to a plan with **Add** is different. It is saved inside the plan, so it goes to GitHub with it.
 
 ## For the AI
 
 1. Read the brief. Find the level in [LEVELS.md](LEVELS.md), which says whether it has a boss and what the player does there. From The Thousand Lamps on, read its realm's page in [realms](realms/) too. Look up the realm in [REALMS.md](../docs/realms/REALMS.md), its bosses in [BOSSES.md](../BOSSES.md) and the look of the game in [ART_DIRECTION.md](../ART_DIRECTION.md).
-2. Study the plans already here. Run `npm run plan` to have them described and drawn. Plans by James show what he likes.
-3. Decide what the player sees, does and remembers in each room before you place anything.
-4. Write `plans/<name>.cirrus.json`, where the file name is the level's name in small letters with hyphens. Many levels share a name, so put the realm in it: "The Citadel, Silent Sea" is `the-citadel-silent-sea`. A throwaway script is fine for the sums. Keep it out of the repository.
-5. Run `npm run plan -- plans/<name>.cirrus.json`. **Look at the picture it saves beside the plan.** Put every problem right, think about every remark, and go round again until you would be glad to walk it.
-6. Say in a few lines what the idea is, how the route runs and what you are unsure about. Only James can say whether it is fun, so never claim that it is.
+2. Look at every picture in the level's own folder, if it has one. Those are its concept art, and the level should match them closely. Never copy them into the plan.
+3. Study the plans already here. Run `npm run plan` to have them described and drawn. Plans by James show what he likes.
+4. Decide what the player sees, does and remembers in each room before you place anything.
+5. Write `plans/<realm>/<level>/<level>.cirrus.json`. The realm's folder has the same name as the realm's page in [realms](realms/), such as `05-silent-sea`. Realms 1 and 2 are `01-halcyon-shelf` and `02-painted-orchards`. The level's folder and file are both its name in small letters with hyphens, such as `the-citadel/the-citadel.cirrus.json`. If that level already has a plan that is not yours, put yours beside it with a number: `the-citadel/the-citadel-2.cirrus.json`. Put the level's chart ID in the plan's `site`, and `Designed by:` with your name in its notes. The editor uses these to list it. A throwaway script is fine for the sums. Keep it out of the repository.
+6. Run `npm run plan -- plans/<realm>/<level>/<level>.cirrus.json`. **Look at the map it saves beside the plan**, which ends in `.map.jpg`. Put every problem right, think about every remark, and go round again until you would be glad to walk it.
+7. Say in a few lines what the idea is, how the route runs and what you are unsure about. Only James can say whether it is fun, so never claim that it is.
 
-Change only your own plans. Leave James's plans as they are unless he asks. To revise one of yours, read every note in it, including the pinned **Note** items. Remove a pinned note once you have dealt with it, and say what you did about each.
+Change only your own plans. Leave James's plans as they are unless he asks. James may have a plan open in the editor, which saves to the same file. So to revise one of yours, read the file again first, and read every note in it, including the pinned **Note** items. Remove a pinned note once you have dealt with it, and say what you did about each.
 
 ## What makes a good plan
 
 - **One idea that you could tell a friend.** If two of your levels could swap names, one of them needs a new idea.
-- **A route that turns.** 400 to 500 m from start to exit, measured straight. The main route bends, climbs or doubles back.
+- **A route that turns.** 250 to 500 m from start to exit, measured straight. The main route bends, climbs or doubles back.
 - **Choices.** At least one loop or second way round, and one secret worth finding.
 - **Rhythm.** Follow a tight passage with a wide room, a fight with a quiet view, a climb with a look back.
 - **Room to fight.** The example gives its fights 42 to 48 m of clear floor and its boss 33 m. Reserve areas for pillars, wrecks and machines. They turn an empty floor into a place.
@@ -38,7 +41,7 @@ Every item needs an `id`, `type`, `name`, `notes` and `refs`. Leave `refs` as `[
 
 ```json
 {
-  "format": "cirrus-plan", "version": 1, "id": "small-example", "name": "Small example",
+  "format": "cirrus-plan", "version": 1, "id": "small-example", "name": "Small example", "site": "lamps.arrival",
   "notes": "Realm: The Thousand Lamps. Designed by: Claude. The idea in one sentence.",
   "items": [
     { "id": "quay", "type": "room", "name": "The quay", "notes": "Open sky to the south.", "refs": [], "x": 0, "y": 0, "w": 28, "h": 26, "angle": 0, "shape": "octagon", "role": "quay", "level": 0, "clear": 0 },
@@ -47,9 +50,12 @@ Every item needs an `id`, `type`, `name`, `notes` and `refs`. Leave `refs` as `[
     { "id": "climb", "type": "stairs", "name": "The climb", "notes": "", "refs": [], "a": { "room": "quay", "x": 0, "y": -0.3 }, "b": { "room": "court", "x": -0.1, "y": 0.3 }, "width": 8, "way": "main", "level": 0, "end": 3 },
     { "id": "screen", "type": "wall", "name": "Screen", "notes": "", "refs": [], "a": { "room": "court", "x": 0.3, "y": -0.5 }, "b": { "room": "court", "x": 0.3, "y": 0.5 }, "width": 0.6, "height": 3 },
     { "id": "screen-door", "type": "door", "name": "Hidden door", "notes": "", "refs": [], "parent": "court", "x": 44.4, "y": -82, "w": 4, "h": 1, "angle": 90, "hidden": true },
-    { "id": "font", "type": "zone", "name": "Dry font", "notes": "", "refs": [], "parent": "court", "x": 14, "y": -58, "w": 5, "h": 5, "angle": 0, "solid": true, "height": 2 },
+    { "id": "font", "type": "zone", "name": "Dry font", "notes": "", "refs": [], "parent": "court", "x": 14, "y": -58, "w": 5, "h": 5, "angle": 0, "kind": "objective", "shape": "round", "solid": true, "height": 2 },
     { "id": "start", "type": "start", "name": "Player start", "notes": "", "refs": [], "parent": "quay", "x": 0, "y": 4 },
     { "id": "watch", "type": "enemy", "name": "The watch", "notes": "", "refs": [], "parent": "court", "x": 28, "y": -80, "enemy": "porter", "count": 3, "radius": 4 },
+    { "id": "ambush", "type": "trigger", "name": "Past the font", "notes": "", "refs": [], "parent": "court", "x": 26, "y": -70, "w": 14, "h": 6, "angle": 0 },
+    { "id": "first-wave", "type": "enemy", "name": "Up from the vats", "notes": "", "refs": [], "parent": "court", "x": 16, "y": -78, "enemy": "wickrunner", "count": 3, "radius": 3, "trigger": "ambush", "wave": 1 },
+    { "id": "second-wave", "type": "enemy", "name": "The heavy guard", "notes": "", "refs": [], "parent": "court", "x": 38, "y": -76, "enemy": "waxknight", "count": 2, "radius": 3, "trigger": "ambush", "wave": 2 },
     { "id": "keeper", "type": "boss", "name": "The keeper", "notes": "", "refs": [], "parent": "court", "x": 32, "y": -66 },
     { "id": "chest", "type": "treasure", "name": "Treasure", "notes": "", "refs": [], "parent": "court", "x": 49, "y": -60 },
     { "id": "exit", "type": "exit", "name": "Exit", "notes": "", "refs": [], "parent": "court", "x": 36, "y": -86 },
@@ -60,6 +66,7 @@ Every item needs an `id`, `type`, `name`, `notes` and `refs`. Leave `refs` as `[
 
 | Field | Meaning |
 | --- | --- |
+| `site` | The level it is for, by its chart ID in [realms](realms/): the realm, a dot, then `arrival`, `west`, `watch`, `a`, `east`, `tide`, `b`, `gate`, `ruler`, `hunt`, `clue` or `secret`. Realms 1 and 2 are `shelf` and `orchards`. Leave it out if the plan is for no level in particular |
 | `x`, `y`, `w`, `h` | Metres. A position is the middle of the item. **`x` runs east and `y` runs south**, so north is negative `y` |
 | `angle` | Degrees, clockwise |
 | `level` | Height of a room's floor in metres |
@@ -71,7 +78,56 @@ Every item needs an `id`, `type`, `name`, `notes` and `refs`. Leave `refs` as `[
 | `a`, `b` | Ends of a path or wall. With a `room`, `x` and `y` are fractions like `points`. Without one, metres |
 | `level`, `end` on a path | Heights of its two ends. Linked rooms set these |
 | `parent` | The room an item belongs to. Its `x` and `y` are still metres on the plan |
-| `enemy`, `count` | `porter`, `wickrunner`, `waxknight` or `lampthief`, 1 to 12 in a pack |
+| `enemy`, `count` | An id from [Enemies](#enemies), 1 to 12 in a pack. See [Pack sizes](#pack-sizes) |
+| `trigger` item | An area on the floor that calls waves when the player walks into it. Wave 1 comes at once, and each later wave when the one before is beaten |
+| `trigger`, `wave` on an enemy or boss | The `id` of its trigger, and which wave it comes in, 1 to 9. Leave both out if it is there from the start. It appears where you place it, so do not drop it on the player |
+| `zone` item | Reserved space that is not a room. Its `kind` is `architecture` (piers, kilns, cauldrons, towers), `hazard` (hot wax, water jets, a burning wick), `objective` (fire bowls, lamps, bells, altars, riddles) or `guide` (brass lines and medallions in the floor) |
+| `shape`, `solid`, `height` on a `zone` | `rect` or `round`. `solid` blocks the way. Hazards and guides are usually not solid |
+
+## Enemies
+
+The twelve realms in the table below are in campaign order. **Never place an enemy from a later realm in an earlier realm's plan.** Every regional enemy belongs to its own realm first and must not appear before the player reaches it (for example, do not put Choir Stair or Silent Sea enemies in The Thousand Lamps).
+
+Start with the level's own realm, then **Any realm** (and **The Tide, in crowds** where a swarm or Tide belongs). An enemy from an **earlier** realm may only appear as a rare guest with a clear reason in the notes. Those not made yet are described in [ENEMIES.md](../ENEMIES.md). The playtest gives them stand-in strength and speed.
+
+| Realm | Enemies |
+| --- | --- |
+| Any realm | `wisp`, `choir`, `votary`, `hart`, `candle`, `weaver`, `sentinel`, `solarius`, `seraph`, `bellbearer` |
+| The Tide, in crowds | `hound`, `pilgrim`, `fledge` |
+| 1. The Halcyon Shelf | `usher`, `keeper`, `runner`, `mason` |
+| 2. The Painted Orchards | `cherub`, `gardener`, `maw`, `graft` |
+| 3. The Thousand Lamps | `porter`, `wickrunner`, `waxknight`, `lampthief` |
+| 4. The Choir Stair | `prefect`, `page`, `imp`, `stall` |
+| 5. The Silent Sea (not made yet) | `drownedknight`, `anchorcarrier`, `pearlwidow`, `keelcrab` |
+| 6. The Court of Hours (not made yet) | `secondhand`, `clockworkconfessor`, `hourglasswraith`, `timeleech` |
+| 7. The Ivory Throne (not made yet) | `ivorypaviser`, `crownlancer`, `mirrorsquire`, `oathsurgeon` |
+| 8. The Foundry of Wings (not made yet) | `winglesssmith`, `furnacegolem`, `moltenseraph`, `rivetsaint` |
+| 9. The Archive of Names (not made yet) | `inkhound`, `marginscribe`, `namecollector`, `palimpsest` |
+| 10. The Winter Basilica (not made yet) | `cathedralwolf`, `frostboundnun`, `icepenitent`, `thawbearer` |
+| 11. The Garden of Eclipses (not made yet) | `sunblindmoth`, `prismlily`, `shadegrazer`, `sundialmantis` |
+| 12. The Unsetting (not made yet) | `dawnherald`, `horizoncutter`, `suneater`, `vesperferryman` |
+
+## Pack sizes
+
+These come from the fights in the game now. Start from them, and say in the notes why a fight needs more or fewer.
+
+- **A group is 3 to 6 enemies, usually 4 or 5.** A few of the lightest reach 7 to 9, such as six Lumen Wisps round a Choirling. Two or three is enough when they are big ones.
+- **Mix them.** Put one or two of the realm's own enemies with two to four lighter ones. A pack in a plan holds one kind, so place two or three packs close together to make a mixed group.
+- **A fighting space starts with one or two groups**, so 4 to 11 enemies. Use a wave trigger to bring one or two more groups after that.
+- **Two champions** are a whole fight on their own.
+- **Swarms are extra.** The Tide's small creatures come 30 to 60 at a time and fall in a hit or two. A pack stops at 12, so place a few and give the full number in the notes.
+- **Leave some rooms empty.** A quiet room makes the next fight count.
+
+The Halcyon Shelf as an example:
+
+| Place | Fight |
+| --- | --- |
+| Islands on the way | 6 Lumen Wisps and 1 Choirling, or 4 Gilded Votaries, or 1 Dawnhart and 4 Wisps, or 1 Weeping Sentinel and 3 Wisps, or 1 Halo Weaver and 2 Votaries |
+| Halcyon Steps | 2 Marble Ushers and 4 Wisps |
+| Fountain Court | Wave 1: 1 Basin Keeper and 2 Votaries. Wave 2: 1 Keeper, 1 Usher and 2 Choirlings |
+| The Last Fountain | Groups of 3 to 5 come for the altar |
+| The Stair of Guests | 2 champions: a Basin Keeper and a Fountain Mason |
+| Still Water | 1 Mason, 1 Keeper and 2 Ushers |
 
 ## Limits
 
@@ -80,6 +136,7 @@ Every item needs an `id`, `type`, `name`, `notes` and `refs`. Leave `refs` as `[
 - Paths run straight. For a bend, add a small room at the corner.
 - A path that runs through a third room opens into it. Go round unless you want that.
 - A door cuts an opening in a wall, so place it on one. Make it 1.7 m or wider.
-- The editor has only the four enemies of the Thousand Lamps. For other realms use the nearest one, and name the enemy you mean in the pack's notes.
+- Never include enemies from a later realm than the level's own (only its own realm, **Any realm** / **The Tide**, or rarely a justified guest from an earlier realm).
+- The playtest shows every enemy as the same training figure, sized to fit. Hazards do no damage there. Say in the notes what each one should do.
 - One start, one exit and up to 500 items.
 - A plan is not a level yet. It does not appear in the game until someone builds it.

@@ -35,9 +35,11 @@ import {
   resolve,
   roomAt,
   roomCount,
+  setKind,
   tools,
   translate,
 } from './plan.js';
+import { firstFoe } from './foes.js';
 import { cursor, findAt, footprint, handleAt, toWorld, zoomAt } from './viewport.js';
 import { inspector } from './properties.js';
 
@@ -99,6 +101,12 @@ function commitItem(app, p) {
       p = prior;
     }
   }
+  if (p.type === 'enemy') p.enemy = firstFoe(app.realm);
+  if (p.type === 'trigger') {
+    const others = app.doc.items.filter(obj => obj.type === 'trigger').length;
+    if (others) p.name += ' ' + (others + 1);
+  }
+  if (p.type === 'trigger' || p.type === 'zone') p.parent = roomAt(app.doc, p)?.id ?? null;
   if (isPath(p)) {
     const first = app.report.floor.index.get(p.a.room),
       last = app.report.floor.index.get(p.b.room);
@@ -127,17 +135,18 @@ function dragItem(app, d, at, e, tap = false) {
   const type = d.type,
     a = d.from;
   let b = snap(app, at, e);
-  if (['room', 'zone'].includes(type)) {
+  if (['room', 'zone', 'trigger'].includes(type)) {
     if (e.shiftKey) {
       const s = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
       b = { x: a.x + (b.x < a.x ? -s : s), y: a.y + (b.y < a.y ? -s : s) };
     }
     const mid = tap ? a : mix(a, b),
-      size = type === 'room' ? [42, 36] : [8, 6];
+      size = { room: [42, 36], zone: [8, 6], trigger: [12, 8] }[type];
     const w = tap ? size[0] : Math.abs(a.x - b.x),
       h = tap ? size[1] : Math.abs(a.y - b.y);
     const p = box(type, mid.x, mid.y, w, h);
     if (type === 'room') p.shape = app.defaults.shape;
+    if (type === 'zone') setKind(p, app.defaults.kind).shape = app.defaults.form;
     return p;
   }
   if (type === 'wall') return line(type, a, e.shiftKey ? align(b, a) : b, app.defaults.wall);

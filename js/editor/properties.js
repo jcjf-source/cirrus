@@ -1,7 +1,8 @@
 import { degrees, dist, polygon, round, signedArea, sub, wrap } from './geometry.js';
-import { endpoints, foeTypes, isLine, pathKinds, reference, roles, shapes, typeNames } from './plan.js';
+import { foeGroups, foes } from './foes.js';
+import { endpoints, foeTypes, isFoe, isLine, maxWaves, pathKinds, reference, roles, shapes, span, typeNames, wavesOf, zoneKinds, zoneShapes } from './plan.js';
 import { icon } from './icons.js';
-import { btn, colours, esc } from './shell.js';
+import { btn, colourOf, esc } from './shell.js';
 
 export const imageOf = r => (r.builtin ? reference[r.builtin] : r);
 const field = (key, label, value, unit = 'm', min = -10000, max = 10000, step = 'any') =>
@@ -12,6 +13,15 @@ const choice = (key, label, value, options, wide = false) =>
   )
     .map(([k, v]) => `<option value="${k}"${value === k ? ' selected' : ''}>${esc(v)}</option>`)
     .join('')}</select></label>`;
+const foeChoice = (value, realm) =>
+  `<label class="field all"><span>Enemy</span><select data-prop="enemy" aria-label="Enemy">${foeGroups(realm)
+    .map(
+      g =>
+        `<optgroup label="${esc(g.name)}">${g.foes
+          .map(id => `<option value="${id}"${id === value ? ' selected' : ''}>${esc(foes[id].name)}${foes[id].planned ? ' (not made yet)' : ''}</option>`)
+          .join('')}</optgroup>`,
+    )
+    .join('')}</select></label>`;
 const check = (key, label, value) =>
   `<label class="check all"><input type="checkbox" data-prop="${key}"${value ? ' checked' : ''}>${label}</label>`;
 const group = (name, body) => `<section>${name ? `<h3>${name}</h3>` : ''}<div class="fields">${body}</div></section>`;
@@ -21,7 +31,7 @@ const note = p =>
 const title = (
   p,
   kind,
-) => `<section class="head"><div class="item-kind" style="color:${p.type === 'room' ? 'var(--gold)' : colours[p.type] || 'var(--gold)'}">${icon(p.type || 'layers', 15)} ${kind}</div>
+) => `<section class="head"><div class="item-kind" style="color:${p.type === 'room' ? 'var(--gold)' : colourOf(p) || 'var(--gold)'}">${icon(p.type || 'layers', 15)} ${kind}</div>
   <label class="item-title"><input aria-label="Name" data-prop="name" type="text" maxlength="80" value="${esc(p.name)}" title="Click to rename">${icon('pen', 14)}</label></section>`;
 
 function art(p) {
@@ -46,6 +56,12 @@ function coordinates(p) {
   return field('x', 'East', p.x) + field('north', 'North', -p.y);
 }
 
+const kindHints = {
+  architecture: 'Masonry and machines, such as piers, kilns, cauldrons and towers.',
+  hazard: 'Floor that hurts, such as hot wax, water jets or a burning wick. It does no damage in the playtest.',
+  objective: 'Something the player uses or comes for, such as a fire bowl, lamp, bell, altar or riddle.',
+  guide: 'A mark let into the floor, such as a brass line or a medallion.',
+};
 function objectFields(app, p) {
   const { floor, free } = app.report;
   const notes = `<section>${note(p)}</section>`;
@@ -117,6 +133,10 @@ function objectFields(app, p) {
   } else {
     geometry = coordinates(p);
     if (p.type === 'zone') {
+      info =
+        choice('kind', 'Kind', p.kind, Object.fromEntries(Object.entries(zoneKinds).map(([k, { name }]) => [k, name]))) +
+        choice('shape', 'Shape', p.shape, zoneShapes) +
+        `<p class="caption all">${kindHints[p.kind]}</p>`;
       geometry =
         field('w', 'Width', p.w, 'm', 0.5, 3000) +
         field('h', 'Depth', p.h, 'm', 0.5, 3000) +
@@ -131,11 +151,36 @@ function objectFields(app, p) {
     }
     if (p.type === 'enemy')
       info =
-        choice('enemy', 'Enemy', p.enemy, foeTypes, true) +
+        foeChoice(p.enemy, app.realm) +
         field('count', 'Pack size', p.count, '', 1, 12, 1) +
         field('radius', 'Spread', p.radius, 'm', 0, 50);
+    if (p.type === 'enemy' && foes[p.enemy].planned)
+      info += '<p class="caption all">Designed but not made for the game yet. Combat practice uses stand-in strength and speed.</p>';
     if (p.type === 'boss')
       info = '<p class="caption all">This marks a boss encounter. Combat practice uses a heavy melee opponent.</p>';
+    if (isFoe(p)) {
+      const triggers = app.doc.items.filter(q => q.type === 'trigger');
+      info += triggers.length
+        ? choice('trigger', 'Arrives', p.trigger ?? '', { '': 'There from the start', ...Object.fromEntries(triggers.map(q => [q.id, 'With ' + q.name])) }, true)
+        : '<p class="caption all">There from the start. To have it arrive later, draw a wave trigger (6).</p>';
+      if (p.trigger)
+        info +=
+          field('wave', 'Wave', p.wave, '', 1, maxWaves, 1) +
+          `<button data-find="${p.trigger}" class="outlined find-trigger">${icon('trigger', 15)} Show trigger</button>`;
+    }
+    if (p.type === 'trigger') {
+      geometry = field('w', 'Width', p.w, 'm', 0.5, 3000) + field('h', 'Depth', p.h, 'm', 0.5, 3000) + geometry + angle(p.angle);
+      const waves = wavesOf(app.doc.items, p),
+        next = (waves.at(-1)?.wave ?? 0) + 1;
+      const pack = q =>
+        `<button data-find="${q.id}" class="btn-sub ellipsis" title="Select ${esc(q.name)}">${q.type === 'boss' ? 'Boss · ' + esc(q.name) : `${q.count} × ${esc(foeTypes[q.enemy])}`} ${icon('right', 13)}</button>`;
+      info =
+        '<h3 class="all">Waves</h3><p class="caption all">Wave 1 arrives when the player walks into this area. Each later wave arrives once the one before is beaten.</p>' +
+        waves
+          .map(w => `<div class="value all wave"><span>Wave ${w.wave}</span><div>${w.packs.map(pack).join('')}</div></div>`)
+          .join('') +
+        (next <= maxWaves ? btn('addWave', 'plus', `Add wave ${next}`, 'Add a pack for the next wave', 'outlined all') : '');
+    }
     if (p.parent) {
       const owner = floor.index.get(p.parent);
       if (owner)
@@ -165,7 +210,7 @@ function outline(app, panel) {
       return `<section class="outline-list"><h3>${name} <span>${list.length}</span></h3>${list
         .map(
           (p, i) => `<button data-zoom="${p.id}" title="Focus ${esc(p.name)}" class="${app.ids.has(p.id) ? 'chosen' : ''}">
-      <span style="color:${colours[p.type]}">${icon(p.type, 16)}</span>${p.type === 'room' ? `<small>${String(i + 1).padStart(2, '0')}</small>` : ''}
+      <span style="color:${colourOf(p)}">${icon(p.type, 16)}</span>${p.type === 'room' ? `<small>${String(i + 1).padStart(2, '0')}</small>` : ''}
       <span class="ellipsis">${esc(p.name)}</span>${icon('target', 15)}</button>`,
         )
         .join('')}</section>`;
@@ -176,7 +221,7 @@ function outline(app, panel) {
     const query = input.value.toLowerCase().trim();
     for (const b of panel.querySelectorAll('[data-zoom]')) {
       const p = app.report.floor.index.get(b.dataset.zoom);
-      b.hidden = ![p.name, p.type, p.notes, typeNames[p.type]].join(' ').toLowerCase().includes(query);
+      b.hidden = ![p.name, p.type, p.notes, typeNames[p.type], foeTypes[p.enemy]].join(' ').toLowerCase().includes(query);
     }
     for (const section of panel.querySelectorAll('.outline-list')) section.hidden = !section.querySelector('button:not([hidden])');
     panel.querySelector('#no-matches').hidden = !!panel.querySelector('[data-zoom]:not([hidden])');
@@ -265,7 +310,7 @@ export function inspector(app, keep = false) {
           line('Start to exit', length(direct)) +
           line('Main route', length(main)) +
           line('With shortcuts', length(shortest)) +
-          '<p class="caption all">Aim for 400–500 m from start to exit. Route estimates follow the centres of your connections.</p>' +
+          `<p class="caption all">Aim for ${span.min}–${span.max} m from start to exit. Route estimates follow the centres of your connections.</p>` +
           btn(
             'report',
             'check',

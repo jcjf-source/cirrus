@@ -1,7 +1,8 @@
 // Live measurements follow authored centrelines. Use a separate footprint
 // search for blocked passages, where a straight line is often misleading.
-import { bounds, cuts, dist, overlap, round, mix } from './geometry.js';
-import { isPath } from './plan.js';
+import { bounds, cuts, dist, expand, overlap, round, mix } from './geometry.js';
+import { laterFoe } from './foes.js';
+import { isPath, wavesOf } from './plan.js';
 import { clearance, closestSolid, compile, covers, spawn, surface, walkable } from './floor.js';
 
 function metrics(floor, start, end) {
@@ -113,6 +114,17 @@ export function survey(doc, floor = compile(doc)) {
       if (p.type === 'door' && p.w < 1.68) warn(p, 'A Tallow Porter needs an opening at least 1.68 m wide.');
       if (['start', 'exit', 'enemy', 'boss', 'treasure'].includes(p.type) && !walkable(floor, p, p.type === 'boss' ? 1.15 : 0.48))
         warn(p, 'Move this marker onto clear floor.');
+      if (p.type === 'enemy') {
+        const later = laterFoe(p.enemy, doc.site);
+        if (later) warn(p, `${later.enemy} belongs to ${later.home}, which comes after ${later.here}.`);
+      }
+    }
+    for (const p of doc.items.filter(p => p.type === 'trigger')) {
+      const waves = wavesOf(doc.items, p).map(w => w.wave);
+      if (!areaPoints(p).some(q => walkable(floor, q))) warn(p, 'The player cannot step into this area. Move it onto clear floor.');
+      if (!waves.length) warn(p, 'No pack comes with this trigger. Select it and add a wave.');
+      const missing = Array.from({ length: waves.at(-1) ?? 0 }, (_, i) => i + 1).filter(n => !waves.includes(n));
+      if (missing.length) warn(p, `Wave ${missing.join(' and ')} is empty. The next one follows straight on.`);
     }
     const cliffs = new Set(floor.outer.filter(s => s.cliff).map(s => s.source.item));
     for (const p of cliffs) warn(p, 'Neighbouring floors meet at different heights. Match the levels or use stairs.');
@@ -120,6 +132,9 @@ export function survey(doc, floor = compile(doc)) {
   }
   return { ...values, free, start, end, issues, floor, rooms: rooms.length };
 }
+
+// Spots spread over an area, to find out whether the player can stand in it
+const areaPoints = p => [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => expand(p, { x: i / 8 - 0.5, y: k / 8 - 0.5 })));
 
 // Optional deeper check. Rasterise open floor at human scale and flood
 // from the entrance. Bounds keep this finite even on a sparse, huge plan.
@@ -197,5 +212,8 @@ export function audit(report) {
   for (const p of floor.index.values())
     if (['exit', 'treasure', 'enemy', 'boss'].includes(p.type) && near(p, 2) == null)
       result.push({ id: p.id, message: 'This marker appears cut off from the start. Check walls, doors and clearance.' });
+  for (const p of floor.index.values())
+    if (p.type === 'trigger' && areaPoints(p).every(q => near(q, 2) == null))
+      result.push({ id: p.id, message: 'The player cannot reach this area from the start, so its waves never come.' });
   return result;
 }

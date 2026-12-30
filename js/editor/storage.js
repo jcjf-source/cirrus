@@ -1,6 +1,6 @@
 // Editor projects have their own store. No crew, profile or save APIs.
 import { simple, polygon } from './geometry.js';
-import { clonePlan, isBox, isLine, isMarker, isPath, foeTypes, pathKinds, shapes, roles, reference, uid } from './plan.js';
+import { clonePlan, isBox, isLine, isFoe, isMarker, isPath, foeTypes, maxWaves, pathKinds, shapes, roles, reference, uid, zoneKinds, zoneShapes } from './plan.js';
 
 const maxBytes = 56 * 1024 * 1024;
 const limit = 500;
@@ -64,6 +64,10 @@ export function decode(data) {
       if (raw.parent && item.type !== 'room') item.parent = id(raw.parent);
     }
     if (isBox(raw)) Object.assign(item, { angle: num(raw.angle, -360, 360), w: num(raw.w, 0.1, 3000), h: num(raw.h, 0.1, 3000) });
+    if (isFoe(item) && raw.trigger) {
+      Object.assign(item, { trigger: id(raw.trigger), wave: num(raw.wave, 1, maxWaves) });
+      validate(Number.isInteger(item.wave));
+    }
     switch (item.type) {
       case 'room':
         Object.assign(item, {
@@ -88,6 +92,9 @@ export function decode(data) {
         break;
       case 'zone':
         item.solid = !!raw.solid;
+        // Plans from before the kinds have neither of these
+        item.kind = choice(zoneKinds, raw.kind ?? (item.solid ? 'architecture' : 'guide'));
+        item.shape = choice(zoneShapes, raw.shape ?? 'rect');
         item.height = num(raw.height, 0.1, 70);
         break;
     }
@@ -97,6 +104,7 @@ export function decode(data) {
     for (const room of [p.parent, p.a?.room, p.b?.room]) {
       if (room) validate(seen.get(room) === 'room', 'A connection points to a missing room.');
     }
+  for (const p of items) if (p.trigger) validate(seen.get(p.trigger) === 'trigger', 'A pack waits for a wave trigger that is missing.');
   // Keep a matching absolute height if either socket is later detached.
   const levels = new Map(items.filter(p => p.type === 'room').map(p => [p.id, p.level]));
   for (const p of items)
@@ -104,7 +112,13 @@ export function decode(data) {
       p.level = levels.get(p.a.room) ?? p.level;
       p.end = levels.get(p.b.room) ?? p.end;
     }
-  return { format: 'cirrus-plan', version: 1, id: id(data.id), name: text(data.name), notes: text(data.notes, 5000), items };
+  const doc = { format: 'cirrus-plan', version: 1, id: id(data.id), name: text(data.name), notes: text(data.notes, 5000), items };
+  if (data.site) {
+    // The level of the game this plan is for, such as lamps.arrival
+    validate(typeof data.site === 'string' && /^[a-z]{1,40}\.[a-z]{1,40}$/.test(data.site));
+    doc.site = data.site;
+  }
+  return doc;
 }
 
 export async function openFile(file) {
@@ -174,7 +188,15 @@ async function openDB() {
     request.onsuccess = () => resolve(request.result);
   });
 }
-const summary = r => ({ id: r.id, name: r.doc.name, modified: r.modified, rooms: r.doc.items.filter(p => p.type === 'room').length });
+const summary = r => ({
+  id: r.id,
+  name: r.doc.name,
+  site: r.doc.site,
+  file: r.file?.name,
+  pending: !!r.pending,
+  modified: r.modified,
+  rooms: r.doc.items.filter(p => p.type === 'room').length,
+});
 const recent = (a, b) => b.modified - a.modified;
 async function persistentLibrary() {
   try {

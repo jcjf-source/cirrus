@@ -8,14 +8,23 @@ import {
   copies,
   isLine,
   isPath,
+  marker,
+  maxWaves,
+  release,
   remove,
   resizeContents,
   roomAt,
+  setKind,
   setLine,
   translate,
   tools,
+  wavesOf,
   waxworks,
+  zoneKinds,
+  zoneShapes,
 } from './plan.js';
+import { firstFoe } from './foes.js';
+import { spawn } from './floor.js';
 import { audit, survey } from './survey.js';
 import { decode, library } from './storage.js';
 import { extent, frame, zoomAt } from './viewport.js';
@@ -24,7 +33,8 @@ import { btn, instructions } from './shell.js';
 import { icon } from './icons.js';
 import { inspector } from './properties.js';
 import { completePolygon, interactions } from './gestures.js';
-import { bind, menuAction, context, hideMenu } from './menus.js';
+import { bind, menuAction, context, hideMenu, clash } from './menus.js';
+import { levelOf, plansFolder, same } from './projects.js';
 
 const $ = id => document.getElementById(id);
 const mobile = () => matchMedia('(max-width:820px)').matches;
@@ -34,7 +44,7 @@ export class Editor {
     this.canvas = $('plan');
     this.nav = $('navigator');
     this.view = { w: 0, h: 0, x: 0, y: 0, zoom: 5 };
-    this.defaults = { shape: 'rect', level: 0, corridor: 10, stairs: 8, bridge: 9, door: 4, wall: 0.6, way: 'main' };
+    this.defaults = { shape: 'rect', level: 0, corridor: 10, stairs: 8, bridge: 9, door: 4, wall: 0.6, way: 'main', kind: 'architecture', form: 'rect' };
     this.tool = 'select';
     this.tab = 'inspector';
     this.layers = { grid: true, marks: true, detail: true, nav: true, labels: true, combat: true };
@@ -48,6 +58,8 @@ export class Editor {
     this.saved = -1;
     this.clipboard = null;
     this.testing = false;
+    this.folder = plansFolder();
+    this.file = null; // the plan in the plans folder that is open, if it is one
   }
 
   async start() {
@@ -59,12 +71,16 @@ export class Editor {
         record = await this.store.read(recent.id);
         record.doc = decode(record.doc);
       }
+      await this.folder.list().catch(() => {});
     } catch {
       record = null;
       warning = 'A local project could not be read. Export your work to keep a copy.';
     }
     this.resize();
-    this.open(record?.doc ?? waxworks(), record, !record);
+    const last = record?.file;
+    // Somebody may have saved a newer version of it since
+    if (!last || !this.folder.ready || !(await this.openPlan(last.name).then(() => true, () => false)))
+      this.open(record?.doc ?? waxworks(), record, !record, last && { ...last, clean: !record.pending });
     bind(this);
     interactions(this);
     this.observer = new ResizeObserver(() => this.resize());
@@ -73,20 +89,27 @@ export class Editor {
     if (warning) this.toast(warning);
     window.addEventListener('pagehide', () => {
       if (this.revision !== this.saved) this.save();
+      const f = this.file;
+      if (this.unwritten && !f.busy && !f.conflict) this.folder.write(f.name, this.doc, f.stamp, { keepalive: true }).catch(() => {});
     });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.revision !== this.saved) this.save();
+      if (document.hidden) this.writeFile().catch(() => {});
     });
+    window.addEventListener('focus', () => this.checkFile());
   }
 
-  open(doc, record = null, template = false) {
+  open(doc, record = null, template = false, file = null) {
+    clearTimeout(this.fileTimer);
     this.doc = doc;
+    this.file = file;
     this.undo = [];
     this.redo = [];
     this.ids.clear();
     this.tab = 'inspector';
     this.revision++;
     this.saved = -1;
+    if (file) file.saved = file.clean ? this.revision : -1;
     this.vertices = false;
     this.vertexIndex = null;
     this.guide = null;
@@ -129,27 +152,22 @@ export class Editor {
 
   async save(show = false) {
     clearTimeout(this.writeTimer);
-    const revision = this.revision;
-    const data = {
-      id: this.doc.id,
-      doc: this.doc,
-      modified: Date.now(),
-      view: { ...this.view },
-      ids: [...this.ids],
-      grid: this.grid,
-      snap: this.snap,
-    };
+    const revision = this.revision,
+      file = this.file;
+    const data = this.record();
     this.indicate('Saving…');
+    if (file) this.queueFile();
     try {
       if (!this.store) throw Error('No local storage available');
       const stored = await this.store.write(data);
       if (revision === this.revision) {
         this.saved = revision;
-        if (!stored && (!this.temporary || show))
+        if (!stored && !file && (!this.temporary || show))
           this.toast('Temporary project. Use Export to keep a copy before closing this tab.', 6500);
-        this.temporary = !stored;
-        this.indicate(stored ? 'Saved' : 'In tab only');
-        if (show && stored) this.toast('Saved in this browser');
+        this.temporary = !stored && !file;
+        this.status();
+        if (show && file) await this.saveFile();
+        else if (show && stored) this.toast('Saved in this browser');
       }
       return true;
     } catch {
@@ -162,16 +180,128 @@ export class Editor {
     }
   }
 
+  // The browser keeps a copy of a plan from the folder too, with whatever
+  // has not reached its file yet.
+  get key() {
+    return this.file ? 'plans/' + this.file.name : this.doc.id;
+  }
+  get unwritten() {
+    const f = this.file;
+    return !!f && f.saved !== this.revision && (f.stamp !== null || !!this.doc.items.length);
+  }
+  record() {
+    const { file } = this;
+    return {
+      id: this.key,
+      doc: this.doc,
+      file: file && { name: file.name, stamp: file.stamp },
+      pending: this.unwritten,
+      modified: Date.now(),
+      view: { ...this.view },
+      ids: [...this.ids],
+      grid: this.grid,
+      snap: this.snap,
+    };
+  }
+  status() {
+    const f = this.file;
+    if (f?.conflict) this.indicate('Changed elsewhere');
+    else if (f && this.unwritten) this.indicate(f.away ? 'Kept in browser' : 'Saving…');
+    else this.indicate(this.saved !== this.revision ? 'Saving…' : this.temporary ? 'In tab only' : 'Saved');
+  }
+  queueFile() {
+    clearTimeout(this.fileTimer);
+    this.fileTimer = setTimeout(() => this.writeFile().catch(() => {}), 700);
+  }
+  // One write at a time, each from the version that the last one left. False
+  // if the file has been changed by somebody else in the meantime.
+  async writeFile(ask = true) {
+    const f = this.file;
+    while (f?.busy) await f.busy.catch(() => {});
+    if (!f || f !== this.file || !this.unwritten) return true;
+    if (f.conflict) return false;
+    clearTimeout(this.fileTimer);
+    const revision = this.revision,
+      doc = clonePlan(this.doc);
+    f.busy = this.folder.write(f.name, doc, f.stamp);
+    try {
+      const { stamp, conflict } = await f.busy;
+      f.away = false;
+      if (conflict && !(conflict.doc && matches(conflict.doc, doc))) f.conflict = conflict;
+      else {
+        f.stamp = conflict?.stamp ?? stamp;
+        f.saved = revision;
+      }
+    } catch (err) {
+      f.away = true;
+      throw err;
+    } finally {
+      f.busy = null;
+      if (f === this.file) this.status();
+    }
+    if (f !== this.file) return !f.conflict;
+    if (f.conflict) {
+      if (ask && !this.testing && !this.modal.open) clash(this);
+      return false;
+    }
+    await this.store?.write(this.record()).catch(() => {});
+    if (f.replaces) {
+      await this.store?.remove(f.replaces).catch(() => {});
+      f.replaces = null;
+    }
+    if (this.unwritten) this.queueFile();
+    return true;
+  }
+  async saveFile() {
+    const { file } = this;
+    if (file.conflict) return clash(this);
+    try {
+      if (!(await this.writeFile())) return;
+      this.toast(file.stamp ? `Saved to plans/${file.name}.cirrus.json` : 'Draw something first. The file is made with the first room.');
+    } catch (err) {
+      this.toast(`${err.message} Your changes are kept in this browser until then.`, 7000);
+    }
+  }
+  async openPlan(name) {
+    const found = await this.folder.read(name),
+      kept = await this.store?.read('plans/' + name).catch(() => null);
+    // Changes that never reached the file. If the file has moved on as well,
+    // saving them brings up the choice between the two.
+    if (kept?.pending && !matches(kept.doc, found.doc)) {
+      this.open(decode(kept.doc), kept, false, { ...kept.file });
+      return;
+    }
+    this.open(decode(found.doc), kept, false, { name, stamp: found.stamp, clean: true });
+  }
+  // Shows what somebody else saved while this window was in the background.
+  async checkFile() {
+    const f = this.file,
+      idle = () => f && f === this.file && f.stamp && !this.unwritten && !f.busy && !this.testing && !this.modal.open && !this.draft;
+    if (!idle()) return;
+    const now = await this.folder.read(f.name).catch(() => null);
+    if (!now || now.stamp === f.stamp || !idle()) return;
+    try {
+      this.open(decode(now.doc), this.record(), false, { name: f.name, stamp: now.stamp, clean: true });
+      this.toast('This level has been changed in the plans folder. You are looking at the new version.', 6000);
+    } catch {
+      // not a whole plan yet
+    }
+  }
+
   indicate(label) {
     const b = $('saved'),
-      saved = this.revision === this.saved && !this.temporary;
+      saved = this.revision === this.saved && !this.temporary && !this.unwritten;
     b.innerHTML = icon(saved ? 'saved' : 'save', 16) + '<span>' + label + '</span>';
     b.classList.toggle('unsaved', !saved);
     b.title = this.temporary
       ? 'Only in this tab. Export before closing.'
       : saved
-        ? 'Saved in this browser · Ctrl S to save again'
-        : 'Save to this browser (Ctrl S)';
+        ? this.file
+          ? `Saved in plans/${this.file.name}.cirrus.json`
+          : 'Saved in this browser · Ctrl S to save again'
+        : this.file
+          ? 'Save to the plans folder (Ctrl S)'
+          : 'Save to this browser (Ctrl S)';
   }
   get selected() {
     if (this.ids.size === 1) return this.doc.items.find(p => this.ids.has(p.id));
@@ -235,9 +365,16 @@ export class Editor {
       (n ? n + ' check' + (n === 1 ? '' : 's') : waiting ? 'Checking…' : 'Checks passed');
     $('checks').title = 'Open measurements and test access to each room';
   }
+  get level() {
+    return levelOf({ site: this.doc.site, file: this.file?.name });
+  }
+  get realm() {
+    return this.level?.realmId;
+  }
   refresh(side = true, keep = false) {
     this.report = survey(this.doc);
     $('project-name').textContent = this.doc.name;
+    $('project-realm').textContent = this.level?.realm ?? '';
     const { issues, floor } = this.report;
     const checkAccess = !!floor.cells.length;
     this.displayChecks(issues.length, checkAccess);
@@ -322,7 +459,9 @@ export class Editor {
     if (type === 'door') html = unit(type, 'Width', 1, 300);
     if (type === 'wall') html = unit(type, 'Thickness', 0.1, 50);
     if (!html && !['select', 'pan'].includes(type)) html = '<strong>' + tools[type][0] + '</strong>Click to place';
-    if (type === 'zone' || type === 'measure') html = '<strong>' + tools[type][0] + '</strong>Drag between two points';
+    if (type === 'zone')
+      html = choices('kind', Object.fromEntries(Object.entries(zoneKinds).map(([k, { name }]) => [k, name]))) + choices('form', zoneShapes);
+    if (['trigger', 'measure'].includes(type)) html = '<strong>' + tools[type][0] + '</strong>Drag between two points';
     el.hidden = !html;
     el.innerHTML = html ? html + btn('select', 'x', '', 'Cancel (Esc)') : '';
   }
@@ -391,6 +530,10 @@ export class Editor {
         r = index.get(p[end].room);
       if (r) r.level = v;
       p[key] = v;
+    } else if (key === 'kind') setKind(p, v);
+    else if (key === 'trigger') {
+      if (v) Object.assign(p, { trigger: v, wave: p.wave ?? 1 });
+      else release(p);
     } else p[key] = v;
     if (p.type === 'room' && ['angle', 'w', 'h', 'x', 'north'].includes(key)) resizeContents(this.doc, original, p);
     if (p.type && p.type !== 'room' && !isLine(p) && ['x', 'north'].includes(key)) p.parent = roomAt(this.doc, p)?.id ?? null;
@@ -476,6 +619,26 @@ export class Editor {
       case 'delete':
         this.arrange(id);
         break;
+      case 'addWave': {
+        // A pack for the next wave, standing in the area until it is dragged to where it should come from
+        const p = this.selected;
+        if (p?.type !== 'trigger') return;
+        const last = wavesOf(this.doc.items, p).at(-1);
+        if (last?.wave >= maxWaves) return this.toast(`A trigger has up to ${maxWaves} waves.`);
+        const before = this.begin(),
+          wave = (last?.wave ?? 0) + 1,
+          side = { x: p.x + ((wave - 1) % 3) * 3, y: p.y + Math.floor((wave - 1) / 3) * 3 },
+          at = spawn(this.report.floor, side) ?? p;
+        const pack = marker('enemy', round(at.x), round(at.y));
+        Object.assign(pack, { name: `Wave ${wave}`, enemy: last?.packs.find(q => q.enemy)?.enemy ?? firstFoe(this.realm), trigger: p.id, wave });
+        pack.parent = roomAt(this.doc, pack)?.id ?? null;
+        this.doc.items.push(pack);
+        this.layers.marks = true;
+        this.ids = new Set([pack.id]);
+        this.finish(before);
+        this.toast(`Wave ${wave} added. Drag it to where it should appear.`);
+        break;
+      }
       case 'reverse': {
         const p = this.selected,
           before = this.begin();
@@ -544,6 +707,8 @@ export class Editor {
   insert(items, before) {
     if (!items.length) return this.toast('A level has one start and one exit. Move them instead.');
     this.doc.items.push(...items);
+    const index = byId(this.doc);
+    for (const p of items) if (p.trigger && index.get(p.trigger)?.type !== 'trigger') release(p); // pasted into another plan
     this.setTool('select', false);
     const children = new Set(items.filter(p => p.type === 'room').map(p => p.id));
     this.ids = new Set(items.filter(p => !p.parent && !(isLine(p) && children.has(p.a.room) && children.has(p.b.room))).map(p => p.id));
@@ -551,4 +716,11 @@ export class Editor {
     this.finish(before);
   }
 }
+const matches = (a, b) => {
+  try {
+    return same(a, b);
+  } catch {
+    return false;
+  }
+};
 const mulOffset = count => ({ x: count * 6, y: count * 6 });

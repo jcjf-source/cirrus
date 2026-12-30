@@ -20,7 +20,7 @@ The ten realms from The Thousand Lamps on have a page each. It gives the realm's
 | [12. The Unsetting](realms/12-the-unsetting.md) | Go through a broken sun |
 
 - **Sizes are a guide.** In realms 5 to 11 they come from an earlier, shorter version of the levels. Use them for the last room and its landmark, not for the length of the whole level.
-- **Pictures** are in the `concept-art/` folder, which is only on James's computer.
+- **Pictures** are in the `concept-art/` folder, which is only on James's computer. A level's own folder in `plans/` may hold some too.
 
 ## How much room each kind needs
 

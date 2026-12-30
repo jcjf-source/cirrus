@@ -97,7 +97,7 @@ export function findAt(app, at, touch = false) {
   const lineHit = item => dist(at, nearest(at, ...endpoints(item, index))) <= Math.max(pad, item.width / 2);
   return (
     (layers.marks && items.find(i => isMarker(i) && dist(i, at) < (touch ? 20 : 14) / view.zoom)) ||
-    items.find(i => ['door', 'zone'].includes(i.type) && contains(polygon(i), at, pad / 2)) ||
+    items.find(i => ['door', 'zone', 'trigger'].includes(i.type) && contains(polygon(i), at, pad / 2)) ||
     items.find(i => i.type === 'wall' && lineHit(i)) ||
     items.find(i => i.type === 'room' && contains(polygon(i), at)) ||
     items.find(i => isPath(i) && lineHit(i))

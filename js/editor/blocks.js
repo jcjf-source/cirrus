@@ -2,7 +2,7 @@
 // 5 m divisions are rulers. Keep the edges low so the entrances read at
 // the game camera angle. There is no random placement or campaign scenery.
 import * as T from '../three.js';
-import { add, dir, dist, mix, mul, strip, sub, world } from './geometry.js';
+import { add, dir, dist, mix, mul, polygon, strip, sub, world } from './geometry.js';
 import { height, onPath, surface } from './floor.js';
 
 export const xyz = (p, y) => [p.x, y, p.y];
@@ -13,6 +13,14 @@ const gold = 0xe9b970,
 const metal = 0x5e5050;
 const neutral = 0xc7c7ce;
 
+// Reserved areas: the body, then its edge
+const zoneTints = {
+  architecture: [0x918197, 0xdab697],
+  hazard: [0xff6a1c, 0x7d2413],
+  objective: [0xe0a53a, 0xfff0bf],
+  guide: [0xb8925a, 0x7d6138],
+};
+const grow = (p, by) => polygon({ ...p, w: Math.max(0.05, p.w + by), h: Math.max(0.05, p.h + by) });
 export function paving() {
   const canvas = document.createElement('canvas');
   const w = (canvas.width = canvas.height = 1024);
@@ -109,6 +117,11 @@ export class Batch {
   box(p, w, d, base, h, tint, angle = 0) {
     const v = mul(dir(angle), w / 2);
     this.beam(sub(p, v), add(p, v), d, base, h, tint);
+  }
+  prism(poly, y, h, tint) {
+    const upper = poly.map(p => xyz(p, y + h));
+    this.sides(poly.map(p => xyz(p, y)), upper, tint);
+    this.face(upper, tint);
   }
   drum(c, r, y, h, tint, n = 8, top = r, offset = { x: 0, y: 0 }) {
     const bottom = [],
@@ -327,21 +340,23 @@ export function build(scene, t) {
     fade.push({ mesh: attach(batch), poly: strip(s.a, s.b, w), top: y + h + Math.max(0, rise) });
   }
   for (const p of floor.index.values()) {
-    if (!['door', 'zone', 'start', 'exit', 'treasure'].includes(p.type)) continue;
+    if (!['door', 'zone', 'trigger', 'start', 'exit', 'treasure'].includes(p.type)) continue;
     const y = height(floor, p),
       batch = new Batch();
-    if (p.type === 'zone') {
+    if (p.type === 'zone' || p.type === 'trigger') {
       if (p.solid) {
-        batch.box(p, p.w, p.h, y, p.height, 0x918197, p.angle);
-        batch.box(p, p.w + 0.03, p.h + 0.03, y + p.height - 0.1, 0.05, 0xdab697, p.angle);
+        const [body, edge] = zoneTints[p.kind];
+        batch.prism(polygon(p), y, p.height, body);
+        batch.prism(grow(p, 0.03), y + p.height * 0.97 - 0.05, 0.05, edge);
+      } else if (p.kind === 'hazard' || p.kind === 'guide') {
+        // Let into the floor, with a darker rim
+        const [body, edge] = zoneTints[p.kind];
+        batch.prism(polygon(p), y + 0.012, 0.012, edge);
+        batch.prism(grow(p, -Math.min(0.3, p.w * 0.25, p.h * 0.25)), y + 0.02, 0.016, body);
       } else {
-        const corners = [
-          [-1, -1],
-          [1, -1],
-          [1, 1],
-          [-1, 1],
-        ].map(([a, b]) => world(p, { x: a * p.w * 0.5, y: b * p.h * 0.5 }));
-        corners.forEach((q, i) => batch.beam(q, corners[(i + 1) % 4], 0.07, y + 0.015, 0.02, 0xc3a8ef));
+        const corners = polygon(p),
+          tint = { architecture: 0xc3a8ef, objective: 0xffc944 }[p.kind] ?? 0xcbe86b;
+        corners.forEach((q, i) => batch.beam(q, corners[(i + 1) % corners.length], p.type === 'trigger' ? 0.14 : 0.07, y + 0.015, 0.02, tint));
       }
       const mesh = attach(batch);
       if (p.solid) fade.push({ mesh, poly: floor.blocks.find(b => b.item === p).poly, top: y + p.height });

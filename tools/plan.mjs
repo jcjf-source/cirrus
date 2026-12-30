@@ -1,6 +1,6 @@
 // Checks level plans the way the level editor does, describes them in words and saves a picture of each beside it.
-//   npm run plan                                  every plan in plans/
-//   npm run plan -- plans/the-crypt.cirrus.json   just that one (add --no-picture for the words alone)
+//   npm run plan                                                             every plan in plans/ and its folders
+//   npm run plan -- plans/03-thousand-lamps/waxworks/waxworks.cirrus.json    just that one (add --no-picture for the words alone)
 // The guide to writing a plan is plans/README.md. The picture needs Chrome, Edge or Chromium: set CHROME_PATH if it is not found.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,7 +9,8 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { dist, overlap, round } from '../js/editor/geometry.js';
-import { foeTypes, isMarker, isPath, pathKinds, roles, typeNames } from '../js/editor/plan.js';
+import { foes } from '../js/editor/foes.js';
+import { foeTypes, isMarker, isPath, pathKinds, roles, span, typeNames, wavesOf, zoneKinds } from '../js/editor/plan.js';
 import { decode } from '../js/editor/storage.js';
 import { audit, survey } from '../js/editor/survey.js';
 import { root, serve } from './files.mjs';
@@ -26,7 +27,7 @@ export function review(doc) {
   const remarks = [], levels = floor.rooms.map(c => c.item.level);
   const start = doc.items.find(p => p.type === 'start'), exit = doc.items.find(p => p.type === 'exit');
   if (start && exit && Number.isFinite(report.main)) {
-    if (report.direct < 400 || report.direct > 500) remarks.push(`It is ${m(report.direct)} from start to exit. Most levels should be 400 to 500 m.`);
+    if (report.direct < span.min || report.direct > span.max) remarks.push(`It is ${m(report.direct)} from start to exit. Most levels should be ${span.min} to ${span.max} m.`);
     if (report.main < report.direct * 1.08) remarks.push('The main route is almost a straight line. Let it turn.');
   } else if (start && exit) remarks.push('Paths marked as the main route do not join the start to the exit.');
   if (floor.rooms.length > 3 && floor.roads.length < floor.rooms.length) remarks.push('Nothing loops back. Think about a shortcut or a second way round.');
@@ -38,8 +39,9 @@ export function review(doc) {
 }
 
 export function describe(doc, { report, problems, remarks }) {
-  const { floor } = report, out = [], add = (...lines) => out.push(...lines);
+  const { floor } = report, name = id => floor.index.get(id)?.name, out = [], add = (...lines) => out.push(...lines);
   const quote = (p, indent) => p.notes && add(...p.notes.trim().split('\n').map(l => indent + '“' + l.trim() + '”'));
+  const pack = p => (p.type === 'boss' ? p.name : `${p.count} x ${foeTypes[p.enemy]}${foes[p.enemy].planned ? ' (not made yet)' : ''}`);
   const at = p => `at x ${round(p.x, 10)}, y ${round(p.y, 10)}`;
   add(doc.name, problems.length ? `${problems.length} to put right:` : 'Checks passed', ...problems.map(p => '  ! ' + p));
   if (remarks.length) add('Worth a thought:', ...remarks.map(p => '  ? ' + p));
@@ -60,7 +62,8 @@ export function describe(doc, { report, problems, remarks }) {
   if (rest.length) add('', 'Everything else');
   for (const p of rest) {
     const where = isMarker(p) || p.w ? floor.rooms.find(c => c.item.id === p.parent)?.item.name ?? at(p) : floor.index.get(p.a.room)?.name ?? 'across the plan';
-    add(`  ${typeNames[p.type]}${p.name === typeNames[p.type] ? '' : ` “${p.name}”`} [${p.id}]: ${where}${p.type === 'enemy' ? `, ${p.count} x ${foeTypes[p.enemy]}` : ''}`);
+    add(`  ${typeNames[p.type]}${p.name === typeNames[p.type] ? '' : ` “${p.name}”`} [${p.id}]: ${where}${p.type === 'zone' ? `, ${zoneKinds[p.kind].name.toLowerCase()}, ${p.shape === 'round' ? 'round ' : ''}${m(p.w)} x ${m(p.h)}, ${p.solid ? m(p.height) + ' high' : 'can be walked over'}` : ''}${p.type === 'trigger' ? `, ${m(p.w)} x ${m(p.h)}` : ''}${p.type === 'enemy' ? ', ' + pack(p) : ''}${p.trigger ? `, comes in wave ${p.wave} of “${name(p.trigger)}”` : ''}`);
+    if (p.type === 'trigger') for (const w of wavesOf(doc.items, p)) add(`      wave ${w.wave}: ${w.packs.map(pack).join(', ')}`);
     quote(p, '      ');
   }
   return out.join('\n');
@@ -132,7 +135,7 @@ async function draw(plans) {
 async function run(args) {
   const picture = !args.includes('--no-picture'), folder = join(root, 'plans');
   const named = args.filter(a => !a.startsWith('--')).map(a => resolve(a));
-  const files = named.length ? named : readdirSync(folder).filter(f => f.endsWith(ending)).sort().map(f => join(folder, f));
+  const files = named.length ? named : readdirSync(folder, { recursive: true }).filter(f => f.endsWith(ending)).sort().map(f => join(folder, f));
   if (!files.length) return console.log(`There are no plans in ${folder} yet.`);
   const plans = [];
   for (const file of files) {
@@ -143,7 +146,7 @@ async function run(args) {
       const doc = decode(JSON.parse(readFileSync(file, 'utf8'))), found = review(doc);
       console.log(describe(doc, found));
       if (found.problems.length) process.exitCode = 1;
-      if (doc.items.length) plans.push({ doc, label, picture: file.slice(0, -ending.length) + '.jpg' });
+      if (doc.items.length) plans.push({ doc, label, picture: file.slice(0, -ending.length) + '.map.jpg' });
     } catch (e) {
       console.log(`The editor could not open this plan. ${e.message}`);
       process.exitCode = 1;

@@ -7,6 +7,12 @@ tools/*.sil
 /handover/
 # Concept art sheets and reference paintings (kept locally, not tracked in GitHub)
 /concept-art/
+# A level's folder in plans/ can hold its concept art too. Only plans, notes and drawn maps there are tracked
+/plans/[0-9]*/**
+!/plans/[0-9]*/*/
+!/plans/[0-9]*/*/*.cirrus.json
+!/plans/[0-9]*/*/*.map.jpg
+!/plans/[0-9]*/*/*.md
 # Local Worker state and test database
 .wrangler
 # Portable playtest companion built by tools/armoury/build.mjs

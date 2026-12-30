@@ -1,7 +1,7 @@
 import * as T from '../three.js';
 import { world, overlays } from './model.js';
 import { software } from './software.js';
-import { advance, trial, restart, notice, health } from './trial.js';
+import { advance, trial, restart, notice, health, waveStatus } from './trial.js';
 import { clamp, degrees, dir, dist, length, mul, perp, round } from './geometry.js';
 import { spawn, surface } from './floor.js';
 import { prepare, overview } from './drawing.js';
@@ -19,6 +19,7 @@ function layout(doc, rooms) {
         <div id="where"></div>
         <div class="readings"><span id="length"></span><i></i><span id="clock"></span><i></i><span id="rise"></span></div>
         <div id="life" hidden><span>Health</span><meter min="0" max="${health}" value="${health}"></meter><b></b></div>
+        <div id="waves" hidden></div>
         <div class="return-actions">${button('edit-here', 'pen', 'Edit here', 'Return to this room in the editor (F)')}${button('pin-here', 'note', 'Pin note', 'Add a note at your feet and return to the editor (N)')}</div>
       </div>
       <canvas id="trial-map" title="Click on a room to jump there" aria-label="Playtest map"></canvas>
@@ -77,7 +78,8 @@ export function playtest(doc, report, point, root, back) {
   const where = find('where'),
     pop = find('notice'),
     healthBar = find('life'),
-    damage = find('damage');
+    damage = find('damage'),
+    waves = find('waves');
   const jump = find('jump'),
     combat = find('combat'),
     camera = find('camera'),
@@ -151,6 +153,9 @@ export function playtest(doc, report, point, root, back) {
       healthBar.querySelector('meter').value = t.hp;
       write(healthBar.querySelector('b'), String(t.hp));
     }
+    const status = waveStatus(t);
+    waves.hidden = !status;
+    write(waves, status);
     damage.style.opacity = String(Math.max(t.dead > 0 ? 0.65 : 0, t.hit * 2.8));
     overview(miniCtx, floor, mini, null, { ...t.p, angle: degrees(view.forward) });
   }

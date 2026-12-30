@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { foeGroups, foes } from '../js/editor/foes.js';
 import { decode } from '../js/editor/storage.js';
-import { waxworks } from '../js/editor/plan.js';
+import { blank, line, marker, pin, room, span, waxworks } from '../js/editor/plan.js';
 import { REGIONS, objectiveText } from '../js/atlas.js';
 import { BOSSES } from '../js/bosses.js';
 import { REALMS } from '../js/realms.js';
@@ -14,8 +15,37 @@ const example = () => decode(JSON.parse(read('README.md').match(/```json\n([\s\S
 test('the plan written out in the guide opens in the editor, has every type of item and passes the checks', () => {
   const doc = example();
   assert.deepEqual([...new Set(doc.items.map(p => p.type))].sort(),
-    ['boss', 'door', 'enemy', 'exit', 'note', 'room', 'stairs', 'start', 'treasure', 'wall', 'zone']);
+    ['boss', 'door', 'enemy', 'exit', 'note', 'room', 'stairs', 'start', 'treasure', 'trigger', 'wall', 'zone']);
   assert.deepEqual(review(doc).problems, []);
+});
+
+test('the guide lists every enemy, and those not made yet are the ones designed for their realms', () => {
+  const guide = read('README.md'), designed = read('../ENEMIES.md').split(/^## /m);
+  for (const g of foeGroups()) {
+    const row = guide.split('\n').find(l => l.replace(/^\| \d+\. /, '| ').startsWith(`| ${g.name}`)) ?? '';
+    assert.deepEqual([...row.matchAll(/`(\w+)`/g)].map(m => m[1]), g.foes, g.name);
+    const part = designed.find(s => /^\d+\. /.test(s) && g.name.endsWith(s.split('\n')[0].replace(/^\d+\. (The )?/, '').trim()));
+    if (part) assert.deepEqual([...part.matchAll(/^\| \*\*(.+?)\*\*/gm)].map(m => m[1]), g.foes.map(id => foes[id].name), g.name);
+    else assert.ok(['any', 'tide'].includes(g.id), g.name);
+  }
+});
+
+test('the guides give the same length for a level as the editor', () => {
+  assert.ok(read('README.md').includes(`${span.min} to ${span.max} m from start to exit`));
+  assert.ok(read('../docs/LEVEL_EDITOR.md').includes(`${span.min}–${span.max} m end to end`));
+  const said = length => {
+    const a = room(0, 0), b = room(length, 0), path = line('corridor', pin(a), pin(b));
+    const doc = { ...blank('Length'), items: [a, b, path, marker('start', 0, 0, a.id), marker('exit', length, 0, b.id)] };
+    return review(doc).remarks.some(r => r.includes('Most levels should be'));
+  };
+  assert.deepEqual([span.min - 10, span.min, span.max, span.max + 10].map(said), [true, false, false, true]);
+});
+
+test('the plan command tells the waves and the kind of each area', () => {
+  const doc = example(), text = describe(doc, review(doc));
+  assert.match(text, /Past the font.*\n      wave 1: 3 x Wick Runner\n      wave 2: 2 x Wax Knight/);
+  assert.match(text, /The heavy guard.*comes in wave 2 of “Past the font”/);
+  assert.match(text, /Dry font.*objective, round 5 m x 5 m, 2 m high/);
 });
 
 test('the example plan is the Waxworks of the editor', () => {

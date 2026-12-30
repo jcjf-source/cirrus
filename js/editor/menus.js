@@ -1,12 +1,13 @@
 import { btn, esc, fileMenu } from './shell.js';
 import { icon } from './icons.js';
-import { blank, byId, middle, reference, roomAt, marker, uid, waxworks } from './plan.js';
+import { blank, byId, middle, reference, roomAt, marker, span, uid, waxworks } from './plan.js';
 import { attach, decode, download, exportPlan, fileStem, openFile } from './storage.js';
 import { imageOf } from './properties.js';
 import { paint, scaleLength } from './drawing.js';
 import { extent, frame } from './viewport.js';
 import { audit } from './survey.js';
 import { round } from './geometry.js';
+import { brief, freeName, levelOf, levels, projects, settled } from './projects.js';
 
 const $ = key => document.getElementById(key);
 const el = sel => document.querySelector(sel);
@@ -77,6 +78,7 @@ export function context(app, p, x, y, at) {
 function projectDialog(app, kind) {
   const rename = kind === 'rename',
     fresh = kind === 'new';
+  const site = fresh ? '' : levelOf({ site: app.doc.site, file: app.file?.name })?.site;
   const name = rename ? app.doc.name : fresh ? 'Untitled level' : app.doc.name.slice(0, 70) + ' copy';
   const cards = `<div class="tiles">
     <label class="tile"><input name="starter" type="radio" value="empty" checked><figure>${icon('room', 35)}</figure><span>Blank canvas</span></label>
@@ -84,19 +86,27 @@ function projectDialog(app, kind) {
   </div>`;
   modal(
     app,
-    rename ? 'Rename level' : fresh ? 'New level' : 'Save a copy',
+    rename ? 'Rename or move level' : fresh ? 'New level' : 'Save a copy',
     `<label class="field"><span>Level name</span><input autofocus id="level-name" maxlength="80" value="${esc(name)}"></label>` +
+      siteField(app, site) +
       (fresh ? cards : '') +
       (rename
         ? ''
-        : app.temporary
+        : app.folder.ready
+          ? '<p>A level of a realm is saved in the plans folder. Any other stays in this browser.</p>'
+          : app.temporary
           ? '<p>This browser can only keep plans until you close this tab. Use Export to keep your work.</p>'
           : '<p>Your current project stays in this browser. Use Export to keep a portable copy.</p>'),
-    cancel + btn('confirmProject', '', rename ? 'Rename' : fresh ? 'Create level' : 'Save a copy', null, 'primary'),
+    cancel + btn('confirmProject', '', rename ? 'Save' : fresh ? 'Create level' : 'Save a copy', null, 'primary'),
   );
   app.projectMode = kind;
   $('level-name').onkeydown = e => {
     if (e.key === 'Enter' && !e.isComposing) app.action('confirmProject');
+  };
+  $('level-site').onchange = e => {
+    const field = $('level-name'),
+      level = levels.get(e.target.value);
+    if (level && fresh && (field.value === 'Untitled level' || [...levels.values()].some(l => l.name === field.value))) field.value = level.name;
   };
   for (const r of app.modal.querySelectorAll('[name=starter]'))
     r.onchange = () => {
@@ -107,15 +117,22 @@ function projectDialog(app, kind) {
 }
 
 async function preserve(app) {
-  if (app.saved === app.revision || (await app.save())) return;
-  throw Error('The current plan could not be saved. Export it before switching projects.');
+  if (app.saved !== app.revision && !(await app.save()))
+    throw Error('The current plan could not be saved. Export it before switching projects.');
+  // What cannot reach its file now waits in the browser until that level is opened again
+  await app.writeFile(false).catch(() => {});
 }
 async function confirmProject(app) {
-  const name = $('level-name').value.trim();
+  const name = $('level-name').value.trim(),
+    site = $('level-site').value || undefined;
   if (!name) throw Error('Give the level a name.');
   if (app.projectMode === 'rename') {
-    const before = app.begin();
-    app.doc.name = name;
+    const file = app.file ? null : await place(app, { ...app.doc, name, site });
+    if (app.file && !settled(app.file.name, site)) await relocate(app, site);
+    const before = app.begin(),
+      old = app.key;
+    Object.assign(app.doc, { name, site });
+    if (file) app.file = { ...file, saved: -1, replaces: old };
     app.finish(before, true);
   } else {
     const mode = app.projectMode,
@@ -124,26 +141,137 @@ async function confirmProject(app) {
     const doc = mode === 'copyProject' ? structuredClone(app.doc) : template === 'waxworks' ? waxworks() : blank();
     doc.id = uid();
     doc.name = name;
-    app.open(doc, mode === 'copyProject' ? { view: app.view, ids: [...app.ids] } : null, template === 'waxworks');
+    doc.site = site;
+    if (site && mode === 'new') doc.notes = [brief(levels.get(site)), doc.notes].filter(Boolean).join('\n');
+    const file = await place(app, doc, mode === 'copyProject' && !!app.file);
+    app.open(decode(doc), mode === 'copyProject' ? { view: app.view, ids: [...app.ids] } : null, template === 'waxworks', file);
   }
   app.modal.close();
 }
-async function projects(app) {
-  if (!app.store) throw Error('Local project storage is unavailable.');
-  const all = await app.store.list();
+const when = time => new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const count = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+async function shelf(app) {
+  // The folder may have been started, stopped or filled since last time
+  const files = await app.folder.list().catch(() => null);
+  const kept = app.store ? await app.store.list() : [];
+  app.shelf = {
+    files,
+    // Copies of files are only worth showing when the folder is out of reach
+    kept: files ? kept.filter(r => !r.file) : kept,
+    pending: new Set(kept.filter(r => r.pending).map(r => r.file)),
+  };
+  const open = levelOf({ site: app.doc.site, file: app.file?.name });
+  app.shelfTab ??= open?.realmId ?? (app.file ? 'other' : projects[0].id);
+  drawShelf(app);
+}
+function drawShelf(app) {
+  const { files, kept, pending } = app.shelf;
+  const row = (r, inFile, lead) => {
+    const key = inFile ? 'plans/' + r.file : r.id,
+      current = key === app.key;
+    const facts = r.broken
+      ? 'This file cannot be read'
+      : [current && 'Open now', count(r.rooms, 'room'), r.by, when(r.modified), !inFile && (r.temporary ? 'Tab only' : r.file ? 'Copy in this browser' : 'In this browser only'), pending.has(r.file) && 'Unsaved changes']
+          .filter(Boolean)
+          .join(' · ');
+    return `<div class="shelf-row"><button ${inFile ? 'data-file' : 'data-project'}="${esc(inFile ? r.file : r.id)}" class="${current ? 'current' : ''}"${r.broken ? ' disabled' : ''}>
+      ${lead ?? icon('file')}<em>${lead ? '' : `<strong>${esc(r.name)}</strong>`}<small>${esc(facts)}</small></em></button>
+      ${inFile || r.file || current ? '' : `<button data-forget="${esc(r.id)}" title="Delete from this browser" aria-label="Delete ${esc(r.name)}">${icon('trash')}</button>`}</div>`;
+  };
+  const plans = new Map(),
+    other = [];
+  for (const [r, inFile] of [...(files ?? []).map(r => [r, true]), ...kept.map(r => [r, false])]) {
+    const level = levelOf(r);
+    if (level) plans.set(level.site, [...(plans.get(level.site) ?? []), [r, inFile]]);
+    else other.push([r, inFile]);
+  }
+  const tabs = projects.map(p => ({ id: p.id, name: p.name, number: p.number, note: `${p.levels.filter(l => plans.has(l.site)).length} / ${p.levels.length}` }));
+  if (other.length) tabs.push({ id: 'other', name: 'Other plans', number: '', note: String(other.length) });
+  const tab = tabs.find(p => p.id === app.shelfTab) ?? tabs[0],
+    realm = projects.find(p => p.id === tab.id);
+  const rows = realm
+    ? realm.levels.map(l => {
+        const lead = `<i>${l.number}</i><span>${esc(l.name)}<small>${esc(l.kind)}${l.boss ? ' · ' + esc(l.boss) : ''}</small></span>`;
+        const found = plans.get(l.site);
+        if (!found) return `<div class="shelf-row"><button data-begin="${l.site}" class="bare">${lead}<em><small>${icon('plus', 14)}Start drawing</small></em></button></div>`;
+        if (found.length === 1) return row(...found[0], lead);
+        return `<div class="shelf-row"><div class="shelf-level">${lead}<em><small>${count(found.length, 'plan')}</small></em></div></div><div class="shelf-many">${found.map(f => row(...f)).join('')}</div>`;
+      })
+    : other.map(f => row(...f));
   modal(
     app,
-    'Open project',
-    `<p>Saved in this browser. Import a plan to open it on another device.</p>
-     <div>${all
-       .map(row => {
-         const active = row.id === app.doc.id;
-         return `<div class="project-card"><button class="${active ? 'current' : ''}" data-project="${esc(row.id)}">${icon('file')}<span>${esc(row.name)}${active ? ' · Open' : ''}<small>${row.temporary ? 'Tab only · ' : ''}${row.rooms} ${row.rooms === 1 ? 'room' : 'rooms'} · ${esc(new Date(row.modified).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }))}</small></span></button>
-        ${active ? '' : `<button data-forget="${esc(row.id)}" title="Delete saved project" aria-label="Delete ${esc(row.name)}">${icon('trash')}</button>`}</div>`;
-       })
-       .join('')}</div>`,
+    'Open',
+    `<nav class="shelf-tabs" aria-label="Realms">${tabs
+      .map(p => `<button data-shelf="${p.id}" ${p === tab ? 'class="current" aria-current="true" autofocus' : ''}><i>${p.number}</i><span>${esc(p.name)}</span><small>${p.note}</small></button>`)
+      .join('')}</nav>
+    <section class="shelf-levels"><h3>${esc(tab.name)}</h3>
+    ${files ? '' : '<p class="warn">The plans folder is not connected, so only levels kept in this browser are listed. Close the window that runs the editor, then start it again with <strong>npm run editor</strong>.</p>'}${rows.join('')}</section>`,
     btn('import', 'import', 'Import plan', null, 'outlined') + btn('new', 'plus', 'New level', null, 'primary'),
+    'shelf',
   );
+  el('.shelf-tabs .current').scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+const siteField = (app, value) => `<label class="field"><span>Realm and level</span><select id="level-site">
+  <option value="">Not part of a realm</option>${projects
+    .map(p => `<optgroup label="${p.number}. ${esc(p.name)}">${p.levels.map(l => `<option value="${l.site}"${l.site === value ? ' selected' : ''}>${l.number}. ${esc(l.name)}${l.boss ? ' · ' + esc(l.boss) : ''}</option>`).join('')}</optgroup>`)
+    .join('')}</select></label>`;
+// Where a plan is saved: levels of a realm go in the plans folder when it is there, others stay in the browser.
+async function place(app, doc, inFolder = false) {
+  if (!app.folder.ready || !(doc.site || inFolder)) return null;
+  const files = await app.folder.list();
+  return { name: freeName(levels.get(doc.site)?.file ?? fileStem(doc), files.map(f => f.file)), stamp: null };
+}
+// Takes the file of the open plan to the folder of its realm
+async function relocate(app, site) {
+  if (!(await app.writeFile(false))) throw Error('This level has been changed elsewhere. Save it first.');
+  const { file } = app,
+    old = app.key,
+    next = await place(app, { site });
+  if (file.stamp) {
+    const { conflict } = await app.folder.move(file.name, next.name, file.stamp);
+    if (conflict) throw Error('This level has just been changed elsewhere. Close this and try again.');
+  }
+  file.name = next.name;
+  file.replaces = old;
+}
+async function begin(app, site) {
+  const level = levels.get(site),
+    doc = blank(level.name);
+  Object.assign(doc, { site, notes: brief(level) });
+  const file = await place(app, doc);
+  app.open(doc, null, false, file);
+}
+
+// Two people changed the same level. Neither version goes without a decision.
+export function clash(app) {
+  const theirs = app.file.conflict.doc;
+  modal(
+    app,
+    'This level has changed',
+    `<p>Somebody saved another version of <strong>${esc(app.doc.name)}</strong> in the plans folder while you were changing it here.</p>
+     <p><strong>Keep both</strong> saves yours as a separate plan of the same level. The other two choices give up one version.</p>`,
+    (theirs ? btn('clashTheirs', '', 'Use theirs', 'Give up my changes', 'outlined') : '') +
+      btn('clashMine', '', 'Use mine', 'Replace their version', 'outlined') +
+      btn('clashBoth', 'copy', 'Keep both', null, 'primary'),
+  );
+}
+async function settle(app, choice) {
+  const { file } = app,
+    { conflict } = file;
+  if (choice === 'clashTheirs') app.open(decode(conflict.doc), app.record(), false, { name: file.name, stamp: conflict.stamp, clean: true });
+  else {
+    if (choice === 'clashBoth') {
+      const doc = { ...app.doc, id: uid(), site: levelOf({ site: app.doc.site, file: file.name })?.site };
+      const next = await place(app, doc, true);
+      doc.name = doc.name.slice(0, 70) + ' (mine)';
+      const { view, ids, grid, snap } = app.record();
+      await app.store?.remove(app.key).catch(() => {}); // what was waiting to be saved moves to the new file
+      app.open(decode(doc), { view, ids, grid, snap }, false, next);
+    } else Object.assign(file, { stamp: conflict.stamp, conflict: null });
+    if (!(await app.writeFile(false))) return clash(app);
+    app.toast(`Saved to plans/${app.file.name}.cirrus.json`);
+  }
+  app.modal.close();
 }
 
 function gallery(app) {
@@ -189,7 +317,7 @@ function report(app) {
     <span>Rooms</span><b>${s.rooms}</b><span>Connections</span><b>${s.floor.roads.length}</b>
     <span>Start to exit</span><b>${current(s.direct)}</b><span>Main route</span><b>${current(s.main)}</b>
     <span>With shortcuts</span><b>${current(s.shortest)}</b></div>
-    <p>${s.direct >= 400 && s.direct <= 500 ? 'Within the 400–500 m target.' : 'Aim for 400–500 m end to end.'} Route distances follow connection centres and stair slopes. A separate check samples walkable floor for blocked rooms and markers.</p>
+    <p>${s.direct >= span.min && s.direct <= span.max ? `Within the ${span.min}–${span.max} m target.` : `Aim for ${span.min}–${span.max} m end to end.`} Route distances follow connection centres and stair slopes. A separate check samples walkable floor for blocked rooms and markers.</p>
     <hr><h4>${issues.length ? issues.length + ' thing' + (issues.length > 1 ? 's' : '') + ' to check' : 'All sampled rooms and markers are accessible'}</h4>
     ${
       issues.length
@@ -212,10 +340,10 @@ function help(app) {
     `<h4>1 &nbsp; Sketch the floor</h4>
     <p>Choose <strong>New</strong> for a blank canvas or edit this copy. Drag with Room, or click corners with Freeform and close at the first point. Touching rooms share floor. Select a room to resize, rotate or edit its corners.</p>
     <h4>2 &nbsp; Connect and furnish</h4>
-    <p>Drag a corridor, bridge or stair between two rooms. Aim near their centres to link them. Stairs rise towards the second room. Use walls for partitions, then add doors. Reserve space for scenery and choose whether to block movement.</p>
+    <p>Drag a corridor, bridge or stair between two rooms. Aim near their centres to link them. Stairs rise towards the second room. Use walls for partitions, then add doors. Reserve areas for scenery, hazards, objectives and floor inlays, and choose whether each blocks movement.</p>
     <h4>3 &nbsp; Test and share</h4>
-    <p>Place Start, Exit and enemy packs. Use <strong>Checks</strong> for measurements and blocked routes. In 3D, drag to orbit and move with WASD. Try Combat to test space against training opponents. <strong>Pin note</strong> marks your position for modelling. Esc returns to your original view.</p>
-    <p>Projects save to this browser only. <strong>Export</strong> downloads the layout with notes and attached images. Share the JSON for modelling. Your campaign is separate.</p>
+    <p>Place Start, Exit and enemy packs. Use <strong>Checks</strong> for measurements and blocked routes. In 3D, drag to orbit and move with WASD. Try Combat to test space against training opponents. A <strong>Wave trigger</strong> brings packs in one wave after another when the player walks into it. <strong>Pin note</strong> marks your position for modelling. Esc returns to your original view.</p>
+    <p><strong>Open</strong> lists the realms and the twelve levels of each. Levels of a realm save to the plans folder as you draw, where Claude and other tools can read your notes. Other plans stay in this browser. <strong>Export</strong> downloads a copy of the layout with its notes and images. Your campaign is separate.</p>
     <hr><div class="helpgrid">
     ${[
       ['Pan', 'Space + drag / middle mouse'],
@@ -409,7 +537,13 @@ export async function menuAction(app, id) {
         break;
       }
       case 'library':
-        await projects(app);
+        app.shelfTab = undefined;
+        await shelf(app);
+        break;
+      case 'clashTheirs':
+      case 'clashMine':
+      case 'clashBoth':
+        await settle(app, id);
         break;
       case 'rename':
       case 'new':
@@ -420,8 +554,8 @@ export async function menuAction(app, id) {
         await confirmProject(app);
         break;
       case 'forget': {
-        if (app.forget && app.forget !== app.doc.id) await app.store.remove(app.forget);
-        await projects(app);
+        if (app.forget && app.forget !== app.key) await app.store.remove(app.forget);
+        await shelf(app);
         break;
       }
       case 'export':
@@ -492,11 +626,23 @@ export function bind(app) {
         }
       }
       if (d.project) {
-        if (d.project !== app.doc.id) {
+        if (d.project !== app.key) {
           await preserve(app);
           const r = await app.store.read(d.project);
           if (!r) throw Error('That project no longer exists.');
-          app.open(decode(r.doc), r);
+          app.open(decode(r.doc), r, false, r.file && { ...r.file, clean: !r.pending });
+        }
+        app.modal.close();
+      }
+      if (d.shelf) {
+        app.shelfTab = d.shelf;
+        drawShelf(app);
+      }
+      if (d.file || d.begin) {
+        if (!d.file || 'plans/' + d.file !== app.key) {
+          await preserve(app);
+          if (d.file) await app.openPlan(d.file);
+          else await begin(app, d.begin);
         }
         app.modal.close();
       }
@@ -505,8 +651,8 @@ export function bind(app) {
         modal(
           app,
           'Delete saved project?',
-          `<p>Delete <strong>${esc(b.parentElement.querySelector('span').firstChild.textContent)}</strong> from this browser? You cannot undo this action.</p>`,
-          btn('library', '', 'Cancel', null, 'outlined') + btn('forget', 'trash', 'Delete project', null, 'outlined danger'),
+          `<p>Delete <strong>${esc(app.shelf.kept.find(r => r.id === d.forget)?.name)}</strong> from this browser? You cannot undo this action.</p>`,
+          btn('close', '', 'Cancel', null, 'outlined') + btn('forget', 'trash', 'Delete project', null, 'outlined danger'),
         );
       }
       if (d.view !== undefined) {

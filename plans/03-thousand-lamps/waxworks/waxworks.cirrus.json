@@ -1,0 +1,1730 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "waxworks",
+  "name": "Waxworks",
+  "site": "lamps.west",
+  "notes": "Realm: The Thousand Lamps, level 2, Vanquish (lamps.west). No boss. Designed by: Antigravity.\nIdea: gravity runs the candle foundry. Enter at the high, cold tallow loft (+10 m), descend alongside glowing bronze channels of molten wax as tallow is melted, skimmed and cast, fight the two-wave climax inside the vaulted Great Casting Hall of the painting (0 m), then climb its split double stair (+6 m) out toward The Last Taper.\nThe climax hall is the painting: concept-art/realms/03_thousand_lamps/stages/02_waxworks.jpg. Dark ruined Gothic stone over night clouds; warm light comes strictly from fires, candles and molten wax, with a cold blue night sky.\nEnemy arc: introduces Wax Knights beside a glowing trough (Receiving Hearth), teaches Porter+Runner wax ignition (Rendering Kilns), previews Lamp Thieves on the windy east arcade (Cooling Terrace), combines all four across crossing molten canals (Sluice Crossing), and culminates in the two-wave triggered Vanquish under Falling Candles in the Great Casting Hall.",
+  "items": [
+    {
+      "id": "tallow-loft",
+      "type": "room",
+      "name": "The tallow loft",
+      "notes": "Cold and quiet, high on the west flank of the cathedral. Raw white tallow bricks sit stacked in iron crates beside chain hoists. A dry bronze trough begins under the player’s feet, crusted white with set wax, pointing north down the first steps where orange firelight flickers below. Open blue night sky on the east parapet.",
+      "refs": [],
+      "x": -14,
+      "y": 0,
+      "w": 28,
+      "h": 28,
+      "angle": 0,
+      "shape": "octagon",
+      "role": "quay",
+      "level": 10,
+      "clear": 0
+    },
+    {
+      "id": "receiving-hearth",
+      "type": "room",
+      "name": "The receiving hearth",
+      "notes": "Where solid tallow first meets fire. A squat bronze melting cauldron burns against the west wall and feeds a single glowing channel of hot wax slanting north-east across the flagstones. Teaches the level’s rule: a Tallow Porter feeds cold wax to a Wax Knight, and luring the Knight across the burning channel softens its hardened shield. Two ways descend ahead: west into the orange heat of the kilns, east out into the blue night wind.",
+      "refs": [],
+      "x": -13,
+      "y": -65,
+      "w": 62,
+      "h": 46,
+      "angle": 0,
+      "shape": "polygon",
+      "role": "arena",
+      "level": 8,
+      "clear": 38,
+      "points": [
+        {
+          "x": -0.2419,
+          "y": 0.5
+        },
+        {
+          "x": 0.2097,
+          "y": 0.5
+        },
+        {
+          "x": 0.4677,
+          "y": 0.2391
+        },
+        {
+          "x": 0.5,
+          "y": -0.2391
+        },
+        {
+          "x": 0.2742,
+          "y": -0.5
+        },
+        {
+          "x": -0.3387,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.1522
+        },
+        {
+          "x": -0.4032,
+          "y": 0.3261
+        }
+      ]
+    },
+    {
+      "id": "rendering-kilns",
+      "type": "room",
+      "name": "The rendering kilns",
+      "notes": "A wide brick-vaulted furnace floor, hot and loud. Twin domed rendering kilns glow along the north-west and south-west corners, venting amber light across the soot-blackened flags. No floor channel crosses the middle here: the Waxworks pack (Porter, Wax Knight, Wick Runners) teaches the player to let a Runner’s spark ignite the Porter’s wax and melt the Knight’s shield. Along the straight west flue wall, mortar has cracked around a bricked-up arch, leaking pale candlelight.",
+      "refs": [],
+      "x": -68,
+      "y": -138,
+      "w": 60,
+      "h": 60,
+      "angle": 0,
+      "shape": "polygon",
+      "role": "arena",
+      "level": 6,
+      "clear": 44,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.3
+        },
+        {
+          "x": -0.3,
+          "y": 0.4667
+        },
+        {
+          "x": 0.1,
+          "y": 0.5
+        },
+        {
+          "x": 0.4,
+          "y": 0.3333
+        },
+        {
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "x": 0.4,
+          "y": -0.3333
+        },
+        {
+          "x": 0.0667,
+          "y": -0.5
+        },
+        {
+          "x": -0.3,
+          "y": -0.4667
+        },
+        {
+          "x": -0.5,
+          "y": -0.2667
+        }
+      ]
+    },
+    {
+      "id": "uncounted-moulds",
+      "type": "room",
+      "name": "The uncounted moulds",
+      "notes": "Hushed, cool and smelling of cold beeswax. Tiered wooden racks ring the walls, stacked with hundreds of nameless human-shaped candle moulds and half-cast wax hands — far more moulds than names on the tithe roll. Lit by three steady sanctuary tapers around a gilded coffer in the middle.",
+      "refs": [],
+      "x": -130,
+      "y": -138,
+      "w": 24,
+      "h": 24,
+      "angle": 0,
+      "shape": "round",
+      "role": "vault",
+      "level": 6,
+      "clear": 0
+    },
+    {
+      "id": "dipping-arcade",
+      "type": "room",
+      "name": "The dipping arcade",
+      "notes": "No enemies. A kinked, open-air Gothic arcade cantilevered over the night clouds, cold and quiet after the hearth. Wooden dipping frames hang rows of pale freshly dipped tapers out in the draught to harden. Through the open east arches the distant candle tower glows far off across the cloud; to the west, orange sparks drift up from the kilns below.",
+      "refs": [],
+      "x": 43,
+      "y": -118,
+      "w": 30,
+      "h": 68,
+      "angle": 0,
+      "shape": "polygon",
+      "role": "gallery",
+      "level": 5,
+      "clear": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.4118
+        },
+        {
+          "x": 0.0333,
+          "y": 0.5
+        },
+        {
+          "x": 0.3667,
+          "y": 0.3824
+        },
+        {
+          "x": 0.3667,
+          "y": 0.0294
+        },
+        {
+          "x": 0.5,
+          "y": -0.1176
+        },
+        {
+          "x": 0.5,
+          "y": -0.3824
+        },
+        {
+          "x": 0.1667,
+          "y": -0.5
+        },
+        {
+          "x": -0.3667,
+          "y": -0.5
+        },
+        {
+          "x": -0.3667,
+          "y": -0.1471
+        },
+        {
+          "x": -0.5,
+          "y": 0.0294
+        }
+      ]
+    },
+    {
+      "id": "cooling-terrace",
+      "type": "room",
+      "name": "The cooling terrace",
+      "notes": "A breezy round deck where finished tapers are bundled on low trestles before hoisting to the nave. Cold moonlight washes the pale stone; warm light comes only from two tall bronze braziers at the rim. Introduces the Lamp Thief early: Thieves dart for loose embers while Wick Runners weave between the open arches. A lighter, windier bypass around the kilns that rewards the detour with a chest by the cliff balustrade.",
+      "refs": [],
+      "x": 44,
+      "y": -184,
+      "w": 34,
+      "h": 34,
+      "angle": 0,
+      "shape": "round",
+      "role": "arena",
+      "level": 4,
+      "clear": 28
+    },
+    {
+      "id": "sluice-crossing",
+      "type": "room",
+      "name": "The sluice crossing",
+      "notes": "Both upper routes pour down into the great distribution floor of the foundry. Four recessed bronze channels of molten wax converge at right angles around a dry central brass medallion, while tall chain-driven sluice gates stand back at the west and north edges. Full four-enemy Waxworks fight: two Wax Knights, a Porter, Runners and a Lamp Thief trying to steal loose flames for the Knights. Wide open quadrants leave clean roll lanes in every direction.",
+      "refs": [],
+      "x": -12,
+      "y": -215,
+      "w": 68,
+      "h": 60,
+      "angle": 0,
+      "shape": "polygon",
+      "role": "arena",
+      "level": 2,
+      "clear": 46,
+      "points": [
+        {
+          "x": -0.2353,
+          "y": 0.5
+        },
+        {
+          "x": 0.2353,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.2
+        },
+        {
+          "x": 0.5,
+          "y": -0.1667
+        },
+        {
+          "x": 0.2647,
+          "y": -0.5
+        },
+        {
+          "x": -0.2647,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.2
+        },
+        {
+          "x": -0.5,
+          "y": 0.2333
+        }
+      ]
+    },
+    {
+      "id": "wick-store",
+      "type": "room",
+      "name": "The wick store",
+      "notes": "No enemies. A tight, hushed vaulted bend hung from beam to beam with curtains of braided black wicks, smelling of pitch and dry hemp. Compresses the player’s space for a quiet moment before stepping down the broad threshold into the huge roar and firelight of the Great Casting Hall.",
+      "refs": [],
+      "x": -52,
+      "y": -278,
+      "w": 32,
+      "h": 40,
+      "angle": 0,
+      "shape": "polygon",
+      "role": "hall",
+      "level": 1,
+      "clear": 0,
+      "points": [
+        {
+          "x": -0.375,
+          "y": 0.5
+        },
+        {
+          "x": 0.1875,
+          "y": 0.5
+        },
+        {
+          "x": 0.375,
+          "y": 0.25
+        },
+        {
+          "x": 0.25,
+          "y": -0.15
+        },
+        {
+          "x": 0.5,
+          "y": -0.45
+        },
+        {
+          "x": 0,
+          "y": -0.5
+        },
+        {
+          "x": -0.4375,
+          "y": -0.15
+        },
+        {
+          "x": -0.5,
+          "y": 0.25
+        }
+      ]
+    },
+    {
+      "id": "crane-perch",
+      "type": "room",
+      "name": "The crane perch",
+      "notes": "No enemies. A timber-and-iron hoist deck raised above the east drop, with a counterweighted wooden crane jutting out over the cloud. From the south rail the player looks back along the glowing Sluice Crossing and Dipping Arcade; from the north-west rail they look straight down through the open arches into the Great Casting Hall below, spotting the cauldrons and burning channels before descending the flank stair.",
+      "refs": [],
+      "x": 54,
+      "y": -268,
+      "w": 26,
+      "h": 26,
+      "angle": 0,
+      "shape": "round",
+      "role": "gallery",
+      "level": 4,
+      "clear": 0
+    },
+    {
+      "id": "casting-hall",
+      "type": "room",
+      "name": "The Great Casting Hall",
+      "notes": "The painting (concept-art/realms/03_thousand_lamps/stages/02_waxworks.jpg) and the climax of the level. NO BOSS. A grand vaulted Gothic foundry hall: three colossal bronze cauldrons blaze over open log fires along the straight west wall, pouring streams of molten gold wax through chained overhead copper troughs into tall vats. Two parallel sunken channels of burning wax cross the dark inlaid flagstones north-to-south, leaving generous clear floor between and beside them. The entire east side is a two-storey open stone arcade over the cold blue night sky and cloud, draped with pale wax and candle benches; the south edge stays low (under 0.7 m) so the play camera stays open. JOB (Vanquish, two waves, Falling Candles twist): stepping into the hall triggers Wave 1, and Wave 2 arrives once Wave 1 falls. Draw the Wax Knights across the glowing channels to soften their shields, then climb the split double stair at the north end.",
+      "refs": [],
+      "x": 0,
+      "y": -335,
+      "w": 70,
+      "h": 58,
+      "angle": 0,
+      "shape": "polygon",
+      "role": "arena",
+      "level": 0,
+      "clear": 44,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": 0.4143,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3793
+        },
+        {
+          "x": 0.5,
+          "y": -0.3793
+        },
+        {
+          "x": 0.4143,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "mid-landing",
+      "type": "room",
+      "name": "The split stair landing",
+      "notes": "The raised central landing at the head of the Casting Hall’s broad stair, exactly as painted. A dark pointed arch stands recessed into the north stone wall beneath the gallery rail, framing an extinguished votive niche. Twin stone staircases branch left and right from here, climbing along the back wall to the upper galleries.",
+      "refs": [],
+      "x": 0,
+      "y": -387,
+      "w": 28,
+      "h": 16,
+      "angle": 0,
+      "shape": "polygon",
+      "role": "hall",
+      "level": 3,
+      "clear": 0,
+      "points": [
+        {
+          "x": -0.4286,
+          "y": 0.5
+        },
+        {
+          "x": 0.4286,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.125
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.125
+        }
+      ]
+    },
+    {
+      "id": "west-gallery",
+      "type": "room",
+      "name": "West gallery wing",
+      "notes": "High stone balcony along the cauldron side of the Casting Hall. From its gilded balustrade the player looks straight down onto the hanging copper troughs, smoking log fires and chains of the great cauldrons.",
+      "refs": [],
+      "x": -36.5,
+      "y": -387,
+      "w": 19,
+      "h": 26,
+      "angle": 0,
+      "shape": "polygon",
+      "role": "gallery",
+      "level": 6,
+      "clear": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": -0.2895,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.2692
+        }
+      ]
+    },
+    {
+      "id": "east-gallery",
+      "type": "room",
+      "name": "East gallery wing",
+      "notes": "Open two-storey arched gallery high above the night cloud. Pale wax hangs like icicles from the cornice. A chest rests behind the wax-draped north-east pier, looking out east across the dark sky toward the distant glow of the candle tower.",
+      "refs": [],
+      "x": 36.5,
+      "y": -387,
+      "w": 19,
+      "h": 26,
+      "angle": 0,
+      "shape": "polygon",
+      "role": "gallery",
+      "level": 6,
+      "clear": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2692
+        },
+        {
+          "x": 0.2895,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "first-lights",
+      "type": "room",
+      "name": "Gallery of first lights",
+      "notes": "No enemies. Both upper wings meet along a broad stone gallery lined with tall newly cast altar candles burning steady and bright. Looking back south over the rail gives the quiet triumph view down the whole vaulted length of the Great Casting Hall — glowing channels, smoking cauldrons on the right, cold blue sky through the arches on the left.",
+      "refs": [],
+      "x": 0,
+      "y": -425,
+      "w": 60,
+      "h": 24,
+      "angle": 0,
+      "shape": "polygon",
+      "role": "hall",
+      "level": 6,
+      "clear": 0,
+      "points": [
+        {
+          "x": -0.4333,
+          "y": 0.5
+        },
+        {
+          "x": 0.4333,
+          "y": 0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.2083
+        },
+        {
+          "x": 0.5,
+          "y": -0.2917
+        },
+        {
+          "x": 0.3667,
+          "y": -0.5
+        },
+        {
+          "x": -0.3667,
+          "y": -0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.2917
+        },
+        {
+          "x": -0.5,
+          "y": 0.2083
+        }
+      ]
+    },
+    {
+      "id": "taper-threshold",
+      "type": "room",
+      "name": "To The Last Taper",
+      "notes": "An open octagonal terrace projecting out over the cloud drop beyond the foundry roof. One tall, solitary taper burns in a bronze socket at the north parapet, leaning in the cold wind — foreshadowing The Last Taper ahead.",
+      "refs": [],
+      "x": 0,
+      "y": -468,
+      "w": 22,
+      "h": 22,
+      "angle": 0,
+      "shape": "octagon",
+      "role": "gallery",
+      "level": 6,
+      "clear": 0
+    },
+    {
+      "id": "loft-to-hearth",
+      "type": "stairs",
+      "name": "The tallow chute stair",
+      "notes": "Wide stone steps running alongside the first dry bronze trough. Warm furnace glow spills up from the hearth below.",
+      "refs": [],
+      "a": {
+        "room": "tallow-loft",
+        "x": 0,
+        "y": -0.2857
+      },
+      "b": {
+        "room": "receiving-hearth",
+        "x": -0.0161,
+        "y": 0.3696
+      },
+      "width": 10,
+      "way": "main",
+      "level": 10,
+      "end": 8
+    },
+    {
+      "id": "hearth-to-kilns",
+      "type": "stairs",
+      "name": "The furnace stair",
+      "notes": "Follows the glowing molten wax channel downhill into the heat of the kilns.",
+      "refs": [],
+      "a": {
+        "room": "receiving-hearth",
+        "x": -0.3065,
+        "y": -0.2826
+      },
+      "b": {
+        "room": "rendering-kilns",
+        "x": 0.2,
+        "y": 0.3
+      },
+      "width": 10,
+      "way": "main",
+      "level": 8,
+      "end": 6
+    },
+    {
+      "id": "kilns-to-moulds",
+      "type": "corridor",
+      "name": "Behind the cracked flue",
+      "notes": "Hidden behind a bricked-up kiln flue on the west wall. Strike the cracked panel where pale candlelight leaks through.",
+      "refs": [],
+      "a": {
+        "room": "rendering-kilns",
+        "x": -0.3333,
+        "y": 0
+      },
+      "b": {
+        "room": "uncounted-moulds",
+        "x": 0.25,
+        "y": 0
+      },
+      "width": 4,
+      "way": "secret",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "hearth-to-arcade",
+      "type": "stairs",
+      "name": "The cooling arch",
+      "notes": "Steps out through a tall pointed arch into the cold night air. A windier, more open way north around the kilns.",
+      "refs": [],
+      "a": {
+        "room": "receiving-hearth",
+        "x": 0.3387,
+        "y": -0.2391
+      },
+      "b": {
+        "room": "dipping-arcade",
+        "x": -0.1667,
+        "y": 0.2941
+      },
+      "width": 8,
+      "way": "side",
+      "level": 8,
+      "end": 5
+    },
+    {
+      "id": "arcade-to-terrace",
+      "type": "stairs",
+      "name": "The hanging walk",
+      "notes": "Open balustraded steps over the cloud, hung with swaying lantern chains.",
+      "refs": [],
+      "a": {
+        "room": "dipping-arcade",
+        "x": 0.0667,
+        "y": -0.4118
+      },
+      "b": {
+        "room": "cooling-terrace",
+        "x": 0,
+        "y": 0.3529
+      },
+      "width": 8,
+      "way": "side",
+      "level": 5,
+      "end": 4
+    },
+    {
+      "id": "terrace-to-sluice",
+      "type": "stairs",
+      "name": "The east sluice stair",
+      "notes": "Re-enters the warm foundry glare at the eastern sluice gate.",
+      "refs": [],
+      "a": {
+        "room": "cooling-terrace",
+        "x": -0.2941,
+        "y": -0.1765
+      },
+      "b": {
+        "room": "sluice-crossing",
+        "x": 0.3529,
+        "y": 0.15
+      },
+      "width": 9,
+      "way": "side",
+      "level": 4,
+      "end": 2
+    },
+    {
+      "id": "kilns-to-sluice",
+      "type": "stairs",
+      "name": "The runoff descent",
+      "notes": "Broad stepped descent carrying the main molten channel down into the Sluice Crossing.",
+      "refs": [],
+      "a": {
+        "room": "rendering-kilns",
+        "x": 0.2667,
+        "y": -0.3333
+      },
+      "b": {
+        "room": "sluice-crossing",
+        "x": -0.2059,
+        "y": 0.35
+      },
+      "width": 11,
+      "way": "main",
+      "level": 6,
+      "end": 2
+    },
+    {
+      "id": "sluice-to-wick",
+      "type": "stairs",
+      "name": "The pitch steps",
+      "notes": "Narrows from the wide Sluice Crossing into the cool, hushed wick store.",
+      "refs": [],
+      "a": {
+        "room": "sluice-crossing",
+        "x": -0.2941,
+        "y": -0.35
+      },
+      "b": {
+        "room": "wick-store",
+        "x": 0,
+        "y": 0.35
+      },
+      "width": 8,
+      "way": "main",
+      "level": 2,
+      "end": 1
+    },
+    {
+      "id": "wick-to-hall",
+      "type": "stairs",
+      "name": "The foundry entry",
+      "notes": "Wide threshold steps descending into the south-west corner of the Great Casting Hall. The three roaring cauldrons and burning channels fill the view immediately.",
+      "refs": [],
+      "a": {
+        "room": "wick-store",
+        "x": 0.25,
+        "y": -0.3
+      },
+      "b": {
+        "room": "casting-hall",
+        "x": -0.2857,
+        "y": 0.3621
+      },
+      "width": 11,
+      "way": "main",
+      "level": 1,
+      "end": 0
+    },
+    {
+      "id": "sluice-to-crane",
+      "type": "stairs",
+      "name": "The hoist stair",
+      "notes": "Narrower timber-and-stone climb out onto the cliffside crane deck.",
+      "refs": [],
+      "a": {
+        "room": "sluice-crossing",
+        "x": 0.3529,
+        "y": -0.3167
+      },
+      "b": {
+        "room": "crane-perch",
+        "x": -0.3846,
+        "y": 0.2308
+      },
+      "width": 7,
+      "way": "side",
+      "level": 2,
+      "end": 4
+    },
+    {
+      "id": "crane-to-hall",
+      "type": "stairs",
+      "name": "The arcade stair",
+      "notes": "Descends straight through the open Gothic arches into the east side of the Great Casting Hall.",
+      "refs": [],
+      "a": {
+        "room": "crane-perch",
+        "x": -0.3077,
+        "y": -0.3077
+      },
+      "b": {
+        "room": "casting-hall",
+        "x": 0.3714,
+        "y": 0.3276
+      },
+      "width": 8,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "hall-to-landing",
+      "type": "stairs",
+      "name": "The grand stair",
+      "notes": "The broad central flight at the far end of the painting, lined with dripping stone balustrades and clusters of burning tapers.",
+      "refs": [],
+      "a": {
+        "room": "casting-hall",
+        "x": 0,
+        "y": -0.3621
+      },
+      "b": {
+        "room": "mid-landing",
+        "x": 0,
+        "y": 0.1875
+      },
+      "width": 14,
+      "way": "main",
+      "level": 0,
+      "end": 3
+    },
+    {
+      "id": "landing-to-west-gallery",
+      "type": "stairs",
+      "name": "West double stair",
+      "notes": "The left-hand upper flight of the painting’s split double stair, climbing above the great cauldrons.",
+      "refs": [],
+      "a": {
+        "room": "mid-landing",
+        "x": -0.2857,
+        "y": 0.0625
+      },
+      "b": {
+        "room": "west-gallery",
+        "x": 0.2368,
+        "y": 0.0385
+      },
+      "width": 9,
+      "way": "main",
+      "level": 3,
+      "end": 6
+    },
+    {
+      "id": "landing-to-east-gallery",
+      "type": "stairs",
+      "name": "East double stair",
+      "notes": "The right-hand upper flight of the painting’s split double stair, climbing beside the open night arches.",
+      "refs": [],
+      "a": {
+        "room": "mid-landing",
+        "x": 0.2857,
+        "y": 0.0625
+      },
+      "b": {
+        "room": "east-gallery",
+        "x": -0.2368,
+        "y": 0.0385
+      },
+      "width": 9,
+      "way": "side",
+      "level": 3,
+      "end": 6
+    },
+    {
+      "id": "west-gallery-to-lights",
+      "type": "corridor",
+      "name": "West upper arch",
+      "notes": "Arched gallery turn uniting the west stair with the upper overlook.",
+      "refs": [],
+      "a": {
+        "room": "west-gallery",
+        "x": 0.2368,
+        "y": -0.3462
+      },
+      "b": {
+        "room": "first-lights",
+        "x": -0.3,
+        "y": 0.2083
+      },
+      "width": 9,
+      "way": "main",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "east-gallery-to-lights",
+      "type": "corridor",
+      "name": "East upper arch",
+      "notes": "Arched gallery turn uniting the east stair with the upper overlook.",
+      "refs": [],
+      "a": {
+        "room": "east-gallery",
+        "x": -0.2368,
+        "y": -0.3462
+      },
+      "b": {
+        "room": "first-lights",
+        "x": 0.3,
+        "y": 0.2083
+      },
+      "width": 9,
+      "way": "side",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "lights-to-exit",
+      "type": "bridge",
+      "name": "The taper bridge",
+      "notes": "A quiet open stone bridge over the night clouds leading out toward The Last Taper.",
+      "refs": [],
+      "a": {
+        "room": "first-lights",
+        "x": 0,
+        "y": -0.2917
+      },
+      "b": {
+        "room": "taper-threshold",
+        "x": 0,
+        "y": 0.3636
+      },
+      "width": 8,
+      "way": "main",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "kilns-west-flue",
+      "type": "wall",
+      "name": "Bricked flue wall",
+      "notes": "Soot-darkened kiln wall along the west edge. A bricked-up flue arch in the middle leaks thin threads of pale candlelight.",
+      "refs": [],
+      "a": {
+        "room": "rendering-kilns",
+        "x": -0.475,
+        "y": 0.2667
+      },
+      "b": {
+        "room": "rendering-kilns",
+        "x": -0.475,
+        "y": -0.2333
+      },
+      "width": 0.8,
+      "height": 8
+    },
+    {
+      "id": "flue-secret-door",
+      "type": "door",
+      "name": "Cracked flue panel",
+      "notes": "Warm wax has wept out of the mortar around a sealed brick flue. Strike the cracked panel to break through to The uncounted moulds.",
+      "refs": [],
+      "parent": "rendering-kilns",
+      "x": -96.5,
+      "y": -138,
+      "w": 4,
+      "h": 1.2,
+      "angle": 90,
+      "hidden": true
+    },
+    {
+      "id": "dry-trough-loft",
+      "type": "zone",
+      "name": "Dry bronze trough",
+      "notes": "A cold bronze channel crusted white with set wax, starting the line of gravity that runs through the whole level.",
+      "refs": [],
+      "parent": "tallow-loft",
+      "x": -14,
+      "y": -6,
+      "w": 1.4,
+      "h": 12,
+      "angle": 0,
+      "kind": "guide",
+      "shape": "rect",
+      "solid": false,
+      "height": 0.1
+    },
+    {
+      "id": "tallow-crates-west",
+      "type": "zone",
+      "name": "Raw tallow stacks",
+      "notes": "Iron-bound crates heaped with pale unmelted blocks of tallow.",
+      "refs": [],
+      "parent": "tallow-loft",
+      "x": -24.5,
+      "y": 2,
+      "w": 3.2,
+      "h": 10,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "rect",
+      "solid": true,
+      "height": 2.2
+    },
+    {
+      "id": "hearth-cauldron",
+      "type": "zone",
+      "name": "First melting cauldron",
+      "notes": "Round bronze cauldron hanging over an open log fire in a stone alcove, pouring molten wax into the floor trough.",
+      "refs": [],
+      "parent": "receiving-hearth",
+      "x": -39,
+      "y": -65,
+      "w": 4.6,
+      "h": 4.6,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "round",
+      "solid": true,
+      "height": 3.2
+    },
+    {
+      "id": "hearth-hot-channel",
+      "type": "zone",
+      "name": "Hot wax runoff",
+      "notes": "HOT WAX (passable floor trench, glowing molten orange). First teaching channel: lead the Wax Knight across this trench to soften its wax shield.",
+      "refs": [],
+      "parent": "receiving-hearth",
+      "x": -14,
+      "y": -65,
+      "w": 2.6,
+      "h": 32,
+      "angle": 62,
+      "kind": "hazard",
+      "shape": "rect",
+      "solid": false,
+      "height": 0.1
+    },
+    {
+      "id": "kiln-nw",
+      "type": "zone",
+      "name": "North-west rendering kiln",
+      "notes": "Domed brick kiln glowing orange at its firebox mouth, vented by overhead copper flues.",
+      "refs": [],
+      "parent": "rendering-kilns",
+      "x": -90,
+      "y": -158,
+      "w": 6.4,
+      "h": 6.4,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "round",
+      "solid": true,
+      "height": 7
+    },
+    {
+      "id": "kiln-sw",
+      "type": "zone",
+      "name": "South-west rendering kiln",
+      "notes": "Twin brick kiln firing the tallow pans.",
+      "refs": [],
+      "parent": "rendering-kilns",
+      "x": -90,
+      "y": -118,
+      "w": 6.4,
+      "h": 6.4,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "round",
+      "solid": true,
+      "height": 7
+    },
+    {
+      "id": "dipping-racks",
+      "type": "zone",
+      "name": "Hanging taper racks",
+      "notes": "Timber frames hung with hundreds of pale freshly dipped candles swaying softly in the night breeze.",
+      "refs": [],
+      "parent": "dipping-arcade",
+      "x": 33.5,
+      "y": -104,
+      "w": 2.2,
+      "h": 18,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "rect",
+      "solid": true,
+      "height": 2.6
+    },
+    {
+      "id": "sluice-medallion",
+      "type": "zone",
+      "name": "Central brass medallion",
+      "notes": "Dry concentric brass-and-stone floor medallion where the four glowing canals meet.",
+      "refs": [],
+      "parent": "sluice-crossing",
+      "x": -12,
+      "y": -215,
+      "w": 8.5,
+      "h": 8.5,
+      "angle": 0,
+      "kind": "guide",
+      "shape": "round",
+      "solid": false,
+      "height": 0.1
+    },
+    {
+      "id": "sluice-canal-n",
+      "type": "zone",
+      "name": "North hot wax canal",
+      "notes": "HOT WAX (passable recessed floor channel, glowing molten orange). Runs north from the central brass medallion toward the overflow sluice.",
+      "refs": [],
+      "parent": "sluice-crossing",
+      "x": -12,
+      "y": -230,
+      "w": 2.6,
+      "h": 20,
+      "angle": 0,
+      "kind": "hazard",
+      "shape": "rect",
+      "solid": false,
+      "height": 0.1
+    },
+    {
+      "id": "sluice-canal-s",
+      "type": "zone",
+      "name": "South hot wax canal",
+      "notes": "HOT WAX (passable recessed floor channel, glowing molten orange).",
+      "refs": [],
+      "parent": "sluice-crossing",
+      "x": -12,
+      "y": -200,
+      "w": 2.6,
+      "h": 20,
+      "angle": 0,
+      "kind": "hazard",
+      "shape": "rect",
+      "solid": false,
+      "height": 0.1
+    },
+    {
+      "id": "sluice-canal-w",
+      "type": "zone",
+      "name": "West hot wax canal",
+      "notes": "HOT WAX (passable recessed floor channel feeding in from the Rendering Kilns).",
+      "refs": [],
+      "parent": "sluice-crossing",
+      "x": -29,
+      "y": -215,
+      "w": 2.6,
+      "h": 22,
+      "angle": 90,
+      "kind": "hazard",
+      "shape": "rect",
+      "solid": false,
+      "height": 0.1
+    },
+    {
+      "id": "sluice-canal-e",
+      "type": "zone",
+      "name": "East hot wax canal",
+      "notes": "HOT WAX (passable recessed floor channel draining toward the east weir).",
+      "refs": [],
+      "parent": "sluice-crossing",
+      "x": 5,
+      "y": -215,
+      "w": 2.6,
+      "h": 22,
+      "angle": 90,
+      "kind": "hazard",
+      "shape": "rect",
+      "solid": false,
+      "height": 0.1
+    },
+    {
+      "id": "sluice-gate-west",
+      "type": "zone",
+      "name": "West bronze sluice wheel",
+      "notes": "Heavy chain-driven sluice gate regulating molten tallow flowing down from the kilns.",
+      "refs": [],
+      "parent": "sluice-crossing",
+      "x": -43,
+      "y": -215,
+      "w": 3,
+      "h": 6,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "rect",
+      "solid": true,
+      "height": 4.5
+    },
+    {
+      "id": "sluice-gate-north",
+      "type": "zone",
+      "name": "North overflow sluice",
+      "notes": "Bronze weir pouring glowing wax toward the Great Casting Hall below.",
+      "refs": [],
+      "parent": "sluice-crossing",
+      "x": -12,
+      "y": -242.5,
+      "w": 6,
+      "h": 2.8,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "rect",
+      "solid": true,
+      "height": 4.5
+    },
+    {
+      "id": "hoist-crane",
+      "type": "zone",
+      "name": "Cliffside wax crane",
+      "notes": "Counterweighted timber crane overhanging the cloud drop with iron chains and a hanging wax basket.",
+      "refs": [],
+      "parent": "crane-perch",
+      "x": 62.5,
+      "y": -268,
+      "w": 4.2,
+      "h": 4.2,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "round",
+      "solid": true,
+      "height": 8
+    },
+    {
+      "id": "cauldron-south",
+      "type": "zone",
+      "name": "South great cauldron",
+      "notes": "Colossal bronze cauldron over a blazing log fire on the west side of the painting, boiling golden wax beneath hanging copper troughs.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": -30.5,
+      "y": -319,
+      "w": 5.4,
+      "h": 5.4,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "round",
+      "solid": true,
+      "height": 3.8
+    },
+    {
+      "id": "cauldron-mid",
+      "type": "zone",
+      "name": "Middle great cauldron & vat",
+      "notes": "Central roaring cauldron with a chained copper chute pouring molten wax into a tall receiving vat.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": -30.5,
+      "y": -335,
+      "w": 5.6,
+      "h": 5.6,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "round",
+      "solid": true,
+      "height": 4
+    },
+    {
+      "id": "cauldron-north",
+      "type": "zone",
+      "name": "North great cauldron",
+      "notes": "Far cauldron tucked beside the foot of the grand stair, feeding the west burning channel.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": -30.5,
+      "y": -351,
+      "w": 5.4,
+      "h": 5.4,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "round",
+      "solid": true,
+      "height": 3.8
+    },
+    {
+      "id": "hall-channel-west",
+      "type": "zone",
+      "name": "West burning wax channel",
+      "notes": "HOT WAX (passable recessed floor trench from the painting). Blazing molten gold wax running across the stone paving. Lure Wax Knights through it to soften their shields.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": -12,
+      "y": -335,
+      "w": 2.8,
+      "h": 46,
+      "angle": 0,
+      "kind": "hazard",
+      "shape": "rect",
+      "solid": false,
+      "height": 0.1
+    },
+    {
+      "id": "hall-channel-east",
+      "type": "zone",
+      "name": "East burning wax channel",
+      "notes": "HOT WAX (passable recessed floor trench from the painting). Leaves a wide ~21 m central inlaid arena between the channels and ~16 m aisles outside them for two waves plus Falling Candles.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 12,
+      "y": -335,
+      "w": 2.8,
+      "h": 46,
+      "angle": 0,
+      "kind": "hazard",
+      "shape": "rect",
+      "solid": false,
+      "height": 0.1
+    },
+    {
+      "id": "hall-medallion-south",
+      "type": "zone",
+      "name": "South inlaid floor ring",
+      "notes": "Concentric carved stone ring set between the two burning channels, as in the painting.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 0,
+      "y": -327,
+      "w": 9,
+      "h": 9,
+      "angle": 0,
+      "kind": "guide",
+      "shape": "round",
+      "solid": false,
+      "height": 0.1
+    },
+    {
+      "id": "hall-medallion-north",
+      "type": "zone",
+      "name": "North inlaid floor ring",
+      "notes": "Second concentric stone medallion leading up toward the foot of the grand stair.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 0,
+      "y": -343,
+      "w": 9,
+      "h": 9,
+      "angle": 0,
+      "kind": "guide",
+      "shape": "round",
+      "solid": false,
+      "height": 0.1
+    },
+    {
+      "id": "hall-bench-east",
+      "type": "zone",
+      "name": "Arcade candle bench",
+      "notes": "Low wooden candlemaker’s bench tucked between the open east arcade piers, heaped with pale tapers and dripped wax.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 31.5,
+      "y": -327,
+      "w": 2.4,
+      "h": 9,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "rect",
+      "solid": true,
+      "height": 1.2
+    },
+    {
+      "id": "hall-pier-east",
+      "type": "zone",
+      "name": "Wax-draped arcade pier",
+      "notes": "Tall stone arcade pier from the painting, heavily draped in pale solidified wax with open night clouds beyond.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 31.5,
+      "y": -347,
+      "w": 2.8,
+      "h": 2.8,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "rect",
+      "solid": true,
+      "height": 11
+    },
+    {
+      "id": "hall-moulds-south",
+      "type": "zone",
+      "name": "Low mould trays",
+      "notes": "Iron candle-mould frames along the south rim. Kept under 0.7 m tall so the game camera stays completely unobstructed.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 10,
+      "y": -308.5,
+      "w": 6,
+      "h": 2.2,
+      "angle": 0,
+      "kind": "architecture",
+      "shape": "rect",
+      "solid": true,
+      "height": 0.65
+    },
+    {
+      "id": "lone-taper",
+      "type": "zone",
+      "name": "The solitary taper",
+      "notes": "One tall pale candle burning in a bronze socket on the north lip over the cloud drop, announcing The Last Taper next.",
+      "refs": [],
+      "parent": "taper-threshold",
+      "x": 0,
+      "y": -476.5,
+      "w": 1.8,
+      "h": 1.8,
+      "angle": 0,
+      "kind": "objective",
+      "shape": "round",
+      "solid": true,
+      "height": 2.4
+    },
+    {
+      "id": "casting-waves",
+      "type": "trigger",
+      "name": "The casting floor",
+      "notes": "Spans both the west wick-store entry and the east crane-stair entry into the Great Casting Hall. Calls Wave 1 immediately, then Wave 2 once Wave 1 is cleared (with Falling Candles in the game).",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 0,
+      "y": -318,
+      "w": 48,
+      "h": 8,
+      "angle": 0
+    },
+    {
+      "id": "start",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving from the west arcade of The Tithe Door.",
+      "refs": [],
+      "parent": "tallow-loft",
+      "x": -14,
+      "y": 6
+    },
+    {
+      "id": "hearth-knight",
+      "type": "enemy",
+      "name": "First Wax Knight",
+      "notes": "First Wax Knight in the realm. Begins north of the glowing runoff channel so the player naturally draws it into the hot wax.",
+      "refs": [],
+      "parent": "receiving-hearth",
+      "x": -16,
+      "y": -74,
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "hearth-porters",
+      "type": "enemy",
+      "name": "Hearth porters",
+      "notes": "Two Tallow Porters spilling cold wax to tempt the Knight to mend its shield.",
+      "refs": [],
+      "parent": "receiving-hearth",
+      "x": -2,
+      "y": -62,
+      "enemy": "porter",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "kilns-knight",
+      "type": "enemy",
+      "name": "Kiln guard",
+      "notes": "Part of the Waxworks pack: let a Wick Runner set the Porter’s spill alight to melt this Knight’s guard.",
+      "refs": [],
+      "parent": "rendering-kilns",
+      "x": -72,
+      "y": -146,
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "kilns-porter",
+      "type": "enemy",
+      "name": "Kiln porter",
+      "notes": "Lays cold wax directly ahead of the Wax Knight.",
+      "refs": [],
+      "parent": "rendering-kilns",
+      "x": -62,
+      "y": -133,
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "kilns-runners",
+      "type": "enemy",
+      "name": "Kiln runners",
+      "notes": "Dart across the Porter’s wax and strike sparks to ignite it.",
+      "refs": [],
+      "parent": "rendering-kilns",
+      "x": -54,
+      "y": -148,
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "terrace-thieves",
+      "type": "enemy",
+      "name": "Cooling terrace thieves",
+      "notes": "First look at Lamp Thieves: they scoop up loose embers and try to kindle nearby allies.",
+      "refs": [],
+      "parent": "cooling-terrace",
+      "x": 44,
+      "y": -191,
+      "enemy": "lampthief",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "terrace-runners",
+      "type": "enemy",
+      "name": "Terrace runners",
+      "notes": "Weave across the open round deck beside the cooling racks.",
+      "refs": [],
+      "parent": "cooling-terrace",
+      "x": 37,
+      "y": -180,
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "sluice-knights",
+      "type": "enemy",
+      "name": "Sluice wardens",
+      "notes": "Two Wax Knights advancing out of the north-west quadrant across the glowing canals.",
+      "refs": [],
+      "parent": "sluice-crossing",
+      "x": -24,
+      "y": -228,
+      "enemy": "waxknight",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "sluice-porter",
+      "type": "enemy",
+      "name": "Sluice porter",
+      "notes": "Tips cold wax across the south-west quadrant.",
+      "refs": [],
+      "parent": "sluice-crossing",
+      "x": -24,
+      "y": -203,
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "sluice-thief",
+      "type": "enemy",
+      "name": "Sluice flame thief",
+      "notes": "Rushes from the north-east quadrant for loose flames to kindle one of the Knights if left unchecked.",
+      "refs": [],
+      "parent": "sluice-crossing",
+      "x": 4,
+      "y": -228,
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "sluice-runners",
+      "type": "enemy",
+      "name": "Sluice runners",
+      "notes": "Sprint diagonally across the crossing canals from the south-east quadrant.",
+      "refs": [],
+      "parent": "sluice-crossing",
+      "x": 5,
+      "y": -203,
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 4.5
+    },
+    {
+      "id": "hall-wave1-knight",
+      "type": "enemy",
+      "name": "First Knight",
+      "notes": "Stands beside the west burning wax channel — draw it into the glowing trench to soften its shield.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": -18,
+      "y": -338,
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 2,
+      "trigger": "casting-waves",
+      "wave": 1
+    },
+    {
+      "id": "hall-wave1-porter",
+      "type": "enemy",
+      "name": "Tallow Porter",
+      "notes": "Spills cold wax across the central inlaid medallions between the two burning channels.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 0,
+      "y": -335,
+      "enemy": "porter",
+      "count": 1,
+      "radius": 2,
+      "trigger": "casting-waves",
+      "wave": 1
+    },
+    {
+      "id": "hall-wave1-runner",
+      "type": "enemy",
+      "name": "Wick Runner",
+      "notes": "Crosses from the east arcade trailing a black wick.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 18,
+      "y": -334,
+      "enemy": "wickrunner",
+      "count": 1,
+      "radius": 2,
+      "trigger": "casting-waves",
+      "wave": 1
+    },
+    {
+      "id": "hall-wave2-knights",
+      "type": "enemy",
+      "name": "Twin Knights",
+      "notes": "Descend from the grand stair foot under Falling Candles — kite both through the burning channels to break their shields.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 0,
+      "y": -354,
+      "enemy": "waxknight",
+      "count": 2,
+      "radius": 6,
+      "trigger": "casting-waves",
+      "wave": 2
+    },
+    {
+      "id": "hall-wave2-thief",
+      "type": "enemy",
+      "name": "Lamp Thief",
+      "notes": "Enters from the east open arcade and sprints for loose embers to kindle the Twin Knights.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 20,
+      "y": -346,
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 2,
+      "trigger": "casting-waves",
+      "wave": 2
+    },
+    {
+      "id": "hall-wave2-runner",
+      "type": "enemy",
+      "name": "Flank Runner",
+      "notes": "Flanks past the northern cauldron.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": -19,
+      "y": -352,
+      "enemy": "wickrunner",
+      "count": 1,
+      "radius": 2,
+      "trigger": "casting-waves",
+      "wave": 2
+    },
+    {
+      "id": "chest-moulds",
+      "type": "treasure",
+      "name": "Secret coffer",
+      "notes": "Among the nameless human-shaped candle moulds in the hidden vault.",
+      "refs": [],
+      "parent": "uncounted-moulds",
+      "x": -130,
+      "y": -138
+    },
+    {
+      "id": "chest-terrace",
+      "type": "treasure",
+      "name": "Chandler’s chest",
+      "notes": "Reward for taking the windy open-air Cooling Terrace loop.",
+      "refs": [],
+      "parent": "cooling-terrace",
+      "x": 55,
+      "y": -184
+    },
+    {
+      "id": "chest-crane",
+      "type": "treasure",
+      "name": "Hoist strongbox",
+      "notes": "Tucked beside the crane winch overlooking the Great Casting Hall.",
+      "refs": [],
+      "parent": "crane-perch",
+      "x": 56,
+      "y": -260
+    },
+    {
+      "id": "chest-gallery",
+      "type": "treasure",
+      "name": "Gallery offering",
+      "notes": "Behind the wax-draped pier on the East Gallery wing, overlooking the clouds toward the candle tower.",
+      "refs": [],
+      "parent": "east-gallery",
+      "x": 40,
+      "y": -380
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "name": "Exit to The Last Taper",
+      "notes": "Opens level 3, The Last Taper. A solitary burning candle stands on the north edge over the cloud.",
+      "refs": [],
+      "parent": "taper-threshold",
+      "x": 0,
+      "y": -471
+    },
+    {
+      "id": "note-overlook-hall",
+      "type": "note",
+      "name": "View into hall",
+      "notes": "From the Crane Perch north-west rail, frame a clear diagonal sightline straight down through the east Gothic arches into the roaring cauldrons and burning channels of the Great Casting Hall.",
+      "refs": [],
+      "parent": "crane-perch",
+      "x": 47,
+      "y": -277
+    },
+    {
+      "id": "note-climax-no-boss",
+      "type": "note",
+      "name": "Two waves, no boss",
+      "notes": "Matches lamps.west in js/sites.js: Wave 1 (1 Porter, 1 Wax Knight, 1 Wick Runner), Wave 2 (2 Wax Knights, 1 Lamp Thief, 1 Wick Runner) with Falling Candles. Keep the south rim under 0.7 m and the burning channels recessed flat in the floor.",
+      "refs": [],
+      "parent": "casting-hall",
+      "x": 24,
+      "y": -360
+    },
+    {
+      "id": "note-look-back",
+      "type": "note",
+      "name": "Look back",
+      "notes": "Quiet triumph beat after clearing both waves and climbing the split double stair: look south across the glowing channels, smoking west cauldrons and open blue night arches.",
+      "refs": [],
+      "parent": "first-lights",
+      "x": -20,
+      "y": -425
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import * as T from '../three.js';
 import { Hero } from '../hero.js';
 import { add, clamp, contains, cuts, dist, edges, mul } from './geometry.js';
 import { height } from './floor.js';
+import { arriving, present } from './trial.js';
 import { Batch, build, material } from './blocks.js';
 import { colours } from './shell.js';
 
@@ -128,12 +129,13 @@ export function world(t) {
     }
     for (const e of t.foes) {
       let actor = figures.get(e);
-      if (!e.hp || dist(e.p, t.p) > 57) {
+      if (!present(t, e) || dist(e.p, t.p) > 57) {
         if (actor) actor.model.visible = actor.shadow.visible = false;
         continue;
       }
       if (!actor) {
         actor = dummy(solid, e);
+        actor.size = actor.model.scale.x;
         actor.shadow = shadowOf(e.stats.r * 1.35);
         figures.set(e, actor);
         scene.add(actor.model);
@@ -142,6 +144,7 @@ export function world(t) {
       model.visible = shadow.visible = true;
       model.position.set(e.p.x, height(t.floor, e.p), e.p.y);
       model.rotation.y = e.face;
+      model.scale.setScalar(actor.size * (1 - 0.95 * (e.arrive / arriving) ** 2)); // rises into the fight with its wave
       body.material = e.hit ? tint : solid;
       body.rotation.x = e.attack * 1.4 - e.wind * 0.32;
       boots[0].rotation.x = Math.sin(e.stride) * 0.48;
@@ -207,8 +210,9 @@ export function overlays(g, w, h, model, t) {
     g.fillRect(x - r, y - r, r * 2, r * 2);
   }
   for (const e of t.foes)
-    if (e.hp && dist(t.p, e.p) < 35) {
+    if (present(t, e) && dist(t.p, e.p) < 35) {
       const y = height(t.floor, e.p);
+      if (e.arrive) ring(e.p, y + 0.1, e.stats.r + e.arrive * 2.2, colours.trigger);
       if (e.wind && t.combat) ring(e.p, y + 0.1, e.reach, '#ff604b');
       const q = screen(e.p, y + (e.boss ? 3.9 : 2.9));
       if (!q) continue;
@@ -221,7 +225,7 @@ export function overlays(g, w, h, model, t) {
   g.font = '600 12px system-ui';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  for (const m of t.items) {
+  for (const m of [...t.items, ...t.triggers.filter(w => w.step < 0).map(w => w.item)]) {
     if (dist(m, t.p) > 26 || t.visits.has(m.id)) continue;
     const q = screen(m, height(t.floor, m) + (m.type === 'exit' ? 2 : 1.7));
     if (!q) continue;

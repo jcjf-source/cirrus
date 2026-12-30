@@ -17,6 +17,7 @@ export const strokes = {
   boss: 'M5 16C0 12 3 3 12 3s12 9 7 13l-2 1v4H7v-4z M10 20v-2 M14 20v-2 M7 10l3 1v2H7z M17 10l-3 1v2h3z',
   treasure: 'M3 20V9q0-5 5-5h8q5 0 5 5v11z M3 11h7 M14 11h7 M10 10h4v5h-4z M7 5v6 M17 5v6 M7 15v4 M17 15v4',
   exit: 'M10 4H4v16h6 M10 12h12 M16 6l6 6-6 6',
+  trigger: 'M2 6q5-5 10 0t10 0 M2 12q5-5 10 0t10 0 M12 15v7 M8 18.5l4 4 4-4',
   note: 'M4 3h16v13l-5 5H4z M14 21v-6h6 M8 8h8 M8 12h4',
   chevron: 'M6 9l6 6 6-6',
   right: 'M9 6l6 6-6 6',

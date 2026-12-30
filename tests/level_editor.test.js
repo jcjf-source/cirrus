@@ -16,6 +16,7 @@ import {
   remove,
   resizeContents,
   room,
+  setKind,
   translate,
   waxworks,
 } from '../js/editor/plan.js';
@@ -23,7 +24,8 @@ import { clearLine, compile, height, move, spawn, walkable } from '../js/editor/
 import { audit, survey } from '../js/editor/survey.js';
 import { decode, openFile } from '../js/editor/storage.js';
 import { frame, toScreen, toWorld, zoomAt } from '../js/editor/viewport.js';
-import { advance, health, restart, trial } from '../js/editor/trial.js';
+import { firstFoe, foeGroups, foes } from '../js/editor/foes.js';
+import { advance, health, present, restart, trial, waveStatus } from '../js/editor/trial.js';
 
 const point = (x, y) => ({ x, y });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-5, `Expected ${a} near ${b}`);
@@ -323,4 +325,101 @@ test('training opponents respect walls and attack only with combat enabled', () 
   for (let i = 0; i < 180; i++) advance(blocked, { attack: true }, 1 / 60);
   assert.equal(blocked.hp, health);
   assert.equal(blocked.foes[0].hp, blocked.foes[0].stats.hp);
+});
+
+const ambush = () => {
+  const area = Object.assign(box('trigger', 0, -12, 12, 4), { id: 'ambush', name: 'Ambush' });
+  const pack = (id, x, wave, more) => Object.assign(marker('enemy', x, -20), { id, count: 1, trigger: 'ambush', wave, ...more });
+  return plan(room(0, 0, 60, 60), marker('start', 0, 0), area, pack('one', -6, 1), pack('two', 6, 2, { enemy: 'keelcrab' }), Object.assign(marker('enemy', 25, 25), { id: 'here', count: 1 }));
+};
+
+test('waves keep out of sight until the player steps into their area, then follow one another', () => {
+  const doc = ambush(), t = trial(doc, survey(doc));
+  const [one, two, here] = ['one', 'two', 'here'].map(id => t.foes.find(e => e.marker.id === id));
+  const seen = () => [one, two, here].map(e => present(t, e));
+  const run = (n, input = {}) => { for (let i = 0; i < n; i++) { t.hp = health; advance(t, input, 1 / 60); } };
+  assert.deepEqual(seen(), [true, true, true]); // all in place while combat is off
+  t.combat = true;
+  run(60);
+  assert.deepEqual([...seen(), waveStatus(t)], [false, false, true, '']);
+  run(110, { motion: point(0, -1) });
+  assert.deepEqual([...seen(), waveStatus(t)], [true, false, true, 'Wave 1 of 2 · 1 left']);
+  one.hp = 0;
+  run(30);
+  assert.deepEqual([present(t, two), waveStatus(t)], [false, 'Wave 1 of 2 · beaten']);
+  run(60);
+  assert.deepEqual([present(t, two), waveStatus(t)], [true, 'Wave 2 of 2 · 1 left']);
+  two.hp = 0;
+  run(90);
+  assert.equal(waveStatus(t), '');
+  assert.match(t.notice, /All 2 waves beaten/);
+  restart(t);
+  assert.deepEqual(seen(), [false, false, true]);
+});
+
+test('a wave survives saving and copying, and lets go of a trigger that is removed', () => {
+  const doc = decode(JSON.parse(JSON.stringify(ambush())));
+  const wave = d => d.items.filter(p => p.type === 'enemy').map(p => [p.trigger, p.wave]);
+  assert.deepEqual(wave(doc), [['ambush', 1], ['ambush', 2], [undefined, undefined]]);
+  const both = copies(doc, new Set(['ambush', 'one']), point(3, 0));
+  assert.equal(both.find(p => p.type === 'enemy').trigger, both.find(p => p.type === 'trigger').id);
+  assert.equal(copies(doc, new Set(['one']), point(3, 0))[0].trigger, 'ambush');
+  assert.throws(() => decode({ ...doc, items: doc.items.filter(p => p.type !== 'trigger') }), /wave trigger that is missing/);
+  assert.throws(() => decode({ ...doc, items: doc.items.map(p => (p.id === 'one' ? { ...p, wave: 1.5 } : p)) }));
+  remove(doc, new Set(['ambush']));
+  assert.deepEqual(wave(doc), Array(3).fill([undefined, undefined]));
+  decode(doc);
+});
+
+test('the checks name a trigger with no waves, an empty wave and an area nobody can reach', () => {
+  const said = doc => { const s = survey(doc); return [...s.issues, ...audit(s)].filter(i => i.id === 'ambush').map(i => i.message).join(' '); };
+  const change = (fn, doc = ambush()) => (fn(doc), said(doc));
+  assert.equal(change(() => {}), '');
+  assert.match(change(d => (d.items = d.items.filter(p => !p.trigger))), /No pack comes/);
+  assert.match(change(d => d.items.splice(d.items.findIndex(p => p.id === 'one'), 1)), /Wave 1 is empty/);
+  assert.match(change(d => (byId(d).get('ambush').y = 300)), /cannot step into/);
+  assert.match(change(d => d.items.push(line('wall', point(-40, -6), point(40, -6)))), /cannot reach this area/);
+});
+
+test('every realm offers its own enemies first, and each can stand in a practice fight', () => {
+  for (const g of foeGroups()) assert.equal(foeGroups(g.id)[0].id, g.id === 'tide' ? 'any' : g.id);
+  assert.equal(foeGroups('sea')[1].id, 'any');
+  assert.deepEqual([firstFoe('sea'), firstFoe()], ['drownedknight', 'porter']);
+  const all = foeGroups().flatMap(g => g.foes);
+  assert.deepEqual([...all].sort(), Object.keys(foes).sort());
+  for (const id of all) assert.ok([foes[id].hp, foes[id].spd, foes[id].r].every(v => v > 0) && foes[id].dmg >= 0, id);
+  const doc = plan(room(0, 0, 80, 80), marker('start', 0, 30), Object.assign(marker('enemy', 0, 0), { enemy: 'suneater' }));
+  assert.equal(trial(decode(doc), survey(doc)).foes[0].stats.name, 'Sun Eater');
+});
+
+test('reserved areas have a kind and a shape, and older plans get theirs from whether they block the way', () => {
+  const old = solid => { const { kind, shape, ...p } = box('zone', 0, 0, 6, 6); return { ...p, solid }; };
+  const kinds = decode(plan(old(true), old(false))).items.map(p => [p.kind, p.shape]);
+  assert.deepEqual(kinds, [['architecture', 'rect'], ['guide', 'rect']]);
+  const area = box('zone', 0, 0, 6, 6);
+  area.height = 9;
+  assert.deepEqual([setKind(area, 'objective').solid, area.height, area.name], [true, 9, 'Objective']);
+  assert.deepEqual([setKind(area, 'hazard').solid, area.height, area.name], [false, 0.1, 'Hazard floor']);
+  area.name = 'Hot wax';
+  assert.equal(setKind(area, 'guide').name, 'Hot wax');
+  assert.throws(() => decode(plan({ ...area, kind: 'lava' })));
+  // The corner of a round area is open floor
+  const drum = Object.assign(box('zone', 0, 0, 10, 10), { shape: 'round' });
+  const { floor } = survey(plan(room(0, 0, 40, 40), drum));
+  assert.deepEqual([walkable(floor, point(4.6, 4.6)), walkable(floor, point(4.6, 0))], [true, false]);
+});
+
+test('the checks reject enemies from later realms while allowing local, shared and earlier-realm foes', () => {
+  const withFoe = (enemy, site = 'lamps.west') => {
+    const pack = Object.assign(marker('enemy', 0, 0), { id: 'pack', enemy });
+    const doc = { ...plan(room(0, 0, 40, 40), marker('start', 0, 12), marker('exit', 0, -12), pack), ...(site ? { site } : {}) };
+    return survey(doc).issues.filter(i => i.id === 'pack').map(i => i.message);
+  };
+  assert.deepEqual(withFoe('waxknight'), []);
+  assert.deepEqual(withFoe('usher'), []);
+  assert.deepEqual(withFoe('votary'), []);
+  assert.deepEqual(withFoe('hound'), []);
+  assert.deepEqual(withFoe('prefect', null), []);
+  assert.match(withFoe('prefect')[0] ?? '', /Choir Prefect.*Choir Stair.*after.*Thousand Lamps/);
+  assert.match(withFoe('keelcrab', 'shelf.arrival')[0] ?? '', /Keel Crab.*Silent Sea.*after.*Halcyon Shelf/);
 });
