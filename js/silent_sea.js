@@ -1,7 +1,8 @@
 // The Silent Sea. A low, walkable salt bed with timbers across the cuts.
 // Everything too large to step over sits by the shore or out in the water.
 import { T, TAU, cyl, box, cone, tor, ico, sph, rng, lerp } from './gfx.js';
-import { Kit, lathe, place } from './props.js';
+import { Kit, lathe, place, seeThrough, thin } from './props.js';
+import { hallOf } from './plan_stages.js';
 import { landmark } from './landmarks.js';
 import { clearOfExits, floorAt, onCrossing } from './footprint.js';
 import { outline, crossing, put, pivot, medallion, paving, release } from './terrace_parts.js';
@@ -140,6 +141,7 @@ function beacon(w, x, z, scale = 1) {
 
 export function build(w, image) {
   const { P, court } = w.lay, R = w.R, water = ocean(w);
+  if (w.lay.planned) return hallOf(w.lay).setting(w, water, seeThrough, thin);
   const mat = image ? paving(image, 0xcdc7b7, .47) : salt(), dial = compass(court);
   const light = lantern(), ironPost = bollard(), hook = anchor(), cask = barrel();
   const occupied = [], models = new Map();

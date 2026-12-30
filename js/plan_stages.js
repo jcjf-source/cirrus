@@ -2,6 +2,7 @@
 // is what they walk on. Each stage has a file in js/halls that dresses it, and models of its own in js/mesh/halls.
 import { decode } from './editor/storage.js';
 import { levelFrom } from './plan_level.js';
+import { ports } from './halls/sea/stages.js';
 
 const cathedral = (name, folder = 'the-' + name) => ({
   plan: 'plans/03-thousand-lamps/' + folder + '/' + folder + '.cirrus.json',
@@ -51,6 +52,9 @@ const stages = {
     pal: 'hall', props: 'tithe-door', hall: () => import('./halls/last-wick.js'),
   },
 };
+for (const { slug, plan } of ports) {
+  stages['sea/' + slug] = { plan, pal: 'salt', grey: true, hall: () => import('./halls/sea.js') };
+}
 const key = (realm, slug) => realm + '/' + slug, loaded = new Map();
 // Grey levels are for whoever makes the game. On the public site a visitor finds the realm's usual scenery there instead.
 const published = () => /(^|\.)github\.io$/.test(globalThis.location?.hostname ?? '');

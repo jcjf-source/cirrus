@@ -2,6 +2,9 @@ export const $=id=>document.getElementById(id);
 export const two=n=>String(n).padStart(2,'0');
 export const height=y=>(y>0?'+':'')+Number(y.toFixed(1))+' m';
 const icons={
+  ship:'M2 15l3 4h14l3-5-8 1V3l-9 9h7M2 21q3-2 5 0t5 0q2-2 5 0t5 0M17 6v6h4z',
+  water:'M2 7q2.5 2.8 5 0t5 0 5 0 5 0M2 12q2.5 2.8 5 0t5 0 5 0 5 0M2 17q2.5 2.8 5 0t5 0 5 0 5 0',
+  open:'M6 9l6 6 6-6',
   help:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 2.83q-1 .4-1 1.67v.5m0 3v.4',
   full:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',
   close:'M5 5l14 14M5 19L19 5',

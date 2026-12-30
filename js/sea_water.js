@@ -105,7 +105,8 @@ export function ocean(w) {
   };
   const chart = new T.CanvasTexture(c);
   chart.flipY = false;
-  const sweep = new T.Vector4();
+  // Planned visits have no beacon to aim the default sweep along the Z axis.
+  const sweep = new T.Vector4(0, 0, 0, w.lay.planned ? 0 : 1);
   let lens;
   const material = new T.ShaderMaterial({
     uniforms: {
@@ -170,9 +171,9 @@ export function ocean(w) {
   return {
     level: sea.position.y,
     beacon(x, y, z, scale) { lens = beaconLight(w, x, y, z, scale, sweep); },
-    pool(x, z, rx, rz, a) {
+    pool(x, z, rx, rz, a, y = .018) {
       const m = new T.Mesh(new T.PlaneGeometry(rx * 2, rz * 2), shallow);
-      m.position.set(x, .018, z);
+      m.position.set(x, y, z);
       m.rotation.order = 'YXZ';
       m.rotation.set(-Math.PI / 2, a, 0);
       w.g.add(m);

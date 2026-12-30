@@ -171,11 +171,18 @@ textarea{width:100%;resize:vertical;font:inherit;color:var(--paper);background:#
   #modes button,#levels button{height:32px}
   #pad{bottom:108px;left:20px;width:84px;height:84px}
   #bubble{top:73px}
-  footer{display:flex;flex-direction:row;justify-content:space-between;align-items:end}
-  #place{text-align:left}
   h1{font-size:23px}
   #dims{font-size:13px}
+}
+@media(max-height:620px) and (min-width:540px){
+  footer{display:flex;flex-direction:row;justify-content:space-between;align-items:end}
+  #place{text-align:left}
   .room-nav{justify-content:start}
+}
+@media(max-height:620px) and (max-width:539px){
+  footer{gap:5px}
+  #pad{bottom:145px}
+  #tools{top:46%}
 }
 @media(max-height:520px) and (max-width:799px){
   .identity{display:none}
@@ -193,4 +200,59 @@ textarea{width:100%;resize:vertical;font:inherit;color:var(--paper);background:#
   #tools button>svg{height:16px}
   .room-nav{margin-bottom:0}
   #dims{display:none}
+}
+
+/* Fleet chart */
+body[data-review=sea]{--ink:#101e24;--panel:#11232aeb;--gold:#e7c794;--rule:#bad5d83b;--soft:#e0ebed}
+body[data-review=sea] #hud{background:linear-gradient(180deg,#0b1b23de,transparent 21%,transparent 70%,#0d1c23e8)}
+body[data-review=sea] #back[aria-pressed=true],body[data-review=sea] #water[aria-pressed=true]{background:#8cd2c421;color:#a7e4d8}
+body[data-review=sea] #levels button:not(#catalog){padding:0;width:37px}
+body[data-review=sea] #levels #catalog{padding:0 13px;gap:14px;min-width:237px;justify-content:space-between;background:var(--gold);color:var(--ink)}
+body[data-review=sea] #levels #catalog:hover{background:#f5d9a8}
+#catalog>strong{font-weight:600}
+#atlas{background:#102127;width:min(1010px,94vw);border-radius:13px}
+#atlas[open]{display:flex;flex-direction:column;overflow:hidden}
+#atlas .dialog-top{flex-shrink:0}
+#harbours{min-height:0;grid-auto-rows:max-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;scroll-padding:6px;margin:-5px;padding:5px}
+.still-label{font-size:15px;padding:6px 12px;color:var(--gold);white-space:nowrap;border-right:1px solid var(--rule)}
+#modes .still-gallery{margin:0 9px;white-space:nowrap;font-size:15px}
+.still-gallery{margin-left:auto;margin-right:10px;color:#a7e4d8;text-underline-offset:.21em;font-size:16px}
+#harbours{display:grid;gap:13px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#harbours button{position:relative;background:#172f36;border:1px solid var(--rule);border-radius:7px;flex-direction:column;align-items:stretch;overflow:hidden;text-align:left}
+#harbours button:hover{background:#26454a;border-color:#a7e4d8}
+#harbours [aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#harbours img{flex-shrink:0;width:100%;height:clamp(72px,30dvh - 120px,132px);object-fit:cover}
+#harbours button div{flex-shrink:0;display:grid;grid-template-columns:auto 1fr;align-items:baseline;padding:10px 11px 12px;column-gap:9px;row-gap:4px}
+#harbours span{color:var(--gold);font:600 12px system-ui}
+#harbours strong{font:700 18px/1.25 Batang,Georgia,serif}
+#harbours small{grid-column:1/-1;color:#b4cacc;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:925px){
+  #harbours{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  #atlas .dialog-top{flex-wrap:wrap}
+  .still-gallery{order:3;flex-basis:100%;font-size:15px}
+  #harbours{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #harbours strong{font-size:16px;white-space:normal}
+  #harbours button div{padding:8px;gap:4px}
+  #harbours small{font-size:12px}
+  #harbours img{height:auto;aspect-ratio:1.7}
+  body[data-review=sea] #levels #catalog{min-width:0;flex:1;gap:6px;padding-inline:8px}
+  body[data-review=sea] #levels{width:min(100%,350px)}
+  body[data-review=sea] #hud{background:linear-gradient(180deg,#0b1b23e0,transparent 28%,transparent 62%,#081d25ec)}
+}
+@media(max-width:355px){body[data-review=sea] #levelNumber{display:none}}
+@media(max-height:620px){
+  body[data-review=sea] #tools{right:9px;top:48%}
+  body[data-review=sea] #tools button{width:29px;height:clamp(23px,6.8vh,30px)}
+}
+@media(max-height:520px){
+  #atlas{padding:14px 18px}
+  #atlas .dialog-top{margin-bottom:11px}
+  #harbours img{height:clamp(48px,19dvh,85px)}
+  #harbours button div{padding:7px 9px}
+}
+@media(max-height:520px) and (min-width:480px){
+  #atlas .still-gallery{order:0;flex-basis:auto}
+  #atlas .dialog-top{flex-wrap:nowrap}
 }
