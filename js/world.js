@@ -176,7 +176,7 @@ class Ground {
   }
   dockShip() {
     const p = this.lay.P[0];
-    this.shipAt = [p.x + p.r + 5.2, 1.2, p.z + 1.5, 0];
+    this.shipAt = this.lay.view?.berth ?? [p.x + p.r + 5.2, 1.2, p.z + 1.5, 0];
     this.ship.position.set(...this.shipAt);
   }
   callShip() {

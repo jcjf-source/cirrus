@@ -16,24 +16,75 @@ const { T } = await import('../js/gfx.js');
 const { default: lamps } = await import('../js/mesh/sockets_lamps.js'); // a hall may borrow the models of its realm
 
 export async function build(realm, slug, seed=1321) {
-  const stage = plannedStage(realm, slug), [hall] = await Promise.all([stage.hall(), fetchHalls(stage.props)]);
+  const stage = plannedStage(realm, slug), [hall] = await Promise.all([stage.hall(), stage.props && fetchHalls(stage.props)]);
   const doc = decode(JSON.parse(readFileSync(new URL('../' + stage.plan, import.meta.url), 'utf8')));
   const lay = buildPlanned(doc, hall, { seed, realm, stage: slug });
   const w = { lay, fit: record(), g: new T.Group(), lamps: [], glints: [], halos: [], smokes: [], wicks: [], flames: [], night: { records: { ...lamps, ...NIGHT_RECORDS.halls }, place() {} } };
-  const c = mason(w); c.watching = []; Object.assign(c.look, hall.look); c.ground();
+  const c = hall.workshop?.(w) ?? mason(w); c.watching = []; Object.assign(c.look, hall.look); c.ground();
   for (const p of lay.P) hall.room(c, p);
   for (const b of lay.B) hall.road(c, b);
   hall.beyond?.(c);
-  return { w, lay };
+  return { w, lay, workshop:c };
 }
 
-for (const [realm, slug] of [['lamps', 'tithe-door'], ['lamps', 'last-taper'], ['lamps', 'waxworks'], ['lamps', 'last-wick']]) test(`${realm}/${slug} fits together`, async () => {
-  const { w, lay } = await build(realm, slug), bad = faults(w.fit, lay), count = {};
+for (const [realm, slug] of [['lamps', 'tithe-door'], ['lamps', 'last-taper'], ['lamps', 'waxworks'], ['lamps', 'last-wick'], ['lamps', 'unlit-nave'], ['lamps', 'citadel']]) test(`${realm}/${slug} fits together`, async () => {
+  const { w, lay, workshop } = await build(realm, slug), bad = faults(w.fit, lay), count = {};
   for (const f of bad) count[f.rule] = (count[f.rule] ?? 0) + 1;
   assert.ok(w.fit.stones.length > 1000, 'nothing was written down');
   assert.equal(bad.length, 0, `${JSON.stringify(count)}\n` + bad.slice(0, 40).map((f) => `${f.rule}: ${f.what} at ${f.at.join(', ')} ${f.more}`).join('\n'));
   if (slug==='waxworks' || slug==='last-wick') workshopWalk(lay, w.fit, slug);
+  if (slug==='unlit-nave' || slug==='citadel') cathedralWalk(lay, w, workshop);
 });
+
+// Exercise the opening as well as the saved route. The blocked and
+// unblocked states must agree in the rendered scene and in collision.
+function cathedralWalk(lay,w,workshop) {
+  const nave=lay.planned==='unlit-nave';
+  const clear=(id,x,z,pad)=>{
+    const v=lay.keep({x,z},pad);
+    assert.ok(lay.shapeOf(x,z) && Math.hypot(v.x-x,v.z-z)<.008,id+' is blocked at '+[x,z].join(', '));
+  };
+  assert.equal(lay.P.length,8);
+  assert.equal(lay.B.length,nave?9:8);
+  assert.equal(lay.foes.length,nave?9:7);
+  assert.equal(lay.chests.length,3);
+  assert.deepEqual(w.fit.circles.map(q=>2*q.radius),nave?[38,40,36]:[38,28,38]);
+  assert.equal(lay.P.find(p=>p.boss)?.id,nave?undefined:'ignace-drum');
+  assert.ok(w.g.children.some(m=>m.userData.layer==='surrounds'));
+  for(const p of lay.P) clear(p.id,p.x+p.enter[0],p.z+p.enter[1],1.2);
+  for(const q of [...lay.foes,lay.items.get('exit')]) clear(q.id,q.x,q.y,1.2);
+  if(nave) {
+    assert.deepEqual(lay.foes.filter(q=>q.id.startsWith('champion')).map(q=>[q.x,q.y]),[[44,-106],[52,-106]]);
+  } else {
+    const q=lay.items.get('boss-ignace');
+    clear(q.id,q.x,q.y,1.5);
+  }
+
+  const door=lay.items.get(nave?'kept-secret-door':'furnace-secret-door');
+  const {x,y:z}=door, panel=workshop.panel, b=lay.B.find(b=>b.way==='secret');
+  const step=(distance,act)=>{
+    const p={x:x-distance*b.d[0],z:z-distance*b.d[1],act};
+    for(const f of workshop.watching) f({p});
+  };
+  const before=lay.keep({x,z});
+  assert.ok(Math.hypot(before.x-x,before.z-z)>.42);
+  step(7,{id:'attack',t:.2});
+  step(2.3,null);
+  assert.equal(lay.doors().length,1);
+  assert.equal(panel.visible,true);
+  step(2.3,{id:nave?'attack':'dodge',t:.2});
+  assert.equal(lay.doors().length,0);
+  assert.equal(panel.visible,false);
+  clear(door.id,x,z,1.5);
+
+  for(const link of lay.B) {
+    const count=Math.ceil(link.L/.1);
+    for(let k=0;k<=count;k++) {
+      const d=link.L*k/count;
+      clear(link.id,link.A[0]+d*link.d[0],link.A[1]+d*link.d[1],1.5);
+    }
+  }
+}
 
 // The flood fill catches a completely blocked room. Also test the actual
 // route through each junction, including the bend around the dipping rack.

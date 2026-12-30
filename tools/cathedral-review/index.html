@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#141b23">
+  <title>Cirrus · The Thousand Lamps · Geometry review</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main aria-label="The Thousand Lamps geometry review">
+    <canvas id="model" tabindex="0" aria-label="3D cathedral model. Drag to orbit and scroll to zoom. Press M for the floor plan."></canvas>
+    <img id="still" alt="Room preview" hidden>
+    <div id="status" role="status">Building the cathedral…</div>
+    <div id="overlay" aria-hidden="true">
+      <svg id="measureLine"><line/><circle r="5"/><circle r="5"/></svg>
+      <span id="reading"></span>
+    </div>
+    <div id="pins"></div>
+    <div id="hud">
+      <header>
+        <div class="identity">
+          <svg viewBox="0 0 40 51" width="38" height="48" fill="none" aria-hidden="true">
+            <path d="M3 46V24Q3 11 20 2q17 9 17 22v22M8 46V25Q8 14 20 8q12 6 12 17v21M1 46h38M7 50h26M20 2v6M3 27h5m24 0h5M11 38h18l-5 4h-8z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M16.5 34V24h7v10ZM20 22c-5-2-1-5 1-9-1 4 5 6-1 9" fill="currentColor"/>
+          </svg>
+          <div><span class="eyebrow">Cirrus · Geometry review</span><strong>The Thousand Lamps</strong></div>
+        </div>
+        <nav id="levels" aria-label="Select a level" class="seg">
+          <button aria-pressed="true" data-level="0"><span>08</span> The Unlit Nave</button>
+          <button aria-pressed="false" data-level="1"><span>09</span> The Citadel</button>
+        </nav>
+        <div id="utilities">
+          <button class="icon" id="help" data-icon="help" aria-label="Controls and review guide" title="Controls (?)"></button>
+          <button class="icon" id="full" data-icon="full" aria-label="Full screen" title="Full screen (F)"></button>
+        </div>
+      </header>
+      <aside id="tools" aria-label="Inspection tools">
+        <button id="whole" data-icon="whole" aria-label="Whole level" aria-pressed="false" data-tip="Whole level · V"></button>
+        <button id="grid" data-icon="grid" aria-label="One metre grid" aria-pressed="false" data-tip="1 m grid · G"></button>
+        <button id="cut" data-icon="cut" aria-label="Cut at 3.8 metres above this floor" aria-pressed="false" data-tip="Cutaway · C"></button>
+        <button id="back" data-icon="back" aria-label="Background architecture" aria-pressed="true" data-tip="Background · B"></button>
+        <hr>
+        <button id="ruler" data-icon="ruler" aria-label="Measure distance" aria-pressed="false" data-tip="Measure · R"></button>
+        <button id="pin" data-icon="pin" aria-label="Review notes" aria-pressed="false" data-tip="Review notes · N"><b id="num" hidden></b></button>
+        <hr>
+        <button id="reset" data-icon="reset" aria-label="Reset room view" data-tip="Reset view · 0"></button>
+      </aside>
+      <div id="bubble" role="status" hidden></div>
+      <div id="action"><button id="unseal" hidden></button></div>
+      <div id="pad"><span></span></div>
+      <footer>
+        <div id="place">
+          <div class="room-nav">
+            <button id="prev" data-icon="prev" aria-label="Previous room" title="Previous room ([)"></button>
+            <span class="eyebrow" id="index"></span>
+            <button id="next" data-icon="next" aria-label="Next room" title="Next room (])"></button>
+          </div>
+          <h1 id="roomName"></h1>
+          <div id="dims"></div>
+        </div>
+        <div id="navigation">
+          <nav id="modes" class="seg" aria-label="Navigation">
+            <button id="map" data-icon="map">Plan</button>
+            <button id="orbit" aria-pressed="true" data-icon="orbit">Orbit</button>
+            <button id="walk" aria-pressed="false" data-icon="walk">Walk</button>
+          </nav>
+          <div id="hint"></div>
+        </div>
+        <div id="scale">
+          <span class="eyebrow" id="scaleText">1.8 m figure</span>
+          <span id="indicators">Room scale in metres</span>
+        </div>
+      </footer>
+    </div>
+    <button class="icon" id="show" data-icon="show" title="Show controls (H)" aria-label="Show controls" hidden></button>
+
+    <dialog id="plan" aria-labelledby="planTitle">
+      <div class="dialog-top"><div><div class="eyebrow">Floor plan · Select a room</div><h2 id="planTitle"></h2></div>
+        <button class="icon" data-close data-icon="close" aria-label="Close plan"></button></div>
+      <div class="map-layout">
+        <div class="drawing">
+          <svg id="diagram" aria-label="Top-down plan with room numbers"></svg>
+          <div class="key"><span>Main route</span><span>Shortcut</span><span>Secret</span></div>
+        </div>
+        <div id="stops"></div>
+      </div>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="dialog-top"><h2 id="guideTitle">Review controls</h2>
+        <button class="icon" data-close data-icon="close" aria-label="Close controls"></button></div>
+      <p>Both levels open in their main room. Choose room 01 on the plan to start from the entrance.</p>
+      <dl>
+        <dt>Orbit</dt><dd>Drag to turn. Scroll or pinch to zoom. Right-drag or Shift-drag to pan. Double-click to centre on a surface.</dd>
+        <dt>Walk</dt><dd>Use WASD or the touch pad to move. Drag to look around. Hold Shift to move faster. Press E or tap the prompt at a secret panel.</dd>
+        <dt>Inspect</dt><dd>V shows the whole level. G shows the 1 m grid. C cuts the roof away at 3.8 m above the selected floor. B hides the background architecture.</dd>
+        <dt>Measure</dt><dd>Press R and select two surfaces. The reading is the straight-line distance in metres. Select a third point to start over.</dd>
+        <dt>Feedback</dt><dd>Press N to pin a note to a surface or revisit a note. Export a text file to share your feedback.</dd>
+        <dt>Navigate</dt><dd>M opens the plan. Keys 1–8 jump to rooms. Use [ and ] to step through them. Press 0 to restore the room view.</dd>
+        <dt>Display</dt><dd>H hides the controls. F toggles full screen. Escape closes a tool or leaves Walk mode.</dd>
+      </dl>
+      <p class="fine">Floor rings mark planned positions and clear fighting areas. The dark figure is 1.8 m tall. This build has no combat or campaign progress.</p>
+    </dialog>
+    <dialog id="notes" aria-labelledby="noteTitle">
+      <div class="dialog-top"><h2 id="noteTitle">Review notes</h2>
+        <button class="icon" data-close data-icon="close" aria-label="Close notes"></button></div>
+      <div id="noteList"></div>
+      <div class="row"><button id="add" class="primary">Place a pin</button><button id="export">Export notes</button></div>
+      <p class="fine" id="storage">Notes stay in this browser. Export a copy before closing the file.</p>
+    </dialog>
+    <dialog id="editor" aria-labelledby="editorTitle">
+      <form id="entry">
+        <div class="dialog-top"><h2 id="editorTitle">Pin a note</h2><button type="button" class="icon" data-close data-icon="close" aria-label="Cancel" ></button></div>
+        <div id="location"></div>
+        <textarea id="comment" aria-label="Geometry feedback" placeholder="What would you change here?" maxlength="1500" rows="4" required></textarea>
+        <div class="row"><button type="submit" class="primary">Save note</button><button type="button" id="delete">Remove pin</button></div>
+      </form>
+    </dialog>
+  </main>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>
