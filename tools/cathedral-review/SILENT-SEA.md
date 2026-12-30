@@ -50,6 +50,14 @@ The viewer keeps notes in the local browser when storage is available. The file 
 - The review shows the surface and its reflections. The game uses its own water, spray and lighting. The GLBs include a separate flat Water mesh at −0.34 m. Each model has Rooms, Connections and Distant fleet groups with local origins in metres. The meshes use vertex colours.
 - This is a geometry pass. Named Explore visits use these layouts. The campaign generator, encounters, abilities and progression are unchanged.
 
+## Boss placement studies
+
+Open [the Undertow](./bosses/index.html#undertow) or [Admiral Vesper](./bosses/index.html#vesper). Compare the empty room with the proposed placement, orbit the model, or select Melee to check the active target against the 1.8 m figure. Follow the attack to see the four steps and compare the warning lanes with the reserved fighting circle.
+
+The Warrant uses a lowered breathing vent under the wreck. In The Citadel the heart extends from beneath the existing helm. The poses and timings are design proposals. The studies stay separate from campaign combat and the named Explore visits.
+
+Run `node tools/cathedral-review/bosses/models.mjs` to export the rooms, bosses and scale figures in metres. The study viewer also works from the project’s local HTTP server without the exports.
+
 ## Build and verify
 
 Open `/?explore=sea&stage=salt-harbour` for the real game camera. For another visit, substitute the slug from a review link. For example, `/?explore=sea&stage=citadel&at=7&look` opens the quarterdeck.

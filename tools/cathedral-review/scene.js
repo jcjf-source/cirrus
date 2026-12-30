@@ -66,7 +66,7 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-export function studio(canvas) {
+export function studio(canvas, figureColour) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:false,preserveDrawingBuffer:true});
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -90,7 +90,7 @@ export function studio(canvas) {
   world.fog=new T.FogExp2(0x8799b1,.0048);
   const rulers={value:0}, ceiling={value:9999};
   let current,span=-1;
-  const man=scaleFigure();
+  const man=scaleFigure(figureColour);
   world.add(man);
   const change=model=>{
     if(current) world.remove(current.g);
@@ -186,8 +186,8 @@ export function studio(canvas) {
 }
 
 // A neutral 1.8 m mannequin, always resting on the plan surface.
-function scaleFigure(){
-  const g=new T.Group(), m=new T.MeshStandardMaterial({color:0x384552,roughness:.96});
+export function scaleFigure(color=0x384552){
+  const g=new T.Group(), m=new T.MeshStandardMaterial({color,roughness:.96});
   function part(a,b,r0,r1) {
     const v=new V(...b).sub(new V(...a));
     const obj=new T.Mesh(new T.CylinderGeometry(r1,r0,v.length(),8),m);
