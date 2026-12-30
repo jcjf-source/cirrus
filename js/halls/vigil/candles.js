@@ -47,14 +47,29 @@ export function cluster(q, x, y, z, { r = 0.55, n = 7, k = 1, lit = 0.84, light 
     taper(q, px, y + heap * k * 0.45, pz, w, tall + heap * k * 0.4, { lit: R() < lit, halo: i === 0 && lit > 0.3 && !light, floor: y }); i++;
   }
   if (light && lit > 0.3) glow(q, x, y + 0.75 * k, z, light * (0.55 + 0.06 * n), 3.4 + 0.2 * n, 1.5 + r);
-  if (spill) c.spill(x, z, spill, y - c.base);
+  if (spill) puddle(q, x, y, z, spill * 1.25, yaw);
 }
 
 // Wax over an edge: a skin on top, a ragged curtain, long drips. (x, z) lies on the edge and n points outwards. drop: how far the longest hang
 export function drip(q, x, y, z, n, w, { drop = 1.2, warm = 0.14, near = false, out = 0.09, deep = 0.32, each = 0.26 } = {}) {
-  const { X } = q, R = X.R, m = max(3, round(w / each)), main = R(-0.3, 0.3) * w;
-  const spikes = Array.from({ length: m }, (_, i) => { const u = ((i + R(0.2, 0.8)) / m - 0.5) * w * 0.92, f = 1 - 0.62 * min(1, Math.abs(u - main) / (w * 0.6)); return [u, drop * f * R(0.35, 1), R(0.035, 0.085)]; });
-  X.run(x, y, z, n, w, spikes, { out, deep, h: warm, skin: 0.05, wide: 0.13, join: near ? 0.62 : 0.5, cap: drop * 0.62 });
+  const { X } = q, R = X.R, t = [n[1], -n[0]], m = max(3, round(w / each)), main = R(-0.3, 0.3) * w, seed = R(TAU);
+  // where it ran most it hangs lowest, and all of it has grown together at the root
+  const runs = Array.from({ length: m }, (_, i) => { const u = ((i + R(0.15, 0.85)) / m - 0.5) * w * 0.9, f = 1 - 0.6 * min(1, Math.abs(u - main) / (w * 0.6)); return [u, drop * f * R(0.25, 1) * (R() < 0.3 ? 0.4 : 1), R(0.07, 0.15)]; });
+  const side = (u) => sqrt(max(0, 1 - ((2 * u) / w) ** 4)), long = (u) => { let l = 0.06 + 0.025 * sin(u * 11 + seed); for (const [a, h, b] of runs) l += min(h * 0.62, 0.8) * Math.exp(-(((u - a) / b) ** 2)); return min(l, drop * 0.8 + 0.06) * side(u); };
+  X.grid(7, max(8, round(w / (near ? 0.055 : 0.085))), (_, s, i) => {
+    const u = (s - 0.5) * w, l = long(u), b = 0.03 * sin(u * 13 + seed) + 0.018 * sin(u * 31 + seed * 2), [v, h] = [[-deep * side(u) * (0.8 + b * 4), 0], [-deep * 0.5, 0.035], [out * 0.35, 0.05], [out * 0.95 + b * 0.4, -0.01], [out * 1.05 + b, -l * 0.35], [out * 0.9 + b, -l * 0.75], [out * 0.62 + b * 0.5, -l], [out * 0.2, -l * 0.9]][i];
+    return [x + t[0] * u + n[0] * v, y + h + (i && i < 4 ? b * 0.7 : 0), z + t[1] * u + n[1] * v, warm * (i < 4 ? 1.5 : 1.15 - 0.05 * i)];
+  });
+  for (const [u, h, b] of runs) { if (h < 0.24) continue; const from = long(u) * 0.55, r = b * 0.42, d = out * 0.72; X.strand([0, 0.3, 0.6, 0.8, 0.91, 0.97, 1].map((k) => [x + t[0] * (u + 0.03 * sin(k * 4 + u * 9)) + n[0] * d, y - from - (h - from * 0.5) * k, z + t[1] * (u + 0.03 * sin(k * 4 + u * 9)) + n[1] * d]), (k) => r * (1.25 * (1 - k) ** 0.8 + 0.34 + (k > 0.85 && k < 0.99 ? 0.22 : 0)) * (k > 0.99 ? 0.15 : 1), warm, 6); }
+}
+
+// Wax that ran out over the flags and set there: low, dull and thick at its rim, one flow over another
+export function puddle(q, x, y, z, r, yaw = 0) {
+  const { X, c } = q, R = X.R; if (c.lay.shapeOf(x, z)) while (r > 0.3 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => !c.lay.shapeOf(x + cos((i / 8) * TAU) * r, z + sin((i / 8) * TAU) * r))) r *= 0.8;
+  for (let k = 0; k < 2; k++) {
+    const s = R(TAU), f = r * (k ? 0.6 : 1), dx = k * R(-0.2, 0.2) * r, dz = k * R(-0.2, 0.2) * r, edge = (a) => f * (0.6 + 0.16 * sin(a * 2 + s) + 0.13 * sin(a * 3 + s * 2) + 0.24 * max(0, sin(a * 5 + s * 3)) ** 3 + 0.05 * sin(a * 9 + s));
+    X.grid(4, 40, (_, u, i) => { const a = u * TAU, [t, h] = [[0, 0.012], [0.6, 0.012], [0.88, 0.022], [0.97, 0.017], [1, -0.01]][i], e = edge(a) * t, A = cos(a) * e + dx, B = sin(a) * e * 0.8 + dz; return [x + cos(yaw) * A + sin(yaw) * B, y + 0.012 + h * (1 + k * 0.8), z - sin(yaw) * A + cos(yaw) * B, 0.12 + 0.03 * k - (i > 2 ? 0.03 : 0)]; });
+  }
 }
 
 // A row of candles along a ledge with the wax they have let down over its front. at(u, v): u along it, v outwards

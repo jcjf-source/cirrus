@@ -2,17 +2,16 @@
 // bench stands comes from there. This file runs the same plan, but has each thing built in stone, bronze, oak and wax instead of grey boxes.
 import * as T from '../../three.js';
 import { C, stage } from '../../../greybox/kit.js';
-import { polygon } from '../../../js/editor/geometry.js';
 import { forge } from '../waxworks/forge.js';
 import { boulder } from '../stone.js';
 import { blaze } from '../waxworks/molten.js';
 import { cluster, drip, shelfOf, taper } from './candles.js';
-import { SIDES, backing, bays, between, column, farNave, farTower, gateway, line, masonry, post, ribbed, ruinFront, steep, tabernacle, turn, viaduct } from './masonry.js';
+import { SIDES, bays, between, column, farNave, farTower, gateway, masonry, post, ribbed, ruinFront, steep, turn, viaduct } from './masonry.js';
 import { SETS, bronze, cask, chandelier, crate, dish, iron, lantern, linen, oak, pine, red, rubbed, saintIn, spool, standard, sun, tar, tomb } from './props.js';
-import { arch, bars, jambs, pier, rise, tracery, wall, within } from '../gothic.js';
+import { arch, bars, jambs, pier, rise, wall, within } from '../gothic.js';
 import { spire } from '../choir-kit.js';
 
-const { sin, cos, PI, abs, max, min, hypot, atan2, round } = Math;
+const { sin, cos, PI, abs, max, min, hypot, atan2, round, sqrt: sqrt_ } = Math;
 const near = (a, b, c) => { const d = [c[0] - b[0], c[1] - b[1]], l = d[0] ** 2 + d[1] ** 2 || 1, t = max(0, min(1, ((a[0] - b[0]) * d[0] + (a[1] - b[1]) * d[1]) / l)); return hypot(a[0] - b[0] - t * d[0], a[1] - b[1] - t * d[1]); };
 
 // The parts of the level, each a mesh of its own that the camera can leave out. What is asked for is kept until its room is built
@@ -43,7 +42,7 @@ export function workplan(c) {
 
 // The functions that greybox/vigil.js calls, each building the real thing
 export function kit(k, c, plan) {
-  const crowns = [], { later, edges } = plan, { chance } = k, old = { places: k.places, rim: k.rim }, V = (n) => [n.x, n.y];
+  const crowns = [], { later, edges } = plan, { chance } = k, old = { places: k.places, rim: k.rim };
   const over = {
     pier: (p, y, w, h, angle = 0) => later(p, (q) => {
       const room = c.lay.shapeOf(p.x, p.y), clear = room && c.lay.items.get(room.id)?.clear, d = room ? hypot(p.x - room.x, p.y - room.z) : 0, luck = chance(p.x, p.y, 31);
@@ -71,7 +70,7 @@ export function kit(k, c, plan) {
     chandelier: (p, y, d = 4.5, top = y + 7) => later(p, (q) => chandelier(q, p.x, p.y, y, d, crowns.find(([m]) => hypot(m.x - p.x, m.y - p.y) < 1.5)?.[1] ?? top)),
     rose: (p, r, y, { points = 12 } = {}) => later(p, (q) => sun(q, p.x, p.y, y, r, points)),
     spool: (p, y, o) => later(p, (q) => spool(q, p.x, p.y, y, o)),
-    facade: (p, w, h, y, angle = 0) => later(p, (q) => ruinFront(q, p.x, p.y, y, w, h, angle === 90 ? (p.x < c.lay.P[0].x ? PI / 2 : -PI / 2) : p.y > 30 ? PI : 0, chance(p.x, p.y) < 0.5 ? -1 : 1), `far ${round(p.x)} ${round(p.y)}`),
+    facade: (p, w, h, y, angle = 0) => later(p, (q) => { if (p.x === -95) for (const u of [-18.2, -8.3, 8.3, 18.2]) { tablets(q, (a, v) => [p.x + u + a, p.y + v], 0, 5.2, y + 0.9, 4, 1.0, { tone: 0.66 }); if (u > 10) tablets(q, (a, v) => [p.x + u + a, p.y + v], 0, 5.2, y + 7.6, 2, 1.0, { tone: 0.58 }); } ruinFront(q, p.x, p.y, y, w, h, angle === 90 ? (p.x < c.lay.P[0].x ? PI / 2 : -PI / 2) : p.y > 30 ? PI : 0, chance(p.x, p.y) < 0.5 ? -1 : 1); }, `far ${round(p.x)} ${round(p.y)}`),
     keep: (p, w, top, { angle = 0 } = {}) => later(p, (q) => farTower(q, p.x, p.y, -24, top, w, turn(angle), round(abs(p.x + p.y))), `far ${round(p.x)} ${round(p.y)}`),
     nave: (p, w, L, top, { angle = 0 } = {}) => later(p, (q) => farNave(q, p.x, p.y, -20, top, w, L, turn(angle), round(abs(p.x + p.y))), `far ${round(p.x)} ${round(p.y)}`),
     aqueduct: (a, b, top, { broken = 4 } = {}) => later(k.mix(a, b, 0.5), (q) => viaduct(q, a, b, top, -22, broken), `far ${round(a.x)} ${round(a.y)}`),
@@ -79,7 +78,7 @@ export function kit(k, c, plan) {
     ledge: (id, p, y = k.level(id)) => { const e = k.edge(id, p); if (!k.contains(k.room(id).poly, p)) later(p, (q) => bracket(q, e, p, y - 0.02, 1.5)); },
     corbel: (e, p, y, w = 1.6) => later(p, (q) => bracket(q, e, p, y, w)),
   };
-  void V; return over;
+  return over;
 }
 // a bracket in three steps, which carries on the floor under what stands outside it
 export function bracket(q, e, p, y, w = 1.6) {
@@ -93,7 +92,8 @@ const looks = (o) => { let { yaw } = o; if (cos(yaw) < -0.01) yaw += PI; return 
 const HAND = {
   tomb: (q, p) => { const o = sizeOf(p.boxes[0]), l = sizeOf(p.boxes[1]); tomb(q, o.x, o.z, o.y, o.w, o.d, o.h + l.h, looks(o)); },
   'low wall': (q, p) => { const o = sizeOf(p.boxes[0]), yaw = looks(o); masonry(q, o.x, o.y, o.z, o.w, o.h - 0.05, o.d, yaw, 0.5, { row: 0.36, long: 0.95 }); for (let i = 0, n = round(o.w / 1.5); i < n; i++) { const u = ((i + 0.5) / n - 0.5) * o.w; q.S.block(o.x + cos(yaw) * u, o.y + o.h + 0.03, o.z - sin(yaw) * u, o.w / n - 0.014, 0.16, 0.86, yaw, 0.68, { b: 0.05 }); } for (const s of SIDES) shelfOf(q, (u, v) => [o.x + cos(yaw) * u + sin(yaw) * (v + s * 0.16), o.z - sin(yaw) * u + cos(yaw) * (v + s * 0.16)], o.y + o.h + 0.11, [sin(yaw) * s, cos(yaw) * s], o.w, { v: s * 0.05, each: 1.1, drop: 0.8, light: s > 0 ? 1.1 : 0 }); },
-  'broken rib': (q, p) => { for (const b of p.boxes) beamOf(q, b, 0.56); },
+  'broken rib': (q, p) => brokenRib(q, p),
+  'Weeping memorial screen': (q, p) => memorial(q, sizeOf(p.boxes[0])),
   post: (q, p) => { const o = sizeOf(p.boxes[0]); post(q, o.x, o.z, o.y + 0.95, min(1.5, o.h - 0.95), 0.62, o.yaw, { candles: 4, k: 1.15 }); },
   'chain post': (q, p) => { const o = sizeOf(p.boxes[0]); post(q, o.x, o.z, o.y + 0.95, o.h - 0.95, 0.66, o.yaw, { candles: 3, k: 1.2 }); },
   'blind niche': () => {},
@@ -107,8 +107,26 @@ const HAND = {
 function ledgeFloor(q, b) {
   const P = b.ends[1], { S, c } = q, y = b.hi[1], quad = (s, t) => [0, 2].map((k) => (P[0][k] * (1 - s) + P[1][k] * s) * (1 - t) + (P[3][k] * (1 - s) + P[2][k] * s) * t), L = hypot(P[1][0] - P[0][0], P[1][2] - P[0][2]), D = hypot(P[3][0] - P[0][0], P[3][2] - P[0][2]), n = max(1, round(L / 1.35)), m = max(1, round(D / 1.05)), yaw = atan2(-(P[1][2] - P[0][2]), P[1][0] - P[0][0]);
   for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const last = j === m - 1; if (last && S.R() < 0.4) continue; const less = last ? S.R(-0.3, 0.25) : 0, [x, z] = quad((i + 0.5) / n, (j + 0.5) / m + less / D / 2); S.block(x, y - 0.09 + S.R(-0.015, 0.01), z, L / n - 0.02, 0.2, D / m - 0.02 + less, yaw + (last ? S.R(-0.08, 0.08) : 0), 0.5 * S.R(0.82, 1.15), { b: 0.03, roll: last ? S.R(-0.03, 0.03) : 0 }); }
-  const [x, z] = quad(0.5, 0.42), hold = quad(0.5, 0.5); S.block(x, y - 0.75, z, L + 0.04, 1.12, D * 0.82, yaw, 0.38, { b: 0.1 }); S.block(...quad(0.5, 0.3).toSpliced(1, 0, y - 1.95), L + 0.04, 1.3, D * 0.58, yaw, 0.32, { b: 0.12 }); S.block(...quad(0.5, 0.2).toSpliced(1, 0, y - 3.3), L + 0.04, 1.5, D * 0.4, yaw, 0.27, { b: 0.14 });
-  if (S.R() < 0.4) S.part('adrift', () => boulder(S, [x, y - 4.6, z], [L * 0.8, 2.6, D * 0.55], round(abs(x * 7 + z)) + 3, [0.33, 0.34, 0.38], { detail: 4 })); void hold; void c;
+  const [x, z] = quad(0.5, 0.42); S.block(x, y - 0.75, z, L + 0.04, 1.12, D * 0.82, yaw, 0.38, { b: 0.1 }); S.block(...quad(0.5, 0.3).toSpliced(1, 0, y - 1.95), L + 0.04, 1.3, D * 0.58, yaw, 0.32, { b: 0.12 }); S.block(...quad(0.5, 0.2).toSpliced(1, 0, y - 3.3), L + 0.04, 1.5, D * 0.4, yaw, 0.27, { b: 0.14 });
+  if (S.R() < 0.4) S.part('adrift', () => boulder(S, [x, y - 4.6, z], [L * 0.8, 2.6, D * 0.55], round(abs(x * 7 + z)) + 3, [0.33, 0.34, 0.38], { detail: 4 }));
+}
+// What is left of a rib over the causeway: two mouldings of wedge stones, and the last of them has slipped
+function brokenRib(q, p) {
+  const { S } = q, mid = (P) => [0, 1, 2].map((k) => P.reduce((t, v) => t + v[k], 0) / P.length), L = [mid(p.boxes[0].ends[0]), ...p.boxes.map((b) => mid(b.ends[1]))], m = L.length - 1, at = (t) => { const i = min(m - 1, Math.floor(t * m)), f = t * m - i, P = [L[max(0, i - 1)], L[i], L[i + 1], L[min(m, i + 2)]]; return [0, 1, 2].map((k) => 0.5 * (2 * P[1][k] + (P[2][k] - P[0][k]) * f + (2 * P[0][k] - 5 * P[1][k] + 4 * P[2][k] - P[3][k]) * f * f + (3 * P[1][k] - P[0][k] - 3 * P[2][k] + P[3][k]) * f ** 3)); }, stop = 0.8 + S.R(0.2);
+  S.part('rib', () => { for (const [o, w, d, n, cut] of [[0.22, 1.25, 0.5, 11, 0], [-0.2, 0.82, 0.5, 13, 0.07], [-0.52, 0.42, 0.34, 15, 0.13]]) for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n; if (t1 > stop - cut) break; const a = at(t0), b = at(t1), dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = hypot(dx, dy, dz), flat = hypot(dx, dz) || 1, last = t1 + 1 / n > stop - cut, k = last ? S.R(0.6, 0.95) : 1, out = [(-dx / flat) * (dy / l), flat / l, (-dz / flat) * (dy / l)], g = last && !cut ? -0.09 : 0;
+    S.block((a[0] + b[0]) / 2 + out[0] * o, (a[1] + b[1]) / 2 + out[1] * o + g, (a[2] + b[2]) / 2 + out[2] * o, w * (last ? 0.85 : 1), d, l * k + 0.02 - 0.015, atan2(dx, dz) + (last ? 0.05 : 0), 0.56 * (o < 0 ? 1.1 : 0.94) * S.R(0.88, 1.1), { pitch: -atan2(dy, flat), b: 0.045, jit: 0.13 });
+  } });
+}
+// The screen of the chapel: panels with names that were cut and then cut away, a ledge of candles, and wax down the whole of it
+function memorial(q, o) {
+  const { S } = q, long = max(o.w, o.d), yaw = o.w > o.d ? o.yaw : o.yaw + PI / 2, face = -sin(yaw) < 0 ? 1 : 1, t = [cos(yaw), -sin(yaw)], n = [sin(yaw) * face, cos(yaw) * face], at = (u, v) => [o.x + t[0] * u + n[0] * v, o.z + t[1] * u + n[1] * v];
+  masonry(q, o.x, o.y, o.z, long, o.h - 0.3, 0.66, yaw, 0.44, { row: 0.55, long: 1.1 }); S.block(o.x, o.y + o.h - 0.15, o.z, long + 0.16, 0.3, 1.05, yaw, 0.66, { b: 0.07 }); for (const s of SIDES) S.block(o.x + n[0] * s * 0.36, o.y + 0.3, o.z + n[1] * s * 0.36, long, 0.6, 0.3, yaw, 0.5, { b: 0.05 });
+  for (const s of SIDES) { tablets(q, (u, v) => at(u, v * s), yaw, long - 0.8, o.y + 1.75, 3, 0.36); const e = (u, v) => at(u, s * (0.5 + v)); S.block(...[e(0, 0)].flatMap((p) => [p[0], o.y + 1.42, p[1]]), long, 0.16, 0.5, yaw, 0.68, { b: 0.04 }); shelfOf(q, e, o.y + 1.5, [n[0] * s, n[1] * s], long - 0.5, { v: -0.02, each: 0.75, drop: 1.0, light: 1 }); shelfOf(q, (u, v) => at(u, s * (0.32 + v)), o.y + o.h, [n[0] * s, n[1] * s], long - 0.3, { v: 0, each: 1.3, drop: 2.4, light: 0, lit: 0.5 }); }
+}
+// slabs with rows of names on them, most of them struck out
+export function tablets(q, at, yaw, L, y, rows, v, { w = 0.95, h = 1.2, tone = 0.62 } = {}) {
+  let seed = L * 7 + y * 3 + yaw + at(0, 0)[0]; const { S } = q, R = (a = 1, b) => { seed += 1.7; const r = abs(sin(seed * 12.9898) * 43758.5453) % 1; return b === undefined ? a * r : a + (b - a) * r; }, n = max(1, Math.floor(L / (w + 0.22))); S.part('tablet', () => { for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { if (R() < 0.12) continue; const u = ((i + 0.5) / n - 0.5) * L, Y = y + h / 2 + j * (h + 0.2), [x, z] = at(u, v), roll = R() < 0.1 ? R(-0.12, 0.12) : 0; S.block(x, Y, z, w, h, 0.1, yaw, tone * R(0.8, 1.12), { b: 0.025, roll }); for (let k = 0; k < 5; k++) if (R() < 0.8) { const [a, b] = at(u + R(-0.05, 0.05), v + 0.05 * Math.sign(v || 1)); S.block(a, Y + h * (0.32 - k * 0.16), b, w * R(0.4, 0.74), 0.045, 0.02, yaw, tone * 0.34, { roll }); } } });
 }
 // The west front of the arena: a great arch between two piers with a gable, a rose and pinnacles
 function gable(q, a, b) {
@@ -120,7 +138,7 @@ function gable(q, a, b) {
   const s = atan2(top - up + 1.2, half), l = hypot(half, top - up + 1.2); for (const t of SIDES) { const p = e.at((t * half) / 2); S.block(p[0], y + (top + up - 1.2) / 2 + 0.25, p[1], l, 0.3, 1.8, e.yaw, 0.74, { roll: (e.t[0] > 0 ? -1 : 1) * t * s, b: 0.07 }); for (let i = 0; i < 8; i++) { const f = (i + 0.5) / 8, m = e.at(t * half * (1 - f), -0.5); S.block(m[0], y + up - 1.2 + (top - up + 1.2) * f + 0.5, m[1], 0.3, 0.42, 0.36, 0.5, 0.78, { b: 0.09, roll: t * 0.5 }); } }
 }
 function hiddenDoor(q, o) { // it stands open: its slab has swung in against the wall
-  const { S, c } = q, long = max(o.w, o.d), yaw = o.w > o.d ? o.yaw : o.yaw + PI / 2, t = [cos(yaw), -sin(yaw)], e = c.edge([o.x - t[0] * long * 0.5, o.z - t[1] * long * 0.5], [o.x + t[0] * long * 0.5, o.z + t[1] * long * 0.5], [sin(yaw), cos(yaw)], { y: o.y }), a = { y: o.y, w: long - 0.5, spring: 2.5, q: 0.8, orders: 2, t: 0.34, deep: 1.1, tone: 0.6 }; arch(S, e, a); jambs(S, e, a); void S;
+  const { S, c } = q, long = max(o.w, o.d), yaw = o.w > o.d ? o.yaw : o.yaw + PI / 2, t = [cos(yaw), -sin(yaw)], e = c.edge([o.x - t[0] * long * 0.5, o.z - t[1] * long * 0.5], [o.x + t[0] * long * 0.5, o.z + t[1] * long * 0.5], [sin(yaw), cos(yaw)], { y: o.y }), a = { y: o.y, w: long - 0.5, spring: 2.5, q: 0.8, orders: 2, t: 0.34, deep: 1.1, tone: 0.6 }; arch(S, e, a); jambs(S, e, a);
 }
 
 // Anything else: each grey box becomes a bevelled stone, a cut timber, a casting or a candle of the same size
@@ -137,6 +155,8 @@ export function plain(q, p) {
     if (n > 4) {
       if ((wood || metal) && up && r0 > 0.24 && r0 < 0.62 && l > 0.44 && l < 1.3 && /crates|barrels|camp|cart/.test(p.set)) { cask(M, a, r0 * 1.02, l); continue; }
       if (/barrels/.test(p.set) && !up) { M.rod(a, z, r0, oak, 16); for (const t of [0.12, 0.88]) { const m = a.map((v, i) => v + (z[i] - v) * t), e = a.map((v, i) => v + (z[i] - v) * (t + 0.05)); M.rod(m, e, r0 * 1.04, iron, 16); } continue; }
+      if (wood === red && r0 > 0.17) { const m = max(3, round(l / 0.13)), D = z.map((v, i) => (v - a[i]) / l), yaw = atan2(D[0], D[2]), tilt = up ? [PI / 2, 0, 0] : [0, yaw, 0]; M.rod(a, z, r0 * 0.94, red, 14); for (let i = 0; i < m; i++) { const f = (i + 0.5) / m; M.ring(a.map((v, k) => v + (z[k] - v) * f), r0 * X.R(0.93, 0.99), 0.068, i % 3 ? red : [0.2, 0.028, 0.024], tilt, 18, 5); } continue; }
+      if (wood && r0 > 0.3 && l < 0.3) { const D = z.map((v, i) => (v - a[i]) / l), tilt = up ? [PI / 2, 0, 0] : [0, atan2(D[0], D[2]), 0], mid_ = a.map((v, i) => (v + z[i]) / 2); M.rod(a, z, r0 * 0.97, oak, 20); M.ring(mid_, r0 * 0.97, max(0.03, l * 0.36), iron, tilt, 24, 5); M.rod(a.map((v, i) => v - D[i] * 0.05), z.map((v, i) => v + D[i] * 0.05), r0 * 0.24, iron, 12); if (!up) for (const e of [a, z]) for (const g of [-0.5, 0, 0.5]) { const s = e === a ? -0.004 : 0.004, H_ = r0 * sqrt_(0.93 - g * g); M.beam([e[0] + D[0] * s + D[2] * g * r0, e[1] - H_, e[2] + D[2] * s - D[0] * g * r0], [e[0] + D[0] * s + D[2] * g * r0, e[1] + H_, e[2] + D[2] * s - D[0] * g * r0], 0.025, 0.025, tar); } continue; }
       if (metal || wood) { M.rod(a, z, r0, wood === oak && r0 < 0.4 ? pine : (wood ?? metal), n > 6 ? 18 : n, max(0.012, r1)); if (r0 > 0.45 && !up) M.rod(a.map((v, i) => v - (z[i] - v) * 0.12), z.map((v, i) => v + (z[i] - a[i]) * 0.12), 0.07, iron, 8); continue; }
       const g = new T.CylinderGeometry(max(0.01, r1), r0, l, n > 6 ? 18 : n, 1), Q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(...z.map((v, i) => (v - a[i]) / l))), E = new T.Euler().setFromQuaternion(Q, 'YXZ'); S.add(g, a.map((v, i) => (v + z[i]) / 2), { r: [E.x, E.y, E.z], tone: STONE.get(b.tint) ?? 0.5 }); continue;
     }
@@ -158,7 +178,7 @@ export function plain(q, p) {
 export function survey(c, spec, plan) {
   const { lay } = c, wrapped = { ...spec, build(k) { Object.assign(k, kit(k, c, plan)); return spec.build(k); } }, built = stage(null, wrapped, { plan: lay.plan, floor: lay.floor }), known = new Set(lay.floor.walls.map((w) => w.source.item.name));
   for (const p of built.pieces) {
-    if (!p.boxes.length || /^(footing|leg|under arch|islet|far tower)$/.test(p.what) || known.has(p.what)) continue;
+    if (!p.boxes.length || /^(footing|leg|under arch|islet|far tower)$/.test(p.what) || (known.has(p.what) && !HAND[p.what])) continue;
     const b = p.boxes[0], at = { x: (b.lo[0] + b.hi[0]) / 2, y: (b.lo[2] + b.hi[2]) / 2 }, set = SETS[p.set], by = HAND[p.what];
     if (p.what === 'crumbs') { for (const e of p.boxes) { const o = { x: (e.lo[0] + e.hi[0]) / 2, y: (e.lo[2] + e.hi[2]) / 2 }; plan.later(o, (q) => crumb(q, e)); } continue; }
     if (p.what === 'candles') continue; // the lights of a tomb, which it makes itself
@@ -167,4 +187,3 @@ export function survey(c, spec, plan) {
   return built;
 }
 function crumb(q, b) { const o = sizeOf(b), { S, X } = q; if (b.tint === C.wax) { const lit = X.R() < 0.7; taper(q, o.x, o.y, o.z, 0.05 + o.w * 0.12, 0.1 + X.R(0.2), { lit }); return; } if (b.tint === C.wood) { q.M.box([o.x, o.y + 0.04, o.z], [o.w * 1.6, 0.06, o.d * 0.5], pine, o.yaw, 0.01); return; } S.block(o.x, o.y + o.h * 0.45, o.z, o.w, o.h * 1.1, o.d, o.yaw, STONE.get(b.tint) ?? 0.5, { b: 0.05, roll: X.R(-0.2, 0.2) }); }
-void line; void steep; void tabernacle; void polygon; void tracery; void backing;
