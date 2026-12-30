@@ -2,7 +2,7 @@
 // This second order of structure has its own foundations below the floor.
 // It never contributes collision or casts shadows over the review model.
 import { Blocks, box2, angle, at, len, lerp, polar, rad } from './blocks.js';
-import { forecourt } from './nave.js';
+import { forecourt, tower } from './nave.js';
 import { arch } from './vault.js';
 
 const deep=0x596473, shade=0x717c88, face=0x89929b, edge=0x9fa7ad;
@@ -126,20 +126,56 @@ const citadel=[
   ['Outer apse',[[58,-202],[93,-216],[128,-201],[162,-158]],'IXI',{}],
 ];
 
+// The back of the Candle Tower is still visible across the audience
+// court. Leave breaks to either side of the stage and behind the hoist.
+const apse=[
+  ['Choir west',line([-229,168],[-229,-34],5),'IBXIW',{fly:-1}],
+  ['Broken vestry',[[-229,-34],[-214,-78],[-177,-100],[-136,-106],[-97,-106]],'BIIX',{fly:-1}],
+  ['North transept',line([-97,-106],[-97,-220],3),'BIX',{webs:true,fly:-1}],
+  ['High screen',line([-97,-220],[100,-220],5),'WIBII',{fly:-1}],
+  ['Outer chevet',[[100,-220],[141,-189],[161,-148],[161,-106],[161,-64]],'IBXI',{fly:-1}],
+  ['Lost chantries',line([161,-64],[161,89],4),'XIIB',{fly:-1,webs:true}],
+  ['East choir',[[161,89],[136,128],[91,157],[51,168]],'BIX',{}],
+  ['Last stalls',line([-229,185],[-128,185],3),'XBI',{scale:.85}],
+  ['West of the stage',[[-73,-69],[-65,-110],[-37,-142],[4,-157],[43,-157]],'BXIB',{scale:.68}],
+  ['Hoist clerestory',line([100,54],[100,-62],4),'IBXI',{scale:.74,fly:1}],
+];
+
+const library=[
+  ['Archive east',line([210,-56],[210,188],6),'IIWXBI',{fly:-1}],
+  ['South transept',line([210,188],[-4,188],5),'IIXBW',{fly:-1,webs:true}],
+  ['Lower stacks',[[-4,188],[-48,181],[-92,165],[-129,128],[-159,87]],'IBXI',{fly:-1}],
+  ['Deep stores',line([-179,87],[-179,-60],4),'IXWI',{fly:-1}],
+  ['Broken ambulatory',[[-179,-60],[-201,-102],[-201,-146],[-192,-185],[-159,-216]],'BWIX',{fly:-1}],
+  ['Outer stacks',line([-159,-216],[49,-216],5),'XBIIB',{fly:-1}],
+  ['Scribes’ choir',[[49,-216],[91,-191],[116,-150],[116,-105],[116,-56]],'BIXI',{fly:-1}],
+  ['Above the cranes',line([-132,112],[-132,12],3),'IBX',{scale:.73}],
+  ['Dome beyond',arc([-92,-64],64,[-152,-119,-85,-53]),'IXI',{scale:.78}],
+  ['Lost volumes',line([125,69],[49,69],2),'BI',{scale:.8}],
+];
+
 export function beyond(c) {
-  const inside=!!c.lay.at('ignace-drum');
-  if(!inside) forecourt(c);
+  const has=id=>!!c.lay.at(id);
+  const plan=has('shadow-play')?apse:has('uncounted-rotunda')?library:has('ignace-drum')?citadel:nave;
+  if(plan===nave) forecourt(c);
   const section=name=>{
     const k=new Blocks(c,{id:name},0);
     k.layer='surrounds';
     return k;
   };
-  for(const [name,pts,pattern,opt] of inside?citadel:nave) {
+  for(const [name,pts,pattern,opt] of plan) {
     const k=section(name);
     walk(k,pts,pattern,opt); k.flush();
   }
+  if(plan===apse) {
+    const landmark=section('Candle Tower');
+    tower(landmark,[-76,142]);
+    landmark.flush();
+  }
   const k=section('West rose');
-  if(inside) rose(k,[-218,4],rad(90));
+  if(plan===library) rose(k,[-16,-128],rad(55));
+  else if(plan===apse) rose(k,[6,209],0);
+  else if(plan===citadel) rose(k,[-218,4],rad(90));
   else rose(k,[4,216],0);
   k.flush();
 }

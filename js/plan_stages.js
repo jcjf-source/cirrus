@@ -3,13 +3,15 @@
 import { decode } from './editor/storage.js';
 import { levelFrom } from './plan_level.js';
 
-const cathedral = name => ({
-  plan: 'plans/03-thousand-lamps/the-' + name + '/the-' + name + '.cirrus.json',
+const cathedral = (name, folder = 'the-' + name) => ({
+  plan: 'plans/03-thousand-lamps/' + folder + '/' + folder + '.cirrus.json',
   pal: 'hall', hall: () => import('./halls/cathedral.js'),
 });
 const stages = {
   'lamps/unlit-nave': cathedral('unlit-nave'),
   'lamps/citadel': cathedral('citadel'),
+  'lamps/shadow-play': cathedral('shadow-play'),
+  'lamps/behind-the-veil': cathedral('behind-the-veil', 'behind-the-veil'),
   'lamps/tithe-door': {
     plan: 'plans/03-thousand-lamps/the-tithe-door/the-tithe-door.cirrus.json',
     pal: 'tithe', props: 'tithe-door', hall: () => import('./halls/tithe-door.js'),

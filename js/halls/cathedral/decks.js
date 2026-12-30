@@ -18,7 +18,7 @@ export function paving(c,p) {
   k.slab(P,-2.1,1.62,C.ash);
   k.slab(P,-.48,.48,C.floor);
   const posts=new Set();
-  const open=p.id==='ignace-drum';
+  const open=['ignace-drum','uncounted-rotunda','shadow-play'].includes(p.id);
   for(const e of c.lay.edges) {
     if(e.source.item.id!==p.id) continue;
     const l=on(e.a),r=on(e.b),d=len(l,r);
@@ -145,14 +145,17 @@ export function road(c,b) {
   // Open bridge, intact cloister or a line of snapped transverse ribs.
   const bay=b.id==='gallery-to-nave'?15:b.id==='drum-to-apse'?20:b.way==='secret'?7.7:11.5;
   const n=Math.max(1,Math.floor((b.s1-b.s0-5)/bay));
-  const open=['threshold-to-nave','nave-to-tower','vestibule-to-east','vestibule-to-west','inner-to-drum'].includes(b.id);
-  const cloister=['aisle-to-saint','portal-to-vestibule','porch-to-aisle'].includes(b.id);
+  const open=['threshold-to-nave','nave-to-tower','vestibule-to-east','vestibule-to-west','inner-to-drum',
+    'late-to-benches','stage-to-apse','hoist-to-stage','lamps-to-crane','rotunda-to-exit'].includes(b.id);
+  const cloister=['aisle-to-saint','portal-to-vestibule','porch-to-aisle',
+    'door-to-lamps','benches-to-cutting','aisles-to-rotunda'].includes(b.id);
+  const broken=['drum-to-apse','gallery-to-nave','west-to-inner',
+    'hoist-to-apse','crane-to-rotunda','lamps-to-aisles'].includes(b.id);
   // The acute gallery approach reaches the wall on its right first.
   const farMargin=b.id==='gallery-to-nave'?10:4.5;
   const stations=[];
   for(let i=0;i<=n;i++) {
     const t=b.s0+4.5+(b.s1-b.s0-4.5-farMargin)*i/n, v=y(t);
-    const broken=b.id==='drum-to-apse' || b.id==='gallery-to-nave' || b.id==='west-to-inner';
     const clipped=broken && (i%3!==0 && i!==n);
     const support=(open || clipped)?1.65: b.way==='secret'?1.1:1.85;
     const spring=b.way==='secret'?4.4:cloister?9.6:8.2;
@@ -207,7 +210,7 @@ export function props(k) {
 
 // Hidden routes stay closed until tested. Opening the panel in the
 // review model and striking it in Explore remove the same collider.
-export function partition(k,id) {
+export function partition(k,id,insert) {
   const {lay}=k.c, door=lay.items.get(id);
   const p=[door.x,door.y], a=door.angle*Math.PI/180;
   const grate=id==='furnace-secret-door';
@@ -219,7 +222,8 @@ export function partition(k,id) {
   }
   k.bar(at(p,a,-2.02),at(p,a,2.02),.85,4.45,wall.height-4.45,C.course,'lintel');
   k.layer='panel';
-  if(grate) {
+  if(insert) insert(k,p,a);
+  else if(grate) {
     for(let i=-4;i<=4;i++) k.box(at(p,a,i*.46),.15,.62,0,4.46,C.iron,a,'grate');
     for(const y of [.17,1.63,4.07]) k.box(p,4,.74,y,.21,C.recess,a,'grate');
   } else {

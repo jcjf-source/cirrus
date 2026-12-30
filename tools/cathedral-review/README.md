@@ -1,12 +1,12 @@
 # The Thousand Lamps · Geometry review
 
-The Unlit Nave and The Citadel share the same greybox geometry in Cirrus Explore, the review viewer and the GLB exports. The viewer uses a neutral light and a 1.8 m scale figure. Floor rings indicate encounter positions and clear combat space. Enemies, final materials, effects and progression are outside this pass.
+The Unlit Nave, The Citadel, The Shadow Play and Behind the Veil share the same greybox geometry in Cirrus Explore, the review viewer and the GLB exports. The viewer uses a neutral light and a 1.8 m scale figure. Floor rings indicate encounter positions and clear combat space. Enemies, final materials, effects and progression are outside this pass.
 
 ## Review the geometry
 
-Open **Thousand-Lamps-Greybox.html** in a recent desktop browser with WebGL 2. Everything needed is in that file. The packaged version includes a still view of every room for browsers without 3D support.
+Open **Thousand-Lamps-Greybox.html** for levels 08 and 09 or **Thousand-Lamps-Finale.html** for levels 11 and 12 in a recent desktop browser with WebGL 2. Everything needed is in that file. The packaged version includes a still view of every room for browsers without 3D support.
 
-Both levels open in room 07. Choose **Plan** and select **01** to walk from the entrance. The numbers identify viewpoints. The floor plan shows which rooms actually connect.
+Levels 08, 09 and 11 open in room 07. Level 12 opens in room 06. Choose **Plan** and select **01** to walk from the entrance. The numbers identify viewpoints. The floor plan shows which rooms actually connect.
 
 | Control | Action |
 | --- | --- |
@@ -29,16 +29,30 @@ Feedback stays in the browser. Export notes before closing the file, particularl
 
 **09 · The Citadel** has eight rooms and eight connections. Compare the west gallery approach through the Inner vestibule with the east lantern shortcut. Check the silhouette of the upper ring from the 48 m drum, the 38 m clear centre and the low southern camera edge. The long north-east bridge leads to the ruined apse.
 
-The secret entrances are the cracked panel in the south wall of Veiled saint and the iron grate on the west side of West drip ring. In Explore, strike or roll near the panel. In the viewer, use the on-screen prompt or E.
+**11 · The Shadow Play** has eight rooms and nine connections. Compare the lower-left stair from room 06 with the raised walk from the Lamp hoist. Check sightlines between the three projector plinths and the 12 m cloth. The exit behind the cloth leads to the archive. This is a riddle encounter.
+
+**12 · Behind the Veil** has seven rooms and seven connections. Compare the high bridge from the Reading aisles with the 5 m ascent out of the Crane yard. Check the 38 m fighting circle, the open dome and the lantern on the north-east rim of the 62 m rotunda.
+
+| Level | Hidden entrance |
+| --- | --- |
+| 08 | Cracked panel on the south wall of Veiled saint |
+| 09 | Iron grate on the west wall of West drip ring |
+| 11 | Tree backdrop on the west wall of the Cutting room |
+| 12 | Sliding shelf on the east wall of the Reading aisles |
+
+In Explore, strike or roll near the panel. In the viewer, use the on-screen prompt or E.
 
 ## Geometry decisions
 
-The two source plans are unchanged. The runtime makes a copy before compiling collision.
+The source plans are unchanged. The runtime makes a copy before compiling collision.
 
 - The porch bridge overlaps its landing and the airship docks west of the porch, clear of the east bridge.
 - The solid run of the Nave screen is 52 m long. A high arch spans its remaining stair bay. The lamp stands move 1 m outwards and the fire dish moves 4 m east.
 - The eastern chest moves 1.9 m outwards. The two main drum piers stand at a radius of 22.16 m on bearings of ±64° from north, clear of the bridge mouths. A curved sill 0.62 m high follows the south edge.
 - The floor follows the numeric plan elevations. The Tower’s foot and the Nave share the +2 m level. The Inner vestibule and Ignace’s drum share the +8 m level. The written descriptions suggest stairs at both connections.
+- On the stage route, the hoist chest moves 4 m east to clear the entire 28 m circle.
+- In the archive, the high bridge runs under the edge of the Reading aisles. The crane base moves 0.5 m west to leave a 24 m fighting circle. The low rotunda curb follows the floor perimeter, breaking at the southern stair.
+- The lantern stays 23.35 m from the rotunda centre as drawn. Its 9 m step is a shallow, walkable rise.
 - The distant galleries, buttresses and rose windows are scenery. They have no playable floor. The GLB files keep the rooms, connections and distant cathedral in separate groups. Their units are metres and the door panels start closed.
 
 ## Project integration
@@ -47,14 +61,25 @@ Serve the Cirrus repository root with its usual local server. Open the following
 
 - `/?explore=lamps&stage=unlit-nave&at=7&look`
 - `/?explore=lamps&stage=citadel&at=7&look`
+- `/?explore=lamps&stage=shadow-play&at=7&look`
+- `/?explore=lamps&stage=behind-the-veil&at=6&look`
 
-Use `at=1` for a tour from the entrance. The source viewer is at `/tools/cathedral-review/index.html`. Only Explore selects these new stage builders.
+Use `at=1` for a tour from the entrance. The source viewer is at `/tools/cathedral-review/index.html`. Append `?finale` for levels 11 and 12. Use `?finale#shadow/7` or `?finale#veil/6` for a direct room link. Only Explore selects these new stage builders.
 
-Run these commands from the repository root to verify the two layouts and export the static models.
+Run these commands from the repository root to verify all four layouts and export the static models.
 
 ```sh
-node --test --test-name-pattern='unlit-nave|citadel' tests/halls_fit.test.js
+node --test tests/cathedral_review.test.js
+node --test --test-name-pattern='unlit-nave|citadel|shadow-play|behind-the-veil' tests/halls_fit.test.js
 node tools/cathedral-review/models.mjs handover/greyboxes
+node tools/cathedral-review/models.mjs handover/greyboxes --finale
 ```
 
-To make a standalone copy with esbuild available, run `node tools/cathedral-review/pack.mjs handover/Thousand-Lamps-Greybox.html`. An optional second argument accepts a directory of sixteen fallback JPEGs named by zero-based level and room, for example `0-6-unlit-nave.jpg`. The game and both exported models run without esbuild.
+With esbuild available, make a standalone copy with either command.
+
+```sh
+node tools/cathedral-review/pack.mjs handover/Thousand-Lamps-Greybox.html
+node tools/cathedral-review/pack.mjs handover/Thousand-Lamps-Finale.html --finale
+```
+
+An optional second positional argument accepts a directory of fallback JPEGs, one per room. Name the files by zero-based level and room followed by the plan id, such as `0-6-shadow-play.jpg` and `1-5-uncounted-rotunda.jpg`. The first pair needs 16 images and the final pair needs 15. The game and model export work without esbuild.

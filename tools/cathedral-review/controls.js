@@ -53,7 +53,8 @@ export function plan(lay,room,visit,eye) {
     if(txt) el.textContent=txt;
     parent.append(el);return el;
   }
-  const grey='#94a5b6',gold='#ebca93',colour={main:gold,secret:'#dab3c8',shortcut:'#87acc7'};
+  $('branch').textContent=B.some(b=>b.way==='side')?'Side route':'Shortcut';
+  const grey='#94a5b6',gold='#ebca93',colour={main:gold,secret:'#dab3c8',shortcut:'#87acc7',side:'#87acc7'};
   const line=(a,b,stroke,w,attr={})=>shape('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke,'stroke-width':w,...attr});
   for(const q of lay.floor.roads) shape('polygon',{points:q.poly.map(p=>[p.x,p.y].join(',')).join(' '),fill:'#394652'});
   for(const b of B) line(b.A,b.C,colour[b.way]??grey,2.4,{'stroke-dasharray':b.way==='secret'?'5 4':'none'});

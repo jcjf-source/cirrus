@@ -11,6 +11,9 @@ button:disabled{opacity:.47;cursor:default}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
 #model,#still{display:block;position:absolute;inset:0;width:100%;height:100%;outline:none;touch-action:none;user-select:none;object-fit:cover}
+/* Keep the entire fallback image visible, including the sides of the
+   room in portrait and the floor in a wide landscape viewport. */
+#still{object-fit:contain;background:#172331}
 #model{cursor:grab}
 #model:active{cursor:grabbing}
 body.placing #model,body.walking #model{cursor:crosshair}
