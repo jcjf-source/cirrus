@@ -14,6 +14,7 @@ import { propMat } from './props.js';
 import { cutting, facadeMat } from './hours/carve.js';
 import { arenaRail } from './hours/clock_street.js';
 import { tower, city } from './hours/vista.js';
+import { longStreet } from './hours/long_street.js';
 import { bronze, gilt, gold, cast, slate, gear, wheel, clock, armillary, pendulum } from './clockwork.js';
 
 const { sin, cos, PI, hypot, abs } = Math;
@@ -74,8 +75,15 @@ export function build(w, image) {
     return dials.get(name);
   };
 
+  const street = w.lay.long && longStreet(w, surfaceMat(w.rich));
   function island(p, index) {
     outline(w, p, index);
+    if (street && !p.boss) {
+      plaza(w, p, mat, null, p.r, false);
+      build.edge(p, index, true);
+      street.court(p, index);
+      return;
+    }
     const vault = p.kind === 'vault', dialName = p.boss ? court ?? 'meridian' : vault ? 'vault' :
       index === 0 || index === 1 ? 'clock' : index === 4 ? 'sundial' : index === 5 ? 'borrower' : 'gallery';
     const r = p.r * (p.boss ? .956 : p.gallery ? .64 : index === 1 ? .805 : .718);
@@ -105,7 +113,9 @@ export function build(w, image) {
     // Landmarks sit off the through line. The moving parts never affect
     // player collision and the same ring is kept clear at every court.
     if (p.boss && w.lay.stage) {
+      const done = street && street.floorOf(p);
       raise(w, p, w.lay.stage);
+      if (done) done();
     } else if (p.boss) {
       if (court === 'twins') {
         for (const s of [-1, 1]) arcade(w, p, .426 * s, 18.28, 6.77, 5.35, true, s * PI / 2);
@@ -226,7 +236,8 @@ export function build(w, image) {
     // The late posts want clear sky behind their wings.
     let count = 0;
     if (goal) for (const K of city(OPEN_NOON[w.lay.stage], w.lay.stage !== 'east').slice(w.lay.stage === 'hunt' ? 2 : 0)) put(w, K, goal.x, 0, goal.z, 0, false, facadeMat());
-    for (const p of P) for (const s of [-1, 1]) {
+    if (street) street.air();
+    else for (const p of P) for (const s of [-1, 1]) {
       const x = p.x + R(32, 58) * s, z = p.z + R(-34, -3);
       if (floorAt(P, x, z, -17) >= 0 || onCrossing(w.lay, x, z, -15)) continue;
       const height = R(-22, -6), size = R(.7, 1.27), yaw = R(-.56, .56), linked = R() < .64;
@@ -239,6 +250,14 @@ export function build(w, image) {
       }
     }
     if (w.lay.stage === 'east') resurface();
+    if (street) {
+      w.detail = street.watch;
+      w.far = 540; // the rings over the last floor are in sight from the first court
+    }
   }
-  return { island, horizon, bridge: b => build.bridge(b, mat, w.lay.stage === OWN_CROSSING && P[b.b].boss), dispose() { release(mat, ...dials.values()); } };
+  const bridge = b => {
+    build.bridge(b, mat, !!street || w.lay.stage === OWN_CROSSING && P[b.b].boss);
+    if (street) street.street(b);
+  };
+  return { island, horizon, bridge, dispose() { release(mat, ...dials.values()); } };
 }

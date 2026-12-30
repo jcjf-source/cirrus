@@ -323,6 +323,7 @@ class Core {
     }
     this.world = w;
     w.show();
+    this.cam.far = w.far ?? 420;
     this.stain.enter(w);
     this.mirror.on = !!(w.glaze || w.setting?.glaze || w.setting?.ocean);
     if (this.mirror.on) this.mirror.light(w.pal, GAIN);

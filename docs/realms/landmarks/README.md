@@ -89,16 +89,23 @@ Clock Street was the first stage to be filled in, after its painting, and is the
 
 ![Clock Street](clock_street.jpg)
 
+![Six of its courts](clock_street_courts.jpg)
+
 - **The painting decides.** These places are dreams, not towns. Nobody lives here, nothing is for sale, and the largest things are held up by nothing.
 - **Leave sky.** Whatever stands past the railing stands on its own torn-off rock, with cloud under it and between it and the next.
 - **One great thing at the end of the view.** Here a sun of brass turns inside its rings. Everything else draws the eye to it.
 - **Build large pieces from a kit.** `town.js` has the great arch and its pier, a domed gate, girders, steps, rock, weights and brass men.
   Repetition is right for arches; break it with a clock, a train of wheels, or an arch that stops half way.
 - **Three sizes in every view.** An arcade, a brass man, and something a hand could pick up.
-- **Leave the floor to the fight.** Groups of enemies come later. Broken stone, sand and fallen wheels lie against the railing, and whatever is
-  further in lies flat.
+- **Leave the floor to the fight.** Groups of enemies come later. Broken stone, sand and fallen wheels lie against the railing, and the middle
+  of every court is free.
 - **Say what a thing is made of.** A colour in `carve.js` or `town.js` carries a surface (`lay`), and `surface.js` gives it grain, relief, joints, wear and
   shine. `python3 tools/hours_pbr.py` paints the eight surfaces into `art/prop/hours_*.webp`. A stage opts in with `surfaceMat`; so far only Clock Street does.
+- **Make it long.** Clock Street runs about 420 m from the ship to the far rail: eight courts, streets between them and five side rooms, one of which is a loop.
+  `route.js` holds the courts, their shapes and which joins which. `yard.js` makes the pieces, and `long_street.js` says what stands where.
+- **Turn the street.** Each bend hides the next court until the player is nearly there. The camera always looks north, so nothing tall stands south of a floor.
+- **Know each court by one thing.** A mainspring, pendulums, rings, hourglasses, a great bell, a broken dial. Its floor pattern belongs to it alone.
+- **Draw what is near.** Every piece has three levels of detail and a distance past which it isn't drawn. `tests/clock_street.test.js` holds the budget for each court.
 - **Give the stage its own sky.** `STAGE_SKIES` in `data.js` changes the light, haze and clouds of one stage and leaves the rest of the realm alone.
 - **Let the distance go pale.** Detail near the railing, haze behind it, cloud in every gap. When a view feels thin, try taking something away first.
 - **Slow things move.** Weights, wheels, rings and floating stone. Copies share one instanced mesh, and hold still for steady motion.

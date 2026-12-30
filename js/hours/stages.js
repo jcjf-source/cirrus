@@ -11,7 +11,7 @@ import { reducedModel } from '../thrift.js';
 import { landmark } from '../landmarks.js';
 import { twinBeam, TWINS, TRAIN, wheelOf, orbit, sunBall, noonGate, NOON, solarFrame, SUN, RINGS } from './gates.js';
 import { dawnBlade, DAWN, debtCrown, CROWN, paidGlass, handBridge, ROAD, dispatchPost, wing, WING, witnessBase, witnessSphere, WITNESS, thirteenth, BEHIND } from './relics.js';
-import { surfaceMat } from './surface.js';
+import { noon, surfaceMat } from './surface.js';
 import { clockFront, sandArcade, countingHouse, beam, pan, BEAM } from './street.js';
 
 const { sin, cos, PI, sqrt } = Math, quarter = PI / 2;
@@ -51,6 +51,7 @@ export function raise(w, p, key) {
   };
   const show = (g, spots, shadow = true) => { for (const [x, y, z, yaw = 0] of spots) { const m = new T.Mesh(g, mat); m.position.set(p.x + x, y, p.z + z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = shadow; m.userData.hours = 1; w.g.add(m); } };
   const build = { east() {
+    noon(p.z - 28);
     const fine = w.rich ? 0.055 : 0.18, fronts = [...[-16, -8, 0, 8].map((z) => [-22.5, 0, z, quarter]), ...[-16, 8].map((z) => [22.5, 0, z, -quarter])];
     { const K = soot(clockFront({ stone: true })); for (const s of [-1, 1]) { const S = new Kit(); S.put(K, place(s * 22.5, 0, 0, -s * quarter)); const o = part(S, -Infinity, Infinity, [-16, -8, 0, 8]), g = lean(o, fine); show(g, fronts.filter(([x]) => x * s > 0).map(([, y, z]) => [0, y, z])); } }
     swing(-22.5, 8, -8, quarter, 0.8); swing(-22.5, 8, 8, quarter, 0.8, 1);

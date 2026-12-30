@@ -5,7 +5,9 @@ import { T, pbr } from '../gfx.js';
 import { seeThrough } from '../props.js';
 
 export const FLAGS = 17; // a floor of large flags, for a geometry that was not cut in carve.js
-const N = 8, uniforms = { uTone: { value: null }, uCut: { value: null } };
+const N = 8, uniforms = { uTone: { value: null }, uCut: { value: null }, uNoon: { value: -100 } };
+// How far north the last floor ends. What turns in the sky beyond it is not lost in the haze
+export const noon = (z) => { uniforms.uNoon.value = z; };
 const array = (data, s) => { const t = new T.DataArrayTexture(data, s, s, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
 // colour and roughness; slope, light in the hollows, metal. Until the paintings are here everything is plain
 const plain = () => { const a = new Uint8Array(N * 4).fill(128), b = new Uint8Array(N * 4); for (let i = 0; i < N; i++) b.set([128, 128, 255, i === 3 || i === 4 ? 255 : 0], i * 4); return [a, b]; };
@@ -23,7 +25,7 @@ async function fetchSurfaces(s) {
   } catch { asked = 0; } // it is still a street, of plainer stone
 }
 
-const PARS = 'flat varying float vLay; varying vec2 vTrim;\n', FRAG = `precision highp sampler2DArray; uniform sampler2DArray uTone,uCut; float hollow=1., hot=0.;
+const PARS = 'flat varying float vLay; varying vec2 vTrim;\n', FRAG = `precision highp sampler2DArray; uniform sampler2DArray uTone,uCut; uniform float uNoon; float hollow=1., hot=0.;
 float dice(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 `, LAY = `
 {
@@ -84,11 +86,11 @@ export function surfaceMat(rich = true) {
           if(!(dot(vNormal,vNormal)>1e-3)) normal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
           { vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float d=dot(sx,r1); normal=normalize(abs(d)*normal-sign(d)*(gH.x*r1+gH.y*r2)+normal*1e-9); }`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          { vec3 wn=inverseTransformDirection(normalize(vNormal+1e-5),viewMatrix); totalEmissiveRadiance+=diffuseColor.rgb*(vec3(1.,.9,.74)*.09*max(0.,.35-wn.y)+hot*vec3(1.25,.9,.5)); }`)
+          { vec3 wn=inverseTransformDirection(normalize(vNormal+1e-5),viewMatrix); totalEmissiveRadiance+=diffuseColor.rgb*(vec3(1.,.9,.74)*(.09*max(0.,.35-wn.y)+vec3(.8,.95,1.1)*.2*smoothstep(-.8,-6.,vFP.y))+hot*vec3(1.25,.9,.5)); }`)
         // the air here is clear and cool; only what goes down towards the cloud is lost in it
         .replace('#include <fog_fragment>', `
           gl_FragColor.rgb*=mix(vec3(1.),vec3(.8,.83,.88),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y));
-          { float air=1.-exp(-max(vFogDepth-50.,0.)*.0066), low=smoothstep(-7.,-34.,vFP.y+1.6*sin(vFP.x*.16+sin(vFP.z*.13)*1.7)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(1.,1.12,low),max(min(air,.52)*mix(1.,.2,smoothstep(-100.,-108.,vFP.z)*step(-9.,vFP.y)*step(.3,metalnessFactor)),low*.72)); if(!(gl_FragColor.r>=0.)) gl_FragColor.rgb=fogColor*.7; }`)
+          { float air=1.-exp(-max(vFogDepth-50.,0.)*.0066), low=smoothstep(-7.,-34.,vFP.y+1.6*sin(vFP.x*.16+sin(vFP.z*.13)*1.7)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(1.,1.12,low),max(min(air,.52+.4*smoothstep(110.,210.,vFogDepth))*mix(1.,.2,smoothstep(uNoon,uNoon-8.,vFP.z)*step(-9.,vFP.y)*step(.3,metalnessFactor)),low*.72)); if(!(gl_FragColor.r>=0.)) gl_FragColor.rgb=fogColor*.7; }`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           // the street lies in the shadow of girders and towers nobody sees: broad bars of it, running as the sun does
           if(vGp.z<-25.&&abs(vGp.x)<22.){ float bar=smoothstep(.1,.42,sin((vGp.z+.5*vGp.x+.45*vGp.y)*.42)); float k=1.-.84*bar*smoothstep(-25.,-31.,vGp.z)*smoothstep(-96.,-80.,vGp.z); reflectedLight.directDiffuse*=k; reflectedLight.directSpecular*=k; }

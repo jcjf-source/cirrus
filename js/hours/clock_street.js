@@ -127,7 +127,7 @@ export function arenaDial(R, put, spin) {
 // The balustrade round it, open where a road comes in. E: the sides of the floor, as footprint.js gives them
 export function arenaRail(E) {
   const K = new Kit(), runs = []; let run = null;
-  E.forEach(({ A, B, way }, i) => { if (way) { run = null; return; } if (!run) runs.push((run = [[A.x, A.z]])); const [x, z] = run.at(-1), last = E[(i + 1) % E.length].way; if (Math.hypot(B.x - x, B.z - z) > 2.7 || last) run.push([B.x, B.z]); });
+  E.forEach(({ A, B, way, n }, i) => { if (way) { run = null; return; } if (!run) runs.push((run = [[A.x, A.z]])); const [x, z] = run.at(-1), next = E[(i + 1) % E.length], corner = n !== undefined && cos(next.n - n) < 0.93; if (Math.hypot(B.x - x, B.z - z) > 2.7 || next.way || corner) run.push([B.x, B.z]); });
   for (const r of runs) { parapet(K, r, 0, 1.02); for (const [x, z] of r) { const S = new Kit(); both((q) => slab(S, 0, 0.26, q * 0.27, 0.3, 0.56, 0.03, M.old, { b: 0.01 })); turned(S, [[0.4, 1.16], [0, 1.3]], M.pale, { n: 4, from: PI / 4 }); K.put(S, place(x, 0, z, Math.atan2(x, z))); } } return K;
 }
 
