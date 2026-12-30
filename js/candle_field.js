@@ -15,7 +15,7 @@ const maps = [NEAR, WIDE].map(([cell, reach]) => ({ cell, reach, field: { value:
 const wax = { value: new T.Vector4(0.45, 0.75, 0, 0) };
 // flames: [x, y, z, size]
 export function layCandlelight(w, flames) {
-  wax.value.set(...(w.hall ? [0.86, 0.95, 0.3, 0.45] : [0.45, 0.75, 0, 0]));
+  wax.value.set(0.45, 0.75, 0, 0);
   if (flames?.length) for (const m of maps) lay(w, flames, m);
 }
 function lay(w, flames, { cell: CELL, reach: REACH, field, box }) {

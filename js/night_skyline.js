@@ -13,7 +13,6 @@ const { sin, cos, PI, hypot } = Math;
 const RUIN = 12, PIER = 8, TOWER = { scale: 2.25, foot: 4, away: 52, flank: 4.85 };
 
 export function skyline(w, place) {
-  if (w.hall) return; // js/lamp_halls.js puts up its own
   const { P } = w.lay, plan = skylinePlan(w.lay), iron = new Kit();
   for (const q of plan) {
     const { kind, x, z, face, side, p, at } = q, a = p.axis ?? 0;

@@ -64,7 +64,6 @@ import { BellView } from './bell_view.js';
 import { ArrowView } from './arrow_view.js';
 import { swingTargets, strikeScenery } from './partitions.js';
 import { walkSite, walkVoyage } from './explore.js';
-import { fetchHall, hallLayout } from './painted_stages.js';
 import { stageVoyage } from './realm_stages.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
@@ -75,7 +74,6 @@ const portraitVisible = canvas => canvas.isConnected &&
   (!document.querySelector('#panel')?.hidden || !!canvas.closest('#lab-fitting[open]'));
 
 function voyageLayout(v) {
-  if (v.hall) return hallLayout(v);
   const lay = layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length, venue(v), NODES[v.node], v.walk && !v.stage);
   if (v.stage) lay.walking = true; // a stage in Explore keeps its mission's rooms, with the landmarks of the walk
   return lay;
@@ -249,13 +247,13 @@ class Core {
   /* ---------- islands ---------- */
   // what an island is made from: the same answer means the same island, ready to be used
   recipe(v = this.s) {
-    return JSON.stringify([v.seed, !!v.first, v.pal, v.length, venue(v), v.node, !!v.walk, v.hall, v.stage]);
+    return JSON.stringify([v.seed, !!v.first, v.pal, v.length, venue(v), v.node, !!v.walk, v.stage]);
   }
   // Both the normal crossing and a direct Practice visit need the same scenery.
   // A failed painting leaves the original props in play until the next visit.
   loadScenery(v, progress) {
     const set = loadSetting(D.PALETTES[v.pal].style);
-    if (set) return awaitScenery([set, v.walk && fetchProps(v.realm), v.hall && fetchHall(v), fetchUnlit()], progress);
+    if (set) return awaitScenery([set, v.walk && fetchProps(v.realm), fetchUnlit()], progress);
     // the fallen head lies in the Hall of Thank-Yous, and only where nobody else has furnished it
     const style = D.PALETTES[v.pal].style,
       kinds = voyageLayout(v).P.map((p) => (p.boss ? 'boss' : p.kind)),
@@ -323,13 +321,12 @@ class Core {
     }
     this.world = w;
     w.show();
-    this.cam.far = w.far ?? 420;
     this.stain.enter(w);
     this.mirror.on = !!(w.glaze || w.setting?.glaze || w.setting?.ocean);
     if (this.mirror.on) this.mirror.light(w.pal, GAIN);
     LIFT.raise(w.zone && w.lay);
     const lay = w.lay,
-      pal = w.pal;
+      pal = D.PALETTES[s.pal];
     s.isle = s.first || s.length === null ? lay.name : NODES[s.node].name;
     this.hemi.color.set(pal.hemi[0]);
     this.hemi.groundColor.set(pal.hemi[1]);

@@ -23,12 +23,6 @@ export const M = {
   oak: mat(0x6b4326, 0xb0713f, 'plain'), sand: mat(0xe0b063, 0xffe2a0, 'plain'), glow: mat(0xffb04a, 0xffe7ae, 'plain'),
   night: mat(0x0b0d15, 0x1a2030, 'worn'), wax: mat(0x7c1c1c, 0xb63a30, 'plain'), paper: mat(0xc9b083, 0xf2e2ba, 'worn', 3),
 };
-// What each is, for the one stage whose surfaces are laid by js/hours/surface.js. 0 there leaves it to the colour
-const LAY = { ivory: 2, marble: 1, pale: 1, old: 3, wall: 3, deep: 3, slate: 7, roof: 7, enamel: 7, iron: 11, steel: 11, brass: 5, bronze: 5, gold: 6, oak: 5, sand: 1, glow: 10, night: 7, wax: 1, paper: 1 };
-for (const k in LAY) M[k].lay = LAY[k];
-// Carved and gilded bands, as high as the face they are put on: a scroll, egg and dart, a key, and leaves standing up
-export const ORN = Object.fromEntries(['scroll', 'egg', 'key', 'leaves'].map((k, i) => [k, { ...mat(0xe9dcc2, 0xfff6e6, 'plain'), lay: 12 + i }]));
-const banded = (m) => m.lay > 11 && m.lay < 16;
 export const tint = (m, k) => ({ ...m, c: m.c.map((c) => c.clone().multiplyScalar(k)) });
 
 // Fine: how closely round things are cut. A phone gets fewer sides, and none of the smallest pins.
@@ -47,7 +41,7 @@ export function facadeMat() {
   facade.userData.keep = true;
   facade.customProgramCacheKey = () => 'hours-facade';
   facade.onBeforeCompile = (s) => {
-    seeThrough(s); s.vertexShader = s.vertexShader.replace('if(sway>0.)', 'if(false)'); // here `sway` says what a corner is made of, not how it blows
+    seeThrough(s);
     s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { vec3 wn=inverseTransformDirection(normalize(vNormal),viewMatrix); float back=max(0.,.34-.3*wn.y+.5*dot(wn.xz,vec2(-.72,.62)));
         totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.86,.66)*(.34*back+.05); }`);
@@ -58,8 +52,8 @@ export function facadeMat() {
 /* ---------- the bench: corners, faces, colour ---------- */
 const R = rng(4021);
 function corner(K, p, n, u, v, m) {
-  const [a, b] = banded(m) ? [u, v] : onBand(m.band, u, v);
-  K.pos.push(p[0], p[1], p[2]); K.nor.push(n[0], n[1], n[2]); K.uv.push(a, b); K.col.push(1, 1, 1); K.sw.push(((m.lay ?? 0) + 0.25) / 255);
+  const [a, b] = onBand(m.band, u, v);
+  K.pos.push(p[0], p[1], p[2]); K.nor.push(n[0], n[1], n[2]); K.uv.push(a, b); K.col.push(1, 1, 1); K.sw.push(0);
   return K.n - 1;
 }
 const at = (K, i) => [K.pos[i * 3], K.pos[i * 3 + 1], K.pos[i * 3 + 2]], nor = (K, i) => [K.nor[i * 3], K.nor[i * 3 + 1], K.nor[i * 3 + 2]];
@@ -82,7 +76,6 @@ const TALL = { vein: 164 / 1024, aged: 164 / 1024, blocks: 512 / 1024, tile: 156
 // or, if it has no courses in it, turned on its side: a tall pier is one long stone
 const LONG = { aged: 1, vein: 1, worn: 1 };
 function patch(m, h, w = Infinity) {
-  if (banded(m)) return (x, y) => [x / (4 * h), y / h];
   const tall = TALL[m.band] * m.across, side = LONG[m.band] && h > tall && h > w, q = side ? w : h, k = min(1, q / tall), u = R(1), v = R(1 - k + 1e-9);
   return side ? (x, y) => [u + y / m.across, v + (x / (q || 1)) * k] : (x, y) => [u + x / m.across, v + (y / (q || 1)) * k];
 }
@@ -174,10 +167,10 @@ export function turned(K, rows, m, { n = 16, p: [x, y, z] = [0, 0, 0], ripple = 
     run += l;
     const turns = wide > 0.7 ? round(wide) : wide;
     const long = LONG[q.band] && l > tall, U = R(1), fold = (k) => { const t = ((k / n) * 2) % 2; return t > 1 ? 2 - t : t; };
-    let u, w; const rounds = banded(q) && max(1, round((max(A[0], B[0]) * arc) / (l * 4)));
+    let u, w;
     for (let k = 0; k <= n; k++) {
       const a = from + (arc * k) / n, g = ripple ? 1 + ripple * (k % 2 ? 1 : -1) : 1, dir = put(1, 0, a), D = [dir[0] - x, dir[1] - y, dir[2] - z], up = axis === 'y' ? [0, 1, 0] : axis === 'z' ? [0, 0, 1] : [1, 0, 0],
-        nn = (c) => [D[0] * c[0] + up[0] * c[1], D[1] * c[0] + up[1] * c[1], D[2] * c[0] + up[2] * c[1]], s = corner(K, put(A[0] * g, A[1], a), nn(a0), rounds ? (k / n) * rounds : long ? U : (k / n) * turns, rounds ? 0 : long ? fold(k) : v0, q), t = corner(K, put(B[0] * g, B[1], a), nn(a1), rounds ? (k / n) * rounds : long ? U + l / q.across : (k / n) * turns, rounds ? 1 : long ? fold(k) : v1, q);
+        nn = (c) => [D[0] * c[0] + up[0] * c[1], D[1] * c[0] + up[1] * c[1], D[2] * c[0] + up[2] * c[1]], s = corner(K, put(A[0] * g, A[1], a), nn(a0), long ? U : (k / n) * turns, long ? fold(k) : v0, q), t = corner(K, put(B[0] * g, B[1], a), nn(a1), long ? U + l / q.across : (k / n) * turns, long ? fold(k) : v1, q);
       if (k) { if (A[0] > 1e-5) tri(K, u, s, t); if (B[0] > 1e-5) tri(K, u, t, w); }
       u = s; w = t;
     }
@@ -256,8 +249,8 @@ export const hoop = (K, r0, r1, d, m, { p, n = 40, b = 0.03, a0, a1 } = {}) => {
 
 // Four corners in the air, seen from outside: tiles, and whatever else lies at a slant
 export function leaf(K, P, m, tone = 1) {
-  const base = K.n, n = unit(cross(sub(P[1], P[0]), sub(P[3], P[0]))), w = hypot(...sub(P[1], P[0])), h = hypot(...sub(P[3], P[0])), uv = patch(m, h), e = unit(sub(P[1], P[0])), along = (q) => dot(sub(q, P[0]), e); // measured on the slope, or the tiles would shear where it narrows
-  quad(K, corner(K, P[0], n, ...uv(0, 0), m), corner(K, P[1], n, ...uv(w, 0), m), corner(K, P[2], n, ...uv(along(P[2]), h), m), corner(K, P[3], n, ...uv(along(P[3]), h), m));
+  const base = K.n, n = unit(cross(sub(P[1], P[0]), sub(P[3], P[0]))), w = hypot(...sub(P[1], P[0])), h = hypot(...sub(P[3], P[0])), uv = patch(m, h);
+  quad(K, corner(K, P[0], n, ...uv(0, 0), m), corner(K, P[1], n, ...uv(w, 0), m), corner(K, P[2], n, ...uv(w, h), m), corner(K, P[3], n, ...uv(0, h), m));
   dye(K, base, m, tone);
   return K;
 }

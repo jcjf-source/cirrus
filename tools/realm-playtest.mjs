@@ -2,7 +2,6 @@
 // await (await import('./tools/realm-playtest.mjs')).realmPlaytest()
 // Each transition uses the player's picker. Walking uses the game's own
 // movement step and collisions, including the two ends of every link.
-import { choirPlaytest } from './choir-playtest.mjs';
 import { walksInOrder } from '../js/explore.js';
 import { REGIONS } from '../js/atlas.js';
 import { bendAt } from '../js/promenade.js';
@@ -122,21 +121,13 @@ export async function realmPlaytest({ realms, arenas = true, walk = true, visit 
       check(buttons.length === walksInOrder.length, 'Incomplete picker');
       const current = id === g.s.realm, ruler = REGIONS[id].find(n => n.key === 'ruler');
       click('#walk-book [data-realm="' + id + '"]');
-      // The realm card opens First Breath. Exercise the continuous
-      // climb before returning to the original walk and the five arenas.
-      let climb;
-      if (id === 'stair') {
-        await land(g, REGIONS.stair.find(n => n.key === 'arrival'));
-        if (walk) climb = await choirPlaytest();
-      }
-      if (id === 'stair' || current && g.s.node !== ruler.id) {
+      if (current && g.s.node !== ruler.id) {
         click('#walk-chart');
         click('#walk-book [data-court="' + ruler.boss + '"]');
       }
       await land(g, ruler);
       const { P, B } = g.world.lay;
       const row = { id, stops: P.length, paths: B.length, frames: 0, arenas: 0 };
-      if (climb) row.climb = climb;
       if (walk) {
         for (let i = 0; i < P.length; i++) {
           stop(i);

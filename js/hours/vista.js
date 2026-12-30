@@ -20,7 +20,7 @@ export function tower({ dial = true, dome = false, time = [2, 7] } = {}) {
   return K;
 }
 // one span of a viaduct, l long, its road at 0
-export function viaduct(l, n = 3) {
+function viaduct(l, n = 3) {
   const K = new Kit(), q = l / n; block(K, [0, -0.5, 0], [l, 1, 2.6], M.ivory, { b: 0 }); block(K, [0, 0.12, 0], [l, 0.3, 3], M.pale, { b: 0.05 });
   for (let i = 0; i < n; i++) { const x = (i + 0.5) * q - l / 2; hoop(K, q / 2 - 0.7, q / 2 + 0.3, 1.1, M.ivory, { p: [x, -q / 2 - 1, 0], a0: 0, a1: PI, n: 10, b: 0.05 }); }
   for (let i = 0; i <= n; i++) slab(K, i * q - l / 2, -34, 0, 1.6, 34, 2.3, M.wall, { b: 0.05 }); return K;
@@ -34,7 +34,7 @@ function wreck(r) {
 }
 // groups of it, each to be one mesh: [kit, x, y, z, yaw], from the middle of the last floor
 // dial: where the old rim stands, clockwise from noon, how far off and how large
-export function city([dial, far, size] = [-0.74, 168, 1], rim = true) {
+export function city([dial, far, size] = [-0.74, 168, 1]) {
   const kinds = [tower({ time: [10, 2] }), tower({ dome: true, time: [4, 11] }), tower({ time: [7, 5] })], out = [];
   const at = (K, a, r, y, k, i) => K.put(kinds[i], place(sin(a) * r, y, -cos(a) * r, -a, k));
   const west = new Kit(), east = new Kit(), noon = new Kit();
@@ -42,5 +42,5 @@ export function city([dial, far, size] = [-0.74, 168, 1], rim = true) {
   [[0.98, 96, -29, 1.1, 2], [1.06, 134, -14, 2.4, 0], [1.2, 86, -20, 1.3, 1], [1.3, 116, -26, 1.45, 2]].forEach(([a, r, y, k, i]) => at(east, a, r, y, k, i));
   [[-0.42, 158, -34, 1.6, 0], [-0.33, 176, -24, 2.1, 1], [0.46, 164, -30, 1.7, 1], [0.57, 150, -40, 1.7, 2]].forEach(([a, r, y, k, i]) => at(noon, a, r, y, k, i));
   const join = (K, a0, r0, a1, r1, y) => { const p = [sin(a0) * r0, -cos(a0) * r0], q = [sin(a1) * r1, -cos(a1) * r1], l = Math.hypot(q[0] - p[0], q[1] - p[1]); K.put(viaduct(l, Math.max(2, Math.round(l / 9))), place((p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2, -Math.atan2(q[1] - p[1], q[0] - p[0]))); };
-  join(west, -1.5, 92, -1.36, 80, -17); join(west, -1.36, 80, -1.13, 88, -17); join(east, 0.98, 96, 1.2, 86, -19); if (rim) noon.put(wreck(58), place(sin(dial) * far, -14 * size, -cos(dial) * far, -dial * 0.8, size)); return [west, east, noon];
+  join(west, -1.5, 92, -1.36, 80, -17); join(west, -1.36, 80, -1.13, 88, -17); join(east, 0.98, 96, 1.2, 86, -19); noon.put(wreck(58), place(sin(dial) * far, -14 * size, -cos(dial) * far, -dial * 0.8, size)); return [west, east, noon];
 }

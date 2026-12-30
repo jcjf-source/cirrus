@@ -1,16 +1,13 @@
 // Where people live by the clock: the arcade of sand (hours.west), the counting house (hours.watch) and Clock Street (hours.east).
-import { Kit, place, M as N0, tint, block, slab, courses, plate, turned, ball, sweep, arc, plan, hoop, torus, rod, tube, bar, circle, cog, strip, scroll, vine, rivets, sides, both, times, rich, disc, chain, leaf, hand, PI, TAU, sin, cos } from './carve.js';
-import { MOULD, collar, front, arched, figure, panel, plaque, column, finial, balustrade, baluster, bay, face as dialOf, hourglass, drift, ragged, niche, flag } from './parts.js';
+import { Kit, place, M, tint, block, slab, courses, plate, turned, ball, sweep, arc, plan, hoop, torus, rod, tube, bar, circle, cog, strip, scroll, vine, rivets, sides, both, times, rich, disc, chain, leaf, hand, PI, TAU, sin, cos } from './carve.js';
+import { MOULD, collar, front, arched, figure, panel, plaque, column, finial, balustrade, baluster, bay, face, hourglass, drift, ragged, niche, flag } from './parts.js';
 
-import { clockFace, dome } from './town.js';
-const M = N0, face = dialOf, { foot, cap, crown } = MOULD;
+const { foot, cap, crown } = MOULD;
 const moved = (P, x, y) => P.map(([a, b]) => [a + x, b + y]);
 export const spike = (K, x, y, z, w, h) => { slab(K, x, y, z, w, h * 0.12, w, M.brass, { b: 0.02 }); turned(K, [[w * 0.62, h * 0.12], [w * 0.5, h * 0.22], [w * 0.3, h * 0.26], [w * 0.42, h * 0.34], [w * 0.1, h * 0.86], [w * 0.16, h * 0.9], [0, h]], M.gold, { n: 8, p: [x, y, z] }); };
 
 /* ---------- 05: a clockmaker's front ---------- */
-// stone: the case is of marble under a dome of lead, and its dial has figures
-export function clockFront({ stone = false } = {}) {
-  const M = stone ? { ...N0, bronze: N0.pale, oak: N0.old, enamel: N0.ivory, brass: N0.brass } : N0, face = stone ? (K, r, p, o) => clockFace(K, r, p, { ...o, heart: r > 1, small: r < 1 }) : dialOf;
+export function clockFront() {
   const K = bay({ attic: false, back: false, head: false, straps: false, depth: 13 }), Y = 9.74, H = 3.7, T = Y + H;
   // the upper floor: a wall with a window either side, pilasters at the party walls
   for (const s of [-1, 1]) {
@@ -40,12 +37,11 @@ export function clockFront({ stone = false } = {}) {
   const C = T + 0.08, S = [[-1.05, 1.62], [1.05, 1.62], [1.05, 0.1], [-1.05, 0.1]];
   slab(K, 0, C, 0.86, 2.1, 1.35, 1.52, M.ivory, { b: 0.03 }); plate(K, [[-1.22, C + 1.18], [1.22, C + 1.18], [1.22, C + 1.32], [0, C + 2.05], [-1.22, C + 1.32]], 1.4, 1.8, M.pale, { b: 0.03 }); disc(K, 0.88, 0, 0.3, M.brass, { p: [0, C + 0.88, 1.68], n: 28 }); face(K, 0.8, [0, C + 0.88, 1.86], { hands: [1.9, 5.3], heart: M.pale });
   collar(K, 0, C + 1.22, 0.86, 2.1, 1.52, cap(0.18, 0.14), M.pale);
-  if (stone) dome(K, 0, C + 1.36, 0.86, 1.05);
-  const roof = stone ? [] : [[1.12, 0.84, 1.4], [0.96, 0.7, 1.75], [0.82, 0.58, 2.15], [0.74, 0.5, 2.5]];
+  const roof = [[1.12, 0.84, 1.4], [0.96, 0.7, 1.75], [0.82, 0.58, 2.15], [0.74, 0.5, 2.5]];
   for (let i = 1; i < roof.length; i++) for (let k = 0; k < 4; k++) { const [a, b] = [roof[i - 1], roof[i]], q = ([w, d, y], j) => [[w, d], [-w, d], [-w, -d], [w, -d]].map(([x, z]) => [x, C + y, 0.86 + z])[(k + j) % 4], P = [q(a, 1), q(a, 0), q(b, 0), q(b, 1)]; leaf(K, P, M.roof); rod(K, q(a, 0), q(b, 0), bar(0.09, 0.09, 0.01), M.brass); }
-  if (!stone) slab(K, 0, C + 2.48, 0.86, 1.6, 0.12, 1.12, M.brass); for (const x of [-0.66, 0.66]) for (const z of [0.4, 1.32]) if (stone) spike(K, x * 1.55, C + 1.4, z < 1 ? 0.2 : 1.56, 0.2, 1.3); else spike(K, x, C + 2.6, z, 0.16, 0.84); if (!stone) for (const z of [0.4, 1.32]) block(K, [0, C + 2.86, z], [1.2, 0.05, 0.05], M.brass); if (rich() && !stone) for (let i = 0; i < 7; i++) for (const z of [0.4, 1.32]) block(K, [-0.48 + i * 0.16, C + 2.75, z], [0.035, 0.26, 0.035], M.gold, { b: 0.005 });
+  slab(K, 0, C + 2.48, 0.86, 1.6, 0.12, 1.12, M.brass); for (const x of [-0.66, 0.66]) for (const z of [0.4, 1.32]) spike(K, x, C + 2.6, z, 0.16, 0.84); for (const z of [0.4, 1.32]) block(K, [0, C + 2.86, z], [1.2, 0.05, 0.05], M.brass); if (rich()) for (let i = 0; i < 7; i++) for (const z of [0.4, 1.32]) block(K, [-0.48 + i * 0.16, C + 2.75, z], [0.035, 0.26, 0.035], M.gold, { b: 0.005 });
   // the service side: pulleys, their weights on long cords, and the hoist doors
-  for (const s of [-1, 1]) { const N = new Kit(); cog(N, 0.72, 20, 0.14, M.bronze, { p: [s * 2.2, T - 1.2, 0], spokes: 6 }); K.put(N, place(0, 0, -1.4, PI)); if (!stone) for (const x of [s * 1.6, s * 2.8]) { rod(K, [x, T - 1.2, -1.45], [x, 7.4, -1.45], 0.035, M.iron, 5); slab(K, x, 6.7, -1.45, 0.24, 0.8, 0.24, M.iron); } }
+  for (const s of [-1, 1]) { const N = new Kit(); cog(N, 0.72, 20, 0.14, M.bronze, { p: [s * 2.2, T - 1.2, 0], spokes: 6 }); K.put(N, place(0, 0, -1.4, PI)); for (const x of [s * 1.6, s * 2.8]) { rod(K, [x, T - 1.2, -1.45], [x, 7.4, -1.45], 0.035, M.iron, 5); slab(K, x, 6.7, -1.45, 0.24, 0.8, 0.24, M.iron); } }
   for (const y of [Y + 0.2, Y + 2.0]) { slab(K, 0, y, -0.98, 1.4, 1.4, 0.12, M.oak); slab(K, 0, y - 0.1, -1.02, 1.7, 0.12, 0.3, M.pale); }
   return K;
 }

@@ -402,39 +402,6 @@ export const PALETTES = {
     mote: [0xffe08a, 0x9af6ff],
   },
 };
-// A stage that has a sky of its own, painted with it: only what differs from the rest of its realm
-const STAGE_SKIES = {
-  // Clock Street, after its painting: a clear morning over high cloud, warm sun from the left and cool shade
-  east: {
-    bright: true,
-    sky: [0x3c76b2, 0xcfc4ae, 0x79a6cc],
-    fog: 0xb9b7ae, heap: 1, rays: [[-34, -14, -22, 3.4], [-24, -10, -48, 4.2], [-6, -4, -66, 4.6]],
-    mist: 104,
-    cloud: [0xeedfc2, 0x8b95a4, 0x4a6480],
-    mote: [0x4a3c26, 0x5a4c34],
-    rock: [0x3a3331, 0x8a7360],
-    sun: 0xffdfae,
-    hemi: [0xb3c4dc, 0xb7a688],
-    light: { dir: [-25, 21, 3], sun: 4.0, sky: 1.24 },
-    orb: { dir: [-0.86, 0.42, -0.3], size: 0.05 },
-    grade: { ao: 1.2, low: [0.97, 0.985, 1.03], high: [1.025, 1.0, 0.965], vig: [0.84, 0.82, 0.8], con: 1.13, sat: 1.0, expo: 0.7 },
-    away: [0.13, 0.142, 0.175],
-    shade: [0.045, 0.046, 0.06],
-  },
-};
-const dressed = {};
-export const paletteOf = (name, stage) => (name === 'meridian' && STAGE_SKIES[stage] ? (dressed[stage] ??= { ...PALETTES[name], ...STAGE_SKIES[stage] }) : PALETTES[name]);
-// The Choir Stair's high galleries. Keep the Practice courts on their original palette.
-PALETTES.choir = {
-  ...PALETTES.reliquary, style: 'choir',
-  sky: [0x090f22, 0x596991, 0x212f4d], fog: 0x536686, sea: 0x222e42,
-  orb: { dir: [.48, .23, -.86], size: .021 }, sun: 0xf8e7df,
-  cloud: [0xb1afc5, 0x626687, 0x222138], hemi: [0xb7c7ef, 0x674954],
-  light: { dir: [-18, 27, 12], sun: 2.35, sky: 1.35 },
-  grade: { ao: 1.14, low: [0.96, 0.98, 1.06], high: [1.03, 1, 0.98], sat: 1, expo: 1, glow: 0.45 },
-};
-// The painted halls of the lamps: the same night, built by js/lamp_halls.js
-PALETTES.hall = { ...PALETTES.cloister, style: 'hall', sky: [0x0a1220, 0x465163, 0x1c2738], fog: 0x3b4451, sea: 0x3a424e, cloud: [0x989fa9, 0x565d69, 0x222a36], hemi: [0xa3a5b4, 0x7d6650], light: { dir: [-11, 20, 19], sun: 1.0, sky: 1.75 }, grade: { ao: 1.15, low: [0.95, 0.98, 1.04], high: [1.01, 1.01, 0.96], sat: 0.9, expo: 0.9, glow: 0.42, lift: 1.12, clear: 0.5 } };
 export const ISLES = {
   a: ['Halcyon', 'Gentle', 'Blessed', 'Evermorning', 'Golden', 'Merciful', 'Shining', 'Weeping'],
   b: ['Terrace', 'Orchard', 'Cloister', 'Reach', 'Steps', 'Garden', 'Causeway', 'Rest'],

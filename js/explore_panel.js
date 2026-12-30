@@ -11,7 +11,7 @@ import { roomName, stageNow, stageOf, stagesFor, stageVoyage } from './realm_sta
 const $ = id => document.getElementById(id);
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const symbol = i => `<span class="walk-number">${i + 1}</span>`;
-// A painted stage names its own rooms.
+// A stage has names for its rooms. The long walk names its stops.
 const nameOf = (s, P, i) => s.stage ? roomName(stageNow(s), P, i) : stopName(s.realm, P[i], i);
 const altitude = y => (y > 0 ? '+' : '') + Number(y.toFixed(1)) + ' m';
 
@@ -103,7 +103,7 @@ export function explorePanel(g, ui) {
     if (listedRealm !== g.s.realm) {
       listedRealm = g.s.realm;
       stages.hidden = false;
-      stages.replaceChildren(new Option(listedRealm === 'stair' ? 'The original walk' : 'The full walk', ''), ...stagesFor(listedRealm).map(s => new Option(s.title, s.slug)));
+      stages.replaceChildren(new Option('The full walk', ''), ...stagesFor(listedRealm).map(s => new Option(s.title, s.slug)));
     }
     stages.value = stageNow(g.s)?.slug ?? '';
     const outside = camera.overlooking;
@@ -126,7 +126,7 @@ export function explorePanel(g, ui) {
     const url = walkUrl(g.s.realm, g.s.boss, at, g.practice.wide, look, g.s.job, stageNow(g.s)?.slug);
     if (location.search !== url) history.replaceState(null, '', url);
   };
-  // The stages of the Choir Stair share one physical world. Crossing a landing changes the
+  // Several stages can share one physical world, if its layout has selectStage. Crossing a landing changes the
   // address and camera preset, never the crew, the world or the live camera.
   function enterStage(slug) {
     const lay = g.world.lay;
@@ -231,7 +231,7 @@ export function explorePanel(g, ui) {
           ${REGIONS[g.s.realm].filter(n => n.boss).map(n => `<button data-court="${n.boss}"
             ${n.id === g.s.node && !stageNow(g.s) ? 'aria-current="true"' : ''}>${BOSSES[n.boss].name}</button>`).join('')}
         </section>
-        <section class="walk-stages"><h3>${g.s.realm === 'stair' ? 'The climb' : 'Stages'}</h3>
+        <section class="walk-stages"><h3>Stages</h3>
           ${stagesFor(g.s.realm).map(stageButton).join('')}
         </section>
       </div>
@@ -292,7 +292,6 @@ export function explorePanel(g, ui) {
     if (!item) return;
     const { step, realm, court, hall } = item.dataset;
     if (hall) change(walkSite(g.s.realm), true, hall);
-    else if (realm === 'stair') change(walkSite(realm), true, stagesFor(realm)[0].slug);
     else if (realm && g.exploring && g.s.realm === realm && !stageNow(g.s)) close();
     else if (realm) change(walkSite(realm), false);
     else if (court) change(walkSite(g.s.realm, court), true);

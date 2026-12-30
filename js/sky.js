@@ -61,8 +61,7 @@ export function skyDome(pal, time, rich) {
       depthWrite: false,
       fog: false,
       uniforms: { ...paints(pal), pic: { value: pic.texture }, ...(pal.milky && { N: NOISE }), ...(pal.orb.moon && { tile: { value: seaTile(rich).texture } }), t: time, zen: col(pal.sky[0], k), mid: col(pal.sky[2], k), size: { value: pal.orb.size } },
-      // the painted halls have a quieter sky: half as many stars, smaller, over a greyer blue
-      defines: { ...flags(pal), ...(pal.style === 'hall' ? { FEW: '.1', DIM: '.58', FINE: '.72', HALL: 1 } : { FEW: '0.', DIM: '1.', FINE: '1.' }) },
+      defines: flags(pal),
       vertexShader: NOLIFT + 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
       fragmentShader: `varying vec3 v; uniform sampler2D pic,tile,N; uniform float t,size; uniform vec3 zen,mid; ${PAINT}${PANO}
       #if defined(MOON) || defined(STARS)
@@ -93,11 +92,11 @@ export function skyDome(pal, time, rich) {
                 vec2 m=vec2(d.x,d.y*1.3); float dust=smoothstep(.46,.62,texture2D(N,m*1.9+.83).r*.6+texture2D(N,m*5.1+.2).r*.4)*exp(-b*b*160.); float glow=smoothstep(.38,.72,texture2D(N,m*1.3+.27).r*.6+texture2D(N,m*3.7).r*.4), rose=smoothstep(.45,.7,texture2D(N,m*2.1+.61).r);
                 c+=(vec3(.056,.078,.098)*way*(.3+1.9*glow)+vec3(.2,.1,.1)*way*way*glow*rose)*(1.-.75*dust);
                 // laid out so that a star is as round at the horizon as overhead
-                vec2 sky=d.xz/(1.+max(d.y,0.)), g=sky*118., id=floor(g); float k=cell(id+7.); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.75,.8,1.)*smoothstep(.13,0.,length(o))*step(.8+FEW-.1*way,k)*DIM*(.14+.5*way*pow(fract(k*23.),3.))*smoothstep(.05,.25,h);
+                vec2 sky=d.xz/(1.+max(d.y,0.)), g=sky*118., id=floor(g); float k=cell(id+7.); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.75,.8,1.)*smoothstep(.13,0.,length(o))*step(.8-.1*way,k)*(.14+.5*way*pow(fract(k*23.),3.))*smoothstep(.05,.25,h);
                 // the river itself is too fine to count
-                g=sky*215.; id=floor(g); k=cell(id+11.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.8,.85,1.)*smoothstep(.17,0.,length(o))*step(.62,k)*DIM*way*(.08+.5*pow(fract(k*29.),3.))*(.35+glow)*(1.-.7*dust);
+                g=sky*215.; id=floor(g); k=cell(id+11.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.8,.85,1.)*smoothstep(.17,0.,length(o))*step(.62,k)*way*(.08+.5*pow(fract(k*29.),3.))*(.35+glow)*(1.-.7*dust);
                 // and a few that stand out, no two of them alike
-                g=sky*27.; id=floor(g); k=cell(id+3.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); float big=fract(k*17.); c+=mix(vec3(1.25,1.05,.85),vec3(.95,1.05,1.35),fract(k*31.))*smoothstep((.026+.018*big*big)*FINE,0.,length(o))*step(.72+1.3*FEW,k)*DIM*smoothstep(.05,.3,h)*(.35+1.1*big*big)*(.75+.25*sin(t*1.6+k*60.)); }
+                g=sky*27.; id=floor(g); k=cell(id+3.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); float big=fract(k*17.); c+=mix(vec3(1.25,1.05,.85),vec3(.95,1.05,1.35),fract(k*31.))*smoothstep(.026+.018*big*big,0.,length(o))*step(.72,k)*smoothstep(.05,.3,h)*(.35+1.1*big*big)*(.75+.25*sin(t*1.6+k*60.)); }
             #endif
           #endif
           #ifdef BRIGHT
@@ -131,9 +130,6 @@ export function skyDome(pal, time, rich) {
         #else
           c=mix(c,k,p.a);
         #endif
-        #ifdef HALL
-          c=mix(c,dot(c,vec3(.3,.59,.11))*vec3(.84,.98,1.22),.3);
-        #endif
         c=mix(airAt(d),c,smoothstep(.0,.088,h));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
@@ -164,7 +160,7 @@ export function cloudSea(pal, time, isles, rich) {
     I = Array.from({ length: n }, (_, i) => (isles[i] ? new T.Vector3(isles[i].x, isles[i].z, isles[i].r) : new T.Vector3(9999, 9999, 1))),
     m = new T.ShaderMaterial({
       fog: false,
-      defines: { ...flags(pal), ...(pal.style === 'hall' && { HALL: 1 }) },
+      defines: flags(pal),
       uniforms: { ...paints(pal), n: { value: seaTile(rich).texture }, t: time, I: { value: I }, L: { value: HIGH } },
       vertexShader: `${NOLIFT}varying vec3 w; varying float dk; uniform vec3 I[${n}]; uniform vec3 L;
       void main(){ w=(modelMatrix*vec4(position,1.)).xyz; w.xz+=cameraPosition.xz; dk=1.; vec2 s=w.xz+L.xz/L.y*24.; for(int i=0;i<${n};i++) dk*=1.-.55*smoothstep(I[i].z*1.35,I[i].z*.45,distance(s,I[i].xy)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
@@ -189,16 +185,8 @@ export function cloudSea(pal, time, isles, rich) {
         #ifdef MILKY
           S=S*.75+A*.22; far=smoothstep(130.,380.,D); // the moon picks out the tops
         #endif
-        #ifdef HALL
-          // under the painted halls lies one soft bank of mist: no dark water between the clouds, and no line where it meets the sky
-          vec3 mist=airAt(normalize(vec3(V.x,.03,V.z))); low=mix(low,mist*.8,.5+.3*b.a); far=smoothstep(35.,210.,D);
-        #endif
         vec3 c=mix(low,cloudAt(S*mix(.3,1.,dk),A*mix(.7,1.,dk)),a.a);
-        #ifdef HALL
-          c=mix(c,mist,max(far,smoothstep(.3,.04,-V.y)));
-        #else
-          c=mix(c,airAt(V),max(far,smoothstep(.2,.02,-V.y)));
-        #endif
+        c=mix(c,airAt(V),max(far,smoothstep(.2,.02,-V.y)));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,
@@ -324,14 +312,13 @@ export function collar(pal, time, R, isles, rich) {
 
 // fair weather: white heaps standing in the sea, near and far
 export function cumulus(pal, time, R, B, isles, rich) {
-  const n = rich ? 44 : 28, heap = pal.heap ? (rich ? 16 : 10) : 0, home = isles.find((p) => p.boss) ?? isles[0], // more of them piled up to the north, where the camera looks
+  const n = rich ? 44 : 28,
     cx = (B.x0 + B.x1) / 2,
     cz = (B.z0 + B.z1) / 2;
   return baked(
     quads(
-      n + heap,
+      n,
       (i) => {
-        if (i >= n) { const k = i - n, near = k % 3 === 0; return [[home.x - 105 + ((k + R(0.1, 0.9)) / heap) * 210, near ? R(-46, -38) : R(0, 18), home.z - (near ? R(152, 166) : R(178, 212)), near ? R(34, 44) : R(48, 70)], [R(), HIGHT * R(0.85, 1), 0, 1]]; }
         for (let guard = 0; guard < 30; guard++) {
           const far = i < n * 0.45,
             a = R(TAU),
@@ -339,10 +326,9 @@ export function cumulus(pal, time, R, B, isles, rich) {
             x = cx + Math.sin(a) * d,
             z = cz + Math.cos(a) * d * 1.2,
             s = (far ? R(46, 84) : R(15, 34)) * (pal.bright ? 1.2 : 1);
-          if (heap && Math.abs(x - home.x) < 26 + s * 0.6 && z < home.z && z > home.z - 150) continue; // the way it looks stays open
-          if (isles.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + s * 0.55 + (pal.heap ? 9 : 2))) continue;
+          if (isles.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + s * 0.55 + 2)) continue;
           return [
-            [x, far ? SEA + s * 0.24 : R(-25, -16) - (pal.heap ? 7 : 0), z, s],
+            [x, far ? SEA + s * 0.24 : R(-25, -16), z, s],
             [R(), HIGHT * R(0.8, 1), 0, far ? 1 : R(0.8, 1)],
           ];
         }

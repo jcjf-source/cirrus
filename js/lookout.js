@@ -33,7 +33,7 @@ export function sightDistance(p, screens, radius, yaw, pitch) {
 }
 const lift = pitch => (1 - Math.sin(pitch)) ** 1.5 * .347;
 
-// The view a stage was painted from (painted() in js/hall_plan.js), moved along with the hero. `home` is where he stands when nothing is
+// The view a stage was painted from, moved along with the hero. `home` is where he stands when nothing is
 // moved. A level camera with a shifted lens. mix: 1 the painting, 0 whatever the camera was before.
 const eye = { p: new T.Vector3(), q: new T.Quaternion(), up: new T.Vector3(0, 1, 0) };
 export function paintedView(camera, shot, dx, dy, dz, mix = 1) {

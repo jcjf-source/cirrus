@@ -6,7 +6,6 @@ import { sceneryRealm } from './arena_plans.js';
 import { footprint, rim } from './footprint.js';
 import { routes, walkPlan } from './walk_routes.js';
 import { exitDirection } from './promenade.js';
-import { clockStreet, courtWalls } from './hours/route.js';
 
 const { sin, cos, tan, PI, hypot, atan2, abs, min, max } = Math;
 const half = PI / 2;
@@ -124,8 +123,7 @@ function wallsOf(p, realm, hand, exits) {
       break;
     }
     case 'hours':
-      if (p.key) walls.push(...courtWalls(p));
-      else if (p.gallery) {
+      if (p.gallery) {
         hall(1.13, 1.13, 1.16);
         for (let i = 0; i < 4; i++) wall((i + 0.5) * half, 1.34);
       } else oval(1.015, 1.015, 48);
@@ -201,12 +199,6 @@ export function layout(seed, first, turn = 0, length = null, venue = null, node 
     const { P, B } = walkPlan(realm);
     shape(P, B, realm, hand);
     return { P, B, seed, realm, venue, court: node?.boss, name: node.name, walking };
-  }
-  // Clock Street has a route of its own, whoever walks it. Only a fight taken straight to the last floor leaves it out.
-  if (realm === 'hours' && node?.key === 'east' && length !== 0) {
-    const { P, B } = clockStreet();
-    shape(P, B, realm, hand);
-    return { P, B, seed, realm, venue, court: node.boss, stage: node.key, fork: undefined, walking, long: true, name: node.name };
   }
   const bias = turn * 0.2 + R(-0.085, 0.085);
   const P = [{ x: 0, z: 0, r: 8.5, kind: 'dock', a: 0, axis: 0 }], B = [];

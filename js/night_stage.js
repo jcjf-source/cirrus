@@ -46,7 +46,6 @@ function sockets(w, data, { x, y, z, scale, yaw, scaleX }, dim = 1, far = 1) {
     const sz = z - sin(yaw) * at[0] * scaleX + cos(yaw) * at[2] * scale;
     const sy = y + at[1] * scale, k = scale * size * far;
     if (kind === 'wick' || kind === 'lamp' || kind === 'flame') {
-      if (w.hall && kind === 'flame' && size > 2) { (w.flames ??= []).push([sx, sy - k * .1, sz, k * .42]); w.halos.push([sx, sy + k * .3, sz, k * 1.6, amber]); w.lamps.push([sx, sy + k * .3, sz, 1.1, y, 0xffa552]); continue; }
       (w.wicks ??= []).push([sx, sy, sz, k * (kind === 'wick' ? 0.21 : 0.32)]);
       w.halos.push([sx, sy + k * 0.14, sz, k * (kind === 'wick' ? 0.77 : 1.18) * (dim < 0.5 ? 0.4 : dim < 1 ? 0.6 : 1), amber]);
       bright += k;
@@ -127,7 +126,7 @@ export function nightStage(w, realm, records, tile) {
     groups.clear();
     if (lamps) {
       snuff(w);
-      const court = !w.hall && w.lay.P.find(p => p.boss);
+      const court = w.lay.P.find(p => p.boss);
       // The tower has hundreds of flames and its own painted light. All of them together would bleach it.
       layCandlelight(w, court && w.wicks ? w.wicks.filter(q => q[2] > court.z - 31) : w.near ? w.near(w.wicks ?? []) : w.wicks);
       nightAir(w, court && { x: court.x, y: TIER.top, z: court.z, r: court.r }, court && { z: court.z - 52 });

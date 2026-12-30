@@ -88,7 +88,7 @@ test('every mission, replay and tutorial uses repeatable terrain with the same s
       assert.deepEqual(lay, generate(seed, length));
       checkPlan(lay);
       const index = lay.P.findIndex(p => p.boss);
-      assert.equal(index, n.id === 'hours.east' ? 8 : length + 1, n.id); // Clock Street has a route of its own
+      assert.equal(index, length + 1, n.id);
       const entry = checkpoint(lay, lay.P[index - 1], index, true);
       assert.ok(onFloor(lay.P[index], entry.x, entry.z, .5));
       near(hypot(entry.x - lay.P[index].x, entry.z - lay.P[index].z), 15);

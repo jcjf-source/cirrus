@@ -16,7 +16,6 @@ const FETCH = {
   shelf: () => import('./mesh/props_shelf.js'),
   orchards: () => import('./mesh/props_orchards.js'),
   lamps: () => import('./mesh/props_lamps.js'),
-  halls: () => Promise.all([import('./mesh/halls/common.js'), import('./mesh/sockets_halls.js')]).then(([m, s]) => ((NIGHT_RECORDS.halls = s.default), m)), // what the eleven stages of the lamps have in common (lamp_halls.js); the rest: fetchStage
   stair: () => import('./mesh/props_stair.js'),
   sea: () => import('./mesh/props_sea.js'),
   hours: () => import('./mesh/props_hours.js'),
@@ -31,8 +30,6 @@ const SOCKETS = {
   lamps: () => import('./mesh/sockets_lamps.js'),
   stair: () => import('./mesh/sockets_stair.js'),
 };
-export const NIGHT_RECORDS = {}; // the sockets of a set that is built with another realm's stage
-const PAINT = { halls: 'lamps' }; // whose painting a set is cut from, where it has none of its own
 const asked = {}, here = {}, mats = {}, stages = {};
 // A borrowed palette never opts a voyage into the architecture of another realm.
 // Leave a failed bundle entirely on the original scenery until the next load.
@@ -44,7 +41,7 @@ export const PROP_REALMS = Object.keys(FETCH);
 export const fetchProps = (realm) =>
   !FETCH[realm]
     ? Promise.resolve(false)
-    : (asked[realm] ??= sceneryBundle([FETCH[realm](), sheet(`art/prop/${PAINT[realm] ?? realm}.webp`), ...stageFiles(realm)],
+    : (asked[realm] ??= sceneryBundle([FETCH[realm](), sheet(`art/prop/${realm}.webp`), ...stageFiles(realm)],
         ([m, , stage, sockets, floor]) => {
           take(realm, m.default);
           if (stage) stages[realm] = (world, more) => stage.nightStage(world, realm, more ? { ...sockets.default, ...more } : sockets.default, floor);
@@ -56,9 +53,7 @@ export const fetchProps = (realm) =>
           return false;
         },
       ));
-const take = (realm, set) => { for (const [name, parts] of Object.entries(set)) here[name] ??= { realm: PAINT[realm] ?? realm, parts, geo: {} }; };
-// What one of those stages has of its own (tools/halls_parts.mjs shares it out)
-export const fetchStage = (slug) => (asked['halls/' + slug] ??= import(`./mesh/halls/${slug}.js`).then((m) => { take('halls', m.default); return true; }, (e) => { delete asked['halls/' + slug]; console.warn(e); return false; }));
+const take = (realm, set) => { for (const [name, parts] of Object.entries(set)) here[name] ??= { realm, parts, geo: {} }; };
 export const propHere = (name) => !!here[name];
 export const propParts = (name) => Object.keys(here[name].parts);
 
