@@ -7,7 +7,7 @@ const { sin, cos, sqrt, max, min, round, hypot } = Math;
 // One candle. Its foot is spread, its rim has melted down on one side. lit: it glows from the top down and has a flame
 export function taper(q, x, y, z, r, h, { lit = true, halo = false, cool = 0.3, size = 1, floor = y } = {}) {
   const { X, c } = q, R = X.R, a0 = R(TAU), a1 = R(TAU), fine = r > 0.12 ? 11 : 7;
-  c.w.fit?.rests.push({ what: 'candle', p: [x, floor, z] });
+  if (floor !== null) c.w.fit?.rests.push({ what: 'candle', p: [x, floor, z] });
   const P = [[1.5, 0], [1.08, 0.07], [1, 0.45], [0.96, 0.93], [0.86, 1], [0, 0.94]];
   X.grid(5, fine, (_, u, i) => {
     const a = u * TAU, [w, t] = P[i], k = r * w * (1 + (i < 4 ? 0.13 * max(0, sin(a * 3 + a0)) : 0) + (i === 0 ? 0.25 * sin(a * 2 + a1) : 0)), sag = i > 2 && i < 5 ? 0.35 * r * sin(a + a1) : 0;

@@ -35,7 +35,7 @@ const add = [
   ...WEST.map(([x, y]) => pier('west-vigil-arcade', x, y, 9, 2)), saintAt('west-vigil-arcade', 50, -95.5, -90), tomb('west-vigil-arcade', 56.5, -107, 7, 1.7),
   ...LOOK.map(([x, y]) => pier('east-vigil-terrace', x, y, 7, 1.2)),
   // saints and banks of candles in the two metres that the procession leaves on each side
-  ...[-1, 1].flatMap((s) => [...[-156, -169, -188].map((z) => saintAt('vigil-causeway', 120 + s * 17.05, z, s * 90)), ...[-162.5, -195.5].map((z) => tomb('vigil-causeway', 120 + s * 17.2, z, 1.4, 5.5, 1))]),
+  ...[-1, 1].flatMap((s) => [...[-156, -169, -188].map((z) => saintAt('vigil-causeway', 120 + s * 14.05, z, s * 90)), ...[-162.5, -195.5].map((z) => tomb('vigil-causeway', 120 + s * 14.2, z, 1.4, 5.5, 1))]),
   ...HEAD.map(([x, y]) => pier('spindle-door', x, y, 8, 1.4)),
 ];
 
@@ -43,11 +43,13 @@ export default {
   slug: 'vigil', title: 'The Vigil', plan: 'plans/03-thousand-lamps/the-vigil/the-vigil.cirrus.json',
   shrink: {
     'unspoken-names': { w: 68 }, 'weeping-saint': { h: 24 }, 'lantern-walk': { h: 29 }, 'thousand-flames': { w: 70, h: 52 },
-    'west-vigil-arcade': { w: 38, h: 30 }, 'vigil-causeway': { w: 36 },
+    'west-vigil-arcade': { w: 38, h: 30 }, 'vigil-causeway': { w: 30, clear: 26 },
   },
-  // 32 m stay clear between the lanterns of the causeway
+  // James asked for a narrower causeway (30 December). 26 m stay clear between its lanterns, so the procession has to march along its 86 m, as the
+  // notes in the plan have it, and not across it: a crossing needs 30 m (plans/LEVELS.md)
+  asked: ['vigil-causeway'],
   add,
-  change: { 'flames-lamp-nw': { x: 96.6, y: -44.8 }, 'flames-lamp-ne': { x: 131.4, y: -44.8 }, 'chest-terrace': { y: 80.9 }, 'causeway-lamp-sw': { x: 103 }, 'causeway-lamp-nw': { x: 103 }, 'causeway-lamp-se': { x: 137 }, 'causeway-lamp-ne': { x: 137 } },
+  change: { 'flames-lamp-nw': { x: 96.6, y: -44.8 }, 'flames-lamp-ne': { x: 131.4, y: -44.8 }, 'chest-terrace': { y: 80.9 }, 'causeway-lamp-sw': { x: 106 }, 'causeway-lamp-nw': { x: 106 }, 'causeway-lamp-se': { x: 134 }, 'causeway-lamp-ne': { x: 134 }, 'vigil-procession': { w: 26 } },
   pits: { 'thousand-flames': { inner: 17, outer: 19, deep: 0.85 } },
   // what pilgrims, mourners and masons left here, from the north-west corner clockwise. [name, x, y, angle] stands free, in metres from the middle
   sets: {
@@ -73,7 +75,7 @@ export default {
   notes: {
     differ: [
       ['The left-hand stair is missing', 'The painting has steps coming down to the causeway from both sides. In the plan the West arcade is level with the causeway, so only the east side has a stair.'],
-      ['The causeway is far wider than painted', 'It is 36 m wide here. The painting looks less than half that, but the plan wants 32 m clear for the procession.'],
+      ['The causeway is wider than painted', 'It is 30 m wide here, with 26 m clear between the lanterns. The plan has 42 m and 32 m clear, and the painting looks less than half that.'],
       ['Four lanterns, not a row', 'The painting shows about five a side. The plan has four in all, which the fight uses, so I kept those and put small standards on the rails.'],
       ['The saints and the Lantern walk are apart', 'They are one place in the painting, side by side. The plan leaves about 50 m of open air between them, with the walk 5 m higher.'],
       ['Thousand flames is flat in the plan', 'It is sunken in the painting. I stepped the floor down 0.85 m all the way round. The steps cross the 44 m fight circle.'],
@@ -84,7 +86,7 @@ export default {
       'Aisles outside the low walls carry the rooms on past their edges. You can see into them but not walk there. The causeway is filled mostly that way.',
       'The two north lanterns of Thousand flames stood in the mouths of the ways out, so I moved them about 10 m towards the middle of the north wall.',
       'After your review: piers, arches, tombs, saints and fallen stone now stand in every room, and the long ways have arches under and over them. The cloister is split into a vaulted aisle and a broken walk, as painted.',
-      'The causeway keeps its middle empty, because the plan wants 32 m clear there. Saints and candle banks line its edges, and broken ribs reach in overhead.',
+      'The causeway keeps its middle empty, because the plan wants the procession to have it. Saints and candle banks line its edges, and broken ribs reach in overhead.',
       'Saint niches run the length of the north wall. The plan reserves one 34 m block.', 'The lanterns follow the 4.2 m on the prop sheet, which is squatter than the ones in the paintings.'],
   },
   views: [
@@ -122,7 +124,7 @@ export default {
     arcade('west-vigil-arcade', 'nw', { h: 14, every: 9, w: 2 }); arcade('east-vigil-terrace', 'ne', { h: 12, every: 8, w: 1.8 });
     // tall sky-arches down both sides of the causeway, a chandelier in each, and small standards on the rails between the four great lanterns
     arcade('vigil-causeway', 'we', { h: 18, every: 13.5, w: 3, hang: true });
-    for (const s of [-1, 1]) for (const z of [-126, -136, -162, -190]) { k.ledge('vigil-causeway', { x: 120 + s * 18.7, y: z }); standard({ x: 120 + s * 18.7, y: z }, 6); }
+    for (const s of [-1, 1]) for (const z of [-126, -136, -162, -190]) { k.ledge('vigil-causeway', { x: 120 + s * 15.7, y: z }); standard({ x: 120 + s * 15.7, y: z }, 6); }
     for (const z of [-140, -162, -184]) k.rose({ x: 120, y: z }, 5.5, 6);
     k.beside('causeway-to-exit', 9, (p, y) => standard(p, y));
     k.gate('causeway-to-exit', k.room('causeway-to-exit').leave - 4, { h: 15 });

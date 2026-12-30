@@ -68,7 +68,7 @@ export function room(c, p) {
     if (on.length && e.L > 0.6) plinth(c, S, e, 3.2, id); c.skirt(S, e, { down: on.length ? 1.6 : 5 });
     if (back && e.L > 1.2) { const niches = id === 'weeping-saint' ? c.lay.items.get('saint-niches-n') : undefined; backing(q, e, { h: back.wall, skip: (u) => niches && abs(e.at(u)[0] - niches.x) < 17.5 }); }
     else parapet(q, e, { wax: e.n[1] > 0.5 ? 0.62 : 0.46, gone: id === 'weeping-saint' || id === 'lantern-walk' ? 0.2 : 0.09 });
-    if (e.L > 3) for (const [u] of c.modules(e.L, 9)) { const [x, z] = e.at(u, on.length ? -1.4 : -2.6); c.rock(S, x, z, 5, p.y - 0.2, round(abs(x * 5 + z)) + 20, c.R(1.3, 2.2)); }
+    if (e.L > 3 && !on.length) for (const [u] of c.modules(e.L, 12)) { const [x, z] = e.at(u, -2.6); c.rock(S, x, z, 5, p.y - 0.2, round(abs(x * 5 + z)) + 20, c.R(1.3, 2.2)); }
   }
   c.base = p.y; if (id === BOWL) steps(c, S, p);
   const R = min(p.bound, 30) * 0.62; S.part('adrift', () => c.rock(S, p.x, p.z, R, p.y - 1.2, round(abs(p.x)) + 5, 1.1));
@@ -86,7 +86,7 @@ const DRESS = {
   },
   'weeping-saint'(c, p) { for (let x = -26; x < 44; x += 6.4) c.mark('ledger', x, -14.6, 1.7, { yaw: PI / 2 }); },
   'vigil-causeway'(c, p, q) {
-    for (const s of SIDE) for (let i = 0; i < 9; i++) { const z = p.z - 38 + i * 9.5; c.spill(p.x + s * c.R(13.4, 15.8), z, c.R(0.9, 1.7)); }
+    for (const s of SIDE) for (let i = 0; i < 9; i++) { const z = p.z - 38 + i * 9.5; c.spill(p.x + s * c.R(10.6, 12.9), z, c.R(0.9, 1.7)); }
     runner(q.S, [p.x, p.z + 41], [p.x, p.z - 41], 4.6, p.y + 0.012, { tone: 0.62, skip: (x, z) => [-140, -162, -184].some((k) => hypot(x - p.x, z - k) < 5.9) || abs(z + 126) < 1.8 });
   },
 };

@@ -11,8 +11,8 @@ import { cluster, drip, glow, mound, shelfOf, taper } from './candles.js';
 import { SIDES, masonry, tabernacle } from './masonry.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round, sqrt } = Math, H = PI / 2;
-const gold = [0.6, 0.36, 0.13], rubbed = [0.42, 0.28, 0.15], old = [0.2, 0.15, 0.105], linen = [0.5, 0.44, 0.36], dull = [0.3, 0.25, 0.28], red = [0.42, 0.045, 0.03], page = [0.6, 0.52, 0.4];
-for (const cloth of [linen, dull, red, page]) woods.add(cloth); // cloth and paper are as dull as wood
+const gold = [0.6, 0.36, 0.13], rubbed = [0.42, 0.28, 0.15], old = [0.2, 0.15, 0.105], linen = [0.5, 0.44, 0.36], dull = [0.3, 0.25, 0.28], red = [0.42, 0.045, 0.03], page = [0.6, 0.52, 0.4], dyed = [0.3, 0.035, 0.028];
+for (const cloth of [linen, dull, red, page, dyed]) woods.add(cloth); // cloth and paper are as dull as wood
 
 const block = (q, x, y, z, w, h, d, yaw, tone, more) => q.S.block(x, y + h / 2, z, w, h, d, yaw, tone, { b: 0.035, ...more });
 const place = (x, z, yaw) => (u, v) => [x + cos(yaw) * u + sin(yaw) * v, z - sin(yaw) * u + cos(yaw) * v];
@@ -88,7 +88,7 @@ export function tomb(q, x, z, y, w, d, h, yaw, { n = max(6, round(max(w, d) * 4)
   block(q, x, y, z, w + 0.1, 0.2, d + 0.1, yaw, 0.48); block(q, x, y + 0.2, z, w - 0.06, 0.1, d - 0.06, yaw, 0.62); masonry(q, x, y + 0.3, z, w - 0.34, h - 0.42, d - 0.34, yaw, 0.46, { row: h, long: 1.4 }); block(q, x, y + h - 0.14 - slab, z, w - 0.16, 0.14, d - 0.16, yaw, 0.6); block(q, x, y + h - slab, z, w + 0.06, slab, d + 0.06, yaw, 0.7);
   const e = (s) => c.edge(at(-w / 2, (s * d) / 2 - s * 0.14), at(w / 2, (s * d) / 2 - s * 0.14), [sin(yaw) * s, cos(yaw) * s], { y }), m = max(2, round(w / 0.62)), l = (w - 0.3) / m, H0 = h - 0.68;
   S.part('tomb', () => { for (const s of SIDES) { if (cos(yaw) * s < -0.6) continue; const E = e(s); for (let i = 0; i <= m; i++) { const [p, o] = E.at(i * l - (w - 0.3) / 2, -0.03); block(q, p, y + 0.3, o, 0.09, H0, 0.1, yaw, 0.74, { b: 0.02 }); } for (let i = 0; i < m; i++) { const u = (i + 0.5) * l - (w - 0.3) / 2; bars(S, E, [-1, -0.55, 0, 0.55, 1].map((t) => [u + (t * l) / 2, 0.3 + H0 * (0.62 + 0.34 * (1 - abs(t) ** 1.8))]), { y, w: 0.05, d: 0.09, v: -0.03, tone: 0.76 }); } } });
-  if (lie) saint(S, ...((p) => [p[0], y + h + 0.24, p[1]])(at(min(1.35, w * 0.42), 0)), yaw + H, { k: min(0.82, (w - 0.5) / 3.45), pitch: -H, fine: 0.55, tone: 0.72 });
+  if (lie) saint(S, ...((p) => [p[0], y + h + 0.24, p[1]])(at(min(1.35, w * 0.42), 0)), yaw + H, { k: min(0.82, (w - 0.5) / 3.45), pitch: -H, fine: 0.4, tone: 0.72 });
   // wax over both long sides, thickest where most candles stand
   const main = R(-0.3, 0.3) * w; for (const s of SIDES) { const [p, o] = at(main, s * (d / 2 + 0.02)); drip(q, p, y + h + 0.01, o, [sin(yaw) * s, cos(yaw) * s], w * R(0.45, 0.7), { drop: h * 0.92, near: true, warm: 0.16, deep: d * 0.4 }); if (R() < 0.6) { const [a, b] = at(-main * 1.1, s * (d / 2 + 0.02)); drip(q, a, y + h + 0.01, b, [sin(yaw) * s, cos(yaw) * s], w * 0.32, { drop: h * 0.6, near: true, warm: 0.14 }); } }
   mound(q, ...((p) => [p[0], y + h - 0.02, p[1]])(at(main, 0)), w * 0.62, d * 0.86, lie ? 0.05 : 0.17, { yaw });
@@ -97,7 +97,7 @@ export function tomb(q, x, z, y, w, d, h, yaw, { n = max(6, round(max(w, d) * 4)
   const [p, o] = at(main, d / 2 + 0.35); if (c.lay.shapeOf(p, o)) { cluster(q, p, y, o, { r: 0.32, n: 5, k: 0.4, deep: 0.6, yaw, light: 0 }); c.spill(p, o, 0.9, y - c.base); }
 }
 // A saint in a gabled niche. A candle burns in the hands, and its wax has run over the fingers
-export function saintIn(q, x, z, y, yaw, { fine = 0.7, burn = true, seed = x + z } = {}) {
+export function saintIn(q, x, z, y, yaw, { fine = 0.5, burn = true, seed = x + z } = {}) {
   const { S, X } = q, { at, plinth } = tabernacle(q, x, z, y, yaw), R = X.R, pose = abs(sin(seed * 3.7)) < 0.18 ? 'broken' : abs(sin(seed * 1.9)) < 0.5 ? 'pray' : 'bowl', k = 0.92, [a, b] = at(0, -0.1);
   saint(S, a, plinth - 0.05, b, yaw, { k, pose, fine, tone: 0.86 });
   if (pose === 'bowl') { const [p, l] = at(0, -0.1 + 0.6 * k); mound(q, p, plinth + 2.1 * k, l, 0.5, 0.4, 0.09, { yaw }); for (const [u, h] of [[-0.12, 0.22], [0, 0.38], [0.13, 0.17]]) { const [m, o] = at(u, -0.1 + 0.6 * k); taper(q, m, plinth + 2.15 * k, o, 0.055, h, { lit: burn, halo: !u }); } const [m, o] = at(0, -0.1 + 0.86 * k); drip(q, m, plinth + 2.2 * k, o, [sin(yaw), cos(yaw)], 0.5, { drop: 1.5, near: true, out: 0.03, deep: 0.1, warm: 0.2 }); }
@@ -109,6 +109,8 @@ export function saintIn(q, x, z, y, yaw, { fine = 0.7, burn = true, seed = x + z
 /* ---------- what people left: each stands against a wall, u along it and v into the room, its middle at (0, 0) ---------- */
 const bench = (F, v, w, tilt = 0) => { for (const e of [-1, 1]) { F.box([e * (w / 2 - 0.1), 0.46, v], [0.14, 0.92, 0.7], oak, [0, 0, tilt]); F.lathe([e * (w / 2 - 0.1), 0.92, v - 0.24], [[0.1, 0], [0.13, 0.05], [0.05, 0.1], [0.11, 0.18], [0, 0.3]], oak, 7); F.box([e * (w / 2 - 0.02), 0.5, v], [0.04, 0.5, 0.42], tar); } F.box([0, 0.46, v + 0.07], [w - 0.24, 0.09, 0.44], pine); for (let i = 0; i < 3; i++) F.box([0, 0.62 + i * 0.13, v - 0.24], [w - 0.24, 0.12, 0.06], i % 2 ? oak : pine); F.box([0, 0.99, v - 0.25], [w - 0.2, 0.07, 0.14], oak); };
 export const SETS = {
+  // wick, wound for the Spindle: a rope of it laid round and round
+  coil(q, F) { const R = q.X.R; for (let l = 0; l < 4; l++) for (let i = 0; i < 3 - (l > 2 ? 1 : 0); i++) F.ring([R(-0.02, 0.02), 0.08 + l * 0.14, R(-0.02, 0.02)], 0.8 - i * 0.16 - l * 0.045, 0.082, i % 2 ? red : dyed, [H + R(-0.05, 0.05), 0, 0], 22, 6); F.rod([0.7, 0.07, 0.3], [1.15, 0.05, 0.75], 0.07, red, 6); F.rod([1.15, 0.05, 0.75], [1.2, 0.05, 1.25], 0.07, red, 6); },
   pews(q, F, at, y) { bench(F, -1.7, 4.1); bench(F, -0.2, 4.2); const D = F.child([-0.2, 0.36, 1.25], [1.35, 0.1, 0]); bench(D, 0, 3.8); for (const [u, v] of [[-1.6, -1.6], [1.2, -0.12], [0.4, -1.62]]) { const [x, , z] = F.world([u, 0, v]); cluster(q, x, y + 0.5, z, { r: 0.14, n: 3, k: 0.4, light: 0.6, heap: 0.06 }); } },
   pew(q, F, at, y) { bench(F, 0, 4); for (const u of [-1.5, 0.3, 1.4]) if (q.X.R() < 0.75) { const [x, , z] = F.world([u, 0, 0.08]); cluster(q, x, y + 0.5, z, { r: 0.13, n: 3, k: 0.45, light: 0.6, heap: 0.06 }); } const [x, , z] = F.world([q.X.R(-1.4, 1.4), 0, 0.62]); cluster(q, x, y, z, { r: 0.2, n: 4, k: 0.4, light: 0 }); },
   stalls(q, F, at, y) {
@@ -120,7 +122,7 @@ export const SETS = {
     for (const u of [-1.18, 0, 1.18]) { F.beam([u, 0, 0.55], [u, 1.2, -0.5], 0.07, 0.07, iron, 0.01); F.beam([u, 0, -0.5], [u, 1.2, -0.5], 0.07, 0.07, iron, 0.01); } for (let i = 0; i < 4; i++) { const Y = 0.36 + i * 0.27, v = 0.36 - i * 0.28; F.box([0, Y, v], [2.5, 0.05, 0.27], old, 0, 0.012); F.rod([-1.25, Y + 0.05, v + 0.13], [1.25, Y + 0.05, v + 0.13], 0.018, bronze, 5); for (let j = 0; j < 9; j++) if (q.X.R() < 0.84) taper(q, ...F.world([(j - 4) * 0.28 + q.X.R(-0.04, 0.04), Y + 0.025, v]), q.X.R(0.04, 0.07), q.X.R(0.1, 0.36), { lit: q.X.R() < 0.84, halo: j % 4 === i % 4 }); const [x, , z] = F.world([q.X.R(-0.6, 0.6), 0, v + 0.14]); drip(q, x, y + Y + 0.03, z, F.n, 1.1, { drop: 0.36, near: true, out: 0.03, deep: 0.16, warm: 0.2 }); }
     const [x, , z] = F.world([0.2, 0, 0.75]); cluster(q, x, y, z, { r: 0.42, n: 6, k: 0.45, deep: 0.5, yaw: F.yaw, light: 0, spill: 1.1 }); const [a, , b] = F.world([0, 0, 0.5]); glow(q, a, y + 1.2, b, 1.7, 5.2, 3);
   },
-  shrine(q, F, at, y) { const [x, , z] = F.world([0, 0, -0.3]); block(q, ...((p) => [p[0], y, p[2]])(F.world([0, 0, 0])), 3.4, 0.2, 1.8, F.yaw, 0.5); tomb(q, x, z, y + 0.2, 2.7, 0.95, 0.95, F.yaw, { n: 14 }); masonry(q, ...((p) => [p[0], y + 1.15, p[2]])(F.world([0, 0, -0.66])), 1.6, 2.0, 0.3, F.yaw, 0.44, { row: 0.5, long: 0.8 }); saint(q.S, x, y + 1.13, z, F.yaw, { k: 0.5, pose: 'pray', fine: 0.5, tone: 0.8 }); for (const u of [-1.35, 1.35]) { const [a, , b] = F.world([u, 0, 0.5]); cluster(q, a, y + 0.2, b, { r: 0.28, n: 5, k: 0.8, light: 0 }); } },
+  shrine(q, F, at, y) { const [x, , z] = F.world([0, 0, -0.3]); block(q, ...((p) => [p[0], y, p[2]])(F.world([0, 0, 0])), 3.4, 0.2, 1.8, F.yaw, 0.5); tomb(q, x, z, y + 0.2, 2.7, 0.95, 0.95, F.yaw, { n: 14 }); masonry(q, ...((p) => [p[0], y + 1.15, p[2]])(F.world([0, 0, -0.66])), 1.6, 2.0, 0.3, F.yaw, 0.44, { row: 0.5, long: 0.8 }); saint(q.S, x, y + 1.13, z, F.yaw, { k: 0.5, pose: 'pray', fine: 0.36, tone: 0.8 }); for (const u of [-1.35, 1.35]) { const [a, , b] = F.world([u, 0, 0.5]); cluster(q, a, y + 0.2, b, { r: 0.28, n: 5, k: 0.8, light: 0 }); } },
   effigy(q, F, at, y) { const [x, , z] = F.world([0, 0, 0]); tomb(q, x, z, y, 3.3, 1.6, 1.05, F.yaw, { lie: true, n: 10 }); },
   bier(q, F, at, y) { for (const u of [-1, 1]) for (const v of [-0.4, 0.4]) F.lathe([u, 0, v], [[0.08, 0], [0.1, 0.05], [0.05, 0.14], [0.08, 0.3], [0.05, 0.44], [0.09, 0.56], [0, 0.57]], oak, 7); F.box([0, 0.62, 0], [2.7, 0.1, 1.05], oak);
     // someone lies under a pall

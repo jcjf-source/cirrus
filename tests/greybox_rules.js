@@ -13,7 +13,8 @@ export function hold(level) {
   const { floor, plan } = built;
   test(level.title + ': the saved plan stays as it was, and no room loses much more than a fifth of its floor', () => {
     assert.equal(JSON.stringify(doc), before);
-    for (const id of Object.keys(level.shrink)) { const a = doc.items.find((i) => i.id === id), b = plan.items.find((i) => i.id === id); assert.ok(b.w * b.h > 0.79 * a.w * a.h, id); }
+    for (const id of Object.keys(level.shrink)) { if (level.asked?.includes(id)) continue; // James asked for this one to be smaller still
+       const a = doc.items.find((i) => i.id === id), b = plan.items.find((i) => i.id === id); assert.ok(b.w * b.h > 0.79 * a.w * a.h, id); }
   });
   test(level.title + ': every fight keeps the clear floor its plan asks for', () => {
     for (const r of floor.rooms) assert.ok(clearance(floor, r) >= r.item.clear, `${r.item.id}: ${clearance(floor, r)} of ${r.item.clear}`);
