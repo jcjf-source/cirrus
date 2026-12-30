@@ -8,7 +8,11 @@ import { clearOfExits, onCrossing, floorAt } from './footprint.js';
 import { marble, dial, plaza } from './hours_floor.js';
 import { architecture, arch, pillar, plinth, spire } from './hour_masonry.js';
 import { raise, OWN_CROSSING, OPEN_NOON } from './hours/stages.js';
+import { BufferAttribute } from './three.js';
+import { surfaceMat, FLAGS } from './hours/surface.js';
+import { propMat } from './props.js';
 import { cutting, facadeMat } from './hours/carve.js';
+import { arenaRail } from './hours/clock_street.js';
 import { tower, city } from './hours/vista.js';
 import { bronze, gilt, gold, cast, slate, gear, wheel, clock, armillary, pendulum } from './clockwork.js';
 
@@ -76,9 +80,11 @@ export function build(w, image) {
       index === 0 || index === 1 ? 'clock' : index === 4 ? 'sundial' : index === 5 ? 'borrower' : 'gallery';
     const r = p.r * (p.boss ? .956 : p.gallery ? .64 : index === 1 ? .805 : .718);
     const open = dialName === 'clock' || dialName === 'meridian';
-    plaza(w, p, mat, face(dialName), r, open);
-    build.edge(p, index);
-    if (open) clock(w, p, r, gears);
+    const cut = p.boss && w.lay.stage === 'east'; // its dial is laid piece by piece (hours/clock_street.js)
+    plaza(w, p, mat, cut ? null : face(dialName), r, open);
+    build.edge(p, index, cut);
+    if (cut) put(w, arenaRail(p.out.E), p.x, 0, p.z, 0, true, surfaceMat(w.rich));
+    if (open && !cut) clock(w, p, r, gears);
     const K = new Kit(), taken = [];
     const position = (a, inset = .94) => {
       const d = p.out.rad(a) - inset;
@@ -185,6 +191,15 @@ export function build(w, image) {
     if (K.n) put(w, K, p.x, 0, p.z);
   }
 
+  // the whole of Clock Street, down to its bridges, is made of the same few things
+  function resurface() {
+    const own = surfaceMat(w.rich), was = new Set([propMat(), facadeMat()]);
+    w.g.traverse((m) => {
+      if (!m.isMesh || !(was.has(m.material) || m.material === mat)) return;
+      if (m.material === mat) m.geometry.setAttribute('sway', new BufferAttribute(new Uint8Array(m.geometry.attributes.position.count).fill(FLAGS), 1, true));
+      m.material = own;
+    });
+  }
   function horizon() {
     if (P[2]?.gallery) {
       const side = Math.sign(P[2].x), x = P[2].x * .5, z = (P[2].z + P[3].z) / 2;
@@ -210,7 +225,7 @@ export function build(w, image) {
     const goal = P.find(p => p.boss), show = w.lay.stage && goal;
     // The late posts want clear sky behind their wings.
     let count = 0;
-    if (goal) for (const K of city(OPEN_NOON[w.lay.stage]).slice(w.lay.stage === 'hunt' ? 2 : 0)) put(w, K, goal.x, 0, goal.z, 0, false, facadeMat());
+    if (goal) for (const K of city(OPEN_NOON[w.lay.stage], w.lay.stage !== 'east').slice(w.lay.stage === 'hunt' ? 2 : 0)) put(w, K, goal.x, 0, goal.z, 0, false, facadeMat());
     for (const p of P) for (const s of [-1, 1]) {
       const x = p.x + R(32, 58) * s, z = p.z + R(-34, -3);
       if (floorAt(P, x, z, -17) >= 0 || onCrossing(w.lay, x, z, -15)) continue;
@@ -223,6 +238,7 @@ export function build(w, image) {
         put(w, spans, x + 7, height + 1, z, 0, false);
       }
     }
+    if (w.lay.stage === 'east') resurface();
   }
   return { island, horizon, bridge: b => build.bridge(b, mat, w.lay.stage === OWN_CROSSING && P[b.b].boss), dispose() { release(mat, ...dials.values()); } };
 }

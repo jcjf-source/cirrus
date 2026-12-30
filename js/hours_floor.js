@@ -229,5 +229,5 @@ export function plaza(w, p, mat, face, radius, open) {
       return [t * x, t * z, 0, [k, k, k]];
     }));
   floor(w, p, mat, rings, 9.6, open ? -.52 : 0);
-  medallion(w, p, face, radius);
+  if (face) medallion(w, p, face, radius);
 }

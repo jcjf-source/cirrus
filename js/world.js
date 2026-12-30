@@ -1,6 +1,6 @@
 // The sky, the floating islands, and where feet may go.
 import { T, glowMat, pbr, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } from './gfx.js';
-import { PALETTES } from './data.js';
+import { paletteOf } from './data.js';
 import { clampToLand, floorAt, reachAt, rim } from './footprint.js';
 import { exitDirection } from './promenade.js';
 import { thrift, sceneryDetail } from './thrift.js';
@@ -83,7 +83,7 @@ class Ground {
     this.rich = rich;
     this.scene = scene;
     this.lay = lay;
-    this.pal = PALETTES[palName];
+    this.pal = paletteOf(palName, lay.stage);
     this.g = new T.Group();
     this.solids = [];
     this.anim = [];
