@@ -4,7 +4,7 @@ import { T, TAU } from '../../gfx.js';
 import { age } from '../ground.js';
 import { H, sides, steel, iron, bronze } from './forge.js';
 
-const { abs, atan2, cos, sin, PI, hypot, round } = Math;
+const { atan2, cos, sin, PI, hypot, round } = Math;
 
 // Endpoints for paths of worn flags in the clear parts of the plan. The
 // centre of each of the casting discs is intentionally left free of joints.

@@ -1,13 +1,13 @@
 // Warm light always has a source. Stone bowl, strap cage, a handful of
 // coals and a little convection above them. The wax pans use a cold spill
 // on the flags below the candle and a smaller, softer collar at the wick.
-import { T, TAU } from '../../gfx.js';
-import { H, sides, oak, bronze, iron, steel, copper, brass } from '../waxworks/forge.js';
+import { TAU } from '../../gfx.js';
+import { H, bronze, iron, steel, brass } from '../waxworks/forge.js';
 import { bank } from '../waxworks/lights.js';
 import { blaze } from '../waxworks/molten.js';
 import { elevation } from './house.js';
 
-const { sin,cos,PI,min,max,round }=Math;
+const { PI, min, max, round }=Math;
 
 export function basket(c,S,M,x,z,r=.863,{foot=true,y=c.base}={}) {
   const F=M.child([x,y,z],c.R(PI));

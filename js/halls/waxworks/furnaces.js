@@ -1,7 +1,7 @@
 import { T, TAU } from '../../gfx.js';
 import { links } from '../wax.js';
 import { arch, jambs, within } from '../gothic.js';
-import { H, sides, iron, steel, oak, tar, brass, bronze, copper, ivory, soot } from './forge.js';
+import { H, sides, iron, steel, oak, tar, brass, bronze, copper, soot } from './forge.js';
 import { blaze, pool, pour, flow, warm, steam } from './molten.js';
 import { wheel, studs } from './sluice.js';
 

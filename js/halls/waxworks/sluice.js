@@ -1,6 +1,6 @@
 import { T, TAU } from '../../gfx.js';
 import { links } from '../wax.js';
-import { H, sides, iron, steel, brass, bronze, copper, ivory, soot } from './forge.js';
+import { H, sides, iron, steel, brass, bronze, copper, soot } from './forge.js';
 import { flow, pour, waterfall, warm } from './molten.js';
 
 const { sin, cos, PI, round, max } = Math;

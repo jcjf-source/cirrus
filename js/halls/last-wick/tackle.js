@@ -1,9 +1,9 @@
 // Iron sheaves, two sizes of handcart and an open winding bench. Follow
 // the cord around each block to a bracket, a peg or the edge of a reel.
 import { TAU } from '../../gfx.js';
-import { sides, H, oak, pine, tar, flax, iron, bronze, steel, brass } from '../waxworks/forge.js';
+import { sides, H, oak, pine, tar, flax, iron, bronze, steel } from '../waxworks/forge.js';
 import { bench, bundle } from '../waxworks/carpentry.js';
-import { cord, ease, hank, winding } from './cordage.js';
+import { cord, hank, winding } from './cordage.js';
 
 export function sheave(F,r,metal=iron) {
   F.rod([0,0,-r*.174],[0,0,r*.174],r*.32,metal,24);

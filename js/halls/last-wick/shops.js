@@ -39,13 +39,37 @@ function entry(c,p,S,X,M) {
   hank(M.child([138.121,p.y,.628],.076),.764,1,tar);
 }
 
+// Tie the dead ends of the two hoisting lines in the blind north-east
+// bays above the handcart. The crossbar sits behind the bracket feet.
+function tieOff(c,p,S,X,M) {
+  const end=c.edges(p.id).find(e=>e.n[0]>.48 && e.n[1]<-.79);
+  if(!end) return;
+  const [x,z]=end.at(0,1.327), B=M.child([x,p.y,z],end.yaw);
+  B.box([0,6.173,.187],[12.291,.528,.598],oak);
+  for(const t of sides) {
+    const D=B.child([t*4.038,6.173,.139]);
+    D.box([0,0,.091],[.631,3.181,.528],tar);
+    block(D,.867);
+    for(const s of sides) D.rod([0,s*1.271,-.38],[0,s*1.271,.427],.082,bronze,9);
+  }
+  ease(B,[-4.038,6.956,1.541],[4.038,6.956,1.541],.526,.065,flax);
+  ease(B,[-4.038,5.409,1.541],[4.038,5.409,1.541],1.019,.082);
+  shelf(c,S,X,B.child([-3.968,0,.324]),3.51,3.086,1.258,7);
+}
+
 function first(c,p,S,X,M) {
   const y=p.y;
   for(const [i,x] of [37.2,44.448,51.073,68.374].entries()) {
     const A=M.child([x,y,-53.198]);
     if(i%2) shelf(c,S,X,A,3.616,6.219,1.201,6);
-    else block(A.child([0,6.038,0]),1.137);
+    else {
+      const B=A.child([0,6.038,0]);
+      B.box([0,0,.063],[.636,3.34,.822],oak);
+      for(const t of sides) B.rod([0,t*1.228,-.484],[0,t*1.228,.833],.098,bronze,9);
+      block(B,1.137);
+    }
   }
+  tieOff(c,p,S,X,M);
   ease(M,[37.2,y+6.926,-51.368],[51.073,y+6.926,-51.368],.683,.084);
   cord(M,[[36.177,y+6.41,-51.361],[36.46,y+2.855,-51.246],[36.522,y+.153,-50.549],
     [36.764,y+.071,-48.664],[37.992,y+.059,-48.426]],.094);

@@ -5,7 +5,7 @@ import { vaulted } from '../ruins.js';
 import { links } from '../wax.js';
 import { cartway, grate, cover } from '../waxworks/paving.js';
 import { gateway, stairLights, brassRail } from '../waxworks/passages.js';
-import { H, forge, sides, iron, steel, bronze, oak, tar, flax } from '../waxworks/forge.js';
+import { forge, sides, iron, steel, bronze, oak, tar, flax } from '../waxworks/forge.js';
 import { bank } from '../waxworks/lights.js';
 import { web,cutaway } from './house.js';
 import { groove } from './inlay.js';
