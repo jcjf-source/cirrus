@@ -13,6 +13,8 @@ const catalogue = Object.fromEntries(REALMS.map(({ id }, i) => [id, REGIONS[id].
 }))]));
 
 export const stagesFor = (realm) => (Object.hasOwn(catalogue, realm) ? catalogue[realm] : []);
+// How Explore lists a stage: a level that is still grey says so
+export const labelOf = (realm, s) => s.title + (plannedStage(realm, s.slug)?.grey ? ' · Greybox' : '');
 export const stageOf = (realm, slug) => stagesFor(realm).find((s) => s.slug === slug);
 // The stage a hero is visiting, if any
 export const stageNow = (s) => stageOf(s.realm, s.stage);

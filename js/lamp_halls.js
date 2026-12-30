@@ -7,7 +7,7 @@ import { thin, seeThrough } from './props.js';
 
 export function build(w) {
   w.hall = true;
-  w.night = nightStage(w, 'lamps', NIGHT_RECORDS.halls);
+  w.night = nightStage(w, w.lay.realm, NIGHT_RECORDS.halls);
   const hall = hallOf(w.lay), c = hall.workshop?.(w, seeThrough) ?? mason(w);
   c.watching = []; // called every frame with the game, while he walks
   Object.assign(c.look, hall.look);

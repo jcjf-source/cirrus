@@ -31,6 +31,8 @@ jobs:
           cp index.html _site/
           cp *.css _site/
           cp -r js art music sfx _site/
+          # The stages that are built from a plan read it when somebody visits
+          find plans -name '*.cirrus.json' -exec cp --parents {} _site/ \;
           touch _site/.nojekyll
           du -sh _site
 
