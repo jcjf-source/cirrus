@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Two boss encounters · The Silent Sea</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="mast">
+    <div class="wordmark">
+      <svg width="36" height="43" viewBox="0 0 42 50" fill="none" stroke="currentColor" aria-hidden="true" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="25" r="15.6"/><path d="m21 1 3.1 21L41 25l-16.9 3L21 49l-3.1-21L1 25l16.9-3ZM9 13l7 6m10 12 7 6M9 37l7-6m10-12 7-6"/><circle cx="21" cy="25" r="1.2" fill="currentColor"/></svg>
+      <div><span>Cirrus</span><h1>The Silent Sea</h1></div>
+    </div>
+    <div class="choose" role="group" aria-label="Choose an encounter"><button data-b="undertow" aria-pressed="true">The Undertow</button><button data-b="vesper" aria-pressed="false">Admiral Vesper</button></div>
+    <a class="original" id="room">Inspect greybox <span>↗</span></a>
+  </div>
+</header>
+<main>
+<section class="look" id="placement">
+  <div class="scene">
+    <div class="photo">
+      <img hidden id="still" alt="" width="1680" height="945">
+      <canvas hidden id="orbit" tabindex="0" aria-label="3D study. Drag to rotate. Scroll or pinch to zoom. Use arrow keys and plus or minus for the same controls."></canvas>
+      <div class="curtain" id="busy" role="status">Preparing the room…</div>
+      <span class="tag" id="state">Proposed placement</span>
+      <button id="expand" title="Enlarge the current still" aria-label="Enlarge the current still">
+        <svg viewBox="0 0 24 24" height="20" width="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+      </button>
+    </div>
+    <div class="controls">
+      <div class="pair" role="group" aria-label="Compare boss placement">
+        <button data-show="false" aria-pressed="false">Room only</button><button data-show="true" aria-pressed="true">With boss</button>
+      </div>
+      <div class="pair" role="group" aria-label="Camera">
+        <button data-view="front" aria-pressed="true">Front</button><button data-view="deck" aria-pressed="false">Deck</button><button data-view="side" aria-pressed="false">Side</button><button data-view="melee" aria-pressed="false">Melee</button><button data-view="orbit" aria-pressed="false" id="spin">Orbit 3D</button>
+      </div>
+    </div>
+    <div id="hint" role="status" hidden></div>
+  </div>
+  <article class="intro">
+    <div class="small" id="loc"></div>
+    <h2 id="title"></h2>
+    <p id="hook"></p>
+    <div class="scale"><strong>40 m</strong><span>Clear diameter</span><strong>1.8 m</strong><span>Player figure</span></div>
+    <a href="#plan" id="sequence">Follow the attack <span>↓</span></a>
+  </article>
+</section>
+<section id="plan" aria-labelledby="course">
+  <div class="plate">
+    <div class="chart">
+      <svg id="map" role="img" viewBox="-39 -39 78 78" xmlns="http://www.w3.org/2000/svg" aria-labelledby="maptitle mapdesc">
+        <title id="maptitle"></title><desc id="mapdesc"></desc>
+        <defs>
+          <clipPath id="inside"><circle r="20"/></clipPath>
+          <clipPath id="proto"><rect x="-17.5" width="35" y="-16" height="32"/></clipPath>
+          <pattern id="danger" width="1.55" height="1.55" patternTransform="rotate(40)" patternUnits="userSpaceOnUse"><path d="M0 0V1.55" stroke="#ffab83" stroke-width=".33" opacity=".58"/></pattern>
+          <pattern id="units" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5V0H5" fill="none" stroke-width=".14" stroke="#ebf5ec" opacity=".55"/></pattern>
+          <pattern id="hatch" width="1.3" height="1.3" patternTransform="rotate(-40)" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#ffe783" opacity=".42"/><path d="M0 0V1.3" stroke="#ffe574" stroke-width=".55"/></pattern>
+          <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5 0 10 2 5Z" fill="#fff9df"/></marker>
+          <linearGradient id="wash" y1="0%" y2="100%" x1="0%" x2="0%"><stop stop-color="#0d2731"/><stop offset=".5" stop-color="#245461"/><stop offset="1" stop-color="#112c37"/></linearGradient>
+        </defs>
+        <rect x="-45" y="-45" width="90" height="90" fill="url(#wash)"/>
+        <image id="land" x="-45" y="-45" width="90" height="90" opacity=".84"/>
+        <rect x="-45" y="-45" width="90" height="90" fill="#09171d" opacity=".22"/>
+        <rect x="-45" y="-45" width="90" height="90" fill="url(#units)" opacity=".35"/>
+        <g id="overlay"></g>
+      </svg>
+    </div>
+    <div class="key"><span><i></i>Player</span><span><i></i>Safe gap</span><span><i></i>Attack</span><span><i></i>Target</span></div>
+  </div>
+  <article class="walk">
+    <div class="small">Proposed encounter</div>
+    <h3 id="course"></h3>
+    <div id="steps" role="group" aria-label="Attack sequence"></div>
+    <div class="phase" aria-live="polite" aria-atomic="true"><div id="timing"></div><h4 id="beat"></h4><p id="detail"></p></div>
+    <div class="travel"><button id="back" aria-label="Previous step">←</button><button id="next">Next step →</button></div>
+    <div class="compare">
+      <label for="pattern"><input type="checkbox" id="pattern"><span>Compare the prototype lanes</span></label>
+      <p id="issue"></p>
+    </div>
+  </article>
+</section>
+<section class="ground">
+  <div><h4>On the way in</h4><p id="arrival"></p></div>
+  <div><h4>Keep the route clear</h4><p id="access"></p></div>
+  <div><h4>First playtest</h4><p id="test"></p></div>
+</section>
+<footer>
+  <div>Design study only <span>·</span> Original greyboxes and combat unchanged</div>
+  <nav><a id="save" download>Save view ↓</a><a id="explore">Explore in game ↗</a><a id="return" href="#placement">Top ↑</a></nav>
+</footer>
+</main>
+<dialog id="full"><img id="large" alt="Enlarged study"><button id="dismiss" aria-label="Close enlarged image">Close ×</button></dialog>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

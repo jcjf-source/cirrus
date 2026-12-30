@@ -2,6 +2,8 @@
 
 The Unlit Nave, The Citadel, The Shadow Play and Behind the Veil share the same greybox geometry in Cirrus Explore, the review viewer and the GLB exports. The viewer uses a neutral light and a 1.8 m scale figure. Floor rings indicate encounter positions and clear combat space. Enemies, final materials, effects and progression are outside this pass.
 
+For the twelve maritime levels, see [The Silent Sea](./SILENT-SEA.md).
+
 ## Review the geometry
 
 Open **Thousand-Lamps-Greybox.html** for levels 08 and 09 or **Thousand-Lamps-Finale.html** for levels 11 and 12 in a recent desktop browser with WebGL 2. Everything needed is in that file. The packaged version includes a still view of every room for browsers without 3D support.
