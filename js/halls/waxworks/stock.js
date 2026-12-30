@@ -1,11 +1,10 @@
 // Stock follows the work. Leave the broad fighting lanes, entrances and
 // shutters open. The loose pieces sit beside something that could use them.
 import { T, TAU } from '../../gfx.js';
-import { links } from '../wax.js';
-import { H, sides, iron, steel, bronze, brass, copper, oak, tar, pine, ivory, flax, clay } from './forge.js';
+import { H, sides, iron, steel, bronze, brass, oak, tar, pine, ivory, flax } from './forge.js';
 import { bench, bundle, frameRack, bobbins } from './carpentry.js';
 import { drapedPier, shelf, bank, fumes } from './lights.js';
-import { pier, arch, rib } from '../gothic.js';
+import { pier, rib } from '../gothic.js';
 import { wheel, catchBasin } from './sluice.js';
 import { warmer } from './furnaces.js';
 

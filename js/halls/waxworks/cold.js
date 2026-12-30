@@ -1,11 +1,11 @@
 // The rooms where the wax has cooled. The banks of small two-piece moulds
 // have real negative space cut into their faces and a dark backing board.
 import { T, TAU } from '../../gfx.js';
-import { H, sides, iron, steel, bronze, brass, oak, pine, tar, clay, ivory, flax, soot } from './forge.js';
+import { H, sides, iron, steel, bronze, brass, oak, pine, tar, clay, ivory, soot } from './forge.js';
 import { bench, bundle } from './carpentry.js';
 import { blaze } from './molten.js';
 
-const { sin, cos, PI } = Math;
+const { sin, cos } = Math;
 
 function mould() {
   const shell = new T.Shape();

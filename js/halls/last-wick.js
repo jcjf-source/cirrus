@@ -23,7 +23,7 @@ import { balcony, yard } from './last-wick/yard.js';
 import { storeroom, lookout } from './last-wick/lofts.js';
 
 export const look = {
-  'stair-foot':'dim', 'first-winding':'cool', 'rope-gallery':'cool',
+  'stair-foot':'dim', 'first-winding':'cool', 'rope-gallery':'pale',
   'waxed-spool':'dim', 'western-winch':'cool', 'drying-balcony':'pale',
   'rope-yard':'cool', 'tower-gallery':'cool', 'west-winder-hall':'dim',
   'sister-wick-court':'cool', 'nave-return-gate':'dim',
@@ -53,10 +53,10 @@ export function fitPlan(doc) {
 export function view(lay) {
   const court=lay.at(lay.items.get('boss-sister-wick').parent);
   court.boss=true;
-  court.enter=[-3,0];
+  court.enter=[5.145,0];
   for (const [id,yaw,pitch,radius,enter] of [
-    ['stair-foot',0.58,0.25,13], ['first-winding',0.62,0.35,25,[3,4]],
-    ['rope-gallery',-1.583,0.087,13,[-15,-0.402]], ['waxed-spool',2.696,0.185,8,[-2,-0.68]],
+    ['stair-foot',0.615,0.185,11.418,[-1.4,1.2]], ['first-winding',0.62,0.35,25,[3,4]],
+    ['rope-gallery',-1.583,0.087,13,[-13.1,-0.402]], ['waxed-spool',2.696,0.185,8,[-2,-0.68]],
     ['western-winch',0.57,0.246,19], ['drying-balcony',0.448,0.101,12.5,[-8.317,-8]],
     ['rope-yard',-0.029,0.571,39,[0,5]], ['tower-gallery',0.281,0.106,10.55,[-2,0]],
     ['west-winder-hall',-0.595,0.144,9.411,[1.636,-3.25]], ['nave-return-gate',0.663,0.18,11,[3,4]],
@@ -65,8 +65,13 @@ export function view(lay) {
     if (enter) p.enter=enter;
     p.focus={yaw,pitch,radius};
   }
-  return { room:lay.P.indexOf(court), pitch:0.164, radius:24, aperture:1.496, outerClouds:true, tone:{expo:0.98},
-    shot:{yaw:-0.034,eye:{x:-20.195,y:21.52,z:-240.36},fov:55,shift:0.28,portrait:1.364} };
+  for(const [id,yaw,pitch,radius] of [
+    ['stair-foot',-.421,.185,11.25], ['waxed-spool',-3.071,.191,8.365],
+    ['western-winch',.084,.181,12.16], ['rope-yard',-.065,.39,24.418],
+  ]) lay.at(id).focus.narrow={yaw,pitch,radius};
+  return { room:lay.P.indexOf(court), pitch:0.155, radius:21.65, aperture:1.496, outerClouds:true, tone:{expo:0.98},
+    narrow:{yaw:1.146,pitch:.143,radius:13.421},
+    shot:{yaw:-0.318,eye:{x:-6.168,y:20.214,z:-243.68},fov:55,shift:0.272,portrait:1.364} };
 }
 
 export function room(c,p) {

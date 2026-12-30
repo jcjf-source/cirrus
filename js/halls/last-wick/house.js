@@ -4,7 +4,7 @@ import { CASTER, T } from '../../gfx.js';
 import { closeArea } from '../pack.js';
 import { border } from '../ground.js';
 import { links } from '../wax.js';
-import { arch, pier, rib, wall, within } from '../gothic.js';
+import { arch, pier, rib, wall, within, tracery } from '../gothic.js';
 import { arcade, rail, plinth, returns } from '../waxworks/structure.js';
 import { roundHall } from './court.js';
 
@@ -59,6 +59,39 @@ function yardWall(c,p,S,e,lines,h,r) {
   rail(c,S,e);
 }
 
+// A return carries its load on a moulded shaft. The tail of each stone
+// goes back into the return. The weathering sheds water past the face.
+function responds(S,e,lines,h,spring) {
+  for(const u of lines) {
+    const [x,z]=e.at(u,.493);
+    const start=spring-.271, reach=h-start;
+    const drum=new T.CylinderGeometry(.253,.314,reach,12);
+    S.add(drum,[x,e.y+start+reach*.5,z],{tone:.608,size:2.853});
+    for(const [b,t,w,d] of [[start,.397,1.143,.946],[start+.328,.261,.882,.782],
+        [start+.57,.194,.741,.642],[start+reach*.571,.173,.745,.735],
+        [h-1.127,.185,.861,.875],[h-.821,.479,1.112,.929],
+        [h-.515,.166,1.349,1.241],[h-.253,.395,1.551,1.334]]) {
+      S.block(x,e.y+b,z,w,t,d,e.yaw,t<.27?.692:.491,{b:.04});
+    }
+    for (const s of sides) {
+      const [a,d]=e.at(u+s*.335,.539);
+      S.add(new T.CylinderGeometry(.117,.129,reach-.784,9),[a,e.y+start+reach*.5,d],{tone:.544});
+    }
+  }
+  // Face the long blank sides of the end blocks, including their backs.
+  for(const t of sides) {
+    const a=t*(e.L*.5-.518);
+    for (const [b,w,d,len] of [[1.972,1.184,2.64,.309],[spring-.323,1.244,2.596,.182],
+         [spring-.122,1.389,2.746,.247],[h-.342,1.529,2.947,.516],[h+.091,1.777,3.175,.368]]) {
+      const [x,z]=e.at(a,1.45);
+      S.block(x,e.y+b,z,w,len,d,e.yaw,len<.28?.68:.534);
+    }
+    const [x,z]=e.at(a,2.652);
+    S.block(x,e.y+h*.5,z,.996,h,.993,e.yaw,.476);
+    S.block(x,e.y+h-.033,z,1.318,.344,1.397,e.yaw,.612);
+  }
+}
+
 function bay(c,p,S,e,type) {
   const solid=type==='back', yard=p.id==='rope-yard';
   const high=yard ? 6.55:solid ? 5.44:4.84, upper=p.id==='nave-return-gate';
@@ -68,6 +101,11 @@ function bay(c,p,S,e,type) {
   if(yard && e.n[1]<-.99 && e.L>50) return yardWall(c,p,S,e,lines,high,r);
   const top=arcade(S,e,lines,{h:high,r,solid,upper,screen:upper});
   returns(S,e,lines[0],lines.at(-1),top*(upper?2:1),1.45);
+  if(!upper && p.id!=='west-winder-hall') responds(S,e,lines,top,high);
+  if(p.id==='western-winch') {
+    tracery(S,e,{w:lines[1]-lines[0]-1.65*r,y:p.y,spring:high,q:.74,v:1.45,
+      tone:.641,bar:.249,shaft:false,gone:e.n[0]<-.91?.2:0,detail:3});
+  }
   if (solid) {
     S.along(e,0.779,e.y,0.354,2.09,{tone:0.45});
     S.along(e,0.779,e.y+0.354,0.209,2.16,{tone:0.602});
@@ -95,6 +133,11 @@ export function house(c,p,S,X,M) {
     }
   }
   if (p.id===passage) aisle(c,p,S);
+  if (p.id==='western-winch') {
+    // The diagonal stays open between the two surviving windows.
+    const anchors=[[-145.45,p.y+9.327,-104.719],[-132.732,p.y+11.076,-117.45]];
+    links(S,...anchors,2.162,.248);
+  }
   if (p.id==='west-winder-hall') winder(c,p,S);
 }
 
@@ -166,12 +209,12 @@ function aisle(c,p,S) {
   for(const s of sides) {
     const e=c.edge([walk[0],s>0?-16:-46.538],[walk.at(-1),s>0?-16:-46.538],[0,-s]);
     const lines=walk.map(x=>(x-e.x)*e.t[0]).sort((a,b)=>a-b);
-    arcade(S,e,lines,{h:s>0?south:h,r:1.044});
+    arcade(S,e,lines,{h:s>0?south:h,r:1.044,tone:1.624});
   }
   const name='walking vault', deck=c.area(name).S;
   const peak=p.y+24.86;
   const ribs=walk.map(x=>rib(deck,[x,p.y+south,-14.55],[x,p.y+h,-47.988],
-    {peak,w:1.089,d:1.172,q:0.607,n:42,tone:0.54}));
+    {peak,w:1.089,d:1.172,q:0.607,n:42,tone:0.773}));
   for(let i=1;i<ribs.length;i++) {
     web(deck,ribs[i-1],ribs[i],.56,i%2?9:6);
     deck.block(walk[i]-4.5,peak,-31.269,9.074,1.12,0.82,0,0.56);

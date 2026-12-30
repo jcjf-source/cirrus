@@ -38,7 +38,7 @@ function cheek(c,S,p,lines) {
       const w=e.L-rad*1.67, q=.743;
       const o={y:y+h,w,spring,q,orders:3,t:rad*.321,deep:2.12,tone:h?.514:.646};
       arch(S,e,o);
-      if(h && j%2) tracery(S,e,{...o,bar:0.203,tone:0.63});
+      if(h && j%2) tracery(S,e,{...o,bar:0.203,tone:0.63,detail:2});
       wall(S,e,{y:y+h+spring,top:y+h+storey-0.23,w:1.58,h:.697,d:1.78,
         hole:within(w,y+h+spring,q,.212),tone:.418});
       for(const [dy,breadth,depth,k] of [[-0.983,0.234,2.373,.573],[-.582,.571,2.58,.49],[-.194,.399,2.821,.623]]) {
@@ -95,7 +95,7 @@ function cupola(c,S,p) {
     const e=c.edge(flat(feet[j-1]),flat(feet[j]),[-sin(t),cos(t)]);
     const o={y,w:e.L-1.52,spring,q:.809,t:.281,deep:1.972,orders:3,tone:.583};
     arch(S,e,o);
-    if(!tall && j!==5) tracery(S,e,{...o,tone:.651,bar:.192,shaft:false});
+    if(!tall && j!==5) tracery(S,e,{...o,tone:.651,bar:.192,shaft:false,detail:2});
   }
   if(tall) {
     const name='tower vault', deck=c.area(name).S;
@@ -205,11 +205,8 @@ function choir(c,p,S,X,M) {
         {join:.781,out:.026,deep:.482});
     }
   }
-  for(const a of [-100,98,73]) {
-    const d=a<0?-1:1;
-    const lo=polar(p,a-d*6,29.487,10.76), hi=polar(p,a+d*8,29.487,12.934);
-    // Anchor along the actual column lines.
-    const row=a<0?stalls[0]:stalls[2], j=a<0 || a===73 ? 0:2;
+  // Anchor along the actual column lines.
+  for(const [row,j] of [[stalls[0],0],[stalls[2],2],[stalls[2],0]]) {
     const u=polar(p,row[j],29.487,10.76),v=polar(p,row[j+1],29.487,12.934);
     links(hang.S,u,v,1.277,.218);
   }

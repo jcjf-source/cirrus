@@ -2,7 +2,7 @@
 // run down the aisles. The thinner bronze races carry the dark braid.
 import { age } from '../ground.js';
 import { cartway, grate, panel, stamp, cover } from '../waxworks/paving.js';
-import { H, sides, iron, bronze, steel, tar } from '../waxworks/forge.js';
+import { H, sides, bronze, steel, tar } from '../waxworks/forge.js';
 import { groove, rose } from './inlay.js';
 import { cord } from './cordage.js';
 import { polar } from './court.js';
@@ -170,7 +170,7 @@ export function flags(c,p,S,M) {
   const {id,x,y,z}=p, discs=rims[id]??[];
   const skip=(x,z)=>discs.some(([a,b,d])=>hypot(a-x,b-z)<d*.5-.04);
   if(passages[id]) circles(c,p,S,M);
-  for(const [a,b,u,v,w] of paths[id]??[]) cartway(S,[a,b],[u,v],w,y,{tone:.491,skip});
+  for(const [a,b,u,v,w] of paths[id]??[]) cartway(S,[a,b],[u,v],w,y,{tone:id==='rope-gallery'?.784:.491,skip});
   for(const [a,b,w] of discs) stamp(S,a,y,b,w,Math.round(w*2.706));
   if(id==='first-winding') lower(c,p,S,M);
   if(id==='rope-gallery') aisle(c,p,S,M);

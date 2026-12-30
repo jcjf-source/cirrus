@@ -87,6 +87,9 @@ export function lookout(g, ui, button, hint, changed, hole) {
     stop();
     exterior = null;
     if (active) turnInput(g.in, -yaw);
+    // A portrait crop can lose both ends of a wide composition. Pick the
+    // tighter orbit once on entry, keeping drag and movement in that frame.
+    if (scenic && g.cam.aspect < 1) focus = (focus ?? hall())?.narrow ?? focus;
     framed = scenic && !focus ? hall() : null;
     floors = g.world.lay;
     shot = on && !!framed?.shot;

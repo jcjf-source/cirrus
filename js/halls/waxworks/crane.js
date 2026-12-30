@@ -1,4 +1,4 @@
-import { T, TAU } from '../../gfx.js';
+import { TAU } from '../../gfx.js';
 import { links } from '../wax.js';
 import { H, sides, iron, steel, oak, tar, pine, bronze, brass, flax } from './forge.js';
 import { wheel, studs } from './sluice.js';

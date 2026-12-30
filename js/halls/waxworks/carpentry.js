@@ -5,7 +5,7 @@ import { links } from '../wax.js';
 import { H, sides, iron, steel, brass, bronze, ivory, oak, tar, pine, flax, clay, soot } from './forge.js';
 import { wheel } from './sluice.js';
 
-const { sin, cos, PI } = Math;
+const { sin, cos } = Math;
 const upright = [H,0,0];
 
 export function bench(F,w,d,h) {

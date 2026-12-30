@@ -1,6 +1,5 @@
 // What travels between the rooms. The feed pipe is on the outside of its
 // bridge and the hoist ropes are slung from the posts, clear of the stairs.
-import { T } from '../../gfx.js';
 import { arch, pier } from '../gothic.js';
 import { bank, links } from '../wax.js';
 import { H, sides, forge, oak, tar, iron, steel, bronze, brass, copper, flax } from './forge.js';
@@ -8,7 +7,7 @@ import { flow, warm } from './molten.js';
 import { lantern } from './lights.js';
 import { crust } from './sluice.js';
 
-const { sin, cos, atan2, round, ceil, max, hypot, PI } = Math;
+const { atan2, round, ceil, max, hypot } = Math;
 const on = (b,t,side=0) => [b.A[0]+b.d[0]*t+b.d[1]*side, b.A[1]+b.d[1]*t-b.d[0]*side];
 
 // A distinct pointed threshold where the east route leaves the fire and

@@ -79,11 +79,18 @@ const ring = (u, y, r, n = 12, from = 0, to = TAU) => Array.from({ length: n + 1
 // The tracery of a window: two lights under a foiled ring. gone: 0 whole, under 0.3 the foils have fallen, above that the ring and one light as
 // well. What is left still hangs together. Without a shaft the two lights meet in a pendant, and a lantern can hang from it: its lowest point is
 // `spring - w * 0.05 - bar * 2.6` above y
-export function tracery(S, e, { u = 0, y = 0, w = 4, spring = 4, q = 0.86, foot = 0, v = 0, tone = 0.72, bar = 0.2, shaft = true, gone = 0 } = {}) {
+export function tracery(S, e, { u = 0, y = 0, w = 4, spring = 4, q = 0.86, foot = 0, v = 0, tone = 0.72, bar = 0.2, shaft = true, gone = 0, detail = 1 } = {}) {
   const o = { y, w: bar, d: bar * 1.7, v, tone }, up = rise(w, q), half = w / 2, low = spring - half * 0.1, small = rise(half, q), R = min(half * 0.47, (up - small) * 0.62 + half * 0.1), Y = spring + up - R * 1.75;
   const lost = gone < 0.1 ? 0 : gone < 0.3 ? 1 : 2, dead = lost === 2 ? (S.R() < 0.5 ? -1 : 1) : 0, draw = (P) => bars(S, e, P, o);
-  for (const s of SIDES) if (s !== dead) { draw(curve(half - bar * 0.4, low, q, u + (s * half) / 2, 5)); if (lost < 2) draw(curve(half * 0.8, low + bar * 0.2, 0.62, u + (s * half) / 2, 4)); }
-  if (lost < 2) draw(ring(u, Y, R, 14)); if (!lost) for (let i = 0; i < 4; i++) { const a = (i * PI) / 2 + PI / 4; bars(S, e, ring(u + cos(a) * R * 0.5, Y + sin(a) * R * 0.5, R * 0.42, 6, a - 1.9, a + 1.9), { ...o, w: bar * 0.7 }); }
+  for (const s of SIDES) if (s !== dead) {
+    draw(curve(half - bar * 0.4, low, q, u + (s * half) / 2, 5 * detail));
+    if (lost < 2) draw(curve(half * 0.8, low + bar * 0.2, 0.62, u + (s * half) / 2, 4 * detail));
+  }
+  if (lost < 2) draw(ring(u, Y, R, 14 * detail));
+  if (!lost) for (let i = 0; i < 4; i++) {
+    const a = (i * PI) / 2 + PI / 4;
+    bars(S, e, ring(u + cos(a) * R * 0.5, Y + sin(a) * R * 0.5, R * 0.42, 6 * detail, a - 1.9, a + 1.9), { ...o, w: bar * 0.7 });
+  }
   if (!shaft && lost < 2) { const [x, z] = e.at(u, v); S.part('corbel', () => { S.add(turned([[0.02, -bar * 2.6], [bar * 0.7, -bar * 2.2], [bar * 0.5, -bar * 1.7], [bar * 1.3, -bar * 0.7], [bar * 1.35, 0], [0, bar * 0.4]], 8), [x, y + low, z], { tone }); }); }
   if (shaft) { const [x, z] = e.at(u, v); S.add(cyl(bar * 0.62, bar * 0.62, low - foot, 8), [x, y + (low + foot) / 2, z], { tone }); S.block(x, y + low, z, bar * 2.3, bar * 1.3, bar * 2.3, e.yaw, tone); S.block(x, y + foot + 0.12, z, bar * 2.4, 0.24, bar * 2.4, e.yaw, tone); }
 }
