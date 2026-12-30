@@ -12,7 +12,7 @@ import { labelOf, stageOf, stagesFor } from '../js/realm_stages.js';
 import { PALETTES } from '../js/data.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), read = (path) => readFileSync(join(root, path), 'utf8');
-const GREY = { lamps: ['vigil', 'spindle', 'processional'], stair: ['first-breath', 'rehearsal', 'open-book'] };
+const GREY = { lamps: ['vigil', 'spindle', 'processional'], stair: ['first-breath', 'rehearsal', 'open-book', 'choir-loft', 'bell-walk', 'pendulum', 'belfry', 'final-refrain', 'citadel', 'warrant', 'silent-keys', 'behind-the-veil'] };
 const all = Object.entries(GREY).flatMap(([realm, slugs]) => slugs.map((slug) => [realm, slug]));
 
 for (const [realm, slug] of all) {

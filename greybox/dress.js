@@ -43,11 +43,11 @@ export function dress(plan, spec) {
       left.push(`${id}: ${name}`);
     });
   }
-  // Then things that stand free, wherever the rules leave a place for them
-  for (const [id, list] of Object.entries(spec.fill ?? {})) {
+  // Then things that stand free, wherever the rules leave a place for them. What is in `heart` stays close to the middle of its room
+  for (const [id, list, near] of [...Object.entries(spec.heart ?? {}).map((e) => [...e, 1]), ...Object.entries(spec.fill ?? {})]) {
     const c = floor.shapes.get(id), o = c.item, pit = spec.pits?.[id], hole = pit?.half && sunk(pit, o).hole, mouths = floor.roads.filter((r) => r.start === c || r.end === c).map((r) => (r.start === c ? onPath(r, r.entry) : onPath(r, r.leave)));
     list.forEach((name, i) => { const s = SETS[name]; for (let j = 0; j < 260; j++) {
-      const at = { x: o.x + (chance(o.x, o.y, i * 300 + j) - 0.5) * (o.w - 6), y: o.y + (chance(o.x, o.y, i * 300 + j + 0.5) - 0.5) * (o.h - 6) }, across = abs(at.x - c.center.x) / o.w > abs(at.y - c.center.y) / o.h; at.angle = (across ? (at.x < c.center.x ? -90 : 90) : at.y < c.center.y ? 0 : 180) + round((chance(at.x, at.y) - 0.5) * 16);
+      const at = { x: o.x + (chance(o.x, o.y, i * 300 + j) - 0.5) * (near ? 21 : o.w - 6), y: o.y + (chance(o.x, o.y, i * 300 + j + 0.5) - 0.5) * (near ? 13 : o.h - 6) }, across = abs(at.x - c.center.x) / o.w > abs(at.y - c.center.y) / o.h; at.angle = (across ? (at.x < c.center.x ? -90 : 90) : at.y < c.center.y ? 0 : 180) + round((chance(at.x, at.y) - 0.5) * 16);
       if (s.h > 1.8 && at.y > c.center.y) continue; const P = polygon({ ...at, w: s.w, h: s.d, shape: 'rect' });
       if (P.every((p) => contains(c.poly, p)) && c.edges.every((e) => apart(P, [e[0], e[1], e[1]]) >= GAP) && ringed(o, c, P) && (!pit || (hole ? apart(P, hole) >= GAP : atEdge(P, c.center).d >= pit.outer + 0.9)) && ways.every((w) => apart(P, [w.a, w.b, w.b]) >= w.w) && (open_(o) || mouths.every((m) => apart(P, [m, c.center, c.center]) >= 1.7)) && !tight(P, name)) { zone(o, name, at); return; }
     } });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cirrus greybox levels</title>
-<meta name="claude:search" content="Walkable grey 3D blockouts of six game levels in two realms: First Breath, The Rehearsal and The Open Book, and The Vigil, The Spindle and The Wax Bailiff. Walk with a thumb stick or the keyboard, jump between rooms, see the whole map, compare a view with its painting, and read which rooms were shrunk and where plan and art disagree.">
+<meta name="claude:search" content="Walkable grey 3D blockouts of fifteen game levels in two realms: all twelve of The Choir Stair, and The Vigil, The Spindle and The Wax Bailiff. Walk with a thumb stick or the keyboard, jump between rooms, see the whole map, compare a view with its painting, and read which rooms were shrunk and where plan and art disagree.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark}
@@ -14,13 +14,12 @@ body{display:flex;flex-direction:column}
 button,select{font:inherit;color:inherit;border:0;background:none;min-height:44px;border-radius:6px;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:2px solid #ffb648;outline-offset:-2px}
 header{display:flex;flex-wrap:wrap;background:#232a38}
-nav{display:flex;flex:1 1 320px}
-nav button{flex:1;padding:0 8px;border-radius:0;color:#c3c6d0;white-space:nowrap}
-nav button[aria-pressed=true]{background:#ffb648;color:#1b1a18;font-weight:700}
+#level{flex:1 1 220px;padding:0 14px;background:#ffb648;color:#1b1a18;font-weight:700;border-radius:0}
+#level option{background:#fff;color:#1b1a18}
 #room{flex:1 1 260px;padding:0 14px;background:#2d3546;border-radius:0}
 #realm{flex:none;padding:0 10px;background:#1b2130;border-radius:0;color:#ffb648}
 #realm option{background:#1b2130}
-@media(max-width:700px){#realm{flex:1 1 40%}#room{flex:1 1 50%}nav{order:3;flex:1 1 100%}}
+@media(max-width:700px){#realm,#level{flex:1 1 40%}#room{flex:1 1 100%}}
 #room option{background:#2d3546}
 main{flex:1;display:flex;min-height:0}
 #art{flex:1;background:#0d1017;display:flex;flex-direction:column}
@@ -51,7 +50,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outlin
 </style>
 </head>
 <body>
-<header><select id="realm" aria-label="Realm"></select><nav id="levels" aria-label="Level"></nav><select id="room" aria-label="Go to a room"></select></header>
+<header><select id="realm" aria-label="Realm"></select><select id="level" aria-label="Level"></select><select id="room" aria-label="Go to a room"></select></header>
 <main>
   <section id="art" hidden><img id="painting" alt=""><div id="views"></div></section>
   <section id="stage">
