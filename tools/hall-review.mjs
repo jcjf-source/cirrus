@@ -87,20 +87,47 @@ async function checkCurtain(page) {
   console.log('Wick curtain blocked, parted on approach, entered storeroom and walked back into gallery.');
 }
 
-// Photograph the actual batched components under neutral light. Clone only
-// the materials, dropping the player cutaway and in-world lighting pass.
+// Photograph the solid parts under neutral light. Clone the materials,
+// dropping the player cutaway and in-world lighting pass.
 async function turnaround(page) {
   const turns=await page.evaluate(async()=>{
     const { game:g }=window.cirrus, { T }=await import('/js/gfx.js');
     const { closeModel }=await import('/js/halls/pack.js');
     const out=[];
     const pieces=new Map();
-    g.world.g.traverse(m=>{
+    let source=g.world.g;
+    if (g.world.lay.planned==='waxworks') {
+      // The foundry batches these props with their rooms. Run the same
+      // builders on a separate bench so a review never changes collision,
+      // adds lights to the hall or splits a batch during play.
+      const { mason }=await import('/js/halls/mason.js');
+      const { model }=await import('/js/halls/last-wick/model.js');
+      const { cauldron, kiln }=await import('/js/halls/waxworks/furnaces.js');
+      const { crane }=await import('/js/halls/waxworks/crane.js');
+      const { gate }=await import('/js/halls/waxworks/sluice.js');
+      const lay={...g.world.lay,block:null};
+      source=new T.Group();
+      const c=mason({lay,g:source,lamps:[],halos:[],smokes:[],time:g.world.time});
+      c.watching=[];
+      const sample=(id,draw,yaw)=>{
+        const q=lay.items.get(id), p=lay.at(q.parent);
+        c.base=p.y;
+        model(c,id,yaw ?? Math.atan2(p.x-q.x,p.z-q.y),(S,X,M)=>draw(c,p,S,X,M,q));
+      };
+      sample('cauldron-mid',cauldron,Math.PI/2);
+      sample('hoist-crane',crane,Math.PI/2);
+      sample('sluice-gate-north',gate,0);
+      sample('kiln-nw',(c,p,S,X,M,q)=>kiln(c,p,S,M,q));
+      source.updateMatrixWorld(true);
+    }
+    source.traverse(m=>{
       if(!m.userData.turnaround) return;
       const {title,yaw}=m.userData.turnaround;
       if(!pieces.has(title)) pieces.set(title,{yaw,parts:[]});
       pieces.get(title).parts.push(m);
     });
+    if (!pieces.size) throw Error('No standalone props registered for '+g.world.lay.planned);
+    const aspect=g.r.domElement.width/g.r.domElement.height;
     for(const [title,{parts,yaw}] of pieces) {
       const scene=new T.Scene(), group=new T.Group();
       scene.background=new T.Color(0x302f34);
@@ -121,15 +148,21 @@ async function turnaround(page) {
       scene.add(new T.HemisphereLight(0xe7f2ff,0xb49886,1.92),key,rim);
       for(const [face,v] of [['front',[0,.02,1]],['side',[1,.036,0]],['back',[0,.015,-1]],
         ['reverse',[-1,.036,0]],['above',[0,1,.0001]],['detail',[-.47,.282,1]]]) {
-        const d=.567*Math.max(size.x/1.78,face==='above'?size.z:size.y,size.z/1.78);
-        const cam=new T.OrthographicCamera(-d*16/9,d*16/9,d,-d,.1,200);
+        const cam=new T.OrthographicCamera(-aspect,aspect,1,-1,.1,200);
         cam.position.copy(mid).addScaledVector(new T.Vector3(...v),56);
         cam.lookAt(mid);
+        cam.updateMatrixWorld();
+        // A tilted camera sees the height of the crane plus part of the
+        // boom's length. Fit the full box in the actual screen shape.
+        const span=bounds.clone().applyMatrix4(cam.matrixWorldInverse).getSize(new T.Vector3());
+        cam.zoom=1.78/Math.max(span.x/aspect,span.y);
+        cam.updateProjectionMatrix();
         g.r.render(scene,cam);
         out.push({title,face,triangles,size:size.toArray().map(x=>+x.toFixed(2)),data:g.r.domElement.toDataURL('image/jpeg',.947).split(',')[1]});
       }
       for(const m of group.children) m.material.dispose();
     }
+    if(source!==g.world.g) source.traverse(m=>m.geometry?.dispose());
     return out;
   });
   for(const {title,face,triangles,size,data} of turns) {

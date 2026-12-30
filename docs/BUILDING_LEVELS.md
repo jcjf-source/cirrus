@@ -194,6 +194,8 @@ Run these from the root with Playwright and Chrome installed. The tool serves th
     node tools/hall-review.mjs --stage=last-wick --grid --verify
 
 The first run takes the room views, turns the main props under neutral lighting and records the rendering cost of each view.
+The Last Wick keeps the props separate. The Waxworks batches them with each room, so the tool builds a sample of the cauldron,
+crane, sluice gate and kiln on a separate bench. Check the solid parts there and the flowing wax and fire in the room views.
 The second takes pictures along every passage with the play camera. Both runs with `--verify` use the game controls to open the
 curtain or strike the flue panel before taking pictures. Omit `--verify` to check the closed door.
 
