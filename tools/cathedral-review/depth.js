@@ -1,0 +1,70 @@
+// Small contact shadows make the grey intersections legible without
+// dressing the model. All samples use view space metres so the perceived
+// scale of a step stays the same when changing the lens.
+import * as T from '../../js/three.js';
+const vertexShader=`
+  varying vec2 st;
+  void main() { st=uv; gl_Position=vec4(position.xy,0.,1.); }`;
+const fragmentShader=`
+  varying vec2 st;
+  uniform sampler2D colour, depth;
+  uniform mat4 viewFromClip;
+  uniform vec2 pixel;
+  uniform float lens;
+  vec3 point(vec2 uv) {
+    vec4 q=viewFromClip*vec4(uv*2.-1.,texture2D(depth,uv).r*2.-1.,1.);
+    return q.xyz/q.w;
+  }
+  vec3 tangent(vec3 p,vec2 stepUV){
+    vec3 a=point(st+stepUV)-p, b=p-point(st-stepUV);
+    return abs(a.z)<abs(b.z)?a:b;
+  }
+  void main(){
+    vec3 p=point(st);
+    vec3 rgb=texture2D(colour,st).rgb;
+    float occlusion=0.;
+    if(p.z>-190.) {
+      vec3 normal=normalize(cross(tangent(p,vec2(pixel.x,0.)),tangent(p,vec2(0.,pixel.y))));
+      float radius=clamp(-p.z*.049,.87,2.9);
+      float spread=clamp(lens*radius/-p.z,3.,90.);
+      float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+      float a=noise*6.283;
+      vec2 along=vec2(cos(a),sin(a));
+      for(int j=0;j<20;j++){
+        float t=(float(j)+noise)/20.;
+        vec2 s=st+along*pixel*(1.25+spread*t*t);
+        vec3 v=point(s)-p;
+        float dist=max(.0001,length(v));
+        float lit=max(0.,dot(v,normal)/dist-.085);
+        occlusion+=lit*(1.-smoothstep(.02,radius,dist));
+        along=mat2(-.73737,.67549,-.67549,-.73737)*along;
+      }
+      occlusion*=.050*(1.-smoothstep(75.,190.,-p.z));
+      rgb*=1.-min(.64,occlusion*2.24);
+    }
+    float corner=length((st-.5)*vec2(1.,.88));
+    rgb*=1.035-.15*smoothstep(.2,.78,corner);
+    gl_FragColor=vec4(rgb,1.);
+    #include <colorspace_fragment>
+  }`;
+export function contacts(renderer,camera){
+  const tex=new T.DepthTexture(1,1,T.UnsignedIntType);
+  const target=new T.WebGLRenderTarget(1,1,{samples:4,depthTexture:tex});
+  const u={colour:{value:target.texture},depth:{value:tex},pixel:{value:new T.Vector2()},
+    viewFromClip:{value:camera.projectionMatrixInverse},lens:{value:0}};
+  const scene=new T.Scene(), ortho=new T.OrthographicCamera(-1,1,1,-1,0,1);
+  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+    uniforms:u,vertexShader,fragmentShader,depthTest:false,depthWrite:false
+  }));
+  quad.frustumCulled=false;scene.add(quad);
+  return world=>{
+    const {width:w,height:h}=renderer.domElement;
+    target.setSize(w,h);
+    u.pixel.value.set(1/w,1/h);
+    u.lens.value=h*.5*camera.projectionMatrix.elements[5];
+    renderer.setRenderTarget(target);
+    renderer.render(world,camera);
+    renderer.setRenderTarget(null);
+    renderer.render(scene,ortho);
+  };
+}

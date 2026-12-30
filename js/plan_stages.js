@@ -3,7 +3,13 @@
 import { decode } from './editor/storage.js';
 import { levelFrom } from './plan_level.js';
 
+const cathedral = name => ({
+  plan: 'plans/03-thousand-lamps/the-' + name + '/the-' + name + '.cirrus.json',
+  pal: 'hall', hall: () => import('./halls/cathedral.js'),
+});
 const stages = {
+  'lamps/unlit-nave': cathedral('unlit-nave'),
+  'lamps/citadel': cathedral('citadel'),
   'lamps/tithe-door': {
     plan: 'plans/03-thousand-lamps/the-tithe-door/the-tithe-door.cirrus.json',
     pal: 'tithe', props: 'tithe-door', hall: () => import('./halls/tithe-door.js'),
@@ -29,7 +35,7 @@ export async function fetchPlanned(v) {
   const stage = plannedStage(v.realm, v.stage), { fetchHalls } = await import('./realmprops.js');
   const [doc, hall, ready] = await Promise.all([
     fetch(new URL('../' + stage.plan, import.meta.url), { cache: 'no-cache' }).then((r) => { if (!r.ok) throw Error('No plan for ' + v.stage); return r.json(); }),
-    stage.hall(), fetchHalls(stage.props),
+    stage.hall(), stage.props ? fetchHalls(stage.props) : true,
   ]);
   loaded.set(stage, { doc: decode(doc), hall });
   return ready;
