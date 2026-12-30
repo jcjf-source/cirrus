@@ -18,7 +18,7 @@ function candlelitStone() {
     from.onBeforeCompile(s, r);
     // it stands past the camera's reach from the far rooms: the last of the depth range is stretched to hold it
     s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-{ float far=-mvPosition.z; if (far>380.) gl_Position.z=gl_Position.w*(.99975+.0002*min(1.,(far-380.)/260.)); }`);
+{ float far=-mvPosition.z; if (far>300.) gl_Position.z=gl_Position.w*(.99904+.0006*min(1.,(far-300.)/300.)); }`);
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 at=vCandle, own=min(diffuseColor.rgb,vec3(1.)); vec3 nw=normalize(cross(dFdx(at),dFdy(at))); float up=.5+.5*nw.y, turn=.5+.5*nw.x; outgoingLight=min(outgoingLight,vec3(1.))*.16+own*mix(vec3(.17,.1,.052),vec3(.5,.35,.205),up*.75+turn*.25)*(.55+.45*smoothstep(.1,.7,own.g)); outgoingLight=mix(outgoingLight,vec3(.045,.06,.095),.1+.55*smoothstep(3.,-8.,at.y)); }
 #include <opaque_fragment>`);
   };

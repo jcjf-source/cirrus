@@ -17,7 +17,7 @@ const stages = {
   // On its way from grey level to finished hall. It stays off the public site until it is approved
   'lamps/vigil': {
     plan: 'plans/03-thousand-lamps/the-vigil/the-vigil.cirrus.json',
-    pal: 'hall', props: 'tithe-door', grey: true, state: 'In progress', hall: () => import('./halls/vigil.js'),
+    pal: 'vigil', props: 'tithe-door', grey: true, state: 'In progress', hall: () => import('./halls/vigil.js'),
   },
   'lamps/spindle': grey('03-thousand-lamps', 'the-spindle', 'spindle'),
   'lamps/processional': grey('03-thousand-lamps', 'the-processional', 'processional'),
