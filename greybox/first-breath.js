@@ -3,26 +3,24 @@
 import { C } from './kit.js';
 import { DEEP, organ, S } from './organ.js';
 
-const { abs, max } = Math;
-// The hull of the wind chest, half its width at v metres from its middle (v runs south, to the stem). Straight sides aft, a sharp bow forward
-const half = (v) => (v < -1 ? 6.6 : 6.6 * Math.sqrt(max(0, 1 - ((v + 1) / 9) ** 2)) * (1 - 0.18 * ((v + 1) / 9)));
-const BOW = { x: 0, y: 43 }, hull = Array.from({ length: 17 }, (_, i) => ({ id: 'hull-' + i, parent: 'wind-chest', x: 0, y: BOW.y - 7.5 + i, w: max(1, 1.74 * half(-7.5 + i)), h: 1.02, height: 9, draw: () => {} }));
+const { abs } = Math;
 const stalls = (id, x, y, w, h, high, angle, rows = 3) => ({ id, x, y, w, h, height: high, angle, draw: (k, i, f) => organ(k).bank(i, w, h, f, high, { angle, rows }) });
 
 export default {
   slug: 'first-breath', realm: 'The Choir Stair', title: 'First Breath', plan: 'plans/04-choir-stair/first-breath/first-breath.cirrus.json',
   shrink: { 'hall-of-cantors': { w: 46, h: 39 }, 'wind-chest': { w: 80, h: 34 }, 'choir-gallery': { w: 42, h: 36 }, 'high-choir': { w: 80, h: 42 }, 'speaking-front': { w: 64, h: 52 } },
   mouths: 5,
-  // the plan keeps 4.2 m for the bell frames, and the painting has them more than twice as high as that. The wind chest becomes a whole ship's bow
-  change: { 'z-windchest-prow': { x: 0, y: BOW.y - 7.4, w: 12.6, h: 1, height: 9 }, 'z-bell-west': { height: 9 }, 'z-bell-east': { height: 9 } },
+  // the plan keeps 4.2 m for the bell frames, and the painting has them more than twice as high as that. The ship's bow of the plan is
+  // left out, as James asked, and the organ behind it is far bigger
+  drop: ['z-windchest-prow'],
+  change: { 'z-bell-west': { height: 9 }, 'z-bell-east': { height: 9 } },
   add: [
-    ...hull,
     { parent: 'choir-gallery', ...stalls('west-bank-n', -88.2, -30.9, 11, 5.4, 4.2, 0) }, { parent: 'choir-gallery', ...stalls('west-bank-w', -94, -4.6, 11, 5.4, 4.2, -90) },
   ],
   sets: {
     narthex: ['lilac', 'oldbell', 'pews', 'lilac', 'votive', 'camp', 'music'],
     'hall-of-cantors': [['lilac', -20.6, 17, 0], ['lilac', 20.6, 17, 0], 'lilac', 'stalls', 'lectern', 'handbells', 'lilac', 'pews', 'music', 'bush', 'piperack', 'effigy', 'bush', 'pews', 'console', 'votive'],
-    'wind-chest': [['bellows', -20, 6, 60], ['bellows', 20, 6, -60], ['piperack', -25, -5, 80], ['piperack', 25, -5, 100], 'lilac', 'crates', 'bellows', 'barrels', 'lilac', 'scaffold', 'piperack', 'bush', 'cart', 'bush', 'stones', 'oldbell'],
+    'wind-chest': [['pews', -14.5, 1, 90], ['pews', 14.5, 1, -90], ['bellows', -20, 6, 60], ['bellows', 20, 6, -60], ['piperack', -25, -5, 80], ['piperack', 25, -5, 100], 'lilac', 'crates', 'bellows', 'barrels', 'lilac', 'scaffold', 'piperack', 'bush', 'cart', 'bush', 'stones', 'oldbell'],
     'choir-gallery': ['music', 'console', 'lilac', 'pew', 'handbells', 'bush', 'books'],
     reliquary: ['handbells', 'shrine', 'piperack', 'votive', 'books'],
     'flying-walk': ['lilac', 'oldbell', 'stones', 'bush', 'pew', 'camp', 'scaffold', 'lilac', 'effigy', 'bush'],
@@ -41,16 +39,16 @@ export default {
       ['The bells are twice as tall as planned', 'The plan keeps 4.2 m for each frame. In the painting they stand about 9 m high beside the door, so I used 9 m on the same 5 m of floor.'],
       ['The organ front is far from the high choir', 'The arena painting has the organ straight behind the stair. In the plan the high choir and the organ front are 90 m apart. I kept the plan, and put a pair of smaller organs beside the stair.'],
       ['Four painted bells are only scenery', 'The arena painting has four bells round the high choir. The job is to strike two, both at The speaking front. The other four stand outside the low wall, where nobody can strike them.'],
-      ['The wind chest had very little floor', 'The plan reserves 14 × 10 m, 4.5 m high. The painting has a ship’s bow that fills the head of the stair. It is now 15 m long and 13 m wide, with its stem at 11 m.'],
+      ['The ship’s bow is gone', 'The painting and the plan have one at the head of the stair. You asked for it to go, so the floor is open there. The wind chest is now the long oak case under the pipes.'],
     ],
     changed: [
-      'The great rose can be seen from the start, very small, through the gap between the two halves of the wind-chest organ. It is the same rose that you stand under at the end.',
-      'Two walls with bell balconies now run up both sides of the grand flight, as painted.', 'Brass ducts run from the bow to both banks of pipes, over the heads of the players.', 'The choir gallery has two banks of stalls, hollow underneath. The hidden door is between them.',
+      'The organ behind the wind chest is about twice as tall as in the first version. It has a rose window of its own under a pointed vault, so it now hides the great rose at the end of the level.',
+      'Two walls with bell balconies now run up both sides of the grand flight, as painted.', 'Brass ducts run from the oak case into both towers of pipes, beyond the low wall.', 'The choir gallery has two banks of stalls, hollow underneath. The hidden door is between them.',
       'Lilac trees, pews, music stands, bellows, loose pipes and handbells fill the edges. None of it is inside a fight’s clear ring.', 'Aisles outside the low walls carry the rooms on past their edges. You can see into them but not walk there.'],
   },
   views: [
     { name: 'The speaking front', art: 'first-breath-1', at: [-7, 33, -136], look: [1, 21.5, -192], stand: [2, -174] },
-    { name: 'The wind chest', art: 'first-breath-2', at: [0, 6, 95], look: [0, 13, 44], stand: [0, 86] },
+    { name: 'The wind chest', art: 'first-breath-2', at: [0, 5.5, 106], look: [0, 17.5, 44], stand: [0, 86] },
     { name: 'The high choir', art: 'first-breath-3', at: [0, 34, -50], look: [0, 16, -98], stand: [0, -85] },
     { name: 'Props', art: 'first-breath-4', at: [54, 48, -132], look: [2, 27, -192], stand: [8, -172] },
   ],
@@ -69,23 +67,33 @@ export default {
       for (const z of [88, 68]) o.tree(add(onPath(w1, z > 80 ? w1.entry + 5 : w1.leave - 4, s * 9.2), { x: 0, y: 0 }), k.level(z > 80 ? 'hall-of-cantors' : 'wind-chest') - 0.2, 4.6, { planter: true }), k.corbel(onPath(w1, z > 80 ? w1.entry + 5 : w1.leave - 4, s * 7), onPath(w1, z > 80 ? w1.entry + 5 : w1.leave - 4, s * 9.2), k.level(z > 80 ? 'hall-of-cantors' : 'wind-chest') - 0.19, 2);
     }
 
-    // The wind chest: a ship's bow of oak with a brass stem, and ducts out to the pipes on both sides
-    { const q = piece('wind chest'), y = 6, line = (g, h, sh = 0) => { const L = []; for (const v of [-8, -1, 1.5, 3.6, 5.4, 6.8, 7.7]) L.push([half(v) * g, v + (v > 0 ? sh * (v / 8) : 0)]); return [...L.map(([u, v]) => [u, h, BOW.y + v]), ...L.toReversed().map(([u, v]) => [-u, h, BOW.y + v])]; };
-      const lv = [[0.8, 0, -0.4], [0.86, 2.1, 0], [1.05, 4.2, 0.9], [1.16, 6.3, 1.7], [1.2, 8.2, 2.4]]; lv.forEach(([g, h, s], i) => i && q.hull(line(lv[i - 1][0], y + lv[i - 1][1], lv[i - 1][2]), line(g, y + h, s), i % 2 ? S.oak : 0x7a6150));
-      for (const [g, h, s] of lv.slice(2)) { const R = line(g * 1.015, y + h, s), n = R.length / 2; for (let i = 1; i < n; i++) for (const L of [R.slice(0, n), R.slice(n)]) q.bar(L[i - 1], L[i], 0.32, S.brass, 0.3); }
-      q.bar([0, y, BOW.y + 7.2], [0, y + 4.2, BOW.y + 8.8], 0.6, S.gold).bar([0, y + 4, BOW.y + 8.7], [0, y + 8.4, BOW.y + 10.2], 0.65, S.gold).bar([0, y + 8.2, BOW.y + 10.2], [0, y + 11.4, BOW.y + 10.6], 0.7, S.gold).box({ x: 0, y: BOW.y + 10.5 }, 1, 0.9, y + 11.2, 0.6, S.gold);
-      for (const s of [-1, 1]) for (const v of [1.5, 4]) { const p = { x: s * half(v) * 1.1, y: BOW.y + v + 0.6 }; q.box(p, 0.9, 0.9, y + 4.8, 0.9, S.gold, s * (v > 3 ? 55 : 28)); }
-      for (let i = 0; i < 9; i++) { const v = -7 + i * 1.6, u = half(v) * 1.16; for (const s of [-1, 1]) q.box({ x: s * u, y: BOW.y + v + 0.6 }, 0.2, 0.2, y + 8.2, 0.9, S.brass); } }
-    for (const s of [-1, 1]) {
-      const Z = 21.2, f = frame({ x: s * 19, y: Z }, 0), q = piece('wind organ'), Y = 6, big = 0.85;
-      q.box(f(s * -0.5, -4), 17, 5, DEEP, Y + 23 - DEEP, C.stone); q.box(f(s * -0.5, -0.9), 17, 2.2, DEEP, Y + 6 - DEEP, S.oak); q.box(f(s * -0.5, 0.3), 16.6, 0.3, Y + 5.6, 0.6, S.brass);
-      // the tall tower next to the gap, and a rank that falls away from it
-      const t = -s * 6.4; q.drum(f(t, 0.4), 1.2, DEEP, Y + 4 - DEEP, S.oak, 8, 1.4).drum(f(t, 0.4), 1.4, Y + 4, 2.4, S.brass, 8, 3.6).drum(f(t, 0.4), 3.7, Y + 6.4, 0.7, S.gold, 10); for (const [u, v] of [[0, 1.9], [-1.7, 1], [1.7, 1], [-2.1, -0.8], [2.1, -0.8]]) o.pipe(q, f, 0, t + u, 0.4 + v, big, Y + 7, 28); q.drum(f(t, 0.4), 3.6, Y + 31.6, 1.6, S.gold, 10, 3.9);
-      o.rank(q, f, 0, ...(s > 0 ? [-2.4, 7.6] : [-7.6, 2.4]), 0.2, 0.5, Y + 6.4, (u) => 22 - 9 * (s > 0 ? u : 1 - u), { foot: 0.6 });
-      o.pinnacle(q, f(t, -4), 3, DEEP, Y + 34); const A = f(s * 12.4, -11), B = f(s * 21.5, -17); o.pinnacle(q, A, 2.2, DEEP, Y + 28); o.pinnacle(q, B, 2, DEEP, Y + 18); o.flyer(q, [B.x, Y + 11, B.y], [A.x, Y + 19, A.y], 1.1); o.flyer(q, [A.x, Y + 17, A.y], [f(s * 7, -5).x, Y + 22, f(0, -5).y], 1.1);
-      // ducts leave the bow over head height, bend, and climb into the pipes
-      o.duct([[s * 5.6, Y + 4.4, BOW.y - 2], [s * 11, Y + 4.4, BOW.y - 3], [s * 14.5, Y + 4.6, BOW.y - 9], [s * 13, Y + 5, Z + 1]], 0.95); o.duct([[s * 6, Y + 4.4, BOW.y - 6], [s * 9.6, Y + 5.4, BOW.y - 10], [s * 11, Y + 6.2, Z + 0.4]], 0.7); o.duct([[s * 25, Y + 3, Z - 0.6], [s * 25, Y + 9.4, Z + 1.4], [s * 22, Y + 9.6, Z + 0.2]], 0.75);
-    }
+    // The great organ over the head of the stair, beyond the floor: a church wall with a rose under a pointed vault, two towers of pipes that stand
+    // out in front of it, and ranks that sweep back from them to the middle. Its north face stays 19 m clear of the bridge behind it
+    o.petals(at('wind-chest'), 11, 6, 8);
+    { const Y = 6, Z = 11, f = frame({ x: 0, y: Z }, 0), q = piece('great organ'), R = Y + 44, r = 7.6;
+      q.box(f(0, 0), 31, 5, DEEP, Y + 50 - DEEP, C.stone); o.gable(q, f, 0, 0, 33, 5, Y + 50, 17); q.box(f(0, 2.3), 23, 1, Y + 12, 22, S.dark);
+      // the red vault: tall slips of glass up to a pointed arch, the rose before them, and three orders of white stone round it
+      const top = (e) => Y + 36 + 23 * (1 - abs(e) ** 1.7); for (let i = 0; i < 15; i++) { const e = (i - 7) / 7.5; q.box(f(e * 11, 2.7), 1.5, 0.5, Y + 32, top(e) - Y - 32, i % 2 ? 0x6d3040 : 0x5d2b3a); }
+      for (const [g, v, w, tint] of [[1, 3.4, 1.3, C.pale], [1.13, 4.6, 1.6, C.stone], [1.27, 6, 1.9, C.pale]]) for (const s of [-1, 1]) { const P = (t) => { const e = 1 - t; return at3(f, s * e * 11.2 * g, Y + 36 + (23 * (1 - e ** 1.7)) * g, v); }; for (let i = 0; i < 8; i++) q.bar(P(i / 8), P((i + 1) / 8), w, tint, 1.7); q.box(f(s * 11.2 * g, v), w, 1.7, Y + 10, 26.4, tint); }
+      o.wheelOf(q, f, 0, 3.6, R, r, true); for (const u of [-6.6, 0, 6.6]) o.glass(q, f, 0, u, 2.9, 4, Y + 20, 13, { rose: false });
+      // the wind chest itself, a long oak case at the foot of the pipes
+      q.box(f(0, 8), 44, 7, DEEP, Y + 7 - DEEP, S.oak).box(f(0, 8), 45, 7.8, Y + 7, 0.8, S.brass).box(f(0, 8), 44.6, 7.4, Y + 0.6, 0.6, S.brass); for (let i = 0; i < 9; i++) q.box(f((i - 4) * 4.8, 11.6), 3.4, 0.3, Y + 2, 3.8, S.dark);
+      o.rank(q, f, 0, -4.4, 4.4, 7.4, 0.42, Y + 8.6, (t) => 6 + 5 * abs(t - 0.5) * 2, { foot: 1 });
+      for (const s of [-1, 1]) {
+        const a = s * 40, g = frame({ x: s * 9.4, y: Z + 7.2 }, a), T = f(s * 17.6, 9.4), t = piece('pipe tower'), n = frame(T, 0);
+        q.drum(f(s * 4.9, 5.4), 1.7, Y + 7, 19, S.oak, 8).drum(f(s * 4.9, 5.4), 2.1, Y + 25, 1, S.brass, 8).drum(f(s * 4.9, 5.4), 1.8, Y + 26, 6, C.dark, 8, 0.05); for (const e of [-0.9, 0, 0.9]) o.pipe(q, f, 0, s * 4.9 + e, 7, 0.44, Y + 9, 15.5 - abs(e));
+        o.rank(q, g, a, -4.6, 4.6, 0, 0.55, Y + 9.5, (u) => 17 + 13 * (s > 0 ? u : 1 - u) ** 1.6, { foot: 1.8 });
+        // the tower
+        t.drum(T, 3, DEEP, Y + 5 - DEEP, S.oak, 10).drum(T, 2.6, Y + 5, 4.4, S.brass, 10, 5.3).drum(T, 5.5, Y + 9.4, 1.3, S.gold, 12); t.drum(T, 3, Y + 10, 41, S.oak, 8);
+        for (const e of [-100, -60, -20, 20, 60, 100]) { const c = (e * Math.PI) / 180; o.pipe(t, n, 0, Math.sin(c) * 3.7, Math.cos(c) * 3.7, 1.24, Y + 10.6, 38); }
+        t.drum(T, 5.1, Y + 47, 1.2, S.gold, 12).drum(T, 5, Y + 48.2, 2.6, S.brass, 12, 5.7).drum(T, 5.8, Y + 50.8, 0.8, S.gold, 12).drum(T, 3.4, Y + 51.6, 12, C.dark, 8, 0.05);
+        // the wall outside it, its rank, and the buttresses that hold it all up
+        q.box(f(s * 25.5, 0), 21, 4.4, DEEP, Y + 33 - DEEP, C.stone); for (let i = 0; i < 5; i++) q.box(f(s * (17.5 + i * 4), 0), 2, 4.6, Y + 33, 1.6, C.pale); q.box(f(s * 28.5, 5.6), 13, 6, DEEP, Y + 6 - DEEP, S.oak).box(f(s * 28.5, 5.6), 13.6, 6.6, Y + 6, 0.7, S.brass);
+        o.rank(q, f, 0, ...(s > 0 ? [23.4, 34.8] : [-34.8, -23.4]), 6, 0.62, Y + 8, (u) => 29 - 14 * (s > 0 ? u : 1 - u), { foot: 1.4 });
+        const w = piece('great buttress'), A = f(s * 40, 0), B = f(s * 50, -1); o.pinnacle(w, A, 3.6, DEEP, Y + 40); o.pinnacle(w, B, 2.8, DEEP, Y + 25); o.flyer(w, [B.x, Y + 17, B.y], [A.x, Y + 28, A.y], 1.5); o.flyer(w, [A.x, Y + 24, A.y], [f(s * 34, 0).x, Y + 31, Z], 1.5); o.flyer(w, [A.x, Y + 36, A.y], [f(s * 15, 0).x, Y + 49, Z], 1.7);
+        // fat brass ducts out of the case, round the foot of the tower and up into it
+        o.duct([[s * 9, Y + 3.4, Z + 11], [s * 10.5, Y + 3.4, Z + 14], [s * 16, Y + 3.4, Z + 14.4], [s * 17.6, Y + 6.6, Z + 12.6]], 1.05); o.duct([[s * 22, Y + 4, Z + 11], [s * 26, Y + 4, Z + 12], [s * 36.4, Y + 4.4, Z + 9.4], [s * 36.6, Y + 13, Z + 7], [s * 33.6, Y + 14.6, Z + 6.4]], 0.9);
+      } }
     arcade('wind-chest', 'we', { h: 11, every: 8, w: 1.7, broken: 3 }); for (const id of ['p-windchest-west', 'p-windchest-east']) { o.runner(id); k.vault(id, { every: 9, h: 9 }); }
 
     // The choir gallery on the west flank: ruby windows over its banks, and pipes on the wall that hides the reliquary

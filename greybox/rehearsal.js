@@ -14,7 +14,7 @@ export default {
   // on the north rim, as painted: in the plan it stands between the fight and the camera
   change: {
     'z-pew-bank-w': { x: -11.1, y: -85.2, w: 9.6, h: 8.4, angle: -90, height: 5.5 }, 'z-pew-bank-e': { x: 59.2, y: -73, w: 27, h: 8.4, angle: 90, height: 5.5 },
-    'z-hall-bell': { x: 20, y: -99.4, w: 4.4, h: 4.2, height: 7.5 }, 'z-low-bell': { x: -40, y: 100.9, w: 3.2, h: 3.2, height: 5.5 },
+    'z-hall-bell': { x: 24, y: -99.4, w: 4.4, h: 4.2, height: 7.5 }, 'z-low-bell': { x: -40, y: 100.9, w: 3.2, h: 3.2, height: 5.5 },
   },
   add: [
     stalls('rehearsal-hall', 'bank-ws', -11.1, -62.8, 9.6, 8.4, 5.5, -90),
@@ -28,7 +28,7 @@ export default {
     'cross-passage': [['pews', 9, 3, 90], ['music', -5, -3, 0], 'lilac', 'effigy', 'piperack', 'votive', 'bush', 'pews', 'stones', 'console', 'bush', 'lilac', 'bier'],
     'double-aisle': ['music', 'lectern', 'handbells', 'pew', 'bush', 'pews', 'bush', 'oldbell', 'pew', 'books'],
     'upper-stall-gallery': [['pews', 3, -4, 180], ['lectern', 3, 4, 180], 'lilac', 'stalls', 'console', 'handbells', 'pews', 'bush', 'music', 'pews', 'oldbell'],
-    'rehearsal-hall': [['lilac', -26, 27, 0], ['lilac', -10, 28, 0], ['lilac', 6, 28, 0], ['lilac', 35, 21, 0], ['lilac', -12.5, -27.5, 0], ['lilac', 4, -27.6, 0], ['stalls', -23.6, 17.5, -110], ['music', -13, -26, 0], 'bush', 'pew', 'bush', 'handbells', 'lectern', 'bush', 'votive', 'pew', 'bush', 'music', 'bush', 'pew'],
+    'rehearsal-hall': [['lilac', -26, 27, 0], ['lilac', -10, 28, 0], ['lilac', 6, 28, 0], ['lilac', 35, 21, 0], ['lilac', -8.5, -27, 0], ['lilac', 8.5, -27, 0], ['stalls', -23.6, 17.5, -110], ['music', -13, -26, 0], 'bush', 'pew', 'bush', 'handbells', 'lectern', 'bush', 'votive', 'pew', 'bush', 'music', 'bush', 'pew'],
     'directors-box': [['lectern', 0, 0, 180], ['music', -5, 3, 200], ['music', 5, 3, 160], 'lilac', 'stalls', 'books', 'shrine', 'votive', 'console', 'bush', 'table'],
   },
   fill: { 'tuning-porch': ['piperack', 'table', 'music', 'piperack', 'oldbell', 'bellows', 'barrels', 'chest'], 'lower-stalls': ['pew', 'music', 'books', 'bush', 'chest'], 'under-pew-vault': ['music', 'chest'], 'cross-passage': ['pews', 'handbells', 'table', 'stones', 'pews', 'music', 'chest', 'pew', 'books', 'oldbell', 'lectern', 'bush'], 'double-aisle': ['music', 'pew', 'books', 'bush'], 'upper-stall-gallery': ['pews', 'effigy', 'bier', 'table', 'music', 'pew', 'books', 'chest', 'votive', 'piperack'], 'rehearsal-hall': ['pews', 'stalls', 'effigy', 'pews', 'pew', 'music', 'books', 'bush', 'lilac', 'pew', 'music', 'lilac'], 'directors-box': ['music', 'effigy', 'books', 'pew', 'chest'] },
@@ -41,6 +41,7 @@ export default {
     differ: [
       ['The west bank stood in a doorway', 'In the plan the west bank of stalls crosses the mouth of the main way in from the Upper stall gallery. I split it in two, so you now walk in between the two halves.'],
       ['The bell has moved to the north', 'The plan has it at the south rim. Its notes also say the west edge, and the arena painting has it at the north. I followed the painting, because at the south rim it would stand between you and the camera.'],
+      ['The organ is on the middle line of the hall', 'The painting has it to the right of the bell. You asked for it to be more central, so the organ, the bell and the round floor now share one line.'],
       ['The bridge does not cross over the stairs', 'The climb painting shows stairs and a bridge that cross at different heights. The plan allows only one floor at each spot, so they run side by side.'],
       ['The hall is wider than painted', 'It is 80 × 60 m, down from 88 × 66 m. The round floor in the painting is about 25 m across, but this fight needs 40 m clear.'],
     ],
@@ -87,12 +88,12 @@ export default {
 
     // The hall. Windows behind the stalls on both sides, the organ and its red rose in the north, a ruined low wall on the side of the camera
     const c = at('rehearsal-hall'); for (const y of [-86.5, -61.5]) o.window({ x: -19.2, y }, 12.5, 24, 12, { angle: -90, worn: 0.45, sill: 6 }); for (const y of [-86, -73.4, -60.8]) o.window({ x: 67.2, y }, 12.4, 25, 12, { angle: 90, worn: 0.4, sill: 6 });
-    o.front({ x: 34, y: -106.6 }, 32, 46, 12, { d: 4.6, flyers: false, door: false, name: 'hall organ', big: 0.85 });
+    o.front({ x: 24, y: -106.4 }, 32, 46, 12, { d: 4.6, flyers: false, door: false, name: 'hall organ', big: 0.85 });
     for (const y of [-93, -79, -53.5]) { const q = piece('great buttress'); o.pinnacle(q, { x: 78, y }, 3.2, DEEP, 28); o.pinnacle(q, { x: 90, y }, 2.8, DEEP, 16); o.flyer(q, [78, 22, y], [68, 30, y + 1], 1.4); o.flyer(q, [90, 10, y], [78, 20, y], 1.4); }
     for (const y of [-54, -94.6]) { const q = piece('great buttress'); o.pinnacle(q, { x: -31, y }, 3, DEEP, 26); o.flyer(q, [-31, 20, y], [-19.4, 28, y + (y > -70 ? -2.4 : 3)], 1.4); }
     k.rose(c, 17, 12, { points: 12 }); k.band(c, 19.6, 0.5, 12.05, C.pale); k.band(c, 7.4, 0.16, 12.06, S.brass); for (let i = 0; i < 6; i++) for (const d of [-1.1, 1.1]) { const a = i * 60 + 30, u = k.dir(a), n = { x: -u.y * d, y: u.x * d }; k.line(add(add(c, mul(u, 7.6)), n), add(add(c, mul(u, 16.8)), n), 0.14, 12, S.brass); }
     for (const [u, v] of [[-26, 33], [-8, 33.4], [10, 33.4], [43, 21]]) { const p = add(c, { x: u, y: v }); if (!k.free(p, 1.3)) continue; k.corbel(k.edge('rehearsal-hall', p), p, 11.98, 3.4); o.tree(p, 12, 4.4); }
-    o.censer('rehearsal-hall', add(c, { x: -34, y: 33 }), { h: 6 }); o.censer('rehearsal-hall', add(c, { x: 4, y: -34 }), { h: 9 });
+    o.censer('rehearsal-hall', add(c, { x: -34, y: 33 }), { h: 6 }); o.censer('rehearsal-hall', add(c, { x: -24, y: -34 }), { h: 9 });
 
     // The Director's box crowns the climb: a broken apse with a seat, and the door on to The Open Book
     o.apse({ x: 112, y: -172 }, 17, 16, 26, { angle: 0 }); arcade('directors-box', 'ew', { h: 11, every: 8, w: 1.7, broken: 3 }); o.censer('directors-box', add(at('directors-box'), { x: 22, y: 6 })); o.petals(at('directors-box'), 9, 16, 6);

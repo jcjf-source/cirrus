@@ -16,7 +16,7 @@ export const chance = (x, y, k = 0) => { const v = sin(x * 12.9898 + y * 78.233 
 
 // The plan with a level's changes: smaller rooms, and whatever stands in them moved in by the same share
 export function fitted(doc, spec) {
-  const out = structuredClone(doc), was = new Map(doc.items.map((i) => [i.id, i]));
+  const out = structuredClone(doc), was = new Map(doc.items.map((i) => [i.id, i])); if (spec.drop) out.items = out.items.filter((i) => !spec.drop.includes(i.id));
   for (const i of out.items) {
     const r = spec.shrink?.[i.id]; if (r) Object.assign(i, r);
     const p = was.get(i.parent), k = p && spec.shrink?.[p.id];
@@ -260,7 +260,7 @@ export function stage(doc, spec) {
   // a rock adrift in the clouds with a ruin on it
   const islet = (p, y, r, ruin = 9) => { const q = piece('islet'); q.drum(p, r * 0.15, y - r * 1.7, r * 1.7, C.dark, 7, r); for (const [u, v, h] of [[-0.45, -0.1, 1], [0.05, -0.2, 0.75], [0.5, 0.1, 0.45]]) q.box(add(p, { x: u * r, y: v * r }), r * 0.18, r * 0.18, y, ruin * h, C.stone); q.arch(add(p, { x: -0.45 * r, y: -0.1 * r }), add(p, { x: 0.05 * r, y: -0.2 * r }), y + ruin * 0.6, r * 0.1, C.stone, 0.6); };
   // what a long way stands on, going down into the clouds
-  const legs = (id, every = 15) => { const c = room(id), L = c.leave - c.entry, n = max(1, round(L / every)), a = Math.atan2(c.forward.y, c.forward.x) * (180 / PI), w = c.item.width; let last; for (let i = 0; i <= n; i++) { const s = c.entry + (L * i) / n, p = onPath(c, s), y = c.heightAt(p) - 2; piece('leg').box(p, 2.4, w - 0.6, y - 26, 26, C.dark, a); if (last) for (const d of [-1, 1]) piece('under arch').arch(onPath(c, last[0], (d * (w - 1)) / 2), onPath(c, s, (d * (w - 1)) / 2), min(y, last[1]) - 6, 0.9, C.dark, 5 / (s - last[0])); last = [s, y]; } };
+  const legs = (id, every = 15, base) => { const c = room(id), L = c.leave - c.entry, n = max(1, round(L / every)), a = Math.atan2(c.forward.y, c.forward.x) * (180 / PI), w = c.item.width; let last; for (let i = 0; i <= n; i++) { const s = c.entry + (L * i) / n, p = onPath(c, s), y = c.heightAt(p) - 2; piece('leg').box(p, 2.4, w - 0.6, base ?? y - 26, y - (base ?? y - 26), C.dark, a); if (last) for (const d of [-1, 1]) piece('under arch').arch(onPath(c, last[0], (d * (w - 1)) / 2), onPath(c, s, (d * (w - 1)) / 2), min(y, last[1]) - 6, 0.9, C.dark, 5 / (s - last[0])); last = [s, y]; } };
   // Walls all round a room, high enough for the game camera to be inside with the hero. Doorways stay open to 9 m. `windows`: which
   // sides have tall pointed openings. Each side is one piece, so that a whole side steps back at once, and so is the roof
   const indoors = (id, h, { out = 2.6, windows = '', bay = 7.4, holes = [] } = {}) => {
@@ -321,10 +321,12 @@ export function stage(doc, spec) {
   const pans = (p, y, angle = 0, k = 1) => { const u = dir(angle), q = piece('scale'); q.bar(xyz(add(p, mul(u, -1.6 * k)), y), xyz(add(p, mul(u, 1.6 * k)), y), 0.2, C.inlay); for (const s of [-1.5, 1.5]) { const e = add(p, mul(u, s * k)); q.bar(xyz(e, y), xyz(e, y - 2.15 * k), 0.07, C.dark); q.drum(e, 0.5 * k, y - 2.2 * k, 0.2, C.inlay, 10, 0.8 * k); } };
   const tower = (p, y, tiers, tint = C.stone) => { const q = piece('far tower'); let Y = y; for (const [r, h, lit] of tiers) { q.drum(p, r, Y, h, tint, 12, r * 0.92); if (lit) q.drum(p, r * 0.96, Y + h, 0.9, C.fire, 24, r * 0.93, true); Y += h; } };
   // flat things on the floor
+  // the front of a step, w wide in the middle of a way that runs from a towards b. Seen from both sides
+  const riser = (a, b, w, y0, y1, tint = C.inlay) => { const [p, q] = strip(a, b, w).sort((m, n) => dist(m, a) - dist(n, a)), P = [xyz(p, y0), xyz(q, y0), xyz(q, y1), xyz(p, y1)]; flats.face(P, tint); flats.face(P.toReversed(), tint); };
   const line = (a, b, w, y, tint = C.inlay) => flats.face(strip(a, b, w).map((p) => xyz(p, y + 0.065)), tint);
   const rose = (p, r, y, { points = 8, tint = C.inlay } = {}) => { band(p, r, 0.22, y + 0.06, tint); band(p, r * 0.68, 0.16, y + 0.06, tint); band(p, r * 0.3, 0.16, y + 0.06, tint); for (let i = 0; i < points; i++) line(add(p, mul(dir((i * 360) / points), r * 0.3)), add(p, mul(dir((i * 360) / points), r)), 0.16, y, tint); };
 
-  const k = k_; Object.assign(k_, { chance, corbel, aisle, ledge, contains, unit: (a) => mul(a, 1 / hypot(a.x, a.y)), edge: (id, p) => atEdge(room(id).poly, p).q, facade, buttress, stump, shaft, debris, candles, indoors, keep, aqueduct, mill, nave, chain, feet, pier, span, islet, legs, free, plan, floor, items, room, at, level, piece, rim, places, side, arcade, backwall, chandelier, lantern, standard, bowl, saint, gate, beside, vault, rope, spool, anchor, tank, bell, pans, tower, line, rose, band, xyz, onPath, add, mul, dir, mix, dist, world, sub, rotate });
+  const k = k_; Object.assign(k_, { chance, corbel, aisle, ledge, contains, unit: (a) => mul(a, 1 / hypot(a.x, a.y)), edge: (id, p) => atEdge(room(id).poly, p).q, facade, buttress, stump, shaft, debris, candles, indoors, keep, aqueduct, mill, nave, chain, feet, pier, span, islet, legs, free, plan, floor, items, room, at, level, piece, rim, places, side, arcade, backwall, chandelier, lantern, standard, bowl, saint, gate, beside, vault, rope, spool, anchor, tank, bell, pans, tower, line, riser, rose, band, xyz, onPath, add, mul, dir, mix, dist, world, sub, rotate });
 
   /* ---------- what the plan itself asks for ---------- */
   const drawn = spec.build(k) ?? {}; for (const [id, [sides, d, sets]] of Object.entries(spec.aisles ?? {})) aisle(id, sides, { d, sets });
