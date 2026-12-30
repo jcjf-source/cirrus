@@ -17,6 +17,7 @@ const stages = {
   'lamps/vigil': grey('03-thousand-lamps', 'the-vigil', 'vigil'),
   'lamps/spindle': grey('03-thousand-lamps', 'the-spindle', 'spindle'),
   'lamps/processional': grey('03-thousand-lamps', 'the-processional', 'processional'),
+  'lamps/warrant': grey('03-thousand-lamps', 'the-warrant', 'snuffer'),
   'stair/first-breath': grey('04-choir-stair', 'first-breath', 'first-breath', 'organ'),
   'stair/rehearsal': grey('04-choir-stair', 'the-rehearsal', 'rehearsal', 'organ'),
   'stair/open-book': grey('04-choir-stair', 'the-open-book', 'open-book', 'organ'),
