@@ -1,0 +1,1225 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-waxworks-example",
+  "name": "The Waxworks (example)",
+  "notes": "Trace the copper channels from the receiving vats to the casting floor. Follow the S bend past the kilns and climb to the cooling yard.",
+  "items": [
+    {
+      "id": "tallow-quay",
+      "type": "room",
+      "name": "Tallow quay",
+      "notes": "The arrival point. Leave the quay clear for a wide view into the hall.",
+      "refs": [
+        {
+          "builtin": "quay"
+        }
+      ],
+      "x": -1.33,
+      "y": 0.83,
+      "angle": 0,
+      "w": 29.35,
+      "h": 28.35,
+      "shape": "polygon",
+      "role": "quay",
+      "clear": 0,
+      "level": 0,
+      "anchor": {
+        "x": 0.0451,
+        "y": -0.0291
+      },
+      "points": [
+        {
+          "x": 0.4421,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.44
+        },
+        {
+          "x": 0.5,
+          "y": 0.3818
+        },
+        {
+          "x": 0.3859,
+          "y": 0.5
+        },
+        {
+          "x": -0.2956,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2884
+        },
+        {
+          "x": -0.5,
+          "y": -0.3466
+        },
+        {
+          "x": -0.3518,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "receiving-vats",
+      "type": "room",
+      "name": "The receiving vats",
+      "notes": "Cauldrons on the west wall, open arches to the east. Keep the central floor clear for combat.",
+      "refs": [
+        {
+          "builtin": "waxworks"
+        },
+        {
+          "builtin": "hall"
+        }
+      ],
+      "x": -4.32,
+      "y": -54.5,
+      "angle": 0,
+      "w": 51.35,
+      "h": 43.7,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 42,
+      "level": 0,
+      "anchor": {
+        "x": 0.0842,
+        "y": 0.0114
+      },
+      "points": [
+        {
+          "x": 0.2153,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.2133
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "first-pour",
+      "type": "room",
+      "name": "First pour",
+      "notes": "Let the first stream of wax lead towards the furnaces.",
+      "refs": [
+        {
+          "builtin": "materials"
+        }
+      ],
+      "x": 49.12,
+      "y": -111.31,
+      "angle": 0,
+      "w": 62.46,
+      "h": 50.97,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 44,
+      "level": 0,
+      "anchor": {
+        "x": -0.0179,
+        "y": 0.0258
+      },
+      "points": [
+        {
+          "x": 0.2945,
+          "y": -0.3275
+        },
+        {
+          "x": 0.4797,
+          "y": -0.2088
+        },
+        {
+          "x": 0.5,
+          "y": -0.1294
+        },
+        {
+          "x": 0.2752,
+          "y": 0.3972
+        },
+        {
+          "x": -0.1162,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0969
+        },
+        {
+          "x": -0.2452,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "double-furnace",
+      "type": "room",
+      "name": "The double furnace",
+      "notes": "Twin furnaces should frame the entrance. Keep the side routes visible.",
+      "refs": [
+        {
+          "builtin": "furnace"
+        }
+      ],
+      "x": 66,
+      "y": -180.12,
+      "angle": 0,
+      "w": 48.7,
+      "h": 56.37,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 48,
+      "level": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0.0199
+      },
+      "points": [
+        {
+          "x": 0.5,
+          "y": 0.4614
+        },
+        {
+          "x": 0.1494,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.3537
+        },
+        {
+          "x": -0.5,
+          "y": -0.2338
+        },
+        {
+          "x": -0.0796,
+          "y": -0.4362
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "moulding-gallery",
+      "type": "room",
+      "name": "Moulding gallery",
+      "notes": "Rows of moulds along the edges. Leave both doors clear.",
+      "refs": [],
+      "x": 28.33,
+      "y": -239.13,
+      "angle": 0,
+      "w": 54.59,
+      "h": 42.44,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 0,
+      "anchor": {
+        "x": 0.0672,
+        "y": -0.0205
+      },
+      "points": [
+        {
+          "x": 0.4284,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.304
+        },
+        {
+          "x": 0.4326,
+          "y": 0.2541
+        },
+        {
+          "x": 0.3906,
+          "y": 0.2965
+        },
+        {
+          "x": 0.1068,
+          "y": 0.5
+        },
+        {
+          "x": -0.2407,
+          "y": 0.4622
+        },
+        {
+          "x": -0.5,
+          "y": 0.1937
+        },
+        {
+          "x": -0.4808,
+          "y": 0.035
+        },
+        {
+          "x": -0.0957,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "skimming-pans",
+      "type": "room",
+      "name": "The skimming pans",
+      "notes": "Skimming pans around a broad fighting floor.",
+      "refs": [],
+      "x": -23.38,
+      "y": -289.64,
+      "angle": 0,
+      "w": 50.48,
+      "h": 47.43,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 46,
+      "level": 0,
+      "anchor": {
+        "x": 0.0272,
+        "y": -0.0077
+      },
+      "points": [
+        {
+          "x": 0.3317,
+          "y": -0.5
+        },
+        {
+          "x": 0.4136,
+          "y": -0.4358
+        },
+        {
+          "x": 0.4761,
+          "y": -0.2834
+        },
+        {
+          "x": 0.5,
+          "y": 0.1735
+        },
+        {
+          "x": 0.216,
+          "y": 0.5
+        },
+        {
+          "x": -0.237,
+          "y": 0.466
+        },
+        {
+          "x": -0.3895,
+          "y": 0.3464
+        },
+        {
+          "x": -0.5,
+          "y": 0.0772
+        },
+        {
+          "x": -0.4682,
+          "y": -0.2243
+        },
+        {
+          "x": -0.2772,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "cloth-of-gold",
+      "type": "room",
+      "name": "Cloth of gold",
+      "notes": "Gold cloth hanging above the final climb.",
+      "refs": [
+        {
+          "builtin": "cloth"
+        }
+      ],
+      "x": -22,
+      "y": -351,
+      "angle": 0,
+      "w": 43.4,
+      "h": 40.7,
+      "shape": "polygon",
+      "role": "hall",
+      "clear": 0,
+      "level": 4.08,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "points": [
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "cooling-floor",
+      "type": "room",
+      "name": "The cooling floor",
+      "notes": "The final cooling floor overlooks the workshops below.",
+      "refs": [
+        {
+          "builtin": "rotunda"
+        }
+      ],
+      "x": -22,
+      "y": -412,
+      "angle": 0,
+      "w": 36.8,
+      "h": 36.8,
+      "shape": "polygon",
+      "role": "boss",
+      "clear": 33,
+      "level": 6.8,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "points": [
+        {
+          "x": 0.0394,
+          "y": -0.5
+        },
+        {
+          "x": 0.1171,
+          "y": -0.4877
+        },
+        {
+          "x": 0.1919,
+          "y": -0.4634
+        },
+        {
+          "x": 0.2621,
+          "y": -0.4276
+        },
+        {
+          "x": 0.3257,
+          "y": -0.3814
+        },
+        {
+          "x": 0.3814,
+          "y": -0.3257
+        },
+        {
+          "x": 0.4276,
+          "y": -0.2621
+        },
+        {
+          "x": 0.4789,
+          "y": -0.1615
+        },
+        {
+          "x": 0.5,
+          "y": -0.0965
+        },
+        {
+          "x": 0.5,
+          "y": 0.0965
+        },
+        {
+          "x": 0.4789,
+          "y": 0.1615
+        },
+        {
+          "x": 0.3961,
+          "y": 0.324
+        },
+        {
+          "x": 0.2682,
+          "y": 0.5
+        },
+        {
+          "x": -0.2682,
+          "y": 0.5
+        },
+        {
+          "x": -0.3961,
+          "y": 0.324
+        },
+        {
+          "x": -0.4634,
+          "y": 0.1919
+        },
+        {
+          "x": -0.4877,
+          "y": 0.1171
+        },
+        {
+          "x": -0.5,
+          "y": 0.0394
+        },
+        {
+          "x": -0.5,
+          "y": -0.0394
+        },
+        {
+          "x": -0.4877,
+          "y": -0.1171
+        },
+        {
+          "x": -0.4634,
+          "y": -0.1919
+        },
+        {
+          "x": -0.4276,
+          "y": -0.2621
+        },
+        {
+          "x": -0.3814,
+          "y": -0.3257
+        },
+        {
+          "x": -0.3257,
+          "y": -0.3814
+        },
+        {
+          "x": -0.2621,
+          "y": -0.4276
+        },
+        {
+          "x": -0.1919,
+          "y": -0.4634
+        },
+        {
+          "x": -0.1171,
+          "y": -0.4877
+        },
+        {
+          "x": -0.0394,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "store-of-first-lights",
+      "type": "room",
+      "name": "Store of first lights",
+      "notes": "",
+      "refs": [],
+      "x": 128.32,
+      "y": -179,
+      "angle": 0,
+      "w": 27.35,
+      "h": 30,
+      "shape": "polygon",
+      "role": "vault",
+      "clear": 0,
+      "level": 0,
+      "anchor": {
+        "x": -0.0484,
+        "y": 0
+      },
+      "points": [
+        {
+          "x": 0.3903,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.4
+        },
+        {
+          "x": 0.5,
+          "y": 0.4
+        },
+        {
+          "x": 0.3903,
+          "y": 0.5
+        },
+        {
+          "x": -0.4872,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4883
+        },
+        {
+          "x": -0.5,
+          "y": -0.4883
+        },
+        {
+          "x": -0.4872,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "tallow-warehouse",
+      "type": "room",
+      "name": "Tallow warehouse",
+      "notes": "",
+      "refs": [],
+      "x": 63.84,
+      "y": -51.08,
+      "angle": 0,
+      "w": 36.37,
+      "h": 38.2,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "anchor": {
+        "x": -0.1055,
+        "y": -0.0764
+      },
+      "points": [
+        {
+          "x": 0.4877,
+          "y": -0.1921
+        },
+        {
+          "x": 0.5,
+          "y": -0.0817
+        },
+        {
+          "x": 0.016,
+          "y": 0.4883
+        },
+        {
+          "x": -0.1,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.1921
+        },
+        {
+          "x": -0.5,
+          "y": -0.3217
+        },
+        {
+          "x": -0.44,
+          "y": -0.3923
+        },
+        {
+          "x": 0.0877,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "stokehold",
+      "type": "room",
+      "name": "The stokehold",
+      "notes": "",
+      "refs": [],
+      "x": 5.61,
+      "y": -177.59,
+      "angle": 0,
+      "w": 39.48,
+      "h": 41,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "anchor": {
+        "x": 0.1112,
+        "y": -0.0344
+      },
+      "points": [
+        {
+          "x": 0.5,
+          "y": -0.3153
+        },
+        {
+          "x": 0.5,
+          "y": 0.3878
+        },
+        {
+          "x": 0.4748,
+          "y": 0.4434
+        },
+        {
+          "x": 0.3247,
+          "y": 0.5
+        },
+        {
+          "x": -0.4412,
+          "y": 0.1776
+        },
+        {
+          "x": -0.5,
+          "y": 0.033
+        },
+        {
+          "x": -0.4748,
+          "y": -0.0225
+        },
+        {
+          "x": 0.0613,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "dip-benches",
+      "type": "room",
+      "name": "The dip benches",
+      "notes": "",
+      "refs": [],
+      "x": -27.78,
+      "y": -216.55,
+      "angle": 0,
+      "w": 32.16,
+      "h": 28.81,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "anchor": {
+        "x": 0.0242,
+        "y": -0.085
+      },
+      "points": [
+        {
+          "x": 0.3699,
+          "y": -0.4528
+        },
+        {
+          "x": 0.5,
+          "y": -0.0396
+        },
+        {
+          "x": 0.0579,
+          "y": 0.4168
+        },
+        {
+          "x": -0.1541,
+          "y": 0.5
+        },
+        {
+          "x": -0.2731,
+          "y": 0.4363
+        },
+        {
+          "x": -0.5,
+          "y": -0.2841
+        },
+        {
+          "x": -0.4429,
+          "y": -0.4168
+        },
+        {
+          "x": -0.2309,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "runoff",
+      "type": "room",
+      "name": "The runoff",
+      "notes": "",
+      "refs": [],
+      "x": 33.35,
+      "y": -294.6,
+      "angle": 0,
+      "w": 30.41,
+      "h": 29.91,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "anchor": {
+        "x": -0.0445,
+        "y": 0.0536
+      },
+      "points": [
+        {
+          "x": 0.2147,
+          "y": -0.4335
+        },
+        {
+          "x": 0.4195,
+          "y": -0.2365
+        },
+        {
+          "x": 0.5,
+          "y": 0.0383
+        },
+        {
+          "x": 0.4346,
+          "y": 0.3171
+        },
+        {
+          "x": 0.2645,
+          "y": 0.5
+        },
+        {
+          "x": -0.3461,
+          "y": 0.5
+        },
+        {
+          "x": -0.4661,
+          "y": 0.3845
+        },
+        {
+          "x": -0.5,
+          "y": -0.2353
+        },
+        {
+          "x": -0.3299,
+          "y": -0.4181
+        },
+        {
+          "x": -0.0596,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "tallow-quay-to-receiving-vats",
+      "type": "bridge",
+      "name": "Bridge",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "tallow-quay",
+        "x": 0.0451,
+        "y": -0.0291
+      },
+      "b": {
+        "room": "receiving-vats",
+        "x": 0.0842,
+        "y": 0.0114
+      },
+      "width": 21,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "receiving-vats-to-first-pour",
+      "type": "bridge",
+      "name": "Bridge",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "receiving-vats",
+        "x": 0.0842,
+        "y": 0.0114
+      },
+      "b": {
+        "room": "first-pour",
+        "x": -0.0179,
+        "y": 0.0258
+      },
+      "width": 17,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "first-pour-to-double-furnace",
+      "type": "bridge",
+      "name": "Bridge",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "first-pour",
+        "x": -0.0179,
+        "y": 0.0258
+      },
+      "b": {
+        "room": "double-furnace",
+        "x": 0,
+        "y": 0.0199
+      },
+      "width": 26,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "double-furnace-to-moulding-gallery",
+      "type": "bridge",
+      "name": "Bridge",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "double-furnace",
+        "x": 0,
+        "y": 0.0199
+      },
+      "b": {
+        "room": "moulding-gallery",
+        "x": 0.0672,
+        "y": -0.0205
+      },
+      "width": 16,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "moulding-gallery-to-skimming-pans",
+      "type": "bridge",
+      "name": "Bridge",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "moulding-gallery",
+        "x": 0.0672,
+        "y": -0.0205
+      },
+      "b": {
+        "room": "skimming-pans",
+        "x": 0.0272,
+        "y": -0.0077
+      },
+      "width": 15,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "skimming-pans-to-cloth-of-gold",
+      "type": "stairs",
+      "name": "Stairs",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "skimming-pans",
+        "x": 0.0272,
+        "y": -0.0077
+      },
+      "b": {
+        "room": "cloth-of-gold",
+        "x": 0,
+        "y": 0
+      },
+      "width": 29,
+      "way": "main",
+      "level": 0,
+      "end": 4.08
+    },
+    {
+      "id": "cloth-of-gold-to-cooling-floor",
+      "type": "stairs",
+      "name": "Stairs",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "cloth-of-gold",
+        "x": 0,
+        "y": 0
+      },
+      "b": {
+        "room": "cooling-floor",
+        "x": 0,
+        "y": 0
+      },
+      "width": 18,
+      "way": "main",
+      "level": 4.08,
+      "end": 6.8
+    },
+    {
+      "id": "double-furnace-to-store-of-first-lights",
+      "type": "bridge",
+      "name": "Bridge",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "double-furnace",
+        "x": 0,
+        "y": 0.0199
+      },
+      "b": {
+        "room": "store-of-first-lights",
+        "x": -0.0484,
+        "y": 0
+      },
+      "width": 11,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "receiving-vats-to-tallow-warehouse",
+      "type": "corridor",
+      "name": "Corridor",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "receiving-vats",
+        "x": 0.0842,
+        "y": 0.0114
+      },
+      "b": {
+        "room": "tallow-warehouse",
+        "x": -0.1055,
+        "y": -0.0764
+      },
+      "width": 17,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "tallow-warehouse-to-first-pour",
+      "type": "corridor",
+      "name": "Corridor",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "tallow-warehouse",
+        "x": -0.1055,
+        "y": -0.0764
+      },
+      "b": {
+        "room": "first-pour",
+        "x": -0.0179,
+        "y": 0.0258
+      },
+      "width": 14,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "double-furnace-to-stokehold",
+      "type": "corridor",
+      "name": "Corridor",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "double-furnace",
+        "x": 0,
+        "y": 0.0199
+      },
+      "b": {
+        "room": "stokehold",
+        "x": 0.1112,
+        "y": -0.0344
+      },
+      "width": 16,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "stokehold-to-dip-benches",
+      "type": "corridor",
+      "name": "Corridor",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "stokehold",
+        "x": 0.1112,
+        "y": -0.0344
+      },
+      "b": {
+        "room": "dip-benches",
+        "x": 0.0242,
+        "y": -0.085
+      },
+      "width": 12,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "dip-benches-to-skimming-pans",
+      "type": "corridor",
+      "name": "Corridor",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "dip-benches",
+        "x": 0.0242,
+        "y": -0.085
+      },
+      "b": {
+        "room": "skimming-pans",
+        "x": 0.0272,
+        "y": -0.0077
+      },
+      "width": 14,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "moulding-gallery-to-runoff",
+      "type": "corridor",
+      "name": "Corridor",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "moulding-gallery",
+        "x": 0.0672,
+        "y": -0.0205
+      },
+      "b": {
+        "room": "runoff",
+        "x": -0.0445,
+        "y": 0.0536
+      },
+      "width": 12,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "runoff-to-skimming-pans",
+      "type": "corridor",
+      "name": "Corridor",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "runoff",
+        "x": -0.0445,
+        "y": 0.0536
+      },
+      "b": {
+        "room": "skimming-pans",
+        "x": 0.0272,
+        "y": -0.0077
+      },
+      "width": 15,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "player-start",
+      "type": "start",
+      "name": "Player start",
+      "notes": "",
+      "refs": [],
+      "x": 0,
+      "y": 0,
+      "parent": "tallow-quay"
+    },
+    {
+      "id": "receiving-crew",
+      "type": "enemy",
+      "name": "Receiving crew",
+      "notes": "",
+      "refs": [],
+      "x": -9,
+      "y": -63,
+      "parent": "receiving-vats",
+      "enemy": "porter",
+      "count": 3,
+      "radius": 4
+    },
+    {
+      "id": "enemy-pack",
+      "type": "enemy",
+      "name": "Enemy pack",
+      "notes": "",
+      "refs": [],
+      "x": 56,
+      "y": -117,
+      "parent": "first-pour",
+      "enemy": "wickrunner",
+      "count": 4,
+      "radius": 4
+    },
+    {
+      "id": "enemy-pack-2",
+      "type": "enemy",
+      "name": "Enemy pack",
+      "notes": "",
+      "refs": [],
+      "x": 76,
+      "y": -190,
+      "parent": "double-furnace",
+      "enemy": "waxknight",
+      "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "enemy-pack-3",
+      "type": "enemy",
+      "name": "Enemy pack",
+      "notes": "",
+      "refs": [],
+      "x": -32,
+      "y": -296,
+      "parent": "skimming-pans",
+      "enemy": "lampthief",
+      "count": 3,
+      "radius": 4
+    },
+    {
+      "id": "keeper-of-vats",
+      "type": "boss",
+      "name": "Keeper of the vats",
+      "notes": "",
+      "refs": [],
+      "x": -22,
+      "y": -403,
+      "parent": "cooling-floor"
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "",
+      "refs": [],
+      "x": -22,
+      "y": -412,
+      "parent": "cooling-floor"
+    },
+    {
+      "id": "treasure",
+      "type": "treasure",
+      "name": "Treasure",
+      "notes": "",
+      "refs": [],
+      "x": 127,
+      "y": -179,
+      "parent": "store-of-first-lights"
+    },
+    {
+      "id": "treasure-2",
+      "type": "treasure",
+      "name": "Treasure",
+      "notes": "",
+      "refs": [],
+      "x": 65,
+      "y": -59,
+      "parent": "tallow-warehouse"
+    },
+    {
+      "id": "treasure-3",
+      "type": "treasure",
+      "name": "Treasure",
+      "notes": "",
+      "refs": [],
+      "x": -27,
+      "y": -219,
+      "parent": "dip-benches"
+    }
+  ]
+}

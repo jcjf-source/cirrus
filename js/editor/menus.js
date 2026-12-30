@@ -240,8 +240,8 @@ function help(app) {
   );
 }
 
-function png(app) {
-  if (!app.doc.items.length) return app.toast('Draw a room first to export a map.');
+// The whole drawing with its title, scale and lengths. tools/plan.mjs draws its picture with this too.
+export function mapSheet(app) {
   const c = document.createElement('canvas');
   const b = extent(app.doc.items, byId(app.doc));
   const long = Math.max(b.w, b.h, 1);
@@ -284,7 +284,12 @@ function png(app) {
     28,
     v.h - 26,
   );
-  c.toBlob(b => {
+  return c;
+}
+
+function png(app) {
+  if (!app.doc.items.length) return app.toast('Draw a room first to export a map.');
+  mapSheet(app).toBlob(b => {
     if (b) download(fileStem(app.doc) + '.png', b);
     else app.toast('The browser could not export an image.');
   });

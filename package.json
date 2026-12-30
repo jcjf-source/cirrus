@@ -2,5 +2,5 @@
   "name": "cirrus",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test" }
+  "scripts": { "editor": "node tools/editor.mjs", "plan": "node tools/plan.mjs", "test": "node --test" }
 }

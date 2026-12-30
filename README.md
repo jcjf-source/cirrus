@@ -73,9 +73,11 @@ Run `node --test tools/lamps-walk/route.test.mjs` to check the routes and server
 
 ## Draw and playtest a level
 
-Open the [level editor](http://localhost:8000/editor.html) to work on the Waxworks or start a blank plan. Press **F** to see the entire level. Draw rooms and connections in metres, set heights, mark encounters and attach reference art. Choose **3D Playtest** to walk from the start, or **Play from here** to try a selection. **Pin note** brings a location back to the plan.
+Run `npm run editor` from the project root. It starts a local server and opens the [level editor](http://localhost:8001/editor.html), where you can work on the Waxworks or start a blank plan. Nothing needs installing first. Press **Ctrl+C** to stop. Press **F** to see the entire level. Draw rooms and connections in metres, set heights, mark encounters and attach reference art. Choose **3D Playtest** to walk from the start, or **Play from here** to try a selection. **Pin note** brings a location back to the plan.
 
-The editor keeps projects in this browser, separate from your campaign. **Export** downloads a `.cirrus.json` file to reopen or share for modelling. See the [editor guide](docs/LEVEL_EDITOR.md) for controls, checks and the plan format.
+The editor keeps projects in this browser at this address, separate from your campaign. **Export** downloads a `.cirrus.json` file to reopen or share for modelling. See the [editor guide](docs/LEVEL_EDITOR.md) for controls, checks and the plan format.
+
+Keep plans in [`plans/`](plans/README.md). Its guide explains how to ask an AI for a level and how to write one. `npm run plan` checks every plan in the folder, describes it in words and saves a picture beside it. The picture needs Chrome or Edge.
 
 ## Try the campaign
 

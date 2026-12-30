@@ -1,6 +1,6 @@
 # Cirrus level editor
 
-Use the [editor](http://localhost:8000/editor.html) with the [local development server](../README.md). On a Pages build, open the site’s `js/editor/` directory. Everything runs in the browser. The campaign, crew and authored game maps stay separate.
+Run `npm run editor` from the project root to start the [editor](http://localhost:8001/editor.html) and open it in your browser. On a Pages build, open the site’s `js/editor/` directory. Everything runs in the browser. The campaign, crew and authored game maps stay separate.
 
 ## First session
 
@@ -62,7 +62,7 @@ Use Command in place of Ctrl on a Mac.
 
 **Saved** means stored in this browser on this site. Reopening that address restores the latest project. Other devices, other preview addresses and private browser sessions have separate storage. If you see **In tab only**, export before closing the tab. **Open** switches between saved projects. **Import plan** or dropping a `.cirrus.json` file onto the editor opens a new copy.
 
-**Export** downloads the editable plan. Send this file for modelling. It contains the geometry, markers, placement rules, notes and your embedded images. Built-in art uses gallery keys. **Export map** creates a PNG of the whole drawing with the visible layers and a scale bar.
+**Export** downloads the editable plan. Send this file for modelling, or keep it in [`plans/`](../plans/README.md), where `npm run plan` checks and draws it. It contains the geometry, markers, placement rules, notes and your embedded images. Built-in art uses gallery keys. **Export map** creates a PNG of the whole drawing with the visible layers and a scale bar.
 
 ### Modelling coordinates
 
