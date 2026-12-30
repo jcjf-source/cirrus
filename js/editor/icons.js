@@ -1,0 +1,72 @@
+// Pen paths use the same 24-unit coordinate system in the toolbox,
+// plan, playtest map and the portable drawing.
+export const strokes = {
+  select: 'M5 3 20 13 13 14.5 9 21Z',
+  pan: 'M7 11V5a1.6 1.6 0 0 1 3.2 0v5-7a1.6 1.6 0 1 1 3.2 0v7-5a1.6 1.6 0 1 1 3.2 0v6-3a1.6 1.6 0 1 1 3.2 0v6q0 7-6 8h-2q-4 0-6-4l-3.2-5.7c-1-2.2 1.4-3.3 2.6-1.6L7 13z',
+  measure: 'M2 16 16 2 22 8 8 22Z M6 12 9 15 M9.5 8.5l2 2 M13 5l3 3',
+  room: 'M3 3h4v4H3z M17 3h4v4h-4z M3 17h4v4H3z M17 17h4v4h-4z M7 5h10 M7 19h10 M5 7v10 M19 7v10',
+  polygon: 'M4 8 12 3 21 7 18 19 7 21z M2 6h4v4H2z M10 1h4v4h-4z M19 5h4v4h-4z M16 17h4v4h-4z M5 19h4v4H5z',
+  corridor: 'M3 18h6V7h11 M3 22h11V11h6 M3 16v7 M20 5v8',
+  bridge: 'M3 5v14 M21 5v14 M1 14h22 M4 7Q12 16 20 7 M7 10v4 M12 12v2 M17 10v4 M2 20h3 M19 20h3',
+  stairs: 'M2 20h5v-5h5v-5h5V5h5 M3 11l7-7 M5 4h5v5',
+  wall: 'M2 5h20v14H2z M2 10h20 M2 14.5h20 M8 5v5 M16 5v5 M5 10v4 M13 10v4 M8 15v4 M16 15v4',
+  door: 'M3 20h3V9a6 6 0 1 1 12 0v11h3 M6 20h12 M10 20V9l6-3v14 M12 13h.4',
+  zone: 'M8 3H3v5 M16 3h5v5 M8 21H3v-5 M16 21h5v-5 M7 17 17 7 M7 11l4-4 M13 17l4-4',
+  start: 'M5 22V4c5-5 9 4 15 0v10c-5 5-10-4-15 0',
+  enemy: 'M3 3l5 1 11 12-3 3L4 8z M14 21l7-7 M18 18l4 4 M14 8l4-4 4-1-1 5-4 4 M10 16l-3 3-3-3 3-3 M3 14l7 7 M6 18l-4 4',
+  boss: 'M5 16C0 12 3 3 12 3s12 9 7 13l-2 1v4H7v-4z M10 20v-2 M14 20v-2 M7 10l3 1v2H7z M17 10l-3 1v2h3z',
+  treasure: 'M3 20V9q0-5 5-5h8q5 0 5 5v11z M3 11h7 M14 11h7 M10 10h4v5h-4z M7 5v6 M17 5v6 M7 15v4 M17 15v4',
+  exit: 'M10 4H4v16h6 M10 12h12 M16 6l6 6-6 6',
+  note: 'M4 3h16v13l-5 5H4z M14 21v-6h6 M8 8h8 M8 12h4',
+  chevron: 'M6 9l6 6 6-6',
+  right: 'M9 6l6 6-6 6',
+  left: 'M15 6l-6 6 6 6',
+  undo: 'M9 4 3 10l6 6 M4 10h10q7 0 7 8v1',
+  redo: 'M15 4l6 6-6 6 M20 10H10q-7 0-7 8v1',
+  save: 'M4 3h13l4 4v14H3V3z M8 3v6h8V3 M7 21v-8h10v8',
+  saved: 'M8 18H6a5 5 0 0 1-.2-10A6.1 6.1 0 0 1 17.6 9a4.6 4.6 0 0 1 .4 9h-1 M9 14l2 2 5-5',
+  copy: 'M8 8h12v13H8z M5 16H3V3h12v2',
+  trash: 'M3 6h18 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',
+  file: 'M3 5h7l2 3h9v12H3z M3 11h18',
+  new: 'M6 3h9l5 5v13H5V3z M14 3v6h6 M9 14h7 M12.5 11v6',
+  pen: 'M4 16 17 3l4 4L8 20l-5 1z M14 6l4 4',
+  fit: 'M3 9V3h6 M15 3h6v6 M3 15v6h6 M15 21h6v-6 M8 9h8v6H8z',
+  target: 'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M12 1v6 M12 17v6 M1 12h6 M17 12h6 M12 12h.1',
+  grid: 'M3 3h18v18H3z M3 9h18 M3 15h18 M9 3v18 M15 3v18',
+  snap: 'M4 4h5v10a3 3 0 0 0 6 0V4h5v10a8 8 0 0 1-16 0z M4 9h5 M15 9h5',
+  eye: 'M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  layers: 'M2 8l10-5 10 5-10 5z M2 12l10 5 10-5 M2 16l10 5 10-5',
+  play: 'M6 4 20 12 6 20Z',
+  pause: 'M7 4v16 M17 4v16',
+  plus: 'M12 5v14 M5 12h14',
+  minus: 'M5 12h14',
+  x: 'M6 6l12 12 M6 18 18 6',
+  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3 M12 17v.3',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v6 M12 7v.3',
+  check: 'm4 12 5 5L20 6',
+  warning: 'M12 3 1 21h22z M12 9v5 M12 17v.1',
+  image: 'M3 3h18v18H3z M3 18l6-6 3 3 4-5 5 6 M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+  import: 'M12 3v12 M7 10l5 5 5-5 M3 15v5h18v-5',
+  export: 'M12 15V3 M7 8l5-5 5 5 M3 15v5h18v-5',
+  ruler: 'M4 6v12 M20 6v12 M4 12h16 M8 8l-4 4 4 4 M16 8l4 4-4 4',
+  route:
+    'M7 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M22 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M7 17h10a3 3 0 0 0 0-6H7a2.5 2.5 0 0 1 0-5h10',
+  rotate: 'M5 9a8 8 0 1 1 0 7 M5 3v6h6',
+  search: 'M16 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0 M15 15l6 6',
+  sliders:
+    'M4 6h5 M13 6h7 M4 12h9 M17 12h3 M4 18h3 M11 18h9 M13 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M11 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  panel: 'M3 4h18v16H3z M15 4v16 M8 9l3 3-3 3',
+  back: 'M20 12H4 M10 6l-6 6 6 6',
+  dot: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
+  menu: 'M4 6h16 M4 12h16 M4 18h16',
+  compass: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 16l2-6 6-2-2 6z',
+  cube: 'M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10',
+};
+export function icon(name, size = 18) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${['play', 'dot'].includes(name) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${strokes[name]}"/></svg>`;
+}
+export const brand = `<svg width="38" height="42" viewBox="-22 -23 44 46" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+  <path d="M0-21 15 2 0 21-15 2Z M0-15 10 2 0 16-10 2Z M-20 2H20 M0-22V22"/>
+  <circle cy="2" r="12.5"/><path d="M0-14 Q1-1 12 2 1 3 0 18-1 3-12 2-1-1 0-14" fill="currentColor"/>
+  <path d="M-16 -9L-13 -6 M16 -9L13 -6 M-16 12L-13 9 M16 12L13 9"/>
+</svg>`;
