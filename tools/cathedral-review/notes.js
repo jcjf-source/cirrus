@@ -6,11 +6,11 @@ const pos=q=>q.xyz.map(n=>n.toFixed(2)).join(', ')+' m';
 const element=(tag,text)=>{
   const el=document.createElement(tag);el.textContent=text;return el;
 };
-export function feedback({levels,key,redraw,place,snapshot,restore}){
+export function feedback({levels,key,realm="The Thousand Lamps",redraw,place,snapshot,restore}){
   let data=[],index,edit;
   try {
     const stored=JSON.parse(localStorage.getItem(key));
-    if(Array.isArray(stored)) data=stored.filter(n=>n&&typeof n.note==='string'&&[0,1].includes(n.level)
+    if(Array.isArray(stored)) data=stored.filter(n=>n&&typeof n.note==='string'&&Number.isInteger(n.level)&&levels[n.level]
       && Number.isInteger(n.room)&&n.room>=0&&n.room<levels[n.level].rooms.length&&Array.isArray(n.xyz)&&n.xyz.length===3&&n.xyz.every(Number.isFinite)
       && Array.isArray(n.target)&&n.target.length===3&&n.target.every(Number.isFinite)&&
       [n.pitch,n.yaw,n.radius,n.fov,n.floor].every(Number.isFinite));
@@ -55,11 +55,11 @@ export function feedback({levels,key,redraw,place,snapshot,restore}){
   $('delete').onclick=()=>{data.splice(index,1);$('editor').close();save();};
   $('add').onclick=()=>{$('notes').close();place();};
   $('export').onclick=()=>{
-    const records=['Cirrus · The Thousand Lamps\nGreybox review\nWorld coordinates in metres. X is east, Y is up, Z is south.'];
+    const records=['Cirrus · '+realm+'\nGreybox review\nWorld coordinates in metres. X is east, Y is up, Z is south.'];
     for(const [i,n] of data.entries()) records.push(two(i+1)+' · '+n.label+'\n'+n.part+'\n'+pos(n)+'\n'+n.note);
     const url=URL.createObjectURL(new Blob([records.join('\n\n')+'\n'],{type:'text/plain;charset=UTF-8'}));
     const a=document.createElement('a');
-    a.href=url;a.download='Thousand-Lamps-feedback.txt';a.click();
+    a.href=url;a.download=realm.replace(/^The /,'').replaceAll(' ','-')+'-feedback.txt';a.click();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
   };
   sync();
@@ -68,8 +68,9 @@ export function feedback({levels,key,redraw,place,snapshot,restore}){
     plot(level,cam,view){
       data.forEach((n,i)=>{
         const b=$('pins').children[i],p=new Vector3(...n.xyz);
-        const active=n.level===level && p.distanceTo(cam.position)<130 && (!view.cut||p.y<=view.floor+3.81)
-          && (!n.part?.endsWith(' / surrounds')||view.surrounds);
+        const active=n.level===level && (view.overview||p.distanceTo(cam.position)<Math.max(130,view.radius*2.5))
+          && (!view.cut||p.y<=view.floor+3.81) && (n.part!=='Brine'||view.water!==false)
+          && (!n.part?.endsWith(' / surrounds')||view.surrounds&&!view.cut);
         p.project(cam);
         b.hidden=!active||Math.abs(p.z)>1||Math.abs(p.x)>1||Math.abs(p.y)>1;
         if(!b.hidden) { b.style.left=(1+p.x)*50+'%';b.style.top=(1-p.y)*50+'%'; }

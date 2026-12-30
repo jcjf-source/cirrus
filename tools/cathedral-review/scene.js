@@ -6,17 +6,23 @@ import { levelFrom } from '../../js/plan_level.js';
 import * as shell from '../../js/halls/cathedral.js';
 import { rad } from '../../js/halls/cathedral/blocks.js';
 
-export function build(doc,geometry=true) {
-  const lay=levelFrom(shell.fitPlan(doc));
-  lay.view=shell.view(lay);
+export function build(doc,geometry=true,hall=shell,water) {
+  const realm=doc.site?.startsWith('sea.')?'sea':'lamps';
+  const lay=levelFrom(hall.fitPlan(doc),{realm});
+  lay.view=hall.view(lay);
   if(!geometry) return {lay};
   const g=new T.Group();
-  const work=shell.workshop({lay,g});
-  for(const p of lay.P) shell.room(work,p);
-  for(const b of lay.B) shell.road(work,b);
-  shell.beyond(work);
+  const sea=water?.(lay);
+  const work=hall.workshop({lay,g},null,sea);
+  for(const p of lay.P) hall.room(work,p);
+  for(const b of lay.B) hall.road(work,b);
+  sea?.surroundings?.();
+  hall.beyond(work);
   g.name=doc.name;
-  return {lay,g,work};
+  return {lay,g,work,sea,dispose(){
+    for(const mesh of g.children) mesh.geometry.dispose();
+    work.dispose();sea?.dispose();
+  }};
 }
 
 const V=T.Vector3;
@@ -30,10 +36,32 @@ void main(){
 const skyFragment=`
 varying vec3 direction;
 uniform vec3 zenith, edge, under;
+uniform bool coastal;
+uniform sampler2D air;
+float weather(vec2 v){
+  vec3 a=texture2D(air,v*.79).rgb-.5;
+  vec3 b=texture2D(air,v*1.76+a.xy*.002).rgb-.5;
+  vec3 c=texture2D(air,v*4.+a.yz*.005+b.xz*.002).rgb-.5;
+  vec3 d=texture2D(air,v*10.3+b.yz*.007).rgb-.5;
+  return dot(a,vec3(.45,.17,.19))+dot(b,vec3(.21,.09,.079))+
+    dot(c,vec3(.12,.09,.07))+dot(d,vec3(.064,.05,.04));
+}
 void main(){
   vec3 n=normalize(direction);
   vec3 col=mix(edge,zenith,smoothstep(-.17,.66,n.y));
   col=mix(col,under,smoothstep(.0,.85,-n.y));
+  if(coastal) {
+    float h=max(0.,n.y),sun=clamp(dot(n,normalize(vec3(-.39,.37,-.84))),0.,1.);
+    vec2 uv=n.xz/(h+.21)*vec2(.022,.035)+vec2(.27,.34);
+    float v=weather(uv)+h*.24;
+    float body=smoothstep(-.085,.193,v);
+    float lip=smoothstep(-.148,.008,v)-smoothstep(.023,.106,v);
+    vec3 cloud=mix(vec3(.29,.355,.39),vec3(.087,.124,.149),body);
+    cloud+=vec3(.102,.108,.107)*lip+sun*sun*mix(.24,.025,body);
+    cloud+=vec3(.48,.416,.33)*pow(sun,18.)*(1.-body*.83);
+    col=mix(edge,cloud,smoothstep(.004,.254,h));
+    col=mix(col,under,smoothstep(.01,.52,-n.y));
+  }
   gl_FragColor=vec4(col,1.);
   #include <colorspace_fragment>
 }`;
@@ -55,7 +83,7 @@ export function studio(canvas) {
   bounce.position.set(42,25,-44);
   world.add(hemi,sun,sun.target,bounce);
   const sky=new T.Mesh(new T.SphereGeometry(1000,32,16),new T.ShaderMaterial({
-    uniforms:{zenith:{value:new T.Color(0x263447)},edge:{value:new T.Color(0x9daebb)},under:{value:new T.Color(0x394552)}},
+    uniforms:{coastal:{value:false},air:{value:null},zenith:{value:new T.Color(0x263447)},edge:{value:new T.Color(0x9daebb)},under:{value:new T.Color(0x394552)}},
     vertexShader:skyVertex,fragmentShader:skyFragment,side:T.BackSide,depthWrite:false
   }));
   sky.frustumCulled=false; sky.renderOrder=-1; world.add(sky);
@@ -66,6 +94,16 @@ export function studio(canvas) {
   world.add(man);
   const change=model=>{
     if(current) world.remove(current.g);
+    if(current?.sea) world.remove(current.sea.mesh);
+    if(model.sea) {
+      world.add(model.sea.mesh);
+      sky.material.uniforms.coastal.value=true;
+      sky.material.uniforms.air.value=model.sea.noise;
+      sky.material.uniforms.edge.value.setHex(0xa5b6b9);
+      sky.material.uniforms.zenith.value.setHex(0x344853);
+      world.fog.color.setHex(0xa5b6b9);
+      hemi.color.setHex(0xc9dcdf);
+    }
     current=model;
     const m=model.work.material();
     m.onBeforeCompile=s=>{
@@ -109,9 +147,14 @@ export function studio(canvas) {
       camera.position.copy(target).add(offset);
       camera.lookAt(target);
     }
-    camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    camera.fov=fov;
+    if(current.sea){
+      camera.near=walk ? .105 : Math.max(.12,radius*.003);
+      camera.far=Math.max(1600,radius*1.51);
+    }
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();
     sky.position.copy(camera.position);
-    world.fog.density=.00495/(1+Math.max(0,radius-58)*.018);
+    world.fog.density=(current.sea ? .00399 : .00495)/(1+Math.max(0,radius-58)*.018);
     if(marker) { man.position.copy(marker);man.rotation.y=yaw; }
     man.visible=!walk && !!marker && radius<152;
     for(const mesh of current.g.children) if(mesh.userData.layer==='surrounds')
@@ -121,6 +164,7 @@ export function studio(canvas) {
     if(cut) { sun.castShadow=false; renderer.shadowMap.enabled=false; }
     else if(!sun.castShadow) { sun.castShadow=true;renderer.shadowMap.enabled=true;span=-1; }
     light(target,radius);
+    current.sea?.reflect(renderer,camera,world,sky,view);
     if(view.fast || cut) renderer.render(world,camera);
     else shaded(world);
   }
@@ -133,6 +177,9 @@ export function studio(canvas) {
     const caster=new T.Raycaster();
     caster.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
     const parts=current.g.children.filter(m=>m.visible&&(!deckOnly||m.userData.layer==='deck'));
+    // A visible ocean is a measurable surface. Hide it with T to pick
+    // the footings instead of selecting them through the water.
+    if(!deckOnly&&current.sea?.mesh.visible)parts.push(current.sea.mesh);
     return caster.intersectObjects(parts,false).find(h=>h.point.y<=ceiling.value);
   }
   return {camera,world,draw,resize,change,pick,renderer};
@@ -200,9 +247,31 @@ const preset={
   'quiet-rooms':[32,7,[-132,6,-159],19,65],
 };
 export function focus(p){
-  const [a,b,t,radius,fov=54]=preset[p.id];
+  const [a,b,t,radius,fov=54]=p.preset??preset[p.id];
   const marker=new V(p.x+p.enter[0],p.y,p.z+p.enter[1]);
   return {target:new V(...t),radius,fov,yaw:rad(a),pitch:rad(b),marker,floor:p.y,grid:false,cut:false,walk:false};
+}
+
+// Keep the scale figure inside narrow frames. Turn in place so that the
+// sightline from the eye to the figure stays clear of spars and rigging.
+export function framed(p,aspect,opening,maritime) {
+  const v=focus(p);
+  if(aspect<1) {
+    const factor=T.MathUtils.clamp(1/aspect,1,2.5);
+    v.fov=Math.min(82,v.fov+factor*7);
+    if(opening)v.radius*=1+(factor-1)*.12;
+  }
+  if(maritime&&aspect<1.21) {
+    const a=v.yaw,d=v.radius*Math.cos(v.pitch),s=Math.sin(a),c=Math.cos(a);
+    const x=v.target.x+d*s,z=v.target.z+d*c;
+    const dx=x-v.marker.x,dz=z-v.marker.z;
+    const offset=Math.atan2(dx*c-dz*s,dx*s+dz*c);
+    const limit=.78*Math.atan(aspect*Math.tan(rad(v.fov/2)));
+    v.yaw+=offset-T.MathUtils.clamp(offset,-limit,limit);
+    v.target.x=x-d*Math.sin(v.yaw);
+    v.target.z=z-d*Math.cos(v.yaw);
+  }
+  return v;
 }
 
 // Fit a whole route in the frame. Use the projected bounds of each

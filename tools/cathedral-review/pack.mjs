@@ -1,14 +1,16 @@
 // Optional single-file export. Only the bundling step uses esbuild.
-// With esbuild installed, run node tools/cathedral-review/pack.mjs <out.html> [stills-dir] [--finale].
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+// With esbuild installed, run node tools/cathedral-review/pack.mjs <out.html> [stills-dir] [--finale | --sea].
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { inner, finale } from './levels.js';
+import { sea } from './sea-levels.js';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const levels=process.argv.includes('--finale')?finale:inner;
-const [target,folder]=process.argv.slice(2).filter(a=>a!=='--finale');
-const out=resolve(target??(levels===finale?'handover/Thousand-Lamps-Finale.html':'handover/Thousand-Lamps-Greybox.html'));
-const stills=folder && resolve(folder);
+const levels=process.argv.includes('--sea')?sea:process.argv.includes('--finale')?finale:inner;
+const review=levels===sea?'sea':levels===finale?'finale':'inner';
+const [target,folder]=process.argv.slice(2).filter(a=>!a.startsWith('--'));
+const out=resolve(target??(levels===sea?'handover/Silent-Sea.html':levels===finale?'handover/Thousand-Lamps-Finale.html':'handover/Thousand-Lamps-Greybox.html'));
+const stills=folder && resolve(folder),linked=process.argv.includes('--linked');
 const here=dirname(fileURLToPath(import.meta.url));
 const read=name=>readFileSync(resolve(here,name),'utf8');
 const embed=(name,type)=>'data:'+type+';base64,'+readFileSync(resolve(here,name)).toString('base64');
@@ -24,11 +26,21 @@ if(stills) {
   const rows=levels.map(({rooms},i)=>rooms.map(({id},j)=>{
     const file=i+'-'+j+'-'+id+'.jpg';
     if(!files.has(file)) throw Error('Missing room image '+file);
-    return embed(resolve(stills,file),'image/jpeg');
+    return linked?'Rooms/'+file:embed(resolve(stills,file),'image/jpeg');
   }));
   fallback='window.roomViews='+JSON.stringify(rows)+';';
+  if(linked&&levels===sea) {
+    // Keep full resolution for the non-WebGL fallback. A hosted
+    // atlas can use smaller cover images and an optional still gallery.
+    const covers=rows.map((r,i)=>r[levels[i].start].replace(/^Rooms\//,'Thumbs/'));
+    if(covers.every(f=>existsSync(resolve(dirname(out),f))))
+      fallback+='window.levelCovers='+JSON.stringify(covers)+';';
+    if(existsSync(resolve(dirname(out),'Views/index.html')))fallback+='window.roomGallery=true;';
+  }
 }
-const html=read('index.html').replace('<body>',levels===finale?'<body data-review="finale">':'<body data-review="inner">')
+const html=read('index.html').replace('<body>','<body data-review="'+review+'">')
+  .replaceAll('The Thousand Lamps',levels===sea?'The Silent Sea':'The Thousand Lamps')
+  .replace('Building the cathedral…',levels===sea?'Charting the shore…':'Building the cathedral…')
   .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
   .replace('<script type="module" src="viewer.js"></script>',()=>'<script>'+fallback+js+'</script>')
   .replace('</body>',()=>'<!--\n'+licences.map(read).join('\n')+'\n-->\n</body>');
