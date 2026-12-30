@@ -74,7 +74,7 @@ nearer than 18.5 m (16.5 m in Clock Street, whose props stand inside the railing
 | [Borrowed Time](http://localhost:8000/?explore=hours&stage=borrowed-time) | three arcades with a great sand-glass in each | `street.js` |
 | [Keep It Dark](http://localhost:8000/?explore=hours&stage=keep-it-dark) | the counting house and its scales | `street.js` |
 | [The Borrower](http://localhost:8000/?explore=hours&stage=loan-office) | the crown of stolen hands | `relics.js` |
-| [Clock Street](http://localhost:8000/?explore=hours&stage=clock-street) | seven clockmakers' fronts, and the broken road between two arcades | `street.js`, `clock_street.js`, `town.js` |
+| [Clock Street](http://localhost:8000/?explore=hours&stage=clock-street) | six clock houses, a ruined seventh, and the broken road between two arcades | `street.js`, `clock_street.js`, `town.js` |
 | [High Water](http://localhost:8000/?explore=hours&stage=high-water) | the bridge whose road is a clock hand | `relics.js` |
 | [The Pendulum Twins](http://localhost:8000/?explore=hours&stage=long-swing) | the beam of the Twins | `gates.js` |
 | [Noon Gate](http://localhost:8000/?explore=hours&stage=noon-gate) | the gate with noon cut out of its sun | `gates.js` |

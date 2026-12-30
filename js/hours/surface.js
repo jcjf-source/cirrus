@@ -33,7 +33,7 @@ float dice(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
   vec3 a=abs(vGn), X=dFdx(vGp), Y=dFdy(vGp); vec2 q=vGp.xy, x=X.xy, y=Y.xy; bool lies=a.y>max(a.x,a.z);
   if(lies){ q=vGp.xz; x=X.xz; y=Y.xz; } else if(a.x>a.z){ q=vGp.zy; x=X.zy; y=Y.zy; }
   float px=length(x)+length(y), T=0., size=3.4, bump=1., joint=0., tone=1.; vec2 lip=vec2(0.);
-  if(L<1.5){} else if(L<2.5) size=3.; else if(L<3.5){ T=1.; size=2.6; bump=1.3; } else if(L<4.5){ T=2.; size=5.2; bump=1.15; } else if(L<5.5){ T=3.; size=1.9; bump=1.5; } else if(L<6.5){ T=4.; size=1.7; bump=1.3; }
+  if(L<1.5){} else if(L<2.5) size=3.; else if(L<3.5){ T=1.; size=2.6; bump=1.3; } else if(L<4.5){ T=2.; size=5.2; bump=1.15; } else if(L<5.5){ T=3.; size=1.9; bump=1.; } else if(L<6.5){ T=4.; size=1.7; bump=1.3; }
   else if(L<7.5){ T=5.; size=2.6; } else if(L<8.5){ T=7.; size=2.4; bump=1.2; } else if(L<9.5){ T=2.; size=1.1; bump=1.6; } else if(L<11.5){ T=3.; size=1.3; } else if(L<15.5){ T=6.; bump=.9; } else size=2.4;
   if((L>1.5&&L<3.5)||(L>16.5&&L<17.5)){
     // courses of dressed stone, and flags: [long, high]
@@ -61,7 +61,7 @@ float dice(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     if(L>2.5&&L<4.5){ float moss=smoothstep(.45,.85,vGn.y+.5*(1.-D.b))*smoothstep(.5,.62,soft+.22*(A.g-.4)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.14,.055)*(.5+1.1*A.g),moss); rough=mix(rough,.95,moss); }
     if(L>11.5&&L<15.5){ diffuseColor.rgb=mix(diffuseColor.rgb*.8,vec3(.44,.31,.15)*(.72+.6*D.b*A.r),metal); rough=mix(rough,.46+.3*A.a,metal); metal*=.92; } else metal=0.;
   } else if(L<6.5||(L>10.5&&L<11.5)){ // metal: the paint only says how light it is
-    vec3 alloy=L<5.5?vec3(1.62,1.06,.48):L<6.5?vec3(1.62,1.04,.4):vec3(1.3,1.,.72); if(L>10.5) l=mix(l,.13,.6); if(L<5.5){ l=mix(l,.33,.6); metal=mix(1.,metal,.62); S=mix(vec3(dot(S,vec3(.33))),S,.3); } if(L>5.5&&L<6.5){ l=mix(l,.42,.7); rough+=.1; }
+    vec3 alloy=L<5.5?vec3(1.5,1.07,.52):L<6.5?vec3(1.62,1.04,.4):vec3(1.3,1.,.72); if(L>10.5) l=mix(l,.13,.6); if(L<5.5){ l=mix(l,.33,.6); metal=mix(1.,metal,.62); S=mix(vec3(dot(S,vec3(.33))),S,.14); } if(L>5.5&&L<6.5){ l=mix(l,.42,.7); rough+=.1; }
     diffuseColor.rgb=l*mix(vec3(1.),alloy,.25+.75*metal)*S; diffuseColor.rgb*=1.-.62*fold; diffuseColor.rgb*=1.+.35*worn; diffuseColor.rgb*=.78+.4*soft; rough=clamp(rough+.2*fold-.1*worn+.14*(soft-.5),.12,.95);
   } else if(L<7.5){ diffuseColor.rgb=mix(C,vec3(1.08,1.,.88)*(l*1.5+.02),.95)*mix(vec3(.62),S,.35)*1.3; metal=0.; diffuseColor.rgb*=1.-.4*fold+.5*worn;
   } else if(L<8.5){ diffuseColor.rgb=C*S; diffuseColor.rgb*=1.-.4*fold+.25*worn;
@@ -91,7 +91,7 @@ export function surfaceMat(rich = true) {
           { float air=1.-exp(-max(vFogDepth-50.,0.)*.0066), low=smoothstep(-7.,-34.,vFP.y+1.6*sin(vFP.x*.16+sin(vFP.z*.13)*1.7)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(1.,1.12,low),max(min(air,.52)*mix(1.,.2,smoothstep(-100.,-108.,vFP.z)*step(-9.,vFP.y)*step(.3,metalnessFactor)),low*.72)); if(!(gl_FragColor.r>=0.)) gl_FragColor.rgb=fogColor*.7; }`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           // the street lies in the shadow of girders and towers nobody sees: broad bars of it, running as the sun does
-          if(vGp.z<-25.&&abs(vGp.x)<22.){ float bar=smoothstep(.1,.42,sin((vGp.z+.5*vGp.x+.45*vGp.y)*.42)); float k=1.-.72*bar*smoothstep(-25.,-31.,vGp.z)*smoothstep(-96.,-80.,vGp.z); reflectedLight.directDiffuse*=k; reflectedLight.directSpecular*=k; }
+          if(vGp.z<-25.&&abs(vGp.x)<22.){ float bar=smoothstep(.1,.42,sin((vGp.z+.5*vGp.x+.45*vGp.y)*.42)); float k=1.-.84*bar*smoothstep(-25.,-31.,vGp.z)*smoothstep(-96.,-80.,vGp.z); reflectedLight.directDiffuse*=k; reflectedLight.directSpecular*=k; }
           reflectedLight.indirectDiffuse*=hollow; reflectedLight.indirectSpecular*=hollow; reflectedLight.directDiffuse*=.45+.55*hollow; reflectedLight.directSpecular*=hollow;`);
     };
   }

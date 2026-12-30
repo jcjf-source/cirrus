@@ -5,7 +5,7 @@ import { put, pivot, copies } from '../terrace_parts.js';
 import { cutting, facadeMat, Kit, place, soot, M } from './carve.js';
 import { bay, hanger, weight, sector, glassMat, PIN, SWING, RIM } from './parts.js';
 import { lamp } from '../hour_masonry.js';
-import { arcade, arenaDial, beyond, chains, HUNG, islands, leavings, life, overhead, road, SUNKEN, SUN_SIZE } from './clock_street.js';
+import { arcade, arenaDial, beyond, chains, HUNG, islands, leavings, life, overhead, road, ruin, ruinGreen, SUNKEN, SUN_SIZE } from './clock_street.js';
 import { clockTower, HOOPS, plumb, sunGlobe, sunRing } from './town.js';
 import { reducedModel } from '../thrift.js';
 import { landmark } from '../landmarks.js';
@@ -51,14 +51,15 @@ export function raise(w, p, key) {
   };
   const show = (g, spots, shadow = true) => { for (const [x, y, z, yaw = 0] of spots) { const m = new T.Mesh(g, mat); m.position.set(p.x + x, y, p.z + z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = shadow; m.userData.hours = 1; w.g.add(m); } };
   const build = { east() {
-    const fine = w.rich ? 0.055 : 0.18, fronts = [...[-16, -8, 0, 8].map((z) => [-22.5, 0, z, quarter]), ...[-16, -8, 8].map((z) => [22.5, 0, z, -quarter])];
+    const fine = w.rich ? 0.055 : 0.18, fronts = [...[-16, -8, 0, 8].map((z) => [-22.5, 0, z, quarter]), ...[-16, 8].map((z) => [22.5, 0, z, -quarter])];
     { const K = soot(clockFront({ stone: true })); for (const s of [-1, 1]) { const S = new Kit(); S.put(K, place(s * 22.5, 0, 0, -s * quarter)); const o = part(S, -Infinity, Infinity, [-16, -8, 0, 8]), g = lean(o, fine); show(g, fronts.filter(([x]) => x * s > 0).map(([, y, z]) => [0, y, z])); } }
-    swing(-22.5, 8, -8, quarter, 0.8); swing(22.5, 8, -8, -quarter, 0.8, PI); swing(-22.5, 8, 8, quarter, 0.8, 1);
+    swing(-22.5, 8, -8, quarter, 0.8); swing(-22.5, 8, 8, quarter, 0.8, 1);
     // what is farther off is cut coarser
     const near = w.rich ? 1 : 3, cut = (K, z, a, b) => { show(lean(part(K, z), a * near), [[0, 0, 0]]); show(lean(part(K, -Infinity, z), b * near), [[0, 0, 0]]); };
     cut(soot(road(), { cell: 0.5 }), -58, 0.045, 0.1); cut(soot(overhead(), { cell: 0.5, ground: -40 }), -45, 0.045, 0.07); show(lean(part(soot(beyond(), { cell: 0.8, ground: -40 })), 0.16 * near), [[0, 0, 0]], false);
+    show(lean(part(soot(ruin(), { cell: 0.5 })), 0.05 * near), [[0, 0, 0]]); show(part(ruinGreen()).build(), [[0, 0, 0]]);
     const top = clockTower();
-    for (const s of [-1, 1]) { const [row, people] = arcade(s, top); cut(soot(row, { cell: 0.5 }), -47, 0.055, 0.1); cut(soot(people, { cell: 0.14, ground: -99 }), -47, 0.024, 0.055); show(lean(part(soot(islands(s), { cell: 0.6, ground: -40 })), w.rich ? 0.12 : 0.3), [[0, 0, 0]], false); show(lean(part(chains(s)), w.rich ? 0.02 : 0.09), [[0, 0, 0]]); }
+    for (const s of [-1, 1]) { const [row, people, green] = arcade(s, top); show(part(green).build(), [[0, 0, 0]]); cut(soot(row, { cell: 0.5 }), -47, 0.055, 0.1); cut(soot(people, { cell: 0.14, ground: -99 }), -47, 0.024, 0.055); show(lean(part(soot(islands(s), { cell: 0.6, ground: -40 })), w.rich ? 0.12 : 0.3), [[0, 0, 0]], false); show(lean(part(chains(s)), w.rich ? 0.02 : 0.09), [[0, 0, 0]]); }
     show(lean(part(soot(leavings((x, z, r) => w.ao(p.x + x, p.z + z, r, 0.4)), { cell: 0.16 })), w.rich ? 0.012 : 0.045), [[0, 0, 0]]);
     if (p.out) arenaDial(p.r * 0.956, (K) => { const m = put(w, K, p.x, 0, p.z, 0, false, mat); m.receiveShadow = true; m.userData.floor = 1; }, (K, x, y, z, f) => { const r = pivot(w, K, p.x + x, y, p.z + z, 0, f, mat); r.traverse((m) => (m.userData.floor = 1)); });
     const W2 = soot(plumb(), { ground: -99, cell: 0.2 }); HUNG.forEach(([x, y, z, t0], i) => turn(W2, x, y, z, 0, (m, t) => { m.scale.setScalar([1.12, 1, 0.9][i]); m.rotation.z = 0.3 * sin(t * 0.95 + t0) - 0.06; }));

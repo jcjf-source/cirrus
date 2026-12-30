@@ -462,7 +462,7 @@ class Ground {
           x = p.x + Math.sin(a) * d,
           z = p.z + Math.cos(a) * d,
           w = R(0.9, 2.1);
-        if (pal.milky) continue; // the moon is too weak for them
+        if (pal.milky || (pal.rays && p.boss)) continue; // the moon is too weak for them
         const y = this.lay.ground ? p.y : 0;
         L.push([x, y, z, w, x + (pal.style ? D[0] / D[1] : -0.53) * h, y + h, z + (pal.style ? D[2] / D[1] : 0.28) * h, R(0.13, 0.25) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : pal.bright ? 1.25 : 1)]);
       }

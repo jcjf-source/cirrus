@@ -57,6 +57,18 @@ export function crag(K, x, y, z, r, h, seed = 1) {
   K.put(S, place(x, y, z));
 }
 // a piece of it that never came down, about a metre across
+// Ivy fallen over an edge: w wide and l long at its longest, against whatever is behind z = 0
+export function ivy(w, l, seed = 1) {
+  const K = new Kit(), n = Math.round(w * l * (rich() ? 62 : 16)), k = rich() ? 0.68 : 1.3;
+  for (let i = 0; i < n; i++) { const u = luck(i, seed), x = (u - 0.5) * w, long = l * (0.3 + 0.7 * Math.abs(sin(u * 9 + seed) * cos(u * 4.1 + seed * 2))), t = luck(i, seed + 1) ** 1.3, y = -t * long + 0.45 * luck(i, seed + 7) * Math.abs(sin(u * 13 + seed)), z = 0.05 + 0.16 * luck(i, seed + 2) * (1 - t * 0.5), a = luck(i, seed + 3) * TAU, q = (0.09 + 0.08 * luck(i, seed + 4)) * k, X = cos(a) * q, Y = sin(a) * q, d = (luck(i, seed + 5) - 0.5) * q; leaf(K, [[x - X, y - Y, z], [x + Y * 0.7, y - X * 0.7, z + 0.05 + d], [x + X, y + Y, z + 0.02], [x - Y * 0.7, y + X * 0.7, z + 0.05 - d]], DYE.leaf, 0.7 + 0.6 * luck(i, seed + 6)); }
+  return K;
+}
+// A low bush: leaves turned every way about a small round
+export function bush() {
+  const K = new Kit(), n = rich() ? 90 : 30, k = rich() ? 1 : 1.6;
+  for (let i = 0; i < n; i++) { const y = luck(i, 31), a = i * 2.39996, r = Math.sqrt(1 - y * y * 0.8) * (0.72 + 0.4 * luck(i, 32)), q = (0.13 + 0.08 * luck(i, 33)) * k, N = [sin(a) * r, 0.1 + y * 0.8, cos(a) * r], b = luck(i, 34) * TAU, U = [cos(a), 0.3 * sin(b), -sin(a)], V = [-sin(a) * y, 0.9, -cos(a) * y], c = cos(b) * q, s = sin(b) * q, P = (f, g) => N.map((v, j) => v + U[j] * f + V[j] * g); leaf(K, [P(-c, -s), P(s * 0.6, -c * 0.6), P(c, s), P(-s * 0.6, c * 0.6)], DYE.leaf, 0.55 + 0.75 * y); }
+  return K;
+}
 export function boulder() { const K = new Kit(); shard(K, 0, 0, 0.75, 0.6, 1.0, [0.1, 0.05], 3); shard(K, 0.42, 0.22, 0.5, 0.42, 0.7, [-0.1, 0], 8); shard(K, -0.4, -0.15, 0.48, 0.35, 0.55, [0.1, 0.05], 5); return K; }
 // A girder over the street, l long, its underside at 0: heavy flanges, crossed bars between them, and a bracket at either end that is all wheels
 export function truss(l) {
@@ -94,8 +106,8 @@ function jack({ spear = false } = {}) {
   turned(K, [[0.13, 1.22], [0.19, 1.34], [0.235, 1.5], [0.2, 1.6], [0.08, 1.65]], g, { n: 14, p: [0, 0, 0.01] }); cog(K, 0.075, 8, 0.03, o, { p: [0, 1.46, 0.235], spokes: 0 });
   turned(K, [[0.055, 1.62], [0.05, 1.7], [0.06, 1.72]], d, { n: 8 }); turned(K, [[0.03, 1.69], [0.085, 1.74], [0.105, 1.83], [0.105, 1.9], [0.075, 1.98], [0, 2.01]], g, { n: 12, p: [0, 0, 0.01] }); plate(K, [[-0.012, 1.75], [0.012, 1.75], [0.012, 1.93], [-0.012, 1.93]], 0.1, 0.13, o, { b: 0.004 }); both((s) => { block(K, [s * 0.042, 1.86, 0.108], [0.045, 0.014, 0.02], M.night, { b: 0 }); turned(K, [[0.04, 0], [0.04, 0.03], [0.02, 0.05]], o, { axis: 'x', n: 8, p: [s > 0 ? 0.09 : -0.13, 1.84, 0.01] }); });
   // the haft stands beside him, and he holds it high and low
-  const X = 0.16, top = spear ? 2.7 : 2.12, H = [[0.24, 0.1, 0.34], [X, top, 0.36]], on = (t) => H[0].map((v, i) => v + (H[1][i] - v) * t), a = on(spear ? 0.42 : 0.5), b = on(spear ? 0.56 : 0.66);
-  for (const [s, h] of [[1, b], [-1, a]]) { const e = [s * 0.36, 1.24, 0.14]; limb([[s * 0.3, 1.53, 0], [s * 0.35, 1.4, 0.04], e], 0.066, g); ball(K, e, 0.066, o, 8); limb([e, [(e[0] + h[0]) / 2, (e[1] + h[1]) / 2 - 0.02, (e[2] + h[2]) / 2], h], 0.058, g, (t) => 1.15 - 0.4 * t); ball(K, h, 0.07, d, 8); }
+  const X = spear ? 0.3 : 0.62, top = spear ? 2.7 : 2.26, H = [[spear ? 0.3 : 0.08, 0.1, 0.36], [X, top, 0.36]], on = (t) => H[0].map((v, i) => v + (H[1][i] - v) * t), a = on(spear ? 0.42 : 0.5), b = on(spear ? 0.56 : 0.66);
+  for (const [s, h] of [[1, b], [-1, a]]) { const e = s > 0 ? [0.4, 1.24, 0.14] : [-0.26, 1.22, 0.24]; limb([[s * 0.3, 1.53, 0], [s * 0.35, 1.4, 0.04], e], 0.066, g); ball(K, e, 0.066, o, 8); limb([e, [(e[0] + h[0]) / 2, (e[1] + h[1]) / 2 - 0.02, (e[2] + h[2]) / 2], h], 0.058, g, (t) => 1.15 - 0.4 * t); ball(K, h, 0.07, d, 8); }
   rod(K, H[0], H[1], 0.024, M.oak, 7); if (spear) turned(K, [[0.03, -0.08], [0.05, 0], [0.09, 0.1], [0, 0.5]], o, { n: 4, p: H[1] }); else { const S = new Kit(); turned(S, [[0, -0.27], [0.1, -0.27], [0.125, -0.23], [0.125, -0.17], [0.095, -0.13], [0.095, 0.13], [0.125, 0.17], [0.125, 0.23], [0.1, 0.27], [0, 0.27]], g, { axis: 'x', n: 14 }); K.put(S, place(...H[1], 0.35)); }
   return K;
 }
@@ -118,7 +130,7 @@ export function numeral(i, h, m, { d = 0.03, fat = 1, serif = true } = {}) {
 // White ring, black figures, and in the middle a blue one full of brass; r to the outside of its frame. teeth: the frame is itself a wheel
 export function clockFace(K, r, [x, y, z], { hands = [0.9, 2.3], teeth = 0, heart = true, small = false } = {}) {
   const S = new Kit(), n = 40, at = (a, q) => [sin(a) * q, cos(a) * q];
-  if (teeth) cog(S, r * 1.16, teeth, r * 0.16, M.bronze, { p: [0, 0, -r * 0.05], spokes: 0, back: true });
+  if (teeth) cog(S, r * 1.16, teeth, r * 0.16, M.bronze, { p: [0, 0, -r * 0.13], spokes: 0, back: true });
   hoop(S, r * 0.88, r, r * 0.09, M.brass, { n, b: r * 0.03 }); torus(S, r * 0.985, r * 0.024, M.gold, { p: [0, 0, r * 0.08], n, k: 5 }); torus(S, r * 0.89, r * 0.016, M.gold, { p: [0, 0, r * 0.085], n, k: 4 }); disc(S, r * 0.89, 0, r * 0.05, M.pale, { n });
   for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, q = r * (small ? 0.68 : 0.7), [u, v] = at(a, q); S.put(numeral(i, r * (small ? 0.26 : 0.2), M.night, { d: 0.02, fat: 1.05, serif: !small && rich() }), place(u, v, r * 0.032, 0, 1, 0, -a)); }
   if (rich() && !small) for (let i = 0; i < 60; i++) { const a = (i / 60) * TAU, b = new Kit(), [u, v] = at(a, r * 0.84); block(b, [0, 0, 0], [r * (i % 5 ? 0.012 : 0.026), r * 0.045, 0.02], M.night, { b: 0 }); S.put(b, place(u, v, r * 0.03, 0, 1, 0, -a)); } hoop(S, r * 0.8, r * 0.812, r * 0.03, M.brass, { n, b: 0 });
@@ -149,8 +161,9 @@ export function catenary(K, a, b, m, { r = 0.3, sag = 2 } = {}) {
   for (let i = 0; i < n; i++) { const d = ((i + 0.5) / n) * D[60]; while (D[j] < d) j++; const f = (j - 1 + (d - D[j - 1]) / (D[j] - D[j - 1])) / 60; v.set(...Q[j].map((c, q) => c - Q[j - 1][q])).normalize(); A.setFromUnitVectors(up, v).multiply(H.setFromAxisAngle(up, (i % 2) * (PI / 2) + 0.4)); K.put(L, new T.Matrix4().compose(new T.Vector3(...P(f)), A, new T.Vector3(1, 1, 1))); }
 }
 // The end of the row, where the street begins: columns, a slot with wheels in it (they are hung there in clock_street.js), and a niche over it. dir: which way along x it looks
-export function pierEnd(K, x, dir, people = K) {
-  const S = new Kit(), N = new Kit(), h = BAY.spring; slab(S, 0, 1.75, 0.02, 1.7, h - 2.3, 0.06, M.night, { b: 0 }); for (const s of [1, -1]) slab(S, s * 0.92, 1.75, 0.04, 0.16, h - 2.3, 0.3, M.bronze, { b: 0.03 }); slab(S, 0, h - 0.62, 0.04, 2.0, 0.2, 0.34, M.bronze, { b: 0.03 }); for (const y of [2.0, 4.3, 6.6]) slab(S, 0, y, 0.08, 1.7, 0.16, 0.16, M.iron, { b: 0.02 });
+export function pierEnd(K, x, dir, people = K, clock = false) {
+  const S = new Kit(), N = new Kit(), h = BAY.spring; if (clock) { clockFace(S, 1.72, [0, h - 2.15, 0.98], { hands: [4.15, 1.75], teeth: 30 }); slab(S, 0, h - 2.6, 0.5, 1.2, 0.8, 0.9, M.bronze, { b: 0.04 }); both((s) => rod(S, [s * 0.2, 2.6, 0.3], [s * 0.2, h - 3.6, 0.3], 0.05, M.gold, 6)); for (const s of [-0.52, 0.52]) turned(S, [[0.04, h - 4.1], [0.04, h - 4.9], [0.17, h - 5], [0.17, h - 6], [0.03, h - 6.15]].reverse(), M.gold, { n: 12, p: [s, 0, 0.32] }); turned(S, [[0.62, -0.06], [0.66, 0], [0.55, 0.1], [0.2, 0.17], [0, 0.19]].map(([a, b]) => [a, b]), M.gold, { axis: 'z', n: 24, p: [0, 2.6, 0.34] }); }
+  slab(S, 0, 1.75, 0.02, 1.7, h - 2.3, 0.06, M.night, { b: 0 }); for (const s of [1, -1]) slab(S, s * 0.92, 1.75, 0.04, 0.16, h - 2.3, 0.3, M.bronze, { b: 0.03 }); slab(S, 0, h - 0.62, 0.04, 2.0, 0.2, 0.34, M.bronze, { b: 0.03 }); for (const y of [2.0, 4.3, 6.6]) slab(S, 0, y, 0.08, 1.7, 0.16, 0.16, M.iron, { b: 0.02 });
   both((s) => { slab(S, s * 1.45, 0.1, 0.36, 0.98, 1.55, 0.8, M.pale, { b: 0.03 }); panel(S, s * 1.45, 0.56, 0.76, 0.66, 0.84, { t: 0.08 }); const F = new Kit(); collar(F, 0, 0, 0, 0.98, 0.8, MOULD.foot(0.36, 0.1), M.pale); collar(F, 0, 1.4, 0, 0.98, 0.8, MOULD.cap(0.2, 0.12), M.pale); S.put(F, place(s * 1.45, 0.1, 0.36)); column(S, s * 1.45, 1.7, 0.36, h - 1.7, 0.34); });
   slab(S, 0, h, 0.4, 3.96, 0.26, 1.1, M.pale, { b: 0.04 }); slab(S, 0, h + 0.24, 0.36, 3.9, 0.74, 1.0, ORN.scroll, { b: 0.01 }); slab(S, 0, h + 0.96, 0.42, 4.1, 0.36, 1.3, M.pale, { b: 0.08 });
   recess(S, 0, h + 1.8, -0.36, 1.06, 3.15, 2, N); const at = place(x, 0, 0, (dir * PI) / 2).multiply(place(0, 0, 1.36)); K.put(S, at); people.put(N, at);
@@ -177,7 +190,7 @@ export function overPier(K, x, seed = 0, people = K) {
 // The arch between two piers and all that is over it. fill: what hangs in it. to: how much of it is still there, from -x (1: all)
 export function greatArch({ fill = '', to = 1 } = {}) {
   const K = new Kit(), { w, r, spring, top: H } = BAY, Y = spring + 1.3, n = 24, half = w / 2, keep = Math.round(n * to), A = times(n + 1, (i) => { const a = PI - (PI * i) / n; return [cos(a) * (r + 0.05), Y + sin(a) * (r + 0.05)]; }).slice(0, keep + 1), e = A.at(-1), Z = 1.2;
-  const edge = to < 1 ? [[e[0] + 0.4, e[1] + 0.6], [e[0] - 0.2, e[1] + 1.0], [e[0] + 0.5, H - 0.6], [e[0] - 0.1, H]] : [[half, Y], [half, H]]; plate(K, [[-half, Y], ...A, ...edge, [-half, H]], -Z, Z, DYE.ashlar, { b: 0.03 });
+  const edge = to < 1 ? times(10, (i) => [e[0] + 0.5 * sin(i * 2.3 + 1) + 0.45 * sin(i * 5.1) + (i % 3 === 1 ? 0.5 : 0), e[1] + 0.3 + ((H - e[1] - 0.3) * i) / 9]) : [[half, Y], [half, H]]; plate(K, [[-half, Y], ...A, ...edge, [-half, H]], -Z, Z, DYE.ashlar, { b: 0.03 });
   // the ring, stone by stone, with a fillet outside it
   const v = 17, end = PI - PI * to; for (let i = 0; i < v; i++) { const a0 = PI - (PI * (i + 1)) / v, a1 = PI - (PI * i) / v; if (a0 < end || i === 8) continue; sweep(K, arc(r + 0.28, a0, a1, 2, [0, Y, 0]), [[-0.32, -Z - 0.1], [0.32, -Z - 0.1], [0.36, -Z - 0.04], [0.36, Z + 0.1], [0.3, Z + 0.17], [0.04, Z + 0.17], [0.0, Z + 0.12], [-0.27, Z + 0.12], [-0.32, Z + 0.06]], tint(M.pale, 0.9 + 0.1 * ((i * 7) % 5) / 4)); }
   both((q) => { sweep(K, arc(r + 0.74, end, PI, n, [0, Y, q * Z]), [[-0.08, 0], [0.12, 0], [0.12, q * 0.12], [0.04, q * 0.24], [-0.08, q * 0.26]], M.pale); });
@@ -287,8 +300,8 @@ export const floorWheel = (teeth, spokes) => { const K = new Kit(); cog(K, 1, te
 // A round of brass tracery for a pavement: circles, cusps, a wheel seen through
 export function roundel(K, x, z, r, y, { dial = false, web = 4 } = {}) {
   const S = new Kit(), wire = (q, w) => turned(S, [[q + w, 0], [q + w * 0.6, 0.02], [q - w * 0.6, 0.02], [q - w, 0]], M.gold, { n: 40 }), U = new Kit(), lay = (N, a, q, y = 0.012) => U.put(N, place(sin(a) * q, cos(a) * q, y, 0, 1, 0, -a));
-  wire(r, 0.09); wire(r * 0.86, 0.05); if (dial) { turned(S, [[r * 0.86, 0.008], [r * 0.56, 0.008]], M.slate, { n: 40 }); for (let i = 0; i < 12; i++) lay(numeral(i, r * 0.2, M.gold, { d: 0.012, fat: 1.2, serif: rich() }), (i / 12) * TAU, r * 0.71); wire(r * 0.56, 0.05); wire(r * 0.26, 0.04); turned(S, [[r * 0.26, 0.009], [0, 0.009]], M.slate, { n: 24 }); for (const [a, l] of [[-0.7, 0.8], [2.4, 0.55]]) { const H = new Kit(); hand(H, r * l, r * 0.05, M.gold, { d: 0.02 }); lay(H, a, 0, 0.03); } }
-  else { wire(r * 0.62, 0.04); wire(r * 0.4, 0.04); wire(r * 0.16, 0.05); for (let i = 0; i < 8; i++) { const N = new Kit(); block(N, [0, 0, 0], [0.05, r * 0.7, 0.014], M.gold, { b: 0 }); lay(N, (i / 8) * TAU, r * 0.5); } }
+  wire(r, 0.09); wire(r * 0.86, 0.05); if (dial) { turned(S, [[r * 0.86, 0.008], [r * 0.52, 0.008]], M.slate, { n: 40 }); for (let i = 0; i < 12; i++) lay(numeral(i, r * 0.25, M.ivory, { d: 0.016, fat: 1.55, serif: rich() }), (i / 12) * TAU, r * 0.69); for (let i = 0; i < 60; i++) { const N = new Kit(); block(N, [0, 0, 0], [r * (i % 5 ? 0.012 : 0.03), r * 0.09, 0.012], M.night, { b: 0 }); lay(N, (i / 60) * TAU, r * 0.93); } wire(r * 0.52, 0.05); wire(r * 0.26, 0.04); turned(S, [[r * 0.26, 0.009], [0, 0.009]], M.slate, { n: 24 }); for (let i = 0; i < 8; i++) { const N = new Kit(); plate(N, [[-r * 0.035, 0], [0, r * 0.22], [r * 0.035, 0]], 0, 0.014, i % 2 ? M.night : M.gold, { back: false, b: 0 }); lay(N, (i / 8) * TAU, r * 0.27); } for (const [a, l] of [[-0.7, 0.8], [2.4, 0.55]]) { const H = new Kit(); hand(H, r * l, r * 0.05, M.gold, { d: 0.02 }); lay(H, a, 0, 0.03); } }
+  else { if (r < 1.6) { wire(r * 0.62, 0.04); wire(r * 0.4, 0.04); wire(r * 0.16, 0.05); for (let i = 0; i < 8; i++) { const N = new Kit(); block(N, [0, 0, 0], [0.05, r * 0.7, 0.014], M.gold, { b: 0 }); lay(N, (i / 8) * TAU, r * 0.5); } } else { turned(S, [[r * 0.84, 0.006], [0, 0.006]], M.slate, { n: 40 }); const N = new Kit(); cog(N, r * 0.6, 24, 0.05, M.brass, { spokes: 6 }); lay(N, 0.2, 0, 0.02); for (const a of [0.9, 3.0, 5.1]) { const G = new Kit(); cog(G, r * 0.2, 11, 0.05, M.gold, { spokes: 4 }); lay(G, a, r * 0.36, 0.05); } } }
   // cusps that reach out to the next one
   for (let i = 0; i < web; i++) { const a = ((i + 0.5) / web) * TAU, N = new Kit(); both((s) => { strip(N, times(7, (k) => { const t = k / 6; return [s * r * 0.34 * (1 - t) ** 1.8, r * (0.98 + 0.42 * t) - r * 0.06 * (1 - t), 0]; }), 0.08, 0.02, M.gold, [0, 0, 1]); }); plate(N, [[-0.12, r * 1.36], [0, r * 1.26], [0.12, r * 1.36], [0, r * 1.5]], 0, 0.02, M.gold, { back: false, b: 0.01 }); lay(N, a, 0, 0); }
   S.put(U, place(0, 0, 0, 0, 1, -PI / 2)); K.put(S, place(x, y, z));
