@@ -8,7 +8,7 @@ import { BOSSES } from '../js/bosses.js';
 import { REALMS } from '../js/realms.js';
 import { describe, review } from '../tools/plan.mjs';
 
-const read = name => readFileSync(new URL('../plans/' + name, import.meta.url), 'utf8');
+const read = name => readFileSync(new URL('../plans/' + name, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const example = () => decode(JSON.parse(read('README.md').match(/```json\n([\s\S]+?)\n```/)[1].replaceAll('\r', '')));
 
 test('the plan written out in the guide opens in the editor, has every type of item and passes the checks', () => {
