@@ -6,9 +6,11 @@ import { levelFrom } from '../../js/plan_level.js';
 import * as shell from '../../js/halls/cathedral.js';
 import { rad } from '../../js/halls/cathedral/blocks.js';
 
-export function build(doc) {
-  const lay=levelFrom(shell.fitPlan(doc)), g=new T.Group();
+export function build(doc,geometry=true) {
+  const lay=levelFrom(shell.fitPlan(doc));
   lay.view=shell.view(lay);
+  if(!geometry) return {lay};
+  const g=new T.Group();
   const work=shell.workshop({lay,g});
   for(const p of lay.P) shell.room(work,p);
   for(const b of lay.B) shell.road(work,b);
@@ -181,6 +183,21 @@ const preset={
   'inner-vestibule':[-145,0,[-42,13,-95],15,63],
   'ignace-drum':[-8,4,[0,19,-18],37,61],
   'apse-door':[-38,4,[104,12,-144],14,65],
+  'latecomers-landing':[-41,7,[-144,3,124],25,65],
+  'empty-benches':[-8,19,[-86,5.2,58],46,59],
+  'cutting-room':[30,7,[-121,5.5,-39],27,68],
+  'lens-closet':[120,6,[-186,4.3,-36],12,70],
+  'lamp-hoist':[-74,8,[17,7.6,62],25,62],
+  'stage-foot':[-47,0,[-16,5.7,-39],34,61],
+  'shadow-play':[13,13,[34,10.3,-91],38,58],
+  'behind-the-cloth':[-33,8,[84,8,-153],20,64],
+  'uncounted-door':[-80,6,[145,4,128],14,65],
+  'unnamed-lamps':[66,9,[44,6,126],37,65],
+  'reading-aisles':[26,4,[9,8,11],25,68],
+  'hoisting-loft':[-60,6,[85,4.8,14],11.6,68],
+  'crane-yard':[43,4,[-75,3.7,82],23,74],
+  'uncounted-rotunda':[-3,3,[-91,13.7,-65],34,76],
+  'quiet-rooms':[32,7,[-132,6,-159],19,65],
 };
 export function focus(p){
   const [a,b,t,radius,fov=54]=preset[p.id];
@@ -192,7 +209,8 @@ export function focus(p){
 // named group so a long diagonal level can use the width of the screen.
 export function whole(model,aspect){
   const portrait=aspect<1;
-  const yaw=rad(portrait?-22:41),pitch=rad(portrait?59:51),fov=42;
+  const direction=model.lay.at('uncounted-rotunda')?-1:1;
+  const yaw=rad(direction*(portrait?-22:41)),pitch=rad(portrait?59:51),fov=42;
   const eye=new V(Math.cos(pitch)*Math.sin(yaw),Math.sin(pitch),Math.cos(pitch)*Math.cos(yaw));
   const right=new V(Math.cos(yaw),0,-Math.sin(yaw)),up=new V().crossVectors(eye,right);
   const projected=new T.Box3(),pts=[];

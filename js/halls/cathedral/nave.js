@@ -43,8 +43,7 @@ export function towerGate(k,p,a) {
 
 // The stepped mass in the long view matches the diameter of the drum
 // inside the Citadel. Only the opening is modelled on the approach side.
-function tower(k) {
-  const o=[48,-229];
+export function tower(k,o=[48,-229]) {
   k.drum(o,17,-24,21,C.bed,16,23);
   k.drum(o,23,-3,3,C.course,32);
   k.fit?.decks.push({y:k.y,P:Array.from({length:32},(_,i)=>polar(o,23,i*360/32))});

@@ -27,40 +27,64 @@ export async function build(realm, slug, seed=1321) {
   return { w, lay, workshop:c };
 }
 
-for (const [realm, slug] of [['lamps', 'tithe-door'], ['lamps', 'last-taper'], ['lamps', 'waxworks'], ['lamps', 'last-wick'], ['lamps', 'unlit-nave'], ['lamps', 'citadel']]) test(`${realm}/${slug} fits together`, async () => {
+const cathedralStages=['unlit-nave', 'citadel', 'shadow-play', 'behind-the-veil'];
+const stages=['tithe-door', 'last-taper', 'waxworks', 'last-wick', ...cathedralStages];
+for (const slug of stages) test(`lamps/${slug} fits together`, async () => {
+  const realm='lamps';
   const { w, lay, workshop } = await build(realm, slug), bad = faults(w.fit, lay), count = {};
   for (const f of bad) count[f.rule] = (count[f.rule] ?? 0) + 1;
   assert.ok(w.fit.stones.length > 1000, 'nothing was written down');
   assert.equal(bad.length, 0, `${JSON.stringify(count)}\n` + bad.slice(0, 40).map((f) => `${f.rule}: ${f.what} at ${f.at.join(', ')} ${f.more}`).join('\n'));
   if (slug==='waxworks' || slug==='last-wick') workshopWalk(lay, w.fit, slug);
-  if (slug==='unlit-nave' || slug==='citadel') cathedralWalk(lay, w, workshop);
+  if (cathedralStages.includes(slug)) cathedralWalk(lay, w, workshop);
 });
 
 // Exercise the opening as well as the saved route. The blocked and
 // unblocked states must agree in the rendered scene and in collision.
 function cathedralWalk(lay,w,workshop) {
-  const nave=lay.planned==='unlit-nave';
+  const [rooms,roads,packs,diameters,boss]={
+    'unlit-nave':[8,9,9,[38,40,36]],
+    'citadel':[8,8,7,[38,28,38],'ignace-drum'],
+    'shadow-play':[8,9,8,[38,28]],
+    'behind-the-veil':[7,7,7,[38,24,38],'uncounted-rotunda'],
+  }[lay.planned];
   const clear=(id,x,z,pad)=>{
     const v=lay.keep({x,z},pad);
     assert.ok(lay.shapeOf(x,z) && Math.hypot(v.x-x,v.z-z)<.008,id+' is blocked at '+[x,z].join(', '));
   };
-  assert.equal(lay.P.length,8);
-  assert.equal(lay.B.length,nave?9:8);
-  assert.equal(lay.foes.length,nave?9:7);
+  assert.equal(lay.P.length,rooms);
+  assert.equal(lay.B.length,roads);
+  assert.equal(lay.foes.length,packs);
   assert.equal(lay.chests.length,3);
-  assert.deepEqual(w.fit.circles.map(q=>2*q.radius),nave?[38,40,36]:[38,28,38]);
-  assert.equal(lay.P.find(p=>p.boss)?.id,nave?undefined:'ignace-drum');
+  assert.deepEqual(w.fit.circles.map(q=>2*q.radius),diameters);
+  assert.equal(lay.P.find(p=>p.boss)?.id,boss);
   assert.ok(w.g.children.some(m=>m.userData.layer==='surrounds'));
   for(const p of lay.P) clear(p.id,p.x+p.enter[0],p.z+p.enter[1],1.2);
   for(const q of [...lay.foes,lay.items.get('exit')]) clear(q.id,q.x,q.y,1.2);
-  if(nave) {
+  if(lay.planned==='unlit-nave') {
     assert.deepEqual(lay.foes.filter(q=>q.id.startsWith('champion')).map(q=>[q.x,q.y]),[[44,-106],[52,-106]]);
+  } else if(lay.planned==='shadow-play') {
+    const projectors=lay.plan.items.filter(q=>q.id.startsWith('projector-'));
+    assert.deepEqual(projectors.map(q=>[q.x,q.y]),[[34,-90],[28,-80],[40,-80]]);
+    for(const q of projectors) {
+      const pushed=lay.keep({x:q.x,z:q.y});
+      assert.ok(Math.hypot(pushed.x-q.x,pushed.z-q.y)>1);
+      for(const s of [-1,1]) clear(q.id,q.x+s*2,q.y,.5);
+    }
+    assert.equal(lay.plan.items.some(q=>q.type==='boss'),false);
   } else {
-    const q=lay.items.get('boss-ignace');
+    const q=lay.plan.items.find(q=>q.type==='boss');
     clear(q.id,q.x,q.y,1.5);
+    if(lay.planned==='behind-the-veil') {
+      const lamp=lay.items.get('rotunda-bronze-lantern'), p=lay.at(boss);
+      assert.equal(q.id,'boss-uncounted-soul');
+      assert.deepEqual([lamp.x,lamp.y],[-75,-80]);
+      assert.ok(Math.hypot(lamp.x-p.x,lamp.y-p.z)>23);
+      for(const s of [-1,1]) clear(lamp.id,lamp.x+s*3.5,lamp.y,.5);
+    }
   }
 
-  const door=lay.items.get(nave?'kept-secret-door':'furnace-secret-door');
+  const door=lay.plan.items.find(q=>q.type==='door'&&q.hidden);
   const {x,y:z}=door, panel=workshop.panel, b=lay.B.find(b=>b.way==='secret');
   const step=(distance,act)=>{
     const p={x:x-distance*b.d[0],z:z-distance*b.d[1],act};
@@ -72,7 +96,7 @@ function cathedralWalk(lay,w,workshop) {
   step(2.3,null);
   assert.equal(lay.doors().length,1);
   assert.equal(panel.visible,true);
-  step(2.3,{id:nave?'attack':'dodge',t:.2});
+  step(2.3,{id:boss?'dodge':'attack',t:.2});
   assert.equal(lay.doors().length,0);
   assert.equal(panel.visible,false);
   clear(door.id,x,z,1.5);

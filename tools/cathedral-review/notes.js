@@ -2,17 +2,16 @@
 // so returning to the pin also restores the side of the detail being judged.
 import { $, two } from './controls.js';
 import { Vector3 } from '../../js/three.js';
-const key='cirrus-cathedral-greybox-notes-1';
 const pos=q=>q.xyz.map(n=>n.toFixed(2)).join(', ')+' m';
 const element=(tag,text)=>{
   const el=document.createElement(tag);el.textContent=text;return el;
 };
-export function feedback({redraw,place,snapshot,restore}){
+export function feedback({levels,key,redraw,place,snapshot,restore}){
   let data=[],index,edit;
   try {
     const stored=JSON.parse(localStorage.getItem(key));
     if(Array.isArray(stored)) data=stored.filter(n=>n&&typeof n.note==='string'&&[0,1].includes(n.level)
-      && Number.isInteger(n.room)&&n.room>=0&&n.room<8&&Array.isArray(n.xyz)&&n.xyz.length===3&&n.xyz.every(Number.isFinite)
+      && Number.isInteger(n.room)&&n.room>=0&&n.room<levels[n.level].rooms.length&&Array.isArray(n.xyz)&&n.xyz.length===3&&n.xyz.every(Number.isFinite)
       && Array.isArray(n.target)&&n.target.length===3&&n.target.every(Number.isFinite)&&
       [n.pitch,n.yaw,n.radius,n.fov,n.floor].every(Number.isFinite));
   } catch { /* Browser privacy settings can disable file storage. */ }

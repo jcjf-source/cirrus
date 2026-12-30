@@ -1,11 +1,13 @@
 // Export the same static, vertex-coloured geometry to glTF 2.0 binary,
 // in metres, without the viewer, sky, lights or scale figure. Each room
 // has its own local origin at floor level. No extra dependencies.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { inner, finale } from './levels.js';
 import { build } from './scene.js';
 
-const out=resolve(process.argv[2]??'handover/greyboxes');
+const levels=process.argv.includes('--finale')?finale:inner;
+const out=resolve(process.argv.slice(2).find(a=>a!=='--finale')??'handover/greyboxes');
 mkdirSync(out,{recursive:true});
 const round=x=>(x+3)&~3;
 function binary({g,lay}){
@@ -61,7 +63,7 @@ function binary({g,lay}){
   console.log(lay.name,meshes.length,'mesh layers,',triangles,'triangles');
   return Buffer.concat([header,text,bin,...chunks]);
 }
-for(const [name,file] of [['the-unlit-nave','08-The-Unlit-Nave.glb'],['the-citadel','09-The-Citadel.glb']]){
-  const url=new URL('../../plans/03-thousand-lamps/'+name+'/'+name+'.cirrus.json',import.meta.url);
-  writeFileSync(resolve(out,file),binary(build(JSON.parse(readFileSync(url,'utf8')))));
+for(const {doc,number} of levels){
+  const file=number+'-'+doc.name.replaceAll(' ','-')+'.glb';
+  writeFileSync(resolve(out,file),binary(build(doc)));
 }

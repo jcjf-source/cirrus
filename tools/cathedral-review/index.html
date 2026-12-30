@@ -27,8 +27,8 @@
           <div><span class="eyebrow">Cirrus · Geometry review</span><strong>The Thousand Lamps</strong></div>
         </div>
         <nav id="levels" aria-label="Select a level" class="seg">
-          <button aria-pressed="true" data-level="0"><span>08</span> The Unlit Nave</button>
-          <button aria-pressed="false" data-level="1"><span>09</span> The Citadel</button>
+          <button aria-pressed="true" data-level="0"></button>
+          <button aria-pressed="false" data-level="1"></button>
         </nav>
         <div id="utilities">
           <button class="icon" id="help" data-icon="help" aria-label="Controls and review guide" title="Controls (?)"></button>
@@ -81,7 +81,7 @@
       <div class="map-layout">
         <div class="drawing">
           <svg id="diagram" aria-label="Top-down plan with room numbers"></svg>
-          <div class="key"><span>Main route</span><span>Shortcut</span><span>Secret</span></div>
+          <div class="key"><span>Main route</span><span id="branch">Shortcut</span><span>Secret</span></div>
         </div>
         <div id="stops"></div>
       </div>
@@ -96,7 +96,7 @@
         <dt>Inspect</dt><dd>V shows the whole level. G shows the 1 m grid. C cuts the roof away at 3.8 m above the selected floor. B hides the background architecture.</dd>
         <dt>Measure</dt><dd>Press R and select two surfaces. The reading is the straight-line distance in metres. Select a third point to start over.</dd>
         <dt>Feedback</dt><dd>Press N to pin a note to a surface or revisit a note. Export a text file to share your feedback.</dd>
-        <dt>Navigate</dt><dd>M opens the plan. Keys 1–8 jump to rooms. Use [ and ] to step through them. Press 0 to restore the room view.</dd>
+        <dt>Navigate</dt><dd>M opens the plan. Use the room numbers to jump to a viewpoint. Use [ and ] to step through them. Press 0 to restore the room view.</dd>
         <dt>Display</dt><dd>H hides the controls. F toggles full screen. Escape closes a tool or leaves Walk mode.</dd>
       </dl>
       <p class="fine">Floor rings mark planned positions and clear fighting areas. The dark figure is 1.8 m tall. This build has no combat or campaign progress.</p>

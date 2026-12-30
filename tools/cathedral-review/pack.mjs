@@ -1,11 +1,14 @@
 // Optional single-file export. Only the bundling step uses esbuild.
-// With esbuild installed, run node tools/cathedral-review/pack.mjs <out.html> [stills-dir].
+// With esbuild installed, run node tools/cathedral-review/pack.mjs <out.html> [stills-dir] [--finale].
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { inner, finale } from './levels.js';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const out=resolve(process.argv[2]??'handover/Thousand-Lamps-Greybox.html');
-const stills=process.argv[3] && resolve(process.argv[3]);
+const levels=process.argv.includes('--finale')?finale:inner;
+const [target,folder]=process.argv.slice(2).filter(a=>a!=='--finale');
+const out=resolve(target??(levels===finale?'handover/Thousand-Lamps-Finale.html':'handover/Thousand-Lamps-Greybox.html'));
+const stills=folder && resolve(folder);
 const here=dirname(fileURLToPath(import.meta.url));
 const read=name=>readFileSync(resolve(here,name),'utf8');
 const embed=(name,type)=>'data:'+type+';base64,'+readFileSync(resolve(here,name)).toString('base64');
@@ -17,11 +20,16 @@ const css=read('style.css').replace(/url\(([^)]+\.woff2)\)/g,(_,f)=>'url('+embed
 const licences=['../../js/vendor/three.LICENSE.txt','../../art/fonts/gowun-batang.OFL.txt','../../art/fonts/gowun-dodum.OFL.txt'];
 let fallback='';
 if(stills) {
-  const files=readdirSync(stills).filter(f=>/^[01]-[0-7]-.*\.jpg$/.test(f)).sort();
-  if(files.length!==16)throw Error('Expected one fallback image for each of 16 rooms');
-  fallback='window.roomViews='+JSON.stringify(files.map(f=>embed(resolve(stills,f),'image/jpeg')))+';';
+  const files=new Set(readdirSync(stills));
+  const rows=levels.map(({rooms},i)=>rooms.map(({id},j)=>{
+    const file=i+'-'+j+'-'+id+'.jpg';
+    if(!files.has(file)) throw Error('Missing room image '+file);
+    return embed(resolve(stills,file),'image/jpeg');
+  }));
+  fallback='window.roomViews='+JSON.stringify(rows)+';';
 }
-const html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
+const html=read('index.html').replace('<body>',levels===finale?'<body data-review="finale">':'<body data-review="inner">')
+  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
   .replace('<script type="module" src="viewer.js"></script>',()=>'<script>'+fallback+js+'</script>')
   .replace('</body>',()=>'<!--\n'+licences.map(read).join('\n')+'\n-->\n</body>');
 writeFileSync(out,html);
