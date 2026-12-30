@@ -3,12 +3,12 @@
 import { NIGHT_RECORDS, nightStage } from './realmprops.js';
 import { hallOf } from './plan_stages.js';
 import { mason } from './halls/mason.js';
-import { thin } from './props.js';
+import { thin, seeThrough } from './props.js';
 
 export function build(w) {
   w.hall = true;
   w.night = nightStage(w, 'lamps', NIGHT_RECORDS.halls);
-  const c = mason(w), hall = hallOf(w.lay);
+  const hall = hallOf(w.lay), c = hall.workshop?.(w, seeThrough) ?? mason(w);
   c.watching = []; // called every frame with the game, while he walks
   Object.assign(c.look, hall.look);
   c.ground();
