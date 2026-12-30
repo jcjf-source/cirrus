@@ -47,8 +47,29 @@ export default {
   },
   // 32 m stay clear between the lanterns of the causeway
   add,
-  change: { 'chest-terrace': { y: 80.9 }, 'causeway-lamp-sw': { x: 103 }, 'causeway-lamp-nw': { x: 103 }, 'causeway-lamp-se': { x: 137 }, 'causeway-lamp-ne': { x: 137 } },
+  change: { 'flames-lamp-nw': { x: 96.6, y: -44.8 }, 'flames-lamp-ne': { x: 131.4, y: -44.8 }, 'chest-terrace': { y: 80.9 }, 'causeway-lamp-sw': { x: 103 }, 'causeway-lamp-nw': { x: 103 }, 'causeway-lamp-se': { x: 137 }, 'causeway-lamp-ne': { x: 137 } },
   pits: { 'thousand-flames': { inner: 17, outer: 19, deep: 0.85 } },
+  // what pilgrims, mourners and masons left here, from the north-west corner clockwise. [name, x, y, angle] stands free, in metres from the middle
+  sets: {
+    'first-lamp': ['stalls', 'crates', 'camp', 'bier', 'cart'],
+    'unspoken-names': ['shrine', 'effigy', 'bier', 'effigy', 'votive', 'lectern', 'effigy', 'pew', 'crates', 'camp', 'effigy', 'votive', 'bier', 'scaffold', 'effigy'],
+    'weeping-saint': [['pews', -34, -5, 180], ['font', -26, -5.3], ['pews', -17, -4.6, 180], ['bier', -8, -5.5], ['pews', 1, -4.6, 180], ['effigy', 11, -5.5, 8], ['pews', 21, -4.6, 180], ['lectern', 29, -5.5, 180], 'votive', 'bier', 'pew', 'camp', 'votive', 'crates', 'pew', 'stones'],
+    'lantern-walk': [['crates', -4, 9.8, 12], ['camp', 14, 9.7, 190], ['pews', 5, -9.6], 'scaffold', 'stalls', 'votive', 'barrels', 'cart', 'effigy', 'pew', 'stones', 'pew'],
+    'vigil-terrace': ['shrine', 'stalls', 'crates', 'camp', 'barrels', 'cart', 'votive'], 'wax-chapel': ['shrine', 'bier', 'books', 'effigy'],
+    'thousand-flames': ['stalls', 'effigy', 'stalls', 'shrine', 'pews', 'lectern', 'bier', 'votive', 'camp', 'crates', 'stones', 'pews', 'stalls', 'confessional'],
+    'west-vigil-arcade': [['font', -2, 6], 'confessional', 'shrine', 'confessional', 'stalls', 'votive', 'books', 'pew', 'crates'],
+    'east-vigil-terrace': ['scaffold', 'stalls', 'camp', 'pew', 'cart', 'votive'], 'spindle-door': ['beams', 'crates', 'warp', 'coil', 'bobbins', 'cart'],
+  },
+  fill: {
+    'first-lamp': ['pew', 'votive', 'chest'], 'unspoken-names': ['pew', 'bier', 'votive', 'effigy', 'lectern', 'pew', 'effigy', 'chest'], 'weeping-saint': ['bier', 'votive', 'effigy', 'pew', 'lectern', 'votive', 'chest', 'pew', 'camp', 'effigy'],
+    'lantern-walk': ['pews', 'votive', 'chest', 'effigy', 'camp', 'pew', 'barrels', 'lectern', 'bier', 'font', 'crates', 'pew'], 'vigil-terrace': ['pew', 'chest', 'bier'], 'wax-chapel': ['pew', 'lectern'], 'thousand-flames': ['pew', 'effigy', 'bier', 'font', 'pew', 'votive', 'chest', 'effigy', 'lectern'],
+    'west-vigil-arcade': ['pews', 'votive', 'bier', 'pew', 'lectern', 'effigy', 'chest', 'pew'], 'east-vigil-terrace': ['pew', 'chest', 'lectern'], 'spindle-door': ['chest', 'coil', 'bobbins'],
+  },
+  ways: ['pew', 'barrels', 'bier', 'stones', 'chest', 'votive'],
+  aisles: {
+    'unspoken-names': ['s', 4.6, ['effigy', 'pew', 'bier']], 'thousand-flames': ['nwe', 5.6, ['effigy', 'stalls', 'votive', 'confessional', 'pews']], 'lantern-walk': ['n', 4.6, ['pew', 'effigy', 'crates']], 'vigil-terrace': ['sn', 4.6, ['pew', 'stones', 'effigy']],
+    'vigil-causeway': ['we', 6.6, ['pews', 'effigy', 'shrine', 'votive', 'stalls', 'bier', 'confessional', 'font']], 'west-vigil-arcade': ['nws', 4.8, ['stalls', 'effigy', 'votive']], 'first-lamp': ['ns', 4.4, ['pew', 'effigy']], 'spindle-door': ['we', 5, ['warp', 'effigy', 'bobbins']], 'east-vigil-terrace': ['ne', 4.6, ['effigy', 'pew']],
+  },
   notes: {
     differ: [
       ['The left-hand stair is missing', 'The painting has steps coming down to the causeway from both sides. In the plan the West arcade is level with the causeway, so only the east side has a stair.'],
@@ -59,6 +80,9 @@ export default {
     ],
     changed: [
       'Your direction, a derelict cathedral, now runs through the whole level: clustered piers, arches that have lost a half, ragged walls, west fronts with rose windows, flying buttresses, and fallen stone along the walls.',
+      'Your last note, spaces that feel used: pews, choir stalls, biers, tombs with figures, votive candles, pilgrims’ camps, carts and a mason’s scaffold now stand in every room and along the bridges, with chips and scraps round them. None of it is inside a fight’s clear ring.',
+      'Aisles outside the low walls carry the rooms on past their edges. You can see into them but not walk there. The causeway is filled mostly that way.',
+      'The two north lanterns of Thousand flames stood in the mouths of the ways out, so I moved them about 10 m towards the middle of the north wall.',
       'After your review: piers, arches, tombs, saints and fallen stone now stand in every room, and the long ways have arches under and over them. The cloister is split into a vaulted aisle and a broken walk, as painted.',
       'The causeway keeps its middle empty, because the plan wants 32 m clear there. Saints and candle banks line its edges, and broken ribs reach in overhead.',
       'Saint niches run the length of the north wall. The plan reserves one 34 m block.', 'The lanterns follow the 4.2 m on the prop sheet, which is squatter than the ones in the paintings.'],
@@ -80,12 +104,12 @@ export default {
     k.backwall('weeping-saint', 'n', { h: 15 });
     for (const run of k.rim('weeping-saint', k.side('n'))) for (const p of k.places(run, 9, -0.1, 4)) if (p.n.y < -0.95 && Math.abs(p.x - 10) > 19) k.piece('blind niche').arch({ x: p.x - 1.4, y: p.y - 0.9 }, { x: p.x + 1.4, y: p.y - 0.9 }, 4, 0.6, C.pale, 0.75);
     arcade('weeping-saint', 's', { h: 11, every: 9 });
-    for (const run of k.rim('weeping-saint', k.side('s'))) for (const p of k.places(run, 9, 0.7, 5)) standard(p, 0);
+    for (const run of k.rim('weeping-saint', k.side('s'))) for (const p of k.places(run, 9, 0.7, 5)) { k.corbel(p.foot, p, -0.02); standard(p, 0); }
 
     arcade('lantern-walk', 'nw', { h: 9, hang: true }); arcade('lantern-walk', 's', { h: 9, every: 9, hang: true, broken: 4 });
     k.beside('walk-to-terrace', 12, (p, y) => k.piece('chain post').box(p, 0.7, 0.7, y - 1, 3.4, C.stone));
     k.beside('names-to-walk', 11, (p, y) => k.piece('post').box(p, 0.8, 0.8, y - 1, 2, C.pale));
-    for (const s of [-1, 1]) if (k.free(add(at('vigil-terrace'), { x: s * 14.6, y: -15.4 }))) lantern(add(at('vigil-terrace'), { x: s * 14.6, y: -15.4 }), 5, { h: 3.6 });
+    for (const s of [-1, 1]) if (k.free(add(at('vigil-terrace'), { x: s * 14.6, y: -15.4 }))) { k.ledge('vigil-terrace', add(at('vigil-terrace'), { x: s * 14.6, y: -15.4 })); lantern(add(at('vigil-terrace'), { x: s * 14.6, y: -15.4 }), 5, { h: 3.6 }); }
     k.backwall('wax-chapel', 'nwe', { h: 6 });
 
     // arches round three sides, tallest over the gate in the north; the floor is stepped down to the sun compass
@@ -98,7 +122,7 @@ export default {
     arcade('west-vigil-arcade', 'nw', { h: 14, every: 9, w: 2 }); arcade('east-vigil-terrace', 'ne', { h: 12, every: 8, w: 1.8 });
     // tall sky-arches down both sides of the causeway, a chandelier in each, and small standards on the rails between the four great lanterns
     arcade('vigil-causeway', 'we', { h: 18, every: 13.5, w: 3, hang: true });
-    for (const s of [-1, 1]) for (const z of [-126, -136, -162, -190]) standard({ x: 120 + s * 18.7, y: z }, 6);
+    for (const s of [-1, 1]) for (const z of [-126, -136, -162, -190]) { k.ledge('vigil-causeway', { x: 120 + s * 18.7, y: z }); standard({ x: 120 + s * 18.7, y: z }, 6); }
     for (const z of [-140, -162, -184]) k.rose({ x: 120, y: z }, 5.5, 6);
     k.beside('causeway-to-exit', 9, (p, y) => standard(p, y));
     k.gate('causeway-to-exit', k.room('causeway-to-exit').leave - 4, { h: 15 });
@@ -115,13 +139,13 @@ export default {
     row(FIRST, 0, 7.8, 10.5, 0.8, true);
     row(NAMES.west, 0, 8.8, 12.5, 1); row(NAMES.east.slice(1), 0, 8.8, 12, 1); k.span(P(NAMES.east[0]), P(NAMES.east[1]), 8.8, 13, 1);
     row(CLOISTER, 0, 6.8, 10.5, 1); for (const [x, y] of CLOISTER) { k.span({ x, y }, { x, y: -26.6 }, 6.8, 13, 0.8); k.piece('wall shaft').box({ x, y: -26.6 }, 1.2, 1.2, -5, 12, C.stone); }
-    row(WALK.n, 5, 6.3, 9.4, 0.9); row(WALK.s, 5, 6.3, 9.4, 0.9); for (const x of [-32, -12]) k.span({ x, y: 60 }, { x, y: 70.5 }, 11.3, 16, 0.8); for (const x of [-27, -7]) chandelier({ x, y: 65.2 }, 10.5, 4.5, 16);
+    row(WALK.n, 5, 6.3, 9.4, 0.9); row(WALK.s, 5, 6.3, 9.4, 0.9); for (const x of [-32, -12]) { k.span({ x, y: 60 }, { x, y: 70.5 }, 11.3, 16, 0.8, true); chandelier({ x, y: 65.25 }, 10.5, 3.6, 15.8); }
     row(round(72, 66, 16, [220, 250, 280]), 5, 6.8, 9.5, 0.8); row(CHAPEL.slice(0, 3), 5, 4.9, 7, 0.6); row(CHAPEL.slice(3), 5, 4.9, 7, 0.6);
     row(RING.slice(2, 6), 6, 7.8, 11.5, 1); k.span(P(RING[0]), P(RING[1]), 13.8, 19, 1); k.span(P(RING[6]), P(RING[7]), 13.8, 19, 1); k.span(P(RING[1]), P(RING[2]), 13.8, 19, 1);
-    k.span(P(WEST[0]), P(WEST[1]), 14.8, 20, 1.2); k.span(P(WEST[0]), P(WEST[2]), 14.8, 20, 1.2); k.span(P(WEST[1]), P(WEST[3]), 14.8, 21, 1.2); k.span(P(WEST[2]), P(WEST[3]), 14.8, 20, 1.2); chandelier({ x: 57.5, y: -96 }, 13, 4.5, 20);
+    k.span(P(WEST[0]), P(WEST[1]), 14.8, 20, 1.2); k.span(P(WEST[0]), P(WEST[2]), 14.8, 20, 1.2); k.span(P(WEST[1]), P(WEST[3]), 14.8, 21, 1.2); k.span(P(WEST[2]), P(WEST[3]), 14.8, 20, 1.2); k.span(P(WEST[0]), P(WEST[3]), 14.8, 23, 1, true); chandelier({ x: 59.5, y: -96 }, 13.5, 4.5, 22.7);
     row(LOOK.slice(0, 5), 9, 6.8, 9.6, 0.8); row(HEAD, 6, 7.8, 12, 1, true);
     // broken ribs lean in over the causeway from its piers
-    for (const s of [-1, 1]) for (const z of [-150.5, -176.5, -190]) { const q = k.piece('broken rib'), at_ = (u, v) => [120 + s * (20 - u), 6 + v, z]; [[0, 12], [2.2, 14.6], [4.8, 16.4], [7.6, 17.4]].forEach(([u, v], i, L) => i && q.bar(at_(...L[i - 1]), at_(u, v), 1.3, C.stone)); }
+    k.whole['vigil-causeway'].forEach((p, n) => { if (n % 2) return; const s = Math.sign(p.x - 120), q = k.piece('broken rib'), at_ = (u, v) => [p.x - s * u, 6 + v, p.y]; [[0, 11], [2.2, 14.2], [4.8, 16.2], [7.6, 17.4]].forEach(([u, v], i, L) => i && q.bar(at_(...L[i - 1]), at_(u, v), 1.3, C.stone)); });
     k.vault('names-to-walk', { every: 10, h: 8 }); k.vault('saint-to-flames', { every: 6, h: 8 }); k.vault('flames-to-east', { every: 9, h: 8 }); k.vault('east-to-causeway', { every: 8, h: 8 }); k.vault('west-to-causeway', { every: 9, h: 9 }); k.vault('walk-to-terrace', { every: 13, h: 8 }); k.vault('terrace-to-flames', { every: 13, h: 8 });
     for (const id of ['lamp-to-names', 'names-to-saint', 'names-to-walk', 'walk-to-terrace', 'terrace-to-flames', 'saint-to-flames', 'flames-to-west', 'west-to-causeway', 'flames-to-east', 'east-to-causeway', 'causeway-to-exit']) k.legs(id); k.feet(k.floor.rooms.map((r) => r.item.id));
     for (const [x, z, y, r] of [[30, -230, 4, 18], [215, -240, 12, 14], [5, 25, -8, 8], [40, 32, -6, 9], [185, 15, -4, 12], [-120, 50, -6, 10], [165, -65, -3, 7]]) k.islet({ x, y: z }, y, r);

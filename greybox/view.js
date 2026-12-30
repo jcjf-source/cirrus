@@ -3,7 +3,7 @@
 import * as T from '../js/three.js';
 import { decode } from '../js/editor/storage.js';
 import { height, move, spawn, surface } from '../js/editor/floor.js';
-import { contains, cuts } from '../js/editor/geometry.js';
+import { atEdge, contains, cuts } from '../js/editor/geometry.js';
 import { meshes, stage } from './kit.js';
 import vigil from './vigil.js';
 import spindle from './spindle.js';
@@ -23,6 +23,8 @@ const haze = new T.Fog(0x2a3446, 90, 520); scene.fog = haze;
 // the hero, 1.8 m
 const hero = new T.Group(), skin = (c) => new T.MeshBasicMaterial({ color: c });
 { const at = (g, y, c, z = 0) => { const m = new T.Mesh(g, skin(c)); m.position.set(0, y, z); hero.add(m); }; at(new T.CylinderGeometry(0.3, 0.22, 1.35, 10), 0.7, 0x2f8f86); at(new T.SphereGeometry(0.2, 12, 10), 1.6, 0x8fe0d4); at(new T.BoxGeometry(0.14, 0.14, 0.5), 1.15, 0xd9fff8, -0.35); const s = new T.Mesh(new T.CircleGeometry(0.62, 24).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.4 })); s.position.y = 0.06; hero.add(s); }
+// what still hides the hero lets a pale shape of them through
+for (const m of [...hero.children].slice(0, 2)) { const g = new T.Mesh(m.geometry, new T.MeshBasicMaterial({ color: 0x8fe0d4, transparent: true, opacity: 0.4, depthFunc: T.GreaterDepth, depthWrite: false })); g.position.copy(m.position); g.renderOrder = 9; hero.add(g); }
 scene.add(hero);
 
 let now, built, shown, p = { x: 0, y: 0 }, face = 0, mode = 'game', view = null, yaw = 0, pitch = 0.7, away = 24, map = { x: 0, y: 0, d: 400 }, pad = { x: 0, y: 0 };
@@ -101,7 +103,7 @@ function frame(t) {
   // whatever stands between the camera and the hero steps aside
   for (const o of shown.fade) { let away_ = false; if (eye && hypot(o.x - p.x, o.y - p.y) < o.r + 70) { const a = h + 1, b = camera.position.y, side = { x: cos(yaw) * 0.8, y: -sin(yaw) * 0.8 }, hit = [-1, 0, 1].flatMap((k) => { const s0 = { x: p.x + side.x * k, y: p.y + side.y * k }; return o.sides.flatMap(([s, e]) => cuts(s0, eye, s, e)); }); if (contains(o.poly, eye)) hit.push(1); if (hit.length) { const y0 = a + (b - a) * min(...hit), y1 = a + (b - a) * max(...hit); away_ = y0 < o.top + 0.5 && y1 > o.low - 0.5; }
     // or fills the picture from close by
-    if (mode === 'game' && o.reach && o.poly.some((q) => hypot(q.x - eye.x, q.y - eye.y) < 11) && o.top > h + 3) away_ = true; } if (mode === 'map' && !view && o.what === 'roof') away_ = true; o.mesh.visible = !away_; }
+    if (mode === 'game' && (c?.item.id !== 'counting-house' || !/^(roof|hall wall|cabinet)$/.test(o.what)) && (o.reach ? o.poly.some((q) => hypot(q.x - eye.x, q.y - eye.y) < 11) : atEdge(o.poly, eye).d < 9) && o.top > h + 3) away_ = true; } if (mode === 'map' && !view && o.what === 'roof') away_ = true; o.mesh.visible = !away_; }
   if (c && document.activeElement !== $('room') && c.item.type === 'room') $('room').value = c.item.id;
   $('info').textContent = view ? '' : mode === 'map' ? 'Drag to move, pinch to zoom, tap a room to go there' : c ? `${c.item.name || 'On the way'}, ${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1)} m` : '';
   renderer.render(scene, camera); canvas.dataset.ready = now.slug;

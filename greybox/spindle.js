@@ -7,8 +7,8 @@ export default {
   change: {
     'wick-line-ns': { h: 56 }, 'wick-line-ew': { h: 56 },
     // as tall as the prop sheet draws them, which takes a deeper piece of floor than the plan's 3.6 m,
-    // and turned a quarter, so that the wick runs off them towards the middle
-    ...Object.fromEntries(['nw', 'ne', 'sw', 'se'].map((d) => ['drum-' + d, { height: 6.2, w: 5.6, angle: d === 'ne' || d === 'sw' ? -45 : 45 }])),
+    // and beside the bridges and stairs, not in the mouths of them, where the plan has them
+    ...Object.fromEntries(['nw', 'ne', 'sw', 'se'].map((d) => ['drum-' + d, { x: d[1] === 'w' ? -29.8 : 29.8, y: d[0] === 'n' ? -9.6 : 9.6, height: 6.2, w: 5.6, angle: 0 }])),
   },
   add: [
     // the plan's notes speak of these two drums, but it reserves no floor for them
@@ -20,16 +20,37 @@ export default {
     { id: 'altar', parent: 'wax-shrine', x: 92, y: -72, w: 4, h: 1.8, height: 1.5 },
   ],
   pits: { 'spinners-yard': { inner: 20, outer: 20.8, deep: 0.34 } },
+  // the workshop that the winding of the great wicks needs
+  sets: {
+    'shuttle-gate': ['warp', 'crates', 'bobbins', 'cart', 'coil'],
+    'spinners-yard': ['loom', 'bobbins', 'loom', 'warp', 'crates', 'loom', 'coil', 'dipping', 'windlass', 'beams', 'bobbins', 'camp', 'coil', 'cart', 'warp', 'beams'],
+    'south-spool': ['warp', 'windlass', 'coil', 'crates', 'bobbins'], 'shuttle-vault': ['loom', 'bobbins', 'warp', 'coil', 'chest'],
+    'the-crossing': ['windlass', 'warp', 'bobbins', 'beams', 'coil', 'crates', 'coil', 'bobbins', 'windlass', 'warp'],
+    'gate-tower': [['loom', -5, 3, 180], ['bobbins', -5.5, -4, 20], 'stalls', 'warp', 'scaffold', 'crates', 'camp', 'beams', 'coil'],
+    'wax-shrine': [['pews', 4.5, 4.5, 180], 'votive', 'stalls', 'effigy', 'shrine', 'crates', 'bier', 'votive', 'pew'],
+    'north-reel': ['windlass', 'warp', 'beams', 'coil', 'crates', 'bobbins'], 'last-thread': ['weights', 'strongboxes', 'books', 'warp', 'coil', 'table', 'sacks'],
+  },
+  fill: {
+    'shuttle-gate': ['chest', 'windlass', 'bobbins'], 'spinners-yard': ['coil', 'crates', 'bobbins', 'warp', 'chest', 'windlass', 'coil', 'barrels'], 'south-spool': ['chest', 'coil'], 'the-crossing': ['bobbins', 'chest', 'coil', 'crates', 'windlass'],
+    'gate-tower': ['chest', 'windlass', 'table', 'barrels'], 'wax-shrine': ['votive', 'pew', 'bier', 'lectern'], 'north-reel': ['coil', 'chest'], 'last-thread': ['strongboxes', 'chest', 'coil'],
+  },
+  ways: ['bobbins', 'reels', 'pew', 'coil', 'chest', 'beams', 'barrels', 'stones'],
+  aisles: {
+    'the-crossing': ['nswe', 6.4, ['windlass', 'crates', 'bobbins', 'warp', 'beams', 'coil']], 'spinners-yard': ['nswe', 5.2, ['loom', 'crates', 'bobbins', 'warp', 'cart', 'barrels']], 'south-spool': ['nswe', 4.6, ['warp', 'bobbins', 'coil']],
+    'gate-tower': ['nws', 4.8, ['effigy', 'bobbins', 'crates']], 'wax-shrine': ['nes', 4.8, ['effigy', 'votive', 'pew']], 'north-reel': ['new', 4.8, ['windlass', 'coil']], 'shuttle-gate': ['nws', 4.4, ['bobbins', 'crates']], 'last-thread': ['nse', 4.4, ['weights', 'sacks']],
+  },
   notes: {
     differ: [
       ['The crossing is a wide floor, not four walks', 'The painting shows narrow walks meeting over the drop. The plan has one eight-sided floor, now 66 m across. This is the biggest mismatch in the three levels.'],
       ['The red wicks are in another place', 'Painted, they cross on two of the arms. In the plan they cross in the middle of the floor. I kept the plan.'],
-      ['The drums do not agree on size', 'The plan has them 3.2 m high, the prop sheet 6.2 m. I used 6.2 m, which needs 5.6 m of floor instead of 3.6 m. I also turned them a quarter so the wick can run off them to the middle.'],
+      ['The drums do not agree on size', 'The plan has them 3.2 m high, the prop sheet 6.2 m. I used 6.2 m, which needs 5.6 m of floor instead of 3.6 m. The plan also puts them in the mouths of the bridges and stairs. I moved them to the west and east sides, two by two, about 16 m from their old places, and turned them so the wick runs to the middle.'],
       ['Two drums had no floor', 'The notes for South spool and North reel describe a drum that the plan never places. I added both. South spool only has room for one 5.2 m high.'],
       ['Spinners’ yard has more in the painting', 'I added the twin tracks, the ring and the fire bowls, and stepped the floor down 0.34 m. The plan has only the racks.'],
     ],
     changed: [
       'Your direction, a derelict cathedral, now runs through the whole level: clustered piers, arches that have lost a half, ragged walls, west fronts with rose windows, flying buttresses, and fallen stone along the walls.',
+      'Your last note, spaces that feel used: looms, warp reels, windlasses, bobbins, rope coils, timber and crates now stand in every room and along the bridges, with chips and scraps round them. None of it is inside a fight’s clear ring, and its red is duller than the burning wicks.',
+      'Aisles outside the low walls carry the rooms on past their edges. You can see into them but not walk there.',
       'After your review: twelve great towers, four ruined churches, five giant winding wheels and five aqueducts now rise round the level, with chains between them. Every room and bridge stands on masonry that goes down into the clouds. All of it is out of reach.',
       'Anchors stand at the west, east and south ends of the wicks. The north wick runs on up the stair.', 'The shrine has the altar from the painting.', 'The wick down the South spool bridge comes from the painting of the sky walk.'],
   },
@@ -37,7 +58,7 @@ export default {
     { name: 'The crossing', art: 'spindle-1', at: [8, 27, 46], look: [-2, 4, -8], stand: [0, 10] },
     { name: 'The sky walk', art: 'spindle-2', at: [58, 13, 113], look: [43, 5.5, 76], stand: [44, 95] },
     { name: 'Spinners’ yard', art: 'spindle-3', at: [-88, 30, 108], look: [-88, 3, 64], stand: [-88, 69] },
-    { name: 'Props', art: 'spindle-4', at: [9, 9, -16], look: [22, 6.5, -21], stand: [15, -15] },
+    { name: 'Props', art: 'spindle-4', at: [15, 9.5, -2], look: [29, 6.5, -9.6], stand: [21, -8] },
   ],
   build(k) {
     const { at, arcade, spool, anchor, bowl, gate, add, mul, onPath } = k, red = C.wick;
@@ -48,7 +69,7 @@ export default {
     const y = at('spinners-yard'), d = k.dir(-35), n = { x: -d.y, y: d.x };
     for (const s of [-1.6, 1.6]) { const o = add(y, mul(n, s)); k.line(add(o, mul(d, -19.5)), add(o, mul(d, 19.5)), 0.9, 4 - 0.34, C.inlay); k.line(add(o, mul(d, -19.5)), add(o, mul(d, 19.5)), 0.35, 4 - 0.33, red); }
     k.band(y, 12, 0.7, 4 - 0.31);
-    for (const id of ['gate-to-yard', 'yard-to-crossing', 'yard-to-spool', 'yard-to-tower']) { const c = k.room(id), s = id === 'gate-to-yard' ? c.leave - 2.6 : c.entry + 2.6; for (const q of [-1, 1]) { const p = onPath(c, s, q * (c.item.width / 2 + 1.5)); if (k.free(p, 0.8)) bowl(p, 4, { r: 0.9, h: 1.7 }); } }
+    for (const id of ['gate-to-yard', 'yard-to-crossing', 'yard-to-spool', 'yard-to-tower']) { const c = k.room(id), s = id === 'gate-to-yard' ? c.leave - 2.6 : c.entry + 2.6; for (const q of [-1, 1]) { const p = onPath(c, s, q * (c.item.width / 2 + 1.5)); if (k.free(p, 0.8)) k.corbel(onPath(c, s, (q * c.item.width) / 2), p, 3.9, 2), bowl(p, 4, { r: 0.9, h: 1.7 }); } }
     arcade('spinners-yard', 'ne', { h: 10, broken: 3 });
 
     // The long walk with a wick down its middle: drum, fire bowls on piers, and a gate of two towers at its far end
@@ -63,18 +84,18 @@ export default {
 
     // The crossing. The red lines go on up the north stair and out to each drum
     k.rose({ x: 0, y: 0 }, 7, 4, { points: 8 });
-    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.line({ x: x * 20.2, y: z * 20.2 }, { x: x * 5, y: z * 5 }, 0.4, 4, red);
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.line({ x: x * 26.8, y: z * 9.6 }, { x: x * 5, y: z * 2 }, 0.4, 4, red);
     k.beside('yard-to-crossing', 9, (p, h) => k.piece('post').box(p, 0.9, 0.9, h - 1.5, 2.6, C.pale));
     const north = k.room('crossing-to-north');
     for (const [s, t] of [[north.entry, north.s0], [north.s0 + north.flight, north.leave]]) k.line(onPath(north, s), onPath(north, t), 0.7, north.heightAt(onPath(north, t)), red);
-    k.beside('crossing-to-north', 14, (p, h) => k.piece('post').box(p, 0.9, 0.9, h - 1.5, 2.6, C.pale));
+    k.beside('crossing-to-north', 9, (p, h) => k.piece('post').box(p, 0.9, 0.9, h - 1.5, 2.6, C.pale));
 
     // the great gate at the head of the left stair, and the shrine with its altar at the head of the right one
     const l = k.room('crossing-to-tower'), r = k.room('crossing-to-shrine');
-    gate('crossing-to-tower', l.leave - 3.5, { h: 24, w: 5 }); arcade('gate-tower', 'nw', { h: 13, every: 8, w: 2 }); k.chandelier(at('gate-tower'), 14, 4.5, 21);
+    gate('crossing-to-tower', l.leave - 3.5, { h: 24, w: 5 }); arcade('gate-tower', 'nw', { h: 13, every: 8, w: 2 }); k.chandelier(onPath(l, l.leave - 3.5), 16, 4.5, 24.6);
     gate('crossing-to-shrine', r.leave - 3.5, { h: 18, w: 3.6 }); arcade('wax-shrine', 'ne', { h: 15, every: 8, w: 2 });
     for (const id of ['crossing-to-tower', 'crossing-to-shrine']) k.beside(id, 10, (p, h) => k.piece('post').box(p, 1, 1, h - 1.5, 2.7, C.pale), { from: 9 });
-    k.beside('yard-to-tower', 12, (p, h) => k.piece('arcade pier').box(p, 1, 1, h - 6, 11, C.stone));
+    k.beside('yard-to-tower', 8.5, (p, h) => k.piece('arcade pier').box(p, 1, 1, h - 6, 11, C.stone));
     k.beside('tower-to-reel', 15, (p, h) => k.piece('chain post').box(p, 0.8, 0.8, h - 1.5, 3.4, C.stone)); k.beside('reel-to-shrine', 15, (p, h) => k.piece('chain post').box(p, 0.8, 0.8, h - 1.5, 3.4, C.stone));
     arcade('north-reel', 'n', { h: 9 }); k.vault('shrine-to-exit'); arcade('last-thread', 'ne', { h: 10 });
     k.tower({ x: 30, y: -215 }, -30, [[11, 34], [9, 14, 1], [7, 12, 1], [5, 10, 1], [2.5, 14]]);

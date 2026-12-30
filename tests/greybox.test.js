@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { decode } from '../js/editor/storage.js';
-import { clearance, walkable } from '../js/editor/floor.js';
+import { clearance, height, onPath, walkable } from '../js/editor/floor.js';
 import { clashes, stage } from '../greybox/kit.js';
+import { fits } from '../greybox/fit.js';
 import vigil from '../greybox/vigil.js';
 import spindle from '../greybox/spindle.js';
 import processional from '../greybox/processional.js';
@@ -27,6 +28,13 @@ for (const level of [vigil, spindle, processional]) {
   test(level.title + ': every mass has a place and a size', () => {
     for (const b of [built.ground, built.flats, ...built.rims]) assert.ok(b.positions.every(Number.isFinite));
     for (const p of built.pieces) assert.ok(p.batch.positions.every(Number.isFinite), p.what);
+  });
+  test(level.title + ': nothing floats, hangs from nothing or narrows a way (docs/BUILDING_LEVELS.md)', () => {
+    assert.deepEqual(fits(built).map((f) => `${f.rule}: ${f.what} at ${f.at.join(', ')} ${f.more}`), []);
+  });
+  test(level.title + ': three things or more to look at every 15 m along the ways and in the rooms without a fight', () => {
+    const stops = [...floor.rooms.filter((r) => !r.item.clear && !r.item.id.includes('court')).map((r) => r.center), ...floor.roads.filter((r) => r.item.width >= 7).flatMap((r) => { const L = []; for (let s = r.entry + 7; s < r.leave - 4; s += 15) L.push(onPath(r, s)); return L; })];
+    for (const s of stops) { const h = height(floor, s), n = built.pieces.filter((p) => !/footing|leg|under arch|corbel|^aisle|islet|roof|hall wall|crumbs/.test(p.what) && p.boxes.some(({ lo, hi }) => hi[0] > s.x - 12 && lo[0] < s.x + 12 && hi[2] > s.y - 9 && lo[2] < s.y + 6 && hi[1] > h - 0.5 && lo[1] < h + 3)).length; assert.ok(n >= 3, `${n} at ${Math.round(s.x)}, ${Math.round(s.y)}`); }
   });
   test(level.title + ': nobody walks through a grey mass', () => {
     assert.deepEqual(clashes(built, walkable).filter((c) => !c.startsWith('hidden door')), []); // hidden doors are drawn, but stand open
