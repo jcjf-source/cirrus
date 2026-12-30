@@ -1,7 +1,7 @@
 import { mist } from '../air.js';
-import { H, sides, iron, steel, bronze, brass, ivory, flax } from './forge.js';
+import { H, sides, iron, bronze, brass } from './forge.js';
 import { links, bank as wax } from '../wax.js';
-import { arch, jambs, pier, rib, rise } from '../gothic.js';
+import { arch, jambs, pier, rise } from '../gothic.js';
 
 const { sin, cos, PI } = Math;
 

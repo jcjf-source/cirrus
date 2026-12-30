@@ -8,7 +8,7 @@ import { drum } from './windlass.js';
 import { cord, collar } from './cordage.js';
 import { model } from './model.js';
 
-const { PI, sin, cos }=Math;
+const { PI }=Math;
 function base(S,F,k,gilt,yaw) {
   const point=F.world([0,0,0]);
   const foot=[[0,0],[1.184,0],[1.213,.089],[1.161,.151],[1.093,.181],[1.083,.536],

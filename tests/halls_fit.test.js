@@ -46,8 +46,9 @@ function workshopWalk(lay, fit, slug) {
   assert.equal(lay.P.length,court?11:15);
   assert.equal(lay.B.length,court?12:17);
   assert.equal(lay.chests.length,court?3:4);
+  assert.equal(lay.foes.length,court?9:17);
   for (const p of lay.P) {
-    const [a,b]=p.enter ?? [0,1.2];
+    const [a,b]=p.enter ?? [0,p.boss?3.5:1.2];
     clear(p.id,p.x+a,p.z+b,0.5);
   }
   for(const q of lay.foes) clear(q.id,q.x,q.y,1.25);
@@ -56,7 +57,6 @@ function workshopWalk(lay, fit, slug) {
     assert.equal(lay.P.find(p=>p.boss)?.id, 'sister-wick-court');
     assert.deepEqual(fit.circles.map(q=>q.radius),[19,14,22,20]);
     assert.equal(fit.approaches.length,22);
-    assert.equal(lay.foes.length,9);
     for(const q of [lay.items.get('boss-sister-wick'),lay.items.get('exit')]) clear(q.id,q.x,q.y,1.5);
     assert.ok(Math.abs(lay.keep({x:door.x,z:door.y}).z-door.y)>0.42);
   } else {
@@ -100,6 +100,62 @@ test('packing a hall keeps every face, crease, colour and UV seam', async () => 
   }
 });
 
+test('the distant hall shares vertex buffers, keeps close walls detailed and releases both indices', async () => {
+  const {finishMesh, closeModel}=await import('../js/halls/pack.js');
+  const c={watching:[]}, cam=new T.PerspectiveCamera(55,1,.1,500);
+  const full=new T.PlaneGeometry(160,8,2048,12).rotateX(-Math.PI/2);
+  const m=new T.Mesh(full);
+  finishMesh(c,m);
+  const aim=(x,y)=>{
+    cam.position.set(x,y,0);
+    for(const update of c.watching) update({cam});
+    return m.geometry;
+  };
+  // A camera looking down near one end of the walk can be far from
+  // the centre. Only the distance to the nearest masonry matters.
+  assert.equal(aim(78,36),full);
+  const low=aim(78,124);
+  assert.notEqual(low,full);
+  assert.equal(closeModel(low),full);
+  assert.ok(low.index.count<.69*full.index.count);
+  for(const [key,a] of Object.entries(full.attributes)) assert.equal(low.attributes[key],a);
+  for(const i of low.index.array) assert.ok(i<full.attributes.position.count);
+  assert.equal(aim(78,80),low);
+  assert.equal(aim(78,74),full);
+  assert.equal(aim(78,80),full);
+  const released=[];
+  for(const g of [low,full]) g.addEventListener('dispose',()=>released.push(g));
+  aim(78,130).dispose();
+  assert.equal(released.length,2);
+  assert.equal(new Set(released).size,2);
+});
+
+test('trimming a gallery draw never removes a triangle touching the camera frustum', async () => {
+  const {finishMesh}=await import('../js/halls/pack.js');
+  const g=new T.PlaneGeometry(80,8,1024,12).rotateX(-Math.PI/2);
+  const m=new T.Mesh(g), cam=new T.PerspectiveCamera(55,1,.1,500);
+  m.position.set(6,2,-9);
+  m.updateMatrixWorld();
+  finishMesh({watching:[]},m);
+  const frustum=new T.Frustum(), box=new T.Box3(), p=new T.Vector3();
+  for(const x of [-31,7,39]) {
+    cam.position.set(x,11,-9);
+    cam.up.set(0,0,-1);
+    cam.lookAt(x,2,-9);
+    cam.updateMatrixWorld();
+    m.onBeforeRender(null,null,cam,g);
+    const {start,count}=g.drawRange;
+    assert.ok(count>0 && count<g.index.count);
+    frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+    for(let i=0;i<g.index.count;i+=3) {
+      if(i>=start && i<start+count) continue;
+      box.makeEmpty();
+      for(let j=0;j<3;j++) box.expandByPoint(p.fromBufferAttribute(g.attributes.position,g.index.getX(i+j)).applyMatrix4(m.matrixWorld));
+      assert.ok(!frustum.intersectsBox(box),'clipped a visible triangle');
+    }
+  }
+});
+
 // The rules themselves, each on a few blocks standing on a floor of 40 by 40 metres. The hero keeps to its western side
 const floor = { P: [{ id: 'room', x: -15, z: 0 }], shapeOf: (x, z) => (Math.abs(x) < 20 && Math.abs(z) < 20 ? { id: 'room' } : undefined), ground: () => 0, keep: (p) => (p.x > -10 ? { x: -10, z: p.z } : p) };
 const ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -110,6 +166,13 @@ test('a stone in the air floats, and one on a heap does not', () => {
   assert.deepEqual(rules((f) => box(f, [0, 3, 0], [1, 1, 1])), ['floats']);
   assert.deepEqual(rules((f) => { box(f, [0, 0.5, 0], [1, 1, 1]); box(f, [0.3, 1.5, 0], [1, 1, 1]); }), []);
   assert.deepEqual(rules((f) => box(f, [30, 3, 0], [1, 1, 1], 'adrift')), []);
+});
+
+test('room jumps clear the edge of a sloping wax channel by a full player radius', () => {
+  const hazard={id:'trench',type:'zone',kind:'hazard',parent:'room',x:-14,y:0,w:2.6,h:32,angle:62};
+  const arrivals=dz=>rules(()=>{}, {...floor,plan:{items:[hazard]},P:[{id:'room',x:-13,z:0,enter:[0,dz]}]});
+  assert.deepEqual(arrivals(1.2),['unsafe arrival']);
+  assert.deepEqual(arrivals(3.45),[]);
 });
 
 test('a prop beside the walking line can narrow an otherwise reachable landing', () => {

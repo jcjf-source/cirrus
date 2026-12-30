@@ -1,8 +1,8 @@
 // The foundry kit. Keep the geometry indexed and batch the small parts of a
 // workshop by finish. Axles, boards and castings are made to their dimensions.
 // Each one also goes into the same survey as the cut stone of the hall.
-import { pack } from '../pack.js';
-import { T, TAU, rng } from '../../gfx.js';
+import { finishMesh } from '../pack.js';
+import { T, TAU, rng, pbr } from '../../gfx.js';
 import { cut, turned, opens, own } from '../stone.js';
 import { lit } from '../floor.js';
 import { stone } from '../fit.js';
@@ -15,15 +15,26 @@ export const oak = [0.313, 0.169, 0.091], pine = [0.454, 0.265, 0.142], tar = [0
 export const ivory = [0.94, 0.767, 0.503], clay = [0.536, 0.398, 0.294], flax = [0.51, 0.392, 0.228];
 export const braid = [0.154, 0.161, 0.183];
 const woods = new Set([oak, pine, tar, flax]), matte = new Set([ivory, clay, soot]);
-const { sin, cos, floor, hypot } = Math;
+const { sin, floor, hypot, min, max } = Math;
 const materials = new Map();
+
+function tile(data,n) {
+  const texture = own(new T.DataTexture(data,n,n));
+  texture.wrapS = texture.wrapT = T.RepeatWrapping;
+  texture.minFilter = T.LinearMipmapLinearFilter;
+  texture.magFilter = T.LinearFilter;
+  texture.anisotropy = 4;
+  texture.generateMipmaps = texture.needsUpdate = true;
+  return texture;
+}
 
 // Sand-cast bronze has small pits and islands of oxide. The beams are cut
 // lengthwise. Both use the same world scale, even on the largest sluice.
 function finish(kind) {
   if (materials.has(kind)) return materials.get(kind);
   const timber = kind === 'timber', metal = kind === 'metal', fibre = kind === 'fibre';
-  const n = fibre ? 512 : 384, R = rng(timber ? 2801 : 851), dots = new Uint8Array(n * n * 4);
+  const n = 512, R = rng(timber ? 2801 : 851), dots = new Uint8Array(n * n * 4);
+  const orm = new Uint8Array(dots.length), normals = new Uint8Array(dots.length);
   const grid = Float32Array.from({ length: n*n }, () => R());
   const at = (x,z) => grid[(z+n)%n*n + (x+n)%n];
   const noise = (x,z,k) => {
@@ -36,24 +47,35 @@ function finish(kind) {
     // way, with a finer filament standing out on the high side of each.
     const phase = fibre ? (30*z+9*x)*TAU/n + w*2.8 + g*.432 : 0;
     const grain = fibre ? sin(phase)*43 + sin(phase*4.0 + w*4.3 + p)*29 :
-      timber ? sin(z*TAU/5.3333333 + w*9 + g*1.5)*27 : 0;
+      timber ? sin(z*TAU*96/n + w*9 + g*1.5)*27 : 0;
     const value = (fibre ? 116 : 135) + w*34 + g*33 + p*29 + R(-15,15) + (fibre || timber ? grain : R(-8,8));
-    const patina = metal ? Math.max(0, w*0.48 + g*0.29 + p*0.23 - 0.59)*2.7 : 0;
+    const patina = metal ? min(1,max(0, w*0.48 + g*0.29 + p*0.23 - 0.59)*2.7) : 0;
     dots[i] = Math.min(255, value*(1-0.59*patina));
     dots[i+1] = Math.min(255, value*(1+0.26*patina));
     dots[i+2] = Math.min(255, value*(1+0.6*patina));
     dots[i+3] = 255;
+    const pits=max(0,(.55-p)*.73+(.32-g)*.38);
+    const rough=metal ? .399+.113*g+.311*patina : fibre ? .722+.087*g :
+      timber ? .719+.093*w+.0012*grain : .439+.069*w;
+    orm[i] = 255-89*pits;
+    orm[i+1] = min(255,255*rough+41*pits);
+    orm[i+2] = metal ? 255*(1-patina)*(1-pits) : 0;
+    orm[i+3] = 255;
   }
-  const texture = own(new T.DataTexture(dots,n,n));
-  texture.wrapS = texture.wrapT = T.RepeatWrapping;
-  texture.minFilter = T.LinearMipMapLinearFilter;
-  texture.magFilter = T.LinearFilter;
-  texture.anisotropy = 4;
-  texture.generateMipmaps = texture.needsUpdate = true;
-  const m = new T.MeshStandardMaterial({
-    vertexColors: true, map: texture, bumpMap: texture, bumpScale: metal ? 0.025 : 0.042,
-    roughnessMap: fibre ? null : texture, roughness: fibre ? 0.714 : metal ? 0.55 : 0.94, metalness: metal ? 0.42 : 0.02,
-  });
+  // Wrap both gradients. A rope has a UV seam along its full length.
+  const sample=(x,z)=>dots[4*((z+n)%n*n+(x+n)%n)];
+  const k=metal ? .0034 : fibre ? .0044 : timber ? .0052 : .003;
+  for(let z=0,i=0;z<n;z++) for(let x=0;x<n;x++,i+=4) {
+    const u=k*(sample(x-1,z)-sample(x+1,z)), v=k*(sample(x,z-1)-sample(x,z+1));
+    const scale=127.5/hypot(u,v,1);
+    normals[i]=Math.round(127.5+scale*u);
+    normals[i+1]=Math.round(127.5+scale*v);
+    normals[i+2]=Math.round(127.5+scale);
+    normals[i+3]=255;
+  }
+  const mask=tile(orm,n);
+  const m = pbr({ map:tile(dots,n), normalMap:tile(normals,n), aoMap:mask, roughnessMap:mask,
+    metalnessMap: metal ? mask : null, metalness:metal ? 1:0 },'soft');
   m.name = 'Waxworks ' + kind;
   own(opens(lit(m, 'Waxworks filled')));
   materials.set(kind, m);
@@ -77,13 +99,23 @@ export function forge(c, S, name) {
     const { P,N,K,U,I } = batches.get(key);
     const { position, normal: normals, tone, uv } = g.attributes, start = P.length / 3;
     const ox = R(1), oy = R(1), tint = R(0.89, 1.1);
+    // Run the grain along the length of each cut timber, before it
+    // is lifted into place. The end grain gets the smaller projection.
+    let length=0;
+    if (key==='timber' && !uv) {
+      g.computeBoundingBox();
+      const {x,y,z}=g.boundingBox.getSize(point);
+      length=y>x && y>z ? 1 : z>x ? 2 : 0;
+    }
     for (let i=0; i<position.count; i++) {
       point.fromBufferAttribute(position,i);
       normal.fromBufferAttribute(normals,i);
       if (uv && (!tone || colour === braid)) U.push(ox + uv.getX(i)*2, oy + uv.getY(i));
       else {
         const ax = Math.abs(normal.x), ay = Math.abs(normal.y), az = Math.abs(normal.z);
-        U.push(ox + (ax > az ? point.z : point.x)*0.52, oy + (ay > Math.max(ax,az) ? (ax > az ? point.x : point.z) : point.y)*0.52);
+        const side=ax>az && ax>ay ? 0 : ay>az ? 1:2;
+        const a=side===length ? (side+1)%3:length, b=3-side-a;
+        U.push(ox+point.getComponent(a), oy+point.getComponent(b));
       }
       point.applyMatrix4(matrix);
       normal.transformDirection(matrix);
@@ -125,8 +157,8 @@ export function forge(c, S, name) {
       for (const [id, list, n] of [['position',P,3],['normal',N,3],['color',K,3],['uv',U,2]])
         g.setAttribute(id,new T.Float32BufferAttribute(list,n));
       g.setIndex(I);
-      pack(g);
       const mesh = new T.Mesh(g,finish(key));
+      finishMesh(c,mesh);
       mesh.name = name + ' · ' + key;
       mesh.receiveShadow = mesh.castShadow = true;
       c.w.g.add(mesh);

@@ -1,5 +1,7 @@
 // Does it all fit together? While a level is being built for a test, every stone, model, candle and chain is written down here, and faults()
 // says what no mason would have left: see docs/BUILDING_LEVELS.md for the rules. The game itself never records anything.
+import { contains, polygon } from '../editor/geometry.js';
+
 const { abs, max, hypot, floor, round } = Math;
 const TOUCH = 0.07; // stones this near to each other touch: joints are a centimetre or two
 const CELL = 3;
@@ -92,6 +94,18 @@ export function faults(fit, lay) {
     const hidden = new Set(lay.P.filter((_, i) => { const L = lay.B.filter((b) => b.a === i || b.b === i); return L.length && L.every((b) => b.way === 'secret'); }).map((p) => p.id)), reached = new Set([...got].map((k) => { const [i, j] = k.split(','); return lay.shapeOf(i * STEP, j * STEP)?.id; }));
     for (const p of lay.P) if (!hidden.has(p.id) && !reached.has(p.id)) say('cut off', p.id, [p.x, p.y, p.z], 'no way to this room');
     for (const q of lay.plan?.items ?? []) if (['treasure', 'exit', 'boss', 'enemy'].includes(q.type) && !hidden.has(q.parent ?? lay.shapeOf(q.x, q.y)?.id) && !near_(q.x, q.y, 2)) say('cut off', q.type, [q.x, 0, q.y], q.name ?? '');
+  }
+  // A hazard is walkable. Test the whole footprint of a player jumping
+  // to the room in Explore, including the edge of a diagonal channel.
+  for (const q of lay.plan?.items ?? []) {
+    if (q.type !== 'zone' || q.kind !== 'hazard') continue;
+    const outline = polygon(q);
+    for (const p of lay.P) {
+      if (q.parent && q.parent !== p.id) continue;
+      const [dx,dz] = p.enter ?? [0, p.boss ? 3.5 : 1.2];
+      const {x,z} = lay.keep({ x: p.x + dx, z: p.z + dz }, 0.5);
+      if (contains(outline, { x, y: z }, 0.5)) say('unsafe arrival', p.id, [x,lay.ground(x,z),z], q.id);
+    }
   }
   // A reachable doorway can have a prop in the track leading to it.
   // Follow the promised route onto the landing in both directions.

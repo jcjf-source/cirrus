@@ -1,5 +1,5 @@
 // Developer review of the real Explore stage. Requires Playwright and a local Chrome.
-// node tools/hall-review.mjs [--stage=waxworks] [--route | --grid] [--verify] [--wide] [--bench] [1 2 3 ...]
+// node tools/hall-review.mjs [--stage=waxworks] [--route | --grid] [--verify] [--wide] [--bench] [--profile] [1 2 3 ...]
 import { createRequire } from 'node:module';
 import { once } from 'node:events';
 import { mkdirSync, writeFileSync, createReadStream, statSync } from 'node:fs';
@@ -13,7 +13,8 @@ const stage = args.find(a => a.startsWith('--stage='))?.slice(8) ?? 'waxworks';
 if (!/^[a-z0-9-]+$/.test(stage)) throw Error('Invalid stage');
 const grid = args.includes('--grid'), route = grid || args.includes('--route'), wide = args.includes('--wide');
 const verify = args.includes('--verify');
-const width = Number(process.env.CAPTURE_WIDTH) || (route ? 720 : 1280), height = Math.round(width * 9 / 16);
+const width = Number(process.env.CAPTURE_WIDTH) || (route ? 720 : 1280);
+const height = Number(process.env.CAPTURE_HEIGHT) || Math.round(width * 9 / 16);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dest = resolve(root, process.env.CAPTURE_DIR ?? 'handover/'+stage+(grid ? '/grid' : route ? '/route':''));
 mkdirSync(dest, { recursive: true });
@@ -86,28 +87,57 @@ async function checkCurtain(page) {
   console.log('Wick curtain blocked, parted on approach, entered storeroom and walked back into gallery.');
 }
 
-// Photograph the actual batched components under neutral light. Clone only
-// the materials, dropping the player cutaway and in-world lighting pass.
+// Photograph the solid parts under neutral light. Clone the materials,
+// dropping the player cutaway and in-world lighting pass.
 async function turnaround(page) {
   const turns=await page.evaluate(async()=>{
     const { game:g }=window.cirrus, { T }=await import('/js/gfx.js');
+    const { closeModel }=await import('/js/halls/pack.js');
     const out=[];
     const pieces=new Map();
-    g.world.g.traverse(m=>{
+    let source=g.world.g;
+    if (g.world.lay.planned==='waxworks') {
+      // The foundry batches these props with their rooms. Run the same
+      // builders on a separate bench so a review never changes collision,
+      // adds lights to the hall or splits a batch during play.
+      const { mason }=await import('/js/halls/mason.js');
+      const { model }=await import('/js/halls/last-wick/model.js');
+      const { cauldron, kiln }=await import('/js/halls/waxworks/furnaces.js');
+      const { crane }=await import('/js/halls/waxworks/crane.js');
+      const { gate }=await import('/js/halls/waxworks/sluice.js');
+      const lay={...g.world.lay,block:null};
+      source=new T.Group();
+      const c=mason({lay,g:source,lamps:[],halos:[],smokes:[],time:g.world.time});
+      c.watching=[];
+      const sample=(id,draw,yaw)=>{
+        const q=lay.items.get(id), p=lay.at(q.parent);
+        c.base=p.y;
+        model(c,id,yaw ?? Math.atan2(p.x-q.x,p.z-q.y),(S,X,M)=>draw(c,p,S,X,M,q));
+      };
+      sample('cauldron-mid',cauldron,Math.PI/2);
+      sample('hoist-crane',crane,Math.PI/2);
+      sample('sluice-gate-north',gate,0);
+      sample('kiln-nw',(c,p,S,X,M,q)=>kiln(c,p,S,M,q));
+      source.updateMatrixWorld(true);
+    }
+    source.traverse(m=>{
       if(!m.userData.turnaround) return;
       const {title,yaw}=m.userData.turnaround;
       if(!pieces.has(title)) pieces.set(title,{yaw,parts:[]});
       pieces.get(title).parts.push(m);
     });
+    if (!pieces.size) throw Error('No standalone props registered for '+g.world.lay.planned);
+    const aspect=g.r.domElement.width/g.r.domElement.height;
     for(const [title,{parts,yaw}] of pieces) {
       const scene=new T.Scene(), group=new T.Group();
       scene.background=new T.Color(0x302f34);
       let triangles=0;
       for(const p of parts) {
-        const m=new T.Mesh(p.geometry,p.material.clone());
+        const geometry=closeModel(p.geometry);
+        const m=new T.Mesh(geometry,p.material.clone());
         m.matrix.copy(p.matrixWorld); m.matrixAutoUpdate=false;
         group.add(m);
-        triangles+=(p.geometry.index?.count ?? p.geometry.attributes.position.count)/3;
+        triangles+=(geometry.index?.count ?? geometry.attributes.position.count)/3;
       }
       group.rotation.y=-yaw;
       scene.add(group);
@@ -116,16 +146,23 @@ async function turnaround(page) {
       const key=new T.DirectionalLight(0xffe2b8,2.46), rim=new T.DirectionalLight(0xbdcbff,2.17);
       key.position.set(-2,3,1); rim.position.set(1,1,-1);
       scene.add(new T.HemisphereLight(0xe7f2ff,0xb49886,1.92),key,rim);
-      for(const [face,v] of [['front',[0,.02,1]],['side',[1,.036,0]],['back',[0,.015,-1]],['above',[0,1,.0001]],['detail',[-.47,.282,1]]]) {
-        const d=.567*Math.max(size.x/1.78,face==='above'?size.z:size.y,size.z/1.78);
-        const cam=new T.OrthographicCamera(-d*16/9,d*16/9,d,-d,.1,200);
+      for(const [face,v] of [['front',[0,.02,1]],['side',[1,.036,0]],['back',[0,.015,-1]],
+        ['reverse',[-1,.036,0]],['above',[0,1,.0001]],['detail',[-.47,.282,1]]]) {
+        const cam=new T.OrthographicCamera(-aspect,aspect,1,-1,.1,200);
         cam.position.copy(mid).addScaledVector(new T.Vector3(...v),56);
         cam.lookAt(mid);
+        cam.updateMatrixWorld();
+        // A tilted camera sees the height of the crane plus part of the
+        // boom's length. Fit the full box in the actual screen shape.
+        const span=bounds.clone().applyMatrix4(cam.matrixWorldInverse).getSize(new T.Vector3());
+        cam.zoom=1.78/Math.max(span.x/aspect,span.y);
+        cam.updateProjectionMatrix();
         g.r.render(scene,cam);
         out.push({title,face,triangles,size:size.toArray().map(x=>+x.toFixed(2)),data:g.r.domElement.toDataURL('image/jpeg',.947).split(',')[1]});
       }
       for(const m of group.children) m.material.dispose();
     }
+    if(source!==g.world.g) source.traverse(m=>m.geometry?.dispose());
     return out;
   });
   for(const {title,face,triangles,size,data} of turns) {
@@ -169,6 +206,23 @@ try {
   console.log(state);
   if (state.stage !== stage) throw Error('Wrong stage');
   if (args.includes('--bench')) await turnaround(page);
+  if (args.includes('--profile')) await page.evaluate(()=>{
+    const {game:g}=window.cirrus;
+    window.cost={};
+    g.world.g.traverse(m=>{
+      if(!m.isMesh) return;
+      const draw=m.onBeforeRender;
+      m.onBeforeRender=function(r,s,c,geom,mat,group) {
+        draw.apply(this,arguments);
+        if(c!==g.cam) return;
+        const name=mat.name?.startsWith('Waxworks ')? mat.name : m.name||mat.name||mat.type;
+        const row=window.cost[name]??={draws:0,triangles:0};
+        const n=Math.min(geom.drawRange.count,group?.count??Infinity,geom.index?.count??geom.attributes.position.count);
+        row.draws++;
+        row.triangles+=n/3*(m.isInstancedMesh?m.count:1);
+      };
+    });
+  });
   if (verify && stage === 'waxworks') await checkFlue(page);
   if (verify && stage === 'last-wick') await checkCurtain(page);
   // Render the actual frame into the game's own canvas, with no UI.
@@ -181,7 +235,7 @@ try {
     };
     for (const [i, p] of L.P.entries()) {
       if (wanted.length && !wanted.includes(i + 1)) continue;
-      const [a,b] = p.enter ?? [0, 1.2];
+      const [a,b] = p.enter ?? [0, p.boss ? 3.5 : 1.2];
       add(String(i+1).padStart(2, '0') + '-' + p.id, i, p.x+a, p.z+b, !route);
     }
     if (grid) {
@@ -295,6 +349,7 @@ try {
       for(let k=0;k<18;k++) g.lamps.update(g.world.lamps,g.look.x,g.look.z-3,g.time,.1);
       g.r.info.autoReset = false;
       g.r.info.reset();
+      if(window.cost) window.cost={};
       g.view();
       g.r.info.autoReset = true;
       let occluded=0;
@@ -310,10 +365,13 @@ try {
           if (green>r+22 && green>b+22) occluded++;
         }
       }
-      return { occluded, data: (!grid || occluded) && g.r.domElement.toDataURL('image/jpeg', .92).split(',')[1],
+      return { occluded, cost:window.cost, data: (!grid || occluded) && g.r.domElement.toDataURL('image/jpeg', .92).split(',')[1],
         camera: g.cam.position.toArray().map(x => +x.toFixed(2)), render: { ...g.r.info.render } };
     }, { q, wide, grid });
     q.eye = out.camera;
+    if(out.cost) q.cost=out.cost;
+    q.triangles=out.render.triangles;
+    q.draws=out.render.calls;
     if (grid) {
       q.occluded=out.occluded;
       if (!q.occluded) continue;

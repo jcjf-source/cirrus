@@ -24,6 +24,7 @@ Broken is fine. Badly joined is not. Ask of every piece: what holds it up?
 | Mark the joins between inset walls and their returns in `fit.seams`. Every marked line must run through masonry all the way along. | `open seam` |
 | The player cannot walk through anything that is higher than their knee. | `walks through` |
 | From the start the player can get to every room, chest and exit, also after the room is dressed. Leave 3 m clear in front of stairs and doors. | `cut off` |
+| A player jumping to a room in Explore must land clear of hazards. Leave the full 0.5 m player radius outside the edge of a hot channel. | `unsafe arrival` |
 | Record the walking lines leading onto a landing in `fit.approaches`. Keep the stated width clear right into the room, including beyond the end of the bridge. | `narrow approach` |
 | Record each promised fighting circle in `fit.circles` with its centre and radius. A player of radius 0.5 m can move anywhere on the disc, including its rim, after the props and chests go in. | `blocked circle` |
 | Every colour, place and size is a number. A tone may be one number or three, so scale it with `mul`, or the stone turns pure black. | `not a number` |
@@ -183,3 +184,21 @@ Every surface has physically based (PBR) materials, made with `pbr()` in `js/gfx
 3. Take pictures from the game camera along the whole route. List what is wrong, worst first, with places.
 4. Let somebody who did not build it do the same. Fix, take the same pictures again, and compare.
 5. When something looks wrong that the test did not find, add a check for it to `js/halls/fit.js`, and a line here.
+
+### Review the Waxworks and The Last Wick in Explore
+
+Run these from the root with Playwright and Chrome installed. The tool serves the game locally. Use `--stage=waxworks` for the other workshop.
+
+    node tools/hall-review.mjs --stage=last-wick --bench --profile
+    node tools/hall-review.mjs --stage=last-wick --route --verify
+    node tools/hall-review.mjs --stage=last-wick --grid --verify
+
+The first run takes the room views, turns the main props under neutral lighting and records the rendering cost of each view.
+The Last Wick keeps the props separate. The Waxworks batches them with each room, so the tool builds a sample of the cauldron,
+crane, sluice gate and kiln on a separate bench. Check the solid parts there and the flowing wax and fire in the room views.
+The second takes pictures along every passage with the play camera. Both runs with `--verify` use the game controls to open the
+curtain or strike the flue panel before taking pictures. Omit `--verify` to check the closed door.
+
+The grid run saves pictures wherever it detects the green outline of an obscured player. Check those by eye, starting with the largest
+`occluded` counts in `shots.json`. A few pixels at a boot can be a stair tread. Pictures and measurements go under `handover/<stage>/`.
+Set `CAPTURE_DIR` to keep comparisons in separate folders and `CAPTURE_WIDTH` and `CAPTURE_HEIGHT` to check another screen shape.

@@ -12,6 +12,7 @@ const veils = {};
 export function mist(c, x, y, z, w, h, colour, opacity, order = 7, near) {
   const key = [colour, opacity, near, x, y, z].join('/'); veils[key] ??= new T.MeshBasicMaterial({ map: puff(), color: colour, opacity, transparent: true, depthWrite: false, fog: false }); veils[key].userData.keep = true;
   const o = new T.Mesh(new T.PlaneGeometry(w, h), veils[key]); o.position.set(x, y - c.base, z); o.renderOrder = order; o.name = 'mist'; c.add(o); turning(o, opacity, near);
+  return o;
 }
 
 // a sheet is only good from in front: it fades as whoever looks comes round to its edge, or closer than `near`

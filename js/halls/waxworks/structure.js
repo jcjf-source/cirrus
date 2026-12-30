@@ -28,7 +28,7 @@ export function rail(c, S, e, low) {
 }
 
 // One or two storeys with a continuous string course that carries the upper piers.
-export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false, solid = false, screen=false } = {}) {
+export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false, solid = false, screen=false, tone=1 } = {}) {
   const storey = h + (lines[1] - lines[0]) * 0.8 + 0.8;
   const count = upper ? 2 : 1;
   const first = lines[0], last = lines.at(-1);
@@ -36,7 +36,7 @@ export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false
     const y = e.y + storey * j, radius = r * (j ? 0.78 : 1), spring = h;
     for (const u of lines) {
       const [x, z] = e.at(u, v);
-      pier(S, x, z, { y, h: spring, r: radius, yaw: e.yaw, n: 6, tone: 0.58 });
+      pier(S, x, z, { y, h: spring, r: radius, yaw: e.yaw, n: 6, tone: 0.58*tone });
       // The spandrels rise over the capitals to meet the gallery.
       S.part('pier', () => {
         S.block(x, y + (storey + spring) / 2, z, radius * 1.42, storey - spring + 0.09, 1.45, e.yaw, 0.46);
@@ -44,7 +44,7 @@ export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false
     }
     for (let i = 1; i < lines.length; i++) {
       const step = lines[i] - lines[i - 1], u = (lines[i] + lines[i - 1]) / 2, w = step - 1.65 * radius;
-      const o = { u, w, y, q: 0.74, spring, orders: j ? 2 : 3, t: 0.32 * radius, deep: 1.85, back: 0.19, v, tone: j ? 0.51 : 0.63, piece: 0.78 };
+      const o = { u, w, y, q: 0.74, spring, orders: j ? 2 : 3, t: 0.32 * radius, deep: 1.85, back: 0.19, v, tone: tone*(j ? 0.51 : 0.63), piece: 0.78 };
       arch(S, e, o);
       if (j && screen) tracery(S,e,{...o,tone:0.562,bar:0.226,shaft:true});
       const open = within(w, spring, o.q, 0.25);

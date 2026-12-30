@@ -3,7 +3,7 @@
 import { closeArea } from '../pack.js';
 import { crown } from '../wax.js';
 import { wall } from '../gothic.js';
-import { H, sides, tar, oak, pine, flax, steel, iron, bronze, brass } from '../waxworks/forge.js';
+import { H, sides, tar, oak, pine, flax, steel, iron, bronze } from '../waxworks/forge.js';
 import { bobbins } from '../waxworks/carpentry.js';
 import { shelf } from '../waxworks/lights.js';
 import { polar } from './court.js';
