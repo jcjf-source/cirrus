@@ -5,9 +5,20 @@ import { levelFrom } from './plan_level.js';
 
 const cathedral = (name, folder = 'the-' + name) => ({
   plan: 'plans/03-thousand-lamps/' + folder + '/' + folder + '.cirrus.json',
-  pal: 'hall', hall: () => import('./halls/cathedral.js'),
+  pal: 'hall', grey: true, hall: () => import('./halls/cathedral.js'),
+});
+// The grey levels of greybox/, as they stand on its review page: their size, their floor and their masses, not yet their looks
+const grey = (realm, folder, file, pal = 'hall') => ({
+  plan: `plans/${realm}/${folder}/${folder}.cirrus.json`, pal, grey: true,
+  hall: () => Promise.all([import('./halls/greybox.js'), import(`../greybox/${file}.js`)]).then(([m, level]) => m.greybox(level.default)),
 });
 const stages = {
+  'lamps/vigil': grey('03-thousand-lamps', 'the-vigil', 'vigil'),
+  'lamps/spindle': grey('03-thousand-lamps', 'the-spindle', 'spindle'),
+  'lamps/processional': grey('03-thousand-lamps', 'the-processional', 'processional'),
+  'stair/first-breath': grey('04-choir-stair', 'first-breath', 'first-breath', 'organ'),
+  'stair/rehearsal': grey('04-choir-stair', 'the-rehearsal', 'rehearsal', 'organ'),
+  'stair/open-book': grey('04-choir-stair', 'the-open-book', 'open-book', 'organ'),
   'lamps/unlit-nave': cathedral('unlit-nave'),
   'lamps/citadel': cathedral('citadel'),
   'lamps/shadow-play': cathedral('shadow-play'),
@@ -31,7 +42,12 @@ const stages = {
   },
 };
 const key = (realm, slug) => realm + '/' + slug, loaded = new Map();
-export const plannedStage = (realm, slug) => (Object.hasOwn(stages, key(realm, slug)) ? stages[key(realm, slug)] : undefined);
+// Grey levels are for whoever makes the game. On the public site a visitor finds the realm's usual scenery there instead.
+const published = () => /(^|\.)github\.io$/.test(globalThis.location?.hostname ?? '');
+export function plannedStage(realm, slug, open = !published()) {
+  const stage = Object.hasOwn(stages, key(realm, slug)) ? stages[key(realm, slug)] : undefined;
+  return stage?.grey && !open ? undefined : stage;
+}
 
 export async function fetchPlanned(v) {
   const stage = plannedStage(v.realm, v.stage), { fetchHalls } = await import('./realmprops.js');

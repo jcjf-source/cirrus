@@ -149,3 +149,16 @@ The Halcyon Shelf as an example:
 `greybox.html` shows six plans as grey levels to walk through: The Vigil, The Spindle and The Processional from The Thousand Lamps, and First Breath, The Rehearsal and The Open Book from The Choir Stair. Choose the realm at the top. Serve the folder and open the page on a phone or a computer. The furnishings are drawn in `greybox/sets.js` and placed by `greybox/dress.js`, and `greybox/fit.js` holds the result against [the rules for building a level](../docs/BUILDING_LEVELS.md). Organ pipes, ruby windows, bell frames and stall banks for The Choir Stair are in `greybox/organ.js`. Run `node --test tests/greybox*.test.js` after a change. Each level has a file in `greybox/` that says which rooms are a little smaller than planned, what stands in them, and where the plan and the paintings disagree. The plans themselves stay as they are. To see a painting beside the grey version, put the level's concept art in `greybox/art/` (kept out of GitHub) as `vigil-1.jpg` to `vigil-4.jpg`, and likewise for `spindle`, `processional`, `first-breath`, `rehearsal` and `open-book`.
 
 Four more Thousand Lamps greyboxes use the Cirrus Explore geometry. Open [The Unlit Nave and The Citadel](../tools/cathedral-review/index.html) or [The Shadow Play and Behind the Veil](../tools/cathedral-review/index.html?finale) on the local server. The [cathedral review guide](../tools/cathedral-review/README.md) covers the Explore links, room views, measurements and model exports.
+
+### Grey levels in Explore
+
+The grey levels also open in the game, from the list of stages in **Explore** or by link, such as `/?explore=lamps&stage=vigil` or `/?explore=stair&stage=open-book`. They are marked **Greybox** in the list. On the public site (`github.io`) they are left out and the realm's usual scenery stands there instead.
+
+To add one:
+
+1. Save the plan as `plans/<realm folder>/<level>/<level>.cirrus.json` and write `greybox/<level>.js`, whose default export is the level.
+2. Add a line to `stages` in `js/plan_stages.js`: `'stair/first-breath': grey('04-choir-stair', 'first-breath', 'first-breath', 'organ')`. The key is the realm and the stage's name in the address (its title on the chart in lower case, without "The", with hyphens). After it come the realm folder, the level folder, the file in `greybox/` and the palette (`hall` for The Thousand Lamps, `organ` for The Choir Stair).
+3. Add the stage's name to `GREY` in `tests/greybox_explore.test.js`. It checks that every room can be reached on foot and that nothing stands where a jump lands.
+4. Run `node tools/preload.mjs`, then the tests.
+
+When a level gets its real models, replace its `grey(...)` line with a full entry like the others. The label goes, and the public site shows it at the next release.

@@ -45,11 +45,12 @@ function version(file) {
   const source = /\.(wav|mp3)$/.test(file) ? data : data.toString('utf8').replace(/\r\n/g, '\n');
   return file + '?v=' + createHash('sha256').update(source).digest('hex').slice(0, 12);
 }
+const greybox = fs.readdirSync(path.join(root, 'greybox')).filter(f => f.endsWith('.js') && f !== 'view.js').sort().map(f => './greybox/' + f); // the grey levels of Explore
 const files = fs.readdirSync(path.join(root, 'js'), { recursive: true })
   .filter(f => f.endsWith('.js')).map(f => './js/' + f.split(path.sep).join('/')).sort();
 const banks = fs.readdirSync(path.join(root, 'sfx')).filter(f => f.endsWith('.wav')).sort().map(f => './sfx/' + f);
 const music = fs.readdirSync(path.join(root, 'music')).filter(f => f.endsWith('.mp3')).sort().map(f => './music/' + f);
-const imports = Object.fromEntries([...files, ...banks, ...music].map(file => [file, version(file)]));
+const imports = Object.fromEntries([...files, ...greybox, ...banks, ...music].map(file => [file, version(file)]));
 const url = f => f.startsWith('http') ? f : imports['./' + f].slice(2);
 const list = [...seen].sort((a, b) => b.startsWith('http') - a.startsWith('http'));
 const html = fs.readFileSync(page, 'utf8')

@@ -6,7 +6,7 @@ import { bendAt } from './promenade.js';
 import { walksInOrder, walkRealm, walkSite, walkVoyage, walkUrl, walkStop, stopName } from './explore.js';
 import { lookout } from './lookout.js';
 import { hole } from './props.js';
-import { roomName, stageNow, stageOf, stagesFor, stageVoyage } from './realm_stages.js';
+import { labelOf, roomName, stageNow, stageOf, stagesFor, stageVoyage } from './realm_stages.js';
 
 const $ = id => document.getElementById(id);
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -104,7 +104,7 @@ export function explorePanel(g, ui) {
     if (listedRealm !== g.s.realm) {
       listedRealm = g.s.realm;
       stages.hidden = false;
-      stages.replaceChildren(new Option('The full walk', ''), ...stagesFor(listedRealm).map(s => new Option(s.title, s.slug)));
+      stages.replaceChildren(new Option('The full walk', ''), ...stagesFor(listedRealm).map(s => new Option(labelOf(listedRealm, s), s.slug)));
     }
     stages.value = stageNow(g.s)?.slug ?? '';
     const outside = camera.overlooking;
@@ -220,7 +220,7 @@ export function explorePanel(g, ui) {
       const numbers = route?.rooms;
       const span = numbers ? `<span class="walk-span">${numbers[0]+1}–${numbers.at(-1)+1}</span>` : '';
       const current = s === stageNow(g.s) ? ' aria-current="true"' : '';
-      return `<button data-hall="${s.slug}"${current}>${span}${s.title}</button>`;
+      return `<button data-hall="${s.slug}"${current}>${span}${labelOf(g.s.realm, s)}</button>`;
     }
     return `<div class="walk-guide${rooms ? ' walk-climb' : ''}">
         ${floorPlan(g, camera.yaw)}
@@ -245,7 +245,7 @@ export function explorePanel(g, ui) {
     if (g.leaving) return;
     if (hidden) controls(false);
     const isMap = page === 'map' && g.exploring && !atTitle();
-    $('walk-heading').textContent = isMap ? stageNow(g.s)?.title ?? walkRealm(g.s.realm).name : 'Explore realms';
+    $('walk-heading').textContent = isMap ? (stageNow(g.s) && labelOf(g.s.realm, stageNow(g.s))) ?? walkRealm(g.s.realm).name : 'Explore realms';
     inside.innerHTML = isMap ? map() : realms();
     if (isMap) {
       const guide = inside.querySelector('.walk-guide');

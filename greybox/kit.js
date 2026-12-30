@@ -72,13 +72,17 @@ export function sunk(q, o) {
 export function lay(doc, spec) {
   const plan = fitted(doc, spec), chests = plan.items.filter((i) => i.type === 'treasure').map((i) => ({ type: 'zone', id: 'solid ' + i.id, x: i.x, y: i.y, w: 1.4, h: 0.9, angle: 0, shape: 'rect', solid: true, height: 0.9 }));
   const floor = compile({ ...plan, items: [...plan.items, ...chests] });
+  sink(floor, spec, (a, b, c) => { const box = { x0: min(a.x, b.x), y0: min(a.y, b.y), x1: max(a.x, b.x), y1: max(a.y, b.y) }; floor.solids.push({ a, b, source: c, thick: 0, box, n: { x: 0, y: 0 } }); });
+  return { plan, floor };
+}
+// Lowers the floors that the level sinks. `wall` is told of every wall that comes with them
+export function sink(floor, spec, wall) {
   for (const c of floor.rooms) { const q = spec.pits?.[c.item.id]; if (!q) continue;
     if (!q.half) { c.heightAt = (p) => c.item.level - drop(q, dist(p, c.item)); continue; }
     c.sunk = sunk(q, c.item); c.heightAt = (p) => c.item.level - c.sunk.depth(p);
-    const block = (a, b) => { const box = { x0: min(a.x, b.x), y0: min(a.y, b.y), x1: max(a.x, b.x), y1: max(a.y, b.y) }; floor.solids.push({ a, b, source: c, thick: 0, box, n: { x: 0, y: 0 } }); };
+    const block = (a, b) => wall(a, b, c);
     for (const [a, b] of c.sunk.walls) { const t = mul(sub(b, a), 0.5 / dist(a, b)), o = { x: t.y, y: -t.x }; block(a, b); block(add(a, o), add(b, o)); } for (const s of c.sunk.stairs) { const e = mul(sub(s.r, s.l), 0.5 / dist(s.l, s.r)); block(s.l, s.L); block(s.r, s.R); block(sub(s.l, e), sub(s.L, e)); block(add(s.r, e), add(s.R, e)); }
   }
-  return { plan, floor };
 }
 
 const linear = new T.Color(), v3 = (a, b, k = 1) => a.map((x, i) => x + b[i] * k), minus = (a, b) => a.map((x, i) => x - b[i]);
@@ -89,7 +93,7 @@ class Piece {
   constructor(what) { this.what = what; this.batch = new Batch(); this.boxes = []; this.feet = []; this.hung = []; }
   face(P, tint, glow) {
     const n = unit(cross(minus(P[1], P[0]), minus(P[2], P[0]))), shade = glow ? 1 : 0.5 + 0.34 * max(0, n[1]) + 0.2 * abs(n[2]) + 0.07 * n[0];
-    linear.setHex(tint).multiplyScalar(shade);
+    linear.setHex(tint).multiplyScalar(shade); if (glow) (this.batch.glows ??= []).push([this.batch.positions.length, this.batch.positions.length + (P.length - 2) * 9]);
     for (let i = 2; i < P.length; i++) for (const p of [P[0], P[i - 1], P[i]]) { this.batch.positions.push(...p); this.batch.colours.push(linear.r, linear.g, linear.b); }
   }
   hull(A, B, tint, glow) { const n = A.length; for (let i = 0; i < n; i++) { const j = (i + 1) % n; this.face([A[i], B[i], B[j], A[j]], tint, glow); } this.face(A, tint, glow); this.face(B.toReversed(), tint, glow); this.note([...A, ...B]); this.boxes.at(-1).ends = [A, B]; }
@@ -111,8 +115,9 @@ class Piece {
   }
 }
 
-export function stage(doc, spec) {
-  const { plan, floor } = lay(doc, spec), items = floor.index, pieces = [], flats = new Batch(), ground = new Batch(), rims = [], stones = [];
+// ready: a plan and its floor that are there already, as in Explore (js/halls/greybox.js)
+export function stage(doc, spec, ready) {
+  const { plan, floor } = ready ?? lay(doc, spec), items = floor.index, pieces = [], flats = new Batch(), ground = new Batch(), rims = [], stones = [];
   const k_ = {};
   const piece = (what) => { const p = new Piece(what); pieces.push(p); return p; };
   const room = (id) => floor.shapes.get(id), at = (id, u = 0, v = 0) => { const r = items.get(id); return { x: r.x + u * r.w, y: r.y + v * r.h }; }, level = (id) => items.get(id).level;
@@ -304,7 +309,7 @@ export function stage(doc, spec) {
   const chandelier = (p, y, d = 4.5, top = y + 7) => { const q = piece('chandelier'); for (let i = 0; i < 12; i++) { const a = add(p, mul(dir(i * 30), d / 2)), b = add(p, mul(dir(i * 30 + 30), d / 2)); q.bar(xyz(a, y), xyz(b, y), 0.16, C.metal); if (i % 2) q.drum(a, 0.1, y + 0.08, 0.4, C.fire, 5, 0.07, true); if (i % 4 === 0) q.bar(xyz(a, y), xyz(p, y + d * 0.45), 0.07, C.dark); } q.bar(xyz(p, y + d * 0.45), xyz(p, top), 0.1, C.dark); q.hung.push({ p: xyz(p, top), what: 'chandelier', of: q }); };
   // 4.2 m on a plinth of 1.1 m
   const lantern = (p, y, { lit = true, h = 4.2, gilt } = {}) => { const k = h / 4.2, m = gilt ? C.inlay : C.metal, q = piece('lantern'); q.box(p, 1.1 * k, 1.1 * k, y, 1.1 * k, C.pale); q.drum(p, 0.22 * k, y + 1.1 * k, 0.8 * k, m); q.drum(p, 0.4 * k, y + 1.9 * k, 1.3 * k, lit ? C.fire : C.unlit, 6, 0.52 * k, lit); q.drum(p, 0.62 * k, y + 3.2 * k, 1 * k, m, 6, 0.05); };
-  const standard = (p, y, lit = true) => { const q = piece('lantern'); q.drum(p, 0.3, y, 0.3, C.metal); q.drum(p, 0.09, y + 0.3, 2.1, C.metal, 6); q.drum(p, 0.22, y + 2.4, 0.7, lit ? C.fire : C.unlit, 6, 0.3, lit); q.drum(p, 0.36, y + 3.1, 0.5, C.metal, 6, 0.04); };
+  const standard = (p, y, lit = true) => { const q = piece('lantern'); if (lit) q.lights = [[p.x, y + 2.7, p.y]]; q.drum(p, 0.3, y, 0.3, C.metal); q.drum(p, 0.09, y + 0.3, 2.1, C.metal, 6); q.drum(p, 0.22, y + 2.4, 0.7, lit ? C.fire : C.unlit, 6, 0.3, lit); q.drum(p, 0.36, y + 3.1, 0.5, C.metal, 6, 0.04); };
   const bowl = (p, y, { r = 1, h = 1.3, lit = true } = {}) => { const q = piece('fire bowl'); q.drum(p, r * 0.75, y, h * 0.55, C.pale); q.drum(p, r * 0.45, y + h * 0.55, h * 0.45, C.metal, 10, r); if (lit) q.drum(p, r * 0.7, y + h, 0.5, C.fire, 6, 0.1, true); };
   const saint = (p, y, angle) => { const f = (u, v) => world({ ...p, angle }, { x: u, y: v }), q = piece('saint'); q.box(p, 3, 1.8, y, 1.2, C.pale, angle); for (const s of [-1, 1]) q.box(f(s * 1.25, 0), 0.5, 1.5, y + 1.2, 3.5, C.stone, angle); q.box(f(0, -0.65), 2.4, 0.4, y + 1.2, 4, C.dark, angle); q.arch(f(-1.25, 0), f(1.25, 0), y + 4.6, 0.55, C.stone, 0.75); q.drum(f(0, -0.05), 0.62, y + 1.2, 2.3, C.pale, 8, 0.34); q.drum(f(0, -0.05), 0.3, y + 3.45, 0.5, C.pale, 8, 0.16); };
   // Two towers and a pointed arch across a way, `s` metres along it. The towers stand clear of its floor
