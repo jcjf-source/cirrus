@@ -143,3 +143,7 @@ The Halcyon Shelf as an example:
 - The playtest shows every enemy as the same training figure, sized to fit. Hazards do no damage there. Say in the notes what each one should do.
 - One start, one exit and up to 500 items.
 - A plan is not a level yet. It does not appear in the game until someone builds it.
+
+## Grey levels
+
+`greybox.html` shows three plans as grey levels to walk through: The Vigil, The Spindle and The Processional. Serve the folder and open the page on a phone or a computer. Each level has a file in `greybox/` that says which rooms are a little smaller than planned, what stands in them, and where the plan and the paintings disagree. The plans themselves stay as they are. To see a painting beside the grey version, put the level's concept art in `greybox/art/` (kept out of GitHub) as `vigil-1.jpg` to `vigil-4.jpg`, and likewise for `spindle` and `processional`.

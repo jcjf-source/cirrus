@@ -17,3 +17,5 @@ tools/*.sil
 .wrangler
 # Portable playtest companion built by tools/armoury/build.mjs
 /Cirrus-armoury.html
+# The paintings beside the grey levels
+/greybox/art/
