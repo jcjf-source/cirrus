@@ -84,7 +84,7 @@ export function crack(K, x, z, l, yaw, weeds = true) { const S = new Kit(), P = 
 /* ---------- Jack of the clock ---------- */
 // A man of brass, slim and jointed, his face without a feature; both his hands are on a long hammer. [x, y, z] of each joint, s: the side
 function jack({ spear = false } = {}) {
-  const K = new Kit(), g = M.brass, d = M.brass, o = M.gold, limb = (P, r, m, size) => tube(K, P, r, m, { n: 8, size });
+  const K = new Kit(), g = M.gold, d = M.gold, o = M.gold, limb = (P, r, m, size) => tube(K, P, r, m, { n: 8, size });
   both((s) => {
     limb([[s * 0.13, 1.0, 0], [s * 0.16, 0.82, 0.03], [s * 0.165, 0.56, 0.03]], 0.105, g, (t) => 1.12 - 0.35 * t); ball(K, [s * 0.165, 0.54, 0.035], 0.085, o, 9); turned(K, [[0.03, -0.02], [0.075, 0], [0.03, 0.03]], o, { n: 8, axis: 'z', p: [s * 0.165, 0.54, 0.12] });
     limb([[s * 0.165, 0.52, 0.02], [s * 0.17, 0.36, -0.015], [s * 0.17, 0.1, 0]], 0.085, g, (t) => 0.95 + 0.3 * sin(t * 2.6) - 0.35 * t); block(K, [s * 0.175, 0.05, 0.07], [0.13, 0.1, 0.32], d, { b: 0.04 }); turned(K, [[0.085, 0.09], [0.1, 0.11], [0.075, 0.16]], o, { n: 9, p: [s * 0.17, 0, 0] });
@@ -230,7 +230,7 @@ export function pavilion() {
 }
 // half of an arch of iron that was to have met another. It leans out along +x, over nothing, and has the claws of a wheel at its end
 export function crane() {
-  const K = new Kit(); slab(K, 0, -8, 0, 3.4, 8, 3.4, M.wall, { b: 0.06 }); slab(K, 0, 0, 0, 2.5, 11, 2.5, DYE.ashlar, { b: 0.05 }); for (const [y, h, o] of [[0, 0.5, 0.35], [10.7, 0.6, 0.45]]) cap2(K, 0, y, 2.5, 2.5, h, o); slab(K, 0, 6.6, 0, 2.7, 0.6, 2.7, ORN.scroll, { b: 0.01 }); panel(K, 0, 1.2, 1.25, 1.5, 4.8, { t: 0.14 }); clockFace(K, 0.95, [0, 8.8, 1.3], { heart: false, small: true });
+  const K = new Kit(); slab(K, 0, -8, 0, 3.4, 8, 3.4, M.wall, { b: 0.06 }); slab(K, 0, 0, 0, 2.5, 11, 2.5, DYE.ashlar, { b: 0.05 }); for (const [y, h, o] of [[0, 0.5, 0.35], [10.7, 0.6, 0.45]]) cap2(K, 0, y, 2.5, 2.5, h, o); slab(K, 0, 6.6, 0, 2.7, 0.6, 2.7, ORN.scroll, { b: 0.01 }); both((s) => { const S = new Kit(); panel(S, 0, 1.2, 1.25, 1.5, 4.8, { t: 0.14, m: M.gold, ground: M.pale }); clockFace(S, 0.95, [0, 8.8, 1.3], { heart: false, small: true }); K.put(S, place(0, 0, 0, s > 0 ? 0 : PI)); });
   turned(K, [[1.1, 11.2], [1.1, 12.6]], M.ivory, { n: 12 }); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.5; slab(K, sin(a) * 1.1, 11.3, cos(a) * 1.1, 0.3, 1.2, 0.3, M.night, { b: 0 }); } dome(K, 0, 12.5, 0, 1.15, 6);
   const P = times(9, (i) => { const a = (i / 8) * 1.25; return [1.1 + sin(a) * 5.2, 8.2 + sin(a * 1.1) * 2.6, 0]; }); for (const z of [-0.45, 0.45]) { tube(K, P.map(([x, y]) => [x, y, z]), bar(0.34, 0.26, 0.02), M.bronze); tube(K, P.map(([x, y], i) => [x, y - 1.7 + i * 0.13, z]), bar(0.24, 0.2, 0.02), M.brass); for (let i = 0; i < 8; i++) { const [a, b] = [P[i], P[i + 1]]; rod(K, [a[0], a[1], z], [b[0], b[1] - 1.7 + (i + 1) * 0.13, z], bar(0.12, 0.1, 0), M.brass); if (i > 2) block(K, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.28, z], [0.34, 0.36, 0.3], M.bronze, { b: 0.03 }); } } hoop(K, 0.45, 0.7, 0.3, M.brass, { p: [6.3, 9.9, 0], n: 16 }); return K;
 }

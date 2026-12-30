@@ -408,7 +408,7 @@ const STAGE_SKIES = {
   east: {
     bright: true,
     sky: [0x3c76b2, 0xd9c9aa, 0x79a6cc],
-    fog: 0xbcb6a6, heap: 1, rays: [[-34, -14, -22, 3.4], [-24, -10, -48, 4.2], [-6, -4, -66, 4.6]],
+    fog: 0xb9b7ae, heap: 1, rays: [[-34, -14, -22, 3.4], [-24, -10, -48, 4.2], [-6, -4, -66, 4.6]],
     mist: 104,
     cloud: [0xeedfc2, 0x8b95a4, 0x4a6480],
     mote: [0x4a3c26, 0x5a4c34],

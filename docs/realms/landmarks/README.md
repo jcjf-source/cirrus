@@ -97,5 +97,9 @@ Clock Street was the first stage to be filled in, after its painting, and is the
 - **Three sizes in every view.** An arcade, a brass man, and something a hand could pick up.
 - **Leave the floor to the fight.** Groups of enemies come later. Broken stone, sand and fallen wheels lie against the railing, and whatever is
   further in lies flat.
+- **Say what a thing is made of.** A colour in `carve.js` or `town.js` carries a surface (`lay`), and `surface.js` gives it grain, relief, joints, wear and
+  shine. `python3 tools/hours_pbr.py` paints the eight surfaces into `art/prop/hours_*.webp`. A stage opts in with `surfaceMat`; so far only Clock Street does.
+- **Give the stage its own sky.** `STAGE_SKIES` in `data.js` changes the light, haze and clouds of one stage and leaves the rest of the realm alone.
+- **Let the distance go pale.** Detail near the railing, haze behind it, cloud in every gap. When a view feels thin, try taking something away first.
 - **Slow things move.** Weights, wheels, rings and floating stone. Copies share one instanced mesh, and hold still for steady motion.
 - **Pay for it once.** `reducedModel` cuts each kit only as fine as it will be seen. A phone also leaves out faces no camera can reach.

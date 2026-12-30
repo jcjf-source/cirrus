@@ -2,7 +2,7 @@
 // it goes on by itself, between two arcades that stand on rock and the rock on nothing, to where a sun of brass turns inside its rings.
 // From the middle of the last floor, in metres; noon is -z. The floor is left to the fight: it ends at 16.5, the railing stands at 18.4.
 import { T } from '../gfx.js';
-import { Kit, place, M, ORN, block, slab, turned, hoop, cog, hand, leaf, times, tube, both, rich, PI, TAU, sin, cos } from './carve.js';
+import { Kit, place, M, ORN, block, slab, turned, hoop, cog, hand, leaf, times, both, rich, PI, TAU, sin, cos } from './carve.js';
 import { automaton, BAY, boulder, catenary, clockTower, crack, crag, crane, DYE, flight, floorDial, floorWheel, flyer, greatArch, greatPier, lantern, overPier, parapet, pierEnd, pavilion, rotunda, roundel, span, truss } from './town.js';
 import { viaduct } from './vista.js';
 
@@ -10,7 +10,7 @@ const Q = PI / 2;
 export const RAIL = 18.4;
 // the road beyond: where it breaks off, the round place in it, and the terraces the arcades stand on
 const ROAD = { half: 4.4, from: -24.6, to: -112, round: [-38, 8.6] }, SIDE = 16.4, UP = 2, SPLAY = 0.12; // the arcades draw together as they go, so that their faces are turned to whoever looks up the road
-export const HUNG = [[-4.2, 16.4, -31.6, 0], [1.4, 16.4, -52, 2.1], [1.4, 12.6, -95, 4.2]]; // the pins of the great weights, and when each swings
+export const HUNG = [[-4.2, 16.4, -31.6, 0], [1.4, 16.4, -52, 2.1], [-4.4, 12.8, -87, 4.2]]; // the pins of the great weights, and when each swings
 export const SUNKEN = [15, 31, -114], SUN_SIZE = 29; // the middle of the rings
 
 /* ---------- the road ---------- */
@@ -53,14 +53,12 @@ export function arcade(s, tower) {
 // over the road: a girder for each weight, and at the end of it an arch of iron that never closed
 export function overhead() {
   const K = new Kit(); for (const [x, y, z] of HUNG.slice(0, 2)) { K.put(truss(2 * (SIDE - (z + 48) * -SPLAY) - 2.4), place(0, y + 0.5, z)); block(K, [x, y + 0.1, z], [1.7, 0.5, 1.3], M.bronze, { b: 0.06 }); cog(K, 1.35, 28, 0.18, M.bronze, { p: [x + 0.5, y + 0.9, z - 0.75], spokes: 6 }); }
-  both((s) => { K.put(crane(), place(s * 9.6, 0, -95, s > 0 ? PI : 0, 1.3)); crag(K, s * 9.6, -7, -95, 5.6, 20, 3 + s); });
-  // the gate at the end of it: two towers, and the bow between them that never met
-  both((s) => { K.put(clockTower(), place(s * 7.4, -2, -110.5, 0, s > 0 ? 0.6 : 0.68)); const S = new Kit(), P = times(9, (i) => { const a = (i / 8) * (s > 0 ? 0.95 : 1.2); return [-4.6 * cos(a), 4.6 * sin(a), 0]; }); tube(S, P, [[0.5, 0.45], [-0.5, 0.45], [-0.5, -0.45], [0.5, -0.45]], M.ivory); for (let i = 1; i < 8; i++) { const T = new Kit(), [x, y] = P[i]; block(T, [0, 0.72, 0], [0.55, 0.5, 0.7], M.bronze, { b: 0.04 }); S.put(T, place(x, y, 0, 0, 1, 0, PI / 2 - (i / 8) * 1.1)); } K.put(S, place(0, 7.4, -108.6, s > 0 ? PI : 0)); });
+  both((s) => { K.put(crane(), place(s * 7.9, 0, -95, s > 0 ? PI : 0, 1.18)); crag(K, s * 8.4, -7, -95, 5.6, 20, 3 + s); });
   return K;
 }
 // where the road is going: arches across the whole of the cloud, and towers behind them
 export function beyond() {
-  const K = new Kit(); K.put(viaduct(86, 9), place(-6, 3, -131)); both((s) => { K.put(clockTower(), place(s * 13 - 4, -2, -140, 0, 0.95 + s * 0.12)); K.put(pavilion(), place(s * 34 - 8, 1, -138, 0, 1.1)); }); return K;
+  const K = new Kit(); K.put(viaduct(86, 9), place(0, 3, -131)); both((s) => { K.put(clockTower(), place(s * 13 - 4, -2, -140, 0, 0.95 + s * 0.12)); K.put(pavilion(), place(s * 34 - 8, 1, -138, 0, 1.1)); }); return K;
 }
 // iron from rock to rock, each end on a boss; it is not clear what it holds
 export function chains(s) {

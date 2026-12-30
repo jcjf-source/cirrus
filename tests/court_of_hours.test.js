@@ -65,3 +65,15 @@ test('the city beyond is small enough to be drawn everywhere', () => {
   const all = city(); assert.equal(all.length, 3); let n = 0;
   for (const K of all) { n += K.idx.length / 3; for (let i = 0; i < K.pos.length; i += 3) assert.ok(Math.hypot(K.pos[i], K.pos[i + 2]) > 45, 'it comes too near'); } assert.ok(n < 60000, n + ' triangles');
 });
+
+test('Clock Street has a sky of its own, and the rest of the realm keeps its palette', async () => {
+  const { paletteOf, PALETTES } = await import('../js/data.js');
+  assert.equal(paletteOf('meridian', 'west'), PALETTES.meridian); assert.equal(paletteOf('meridian'), PALETTES.meridian);
+  const own = paletteOf('meridian', 'east'); assert.notDeepEqual(own.sky, PALETTES.meridian.sky);
+  for (const k of Object.keys(PALETTES.meridian)) assert.ok(k in own, k);
+});
+
+test('Clock Street: every corner says which surface it is made of', async () => {
+  const { M } = await import('../js/hours/carve.js');
+  for (const [k, m] of Object.entries(M)) if (m.lay !== undefined) assert.ok(Number.isInteger(m.lay) && m.lay >= 0 && m.lay <= 17, k);
+});

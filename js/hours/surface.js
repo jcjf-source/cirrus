@@ -55,13 +55,13 @@ float dice(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
   vec3 vx=dFdx(vViewPosition), vy=dFdy(vViewPosition); float cv=-dot(dFdx(vNormal),vx)/max(dot(vx,vx),1e-7)-dot(dFdy(vNormal),vy)/max(dot(vy,vy),1e-7), fold=smoothstep(1.,14.,-cv), worn=smoothstep(4.,20.,cv);
   float soft=texture2D(uGrain,vec2(q.x+q.y*.3,q.y)*.043+.2).a, run=lies?0.:smoothstep(.5,.78,texture2D(uGrain,vec2(vGp.x+vGp.z,vGp.y*.07)*.19).a)*.75;
   if(L<4.5||L>15.5||(L>11.5&&L<15.5)){ // stone
-    vec3 base=C*vec3(.69,.69,.69)*tone; if(L<1.5&&lies) base*=.8; if(L>2.5&&L<3.5) base=mix(base,vec3(dot(base,vec3(.33)))*vec3(1.03,1.,.94),.6)*.92; if(L>16.5) base*=vec3(.8,.77,.72); if(L>3.5&&L<4.5) base=C*mix(vec3(1.),vec3(.84,.9,1.02),soft);
+    vec3 base=C*.65*tone; if(L<1.5&&lies) base*=.8; if(L>2.5&&L<3.5) base=mix(base,vec3(dot(base,vec3(.33)))*vec3(1.03,1.,.94),.6)*.92; if(L>16.5) base*=vec3(.8,.77,.72); if(L>3.5&&L<4.5) base=C*mix(vec3(1.),vec3(.84,.9,1.02),soft);
     diffuseColor.rgb=base*S; diffuseColor.rgb*=1.-.26*joint; diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.57,.5),run*(L<2.5?.55:.8)); diffuseColor.rgb*=mix(vec3(.93,.95,.98),vec3(1.05,1.03,.99),smoothstep(.3,.7,soft));
     diffuseColor.rgb*=1.-.5*fold; diffuseColor.rgb*=mix(vec3(1.),vec3(.6,.55,.47),smoothstep(-.15,-.6,vGn.y)); diffuseColor.rgb=mix(diffuseColor.rgb,base*1.22,worn*.5); rough+=.12*run-.08*worn;
     if(L>2.5&&L<4.5){ float moss=smoothstep(.45,.85,vGn.y+.5*(1.-D.b))*smoothstep(.5,.62,soft+.22*(A.g-.4)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.14,.055)*(.5+1.1*A.g),moss); rough=mix(rough,.95,moss); }
     if(L>11.5&&L<15.5){ diffuseColor.rgb=mix(diffuseColor.rgb*.8,vec3(.44,.31,.15)*(.72+.6*D.b*A.r),metal); rough=mix(rough,.46+.3*A.a,metal); metal*=.92; } else metal=0.;
   } else if(L<6.5||(L>10.5&&L<11.5)){ // metal: the paint only says how light it is
-    vec3 alloy=L<5.5?vec3(1.62,1.06,.48):L<6.5?vec3(1.62,1.04,.4):vec3(1.16,1.,.8); if(L<5.5){ l=mix(l,.33,.6); metal=mix(1.,metal,.62); S=mix(vec3(dot(S,vec3(.33))),S,.55); } if(L>5.5&&L<6.5){ l=mix(l,.42,.7); rough+=.1; }
+    vec3 alloy=L<5.5?vec3(1.62,1.06,.48):L<6.5?vec3(1.62,1.04,.4):vec3(1.3,1.,.72); if(L>10.5) l=mix(l,.13,.6); if(L<5.5){ l=mix(l,.33,.6); metal=mix(1.,metal,.62); S=mix(vec3(dot(S,vec3(.33))),S,.3); } if(L>5.5&&L<6.5){ l=mix(l,.42,.7); rough+=.1; }
     diffuseColor.rgb=l*mix(vec3(1.),alloy,.25+.75*metal)*S; diffuseColor.rgb*=1.-.62*fold; diffuseColor.rgb*=1.+.35*worn; diffuseColor.rgb*=.78+.4*soft; rough=clamp(rough+.2*fold-.1*worn+.14*(soft-.5),.12,.95);
   } else if(L<7.5){ diffuseColor.rgb=mix(C,vec3(1.08,1.,.88)*(l*1.5+.02),.95)*mix(vec3(.62),S,.35)*1.3; metal=0.; diffuseColor.rgb*=1.-.4*fold+.5*worn;
   } else if(L<8.5){ diffuseColor.rgb=C*S; diffuseColor.rgb*=1.-.4*fold+.25*worn;
@@ -88,8 +88,10 @@ export function surfaceMat(rich = true) {
         // the air here is clear and cool; only what goes down towards the cloud is lost in it
         .replace('#include <fog_fragment>', `
           gl_FragColor.rgb*=mix(vec3(1.),vec3(.8,.83,.88),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y));
-          { float air=1.-exp(-max(vFogDepth-50.,0.)*.0066), low=smoothstep(-7.,-34.,vFP.y+1.6*sin(vFP.x*.16+sin(vFP.z*.13)*1.7)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(1.,1.12,low),max(min(air,.52)*mix(1.,.2,smoothstep(-100.,-108.,vFP.z)*step(-9.,vFP.y)*step(.3,metalnessFactor)),low*.72)); }`)
+          { float air=1.-exp(-max(vFogDepth-50.,0.)*.0066), low=smoothstep(-7.,-34.,vFP.y+1.6*sin(vFP.x*.16+sin(vFP.z*.13)*1.7)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(1.,1.12,low),max(min(air,.52)*mix(1.,.2,smoothstep(-100.,-108.,vFP.z)*step(-9.,vFP.y)*step(.3,metalnessFactor)),low*.72)); if(!(gl_FragColor.r>=0.)) gl_FragColor.rgb=fogColor*.7; }`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+          // the street lies in the shadow of girders and towers nobody sees: broad bars of it, running as the sun does
+          if(vGp.z<-25.&&abs(vGp.x)<22.){ float bar=smoothstep(.1,.42,sin((vGp.z+.5*vGp.x+.45*vGp.y)*.42)); float k=1.-.72*bar*smoothstep(-25.,-31.,vGp.z)*smoothstep(-96.,-80.,vGp.z); reflectedLight.directDiffuse*=k; reflectedLight.directSpecular*=k; }
           reflectedLight.indirectDiffuse*=hollow; reflectedLight.indirectSpecular*=hollow; reflectedLight.directDiffuse*=.45+.55*hollow; reflectedLight.directSpecular*=hollow;`);
     };
   }
