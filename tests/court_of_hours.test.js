@@ -12,6 +12,11 @@ const { raise, OWN_CROSSING, OPEN_NOON } = await import('../js/hours/stages.js')
 const { city } = await import('../js/hours/vista.js');
 
 const keys = REGIONS.hours.map((n) => n.key), CLEAR = 18.5, STEP = 0.7;
+// Clock Street keeps its props inside the railing. The game holds everybody within 16 metres of the middle, so they have the strip beyond that
+const ROOM = { east: 16.5 }, COST = { east: [840000, 360000] };
+const count = (m) => m.count ?? 1, spot = new T.Matrix4();
+// Where the i-th copy of a mesh stands in the world
+const copy = (m, i) => { if (!m.isInstancedMesh) return m.matrixWorld; m.getMatrixAt(i, spot); return spot.premultiply(m.matrixWorld); };
 // Round the last floor: the room before it lies 43 metres to the south, as the game's own layout has it
 function stage(key, rich) {
   const P = [{ x: 0, z: 43, r: 14 }, { x: 0, z: 0, r: 16.5, boss: true }], w = { rich, g: new T.Group(), glow: new T.MeshBasicMaterial(), anim: [], solids: [], halos: [], ao() {}, R: () => 0.5, lay: { P, B: [{ a: 0, b: 1, w: 6.3 }], stage: key } };
@@ -28,17 +33,27 @@ test('every stage of the realm has a landmark, and only they', () => {
 for (const key of keys) for (const rich of [true, false]) test(`${key} leaves the fight its room, whatever swings (${rich ? 'fine' : 'light'})`, () => {
   const w = stage(key, rich), V = new T.Vector3(); let near = Infinity, tris = 0;
   for (const m of meshes(w)) {
-    const { position: p, normal: n } = m.geometry.attributes, idx = m.geometry.index; tris += idx.count / 3;
+    const { position: p, normal: n } = m.geometry.attributes, idx = m.geometry.index; tris += (idx.count / 3) * count(m);
     for (let i = 0; i < idx.count; i++) if (idx.getX(i) >= p.count) assert.fail('a corner that is not there');
     for (let i = 0; i < p.count; i++) if (!Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i) + n.getX(i) + n.getY(i) + n.getZ(i))) assert.fail('a corner that is nowhere');
   }
   for (const t of [0, 0.9, 2.3, 4.1, 7.7, 13]) {
     for (const f of w.anim) f(t, false);
     w.g.updateMatrixWorld(true);
-    for (const m of meshes(w)) { if (t && m.parent === w.g) continue; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i += t ? 5 : 1) { V.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (V.y > STEP) near = Math.min(near, Math.hypot(V.x, V.z)); } }
+    for (const m of meshes(w)) { if (t && m.parent === w.g && !m.isInstancedMesh) continue; const p = m.geometry.attributes.position; for (let c = 0; c < count(m); c++) { const M = copy(m, c); for (let i = 0; i < p.count; i += t ? 5 : 1) { V.fromBufferAttribute(p, i).applyMatrix4(M); if (V.y > STEP) near = Math.min(near, Math.hypot(V.x, V.z)); } } }
   }
-  assert.ok(near >= CLEAR, `${near.toFixed(2)} metres from the middle`); assert.equal(w.solids.length, 0);
-  assert.ok(tris < (rich ? 300000 : 220000), `${tris} triangles`);
+  assert.ok(near >= (ROOM[key] ?? CLEAR), `${near.toFixed(2)} metres from the middle`); assert.equal(w.solids.length, 0);
+  assert.ok(tris < (COST[key] ?? [300000, 220000])[rich ? 0 : 1], `${tris} triangles`);
+});
+
+test('Clock Street: what floats and turns stands still for whoever asks for less movement', () => {
+  const w = stage('east', true), look = () => meshes(w).filter((m) => m.isInstancedMesh).map((m) => [...m.instanceMatrix.array].join()).join(); assert.ok(look().length);
+  for (const f of w.anim) f(3, true); const one = look(); for (const f of w.anim) f(9, true); assert.equal(look(), one); for (const f of w.anim) f(9, false); assert.notEqual(look(), one);
+});
+
+test('Clock Street: the road beyond the railing is broken off, and out of reach', () => {
+  const w = stage('east', true), V = new T.Vector3(); w.g.updateMatrixWorld(true);
+  for (const m of meshes(w)) { if (m.isInstancedMesh) continue; const p = m.geometry.attributes.position; for (const i of new Set(m.geometry.index.array)) { V.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (Math.abs(V.x) < 4 && V.z < -19 && V.z > -22.4 && V.y > -0.8) assert.fail(`something ${V.y.toFixed(1)} high in the gap at ${V.x.toFixed(1)}, ${V.z.toFixed(1)}`); } }
 });
 
 test('the road of High Water is level, and as wide as the crossing under it', () => {
@@ -49,4 +64,16 @@ test('the road of High Water is level, and as wide as the crossing under it', ()
 test('the city beyond is small enough to be drawn everywhere', () => {
   const all = city(); assert.equal(all.length, 3); let n = 0;
   for (const K of all) { n += K.idx.length / 3; for (let i = 0; i < K.pos.length; i += 3) assert.ok(Math.hypot(K.pos[i], K.pos[i + 2]) > 45, 'it comes too near'); } assert.ok(n < 60000, n + ' triangles');
+});
+
+test('Clock Street has a sky of its own, and the rest of the realm keeps its palette', async () => {
+  const { paletteOf, PALETTES } = await import('../js/data.js');
+  assert.equal(paletteOf('meridian', 'west'), PALETTES.meridian); assert.equal(paletteOf('meridian'), PALETTES.meridian);
+  const own = paletteOf('meridian', 'east'); assert.notDeepEqual(own.sky, PALETTES.meridian.sky);
+  for (const k of Object.keys(PALETTES.meridian)) assert.ok(k in own, k);
+});
+
+test('Clock Street: every corner says which surface it is made of', async () => {
+  const { M } = await import('../js/hours/carve.js');
+  for (const [k, m] of Object.entries(M)) if (m.lay !== undefined) assert.ok(Number.isInteger(m.lay) && m.lay >= 0 && m.lay <= 17, k);
 });

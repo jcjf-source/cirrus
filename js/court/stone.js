@@ -24,6 +24,7 @@ export function weathered(m, key, { floor = false, rock = false, holes = true } 
   m.onBeforeCompile = (s, r) => {
     was?.call(m, s, r);
     if (holes) seeThrough(s);
+    s.vertexShader = s.vertexShader.replace('if(sway>0.)', 'if(false)'); // in carved stone `sway` says what a corner is made of (hours/carve.js), not how it blows
     Object.assign(s.uniforms, { uN: NOISE, uBounce: bounce, uSunward: sunward });
     s.vertexShader = PARS + s.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>
       { vec4 wp=vec4(transformed,1.); vec3 wn=objectNormal;

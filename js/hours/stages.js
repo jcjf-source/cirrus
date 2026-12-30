@@ -2,23 +2,27 @@
 // and nothing here, however far it swings, comes nearer to the middle than 18.5 metres.
 import { T, TAU } from '../gfx.js';
 import { put, pivot, copies } from '../terrace_parts.js';
-import { cutting, facadeMat, soot, M } from './carve.js';
+import { cutting, facadeMat, Kit, place, soot, M } from './carve.js';
 import { bay, hanger, weight, sector, glassMat, PIN, SWING, RIM } from './parts.js';
 import { lamp } from '../hour_masonry.js';
+import { arcade, arenaDial, beyond, chains, HUNG, islands, leavings, life, overhead, road, ruin, ruinGreen, SUNKEN, SUN_SIZE } from './clock_street.js';
+import { clockTower, HOOPS, plumb, sunGlobe, sunRing } from './town.js';
+import { reducedModel } from '../thrift.js';
 import { landmark } from '../landmarks.js';
 import { twinBeam, TWINS, TRAIN, wheelOf, orbit, sunBall, noonGate, NOON, solarFrame, SUN, RINGS } from './gates.js';
 import { dawnBlade, DAWN, debtCrown, CROWN, paidGlass, handBridge, ROAD, dispatchPost, wing, WING, witnessBase, witnessSphere, WITNESS, thirteenth, BEHIND } from './relics.js';
+import { noon, surfaceMat } from './surface.js';
 import { clockFront, sandArcade, countingHouse, beam, pan, BEAM } from './street.js';
 
 const { sin, cos, PI, sqrt } = Math, quarter = PI / 2;
 
 export const OWN_CROSSING = 'tide'; // the stage whose last crossing is a landmark itself
 // where nothing, or little, stands at noon, the old rim on the horizon has the sky to itself
-export const OPEN_NOON = { arrival: [0.24, 160, 0.85], east: [0, 150, 0.72], hunt: [0, 150, 0.72], clue: [0, 150, 0.72] };
+export const OPEN_NOON = { arrival: [0.24, 160, 0.85], hunt: [0, 150, 0.72], clue: [0, 150, 0.72] };
 
 export function raise(w, p, key) {
   cutting(w.rich);
-  const mat = facadeMat();
+  const mat = key === 'east' ? surfaceMat(w.rich) : facadeMat();
   const stand = (K, x, y, z, yaw = 0) => { const m = put(w, K, p.x + x, y, p.z + z, yaw, true, mat); m.userData.hours = 1; return m; };
   // The same thing several times over: one mesh for each bank of them
   const row = (K, spots) => { const g = K.build(); for (const s of spots) { const m = new T.Mesh(g, mat); m.position.set(p.x + s[0], s[1], p.z + s[2]); m.rotation.y = s[3]; m.castShadow = m.receiveShadow = true; m.userData.hours = 1; w.g.add(m); } };
@@ -32,9 +36,39 @@ export function raise(w, p, key) {
     stand(H, x, y, z, yaw).scale.setScalar(k);
     turn(W, x, y - PIN * k, z, yaw, (m, t) => { m.scale.setScalar(k); m.rotation.z = SWING * sin(t * sqrt(9.81 / (5 * k)) + phase); });
   };
+  // One kit, cut only as fine as it will be seen: corners closer together than `cell` become one
+  const lean = (K, cell) => { const g = K.build(); return reducedModel(g, cell, true) ?? g; };
+  // What of a kit lies between two distances from noon, without the faces that turn their backs on all the places the camera
+  // can be: it always looks north, from behind a hero who comes up the road from the south and stays on the floor
+  const EYES = [-26, 26].flatMap((x) => [0, 27].flatMap((y) => [-8, 95].map((z) => [x, y, z])));
+  const part = (K, from = -Infinity, to = Infinity, along = [0]) => { // along: where on z its copies stand
+    const o = new Kit(), old = new Map(), at = (v, c) => K.pos[v * 3 + c];
+    for (let i = 0; i < K.idx.length; i += 3) {
+      const q = [K.idx[i], K.idx[i + 1], K.idx[i + 2]], [a, b, c] = q, z = (at(a, 2) + at(b, 2) + at(c, 2)) / 3; if (z < from || z >= to) continue;
+      { const u = [0, 1, 2].map((k) => at(b, k) - at(a, k)), v = [0, 1, 2].map((k) => at(c, k) - at(a, k)), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (!along.some((d) => EYES.some((e) => (e[0] - at(a, 0)) * n[0] + (e[1] - at(a, 1)) * n[1] + (e[2] - d - at(a, 2)) * n[2] > 0))) continue; }
+      for (const v of q) { let k = old.get(v); if (k === undefined) { old.set(v, (k = o.n)); for (const [name, n] of [['pos', 3], ['nor', 3], ['uv', 2], ['col', 3], ['sw', 1]]) for (let j = 0; j < n; j++) o[name].push(K[name][v * n + j]); } o.idx.push(k); }
+    } return o;
+  };
+  const show = (g, spots, shadow = true) => { for (const [x, y, z, yaw = 0] of spots) { const m = new T.Mesh(g, mat); m.position.set(p.x + x, y, p.z + z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = shadow; m.userData.hours = 1; w.g.add(m); } };
   const build = { east() {
-    row(soot(clockFront(), {}), [...[-16, -8, 0, 8].map((z) => [-22.5, 0, z, quarter]), ...[-16, -8, 8].map((z) => [22.5, 0, z, -quarter])]);
-    swing(-22.5, 8, -8, quarter, 0.8); swing(22.5, 8, -8, -quarter, 0.8, PI); swing(-22.5, 8, 8, quarter, 0.8, 1);
+    noon(p.z - 28);
+    const fine = w.rich ? 0.055 : 0.18, fronts = [...[-16, -8, 0, 8].map((z) => [-22.5, 0, z, quarter]), ...[-16, 8].map((z) => [22.5, 0, z, -quarter])];
+    { const K = soot(clockFront({ stone: true })); for (const s of [-1, 1]) { const S = new Kit(); S.put(K, place(s * 22.5, 0, 0, -s * quarter)); const o = part(S, -Infinity, Infinity, [-16, -8, 0, 8]), g = lean(o, fine); show(g, fronts.filter(([x]) => x * s > 0).map(([, y, z]) => [0, y, z])); } }
+    swing(-22.5, 8, -8, quarter, 0.8); swing(-22.5, 8, 8, quarter, 0.8, 1);
+    // what is farther off is cut coarser
+    const near = w.rich ? 1 : 3, cut = (K, z, a, b) => { show(lean(part(K, z), a * near), [[0, 0, 0]]); show(lean(part(K, -Infinity, z), b * near), [[0, 0, 0]]); };
+    cut(soot(road(), { cell: 0.5 }), -58, 0.045, 0.1); cut(soot(overhead(), { cell: 0.5, ground: -40 }), -45, 0.045, 0.07); show(lean(part(soot(beyond(), { cell: 0.8, ground: -40 })), 0.16 * near), [[0, 0, 0]], false);
+    show(lean(part(soot(ruin(), { cell: 0.5 })), 0.05 * near), [[0, 0, 0]]); show(part(ruinGreen()).build(), [[0, 0, 0]]);
+    const top = clockTower();
+    for (const s of [-1, 1]) { const [row, people, green] = arcade(s, top); show(part(green).build(), [[0, 0, 0]]); cut(soot(row, { cell: 0.5 }), -47, 0.055, 0.1); cut(soot(people, { cell: 0.14, ground: -99 }), -47, 0.024, 0.055); show(lean(part(soot(islands(s), { cell: 0.6, ground: -40 })), w.rich ? 0.12 : 0.3), [[0, 0, 0]], false); show(lean(part(chains(s)), w.rich ? 0.02 : 0.09), [[0, 0, 0]]); }
+    show(lean(part(soot(leavings((x, z, r) => w.ao(p.x + x, p.z + z, r, 0.4)), { cell: 0.16 })), w.rich ? 0.012 : 0.045), [[0, 0, 0]]);
+    if (p.out) arenaDial(p.r * 0.956, (K) => { const m = put(w, K, p.x, 0, p.z, 0, false, mat); m.receiveShadow = true; m.userData.floor = 1; }, (K, x, y, z, f) => { const r = pivot(w, K, p.x + x, y, p.z + z, 0, f, mat); r.traverse((m) => (m.userData.floor = 1)); });
+    const W2 = soot(plumb(), { ground: -99, cell: 0.2 }); HUNG.forEach(([x, y, z, t0], i) => turn(W2, x, y, z, 0, (m, t) => { m.scale.setScalar([1.12, 1, 0.9][i]); m.rotation.z = 0.3 * sin(t * 0.95 + t0) - 0.06; }));
+    // the sun and its rings, larger than the street, held up by nothing. The outer one leans and never moves
+    const [ax, ay, az] = SUNKEN, sky = (K, f) => { const r = turn(K, ax, ay, az, 0, f); r.traverse((m) => { if (m.isMesh) m.castShadow = false; }); };
+    for (let i = 0; i < HOOPS; i++) sky(sunRing(i), (m, t) => { m.scale.setScalar(SUN_SIZE); if (!i) m.rotation.set(-0.08, -0.22, 0.06); else m.rotation.set([0, 1.12, 0.5, 1.45, 0.8][i], [0, 0.5, -0.8, 0.2, 1.3][i] + (i % 2 ? 0.05 : -0.06) * t, [0, 0.35, -0.5, 0.9, 0.2][i]); });
+    sky(sunGlobe(), (m, t) => { m.scale.setScalar(SUN_SIZE); m.rotation.set(0.3, 0.1 * t, 0.2); });
+    life(w, p, mat);
   },
   west() {
     for (const [x, z, yaw, level] of [[-24, 0, 90, 0.95], [-18.39, -15.43, 50, 0.5], [-4.17, -23.64, 10, 0.08]]) { const { K, G } = sandArcade(level); stand(soot(K), x, 0, z, (yaw * PI) / 180); glass(G, x, 0, z, (yaw * PI) / 180); }

@@ -131,7 +131,7 @@ function littleGate() {
 
 /* ---------- the stage ---------- */
 // one drawing of polished brass in many places
-const many = (c, K, L, m = propMat()) => { const o = new T.InstancedMesh(K.build(), m, L.length); L.forEach((q, i) => o.setMatrixAt(i, q)); o.castShadow = m.transparent !== true; o.receiveShadow = true; o.computeBoundingSphere(); c.w.g.add(o); return o; };
+const many = (c, K, L, m = propMat()) => { K.sw.fill(0); const o = new T.InstancedMesh(K.build(), m, L.length); L.forEach((q, i) => o.setMatrixAt(i, q)); o.castShadow = m.transparent !== true; o.receiveShadow = true; o.computeBoundingSphere(); c.w.g.add(o); return o; };
 const airy = (G) => { shining(G).traverse((o) => { o.castShadow = false; }); return G; };
 export function build(c) {
   const { put, at, K } = c; for (const [n, f] of Object.entries({ post: stoutPost, gear: oldGear, buttress12: buttress, clockFront, littleGate, brokenArch, rings, hoops })) c.def(n, f);

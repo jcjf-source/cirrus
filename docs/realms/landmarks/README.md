@@ -64,7 +64,7 @@ The separate archive contains wide and phone views under `concept-art/realms/lan
 
 Each stage of this realm also has a landmark round its last floor, cut in code from `js/hours/` and not from a bundle.
 `js/hours/stages.js` says what stands where, in metres from the middle of that floor. Nothing, however far it swings, comes
-nearer than 18.5 m; `tests/court_of_hours.test.js` measures it. `hoursGlass` and `hoursClock` are set into two of them in Explore.
+nearer than 18.5 m (16.5 m in Clock Street, whose props stand inside the railing); `tests/court_of_hours.test.js` measures it. `hoursGlass` and `hoursClock` are set into two of them in Explore.
 
 ![The twelve stages](court_of_hours.jpg)
 
@@ -74,7 +74,7 @@ nearer than 18.5 m; `tests/court_of_hours.test.js` measures it. `hoursGlass` and
 | [Borrowed Time](http://localhost:8000/?explore=hours&stage=borrowed-time) | three arcades with a great sand-glass in each | `street.js` |
 | [Keep It Dark](http://localhost:8000/?explore=hours&stage=keep-it-dark) | the counting house and its scales | `street.js` |
 | [The Borrower](http://localhost:8000/?explore=hours&stage=loan-office) | the crown of stolen hands | `relics.js` |
-| [Clock Street](http://localhost:8000/?explore=hours&stage=clock-street) | seven clockmakers' fronts | `street.js` |
+| [Clock Street](http://localhost:8000/?explore=hours&stage=clock-street) | six clock houses, a ruined seventh, and the broken road between two arcades | `street.js`, `clock_street.js`, `town.js` |
 | [High Water](http://localhost:8000/?explore=hours&stage=high-water) | the bridge whose road is a clock hand | `relics.js` |
 | [The Pendulum Twins](http://localhost:8000/?explore=hours&stage=long-swing) | the beam of the Twins | `gates.js` |
 | [Noon Gate](http://localhost:8000/?explore=hours&stage=noon-gate) | the gate with noon cut out of its sun | `gates.js` |
@@ -82,3 +82,31 @@ nearer than 18.5 m; `tests/court_of_hours.test.js` measures it. `hoursGlass` and
 | [The Late Courier](http://localhost:8000/?explore=hours&stage=warrant) | two late posts on wings | `relics.js` |
 | [Three Signs](http://localhost:8000/?explore=hours&stage=three-signs) | three spheres that saw it | `relics.js` |
 | [Yesterday’s Champion](http://localhost:8000/?explore=hours&stage=behind-the-veil) | the thirteenth hour | `relics.js` |
+
+### Dressing a stage
+
+Clock Street was the first stage to be filled in, after its painting, and is the pattern for the others.
+
+![Clock Street](clock_street.jpg)
+
+![Six of its courts](clock_street_courts.jpg)
+
+- **The painting decides.** These places are dreams, not towns. Nobody lives here, nothing is for sale, and the largest things are held up by nothing.
+- **Leave sky.** Whatever stands past the railing stands on its own torn-off rock, with cloud under it and between it and the next.
+- **One great thing at the end of the view.** Here a sun of brass turns inside its rings. Everything else draws the eye to it.
+- **Build large pieces from a kit.** `town.js` has the great arch and its pier, a domed gate, girders, steps, rock, weights and brass men.
+  Repetition is right for arches; break it with a clock, a train of wheels, or an arch that stops half way.
+- **Three sizes in every view.** An arcade, a brass man, and something a hand could pick up.
+- **Leave the floor to the fight.** Groups of enemies come later. Broken stone, sand and fallen wheels lie against the railing, and the middle
+  of every court is free.
+- **Say what a thing is made of.** A colour in `carve.js` or `town.js` carries a surface (`lay`), and `surface.js` gives it grain, relief, joints, wear and
+  shine. `python3 tools/hours_pbr.py` paints the eight surfaces into `art/prop/hours_*.webp`. A stage opts in with `surfaceMat`; so far only Clock Street does.
+- **Make it long.** Clock Street runs about 420 m from the ship to the far rail: eight courts, streets between them and five side rooms, one of which is a loop.
+  `route.js` holds the courts, their shapes and which joins which. `yard.js` makes the pieces, and `long_street.js` says what stands where.
+- **Turn the street.** Each bend hides the next court until the player is nearly there. The camera always looks north, so nothing tall stands south of a floor.
+- **Know each court by one thing.** A mainspring, pendulums, rings, hourglasses, a great bell, a broken dial. Its floor pattern belongs to it alone.
+- **Draw what is near.** Every piece has three levels of detail and a distance past which it isn't drawn. `tests/clock_street.test.js` holds the budget for each court.
+- **Give the stage its own sky.** `STAGE_SKIES` in `data.js` changes the light, haze and clouds of one stage and leaves the rest of the realm alone.
+- **Let the distance go pale.** Detail near the railing, haze behind it, cloud in every gap. When a view feels thin, try taking something away first.
+- **Slow things move.** Weights, wheels, rings and floating stone. Copies share one instanced mesh, and hold still for steady motion.
+- **Pay for it once.** `reducedModel` cuts each kit only as fine as it will be seen. A phone also leaves out faces no camera can reach.

@@ -1,6 +1,6 @@
 // The sky, the floating islands, and where feet may go.
 import { T, glowMat, pbr, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } from './gfx.js';
-import { PALETTES } from './data.js';
+import { paletteOf } from './data.js';
 import { clampToLand, floorAt, reachAt, rim } from './footprint.js';
 import { exitDirection } from './promenade.js';
 import { thrift, sceneryDetail } from './thrift.js';
@@ -84,7 +84,7 @@ class Ground {
     this.rich = rich;
     this.scene = scene;
     this.lay = lay;
-    this.pal = PALETTES[palName];
+    this.pal = paletteOf(palName, lay.stage);
     this.g = new T.Group();
     this.solids = [];
     this.anim = [];
@@ -463,10 +463,12 @@ class Ground {
           x = p.x + Math.sin(a) * d,
           z = p.z + Math.cos(a) * d,
           w = R(0.9, 2.1);
-        if (pal.milky) continue; // the moon is too weak for them
+        if (pal.milky || (pal.rays && p.boss)) continue; // the moon is too weak for them
         const y = this.lay.ground ? p.y : 0;
         L.push([x, y, z, w, x + (pal.style ? D[0] / D[1] : -0.53) * h, y + h, z + (pal.style ? D[2] / D[1] : 0.28) * h, R(0.13, 0.25) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : pal.bright ? 1.25 : 1)]);
       }
+    const home = this.lay.P.find((p) => p.boss);
+    if (pal.rays && home) for (const [x, y, z, w] of pal.rays) L.push([home.x + x, y, home.z + z, w, home.x + x + (D[0] / D[1]) * 42, y + 42, home.z + z + (D[2] / D[1]) * 42, 0.17]);
     for (const [x, y, z, w] of this.falls) L.push([x, SEA, z + w * 0.8, w / 2, x, y, z, -1]);
     // a phone draws every other shaft: they are wide, and each is paid for by the pixel
     if (L.length) this.g.add(shafts(this.rich ? L : L.filter((q, i) => q[7] < 0 || i % 2), new T.Color(pal.bright ? 0xffdca6 : pal.sun), this.time, this.push));
