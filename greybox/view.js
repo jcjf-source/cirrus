@@ -11,8 +11,17 @@ import processional from './processional.js';
 import breath from './first-breath.js';
 import rehearsal from './rehearsal.js';
 import book from './open-book.js';
+import loft from './choir-loft.js';
+import walk from './bell-walk.js';
+import pendulum from './pendulum.js';
+import belfry from './belfry.js';
+import refrain from './final-refrain.js';
+import citadel from './choir-citadel.js';
+import warrant from './choir-warrant.js';
+import keysilent from './silent-keys.js';
+import veil from './choir-veil.js';
 
-const levels = [breath, rehearsal, book, vigil, spindle, processional], realmOf = (l) => l.realm ?? 'The Thousand Lamps', $ = (id) => document.getElementById(id), { sin, cos, min, max, hypot, PI } = Math;
+const levels = [breath, rehearsal, book, loft, walk, pendulum, belfry, refrain, citadel, warrant, keysilent, veil, vigil, spindle, processional], realmOf = (l) => l.realm ?? 'The Thousand Lamps', $ = (id) => document.getElementById(id), { sin, cos, min, max, hypot, PI } = Math;
 const clamp = (v, a, b) => min(b, max(a, v)), night = 0x2a3446;
 const canvas = $('world'), scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, 0.3, 1600);
 scene.background = new T.Color(night);
@@ -39,7 +48,7 @@ async function open(level, keep) {
   if (!cache.has(level.slug)) { const r = await fetch(level.plan); if (!r.ok) throw Error('The plan did not load'); const doc = decode(await r.json()), b = stage(doc, level); cache.set(level.slug, { doc, b, m: meshes(b) }); }
   if (shown) scene.remove(shown.group);
   now = level; const { b, m } = cache.get(level.slug); built = b; shown = m; scene.add(m.group);
-  $('realm').value = realmOf(level); for (const q of $('levels').children) { q.setAttribute('aria-pressed', q.dataset.slug === level.slug); q.hidden = q.dataset.realm !== realmOf(level); }
+  $('realm').value = realmOf(level); $('level').replaceChildren(...levels.filter((l) => realmOf(l) === realmOf(level)).map((l) => new Option(l.title, l.slug))); $('level').value = level.slug;
   $('room').innerHTML = ''; for (const r of b.floor.rooms) $('room').add(new Option(r.item.name, r.item.id));
   $('views').innerHTML = ''; level.views.forEach((v, i) => { const q = document.createElement('button'); q.textContent = v.name; q.onclick = () => look(i); $('views').append(q); });
   const B = b.floor.bounds; map = { x: B.x, y: B.y, d: 0 }; go(b.plan.items.find((i) => i.type === 'start')); if (view && !keep) look(0);
@@ -62,7 +71,7 @@ function notes() {
   sheet.hidden = false; sheet.scrollTop = 0;
 }
 
-for (const l of levels) { const q = document.createElement('button'); q.textContent = l.title; q.dataset.slug = l.slug; q.dataset.realm = realmOf(l); q.onclick = () => start(l); $('levels').append(q); }
+$('level').onchange = () => start(levels.find((l) => l.slug === $('level').value));
 for (const r of new Set(levels.map(realmOf))) $('realm').add(new Option(r));
 $('realm').onchange = () => start(levels.find((l) => realmOf(l) === $('realm').value));
 const start = (l) => open(l).catch((e) => { $('wait').hidden = false; $('wait').textContent = 'The level did not load. ' + e.message; });
