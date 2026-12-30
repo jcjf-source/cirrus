@@ -286,7 +286,7 @@ export function stage(doc, spec, ready) {
   };
 
   // clusters of candles along the low wall round a room
-  const candles = (id, every = 2.6) => { const q = piece('candles'), y = level(id) + 0.61; let i = 0; for (const run of rim(id, () => true)) for (const p of places(run, every, 0, 0.6)) { i++; q.drum(p, 0.13, y, 0.35 + (i % 3) * 0.18, C.fire, 5, 0.08, true); if (i % 2) q.box(add(p, mul(p.n, 0.3)), 0.8, 0.12, y - 0.9 - (i % 3) * 0.4, 1 + (i % 3) * 0.4, C.wax, Math.atan2(p.n.x, -p.n.y) * (180 / PI)); } };
+  const candles = (id, every = 2.6) => { const q = piece('candles'), y = level(id) + 0.61; let i = 0; for (const run of rim(id, () => true)) for (const p of places(run, every, 0, 0.6)) { i++; q.box(p, 0.3, 0.3, y - 0.66, 0.65, C.wax); q.drum(p, 0.13, y, 0.35 + (i % 3) * 0.18, C.fire, 5, 0.08, true); if (i % 2) q.box(add(p, mul(p.n, 0.3)), 0.8, 0.12, y - 0.9 - (i % 3) * 0.4, 1 + (i % 3) * 0.4, C.wax, Math.atan2(p.n.x, -p.n.y) * (180 / PI)); } };
 
   /* ---------- far masses: they rise out of the clouds, so the game camera, which looks down, sees them past the rims ---------- */
   // a tower with buttresses, lit windows and a spire. w: its width, top: where its walls end
@@ -331,7 +331,7 @@ export function stage(doc, spec, ready) {
   const line = (a, b, w, y, tint = C.inlay) => flats.face(strip(a, b, w).map((p) => xyz(p, y + 0.065)), tint);
   const rose = (p, r, y, { points = 8, tint = C.inlay } = {}) => { band(p, r, 0.22, y + 0.06, tint); band(p, r * 0.68, 0.16, y + 0.06, tint); band(p, r * 0.3, 0.16, y + 0.06, tint); for (let i = 0; i < points; i++) line(add(p, mul(dir((i * 360) / points), r * 0.3)), add(p, mul(dir((i * 360) / points), r)), 0.16, y, tint); };
 
-  const k = k_; Object.assign(k_, { chance, corbel, aisle, ledge, contains, unit: (a) => mul(a, 1 / hypot(a.x, a.y)), edge: (id, p) => atEdge(room(id).poly, p).q, facade, buttress, stump, shaft, debris, candles, indoors, keep, aqueduct, mill, nave, chain, feet, pier, span, islet, legs, free, plan, floor, items, room, at, level, piece, rim, places, side, arcade, backwall, chandelier, lantern, standard, bowl, saint, gate, beside, vault, rope, spool, anchor, tank, bell, pans, tower, line, riser, rose, band, xyz, onPath, add, mul, dir, mix, dist, world, sub, rotate });
+  const k = k_; Object.assign(k_, { chance, corbel, aisle, ledge, contains, unit: (a) => mul(a, 1 / hypot(a.x, a.y)), edge: (id, p) => atEdge(room(id).poly, p).q, facade, buttress, stump, shaft, debris, candles, indoors, keep, aqueduct, mill, nave, chain, feet, pier, span, islet, legs, free, disc, plan, floor, items, room, at, level, piece, rim, places, side, arcade, backwall, chandelier, lantern, standard, bowl, saint, gate, beside, vault, rope, spool, anchor, tank, bell, pans, tower, line, riser, rose, band, xyz, onPath, add, mul, dir, mix, dist, world, sub, rotate });
 
   /* ---------- what the plan itself asks for ---------- */
   const drawn = spec.build(k) ?? {}; for (const [id, [sides, d, sets]] of Object.entries(spec.aisles ?? {})) aisle(id, sides, { d, sets });

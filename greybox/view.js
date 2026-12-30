@@ -5,6 +5,7 @@ import { decode } from '../js/editor/storage.js';
 import { height, move, spawn, surface } from '../js/editor/floor.js';
 import { atEdge, contains, cuts } from '../js/editor/geometry.js';
 import { meshes, stage } from './kit.js';
+import snuffer from './snuffer.js';
 import vigil from './vigil.js';
 import spindle from './spindle.js';
 import processional from './processional.js';
@@ -21,7 +22,7 @@ import warrant from './choir-warrant.js';
 import keysilent from './silent-keys.js';
 import veil from './choir-veil.js';
 
-const levels = [breath, rehearsal, book, loft, walk, pendulum, belfry, refrain, citadel, warrant, keysilent, veil, vigil, spindle, processional], realmOf = (l) => l.realm ?? 'The Thousand Lamps', $ = (id) => document.getElementById(id), { sin, cos, min, max, hypot, PI } = Math;
+const levels = [breath, rehearsal, book, loft, walk, pendulum, belfry, refrain, citadel, warrant, keysilent, veil, vigil, spindle, processional, snuffer], realmOf = (l) => l.realm ?? 'The Thousand Lamps', $ = (id) => document.getElementById(id), { sin, cos, min, max, hypot, PI } = Math;
 const clamp = (v, a, b) => min(b, max(a, v)), night = 0x2a3446;
 const canvas = $('world'), scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, 0.3, 1600);
 scene.background = new T.Color(night);
