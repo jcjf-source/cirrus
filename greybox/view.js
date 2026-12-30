@@ -34,7 +34,7 @@ async function open(level, keep) {
   $('room').innerHTML = ''; for (const r of b.floor.rooms) $('room').add(new Option(r.item.name, r.item.id));
   $('views').innerHTML = ''; level.views.forEach((v, i) => { const q = document.createElement('button'); q.textContent = v.name; q.onclick = () => look(i); $('views').append(q); });
   const B = b.floor.bounds; map = { x: B.x, y: B.y, d: 0 }; go(b.plan.items.find((i) => i.type === 'start')); if (view && !keep) look(0);
-  history.replaceState(null, '', '#' + level.slug); $('wait').hidden = true;
+  try { history.replaceState(null, '', '#' + level.slug); } catch { /* some frames refuse it */ } $('wait').hidden = true;
 }
 function go(at) { p = spawn(built.floor, at) ?? { x: at.x, y: at.y }; yaw = 0; }
 function setMode(m) { mode = m; $('map').setAttribute('aria-pressed', m === 'map'); if (m !== 'map') { $('cam').textContent = cams[m][0]; [, pitch, away] = cams[m]; } if (m === 'map') { yaw = 0; pitch = 1.05; map.d = 0; } }
