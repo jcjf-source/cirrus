@@ -46,7 +46,7 @@
 .trace-scale { font:13px var(--sans); margin-top:4px; }
 .trace-scrub { margin-top:3px; }
 #report-timeline .trace-scrub button { padding:0; height:36px; min-width:40px; font-size:24px; }
-.trace-scrub input { accent-color:var(--main); min-width:0; height:38px; flex:1; cursor:pointer; }
+.trace-scrub input { accent-color:var(--main); min-width:0; height:38px; flex:1; cursor:var(--cursor-pointer); }
 .trace-detail { margin-top:12px; }
 .trace-detail > div { border-top:1px solid var(--rule); padding-top:12px; min-width:0; overflow-wrap:anywhere; }
 .trace-detail h3 { color:#ffedc9; font:700 27px/1.3 var(--serif); margin-top:5px; }
@@ -92,7 +92,7 @@
 }
 .trace-events { margin-top:10px; }
 .trace-events .event-controls { justify-content:flex-start; }
-#report-timeline .event-controls label { font:15px var(--sans); gap:5px; min-height:36px; cursor:pointer; }
+#report-timeline .event-controls label { font:15px var(--sans); gap:5px; min-height:36px; cursor:var(--cursor-pointer); }
 .event-controls input { accent-color:var(--main); width:19px; height:19px; }
 .event-controls .event-save { margin-left:auto; }
 .trace-events .trace-scrub { margin-block:8px; font:15px var(--sans); text-align:center; }

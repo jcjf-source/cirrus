@@ -3,7 +3,7 @@
 .bag-actions { flex-wrap: wrap; }
 #panel .bag-actions button { flex: 1 0 74px; }
 .school-sets { margin: 12px 0; border-top:1px solid #bfa87542; padding-top: 9px; }
-.school-sets summary { font: 600 16px var(--serif); color:#f4d193; cursor:pointer; }
+.school-sets summary { font: 600 16px var(--serif); color:#f4d193; cursor:var(--cursor-pointer); }
 .school-sets img { width:46px; height:46px; float:left; margin-right:10px; }
 .school-sets b { display:block; color:#f7e7c2; }
 .school-sets p { display:flow-root; }

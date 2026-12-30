@@ -15,7 +15,7 @@ const TRACKS = {
 const bossTracks = ['organist1', 'organist2', 'glass'];
 const nextBoss = musicRotation(bossTracks);
 const S = {
-  asked: false, walk: false, born: 0, hot: 0, rest: 0, ruler: false,
+  asked: false, alone: false, born: 0, hot: 0, rest: 0, ruler: false,
   encounter: null, theme: null, now: null, want: null,
 };
 
@@ -30,19 +30,19 @@ function player(x, url) {
 }
 // Start the title directly so the first tap can unlock it even while
 // the file is arriving. The two gameplay tracks buffer in the background.
-// walk: Explore has no fights, so it needs the title's theme alone, and
+// alone: Explore and the Sandbox play the title's theme and no other, and
 // nothing stands in for that one while it is on its way.
-export async function fetchTracks(walk = false) {
+export async function fetchTracks(alone = false) {
   if (S.asked) return;
   S.asked = true;
-  S.walk = walk;
+  S.alone = alone;
   S.born = performance.now();
   if (navigator.connection?.saveData) {
     for (const x of Object.values(TRACKS)) x.lost = true;
     return;
   }
   player(TRACKS.ash, trackURL(TRACKS.ash));
-  if (walk) return;
+  if (alone) return;
   for (const x of [TRACKS.crown, TRACKS.steel]) {
     for (let go = 0; go < 3 && !x.el; go++)
       try {
@@ -88,7 +88,7 @@ function fade(x, to, t, tc) {
 }
 // which piece belongs to this moment. m: the score's own state
 function wanted(m, t, browsing) {
-  if (S.walk) return 'ash';
+  if (S.alone) return 'ash';
   // Both a mission and a boss can end while the fight loop is still hot.
   if (t < m.victoryUntil) {
     S.ruler = false;
@@ -147,7 +147,7 @@ export function roll(m, browsing = false) {
     if (!ready(x)) on = !x.lost && !x.blocked && S.now && TRACKS[S.now].to && ready(TRACKS[S.now]) ? S.now : null;
     // the very first notes are worth a short wait
     if (!on && m.mood === 3 && !x.lost && performance.now() - S.born < 9000) on = '';
-    if (!on && S.walk) on = '';
+    if (!on && S.alone) on = '';
   }
   S.now = on;
   for (const n in TRACKS) {

@@ -145,7 +145,7 @@
 #upgrade-hint strong { color: #e9c580; }
 #upgrade-budget { padding: 0 0 9px; }
 #upgrade-budget summary {
-  cursor: pointer; color: #efc78a; font: 16px var(--serif); padding: 7px 0; border-block: var(--edge);
+  cursor: var(--cursor-pointer); color: #efc78a; font: 16px var(--serif); padding: 7px 0; border-block: var(--edge);
 }
 #upgrade-budget summary img { display: inline-block; width: 22px; height: 22px; vertical-align: middle; margin-right: 4px; }
 #budget-label { color: #ffdfad; padding-left: 8px; font: 14px var(--sans); }
@@ -182,13 +182,13 @@
 .bill-main > .bill-price { justify-self: end; font: bold 17px var(--serif); }
 .bill-no-cost, .bill-max { color: #cabda8; text-align: right; }
 .bill-controls.bag-filter { gap: 13px; justify-content: flex-end; flex-wrap: nowrap; margin: 0; }
-.bill-controls label { cursor: pointer; gap: 6px; font-size: 14px; }
+.bill-controls label { cursor: var(--cursor-pointer); gap: 6px; font-size: 14px; }
 .bill-controls select { width: 120px; min-height: 40px; }
 .bill-controls input { width: 21px; height: 21px; margin: 0; accent-color: #f0bd6f; }
 .bill-controls small { display: block; font-size: 13px; }
 .bill-links { margin: 6px 0 0; color: #edc07c; font-size: 13px; overflow-wrap: anywhere; }
 .bill-facts { margin-top: 6px; }
-.bill-facts summary { color: #e0c59a; cursor: pointer; padding-block: 4px; font-size: 14px; }
+.bill-facts summary { color: #e0c59a; cursor: var(--cursor-pointer); padding-block: 4px; font-size: 14px; }
 .bill-facts .roll-table { margin: 4px 0; }
 .bill-facts td { white-space: nowrap; }
 .bill-facts th { overflow-wrap: anywhere; }
