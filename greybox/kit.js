@@ -23,6 +23,12 @@ export function fitted(doc, spec) {
     if (k && i.x !== undefined) { i.x = p.x + (i.x - p.x) * ((k.w ?? p.w) / p.w); i.y = p.y + (i.y - p.y) * ((k.h ?? p.h) / p.h); }
     Object.assign(i, spec.change?.[i.id]);
   }
+  // Where a way meets a wall at a slant, half of its mouth stays walled up. `mouths`: carry each way that many metres on into its rooms, on the same line
+  if (spec.mouths) for (const i of out.items) {
+    if (!i.a?.room || !i.b?.room || !['corridor', 'bridge', 'stairs'].includes(i.type)) continue;
+    const of = (e) => out.items.find((r) => r.id === e.room), at = (e) => { const r = of(e); return { x: r.x + e.x * r.w, y: r.y + e.y * r.h }; }, p = at(i.a), q = at(i.b), u = mul(sub(q, p), 1 / dist(p, q)), to = (e, m) => { const r = of(e); return { room: e.room, x: (m.x - r.x) / r.w, y: (m.y - r.y) / r.h }; };
+    i.a = to(i.a, add(p, mul(u, -spec.mouths))); i.b = to(i.b, add(q, mul(u, spec.mouths)));
+  }
   const zone = (z) => out.items.push({ type: 'zone', name: z.id, notes: '', angle: 0, shape: 'rect', kind: 'architecture', solid: true, height: 1, ...z });
   for (const z of spec.add ?? []) zone(z);
   const { put, left } = dress(out, spec); for (const z of put) zone(z);
@@ -178,7 +184,7 @@ export function stage(doc, spec) {
   const stump = (q, p, w, y, h, a) => { for (const [u, v, k] of [[-1, -1, 1], [1, -1, 0.8], [1, 1, 0.55], [-1, 1, 0.7]]) q.box(world({ ...p, angle: a }, { x: (u * w) / 4, y: (v * w) / 4 }), w / 2, w / 2, y, h * k, C.stone, a); };
   const debris = (p, y, s, angle, drum) => { const q = piece('fallen stone'), f = (u, v) => world({ ...p, angle }, { x: u, y: v }); if (drum) { q.wheel(f(-s * 0.35, 0), y + s * 0.42, s * 0.42, s * 1.4, angle, C.stone, 8); q.wheel(f(s * 0.75, s * 0.1), y + s * 0.38, s * 0.38, s * 0.55, angle + 24, C.pale, 8); } else { q.box(p, s * 1.6, s, y, s * 0.55, C.stone, angle); q.box(f(s * 0.2, 0), s * 0.8, s * 0.7, y + s * 0.5, s * 0.4, C.pale, angle + 28); q.box(f(-s * 0.4, s * 0.1), s * 0.5, s * 0.5, y + s * 0.5, s * 0.2, C.dark, angle - 15); } };
   // a strut that leans on a wall from a pier of its own, out over the clouds
-  const buttress = (p, n, y, h, reach = 8) => { const o = add(p, mul(n, reach)), a = Math.atan2(n.y, n.x) * (180 / PI); if (!free(o, 2.4)) return; const q = piece('flying buttress'); q.box(o, 2.6, 1.6, y - 30, 30 + h * 0.62, C.stone, a).drum(o, 1.1, y + h * 0.62, h * 0.24, C.pale, 4, 0.05); const L = [[0.12, 0.6], [0.35, 0.74], [0.65, 0.88], [1, 0.95]].map(([t, k]) => xyz(mix(o, p, t), y + h * k)); L.forEach((v, i) => i && q.bar(L[i - 1], v, 0.9, C.stone, 1.3)); };
+  const buttress = (p, n, y, h, reach = 8) => { const o = add(p, mul(n, reach)), a = Math.atan2(n.y, n.x) * (180 / PI); if (!free(o, 2.4)) return; const q = piece('flying buttress'); q.box(o, 2.6, 1.6, min(y - 30, -20), max(30, y + 20) + h * 0.62, C.stone, a).drum(o, 1.1, y + h * 0.62, h * 0.24, C.pale, 4, 0.05); const L = [[0.12, 0.6], [0.35, 0.74], [0.65, 0.88], [1, 0.95]].map(([t, k]) => xyz(mix(o, p, t), y + h * k)); L.forEach((v, i) => i && q.bar(L[i - 1], v, 0.9, C.stone, 1.3)); };
   // The west front of a church, or what is left of it: a door, a rose window, a gable of which one side has come down. It runs along `angle`
   const facade = (p, w, h, y, angle = 0, { base = 34, fall = chance(p.x, p.y) < 0.5 ? -1 : 1, lit = false } = {}) => {
     const q = piece('west front'), f = (u, v = 0) => world({ ...p, angle }, { x: u, y: v }), n = round(w / 1.5), s = w / n, R = w * 0.17, ry = h * 0.62, door = w * 0.12, dh = h * 0.34;
@@ -335,7 +341,7 @@ export function stage(doc, spec) {
     else if (i.type === 'start' || i.type === 'exit') { band(i, 1.8, 0.14, y + 0.03, i.type === 'start' ? 0x78edbf : 0x8fdcff); }
   }
   // Large things have middling ones by them, and those have crumbs: chips, stubs and scraps, all below the knee and none in a fight's circle
-  { const q = piece('crumbs'); for (const i of plan.items) { if (!i.set && !/^(fallen|grey)/.test(i.id)) continue; const c = floor.cells.find((e) => contains(e.poly, i)); if (!c) continue; const y = height(floor, i), wax = /votive|shrine|dipping|waxbales|cauldron|bier/.test(i.set), wood = /crates|cart|camp|beams|loom|table|scaffold|pew|bobbins|windlass|warp/.test(i.set);
+  { const q = piece('crumbs'); for (const i of plan.items) { if (!i.set && !/^(fallen|grey)/.test(i.id)) continue; const c = floor.cells.find((e) => contains(e.poly, i)); if (!c) continue; const y = height(floor, i), wax = /votive|shrine|dipping|waxbales|cauldron|bier/.test(i.set), wood = /crates|cart|camp|beams|loom|table|scaffold|pew|bobbins|windlass|warp|music|bellows|console/.test(i.set);
     for (let j = 0; j < 5; j++) { const s = 0.14 + chance(i.x, i.y, j) * 0.24, u = (chance(i.x, i.y, j + 10) - 0.5) * (i.w + 1.4), v = i.h / 2 + 0.25 + chance(i.x, i.y, j + 20) * 1.1, p = world(i, { x: u, y: i.set || j % 2 ? v : -v }); if (!contains(c.poly, p) || atEdge(c.poly, p).d < 0.5 || Math.abs(height(floor, p) - y) > 0.01 || (c.item.clear && dist(p, c.item) < c.item.clear / 2 + 0.3) || (c.flight && c.rise) || floor.blocks.some((b) => contains(b.poly, p))) continue; q.box(p, s * (1 + chance(p.x, p.y)), s, y, s * 0.55, wax ? C.wax : wood && j % 3 ? C.wood : j % 2 ? C.stone : C.pale, chance(p.x, p.y, 2) * 180); } } }
   for (const w of floor.walls) { const y = height(floor, w.a); piece(w.source.item.name).box(mix(w.a, w.b), dist(w.a, w.b), w.thick * 2, y, w.source.item.height, C.stone, Math.atan2(w.b.y - w.a.y, w.b.x - w.a.x) * (180 / PI)); }
   return { ...k, pieces, flats, ground, rims, stones };

@@ -8,8 +8,11 @@ import { meshes, stage } from './kit.js';
 import vigil from './vigil.js';
 import spindle from './spindle.js';
 import processional from './processional.js';
+import breath from './first-breath.js';
+import rehearsal from './rehearsal.js';
+import book from './open-book.js';
 
-const levels = [vigil, spindle, processional], $ = (id) => document.getElementById(id), { sin, cos, min, max, hypot, PI } = Math;
+const levels = [breath, rehearsal, book, vigil, spindle, processional], realmOf = (l) => l.realm ?? 'The Thousand Lamps', $ = (id) => document.getElementById(id), { sin, cos, min, max, hypot, PI } = Math;
 const clamp = (v, a, b) => min(b, max(a, v)), night = 0x2a3446;
 const canvas = $('world'), scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, 0.3, 1600);
 scene.background = new T.Color(night);
@@ -36,7 +39,7 @@ async function open(level, keep) {
   if (!cache.has(level.slug)) { const r = await fetch(level.plan); if (!r.ok) throw Error('The plan did not load'); const doc = decode(await r.json()), b = stage(doc, level); cache.set(level.slug, { doc, b, m: meshes(b) }); }
   if (shown) scene.remove(shown.group);
   now = level; const { b, m } = cache.get(level.slug); built = b; shown = m; scene.add(m.group);
-  for (const q of $('levels').children) q.setAttribute('aria-pressed', q.dataset.slug === level.slug);
+  $('realm').value = realmOf(level); for (const q of $('levels').children) { q.setAttribute('aria-pressed', q.dataset.slug === level.slug); q.hidden = q.dataset.realm !== realmOf(level); }
   $('room').innerHTML = ''; for (const r of b.floor.rooms) $('room').add(new Option(r.item.name, r.item.id));
   $('views').innerHTML = ''; level.views.forEach((v, i) => { const q = document.createElement('button'); q.textContent = v.name; q.onclick = () => look(i); $('views').append(q); });
   const B = b.floor.bounds; map = { x: B.x, y: B.y, d: 0 }; go(b.plan.items.find((i) => i.type === 'start')); if (view && !keep) look(0);
@@ -59,20 +62,22 @@ function notes() {
   sheet.hidden = false; sheet.scrollTop = 0;
 }
 
-for (const l of levels) { const q = document.createElement('button'); q.textContent = l.title; q.dataset.slug = l.slug; q.onclick = () => start(l); $('levels').append(q); }
+for (const l of levels) { const q = document.createElement('button'); q.textContent = l.title; q.dataset.slug = l.slug; q.dataset.realm = realmOf(l); q.onclick = () => start(l); $('levels').append(q); }
+for (const r of new Set(levels.map(realmOf))) $('realm').add(new Option(r));
+$('realm').onchange = () => start(levels.find((l) => realmOf(l) === $('realm').value));
 const start = (l) => open(l).catch((e) => { $('wait').hidden = false; $('wait').textContent = 'The level did not load. ' + e.message; });
 $('room').onchange = () => { leave(); if (mode === 'map') setMode('game'); go(built.floor.shapes.get($('room').value).center); };
 $('cam').onclick = () => { leave(); setMode(mode === 'game' ? 'low' : 'game'); yaw = 0; };
 $('map').onclick = () => { leave(); setMode(mode === 'map' ? 'game' : 'map'); yaw = 0; };
 $('paint').onclick = () => (view ? leave() : look(0)); $('notes').onclick = notes;
-{ const probe = new Image(); probe.onerror = () => ($('paint').hidden = true); probe.src = 'greybox/art/vigil-1.jpg'; }
+{ const probe = new Image(); probe.onerror = () => ($('paint').hidden = true); probe.src = `greybox/art/${levels[0].views[0].art}.jpg`; }
 addEventListener('hashchange', () => { const l = levels.find((q) => '#' + q.slug === location.hash); if (l && l !== now) start(l); });
 
 const joy = $('joy'), thumb = joy.firstElementChild; let held = null;
 const push = (e) => { const b = joy.getBoundingClientRect(), r = b.width * 0.36, x = (e.clientX - b.left - b.width / 2) / r, y = (e.clientY - b.top - b.height / 2) / r, l = max(1, hypot(x, y)); pad = { x: x / l, y: y / l }; thumb.style.transform = `translate(${pad.x * r}px,${pad.y * r}px)`; };
 joy.onpointerdown = (e) => { held = e.pointerId; joy.setPointerCapture(held); leave(); if (mode === 'map') setMode('game'); push(e); }; joy.onpointermove = (e) => e.pointerId === held && push(e);
 joy.onlostpointercapture = () => { held = null; pad = { x: 0, y: 0 }; thumb.style.transform = ''; };
-addEventListener('keydown', (e) => { if (e.target.id === 'room' || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'Escape') $('sheet').hidden = true; if (/^(Key[WASD]|Arrow|Shift)/.test(e.code)) { keys.add(e.code); if (!/Shift/.test(e.code)) { leave(); if (mode === 'map') setMode('game'); } if (/Arrow/.test(e.code)) e.preventDefault(); } });
+addEventListener('keydown', (e) => { if (e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'Escape') $('sheet').hidden = true; if (/^(Key[WASD]|Arrow|Shift)/.test(e.code)) { keys.add(e.code); if (!/Shift/.test(e.code)) { leave(); if (mode === 'map') setMode('game'); } if (/Arrow/.test(e.code)) e.preventDefault(); } });
 addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 
 const touches = new Map(), ray = new T.Raycaster();
@@ -110,4 +115,4 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 window.greybox = { go: (id) => go(built.floor.shapes.get(id).center), put: (x, y) => { p = { x, y }; }, mode: setMode, look, leave };
-start(levels.find((l) => '#' + l.slug === location.hash) ?? vigil);
+start(levels.find((l) => '#' + l.slug === location.hash) ?? levels[0]);
