@@ -96,7 +96,7 @@ class Piece {
     linear.setHex(tint).multiplyScalar(shade); if (glow) (this.batch.glows ??= []).push([this.batch.positions.length, this.batch.positions.length + (P.length - 2) * 9]);
     for (let i = 2; i < P.length; i++) for (const p of [P[0], P[i - 1], P[i]]) { this.batch.positions.push(...p); this.batch.colours.push(linear.r, linear.g, linear.b); }
   }
-  hull(A, B, tint, glow) { const n = A.length; for (let i = 0; i < n; i++) { const j = (i + 1) % n; this.face([A[i], B[i], B[j], A[j]], tint, glow); } this.face(A, tint, glow); this.face(B.toReversed(), tint, glow); this.note([...A, ...B]); this.boxes.at(-1).ends = [A, B]; }
+  hull(A, B, tint, glow) { const n = A.length; for (let i = 0; i < n; i++) { const j = (i + 1) % n; this.face([A[i], B[i], B[j], A[j]], tint, glow); } this.face(A, tint, glow); this.face(B.toReversed(), tint, glow); this.note([...A, ...B]); Object.assign(this.boxes.at(-1), { ends: [A, B], tint, glow }); }
   note(P) { const b = [0, 1, 2].map((k) => [min(...P.map((p) => p[k])), max(...P.map((p) => p[k]))]); this.boxes.push({ lo: b.map((x) => x[0]), hi: b.map((x) => x[1]), P }); }
   prism(poly, y, h, tint, glow) { this.hull(poly.map((p) => [p.x, y, p.y]), poly.map((p) => [p.x, y + h, p.y]), tint, glow); return this; }
   // w along the angle, d across it

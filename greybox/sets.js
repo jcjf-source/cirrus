@@ -79,7 +79,7 @@ SETS.shelf = { ...SETS.shelves, w: 4.6 };
 // Draws one of them at a place
 export function drawSet(k, name, at, y) {
   const set = SETS[name], q = k.piece(name), f = (u, v) => k.world(at, { x: u, y: v }), p3 = ([u, h, v]) => { const p = f(u, v); return [p.x, y + h, p.y]; };
-  q.set = name; if (set.h <= 1.75) q.still = true;
+  q.set = name; q.at = { ...at, floor: y }; if (set.h <= 1.75) q.still = true;
   set.draw({
     c: (a, b = 0) => k.chance(at.x + a * 1.7, at.y + b * 2.3, 13), box: (u, v, w, d, h0, h, tint, turn = 0) => q.box(f(u, v), w, d, y + h0, h, tint, at.angle + turn),
     drum: (u, v, r, h0, h, tint, n = 8, top = r, glow) => q.drum(f(u, v), r, y + h0, h, tint, n, top, glow), bar: (a, b, w, tint) => q.bar(p3(a), p3(b), w, tint), wheel: (u, v, h, r, len, tint, turn = 0) => q.wheel(f(u, v), y + h, r, len, at.angle + turn, tint, 12),

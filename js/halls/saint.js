@@ -3,9 +3,12 @@
 // has lost its head and its hands. It looks along yaw.
 import { T, TAU, rng } from '../gfx.js';
 import { turned } from './stone.js';
-import { sheet, strand } from './taper.js';
+import { sheet as cloth, strand } from './taper.js';
 
-const { sin, cos, PI, abs, max, min, hypot, exp } = Math;
+const { sin, cos, PI, abs, max, min, hypot, exp, round } = Math;
+// How closely a figure is woven: 1 for one that is looked in the face, less for one of a row
+let weave = 1;
+const sheet = (n, m, ...more) => cloth(max(6, round(n * weave)), max(5, round(m * weave)), ...more);
 const smooth = (a, b, v) => { const t = max(0, min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 const along = (P) => (t) => { const k = min(P.length - 1.0001, max(0, t) * (P.length - 1)), i = k | 0, f = k - i, at = (j) => P[max(0, min(P.length - 1, j))]; return P[0].map((_, n) => { const [a, b, d, e] = [at(i - 1)[n], at(i)[n], at(i + 1)[n], at(i + 2)[n]]; return b + 0.5 * f * (d - a + f * (2 * a - 5 * b + 4 * d - e + f * (3 * (b - d) + e - a))); }); };
 // a fold is round where it stands out and sharp where it goes in: 0 in the hollow, 1 on the ridge
@@ -51,12 +54,12 @@ function hands(pose) {
   if (pose === 'bowl') L.push(turned([[0, -0.06], [0.12, -0.055], [0.22, 0.0], [0.28, 0.09], [0.3, 0.12], [0.27, 0.125], [0.2, 0.05], [0, 0.02]], 30).translate(0, 2.09, 0.6)); return L;
 }
 const made = {};
-function pieces(pose) {
-  if (made[pose]) return made[pose]; const L = [robe(), ...mantle(pose === 'broken')], wrist = pose === 'bowl' ? [0.18, 2.03, 0.46] : [0.055, 2.1, 0.42]; for (const s of [-1, 1]) { L.push(sleeve(s, wrist)); L.push(new T.SphereGeometry(1, 14, 10).scale(0.1, 0.06, 0.17).translate(s * 0.17, 0.05, 0.53)); }
+function pieces(pose, fine = 1) {
+  const key = pose + fine; if (made[key]) return made[key]; weave = fine; const L = [robe(), ...mantle(pose === 'broken')], wrist = pose === 'bowl' ? [0.18, 2.03, 0.46] : [0.055, 2.1, 0.42]; for (const s of [-1, 1]) { L.push(sleeve(s, wrist)); L.push(new T.SphereGeometry(1, 14, 10).scale(0.1, 0.06, 0.17).translate(s * 0.17, 0.05, 0.53)); }
   if (pose !== 'broken') L.push(...hands(pose).map((g) => (pose === 'pray' ? g.translate(0, -2.17, -0.45).scale(1.3, 1.3, 1.3).translate(0, 2.2, 0.48) : g)), face()); else { const R = rng(77); L.push(sheet(28, 8, (u, v) => { const a = u * TAU; return [sin(a) * (0.33 * (1 - v)), 2.74 + 0.1 * v + 0.05 * sin(a * 5 + v * 7) * (1 - v), cos(a) * 0.27 * (1 - v), 0, 0.9 + 0.2 * R()]; }, { round: true })); }
-  return (made[pose] = L);
+  weave = 1; return (made[key] = L);
 }
 export const TALL = 3.45;
-export function saint(S, x, y, z, yaw, { k = 1, pose = 'pray', tone = 0.7 } = {}) {
-  S.part('saint', () => { if (S.fit) { S.block(x, y + (pose === 'broken' ? 1.4 : TALL / 2) * k, z, 1.15 * k, (pose === 'broken' ? 2.8 : TALL) * k, 0.95 * k, yaw, tone); return; } for (const g of pieces(pose)) S.add(k === 1 ? g : g.clone().scale(k, k, k), [x, y, z], { r: [0, yaw, 0], tone, jit: 0, size: 3 }); });
+export function saint(S, x, y, z, yaw, { k = 1, pose = 'pray', tone = 0.7, fine = 1, pitch = 0 } = {}) {
+  S.part('saint', () => { if (S.fit) { const l = (pose === 'broken' ? 2.8 : TALL) * k, u = (l / 2) * Math.sin(pitch); S.block(x + Math.sin(yaw) * u, y + (l / 2) * Math.cos(pitch) - 0.02, z + Math.cos(yaw) * u, 1.15 * k, l, 0.95 * k, yaw, tone, { pitch }); return; } for (const g of pieces(pose, fine)) S.add(k === 1 ? g : g.clone().scale(k, k, k), [x, y, z], { r: [pitch, yaw, 0], tone, jit: 0, size: 3 }); });
 }
