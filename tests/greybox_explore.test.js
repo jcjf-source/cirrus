@@ -6,6 +6,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+// a finished hall paints its stone on a canvas, which is not there and not needed here
+const nothing = () => new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 100 : k === 'data' ? new Uint8ClampedArray(4) : nothing()), apply: () => nothing(), set: () => true });
+globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => nothing(), style: {} }) };
 import { decode } from '../js/editor/storage.js';
 import { buildPlanned, plannedStage } from '../js/plan_stages.js';
 import { labelOf, stageOf, stagesFor } from '../js/realm_stages.js';
@@ -49,7 +52,7 @@ for (const [realm, slug] of all) {
 }
 
 test('Explore says which stages are grey', () => {
-  for (const [realm, slug] of all) assert.match(labelOf(realm, stageOf(realm, slug)), / · Greybox$/);
+  for (const [realm, slug] of all) assert.match(labelOf(realm, stageOf(realm, slug)), slug === 'vigil' ? / · In progress$/ : / · Greybox$/);
   assert.equal(labelOf('lamps', stageOf('lamps', 'tithe-door')), stageOf('lamps', 'tithe-door').title);
 });
 

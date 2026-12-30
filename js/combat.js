@@ -1289,7 +1289,9 @@ export const Combat = (Base) =>
           k: FLAME,
         });
       h.mat.userData.u.uFlash.value = Math.max(0, h.mat.userData.u.uFlash.value - dt * 5);
-      h.mat.userData.u.uRim.value.set(p.roar > 0 ? 0xff5a6e : RIM).multiplyScalar(p.roar > 0 ? 0.95 : RIM_K);
+      h.mat.userData.u.uRim.value.set(p.roar > 0 ? 0xff5a6e : RIM).multiplyScalar(p.roar > 0 ? 0.95 : RIM_K * (this.world.pal?.edge ?? 1));
+      // where no moon draws his outline, his cloak gives back more of what light there is
+      for (const cloth of [h.cape, h.waist]) cloth?.m?.material.userData.u?.uRim.value.set(RIM).multiplyScalar(0.07 * (this.world.pal?.edge ?? 1) ** 2);
       // a sword worth naming smokes, black, with a thread of its own fire in it
       if (h.smoke && this.quality && Math.random() < dt * (p.act ? 30 : 15)) {
         const k = rand(0.35, 1),

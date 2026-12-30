@@ -14,7 +14,11 @@ const grey = (realm, folder, file, pal = 'hall') => ({
   hall: () => Promise.all([import('./halls/greybox.js'), import(`../greybox/${file}.js`)]).then(([m, level]) => m.greybox(level.default)),
 });
 const stages = {
-  'lamps/vigil': grey('03-thousand-lamps', 'the-vigil', 'vigil'),
+  // On its way from grey level to finished hall. It stays off the public site until it is approved
+  'lamps/vigil': {
+    plan: 'plans/03-thousand-lamps/the-vigil/the-vigil.cirrus.json',
+    pal: 'vigil', props: 'tithe-door', grey: true, state: 'In progress', hall: () => import('./halls/vigil.js'),
+  },
   'lamps/spindle': grey('03-thousand-lamps', 'the-spindle', 'spindle'),
   'lamps/processional': grey('03-thousand-lamps', 'the-processional', 'processional'),
   'lamps/warrant': grey('03-thousand-lamps', 'the-warrant', 'snuffer'),

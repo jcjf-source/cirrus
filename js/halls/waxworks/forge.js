@@ -14,7 +14,7 @@ export const bronze = [0.363, 0.182, 0.084], brass = [0.674, 0.407, 0.172], soot
 export const oak = [0.313, 0.169, 0.091], pine = [0.454, 0.265, 0.142], tar = [0.103, 0.059, 0.035];
 export const ivory = [0.94, 0.767, 0.503], clay = [0.536, 0.398, 0.294], flax = [0.51, 0.392, 0.228];
 export const braid = [0.154, 0.161, 0.183];
-const woods = new Set([oak, pine, tar, flax]), matte = new Set([ivory, clay, soot]);
+export const woods = new Set([oak, pine, tar, flax]), matte = new Set([ivory, clay, soot]);
 const { sin, floor, hypot, min, max } = Math;
 const materials = new Map();
 

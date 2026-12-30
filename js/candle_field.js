@@ -16,8 +16,8 @@ const wax = { value: new T.Vector4(0.45, 0.75, 0, 0) };
 // flames: [x, y, z, size]
 export function layCandlelight(w, flames) {
   wax.value.set(...(w.hall ? [0.86, 0.95, 0.3, 0.45] : [0.45, 0.75, 0, 0]));
-  const share = w.pal?.candles ?? [1, 1]; // how strong the light of the candles is in this place, close by and further out
-  if (flames?.length) maps.forEach((m, i) => lay(w, share[i] === 1 ? flames : flames.map(([x, y, z, s]) => [x, y, z, s * share[i]]), m));
+  const share = w.pal?.candles ?? [1, 1], reach = w.pal?.reach; // how strong the light of the candles is in this place, close by and further out, and how far it goes
+  if (flames?.length) maps.forEach((m, i) => lay(w, share[i] === 1 ? flames : flames.map(([x, y, z, s]) => [x, y, z, s * share[i]]), reach ? { ...m, reach: reach[i] } : m));
 }
 function lay(w, flames, { cell: CELL, reach: REACH, field, box }) {
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;

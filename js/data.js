@@ -437,6 +437,19 @@ PALETTES.tithe = {
   light: { dir: [-11, 20, 19], sun: 1.35, sky: 1.05 },
   candles: [0.72, 0.5],
 };
+// The Vigil: no moon at all. Its candles are the light, so theirs carries further, and what they give off together fills the dark a little
+PALETTES.vigil = {
+  ...PALETTES.hall,
+  sky: [0x03050a, 0x10141f, 0x080b12],
+  fog: 0x0d1018,
+  sea: 0x0b0e15,
+  cloud: [0x2c323e, 0x181c26, 0x0b0e15],
+  hemi: [0xb39a84, 0x8a6038],
+  light: { dir: [-11, 20, 19], sun: 0, sky: 2.1 },
+  candles: [1.1, 2.4],
+  reach: [6, 15],
+  edge: 3.2, // the hero's outline, which no moon draws here
+};
 export const ISLES = {
   a: ['Halcyon', 'Gentle', 'Blessed', 'Evermorning', 'Golden', 'Merciful', 'Shining', 'Weeping'],
   b: ['Terrace', 'Orchard', 'Cloister', 'Reach', 'Steps', 'Garden', 'Causeway', 'Rest'],
