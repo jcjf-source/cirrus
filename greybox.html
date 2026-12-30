@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cirrus greybox levels</title>
+<meta name="claude:search" content="Walkable grey 3D blockouts of three game levels, The Vigil, The Spindle and The Wax Bailiff. Walk with a thumb stick or the keyboard, jump between rooms, see the whole map, compare a view with its painting, and read which rooms were shrunk and where plan and art disagree.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#171c27;color:#f2efe9;font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column}
+button,select{font:inherit;color:inherit;border:0;background:none;min-height:44px;border-radius:6px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid #ffb648;outline-offset:-2px}
+header{display:flex;flex-wrap:wrap;background:#232a38}
+nav{display:flex;flex:1 1 320px}
+nav button{flex:1;padding:0 8px;border-radius:0;color:#c3c6d0;white-space:nowrap}
+nav button[aria-pressed=true]{background:#ffb648;color:#1b1a18;font-weight:700}
+#room{flex:1 1 260px;padding:0 14px;background:#2d3546;border-radius:0}
+#room option{background:#2d3546}
+main{flex:1;display:flex;min-height:0}
+#art{flex:1;background:#0d1017;display:flex;flex-direction:column}
+#art img{flex:1;min-height:0;width:100%;object-fit:contain}
+#stage{position:relative;flex:1}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+#info{position:absolute;left:12px;top:10px;right:12px;pointer-events:none;text-shadow:0 1px 3px #000c;font-size:15px}
+#joy{position:absolute;left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:#0f13208c;border:2px solid #f2efe955;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#f2efe9d9}
+#keys{position:absolute;right:12px;bottom:16px;display:flex;flex-direction:column;gap:8px}
+#keys button{background:#232a38ee;padding:0 16px;min-width:112px}
+#keys button[aria-pressed=true]{background:#ffb648;color:#1b1a18;font-weight:700}
+#keys.row{left:12px;flex-direction:row}#keys.row button{flex:1;min-width:0;padding:0 4px;white-space:nowrap}
+@media(min-width:900px){#keys.row{left:auto}#keys.row button{flex:none;padding:0 16px}}
+#views{display:flex;overflow-x:auto;background:#232a38}
+#views button{flex:none;padding:0 14px}
+#views button[aria-pressed=true]{color:#ffb648;font-weight:700}
+#sheet{position:absolute;inset:0;background:#f2efe9;color:#1d2230;overflow:auto;padding:18px 18px 40px;z-index:3}
+#sheet>div{max-width:680px;margin:auto}
+#sheet h1{font-size:30px;line-height:1.1;margin:4px 0 14px}#sheet h2{font-size:20px;margin:26px 0 8px}
+#sheet h3{font-size:17px;margin:14px 0 0}#sheet p{margin:2px 0}
+#sheet li{margin:5px 0}#sheet ul{padding-left:20px;margin:0}
+#sheet td{white-space:nowrap}#sheet td:first-child{white-space:normal}
+#sheet table{width:100%;border-collapse:collapse}#sheet td,#sheet th{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid #1d223026;vertical-align:top}
+#close{position:sticky;top:0;float:right;background:#1d2230;color:#fff;padding:0 18px}
+#wait{position:absolute;inset:0;display:grid;place-items:center;background:#171c27;z-index:2;padding:24px;text-align:center}
+@media(orientation:portrait){main{flex-direction:column}#art{flex:none;height:min(42%,64vw)}}
+</style>
+</head>
+<body>
+<header><nav id="levels" aria-label="Level"></nav><select id="room" aria-label="Go to a room"></select></header>
+<main>
+  <section id="art" hidden><img id="painting" alt=""><div id="views"></div></section>
+  <section id="stage">
+    <canvas id="world" tabindex="0" aria-label="Grey 3D level. Move with W A S D or the arrow keys, drag to look round."></canvas>
+    <div id="info"></div>
+    <div id="joy" aria-hidden="true"><i></i></div>
+    <div id="keys">
+      <button id="notes">Notes</button>
+      <button id="paint" aria-pressed="false">Painting</button>
+      <button id="map" aria-pressed="false">Map</button>
+      <button id="cam">Game view</button>
+    </div>
+    <div id="wait">Loading the level…</div>
+  </section>
+</main>
+<div id="sheet" hidden></div>
+<script type="module" src="greybox/view.js"></script>
+</body>
+</html>
