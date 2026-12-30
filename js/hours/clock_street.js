@@ -55,6 +55,8 @@ export function arcade(s, tower) {
 // What is left of one of the clock houses on the right: a pier, the start of an arch, and stones that never landed
 export function ruin() {
   const K = new Kit(), A = new Kit(); A.put(greatArch({ to: 0.42 }), place(BAY.w / 2, 0, 0)); greatPier(A, 0); K.put(A, place(23.4, -0.4, -4.6, -Q, 0.78)); for (let i = 0; i < 26; i++) { const D = (q) => { const v = sin(i * 91.7 + q * 37.3) * 9973.1; return v - Math.floor(v); }, f = D(1), k = (0.16 + 1.1 * D(2) ** 2.2) * (1.1 - 0.5 * f), x = 23.3 + (D(3) - 0.5) * 1.8, y = 8.6 + 5.6 * D(4) + f * 0.8, z = -7.6 - f * 5.4, a = D(5) * 6, B = new Kit(); block(B, [0, 0, 0], [k * (1 + 0.5 * D(6)), k * (0.6 + 0.3 * D(7)), k], [M.wall, M.pale, M.old][i % 3], { b: 0.12 * k }); K.put(B, place(x, y, z, a, 1, 0.3 * sin(a * 7), 0.35 * sin(a * 5))); }
+  // its neighbour's wall, torn off course by course, with the rubble showing in the middle
+  for (let i = 0; i < 10; i++) { const y = 8.0 + i * 0.6, D = (q) => { const v = sin(i * 53.1 + q * 19.7) * 7919.3; return v - Math.floor(v); }, l = 0.2 + 1.7 * D(1) * (0.45 + 0.06 * i); slab(K, 22.55, y, -12 + l * 0.32, 1.1, 0.62, l * 0.64 + 0.3, M.wall, { b: 0.05 }); for (const x of [21.95, 22.6, 23.2]) { const m = l * (0.35 + 0.9 * D(x)); slab(K, x, y + 0.02, -12 + m / 2 - 0.1, 0.6, 0.55, m + 0.2, D(x + 1) > 0.5 ? M.pale : M.ivory, { b: 0.07 }); } }
   crag(K, 23.4, -4.8, -4.6, 3.4, 15, 21); return K;
 }
 export const ruinGreen = () => { const K = new Kit(); K.put(ivy(3.2, 5.2, 11), place(21.7, 13.4, -4.4, -Q)); K.put(ivy(2.6, 3.0, 12), place(21.6, 7.4, -4.8, -Q)); return K; };
@@ -72,7 +74,7 @@ export function beyond() {
 export function chains(s) {
   const K = new Kit(), iron = { ...M.iron, c: [new T.Color(0x6a5642), new T.Color(0x9a8468)] }, boss = ([x, y, z], yaw) => { const S = new Kit(); cog(S, 0.62, 12, 0.18, M.bronze, { spokes: 0 }); hoop(S, 0.2, 0.36, 0.14, iron, { p: [0, 0, 0.16], n: 14 }); K.put(S, place(x, y, z, yaw)); };
   for (const [p, q, sag, r] of [[[s * 14.2, 0.2, -23.4], [s * 22.2, 0.4, -12.6], 2.6, 0.34], [[s * 21, 3.2, -29], [s * 33, 4.4, -29], 3.0, 0.36], [[s * 20.4, 1, -45], [s * 37, 5, -56], 5, 0.42], [[s * 9.4, -3, -47.5], [s * 4.6, -2.4, -49.5], 2.2, 0.26], [[s * 19, -7, -24], [s * 25.5, -7.5, -21], 2.2, 0.22], [[s * 20, -6, -24.5], [s * 20.4, -14, -24.2], 0, 0.2]]) catenary(K, p, q, iron, { r, sag });
-  boss([s * 14.2, 0.2, -23.2], s * 0.6); boss([s * 22.2, 0.5, -12.4], PI + s * 0.6); boss([s * 20.8, 3.3, -29], s * Q); return K;
+  boss([s * 14.2, 0.2, -23.2], s * 0.6); boss([s * 22.2, 0.5, -12.4], PI + s * 0.6); boss([s * 33, 4.4, -29.1], -s * Q); boss([s * 20.8, 3.3, -29], s * Q); return K;
 }
 /* ---------- the islands ---------- */
 // [x, y, z, turned, how large]: a gate with a dome; and arches that led to it
@@ -80,7 +82,7 @@ export function islands(s) {
   const K = new Kit(), gate = pavilion(), P = s < 0 ? [[-60, -6, -52, 0.5, 1.1], [-66, -20, -14, 0.9, 1], [-44, 2, -72, 0.3, 1.15]] : [[70, -16, -34, -0.6, 1.1], [42, 0, -66, -0.3, 1.1], [78, -2, -60, -0.8, 1.1]];
   P.forEach(([x, y, z, a, k], i) => { K.put(gate, place(x, y, z, a, k)); crag(K, x, y - 2.6, z, 6.2 * k, 24, i + 2 + s); });
   for (const z of [-20, -12, -4, 4, 12]) crag(K, s * 22.6, -5.2 + sin(z), z, 2.5, 13, z * z + s); // what the clock houses stand on
-  for (const [x, y, z, r, i] of [[34.2, 5.2, -29, 2.3, 4], [38.6, 6, -56.6, 2.9, 6]]) crag(K, s * x, y, z, r, 6.5, i + s); // rocks that would drift off if they were let
+  for (const [x, y, z, r, i] of [[34.2, 5.2, -29, 2.3, 4], [38.6, 6, -56.6, 2.9, 6]]) crag(K, s * x, y, z, r, 6.5, i + s); for (const [x, z, r, i] of [[11.4, -26.6, 2.3, 3], [10.6, -31.2, 2.0, 7], [10.9, -45.6, 2.4, 5], [9.7, -51, 2.0, 2]]) crag(K, s * x, -0.9 - 0.4 * (i % 3), z, r, 14, i + s); // rocks that would drift off if they were let
   // arches with nothing at either end
   const R = new Kit(); R.put(greatArch({ to: 0.55 }), place(0, 0, 0)); greatPier(R, -BAY.w / 2); for (const [x, y, z, a, k] of s < 0 ? [[-46, -19, 2, 1.1, 0.7], [-62, 0, -52, 0.4, 0.9]] : [[45, -21, -2, -2.1, 0.7], [66, 3, -74, -2.7, 0.9]]) { K.put(R, place(x, y, z, a, k)); crag(K, x - cos(a) * 5.5 * k, y - 2.4, z + sin(a) * 5.5 * k, 5.4 * k, 15, 5 + s); }
   // a bridge that arrives, and one that stops half way

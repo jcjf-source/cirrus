@@ -58,7 +58,7 @@ float dice(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     vec3 base=C*.65*tone; if(L<1.5&&lies) base*=.8; if(L>2.5&&L<3.5) base=mix(base,vec3(dot(base,vec3(.33)))*vec3(1.03,1.,.94),.6)*.92; if(L>16.5) base*=vec3(.8,.77,.72); if(L>3.5&&L<4.5) base=C*mix(vec3(1.),vec3(.84,.9,1.02),soft);
     diffuseColor.rgb=base*S; diffuseColor.rgb*=1.-.26*joint; diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.57,.5),run*(L<2.5?.55:.8)); diffuseColor.rgb*=mix(vec3(.93,.95,.98),vec3(1.05,1.03,.99),smoothstep(.3,.7,soft));
     diffuseColor.rgb*=1.-.5*fold; diffuseColor.rgb*=mix(vec3(1.),vec3(.6,.55,.47),smoothstep(-.15,-.6,vGn.y)); diffuseColor.rgb=mix(diffuseColor.rgb,base*1.22,worn*.5); rough+=.12*run-.08*worn;
-    if(L>2.5&&L<4.5){ float moss=smoothstep(.45,.85,vGn.y+.5*(1.-D.b))*smoothstep(.5,.62,soft+.22*(A.g-.4)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.14,.055)*(.5+1.1*A.g),moss); rough=mix(rough,.95,moss); }
+    if(L>2.5&&L<4.5){ float moss=smoothstep(.45,.85,vGn.y+.5*(1.-D.b))*smoothstep(L>3.5?.43:.5,L>3.5?.56:.62,soft+.22*(A.g-.4)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.14,.055)*(.5+1.1*A.g),moss); rough=mix(rough,.95,moss); }
     if(L>11.5&&L<15.5){ diffuseColor.rgb=mix(diffuseColor.rgb*.8,vec3(.44,.31,.15)*(.72+.6*D.b*A.r),metal); rough=mix(rough,.46+.3*A.a,metal); metal*=.92; } else metal=0.;
   } else if(L<6.5||(L>10.5&&L<11.5)){ // metal: the paint only says how light it is
     vec3 alloy=L<5.5?vec3(1.5,1.07,.52):L<6.5?vec3(1.62,1.04,.4):vec3(1.3,1.,.72); if(L>10.5) l=mix(l,.13,.6); if(L<5.5){ l=mix(l,.33,.6); metal=mix(1.,metal,.62); S=mix(vec3(dot(S,vec3(.33))),S,.14); } if(L>5.5&&L<6.5){ l=mix(l,.42,.7); rough+=.1; }

@@ -407,7 +407,7 @@ const STAGE_SKIES = {
   // Clock Street, after its painting: a clear morning over high cloud, warm sun from the left and cool shade
   east: {
     bright: true,
-    sky: [0x3c76b2, 0xd9c9aa, 0x79a6cc],
+    sky: [0x3c76b2, 0xcfc4ae, 0x79a6cc],
     fog: 0xb9b7ae, heap: 1, rays: [[-34, -14, -22, 3.4], [-24, -10, -48, 4.2], [-6, -4, -66, 4.6]],
     mist: 104,
     cloud: [0xeedfc2, 0x8b95a4, 0x4a6480],

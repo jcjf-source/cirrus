@@ -6,7 +6,7 @@ import { arched, baluster, collar, column, face, figure, finial, MOULD, panel } 
 
 const cloth = (lo, hi) => ({ c: [new T.Color(lo), new T.Color(hi)], band: 'plain', across: 5 });
 // What the rest of the realm has not got: what a hundred years of rain do to copper, bare rock, and the little that grows on it
-export const DYE = { lead: { ...cloth(0x3d4b56, 0x8093a0), lay: 8 }, leaf: { ...cloth(0x3a4018, 0x9a9a48), lay: 9 }, rock: { ...cloth(0x574639, 0xa08a74), lay: 4 }, moss: { ...cloth(0x40451c, 0x8a8c40), lay: 9 },
+export const DYE = { lead: { ...cloth(0x3d4b56, 0x8093a0), lay: 8 }, leaf: { ...cloth(0x3a4018, 0x9a9a48), lay: 9 }, rock: { ...cloth(0x6c5e4e, 0xb5a48c), lay: 4 }, moss: { ...cloth(0x40451c, 0x8a8c40), lay: 9 },
   ashlar: { ...M.ivory, band: 'aged', across: 7.4 }, figure: { ...M.pale, lay: 16 } };
 const both4 = (f) => { for (let i = 0; i < 4; i++) f(i); };
 const thin = (K, x, y, z, w, h, d, m) => block(K, [x, y + h / 2, z], [w, h, d], m, { b: 0 });
