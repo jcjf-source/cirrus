@@ -216,19 +216,26 @@ function island(k, p, a, w, d, h, seed) {
   for (let l = 1; l <= levels; l++) { k.box(p, w + (l < levels ? 2.4 : 0.8), d + (l < levels ? 2.4 : 0.8), y + l * H - 0.5, 0.45, S.cap, a); if (l < levels) for (let i = 0; i < 4; i++) { const f = a + i * E, W = (i % 2 ? d : w) / 2 + 1.1, D = (i % 2 ? w : d) / 2 + 1.1; farRail(k, at(p, f, -W, D), at(p, f, W, D), y + l * H - 0.05); } }
   for (let i = 0; i < 3; i++) { const f = a + (i % 2 ? 0 : PI), l = i % levels, q = at(p, f, (pick(seed, i) - 0.5) * w * 0.7, d / 2 + 0.45); k.box(q, 0.3, 0.5, y + l * H + 2.6, 0.12, S.fine, f); k.flame(q, y + l * H + 3.1, 0.34, 0); }
 }
+// The face of a great arch: wedge stones of many tones, a round moulding inside them and a thin one outside, and a stone at the crown
+function archivolt(k, c, a, y, R, S, seed, fine) {
+  const N = fine ? 17 : 9, n = fine ? 26 : 12; for (let i = 0; i < N; i++) { const [f, g] = [i, i + 1].map((v) => -90 + (180 * v) / N); k.sweep(c, a, y, R + 0.95, [[0, -0.2], [0, 0.22], [0.92, 0.22], [0.92, -0.9]], S.foot, { from: f + 0.12, to: g - 0.12, n: fine ? 2 : 1, tone: () => 0.74 + 0.46 * pick(seed, i, R) }); }
+  k.sweep(c, a, y, R + 0.1, [[0, 0.1], [0.06, 0.34], [0.24, 0.42], [0.42, 0.34], [0.5, 0.1], [0.5, -0.9]], S.foot, { n, tone: () => 0.9 }); if (fine) k.sweep(c, a, y, R + 1.2, [[0, -0.1], [0, 0.3], [0.14, 0.36], [0.28, 0.26], [0.28, -0.1]], S.foot, { n, tone: () => 1.05 });
+  k.section(c, a, [[-0.62, y + R + 1.45], [0.62, y + R + 1.45], [0.42, y + R - 0.5], [-0.42, y + R - 0.5]], 1.1, S.foot);
+}
 // The hall round the rooms: an arcade across the ink with shelves in some bays and open arches in others, aisles behind it going on into
 // the haze, blocks of the stacks and hanging lamps between. All of it faces of few triangles, none of it blocks the way
 function enclosure(k, white = false) {
-  const S = wood(k, white), lay = k.c.lay, P = lay.P.flatMap((p) => p.outline), lo = [0, 1].map((i) => min(...P.map((p) => p[i])) - 27), hi = [0, 1].map((i) => max(...P.map((p) => p[i])) + 27), mid = lerp(lo, hi, 0.5), pale = white || k.white;
+  const S = wood(k, white), WALL = white || k.white ? S.wall : m('masonry', 'masonry'), lay = k.c.lay, P = lay.P.flatMap((p) => p.outline), lo = [0, 1].map((i) => min(...P.map((p) => p[i])) - 27), hi = [0, 1].map((i) => max(...P.map((p) => p[i])) + 27), mid = lerp(lo, hi, 0.5), pale = white || k.white;
   const lampAt = (q, y, top = 0) => { if (top) plane(k, q, 0, -0.03, 0.03, y + 0.9, top, 0, S.strap); k.lathe(q, y - 0.32, [[0, 0], [0.34, 0.06], [0.34, 0.12], [0.05, 0.14]], S.fine, { n: 6 }); k.lathe(q, y + 0.5, [[0.36, 0], [0.12, 0.3], [0, 0.42]], S.fine, { n: 6 }); k.flame(q, y, 0.42, 0); };
   for (let i = 0; i < 4; i++) for (const ring of [0, 1]) {
-    const a = i * E, out = ring * 31, w = hi[i % 2] - lo[i % 2] + 2 * out, d = hi[1 - (i % 2)] - lo[1 - (i % 2)] + 2 * out, p = at(mid, a, 0, -d / 2), n = max(2, ceil(w / (ring ? 26 : 21))), s = w / n; if (ring) k.box(at(p, a, 0, -1.4), w + 6, 1.2, -6, 66, S.foot, a);
-    for (let j = 0; j <= n; j++) { const q = at(p, a, s * (j - n / 2)); k.slab(box2(q, 3.2, 4.4, a), -6, 66, S.foot, box2(q, 2.7, 3.6, a)); if (!ring) for (const y of [1, 25]) moulded(k, q, 3.2, 4.4, a, y, [[0, 0.05], [0.5, 0.3], [0.9, 0.3]], S.foot); }
+    const a = i * E, out = ring * 31, w = hi[i % 2] - lo[i % 2] + 2 * out, d = hi[1 - (i % 2)] - lo[1 - (i % 2)] + 2 * out, p = at(mid, a, 0, -d / 2), n = max(2, ceil(w / (ring ? 26 : 21))), s = w / n, near = !ring; if (ring) k.box(at(p, a, 0, -1.4), w + 6, 1.2, -6, 66, WALL, a);
+    for (let j = 0; j <= n; j++) { const q = at(p, a, s * (j - n / 2)); if (!near) { k.slab(box2(q, 3.2, 4.4, a), -6, 66, WALL, box2(q, 2.7, 3.6, a)); continue; } for (const [y, h] of [[-6, 30], [24, 36]]) k.box(q, 2.9, 4.0, y, h, WALL, a); for (const y of [1, 25]) { moulded(k, q, 2.9, 4.0, a, y, [[0, 0.42], [0.9, 0.42], [1.15, 0.3], [1.3, 0.3], [1.55, 0.04]], S.foot); moulded(k, q, 2.9, 4.0, a, y + 9.35, [[0, 0.02], [0.2, 0.14], [0.42, 0.14], [0.7, 0.34], [0.86, 0.34]], S.foot); } }
+    if (near) { k.box(at(p, a, 0, 0.15), w, 4.1, -6, 6, WALL, a); for (const [y, o] of [[1.0, 2.3], [24, 2.3]]) k.mould(at(p, a, -w / 2, o - 0.3), at(p, a, w / 2, o - 0.3), y - 1.06, [[0, 0], [0.12, 0.1], [0.12, 0.3], [0.34, 0.62], [0.4, 0.8], [0.4, 1.06]], S.foot, { caps: false }); } // a base that closes the wall down to the ink, and a string course under either storey
     for (let j = 0; j < n; j++) {
-      const q = at(p, a, s * (j + 0.5 - n / 2)), W = s - 3.4, r = pick(j, i, ring + lo[0]), open = !ring && r < 0.5;
+      const q = at(p, a, s * (j + 0.5 - n / 2)), W = s - 3.4, r = pick(j, i, ring + lo[0]), open = !ring && r < 0.5, close = P.some((o) => len(o, q) < 62);
       for (const [y, H, up] of [[0, 19, 0], [24, 19, 1]]) {
-        const hollow = open && (!up || r < 0.25); if (!hollow) { if (!ring) k.box(at(q, a, 0, -1.4), s, 1.2, y - 6, 30, S.foot, a); if (pale) for (let e = -1; e <= 1; e++) k.box(at(q, a, e * W * 0.3, 0.1), W * 0.22, 0.3, y + 2, H - 5, S.cap, a); else farShelves(k, at(q, a, 0, 0.1), a, W, y + 1.3, H - 5.2, j + i * 7 + up * 3 + ring * 31); }
-        if (!ring || !up) { spandrel(k, q, a, W / 2 + 0.2, y + 11.2, W / 2, y + 24, 0.9, S.foot, 10); k.sweep(at(q, a, 0, 0.9), a, y + 11.2, W / 2 + 0.35, [[0, -0.5], [0, 0.5], [0.8, 0.5], [0.8, -0.5]], S.foot, { n: 10 }); }
+        const hollow = open && (!up || r < 0.25); if (!hollow) { if (near) k.box(at(q, a, 0, -1.4), s, 1.2, y, 24, WALL, a); if (pale) for (let e = -1; e <= 1; e++) k.box(at(q, a, e * W * 0.3, 0.1), W * 0.22, 0.3, y + 2, H - 5, S.cap, a); else farShelves(k, at(q, a, 0, 0.1), a, W, y + 1.3, near ? 9.9 + W / 2 + 0.3 : H - 5.2, j + i * 7 + up * 3 + ring * 31); } // up behind the arch, which cuts them round
+        if (!ring || !up) { const R = W / 2, Y = y + 11.2, c = at(q, a, 0, 0.9); spandrel(k, q, a, R + 0.25, Y, R, y + 24, 0.9, WALL, near && close ? 26 : 12); if (!near) k.sweep(c, a, Y, R + 0.35, [[0, -0.5], [0, 0.5], [0.8, 0.5], [0.8, -0.5]], S.foot, { n: 10 }); else archivolt(k, c, a, Y, R, S, j + up * 5, !up && close); }
         if (!pale && (r * 7) % 1 < 0.6) { const g = at(q, a, (r - 0.5) * W * 0.5, 1.2); k.box(g, 0.4, 0.8, y + 4.6, 0.14, S.fine, a); k.flame(g, y + 5.1, 0.42, 0); }
         if (hollow && !pale) lampAt(at(q, a, (r - 0.3) * 9, -12 - 14 * r), y + 7 + 8 * r, 58);
       }

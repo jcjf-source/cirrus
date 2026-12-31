@@ -93,6 +93,7 @@ const MAKE = {
   plank: () => laid('plank', P.planks(), P.PLANK, 1.2, { roughness: 0.92 }, { cool: 0.5, stain: 0.62, share: 1.1, more: BOARDS }),
   walnut: () => laid('walnut', P.walnut(), P.GRAIN, 1, { roughness: 0.78 }, { cool: 0.72, lift: 1.6, stain: 0.35, share: 1.15 }),
   ashlar: () => laid('ashlar', P.ashlar(), P.ASHLAR, 1.5, { roughness: 1 }, { lift: 1.5, stain: 0.6, share: 1.1 }),
+  masonry: () => laid('masonry', P.masonry(), P.MASONRY, 1.3, { roughness: 1 }, { lift: 1.5, stain: 0.75, share: 1.1 }),
   flag: () => laid('flag', P.flags(), P.FLAGS, 1.35, { roughness: 0.9 }, { stain: 0.7, share: 1.1, more: DAMP(1) }),
   stone: () => laid('stone', P.dressed(), 2.4, 1.1, { roughness: 0.98 }, { stain: 0.45, share: 1.1 }),
   lime: () => laid('lime', P.flags(true), P.FLAGS, 0.8, { roughness: 0.92 }, { rise: 0, stain: 0.22, share: 0.8 }),
@@ -120,9 +121,9 @@ export const material = (key) => { if (!MAKE[key]) throw Error('No such material
 export const KEYS = Object.keys(MAKE);
 
 /* ---------- how the bench cuts and lays each of them ---------- */
-export const BEVEL = { walnut: 0.022, ashlar: 0.045, stone: 0.045, lime: 0.05, iron: 0.016, brass: 0.014, leather: 0.02, paper: 0.012, plank: 0.012, lacquer: 0.004, ink: 0.002, flag: 0.02, pave: 0.03 };
-export const WORN = { walnut: 1.32, plank: 1.2, ashlar: 1.24, stone: 1.25, lime: 1.1, iron: 1.7, brass: 1.45, leather: 1.4, paper: 1.05, lacquer: 1.1, ink: 1, glow: 1 };
-export const COURSED = new Set(['ashlar', 'lime', 'flag']);
+export const BEVEL = { walnut: 0.022, ashlar: 0.045, masonry: 0.05, stone: 0.045, lime: 0.05, iron: 0.016, brass: 0.014, leather: 0.02, paper: 0.012, plank: 0.012, lacquer: 0.004, ink: 0.002, flag: 0.02, pave: 0.03 };
+export const WORN = { walnut: 1.32, plank: 1.2, ashlar: 1.24, masonry: 1.2, stone: 1.25, lime: 1.1, iron: 1.7, brass: 1.45, leather: 1.4, paper: 1.05, lacquer: 1.1, ink: 1, glow: 1 };
+export const COURSED = new Set(['ashlar', 'masonry', 'lime', 'flag']);
 // what is too thin, or gives light, or is a floor, throws no shadow
 export const NO_SHADOW = new Set(['glow', 'ink', 'still', 'lacquer', 'flag', 'grate']);
 // what hangs: 'leaf' goes away before the camera by the middle of its sheet, 'cloth' by the height of its middle
@@ -130,7 +131,7 @@ export const HANGS = { sheet: 'leaf', linen: 'cloth' };
 // drawn after the rest in this order; laid down as it is, neither packed nor thinned out for the distance
 export const ORDER = {}, PLAIN = new Set();
 // what the bridges of a level share, see joinSpans in bench.js
-export const SPANS = new Set(['walnut', 'plank', 'ashlar', 'stone', 'flag', 'lime', 'iron', 'brass', 'lacquer', 'wax', 'paper', 'sheet', 'linen', 'leather', 'grate', 'spines', 'drawers', 'holes']);
+export const SPANS = new Set(['walnut', 'plank', 'ashlar', 'masonry', 'stone', 'flag', 'lime', 'iron', 'brass', 'lacquer', 'wax', 'paper', 'sheet', 'linen', 'leather', 'grate', 'spines', 'drawers', 'holes']);
 // A material of a module's own, by a name nobody else has: register('press-type', () => laid('press-type', picture(), 0, 1.5, {…}, {…})).
 // From then on ['press-type', ink] works everywhere on the bench. It is made when it is first used, and kept like the shared ones.
 export function register(key, factory, { bevel, worn, coursed, shadow = true, hangs, order, plain } = {}) {
@@ -146,7 +147,7 @@ export const INK = {
   walnut: [0.25, 0.146, 0.092], oak: [0.27, 0.165, 0.106], burl: [0.33, 0.2, 0.125], umber: [0.17, 0.103, 0.068], black: [0.035, 0.027, 0.024], recess: [0.045, 0.03, 0.023], soot: [0.012, 0.009, 0.008],
   plank: [0.32, 0.222, 0.155], deck: [0.27, 0.186, 0.13],
   ashlar: [0.235, 0.224, 0.206], stone: [0.255, 0.245, 0.225], pale: [0.36, 0.34, 0.305], flag: [0.33, 0.295, 0.245], dark: [0.1, 0.1, 0.104],
-  iron: [0.15, 0.14, 0.13], steel: [0.27, 0.255, 0.235], brass: [0.66, 0.42, 0.16], bronze: [0.32, 0.195, 0.092], gilt: [0.86, 0.6, 0.27],
+  masonry: [0.2, 0.193, 0.178], iron: [0.15, 0.14, 0.13], steel: [0.27, 0.255, 0.235], brass: [0.66, 0.42, 0.16], bronze: [0.32, 0.195, 0.092], gilt: [0.86, 0.6, 0.27],
   paper: [0.56, 0.5, 0.4], cream: [0.5, 0.42, 0.295], leather: [0.17, 0.062, 0.042], oxblood: [0.12, 0.03, 0.028], print: [0.05, 0.035, 0.03],
   red: [0.42, 0.028, 0.022], cord: [0.2, 0.022, 0.02], seal: [0.46, 0.04, 0.03], tallow: [0.62, 0.52, 0.36], ink: [0.006, 0.007, 0.011],
   lime: [0.62, 0.585, 0.52], porcelain: [0.72, 0.71, 0.68], grate: [0.3, 0.27, 0.235], bone: [0.5, 0.46, 0.39], linen: [0.9, 0.89, 0.86], shadow: [0.26, 0.255, 0.25],

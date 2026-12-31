@@ -139,6 +139,17 @@ export function ashlar() {
   }
   pitted(c, R, W, 0.6); return c;
 }
+export const MASONRY = 9.6;
+// The great wall round the hall: dressed blocks as long as a man, nearly of one tone, thin joints, damp that has run down from them
+export function masonry() {
+  const W = 1024, n = 8, H = W / n, c = paint(W), R = rng(8821); c.fillStyle = '#3f3d3a'; c.fillRect(0, 0, W, W);
+  for (let j = 0; j < n; j++) {
+    const m = j % 2 ? 4 : 5, start = R(0, W / m); let x = start; const L = Array.from({ length: m }, () => R(0.8, 1.25)), sum = L.reduce((s, v) => s + v, 0);
+    for (const l of L) { const w = (l / sum) * W, v = R(132, 160), warm = R(-3, 9); for (const u of [0, -W]) { if (x + u > W || x + w + u < 0) continue; const r = rng(j * 53 + round(x)), path = block(c, r, x + u + 2.5, j * H + 2.5, w - 5, H - 5, [v + warm, v, v - warm * 0.8], 6); c.save(); path(1); c.clip(); for (let i = 0; i < 7; i++) haze(c, x + u + r(w), j * H + r(H), r(20, 80), r() < 0.55 ? '40,42,46' : '236,228,210', r(0.05, 0.16)); for (let i = 0; i < 16; i++) { const px = x + u + r(w), py = j * H + r(H), l = r(6, 20); c.strokeStyle = `rgba(34,34,36,${r(0.06, 0.2)})`; c.lineWidth = r(1, 2); c.beginPath(); c.moveTo(px, py); c.lineTo(px + l * 0.5, py - l); c.stroke(); } c.restore(); } x += w; }
+  }
+  for (let i = 0; i < 26; i++) { const x = R(W), y = R(W), l = R(80, 380), w = R(5, 26); for (const v of [0, -W]) { const g = c.createLinearGradient(0, y + v, 0, y + v + l); g.addColorStop(0, `rgba(30,32,34,${R(0.12, 0.3)})`); g.addColorStop(1, 'rgba(30,32,34,0)'); c.fillStyle = g; c.fillRect(x, y + v, w, l); } }
+  pitted(c, R, W, 0.35, 9); return c;
+}
 export const FLAGS = 4.4;
 // Flagstones of every size, fitted together by cutting a square again and again, hollowed where people walked
 export function flags(clean = false) {
@@ -193,17 +204,17 @@ export const SPINES = Array.from({ length: SHELF.rows }, (_, j) => {
   while (x < 1024 - 14) { let w = round(R(15, 36) * (R() < 0.14 ? 1.5 : 1)); if (1024 - x - w < 14) w = 1024 - x; L.push({ u0: x / 1024, u1: (x + w) / 1024, w: (w / 1024) * SHELF.long, tall: R(0.7, 0.97), seed: floor(R() * 1e6) }); x += w; }
   return L;
 });
-const HIDES = [[104, 44, 36], [84, 34, 30], [120, 72, 40], [92, 58, 38], [70, 48, 38], [52, 58, 50], [44, 52, 64], [58, 44, 48], [136, 100, 62], [74, 64, 54], [150, 128, 92], [48, 40, 38]];
+const HIDES = [[104, 44, 36], [84, 34, 30], [112, 68, 40], [92, 58, 38], [70, 48, 38], [50, 62, 50], [44, 52, 60], [58, 44, 48], [104, 78, 50], [74, 62, 50], [98, 84, 62], [48, 40, 38], [78, 40, 32], [46, 54, 44]];
 export function spines() {
   const W = 1024, H = W / SHELF.rows, c = paint(W); c.fillStyle = '#0f0c0b'; c.fillRect(0, 0, W, W);
   SPINES.forEach((row, j) => row.forEach(({ u0, u1, tall, seed }) => {
-    const R = rng(seed), x = u0 * W + 1, w = (u1 - u0) * W - 2, h = H * tall - 2, y = (j + 1) * H - h, hide = HIDES[floor(R() * HIDES.length)], k = R(0.85, 1.35), tone = (q) => `rgb(${hide.map((v) => min(236, v * k * q) | 0)})`;
-    const g = c.createLinearGradient(x, 0, x + w, 0); for (const [t, q] of [[0, 0.45], [0.2, 0.95], [0.5, 1.2], [0.8, 0.95], [1, 0.42]]) g.addColorStop(t, tone(q)); c.fillStyle = g; c.fillRect(x, y, w, h);
+    const R = rng(seed), x = u0 * W + 1, w = (u1 - u0) * W - 2, h = H * tall - 2, y = (j + 1) * H - h, hide = HIDES[floor(R() * HIDES.length)], k = R(0.8, 1.15), tone = (q) => `rgb(${hide.map((v) => min(236, v * k * q) | 0)})`;
+    const g = c.createLinearGradient(x, 0, x + w, 0); for (const [t, q] of [[0, 0.5], [0.12, 0.92], [0.5, 1.06], [0.88, 0.92], [1, 0.48]]) g.addColorStop(t, tone(q)); c.fillStyle = g; c.fillRect(x, y, w, h);
     c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
     for (let i = 0; i < 16; i++) haze(c, x + R(w), y + R(h), R(3, 16), R() < 0.6 ? '14,10,8' : '240,220,190', R(0.05, 0.22)); // rubbed and grimy
     const gilt = R() < 0.45 ? '206,164,92' : '226,206,168', bands = 2 + floor(R(4)), at = Array.from({ length: bands }, (_, i) => y + h * (0.1 + (0.8 * (i + R(-0.08, 0.08))) / max(1, bands - 1)));
-    for (const b of at) { c.fillStyle = 'rgba(12,8,6,.6)'; c.fillRect(x, b + 2.4, w, 2.4); c.fillStyle = tone(1.5); c.fillRect(x, b - 2.4, w, 4.6); if (R() < 0.6) { c.fillStyle = `rgba(${gilt},.65)`; c.fillRect(x, b - 5, w, 1.2); } }
-    if (R() < 0.62) { const a = y + h * R(0.18, 0.34), s = h * R(0.12, 0.22); if (R() < 0.6) { c.fillStyle = R() < 0.5 ? 'rgba(206,184,146,.92)' : 'rgba(44,20,18,.9)'; c.fillRect(x + 1.5, a, w - 3, s); } c.fillStyle = `rgba(${gilt},.8)`; if (w > 17) for (let q = 0; q < 3; q++) c.fillRect(x + w * 0.22, a + s * (0.22 + 0.27 * q), w * R(0.3, 0.56), 1.6); }
+    for (const b of at) { c.fillStyle = 'rgba(12,8,6,.6)'; c.fillRect(x, b + 2.4, w, 2.4); c.fillStyle = tone(1.24); c.fillRect(x, b - 2.4, w, 4.6); if (R() < 0.6) { c.fillStyle = `rgba(${gilt},.34)`; c.fillRect(x, b - 5, w, 1.2); } }
+    if (R() < 0.62) { const a = y + h * R(0.18, 0.34), s = h * R(0.12, 0.22); if (R() < 0.6) { c.fillStyle = R() < 0.5 ? 'rgba(150,126,92,.8)' : 'rgba(44,20,18,.9)'; c.fillRect(x + 1.5, a, w - 3, s); } c.fillStyle = `rgba(${gilt},.5)`; if (w > 17) for (let q = 0; q < 3; q++) c.fillRect(x + w * 0.22, a + s * (0.22 + 0.27 * q), w * R(0.3, 0.56), 1.6); }
     c.fillStyle = 'rgba(8,6,5,.5)'; c.fillRect(x, y + h - 5, w, 5); c.fillStyle = tone(1.35); c.fillRect(x, y, w, 2); c.restore();
   }));
   speck(c, rng(4), W, 9000, '10,8,6', '255,236,206', 0.7); return c;
