@@ -8,7 +8,7 @@ const N8 = 8, STEP = TAU / N8, COS = cos(PI / N8), RED = ['lacquer', INK.cord];
 const AP = 4.7, HALF = AP * tan(PI / N8), DECKS = [7.02, 12.02], OUT = 6.2; // to a flat face; half as wide as one; where the galleries lie and end
 
 export function drum(k) {
-  const p = [142, -34], face = (i) => E + i * STEP, oct = (r) => Array.from({ length: N8 }, (_, i) => at(p, E + (i + 0.5) * STEP, 0, r / COS));
+  const p = [142, -34], unseen = (i) => i > 1.6 && i < 4.4, face = (i) => E + i * STEP, oct = (r) => Array.from({ length: N8 }, (_, i) => at(p, E + (i + 0.5) * STEP, 0, r / COS));
   const band = (y, h, r, c, r2 = r) => k.slab(oct(r), y, h, c, oct(r2)), V = (a) => local(k, p, a);
   // eight boards, mitred, from one radius to another
   const ringed8 = (y, h, r0, r1, c, skip = []) => { const A = oct(r0), Z = oct(r1); for (let i = 0; i < N8; i++) if (!skip.includes(i)) { const j = (i + N8 - 1) % N8; k.slab([A[j], A[i], Z[i], Z[j]], y, h, c); } };
@@ -18,22 +18,23 @@ export function drum(k) {
     for (let i = 0; i < N8; i++) { const a = face(i + 0.5), v = V(a); k.bar3(v(0, 0.24, 6.86), v(0, 1.34, 5.36), 0.5, 0.26, OAK); k.box(at(p, a, 0, 6.72), 0.6, 0.46, 0.02, 0.42, B, a); k.box(at(p, a, 0, 5.5), 0.58, 0.34, 1.16, 0.28, B, a); for (const s of sides) for (const [z, y] of [[6.2, 0.86], [6.5, 0.64]]) k.rivet(v(s * 0.14, y, z), [0, 0.8, 0], 0.045, STEEL); }
     /* foot and body */
     band(1.2, 0.34, 5.26, DEEP); band(1.54, 0.12, 5.3, ['iron', INK.iron], 5.2); band(1.66, 0.8, 5.0, DEEP, 4.86); band(2.46, 0.16, 5.06, OAK, 4.98); k.slab(oct(AP - 0.08), 2.5, 7.6, BLACK); ringed8(10.1, 6.1, 3.16, AP - 0.08, BLACK);
-    for (let i = 0; i < N8; i++) for (let j = -4; j <= 4; j++) if (i || abs(j) > 3) k.box(at(p, face(i), j * 0.42, 4.95), 0.13, 0.12, 1.68, 0.78, NUT, face(i)); // the slatted vent under the drawers
+    for (let i = 0; i < N8; i++) if (!unseen(i)) for (let j = -4; j <= 4; j++) if (i || abs(j) > 3) k.box(at(p, face(i), j * 0.42, 4.95), 0.13, 0.12, 1.68, 0.78, NUT, face(i)); // the slatted vent under the drawers
     for (let i = 0; i < N8; i++) { // corner posts, three to a corner, on feet that curl out over the stone
       const a = face(i + 0.5), v = V(a), R = AP / COS; for (const [y0, y1] of [[2.4, 6.98], [7.3, 11.98], [12.3, 15.9]]) {
-        k.box(at(p, a, 0, R - 0.1), 0.58, 0.5, y0, y1 - y0, NUT, a); k.box(at(p, a, 0, R + 0.17), 0.26, 0.1, y0 + 0.2, y1 - y0 - 0.5, CAST([0.42, 0.29, 0.13]), a); for (const s of sides) k.box(at(p, a, s * 0.22, R + 0.13), 0.05, 0.1, y0, y1 - y0, OLD, a);
+        k.box(at(p, a, 0, R - 0.1), 0.58, 0.5, y0, y1 - y0, NUT, a); if (unseen(i + 0.5)) continue; k.box(at(p, a, 0, R + 0.17), 0.26, 0.1, y0 + 0.2, y1 - y0 - 0.5, CAST([0.42, 0.29, 0.13]), a); for (const s of sides) k.box(at(p, a, s * 0.22, R + 0.13), 0.05, 0.1, y0, y1 - y0, OLD, a);
         moulded(k, at(p, a, 0, R - 0.02), 0.58, 0.56, a, y1 - 0.42, [[0, 0.0], [0.08, 0.05], [0.16, 0.05], [0.24, 0.1], [0.36, 0.12]], OLD); moulded(k, at(p, a, 0, R - 0.02), 0.58, 0.56, a, y0, [[0, 0.06], [0.22, 0.06], [0.3, 0]], OLD); }
       k.beam([[5.02, 3.5], [5.08, 2.9], [5.18, 2.35], [5.4, 1.85], [5.72, 1.5], [6.02, 1.36], [6.2, 1.46], [6.16, 1.62]].map(([z, y]) => v(0, y, z)), 0.5, 0.3, NUT, { up: [cos(a), 0, sin(a)] }); k.beam([[5.2, 3.45], [5.27, 2.92], [5.37, 2.44], [5.57, 1.99], [5.84, 1.68], [6.06, 1.56]].map(([z, y]) => v(0, y, z)), 0.2, 0.09, B, { up: [cos(a), 0, sin(a)] });
     }
     /* drawers: five to a row, three storeys, a small round arch over every column */
     const cols = 5, W = (HALF - 0.27) * 2, dw = W / cols; for (let i = 0; i < N8; i++) for (const [t, [y0, rows, dh]] of [[2.66, 7, 0.52], [7.62, 7, 0.52], [12.62, 5, 0.52]].entries()) {
-      const a = face(i), v = V(a), back = i === 3 || i === 4 || i === 5; if ((!i && !t) || (i === 7 && t === 1)) continue; const top = y0 + rows * dh;
+      const a = face(i), v = V(a), back = i === 5, top = y0 + rows * dh; if ((!i && !t) || (i === 7 && t === 1)) continue;
+      if (unseen(i)) { k.card([v(-W / 2, y0, AP + 0.05), v(W / 2, y0, AP + 0.05), v(W / 2, top, AP + 0.05), v(-W / 2, top, AP + 0.05)], [0, 0, cols / 3, rows / 4], ['index-cards', [1.16, 1.02, 0.7]]); continue; } // one picture towards the wall
       for (let j = 0; j < rows; j++) for (let c = 0; c < cols; c++) {
         const x = -W / 2 + c * dw, r = pick(i * 9 + c, j, t), n = floor(pick(j, c + i * 5, t) * 12); if (!i && t === 2 && j > 0 && j < 4 && c > 0 && c < 4) continue;
         if (!back && r > 0.965) { const o = 0.3 + 0.5 * pick(i, j, c); M.pulled(k, at(p, a, 0, AP - 0.06), a, x + dw / 2, y0 + j * dh + 0.015, dw - 0.04, dh - 0.035, o, i * 50 + j * 7 + c, r > 0.985); continue; }
-        M.front(k, v, x + 0.02, x + dw - 0.02, y0 + j * dh + 0.015, y0 + (j + 1) * dh - 0.02, AP + 0.03 + 0.035 * r, n, { ink: [1.16, 1.02, 0.7], tone: 0.92 + 0.4 * r, back: AP - 0.1, pull: !back && t < 2 });
+        M.front(k, v, x + 0.02, x + dw - 0.02, y0 + j * dh + 0.015, y0 + (j + 1) * dh - 0.02, AP + 0.03 + 0.035 * r, n, { ink: [1.16, 1.02, 0.7], tone: 0.92 + 0.4 * r, back: AP - 0.1, pull: !back && !t });
       }
-      for (let c = 0; c < cols; c++) { const q = at(p, a, -W / 2 + (c + 0.5) * dw, AP); k.sweep(q, a, top, dw / 2 - 0.01, [[0, -0.04], [0, 0.1], [0.07, 0.1], [0.07, -0.04]], OLD, { n: 6 }); if (c) k.box(at(p, a, -W / 2 + c * dw, AP + 0.02), 0.045, 0.16, y0, top - y0, OAK, a); k.lathe(at(p, a, -W / 2 + (c + 0.5) * dw, AP), top + 0.1, [[0, 0]], B, { n: 3 }); }
+      for (let c = 0; c < cols; c++) { const q = at(p, a, -W / 2 + (c + 0.5) * dw, AP); k.sweep(q, a, top, dw / 2 - 0.01, [[0, 0], [0, 0.1], [0.07, 0.1]], OLD, { n: t ? 5 : 6 }); if (c) k.box(at(p, a, -W / 2 + c * dw, AP + 0.02), 0.045, 0.16, y0, top - y0, OAK, a); }
       k.box(at(p, a, 0, AP - 0.02), W, 0.12, top + dw / 2 - 0.02, 0.1, OAK, a); k.box(at(p, a, 0, AP + 0.05), W, 0.2, y0 - 0.14, 0.13, OAK, a);
     }
     /* two galleries on iron knees */
@@ -42,10 +43,10 @@ export function drum(k) {
       const Z = oct(OUT - 0.12); for (let i = 0; i < N8; i++) {
         const a = face(i + 0.5), v = V(a), r0 = AP / COS + 0.1, r1 = OUT / COS - 0.2, w = r1 - r0; k.beam(Array.from({ length: 8 }, (_, q) => { const t = (q / 7) * (PI / 2); return v(0, y - 0.2 - w * 1.25 * (1 - sin(t)), r0 + w * (1 - cos(t))); }), 0.16, 0.12, IRON, { up: [cos(a), 0, sin(a)] }); k.bar3(v(0, y - 0.24, r0), v(0, y - 0.24, r1), 0.14, 0.12, IRON); k.bar3(v(0, y - 0.2 - w * 1.25, r0), v(0, y - 0.2, r0), 0.14, 0.1, IRON);
         const o = v(0, y - 0.24 - w * 0.42, r0 + w * 0.3); k.tube(Array.from({ length: 12 }, (_, q) => { const t = (q / 12) * TAU, [x, h, z] = [0, sin(t) * 0.19 * w, cos(t) * 0.19 * w]; const u = at([o[0], o[2]], a, x, z); return [u[0], o[1] + h, u[1]]; }), 0.03, OLD, { n: 5, closed: true });
-        const A = Z[(i + N8 - 1) % N8], Q = Z[i]; if (g || i) KIT.rail(k, A, Q, y + 0.12, 1.02); else for (const [u, e] of [[A, lerp(A, Q, 0.24)], [lerp(A, Q, 0.76), Q]]) KIT.rail(k, u, e, y + 0.12, 1.02);
+        const A = Z[(i + N8 - 1) % N8], Q = Z[i]; if (unseen(i)) k.bar(A, Q, 0.09, y + 1.0, 0.08, NUT); else if (g || i) KIT.rail(k, A, Q, y + 0.12, 1.02); else for (const [u, e] of [[A, lerp(A, Q, 0.24)], [lerp(A, Q, 0.76), Q]]) KIT.rail(k, u, e, y + 0.12, 1.02);
       }
     }
-    for (const [i, y] of [[2, DECKS[0]], [6, DECKS[0]], [4, DECKS[1]]]) KIT.ladder(k, at(p, face(i), 0.9, AP + 0.12), face(i), y + 0.12, y < 8 ? 4.9 : 4.2, 0.62); // a way up, on three sides
+    for (const [i, y] of [[6, DECKS[0]]]) KIT.ladder(k, at(p, face(i), 0.9, AP + 0.12), face(i), y + 0.12, y < 8 ? 4.9 : 4.2, 0.62); // a way up
     /* the front: an arch of machinery over the great drawer */
     { const a = face(0), v = V(a), q = at(p, a, 0, AP), top = 4.72; k.box(at(p, a, 0, AP - 0.02), 3.1, 0.14, 2.5, 4.3, BLACK, a); k.sweep(q, a, top, 1.62, [[0, -0.1], [0, 0.34], [0.12, 0.42], [0.26, 0.42], [0.36, 0.3], [0.36, -0.1]], OLD, { n: 20 }); k.sweep(q, a, top, 1.7, [[0, -0.05], [0, 0.26], [0.09, 0.26], [0.09, -0.05]], B, { n: 20 }); for (const s of sides) { k.box(at(p, a, s * 1.44, AP + 0.12), 0.36, 0.5, 3.5, top - 3.5, OLD, a); k.box(at(p, a, s * 1.44, AP + 0.14), 0.46, 0.6, top - 0.16, 0.2, B, a); }
       for (let i = 0; i < 5; i++) { const t = -PI / 2 + ((i + 0.5) / 5) * PI, u = at(q, a, sin(t) * 1.44, 0.44); k.rivet([u[0], k.y + top + cos(t) * 1.44, u[1]], [-sin(a), 0, cos(a)], 0.07, GILT); }
@@ -93,7 +94,7 @@ function great(k, p, a, v) {
   const w = 2.72, y = 1.9, h = 1.5, z0 = AP - 0.1, z1 = AP + 1.4, V = (x, e, z) => v(x, e, z), t = 0.09; k.box(at(p, a, 0, AP + 0.02), w + 0.34, 0.24, y - 0.16, 0.14, OLD, a); k.box(at(p, a, 0, AP + 0.02), w + 0.34, 0.24, y + h + 0.02, 0.14, OLD, a); for (const s of sides) k.box(at(p, a, s * (w / 2 + 0.1), AP + 0.02), 0.14, 0.24, y - 0.16, h + 0.32, OLD, a); k.box(at(p, a, 0, AP + 0.05), w, 0.05, y, h, ['walnut', INK.black], a);
   k.box(at(p, a, 0, (z0 + z1) / 2), w - 0.14, z1 - z0, y + 0.05, 0.08, OAK, a); for (const s of sides) { k.box(at(p, a, s * (w / 2 - 0.09), (z0 + z1) / 2), t, z1 - z0, y + 0.05, h - 0.24, OAK, a); k.box(at(p, a, s * (w / 2 - 0.02), (z0 + z1) / 2 - 0.05), 0.05, z1 - z0 - 0.1, y + 0.5, 0.16, STEEL, a); for (const z of [0.35, 0.8, 1.2]) k.rivet(V(s * (w / 2 + 0.008), y + 0.58, AP + z), [cos(a) * s, 0, sin(a) * s], 0.035, GILT); k.box(at(p, a, s * (w / 2 + 0.02), AP + 0.62), 0.1, 0.26, y - 0.1, 0.7, NUT, a); } // tray, iron runners, the stops that hold it
   k.box(at(p, a, 0, z1), w, 0.14, y, h, ['walnut', INK.burl], a); for (const [x, e, W, H] of [[0, y, w, 0.12], [0, y + h - 0.12, w, 0.12], [-w / 2 + 0.06, y, 0.12, h], [w / 2 - 0.06, y, 0.12, h]]) k.box(at(p, a, x, z1 + 0.06), W + 0.02, 0.08, e, H, CAST(INK.brass), a); for (const x of sides) for (const e of [0.06, h - 0.06]) k.rivet(V(x * (w / 2 - 0.06), y + e, z1 + 0.1), [-sin(a), 0, cos(a)], 0.035, GILT);
-  k.box(at(p, a, 0, z1 + 0.06), 0.86, 0.06, y + 0.84, 0.42, CAST(INK.brass), a); k.card([V(-0.36, y + 0.89, z1 + 0.096), V(0.36, y + 0.89, z1 + 0.096), V(0.36, y + 1.21, z1 + 0.096), V(-0.36, y + 1.21, z1 + 0.096)], [0.42, 0.31, 0.58, 0.345], ['cards', INK.one], 1.7);
+  k.box(at(p, a, 0, z1 + 0.06), 0.86, 0.06, y + 0.84, 0.42, CAST(INK.brass), a); k.card([V(-0.36, y + 0.89, z1 + 0.096), V(0.36, y + 0.89, z1 + 0.096), V(0.36, y + 1.21, z1 + 0.096), V(-0.36, y + 1.21, z1 + 0.096)], [0.42, 0.31, 0.58, 0.345], ['index-cards', INK.one], 1.7);
   k.tube([[-0.46, 0.5, 0.06], [-0.46, 0.48, 0.2], [-0.38, 0.4, 0.25], [0, 0.36, 0.27], [0.38, 0.4, 0.25], [0.46, 0.48, 0.2], [0.46, 0.5, 0.06]].map(([x, e, z]) => V(x, y + e, z1 + z)), (e) => 0.035 + 0.02 * sin(e * PI), CAST(INK.gilt), { n: 8 }); for (const s of sides) k.spindle(V(s * 0.46, y + 0.5, z1 + 0.05), V(s * 0.46, y + 0.5, z1 + 0.13), [[0, 0], [0.12, 0], [0.12, 0.4], [0.07, 1], [0, 1]], B, { n: 12 });
   k.beam([[AP + 1.15, y - 0.02], [AP + 0.95, y - 0.12], [AP + 0.6, 1.62], [AP + 0.5, 1.32]].map(([z, e]) => V(0, e, z)), 0.5, 0.16, IRON, { up: [cos(a), 0, sin(a)] }); for (let i = -2; i <= 2; i++) k.box(at(p, a, i * 0.42, AP + 0.3), 0.18, 0.5, 1.2, 0.56, i % 2 ? IRON : STEEL, a);
   for (let i = 0; i < 16; i++) { if (i === 6 || i === 11) continue; const z = z0 + 0.3 + i * 0.075, H = 0.92 + 0.3 * pick(i, 4), tab = ((i * 5) % 7) / 7 - 0.43; k.box(at(p, a, 0.02 * sin(i * 7), z), w - 0.42, 0.045, y + 0.14, H, ['paper', INK.cream.map((q) => q * (0.72 + 0.4 * pick(i, 8)))], a); k.box(at(p, a, tab * (w - 0.8), z), 0.34, 0.04, y + 0.14 + H, 0.12, i % 5 ? PAPER_TAB : ['lacquer', INK.cord], a); }

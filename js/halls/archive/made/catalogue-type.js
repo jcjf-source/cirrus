@@ -36,14 +36,14 @@ export function glyph(k, V, text, x, y, size, z0, z1, b, c, o) { const g = GLYPH
 
 // A single sort hung over a gate: thick brass with a dark back, on two chains
 export function sort(k, p, a, y, size, text, fall = 1.5, swing = false) {
-  const hook = y + size + fall, draw = () => { const V = local(k, p, a), w = GLYPHS[text].w * size; glyph(k, V, text, 0, y, size, -0.2, 0.24, 0.06, CAST([0.95, 0.68, 0.3]), { side: CAST(INK.bronze) }); const h = min(0.42 * w, size * 0.34); k.box(p, h * 2 + 0.3, 0.12, y + size + 0.16, 0.14, IRON, a); for (const s of sides) { const q = at(p, a, s * h); k.chain(q, hook, y + size + 0.3, STEEL, 0.36, 0.028); k.box(q, 0.12, 0.16, y + size - 0.12, 0.34, OLD, a); k.box(q, 0.36, 0.42, hook - 0.12, 0.2, IRON, a); } };
-  if (swing) motion(k, p, hook, a, 'swing', 0.47, draw, 0, 0.03); else draw();
+  const hook = y + size + fall, draw = M.entire(() => { const V = local(k, p, a), w = GLYPHS[text].w * size; glyph(k, V, text, 0, y, size, -0.2, 0.24, 0.06, CAST([0.95, 0.68, 0.3]), { side: CAST(INK.bronze) }); const h = min(0.42 * w, size * 0.34); k.box(p, h * 2 + 0.3, 0.12, y + size + 0.16, 0.14, IRON, a); for (const s of sides) { const q = at(p, a, s * h); k.chain(q, hook, y + size + 0.3, STEEL, 0.36, 0.028); k.box(q, 0.12, 0.16, y + size - 0.12, 0.34, OLD, a); k.box(q, 0.36, 0.42, hook - 0.12, 0.2, IRON, a); } });
+  if (swing) motion(k, p, hook, a, 'swing', 0.47, () => draw(k), 0, 0.03); else draw(k);
 }
 
 /* ---------- the gallery ---------- */
 // an I-beam of iron between two points, plates riveted along it
 function girder(k, A, Z, h, w, y, c = IRON, web = STEEL) { const a = M.angle(A, Z), l = len(A, Z), m = lerp(A, Z, 0.5), n = max(1, round(l / 3)); k.box(m, l, w, y, 0.16, c, a); k.box(m, l, w, y + h - 0.16, 0.16, c, a); k.box(m, l, w * 0.3, y + 0.14, h - 0.28, web, a); for (let i = 0; i <= n; i++) { const q = at(m, a, l * (i / n - 0.5) * 0.985); k.box(q, 0.12, w * 0.92, y + 0.14, h - 0.28, c, a); } }
-const HULL = ['frame', [0.4, 0.375, 0.345]], WEB = ['frame', [0.46, 0.25, 0.14]]; // the frame that bears the plates: scoured flanges, rust in the web
+const HULL = ['iron', [0.4, 0.375, 0.345]], WEB = ['iron', [0.46, 0.25, 0.14]]; // the frame that bears the plates: scoured flanges, rust in the web
 const bolts = (k, V, x, y, z, w, h, n = [0, 0, 1], r = 0.07) => { for (const s of sides) for (const t of sides) k.rivet(V(x + s * w, y + t * h, z), n, r, STEEL); };
 
 // a leaf of cast brass on a pilaster: one shield with a rib and two rolled ears. s: 1 stands up, -1 hangs
@@ -98,7 +98,7 @@ const smooth = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); retur
 const round8 = (w, y0, y1, r, m = 5) => [[w - r, y0 + r, -PI / 2], [w - r, y1 - r, 0], [-w + r, y1 - r, PI / 2], [-w + r, y0 + r, PI]].flatMap(([x, y, t]) => Array.from({ length: m + 1 }, (_, i) => [x + r * cos(t + (i / m) * PI / 2), y + r * sin(t + (i / m) * PI / 2)]));
 // One slug of type, as sheet 04 has it: upright, brass all over, a raised border that turns in round its two eyes. It hangs from shackles by
 // two chains and moves a little. What is bright was rubbed; what is dark lies in the corners, where no rag comes
-const W = 7.0, H = 8.1, TOP = 12.5, EYE = [2.62, 0.72, 0.33], HOOK = 15.42, FIELD = [0.6, 0.4, 0.165], SOOT = [0.12, 0.085, 0.045];
+const W = 7.0, H = 8.1, TOP = 12.5, EYE = [2.62, 0.72, 0.33], HOOK = 15.42, FIELD = [0.68, 0.465, 0.2], SOOT = [0.17, 0.12, 0.06];
 function plate(k, p, text, n) {
   const V = local(k, p, 0), y1 = TOP, y0 = y1 - H, w = W / 2, ey = y1 - EYE[1], size = 4.6, wide = text === 'Æ' ? 0.9 : 1, shine = CAST([1.0, 0.72, 0.33]), rubbed = CAST([0.84, 0.58, 0.25]), deep = CAST([0.36, 0.235, 0.1]);
   const ring = (s, r, m = 20) => Array.from({ length: m }, (_, i) => [s * EYE[0] + r * cos((i / m) * TAU), ey + r * sin((i / m) * TAU)]), d = 0.34, x0 = w - d, b0 = y0 + d, t0 = y1 - d, arc = (cx, cy, r, from) => Array.from({ length: 7 }, (_, i) => { const t = from - (i / 6) * PI / 2; return [cx + r * cos(t), cy + r * sin(t)]; });
@@ -107,8 +107,8 @@ function plate(k, p, text, n) {
     cut(k, V, round8(w, y0, y1, 0.3), [ring(-1, EYE[2]), ring(1, EYE[2])], -0.34, 0.14, 0.07, CAST(FIELD), { side: rubbed, tone: 0.9 });
     cut(k, V, round8(w - 0.05, y0 + 0.05, y1 - 0.05, 0.27), [inner, ring(-1, EYE[2]), ring(1, EYE[2])], 0.1, 0.32, 0.075, rubbed, { back: false, side: deep });
     { // the field between, in small squares so that its tone can follow what stands on it
-      const nx = 50, ny = 58, Q = k.muted ? null : k.lot('cast'), id = [], X = (i) => -x0 + (2 * x0 * i) / nx, Y = (j) => b0 + ((t0 - b0) * j) / ny;
-      if (Q) { for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = X(i), y = Y(j), g = min(away(inner, x, y), ...L.map((P) => away(P, x, y))), t = smooth(-0.02, 0.42, g), broad = 0.86 + 0.16 * sin(x * 0.9 + n * 2 + 0.6 * sin(y * 0.7)) * cos(y * 0.62 - n) + 0.1 * smooth(0.5, 1.6, g), c = FIELD.map((v, e) => SOOT[e] + (v - SOOT[e]) * (0.22 + 0.78 * t)); id.push(Q.v(V(x, y, 0.15), [0, 0, 1], c, broad, x, y)); }
+      const nx = 50, ny = 58, Q = k.muted ? null : k.lot('index-cast'), id = [], X = (i) => -x0 + (2 * x0 * i) / nx, Y = (j) => b0 + ((t0 - b0) * j) / ny;
+      if (Q) { for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = X(i), y = Y(j), g = min(away(inner, x, y), ...L.map((P) => away(P, x, y))), t = smooth(-0.02, 0.42, g), broad = 0.86 + 0.16 * sin(x * 0.9 + n * 2 + 0.6 * sin(y * 0.7)) * cos(y * 0.62 - n) + 0.1 * smooth(0.5, 1.6, g), c = FIELD.map((v, e) => SOOT[e] + (v - SOOT[e]) * (0.3 + 0.7 * t)); id.push(Q.v(V(x, y, 0.15), [0, 0, 1], c, broad, x, y)); }
         for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = X(i + 0.5), y = Y(j + 0.5); if (y > ey - 0.2 && sides.some((s) => hypot(x - s * x0, y - t0) < 1.1)) continue; const o = j * (nx + 1) + i; Q.t(id[o], id[o + 1], id[o + nx + 2]); Q.t(id[o], id[o + nx + 2], id[o + nx + 1]); } } }
     glyph(k, V, text, 0, y0 + 1.2, size, 0.1, 0.6, 0.13, shine, { side: deep, back: false, tone: 1.05, edge: 1.4, wide });
     for (const s of sides) {
@@ -123,7 +123,7 @@ function plate(k, p, text, n) {
   }, n * 1.7, 0.006));
   for (const s of sides) { const q = at(p, 0, s * EYE[0]), u = local(k, q, 0); for (const z of [0.61, -0.61]) k.box(at(q, 0, 0, z), 0.66, 0.1, 15.5, 1.66, HULL, 0); k.box(q, 0.66, 1.3, 17.02, 0.14, HULL, 0); k.box(q, 0.66, 1.3, 15.48, 0.12, HULL, 0); for (const y of [15.8, 16.3, 16.8]) k.rivet(u(0, y, 0.67), [0, 0, 1], 0.085, BRIGHT); k.tube(Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * TAU; return u(0, HOOK - 0.02 + 0.17 * cos(t), 0.17 * sin(t)); }), 0.062, BRIGHT, { n: 7, closed: true }); } // the clamps on the beam do not move
 }
-const BRIGHT = ['frame', [0.34, 0.32, 0.29]];
+const BRIGHT = ['iron', [0.34, 0.32, 0.29]];
 
 // The track under the floor: sleepers on a wall in the ink, two rails with a worn bright head
 export function rails(k, p, r, start, end) {
