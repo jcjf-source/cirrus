@@ -19,7 +19,10 @@ const stages = {
     plan: 'plans/03-thousand-lamps/the-vigil/the-vigil.cirrus.json',
     pal: 'vigil', props: 'tithe-door', grey: true, state: 'In progress', hall: () => import('./halls/vigil.js'),
   },
-  'lamps/spindle': grey('03-thousand-lamps', 'the-spindle', 'spindle'),
+  'lamps/spindle': {
+    plan: 'plans/03-thousand-lamps/the-spindle/the-spindle.cirrus.json',
+    pal: 'hall', props: 'tithe-door', grey: true, state: 'In progress', hall: () => import('./halls/spindle.js'),
+  },
   'lamps/processional': grey('03-thousand-lamps', 'the-processional', 'processional'),
   'lamps/warrant': grey('03-thousand-lamps', 'the-warrant', 'snuffer'),
   'stair/first-breath': grey('04-choir-stair', 'first-breath', 'first-breath', 'organ'),
