@@ -156,6 +156,7 @@ export const rooms={
       desk(k,[-110,-42+s*19.5],s>0?S:0,9.63,3.7,'study');
     }
     tiles(k,[-106,-42],0,4,4);
+    table(k,[-82.4,-53.4],E);
     place(k,[['heap',-131.2,-44.5,W],['globe',-125,-39,W],['lectern',-108,-65.6],['candelabra',-117.5,-64],['cart',-101,-65],['crates',-98,-18.6,S],['tub',-117.5,-19]]);
   },
   'clerestory-balcony'(k) {
@@ -282,12 +283,10 @@ export const rooms={
     for(const z of [113,123,133])vats(k,[25,z],E);
     tiles(k,[0,118],0,9,9,3.86);
     rule(k,'p-a6-8','p-a6-9');
-    // Two more stations stand over the water, either side of the bridge.
-    for(const s of sides){
-      foot(k,[s*16.5,84.7],16.6,6.4);
-      sewingFrame(k,[s*16.5,84.7],0);
-    }
-    place(k,[['crates',9.8,90.5],['reels',-9.6,90.7],['heap',21.4,90.7],['rack',-20.6,90.5],['rack',29.5,118,E],['rack',29.5,128,E],
+    // Two more stations look over the floor from its north rim, one on
+    // either side of the bridge and outside the ground people fight on.
+    for(const s of sides)sewingFrame(k,[s*15.9,92.1],0);
+    place(k,[['rack',29.5,118,E],['rack',29.5,128,E],
       ['reels',-28.9,138.6,W],['crates',-29.2,143.6,W],['barrels',28.9,144,E],['heap',29.2,139,E]]);
   },
   'bindery-court-exit'(k) {

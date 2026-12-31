@@ -3,13 +3,17 @@ import { E, S, sides } from '../craft.js';
 import { KIT } from './kit.js';
 import { table } from './reading-table.js';
 import { frame } from './reading-frame.js';
-import { middle, ground, nave, windows, rugs } from './reading-floors.js';
+import { middle, ground, nave, windows, rugs, wet } from './reading-floors.js';
 import { PROPS, readers, workbench, cauldron, candles, litter, pile, wayside } from './reading-props.js';
 import { vault, roof } from './reading-vault.js';
-import { apart } from './reading-tools.js';
+import { gallery } from './reading-gallery.js';
+import { terrace } from './reading-water.js';
+import { aloft } from './reading-tools.js';
 
-const here = (k, room) => k.part?.id === room, overhead = (name) => (k, ...a) => (k.layer === 'surrounds' || /^p-a/.test(k.part.id) ? KIT[name](k, ...a) : here(k, 'great-reading-nave') ? null : apart(k, name, () => KIT[name](k, ...a), { shadow: false })); // the nave draws its beams with its roof
-// what both levels share. Beams over a bridge may throw a shadow, those over a room may not
+const here = (k, room) => k.part?.id === room;
+// the nave draws its beams with its roof
+const overhead = (name) => (k, ...a) => { if (k.layer === 'surrounds') KIT[name](k, ...a); else if (!here(k, 'great-reading-nave')) aloft(k, () => KIT[name](k, ...a)); };
+// what both levels share. Nothing that hangs overhead throws a shadow on ground people fight on
 const both = {
   tiles: (k, p) => middle[k.part.id]?.(k, p), truss: overhead('truss'),
   facade: { after(k, p, a, n, span = 12, h = 23, kind = 'books') { KIT.facade.after(k, p, a, n, span, h, kind); if (kind === 'window' && k.layer !== 'surrounds') windows(k, p, a, n, span, h); } },
@@ -19,36 +23,42 @@ const both = {
 const wax = (k, list) => list.forEach(([x, z, n = 5], i) => candles(k, [x, z], i + x, n, 1.05)), paper = (k, list) => list.forEach(([x, z, r = 1.6, n = 5, kinds], i) => litter(k, [x, z], r, n, i * 3 + 1, kinds)), BLANK = ['blank', 'print', 'blank'];
 const books = (k, list) => list.forEach(([x, z, n], i) => pile(k, [x, z], i * 1.7, 0, n, 0.7, i + x));
 
+// the walls round the nave, clockwise from the gate in the north-west: from, to, what the upper bay holds, height
+const ENCLOSED = [[[64, 49], [78.3, 38], 'gate', 25], [[104.6, 38], [124.6, 38], 'gate', 25], [[124.6, 38], [133.6, 38], 'books', 25], [[133.6, 38], [139, 43.2], 'window', 25], [[139, 80.8], [139, 89.6], 'books', 25], [[139, 89.6], [139, 108.4], 'gate', 25],
+  [[139, 109], [130.4, 109], 'window', 25], [[130.4, 109], [122.4, 109], 'books', 25], [[81.6, 109], [72.8, 105], 'window', 25], [[72.8, 105], [64, 101], 'books', 25], [[64, 101], [64, 89.6], 'window', 25], [[64, 89.6], [64, 72], 'gate', 25], [[64, 72], [64, 60.5], 'books', 25], [[64, 60.5], [64, 49], 'window', 25]];
 const roads = (n, wet) => Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => [`p-a${n}-${i}`, (k, b) => wayside(k, b, wet)]));
+
+// both paintings are a good deal darker between the candles than the common light of the hall
+const gloom = (sun, sky) => ({ light: { light: { dir: [-14, 30, -9], sun, sky } }, tone: { con: 1.17 } });
 
 export const stages = {
   'the-reading-room': {
     // one table of the great nave is the one the bench photographs. The turntable takes its angle in radians, counted the other way
-    pieces: { ...both, vault, desk: readers, table: (k, p, a) => (here(k, 'great-reading-nave') && p[0] === 101.5 && a ? k.hero('reading-table', -a, () => table(k, p, a)) : table(k, p, a)) },
+    pieces: { ...both, vault, desk: readers, table: (k, p, a) => (here(k, 'great-reading-nave') && p[0] === 101.5 && a ? k.hero('reading-table', -a, () => table(k, p, a, true)) : table(k, p, a)) },
     floors: { 'west-sight-bay': 'plain', 'clerestory-balcony': 'quarters', 'lamp-crossing': 'cross', 'great-reading-nave': 'plain', 'bindery-arch': 'plain' },
     rooms: {
       'quiet-porch'(k) { ground['quiet-porch'](k); wax(k, [[-211.5, -110.5], [-173.6, -141.6], [-172.4, -109.6, 4]]); paper(k, [[-190, -135.6], [-205, -128, 1.4, 4]]); books(k, [[-173.4, -143.6, 3]]); },
-      'west-sight-bay'(k) { rugs(k, [[-110, -61.5, 12.4, 5.6], [-110, -22.5, 12.4, 5.6]]); wax(k, [[-130.6, -47.6], [-130.6, -31, 4], [-82, -65], [-81.6, -19]]); paper(k, [[-119, -39, 1.8, 6], [-98, -58], [-88, -20]]); books(k, [[-120.4, -49.6, 4], [-83.6, -65.6, 2]]); },
+      'west-sight-bay'(k) { rugs(k, [[-110, -61.5, 12.4, 5.6], [-110, -22.5, 12.4, 5.6]]); wax(k, [[-130.6, -47.6], [-130.6, -31, 4], [-82, -65], [-81.6, -19], [-87.2, -57.8]]); paper(k, [[-119, -39, 1.8, 6], [-98, -58], [-88, -20]]); books(k, [[-120.4, -49.6, 4], [-83.6, -65.6, 2]]); },
       'clerestory-balcony'(k) { for (const s of sides) KIT.sconce(k, [-48 + s * 14.91, -143], 0, 3, 1.3); wax(k, [[-68, -156.6], [-27.4, -156.6], [-73.5, -119.6], [-22.6, -119.6]]); paper(k, [[-63, -148.6], [-30, -134, 2, 6]]); books(k, [[-30, -156.8, 5], [-22.4, -136, 3]]); },
       'scroll-vault'(k) { ground['scroll-vault'](k); wax(k, [[-59.8, -192.4], [-36.2, -192.4], [-48, -209.6, 4]]); paper(k, [[-54, -203.4, 1.5, 6], [-42, -202, 1.4, 5]]); },
       'lamp-crossing'(k) { wax(k, [[-9.8, -16.6], [-9.6, -29.6], [37.4, -3], [20, -39, 4]]); paper(k, [[3, -30], [27, -12, 2, 6]]); books(k, [[33.4, -34.6, 3]]); },
-      'great-reading-nave'(k) { nave(k); roof(k, [85, 96, 107]); for (const s of sides) for (const x of [85, 96, 107]) KIT.sconce(k, [x, 74 + s * 25.58], s > 0 ? S : 0, 3.1, 1.3); rugs(k, sides.flatMap((s) => [90.5, 101.5, 112.5].map((x) => [x, 74 + s * 19.38, 10, 4.6, 0.8]))); wax(k, [[85.4, 53.4], [96, 53.6, 4], [107, 53.6], [96, 94.4, 4], [107, 94.4], [85.4, 94.4], [131, 101], [118.4, 96.2]]); paper(k, [[89, 58.4], [110, 89, 1.7, 6], [122, 56], [78, 80, 1.4, 4]]); books(k, [[118.2, 49.6, 4], [96, 51.4, 3], [107, 51, 5], [96, 97, 5], [107, 97.4, 3]]); },
+      'great-reading-nave'(k) { nave(k); roof(k, [85, 96, 107]); gallery(k, ENCLOSED); for (const s of sides) for (const x of [85, 96, 107]) KIT.sconce(k, [x, 74 + s * 25.58], s > 0 ? S : 0, 3.1, 1.3); rugs(k, sides.flatMap((s) => [90.5, 101.5, 112.5].map((x) => [x, 74 + s * 19.38, 10, 4.6, 0.8]))); wax(k, [[85.4, 53.4], [96, 53.6, 4], [107, 53.6], [96, 94.4, 4], [107, 94.4], [85.4, 94.4], [131, 101], [118.4, 96.2]]); paper(k, [[89, 58.4], [110, 89, 1.7, 6], [122, 56], [78, 80, 1.4, 4]]); books(k, [[118.2, 49.6, 4], [96, 51.4, 3], [107, 51, 5], [96, 97, 5], [107, 97.4, 3]]); },
       'bindery-arch'(k) { ground['bindery-arch'](k); wax(k, [[174.4, 142.4], [194.4, 150.6], [213.6, 118], [193.6, 117.8, 4]]); paper(k, [[184, 128, 1.8, 6], [204, 140]]); books(k, [[176.6, 136.4, 3]]); },
     },
-    roads: roads(5, false), back: null,
+    roads: roads(5, false), back: null, ...gloom(3.7, 3.1),
   },
   'high-water': {
     pieces: { ...both, vats: cauldron, desk: workbench, sewingFrame: (k, p, a) => (here(k, 'sewing-frame-court') && a ? k.hero('sewing-frame', -a, () => frame(k, p, a)) : frame(k, p, a)) },
     floors: { 'folio-pier': 'quarters', 'thread-west': 'channel', 'glue-east': 'stone', 'thread-vault': 'stone', 'signature-hub': 'long', 'sewing-frame-court': 'plain', 'bindery-court-exit': 'plain' },
     rooms: {
       'folio-pier'(k) { for (const s of sides) KIT.sconce(k, [s * 14.55, -205], -s * E, 3, 1.3); wax(k, [[-20.4, -223], [20.4, -223], [-20.8, -205.6, 4]]); paper(k, [[-6, -219, 1.8, 6, BLANK], [6, -200, 1.5, 4, BLANK], [17.6, -207, 1.4, 4, BLANK]]); },
-      'thread-west'(k) { wax(k, [[-107.4, -110.6], [-107.4, -93.4], [-66.4, -126], [-66, -86.4]]); paper(k, [[-104, -112, 1.6, 5, BLANK], [-98, -86, 1.6, 5, BLANK]]); books(k, [[-119, -87.6, 4]]); },
-      'glue-east'(k) { wax(k, [[100, -108.4], [100, -67.6], [66.6, -111.6], [66.4, -65]]); paper(k, [[78, -98, 1.7, 5, BLANK], [90, -74, 1.4, 4, BLANK]]); },
+      'thread-west'(k) { terrace(k, [-101, -128.4], Math.PI, 15, 8); wet(k, [[-107, -64.4, -127.6, -84.4, 0.8]], 0.0245); wax(k, [[-107.4, -110.6], [-107.4, -93.4], [-66.4, -126], [-66, -86.4]]); paper(k, [[-104, -112, 1.6, 5, BLANK], [-98, -86, 1.6, 5, BLANK]]); books(k, [[-119, -87.6, 4]]); },
+      'glue-east'(k) { terrace(k, [103, -114.4], Math.PI, 16, 4); terrace(k, [63.6, -103], E, 11, 6); wet(k, [[64.4, 119.6, -113.6, -62.4]], 0.0245); wax(k, [[100, -108.4], [100, -67.6], [66.6, -111.6], [66.4, -65]]); paper(k, [[78, -98, 1.7, 5, BLANK], [90, -74, 1.4, 4, BLANK]]); },
       'thread-vault'(k) {  wax(k, [[172, -88, 4]]); paper(k, [[166, -87, 1.5, 6, BLANK]]); },
-      'signature-hub'(k) { wax(k, [[23.6, -6.6], [-23.6, -6.6], [23.4, 10.6], [-23.4, 10.6]]); paper(k, [[-14, 6, 1.8, 6, BLANK], [13, -6, 1.6, 5, BLANK]]); books(k, [[12.4, 21, 3]]); },
-      'sewing-frame-court'(k) { wax(k, [[-24.4, 91.4], [25, 91.4], [-6.6, 91, 4], [6.6, 91, 4], [-6.6, 145.2, 4], [6.6, 145.2, 4], [28.6, 110, 5], [-28.8, 108.2]]); paper(k, [[-17.4, 124, 1.8, 6, BLANK], [16, 105, 1.4, 4, BLANK], [-11, 94, 1.2, 4, BLANK]]); books(k, [[26.6, 142.4, 3], [18.4, 91, 4]]); },
-      'bindery-court-exit'(k) { ground['bindery-court-exit'](k); wax(k, [[-19.6, 189.6], [19.6, 189.6], [-13, 216], [13, 216]]); paper(k, [[-9, 214, 1.6, 5, BLANK]]); },
+      'signature-hub'(k) { terrace(k, [0, -21.4], Math.PI, 16, 2); wet(k, [[-10.4, 10.4, -20.6, 24.6], [-25.6, -10.4, -7, 11], [10.4, 25.6, -7, 11]], 0.0245); wax(k, [[23.6, -6.6], [-23.6, -6.6], [23.4, 10.6], [-23.4, 10.6]]); paper(k, [[-14, 6, 1.8, 6, BLANK], [13, -6, 1.6, 5, BLANK]]); books(k, [[12.4, 21, 3]]); },
+      'sewing-frame-court'(k) { for (const s of sides) terrace(k, [s * 17, 88.6], Math.PI, 14, s + 3); terrace(k, [31.4, 122], -E, 16, 5); wax(k, [[-29.4, 96.6], [29.2, 96.4], [-6.8, 95.6, 4], [6.8, 95.6, 4], [-6.6, 145.2, 4], [6.6, 145.2, 4], [28.6, 110, 5], [-28.8, 108.2]]); paper(k, [[-17.4, 124, 1.8, 6, BLANK], [16, 105, 1.4, 4, BLANK], [-6.9, 98.4, 1.2, 4, BLANK]]); books(k, [[26.6, 142.4, 3], [25.6, 95.4, 4]]); },
+      'bindery-court-exit'(k) { for (const s of sides) terrace(k, [s * 15, 186.6], Math.PI, 11, s + 9); ground['bindery-court-exit'](k); wax(k, [[-19.6, 189.6], [19.6, 189.6], [-13, 216], [13, 216]]); paper(k, [[-9, 214, 1.6, 5, BLANK]]); },
     },
-    roads: roads(6, true), back: null,
+    roads: roads(6, true), back: null, ...gloom(4.1, 3.7),
   },
 };

@@ -1,10 +1,11 @@
 // The floors of the two reading levels. They lie over the common deck and its inlay (.012) and under the red rule (.029), and they stay quiet: a fight has to be
 // read on them. The pictures at the top are painted for these two levels alone.
-import { T, TAU, rng } from '../../../gfx.js';
+import { T, TAU, rng, pbr } from '../../../gfx.js';
 import { paint } from '../../../terrace_parts.js';
 import { own } from '../../stone.js';
 import { at, sides } from '../craft.js';
 import { INK, laid, make } from './materials.js';
+import { SEEN } from './ink.js';
 import { pick } from './bench.js';
 import { m, apart, BRASS, OLD, STEEL, IRON } from './reading-tools.js';
 
@@ -44,7 +45,16 @@ function leaded() {
 }
 const CARPET = () => once('carpet', () => laid('reading carpet', carpet(), 0, 0.9, { roughness: 1 }, { stain: 0.35, share: 0.95 }));
 const TYPE = () => once('type', () => laid('type plates', type(), 0, 1.5, { roughness: 0.6, metalness: 0.4, envMapIntensity: 1.2 }, { stain: 0.45, share: 1.15 }));
-const LEADED = () => once('leaded', () => { const t = own(new T.CanvasTexture(leaded())); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.flipY = false; return make('leaded lights', new T.MeshStandardMaterial({ color: 0x050506, emissive: 0xffffff, emissiveMap: t, vertexColors: true, roughness: 0.35 }), { share: 0, stain: 0, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor;'); } }); });
+export const LEADED = () => once('leaded', () => { const t = own(new T.CanvasTexture(leaded())); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.flipY = false; return make('leaded lights', new T.MeshStandardMaterial({ color: 0x050506, emissive: 0xffffff, emissiveMap: t, vertexColors: true, roughness: 0.35 }), { share: 0, stain: 0, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor;'); } }); });
+
+// Water that has stood on boards and flags and not dried: it darkens them, it shines grey towards the far end of the hall, and the flames stand in it
+const WET = () => once('wet', () => make('standing wet', pbr({ color: 0xffffff, roughness: 0.32, metalness: 0, transparent: true, depthWrite: false }, 'soft'), { stain: 0, share: 0.5, more: (s) => {
+  s.fragmentShader = s.fragmentShader.replace('void main() {', SEEN + 'void main() {').replace('#include <opaque_fragment>', `{ vec2 q=vPlace.xz; float a=texture2D(evenN,q*.024+.17).r, b=texture2D(evenN,q.yx*.11+.4).g-.5, c=texture2D(evenN,q*vec2(.62,.2)).r-.5, h=a+.3*b+.12*c;
+    float wet=smoothstep(.49,.6,h), pool=smoothstep(.6,.655,h+.05*c); vec3 e=normalize(vPlace-cameraPosition), n=normalize(vec3(.12*b*(1.-pool),1.,.12*c*(1.-pool))), r=reflect(e,n); r.y=max(r.y,.08);
+    float f=.03+.97*pow(1.-max(0.,dot(-e,n)),4.); vec3 fire=seen(vPlace,r,1.4)+seen(vPlace,r,4.)+seen(vPlace,r,7.);
+    outgoingLight=vec3(.0045,.005,.0056)+vec3(.055,.068,.078)*(.16+1.5*f)*(.25+pool)+fire*(.04+.8*f)*(.25+.5*pool)*smoothstep(-.16,.2,c+.5*b); diffuseColor.a=vColor.r*(.42*wet+.34*pool); }
+    #include <opaque_fragment>`);
+} }));
 
 /* ---------- windows ---------- */
 // The light of a tall window, in front of the plain pane of the grey model. n, span, h as for the facade
@@ -74,9 +84,13 @@ export function nave(k) {
   fields(k, x, [47.1, 54.6, 62, 71.7], (i, j) => i === 4 && j === 3); fields(k, x, [76.3, 86, 93.4, 100.9], (i, j) => i === 4 && j === 1);
   for (const s of sides) k.floor(rect(x[3], x[4], ...(s < 0 ? [62, 69.5] : [78.5, 86])), Y, ['plank', INK.plank], { turn: true, tone: 0.95 });
   k.floor(rect(71.05, x[3], 74 - L, 74 + L), Y, flag, { tone: 0.92 }); k.floor(rect(x[4], 132.95, 74 - L, 74 + L), Y, flag, { tone: 0.92 }); k.floor(rect(x[3], x[4], 69.5, 78.5), Y, flag, { tone: 1.08, turn: true });
-  for (const s of sides) { for (const [u, v] of [[71.2, 95.4], [108.6, 132.8]]) { line(k, [u, 74 + s * L], [v, 74 + s * L], 0.26, m('stone', 'stone')); line(k, [u, 74 + s * (L - 0.42)], [v, 74 + s * (L - 0.42)], 0.07, OLD, Y - 0.02, 0.031); } line(k, [x[3], 74 + s * 4.5], [x[4], 74 + s * 4.5], 0.3, m('stone', 'pale')); for (const t of sides) line(k, [102 + t * 4.5, 74 + s * L], [102 + t * 4.5, 74 + s * 4.5], 0.3, m('stone', 'pale')); }
+  for (const s of sides) { for (const [u, v] of [[71.2, 95.4], [108.6, 132.8]]) { line(k, [u, 74 + s * L], [v, 74 + s * L], 0.26, m('stone', 'stone')); line(k, [u, 74 + s * (L - 0.42)], [v, 74 + s * (L - 0.42)], 0.07, OLD, Y - 0.02, 0.031); } line(k, [x[3], 74 + s * 4.5], [x[4], 74 + s * 4.5], 0.3, m('stone', 'pale'), Y - 0.02, 0.033); for (const t of sides) line(k, [102 + t * 4.5, 74 + s * L], [102 + t * 4.5, 74 + s * 4.5], 0.3, m('stone', 'pale'), Y - 0.02, 0.0325); }
   for (const s of sides) { const z = 74 + s * 6.2, q = 74 + s * (L + 0.13); line(k, [102 - 6.28, z], [102 + 6.28, z], 0.16, BRASS, Y - 0.013, 0.036); for (const t of sides) { line(k, [102 + t * 6.2, q], [102 + t * 6.2, z], 0.16, BRASS, Y - 0.014, 0.036); plate(k, [102 + t * 6.2, z], 0.34); } }
 }
+// where it is wet. list: [x0, x1, z0, z1, how much]; the noise in the picture decides on the rest
+export const wet = (k, list, y = Y + 0.0065) => apart(k, 'wet', () => { for (const [x0, x1, z0, z1, much = 1] of list) k.floor(rect(x0, x1, z0, z1), y, ['ink', [much, much, much]]); }, { shadow: false, use: { ink: WET() } });
+// boards that were taken up and laid anew: paler or darker than their neighbours, nailed at both ends. ew: they run from west to east
+function mended(k, list, ew = false) { for (const [i, [x, z, l]] of list.entries()) { const n = 1 + floor(3 * pick(x, z)); for (let j = 0; j < n; j++) { const o = (j - (n - 1) / 2) * 0.36, d = l * (0.7 + 0.3 * pick(i, j)), q = ew ? [x, z + o] : [x + o, z], h = 0.0075 + 0.004 * pick(j, i); k.box(q, ew ? d : 0.34, ew ? 0.34 : d, Y - 0.01, 0.01 + h, m('walnut', pick(i, j, 4) > 0.5 ? [0.23, 0.162, 0.112] : [0.115, 0.08, 0.058])); for (const e of sides) { const P = ew ? [q[0] + e * (d / 2 - 0.12), q[1]] : [q[0], q[1] + e * (d / 2 - 0.12)]; for (const u of sides) k.rivet([P[0] + (ew ? 0 : u * 0.09), k.y + Y + h, P[1] + (ew ? u * 0.09 : 0)], [0, 1, 0], 0.018, IRON); } } } }
 // One floor of long boards, framed by the red rule between two bars of brass; round it wet flagstones
 export function court(k) {
   const X = 20.7, Z = 20.0, c = [0, 118], P = (d) => rect(-X - d, X + d, c[1] - Z - d, c[1] + Z + d); k.floor(rect(-30.7, 30.7, 89.3, 146.7), Y - 0.001, ['flag', INK.flag], { holes: [P(0).reverse()], tone: 0.88 });
@@ -84,14 +98,22 @@ export function court(k) {
   for (let i = 1; i < 4; i++) line(k, [-X, c[1] - Z + (2 * Z * i) / 4], [X, c[1] - Z + (2 * Z * i) / 4], 0.16, m('walnut', 'oak', 0.72)); // the joists show where boards end
   const frame = (d, w, col, h) => { for (const s of sides) { line(k, [-X - d - w / 2, c[1] + s * (Z + d)], [X + d + w / 2, c[1] + s * (Z + d)], w, col, Y - 0.02, h); line(k, [s * (X + d), c[1] - Z - d + w / 2], [s * (X + d), c[1] + Z + d - w / 2], w, col, Y - 0.02, h); } }; frame(0.1, 0.2, OLD, 0.03); frame(0.42, 0.34, m('lacquer', [0.24, 0.02, 0.017]), 0.026); frame(0.74, 0.2, OLD, 0.03);
   for (const s of sides) for (const t of sides) { const q = [s * (X + 0.42), c[1] + t * (Z + 0.42)]; k.box(q, 1.24, 1.24, Y - 0.01, 0.032, OLD, 0); k.box(q, 0.62, 0.62, Y + 0.02, 0.012, m('brass', 'brass', 0.8), PI / 4); }
-  plates(k, [[-11.5, 93.6], [-15.2, 93.6], [11.5, 93.6], [15.2, 93.6], [-6.6, 142.6], [-22.4, 142.6], [6.6, 142.6], [22.4, 142.6]], 3.4);
+  mended(k, [[-14, 108, 3.4], [-6.2, 124, 2.6], [9.4, 111, 3], [15.6, 126, 3.8], [4.4, 133, 2.4], [-11.6, 134.6, 3], [2.8, 103.4, 2.6], [-17.6, 121, 2.8], [18.2, 103.6, 2.4], [11.8, 118.6, 2]]);
+  wet(k, [[-X, X, c[1] - Z, c[1] + Z], [-30.6, 30.6, 89.4, 97], [-30.6, -21.7, 97, 146.6], [21.7, 30.6, 97, 146.6], [-21.7, 21.7, 139, 146.6]]);
+  plates(k, [[-6.6, 142.6], [-22.4, 142.6], [6.6, 142.6], [22.4, 142.6]], 3.4);
 }
 // what lies in the middle of a room, in place of the common grate: (k, p, a, how many across, down, size)
 const grates = (k, x0, z0, nx, nz, d = 2.4) => { for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const V = (u, v) => [x0 + (i + u) * d, k.y + Y + 0.004, z0 + (j + v) * d]; k.card([V(0.01, 0.99), V(0.99, 0.99), V(0.99, 0.01), V(0.01, 0.01)], [0, 0, 1, 1], m('grate', 'grate', 0.8), 0.85 + 0.25 * pick(i, j, x0)); } const w = nx * d, l = nz * d; for (const s of [0, 1]) { line(k, [x0 + s * w, z0 - 0.1], [x0 + s * w, z0 + l + 0.1], 0.2, OLD); line(k, [x0, z0 + s * l], [x0 + w, z0 + s * l], 0.2, OLD); } };
 const inlay = (k, p, r, n, c, y, turn = 0, tone = 1) => k.floor(Array.from({ length: n }, (_, i) => at(p, turn + ((i + 0.5) / n) * TAU, r)), y, c, { tone });
 export const middle = {
   // a wind rose of dark and light walnut
-  'west-sight-bay'(k, p) { inlay(k, p, 6.5, 8, m('stone', 'stone', 0.92), Y); inlay(k, p, 5.8, 8, m('walnut', [0.2, 0.135, 0.095]), Y + 0.004); for (let i = 0; i < 16; i++) { const t = (i / 16) * TAU, r = i % 4 === 0 ? 5.2 : i % 2 ? 2.9 : 4.1, y = Y + (i % 4 === 0 ? 0.016 : i % 2 ? 0.008 : 0.012); for (const s of sides) k.floor([p, at(p, t + s * (PI / 16) * 1.2, r * 0.27), at(p, t, r)], y, m('walnut', s > 0 ? [0.31, 0.215, 0.145] : [0.13, 0.086, 0.062])); } for (let i = 0; i < 8; i++) { const [A, B] = [i, i + 1].map((j) => at(p, ((j + 0.5) / 8) * TAU, 6.12)); line(k, A, B, 0.12, OLD, Y - 0.016); } k.ring(p, 0.5, 0.1, Y - 0.012, 0.03, OLD); },
+  // the line of sight: a walk of flags from the window in the west to the road in the east, a covered runnel of ink on either side of it
+  'west-sight-bay'(k, p) {
+    const xs = [-123.4, -114.7, -106, -97.3, -88.6, -79.5], c = p[1]; for (const zs of [[c - 25.5, c - 17.6, c - 9.8], [c - 8, c - 2.7], [c + 2.7, c + 8], [c + 9.8, c + 17.6, c + 25.5]]) fields(k, xs, zs, undefined, 0.96);
+    k.floor(rect(-132.4, -79.5, c - 2.5, c + 2.5), Y, ['flag', INK.flag], { tone: 0.92 }); for (const s of sides) { line(k, [-132.4, c + s * 2.6], [-79.5, c + s * 2.6], 0.22, m('stone', 'stone')); line(k, [-132.4, c + s * 2.2], [-79.5, c + s * 2.2], 0.07, OLD, Y - 0.02, 0.031); const n = 24, d = 43.6 / n; for (let i = 0; i < n; i++) { const V = (u, v) => [-123.2 + (i + u) * d, k.y + Y + 0.002, c + s * 8.9 + v * 0.8]; k.card([V(0.01, 1), V(0.99, 1), V(0.99, -1), V(0.01, -1)], [0, 0, 1, 0.82], m('grate', 'grate', 0.75), 0.85 + 0.25 * pick(i, s)); } for (const e of sides) line(k, [-123.4, c + s * 8.9 + e * 0.9], [-79.5, c + s * 8.9 + e * 0.9], 0.2, BRASS, Y - 0.018, 0.034); }
+    mended(k, [[-102, c - 13.4, 3], [-92.4, c + 5.4, 2.6], [-117.6, c + 13, 3], [-85, c - 5.6, 2.4]], true); wet(k, [[-123.4, -79.5, c - 25.5, c - 9.9, 0.7], [-123.4, -79.5, c - 7.9, c + 7.9, 0.7], [-123.4, -79.5, c + 9.9, c + 25.5, 0.7]]);
+    inlay(k, p, 6.5, 8, m('stone', 'stone', 0.92), Y + 0.003); inlay(k, p, 5.8, 8, m('walnut', [0.2, 0.135, 0.095]), Y + 0.006); for (let i = 0; i < 16; i++) { const t = (i / 16) * TAU, r = i % 4 === 0 ? 5.2 : i % 2 ? 2.9 : 4.1, y = Y + (i % 4 === 0 ? 0.018 : i % 2 ? 0.01 : 0.014); for (const s of sides) k.floor([p, at(p, t + s * (PI / 16) * 1.2, r * 0.27), at(p, t, r)], y, m('walnut', s > 0 ? [0.31, 0.215, 0.145] : [0.13, 0.086, 0.062])); } for (let i = 0; i < 8; i++) { const [A, B] = [i, i + 1].map((j) => at(p, ((j + 0.5) / 8) * TAU, 6.12)); line(k, A, B, 0.12, OLD, Y - 0.016); } k.ring(p, 0.5, 0.1, Y - 0.012, 0.03, OLD);
+  },
   'clerestory-balcony'(k, p) { rugs(k, [[p[0], p[1] + 0.6, 15, 9.4, 0.9]]); },
   // stone round a small grate: here the ink stands right under the boards
   'lamp-crossing'(k, p) { k.floor(rect(p[0] - 6.8, p[0] + 6.8, p[1] - 6.8, p[1] + 6.8), Y, ['flag', INK.flag], { holes: [rect(p[0] - 3.6, p[0] + 3.6, p[1] - 3.6, p[1] + 3.6).reverse()], tone: 0.96 }); grates(k, p[0] - 3.6, p[1] - 3.6, 3, 3); for (const s of sides) { line(k, [p[0] - 6.8, p[1] + s * 6.8], [p[0] + 6.8, p[1] + s * 6.8], 0.24, m('stone', 'pale')); line(k, [p[0] + s * 6.8, p[1] - 6.8], [p[0] + s * 6.8, p[1] + 6.8], 0.24, m('stone', 'pale')); } },

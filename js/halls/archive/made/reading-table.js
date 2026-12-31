@@ -8,7 +8,17 @@ import { m, place, boxes, side, strip, curl, pinned, openBook, quill, spill, OAK
 const { sin, cos, PI, abs, hypot } = Math;
 const SHOE = 0.24, TOP = 1.86, RAIL = 4.72; // the floor it stands on, the board, the middle of the rail
 const Z0 = 0.3, Z1 = 1.52, Y0 = TOP + 0.76, Y1 = TOP + 0.09; // a slope, from its ridge to its lower edge
-const LEGS = [-2.95, 0, 2.95];
+const LEGS = [-2.95, 0, 2.95], EDGE_Z = 1.835; // where paper hangs down, outside the moulding and the number plate
+const HIDE = [m('leather', [0.06, 0.075, 0.07]), m('leather', 'leather'), m('leather', [0.13, 0.085, 0.05]), m('leather', 'oxblood')];
+// No two desks are left alike. sheets: [seed, x, wide, what is on it]; books that lie open and leaves: [x, down the slope, wide, turn, …];
+// quills: [x, dark]; shut: books against the lip [x, wide, thick, hide]. The first is the desk of the sheet
+const LAID = [
+  { sheets: [[0, -1.98, 1.18, 'blank'], [1, 1.82, 1.16, 'struck']], books: [[-0.16, 0.04, 1.36, 0, HIDE[0]]], leaves: [[0.84, -0.12, 0.42, 0.28, 'struck'], [0.86, 0.2, 0.4, -0.15, 'blank']], quills: [[0.46], [-1.36, true]], shut: [] },
+  { sheets: [[2, 0.62, 1.72, 'print']], books: [], leaves: [[-1.2, -0.1, 0.44, 0.2, 'blank'], [-0.72, 0.1, 0.42, -0.12, 'struck'], [2.2, 0.02, 0.46, 0.1, 'print']], quills: [[-1.5]], shut: [[-2.32, 0.78, 0.2, HIDE[1]], [2.55, 0.5, 0.12, HIDE[2]]] },
+  { sheets: [[3, -2.32, 0.78, 'struck'], [4, -1.28, 0.86, 'print'], [5, 2.42, 0.72, 'blank']], books: [[0.62, 0.02, 1.56, 0, HIDE[3]]], leaves: [], quills: [[1.5, true]], shut: [] },
+  { sheets: [[6, 2.0, 1.3, 'struck']], books: [[-1.82, 0.02, 1.24, 0.02, HIDE[2]], [-0.2, 0.06, 1.02, -0.05, HIDE[1]]], leaves: [[0.86, -0.14, 0.4, 0.35, 'print'], [0.78, 0.16, 0.42, -0.1, 'blank'], [1.02, 0.02, 0.38, 0.08, 'struck']], quills: [[-1.05]], shut: [] },
+  { sheets: [[7, -0.4, 1.02, 'print'], [8, 2.3, 0.94, 'struck']], books: [[-2.02, 0.04, 1.18, 0.03, HIDE[0]]], leaves: [[0.62, 0.05, 0.44, -0.16, 'struck'], [1.24, -0.08, 0.42, 0.22, 'blank']], quills: [[0.72], [-1.3, true]], shut: [] },
+];
 
 // a flat iron bar along points in the plane across x
 const bent = (k, V, x, P, w, c) => k.beam(P.map(([z, y]) => V(x, y, z)), w, 0.035, c, { up: [0, 1, 0.01] });
@@ -80,7 +90,7 @@ function rail(k, p, a, V) {
     k.lathe(q, y + 0.03, [[0, 0], [0.05, 0.02], [0.075, 0.09], [0.05, 0.17], [0, 0.2]], m('glow', [4.4, 2.7, 1.1]), { n: 8 }); k.flame(q, y - 0.02, 0.13, i === 1 ? 1.1 : 0.55);
   }
 }
-export function table(k, p, a) {
+export function table(k, p, a, hero = false) {
   const V = place(k, p, a), B = boxes(k, p, a), Z = side(k, p, a), id = Math.round(abs(p[0] * 3 + p[1] * 7)), R = (n) => pick(id, n, 2.7);
   shoe(k, B, id); for (const s of sides) trough(k, s, V, B); for (const x of LEGS) trestle(k, p, a, x, V, B, Z);
   // the stretcher is tenoned through the middle leg and held by plates
@@ -91,17 +101,18 @@ export function table(k, p, a) {
   moulded(k, p, 7.0, 3.5, a, TOP - 0.19, [[0, -0.1], [0.05, -0.03], [0.08, -0.02]], EDGE); for (const x of [-3.36, 3.36]) for (const z of [-1.2, 0.4, 1.2]) k.rivet(V(x, TOP + 0.012, z), [0, 1, 0], 0.03, EDGE);
   rail(k, p, a, V);
   for (const s of sides) {
-    const f = s > 0 ? a : a + PI, v = place(k, p, f), { S, H, down } = slope(k, p, f, R(s + 5) > 0.55 ? 0.1 : 0, id + s), seed = id * 1.7 + s;
-    // two long sheets. They hang free of the board's edge and come to rest in the trough
-    for (const [i, x] of [-1.98, 1.82].entries()) {
-      const w = 1.12 + 0.1 * R(i + s), up = 0.16 + 0.14 * R(i + 3 * s), z = 1.72 + 0.03 * R(i);
-      const line = [down(-H + up, 0.012), down(-H + up + 0.4, 0.014), down(0, 0.012), down(H - 0.12, 0.016), down(H, 0.1), down(H + 0.09, 0.115), [z - 0.03, TOP - 0.02], [z + 0.02, TOP - 0.3], [z + 0.015, TOP - 0.8], [z - 0.03, SHOE + 0.62], [z - 0.01, SHOE + 0.28], [z + 0.1, SHOE + 0.05], [z + 0.2, SHOE - 0.04], ...curl(2.02, SHOE - 0.085, 0.17 + 0.03 * R(i + 9), 1.75)];
-      strip(k, p, f, x, w, line, i === (s > 0 ? 0 : 1) ? 'blank' : R(i + s * 2) > 0.5 ? 'print' : 'struck', { seed: seed + i, m: 40, skew: 0.05 * (R(i + 11) - 0.5), tone: (t) => (t > 0.86 ? 0.8 : 1) });
+    const f = s > 0 ? a : a + PI, v = place(k, p, f), { S, H, down } = slope(k, p, f, R(s + 5) > 0.55 ? 0.1 : 0, id + s), seed = id * 1.7 + s, set = LAID[hero ? 0 : (1 + Math.floor(R(40) * 40) + (s > 0 ? 2 : 0)) % 5];
+    // the long sheets. Each comes off the slope, lies over the edge of the board, hangs clear of its moulding and comes to rest in the trough
+    for (const [i, x, w, kind] of set.sheets) {
+      const up = 0.16 + 0.14 * R(i + 3 * s), z = EDGE_Z + 0.03 * R(i), bulge = 0.05 + 0.05 * R(i + 6);
+      const line = [down(-H + up, 0.012), down(-H + up + 0.4, 0.014), down(0, 0.012), down(H - 0.12, 0.016), down(H, 0.14), down(H + 0.075, 0.15), [1.7, TOP + 0.05], [1.76, TOP + 0.022], [z - 0.035, TOP + 0.022], [z - 0.008, TOP + 0.008], [z, TOP - 0.03], [z + 0.004, TOP - 0.2], [z + bulge, TOP - 0.62], [z + 0.03 + bulge, SHOE + 0.66], [z + 0.01, SHOE + 0.28], [z + 0.05, SHOE + 0.07], [z + 0.12, SHOE - 0.03], ...curl(2.03, SHOE - 0.085, 0.16 + 0.03 * R(i + 9), 1.75)];
+      strip(k, p, f, x, w, line, kind, { seed: seed + i, m: 48, skew: 0.05 * (R(i + 11) - 0.5), tone: (t) => (t > 0.86 ? 0.8 : 1) });
     }
     // what is being read, and what it is copied on
-    openBook(k, S, -0.28 + 0.24 * R(20 + s), 0.04, 1.36, 0.03 * (R(21) - 0.5), { seed, hide: s > 0 ? undefined : m('leather', [0.06, 0.075, 0.07]) });
-    pinned(k, S, 0.84, -0.12, 0.42, 0.6, 0.18 + 0.2 * R(22), 'struck', seed); pinned(k, S, 0.78 + 0.16 * R(23), 0.2, 0.4, 0.56, -0.3 * R(24), 'blank', seed + 1); if (R(25 + s) > 0.4) pinned(k, S, 2.62, 0.12, 0.38, 0.54, -0.2, 'print', seed + 3);
-    quill(k, S(0.46, H - 0.05, 0.04), S(1.12, H - 0.2, 0.15)); quill(k, S(-1.36, H - 0.03, 0.04), S(-0.9, H - 0.28, 0.16), m('linen', [0.2, 0.18, 0.17]));
+    for (const [u, v, w, turn, hide] of set.books) openBook(k, S, u + 0.12 * (R(20 + s) - 0.5), v, w, turn + 0.03 * (R(21) - 0.5), { seed: seed + u, hide });
+    for (const [i, [u, v, w, turn, kind]] of set.leaves.entries()) pinned(k, S, u, v, w, w * 1.42, turn + 0.2 * (R(22 + i) - 0.5), kind, seed + i);
+    for (const [u, dark] of set.quills) quill(k, S(u, H - 0.05, 0.04), S(u + 0.62, H - 0.21, 0.15), dark ? m('linen', [0.2, 0.18, 0.17]) : undefined);
+    for (const [u, w, h, hide] of set.shut) { const B0 = (x, t, e) => S(u + x, H - 0.03 - t, e), c = [[-w / 2, 0], [w / 2, 0], [w / 2, w * 0.72], [-w / 2, w * 0.72]], lay = (g, e0, e1, c0) => k.prism(c.map(([x, t]) => B0(x * g, t * g + (1 - g) * w * 0.36, e0)), c.map(([x, t]) => B0(x * g, t * g + (1 - g) * w * 0.36, e1)), c0); lay(1, 0, 0.03, hide); lay(0.95, 0.03, h - 0.03, m('paper', 'cream', 0.9)); lay(1, h - 0.03, h, hide); }
     // at the ends of the board: ink, a stub of candle in its own wax, two books nobody took back
     const e = R(30 + s) > 0.5 ? 1 : -1; inkwell(k, at(p, f, 3.24 * e, 0.62), TOP + 0.012, f + (e > 0 ? 2.4 : 0.6), 1.25); spill(k, at(p, f, 3.2 * e, 0.96), TOP + 0.014, 0.1, seed);
     cluster(k, at(p, f, -3.24 * e, 0.9), f, TOP + 0.01, [[0, 0, 0.3, 0.06], [0.1, 0.17, 0.17, 0.052], [-0.09, 0.12, 0.1, 0.05]]); if (R(31 + s) > 0.35) { KIT.book(k, at(p, f, 3.26 * e, 1.34), f + 1.4, TOP + 0.01, 0.56, 0.13); KIT.book(k, at(p, f, 3.24 * e, 1.36), f + 1.75, TOP + 0.14, 0.48, 0.1); }

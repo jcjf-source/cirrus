@@ -92,13 +92,20 @@ function block(k, p, a, V, B, id) {
 function counterweight(k, p, a, V, B, id) {
   const x = POST + 0.92, R = 0.86, y = 3.3, py = 9.5, r = 0.4, swing = 0.55, speed = 0.42, f = a - E, q = at(p, a, x);
   B(POST + 0.62, 0, 0.3, 0.5, y - 0.26, 0.52, STEEL); k.spindle(V(POST + 0.5, y, 0), V(x + 0.12, y, 0), [[0, 0], [0.1, 0], [0.1, 1], [0, 1]], IRON, { n: 10 });
-  for (const t of sides) k.box(at(p, a, x + t * 0.16, 0), 0.055, 1.0, py - 0.28, 1.0, STEEL, a); B(x, 0, 0.36, 1.0, py + 0.7, 0.06, STEEL); B(POST + 0.72, 0, 0.42, 0.3, py + 0.15, 0.3, STEEL); k.spindle(V(x - 0.24, py, 0), V(x + 0.24, py, 0), [[0, 0], [0.09, 0], [0.09, 1], [0, 1]], IRON, { n: 9 });
+  // an open fork: two flat irons come down from a yoke on either side of the wheel, and a hook bolted to the post carries it
+  for (const t of sides) { k.beam([V(x + t * 0.06, py + 0.62, 0), V(x + t * 0.15, py + 0.5, 0), V(x + t * 0.16, py + 0.2, 0), V(x + t * 0.16, py - 0.12, 0)], 0.13, 0.035, STEEL, { up: [cos(a), 0, sin(a)] }); k.spindle(V(x + t * 0.13, py, 0), V(x + t * 0.215, py, 0), [[0, 0], [0.12, 0], [0.12, 0.7], [0.07, 1], [0, 1]], IRON, { n: 12 }); }
+  k.spindle(V(x, py + 0.56, 0), V(x, py + 0.78, 0), [[0, 0], [0.09, 0], [0.1, 0.5], [0.05, 1], [0, 1]], IRON, { n: 10 }); B(POST + 0.585, 0, 0.05, 0.36, py + 0.36, 0.86, STEEL); for (const y of [0.48, 1.1]) for (const t of sides) k.rivet(V(POST + 0.61, py + y, t * 0.11), [cos(a), 0, sin(a)], 0.04, IRON);
+  k.tube([V(POST + 0.58, py + 1.02, 0), V(x - 0.16, py + 1.04, 0), V(x, py + 0.96, 0), V(x, py + 0.7, 0)], 0.06, IRON, { n: 8 }); k.bar3(V(POST + 0.58, py + 0.52, 0), V(x - 0.1, py + 0.98, 0), 0.09, 0.05, STEEL); k.spindle(V(x - 0.24, py, 0), V(x + 0.24, py, 0), [[0, 0], [0.09, 0], [0.09, 1], [0, 1]], IRON, { n: 9 });
   const sheave = (yy, rr, w) => k.spindle(V(x - w, yy, 0), V(x + w, yy, 0), [[0, 0], [rr, 0], [rr, 0.22], [rr * 0.86, 0.36], [rr * 0.86, 0.64], [rr, 0.78], [rr, 1], [0, 1]], OLD, { n: 22 });
-  motion(k, q, py, f, 'swing', speed, () => sheave(py, r, 0.09), 0, (swing * R) / r);
+  motion(k, q, py, f, 'swing', speed, () => { // a wheel one can see through: rim with its groove, five arms, a boss
+    const n = 26, cut = [[r, -0.09], [r, -0.05], [r * 0.87, -0.02], [r * 0.87, 0.02], [r, 0.05], [r, 0.09], [r * 0.74, 0.07], [r * 0.74, -0.07]]; for (let j = 0; j < cut.length; j++) { const [A, C] = [cut[j], cut[(j + 1) % cut.length]], ring = ([q, w]) => Array.from({ length: n }, (_, i) => { const t = (i / n) * TAU; return V(x + w, py + sin(t) * q, cos(t) * q); }); k.sheet([ring(A), ring(C)], OLD, { around: true, flip: true }); }
+    for (let i = 0; i < 5; i++) { const t = (i / 5) * TAU; k.bar3(V(x, py + sin(t) * 0.08, cos(t) * 0.08), V(x, py + sin(t) * r * 0.78, cos(t) * r * 0.78), 0.075, 0.055, OLD); } k.spindle(V(x - 0.1, py, 0), V(x + 0.1, py, 0), [[0, 0], [0.1, 0], [0.1, 1], [0, 1]], OLD, { n: 12 });
+  }, 0, (swing * R) / r);
   motion(k, q, y, f, 'swing', speed, () => { sheave(y, R, 0.12); handwheel(k, at(p, a, x + 0.24), y, f, R * 0.96, 6, IRON); }, 0, swing);
   // the running part passes straight up in front, the hanging part behind
   k.tube([V(x, y, R * 0.88), V(x, py, r * 0.88)], 0.034, LINE, { n: 6, cap: false }); k.tube(Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * PI; return V(x, py + sin(t) * r * 0.9, cos(t) * r * 0.9); }), 0.034, LINE, { n: 6, cap: false });
-  motion(k, q, 0, f, 'slide', speed, () => { const z = -r * 0.9; k.tube([V(x, py + 0.45, z), V(x, 6.55, z)], 0.034, LINE, { n: 6, cap: false }); k.lathe(at(p, a, x, z), 5.0, [[0, 0], [0.27, 0], [0.3, 0.06], [0.23, 1.16], [0.16, 1.28], [0, 1.28]], IRON, { n: 8 }); k.tube(Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * PI; return V(x, 6.24 + 0.2 * sin(t), z + 0.1 * cos(t)); }), 0.03, STEEL, { n: 6 }); knot(k, V(x, 6.55, z), 0.045, LINE); }, 0, swing * R);
+  k.tube([V(x, py, -r * 0.9), V(x, py - 1.02, -r * 0.9)], 0.0335, LINE, { n: 6, cap: false }); // what the moving rope slides along never ends above the wheel
+  motion(k, q, 0, f, 'slide', speed, () => { const z = -r * 0.9; k.tube([V(x, py - 0.52, z), V(x, 6.55, z)], 0.034, LINE, { n: 6, cap: false }); k.lathe(at(p, a, x, z), 5.0, [[0, 0], [0.27, 0], [0.3, 0.06], [0.23, 1.16], [0.16, 1.28], [0, 1.28]], IRON, { n: 8 }); k.tube(Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * PI; return V(x, 6.24 + 0.2 * sin(t), z + 0.1 * cos(t)); }), 0.03, STEEL, { n: 6 }); knot(k, V(x, 6.55, z), 0.045, LINE); }, 0, swing * R);
 }
 // Sections tied up with twine hang from the beam until their turn comes
 export function bundle(k, p, a, hook, y, w, seed = 1, kind = 'print') {
