@@ -81,6 +81,15 @@ const dark = {
   },
 };
 
+// the back of a tall shelf front, where another room looks at it: boards, posts and rails, braced with iron
+function back(k, p, a, n, span, h) {
+  const b = a + 2 * E, q = at(p, b, 0, 3.54), W = n * span, m = Math.round(W / 1.2), y = 0.83, H = h - 0.44;
+  for (let i = 0; i < m; i++) { const r = M.pick(i, n, h); k.box(at(q, b, ((i + 0.5) / m - 0.5) * W, 0.1), W / m - 0.06, 0.2 + 0.12 * r, y, H, r < 0.5 ? M.NUT : M.OAK, b); }
+  for (let i = 0; i <= n; i++) k.box(at(q, b, (i - n / 2) * span * 0.97, 0.4), 1.1, 0.9, y, H + 0.3, M.OAK, b);
+  for (const t of [0.02, 0.34, 0.67, 0.98]) k.box(at(q, b, 0, 0.35), W, 0.7, y + t * H - 0.25, 0.5, M.NUT, b);
+  for (let i = 0; i < n; i++) for (const t of [0.34, 0.67]) KIT.sconce(k, at(q, b, (i + 0.5 - n / 2) * span, 0.72), b, y + t * H - 5, 1.6);
+}
+
 /* ---------- The Catalogue: shelves on rails under the floor, and an alphabet of brass ---------- */
 const file = {
   'alpha-entry'(k, p) { // the tracks of the moving shelves come up here, and vanish under the far wall
@@ -93,6 +102,7 @@ const file = {
     strew(k, { wax: [[89.4, 75.2, 5], [136.4, 76, 6], [97.4, 75.4, 4], [115.4, 75.2, 5], [84, 112, 5], [83.4, 85.6, 4], [122.6, 75.6, 3], [129.4, 109.6, 4]], sheets: [[117, 89, 5, 2.2], [101, 99, 4, 2.2], [96, 81, 5, 1.6], [126, 104, 4], [108, 109, 5, 1.6]], books: [[105, 78.6, 5], [95.4, 109.4, 5], [117.6, 109.6, 4], [130.4, 82, 4]] });
   },
   'index-loft-n'(k, p) { // boards run north; iron grates show the tracks below
+    back(k, [126, -69], E, 2, 12, 21);
     M.lights(k, [126, -69], E, 2, 12, 4.4, { h: 21, pages: [0] }); for (const s of sides) for (const x of [12.6, 21]) M.sconce(k, [92 + s * x, -77.9], 0, 4.4, 2);
     strew(k, { wax: [[67, -82, 5], [117, -50, 6], [82, -82, 4], [102, -82, 4], [84.6, -41.4, 4], [66.8, -58, 5], [117, -80, 4], [107, -41.4, 3]], sheets: [[81, -73.6, 5, 1.5], [103, -73.6, 6, 1.5], [88, -57, 3, 2.4], [98, -65, 3, 2]], books: [[82.6, -76.4, 5], [102.4, -77, 4], [112.6, -63, 4], [72, -63.6, 4]] });
   },
@@ -109,6 +119,7 @@ const file = {
   },
   'index-court'(k, p) {
     k.floor(M.inset(p.outline, M.rim(k) + 0.42), 0.006, ['plank', INK.plank], { turn: 0.52 }); // the boards lie askew to every wall: nothing on them may pass for a lane
+    for (const s of sides) back(k, [-112 + s * 44, -40], s * E, 2, 12, 26);
     for (const s of sides) M.lights(k, [-112 + s * 44, -40], s * E, 2, 12, 4.6, { h: 26, pages: [s < 0 ? 0 : 1] });
     for (const s of sides) { M.lights(k, [-112 + s * 29, -51], 0, 1, 13, 4.6, { h: 25 }); const q = M.jib(k, [-112 + s * 34.6, -49.5], -s * 0.35, 15.4, 6.4, 1.5, 0.6); s < 0 ? M.firepan(k, q, 15.6, 7.2, 0.9, 1.8) : M.hook(k, q, 15.6, 7.4); }
     strew(k, { sheets: [[-125, -27, 4, 2], [-97, -24, 4, 2], [-134, 1, 4], [-91, 8, 4], [-112, 14.6, 4]], books: [[-136, -22, 4], [-88.4, -20, 4]] });
