@@ -51,8 +51,16 @@ function slip() {
   c.globalCompositeOperation = 'destination-out'; for (const v of [0.47, 0.75]) { c.beginPath(); c.arc(W * 0.075, W * v, 43, 0, TAU); c.fill(); } c.globalCompositeOperation = 'source-over';
   return c.canvas;
 }
+// Rough walling: courses of stones that nobody sorted, all of one grey. 3.2 m to a side, and it repeats
+function rubble() {
+  const W = 1024, c = paint(W), R = rng(911); c.fillStyle = '#23211f'; c.fillRect(0, 0, W, W); const H = [104, 82, 118, 90, 76, 112, 98, 84, 108, 74, 78]; let y = 0; const f = W / H.reduce((a, b) => a + b);
+  for (const h0 of H) { const h = h0 * f, cut = [R(0, 60)]; while (cut.at(-1) < cut[0] + W - 100) cut.push(cut.at(-1) + R(h * 1.05, h * 2.5)); cut[cut.length - 1] = cut[0] + W; for (let i = 1; i < cut.length; i++) { const split = R() < 0.16 && h > 85, parts = split ? [[y, h * 0.48], [y + h * 0.48, h * 0.52]] : [[y, h]]; for (const [Y, e] of parts) for (const o of [0, -W]) { const x0 = cut[i - 1] + o + 5, x1 = cut[i] + o - 5, v = 176 + 44 * pick(i, Y), w = pick(Y, i) * 10 - 3, P = []; const go = (ax, ay, bx, by, n, s) => { for (let q = 0; q < n; q++) P.push([ax + ((bx - ax) * q) / n + 5 * (pick(q, s, i + Y) - 0.5), ay + ((by - ay) * q) / n + 6 * (pick(s, q, i * 3 + Y) - 0.5)]); }; go(x0 + 6, Y + 5, x1 - 6, Y + 5, 5, 1); go(x1, Y + 10, x1, Y + e - 9, 3, 2); go(x1 - 6, Y + e - 4, x0 + 6, Y + e - 4, 5, 3); go(x0, Y + e - 9, x0, Y + 10, 3, 4); const path = () => { c.beginPath(); P.forEach((q) => c.lineTo(...q)); c.closePath(); }; path(); c.fillStyle = `rgb(${v + w | 0},${v | 0},${v - w - 4 | 0})`; c.fill(); c.save(); path(); c.clip(); const g = c.createLinearGradient(0, Y, 0, Y + e); g.addColorStop(0, 'rgba(255,252,240,.3)'); g.addColorStop(0.16, 'rgba(255,252,240,0)'); g.addColorStop(0.8, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.42)'); c.fillStyle = g; c.fillRect(x0 - 9, Y, x1 - x0 + 18, e); c.restore(); } } y += h; }
+  for (let i = 0; i < 420; i++) { const x = R(W), Y = R(W), r = R(8, 90), l = R() < 0.55, a = R(0.05, 0.2); for (const [u, v] of [[0, 0], [W, 0], [0, W], [-W, 0], [0, -W]]) haze(c, x + u, Y + v, r, l ? '40,36,32' : '244,238,222', a); }
+  for (let i = 0; i < 26000; i++) { c.fillStyle = R() < 0.6 ? 'rgba(24,20,18,.3)' : 'rgba(255,250,236,.2)'; c.fillRect(R(W), R(W), R(1, 3.5), R(1, 3)); } return c;
+}
 const THIN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.1,.092,.078);\n#include <opaque_fragment>'); };
 const OWN = {
+  rubble: () => laid('rubble', rubble(), 3.6, 1.5, { roughness: 1 }, { lift: 1.5, stain: 0.5, share: 1.1 }),
   type: () => laid('type', types(), 0, 1.6, { roughness: 0.62, metalness: 0.45, envMapIntensity: 1.4 }, { stain: 0.42, share: 1.35 }),
   slip: () => laid('slip', slip(), 0, 0.35, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.08, share: 0.55, more: THIN }),
   glass: () => { const g = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.16, metalness: 0, emissive: 0xffffff, envMapIntensity: 1.8 }); return make('glass', g, { stain: 0, share: 1, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor*vColor*1.6;'); } }); },
@@ -60,12 +68,12 @@ const OWN = {
 const kept = {};
 // The bench only knows the shared materials. What is drawn in one of ours is taken off it just before it packs up a room
 export function ours(k) {
-  if (k.closing) return k;
+  if (k.closing) return k; k.upright = new Set([...(k.upright ?? []), 'rubble']); k.bevel = { ...k.bevel, rubble: 0.045 }; k.worn = { ...k.worn, rubble: 1.24 };
   k.closing = () => {
     for (const [key, lot] of [...k.lots]) {
       const [layer, mat, title, yaw] = key.split('|'); if (!OWN[mat]) continue; k.lots.delete(key); if (!lot.m) continue;
       const { c } = k, motion = c.motions.find((q) => q.id === layer), on = motion?.layer ?? layer, near = on !== 'surrounds', mesh = new T.Mesh(lot.geometry(), (kept[mat] ??= OWN[mat]()));
-      mesh.name = k.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; mesh.castShadow = near && mat === 'slip'; mesh.receiveShadow = near;
+      mesh.name = k.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; mesh.castShadow = near && (mat === 'slip' || mat === 'rubble'); mesh.receiveShadow = near;
       if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = k.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = new T.Vector3(-sin(motion.a), 0, cos(motion.a)); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; }
       c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry);
     }
