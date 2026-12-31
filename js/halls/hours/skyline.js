@@ -1,6 +1,7 @@
 // A second hour track outside the playable one. Distant aqueducts fall
 // away below the cloud line, broken by the noon and six o'clock views.
 // This entire layer can be hidden without touching the walking model.
+import { outcrop } from './metalwork.js';
 import { H,at,angle,box2,rad,polar,clock,hoop,orb,rod,wheel } from './kit.js';
 
 function tower(k,p,y,a,s,kind) {
@@ -89,6 +90,7 @@ function skerry(k,p,r,y,a,num) {
   k.slab(path(.13),y-r*2.1,1.35*r,H.slate,path(.71));
   k.slab(path(.71),y-.75*r,.68*r,H.base,path(1));
   k.slab(path(1),y-.07*r,.07*r,H.pale);
+  if(k.folder==='the-first-dial')outcrop(k,p,path(1),y-.067*r,r*1.43);
   if(!num)return;
   k.fit?.decks.push({P:path(1),y});
   if(num===1){
@@ -102,7 +104,7 @@ function skerry(k,p,r,y,a,num) {
 const horizons=[
   // Outside the main court, beyond the nearby architecture specific to
   // each stage. A long aperture between the two wings frames its exit.
-  [[-89,-189,-.52,5,15,2,24,1,0],[106,-195,.52,4,16,-2,24,0,1]],
+  [[-62,-236,-.52,4,15,-19,19,0,1],[119,-193,.52,4,16,-6,22,0,1]],
   [[-196,-121,-1.08,5,15,-7,26,1,1],[65,-197,.43,4,17,-9,28,0,2]],
   [[-61,-197,-.64,5,18,2,19,0,1],[124,-227,.6,3,17,-6,26,0,2]],
   [[-64,-159,-.77,5,14,1,19,1,1],[46,-231,.45,4,15,-4,29,0,0]],

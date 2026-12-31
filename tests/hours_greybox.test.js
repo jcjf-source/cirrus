@@ -230,3 +230,40 @@ for(const [index,stage] of courts.entries())test('hours/'+stage.slug+' has a con
   for(const mesh of w.g.children)mesh.geometry.dispose();
   assert.equal(before,JSON.stringify(doc));
 });
+
+// Inspect the actual bearings and mesh pivots, independently of the
+// editor's reserved rectangles and labels.
+function instrument(slug,room,inspect){
+  test(slug+' clockwork geometry',async()=>{
+    const hall=await plannedStage('hours',slug).hall();
+    const lay=buildPlanned(hours.find(q=>q.hash===slug).doc,hall,{realm:'hours',stage:slug});
+    const w={lay,g:new T.Group(),fit:record()},c=hall.workshop(w);
+    try{
+      const p=lay.at(room);
+      hall.room(c,p);
+      inspect(c,p,w);
+    }finally{
+      for(const mesh of w.g.children)mesh.geometry.dispose();
+      c.dispose();
+    }
+  });
+}
+
+instrument('first-dial','first-dial-court',(c,p)=>{
+  const globe=c.motions.find(m=>m.kind==='turn');
+  assert.equal(globe.centre.x,p.x);
+  assert.ok(globe.centre.y-p.y>12 && globe.centre.z<p.z-25);
+  for(const side of [-1,1]){
+    const bank=c.motions.filter(m=>m.kind==='spin'&&Math.sign(m.centre.x-p.x)===side);
+    assert.equal(bank.length,3);
+    const teeth=[18,22,16];
+    for(let j=1;j<bank.length;j++){
+      const a=bank[j-1],b=bank[j],m=teeth[j-1],n=teeth[j];
+      const line=Math.atan2(b.centre.x-a.centre.x,b.centre.y-a.centre.y);
+      assert.ok(Math.abs(a.centre.distanceTo(b.centre)-.15*(m+n))<1e-5);
+      assert.ok(Math.abs(a.speed*m+b.speed*n)<1e-5);
+      const phase=(line+a.phase)*m+(line+Math.PI+b.phase)*n;
+      assert.ok(Math.abs(1+Math.cos(phase))<1e-5,'tooth faces a gap');
+    }
+  }
+});
