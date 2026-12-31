@@ -289,7 +289,7 @@ export const rooms={
   },
   'index-court'(k) {
     gallery(k);
-    facade(k,[-112,-62],0,4,11.65,28,'books');
+    facade(k,[-112,-62],0,4,11.65,28,'barred');
     for(const s of sides){
       facade(k,[-112+s*29,-51],0,1,13,25,'drawers');
       hanging(k,[-112+s*29,-49.36],0,25,5.31,8.23);
