@@ -179,7 +179,8 @@ export function studio(canvas, figureColour) {
     }
     current=model;
     for(const m of new Set([model.work.material(),model.work.light,...model.g.children
-      .filter(m=>['steam','water','ice','mirror'].includes(m.userData.layer)).map(m=>m.material)].filter(Boolean))){
+      .filter(m=>['steam','water','ice','mirror'].includes(m.userData.layer)||
+        (m.userData.layer==='deck'&&m.material?.transparent)).map(m=>m.material)].filter(Boolean))){
       m.onBeforeCompile=s=>{
         s.uniforms.uGrid=rulers;
         s.uniforms.uCut=ceiling;

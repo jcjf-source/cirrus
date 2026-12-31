@@ -260,7 +260,7 @@ function instrument(slug,room,inspect){
     try{
       const p=lay.at(room);
       hall.room(c,p);
-      inspect(c,p,w);
+      inspect(c,p,w,hall);
     }finally{
       for(const mesh of w.g.children)mesh.geometry.dispose();
       c.dispose();
@@ -329,4 +329,351 @@ instrument('keep-it-dark','balance-court',(c,p,w)=>{
     const up=new T.Raycaster(start,new T.Vector3(0,1,0),3.5,6);
     assert.ok(up.intersectObjects(w.g.children,false).length>0,'suspended pan');
   }
+});
+
+instrument('loan-office','borrower-rotunda',(c,p,w)=>{
+  const standards=w.fit.stones.filter(s=>s.what==='sand');
+  const sockets=new Set(standards.map(s=>[s.c[0],s.c[2]].join(',')));
+  assert.equal(sockets.size,10);
+  for(const s of standards){
+    const [x,,z]=s.c;
+    assert.ok(Math.abs(Math.hypot(x-p.x,z-p.z)-30.84)<.001,'glass seats on the rim');
+  }
+  w.g.updateMatrixWorld();
+  const centre=new T.Vector3(p.x,p.y+1,p.z);
+  for(let i=0;i<72;i++){
+    const a=i*Math.PI/36,d=new T.Vector3(Math.sin(a),0,Math.cos(a));
+    const end=centre.clone().addScaledVector(d,20);
+    free(w.lay,'Borrower circle',end.x,end.z,.78);
+    const ray=new T.Raycaster(centre,d,0,20);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0,'uninterrupted boss sightline');
+  }
+  // The rotating sky globe is directly over centre, clear of the fight.
+  const globe=c.motions.find(m=>m.kind==='turn'&&m.speed===.21);
+  assert.ok(globe&&globe.centre.y>p.y+24);
+  assert.equal(globe.centre.x,p.x);
+  assert.equal(globe.centre.z,p.z);
+});
+
+instrument('clock-street','pendulum-archway',(c,p,w,hall)=>{
+  const road=['three-gate','mainspring-row',p.id,'globe-causeway','armillary-terrace'];
+  for(const name of road)if(name!==p.id)hall.room(c,w.lay.at(name));
+  for(const id of ['p-three-main','p-main-pend','p-pend-globe','p-globe-terr'])
+    hall.road(c,w.lay.road(id));
+  const weights=c.motions.filter(m=>m.kind==='swing');
+  assert.equal(weights.length,4);
+  for(const m of weights){
+    const room=w.lay.at(m.mesh.userData.part);
+    assert.equal(m.centre.z,room.z,'pivot over street centre');
+    assert.ok(Math.abs(m.axis.x)>.999);
+    // Both faces support the truss on an 8 m bay joint.
+    const x=m.centre.x+2.04;
+    for(const side of [-1,1])for(const edge of [-1,1]) {
+      const hit=w.fit.stones.some(q=>q.what==='pier'&&
+        Math.abs(q.c[0]-x-.66*edge)<.001&&Math.sign(q.c[2]-room.z)===side);
+      assert.ok(hit,'pier under each end of the truss');
+    }
+    for(const phase of [-1,0,1]){
+      c.update((phase*Math.PI/2-m.phase+2*Math.PI)/m.speed);
+      w.g.updateMatrixWorld();
+      const box=new T.Box3().setFromObject(m.mesh,true);
+      assert.ok(box.min.y-room.y>6,'clear under the swinging bob');
+      assert.ok(m.centre.clone().applyMatrix4(m.mesh.matrixWorld).distanceTo(m.centre)<.001);
+    }
+  }
+  // The procession can see all the way from Three to the globe.
+  const first=w.lay.at(road[0]),last=w.lay.at(road.at(-1));
+  const along=new T.Vector3(last.x-first.x,0,last.z-first.z),length=along.length();
+  for(const y of [1.8,3.5]){
+    const ray=new T.Raycaster(new T.Vector3(first.x,y,first.z),along.normalize(),0,length);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0,'open avenue at '+y);
+  }
+});
+
+instrument('high-water','swing-wheel-court',(c,p,w,hall)=>{
+  const b=w.lay.road('p-pivot-dial'),length=b.s1-b.s0;
+  hall.road(c,b);
+  const train=c.motions.filter(m=>m.mesh.userData.part===b.id&&m.kind==='spin');
+  assert.equal(train.length,3);
+  for(const [i,m] of train.entries()){
+    if(i>0)assert.ok(Math.abs(train[i-1].centre.distanceTo(m.centre)-length/4)<.001);
+    assert.ok(Math.abs(m.speed*[28,-18,28][i]-5.4)<.001,'equal tooth rate');
+  }
+  const swings=c.motions.filter(m=>m.kind==='swing');
+  assert.equal(swings.length,3);
+  const ends=[];
+  for(const m of swings){
+    const sweep=new T.Box3();
+    for(const phase of [-1,0,1]){
+      c.update((phase*Math.PI/2-m.phase+2*Math.PI)/m.speed);
+      w.g.updateMatrixWorld();
+      sweep.expandByObject(m.mesh,true);
+    }
+    if(m.mesh.userData.part===b.id)assert.ok(sweep.max.y<p.y,'weight below deck');
+    else{
+      assert.ok(sweep.min.y>p.y+3.5,'headroom under pendulum');
+      ends.push(sweep);
+    }
+  }
+  assert.equal(ends.length,2);
+  assert.equal(ends[0].intersectsBox(ends[1]),false,'separate planes of swing');
+  const [x,z]=b.d;
+  for(const d of [-6.9,0,6.9])for(const h of [.4,1.4,3.5]){
+    const from=new T.Vector3(b.A[0]+b.s0*x-d*z,p.y+h,b.A[1]+b.s0*z+d*x);
+    const ray=new T.Raycaster(from,new T.Vector3(x,0,z),0,length);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0,'full 13.8 m on the hand');
+  }
+});
+
+instrument('long-swing','hub-dial',(c,p,w)=>{
+  const beam=w.lay.items.get('z-twin-beam');
+  const bobs=c.motions.filter(m=>m.kind==='swing');
+  assert.equal(bobs.length,2);
+  assert.equal(beam.x,p.x);
+  assert.equal(bobs[0].speed,bobs[1].speed);
+  assert.notEqual(bobs[0].phase,bobs[1].phase);
+  for(const [i,m] of bobs.entries()){
+    assert.equal(m.centre.x,beam.x+(i?8:-8),'pendulum warning line');
+    for(let j=-4;j<=4;j++){
+      c.update((j*Math.PI/8-m.phase+2*Math.PI)/m.speed);
+      w.g.updateMatrixWorld();
+      const box=new T.Box3().setFromObject(m.mesh,true);
+      assert.ok(box.max.z<=p.z-24,'whole swing beyond the fighting floor');
+      assert.ok(box.min.y>=p.y+2.4,'walk below the point of the bob');
+      assert.ok(Math.max(Math.abs(box.min.x-p.x),Math.abs(box.max.x-p.x))<12,
+        'clear of the two tower cases');
+    }
+  }
+  // A common pitch line crosses all five pinions from west to east.
+  const teeth=[20,-12,28,-12,20];
+  const gears=c.motions.filter(m=>m.kind==='spin'&&m.centre.z<beam.y+1)
+    .sort((a,b)=>a.centre.x-b.centre.x);
+  assert.equal(gears.length,5);
+  for(const [i,m] of gears.entries()){
+    assert.equal(m.centre.y,bobs[0].centre.y);
+    assert.ok(Math.abs(m.speed*teeth[i]-5.6)<.001);
+    if(!i)continue;
+    const distance=(Math.abs(teeth[i-1])+Math.abs(teeth[i]))*8/72;
+    assert.ok(Math.abs(gears[i-1].centre.distanceTo(m.centre)-distance)<.001);
+  }
+  // Keep the view across the dial clear at the low six o'clock curb.
+  for(const x of [-10,0,10]){
+    const ray=new T.Raycaster(new T.Vector3(p.x+x,p.y+.66,p.z+35),new T.Vector3(0,0,-1),0,55);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0);
+  }
+});
+
+instrument('noon-gate','noon-forecourt',(c,p,w,hall)=>{
+  const span=w.lay.road('p-noon-thresh'),sun=w.lay.items.get('z-noon-tower-e');
+  assert.equal(span.w,8);
+  assert.equal(span.A[0],p.x);
+  assert.equal(span.C[0],p.x);
+  hall.road(c,span);
+  c.update(1.34);
+  w.g.updateMatrixWorld();
+  const through=(x,height,distance=p.z-sun.y+4.12)=>{
+    const from=new T.Vector3(p.x+x,p.y+height,p.z);
+    const ray=new T.Raycaster(from,new T.Vector3(0,0,-1),0,distance);
+    return ray.intersectObjects(w.g.children,false);
+  };
+  for(const h of [.4,1.8,3.5]){
+    for(const x of [-8,-4,0,4,8])
+      assert.equal(through(x,h).length,0,'open through the entire 16 m gate');
+    for(const x of [-11.54,11.54])assert.ok(through(x,h).length,'stone jambs');
+    // Beyond the 8 m deep arch the bridge has its own stone parapets.
+    for(const x of [-7.68,0,7.68])
+      assert.equal(through(x,h,p.z-span.C[1]).length,0,'clear between bridge rails');
+  }
+  // Real daylight right through the upper sector, from the bearing
+  // to the rim. Both adjacent sections must still be in the model.
+  for(const h of [17.3,18.93,20.03]){
+    for(const x of [-.52,0,.52])assert.equal(through(x,h).length,0,'missing noon');
+    const x=(h-14.33)*Math.tan(Math.PI/6);
+    for(const v of [-x,x])assert.ok(through(v,h).length,'sun on each side of the cut');
+  }
+  const bobs=c.motions.filter(m=>m.kind==='swing');
+  assert.equal(bobs.length,2);
+  assert.ok(Math.abs(bobs[0].centre.x+bobs[1].centre.x-2*p.x)<.001);
+  assert.equal(bobs[0].centre.z,bobs[1].centre.z);
+});
+
+instrument('citadel','meridian-dial',(c,p,w,hall)=>{
+  const b=w.lay.road('p-merid-cradle'),rear=w.lay.at('armillary-cradle');
+  hall.road(c,b);
+  hall.room(c,rear);
+  assert.equal(b.A[0],p.x);
+  assert.equal(b.C[0],rear.x);
+  assert.equal(b.w,16);
+  assert.equal(rear.y-p.y,4);
+  assert.equal(b.steps,24);
+  for(const dx of [-12,0,12]){
+    const x=p.x+dx;
+    let y=p.y;
+    for(let j=0;j<=96;j++){
+      const z=b.A[1]+(b.C[1]-b.A[1])*j/96,h=w.lay.ground(x,z);
+      assert.ok(h>=y&&h-y<.11,'each stair climbs on the same continuous grade');
+      y=h;
+    }
+    assert.equal(y,rear.y);
+  }
+  const turns=c.motions.filter(m=>m.kind==='turn');
+  const globe=turns.find(m=>m.centre.y>p.y+10);
+  assert.equal(globe.centre.x,p.x);
+  for(let i=0;i<24;i++){
+    c.update(i*Math.PI/(12*globe.speed));
+    const box=new T.Box3().setFromObject(globe.mesh,true);
+    assert.ok(box.max.z<=p.z-26,'turning rings clear the court throughout a revolution');
+    assert.ok(box.min.y>=p.y+7.5);
+  }
+  const hands=turns.filter(m=>m.speed<0&&m.centre.x===p.x);
+  assert.equal(hands.length,2);
+  assert.ok(Math.abs(hands[0].speed/hands[1].speed-12)<1e-7);
+  const driver=turns.find(m=>m.speed>0&&m!==globe);
+  const train=turns.filter(m=>m.centre.x!==p.x);
+  assert.equal(train.length,8);
+  for(const [i,m] of train.entries()){
+    const a=(i+.5)*Math.PI/4;
+    assert.ok(Math.abs(m.centre.x-p.x-10.62*Math.sin(a))<1e-6);
+    assert.ok(Math.abs(m.centre.z-p.z+10.62*Math.cos(a))<1e-6);
+    assert.ok(Math.abs(42*driver.speed+18*m.speed)<1e-6);
+    assert.ok(Math.abs(1+Math.cos(42*a+18*(a+Math.PI+m.phase)))<1e-6);
+  }
+  for(const road of w.lay.B)if(road.b===w.lay.P.indexOf(p))hall.road(c,road);
+  hall.beyond(c);
+  c.update(1.34);
+  w.g.updateMatrixWorld();
+  const ray=(x,h,z,dx,dy,dz)=>{
+    const direction=new T.Vector3(dx,dy,dz),d=direction.length();
+    const start=new T.Vector3(p.x+x,p.y+h,p.z+z);
+    // Skip zero-distance hits on coplanar extensions of the radial joints.
+    return new T.Raycaster(start,direction.normalize(),.001,d).intersectObjects(w.g.children,false);
+  };
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    for(const h of [.34,1.8])
+      assert.equal(ray(0,h,0,16*Math.sin(a),0,16*Math.cos(a)).length,0,'16 m strike line');
+  }
+  for(const x of [-12,-8,0,8,12]){
+    assert.equal(ray(x,2.15,0,0,0,-37).length,0,'open below the ring');
+    assert.equal(ray(x,2.15,-37,0,4,-11).length,0,'headroom over the stair');
+  }
+  const blade=ray(0,1.8,0,0,28,398)[0];
+  assert.ok(blade&&blade.point.z>244&&blade.point.z<264,'unbroken view to six o’clock');
+});
+
+instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
+  const desk=w.lay.items.get('z-dispatch-post');
+  const bells=c.motions.filter(m=>m.kind==='swing');
+  const gears=c.motions.filter(m=>m.kind==='spin');
+  assert.equal(bells.length,6);
+  assert.equal(gears.length,2);
+  assert.equal(gears[0].speed,-gears[1].speed);
+  for(let i=0;i<24;i++){
+    c.update((i*Math.PI/12-bells[0].phase)/bells[0].speed);
+    const boxes=bells.map(m=>new T.Box3().setFromObject(m.mesh,true));
+    for(const box of boxes){
+      assert.ok(box.min.x>=desk.x-desk.h/2&&box.max.x<=desk.x+desk.h/2,'bells stay within the wings');
+      assert.ok(box.max.x<desk.x-3.34||box.min.x>desk.x+3.34,'clear of the shutters');
+      assert.ok(box.min.z>desk.y-.32&&box.max.z<desk.y+desk.w/2,'in front of the quills');
+      assert.ok(box.min.y>p.y+2.75&&box.max.y<p.y+desk.height);
+    }
+  }
+
+  for(const id of ['p-hall-ring','p-ridge-ring','p-ring-express']){
+    const b=w.lay.road(id);
+    hall.road(c,b);
+    const [l,u,y,h]=b.parts.find(q=>q[2]!==q[3]);
+    const apron=y===p.y?l-b.s0:b.s1-u;
+    assert.ok(apron>3&&apron<5,'lower landing at the rim of the dispatch ring');
+    assert.equal(b.steps,24);
+    for(let j=0;j<=b.steps;j++){
+      const t=(l+(u-l)*j/b.steps)/b.L;
+      const x=b.A[0]+(b.C[0]-b.A[0])*t,z=b.A[1]+(b.C[1]-b.A[1])*t;
+      assert.ok(Math.abs(w.lay.ground(x,z)-y-(h-y)*j/b.steps)<.001,'stair and walking height agree');
+    }
+  }
+  c.update(1.12);
+  w.g.updateMatrixWorld();
+  for(let i=0;i<16;i++){
+    const direction=new T.Vector3(Math.sin(i*Math.PI/8),0,Math.cos(i*Math.PI/8));
+    for(const y of [.33,1.77]){
+      const origin=new T.Vector3(p.x,p.y+y,p.z);
+      const hits=new T.Raycaster(origin,direction,.001,20).intersectObjects(w.g.children,false);
+      assert.equal(hits.length,0,'clear parcel interception lines across the broken dial');
+    }
+  }
+
+  const end=w.lay.at('express-pier');
+  hall.room(c,end);
+  w.g.updateMatrixWorld();
+  const wheels=c.motions.filter(m=>m.mesh.userData.part===end.id);
+  assert.equal(wheels.length,2);
+  const stone=w.g.children.filter(m=>m.userData.part===end.id&&!wheels.some(t=>t.mesh===m));
+  for(const {centre,axis} of wheels){
+    const lateral=new T.Vector3(axis.z,0,-axis.x);
+    for(const z of [-.32,0,.32]){
+      const origin=centre.clone().addScaledVector(axis,z);
+      for(let i=0;i<24;i++){
+        const dir=lateral.clone().applyAxisAngle(axis,i*Math.PI/12);
+        const hits=new T.Raycaster(origin,dir,.89,4.74).intersectObjects(stone,false);
+        assert.equal(hits.length,0,'departure gear clears stonework, bells and belfry');
+      }
+    }
+  }
+});
+
+instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
+  const spheres=c.motions.filter(m=>m.centre.y>p.y);
+  assert.equal(spheres.length,3);
+  const train=c.motions.filter(m=>m.centre.y<p.y);
+  const driver=train.find(m=>m.centre.x===p.x&&m.centre.z===p.z);
+  const followers=train.filter(m=>m!==driver);
+  assert.equal(followers.length,8);
+  const stair=w.lay.road('p-dial-shaft'),landing=w.lay.at('thirteenth-shaft');
+  hall.road(c,stair);
+  w.g.updateMatrixWorld();
+  const cover=w.g.children.find(m=>m.userData.layer==='deck'&&m.material.transparent);
+  assert.ok(cover&&!cover.castShadow&&!cover.material.depthWrite);
+  const light=w.g.children.filter(m=>m.userData.layer==='light');
+  const down=(x,z,meshes)=>new T.Raycaster(new T.Vector3(x,p.y+6,z),new T.Vector3(0,-1,0))
+    .intersectObjects(meshes,false);
+  for(const [i,m] of spheres.entries()){
+    const {x,z,y}=m.centre,item=w.lay.items.get('z-sphere-'+(i+1));
+    assert.deepEqual([x,z],[item.x,item.y]);
+    assert.equal(item.height,6);
+    const bounds=new T.Box3().setFromObject(m.mesh,true);
+    assert.ok(bounds.min.y>=p.y&&bounds.max.y<=p.y+item.height);
+    for(const t of [.15,.5,.85,.976]){
+      const hits=down(x+(p.x-x)*t,z+(p.z-z)*t,light);
+      assert.ok(hits.length>0,'ray follows its own bearing');
+      assert.ok(Math.abs(hits[0].point.y-((y+.176)*(1-t)+.171*t))<.001,'ray converges on the lens');
+    }
+  }
+  for(const [i,m] of followers.entries()){
+    const a=(i+.5)*Math.PI/4;
+    assert.ok(Math.abs(36*driver.speed+20*m.speed)<1e-8);
+    assert.ok(Math.abs(1+Math.cos(36*a+20*(a+Math.PI+m.phase)))<1e-7);
+    const {x,z}=m.centre;
+    assert.ok(new T.Box3().setFromObject(m.mesh,true).max.y<p.y-.5);
+    assert.equal(w.lay.ground(x,z),p.y);
+    // The bridge formerly continued across two sectors beneath the
+    // glass. Check the rendered faces, including the landing masonry.
+    const hits=down(x,z,w.g.children);
+    assert.equal(hits[0].object,cover);
+    assert.ok(Math.abs(hits[0].point.y-p.y)<.001);
+    assert.ok(hits.find(h=>h.object!==cover).point.y<p.y-.25);
+  }
+  const exit=w.lay.items.get('ex-h11');
+  for(const [x,z] of [stair.A,stair.C,[landing.x,landing.z],[exit.x,exit.y]])
+    assert.ok(Math.abs(x-p.x-(z-p.z))<.001,'shaft aligned to hub');
+  assert.equal(landing.y,p.y-6);
+  let y=p.y;
+  for(let j=0;j<=256;j++){
+    const x=stair.A[0]+(stair.C[0]-stair.A[0])*j/256;
+    const z=stair.A[1]+(stair.C[1]-stair.A[1])*j/256;
+    const next=w.lay.ground(x,z);
+    assert.ok(next<=y&&y-next<.24,'continuous descent to the shaft');
+    y=next;
+  }
+  assert.equal(y,landing.y);
 });

@@ -28,7 +28,7 @@ function binary({g,lay,work}){
   const categories=['Rooms','Connections',chosen?'Surroundings':clockwork?'Distant city':maritime?'Distant fleet':'Distant cathedral'].map(name=>node({name,children:[]}));
   const materials=[{name:'Greybox',pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.96}}];
   const materialFor=m=>{
-    if(!chosen||!m.material.transparent)return 0;
+    if(!(chosen||clockwork)||!m.material.transparent)return 0;
     const old=materials.findIndex(q=>q.name===m.material.name);
     if(old>=0)return old;
     return materials.push({name:m.material.name,alphaMode:'BLEND',doubleSided:true,

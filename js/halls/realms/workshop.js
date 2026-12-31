@@ -44,7 +44,10 @@ export class Mason extends Blocks {
         // layer's material, including lit coals and luminous arcs.
         mesh.material=this.c.material(m.layer);
       }
-      if(['light','surrounds','steam','water'].includes(mesh.userData.layer))mesh.castShadow=mesh.receiveShadow=false;
+      if(['light','surrounds','steam','water','crystal'].includes(mesh.userData.layer))
+        mesh.castShadow=mesh.receiveShadow=false;
+      // Keep the cover pickable at walking height, above the gear train.
+      if(mesh.userData.layer==='crystal')mesh.userData.layer='deck';
     }
   }
 }
@@ -54,6 +57,9 @@ export function workshop(w,seeThrough,palette) {
   const light=new T.MeshBasicMaterial({vertexColors:true});
   const steam=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.23,depthWrite:false});
   steam.name='Steam';
+  const crystal=new T.MeshStandardMaterial({vertexColors:true,transparent:true,
+    opacity:.14,roughness:.24,depthWrite:false});
+  crystal.name='Clock glass';
   const water=new T.MeshStandardMaterial({vertexColors:true,metalness:.3,roughness:.22});
   const ice=new T.MeshStandardMaterial({vertexColors:true,metalness:.24,roughness:.31});
   ice.name='Lake ice';
@@ -77,7 +83,7 @@ export function workshop(w,seeThrough,palette) {
   const motions=[];
   return {
     w,palette,lay:w.lay,look:{},watching:[],motions,light,
-    material:layer=>layer==='light'?light:layer==='steam'?steam:layer==='water'?water:
+    material:layer=>layer==='light'?light:layer==='steam'?steam:layer==='crystal'?crystal:layer==='water'?water:
       layer==='ice'||layer==='mirror'?ice:stone,
     ground(){},finish(){},
     update(time){
@@ -94,7 +100,7 @@ export function workshop(w,seeThrough,palette) {
         mesh.position.copy(centre).applyQuaternion(mesh.quaternion).negate().add(centre);
       }
     },
-    dispose(){stone.dispose();light.dispose();steam.dispose();water.dispose();ice.dispose();}
+    dispose(){stone.dispose();light.dispose();steam.dispose();crystal.dispose();water.dispose();ice.dispose();}
   };
 }
 

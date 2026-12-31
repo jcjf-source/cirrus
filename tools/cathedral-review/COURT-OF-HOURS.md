@@ -8,17 +8,17 @@ The 94 rooms and 113 crossings follow the [Court of Hours plans](../../plans/06-
 
 | Level | Review stop | Rooms | Crossings |
 | --- | --- | ---: | ---: |
-| 01 · The First Dial | Compare [the Dawn Blade](./index.html?hours&paintings#first-dial/7) with its painting. [Look back from Noon Sightline](./index.html?hours&paintings#first-dial/8) to check the gap between blade and gate. | 8 | 10 |
-| 02 · Borrowed Time | [Follow the glass arcade](./index.html?hours&paintings#borrowed-time/7) out to [Nine o’clock gate](./index.html?hours&paintings#borrowed-time/8). Both pendulums cross the same bridge axis. The third stair joins before the second arch. Watch the paired wheels run on both faces. | 8 | 10 |
-| 03 · Keep It Dark | [Circle the altar](./index.html?hours#keep-it-dark/7) between the brass scales and the high banks of drawers. | 8 | 10 |
-| 04 · The Loan Office | [The Borrower](./index.html?hours#loan-office/7) has a 40 m clear floor beneath the broken crown of hands. | 8 | 9 |
-| 05 · Clock Street | [Sight down the avenue](./index.html?hours#clock-street/1) between the makers’ galleries and suspended weights. | 8 | 9 |
-| 06 · High Water | [Cross the fixed 13.8 m hand](./index.html?hours#high-water/5) over the gear train. Orbit below it to see the counterweight. | 8 | 10 |
-| 07 · The Long Swing | [The Pendulum Twins](./index.html?hours#long-swing/6) share a beam on the far side of a quartered 40 m dial. | 8 | 10 |
-| 08 · Noon Gate | [Follow the sun stair](./index.html?hours#noon-gate/7) between the towers and out through the missing hour. | 8 | 10 |
-| 09 · The Citadel | [Meridian](./index.html?hours#citadel/7) overlooks three approaches to a 44 m dial. Look south for the blade at six. | 8 | 10 |
-| 10 · The Warrant | [The Late Courier](./index.html?hours#warrant/7) has a 40 m dispatch ring beyond the baggage terraces and sorting hall. | 8 | 9 |
-| 11 · Three Signs | [Trace three lines of light](./index.html?hours#three-signs/6) from the sun, crescent and dark bead to the centre. | 7 | 8 |
+| 01 · The First Dial | Find the three Dawn Blades on the [west rim](./index.html?hours&paintings#first-dial/3), [east rim](./index.html?hours&paintings#first-dial/5) and [central terrace](./index.html?hours&paintings#first-dial/7). [Look back from Noon Sightline](./index.html?hours&paintings#first-dial/8) to check the gap between blade and gate. | 8 | 10 |
+| 02 · Borrowed Time | [Follow the three sand balconies](./index.html?hours&paintings#borrowed-time/7) out to [Nine o’clock gate](./index.html?hours&paintings#borrowed-time/8). Both pendulums cross the same bridge axis. The third stair joins before the second arch. Watch the paired wheels run on both faces. | 8 | 10 |
+| 03 · Keep It Dark | Walk through the counting house, then [circle the altar](./index.html?hours&paintings#keep-it-dark/7) beneath the pans of the high balance. | 8 | 10 |
+| 04 · The Loan Office | Follow the [vaulted gallery](./index.html?hours&paintings#loan-office/2) to [the Borrower’s rotunda](./index.html?hours&paintings#loan-office/7). Ten hourglasses surround the 40 m fighting floor. Look up through the broken dome. | 8 | 9 |
+| 05 · Clock Street | [Sight down the avenue](./index.html?hours&paintings#clock-street/1) between the makers’ galleries. Pass [under the pendulums](./index.html?hours&paintings#clock-street/5) and look for the globe at the far end. | 8 | 9 |
+| 06 · High Water | [Cross the fixed 13.8 m hand](./index.html?hours&paintings#high-water/5) over the gear train. Orbit below it to see the counterweight, then compare [the cliff chapel](./index.html?hours&paintings#high-water/6) with the painting. | 8 | 10 |
+| 07 · The Long Swing | Compare the [north](./index.html?hours&paintings#long-swing/2) and [south](./index.html?hours&paintings#long-swing/3) galleries. [The Pendulum Twins](./index.html?hours&paintings#long-swing/6) share a beam beyond the quartered 40 m dial. | 8 | 10 |
+| 08 · Noon Gate | [Climb the sun stair](./index.html?hours&paintings#noon-gate/5) and look through the missing hour [above the gate](./index.html?hours&paintings#noon-gate/7). The [threshold](./index.html?hours&paintings#noon-gate/8) looks back at the braces under the sun. | 8 | 10 |
+| 09 · The Citadel | Follow the [west landing](./index.html?hours&paintings#citadel/6) to [Meridian’s 44 m dial](./index.html?hours&paintings#citadel/7). Look south for the blade at six. Climb to the [cradle](./index.html?hours&paintings#citadel/8) for the reverse view through the globe. | 8 | 10 |
+| 10 · The Warrant | [Three stairs descend to the broken dial](./index.html?hours&paintings#warrant/7). Follow the split in the brass from the empty socket to the fallen blade and winged dispatch post. | 8 | 9 |
+| 11 · Three Signs | [Look through the glass dial](./index.html?hours&paintings#three-signs/6). Follow the sun, crescent and dark bead clockwise around three projecting bays to find the [descent to XIII](./index.html?hours&paintings#three-signs/7). | 7 | 8 |
 | 12 · Behind the Veil | [Yesterday’s Champion](./index.html?hours#behind-the-veil/6) has a 40 m dial beneath the broken counterplate. Walk towards the daylight in the thirteenth slot. | 7 | 8 |
 
 ## Inspection
@@ -34,9 +34,12 @@ The 94 rooms and 113 crossings follow the [Court of Hours plans](../../plans/06-
 
 ## Model and route decisions
 
-- The First Dial uses the painting’s central pivot. The blade sits 25 m south of its drawn position and rises 16.5 m from the paving. Its split marble shoe points along the line to XII. The terrace widens from 68 to 84 m to leave a 36 m fighting circle on each side. The bridge endpoints, 12 m stair and seven enemy positions stay in place. In Walk mode both views start facing noon.
+- The First Dial uses the painting’s central pivot. The blade sits 25 m south of its drawn position and rises 16.5 m from the paving. Its split marble shoe points along the line to XII. Each rim walk has one dial between the stair landings. All three blades share the same height and bearing. The terrace widens from 68 to 84 m to leave a 36 m fighting circle on each side. The bridge endpoints, 12 m stair and seven enemy positions stay in place. In Walk mode both views start facing noon.
 - The city stands above clouds, including High Water. The fixed hand forms the walking deck. Moving gears, weights and instruments are scenery. The five arenas leave their near rims low. Markers reserve space for encounters without adding enemies or combat.
 - The working layouts extend shallow diagonal landings, move seals into the necks of their passages and replace several broad placeholder blocks with the footprints of their actual supports. This keeps routes open beneath arches and across split rims. The saved drawings stay unchanged.
+- In the Citadel, the rear gallery extends toward the armillary and rises 4 m. The flat crossing in the drawing becomes three adjoining stairs on one grade, with a 16 m centre stair and two narrower side stairs. The gallery’s north edge and exit stay in place. The moving globe stays at least 26 m north of the dial centre throughout its turn.
+- The Warrant keeps the 40 m interception circle free. The fallen blade rests against a cracked obelisk at its edge. The three flights sit close to the ring, with a flat landing on the low side of each. The post’s six bells swing in front of the feathers. Walk behind the counter to see its paired return wheels.
+- Three Signs keeps the three 6 m spheres at their planned positions. The glass above the running gear train is walkable. Look down through the lens at the spiral, then take the southeast stair into the shaft. Its lower landing and the exit sit 6 m below the dial on the same diagonal. The greybox shows the revealed route throughout the visit.
 - Behind the Veil descends into the mechanism. Breaks in the casing admit daylight and the final terrace returns to open sky. Hide the surroundings to inspect the enclosed route from above.
 - The static GLBs use metres and vertex colours. Each file separates Rooms, Connections and Distant city. Moving assemblies have their origins at the bearings. The node extras give the axis, movement, speed, phase and amplitude in radians and seconds. The interactive viewer and Explore play the movements.
 
