@@ -1,15 +1,18 @@
 // Admissions and The Stacks. The punched sheet emerges in front of
 // the barred panel, then travels overhead through the book canyon.
-import {C,E,W,S,sides,at,solid,trim,rod,desk,stack,
+import {piece,C,E,W,S,sides,at,solid,trim,rod,desk,stack,
   cabinet,watchfire,page,foot,lamp,frame} from './craft.js';
 import {pier,threshold,gate,exit,bank,facade,gantry,hanging,ladder,
   rail,rib,truss,well,tiles,cupboard,enclosure} from './hall.js';
 import {rule,corner,passages} from './ways.js';
 
+// Shelves across the water. For a visitor they are drawn anew.
+const bookwall=piece('bookwall',(k,...a)=>facade(k,...a));
+
 // Three arched recesses, 18 × 13 × 7 in total. A black grille is all
 // that can be seen of the machinery behind the central brass slot.
-function intake(k) {
-  const p=[158,-23.5],q=(x,z=0)=>at(p,0,x,z);
+const intake=piece('intake',function(k,p) {
+  const q=(x,z=0)=>at(p,0,x,z);
   solid(k,p,18,7);
   k.box(p,18,7,0,.57,C.edge);
   k.box(q(0,-1.72),18,3.52,.57,11.74,C.shale);
@@ -37,10 +40,10 @@ function intake(k) {
     frame(k,t,S,4.51,.26,2.33,7.41,C.iron,C.edge);
     for(const y of [3.1,5.66,8.22])trim(k,t,4.63,.47,y,.18,C.bronze);
   }
-}
+});
 
-function rollingShelves(k,s) {
-  const a=s*E,p=[26*s,-138],face=at(p,a,0,2.5);
+const rollingShelves=piece('rollingShelves',function(k,p,a,s) {
+  const face=at(p,a,0,2.5);
   // Four 9.25 m bays share the same upper and lower corner posts.
   cabinet(k,p,a,37,17.5,5,'books',4);
   for(const j of [-2,-1,0,1,2]) {
@@ -58,12 +61,12 @@ function rollingShelves(k,s) {
     rod(k,at(q,a,0,1.5),q,8.29,6.4,.31,C.bronze);
     ladder(k,at(q,a,4.625*s,1.66),a,0,8.71,1.64);
   }
-}
+});
 
 export const rooms={
   'intake-quay'(k) {
     const p=[-204,0];
-    facade(k,[-204,-23],0,4,11,22);
+    bookwall(k,[-204,-23],0,4,11,22);
     desk(k,[-206,-11],0,9.4,3.34,'sort');
     bank(k,[-222,0],W,26,10.78,3,'holes');
     gantry(k,[-194,0],E,27,13.87,'struck',3);
@@ -72,7 +75,7 @@ export const rooms={
     rule(k,[-206,-11],[-206,0],'p-a1-1');
   },
   'ledger-well'(k) {
-    facade(k,[-120,-27],0,3,11,23,'drawers');
+    bookwall(k,[-120,-27],0,3,11,23,'drawers');
     gantry(k,[-114,-19],0,32,15.22,'struck',3);
     for(const x of [-134,-90]) {
       const z=x<-112?13:9;
@@ -93,7 +96,7 @@ export const rooms={
     corner(k,'p-a1-2','p-a1-4',-96,true);
   },
   'stamp-south'(k) {
-    facade(k,[-20,70],S,2,11.2,21,'drawers');
+    bookwall(k,[-20,70],S,2,11.2,21,'drawers');
     for(const s of sides){
       desk(k,[-20+17*s,102],s*E,9.6,3.9,'sort');
       well(k,[-20+19*s,93],0);
@@ -114,11 +117,11 @@ export const rooms={
     corner(k,'p-a1-4','p-a1-6',57);
   },
   'admissions-court'(k) {
-    facade(k,[158,-34],0,4,12.35,27,'drawers');
+    bookwall(k,[158,-34],0,4,12.35,27,'drawers');
     facade(k,[192,-22],E,2,11,26,'window');
     truss(k,[158,-32.39],0,48,27);
     for(const s of sides)hanging(k,[158+17.6*s,-32.39],0,27,4.65,7.4);
-    intake(k);
+    intake(k,[158,-23.5]);
     gate(k,threshold(k,'p-a1-9',5.5),16,17.54);
     for(const s of sides){
       desk(k,[158+s*17.4,20],S,7.32,3.17,'sort');
@@ -140,7 +143,7 @@ export const rooms={
   },
 
   'folio-entry'(k) {
-    facade(k,[0,233],S,3,12,21);
+    bookwall(k,[0,233],S,3,12,21);
     for(const s of sides)bank(k,[19*s,215],s*E,19,14.63,2);
     const p=[0,202];
     gantry(k,p,S,18,15,'blank');
@@ -148,7 +151,7 @@ export const rooms={
     corner(k,[0,220],'p-a2-1',198,true);
   },
   'west-aisle'(k) {
-    facade(k,[-120,120],W,4,13.2,32);
+    bookwall(k,[-120,120],W,4,13.2,32);
     bank(k,[-111,120],W,43,22.2,5,'books',3.83,2);
     for(const s of sides)bank(k,[-66,115+s*14.8],E,13.87,18.57,2);
     for(const z of [101,132])desk(k,[-102,z],W,7.84,3.42);
@@ -171,7 +174,7 @@ export const rooms={
     ladder(k,[170.93,99],E,0,9.3);
   },
   'upper-catwalk-hall'(k) {
-    facade(k,[-108,-24],W,3,13,24);
+    bookwall(k,[-108,-24],W,3,13,24);
     bank(k,[-99,-24],W,39,16.7,4,'books',3.4,1);
     gantry(k,[-78,-39],0,24,17,'struck',2);
     for(const z of [-34,-12])well(k,[-56,z],E);
@@ -186,10 +189,10 @@ export const rooms={
   },
   'stacks-crossing'(k) {
     for(const s of sides){
-      rollingShelves(k,s);
-      facade(k,[s*20,-170],0,2,11.5,26);
+      rollingShelves(k,[26*s,-138],s*E,s);
+      bookwall(k,[s*20,-170],0,2,11.5,26);
       hanging(k,[s*13,-150],0,17.5,4.4,6.28,'struck',1.11);
-      facade(k,[s*35,-144],s*E,3,12.36,33);
+      bookwall(k,[s*35,-144],s*E,3,12.36,33);
       for(const z of [-158,-120])watchfire(k,[s*20.6,z]);
     }
     truss(k,[0,-150],0,48.45,17.5);

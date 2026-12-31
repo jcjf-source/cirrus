@@ -1,10 +1,13 @@
-// Admissions and The Stacks, finished. One builder owns this file and ../arrival.js. How it works: README.md.
+// Admissions and The Stacks, finished. One builder owns this file, its neighbours arrival-*.js and ../arrival.js. How it works: README.md.
+import { slot } from './arrival-slot.js';
+import { KIT } from './kit.js';
+import { bookwall, cabinet } from './arrival-shelves.js';
+
+const both = { bookwall, cabinet };
 export const stages = {
   'admissions': {
-    pieces: {}, // name: (k, ...the arguments of the grey piece) => draw. Stands in for piece('name', ...) of ../arrival.js in this level only
-    rooms: {}, // 'room-id': (k, p) => dressing, drawn after the room. It never blocks the way
-    roads: {}, // 'road-id': (k, b) => dressing on a bridge
-    back: null, // (k) => what stands far off, in the layer 'surrounds'
+    pieces: { ...both, intake(k, p) { slot(k, p); for (const x of [-5.78, 5.78]) KIT.watchfire(k, [p[0] + x, p[1] + 5.21], 0, 0, 0.84); } },
+    rooms: {}, roads: {}, back: null,
   },
-  'the-stacks': { pieces: {}, rooms: {}, roads: {}, back: null },
+  'the-stacks': { pieces: { ...both }, rooms: {}, roads: {}, back: null },
 };
