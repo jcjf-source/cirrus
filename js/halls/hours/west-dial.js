@@ -77,6 +77,39 @@ function apron(k) {
   rose(k,[0,108],5.83,12);
 }
 
+// The IX and III terraces carry matching full-size instruments. Centre
+// each face on the short edge of the walk, between the two diagonal
+// stair mouths. The 24 m combat circle and the meridian stay open.
+function rimBlade(k,side) {
+  const room=k.part;
+  const p=[room.x-side*15.75,room.z],mark=[room.x+side*3,room.z];
+  gnomon(k,p);
+  const ring=(r,w,y,c)=>k.ring(p,r,w,y,.005,c,0,360,72);
+  ring(9.94,.23,.022,H.bronze);
+  ring(8.91,.16,.023,H.brass);
+  ring(6.51,2.8,.017,H.slate);
+  for(const r of [3.76,5.12,6.6])ring(r,.114,.023,H.brass);
+  for(let i=0;i<48;i++){
+    const t=i*7.5;
+    k.ring(p,8.74,1.96,.018,.006,i%2?H.marble:H.pale,t+.16,t+7.34,3);
+    k.box(polar(p,9.34,t),i%4?.087:.278,i%4?.33:.71,.027,.007,H.bronze,rad(t));
+    if(i%4===0){
+      k.bar(polar(p,3.71,t),polar(p,6.45,t),.108,.03,.005,H.brass);
+      if(i%24)numeral(k,polar(p,7.69,t),i/4,1.33,rad(t),.029,H.bronze);
+    }
+  }
+  // The slot in the shoe leads to XII on both flanks, even where
+  // the incoming stairs meet the room from different bearings.
+  for(const s of sides){
+    const end=s<0?-18.87:17.07;
+    meridian(k,at(p,0,0,8*s),at(p,0,0,end));
+    for(const x of sides)k.bar(at(p,0,x*1.45,10.1*s),at(p,0,x*1.45,end),.14,.037,.005,H.brass);
+  }
+  for(const r of [6.58,7.43,7.92])k.ring(mark,r,.146,.032,.005,H.bronze,0,360,48);
+  for(let i=0;i<12;i++)k.box(polar(mark,6.93,i*30),.133,.59,.032,.005,H.brass,rad(i*30));
+  numeral(k,mark,side<0?9:3,4.85,side*rad(90));
+}
+
 // The western housing faces the afternoon sun. A second, cut section
 // on the terrace frames the door to the small escapement below.
 function west(k) {
@@ -90,9 +123,7 @@ function west(k) {
   const v=[-113.91,10.58];
   wheel(k,v,8,5.33,a,24,H.bronze);
   pier(k,[-114.27,10.58],0,5.89,3.52,3.58,a);
-  const line=[-97,24];
-  k.ring(line,7.86,.22,.032,.005,H.brass);
-  numeral(k,line,9,4.85,-a);
+  rimBlade(k,-1);
   rose(k,[-104.3,37.1],4.26);
   globe(k,[-90,39.04],2.43,1.58);
 }
@@ -129,8 +160,7 @@ function east(k) {
   }
   rod(k,[114,24],[114,24],13.32,15.45,.24,H.brass);
   motion(k,[114,24],13.32,a,'swing',.93,()=>weight(k,[114,24],13.32,6.25,1.35,a));
-  k.ring([98,24],8.18,.18,.032,.006,H.brass);
-  numeral(k,[98,24],3,5.52,-a);
+  rimBlade(k,1);
 }
 
 function span(k) {
