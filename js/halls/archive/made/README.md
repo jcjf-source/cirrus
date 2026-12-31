@@ -25,6 +25,7 @@ export const stages = { 'admissions': {
   openings: { 'ledger-well': [{ p: [x, z], w: 5, d: 4, a: 0 }] }, // holes in a floor, see below
   decks: { 'p-a1-2': 'iron' }, // 'wood' | 'stone' | 'iron': bays, treads and what holds the bridge up. Unnamed roads get one by where they stand
   plain: ['p-a1-3'], // bridges whose deck you lay yourself: no bays, candles or ropes from the kit
+  bare: ['p-a1-4'], // bridges without the kit's rail, where you draw a parapet of your own
 } };
 ```
 
@@ -62,7 +63,8 @@ which turn to limestone by themselves behind the veil.
 - **What stands before the camera goes away in whole pieces** (`veil.js`), flames and halos too. Posts, arches, beams, cases, sheets, lamps and
   candles of the kit are pieces by themselves, and so are your own versions of them; what you draw by hand is put together by what touches,
   up to 14 m. Say `k.whole(() => { … })` where that guesses wrong: one machine, one crate. `{ host: true }`: a long case that takes along
-  what is fixed to it. Floors, treads and everything flat on a floor never open; for steps of your own say `k.firm(() => { … })`.
+  what is fixed to it. Floors, treads and everything flat on a floor never open; for steps of your own say `k.firm(() => { … })`. The red rule of a
+  road (`k.run`) is firm by itself. A piece that goes takes its shadow along.
 - What hangs more than 2.2 m over a floor throws no shadow, except arches and beams. `k.overhead(() => { … })` does it for those too.
 
 ## Floors, ink and distance
@@ -102,7 +104,7 @@ under ten pixels are candles in front, more than that is a case that does not go
 A view from play: under 300 draws and 1.5 million triangles. A level: under 150 MiB of static geometry (the test stops at 165). The shared
 parts take 65 to 102 MiB (`staticMiB` in the review) and up to 1.1 million triangles in the widest view, so a hero has about 100 000
 triangles and a level's dressing about 200 000. Each material in a room is one draw: use what the room has already. Bridges are laid together
-(`joinSpans`), so stuff on them costs next to nothing; far ones are drawn coarser.
+(`joinSpans`), so stuff on them costs next to nothing; far ones are drawn coarser. What the haze hides is left out everywhere (`far.js`): write no rule of your own for it.
 
 Do not commit file stamps while others work: `node tools/preload.mjs` is run once, when everything has come together.
 

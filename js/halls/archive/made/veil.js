@@ -1,7 +1,8 @@
 // What stands between the camera and the player goes away. Elsewhere in the game that is decided for every point of a wall, which cuts a
 // bookcase to a ragged stump. Here it is decided for whole pieces: a case, a post, a sheet, a lamp with its flame. Each knows the boxes it
 // fills, once a frame the lines of sight are tried against them, and a small picture tells every material how much of which piece is gone.
-import { T } from '../../../gfx.js';
+import { T, CASTER } from '../../../gfx.js';
+import { shadowGeometry } from '../../../thrift.js';
 import { hero, hole, thin } from '../../../props.js';
 
 const { min, max, abs, hypot, sin, cos, ceil, PI } = Math, WIDE = 256;
@@ -10,6 +11,7 @@ export const VEIL = { value: blank };
 // how much of a piece is gone. The numbers from 1 are pieces, 0 is a thing without one, -1 never goes
 export const GONE = `uniform sampler2D veil; float gone(float id){ int i=int(id+.5); return id<.5?0.:texelFetch(veil,ivec2(i%${WIDE},i/${WIDE}),0).r; }\n`;
 export const FIRM = { id: -1 };
+const SUN = new T.MeshBasicMaterial(), SHEER = new T.MeshBasicMaterial({ side: T.DoubleSide }); SUN.userData.keep = SHEER.userData.keep = true;
 
 // The smallest upright box round some points, turned as it needs to be. runs: [[P, from, to], ...], P three numbers a point
 export function boxOf(runs) {
@@ -48,6 +50,17 @@ export class Veil {
     const by = new Map(); for (const p of this.pieces) { const r = this.root(p); if (!by.has(r)) by.set(r, []); by.get(r).push(p); }
     this.groups = [...by].map(([r, all]) => { const x = all.reduce((s, p) => s + p.box.x, 0) / all.length, z = all.reduce((s, p) => s + p.box.z, 0) / all.length; return { all, x, z, r: max(...all.map((p) => hypot(p.box.x - x, p.box.z - z) + hypot(p.box.w, p.box.d))), top: max(...all.map((p) => p.box.hi)), gone: 0, goes: false }; });
   }
+  // What can go away takes its shadow along. The sun's picture is kept and drawn again only when a thing in it comes or goes
+  // (js/shadow.js), so every such piece is one coarse mesh for the sun alone. shade: see materials.js
+  cast(meshes, parent, shade) {
+    const of = [], P = new T.Vector3(); for (const g of this.groups) if (g.top > g.all[0].floor + 1.7) for (const p of g.all) if (!p.airy) of[p.id] = g;
+    for (const m of meshes) { m.updateMatrix(); const fixed = m.parent === parent && m.userData.layer !== 'panel'; shade(m, fixed ? (id) => of[id] : undefined, (g, mesh, ...t) => { const s = (g.tris ??= new Map()); if (!s.has(mesh)) s.set(mesh, []); s.get(mesh).push(...t); }); }
+    for (const g of this.groups) {
+      if (!g.tris) continue; const V = [], I = []; let both = false; for (const [mesh, t] of g.tris) { const A = mesh.geometry.attributes.position, to = new Map(); if (mesh.material.side === T.DoubleSide) both = true; for (const i of t) { let j = to.get(i); if (j === undefined) { to.set(i, (j = V.length / 3)); P.fromBufferAttribute(A, i).applyMatrix4(mesh.matrix); V.push(P.x, P.y, P.z); } I.push(j); } } g.tris = null;
+      const b = shadowGeometry({ attributes: { position: { array: V, count: V.length / 3 } }, index: { array: I } }, I.length > 900 ? 0.07 : 0.001); if (!b.index.count) continue; b.setDrawRange(0, b.index.count);
+      const q = (g.shadow = new T.Mesh(b, both ? SHEER : SUN)); q.name = 'Shadow of a piece'; q.castShadow = true; q.matrixAutoUpdate = false; q.layers.set(CASTER); q.userData.shadow = true; parent.add(q);
+    }
+  }
   close() { if (VEIL.value === this.map) VEIL.value = blank; this.map?.dispose(); }
   watch(cam, now) {
     if (!this.map) return; const C = cam.position.toArray(), h = hero.value, y0 = hole.value.z, on = thin.value > 0, full = on && hole.value.y >= 1, H = [h.x, y0 + 1.05, h.z], still = !this.first && C.every((v, i) => abs(v - this.eye[i]) < 1e-3) && H.every((v, i) => abs(v - this.at[i]) < 1e-3) && this.on === on;
@@ -66,7 +79,7 @@ export class Veil {
         g.goes = goes;
       }
     }
-    let turned = false; for (const g of this.groups) { const to = g.goes ? 1 : 0; if (g.gone === to) continue; g.gone = jump ? to : to ? min(1, g.gone + dt / 0.16) : max(0, g.gone - dt / 0.3); for (const p of g.all) this.data[p.id] = g.gone * 255; turned = true; } if (turned) this.map.needsUpdate = true;
+    let turned = false; for (const g of this.groups) { const to = g.goes ? 1 : 0; if (g.gone === to) continue; g.gone = jump ? to : to ? min(1, g.gone + dt / 0.16) : max(0, g.gone - dt / 0.3); for (const p of g.all) this.data[p.id] = g.gone * 255; if (g.shadow) g.shadow.visible = g.gone < 0.5; turned = true; } if (turned) this.map.needsUpdate = true;
   }
 }
 

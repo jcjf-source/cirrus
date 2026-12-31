@@ -130,7 +130,9 @@ export function deck(k) {
   });
   for (const e of lay.edges) if (e.source.item.id === p.id) balustrade(k, point(e.a), point(e.b), { h: p.boss ? 0.82 : 1.05 });
   if (k.white) return; // leaves that came down and were never picked up lie along the edges
-  const n = min(34, round(p.bound * 0.8)); for (let i = 0; i < n; i++) { const e = floor(pick(i, p.x) * P.length), q = lerp(P[e], P[(e + 1) % P.length], pick(p.z, i)), s = lerp(q, o, (0.9 + 2.6 * pick(i, 3, p.x) ** 2) / (len(q, o) || 1)); k.lying(s, pick(i, 9) * 7, 0.016, 0.36 + 0.3 * pick(i, 4), pick(i, 8) < 0.7 ? 'struck' : 'blank', i * 7 + p.x); }
+  // and none over a hole in it, or on its rim
+  const holes = (k.openings ?? []).map((O) => inset(O, -0.75)), over = (O, q) => { const S = O.map((v, i) => { const w = O[(i + 1) % O.length]; return (w[0] - v[0]) * (q[1] - v[1]) - (w[1] - v[1]) * (q[0] - v[0]) > 0; }); return S.every((v) => v === S[0]); };
+  const n = min(34, round(p.bound * 0.8)); for (let i = 0; i < n; i++) { const e = floor(pick(i, p.x) * P.length), q = lerp(P[e], P[(e + 1) % P.length], pick(p.z, i)), s = lerp(q, o, (0.9 + 2.6 * pick(i, 3, p.x) ** 2) / (len(q, o) || 1)); if (!holes.some((O) => over(O, s))) k.lying(s, pick(i, 9) * 7, 0.016, 0.36 + 0.3 * pick(i, 4), pick(i, 8) < 0.7 ? 'struck' : 'blank', i * 7 + p.x); }
 }
 
 // The arches a bridge stands on, down to the ink
@@ -142,7 +144,7 @@ function vault(k, pos, a, t, u, y, w) {
     for (const f of sides) { const W = f * (w - 0.16); for (let j = 0; j < N; j++) { const [A, B] = [arc[j], arc[j + 1]], Q = [V(A[0], A[1], W), V(B[0], B[1], W), V(B[0], top, W), V(A[0], top, W)]; k.polygon(f > 0 ? Q : Q.reverse(), S.wall); const o = 1.06, C = [A, B, [B[0] * o, y0 + (B[1] - y0) * o + 0.42], [A[0] * o, y0 + (A[1] - y0) * o + 0.42]].map(([x, e]) => V(x, e, W + f * 0.12)); k.polygon(f > 0 ? C : C.reverse(), S.foot, 0.92 + 0.2 * (j % 2)); const D = [V(A[0], A[1], W + f * 0.12), V(B[0], B[1], W + f * 0.12), V(B[0], B[1], W), V(A[0], A[1], W)]; k.polygon(f > 0 ? D.reverse() : D, S.foot, 0.7); } }
     k.sheet(arc.map(([x, e]) => [V(x, e, -w + 0.16), V(x, e, w - 0.16)]), S.wall, { tone: () => 0.72 });
   }
-  for (let i = 0; i <= n; i++) { const c = pos(t + i * s), h = top - base; k.slab(box2(c, 2.4, 2 * w + 1.3, a), base, h - 0.35, S.wall, box2(c, 1.8, 2 * w + 0.1, a)); moulded(k, c, 1.8, 2 * w + 0.1, a, top - 0.36, [[0, 0], [0.14, 0.1], [0.36, 0.1]], S.foot); }
+  for (let i = 0; i <= n; i++) { const c = pos(t + i * s), h = top - base; k.slab(box2(c, 2.4, 2 * w + 1.3, a), y + base, h - 0.35, S.wall, box2(c, 1.8, 2 * w + 0.1, a)); moulded(k, c, 1.8, 2 * w + 0.1, a, y + top - 0.36, [[0, 0], [0.14, 0.1], [0.36, 0.1]], S.foot); }
 }
 // The iron ones hang between lattice girders, on braced columns that stand on stone in the ink
 function girders(k, pos, a, t, u, y, w) {
@@ -222,7 +224,7 @@ export function crossing(k, b) {
     const n = b.steps; for (let j = 0; j < n; j++) { const s = l + ((u - l) * j) / n, e = l + ((u - l) * (j + 1)) / n, top = y + ((h - y) * (j + 0.5)) / n; k.bar(pos(s - 0.03), pos(e + 0.03), 2 * w - 0.2, top - 0.3, 0.3, k.white ? S.cap : iron ? S.strap : solid ? ['stone', INK.stone.map((v) => v * (0.8 + 0.3 * pick(j, b.L)))] : j % 2 ? ['walnut', INK.oak] : ['walnut', INK.burl]); if (!k.white && !iron) k.floor([pos(s, -w + 0.12), pos(e, -w + 0.12), pos(e, w - 0.12), pos(s, w - 0.12)], top + 0.003, solid ? ['flag', INK.flag] : ['plank', j % 2 ? INK.plank : INK.deck], { turn: abs(cos(a)) > 0.7, tone: 0.84 + 0.3 * pick(j, b.L, i) }); const t = y < h ? s + 0.03 : e - 0.03; k.bar(pos(t, -w + 0.12), pos(t, w - 0.12), 0.07, top - 0.03, 0.042, (u - l) / n > 0.75 ? S.brass : iron ? S.steel : solid ? ['stone', INK.pale] : S.cap); }
     const d = u - l, m = max(1, round(d / 6)); for (let j = 0; j <= m; j++) { const t = l + (d * j) / m, e = y + ((h - y) * j) / m - 0.6; k.box(pos(t), 1.3, 2 * w * 0.8, WATER - 0.4, e - WATER + 0.4, k.white ? S.wall : ['masonry', INK.masonry], a); }
   }
-  }); for (const f of left) f();
+  }); for (const f of left) f(); if (k.c.stage?.bare?.includes(b.id)) return; // a level draws its own parapets there
   const Y = (p) => r.heightAt({ x: p[0], y: p[1] }), t = (p) => (p[0] - b.A[0]) * b.d[0] + (p[1] - b.A[1]) * b.d[1];
   for (const e of lay.edges) { if (e.source !== r) continue; const l = point(e.a), q = point(e.b), d = t(q) - t(l); if (abs(d) < 0.01) continue; const stops = [0, ...b.parts.slice(1).map(([u]) => (u - t(l)) / d).filter((s) => s > 0 && s < 1), 1].sort((x, z) => x - z); for (let i = 1; i < stops.length; i++) balustrade(k, lerp(l, q, stops[i - 1]), lerp(l, q, stops[i]), { y: Y, w: 0.9 }); }
 }

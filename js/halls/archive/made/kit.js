@@ -55,7 +55,7 @@ function truss(k, p, a, w, y, h = 1.37) {
 function rail(k, p, q, y, h = 1.12) {
   const S = wood(k), a = angle(p, q), d = len(p, q), n = max(1, ceil(d / 0.62)), Y = k.y + y; if (d < 0.05) return;
   k.bar(p, q, 0.2, y, 0.1, S.strap); k.bar(p, q, 0.17, y + h - 0.16, 0.06, S.cap); k.bar(p, q, 0.27, y + h - 0.1, 0.1, S.trim);
-  for (let i = 0; i <= n; i++) { const t = lerp(p, q, i / n); if (i % 4 === 0 || i === n) k.box(t, 0.17, 0.17, y + 0.1, h - 0.24, S.strap, a); else { k.tube([[t[0], Y + 0.08, t[1]], [t[0], Y + h - 0.14, t[1]]], 0.026, S.strap, { n: 5, cap: false }); if (!far(k)) k.lathe(t, y + h * 0.46, [[0.026, 0], [0.06, 0.05], [0.026, 0.1]], S.fine, { n: 6 }); } }
+  for (let i = 0; i <= n; i++) { const t = lerp(p, q, i / n); if (i % 4 === 0 || i === n) k.box(t, 0.17, 0.17, y + 0.1, h - 0.24, S.strap, a); else { k.tube([[t[0], Y + 0.08, t[1]], [t[0], Y + h - 0.14, t[1]]], 0.026, S.strap, { n: 5, cap: false }); if (!far(k)) k.tube([0, 0.05, 0.1].map((e) => [t[0], Y + h * 0.46 + e, t[1]]), (u) => 0.06 - 0.068 * abs(u - 0.5), S.fine, { n: 5, cap: false }); } }
 }
 function ladder(k, p, a, y, h, w = 1.68) {
   const S = wood(k), run = h * 0.18, w3 = (q, e) => [q[0], k.y + e, q[1]];
@@ -273,7 +273,7 @@ function cupboard(k, p, a, kind = 'drawers', h = 9.53, wings = kind) {
   const host = { host: true }; k.whole(() => cabinet(k, p, a, 23.48, h, 3.56, kind, 3), host); const beam = at(p, a, 0, 9.26), W = 14.72;
   for (const s of sides) { const q = at(p, a, 10.2 * s, 9.26), b = a + s * E; k.whole(() => cabinet(k, q, b, W, h * 0.83, 3.05, wings, 2), host); for (const t of [-1, 0, 1]) sconce(k, at(q, b, t * (W / 2 - 0.24), 3.05 / 2 + 0.12), b, 2.7, 1.15); }
   for (const t of [-0.5, 0.5]) sconce(k, at(p, a, (t * 23.48) / 3, 3.56 / 2 + 0.12), a, 3.1, 1.15);
-  k.whole(() => truss(k, beam, a, 21.5, h * 0.83, 1.06), { stands: true }); for (const s of sides) hanging(k, at(beam, a, s * 5.4), a, h * 0.83, 3.8, h * 0.37, 'struck', 0.81); k.whole(() => { k.chain(beam, h * 0.83, 6.5); lamp(k, beam, 4.4, 2.2, a, true); });
+  k.overhead(() => k.whole(() => truss(k, beam, a, 21.5, h * 0.83, 1.06), { stands: true })); for (const s of sides) hanging(k, at(beam, a, s * 5.4), a, h * 0.83, 3.8, h * 0.37, 'struck', 0.81); k.whole(() => { k.chain(beam, h * 0.83, 6.5); lamp(k, beam, 4.4, 2.2, a, true); });
 }
 // the small chest of a hidden room
 export function coffer(k, p) {

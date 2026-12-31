@@ -12,16 +12,28 @@ const { registers } = await import('../js/halls/realms/stages.js');
 const { record } = await import('../js/halls/fit.js');
 const { T } = await import('../js/gfx.js');
 
+// Triangles of a finished bridge that reach into the space he walks through: from over the knee to over his head, away from the rails and what stands along them
+function standing(k, b) {
+  const L = Math.hypot(b.C[0] - b.A[0], b.C[1] - b.A[1]), d = [(b.C[0] - b.A[0]) / L, (b.C[1] - b.A[1]) / L], w = b.way === 'secret' ? 1.2 : b.w - 1.3, found = [];
+  for (const [t0, t1, y, h] of b.parts) for (const [key, l] of k.lots) {
+    if (/^(surrounds|panel)/.test(key)) continue; let bad = 0; const at = Array.from({ length: l.n }, (_, i) => { const x = l.P[i * 3] - b.A[0], z = l.P[i * 3 + 2] - b.A[1], t = x * d[0] + z * d[1]; return [t, x * d[1] - z * d[0], l.P[i * 3 + 1] - k.y - y - ((h - y) * (t - t0)) / (t1 - t0)]; });
+    for (let i = 0; i < l.m; i += 3) { let Q = [at[l.I[i]], at[l.I[i + 1]], at[l.I[i + 2]]]; for (const [e, s, o] of [[0, 1, t0], [0, -1, -t1], [1, 1, -w], [1, -1, -w], [2, 1, 0.8], [2, -1, -2.2]]) { const D = Q.map((q) => q[e] * s - o); Q = Q.flatMap((q, j) => { const n = (j + 1) % D.length, r = Q[n], m = D[j] / (D[j] - D[n]); return [...(D[j] > 0 ? [q] : []), ...(D[j] > 0 !== D[n] > 0 ? [q.map((v, c) => v + (r[c] - v) * m)] : [])]; }); if (Q.length < 3) break; } if (Q.length > 2) bad++; }
+    if (bad) found.push(`${b.id} ${key}: ${bad} triangles between ${t0.toFixed(1)} and ${t1.toFixed(1)} m`);
+  }
+  return found;
+}
+
 async function build(slug, finished) {
   const stage = plannedStage('archive', slug), hall = await stage.hall(), doc = decode(JSON.parse(readFileSync(new URL('../' + stage.plan, import.meta.url), 'utf8')));
   const lay = buildPlanned(doc, hall, { seed: 1321, realm: 'archive', stage: slug }), blocked = [], block = lay.block;
   lay.block = (P, ...a) => { blocked.push(P.map(([x, z]) => [x.toFixed(4), z.toFixed(4)].join()).join(' ')); return block.call(lay, P, ...a); };
   const w = { lay, fit: finished ? undefined : record(), g: new T.Group(), lamps: [], glints: [], halos: [], time: { value: 0 }, fog: new T.Fog(0x0c1118, 30, 215), pal: { sky: [0, 0, 0] } };
-  const c = hall.workshop(w, finished ? () => {} : undefined);
+  const c = hall.workshop(w, finished ? () => {} : undefined), over = [];
+  if (finished) { const { bench } = c; c.bench = (part, y) => { const k = bench(part, y); if (part.parts) { const { flush } = k; k.flush = function () { over.push(...standing(this, part)); return flush.call(this); }; } return k; }; }
   for (const p of lay.P) hall.room(c, p);
   for (const b of lay.B) hall.road(c, b);
   hall.beyond(c); c.packForDisplay?.();
-  return { w, c, lay, blocked };
+  return { w, c, lay, blocked, over };
 }
 
 test('the bench: own materials, whole things, firm steps, holes in a floor', async () => {
@@ -65,6 +77,6 @@ for (const { folder, slug } of registers.archive) test(`archive/${folder} is fin
     for (const [name, a] of Object.entries(g.attributes)) { if (counted.has(a.array)) continue; counted.add(a.array); bytes += a.array.byteLength; if (name !== 'position' && name !== 'color') continue; let bad = 0; for (const v of a.array) if (!Number.isFinite(v)) bad++; assert.equal(bad, 0, `${m.name}: ${bad} broken numbers in ${name}`); }
     bytes += g.index?.array.byteLength ?? 0;
   });
-  assert.ok(meshes > 40, 'nothing was made'); assert.ok(fine.c.flames.length > 20, 'no candle burns'); assert.ok(bytes < 165 * 1048576, `${(bytes / 1048576).toFixed(0)} MiB of geometry`);
+  assert.deepEqual(fine.over, [], 'a bridge stands in its own way'); assert.ok(meshes > 40, 'nothing was made'); assert.ok(fine.c.flames.length > 20, 'no candle burns'); assert.ok(bytes < 165 * 1048576, `${(bytes / 1048576).toFixed(0)} MiB of geometry`);
   if (process.env.MEASURE) console.log(folder, 'triangles', triangles, 'MiB', (bytes / 1048576).toFixed(1), 'meshes', meshes, 'flames', fine.c.flames.length, 'lamps', fine.w.lamps.length);
 });

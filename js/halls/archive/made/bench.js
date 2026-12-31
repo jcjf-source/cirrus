@@ -6,9 +6,10 @@ import { Mason } from '../../realms/workshop.js';
 import { finishMesh, pack } from '../../pack.js';
 import { distantIndex } from '../../../thrift.js';
 import { C, at, angle, len, lerp } from '../craft.js';
-import { INK, coat, material, BEVEL, WORN, COURSED, NO_SHADOW, HANGS, ORDER, PLAIN, SPANS } from './materials.js';
+import { INK, coat, material, BEVEL, WORN, COURSED, NO_SHADOW, HANGS, ORDER, PLAIN, SPANS, SMALL, HAZE, NEAR } from './materials.js';
 import { SHEETS } from './pictures.js';
 import { Veil, settle, boxOf, FIRM } from './veil.js';
+import { ring } from './far.js';
 
 export { pick, sub, add, dot, cross, unit, TAU };
 const { hypot, abs, max, min, sin, cos, round, ceil, PI } = Math;
@@ -36,7 +37,6 @@ const less = (P, cuts) => cuts.reduce((L, O) => L.flatMap((q) => without(q, O)),
 const PALE_FOOT = ['lime', INK.bone];
 export class Bound extends Finished {
   coat = coat; material = material; bevel = BEVEL; worn = WORN; upright = COURSED;
-  run = Mason.prototype.run;
   constructor(c, part, y = part.y) {
     super(c, part, y); this.folder = c.lay.visit.folder; this.palette = c.palette; this.white = this.folder === 'behind-the-veil'; this.made = c.made; c.veil ??= new Veil(); this.began = c.veil.pieces.length; this.lit0 = c.flames?.length ?? 0;
     if (this.white) this.coat = (hex) => (hex === C.shale ? PALE_FOOT : coat(hex)); // no dark brick under white piers
@@ -63,6 +63,10 @@ export class Bound extends Finished {
   }
   // The other way round: a way that is walked on stays, also where it climbs towards the camera
   firm(draw) { return this.added(draw, (l, a, b) => (l.whole ??= []).push([a, b, FIRM])); }
+  // What stands far off is cut with sharp edges: its bevels are thinner than a pixel, and were most of the memory of the far hall
+  prism(low, high, c, o) { super.prism(low, high, c, this.layer === 'surrounds' ? { ...o, b: 0 } : o); }
+  // The red rule on a road: it lies on the treads he walks on, and stays with them
+  run(...q) { return this.firm(() => Mason.prototype.run.apply(this, q)); }
   // What is drawn in here is one asset: hall-review --bench photographs it by itself from all sides. yaw: where its front looks, in radians: the -a of the piece
   hero(title, yaw, draw) { const was = this.title; this.title = title + '|' + yaw; try { return draw(); } finally { this.title = was; } }
   // some of the kit writes its faces straight into the batch
@@ -83,7 +87,7 @@ export class Bound extends Finished {
     try { super.ring(p, r, w, y, h, color, start, end, n); } finally { if (w > 0.5) delete this.sheet; }
   }
   flush() {
-    const { c } = this; settle(this, this.lots); this.closing?.();
+    const { c } = this; settle(this, this.lots); this.closing?.(); ring(this);
     for (const [key, lot] of this.lots) {
       if (!lot.m) continue; const [layer, mat, title, yaw] = key.split('|'), motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer;
       const g = lot.geometry(); if (HANGS[mat]) hearts(g, lot, HANGS[mat] === 'cloth');
@@ -163,22 +167,24 @@ export class Bound extends Finished {
 // Bridges are seen from every room, each a dozen draws. All that is the same stuff on them is laid together, the bridges of one side of the
 // level and those of the other. 'pave' stays out in the dark levels: a module may give it another material after it is laid down.
 export function joinSpans(c) {
-  const all = c.spans ?? []; if (!all.length) return; const mid = (b) => lerp(b.A, b.C, 0.5), B = [...new Set(all.map((q) => q.b))], range = (e) => max(...B.map((b) => mid(b)[e])) - min(...B.map((b) => mid(b)[e])), e = range(0) > range(1) ? 0 : 1, who = new Map(), made = [], shown = new Map(B.map((b) => [b, 2])), order = B.sort((a, b) => mid(a)[e] - mid(b)[e]), lots = new Map();
+  const all = c.spans ?? []; if (!all.length) return; const mid = (b) => lerp(b.A, b.C, 0.5), B = [...new Set(all.map((q) => q.b))], range = (e) => max(...B.map((b) => mid(b)[e])) - min(...B.map((b) => mid(b)[e])), e = range(0) > range(1) ? 0 : 1, who = new Map(), made = [], order = B.sort((a, b) => mid(a)[e] - mid(b)[e]), lots = new Map();
+  // stretches of some 22 m, and one as long as the bridge for whatever reaches further, like its red rule
+  const parts = new Map(B.map((b) => { const n = max(1, round(b.L / 22)), y = b.parts.flatMap((q) => [q[2], q[3]]); return [b, Array.from({ length: n + 1 }, (_, i) => { const p = (i < n ? [i / n, (i + 1) / n] : [0, 1]).map((t) => lerp(b.A, b.C, t)), g = b.w + 6; return { shown: 4, box: new T.Box3(new T.Vector3(min(p[0][0], p[1][0]) - g, -6, min(p[0][1], p[1][1]) - g), new T.Vector3(max(p[0][0], p[1][0]) + g, max(...y) + 18, max(p[0][1], p[1][1]) + g)) }; })]; }));
   for (const q of all) { const key = [order.indexOf(q.b) < order.length / 2 ? 'near' : 'far', q.mat].join('|'); if (!lots.has(key)) { lots.set(key, []); who.set(key, []); } lots.get(key).push(q.g); who.get(key).push(q.b); }
   for (const [key, list] of lots) {
     const [side, mat] = key.split('|'), n = list.reduce((s, g) => s + g.attributes.position.count, 0), names = new Set(list.flatMap((g) => Object.keys(g.attributes))), g = new T.BufferGeometry(), I = new (n < 65535 ? Uint16Array : Uint32Array)(list.reduce((s, q) => s + q.index.count, 0));
     for (const name of names) { const a = list.find((q) => q.attributes[name]).attributes[name], A = new a.array.constructor(n * a.itemSize); let o = 0; for (const q of list) { const s = q.attributes[name]; if (s) A.set(s.array, o); o += q.attributes.position.count * a.itemSize; } g.setAttribute(name, new T.BufferAttribute(A, a.itemSize)); }
-    // every bridge keeps an index of its own, near and far; which of them are drawn is put together as the camera moves
-    let v = 0; const runs = list.map((q, i) => { const low = q.index.count < 1500 ? null : distantIndex(q, 0.156), move = (a) => { const o = new I.constructor(a.length); for (let k = 0; k < a.length; k++) o[k] = a[k] + v; return o; }, r = { b: who.get(key)[i], full: move(q.index.array), low: low && move(low.index.array) }; v += q.attributes.position.count; q.dispose(); return r; });
+    // every stretch of a bridge keeps indices of its own, for near, middling and far; which are drawn is put together as the camera moves
+    let v = 0; const runs = list.map((q, i) => { const b = who.get(key)[i], S = parts.get(b), thin = (h) => (q.index.count < 900 ? null : distantIndex(q, h, q.attributes.normal.array)?.index.array), P = q.attributes.position.array, cut = (a) => { const L = S.map(() => []); for (let k = 0; k < a.length; k += 3) { const t = [0, 1, 2].map((j) => (P[a[k + j] * 3] - b.A[0]) * b.d[0] + (P[a[k + j] * 3 + 2] - b.A[1]) * b.d[1]), n = S.length - 1, s = max(...t) - min(...t) > 8 ? n : min(n - 1, max(0, Math.floor(((t[0] + t[1] + t[2]) / 3 / b.L) * n))); L[s].push(a[k] + v, a[k + 1] + v, a[k + 2] + v); } return L.map((o) => I.constructor.from(o)); }, full = cut(q.index.array), low = thin(0.11), mid = thin(0.04), M1 = mid ? cut(mid) : full, M2 = low ? cut(low) : M1; v += q.attributes.position.count; q.dispose(); return S.map((s, j) => ({ s, full: full[j], mid: M1[j], low: M2[j] })); }).flat();
     let o = 0; for (const r of runs) { I.set(r.full, o); o += r.full.length; } g.setIndex(new T.BufferAttribute(I, 1)); g.computeBoundingBox(); g.computeBoundingSphere();
     const mesh = new T.Mesh(g, material(mat)); mesh.name = 'Bridges ' + side + ' / structure / ' + mat; Object.assign(mesh.userData, { part: 'Bridges', layer: 'structure' }); mesh.castShadow = !NO_SHADOW.has(mat); mesh.receiveShadow = true; pack(g); c.w.g.add(mesh);
-    made.push(() => { let n = 0; for (const { b, full, low } of runs) { const s = shown.get(b), a = s === 2 ? full : s && (low ?? full); if (a) { I.set(a, n); n += a.length; } } g.index.needsUpdate = true; g.setDrawRange(0, n); mesh.visible = n > 0; });
+    made.push(() => { let n = 0; if (!runs.some((r) => r.s.turned)) return; for (const { s, full, mid, low } of runs) { const a = [null, !SMALL.has(mat) && low, low, mid, full][s.shown]; if (a) { I.set(a, n); n += a.length; } } g.index.clearUpdateRanges(); g.index.addUpdateRange(0, n); g.index.needsUpdate = true; g.setDrawRange(0, n); mesh.visible = n > 0; });
   }
-  // Beyond the haze and well out of the picture a bridge is not drawn at all; the margin is for the shadows it throws into it
-  const boxes = new Map(B.map((b) => { const y = b.parts.flatMap((q) => [q[2], q[3]]), box = new T.Box3(new T.Vector3(min(b.A[0], b.C[0]) - b.w - 2, -6, min(b.A[1], b.C[1]) - b.w - 2), new T.Vector3(max(b.A[0], b.C[0]) + b.w + 2, max(...y) + 16, max(b.A[1], b.C[1]) + b.w + 2)); return [b, box]; })), view = new T.Frustum(), M = new T.Matrix4(), wide = new T.Box3();
+  // The simpler versions set in where what they leave out is about a pixel. Beyond the haze and out of the picture a stretch is not drawn at all; its shadow is a mesh of its own (shade in materials.js)
+  const view = new T.Frustum(), M = new T.Matrix4(), stretches = [...parts.values()].flat();
   c.watching.push(({ cam }) => {
-    view.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const reach = 42 / Math.tan((cam.fov * PI) / 360), end = (c.w.fog?.far ?? 1e4) + 8; let turned = false;
-    for (const [b, box] of boxes) { const d = box.distanceToPoint(cam.position), was = shown.get(b), s = d > end || !view.intersectsBox(wide.copy(box).expandByScalar(24)) ? 0 : d > reach + (was === 2 ? 3 : -3) ? 1 : 2; if (s !== was) { shown.set(b, s); turned = true; } }
+    view.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const wide = 1 / Math.tan((cam.fov * PI) / 360), [end, small] = c.shut?.value ? [HAZE, NEAR] : [(c.w.fog?.far ?? 1e4) + 8, 1e4]; let turned = false;
+    for (const s of stretches) { const d = s.box.distanceToPoint(cam.position), was = s.shown, over = (m, i) => d > m * wide + (was >= i ? 2 : -2), to = d > end || !view.intersectsBox(s.box) ? 0 : d > small ? 1 : over(46, 3) ? 2 : over(26, 4) ? 3 : 4; s.turned = to !== was; if (s.turned) { s.shown = to; turned = true; } }
     if (turned) for (const f of made) f();
   });
   c.spans = [];

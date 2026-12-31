@@ -207,7 +207,9 @@ try {
     const geometry=new Set();
     g.world.g.traverse(m=>{if(m.geometry) geometry.add(m.geometry);});
     let bytes=0;
-    for(const m of geometry) for(const a of [m.index,...Object.values(m.attributes)]) bytes+=a?.array?.byteLength ?? 0;
+    const arrays=new Set(); // meshes that share their points hold them once
+    for(const m of geometry) for(const a of [m.index,...Object.values(m.attributes)]) if(a?.array) arrays.add(a.array);
+    for(const a of arrays) bytes+=a.byteLength;
     return { realm: L.realm, stage: L.planned, rooms: L.P.length, gl: ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
       staticMiB:Math.round(bytes/1048576),
       geom: g.r.info.memory.geometries, vertices: g.world.g.children.reduce((a,b) => a + (b.geometry?.attributes?.position?.count ?? 0), 0),

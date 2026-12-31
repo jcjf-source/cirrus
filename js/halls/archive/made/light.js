@@ -4,6 +4,7 @@ import { wicks } from '../../../firelight.js';
 import { halos } from '../../../gothic.js';
 import { layGlow, fireField } from '../../choir/light.js';
 import { VEIL, GONE } from './veil.js';
+import { SHUT } from './materials.js';
 import { WATER, INK_LOOK } from './ink.js';
 import { NOISE } from '../../../fxkit.js';
 
@@ -13,14 +14,14 @@ const { min, max, abs, sqrt, hypot } = Math;
 const DARK = { sky: [0x3b4244, 0x3b4244, 0x3b4244], fog: 0x3b4244, mist: 26, orb: { dir: [0, -1, 0.1], size: 0.01 }, sea: 0x05070a, sun: 0xd6d2c8, hemi: [0xa09d98, 0x625c55], light: { dir: [-14, 30, -9], sun: 4.4, sky: 4.6 }, mote: [0x4a4234, 0x6e6450], cloud: [0x3c4548, 0x3a4346, 0x384144] };
 const COLD = { pale: true, sky: [0x666e77, 0x666e77, 0x666e77], fog: 0x666e77, mist: 30, orb: { dir: [0, -1, 0.1], size: 0.01 }, sea: 0x05070a, sun: 0xeef1f4, hemi: [0xd2d8de, 0xaaa69e], light: { dir: [-14, 30, -9], sun: 2.1, sky: 2.0 }, mote: [0x5c5e60, 0x787b7e], cloud: [0x687079, 0x666e77, 0x646c75] };
 export const lightOf = (folder, own) => (base) => { const L = { ...(folder === 'behind-the-veil' ? COLD : DARK), ...own }; return { ...base, ...L, light: { ...base.light, ...L.light }, grade: { ...base.grade, ...L.grade } }; };
-export const toneOf = (folder) => (folder === 'behind-the-veil' ? { expo: 1, sat: 0.82, glow: 0.06, low: [0.95, 0.99, 1.06], high: [1.01, 1.0, 0.97] } : { expo: 1, sat: 0.92, glow: 0.085, low: [0.98, 0.99, 1.02], high: [1.04, 1.0, 0.94], con: 1.08 });
+export const toneOf = (folder) => (folder === 'behind-the-veil' ? { expo: 1, sat: 0.82, glow: 0.06, low: [0.95, 0.99, 1.06], high: [1.01, 1.0, 0.97] } : { expo: 1, sat: 0.92, glow: 0.085, ...(folder === 'the-margins' ? { low: [0.97, 1.0, 1.04], high: [1.03, 1.03, 0.98] } : { low: [0.995, 1.03, 1.015], high: [1.065, 1.05, 0.945] }), con: 1.08, air: 0.4 }); // old gold, not rose; the Margins are cooler
 
 // A flame and its halo go out where the thing they burn on is seen through: on the same narrow fringe as the stone (make in materials.js),
-// or with the piece it stands on (veil.js)
+// or with the piece it stands on (veil.js). Far off they go out before the haze closes, or one would shine out where a case is left out
 function leaving(mesh, flames, name) {
   const m = mesh.material; mesh.geometry.setAttribute('stand', new T.InstancedBufferAttribute(new Float32Array(flames.flatMap((f) => f[8] ?? f.slice(0, 3))), 3));
-  mesh.geometry.setAttribute('whole', new T.InstancedBufferAttribute(new Float32Array(flames.map((f) => f[9] ?? 0)), 1)); m.uniforms.veil = VEIL;
-  m.vertexShader = 'attribute vec3 stand; attribute float whole;\n' + GONE + m.vertexShader.replace('opening(at.xyz)', '(whole>.5?1.-gone(whole):1.-smoothstep(.12,.5,1.-opening(stand)))'); mesh.name = name; return mesh;
+  mesh.geometry.setAttribute('whole', new T.InstancedBufferAttribute(new Float32Array(flames.map((f) => f[9] ?? 0)), 1)); m.uniforms.veil = VEIL; m.uniforms.shut = SHUT;
+  m.vertexShader = 'attribute vec3 stand; attribute float whole; uniform float shut;\n' + GONE + m.vertexShader.replace('opening(at.xyz)', '((whole>.5?1.-gone(whole):1.-smoothstep(.12,.5,1.-opening(stand)))*(1.-shut*smoothstep(250.,315.,distance(stand,cameraPosition))))'); mesh.name = name; return mesh;
 }
 export function lightUp(c) {
   const { w, flames } = c; if (!flames.length) return; const near = flames.filter((f) => f[6] !== 'surrounds'), fires = [], groups = [], round = [];

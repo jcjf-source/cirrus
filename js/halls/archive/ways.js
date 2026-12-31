@@ -67,11 +67,11 @@ function station(k,b,t,kind) {
       const u=at(q,a,-1.58*side);
       for(const v of [-4.37,4.37])k.box(at(u,a,0,v),.44,.54,y,h,C.wood,a);
       contents(k,u,a+side*E,8.32,y+.59,h-1.29,kind==='b'?'books':'drawers',side+1);
-      for(const dy of [0,h-.52])k.box(q,3.41,9.22,y+dy,.52,C.bronze,a);
+      for(const dy of [0,h-.52])k.box(q,3.41,9.22,y+dy,.52,dy?C.bronze:C.umber,a);
       solid(k,q,3.69,9.22,a);
     } else {
-      k.box(q,1.84,1.86,y,h,white?C.pale:C.iron,a,'jamb');
-      for(const v of [0,.56,h-.38])k.box(q,2.23,2.23,y+v,.38,white?C.linen:C.bronze,a);
+      k.box(q,1.84,1.86,y,k.c?.made?h-.03:h,white?C.pale:C.iron,a,'jamb'); // finished, it ends under its plate, not level with it
+      for(const v of [0,.56,h-.38])k.box(q,2.23,2.23,y+v,.38,white?C.linen:C.umber,a);
       if(kind==='l')lamp(k,q,y+h,2.56,a);
       if(drums){
         k.drum(q,1.61,y+h,2.76,C.ink,12);

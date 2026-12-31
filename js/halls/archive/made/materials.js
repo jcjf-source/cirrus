@@ -8,8 +8,9 @@ import { glowing } from '../../choir/light.js';
 import { C } from '../craft.js';
 import { palettes } from '../../realms/palettes.js';
 import * as P from './pictures.js';
+import { shadowGeometry } from '../../../thrift.js';
 import { VEIL, GONE } from './veil.js';
-import { GLIMMER, INK_LOOK, WATER } from './ink.js';
+import { GLIMMER, INK_LOOK, DASHES, WATER } from './ink.js';
 
 /* ---------- light and wear that every surface shares ---------- */
 // cavity: what lies deep in the picture gets less light from the room. worn: broad stains so that no picture is seen to repeat.
@@ -19,6 +20,8 @@ const SURFACE = `{ float deep=dot(texture2D(map,vMapUv).rgb,vec3(.33)); cavity=m
 // The candles are amber, the wood is not: brown is drawn towards grey before the light falls on it
 const GREY = `{ float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(1.09,1.,.86),COOL); }`;
 const RUST = `{ float r=texture2D(map,vMapUv).r-texture2D(map,vMapUv).b, d=texture2D(evenN,vPlace.xz*.31+vPlace.y*.37).r; rust=smoothstep(.1,.34,r+.16*(d-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.047,.02)*(.6+.9*d),rust*.8); }`;
+export const SHUT = { value: 0 }; // 1 in the dark levels, see far.js
+export const HAZE = 324, NEAR = 204, SMALL = new Set(['wax', 'paper', 'brass']);
 export const make = (key, m, { lift = 1, share = 1, stain = 0.5, cool = 0, rise = 2.1, tile, rust = false, more } = {}) => {
   m.onBeforeCompile = (s) => {
     seeThrough(s); glowing(s, share); s.uniforms.evenN = EVEN;
@@ -33,6 +36,8 @@ export const make = (key, m, { lift = 1, share = 1, stain = 0.5, cool = 0, rise 
     s.fragmentShader = 'varying vec2 vGone;\n' + s.fragmentShader.replace('if(hideAt(vHp,-vViewPosition,vTall)>fract', 'if((abs(vGone.x)>.5?vGone.y:smoothstep(.22,.66,hideAt(vHp,-vViewPosition,vTall)))>.004+.992*fract');
     // candlelight is softer here than on the Choir Stair: amber on wood, not red
     s.fragmentShader = s.fragmentShader.replace('vec3(2.5,1.25,.46)', 'vec3(1.8,1.29,.8)');
+    // and the haze closes for good: elsewhere it never quite does. Its colour is that of fog_fragment in gfx.js, brighter towards the light
+    s.uniforms.shut = SHUT; s.fragmentShader = 'uniform float shut;\n' + s.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n#ifdef USE_FOG\n if(shut>0.){ float k=smoothstep(' + (SMALL.has(key) ? '150.,200.' : '260.,320.') + ',distance(vFP,cameraPosition)); if(k>0.){ float sf=max(dot(normalize(vFP-cameraPosition),vec3(.36,.2,-.91)),0.); sf*=sf; gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*(1.+vec3(.42,.32,.14)*sf*sf*sf),k); } }\n#endif');
     // the dark is darker than the lamps leave it: what is nearly black sinks further, the rest stays
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight*=mix(.42,1.,smoothstep(0.,.05,dot(outgoingLight,vec3(.3,.59,.11))));\n#include <opaque_fragment>');
     more?.(s);
@@ -40,11 +45,15 @@ export const make = (key, m, { lift = 1, share = 1, stain = 0.5, cool = 0, rise 
   m.customProgramCacheKey = () => 'archive ' + key; m.name = 'Archive ' + key; m.userData.tile = tile; m.userData.made = true;
   return own(m);
 };
-// What hangs over a floor throws no hard shadow on it: the sun is shown the mesh without those triangles, on a layer of its own
-export function shade(mesh) {
-  const g = mesh.geometry, W = g.attributes.whole?.array, I = g.index?.array; if (!W || !I || !mesh.castShadow) return; const keep = []; for (let i = 0; i < I.length; i += 3) if (!W[I[i] * 2 + 1]) keep.push(I[i], I[i + 1], I[i + 2]); if (keep.length === I.length) return;
-  mesh.castShadow = false; if (!keep.length) return; const q = new T.Mesh(new T.BufferGeometry(), mesh.material); for (const n of mesh.material.alphaTest > 0 ? ['position', 'uv'] : ['position']) q.geometry.setAttribute(n, g.attributes[n]); q.geometry.setIndex(new T.BufferAttribute(I.constructor.from(keep), 1));
-  q.position.copy(mesh.position); q.quaternion.copy(mesh.quaternion); q.scale.copy(mesh.scale); q.castShadow = true; q.layers.set(CASTER); q.name = mesh.name; q.userData.shadow = true; mesh.parent.add(q);
+// What the sun sees of a mesh, on a layer of its own. What hangs over a floor throws no hard shadow on it, and nobody misses that of a candle
+// or of the brass on a bridge. gone(id): the piece has a shadow of its own (Veil.cast), its triangles go to take()
+export function shade(mesh, gone = () => null, take = () => {}) {
+  if (!mesh.castShadow) return; const g = mesh.geometry, span = mesh.userData.part === 'Bridges', what = mesh.name.split(' / ')[2], W = g.attributes.whole?.array, I = g.index?.array; if (what === 'wax' || (span && what === 'brass')) { mesh.castShadow = false; return; }
+  if (!I || (!W && !span)) return; const keep = []; for (let i = 0; i < I.length; i += 3) { const v = I[i] * 2; if (W?.[v + 1]) continue; const own = W && W[v] > 0 && gone(W[v]); if (own) take(own, mesh, I[i], I[i + 1], I[i + 2]); else keep.push(I[i], I[i + 1], I[i + 2]); } if (keep.length === I.length && !span) return;
+  mesh.castShadow = false; if (!keep.length) return; const cut = mesh.material.alphaTest > 0; let q;
+  if (!cut && keep.length > 15000) { q = shadowGeometry({ attributes: g.attributes, index: { array: keep } }, 0.12); q.setDrawRange(0, q.index.count); } // a range that is set: thrift.js leaves it as it is
+  else { q = new T.BufferGeometry(); for (const n of cut ? ['position', 'uv'] : ['position']) q.setAttribute(n, g.attributes[n]); q.setIndex(new T.BufferAttribute(I.constructor.from(keep), 1)); }
+  const s = new T.Mesh(q, mesh.material); s.position.copy(mesh.position); s.quaternion.copy(mesh.quaternion); s.scale.copy(mesh.scale); s.castShadow = true; s.layers.set(CASTER); s.name = mesh.name; s.userData.shadow = true; mesh.parent.add(s);
 }
 const picture = (image, size, flip = false) => {
   const t = new T.Texture(image.canvas ?? image); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.flipY = flip; t.needsUpdate = true;
@@ -76,8 +85,8 @@ const BOARDS = (s) => { DAMP(0.8)(s); s.fragmentShader = s.fragmentShader.replac
 export const CELLS = (x, y) => (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n { vec2 cell=floor(vMapUv*vec2(${x}.,${y}.))+.5; float a=texture2D(evenN,cell*vec2(.173,.119)).r, b=texture2D(evenN,vPlace.xz*.06+vPlace.y*.05).g; diffuseColor.rgb*=(.74+.56*a)*(.8+.5*b); }`); };
 // Ink that lies still in a trough or a sunken pool: it mirrors the flames as the sea of it does, only calmer
 const STILL = (s) => {
-  Object.assign(s.uniforms, { grain: NOISE, clock: wind }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain; uniform float clock; const vec3 dusk=vec3(.02,.026,.03);\n' + INK_LOOK + 'void main() {');
-  last(s, '{ vec3 e=normalize(vPlace-cameraPosition), look=inkLook(vPlace,e,distance(cameraPosition,vPlace)+12.,clock*.45); outgoingLight=look*.7/(1.+.9*look.r)+vec3(.003,.004,.005); }');
+  Object.assign(s.uniforms, { grain: NOISE, clock: wind }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain; uniform float clock; const vec3 dusk=vec3(.02,.026,.03);\n' + INK_LOOK + DASHES + 'void main() {');
+  last(s, '{ vec3 e=normalize(vPlace-cameraPosition), look=inkLook(vPlace,e,distance(cameraPosition,vPlace)+12.,clock*.45), d=dashes(vPlace,e,clock); outgoingLight=d*.4+look*.7/(1.+.9*look.r)+vec3(.003,.004,.005); }');
 };
 // between the bars of a grating stands the ink, five metres down or more
 const GRATED = (s) => {
