@@ -147,6 +147,10 @@ export const rooms={
     for(const s of sides)watchfire(k,[-160+s*11.4,-149]);
     lettered(k,threshold(k,'p-a3-1',5),15,16,'swing','I');
     rule(k,[-160,-146],'p-a3-1');
+    prop(k,[-145.4,-152.6],0.3,2.6,1.4,1.2,'crate');
+    prop(k,[-142.6,-147.4],E,1.9,0.95,1.1,'barrel');
+    prop(k,[-170.8,-154.2],0,2.4,1.1,1.5,'trolley');
+    prop(k,[-141.8,-122.4],-E,2.8,1.3,1.2,'chest');
   },
   'slip-sorting-hall'(k) {
     facade(k,[-189,16],W,4,12.67,23,'drawers');
@@ -156,6 +160,11 @@ export const rooms={
     gantry(k,[-147,1],0,28.4,14.82,'struck',3);
     tiles(k,[-154,16],0,5,5);
     corner(k,'p-a3-1','p-a3-2',16,true);
+    prop(k,[-137.4,-8.4],0,3.4,1.3,1.2,'chest');
+    prop(k,[-128.4,-3.6],-E,2.4,1.1,1.5,'trolley');
+    prop(k,[-135,34.6],-E,1.2,2.4,3.4,'steps');
+    prop(k,[-168.6,-8.2],0.2,2.2,1.4,1.1,'crate');
+    prop(k,[-179.6,26],-.3,0.9,0.9,2,'candelabrum');
   },
   'card-bridge-deck'(k) {
     facade(k,[-38,105],0,1,12,19,'barred');
@@ -166,6 +175,11 @@ export const rooms={
     gantry(k,[-42,139],0,37,13.7,'blank',4);
     tiles(k,[-42,134],0,4,4);
     corner(k,'p-a3-2','p-a3-3',133,true);
+    prop(k,[-52,113.6],0.2,2.4,1.1,1.5,'trolley');
+    prop(k,[-38,113.6],0,3.4,1.3,1.2,'chest');
+    prop(k,[-47.2,113.4],0,0.9,0.9,2,'candelabrum');
+    prop(k,[-17,122.6],-E,1.9,0.95,1.1,'barrel');
+    prop(k,[-66.4,127.4],E,2.2,1.4,1.1,'crate');
   },
   'tab-vault'(k) {
     cupboard(k,[-42,211],S);
@@ -178,6 +192,11 @@ export const rooms={
     for(const x of [99,114])desk(k,[x,130],S,10.34,3.89,'sort');
     tiles(k,[112,112],0,4,4);
     corner(k,'p-a3-3','p-a3-6',112,true);
+    prop(k,[93.8,92.4],0.2,2.6,1.4,1.2,'crate');
+    prop(k,[129,96],E,2.4,1.1,1.5,'trolley');
+    prop(k,[127.6,130.6],-E+.3,1.5,1.2,1.7,'lectern');
+    prop(k,[89.4,98],E,1.9,0.95,1.1,'barrel');
+    prop(k,[129.6,104.6],0,0.9,0.9,2,'candelabrum');
   },
   'altar-rotunda'(k) {
     facade(k,[156,-34],E,5,12.64,30,'drawers');
@@ -205,12 +224,22 @@ export const rooms={
       watchfire(k,[120+s*13,-151]);
     }
     rule(k,'p-a3-8',[120,-169]);
+    prop(k,[106.2,-168],0.2,2.4,1.4,1.2,'crate');
+    prop(k,[133.6,-167],-E,2.4,1.1,1.5,'trolley');
+    prop(k,[107.4,-144.4],E,1.9,0.95,1.1,'barrel');
+    prop(k,[130.6,-173.6],0,0.9,0.9,2,'candelabrum');
+    prop(k,[109.4,-173.6],0,0.9,0.9,2,'candelabrum');
   },
   'alpha-entry'(k) {
     facade(k,[230,42],E,3,11.72,24,'drawers');
     bank(k,[219,42],E,32.34,13.74,3,'drawers');
     lettered(k,threshold(k,'p-a4-1',9.33),15.72,17,'swing','A');
     rule(k,[210,42],[200,42],'p-a4-1');
+    prop(k,[204,25.4],0,3.4,1.3,1.2,'chest');
+    prop(k,[194,25.6],0.2,2.4,1.4,1.2,'crate');
+    prop(k,[213.6,29.4],E,1.9,0.95,1.1,'barrel');
+    prop(k,[210,58.2],0,0.9,0.9,2,'candelabrum');
+    prop(k,[214.6,54.6],E,2.4,1.1,1.5,'trolley');
   },
   'filing-gallery-s'(k) {
     facade(k,[110,125],S,4,13.2,25,'drawers');
@@ -219,6 +248,11 @@ export const rooms={
     gantry(k,[125,91],E,25.65,13.78,'struck',3);
     tiles(k,[110,96],0,4,5);
     corner(k,'p-a4-1','p-a4-4',96,true);
+    prop(k,[112.8,75.7],0.15,2.6,1.4,1.2,'crate');
+    prop(k,[93.4,75.5],0,3.4,1.3,1.2,'chest');
+    prop(k,[134.8,91],-E,2.4,1.1,1.5,'trolley');
+    prop(k,[86.4,109.4],E,1.2,2.4,3.4,'steps');
+    prop(k,[118,75.4],0,0.9,0.9,2,'candelabrum');
   },
   'index-loft-n'(k) {
     facade(k,[126,-69],E,2,12,21,'drawers');
@@ -228,11 +262,19 @@ export const rooms={
     }
     truss(k,[92,-80],0,22,12.71);
     sort(k,[92,-80],0,7,3.65,'Z',2.06);
+    prop(k,[116,-53.4],E,2.4,1.1,1.5,'trolley');
+    prop(k,[67.4,-67.4],E,2.4,1.4,1.2,'crate');
+    prop(k,[116.4,-59.4],0,0.9,0.9,2,'candelabrum');
+    prop(k,[105,-75.4],0,1.2,2.4,3.4,'steps');
+    prop(k,[80.6,-76.6],0.2,1.9,0.95,1.1,'barrel');
     tiles(k,[92,-62],0,4,4);
   },
   'card-vault'(k) {
     cupboard(k,[92,-141],0);
     for(const s of sides)stack(k,[92+6.84*s,-132],0,1.82,2.24,true);
+    for(const s of sides)prop(k,[92+s*7.2,-124.6],s*E,2.4,1.3,1.2,'chest');
+    prop(k,[99,-137.6],0,0.9,0.9,2,'candelabrum');
+    prop(k,[85,-137.6],0,0.9,0.9,2,'candelabrum');
   },
   'tab-vestibule'(k) {
     bank(k,[6,-.19],0,16.83,11.79,2,'drawers');
@@ -240,6 +282,10 @@ export const rooms={
     lettered(k,threshold(k,'p-a4-6',6.2),16,17,'swing','T');
     for(const x of [-3,8])watchfire(k,[x,31]);
     corner(k,'p-a4-4','p-a4-6',6);
+    prop(k,[-10.4,29.4],.5,2.4,1.1,1.5,'trolley');
+    prop(k,[-7.4,3.4],.3,2.4,1.4,1.2,'crate');
+    prop(k,[24.8,24],-E,1.5,1.2,1.7,'lectern');
+    prop(k,[24.2,12],0,0.9,0.9,2,'candelabrum');
   },
   'index-court'(k) {
     gallery(k);
@@ -262,6 +308,11 @@ export const rooms={
       desk(k,[-203,-16+s*10],s>0?S:0,7.42,3.68,'sort');
     }
     rule(k,'p-a4-8',[-224,-16]);
+    prop(k,[-221,-27.4],0.1,2.4,1.1,1.5,'trolley');
+    prop(k,[-231,-27.2],0.2,2.4,1.4,1.2,'crate');
+    prop(k,[-214,-27.2],0,1.2,2.4,3.4,'steps');
+    prop(k,[-228,-5],0,1.9,0.95,1.1,'barrel');
+    prop(k,[-235.4,-22.6],0,0.9,0.9,2,'candelabrum');
   },
 };
 
