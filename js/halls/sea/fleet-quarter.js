@@ -2,6 +2,7 @@
 // The current plans spread the two decks 125 m apart. The intervening
 // waist has lost its outer boards, with the exposed ribs left below.
 import { at, angle, len, lerp, box2 } from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import { S, solid, bollard, crate, lamp, pile, drum, crane, plank, cable, chain, rail, wreck } from './kit.js';
 import { eye, flukes } from './west-goods.js';
 import { gallery, mast, portsAlong } from './vessels.js';
@@ -161,15 +162,26 @@ function bower(k,p,a) {
 // The damaged port bow rises directly above the landing. Loft the
 // sloping side down towards the boarding stage in successive strakes,
 // so the keel sits well inboard of the guns and the rail rolls back in.
+// The skin of one straight length of the hull
+const bay=made('hull-bay',(k,l,q,h,H)=>{
+  const a=angle(l,q),d=len(l,q);
+  const band=(v,b,B)=>[[-.026,-14,b],[1.026,-14,B],[1.026,v,B],[-.026,v,b]].map(([t,z,y])=>{
+      const [x,w]=at(l,a,d*t,z);return [x,y,w];
+    });
+  let prev=band(-9,-5,-5);
+  for(const [v,y,Y,c] of [[-3.1,-.24,-.24,S.tar],[.53,3.09,3.09,S.iron],[.72,Math.max(3.25,h-3.16),Math.max(3.25,H-3.16),S.timber],[.04,h,H,S.tar]]) {
+    const next=band(v,y,Y);
+    k.shell(prev,next.slice(),c);prev=next;
+  }
+});
+const rider=made('rider',plank);
+
 function broadside(k) {
   const P=[[-207,99],[-198,115],[-153,106],[-119,79],[-102,48],[-101,17],[-73,-18],[-56,-27]];
   const heights=[26.1,24,19,16,18,16.2,10.2,6.1];
   for(let i=1;i<P.length;i++){
     const l=P[i-1],q=P[i],a=angle(l,q),d=len(l,q),n=Math.max(2,Math.floor(d/5.41));
     const h=heights[i-1],H=heights[i],pos=(t,v)=>at(l,a,d*t,v);
-    const band=(v,b,B)=>[[-.026,-14,b],[1.026,-14,B],[1.026,v,B],[-.026,v,b]].map(([t,z,y])=>{
-      const [x,w]=pos(t,z);return [x,y,w];
-    });
     // Register the immersed keel and the individual bays of this
     // loft with the same solid-support checks as the boxed structures.
     k.fit?.decks.push({P:box2(pos(.5,-11.5),d*1.06,5,a),y:-5});
@@ -178,11 +190,7 @@ function broadside(k) {
       const top=h+(H-h)*(j+.5)/n;
       k.record(pos((j+.5)/n,-6.64),d*1.053/n,14.72,3.09,top-3.09,a,S.timber,'hull');
     }
-    let prev=band(-9,-5,-5);
-    for(const [v,y,Y,c] of [[-3.1,-.24,-.24,S.tar],[.53,3.09,3.09,S.iron],[.72,Math.max(3.25,h-3.16),Math.max(3.25,H-3.16),S.timber],[.04,h,H,S.tar]]) {
-      const next=band(v,y,Y);
-      k.shell(prev,next.slice(),c);prev=next;
-    }
+    bay(k,l,q,h,H,i===1);
     if(i===2)bower(k,pos(.29,3.55),a);
     // Iron wales, a short run of lighter planking, then the gunwale.
     const strake=(v,y,Y,w,c)=>k.rake(pos(-.017,v),pos(1.017,v),.72,y,Y,w,c);
@@ -198,7 +206,7 @@ function broadside(k) {
     if(i>1&&i<=6) portsAlong(k,pos(0,.68),pos(1,.68),h-2.25,H-2.25,1,n);
     for(let j=0;j<n;j++){
       const t=j/n,b=h+(H-h)*t;
-      const beam=(x,z,y,Y,w,c)=>plank(k,pos(t,x),pos(t,z),w,y,Y,w,c);
+      const beam=(x,z,y,Y,w,c)=>rider(k,pos(t,x),pos(t,z),w,y,Y,w,c,j);
       beam(-3.17,1,-.7,3.21,.89,S.tar);
       beam(.96,1.14,3.18,b-3.35,.62,j%3?S.tar:S.oak);
       beam(1.14,.46,b-3.53,b-.23,.62,S.tar);

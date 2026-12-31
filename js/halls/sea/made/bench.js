@@ -4,6 +4,7 @@ import { T, TAU } from '../../../gfx.js';
 import { Blocks, at, angle, len, lerp, polar } from '../../cathedral/blocks.js';
 import { finishMesh } from '../../pack.js';
 import { coat, material } from './materials.js';
+import { EMBER } from '../../../firelight.js';
 
 const { abs, max, min, hypot, floor, ceil, sin, cos, sqrt, round, PI } = Math;
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -48,8 +49,10 @@ export class Finished extends Blocks {
   section(...a) { if (!this.muted) super.section(...a); }
   drum(p, r, y, h, color, n = 12, r2 = r, a = 0) {
     if (this.muted) return; const R = max(r, r2); if (n <= 8 && R > 0.75 && !['rope', 'nacre'].includes(coat(color)[0])) return super.drum(p, r, y, h, color, n, r2, a);
-    const b = min(0.03, h * 0.25, R * 0.3), c = coat(color); this.lathe(p, y, [[0, 0], [max(0.001, r - b), 0], [r, b], [r2, h - b], [max(0.001, r2 - b), h], [0, h]], c, { n: round(min(40, max(n, 9 + R * 9))), a });
+    const b = min(0.03, h * 0.25, R * 0.3), c = coat(color); if (c[0] === 'ember' && c[1][0] > 2) this.burn(this.v(p, y + h / 2), min(1.6, 0.7 + R)); this.lathe(p, y, [[0, 0], [max(0.001, r - b), 0], [r, b], [r2, h - b], [max(0.001, r2 - b), h], [0, h]], c, { n: round(min(40, max(n, 9 + R * 9))), a });
   }
+  // whatever is painted as a flame gives light
+  burn([x, y, z], strength) { const { w, fires } = this.c; fires.push([x, y, z, 0.62 * strength, 7]); if (this.layer !== 'surrounds') { w.lamps?.push([x, y, z, strength, this.y, EMBER, 10]); w.halos?.push([x, y, z, 1.5 * sqrt(strength), 0xffa54a]); } }
   ring(p, r, w, y, h, color, start = 0, end = 360, n = ceil(((end - start) * r) / 110)) {
     if (this.muted) return; const c = coat(color), N = max(3, n, ceil(((end - start) / 360) * (14 + r * 5))), b = min(0.03, h * 0.3, w * 0.25), rows = [], ends = end - start < 359.9, prof = [[r - w, 0], [r - w, h - b], [r - w + b, h], [r - b, h], [r, h - b], [r, 0]];
     for (let i = 0; i <= N; i++) { const a = start + ((end - start) * i) / N; rows.push(prof.map(([R, Y]) => this.v(polar(p, R, a), y + Y))); }
@@ -86,13 +89,13 @@ export class Finished extends Blocks {
   }
   polygon(P, [mat, ink], k = 1) { const L = this.lot(mat), s = [0, 0, 0]; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; s[0] += (p[1] - q[1]) * (p[2] + q[2]); s[1] += (p[2] - q[2]) * (p[0] + q[0]); s[2] += (p[0] - q[0]) * (p[1] + q[1]); } const N = unit(s), u = unit(cross(N, abs(N[1]) < 0.8 ? [0, 1, 0] : [1, 0, 0])), v = cross(N, u), id = P.map((p) => L.v(p, N, ink, k, dot(p, u), dot(p, v))); for (let j = 2; j < id.length; j++) L.t(id[0], id[j - 1], id[j]); }
   // A smooth surface through a net of points, rows[i][j]. around: the last point of a row joins the first. along: the grain runs down the rows
-  sheet(rows, [mat, ink], { around = false, along = false, tone, uv, both = false, flip = false } = {}) {
-    if (both) { this.sheet(rows, [mat, ink], { around, along, tone, uv, flip: !flip }); }
+  sheet(rows, [mat, ink], { around = false, along = false, tone, uv, both = false, flip = false, tint } = {}) {
+    if (both) { this.sheet(rows, [mat, ink], { around, along, tone, uv, flip: !flip, tint }); }
     const L = this.lot(mat), n = rows.length, m = rows[0].length, W = around ? m + 1 : m, g = (i, j) => rows[i][around ? ((j % m) + m) % m : min(m - 1, max(0, j))], o = [pick(rows[0][0][0], rows[0][0][2]) * 7, pick(rows[0][0][1], rows[0][0][0]) * 7], ids = [], S = new Float32Array(W), down = new Float32Array(W);
     for (let i = 0; i < n; i++) {
       if (i) for (let j = 0; j < W; j++) down[j] += hypot(...sub(g(i, j), g(i - 1, j)));
       S[0] = 0; for (let j = 1; j < W; j++) S[j] = S[j - 1] + hypot(...sub(g(i, j), g(i, j - 1)));
-      for (let j = 0; j < W; j++) { let du = sub(g(i, j + 1), g(i, j - 1)), dv = sub(g(min(n - 1, i + 1), j), g(max(0, i - 1), j)); if (dot(dv, dv) < 1e-10) dv = sub(g(min(n - 1, i + 2), j), g(max(0, i - 2), j)); if (dot(du, du) < 1e-10) { const h = i ? i - 1 : i + 1; du = sub(g(h, j + 1), g(h, j - 1)); } let N = unit(cross(dv, du)); if (flip) N = [-N[0], -N[1], -N[2]]; const p = g(i, j), t = tone?.(i / (n - 1), j / (W - 1), p) ?? 1, [u, v] = uv ? uv(i, j, p) : along ? [down[j] + o[0], S[j] + o[1]] : [S[j] + o[0], down[j] + o[1]]; ids.push(L.v(p, N, ink, t, u, v)); }
+      for (let j = 0; j < W; j++) { let du = sub(g(i, j + 1), g(i, j - 1)), dv = sub(g(min(n - 1, i + 1), j), g(max(0, i - 1), j)); if (dot(dv, dv) < 1e-10) dv = sub(g(min(n - 1, i + 2), j), g(max(0, i - 2), j)); if (dot(du, du) < 1e-10) { const h = i ? i - 1 : i + 1; du = sub(g(h, j + 1), g(h, j - 1)); } let N = unit(cross(dv, du)); if (flip) N = [-N[0], -N[1], -N[2]]; const p = g(i, j), t = tone?.(i / (n - 1), j / (W - 1), p) ?? 1, [u, v] = uv ? uv(i, j, p) : along ? [down[j] + o[0], S[j] + o[1]] : [S[j] + o[0], down[j] + o[1]]; ids.push(L.v(p, N, tint?.(i / (n - 1), j / (W - 1), p) ?? ink, t, u, v)); }
     }
     for (let i = 0; i < n - 1; i++) for (let j = 0; j < W - 1; j++) { const a = ids[i * W + j], b = ids[i * W + j + 1], c = ids[(i + 1) * W + j + 1], d = ids[(i + 1) * W + j]; if (flip) { L.t(a, c, d); L.t(a, b, c); } else { L.t(a, d, c); L.t(a, c, b); } }
   }

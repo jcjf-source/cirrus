@@ -1,6 +1,7 @@
 // One tower, seen first at the far end of the survey line. The 25°
 // heel applies to every course, gallery bracket, pane and lightning rod.
 import { at, polar, rad } from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import { S, plank } from './kit.js';
 import { inclined, arc, crook } from './outliers-rig.js';
 
@@ -57,7 +58,7 @@ function gallery(b,near) {
   }
 }
 
-function lantern(b,near) {
+const lantern=made('beacon-lantern',(b,near)=>{
   // Muted glass, no bright lamp. The south-east half of the Fresnel
   // lens has fallen out and the approach is visible through the cage.
   for(let i=0;i<12;i++){
@@ -91,7 +92,7 @@ function lantern(b,near) {
   b.drum(O,.65,22.7,.3,S.rust,12,.43);
   b.drum(O,.31,23,.41,S.brass,8,.22);
   crook(b,O,0,[[0,23.36,.16],[.28,23.93,.14],[.04,24.5,.043]],.13,S.tar);
-}
+});
 
 export function tower(k,p,a=0,near=true) {
   k.footing(p,10,10,4,a);
@@ -111,7 +112,7 @@ export function tower(k,p,a=0,near=true) {
 
 // A vertical wheel of prismatic ridges. The depot has intact pieces on
 // their racks. Its shattered counterpart frames the view back at the exit.
-export function fresnel(k,p,a,y,r,broken=false) {
+export const fresnel=made('fresnel',(k,p,a,y,r,broken=false)=>{
   arc(k,p,a,y,r,.11*r,.24*r,S.iron,0,360,32);
   arc(k,p,a,y,.96*r,.047*r,.29*r,S.brass,0,360,32);
   for(let i=0;i<8;i++) {
@@ -134,4 +135,4 @@ export function fresnel(k,p,a,y,r,broken=false) {
     const t=rad((i+.5)*11.25), q=at(p,a,r*.95*Math.cos(t));
     k.record(q,.193*r,.24*r,y+r*.95*Math.sin(t)-.065*r,.13*r,a,S.iron,'lens rim',t+rad(90));
   }
-}
+});

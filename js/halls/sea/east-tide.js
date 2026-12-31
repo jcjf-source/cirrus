@@ -1,6 +1,7 @@
 // High Water. The sheltered yard lies under a second, much higher line
 // of stone. Above the outer elbow the wall drops towards the open sea.
 import { at, angle, box2, len, lerp, polar, rad } from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import { S, solid, lamp, rock, plank, cable, chain, bollard, crate, wreck } from './kit.js';
 import { boards, frames, rib, shoal } from './east-shore.js';
 
@@ -9,7 +10,7 @@ const stones=[S.wall,grey,slate,grey,S.stone,grey,S.wall];
 
 // Courses are bonded into the wall behind them. Alternate the starting
 // length, retaining full headers at either broken edge of a breach.
-function ashlar(k,p,a,w,d,y,h,row=0,scale=1) {
+const ashlar=made('ashlar',(k,p,a,w,d,y,h,row=0,scale=1)=>{
   const unit=1.83*scale, n=Math.max(1,Math.round(w/unit));
   k.box(p,w,d-.17,y,h,joint,a);
   for(let i=0;i<n;i++) {
@@ -17,7 +18,7 @@ function ashlar(k,p,a,w,d,y,h,row=0,scale=1) {
     const x=edge(i),u=edge(i+1),j=(i*5+row*3)%7;
     k.box(at(p,a,(x+u-w)*.5),u-x-.038,d-.013*j,y+.014,h-.028,stones[j],a,'ashlar');
   }
-}
+});
 
 function parapet(k,p,q,h=1.55,d=1.34) {
   const c=lerp(p,q,.5),w=len(p,q),a=angle(p,q);
@@ -92,7 +93,7 @@ function drain(k,p,a,w,h,d,r) {
   solid(k,p,w,d,a);
 }
 
-function floodlight(k,p,a,h=4.8) {
+const floodlight=made('floodlight',(k,p,a,h=4.8)=>{
   const q=at(p,a,1.16);
   k.box(p,.84,.84,0,.26,S.iron,a);
   k.drum(p,.19,.26,h-.16,S.tar,8,.123);
@@ -104,7 +105,7 @@ function floodlight(k,p,a,h=4.8) {
   k.drum(q,.25,h-1.58,.54,S.amber,6);
   k.drum(q,.34,h-1.72,.16,S.iron,8);
   solid(k,p,.85,.85,a);
-}
+});
 
 function flotsam(k,p,a,s=1) {
   for(const [x,z,q,w] of [[0,0,.16,4.1],[.56,-.75,0,5.2],[.29,-.29,-.44,3.56]])
@@ -394,7 +395,7 @@ function tower(k,p,a,h) {
 
 // A navigation light stands out in the swell at each turn of the
 // wall. Sloping cage uprights tie its upper gallery to an iron float.
-function lightBuoy(k,p,s) {
+const lightBuoy=made('lightBuoy',(k,p,s)=>{
   k.footing(p,1.95*s,1.95*s,3.8);
   const tier=(y,h,b,t,c)=>k.drum(p,b*s,y*s,h*s,c,12,t*s);
   tier(-1.06,1.27,1.22,1.92,S.tar);
@@ -414,7 +415,7 @@ function lightBuoy(k,p,s) {
     plank(k,at(p,a,1.29*s),q,.13*s,1.22*s,3.84*s,.14*s,S.iron);
     k.box(q,.1*s,.1*s,3.94*s,1.61*s,S.tar,a);
   }
-}
+});
 
 // The prow rises into view as the player climbs the outer stairs.
 function stormWreck(k) {

@@ -24,6 +24,7 @@ const fragmentShader = `
   uniform vec4 area, sweep;
   uniform vec3 mist, abyss, brine, shoals;
   uniform float dull;
+  uniform vec2 veil;
   varying vec3 sea;
   void main(){
     vec2 p=sea.xz, wind=vec2(0.014,-0.033)*t;
@@ -76,7 +77,7 @@ const fragmentShader = `
     fan*=smoothstep(4.,18.,run)*(1.-smoothstep(36.,51.,run));
     col+=vec3(.87,.689,.37)*fan*(1.-shade)*(.08+.89*smoothstep(.48,.75,l.g*.53+g.g*.47));
     float dist=length(cameraPosition-sea);
-    col=mix(col,mix(mist,airAt(-look),smoothstep(65.,184.,dist)),smoothstep(31.,124.,dist));
+    col=mix(col,mix(mist,airAt(-look),smoothstep(65.,184.,dist)),smoothstep(veil.x,veil.y,dist));
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
   }`;
@@ -119,6 +120,8 @@ export function ocean(w) {
       mist: { value: w.fog.color },
       // what lies under the surface: deep water, open water and shallows, and how much of the sky it gives back
       ...Object.fromEntries(['abyss', 'brine', 'shoals', 'dull'].map((k, i) => [k, { value: (w.pal.water ?? WATER)[i] }])),
+      // from where to where it fades into the mist
+      veil: { value: new T.Vector2(...(w.pal.veil ?? [31, 124])) },
     },
     vertexShader, fragmentShader,
   });

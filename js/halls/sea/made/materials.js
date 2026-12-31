@@ -133,13 +133,13 @@ export const TILE = { crust: PAN };
 /* ---------- which colour of the grey model is made of what ---------- */
 // ink: linear, as it multiplies a picture that is nearly white. bevel: how far the edges are worn
 export const INK = {
-  salt: [0.86, 0.86, 0.84], chalk: [0.97, 0.97, 0.94], pale: [0.72, 0.7, 0.65], sand: [0.42, 0.375, 0.3], shoal: [0.2, 0.225, 0.2],
+  salt: [0.8, 0.8, 0.775], chalk: [0.97, 0.97, 0.94], pale: [0.72, 0.7, 0.65], sand: [0.42, 0.375, 0.3], shoal: [0.2, 0.225, 0.2],
   stone: [0.45, 0.435, 0.385], wall: [0.31, 0.3, 0.265], oak: [0.42, 0.335, 0.255], timber: [0.27, 0.212, 0.163], tar: [0.092, 0.08, 0.07],
   bone: [0.47, 0.42, 0.35], iron: [0.36, 0.33, 0.31], black: [0.085, 0.082, 0.082], rust: [0.62, 0.35, 0.21], brass: [0.72, 0.47, 0.17], aged: [0.36, 0.28, 0.14],
   pearl: [0.8, 0.76, 0.74], pink: [0.72, 0.42, 0.46], teal: [0.34, 0.6, 0.55], foam: [0.8, 0.84, 0.82], amber: [3.4, 1.5, 0.36], flame: [6.5, 3.6, 1.2], green: [0.3, 2.2, 1.3], rope: [0.36, 0.29, 0.2], sail: [0.42, 0.4, 0.36],
 };
-const WHAT = { salt: 'chalk', chalk: 'chalk', pale: 'chalk', sand: 'chalk', shoal: 'stone', stone: 'stone', wall: 'stone', oak: 'wood', timber: 'wood', tar: 'wood', iron: 'iron', rust: 'iron', brass: 'brass', amber: 'ember', glass: 'ember', pearl: 'nacre', pink: 'nacre', foam: 'chalk' };
-const byHex = new Map(Object.entries(S).map(([name, hex]) => [hex, [WHAT[name], name === 'glass' ? INK.green : INK[name]]]));
+const WHAT = { salt: 'chalk', chalk: 'chalk', pale: 'chalk', sand: 'chalk', shoal: 'stone', stone: 'stone', wall: 'stone', oak: 'wood', timber: 'wood', tar: 'wood', iron: 'iron', rust: 'iron', brass: 'brass', amber: 'ember', glass: 'nacre', pearl: 'nacre', pink: 'nacre', foam: 'chalk' };
+const byHex = new Map(Object.entries(S).map(([name, hex]) => [hex, [WHAT[name], name === 'glass' ? [0.42, 0.62, 0.55] : INK[name]]]));
 const rgb = new T.Color();
 // a colour that is not of the sea's own list keeps its hue
 export function coat(hex) {

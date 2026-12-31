@@ -3,6 +3,7 @@
 import { at, angle, box2, len, lerp, polar, rad } from '../cathedral/blocks.js';
 import { S, rock, pile, crate, wreck, bollard, rail, lamp, cable, plank, drum } from './kit.js';
 import { solid, ribs, arc, spar, skid, coils, keelbed } from './outliers-rig.js';
+import { made } from './made/made.js';
 import { tower, fresnel } from './outliers-lantern.js';
 
 function wall(k,p,q,h,d=1.36) {
@@ -125,6 +126,10 @@ function stores(k) {
   rock(k,[-18,145],.48,4.74,2.65,1.15);
 }
 
+const jewel=made('jewel',(k,q,y,h,j)=>{
+  k.drum(q,.93,y,h,j%2?S.glass:S.shoal,5,.19);
+});
+
 function vault(k) {
   for(const s of [-1,1]){
     const p=[-126,148+s*9];
@@ -133,7 +138,7 @@ function vault(k) {
     for(let j=0;j<5;j++){
       const q=at(p,0,(j-2)*2.43);
       k.box(q,1.93,1.92,2.24,.23,S.rust);
-      k.drum(q,.93,2.47,1.31+(j%3)*.48,j%2?S.glass:S.shoal,5,.19);
+      jewel(k,q,2.47,1.31+(j%3)*.48,j);
     }
   }
   rack(k,[-135,148],rad(-90),3.76);

@@ -12,7 +12,7 @@ const { sin, cos, max, min, abs, ceil, floor, hypot, round, PI, sqrt } = Math;
 export const W = (n) => ['wood', INK[n]], F = (n) => ['iron', INK[n]], B = (n = 'brass') => ['brass', INK[n]], St = (n) => ['stone', INK[n]], Ch = (n) => ['chalk', INK[n]], N = (n = 'pearl') => ['nacre', INK[n]], ROPE = ['rope', INK.rope], OLD = ['rope', [0.2, 0.17, 0.13]];
 export const shade = ([m, c], k) => [m, c.map((v) => v * k)];
 // a point of a thing that stands at p and is turned by a: u to its right, v to its front
-export const place = (k, p, a) => (u, y, v = 0) => { const [x, z] = at(p, a, u, v); return [x, k.y + y, z]; };
+export const place = (k, p, a) => (u, y, v = 0) => { const [x, z] = at(p, a, u, v); return k.v([x, z], y); };
 // a smooth line through a few points
 export function curve(P, per = 6, closed = false) { const n = P.length, out = [], g = (i) => (closed ? P[((i % n) + n) % n] : P[max(0, min(n - 1, i))]); for (let i = 0; i < (closed ? n : n - 1); i++) for (let j = 0; j < per; j++) { const t = j / per, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2); out.push(b.map((_, q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t))); } if (!closed) out.push(P.at(-1)); return out; }
 

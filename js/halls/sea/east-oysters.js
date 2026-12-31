@@ -1,6 +1,7 @@
 // The Breakwater. Shells accumulate along the dry ridge. The five inner
 // faces of the far fan are the only nacre at the edge of the duel.
 import { at, len, polar, rad } from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import { S, solid, lamp, bollard, rock, wreck, cable, plank, chain } from './kit.js';
 import { boards, frames, rib, shoal } from './east-shore.js';
 
@@ -33,7 +34,7 @@ function valve(k,p,a,cols,rows,sample,colour) {
 // An upright valve grows out from its hinge and curls back over it.
 // The edges are chalk. On the inner lip the bands of colour follow
 // successive years of growth, even when the whole shell has tilted.
-function blade(k,p,a,w,h,reach,bow,bright=false,y=0) {
+const blade=made('blade',(k,p,a,w,h,reach,bow,bright=false,y=0)=>{
   const sample=(s,t,b)=>{
     const u=s*2-1,r=1-(1-t)**1.45;
     const spread=.22+.74*sin(PI*t**1.65)**.71+.041*sin(25*t);
@@ -57,11 +58,11 @@ function blade(k,p,a,w,h,reach,bow,bright=false,y=0) {
     k.record(c,r-l,f-b,low,high-low,a,S.sand,'oyster');
     if(low<1.75 && high>.4)solid(k,c,r-l,f-b,a);
   }
-}
+});
 
 // The lower valve is almost horizontal. Turn up the lip and leave a
 // shallow, empty hollow in the middle. Keep the entire foot on a plinth.
-function dish(k,p,a,w,d,h,bright=false) {
+const dish=made('dish',(k,p,a,w,d,h,bright=false)=>{
   const sample=(s,t,b)=>{
     const u=s*PI*2,r=.007+t*.993;
     const l=r*(.96+.04*cos(u*11));
@@ -70,21 +71,21 @@ function dish(k,p,a,w,d,h,bright=false) {
   valve(k,p,a,44,5,sample,(i,j)=>j===4?ivorine:bright?nacre[j+2]:i%4?S.pale:S.salt);
   k.drum(p,Math.min(w,d)*.21,-.05,.4*h,S.stone,8);
   k.record(p,w*.91,d*.91,.1*h,.83*h,a,S.pale,'valve');
-}
+});
 
 // Small clusters are sunk into the host rock, leaving the openings
 // and the pale, fluted rims proud of the surface.
-function barnacles(k,p,a,s,y=0) {
+const barnacles=made('barnacles',(k,p,a,s,y=0)=>{
   for(const [u,v,r] of [[0,0,.28],[.41,.16,.23],[-.31,.21,.18],[.2,-.34,.16],[-.28,-.2,.19]]) {
     const b=at(p,a,u*s,v*s),w=s*r;
     k.drum(b,w,y-.16*w,1.27*w,S.pale,7,.69*w);
     k.drum(b,.47*w,y+1.1*w,.054*w,S.shoal,7);
   }
-}
+});
 
 // Dense fans of antler coral. An arm divides first, then thins to a
 // blunt chalk tip. Its basal rock is wider than the low branches.
-function coral(k,p,a,s=1) {
+const coral=made('coral',(k,p,a,s=1)=>{
   rock(k,p,a,3.4*s,2.2*s,.84*s);
   const arm=(x,z,y,u,v,t,w)=>{
     const q=(x,z)=>at(p,a,x*s,z*s);
@@ -108,7 +109,7 @@ function coral(k,p,a,s=1) {
     arm(.79*side,-.42,1.48,.96*side,-.54,1.77,.118);
   }
   barnacles(k,at(p,a,-.49*s,.1*s),a,.89*s,.82*s);
-}
+});
 
 function hollow(k,p,a,s=1,bright=false) {
   const q=(u,v)=>at(p,a,u*s,v*s);
@@ -118,7 +119,7 @@ function hollow(k,p,a,s=1,bright=false) {
 }
 
 // Calcified plates along the shore form fractured, sloping strata.
-function ledge(k,p,a,w,h,d=3.6) {
+const ledge=made('ledge',(k,p,a,w,h,d=3.6)=>{
   const tilt=.042*sin(p[0]+p[1]);
   const coast=[[-.5,-.13],[-.38,-.44],[.09,-.5],[.37,-.37],[.5,-.14],[.46,.2],[.25,.47],[-.18,.49],[-.43,.33]];
   const plan=(t,g,b)=>coast.map(([u,v])=>at(p,a,w*(u*t+tilt*g),d*(v*t+tilt*u+b)));
@@ -129,7 +130,7 @@ function ledge(k,p,a,w,h,d=3.6) {
   k.record(p,w,d,0,h,a,S.stone,'chalk ledge');
   if(h>.46)solid(k,p,w,d,a);
   if(w>9) barnacles(k,at(p,a,.29*w,.16*d),a,1.16,h);
-}
+});
 
 function strand(k) {
   // Look past the dry tops of the plates to the much larger shells
@@ -310,7 +311,7 @@ export const oysters={
   'coral-shelf':shelf,'empty-valves':empty,'nacre-bed':bed,'west-hinge':hinge,
 };
 
-function seaRib(k,p,a,s) {
+const seaRib=made('seaRib',(k,p,a,s)=>{
   const stations=[[0,0,1.26],[1.21,5.6,1.03],[.78,10.4,.88],[-1.37,14.7,.68],[-4.15,17.8,.44],[-7.1,19.5,.13]];
   const centre=u=>at(p,a,u*s);
   const ring=([u,,r])=>Array.from({length:8},(_,i)=>at(centre(u),a+i*PI/4,r*s));
@@ -323,7 +324,7 @@ function seaRib(k,p,a,s) {
   k.drum(q,1.13*s,10*s,.74*s,S.tar,8);
   k.drum(q,1.17*s,10.6*s,.16*s,S.iron,8);
   return [q,10.33*s];
-}
+});
 
 // Only the low salt shoals support the shell beds. Leave open water
 // between them, especially on the sightline from the saddle to the fan.

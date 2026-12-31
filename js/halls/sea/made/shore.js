@@ -79,7 +79,7 @@ WORKS.roadBed = (k, b, pos, l, t, y, h, isPan) => {
 };
 
 /* ---------- planks and flags ---------- */
-export const plankInk = (s, t) => { const k = 0.68 + 0.5 * s, base = t < 0.16 ? INK.timber : t > 0.9 ? [0.44, 0.4, 0.35] : INK.oak; return ['wood', base.map((v, i) => v * k * (i === 2 ? 0.94 + 0.12 * t : 1))]; };
+export const plankInk = (s, t) => { const k = 0.76 + 0.34 * s, base = t < 0.16 ? INK.timber : t > 0.9 ? [0.44, 0.4, 0.35] : INK.oak; return ['wood', base.map((v, i) => v * k * (i === 2 ? 0.94 + 0.12 * t : 1))]; };
 WORKS.paving = (k, P, wood) => {
   // a dark bed first: what shows through the joints
   const [x0, x1] = range(P, 0), [z0, z1] = range(P, 1), y = k.y, L = k.lot(wood ? 'wood' : 'stone'), S = T.ShapeUtils.triangulateShape(P.map(([x, z]) => new T.Vector2(x, z)), []), id = P.map(([x, z]) => L.v([x, y - 0.075, z], [0, 1, 0], wood ? [0.012, 0.011, 0.01] : [0.05, 0.055, 0.052], 1, x, z)), A = P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0); for (const [a, b, c] of S) A > 0 ? L.t(id[a], id[c], id[b]) : L.t(id[a], id[b], id[c]);
