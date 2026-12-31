@@ -4,6 +4,11 @@ import { C, rad, at, lerp, angle, len, box2, polar } from './blocks.js';
 
 export function pier(k,p,h,w=2.1,a=0,opts={}) {
   const {y=0,depth=w,solid=true,shade=C.stone}=opts;
+  // A finished level (./carver.js) builds its own from here on.
+  if(k.carve) {
+    if(!y) { k.footing(p,w*1.26,depth*1.26,1.25,a); if(solid && h>.55) k.stop(box2(p,w,depth,a)); }
+    return k.pier(p,h,w,a,opts);
+  }
   const skirt=Math.min(.54,h*.17), cap=Math.min(.37,h*.14);
   if(!y) {
     k.footing(p,w*1.26,depth*1.26,1.25,a);
@@ -24,6 +29,7 @@ export function pier(k,p,h,w=2.1,a=0,opts={}) {
 // Two circular arcs meet at a point. Both edges of the section end
 // exactly on the middle plane, even for a very narrow lancet.
 export function arch(k,p,q,spring,rise,opt={}) {
+  if(k.carve) return k.arch(p,q,spring,rise,opt);
   const {band=.78,depth=1.45,cut=[1,1],color=C.stone,trim=false,offset=0}=opt;
   const a=angle(p,q), mid=at(lerp(p,q,.5),a,0,offset), half=len(p,q)/2;
   // A shallow crossing is a compressed pointed arch. A plain circular
@@ -65,7 +71,7 @@ export function arcade(k,p,q,count,{width=2,depth=width,y=0,spring=8,rise,breaks
   const a=angle(p,q), points=Array.from({length:count+1},(_,i)=>lerp(p,q,i/count));
   const h=i=>heights[i]??spring;
   points.forEach((x,i)=>{
-    if(!skip.includes(i) && h(i)>0) pier(k,x,h(i),width,a,{depth,y,solid,shade});
+    if(!skip.includes(i) && h(i)>0) pier(k,x,h(i),width,a,{depth,y,solid,shade,snapped:h(i)<spring});
   });
   for(let i=0;i<count;i++) {
     const left=points[i],right=points[i+1], cut=breaks[i]??[1,1];
@@ -99,6 +105,7 @@ export function crossing(k,ps,qs,spring,which,opts={}) {
 }
 
 export function rubble(k,p,a,size=1) {
+  if(k.carve) return k.rubble(p,a,size);
   // One fallen section, with its capital still on the end. The base
   // footprint is solid. Only low fragments spill outside it.
   const w=3.6*size,d=1.64*size;
@@ -113,6 +120,7 @@ export function rubble(k,p,a,size=1) {
 }
 
 export function lowWall(k,p,q,h=1.03,d=.62) {
+  if(k.carve) { k.stop(box2(lerp(p,q,.5),len(p,q),d,angle(p,q))); return k.lowWall(p,q); }
   k.bar(p,q,d,0,h*.8,C.course,'wall');
   k.bar(p,q,d+.08,h*.8,h*.2,C.light,'coping');
   if(h>.52) k.stop(box2(lerp(p,q,.5),len(p,q),d,angle(p,q)));
@@ -122,6 +130,10 @@ export function lowWall(k,p,q,h=1.03,d=.62) {
 // towards a single breach, instead of holes cut in arbitrary courses.
 export function ruin(k,p,q,heights,depth=2.2) {
   const a=angle(p,q), L=len(p,q)/heights.length;
+  if(k.carve) {
+    heights.forEach((h,i)=>{ if(h>.5) k.stop(box2(at(p,a,(i+.5)*L),L,depth,a)); });
+    return k.ruin(p,q,heights,depth);
+  }
   k.footing(lerp(p,q,.5),len(p,q)+.25,depth+.42,1.65,a);
   for(let i=0;i<heights.length;i++) {
     const h=heights[i], mid=at(p,a,(i+.5)*L);
@@ -144,6 +156,7 @@ export function radialBays(k,p,r,n,spring,rise,{phase=0,width=1.55,y=0,breaks={}
 // sections forms the soffit, so all four corners spring from the capitals.
 // The web has a closed upper face and exposed edges at a broken bay.
 export function web(k,l,r,i,spring,rise,side,breach=false) {
+  if(k.carve) return k.web(l,r,i,spring,rise,side,breach);
   const [a,b,c,d]=[l[i],l[i+1],r[i+1],r[i]];
   const pos=(u,v)=>lerp(lerp(a,b,u),lerp(d,c,u),v);
   const profile=(t,w,h)=>{

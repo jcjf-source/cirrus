@@ -1,60 +1,36 @@
 // A single landmark seen from two sides. The arcade looks north-east
 // across the cloud to its lantern. The gallery looks back to the south.
 import { closeArea } from '../pack.js';
-import { T, TAU } from '../../gfx.js';
 import { boulder } from '../stone.js';
-import { pier, rib } from '../gothic.js';
 import { islet } from '../ruins.js';
 import { cloud as bank, mist as vapour } from '../air.js';
 
 const { sin, cos } = Math;
 
 export function watchtower(c) {
-  const name='east candle tower', { S,X }=c.area(name);
-  const x=134.272, z=-236.51, y=-18.447;
+  // Ignace's Candle Tower, the model of its own turnaround. It is turned so
+  // the arcade and the east gallery both see its lit tiers from one side.
+  const name='east candle tower', { S }=c.area(name);
+  const x=134.272, z=-236.51, y=-18.447, k=2.05, yaw=-1.1;
+  const at=(a,b,d)=>[x+k*(cos(yaw)*a+sin(yaw)*d),y+k*b,z+k*(cos(yaw)*d-sin(yaw)*a)];
   const stone=[0.331,0.32,0.343];
   S.part('adrift',()=>{
-    boulder(S,[x,y-18,z],[15.73,25.44,13.871],96,stone,{detail:8});
-    boulder(S,[x+6.501,y-12,z+6.12],[9.88,16.531,9.087],88,stone,{detail:6});
+    boulder(S,[x,y-10.2,z],[24,22,24],96,stone,{detail:8});
+    for(const s of [-1,1]) {
+      const [a,,d]=at(s*10.6,0,0);
+      boulder(S,[a,y-6.9,d],[13.6,15.8,13.2],92+s*4,stone,{detail:6});
+    }
   });
-  const drum=(a,b,r0,r1,tone=0.49,n=12)=>{
-    S.add(new T.CylinderGeometry(r1,r0,b-a,n),[x,(a+b)*0.5+y,z],{tone,size:5.3});
-  };
-  drum(-6,0,8,10);
-  drum(-0.1,1,10.44,10.44);
-  drum(1,15,8.117,6.613,0.37);
-  drum(14.5,15.6,7.26,7.612,0.51);
-  drum(15.6,27.4,5.914,5.375,0.41);
-  drum(26.7,27.6,5.658,7.057,0.446);
-  drum(27.6,28.5,7.182,7.182,0.575);
-  // Flying buttresses and the eight arches of the lantern.
-  const count=8, points=[];
-  for (let i=0;i<count;i++) {
-    const a=TAU*i/count;
-    const at=(r,h)=>[x+sin(a)*r,y+h,z+cos(a)*r];
-    const [u,,v]=at(5.693,28.5), top=y+35.713;
-    pier(S,u,v,{y:y+28.5,h:7.3,r:0.611,n:4,yaw:a,tone:0.53});
-    points.push([u,top,v]);
-    const [a0,,b0]=at(8.314,1);
-    S.block(a0,y+6.783,b0,2.34,11.629,2.18,a,0.395);
-    S.block(...at(8.328,12.702),2.635,0.57,2.463,a,0.561);
-    S.add(new T.CylinderGeometry(0.073,1.262,5.493,6),at(8.328,15.684),{tone:0.412});
-    S.block(...at(6.267,20.112),1.066,12.724,1.539,a,0.391,{pitch:-0.142});
-    S.block(...at(6.804,15.183),1.187,7.82,1.76,a,0.472,{pitch:-0.563});
-    X.candle(...at(4.764,28.5),0.494,c.R(2.761,4.582),{flow:false,fire:2.572});
-    X.candle(x+sin(a+TAU/16)*6.532,y+15.6,z+cos(a+TAU/16)*6.532,0.246,c.R(0.988,1.946),{flow:false,fire:1.89});
-    const [mx,my,mz]=at(5.423,32.031);
-    c.halo(mx,my-c.base,mz,5.9,0xffb04d);
+  c.put('lampTower',x,z,yaw,k,y-c.base);
+  for(const s of [-1,1]) {
+    const [a,,d]=at(s*4.7,0,0);
+    c.put('lampFlank',a,d,yaw+(s<0?Math.PI:0),k,y-c.base);
   }
-  for (let i=0;i<count;i++) {
-    rib(S,points[i],points[(i+1)%count],{peak:y+39.216,d:0.754,w:0.939,n:12,q:0.697});
+  c.far.push([x,z,37]);
+  for(const [a,h,d,r] of [[0,24.4,2.4,8],[-1,19.6,3.4,8],[1.6,15.6,4.6,10],[-2.4,12,6,9],[3.4,9.4,7.4,11],[-4.4,8,8,8],[.4,7,9,11]]) {
+    const [u,v,w]=at(a,h,d);
+    c.halo(u,v-c.base,w,r,0xffaa52);
   }
-  drum(38.747,39.431,6.645,6.861,0.461);
-  drum(39.403,40.142,6.351,5.662,0.619);
-  drum(40.098,44.618,5.662,3.191,[0.231,0.198,0.172],8);
-  drum(44.47,45.125,3.42,3.232,0.542,8);
-  drum(45.02,56.037,3.11,0.183,0.31,8);
-  drum(55.89,58.678,0.313,0.08,0.55);
   closeArea(c,name);
 }
 

@@ -26,6 +26,7 @@ export function seal(k,p,a) {
 
 // Wide, short winch on a timber trestle. Positive depth is the front.
 export function winch(k,p,a,y=0) {
+  if(k.carve) { if(!y) k.stop(box2(p,3.35,1.7,a)); return k.winch(p,a,y); }
   k.box(p,3.35,1.7,y,.28,C.base,a);
   if(!y) k.stop(box2(p,3.35,1.7,a));
   for(const s of [-1,1]) {
@@ -44,6 +45,7 @@ export function winch(k,p,a,y=0) {
 // Hand crane with an offset boom and a suspended block. The tackle
 // stops above head height even when the crane stands at floor level.
 export function crane(k,p,a,y=0,reach=8.5) {
+  if(k.carve) return k.crane(p,a,y,reach);
   const pos=(u,v=0)=>at(p,a,u,v);
   k.box(p,3.2,3.2,y,.42,C.base,a);
   k.box(p,.87,.88,y+.4,7.1,C.iron,a);
@@ -65,6 +67,7 @@ export function crane(k,p,a,y=0,reach=8.5) {
 // A lowered lighting hoop reads from the floor and through the opening
 // in the roof. Three ties carry its weight back to a single suspension.
 export function hoop(k,p,anchor,height,r) {
+  if(k.carve) return k.hoop(p,anchor,height,r);
   k.fit?.hung.push({what:'hoop',p:[p[0],k.y+anchor,p[1]],of:k.part.id+'-'+k.fit.stones.length});
   k.drum(p,.095,height+r*1.57,anchor-height-r*1.57,C.iron,6);
   k.drum(p,.32,height+r*1.48,r*.23,C.brass,8,.16);
@@ -82,6 +85,7 @@ export function hoop(k,p,anchor,height,r) {
 }
 
 export function cable(k,p,q,h1,h2,drop) {
+  if(k.carve) return k.cable(p,q,h1,h2,drop);
   const pos=t=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
   const h=t=>h1+(h2-h1)*t-4*drop*t*(1-t);
   for(let j=0;j<12;j++) k.rake(pos(j/12),pos((j+1)/12),.17,h(j/12),h((j+1)/12),.18,C.iron);
@@ -90,6 +94,7 @@ export function cable(k,p,q,h1,h2,drop) {
 // The curtain bows under its own weight. Every panel has a closed
 // reverse face so looking back through the scaffold also reads as cloth.
 export function linen(k,p,a,w,low,high,color=C.chalk) {
+  if(k.carve) return k.linen(p,a,w,low,high);
   const N=24, sag=Math.min(.75,w*.075);
   const edge=(i,v,top)=>{
     const u=i*2/N-1;

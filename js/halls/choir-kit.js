@@ -11,7 +11,7 @@ import { cluster } from './tithe-court.js';
 import { wisp } from './air.js';
 import { saint } from './saint.js';
 
-const { sin, cos, PI, abs, max, min, hypot, atan2, round, sqrt } = Math;
+const { sin, cos, PI, abs, max, min, hypot, atan2, round, sqrt, floor } = Math;
 const H = PI / 2, SIDES = [-1, 1], IRON = 0.17;
 const times = (t, k) => (typeof t === 'number' ? t * k : t.map((v) => v * k));
 
@@ -59,11 +59,13 @@ export function minster(S, x, y, z, k, seed, tone = [0.3, 0.33, 0.4]) { S.part('
 
 /* ---------- inside ---------- */
 // One bay of a vault between four piers, seen from below: thin stone over ribs that cross. B: its corners, one after the other
-export function vaultBay(S, B, Y, peak, { K = 0.96, tone = 0.72, w = 0.5, ribs = true, outer = [true, true, true, true], gone = () => false } = {}) {
-  const norm = (q) => (t) => { const u = abs(t - 0.5); return sqrt(max(0, q * q - (u + q - 0.5) ** 2)) / sqrt(q * q - (q - 0.5) ** 2); }, f = norm(0.88), g = norm(0.8), n = 14, m = 8, pos = [], P3 = ([x, z]) => [x, Y, z];
+export function vaultBay(S, B, Y, peak, { K = 0.96, tone = 0.72, w = 0.5, ribs = true, outer = [true, true, true, true], gone = () => false, coursed = false } = {}) {
+  const norm = (q) => (t) => { const u = abs(t - 0.5); return sqrt(max(0, q * q - (u + q - 0.5) ** 2)) / sqrt(q * q - (q - 0.5) ** 2); }, f = norm(0.88), g = norm(0.8), n = coursed ? 26 : 14, m = 8, pos = [], P3 = ([x, z]) => [x, Y, z];
   const P = (a, b) => [(B[0][0] * (1 - a) + B[1][0] * a) * (1 - b) + (B[3][0] * (1 - a) + B[2][0] * a) * b, Y + max(f(a), g(b) * K) * peak, (B[0][1] * (1 - a) + B[1][1] * a) * (1 - b) + (B[3][1] * (1 - a) + B[2][1] * a) * b];
   for (let j = 0; j < n; j++) for (let q = 0; q < m; q++) { if (gone((j + 0.5) / n, (q + 0.5) / m)) continue; const [A, Q, C, D] = [P(j / n, q / m), P((j + 1) / n, q / m), P((j + 1) / n, (q + 1) / m), P(j / n, (q + 1) / m)]; pos.push(...A, ...C, ...Q, ...A, ...D, ...C); }
-  web(S, pos, tone); if (!ribs) return; const o = { q: 0.88, n: 20, tone: tone * 1.2 }; rib(S, P3(B[0]), P3(B[2]), { ...o, peak: Y + peak - 0.06, w: w * 0.7, d: 0.44 }); rib(S, P3(B[3]), P3(B[1]), { ...o, peak: Y + peak - 0.06, w: w * 0.7, d: 0.44 });
+  // seen from near by, the web shows the courses it was laid in
+  if (coursed) for (let i = 0, was = -1, run = []; i <= pos.length; i += 18) { const j = i < pos.length ? floor(i / 18 / m) : -2; if (j !== was && run.length) { web(S, run, tone * (0.62 + 0.8 * S.R())); run = []; } was = j; run.push(...pos.slice(i, i + 18)); }
+  else web(S, pos, tone); if (!ribs) return; const o = { q: 0.88, n: 20, tone: tone * 1.2 }; rib(S, P3(B[0]), P3(B[2]), { ...o, peak: Y + peak - 0.06, w: w * 0.7, d: 0.44 }); rib(S, P3(B[3]), P3(B[1]), { ...o, peak: Y + peak - 0.06, w: w * 0.7, d: 0.44 });
   for (const [i, a, b, h, q] of [[0, 0, 1, 1, 0.88], [1, 1, 2, K, 0.8], [2, 3, 2, 1, 0.88], [3, 0, 3, K, 0.8]]) if (outer[i]) rib(S, P3(B[a]), P3(B[b]), { ...o, q, peak: Y + peak * h - 0.08, w, d: 0.6 });
 }
 // a thin shell: triangles, turned so that it is seen from below
