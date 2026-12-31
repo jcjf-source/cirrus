@@ -19,11 +19,10 @@ function turning(r) {
     const mesh = new T.Mesh(g, [material(mat)]); mesh.name = r.part.id + ' / surrounds / ' + mat; Object.assign(mesh.userData, { part: r.part.id, layer: 'surrounds' }); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = false; c.w.g.add(mesh); g.groups = [{ start: 0, count: A.length, materialIndex: 0 }];
     all.push({ mesh, box: box.slice(0, N).map((q) => q.expandByScalar(4)), start: (q) => (q === N ? A.length : from[q]), wide: from[0] });
   }
-  // brass and wax on the bridges are rails' knobs and candles: their shadows are never seen, and cost as much as they do
-  let first = true;
+  // The knobs of the rails and the candles on them: nobody sees their shadows, and there are as many triangles in those as in themselves
+  const show = c.packForDisplay; c.packForDisplay = () => { show?.call(c); c.w.g.traverse((m) => { if (/^Bridges .*(brass|wax)$/.test(m.name) || / structure . wax$/.test(m.name)) m.castShadow = false; }); };
   const view = new T.Frustum(), M = new T.Matrix4(), seen = [];
   c.watching.push(({ cam }) => {
-    if (first) { first = false; c.w.g.traverse((m) => { if (/^Bridges .*(brass|wax|ink|still)$/.test(m.name) || /structure \/ wax$/.test(m.name)) m.castShadow = false; }); }
     view.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     for (const { mesh, box, start, wide } of all) {
       for (let i = 0; i < N; i++) seen[i] = view.intersectsBox(box[i]); let gap = 0, at = 0; // the longest arc that is out of the picture
