@@ -462,3 +462,37 @@ instrument('long-swing','hub-dial',(c,p,w)=>{
     assert.equal(ray.intersectObjects(w.g.children,false).length,0);
   }
 });
+
+instrument('noon-gate','noon-forecourt',(c,p,w,hall)=>{
+  const span=w.lay.road('p-noon-thresh'),sun=w.lay.items.get('z-noon-tower-e');
+  assert.equal(span.w,8);
+  assert.equal(span.A[0],p.x);
+  assert.equal(span.C[0],p.x);
+  hall.road(c,span);
+  c.update(1.34);
+  w.g.updateMatrixWorld();
+  const through=(x,height,distance=p.z-sun.y+4.12)=>{
+    const from=new T.Vector3(p.x+x,p.y+height,p.z);
+    const ray=new T.Raycaster(from,new T.Vector3(0,0,-1),0,distance);
+    return ray.intersectObjects(w.g.children,false);
+  };
+  for(const h of [.4,1.8,3.5]){
+    for(const x of [-8,-4,0,4,8])
+      assert.equal(through(x,h).length,0,'open through the entire 16 m gate');
+    for(const x of [-11.54,11.54])assert.ok(through(x,h).length,'stone jambs');
+    // Beyond the 8 m deep arch the bridge has its own stone parapets.
+    for(const x of [-7.68,0,7.68])
+      assert.equal(through(x,h,p.z-span.C[1]).length,0,'clear between bridge rails');
+  }
+  // Real daylight right through the upper sector, from the bearing
+  // to the rim. Both adjacent sections must still be in the model.
+  for(const h of [17.3,18.93,20.03]){
+    for(const x of [-.52,0,.52])assert.equal(through(x,h).length,0,'missing noon');
+    const x=(h-14.33)*Math.tan(Math.PI/6);
+    for(const v of [-x,x])assert.ok(through(v,h).length,'sun on each side of the cut');
+  }
+  const bobs=c.motions.filter(m=>m.kind==='swing');
+  assert.equal(bobs.length,2);
+  assert.ok(Math.abs(bobs[0].centre.x+bobs[1].centre.x-2*p.x)<.001);
+  assert.equal(bobs[0].centre.z,bobs[1].centre.z);
+});
