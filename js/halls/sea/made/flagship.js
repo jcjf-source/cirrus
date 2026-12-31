@@ -33,7 +33,7 @@ WORKS.flagship = (k, P, H, stem) => {
   const n = 25, WALE = [7, 12, 18]; for (let j = 0; j < n; j++) {
     const f0 = j / n, f1 = (j + 1) / n, wale = WALE.includes(j), low = j < 6; let s = 0, i = 0;
     while (s < L - 0.2) {
-      const l = min(L - s, wale ? 14 : 5 + 6 * pick(j, i, 1)), e = s + l, r = pick(j, i, 2), m = (s + e) / 2, h = get(m)[2], torn = h > 9 && !wale && j > 4 && j < n - 2 && drift(m * 0.055, j * 0.2, 57) > 0.7; i++;
+      const l = min(L - s, wale ? 14 : 5 + 6 * pick(j, i, 1)), e = s + l, r = pick(j, i, 2), m = (s + e) / 2, h = get(m)[2], torn = h > 9 && !wale && j > 4 && j < n - 2 && drift(m * 0.055, j * 0.2, 57) > 0.755; i++;
       const c = shade(low ? W('tar') : W('timber'), (low ? 1.3 : wale ? 0.42 : j > 20 ? 1 : 0.85) * (0.72 + 0.6 * r)), o = (wale ? 0.3 : 0.02 + 0.1 * pick(i, j, 3)), sprung = !wale && !torn && pick(j, i, 4) < 0.05 ? 0.7 : 0;
       const plank = (a, b, bend) => k.sheet(cols(a + 0.03, b - 0.03, 1.3).map((q) => { const u = o + bend * step(a, b, q) ** 2; return [on(q, f0, u - 0.24), on(q, f0 + 0.003, u), on(q, f1 - 0.004, u + (wale ? 0 : -0.05)), on(q, f1 - 0.001, u - 0.24)]; }), c, { along: true, both: true, tone: (u, v, p) => 0.82 + 0.36 * drift(p[0] * 0.3 + p[2] * 0.3, p[1] * 0.12, 9) });
       if (torn) { const a = 0.8 + 1.6 * pick(j, i, 5), b = 0.6 + 1.7 * pick(j, i, 6); if (l > 4.5) { plank(s, s + a, 0.25); plank(e - b, e, 0); } } else plank(s, e, sprung);

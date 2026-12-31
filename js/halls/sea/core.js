@@ -62,8 +62,8 @@ export function layout({rooms,views,edits,back,skyline}) {
     marks(k);
     if(c.finished) {
       dress(k);
-      // Boards lie level. Paving has sunk a little, and the salt has drifted.
-      const kind=floorOf(k),high=kind==='rings'||p.surface==='wood'?0:kind==='slate'?.45:k.masonry?.7:2.5;
+      // Decks have hogged, paving has sunk a little, and the salt has drifted.
+      const kind=floorOf(k),high=kind==='rings'?0:kind==='slate'?.45:p.surface==='wood'?.6:k.masonry?.7:2.5;
       const pools=c.laid;
       if(high) c.relief.shape(p,{high,heavy:[...k.heavy,...pools],clear:(c.lay.items.get(p.id).clear??0)/2});
     }

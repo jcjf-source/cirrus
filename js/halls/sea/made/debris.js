@@ -22,13 +22,13 @@ const LOW = ['planks', 'stones', 'planks', 'spar', 'casks', 'gun', 'frames'], OU
 
 // on the rim of a floor, clear of every mark and of the mouths of the ways
 export function litter(k, E) {
-  const p = k.part, { lay } = k.c, L = E.map((e) => hypot(e.b[0] - e.a[0], e.b[1] - e.a[1])), sum = L.reduce((a, b) => a + b, 0), marks = lay.plan.items.filter((q) => q.parent === p.id && ['start', 'exit', 'boss', 'enemy', 'treasure', 'door'].includes(q.type)).map((q) => [q.x, q.y, 2.4 + (q.count > 1 ? q.radius : 0)]), clear = (lay.items.get(p.id).clear ?? 0) / 2, put = [];
-  for (let i = 0; i < sum / 3.2 && put.length < sum / 8.5; i++) {
-    let d = pick(i, p.x, 41) * sum, e = 0; while (e < E.length - 1 && d > L[e]) d -= L[e++]; const f = d / L[e], r = 0.9 + 4.6 * pick(i, p.z, 42) ** 1.5, q = [E[e].a[0] + (E[e].b[0] - E[e].a[0]) * f + E[e].n.x * r, E[e].a[1] + (E[e].b[1] - E[e].a[1]) * f + E[e].n.y * r];
+  const p = k.part, { lay } = k.c, L = E.map((e) => hypot(e.b[0] - e.a[0], e.b[1] - e.a[1])), sum = L.reduce((a, b) => a + b, 0), marks = lay.plan.items.filter((q) => q.parent === p.id && ['start', 'exit', 'boss', 'enemy', 'treasure', 'door'].includes(q.type)).map((q) => [q.x, q.y, 2.4 + (q.count > 1 ? q.radius : 0)]), boards = p.surface === 'wood', clear = (lay.items.get(p.id).clear ?? 0) / 2, put = [];
+  for (let i = 0; i < sum / 1.6 && put.length < sum / (boards ? 5 : 7); i++) {
+    let d = pick(i, p.x, 41) * sum, e = 0; while (e < E.length - 1 && d > L[e]) d -= L[e++]; const f = d / L[e], r = 0.9 + (boards ? 12 : 7) * pick(i, p.z, 42) ** 1.5, q = [E[e].a[0] + (E[e].b[0] - E[e].a[0]) * f + E[e].n.x * r, E[e].a[1] + (E[e].b[1] - E[e].a[1]) * f + E[e].n.y * r];
     if (hypot(q[0] - p.x, q[1] - p.z) < clear * 0.92 || marks.some(([x, z, m]) => hypot(q[0] - x, q[1] - z) < m) || put.some((o) => hypot(q[0] - o[0], q[1] - o[1]) < 4.2)) continue;
     if (lay.B.some((b) => { const u = q[0] - b.A[0], v = q[1] - b.A[1], t = u * b.d[0] + v * b.d[1]; return Math.abs(u * b.d[1] - v * b.d[0]) < b.w + 1.8 && t > -9 && t < b.L + 9; })) continue;
     if (k.c.laid.some(([x, z, m]) => hypot(q[0] - x, q[1] - z) < m + 1) || k.heavy.some(([x, z, h]) => hypot(q[0] - x, q[1] - z) < h + 1.8)) continue;
-    put.push(q); const kind = LOW[floor(pick(i, p.x, 43) * (k.y > 0.6 && !k.masonry && p.surface !== 'wood' ? 5 : LOW.length))]; KIND[kind](k, q, k.y + 0.02, r < 1.8 ? 0.95 : 0.7, i + round(p.x));
+    put.push(q); const kind = LOW[floor(pick(i, p.x, 43) * (k.y > 0.6 && !k.masonry && p.surface !== 'wood' ? 5 : LOW.length))]; KIND[kind](k, q, k.y + 0.02, r < 1.8 ? 1.05 : 0.85, i + round(p.x));
   }
 }
 // out on the banks, thick beside the ways and thinning out

@@ -20,7 +20,7 @@ const range = (P, d) => [min(...P.map((p) => p[d])), max(...P.map((p) => p[d]))]
 
 function crust(k, P, y, road) { // one sheet, coloured every couple of metres
   const L = k.lot('crust'), g = 1.1, [x0, x1] = range(P, 0), [z0, z1] = range(P, 1), N = [0, 1, 0];
-  for (let i = floor(x0 / g); i * g < x1; i++) { const row = clip(clip(P, 1, 0, (i + 1) * g), -1, 0, -i * g); if (row.length < 3) continue; for (let j = floor(z0 / g); j * g < z1; j++) { const Q = clip(clip(row, 0, 1, (j + 1) * g), 0, -1, -j * g); if (Q.length < 3) continue; const id = Q.map(([x, z]) => L.v([x, road && k.c.lay.shapeOf(x, z)?.outline ? y - 0.11 : y, z], N, pan(x, z), 1, x, -z)); let s = 0; for (let q = 0; q < Q.length; q++) { const a = Q[q], b = Q[(q + 1) % Q.length]; s += a[0] * b[1] - b[0] * a[1]; } for (let q = 2; q < id.length; q++) s > 0 ? L.t(id[0], id[q], id[q - 1]) : L.t(id[0], id[q - 1], id[q]); } }
+  for (let i = floor(x0 / g); i * g < x1; i++) { const row = clip(clip(P, 1, 0, (i + 1) * g), -1, 0, -i * g); if (row.length < 3) continue; for (let j = floor(z0 / g); j * g < z1; j++) { const Q = clip(clip(row, 0, 1, (j + 1) * g), 0, -1, -j * g); if (Q.length < 3) continue; const id = Q.map((q) => q.map((v) => Math.round(v * 512) / 512)).map(([x, z]) => L.v([x, road && k.c.lay.shapeOf(x, z)?.outline ? y - 0.11 : y, z], N, pan(x, z), 1, x, -z)); let s = 0; for (let q = 0; q < Q.length; q++) { const a = Q[q], b = Q[(q + 1) % Q.length]; s += a[0] * b[1] - b[0] * a[1]; } for (let q = 2; q < id.length; q++) s > 0 ? L.t(id[0], id[q], id[q - 1]) : L.t(id[0], id[q - 1], id[q]); } }
 }
 WORKS.salt = (k, P, y = 0) => crust(k, P, k.y + y, y < 0); // the tongue of a road goes on under the floor it comes to
 
