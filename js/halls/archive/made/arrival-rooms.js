@@ -21,7 +21,7 @@ export function pool(k, p, a = 0, w = 5, d = 4) {
   else for (const x of sides) for (const z of sides) { raw(k, q(x * (w / 2 - 0.28), z * (d / 2 - 0.28)), 0.6, 0.6, h, 0.02, I, a); for (const u of sides) k.rivet(V(x * (w / 2 - 0.28) + u * 0.18, h + 0.02, z * (d / 2 - 0.28)), [0, 1, 0], 0.04, J); }
   for (const [x, z, n] of [[-1, -1, 4], [1, 1, 5]]) { const c = q(x * (w / 2 - 0.55), z * (d / 2 - 0.26)); for (let i = 0; i < n; i++) taper(k, at(c, a, -x * i * 0.27, (rails ? -z * 0.12 : 0) + 0.12 * (pick(i, p[0]) - 0.5)), h, 0.2 + 0.4 * pick(p[0], i, z), 0.07 + 0.035 * pick(i, z, p[1]), i === 1 ? 1 : 0); puddle(k, at(c, a, -x * 0.4), h + 0.004, 0.42, x + p[0]); }
 }
-export function vigil(k, path, w = 1.25) { candles(k, path, w - 0.2, k.folder === 'admissions' ? 3.0 : 2.4, round(abs(path[0][0]))); const A = path[0], b = path[1], a = angle(A, b); if (len(A, b) > 6) scatter(k, at(A, a, len(A, b) * 0.6, w + 0.5), 1, 3, 5); }
+export function vigil(k, path, w = 1.25) { candles(k, path, w - 0.2, k.folder !== 'admissions' ? 2.6 : path[0][0] > 120 && path[0][0] < 200 ? 4.6 : 3.2, round(abs(path[0][0]))); const A = path[0], b = path[1], a = angle(A, b); if (len(A, b) > 6) scatter(k, at(A, a, len(A, b) * 0.6, w + 0.5), 1, 3, 5); }
 
 // A book trolley: two shelves between turned posts, on brass castors
 function cart(k, p, a) {
@@ -67,7 +67,7 @@ const floors = {
   'pigeon-north'() {}, // laid in a herringbone (see arrival.js)
   'stamp-south'(k, p) { forme(k, p, 0, 6, 5, 1.9, { seed: 21, beam: 0.12 }); },
   'corner-letter-a'(k, p) { const o = at(p, 0, 1, -0.6); k.floor(rect(p, 0, 16, 14), 0.017, SLAB); inlay(k, rect(p, 0, 16, 14), [[0, 0.44, 0, DARK.post], [0, 0.1, 0.004, B]]); letterFloor(k, o, E, 9.4, [[-0.42, 0, 0, 1], [0.42, 0, 0, 1], [-0.26, 0.34, 0.26, 0.34]]); },
-  'admissions-court'(k, p) { forme(k, [p[0], p[1] + 1.2], 0, 7, 5, 3.42, { seed: 9 }); for (const s of sides) forme(k, [p[0] + s * 20.6, p[1] + 3], 0, 2, 2, 3.0, { seed: 30 + s }); },
+  'admissions-court'(k, p) { for (const [x, z, w, d] of [[142, 14, 13, 9], [174, 14, 13, 9], [139.5, -8.5, 9, 6.5], [176.5, -8.5, 9, 6.5]]) { const P = rect([x, z], 0, w, d); k.floor(P, 0.0155, m('plank', 'deck'), { turn: x > 158 }); inlay(k, P, [[0, 0.2, 0, DARK.post]]); } forme(k, [p[0], p[1] + 1.2], 0, 7, 5, 3.42, { seed: 9 }); for (const s of sides) forme(k, [p[0] + s * 20.6, p[1] + 3], 0, 2, 2, 3.0, { seed: 30 + s }); },
   'folio-entry'() {},
   'west-aisle'(k, p) { KIT.tiles(k, p, 0, 3, 6); inlay(k, rect(p, 0, 9.3, 17.8), [[0, 0.3, 0, DARK.post]]); }, // and the drains along both sides: the ink is very near
   'sightline-bay'(k, p) { chequer(k, p, 0, 5, 5, 3.0, (i, j) => (i === 2 || j === 2 ? FLAG : (i + j) % 2 ? RUG : WARM)); inlay(k, rect(p, 0, 9, 9), [[0, 0.1, 0.004, B]]); },
@@ -136,7 +136,7 @@ export const stacks = {
 export function road(k, b) {
   const a = angle(b.A, b.C), L = b.s1 - b.s0, was = k.y, G = (t) => k.c.lay.ground(...at(b.A, a, t)); ours(k);
   for (let i = 0, n = max(2, round(L / 8.5)); i < n; i++) {
-    const t = b.s0 + (L * (i + 0.3 + 0.4 * pick(i, b.A[0], L))) / n, y = G(t); if (abs(G(t - 1.6) - y) + abs(G(t + 1.6) - y) > 0.01 || t < b.s0 + 2 || t > b.s1 - 2) continue; const s = i % 2 ? 1 : -1, p = at(b.A, a, t, s * (b.w - 0.62)), r = pick(b.A[1], i, 5); k.y = was + y;
+    const t = b.s0 + (L * (i + 0.3 + 0.4 * pick(i, b.A[0], L))) / n, y = G(t); if (abs(G(t - 1.6) - y) + abs(G(t + 1.6) - y) > 0.01 || t < b.s0 + 2 || t > b.s1 - 2) continue; const s = i % 2 ? 1 : -1, p = at(b.A, a, t, s * (b.w - 0.62)), r = L > 40 && i !== 1 ? 0 : pick(b.A[1], i, 5); k.y = was + y;
     if (r < 0.42) { for (let j = 0; j < 4; j++) taper(k, at(p, a, (j - 1.5) * 0.3, -s * 0.16 * pick(j, i)), 0, 0.2 + 0.36 * pick(j, L, i), 0.075, j === 1 ? 1 : 0); puddle(k, p, 0.012, 0.5, i); } else if (r < 0.75) { pile(k, p, a + r, 3 + floor(4 * r), 0.74, 0, i); tome(k, at(p, a, 0.95, -s * 0.12), a + 2 * r, 0, 0.62, 0.12, i); } else scrolls(k, p, a, 0, 5, 1.05, 0.085);
     scatter(k, at(p, a, 1.6, -s * 0.6), 0.8, 2, i);
   }

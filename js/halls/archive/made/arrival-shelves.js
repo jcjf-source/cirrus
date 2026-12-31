@@ -34,7 +34,7 @@ export function fill(k, f, x0, x1, y0, y1, z, kind, seed = 0, level = far(k) ? 0
     return;
   }
   if (kind === 'drawers') {
-    const nx = max(1, round(w / 0.7)), ny = max(1, round(h / 0.52)), dx = w / nx, dy = h / ny, ink = [0.7, 0.62, 0.55]; if (level < 2) { const s = floor(pick(seed, 3) * 3) / 3; k.card([f.V(x0, y0, z - 0.03), f.V(x1, y0, z - 0.03), f.V(x1, y1, z - 0.03), f.V(x0, y1, z - 0.03)], [s, 0, s + nx / 3, ny / 4], ['drawers', ink], 0.72); return; }
+    const nx = max(1, round(w / 0.7)), ny = max(1, round(h / 0.52)), dx = w / nx, dy = h / ny, ink = [0.98, 0.84, 0.72]; if (level < 2) { const s = floor(pick(seed, 3) * 3) / 3; k.card([f.V(x0, y0, z - 0.03), f.V(x1, y0, z - 0.03), f.V(x1, y1, z - 0.03), f.V(x0, y1, z - 0.03)], [s, 0, s + nx / 3, ny / 4], ['drawers', ink], 0.72); return; }
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const r = pick(i + seed, j, x0), I = (i + j * 2 + seed) % 3, J = (j * 3 + i) % 4, o = z - 0.05 + 0.05 * r + (r > 0.975 ? 0.3 : 0), X0 = x0 + i * dx + 0.018, X1 = x0 + (i + 1) * dx - 0.018, Y0 = y0 + j * dy + 0.015, Y1 = Y0 + dy - 0.03, g = [(I + 0.5) / 3, J / 4 + 0.012, (I + 0.5) / 3 + 0.03, J / 4 + 0.03], D = ['drawers', ink], b = z - 0.12, t = 0.62 + 0.4 * pick(j, i, seed); k.card([f.V(X0, Y0, o), f.V(X1, Y0, o), f.V(X1, Y1, o), f.V(X0, Y1, o)], [I / 3 + 0.01, J / 4 + 0.01, (I + 1) / 3 - 0.01, (J + 1) / 4 - 0.01], D, t); k.card([f.V(X0, Y1, o), f.V(X1, Y1, o), f.V(X1, Y1, b), f.V(X0, Y1, b)], g, D, t); if (r > 0.6) { k.card([f.V(X1, Y0, o), f.V(X1, Y0, b), f.V(X1, Y1, b), f.V(X1, Y1, o)], g, D, t * 0.7); k.card([f.V(X0, Y0, b), f.V(X0, Y0, o), f.V(X0, Y1, o), f.V(X0, Y1, b)], g, D, t * 0.7); } }
     return;
   }

@@ -3,7 +3,7 @@ const { sin, cos, PI } = Math;
 // A band round the head of an arch, standing out of a wall from z0 to z1. stones: cut into that many blocks, each a little proud, or 0
 export function sweepBand(k, f, x, y, r, w, z0, z1, c, stones = 0, a0 = -90, a1 = 90) {
   const { V } = f, N = stones || 18, P = (t, q, z) => V(x + sin(t) * q, y + cos(t) * q, z);
-  if (!stones) { const T = Array.from({ length: N + 1 }, (_, i) => ((a0 + ((a1 - a0) * i) / N) * PI) / 180); for (const [q0, y0, q1, y1] of [[r, z0, r, z1], [r, z1, r - w, z1], [r - w, z1, r - w, z0]]) k.sheet(T.map((t) => [P(t, q0, y0), P(t, q1, y1)]), c, { flip: false, along: true }); return; }
+  if (!stones) { const T = Array.from({ length: N + 1 }, (_, i) => ((a0 + ((a1 - a0) * i) / N) * PI) / 180); for (const [q0, y0, q1, y1] of [[r, z0, r, z1], [r, z1, r - w, z1], [r - w, z1, r - w, z0]]) k.sheet(T.map((t) => [P(t, q0, y0), P(t, q1, y1)]), c, { flip: true, along: true }); return; }
   for (let i = 0; i < N; i++) {
     const g = 0.006 / r, t0 = ((a0 + ((a1 - a0) * i) / N) * PI) / 180 + g, t1 = ((a0 + ((a1 - a0) * (i + 1)) / N) * PI) / 180 - g, key = i === (N - 1) / 2, o = key ? 0.12 : 0.02 * ((i * 7) % 3), e = key ? 0.05 : 0;
     k.prism([P(t0, r - w - e, z0), P(t1, r - w - e, z0), P(t1, r + o, z0), P(t0, r + o, z0)], [P(t0, r - w - e, z1 + o * 0.4), P(t1, r - w - e, z1 + o * 0.4), P(t1, r + o, z1 + o * 0.4), P(t0, r + o, z1 + o * 0.4)], c, { b: 0.025 });

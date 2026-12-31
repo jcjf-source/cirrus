@@ -160,7 +160,7 @@ export function sconce(k, p, a, y, n = 2, s = 1) {
 export function clerk(k, p, y, a = 0, s = 1) {
   const { V } = frameOf(k, p, a), B = DARK.brass; k.lathe(p, y, [[0, 0], [0.17 * s, 0], [0.18 * s, 0.03 * s], [0.1 * s, 0.06 * s], [0.04 * s, 0.09 * s], [0.03 * s, 0.14 * s]], B, { n: 12 });
   k.tube([V(0, y + 0.1 * s), V(0, y + 0.5 * s), V(0, y + 0.66 * s, 0.05 * s), V(0, y + 0.68 * s, 0.17 * s)], 0.02 * s, B, { n: 5 }); const n = 6, w = 0.3 * s;
-  const arc = (R, x) => Array.from({ length: n + 1 }, (_, i) => { const t = (-0.08 + (1.16 * i) / n) * PI; return V(x, y + 0.52 * s + sin(t) * R * 0.95, 0.2 * s + cos(t) * R); }), G = ['glass', [0.03, 0.42, 0.13]]; ours(k); k.sheet([arc(0.13 * s, -w), arc(0.15 * s, -w * 0.9), arc(0.15 * s, w * 0.9), arc(0.13 * s, w)], G, { both: true, tone: (t, u) => 0.7 + 0.5 * u });
+  const arc = (R, x) => Array.from({ length: n + 1 }, (_, i) => { const t = (-0.08 + (1.16 * i) / n) * PI; return V(x, y + 0.52 * s + sin(t) * R * 0.95, 0.2 * s + cos(t) * R); }), G = ['glass', [0.024, 0.27, 0.095]]; ours(k); k.sheet([arc(0.13 * s, -w), arc(0.15 * s, -w * 0.9), arc(0.15 * s, w * 0.9), arc(0.13 * s, w)], G, { both: true, tone: (t, u) => 0.7 + 0.5 * u });
   k.flame(at(p, a, 0, 0.2 * s), y + 0.44 * s, 0.12 * s, 0.9);
 }
 // A bowl of coals on three chains. hook: how high the chain goes up

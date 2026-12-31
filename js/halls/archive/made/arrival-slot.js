@@ -114,7 +114,7 @@ export function slot(k, p) {
     // the eaves: a riveted girder, and one course of blocks on it
     k.box(q(0, LIP - 0.1), 17.6, 0.34, EAVE - 0.06, 0.16, J, 0); k.box(q(0, LIP - 0.16), 17.6, 0.22, EAVE + 0.1, 0.3, IRON, 0); k.box(q(0, LIP - 0.06), 17.6, 0.42, EAVE + 0.4, 0.12, IRON, 0); rivets(k, V(-8, EAVE + 0.25, LIP - 0.04), V(8, EAVE + 0.25, LIP - 0.04), f.n, 0.045, J, 0.8);
     for (let x = -8.7, i = 0; x < 8.7; i++) { const w = min(8.7 - x, 0.9 + 0.8 * pick(i, 4)); k.box(q(x + w / 2, LIP - 0.55 - 0.05 * pick(i, 2)), w - 0.03, 1.1, EAVE + 0.52, TOP - EAVE - 0.56 + 0.1 * pick(i, 7), D, 0.01 * (pick(i, 1) - 0.5)); x += w; }
-    k.box(q(0, 0.7), 17.8, 7.9, EAVE + 0.12, TOP - EAVE - 0.3, D, 0); k.floor([q(-8.9, -3.4), q(8.9, -3.4), q(8.9, LIP - 1), q(-8.9, LIP - 1)], TOP - 0.06, ['flag', [0.3, 0.285, 0.26]]);
+    k.box(q(0, 0.7), 17.8, 7.9, EAVE + 0.12, TOP - EAVE - 0.3, D, 0); k.box(q(0, (LIP - 4.4) / 2), 16.4, LIP + 2.4, TOP - 0.3, 0.26, ['rubble', [0.25, 0.235, 0.205]], 0);
     for (const s of sides) for (let i = 0, z = -3.4; i < 5; i++) { const d = 1.45; k.box(q(s * 8.62, z + d / 2), 0.86, d - 0.03, TOP - 0.3, 0.34 + 0.06 * pick(i, s), D, 0); z += d; }
     mouth(k, f); grate(k, f); rear(k, f);
     // it breathes a little: something behind the wall is pulling at the other end
