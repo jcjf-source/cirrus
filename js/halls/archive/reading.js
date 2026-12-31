@@ -123,6 +123,23 @@ const vats=piece('vats',function vats(k,p,a) {
   lit(k,()=>k.drum(p,2.22,.26,.21,C.coal,12,2.15));
 });
 
+// Loose furniture: name, width, depth, height. Only its outline counts here,
+// its finished form is in made/reading-props.js. It stands along the edges,
+// clear of every road and of the ground people fight on.
+const SIZE={globe:[1.6,1.6,2.5],heap:[1.9,1.5,1.4],crates:[2.4,1.5,1.5],barrels:[2,1.7,1.3],candelabra:[.9,.9,2.2],
+  lectern:[1.2,1.1,1.7],cart:[2.2,1.3,1.8],reels:[2.6,1.7,2.6],rack:[3,1.4,1.7],bench:[4,1,.78],tub:[1.1,1.1,1.8],line:[13,1,4.6]};
+const prop=piece('prop',function prop(k,p,a,name) {
+  const [w,d,h]=SIZE[name];
+  solid(k,p,w,d,a);
+  if(name==='line'){
+    for(const s of sides)k.box(at(p,a,s*(w/2-.2)),.4,.9,0,h,C.oak,a);
+    k.box(p,w-.4,.12,h-.3,.16,C.cord,a);
+    for(let i=0;i<6;i++)k.box(at(p,a,(i-2.5)*2),1.5,.12,h-2.4,2.2,C.cream,a);
+  }
+  else k.box(p,w,d,0,h,name==='candelabra'?C.iron:C.wood,a);
+});
+const place=(k,list)=>{for(const [name,x,z,a=0] of list)prop(k,[x,z],a,name);};
+
 export const rooms={
   'quiet-porch'(k) {
     facade(k,[-192,-151],0,3,11.7,22,'window');
@@ -130,6 +147,7 @@ export const rooms={
     bank(k,[-210,-123],W,25.32,11.34,3);
     gate(k,threshold(k,'p-a5-2',7),15,16.24,'swing','R');
     corner(k,[-200,-132],'p-a5-2',-190);
+    place(k,[['globe',-208,-142],['candelabra',-194.5,-142.5],['cart',-180,-142.4],['tub',-176.5,-142.6],['bench',-196,-108.8,S],['heap',-184,-109,S]]);
   },
   'west-sight-bay'(k) {
     facade(k,[-139,-40],W,2,12.4,24,'open');
@@ -138,6 +156,7 @@ export const rooms={
       desk(k,[-110,-42+s*19.5],s>0?S:0,9.63,3.7,'study');
     }
     tiles(k,[-106,-42],0,4,4);
+    place(k,[['heap',-131.2,-44.5,W],['globe',-125,-39,W],['lectern',-108,-65.6],['candelabra',-117.5,-64],['cart',-101,-65],['crates',-98,-18.6,S],['tub',-117.5,-19]]);
   },
   'clerestory-balcony'(k) {
     for(const s of sides) {
@@ -145,13 +164,21 @@ export const rooms={
       table(k,[-48+s*15.64,-154],0);
     }
     desk(k,[-27,-144],E,9.84,3.74,'study');
-    gantry(k,[-48,-144],0,29.82,14.13,'struck',3);
+    // Narrow banners on the crane's posts leave the reading floor in view.
+    gantry(k,[-48,-144],0,29.82,14.13,'struck',0);
+    for(const s of sides){
+      const x=-48+s*14.91;
+      k.box([x,-142.75],2.7,.9,12.6,.24,C.bronze);
+      hanging(k,[x,-142.5],0,12.7,2.3,5.6,'struck',.5);
+    }
     tiles(k,[-48,-138],0,4,4);
     corner(k,'p-a5-2','p-a5-5',-48);
+    place(k,[['globe',-40,-156.4],['heap',-56.6,-156.4],['lectern',-73,-141,W],['candelabra',-73.3,-146.5],['cart',-40,-119,S],['bench',-73.8,-125,W]]);
   },
   'scroll-vault'(k) {
     cupboard(k,[-48,-215],0,'holes');
     for(const s of sides)table(k,[-48+s*6.22,-209],0);
+    place(k,[['tub',-49.1,-212],['tub',-46.9,-211.8]]);
   },
   'lamp-crossing'(k) {
     facade(k,[16,-47],0,1,12,23,'window');
@@ -160,6 +187,7 @@ export const rooms={
     for(const x of [14,26])well(k,[x,-36],0,7.22,4.76);
     tiles(k,[14,-18],0,5,5);
     corner(k,'p-a5-5','p-a5-6',-18,true);
+    place(k,[['lectern',8.5,-38.6],['globe',33,-38],['cart',-10,-10,W],['heap',-9.6,-35,W],['crates',9,2.8,S],['bench',23,3.4,S]]);
   },
   'great-reading-nave'(k) {
     facade(k,[139,62],E,3,12.19,29,'window');
@@ -179,17 +207,22 @@ export const rooms={
     well(k,[east,inkZ],E,13.73,4.17);
     corner(k,'p-a5-6',[102,74],74,true);
     corner(k,[102,74],'p-a5-9',74,true);
+    place(k,[['heap',83.2,47.3],['candelabra',84,50.4],['globe',83.3,97.6,S],['cart',119.4,98.8,S],['heap',74,100.4,S],['barrels',77.2,101,S]]);
   },
   'bindery-arch'(k) {
     gate(k,exit(k,3.3),15.51,17,'open','T');
     for(const s of sides)bank(k,[194+s*9,134-s*14],s>0?0:S,15.12,11.12,2);
     corner(k,'p-a5-9',[202,140],194);
+    place(k,[['heap',174.4,139,W],['barrels',174.6,146,W],['lectern',191,118.2],['candelabra',188.6,117.8],['cart',213.4,128,E]]);
   },
 
   'folio-pier'(k) {
     facade(k,[0,-231],0,3,12,21,'books');
     for(const s of sides)desk(k,[s*14,-215],s*E,8.61,3.27,'sort');
-    gantry(k,[0,-205],S,31,14.54,'blank',4);
+    // The sheets once hung from this crane, right between the player and the
+    // camera. They dry on a line along the north rail now.
+    gantry(k,[0,-205],S,31,14.54,'blank',0);
+    place(k,[['line',-11.4,-223.7],['reels',7.4,-223.4],['rack',12,-223.5],['crates',-20.6,-202,W],['barrels',20.8,-202,E]]);
     corner(k,[0,-214],'p-a6-1',-202,true);
   },
   'thread-west'(k) {
@@ -201,6 +234,7 @@ export const rooms={
     }
     tiles(k,[-92,-102],0,4,4);
     corner(k,'p-a6-1','p-a6-4',-102,true);
+    place(k,[['reels',-94.5,-126.4],['reels',-90.6,-126.4],['rack',-101,-126.6],['candelabra',-86.6,-126.7],['crates',-118,-113.2,W],['heap',-118.2,-90.4,W],['barrels',-116.6,-78,S]]);
   },
   'glue-east'(k) {
     facade(k,[126,-105],E,1,13.21,23,'drawers');
@@ -210,6 +244,7 @@ export const rooms={
     }
     desk(k,[73,-100],W,8.59,3.26,'sort');
     tiles(k,[92,-88],0,4,4);
+    place(k,[['barrels',85.6,-112.4],['crates',89.6,-112.6],['barrels',110.6,-64,S],['rack',65.6,-102,W],['heap',65.6,-79,W]]);
   },
   'thread-vault'(k) {
     cupboard(k,[175,-88],E,'holes');
@@ -217,6 +252,7 @@ export const rooms={
       stack(k,[165,-88+s*6],E,2.86,2.33,true);
       vats(k,[158,-88+s*7],E);
     }
+    place(k,[['reels',153.2,-99],['crates',153.2,-77,S]]);
   },
   'signature-hub'(k) {
     for(const s of sides) {
@@ -229,12 +265,15 @@ export const rooms={
     well(k,[0,-16],0,10.83,4.19);
     tiles(k,[0,2],0,4,4);
     corner(k,'p-a6-4','p-a6-8',2,true);
+    place(k,[['rack',9,-18.6],['reels',-9.2,-18.4],['crates',9.6,22.6,S],['heap',-9.6,22.8,S],['candelabra',15,17.6],['candelabra',-15,17.6]]);
   },
   'sewing-frame-court'(k) {
     facade(k,[-37,124],W,4,11,27,'books');
     for(const s of sides)facade(k,[s*18.72,153],S,1,12,23,'window');
     sewingFrame(k,[-25,118],W);
-    gantry(k,[-29,123],W,32.31,20.34,'blank',2);
+    gantry(k,[-29,123],W,32.31,20.34,'blank',0);
+    // Struck proofs hang beside the frame, never behind its cords.
+    for(const [z,h] of [[131.2,8.4],[136,6.9]])hanging(k,[-28.9,z],W,20.34,3.5,h,'struck',2.2);
     for(const z of [107,129])watchfire(k,[-23,z],W);
     for(const x of [-14,14]) {
       well(k,[x,140],0,8.51,4.47);
@@ -243,6 +282,13 @@ export const rooms={
     for(const z of [113,123,133])vats(k,[25,z],E);
     tiles(k,[0,118],0,9,9,3.86);
     rule(k,'p-a6-8','p-a6-9');
+    // Two more stations stand over the water, either side of the bridge.
+    for(const s of sides){
+      foot(k,[s*16.5,84.7],16.6,6.4);
+      sewingFrame(k,[s*16.5,84.7],0);
+    }
+    place(k,[['crates',9.8,90.5],['reels',-9.6,90.7],['heap',21.4,90.7],['rack',-20.6,90.5],['rack',29.5,118,E],['rack',29.5,128,E],
+      ['reels',-28.9,138.6,W],['crates',-29.2,143.6,W],['barrels',28.9,144,E],['heap',29.2,139,E]]);
   },
   'bindery-court-exit'(k) {
     gate(k,exit(k,5),16.44,17.41,'open','L');
@@ -251,6 +297,7 @@ export const rooms={
       stack(k,[13.43*s,212],s*E,2.33,4.32,true);
     }
     rule(k,'p-a6-9',[0,216]);
+    place(k,[['crates',-12.5,188.8],['barrels',12.4,188.9],['candelabra',-8.6,188.6],['candelabra',8.6,188.6]]);
   },
 };
 

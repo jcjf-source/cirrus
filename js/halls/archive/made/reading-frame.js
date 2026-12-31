@@ -1,7 +1,7 @@
 // The sewing frame. Eight cords run from brass pegs on the great beam down through the slotted bed to a roller under it, and against
 // them the folded sections are sewn into a book. Built from sheet 04 of High Water.
 import { at, sides, E, motion } from '../craft.js';
-import { candle, cluster, moulded, strap } from './kit.js';
+import { KIT, cluster, moulded, strap } from './kit.js';
 import { pick, TAU } from './bench.js';
 import { m, place, boxes, side, strip, curl, pinned, OAK, SHADE, PIT, EDGE, IRON, STEEL, BRASS, OLD, STONE, CREAM, CORD, RED, ROPE } from './reading-tools.js';
 
@@ -114,7 +114,7 @@ export function frame(k, p, a) {
   const x = 2.9, z = 2.93; strip(k, p, a, x, 1.55, [[0.62, BED + 0.03], [1.4, BED + 0.035], [2.1, BED + 0.03], [2.6, BED + 0.05], [z - 0.06, BED - 0.02], [z, BED - 0.3], [z - 0.03, 2.6], [z - 0.14, 1.5], [z - 0.24, S0 + 0.45], [z - 0.3, S0 + 0.12], [z - 0.42, S0 + 0.015], ...curl(z - 0.62, S0 + 0.012, 0.2, 1.7, -1)], 'blank', { m: 36, seed: id });
   for (const [i, [u, y, w]] of [[-3.95, 6.6, 0.95], [-3.35, 8.1, 0.74], [3.75, 7.1, 0.9], [4.45, 8.35, 0.72]].entries()) bundle(k, at(p, a, u, i % 2 ? -0.32 : 0.3), a, UNDER, y - 0.35 * pick(i, id), w, id + i * 7, i % 2 ? 'struck' : 'print');
   // an iron arm on each post holds three candles over the work
-  for (const s of sides) { const x = s * (POST - 0.1), y = 5.7; k.tube([V(x, y - 0.5, 0.5), V(x, y - 0.42, 0.8), V(x, y - 0.1, 0.96), V(x, y, 0.98)], 0.035, IRON, { n: 7 }); k.box(at(p, a, x, 0.53), 0.2, 0.06, y - 0.66, 0.5, STEEL, a); k.bar3(V(x - 0.36, y, 0.98), V(x + 0.36, y, 0.98), 0.05, 0.05, IRON); for (const u of [-0.34, 0, 0.34]) { k.lathe(at(p, a, x + u, 0.98), y, [[0.03, 0], [0.12, 0.05], [0.13, 0.08], [0, 0.06]], OLD, { n: 10 }); candle(k, at(p, a, x + u, 0.98), y + 0.05, u ? 0.32 : 0.46, 0.062 + (u ? 0 : 0.03)); } }
+  for (const s of sides) { const x = s * (POST - 0.1), y = 5.7; k.tube([V(x, y - 0.5, 0.5), V(x, y - 0.42, 0.8), V(x, y - 0.1, 0.96), V(x, y, 0.98)], 0.035, IRON, { n: 7 }); k.box(at(p, a, x, 0.53), 0.2, 0.06, y - 0.66, 0.5, STEEL, a); k.bar3(V(x - 0.36, y, 0.98), V(x + 0.36, y, 0.98), 0.05, 0.05, IRON); for (const u of [-0.34, 0, 0.34]) { k.lathe(at(p, a, x + u, 0.98), y, [[0.03, 0], [0.12, 0.05], [0.13, 0.08], [0, 0.06]], OLD, { n: 10 }); KIT.candle(k, at(p, a, x + u, 0.98), y + 0.05, u ? 0.32 : 0.46, 0.062 + (u ? 0 : 0.03)); } }
   // tools on the bed: a candle, a spool, a cake of wax, shears
   cluster(k, at(p, a, -3.2, 1.7), a, BED - 0.01, [[0, 0, 0.44, 0.09], [0.22, 0.12, 0.26, 0.08], [-0.16, 0.2, 0.14, 0.075]]);
   for (const [u, v, h] of [[-2.55, 2.0, 0.34], [-2.3, 1.7, 0.28]]) { k.lathe(at(p, a, u, v), BED, [[0, 0], [0.15, 0], [0.15, 0.04], [0.07, 0.05]], EDGE, { n: 12 }); k.lathe(at(p, a, u, v), BED + 0.05, [[0.07, 0], [0.125, 0.02], [0.13, h - 0.12], [0.07, h - 0.1]], CORD, { n: 12 }); k.lathe(at(p, a, u, v), BED + h - 0.06, [[0.07, 0], [0.15, 0.01], [0.15, 0.05], [0, 0.05]], EDGE, { n: 12 }); }
