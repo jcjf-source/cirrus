@@ -172,7 +172,7 @@ export const rooms={
       pool(k,[-42+s*15.4,151],0,9.64,5.72);
       bank(k,[-42+s*13.5,146],S,10.24,9.46,1,'drawers');
     }
-    gantry(k,[-42,139],0,37,13.7,'blank',4);
+    gantry(k,[-48,112.6],0,27,13.7,'blank',3);
     tiles(k,[-42,134],0,4,4);
     corner(k,'p-a3-2','p-a3-3',133,true);
     prop(k,[-52,113.6],0.2,2.4,1.1,1.5,'trolley');
@@ -199,9 +199,9 @@ export const rooms={
     prop(k,[129.6,104.6],0,0.9,0.9,2,'candelabrum');
   },
   'altar-rotunda'(k) {
-    facade(k,[156,-34],E,5,12.64,30,'drawers');
+    facade(k,[156,-34],E,5,12.64,30,'barred');
     for(const s of sides){
-      facade(k,[139,-34+s*39],s>0?S:0,1,13.5,27,'books');
+      facade(k,[s>0?147:139,-34+s*39],s>0?S:0,1,13.5,27,'books'); // the south one stands aside: the overlook sees the drum
       for(const t of sides)watchfire(k,[120+s*13,-34+t*23]);
     }
     for(const z of [-51,-17])pool(k,[139,z],E,7.26,5.58);
@@ -234,7 +234,8 @@ export const rooms={
     facade(k,[230,42],E,3,11.72,24,'drawers');
     bank(k,[219,42],E,32.34,13.74,3,'drawers');
     lettered(k,threshold(k,'p-a4-1',9.33),15.72,17,'swing','A');
-    rule(k,[210,42],[200,42],'p-a4-1');
+    const mouth=k.thresholds?.get('p-a4-1')??[190,42];
+    rule(k,[210,42],[196,42],[196,mouth[1]],'p-a4-1');
     prop(k,[204,25.4],0,3.4,1.3,1.2,'chest');
     prop(k,[194,25.6],0.2,2.4,1.4,1.2,'crate');
     prop(k,[213.6,29.4],E,1.9,0.95,1.1,'barrel');

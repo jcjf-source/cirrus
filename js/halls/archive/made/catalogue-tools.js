@@ -5,7 +5,7 @@ import { paint } from '../../../terrace_parts.js';
 import { laid, INK } from './materials.js';
 import { KIT, DARK, cluster, round4, moulded, strap, inkwell, CORNICE, SKIRT } from './kit.js';
 import { pick, unit, sub } from './bench.js';
-import { CASE } from './pictures.js';
+import { CASE, iron } from './pictures.js';
 import { inset } from './ground.js';
 import { C, E, S, sides, at, angle, lerp, len, box2, polar, motion } from '../craft.js';
 
@@ -42,14 +42,14 @@ function cards() {
   for (let i = 0; i < 22000; i++) { c.fillStyle = R() < 0.65 ? `rgba(10,6,4,${R(0.05, 0.3)})` : `rgba(246,206,160,${R(0.03, 0.14)})`; c.fillRect(R(W), R(W), R(1, 3.4), R(1, 3.4)); }
   return c;
 }
-// Brass as it came out of the sand: pitted, brown in its hollows, scoured by the rag that keeps it bright
+// Cast brass that is rubbed bright: broad changes of tone, a cloudy bloom, hairlines from the rag. No pits: the dirt lies in the corners of
+// a model, and its own tones say where
 function casting() {
-  const W = 1024, c = paint(W), R = rng(1907); c.fillStyle = '#d6cfbf'; c.fillRect(0, 0, W, W);
+  const W = 1024, c = paint(W), R = rng(1907); c.fillStyle = '#d9d2c0'; c.fillRect(0, 0, W, W);
   const wrap = (x, y, r, f) => { for (const u of [-W, 0, W]) for (const v of [-W, 0, W]) if (x + u + r > 0 && x + u - r < W && y + v + r > 0 && y + v - r < W) f(x + u, y + v); };
-  for (let i = 0; i < 210; i++) { const x = R(W), y = R(W), r = R(18, 150), t = R(), col = t < 0.55 ? '86,62,36' : t < 0.72 ? '70,92,74' : '255,250,226', a = R(0.05, 0.2); wrap(x, y, r, (u, v) => smear(c, u, v, r, col, a)); }
-  for (let i = 0; i < 1500; i++) { const x = R(W), y = R(W), r = R(1.2, 6), a = R(0.25, 0.7); wrap(x, y, r * 2, (u, v) => { c.fillStyle = `rgba(46,32,20,${a})`; c.beginPath(); c.ellipse(u, v, r, r * 0.8, x, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,248,224,.35)'; c.beginPath(); c.arc(u + r * 0.4, v + r * 0.6, r * 0.6, 0, TAU); c.fill(); }); }
-  for (let i = 0; i < 700; i++) { const x = R(W), y = R(W), t = R(-0.5, 0.5) + (R() < 0.3 ? 1.5 : 0), l = R(14, 130); c.strokeStyle = R() < 0.55 ? `rgba(60,42,24,${R(0.08, 0.34)})` : `rgba(255,252,236,${R(0.1, 0.4)})`; c.lineWidth = R(0.6, 1.9); c.beginPath(); c.moveTo(x, y); c.lineTo(x + cos(t) * l, y + sin(t) * l); c.stroke(); }
-  for (let i = 0; i < 34; i++) { const x = R(W), y = R(W), l = R(60, 300), w = R(4, 16), g = c.createLinearGradient(0, y, 0, y + l); g.addColorStop(0, `rgba(66,46,28,${R(0.14, 0.4)})`); g.addColorStop(1, 'rgba(66,46,28,0)'); c.fillStyle = g; for (const v of [0, -W]) c.fillRect(x, y + v, w, l); }
+  for (let i = 0; i < 90; i++) { const x = R(W), y = R(W), r = R(110, 380), t = R(), col = t < 0.5 ? '112,80,46' : t < 0.62 ? '96,110,84' : '255,250,230', a = R(0.06, 0.17); wrap(x, y, r, (u, v) => smear(c, u, v, r, col, a)); }
+  for (let i = 0; i < 420; i++) { const x = R(W), y = R(W), r = R(14, 60), col = R() < 0.5 ? '120,88,52' : '255,250,232', a = R(0.03, 0.1); wrap(x, y, r, (u, v) => smear(c, u, v, r, col, a)); }
+  for (let i = 0; i < 520; i++) { const x = R(W), y = R(W), t = R(-0.5, 0.5) + (R() < 0.3 ? 1.5 : 0), l = R(20, 150); c.strokeStyle = R() < 0.5 ? `rgba(96,70,42,${R(0.04, 0.14)})` : `rgba(255,252,240,${R(0.05, 0.2)})`; c.lineWidth = R(0.6, 1.5); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + cos(t) * l * 0.5 + R(-8, 8), y + sin(t) * l * 0.5 + R(-8, 8), x + cos(t) * l, y + sin(t) * l); c.stroke(); }
   return c;
 }
 // Sixteen plates of cast type to walk on, four by four: letters stand up from the ground of the plate, worn smooth in the middle
@@ -67,9 +67,11 @@ function dies() {
 /* ---------- materials of these two levels ---------- */
 // no two fronts of one tone, some cases darker than the next
 const UNEVEN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec2 cell=floor(vMapUv*vec2(3.,4.))+.5; float a=texture2D(evenN,cell*vec2(.173,.119)).r, b=texture2D(evenN,vPlace.xz*.06+vPlace.y*.05).g; diffuseColor.rgb*=(.78+.48*a)*(.82+.44*b); }'); };
+const smoothed = (m) => { Object.assign(m.defines, { GRAIN: '.1', BUMP: '.02' }); return m; }; // cast and rubbed, it has no grain like wood or hide
 const OWN = {
   cards: () => laid('archive-cards', cards(), 0, 1.25, { roughness: 0.7 }, { lift: 1.6, stain: 0.42, share: 1.1, more: UNEVEN }),
-  cast: () => laid('archive-cast', casting(), 2.7, 0.8, { roughness: 0.36, metalness: 0.86, envMapIntensity: 2.4 }, { lift: 2, stain: 0.3, share: 1.7 }),
+  cast: () => smoothed(laid('archive-cast', casting(), 3.9, 0.12, { roughness: 0.34, metalness: 0.84, envMapIntensity: 1.9 }, { lift: 2.3, stain: 0.34, share: 1.7 })),
+  frame: () => laid('archive-frame', iron(), 2, 1, { roughness: 0.58, metalness: 0.4, envMapIntensity: 2.6 }, { lift: 2.8, stain: 0.4, rust: true, share: 2 }), // iron that has to be seen against the dark
   dies: () => laid('archive-dies', dies(), 0, 1.5, { roughness: 0.62, metalness: 0.5 }, { stain: 0.45, share: 1.2 }),
 }, kept = {}, STAND = 'pave'; // the bench lays unknown materials as this one, and then they get their own
 export const CAST = (ink = INK.gilt) => ['cast', ink];
@@ -236,10 +238,18 @@ const PROPS = {
 };
 export function prop(k, p, a, w, d, h, kind) { PROPS[kind]?.(k, p, a, w, d, h); }
 
-// A pool of ink let into the floor: a kerb of stone, a turned rail round it, black under the rim
+// A pool of ink let into the floor: a kerb of dressed stone, dark walls going down inside it, a turned rail on the kerb
 export function pool(k, p, a, w = 5, d = 4) {
-  const V = local(k, p, a), y = 0.2; k.floor(box2(p, w - 0.5, d - 0.5, a), 0.1, ['flag', INK.flag], { tone: 0.05 }); // ink over stone: it shines as wet flags do for (let i = 0; i < 4; i++) { const f = a + i * E, W = i % 2 ? d : w, D = i % 2 ? w : d; k.box(at(p, f, 0, D / 2 - 0.2), W - (i % 2 ? 0.8 : 0), 0.4, 0, y, STONE, f); k.mould(at(p, f, W / 2 - 0.36, D / 2 - 0.36), at(p, f, -W / 2 + 0.36, D / 2 - 0.36), 0.02, [[0, 0], [0.05, 0.06], [0.05, 0.2], [0, 0.22]], ['ashlar', INK.ashlar], { caps: false }); }
-  for (let i = 0; i < 4; i++) { const f = a + i * E, W = i % 2 ? d : w, D = i % 2 ? w : d, A = at(p, f, -W / 2 + 0.2, D / 2 - 0.2), Z = at(p, f, W / 2 - 0.2, D / 2 - 0.2), n = max(3, round((W - 0.7) / 0.42)); k.box(A, 0.32, 0.32, 0, 1.02, NUT, a); moulded(k, A, 0.32, 0.32, a, 1.0, [[0, 0.02], [0.06, 0.06], [0.12, 0.05], [0.18, -0.06]], OAK); k.bar(A, Z, 0.16, y + 0.02, 0.07, OAK); k.bar(A, Z, 0.2, 0.86, 0.1, OAK); for (let j = 0; j < n; j++) k.lathe(lerp(A, Z, (j + 0.9) / (n + 0.8)), y + 0.09, [[0.05, 0], [0.028, 0.08], [0.056, 0.24], [0.03, 0.42], [0.045, 0.5], [0.03, 0.57]], NUT, { n: 6 }); }
+  const V = local(k, p, a), y = 0.42, T = 0.46;
+  k.floor(box2(p, w - 2 * T + 0.04, d - 2 * T + 0.04, a), 0.05, ['ink', INK.ink]);
+  for (let i = 0; i < 4; i++) {
+    const f = a + i * E, W = i % 2 ? d : w, D = i % 2 ? w : d, n = max(2, round(W / 1.5)), run = W - (i % 2 ? 2 * T : 0);
+    for (let j = 0; j < n; j++) { const u = pick(i, j, p[0]); k.box(at(p, f, ((j + 0.5) / n - 0.5) * run, D / 2 - T / 2), run / n - 0.018, T + 0.02 * u, 0, y - 0.02 * u, ['stone', INK.stone.map((v) => v * (0.8 + 0.36 * u))], f); }
+    k.box(at(p, f, 0, D / 2 - T - 0.03), W - 2 * T, 0.06, 0.03, y - 0.1, ['ashlar', INK.dark], f); k.box(at(p, f, 0, D / 2 + 0.05), W + 0.2, 0.12, 0, 0.1, ['ashlar', INK.ashlar], f);
+    const A = at(p, f, -W / 2 + 0.23, D / 2 - 0.23), Z = at(p, f, W / 2 - 0.23, D / 2 - 0.23), m = max(3, round((W - 0.7) / 0.42));
+    k.box(A, 0.32, 0.32, y - 0.02, 0.86, NUT, a); moulded(k, A, 0.32, 0.32, a, y + 0.82, [[0, 0.02], [0.06, 0.06], [0.12, 0.05], [0.18, -0.06]], OAK); k.bar(A, Z, 0.16, y + 0.01, 0.07, OAK); k.bar(A, Z, 0.2, y + 0.68, 0.1, OAK);
+    for (let j = 0; j < m; j++) k.lathe(lerp(A, Z, (j + 0.9) / (m + 0.8)), y + 0.08, [[0.05, 0], [0.028, 0.08], [0.056, 0.24], [0.03, 0.42], [0.045, 0.52], [0.03, 0.6]], NUT, { n: 6 });
+  }
   void V;
 }
 

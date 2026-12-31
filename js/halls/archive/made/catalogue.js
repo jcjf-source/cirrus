@@ -16,7 +16,23 @@ function cupboard(k, p, a, kind = 'drawers', h = 9.53) {
   for (const t of [-0.5, 0.5]) M.sconce(k, at(p, a, (t * 23.48) / 3, 3.56 / 2 + 0.1), a, 3.4, 2);
   KIT.truss(k, beam, a, 21.5, h * 0.83, 1.06); for (const s of sides) hanging(k, at(beam, a, s * 5.4), a, h * 0.83, 3.8, h * 0.37, 'struck', 0.81); k.chain(beam, h * 0.83, 6.5); M.KIT.lamp(k, beam, 4.4, 2.2, a, true);
 }
-const shared = { page, cupboard, contents: M.contents, cabinet: KIT.cabinet, desk: KIT.desk, prop: M.prop, pool: M.pool, sort };
+// what the grey model calls tiles is laid out here by the room it lies in
+function tiles(k, p, a, n, m, d) {
+  const id = k.part?.id; if (id === 'index-loft-n') return bedded(k, p); if (id === 'drum-overlook') return sighted(k, p); KIT.tiles(k, p, a, n, m, d);
+}
+// The loft: two trays of type let into the boards, with a gutter of iron between them
+function bedded(k, p) {
+  for (const s of sides) { const q = [p[0] + s * 4.1, p[1]]; k.floor(M.box2(q, 6.96, 9.16, 0), 0.0052, ['walnut', INK.recess]); plates(k, M.box2(q, 6.6, 8.8, 0), 2.2, () => true); for (const t of sides) { k.box([q[0], q[1] + t * 4.5], 7.0, 0.16, 0, 0.0122, M.OLD); k.box([q[0] + t * 3.42, q[1]], 0.16, 9.16, 0, 0.0122, M.OLD); } }
+}
+// The overlook: the drum drawn in the floor, eight sides and its ring of plates, with its front set towards the thing itself
+function sighted(k, o) {
+  const turn = 180 - (Math.atan2(142 - o[0], -34 - o[1]) * 180) / Math.PI, oct = (r, n = 8) => M.ringed(o, r, n, turn + 180 / n), ring = (r, d) => k.ring(o, r, d, 0, 0.0122, M.OLD);
+  k.floor(M.ringed(o, 11.4, 64), 0.0072, ['flag', INK.flag.map((v) => v * 1.16)], { tone: 1.05 }); k.floor(oct(5.6), 0.0092, ['flag', INK.flag.map((v) => v * 0.4)]); for (const [r, d] of [[11.5, 0.16], [9.8, 0.08], [6.9, 0.08]]) ring(r, d);
+  for (let i = 0; i < 16; i++) { const a = turn + i * 22.5 - 11.25, b = a + 22.5; if (i % 2) for (const [r0, r1, v] of [[6.98, 8.36, 0], [8.4, 9.74, 1]]) M.sector(k, o, r0, r1, a + 1, b - 1, 0.0114, [((i * 3) % 4) / 4, ((i + v) % 4) / 4, ((i * 3) % 4) / 4 + 0.5, ((i + v) % 4) / 4 + 0.25], ['dies', [0.27, 0.235, 0.175]]); else if (i % 4 === 0) M.sector(k, o, 6.98, 9.74, a + 1, b - 1, 0.0114, [0, 0, 2, 1], ['grate', INK.grate], 0.95); k.bar(polar(o, 6.9, a), polar(o, 9.8, a), 0.07, 0, 0.0122, M.OLD); }
+  const P = oct(5.6), Q = oct(3.1); for (let i = 0; i < 8; i++) { const j = (i + 1) % 8; k.bar(P[i], P[j], 0.12, 0, 0.0122, M.OLD); k.bar(Q[i], Q[j], 0.08, 0, 0.0122, M.OLD); k.bar(P[i], Q[i], 0.08, 0, 0.0122, M.OLD); }
+  k.floor(oct(3.0), 0.0112, ['flag', INK.flag.map((v) => v * 1.1)]); k.bar(polar(o, 9.8, turn), polar(o, 13.6, turn), 0.3, 0, 0.0122, M.OLD);
+}
+const shared = { page, tiles, cupboard, contents: M.contents, cabinet: KIT.cabinet, desk: KIT.desk, prop: M.prop, pool: M.pool, sort };
 const level = (o) => ({ ...o, pieces: M.benched({ ...shared, ...o.pieces }), rooms: M.benched(o.rooms), roads: M.benched(o.roads) });
 
 /* ---------- floors: no two rooms of a level share one ---------- */
@@ -27,14 +43,35 @@ const inside = (P, [x, z]) => { let c = false; P.forEach((p, i) => { const q = P
 const chequer = (k, P, s = 2.2) => cells(P, s, (Q, i, j) => k.floor(Q, 0.006, ['flag', (i + j) % 2 ? INK.flag : INK.flag.map((v) => v * 0.56)], { tone: 0.94 + 0.14 * M.pick(i, j) }));
 // Plates of cast type let into a floor, where W says so. Their picture is four by four
 function plates(k, P, s, want) { cells(P, s, (Q, i, j, m) => { if (Q.length !== 4 || !want(i, j, m)) return; const g = s / 2 - 0.05, u = (Math.floor(M.pick(i, j, 3) * 3) * 1) / 4, v = (Math.floor(M.pick(j, i, 5) * 3) * 1) / 4, at0 = (x, z) => [m[0] + x, k.y + 0.0118, m[1] + z]; k.card([at0(-g, g), at0(g, g), at0(g, -g), at0(-g, -g)], [u, v, u + 0.5, v + 0.5], ['dies', [0.3, 0.26, 0.195]], 0.9 + 0.2 * M.pick(i, j)); for (const [x, z, w, d] of [[0, g + 0.05, s, 0.1], [g + 0.05, 0, 0.1, s]]) k.box([m[0] + x, m[1] + z], w, d, 0, 0.0122, M.OLD); }); }
-// The track of the moving shelves, sunk flush in a floor: two worn heads of steel in dark grooves, bent about o
-function track(k, P, o, r, from, to, gauge = 2.6) { const n = Math.ceil(((to - from) * Math.PI * r) / 180 / 1.3), R = M.inset(P, 0.5); for (let i = 0; i < n; i++) { const a = from + ((to - from) * i) / n, b = from + ((to - from) * (i + 1)) / n; if (![a, b].every((t) => [-1, 0, 1].every((s) => inside(R, polar(o, r + s * (gauge / 2 + 0.2), t))))) continue; for (const s of sides) { const e = r + (s * gauge) / 2; for (const [w, y, c] of [[0.34, 0.0085, M.IRON], [0.11, 0.0118, ['iron', INK.steel.map((v) => v * 1.5)]]]) k.floor([polar(o, e - w / 2, a), polar(o, e + w / 2, a), polar(o, e + w / 2, b), polar(o, e - w / 2, b)], y, c); } if (i % 2) k.floor([polar(o, r - gauge / 2, a), polar(o, r + gauge / 2, a), polar(o, r + gauge / 2, a + (b - a) * 0.2), polar(o, r - gauge / 2, a + (b - a) * 0.2)], 0.0072, M.IRON); } }
+// The track of the moving shelves, sunk flush in a floor: a bed of dark ballast stone, ties of oak across it, two iron rails in their grooves. It bends about o
+function track(k, P, o, r, from, to, gauge = 2.6) {
+  const n = Math.ceil(((to - from) * Math.PI * r) / 180 / 1.3), R = M.inset(P, 0.5), wide = gauge / 2 + 0.95, bit = (r0, r1, a, b, y, c, tone) => k.floor([polar(o, r0, a), polar(o, r1, a), polar(o, r1, b), polar(o, r0, b)], y, c, { tone });
+  for (let i = 0; i < n; i++) {
+    const a = from + ((to - from) * i) / n, b = from + ((to - from) * (i + 1)) / n, u = M.pick(i, r); if (![a, b].every((t) => [-1, 0, 1].every((s) => inside(R, polar(o, r + s * wide, t))))) continue;
+    bit(r - wide, r + wide, a, b, 0.0046, ['flag', INK.flag.map((v) => v * 0.34)], 0.85 + 0.3 * u); bit(r - wide + 0.16 + 0.12 * u, r + wide - 0.16 - 0.1 * M.pick(r, i), a + (b - a) * 0.2, a + (b - a) * 0.62, 0.0066, ['walnut', u < 0.3 ? INK.oak : INK.walnut], 0.7 + 0.4 * u);
+    for (const s of sides) { const e = r + (s * gauge) / 2; bit(e - 0.2, e + 0.2, a, b, 0.0092, ['walnut', INK.black], 0.6); bit(e - 0.085, e + 0.085, a, b, 0.0119, ['iron', INK.steel], 0.9 + 0.3 * u); k.floor([polar(o, r + s * wide - 0.05, a), polar(o, r + s * wide + 0.05, a), polar(o, r + s * wide + 0.05, b), polar(o, r + s * wide - 0.05, b)], 0.0092, M.IRON); }
+  }
+}
 // standing ink where the stone has sunk
 function puddle(k, p, r) { const o = M.pick(...p) * 9, edge = (q, n) => Array.from({ length: n }, (_, i) => { const t = (i / n) * M.TAU; return polar(p, r * q * (1 + 0.2 * Math.sin(2 * t + o) + 0.11 * Math.sin(3 * t + o * 2) + 0.05 * Math.sin(5 * t + o)), (i / n) * 360); }); for (const [q, y, v] of [[1.24, 0.0045, 0.62], [1.14, 0.0065, 0.42], [1.05, 0.0085, 0.24]]) k.floor(edge(q, 40), y, ['flag', INK.flag], { tone: v }); k.floor(edge(0.97, 48), 0.0115, ['flag', INK.flag], { tone: 0.07 }); } // wet stone round it, darker towards the ink
 // what the day left: candles [x, z, how many], sheets [x, z, how many, how far], books [x, z, how many]
 function strew(k, { wax = [], sheets = [], books = [] }) { for (const [x, z, n] of wax) M.candles(k, [x, z], n); for (const [x, z, n, r] of sheets) M.litter(k, [x, z], n, r ?? 1.4); for (const [x, z, n] of books) M.dropped(k, [x, z], n ?? 4); }
 // The bridges: candles that ran down along the kerb, a sheet or two the draught left
 const road = (k, b) => { const a = M.angle(b.A, b.C) + E; let j = Math.floor(M.pick(...b.A) * 9); for (const [l, h, y, z] of b.parts) if (y === z && h - l > 5) for (let s = l + 3; s < h - 2; s += 11.5, j++) { const e = j % 2 ? 1 : -1, q = at(b.A, a, e * (b.w - 0.62), -s); M.candles(k, q, 2 + (j * 3) % 4, j, y); if (j % 3 === 1) M.litter(k, at(b.A, a, -e * b.w * 0.4, -s - 4), 3, 1.1, j, y + 0.03); if (j % 4 === 2) M.dropped(k, at(b.A, a, -e * (b.w - 0.95), -s - 1.6), 3, j, y); } };
+// The stepped iron bridge over the well of the tracks: every tread a frame of iron with a grating down its middle and worn boards either side
+const treads = (k, b) => {
+  const a = M.angle(b.A, b.C), pos = (t, v = 0) => at(b.A, a, t, v), w = b.w - 0.36; let j = 0;
+  for (const [i, [t0, t1, y, h]] of b.parts.entries()) {
+    const l = i ? t0 : 0, u = i === b.parts.length - 1 ? b.L : t1, slope = Math.abs(y - h) > 0.01, n = slope ? b.steps : Math.max(1, Math.round((u - l) / 2.6)), g = 1.25;
+    for (let q = 0; q < n; q++, j++) {
+      const s = l + ((u - l) * q) / n + 0.1, e = l + ((u - l) * (q + 1)) / n - 0.1, top = (slope ? y + ((h - y) * (q + 0.5)) / n : y) + 0.004, r = M.pick(j, b.w, b.A[0]), V = (t, v) => { const c = pos(t, v); return [c[0], k.y + top + 0.004, c[1]]; }; if (e - s < 0.3) continue;
+      for (const f of sides) { const Q = [pos(s, f * w), pos(e, f * w), pos(e, f * (g + 0.12)), pos(s, f * (g + 0.12))]; k.floor(Q, top, ['plank', INK.deck], { turn: Math.abs(Math.cos(a)) > 0.7 === (j % 7 !== 3), tone: (0.72 + 0.5 * M.pick(j, f)) * (M.pick(f, j, 4) < 0.12 ? 0.55 : 1) }); k.bar(pos(s, f * (g + 0.06)), pos(e, f * (g + 0.06)), 0.14, top - 0.02, 0.035, M.IRON); k.bar(pos(s, f * w), pos(e, f * w), 0.16, top - 0.02, 0.03, M.IRON); }
+      const m = Math.max(1, Math.round((e - s) / 2.6)); for (let c = 0; c < m; c++) { const p0 = s + ((e - s) * c) / m, p1 = s + ((e - s) * (c + 1)) / m; k.card([V(p0, g), V(p1, g), V(p1, -g), V(p0, -g)], [0, 0, Math.min(1, (p1 - p0) / 2.6), 0.94], ['grate', INK.grate], 0.82 + 0.36 * r); }
+      k.bar(pos(s - 0.02, -w), pos(s - 0.02, w), 0.12, top - 0.05, 0.062, M.IRON); if (j % 2) for (const f of sides) k.rivet((() => { const c = pos(s + 0.02, f * (g + 0.4)); return [c[0], k.y + top + 0.012, c[1]]; })(), [0, 1, 0], 0.05, M.STEEL);
+      const f = j % 4 < 2 ? 1 : -1; if (j % 4 === 1) M.candles(k, pos((s + e) / 2, f * (w - 0.3)), 3 + (j % 3), j, top); if (j % 5 === 2) M.litter(k, pos((s + e) / 2, -f * w * 0.62), 3, Math.min(0.5, (e - s) * 0.34), j, top + 0.03); if (j % 9 === 5) M.dropped(k, pos((s + e) / 2, -f * (w - 0.5)), 3, j, top);
+    }
+  }
+};
 const ways = (n) => Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`p-a${n}-${i + 1}`, road]));
 
 /* ---------- Keep It Dark: a hall that lives on its candles, everything in it filed ---------- */
@@ -62,7 +99,7 @@ const dark = {
     strew(k, { wax: [[-52.4, 190, 5], [-31.6, 190.4, 5], [-47.4, 208.2, 4], [-36.4, 208, 4]], sheets: [[-44.4, 201.6, 7, 2], [-37.6, 197, 6, 1.8]], books: [[-49, 200, 6], [-35.4, 206, 5], [-46, 189.6, 4]] });
   },
   'drum-overlook'(k, p) { // two stones by turns: from here the drum is first seen
-    chequer(k, M.inset(p.outline, M.rim(k) + 0.42)); for (const z of [98, 107, 116, 125]) M.sconce(k, [131.9, z], E, 4.6, 2);
+    chequer(k, M.inset(p.outline, M.rim(k) + 0.42), 2.6); for (const z of [98, 107, 116, 125]) M.sconce(k, [131.9, z], E, 4.6, 2);
     strew(k, { wax: [[88.4, 91.4, 6], [88.6, 132.4, 5], [106.4, 131.8, 4], [122, 132, 5], [129.8, 91.6, 5], [88.4, 104, 4], [130, 121.4, 4], [98, 91, 3]], sheets: [[99.6, 125.4, 6, 1.8], [115, 125.4, 5, 1.8], [104, 103, 3, 2], [124.6, 104, 4], [120, 118, 3, 2]], books: [[92.6, 125.6, 5], [121.8, 127.4, 4], [128, 112.6, 4], [92, 96.6, 4]] });
   },
   'index-exit'(k, p) { // a path of flags between boards, up to the gate
@@ -71,7 +108,9 @@ const dark = {
   },
   'altar-rotunda'(k, p) {
     const w = M.rim(k); rings(k, p, p.outline, w);
-    M.lights(k, [156, -34], E, 5, 12.64, 4.4, { h: 30, pages: [0, 4] }); for (const s of sides) M.lights(k, [139, -34 + s * 39], s > 0 ? S : 0, 1, 13.5, 4.6, { h: 27, pages: s < 0 ? [0] : [] });
+    M.lights(k, [156, -34], E, 5, 12.64, 4.4, { h: 30, pages: [0, 4] }); for (const s of sides) M.lights(k, [s > 0 ? 147 : 139, -34 + s * 39], s > 0 ? S : 0, 1, 13.5, 4.6, { h: 27, pages: s < 0 ? [0] : [] });
+    for (const i of [0, 4]) for (const j of [0, 1]) KIT.contents(k, at([156, -34], E, (i - 2) * 12.64, -1.2), E, 10.2, 1 + j * 12, 11.4, 'drawers', i + j * 5); // files at both ends; behind the drum dark arches, so that it stands clear
+    for (const i of [1, 2, 3]) { const q = at([156, -34], E, (i - 2) * 12.64, -1.25); k.sweep(q, E, 4.6, 2.5, [[0, -0.1], [0, 0.4], [0.5, 0.4], [0.6, 0.2], [0.6, -0.1]], ['stone', INK.stone.map((v) => v * 0.7)], { n: 14 }); for (const s of sides) k.box(at(q, E, s * 2.8, 0.1), 0.62, 0.6, 0.83, 3.8, ['stone', INK.stone.map((v) => v * 0.7)], E); k.section(at(q, E, 0, 0.12), E, [[-2.5, 0.83], [2.5, 0.83], [2.5, 4.6], ...Array.from({ length: 9 }, (_, t) => [2.5 * Math.cos(((t + 1) / 10) * Math.PI), 4.6 + 2.5 * Math.sin(((t + 1) / 10) * Math.PI)]), [-2.5, 4.6]], 0.16, M.BLACK); }
     // cranes over the north rim: a page on one, a fire on the other
     for (const [x, a, l] of [[132.25, -0.5, 7]]) { const q = M.jib(k, at([x, -73], 0, 0, 1.6), a, 17.6, l, 1.5, 0.6); M.firepan(k, q, 17.9, 7.6, 0.9, 1.8); }
     for (const [x, z, n] of [[134.6, -46.6, 6], [135.2, -21.2, 5], [98.6, -57.6, 4], [93.4, -34.6, 6], [92.6, -40.4, 4], [106.5, -5.6, 5], [131.5, -5.2, 4], [146.8, -20, 4], [110, -61.2, 4], [149.2, -42, 5], [94.5, -18, 5]]) M.candles(k, [x, z], n);
@@ -97,11 +136,12 @@ const file = {
     for (const z of [32, 42, 52]) M.sconce(k, [216.9, z], E, 4.6, 2);
     strew(k, { wax: [[182.6, 33.4, 5], [182.6, 46.4, 5], [214, 25.4, 6], [213.4, 58.8, 5], [199, 25, 3]], sheets: [[204, 47, 5, 1.8], [195, 34, 4, 2], [209, 33, 4], [191, 52, 3]], books: [[213, 36.6, 5], [207.6, 26.4, 4], [213.6, 49, 3]] });
   },
-  'filing-gallery-s'(k, p) { // the aisle straddles the tracks
+  'filing-gallery-s'(k, p) { // a yard of worn flags, and two tracks straight through it
+    k.floor(M.inset(p.outline, M.rim(k) + 0.42), 0.0026, ['flag', INK.flag.map((v) => v * 0.8)], { turn: true });
     for (const z of [85, 104]) track(k, M.inset(p.outline, M.rim(k) + 0.2), [110, z + 900], 900, -2.4, 2.4, 3); for (const x of [91, 100, 110, 120, 129]) M.sconce(k, [x, 111.9], S, 4.6, 2);
     strew(k, { wax: [[89.4, 75.2, 5], [136.4, 76, 6], [97.4, 75.4, 4], [115.4, 75.2, 5], [84, 112, 5], [83.4, 85.6, 4], [122.6, 75.6, 3], [129.4, 109.6, 4]], sheets: [[117, 89, 5, 2.2], [101, 99, 4, 2.2], [96, 81, 5, 1.6], [126, 104, 4], [108, 109, 5, 1.6]], books: [[105, 78.6, 5], [95.4, 109.4, 5], [117.6, 109.6, 4], [130.4, 82, 4]] });
   },
-  'index-loft-n'(k, p) { // boards run north; iron grates show the tracks below
+  'index-loft-n'(k, p) { // boards set slantwise, two trays of type in the middle
     back(k, [126, -69], E, 2, 12, 21);
     M.lights(k, [126, -69], E, 2, 12, 4.4, { h: 21, pages: [0] }); for (const s of sides) for (const x of [12.6, 21]) M.sconce(k, [92 + s * x, -77.9], 0, 4.4, 2);
     strew(k, { wax: [[67, -82, 5], [117, -50, 6], [82, -82, 4], [102, -82, 4], [84.6, -41.4, 4], [66.8, -58, 5], [117, -80, 4], [107, -41.4, 3]], sheets: [[81, -73.6, 5, 1.5], [103, -73.6, 6, 1.5], [88, -57, 3, 2.4], [98, -65, 3, 2]], books: [[82.6, -76.4, 5], [102.4, -77, 4], [112.6, -63, 4], [72, -63.6, 4]] });
@@ -133,5 +173,5 @@ const file = {
 
 export const stages = {
   'keep-it-dark': level({ pieces: { drum, altar }, rooms: dark, roads: ways(3), floors: { 'drawer-entry': 'stone', 'slip-sorting-hall': 'plain', 'card-bridge-deck': 'channel', 'tab-vault': 'plain', 'drum-overlook': 'plain', 'altar-rotunda': 'plain', 'index-exit': 'aisle' } }),
-  'the-catalogue': level({ pieces: { gallery, rails }, rooms: file, roads: ways(4), floors: { 'alpha-entry': 'plain', 'filing-gallery-s': 'channel', 'index-loft-n': 'long', 'card-vault': 'plain', 'tab-vestibule': 'plain', 'index-court': 'plain', 'margins-west-exit': 'aisle' } }),
+  'the-catalogue': level({ pieces: { gallery, rails }, rooms: file, roads: { ...ways(4), 'p-a4-3': treads }, floors: { 'alpha-entry': 'plain', 'filing-gallery-s': 'plain', 'index-loft-n': 'chevron', 'card-vault': 'plain', 'tab-vestibule': 'plain', 'index-court': 'plain', 'margins-west-exit': 'aisle' } }),
 };

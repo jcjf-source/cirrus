@@ -31,7 +31,8 @@ export function cut(k, V, outer, holes, z0, z1, b, c, { side = c, back = true, t
     id = [[p, z0, A], [q, z0, D], [q, z1 - b, D], [p, z1 - b, A]].map(([e, z, R], r) => Q.v(V(e[0], e[1], z), dir(R[0], R[1], 0), side[1], tone * (r < 2 ? 0.62 : 0.95), s + (r === 1 || r === 2 ? l : 0), z)); Q.t(id[0], id[1], id[2]); Q.t(id[0], id[2], id[3]); s += l; } });
 }
 // a letter as a solid. x, y: the middle of its foot
-export function glyph(k, V, text, x, y, size, z0, z1, b, c, o) { const g = GLYPHS[text], f = (P) => P.map(([u, v]) => [x + (u - g.w / 2) * size, y + v * size]); cut(k, V, f(g.o), g.h.map(f), z0, z1, b, c, o); return g.w * size; }
+const shaped = (text, x, y, size, wide = 1) => { const g = GLYPHS[text], f = (P) => P.map(([u, v]) => [x + (u - g.w / 2) * size * wide, y + v * size]); return [f(g.o), ...g.h.map(f)]; };
+export function glyph(k, V, text, x, y, size, z0, z1, b, c, o) { const g = GLYPHS[text], f = (P) => P.map(([u, v]) => [x + (u - g.w / 2) * size * (o?.wide ?? 1), y + v * size]); cut(k, V, f(g.o), g.h.map(f), z0, z1, b, c, o); return g.w * size; }
 
 // A single sort hung over a gate: thick brass with a dark back, on two chains
 export function sort(k, p, a, y, size, text, fall = 1.5, swing = false) {
@@ -41,7 +42,8 @@ export function sort(k, p, a, y, size, text, fall = 1.5, swing = false) {
 
 /* ---------- the gallery ---------- */
 // an I-beam of iron between two points, plates riveted along it
-function girder(k, A, Z, h, w, y, c = IRON) { const a = M.angle(A, Z), l = len(A, Z), m = lerp(A, Z, 0.5), n = max(1, round(l / 3)); k.box(m, l, w, y, 0.16, c, a); k.box(m, l, w, y + h - 0.16, 0.16, c, a); k.box(m, l, w * 0.3, y + 0.14, h - 0.28, STEEL, a); for (let i = 0; i <= n; i++) { const q = at(m, a, l * (i / n - 0.5) * 0.985); k.box(q, 0.12, w * 0.92, y + 0.14, h - 0.28, c, a); } }
+function girder(k, A, Z, h, w, y, c = IRON, web = STEEL) { const a = M.angle(A, Z), l = len(A, Z), m = lerp(A, Z, 0.5), n = max(1, round(l / 3)); k.box(m, l, w, y, 0.16, c, a); k.box(m, l, w, y + h - 0.16, 0.16, c, a); k.box(m, l, w * 0.3, y + 0.14, h - 0.28, web, a); for (let i = 0; i <= n; i++) { const q = at(m, a, l * (i / n - 0.5) * 0.985); k.box(q, 0.12, w * 0.92, y + 0.14, h - 0.28, c, a); } }
+const HULL = ['frame', [0.4, 0.375, 0.345]], WEB = ['frame', [0.46, 0.25, 0.14]]; // the frame that bears the plates: scoured flanges, rust in the web
 const bolts = (k, V, x, y, z, w, h, n = [0, 0, 1], r = 0.07) => { for (const s of sides) for (const t of sides) k.rivet(V(x + s * w, y + t * h, z), n, r, STEEL); };
 
 // a leaf of cast brass on a pilaster: one shield with a rib and two rolled ears. s: 1 stands up, -1 hangs
@@ -59,12 +61,12 @@ export function gallery(k) {
       k.slab(box2(q, 4.0, 4.0), 0.6, 1.5, ['ashlar', INK.stone], box2(q, 3.8, 3.8)); moulded(k, q, 3.5, 3.5, a, 2.1, [[0, 0.1], [0.12, 0.14], [0.3, 0.1], [0.42, 0]], PALE); k.box(q, 3.4, 3.4, 2.5, 6.9, ['ashlar', INK.stone], a); moulded(k, q, 3.4, 3.4, a, 9.3, [[0, 0], [0.12, 0.12], [0.3, 0.12], [0.44, 0.3], [0.8, 0.34], [0.86, 0.26]], PALE);
       k.box(at(q, a, 0, 1.68), 1.15, 0.2, 2.9, 6.0, IRON, a); for (const e of sides) k.box(at(q, a, e * 0.5, 1.78), 0.16, 0.24, 2.8, 6.2, STEEL, a); for (const y of [3.1, 5.2, 7.3, 8.6]) for (const e of sides) k.rivet(u(e * 0.5, y, 1.92), [0, 0, 1], 0.06, IRON);
       const L = at(q, a, 0, 2.35); k.tube([[0, 7.7, 1.8], [0, 7.95, 2.1], [0, 7.8, 2.35], [0, 7.55, 2.35]].map(([x, y, z]) => u(x, y, z)), 0.045, IRON, { n: 6 }); KIT.lamp(k, L, 5.35, 2.05, a);
-      k.box(q, 1.9, 1.9, 10.14, 0.22, STEEL, a); bolts(k, u, 0, 10.4, 0.7, 0.75, 0, [0, 1, 0]); for (const e of sides) k.box(at(q, a, e * 0.62), 0.2, 1.4, 10.3, 5.3, IRON, a); k.box(q, 1.1, 0.36, 10.3, 5.3, STEEL, a); for (const y of [11.6, 13.2, 14.8]) k.box(q, 1.5, 1.5, y, 0.18, IRON, a);
-      girder(k, at(q, a, 0, -1), at(q, a, 0, 6), 1.4, 1.5, 15.6); k.beam(Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * PI / 2; return u(0, 11.9 + 3.6 * sin(t), 0.7 + 3.7 * (1 - cos(t))); }), 0.5, 0.36, IRON, { up: [0, 0, 1] });
+      k.box(q, 1.9, 1.9, 10.14, 0.22, STEEL, a); bolts(k, u, 0, 10.4, 0.7, 0.75, 0, [0, 1, 0]); for (const e of sides) k.box(at(q, a, e * 0.62), 0.2, 1.4, 10.3, 5.3, HULL, a); k.box(q, 1.1, 0.36, 10.3, 5.3, WEB, a); for (const y of [11.6, 13.2, 14.8]) k.box(q, 1.5, 1.5, y, 0.18, HULL, a);
+      girder(k, at(q, a, 0, -1), at(q, a, 0, 6), 1.4, 1.5, 15.6, HULL, WEB); k.beam(Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * PI / 2; return u(0, 11.9 + 3.6 * sin(t), 0.7 + 3.7 * (1 - cos(t))); }), 0.5, 0.36, HULL, { up: [0, 0, 1] });
       for (const z of [0.4, 5.2]) bolts(k, u, s * 0 + 0, 16.3, z, 0.55, 0.3, [0, 0, 1]);
     }
     /* the beam that carries all three */
-    const Zb = 3.25; girder(k, at0(-18.6, Zb), at0(18.6, Zb), 1.4, 1.1, 15.6); for (const x of [-12, -6, 0, 6, 12]) k.box(at0(x, Zb + 0.24), 1.5, 0.1, 15.85, 0.9, IRON, a);
+    const Zb = 3.25; girder(k, at0(-18.6, Zb), at0(18.6, Zb), 1.4, 1.1, 15.6, HULL, WEB); for (const x of [-12, -6, 0, 6, 12]) k.box(at0(x, Zb + 0.24), 1.5, 0.1, 15.85, 0.9, HULL, a);
     /* the bank of drawers: three bays between pilasters, a moulding heavy enough for the room */
     const W = 28.6, z0 = -1.3, bay = W / 3, D = 2.6, top = 10.3, F = z0 + D / 2; k.box(at0(0, z0 - 0.15), W, D - 0.3, 0.6, top - 1, DEEP, a); k.box(at0(0, z0), W + 0.3, D + 0.24, 0.6, 0.5, NUT, a); k.box(at0(0, z0), W + 0.1, D + 0.1, 1.1, 0.12, OLD, a);
     round4(k, at0(0, z0), W, D, a, top - 0.4, M.CORNICE.map(([o, y]) => [o * 1.7, y * 1.6]), OAK); k.box(at0(0, z0), W + 0.7, D + 0.7, top + 0.27, 0.12, NUT, a); for (let i = 0; i < 48; i++) k.box(at0((i / 47 - 0.5) * (W - 0.3), F + 0.12), 0.24, 0.24, top - 0.62, 0.2, OAK, a);
@@ -86,24 +88,42 @@ export function gallery(k) {
     for (const [x, n] of [[-12.6, 4], [-5.4, 3], [-1.9, 5], [3.1, 4], [12.4, 4]]) M.candles(k, at0(x, T0 + 1.35), n, x, 0.6); for (const x of [-bay / 2, bay / 2]) M.candles(k, at0(x, T0 + 0.05), 3, x, 1.68);
     for (const x of [-9.6, 0.4, 9.2]) KIT.stack(k, at0(x + 2.6, z0), 0.2 * x, 1.2, 0.6, false, top + 0.39); M.litter(k, at0(4.4, T0 + 2), 5, 1.2, 9, 0.615); M.litter(k, at0(-10, T0 + 2.3), 4, 1.1, 17, 0.615); M.dropped(k, at0(9.4, T0 + 1.75), 4, 6, 0.6);
     // two dishes of fire hang between the plates and light them from below
-    for (const x of [-4.95, 4.95]) { k.box(at0(x, Zb + 1.0), 0.34, 2.4, 15.3, 0.3, IRON, a); M.firepan(k, at0(x, Zb + 2.0), 15.34, 5.1, 0.86, 2); }
+    for (const x of [-4.95, 4.95]) { k.box(at0(x, Zb + 1.0), 0.34, 2.4, 15.3, 0.3, HULL, a); KIT.lamp(k, at0(x, Zb + 0.3), 13.5, 1.9, a, true); M.firepan(k, at0(x, Zb + 2.0), 15.34, 5.1, 0.86, 2); }
   });
   for (const [i, text] of ['A', 'Æ', 'Z'].entries()) plate(k, [p[0] + (i - 1) * 9.9, p[1] + 3.25], text, i);
 }
-// One slug of type: a dark plate in a bright frame, its letter proud of it by a hand, scoured where it has been cleaned. It hangs, and moves a little
+// how far a point lies from a closed line
+const away = (P, x, y) => { let m = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], u = b[0] - a[0], v = b[1] - a[1], t = max(0, min(1, ((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v || 1))); m = min(m, hypot(x - a[0] - u * t, y - a[1] - v * t)); } return m; };
+const smooth = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const round8 = (w, y0, y1, r, m = 5) => [[w - r, y0 + r, -PI / 2], [w - r, y1 - r, 0], [-w + r, y1 - r, PI / 2], [-w + r, y0 + r, PI]].flatMap(([x, y, t]) => Array.from({ length: m + 1 }, (_, i) => [x + r * cos(t + (i / m) * PI / 2), y + r * sin(t + (i / m) * PI / 2)]));
+// One slug of type, as sheet 04 has it: upright, brass all over, a raised border that turns in round its two eyes. It hangs from shackles by
+// two chains and moves a little. What is bright was rubbed; what is dark lies in the corners, where no rag comes
+const W = 7.0, H = 8.1, TOP = 12.5, EYE = [2.62, 0.72, 0.33], HOOK = 15.42, FIELD = [0.6, 0.4, 0.165], SOOT = [0.12, 0.085, 0.045];
 function plate(k, p, text, n) {
-  const V = local(k, p, 0), W = 7.9, H = 7.3, y0 = 6.75, y1 = y0 + H, hook = 15.7, size = 5.0, dark = CAST([0.2, 0.135, 0.062]), bright = CAST([0.92, 0.66, 0.29]);
-  k.hero('type-' + ['a', 'ae', 'z'][n], 0, () => motion(k, p, hook, 0, 'swing', 0.31 + 0.05 * n, () => {
-    const c = 0.42, rect = (d, q) => [[-W / 2 + d + q, y0 + d], [W / 2 - d - q, y0 + d], [W / 2 - d, y0 + d + q], [W / 2 - d, y1 - d - q], [W / 2 - d - q, y1 - d], [-W / 2 + d + q, y1 - d], [-W / 2 + d, y1 - d - q], [-W / 2 + d, y0 + d + q]];
-    cut(k, V, rect(0, c), [], -0.3, 0.16, 0.06, dark, { side: CAST(INK.bronze) }); cut(k, V, rect(0, c), [rect(0.34, c * 0.8).reverse()], 0.1, 0.34, 0.07, bright, { back: false, tone: 0.8 }); cut(k, V, rect(0.5, 0.3), [rect(0.58, 0.28).reverse()], 0.12, 0.2, 0.02, bright, { back: false, tone: 0.75 });
-    glyph(k, V, text, 0, y0 + 1.02, size, 0.1, 0.62, 0.1, bright, { side: CAST([0.4, 0.26, 0.11]), back: false, tone: 1.12 });
-    for (const s of sides) for (const t of sides) { k.spindle(V(s * (W / 2 - 0.62), (t > 0 ? y1 : y0) - t * 0.62, 0.1), V(s * (W / 2 - 0.62), (t > 0 ? y1 : y0) - t * 0.62, 0.36), [[0.2, 0], [0.2, 0.6], [0.12, 1], [0, 1]], CAST(INK.gilt), { n: 10 }); }
-    for (const s of sides) { const x = s * 2.55, q = at(p, 0, x); k.tube(Array.from({ length: 14 }, (_, i) => { const t = (i / 14) * TAU; return V(x + cos(t) * 0.36, y1 - 0.14 + sin(t) * 0.36, 0.38); }), 0.07, CAST(INK.gilt), { n: 7, closed: true }); // eyelet, shackle, bolt
-      k.tube(Array.from({ length: 11 }, (_, i) => { const t = -PI * 0.86 + (i / 10) * PI * 0.86 * 2 - PI / 2; return V(x, y1 + 0.08 + sin(t) * -0.0 + 0.44 * cos((i / 10) * TAU * 0.86 + PI * 1.14) * -1, 0.52 * sin((i / 10) * TAU * 0.86 + PI * 1.14)); }), 0.085, STEEL, { n: 7 }); k.spindle(V(x - 0.3, y1 + 0.42, 0), V(x + 0.3, y1 + 0.42, 0), [[0, 0], [0.13, 0], [0.13, 0.2], [0.08, 0.22], [0.08, 0.78], [0.13, 0.8], [0.13, 1], [0, 1]], IRON, { n: 8 });
-      const N = 5, d = (hook - y1 - 0.4) / N; for (let i = 0; i < N; i++) k.link([q[0], k.y + y1 + 0.42 + d * (i + 0.5), q[1]], [0, 1, 0], i % 2 ? [0, 0, 1] : [1, 0, 0], d * 0.66, 0.16, 0.06, STEEL, 6); }
-  }, n * 1.7, 0.009));
-  for (const s of sides) { const q = at(p, 0, s * 2.55), u = local(k, q, 0); k.box(q, 0.62, 1.3, 15.42, 1.72, STEEL, 0); for (const y of [15.8, 16.3, 16.8]) k.rivet(u(0, y, 0.66), [0, 0, 1], 0.075, IRON); } // the clamps on the beam do not move
+  const V = local(k, p, 0), y1 = TOP, y0 = y1 - H, w = W / 2, ey = y1 - EYE[1], size = 4.6, wide = text === 'Æ' ? 0.9 : 1, shine = CAST([1.0, 0.72, 0.33]), rubbed = CAST([0.84, 0.58, 0.25]), deep = CAST([0.36, 0.235, 0.1]);
+  const ring = (s, r, m = 20) => Array.from({ length: m }, (_, i) => [s * EYE[0] + r * cos((i / m) * TAU), ey + r * sin((i / m) * TAU)]), d = 0.34, x0 = w - d, b0 = y0 + d, t0 = y1 - d, arc = (cx, cy, r, from) => Array.from({ length: 7 }, (_, i) => { const t = from - (i / 6) * PI / 2; return [cx + r * cos(t), cy + r * sin(t)]; });
+  const inner = [...arc(x0, b0, 0.5, PI).map((q) => q), ...arc(x0, t0, 1.24, -PI / 2), ...arc(-x0, t0, 1.24, 0), ...arc(-x0, b0, 0.5, PI / 2)], L = shaped(text, 0, y0 + 1.2, size, wide);
+  k.hero('type-' + ['a', 'ae', 'z'][n], 0, () => motion(k, p, 15.7, 0, 'swing', 0.31 + 0.05 * n, () => {
+    cut(k, V, round8(w, y0, y1, 0.3), [ring(-1, EYE[2]), ring(1, EYE[2])], -0.34, 0.14, 0.07, CAST(FIELD), { side: rubbed, tone: 0.9 });
+    cut(k, V, round8(w - 0.05, y0 + 0.05, y1 - 0.05, 0.27), [inner, ring(-1, EYE[2]), ring(1, EYE[2])], 0.1, 0.32, 0.075, rubbed, { back: false, side: deep });
+    { // the field between, in small squares so that its tone can follow what stands on it
+      const nx = 50, ny = 58, Q = k.muted ? null : k.lot('cast'), id = [], X = (i) => -x0 + (2 * x0 * i) / nx, Y = (j) => b0 + ((t0 - b0) * j) / ny;
+      if (Q) { for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = X(i), y = Y(j), g = min(away(inner, x, y), ...L.map((P) => away(P, x, y))), t = smooth(-0.02, 0.42, g), broad = 0.86 + 0.16 * sin(x * 0.9 + n * 2 + 0.6 * sin(y * 0.7)) * cos(y * 0.62 - n) + 0.1 * smooth(0.5, 1.6, g), c = FIELD.map((v, e) => SOOT[e] + (v - SOOT[e]) * (0.22 + 0.78 * t)); id.push(Q.v(V(x, y, 0.15), [0, 0, 1], c, broad, x, y)); }
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = X(i + 0.5), y = Y(j + 0.5); if (y > ey - 0.2 && sides.some((s) => hypot(x - s * x0, y - t0) < 1.1)) continue; const o = j * (nx + 1) + i; Q.t(id[o], id[o + 1], id[o + nx + 2]); Q.t(id[o], id[o + nx + 2], id[o + nx + 1]); } } }
+    glyph(k, V, text, 0, y0 + 1.2, size, 0.1, 0.6, 0.13, shine, { side: deep, back: false, tone: 1.05, edge: 1.4, wide });
+    for (const s of sides) {
+      const x = s * EYE[0], pin = y1 + 0.62, zc = -0.01;
+      for (const z of [0.33, -0.34]) k.tube(Array.from({ length: 24 }, (_, i) => { const t = (i / 24) * TAU; return V(x + cos(t) * (EYE[2] + 0.06), ey + sin(t) * (EYE[2] + 0.06), z); }), 0.075, shine, { n: 8, closed: true }); // the eye is lined with a thick ring
+      // the shackle: a bow of steel through the eye, before and behind the plate, shut above it by a bolt
+      const half = [[0.5, pin], [0.5, y1 + 0.2], [0.5, y1 - 0.16], [0.46, y1 - 0.36], [0.35, y1 - 0.47], [0.2, y1 - 0.5]]; k.tube([...half, ...half.slice().reverse().map(([z, y]) => [-z, y])].map(([z, y]) => V(x, y, z + zc)), 0.1, BRIGHT, { n: 10, up: [1, 0, 0] });
+      for (const z of [0.5, -0.5]) k.spindle(V(x, pin, zc + z - 0.1), V(x, pin, zc + z + 0.1), [[0, 0], [0.2, 0], [0.225, 0.15], [0.225, 0.85], [0.2, 1], [0, 1]], BRIGHT, { n: 16 }); k.spindle(V(x, pin, zc - 0.74), V(x, pin, zc + 0.62), [[0, 0], [0.09, 0], [0.09, 1], [0, 1]], BRIGHT, { n: 10 }); k.spindle(V(x, pin, zc + 0.6), V(x, pin, zc + 0.76), [[0, 0], [0.17, 0], [0.17, 0.8], [0.13, 1], [0, 1]], HULL, { n: 6 }); k.spindle(V(x, pin, zc - 0.78), V(x, pin, zc - 0.62), [[0, 0], [0.15, 0], [0.15, 1], [0, 1]], HULL, { n: 6 });
+      // links that hold one another: each is pulled up into the next
+      const r = 0.062, low = pin - 0.09 - r, high = HOOK - 0.08, m = 5, l = (high - low + 2 * r * (m - 1)) / (2 * m), q = at(p, 0, x, zc); for (let i = 0; i < m; i++) k.link([q[0], k.y + low + l + i * (2 * l - 2 * r), q[1]], [0, 1, 0], i % 2 ? [1, 0, 0] : [0, 0, 1], l, 0.165, r, BRIGHT, 8);
+    }
+  }, n * 1.7, 0.006));
+  for (const s of sides) { const q = at(p, 0, s * EYE[0]), u = local(k, q, 0); for (const z of [0.61, -0.61]) k.box(at(q, 0, 0, z), 0.66, 0.1, 15.5, 1.66, HULL, 0); k.box(q, 0.66, 1.3, 17.02, 0.14, HULL, 0); k.box(q, 0.66, 1.3, 15.48, 0.12, HULL, 0); for (const y of [15.8, 16.3, 16.8]) k.rivet(u(0, y, 0.67), [0, 0, 1], 0.085, BRIGHT); k.tube(Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * TAU; return u(0, HOOK - 0.02 + 0.17 * cos(t), 0.17 * sin(t)); }), 0.062, BRIGHT, { n: 7, closed: true }); } // the clamps on the beam do not move
 }
+const BRIGHT = ['frame', [0.34, 0.32, 0.29]];
 
 // The track under the floor: sleepers on a wall in the ink, two rails with a worn bright head
 export function rails(k, p, r, start, end) {
