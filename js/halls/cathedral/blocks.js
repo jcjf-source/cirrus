@@ -23,7 +23,7 @@ const m = new T.Matrix4(), rgb = new T.Color();
 const xyz = (p,y) => [p[0],y,p[1]];
 
 // Vertices are shared inside each flat face, never across a crease.
-class Batch {
+export class Batch {
   positions=[]; colors=[]; indices=[];
   face(points, color, k=1) {
     const i=this.positions.length/3;
