@@ -1,6 +1,7 @@
 // The Archive of Names. The same floor and fittings serve Explore,
 // the route review and the static geometry export.
 import {layout} from './realms/core.js';
+import {finish,lit} from './archive/made/made.js';
 import {seal} from './archive/ways.js';
 import {deck as paving,crossing as bridge} from './realms/ground.js';
 import * as arrival from './archive/arrival.js';
@@ -18,9 +19,12 @@ function blank(k) {
     seam:0x817d76,slate:0x676667,shade:0x74716f,iron:0x5f5c57,gold:0xe7dec9};
 }
 const collect=key=>Object.assign({},...stages.map(s=>s[key]));
-export const {fitPlan,view,workshop,room,road,beyond,setting}=layout('archive',{
+const hall=layout('archive',{
+  finish,
   rooms:collect('rooms'),roads:collect('roads'),back:collect('back'),
   edits:collect('edits'),views:collect('views'),seal,
-  deck(k){blank(k);paving(k);},
-  crossing(k,b){blank(k);bridge(k,b);},
+  deck(k){blank(k);k.c.deck?k.c.deck(k,paving):paving(k);},
+  crossing(k,b){blank(k);k.c.crossing?k.c.crossing(k,b,bridge):bridge(k,b);},
 });
+export const {fitPlan,workshop,room,road,beyond,setting}=hall;
+export const view=lay=>{const v=hall.view(lay);return lit(v,lay.visit.folder);};

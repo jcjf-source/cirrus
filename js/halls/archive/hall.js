@@ -1,9 +1,9 @@
 // The Archive has two scales. The furniture tells us where a reader
 // worked. Twin-storey arches and crane rails carry the weight overhead.
-import {C,E,sides,at,angle,lerp,len,solid,hoop,rod,motion,trim,foot,lit,
+import {piece,C,E,sides,at,angle,lerp,len,solid,hoop,rod,motion,trim,foot,lit,
   cabinet,contents,page,candle,lamp} from './craft.js';
 
-export function pier(k,p,a,h,w=2.14,d=w,y=0,pale=false) {
+export const pier=piece('pier',function(k,p,a,h,w=2.14,d=w,y=0,pale=false) {
   const shade=pale?C.pale:C.edge, cap=pale?C.linen:C.ash;
   if(!y)solid(k,p,w,d,a);
   k.box(p,w,d,y,.41,shade,a,'pier');
@@ -16,7 +16,7 @@ export function pier(k,p,a,h,w=2.14,d=w,y=0,pale=false) {
   k.box(p,w*.94,d*.94,y+h-.84,.26,pale?C.steel:C.bronze,a,'pier');
   k.box(p,w,d,y+h-.59,.59,cap,a,'pier');
   for(const i of [1.18,h-1.32])trim(k,p,w*.86,d*.86,y+i,.15,pale?C.ash:C.steel,a);
-}
+});
 
 // A small group of physical strokes, in the vertical plane. Unlike a
 // printed label, the index letter hangs from a pair of iron ties.
@@ -54,7 +54,7 @@ export function letter(k,p,a,y,size,text,fall=1.5,swing=false) {
 }
 
 // A single trussed iron beam. Both chords extend to the same end shoes.
-export function truss(k,p,a,w,y,h=1.37) {
+export const truss=piece('truss',function(k,p,a,w,y,h=1.37) {
   const n=Math.ceil(w/(1.41*h));
   for(const t of [0,h-.19])k.box(p,w,.58,y+t,.2,C.iron,a);
   for(let i=0;i<n;i++){
@@ -62,7 +62,7 @@ export function truss(k,p,a,w,y,h=1.37) {
     rod(k,end(0),end(1),y+(i%2?h-.09:.09),y+(i%2?.09:h-.09),.17,C.steel,.28);
   }
   for(const s of sides)k.box(at(p,a,s*(w-.39)/2),.43,.85,y-.07,h+.14,C.bronze,a);
-}
+});
 
 export function hanging(k,p,a,hook,w,h,kind='struck',drop=1) {
   const y=hook-h-drop;
@@ -84,7 +84,7 @@ export function gantry(k,p,a,w,h,kind='struck',count=1) {
   }
 }
 
-export function rail(k,p,q,y,h=1.12) {
+export const rail=piece('rail',function(k,p,q,y,h=1.12) {
   const a=angle(p,q),n=Math.ceil(len(p,q)/.96);
   k.bar(p,q,.26,y,.15,C.iron);
   k.bar(p,q,.39,y+h-.18,.18,C.wood);
@@ -92,15 +92,15 @@ export function rail(k,p,q,y,h=1.12) {
     const w=i===0||i===n?.3:.139;
     k.box(lerp(p,q,i/n),w,w,y+.14,h-.31,C.iron,a);
   }
-}
+});
 
-export function rib(k,p,a,y,r,d,w=.91,pale=false) {
+export const rib=piece('rib',function(k,p,a,y,r,d,w=.91,pale=false) {
   const n=r>8?20:12;
   hoop(k,p,y,r,w,d,pale?C.pale:C.edge,a,-90,90,n);
   hoop(k,p,y,r,.19,d+.15,pale?C.linen:C.ash,a,-90,90,n);
   hoop(k,p,y,r-w+.18,.19,d+.19,pale?C.ash:C.bronze,a,-90,90,n);
   k.section(p,a,[[-.61,y+r+.16],[.61,y+r+.16],[.36,y+r-w-.19],[-.36,y+r-w-.19]],d+.32,pale?C.bleached:C.ash);
-}
+});
 
 export function opening(k,b,p,a,span) {
   if(!k.fit)return;
@@ -152,7 +152,7 @@ export function gate(k,{p,a,b},span=14,h=16,style='barred',text='') {
 
 // A high loading gallery with an open ladder. Its feet lie outside the
 // master case footprint; provide a close-fitting stop under the incline.
-export function ladder(k,p,a,y,h,w=1.68) {
+export const ladder=piece('ladder',function(k,p,a,y,h,w=1.68) {
   const run=h*.18,u=at(p,a,0,run);
   for(const s of sides) {
     const v=at(p,a,s*w*.5);
@@ -161,7 +161,7 @@ export function ladder(k,p,a,y,h,w=1.68) {
   }
   for(let i=1;i<h/.63;i++)k.box(at(p,a,0,run*(1-.63*i/h)),w,.25,y+.63*i,.129,C.wood,a);
   if(!y)solid(k,lerp(p,u,.5),w+.31,run+.66,a);
-}
+});
 
 export function bank(k,p,a,w,h,n,kind='books',d=3,climb=-1) {
   const bays=cabinet(k,p,a,w,h,d,kind,n);
@@ -182,7 +182,7 @@ export function bank(k,p,a,w,h,n,kind='books',d=3,climb=-1) {
 
 // Place the arcade at the water's edge beyond the coping. Its gallery
 // has an open back only when a sightline was explicitly requested.
-export function facade(k,p,a,n,span=12,h=23,kind='books') {
+export const facade=piece('facade',function(k,p,a,n,span=12,h=23,kind='books') {
   const pale=kind==='white',bay=[],spring=h-span*.5-1.32,depth=4.62;
   const wall=at(p,a,0,-1.08);
   foot(k,wall,span*n+3,6.56,a);
@@ -221,7 +221,7 @@ export function facade(k,p,a,n,span=12,h=23,kind='books') {
   for(const [y,d,c] of [[h-1.15,3.81,pale?C.pale:C.iron],[h-.61,4.27,pale?C.bleached:C.ash]])
     k.box(p,n*span+3.21,d,y,.77,c,a);
   return bay;
-}
+});
 
 
 // A low eave of boxes and candles borders each well. A dark grate caps
@@ -238,7 +238,7 @@ export function well(k,p,a,w=5,d=4) {
   for(let i=1;i<8;i++)trim(k,at(p,a,w*(i/8-.5)),.092,d-.54,.26,.074,C.iron,a);
 }
 
-export function tiles(k,p,a,n=3,m=3,d=2.83) {
+export const tiles=piece('tiles',function(k,p,a,n=3,m=3,d=2.83) {
   for(let j=0;j<m;j++)for(let i=0;i<n;i++){
     const q=at(p,a,d*(i-(n-1)/2),d*(j-(m-1)/2));
     trim(k,q,d-.03,d-.03,.017,.005,C.edge,a);
@@ -246,7 +246,7 @@ export function tiles(k,p,a,n=3,m=3,d=2.83) {
     for(const s of sides)for(const t of sides)
       trim(k,at(q,a,s*d*.33,t*d*.33),.19,.19,.027,.003,C.shale,a);
   }
-}
+});
 
 export function cupboard(k,p,a,kind='drawers',h=9.53) {
   cabinet(k,p,a,23.48,h,3.56,kind,3);
@@ -261,7 +261,7 @@ export function cupboard(k,p,a,kind='drawers',h=9.53) {
 
 // Distant retaining walls enclose the same body of water as the near
 // piers. Leave the central roof open for high-angle exploration.
-export function enclosure(k,white=false) {
+export const enclosure=piece('enclosure',function(k,white=false) {
   const outline=k.c.lay.P.flatMap(p=>p.outline);
   const low=[],high=[];
   for(const i of [0,1]){
@@ -286,4 +286,4 @@ export function enclosure(k,white=false) {
       hoop(k,t,27,span*.497,1.82,2.21,white?C.ash:C.edge,a,-90,90,10);
     }
   }
-}
+});

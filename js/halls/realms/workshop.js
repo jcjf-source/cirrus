@@ -110,9 +110,10 @@ export function marks(k) {
   const H=k.palette??court;
   k.layer='marks';
   for(const q of k.c.lay.plan.items) {
-    if(q.parent!==k.part.id)continue;
+    if(q.parent!==k.part.id||k.made&&q.type!=='treasure')continue;
     const p=[q.x,q.y];
     if(q.type==='treasure') {
+      if(k.made){solid(k,p,1.64,1.03);k.made.coffer(k,p);continue;}
       k.box(p,1.64,1.03,0,.18,H.bronze);
       k.box(p,1.54,.97,.18,.62,H.shade);
       k.box(p,1.67,1.04,.8,.17,H.brass);

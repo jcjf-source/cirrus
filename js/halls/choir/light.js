@@ -6,6 +6,9 @@ const { max, min, ceil, floor } = Math;
 const blank = new T.DataTexture(new Uint16Array(4), 1, 1, T.RGBAFormat, T.HalfFloatType); blank.needsUpdate = true;
 const field = () => ({ map: { value: blank }, box: { value: new T.Vector4(0, 0, 0, 0) } }), RUBY = field(), FIRE = field(), POOL = field();
 
+// For a surface that mirrors the fires, as ink does
+export const fireField = () => ({ fireGlow: FIRE.map, fireGlowBox: FIRE.box });
+
 // L: [x, y, z, how strong, how far]
 function lay(w, L, o, cell) {
   if (!L.length) { o.map.value = blank; o.box.value.set(0, 0, 0, 0); return; }
@@ -15,7 +18,7 @@ function lay(w, L, o, cell) {
   w.g.addEventListener('removed', () => { if (o.map.value === t) { o.map.value = blank; o.box.value.set(0, 0, 0, 0); } t.dispose(); });
 }
 // pool: the sky's own light on the middle of a floor, so that its edges stay dark
-export function layGlow(w, { ruby, fire, pool = [] }) { lay(w, ruby, RUBY, 1); lay(w, fire, FIRE, 0.5); lay(w, pool, POOL, 2); }
+export function layGlow(w, { ruby, fire, pool = [], cell = 0.5 }) { lay(w, ruby, RUBY, 1); lay(w, fire, FIRE, cell); lay(w, pool, POOL, 2); }
 
 const part = (name, hue, climb, back, gloss = '.09') => `{ vec4 cf=texture2D(${name},(vGlow.xz-${name}Box.xy)*${name}Box.zw);
   if(cf.z>.002){ vec3 to=vec3(cf.x,cf.w-vGlow.y*cf.z,cf.y)/cf.z; float up=to.y/${climb}, facing=max(0.,dot(normal,normalize((viewMatrix*vec4(to,0.)).xyz+vec3(1e-4))));
