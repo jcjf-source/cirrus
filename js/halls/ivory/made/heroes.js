@@ -4,7 +4,7 @@ import * as grey from '../regalia.js';
 import { INK } from './materials.js';
 import { arcs, c, quad } from './parts.js';
 import { WORKS } from './made.js';
-import { add, angle, at, len, lerp, pick } from './bench.js';
+import { add, angle, at, len, lerp, pick, polar } from './bench.js';
 
 const { floor, min, max, round, cos, sin, PI, abs } = Math, TAU = 2 * PI, S = signs;
 const BONE = c('figure', 'ivory', 1.35), OLD = c('figure', 'ivory', 1.12), GOLD = c('metal', 'gold'), PALE = c('carved', 'pale'), STONE = c('carved');
@@ -38,7 +38,14 @@ export function gable(k, p, a, half, y, h, d = 0.7, over) {
 WORKS.canopy = (k, p, a = 0, span = 20, { spring = 10, rise = 8, w = 3.42, flags = true, back = true } = {}) => {
   const l = at(p, a, -span / 2), r = at(p, a, span / 2); for (const u of S) { const q = at(p, a, (u * span) / 2); WORKS.post(k, q, a, spring, w); if (flags) WORKS.banner(k, at(q, a, 0, w * 0.52), a, spring - 0.5, spring * 0.72, w * 0.74); k.box(q, w * 0.92, w * 0.92, spring, rise * 0.5, C.stone, a); k.box(q, w * 1.02, w * 1.02, spring + rise * 0.5, 0.35, C.ash, a); for (const e of [0, 1, 2, 3]) blindPanel(k, at(q, a + (e * PI) / 2, 0, w * 0.47), a + (e * PI) / 2, w * 0.26, spring + 0.5, rise * 0.42); WORKS.spike(k, q, spring + rise * 0.5 + 0.3, rise * 0.95, w * 0.66, a); }
   if (back) { k.box(p, span, w * 0.42, 0, spring, C.stone, a); k.section(p, a, [[-span / 2, spring - 0.05], [span / 2, spring - 0.05], [0, spring + rise]], w * 0.42, C.stone); const n = max(3, round(span / 2.6)); for (let i = 0; i < n; i++) blindPanel(k, at(p, a, ((i + 0.5) / n - 0.5) * (span - w), w * 0.21), a, ((span - w) / n) * 0.4, 1.2, spring - 2); }
-  WORKS.lancet(k, l, r, spring, rise, w * 0.42, w * 0.86); gable(k, p, a, span / 2 - w * 0.42, spring + rise * 0.42, rise * 0.95 + 1.6, w * 0.5, [span / 2, spring, rise]);
+  WORKS.arc(k, l, r, spring, rise, w * 0.42, w * 0.86); gable(k, p, a, span / 2 - w * 0.42, spring + rise * 0.42, rise * 0.95 + 1.6, w * 0.5, [span / 2, spring, rise]);
+};
+// the stone front that stands over the empty hook: two piers, an arch, a gable, and a wall behind with red hangings
+WORKS.shrine = (k, o, r, deg) => {
+  const L = polar(o, r, -deg), R = polar(o, r, deg); let l = L, q = R; { const a = angle(l, q), m = lerp(l, q, 0.5); if (len(at(m, a, 0, 1), o) > len(m, o)) [l, q] = [R, L]; }
+  const a = angle(l, q), half = len(l, q) / 2 + 0.7, m = at(lerp(l, q, 0.5), a, 0, -1.6), A = at(m, a, -half), B = at(m, a, half);
+  k.box(at(m, a, 0, -1.5), half * 2, 1, -6, 19, C.stone, a); for (let i = 0; i < 5; i++) blindPanel(k, at(m, a, (i - 2) * 3.4, -1), a, 1.3, 9.8, 3); for (const s of S) { WORKS.post(k, at(m, a, s * half), a, 12.4, 2, 0); WORKS.banner(k, at(m, a, s * half, 1.06), a, 11.6, 8.4, 1.6); WORKS.spike(k, at(m, a, s * half), 12.9, 9, 1.7, a); }
+  WORKS.arc(k, A, B, 12.4, 7, 1.1, 1.8); gable(k, m, a, half - 0.4, 15.2, 9.4, 1.2, [half, 12.4, 7]); for (const s of S) k.c.fires.push([...k.up(m, a, s * half * 0.6, 13, 3.4), 0.8, 12]);
 };
 // a blind pointed panel let into a wall
 export function blindPanel(k, p, a, half, y, h) { const rise = min(h * 0.4, half * 1.7), pt = arcs(half, rise, y + h - rise, 0), L = [[-half, y], ...Array.from({ length: 5 }, (_, j) => pt(-1, j / 4, 0)), ...Array.from({ length: 4 }, (_, j) => pt(1, 1 - (j + 1) / 4, 0)), [half, y]]; k.polygon(L.map(([u, v]) => k.up(p, a, u, v, 0.02)).reverse(), c('slate', 'slate', 0.8)); k.trace(p, a, L, half * 0.22, 0.16, STONE, 0.07); }

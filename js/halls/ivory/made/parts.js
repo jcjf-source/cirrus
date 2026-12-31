@@ -16,6 +16,8 @@ const cluster = (k, p, a, w, rows, coat, y = 0) => k.sheet(rows.map(([o, h]) => 
 // a leaf that stands up from the bell of a capital and curls over
 const leaf = (k, o, out, w, h, coat) => { const side = [-out[2], 0, out[0]]; k.sheet([[0, 0, 0.8], [0.5, 0.08, 1], [1, 0.4, 0.6], [0.84, 0.56, 0.2]].map(([u, v, s]) => [-0.5, 0, 0.5].map((e) => [0, 1, 2].map((i) => o[i] + side[i] * e * w * s + out[i] * (v * h * 0.8 - abs(e) * 0.1 * h) + (i === 1 ? u * h : 0)))), coat, { along: true, flip: true }); };
 WORKS.post = (k, p, a, h, w = 3, y = 0) => {
+  // a pier that stands partly past the floor has a pier of its own below it
+  if (!quiet(k) && !y && w > 1.4 && k.c.lay?.shapeOf && [[1, 1], [1, -1], [-1, 1], [-1, -1]].some(([u, v]) => !k.c.lay.shapeOf(...at(p, a, u * w * 0.5, v * w * 0.5)))) k.box(p, w * 0.98, w * 0.98, -24, 23.9, C.stone, a);
   const b = min(0.62 * w, h * 0.16), t = min(0.72 * w, h * 0.18), far = quiet(k), foot = min(0.42, b * 0.34);
   k.box(p, w * 1.04, w * 1.04, y, foot, C.ash, a); k.box(p, w * 0.98, w * 0.98, y + foot, foot * 0.7, C.ash, a);
   const y0 = foot * 1.7, m = w / 3;
@@ -43,7 +45,9 @@ WORKS.spike = (k, p, y, h, w, a = 0) => {
 // The two arcs of the grey arch: [u, h] for a step i of n on one side and a distance out from its soffit
 export function arcs(half, rise, y, w) { const run = half - w * 0.5, lift = max(rise, run * 1.09), scale = rise / lift, R = (run * run + lift * lift) / (2 * run); return (s, t, pad) => { const r = R + pad, phi = acos(max(-1, min(1, (R - run) / r))) * t; return [s * (run - R + r * cos(phi)), y + scale * r * sin(phi)]; }; }
 const ORDERS = [[1, -0.5], [0.62, -0.5], [0.56, -0.42], [0.4, -0.37], [0.36, -0.3], [0.24, -0.34], [0.14, -0.26], [0.1, -0.14], [0, -0.1], [0, 0.1], [0.1, 0.14], [0.14, 0.26], [0.24, 0.34], [0.36, 0.3], [0.4, 0.37], [0.56, 0.42], [0.62, 0.5], [1, 0.5]];
-WORKS.lancet = (k, l, r, y, rise, w = 0.8, d = 1.32, top = 0, tone = C.stone) => {
+// a wide arch that stands by itself carries a piece of the wall, with its battlements
+WORKS.lancet = (k, l, r, y, rise, w = 0.8, d = 1.32, top = 0, tone = C.stone) => { if (!quiet(k) && !k.walled && !top && len(l, r) > 13 && y > 6 && d < 3) crest(k, l, r, { y, rise, w, d: d * 0.86, top: y + rise + w * 1.3 + 1, half: 0, whole: 1 }); WORKS.arc(k, l, r, y, rise, w, d, top, tone); };
+WORKS.arc = (k, l, r, y, rise, w = 0.8, d = 1.32, top = 0, tone = C.stone) => {
   const m = lerp(l, r, 0.5), a = angle(l, r), half = len(l, r) / 2, pt = arcs(half, rise, y, w), far = quiet(k), n = far ? 6 : half > 4 ? 11 : 7, orders = far ? [[1, -0.5], [0.4, -0.42], [0, -0.12], [0, 0.12], [0.4, 0.42], [1, 0.5]] : ORDERS;
   const coat = k.coat(tone)[0] === 'wall' ? STONE : k.coat(tone), P = (s, t, pad, v) => k.up(m, a, ...pt(s, t, pad), v);
   for (const s of S) k.sheet(Array.from({ length: n + 1 }, (_, i) => orders.map(([o, v]) => P(s, i / n, o * w, v * d))), coat, { along: true, flip: s > 0, tone: (u) => 1 + 0.1 * (pick(floor(u * n * 0.99), m[0], s) - 0.5) });
@@ -62,17 +66,17 @@ export function quad(k, Q, coat, tone = 1) { const N = unit(cross(sub(Q[1], Q[0]
 WORKS.tracery = (k, l, r, y, rise, w = 0.48, foot) => {
   const m = lerp(l, r, 0.5), a = angle(l, r), half = len(l, r) / 2, d = max(0.24, w * 0.8), sub_ = half * 0.42, pt = arcs(half, rise, y, w * 2), top = pt(1, 1, 0)[1], y0 = y + rise * 0.06, R = min(half * 0.33, rise * 0.24), hub = y + rise * 0.66;
   if (foot !== undefined) { k.drum(m, w * 0.36, foot, y0 - foot, C.ash, 10); k.drum(m, w * 0.62, foot, 0.4, C.ash, 8, w * 0.5); k.drum(m, w * 0.4, y0 - 0.45, 0.42, C.ash, 8, w * 0.62); }
-  else for (const s of S) k.trace(m, a, [pt(s, 0.02, 0), [s * half * 0.72, y + rise * 0.3], [s * half * 0.42, y + rise * 0.34], [s * R * 0.55, hub - R * 0.86]], w * 0.36, d, STONE); // nothing stands in a way through: cusps that hang from the arch
+  else for (const s of S) k.trace(m, a, [pt(s, 0.02, w * 0.8), [s * half * 0.72, y + rise * 0.3], [s * half * 0.42, y + rise * 0.34], [s * R * 0.55, hub - R * 0.86]], w * 0.6, d, STONE); // nothing stands in a way through: cusps that hang from the arch
   if (foot !== undefined) for (const s of S) { const q = arcs(half * 0.5, rise * 0.42, y0, w * 0.6), cx = s * half * 0.5; for (const z of S) k.trace(m, a, Array.from({ length: 7 }, (_, i) => { const [u, h] = q(z, i / 6, 0); return [cx + u, h]; }), w * 0.42, d, STONE); }
   const circle = (cx, cy, rr, n, tw) => k.tube(Array.from({ length: n }, (_, i) => k.up(m, a, cx + rr * cos((i / n) * TAU), cy + rr * sin((i / n) * TAU))), tw, STONE, { n: 5, closed: true });
-  circle(0, hub, R, 20, w * 0.24); if (!quiet(k)) for (let i = 0; i < 4; i++) { const t = (i / 4) * TAU + PI / 4; circle(cos(t) * R * 0.46, hub + sin(t) * R * 0.46, R * 0.4, 9, w * 0.11); }
-  k.trace(m, a, [[0, hub + R], [0, top + 0.05]], w * 0.36, d, STONE); for (const s of S) k.trace(m, a, [[s * R * 0.9, hub - R * 0.3], [s * half * 0.62, hub - R * 0.75], pt(s, 0.42, 0)], w * 0.32, d, STONE);
+  circle(0, hub, R, 20, w * 0.4); if (!quiet(k)) for (let i = 0; i < 4; i++) { const t = (i / 4) * TAU + PI / 4; circle(cos(t) * R * 0.46, hub + sin(t) * R * 0.46, R * 0.4, 9, w * 0.2); }
+  k.trace(m, a, [[0, hub + R], [0, top + 0.3]], w * 0.6, d, STONE); for (const s of S) k.trace(m, a, [[s * R * 0.9, hub - R * 0.3], [s * half * 0.62, hub - R * 0.75], pt(s, 0.42, w * 0.8)], w * 0.55, d, STONE);
 };
 
 /* ---------- walls over arches ---------- */
 // Above a run of arches stands their wall, a cornice on brackets, and a parapet that the weather has bitten
 WORKS.arcade = (k, pts, o = {}) => {
-  greyArcade.grey(k, pts, o); const { spring = 12, rise = 8, w = 3, y = 0, d = w * 0.72, balcony = false } = o; if (balcony || w < 1.5 || quiet(k)) return;
+  const was = k.walled; k.walled = true; greyArcade.grey(k, pts, o); k.walled = was; const { spring = 12, rise = 8, w = 3, y = 0, d = w * 0.72, balcony = false } = o; if (balcony || w < 1.2 || quiet(k)) return;
   const top = y + spring + rise + w * 0.62; for (let i = 1; i < pts.length; i++) crest(k, pts[i - 1], pts[i], { y: y + spring, rise, w: w * 0.37, d: d * 0.86, top, half: w * 0.5 });
 };
 // the wall between two arches and what is left of the parapet over it
@@ -138,7 +142,9 @@ WORKS.banner = (k, p, a, y, h = 7, w = 2.7, tone = C.velvet) => {
   const n = 10, m = 12, seed = pick(p[0], p[1]) * 9, wind = 0.35 + 0.5 * pick(p[1], p[0]); k.sheet(Array.from({ length: m + 1 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => { const v = j / m, u = i / n - 0.5; return Object.assign(k.up(p, a, u * w * (1 - 0.07 * sin(v * PI)) + 0.12 * v * v * sin(seed), y - 0.04 - v * h * 1.06, 0.14 + 0.1 * (0.3 + v) * sin(u * 13 + seed + v * 1.5) + wind * v * v * (0.7 + 0.3 * sin(seed + u * 3))), { uv: [i / n, v * h * 1.06] }); })), ['banner', [tone === C.red ? 1.35 : tone === C.cloth ? 0.85 : 1.1, w / 10, (h * 1.06) / 20]], { uv: (i, j, q) => q.uv, flip: true });
   for (let i = 0; i <= 5; i++) k.tube(Array.from({ length: 7 }, (_, j) => { const t = (j / 7) * TAU; return k.up(p, a, (i / 5 - 0.5) * w * 0.94, y + 0.09 * sin(t), 0.12 + 0.09 * cos(t)); }), 0.018, BRASS, { n: 3, closed: true });
 };
-WORKS.runner = (k, p, q, width = 6) => { const was = [k.y, k.sunk]; k.y -= k.sunk ? k.c.sink(...p) : 0; k.sunk = false; k.lay(p, q, width); [k.y, k.sunk] = was; };
+// a carpet that stops part of the way down into a court is cut at the top of the steps
+const shorten = (k, p, q) => { const L = len(p, q), top = max(k.floor(...p), k.floor(...q), k.floor(...lerp(p, q, 0.5))); if (L < 9) return p; for (let d = 0; d < min(4.2, L * 0.45); d += 0.15) { const e = lerp(p, q, d / L); if (k.floor(...e) > top - 0.01) return d ? lerp(p, q, (d + 0.5) / L) : p; } return p; };
+WORKS.runner = (k, p, q, width = 6) => { [p, q] = [shorten(k, p, q), shorten(k, q, p)]; const was = [k.y, k.sunk]; k.y -= k.sunk ? k.c.sink(...p) : 0; k.sunk = false; k.lay(p, q, width); [k.y, k.sunk] = was; };
 WORKS.carpetBridge = (k, b) => k.run(b, 0, 6, C.red);
 
 // an iron grate over a drain: a stone kerb, a dark shaft, bars that cast a shadow into it

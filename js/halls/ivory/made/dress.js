@@ -37,9 +37,9 @@ export function enclose(k) {
     if (b.low) { if (big && pick(b.A[0], b.A[1]) < 0.5 && !done.some((q) => near(q, b.A))) { done.push(b.A); corbel(k, b.A, a, W * 0.9, b.n); k.box(b.A, W * 0.72, W * 0.72, -0.4, 1.4 + 0.5 * pick(b.A[0], 3), C.stone, a); k.box(b.A, W * 0.86, W * 0.86, 0.95, 0.2, C.ash, a); if (pick(b.A[1], 7) < 0.4) WORKS.bowl(k, b.A, 2.35, 0.62); } continue; }
     if (keeps(k, b, i, big)) { bastion(k, b, a, yaw, spring, rise, W, done); continue; }
     for (const q of [b.A, b.B]) if (!done.some((r) => near(r, q))) { done.push(q); if (turret(k, q, b.n, H, W, all)) continue; corbel(k, q, a, W, b.n); WORKS.post(k, q, a, spring, W); if (pick(q[0], q[1]) < 0.62) WORKS.banner(k, at(q, yaw, 0, W * 0.5), yaw, spring - 0.5 - pick(q[1], 3), (big ? 6 : 4.4) + 2 * pick(q[0], 5), W * 0.78); else if (big) sconce(k, at(q, yaw, 0, W * 0.5), yaw, 3.3); if (!hall && pick(q[1], q[0]) < 0.7) WORKS.spike(k, q, H + 0.3, big ? 7 : 5.2, W * 0.62, a); }
-    WORKS.lancet(k, b.A, b.B, spring, rise, W * 0.36, W * 0.72); crest(k, b.A, b.B, { y: spring, rise, w: W * 0.36, d: W * 0.62, top: H, whole: hall }); const m = lerp(b.A, b.B, 0.5), s = pick(m[0], m[1], 2);
+    WORKS.arc(k, b.A, b.B, spring, rise, W * 0.36, W * 0.72); crest(k, b.A, b.B, { y: spring, rise, w: W * 0.36, d: W * 0.62, top: H, whole: hall }); const m = lerp(b.A, b.B, 0.5), s = pick(m[0], m[1], 2);
     if (hall) window_(k, b, a, spring, rise, W, H); else if (s < 0.5) WORKS.tracery(k, b.A, b.B, spring, rise, 0.34, -0.1);
-    if (land.vault) for (const q of [b.A, b.B]) if (!ribbed.some((r) => near(r, q))) { ribbed.push(q); rib(k, q, yaw, spring, H, W, land.storey ? 8 : 0); }
+    if (land.vault && land.storey) for (const q of [b.A, b.B]) if (!ribbed.some((r) => near(r, q))) { ribbed.push(q); rib(k, q, yaw, spring, H, W, land.storey ? 8 : 0); }
     if (land.storey) storey(k, b, a, yaw, H, W, land.storey);
     if (land.statues && i % land.statues === 0) statue(k, at(m, yaw, 0, -0.3), yaw);
     if (s > 0.38 || hall) { const q = at(m, yaw, 0, 1.5), y = spring + rise * 0.72, d = (big ? 7.4 : 5) + 1.8 * s; bracket(k, m, yaw, y, 1.5); if (s > 0.8 && !hall) scale(k, q, y - 0.1, d, yaw); else WORKS.lamp(k, q, y - 0.1, d, big ? 0.92 : 0.8); }

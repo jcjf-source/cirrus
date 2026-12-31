@@ -2,11 +2,11 @@
 const flags = { floor: 'flags' };
 export const LAND = {
   'the-causeway': { snow: 0.3, 'vacant-dais': { floor: 'chequer' }, 'outer-nave': { floor: 'chequer' } },
-  'the-parade': { 'parade-square': { floor: 'grand' }, 'visor-row': { floor: 'chequer' } },
+  'the-parade': { 'parade-square': { floor: 'grand', statues: 2 }, 'visor-row': { floor: 'chequer' } },
   'keep-it-dark': { dark: true, 'chapel-nave': { ...flags, walls: true, vault: true, storey: 9 } },
   'regimental-chapel': { 'standard-court': { ...flags, at: [0, 0], reach: 22.4, steps: 4, sink: 0.6 } },
   'the-sword-rack': { snow: 0.05, 'blade-hall': { ...flags, vault: true } },
-  'high-water': { 'lists-tide-court': { ...flags } },
+  'high-water': { 'lists-tide-court': { ...flags, statues: 1 } },
   'the-lists': { 'measure-court': { ...flags, square: true, at: [0, 0], reach: 18.9, steps: 4, sink: 0.68 } },
   'audience-court': { 'great-door-court': { ...flags, vault: true, statues: 2 }, 'long-arcade': { floor: 'chequer', vault: true } },
   'the-citadel': { 'sorrel-seal-court': { ...flags, at: [0, 0], reach: 13.8, steps: 4, sink: 0.68, statues: 2 } },

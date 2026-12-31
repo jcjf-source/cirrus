@@ -108,16 +108,18 @@ function balcony(k) {
   rank(k,p,pi,4);
 }
 
+// The gilded roof over the empty hook
+const shrine=made('shrine',function shrine(k,p,r,deg) {
+  for(const u of signs)rod(k,polar(p,r,u*deg),polar(p,r,0),11.79,14.1,.48,C.gold,1.14);
+});
+
 function chamber(k) {
   const p=[68,86];
   // Five deep lockers span exactly the north arc of the room. The empty
   // hook falls on its centreline. The middle forty metres stay clean.
   const hook=curve(p,27.48,-19,19,5);
   rack(k,hook,11.83,2);
-  for(const u of signs) {
-    const d=u*19,q=polar(p,27.48,d),top=polar(p,27.48,0);
-    rod(k,q,top,11.79,14.1,.48,C.gold,1.14);
-  }
+  shrine(k,p,27.48,19);
   for(const start of [57,87,224]) {
     const row=curve(p,28.6,start,start+25,3);
     rack(k,row,7.24,-1,start===87);
