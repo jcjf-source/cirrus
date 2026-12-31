@@ -253,7 +253,7 @@ for(const [index,stage] of courts.entries())test('hours/'+stage.slug+' has a con
 // Inspect the actual bearings and mesh pivots, independently of the
 // editor's reserved rectangles and labels.
 function instrument(slug,room,inspect){
-  test(slug+' clockwork geometry',async()=>{
+  test(slug+' clockwork geometry · '+room,async()=>{
     const hall=await plannedStage('hours',slug).hall();
     const lay=buildPlanned(hours.find(q=>q.hash===slug).doc,hall,{realm:'hours',stage:slug});
     const w={lay,g:new T.Group(),fit:record()},c=hall.workshop(w);
@@ -636,6 +636,48 @@ instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
         const hits=new T.Raycaster(origin,dir,.89,4.74).intersectObjects(stone,false);
         assert.equal(hits.length,0,'departure gear clears stonework, bells and belfry');
       }
+    }
+  }
+});
+
+instrument('three-signs','bead-terrace',(c,p,w)=>{
+  const {lay}=w,road=lay.road('p-bead-dial'),[dx,dz]=road.d;
+  const [cage]=c.motions;
+  const offset=(x,z)=>(z-p.z)*dx-(x-p.x)*dz;
+  assert.ok(Math.abs(offset(cage.centre.x,cage.centre.z))<.001);
+  assert.ok(Math.abs(cage.axis.x*dx+cage.axis.z*dz)<.001);
+  const sights=w.fit.stones.filter(s=>s.what==='globe'&&s.h[0]>1.8&&s.h[0]<2);
+  assert.equal(sights.length,2);
+  const [[x1,,z1],[x2,,z2]]=sights.map(s=>s.c);
+  assert.ok(Math.abs(offset(x1,z1)+offset(x2,z2))<.001,'sights flank the bead');
+  assert.ok(Math.abs(Math.abs(offset(x1,z1))-road.w)<.001,'aligned with the stair edges');
+  assert.ok(Math.abs((x2-x1)*dx+(z2-z1)*dz)<.001,'common baseline');
+
+  // The south model used to intersect the corner column. Inspect
+  // both the playable floor and the space outside each brass rim.
+  w.g.updateMatrixWorld();
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24,u=Math.cos(a),v=Math.sin(a),dir=new T.Vector3(u,0,v);
+    free(lay,p.id,p.x+10.36*u,p.z+10.36*v,.75);
+    for(const {c:[x,y,z]} of sights){
+      free(lay,p.id,x+3.62*u,z+3.62*v,.75);
+      for(const height of [p.y+.2,p.y+1.8,y,y+2.4]){
+        const origin=new T.Vector3(x,height,z);
+        const hits=new T.Raycaster(origin,dir,3.3,4.5).intersectObjects(w.g.children,false);
+        assert.equal(hits.length,0,'clear of gallery and parapet');
+      }
+    }
+  }
+  // The cage must pass outside the fixed hoop, inside the two
+  // bearings and high enough for the entire stair to remain usable.
+  const point=new T.Vector3(),verts=cage.mesh.geometry.attributes.position;
+  for(let i=0;i<24;i++){
+    c.update(i*Math.PI/(12*cage.speed));
+    cage.mesh.updateMatrixWorld();
+    for(let j=0;j<verts.count;j++){
+      point.fromBufferAttribute(verts,j).applyMatrix4(cage.mesh.matrixWorld);
+      const r=point.distanceTo(cage.centre);
+      assert.ok(r>4.58&&r<4.91&&point.y>p.y+5.5);
     }
   }
 });

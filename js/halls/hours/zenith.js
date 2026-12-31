@@ -45,7 +45,10 @@ export const zenithEdits={
   // descent, lower chamber and exit line up on one diagonal.
   'open-works-dial':dialOutline,
   'p-sun-dial':{flightPosition:.959,b:{room:'open-works-dial',x:-.216,y:-.29}},
-  'p-bead-dial':{flightPosition:.947,b:{room:'open-works-dial',x:-.354,y:.014}},
+  // The three ways share the terrace socket. Retain the offset at
+  // the eastern landing to pass north of the third witness's plinth.
+  'p-cres-bead':{b:{room:'bead-terrace',x:0,y:0}},
+  'p-bead-dial':{flightPosition:.947,a:{room:'bead-terrace',x:0,y:0},b:{room:'open-works-dial',x:-.354,y:.014}},
   'thirteenth-shaft':{y:152,h:44,level:-6},
   'ex-h11':{x:198,y:158},
   'p-dial-shaft':{type:'stairs',end:-6,width:10,flightPosition:.082,
@@ -88,7 +91,7 @@ export const zenithViews={
   'sun-instrument-walk':  [[12,2,63,8,12],     [21,19,[52,10,-127],43,57]],
   'crescent-arcade':      [[12,2,74,9,11],     [41,18,[-90,10,-83],44,54]],
   'astrolabe-closet':     [[6,0,87,7,7],       [81,12,[-159,6.87,-82],18.6,57]],
-  'bead-terrace':         [[-8,-3,-91,7,11],   [-85,14,[-61,9.25,61],37,53]],
+  'bead-terrace':         [[-12,2.82,-76.8,7,11],[-76.8,23,[-64,9,62],53,50]],
   'open-works-dial':      [[-12,9,-24,11,14],  [-16,21,[74,3.3,34],62,47]],
   'thirteenth-shaft':     [[-9,-4,-110,7,10],  [-133,16,[192,1.54,152],35,55]],
 

@@ -426,6 +426,7 @@ export const rooms={
   'astrolabe-closet':closet,
 
   'bead-terrace'(k) {
+    const c=[k.part.x,k.part.z];
     // The two stairs diverge at this corner. A slender south jamb
     // preserves the second approach as well as the full 12 m stair.
     const gate=threshold(k,'p-bead-dial',6.45),{p,a}=gate;
@@ -451,36 +452,54 @@ export const rooms={
     }
     archTop(k,p,a,15.6,20.11,1.91,8.73,2.34);
     course(k,p,a,20.07,16.82,3.37);
-    for(const z of [49,73])sight(k,[-78,z],2,-east);
-    const bays=arcade(k,[-64,79.6],south,3,8.4,12.68);
-    // A shaded loggia with two smaller armillaries behind the
-    // station. The face of its roof follows the southern parapet.
+    // Sight through the centre of the III socket to the bead above
+    // the stair. The two models straddle that line at equal offsets.
+    const axis=axes(c,a),half=gate.route.w,setback=20.12;
+    for(const side of both){
+      const v=axis(half*side,setback);
+      sight(k,v,2,a-south);
+      k.bar(axis(side*(half-2.84),setback),axis(side*.76,setback),.19,.024,.008,H.bronze);
+    }
+    const mark=axis(0,setback);
+    k.ring(mark,.78,.16,.024,.008,H.bronze,0,360,24);
+    k.drum(mark,.34,.024,.008,H.brass,16);
+    // Set both colonnades out from the same span. The inner row
+    // clears the entire engraved circle and its surrounding pavement.
+    const span=8.4,depth=6.26,front=c[1]+12.18,rear=front+depth;
+    const bays=arcade(k,[c[0],rear],south,3,span,12.68);
     for(const v of [bays[0],bays[2]]){
-      const q=at(v,south,0,4.9);
+      const q=at(v,south,0,depth/2);
       mount(k,q,1.97,2.37);
-      armillary(k,q,4.58,2.18,south,H.ink);
+      armillary(k,q,4.55,2.18,south,H.ink);
     }
     for(let i=0;i<4;i++){
-      const q=[-76.6+i*8.4,79.6],t=at(q,south,0,7.93);
+      const t=[c[0]+(i-1.5)*span,front];
       column(k,t,7.77,.67);
       k.box(t,1.14,1.49,7.74,4.86,H.stone,south);
-      archTop(k,lerp(q,t,.5),east,7.93,12.32,1.42,3.96,1.49);
-      if(i<3)archTop(k,at(t,0,4.2),0,8.4,12.54,1.32,4.06,1.13);
+      archTop(k,at(t,0,0,depth/2),east,depth,12.32,1.42,depth/2,1.49);
+      if(i<3){
+        archTop(k,at(t,0,span/2),0,span,12.54,1.32,4.06,1.13);
+        rail(k,at(t,0,.49),at(t,0,span-.49),13.15,1.17);
+      }
       pinnacle(k,t,13.15,.99,0);
     }
-    course(k,[-64,75.64],south,12.41,27.82,10.11,.74);
-    rail(k,[-76.6,71.67],[-51.4,71.67],13.15,1.17);
+    course(k,[c[0],front+depth/2],south,12.41,3*span+2.62,depth+2.18,.74);
     // The empty socket on the floor is the shadow of the dark bead.
-    const c=[-64,62];
     for(const r of [2.72,4.41,9.94])k.ring(c,r,.16,.029,.009,H.iron,0,360,56);
     for(const r of [3.02,10.36])k.ring(c,r,.14,.029,.009,H.brass,0,360,56);
     for(let i=0;i<36;i++){
-      k.box(polar(c,9.27,i*10),.161,i%3?.68:1.24,.024,.008,H.brass,rad(i*10));
+      const t=a+rad(i*10);
+      k.box(at(c,t,0,-9.27),.161,i%3?.68:1.24,.024,.008,H.brass,t);
     }
-    numeral(k,c,3,2.88,0,.03,H.bronze);
-    for(const t of [0,120,240]) {
-      const v=polar(c,7.08,t);
-      k.bar(polar(c,4.52,t),v,.19,.017,.007,H.brass);
+    numeral(k,c,3,2.88,a-south,.03,H.bronze);
+    for(const side of both){
+      const l=axis(.31*side,-10.36),u=axis(.31*side,10.36);
+      k.bar(l,axis(.31*side,-len(p,c)),.129,.024,.008,H.brass);
+      k.bar(u,axis(.31*side,setback-.72),.129,.024,.008,H.brass);
+    }
+    for(const t of [a,a+rad(120),a-rad(120)]) {
+      const v=at(c,t,0,-7.08);
+      k.bar(at(c,t,0,-4.52),v,.19,.017,.007,H.brass);
       k.drum(v,.87,.029,.008,H.dark,16);
       k.ring(v,1.21,.17,.029,.009,H.brass,0,360,16);
     }
