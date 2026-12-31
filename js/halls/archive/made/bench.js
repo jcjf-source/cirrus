@@ -15,6 +15,12 @@ const WORN = { walnut: 1.32, plank: 1.2, ashlar: 1.24, stone: 1.25, lime: 1.1, i
 const COURSED = new Set(['ashlar', 'lime', 'flag']);
 // what is too thin, or gives light, throws no shadow
 const NO_SHADOW = new Set(['glow', 'ink', 'lacquer']);
+const HUNG = new Set(['sheet', 'linen']);
+// Where the sheet hangs that each point belongs to. Paper goes by the middle of its leaf, linen by the height of its middle
+function hearts(g, lot, linen) {
+  const P = g.attributes.position.array, H = P.slice(); for (const [from, to] of lot.hung ?? []) { const m = [0, 0, 0]; for (let i = from; i < to; i++) for (let e = 0; e < 3; e++) m[e] += P[i * 3 + e] / (to - from); for (let i = from; i < to; i++) for (let e = 0; e < 3; e++) if (!linen || e === 1) H[i * 3 + e] = m[e]; }
+  g.setAttribute('heart', new T.BufferAttribute(H, 3)); return g;
+}
 
 export class Bound extends Finished {
   coat = coat; material = material; bevel = BEVEL; worn = WORN; upright = COURSED;
@@ -53,7 +59,7 @@ export class Bound extends Finished {
     const { c } = this; this.closing?.();
     for (const [key, lot] of this.lots) {
       if (!lot.m) continue; const [layer, mat, title, yaw] = key.split('|'), motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer;
-      const mesh = new T.Mesh(lot.geometry(), material(mat)); mesh.name = this.part.id + ' / ' + on + ' / ' + mat;
+      const g = lot.geometry(), mesh = new T.Mesh(HUNG.has(mat) ? hearts(g, lot, mat === 'linen') : g, material(mat)); mesh.name = this.part.id + ' / ' + on + ' / ' + mat;
       Object.assign(mesh.userData, { part: this.part.id, layer: on }); const near = on !== 'surrounds'; if (title) mesh.userData.turnaround = { title, yaw: +yaw };
       mesh.castShadow = near && !NO_SHADOW.has(mat); mesh.receiveShadow = near;
       if (motion) {
@@ -67,7 +73,10 @@ export class Bound extends Finished {
 
   /* ---------- light ---------- */
   // A candle flame at a height over the floor of the room. size: 0.3 is a stout candle. weight: how much it lights, 0 for none
-  flame(p, y, size = 0.3, weight = 1) { const [x, Y, z] = this.moved?.(this.v(p, y)) ?? this.v(p, y); this.c.flames.push([x, Y, z, size, weight, this.y, this.layer]); }
+  // low: it stands down by the ink, and lights nothing on the floor
+  flame(p, y, size = 0.3, weight = 1, low = false) { const [x, Y, z] = this.moved?.(this.v(p, y)) ?? this.v(p, y); this.c.flames.push([x, Y, z, size, weight, this.y, this.layer, low]); }
+  // What draw() makes of paper or linen is one hanging sheet: before the camera it goes away as a whole
+  hung(mat, draw) { const L = this.lot(mat), n = L.n; draw(); if (n !== undefined && L.n > n) (L.hung ??= []).push([n, L.n]); }
 
   /* ---------- tools ---------- */
   // One flat face with a picture on it. P: four corners from the lower left, against the clock as you look at it. uv: [u0, v0, u1, v1], v downwards
@@ -75,10 +84,11 @@ export class Bound extends Finished {
     if (this.muted) return; const L = this.lot(mat), N = unit(cross(sub(P[1], P[0]), sub(P[3], P[0]))), U = [[u0, v1], [u1, v1], [u1, v0], [u0, v0]];
     const id = P.map((p, i) => L.v(p, N, ink, typeof tone === 'number' ? tone : tone[i], ...U[i])); L.t(id[0], id[1], id[2]); L.t(id[0], id[2], id[3]);
   }
-  // A level floor of any outline, with holes. Its picture lies on the world, so neighbouring floors run on. turn: the boards run north
+  // A level floor of any outline, with holes. Its picture lies on the world, so neighbouring floors run on. turn: the boards run north, or
+  // at an angle in radians. Boards are drawn out to twice their length
   floor(P, y, c, { holes = [], turn = false, tone = 1 } = {}) {
-    if (this.muted) return; const V = (q) => q.map(([x, z]) => new T.Vector2(x, z)), I = T.ShapeUtils.triangulateShape(V(P), holes.map(V)), all = [...P, ...holes.flat()], L = this.lot(c[0]);
-    const id = all.map(([x, z]) => L.v([x, this.y + y, z], [0, 1, 0], c[1], tone, turn ? -z : x, turn ? x : z)); for (const [a, b, d] of I) { const [A, B, D] = [all[a], all[b], all[d]], up = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) < 0; if (up) L.t(id[a], id[b], id[d]); else L.t(id[a], id[d], id[b]); }
+    if (this.muted) return; const V = (q) => q.map(([x, z]) => new T.Vector2(x, z)), I = T.ShapeUtils.triangulateShape(V(P), holes.map(V)), all = [...P, ...holes.flat()], L = this.lot(c[0]), t = turn === true ? PI / 2 : +turn, [cs, sn] = [cos(t), sin(t)], long = c[0] === 'plank' ? 0.55 : 1;
+    const id = all.map(([x, z]) => L.v([x, this.y + y, z], [0, 1, 0], c[1], tone, (x * cs - z * sn) * long, x * sn + z * cs)); for (const [a, b, d] of I) { const [A, B, D] = [all[a], all[b], all[d]], up = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) < 0; if (up) L.t(id[a], id[b], id[d]); else L.t(id[a], id[d], id[b]); }
   }
   // A moulding along a line on plan: profile [[how far out, height], ...] from the foot up. It stands out to the front of p -> q.
   // y may be a function of the place, for stairs. caps: close its two ends
@@ -109,7 +119,7 @@ export class Bound extends Finished {
   // A leaf of paper: P(s, t) gives the place of a point, s across from the left, t down from the top. kind: see SHEETS. Both sides show
   leaf(P, kind = 'struck', { n = 6, m = 9, seed = 0, tone = 1, ink = kind === 'white' ? INK.porcelain : INK.paper } = {}) {
     if (this.muted) return; const set = SHEETS[kind] ?? SHEETS.struck, id = set[abs(round(seed)) % set.length], U = (id % 4) / 4, V = id > 3 ? 0.5 : 0;
-    const rows = Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => P(j / n, i / m))); this.sheet(rows, ['sheet', ink.map((q) => q * 1.18)], { flip: false, uv: (i, j) => [U + ((j / n) * 0.998 + 0.001) / 4, V + ((i / m) * 0.998 + 0.001) / 2], tone: typeof tone === 'function' ? tone : () => tone });
+    const rows = Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => P(j / n, i / m))); this.hung('sheet', () => this.sheet(rows, ['sheet', ink.map((q) => q * 1.18)], { flip: false, uv: (i, j) => [U + ((j / n) * 0.998 + 0.001) / 4, V + ((i / m) * 0.998 + 0.001) / 2], tone: typeof tone === 'function' ? tone : () => tone }));
   }
   // A sheet that lies about on a floor or a table, one corner lifted
   lying(p, a, y, w = 0.62, kind = 'struck', seed = pick(...p) * 99, h = w * 1.5) { const u = pick(seed, 1), v = pick(seed, 2); this.leaf((s, t) => { const [x, z] = at(p, a, (s - 0.5) * w, (t - 0.5) * h), k = max(0, u > 0.5 ? s + t * v - 1.05 : 0.8 * t - s * v - 0.45), b = 0.012 * sin(s * 5 + u * 9) * sin(t * 6 + v * 9); return [x, this.y + y + 0.012 + b + k * k * w * 1.1, z]; }, kind, { n: 4, m: 5, seed }); }
