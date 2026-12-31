@@ -20,7 +20,6 @@ export function bench(c, S, name) {
   const far = /^far/.test(name) ? 0.5 : 1; const uvOf = (coat, p, m) => { const h = hypot(m[0], m[2]); return abs(m[1]) > 0.75 ? [p[0], p[2]] : [(p[0] * m[2] - p[2] * m[0]) / (h || 1), p[1]]; };
   // P, N, U: flat lists in world coordinates. U may be missing. sway: how far the wind takes it
   function push(coat, ink, P, N, I, U, { jit = 0.07, tone, sway } = {}) {
-    if (globalThis.CHOIR) globalThis.CHOIR[what] = (globalThis.CHOIR[what] ?? 0) + P.length / 3;
     const b = batch(coat), at = b.P.length / 3, k = 1 + R(-jit, jit), o = [R(3), R(3)], wild = !(coat in COATS);
     for (let i = 0; i < P.length; i += 3) { const p = [P[i], P[i + 1], P[i + 2]], m = [N[i], N[i + 1], N[i + 2]], v = tone ? tone[i / 3] : 1, t = v.length ? v.map((q) => q * k) : [k * v, k * v, k * v]; b.P.push(...p); b.N.push(...m); b.K.push(ink[0] * t[0], ink[1] * t[1], ink[2] * t[2]); if (U) b.U.push(U[(i / 3) * 2] + (wild ? 0 : o[0]), U[(i / 3) * 2 + 1] + (wild ? 0 : o[1])); else { const q = uvOf(coat, p, m); if (coat === 'wall') b.U.push(q[0] * far, q[1] * far); else b.U.push(q[0] + o[0], q[1] + o[1]); } b.W.push(sway ?? 0); }
     for (const i of I) b.I.push(at + i);

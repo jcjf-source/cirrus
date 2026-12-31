@@ -117,7 +117,7 @@ const MAKE = {
   wall: () => { const m = painted(ashlar(), 12.5, 1.1); m.roughness = 0.8; return open(m, 'wall', 1); },
   carved: () => { const m = painted(plainStone(), 2.6, 0.9); m.roughness = 0.82; return open(m, 'carved', 1); },
   wood: () => { const m = painted(boards(), 1.5, 1.2, 'soft'); m.roughness = 0.62; return open(m, 'wood', 0.5); },
-  metal: () => { const c = metalSkin(), m = painted(c, 1.7, 0.45, 'soft'); m.metalness = 0.92; m.roughness = 0.42; m.envMapIntensity = 1; return open(m, 'metal', 0.8); },
+  metal: () => { const c = metalSkin(), m = painted(c, 1.7, 0.45, 'soft'); m.metalness = 0.8; m.roughness = 0.42; m.envMapIntensity = 1.25; return open(m, 'metal', 0.8); },
   pipe: () => { const c = metalSkin(), m = painted(c, 3.1, 0.25, 'soft'); m.metalness = 0.86; m.roughness = 0.34; m.envMapIntensity = 1.15; return open(m, 'pipe', 0.42); },
   chalk: () => { const m = painted(plainStone(), 1.3, 0.35, 'soft'); m.roughness = 0.6; return open(m, 'chalk', 1); },
   runner: () => { const m = painted(runner(), 2.2, 1.1, 'soft'); m.metalness = 0.6; m.roughness = 0.42; return open(m, 'runner', 0.8, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.12;\n#include <opaque_fragment>'); }); },
