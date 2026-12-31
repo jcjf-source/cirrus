@@ -443,7 +443,7 @@ PALETTES.brine = {
   light: { dir: [-19, 24, 11], sun: 2.35, sky: 1.5 },
   orb: { dir: [-0.5, 0.3, -0.81], size: 0.036 },
   water: [{ x: 0.008, y: 0.034, z: 0.035 }, { x: 0.034, y: 0.118, z: 0.104 }, { x: 0.13, y: 0.27, z: 0.215 }, 0.5],
-  veil: [70, 300],
+  veil: [38, 235],
   grade: { ao: 1.2, low: [0.95, 1, 1.02], high: [1.01, 1, 0.98], sat: 1, con: 1.08 },
 };
 // The Tithe Door: deep night. The stone is nearly dark but for the moon along its edges, and a candle lights no more than what stands beside it

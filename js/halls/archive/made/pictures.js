@@ -127,7 +127,7 @@ export function ashlar() {
   for (const [j, [top, h]] of rows.entries()) {
     const start = R(0, 160); let x = start;
     while (x < start + W - 1) {
-      let w = R(110, 250); if (start + W - x - w < 90) w = start + W - x; const v = R(112, 186), warm = R() < 0.3 ? R(6, 26) : R(-8, 4);
+      let w = R(110, 250); if (start + W - x - w < 90) w = start + W - x; const v = R(122, 162), warm = R() < 0.3 ? R(4, 14) : R(-6, 4);
       for (const u of [0, -W]) {
         if (x + u > W || x + w + u < 0) continue; const r = rng(j * 97 + round(x)); const path = block(c, r, x + u + 4, top + 4, w - 8, h - 8, [v + warm, v, v - warm * 0.7], 11);
         c.save(); path(2); c.clip();
@@ -138,6 +138,17 @@ export function ashlar() {
     }
   }
   pitted(c, R, W, 0.6); return c;
+}
+export const MASONRY = 9.6;
+// The great wall round the hall: dressed blocks as long as a man, nearly of one tone, thin joints, damp that has run down from them
+export function masonry() {
+  const W = 1024, n = 8, H = W / n, c = paint(W), R = rng(8821); c.fillStyle = '#3f3d3a'; c.fillRect(0, 0, W, W);
+  for (let j = 0; j < n; j++) {
+    const m = j % 2 ? 4 : 5, start = R(0, W / m); let x = start; const L = Array.from({ length: m }, () => R(0.8, 1.25)), sum = L.reduce((s, v) => s + v, 0);
+    for (const l of L) { const w = (l / sum) * W, v = R(132, 160), warm = R(-3, 9); for (const u of [0, -W]) { if (x + u > W || x + w + u < 0) continue; const r = rng(j * 53 + round(x)), path = block(c, r, x + u + 2.5, j * H + 2.5, w - 5, H - 5, [v + warm, v, v - warm * 0.8], 6); c.save(); path(1); c.clip(); for (let i = 0; i < 7; i++) haze(c, x + u + r(w), j * H + r(H), r(20, 80), r() < 0.55 ? '40,42,46' : '236,228,210', r(0.05, 0.16)); for (let i = 0; i < 16; i++) { const px = x + u + r(w), py = j * H + r(H), l = r(6, 20); c.strokeStyle = `rgba(34,34,36,${r(0.06, 0.2)})`; c.lineWidth = r(1, 2); c.beginPath(); c.moveTo(px, py); c.lineTo(px + l * 0.5, py - l); c.stroke(); } c.restore(); } x += w; }
+  }
+  for (let i = 0; i < 26; i++) { const x = R(W), y = R(W), l = R(80, 380), w = R(5, 26); for (const v of [0, -W]) { const g = c.createLinearGradient(0, y + v, 0, y + v + l); g.addColorStop(0, `rgba(30,32,34,${R(0.12, 0.3)})`); g.addColorStop(1, 'rgba(30,32,34,0)'); c.fillStyle = g; c.fillRect(x, y + v, w, l); } }
+  pitted(c, R, W, 0.35, 9); return c;
 }
 export const FLAGS = 4.4;
 // Flagstones of every size, fitted together by cutting a square again and again, hollowed where people walked
@@ -160,13 +171,16 @@ export function flags(clean = false) {
 export function dressed() { const W = 1024, c = paint(W), R = rng(5519); c.fillStyle = '#b4b1ab'; c.fillRect(0, 0, W, W); pitted(c, R, W, 1.1); stains(c, R, W, 60, [6, 34], ['250,246,236'], [0.06, 0.2]); return c; }
 
 /* ---------- metal ---------- */
-export function iron() { // black scale, rubbed bright where it stands proud, rust coming through in the hollows
-  const W = 1024, c = paint(W), R = rng(3361); c.fillStyle = '#a2a4a8'; c.fillRect(0, 0, W, W);
-  stains(c, R, W, 260, [14, 120], ['60,62,68', '60,62,68', '214,216,220', '150,96,62'], [0.08, 0.32]);
-  stains(c, R, W, 520, [3, 14], ['168,92,48', '96,56,38', '40,40,44'], [0.18, 0.5]);
-  for (let i = 0; i < 2300; i++) { const x = R(W), y = R(W), r = R(0.8, 3.6); c.fillStyle = `rgba(28,24,24,${R(0.3, 0.7)})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fillStyle = 'rgba(240,232,220,.3)'; c.beginPath(); c.arc(x + 1, y + 1.4, r * 0.7, 0, TAU); c.fill(); }
-  for (let i = 0; i < 60; i++) { const x = R(W), y = R(W), l = R(40, 220), w = R(3, 12), g = c.createLinearGradient(0, y, 0, y + l); g.addColorStop(0, `rgba(150,78,38,${R(0.12, 0.36)})`); g.addColorStop(1, 'rgba(150,78,38,0)'); c.fillStyle = g; for (const v of [0, -W]) c.fillRect(x, y + v, w, l); }
-  speck(c, R, W, 26000, '26,24,24', '255,248,238'); return c;
+export function iron() { // black cast iron: one dull skin, a little cloudy, rust where the wet has stood
+  const W = 1024, c = paint(W), R = rng(3361); c.fillStyle = '#9b9da1'; c.fillRect(0, 0, W, W);
+  stains(c, R, W, 120, [90, 260], ['72,74,80', '72,74,80', '196,198,204'], [0.03, 0.1]);
+  for (let i = 0; i < 9; i++) { const x = R(W), y = R(W); for (let j = 0; j < 16; j++) { const px = x + R(-60, 60), py = y + R(-46, 46), r = R(14, 52); wrap(c, W, px, py, r, () => haze(c, px, py, r, '150,84,46', R(0.1, 0.26))); } }
+  speck(c, R, W, 9000, '40,40,44', '226,228,232', 0.35); return c;
+}
+// The relief of a metal on its own, since stains and scratches have no depth. grain: the skin of a casting; without it, a sheet beaten flat
+export function skin(grain) {
+  const W = 512, c = paint(W), R = rng(grain ? 97 : 53); c.fillStyle = '#808080'; c.fillRect(0, 0, W, W);
+  stains(c, R, W, grain ? 40 : 90, grain ? [60, 130] : [34, 100], ['96,96,96', '160,160,160'], grain ? [0.04, 0.1] : [0.08, 0.2]); if (grain) stains(c, R, W, 2600, [2.5, 6], ['104,104,104', '152,152,152'], [0.1, 0.28]); return c;
 }
 // One cast iron grating, seen from above: ribs, a stouter cross, bolts in its corners, and nothing but dark between them
 export function grate() {
@@ -176,12 +190,11 @@ export function grate() {
   return c;
 }
 const iron_ = () => iron().canvas;
-export function brass() { // polished by hands, brown and green in the hollows
-  const W = 512, c = paint(W), R = rng(421); c.fillStyle = '#d0ccc4'; c.fillRect(0, 0, W, W);
-  stains(c, R, W, 150, [8, 80], ['58,46,34', '58,46,34', '54,78,66', '255,250,232'], [0.05, 0.18]);
-  for (let i = 0; i < 240; i++) { const x = R(W), y = R(W), a = R(TAU), l = R(6, 50); c.strokeStyle = R() < 0.5 ? `rgba(40,30,20,${R(0.1, 0.35)})` : `rgba(255,252,240,${R(0.1, 0.35)})`; c.lineWidth = R(0.5, 1.3); c.beginPath(); c.moveTo(x, y); c.lineTo(x + cos(a) * l, y + sin(a) * l); c.stroke(); }
-  for (let i = 0; i < 700; i++) { c.fillStyle = `rgba(30,22,16,${R(0.15, 0.45)})`; c.beginPath(); c.arc(R(W), R(W), R(0.5, 2.3), 0, TAU); c.fill(); }
-  speck(c, R, W, 8000, '40,30,20', '255,250,236'); return c;
+export function brass() { // polished by hands, brown where they do not reach
+  const W = 512, c = paint(W), R = rng(421); c.fillStyle = '#cdc9c1'; c.fillRect(0, 0, W, W);
+  stains(c, R, W, 90, [40, 130], ['84,68,50', '84,68,50', '74,88,76', '255,250,234'], [0.05, 0.15]);
+  for (let i = 0; i < 130; i++) { const x = R(W), y = R(W), a = R(TAU), l = R(10, 60); c.strokeStyle = R() < 0.4 ? `rgba(70,56,40,${R(0.04, 0.12)})` : `rgba(255,252,240,${R(0.05, 0.16)})`; c.lineWidth = R(0.6, 1.2); c.beginPath(); c.moveTo(x, y); c.lineTo(x + cos(a) * l, y + sin(a) * l); c.stroke(); }
+  return c;
 }
 
 /* ---------- books, scrolls and drawers ---------- */
@@ -193,17 +206,17 @@ export const SPINES = Array.from({ length: SHELF.rows }, (_, j) => {
   while (x < 1024 - 14) { let w = round(R(15, 36) * (R() < 0.14 ? 1.5 : 1)); if (1024 - x - w < 14) w = 1024 - x; L.push({ u0: x / 1024, u1: (x + w) / 1024, w: (w / 1024) * SHELF.long, tall: R(0.7, 0.97), seed: floor(R() * 1e6) }); x += w; }
   return L;
 });
-const HIDES = [[104, 44, 36], [84, 34, 30], [120, 72, 40], [92, 58, 38], [70, 48, 38], [52, 58, 50], [44, 52, 64], [58, 44, 48], [136, 100, 62], [74, 64, 54], [150, 128, 92], [48, 40, 38]];
+const HIDES = [[104, 44, 36], [84, 34, 30], [112, 68, 40], [92, 58, 38], [70, 48, 38], [50, 62, 50], [44, 52, 60], [58, 44, 48], [104, 78, 50], [74, 62, 50], [98, 84, 62], [48, 40, 38], [78, 40, 32], [46, 54, 44]];
 export function spines() {
   const W = 1024, H = W / SHELF.rows, c = paint(W); c.fillStyle = '#0f0c0b'; c.fillRect(0, 0, W, W);
   SPINES.forEach((row, j) => row.forEach(({ u0, u1, tall, seed }) => {
-    const R = rng(seed), x = u0 * W + 1, w = (u1 - u0) * W - 2, h = H * tall - 2, y = (j + 1) * H - h, hide = HIDES[floor(R() * HIDES.length)], k = R(0.85, 1.35), tone = (q) => `rgb(${hide.map((v) => min(236, v * k * q) | 0)})`;
-    const g = c.createLinearGradient(x, 0, x + w, 0); for (const [t, q] of [[0, 0.45], [0.2, 0.95], [0.5, 1.2], [0.8, 0.95], [1, 0.42]]) g.addColorStop(t, tone(q)); c.fillStyle = g; c.fillRect(x, y, w, h);
+    const R = rng(seed), x = u0 * W + 1, w = (u1 - u0) * W - 2, h = H * tall - 2, y = (j + 1) * H - h, hide = HIDES[floor(R() * HIDES.length)], k = R(0.8, 1.15), tone = (q) => `rgb(${hide.map((v) => min(236, v * k * q) | 0)})`;
+    const g = c.createLinearGradient(x, 0, x + w, 0); for (const [t, q] of [[0, 0.5], [0.12, 0.92], [0.5, 1.06], [0.88, 0.92], [1, 0.48]]) g.addColorStop(t, tone(q)); c.fillStyle = g; c.fillRect(x, y, w, h);
     c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
     for (let i = 0; i < 16; i++) haze(c, x + R(w), y + R(h), R(3, 16), R() < 0.6 ? '14,10,8' : '240,220,190', R(0.05, 0.22)); // rubbed and grimy
     const gilt = R() < 0.45 ? '206,164,92' : '226,206,168', bands = 2 + floor(R(4)), at = Array.from({ length: bands }, (_, i) => y + h * (0.1 + (0.8 * (i + R(-0.08, 0.08))) / max(1, bands - 1)));
-    for (const b of at) { c.fillStyle = 'rgba(12,8,6,.6)'; c.fillRect(x, b + 2.4, w, 2.4); c.fillStyle = tone(1.5); c.fillRect(x, b - 2.4, w, 4.6); if (R() < 0.6) { c.fillStyle = `rgba(${gilt},.65)`; c.fillRect(x, b - 5, w, 1.2); } }
-    if (R() < 0.62) { const a = y + h * R(0.18, 0.34), s = h * R(0.12, 0.22); if (R() < 0.6) { c.fillStyle = R() < 0.5 ? 'rgba(206,184,146,.92)' : 'rgba(44,20,18,.9)'; c.fillRect(x + 1.5, a, w - 3, s); } c.fillStyle = `rgba(${gilt},.8)`; if (w > 17) for (let q = 0; q < 3; q++) c.fillRect(x + w * 0.22, a + s * (0.22 + 0.27 * q), w * R(0.3, 0.56), 1.6); }
+    for (const b of at) { c.fillStyle = 'rgba(12,8,6,.6)'; c.fillRect(x, b + 2.4, w, 2.4); c.fillStyle = tone(1.24); c.fillRect(x, b - 2.4, w, 4.6); if (R() < 0.6) { c.fillStyle = `rgba(${gilt},.34)`; c.fillRect(x, b - 5, w, 1.2); } }
+    if (R() < 0.62) { const a = y + h * R(0.18, 0.34), s = h * R(0.12, 0.22); if (R() < 0.6) { c.fillStyle = R() < 0.5 ? 'rgba(150,126,92,.8)' : 'rgba(44,20,18,.9)'; c.fillRect(x + 1.5, a, w - 3, s); } c.fillStyle = `rgba(${gilt},.5)`; if (w > 17) for (let q = 0; q < 3; q++) c.fillRect(x + w * 0.22, a + s * (0.22 + 0.27 * q), w * R(0.3, 0.56), 1.6); }
     c.fillStyle = 'rgba(8,6,5,.5)'; c.fillRect(x, y + h - 5, w, 5); c.fillStyle = tone(1.35); c.fillRect(x, y, w, 2); c.restore();
   }));
   speck(c, rng(4), W, 9000, '10,8,6', '255,236,206', 0.7); return c;
