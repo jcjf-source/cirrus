@@ -123,6 +123,13 @@ const rails=piece('rails',function(k,p,r,start,end) {
   }
 });
 
+// One letter hung over a gate or a bank.
+const sort=piece('sort',function(k,p,a,y,size,text,fall,swing) {letter(k,p,a,y,size,text,fall,swing);});
+function lettered(k,place,span,h,style,text) {
+  gate(k,place,span,h,style);
+  sort(k,place.p,place.a,h-6.15,4.17,text,1.38,style==='swing');
+}
+
 // Furniture a clerk or a porter left out. A plain box carries the
 // contact; the finished form is chosen by its kind.
 const prop=piece('prop',function(k,p,a,w,d,h,kind) {
@@ -138,7 +145,7 @@ export const rooms={
     facade(k,[-160,-163],0,3,13,23,'drawers');
     bank(k,[-178,-138],W,33,11.3,3,'drawers');
     for(const s of sides)watchfire(k,[-160+s*11.4,-149]);
-    gate(k,threshold(k,'p-a3-1',5),15,16,'swing','I');
+    lettered(k,threshold(k,'p-a3-1',5),15,16,'swing','I');
     rule(k,[-160,-146],'p-a3-1');
   },
   'slip-sorting-hall'(k) {
@@ -167,7 +174,7 @@ export const rooms={
   'drum-overlook'(k) {
     facade(k,[144,112],E,3,13.26,26,'drawers');
     bank(k,[134,112],E,36,15.52,4,'drawers',3.47,1);
-    gate(k,threshold(k,'p-a3-6',5.8),16,17,'open','R');
+    lettered(k,threshold(k,'p-a3-6',5.8),16,17,'open','R');
     for(const x of [99,114])desk(k,[x,130],S,10.34,3.89,'sort');
     tiles(k,[112,112],0,4,4);
     corner(k,'p-a3-3','p-a3-6',112,true);
@@ -192,7 +199,7 @@ export const rooms={
     rule(k,[120,-36],'p-a3-8');
   },
   'index-exit'(k) {
-    gate(k,exit(k,5),15.32,16.22,'open','I');
+    lettered(k,exit(k,5),15.32,16.22,'open','I');
     for(const s of sides) {
       bank(k,[s*17+120,-158],s*E,29.64,12.51,3,'drawers');
       watchfire(k,[120+s*13,-151]);
@@ -202,7 +209,7 @@ export const rooms={
   'alpha-entry'(k) {
     facade(k,[230,42],E,3,11.72,24,'drawers');
     bank(k,[219,42],E,32.34,13.74,3,'drawers');
-    gate(k,threshold(k,'p-a4-1',9.33),15.72,17,'swing','A');
+    lettered(k,threshold(k,'p-a4-1',9.33),15.72,17,'swing','A');
     rule(k,[210,42],[200,42],'p-a4-1');
   },
   'filing-gallery-s'(k) {
@@ -220,7 +227,7 @@ export const rooms={
       desk(k,[92+s*17.43,-70],0,7.21,3.72,'sort');
     }
     truss(k,[92,-80],0,22,12.71);
-    letter(k,[92,-80],0,7,3.65,'Z',2.06);
+    sort(k,[92,-80],0,7,3.65,'Z',2.06);
     tiles(k,[92,-62],0,4,4);
   },
   'card-vault'(k) {
@@ -230,7 +237,7 @@ export const rooms={
   'tab-vestibule'(k) {
     bank(k,[6,-.19],0,16.83,11.79,2,'drawers');
     cabinet(k,[4.5,35],S,20.71,8.64,3,'drawers',2);
-    gate(k,threshold(k,'p-a4-6',6.2),16,17,'swing','T');
+    lettered(k,threshold(k,'p-a4-6',6.2),16,17,'swing','T');
     for(const x of [-3,8])watchfire(k,[x,31]);
     corner(k,'p-a4-4','p-a4-6',6);
   },
@@ -245,6 +252,8 @@ export const rooms={
     }
     rails(k,[-112,-16],36,63,298);
     for(const x of [-128,-112])watchfire(k,[x,9]);
+    prop(k,[-139.6,-26.4],-.42,2.2,2,2.5,'winch');
+    prop(k,[-84.4,-25.6],.42+Math.PI,2.2,2,2.5,'winch');
   },
   'margins-west-exit'(k) {
     gate(k,exit(k,5),15.2,16.43,'open');

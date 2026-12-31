@@ -17,7 +17,7 @@ export function drum(k) {
     const steps = [[6.96, 0.4], [6.5, 0.8], [6.04, 1.2]]; steps.forEach(([r, y], i) => { k.lathe(p, y - 0.4, [[r + 0.02, 0], [r + 0.02, 0.27], [r - 0.03, 0.31], [r, 0.33], [r, 0.38], [r - 0.03, 0.4]], i % 2 ? PALE : STONE, { n: 56 }); const inner = steps[i + 1]?.[0] ?? 4; k.floor(M.ringed(p, r - 0.03, 56), y, ['flag', INK.flag], { holes: [M.ringed(p, inner - 0.2, 40).reverse()], tone: 1.05 }); });
     for (let i = 0; i < N8; i++) { const a = face(i + 0.5), v = V(a); k.bar3(v(0, 0.24, 6.86), v(0, 1.34, 5.36), 0.5, 0.26, OAK); k.box(at(p, a, 0, 6.72), 0.6, 0.46, 0.02, 0.42, B, a); k.box(at(p, a, 0, 5.5), 0.58, 0.34, 1.16, 0.28, B, a); for (const s of sides) for (const [z, y] of [[6.2, 0.86], [6.5, 0.64]]) k.rivet(v(s * 0.14, y, z), [0, 0.8, 0], 0.045, STEEL); }
     /* foot and body */
-    band(1.2, 0.34, 5.26, DEEP); band(1.54, 0.12, 5.3, OLD, 5.2); band(1.66, 0.8, 5.0, DEEP, 4.86); band(2.46, 0.16, 5.06, OAK, 4.98); k.slab(oct(AP - 0.08), 2.5, 13.6, BLACK);
+    band(1.2, 0.34, 5.26, DEEP); band(1.54, 0.12, 5.3, OLD, 5.2); band(1.66, 0.8, 5.0, DEEP, 4.86); band(2.46, 0.16, 5.06, OAK, 4.98); k.slab(oct(AP - 0.08), 2.5, 7.6, BLACK); ringed8(10.1, 6.1, 3.16, AP - 0.08, BLACK);
     for (let i = 0; i < N8; i++) for (let j = -4; j <= 4; j++) if (i || abs(j) > 3) k.box(at(p, face(i), j * 0.42, 4.95), 0.13, 0.12, 1.68, 0.78, NUT, face(i)); // the slatted vent under the drawers
     for (let i = 0; i < N8; i++) { // corner posts, three to a corner, on feet that curl out over the stone
       const a = face(i + 0.5), v = V(a), R = AP / COS; for (const [y0, y1] of [[2.4, 6.98], [7.3, 11.98], [12.3, 15.9]]) {
@@ -67,7 +67,8 @@ export function drum(k) {
     ringed8(18.66, 0.2, 2.62, 3.08, OAK); ringed8(18.84, 0.06, 2.56, 3.16, B); ringed8(19.72, 0.1, 2.6, 3.1, OAK); ringed8(19.82, 0.18, 2.5, 3.24, B); for (let i = 0; i < 16; i++) { const a = face(i / 2), r = i % 2 ? 2.86 / COS : 2.86; k.box(at(p, a, 0, r), i % 2 ? 0.3 : 0.12, 0.26, 18.88, 0.86, i % 2 ? NUT : OLD, a); if (!(i % 2)) for (const s of sides) { const v = V(a); k.tube(Array.from({ length: 10 }, (_, j) => { const t = (j / 10) * TAU; return v(s * 0.55 + cos(t) * 0.24, 19.3 + sin(t) * 0.24, r); }), 0.035, GILT, { n: 4, closed: true }); } }
     { const a = face(7), v = V(a), o = [[0.35, 19.14, 0.92, 28], [-0.72, 18.3, 0.44, 13]]; M.train(k, p, a, 0, o, 0.22, 0.3, [GILT, STEEL], 3.5); for (const [x, y] of o) k.spindle(v(x, y, 2.7), v(x, y, 3.85), [[0.1, 0], [0.1, 0.9], [0.17, 0.92], [0.17, 1], [0, 1]], OLD, { n: 10 }); k.section(at(p, a, -0.2, 3.24), a, [[-1.1, 17.36], [1.0, 17.36], [0.75, 18.0], [0.62, 19.2], [0.1, 19.2], [-0.5, 18.5], [-0.98, 18.4]], 0.16, IRON); }
     /* the shaft inside: shelves, a stair winding down, a light somebody left at the bottom */
-    k.slab(oct(3.12), 10.2, 0.1, BLACK); for (let i = 0; i < N8; i++) KIT.contents(k, at(p, face(i), 0, 3.12), face(i) + S, 2.5, 10.3, 6.9, 'books', i); k.lathe(p, 10.3, [[0.16, 0], [0.16, 8.0], [0.26, 8.06], [0.2, 8.3], [0, 8.4]], IRON, { n: 10 }); for (let i = 0; i < 26; i++) { const a = i * 0.36; k.slab([at(p, a, 0.1, 0.1), at(p, a, -0.1, 0.1), at(p, a, -0.36, 1.86), at(p, a, 0.36, 1.86)], 10.5 + i * 0.27, 0.06, IRON); } k.tube(Array.from({ length: 27 }, (_, i) => { const q = at(p, i * 0.36, 0, 1.8); return [q[0], k.y + 11.4 + i * 0.27, q[1]]; }), 0.04, B, { n: 5 });
+    k.slab(oct(3.12), 10.2, 0.1, BLACK); for (let i = 0; i < N8; i++) KIT.contents(k, at(p, face(i), 0, 3.12), face(i) + S, 2.5, 10.3, 6.9, 'books', i); k.lathe(p, 10.3, [[0.16, 0], [0.16, 8.0], [0.26, 8.06], [0.2, 8.3], [0, 8.4]], IRON, { n: 10 }); for (let i = 0; i < 26; i++) { const a = i * 0.36; k.slab([at(p, a, -0.1, 0.1), at(p, a, 0.1, 0.1), at(p, a, 0.4, 1.86), at(p, a, -0.4, 1.86)], 10.5 + i * 0.27, 0.06, IRON); } k.tube(Array.from({ length: 27 }, (_, i) => { const q = at(p, i * 0.36, 0, 1.8); return [q[0], k.y + 11.4 + i * 0.27, q[1]]; }), 0.04, B, { n: 5 });
+    M.candles(k, at(p, 0.6, 0, 2.4), 5, 3, 10.31); M.candles(k, at(p, 3.4, 0, 2.5), 4, 8, 10.31);
     /* jibs: each carries a fire out over the floor */
     for (const [t, l, y, fire] of [[-1.55, 4.3, 5.2, 1], [1.45, 4.0, 5.9, 1], [-3.55, 3.8, 6.6, 0]]) {
       const a = face(t), v = V(a), q = M.jib(k, at(p, a, 0, AP + 0.5), a, DECKS[1] + 0.34, l); if (fire) M.firepan(k, q, DECKS[1] + 0.5, y, 0.72, 1.7); else M.hook(k, q, DECKS[1] + 0.5, 8.2);
@@ -97,7 +98,7 @@ const PAPER_TAB = ['paper', INK.paper];
 
 // The altar: a block of drawers under a stone slab, ringed with candles. A register lies open on it and the bowl of the watch is cold
 export function altar(k) {
-  const p = [120, -34], c8 = (r) => Array.from({ length: 8 }, (_, i) => at(p, (i + 0.5) * STEP, 0, r / COS)); k.hero('altar', 0.35, () => {
+  const p = [120, -34], c8 = (r) => Array.from({ length: 8 }, (_, i) => at(p, (i + 0.5) * STEP, 0, r / COS)); k.hero('altar', 0, () => {
     k.slab(c8(2.48), 0, 0.14, STONE); k.slab(c8(2.44), 0.14, 0.05, PALE, c8(2.4)); k.slab(c8(2.02), 0.19, 0.15, STONE); k.slab(c8(1.98), 0.34, 0.05, PALE, c8(1.94)); const w = 2.3, a = 0;
     moulded(k, p, w, w, a, 0.39, [[0, 0.06], [0.1, 0.06], [0.16, 0.02], [0.2, -0.04]], OLD); k.box(p, w - 0.16, w - 0.16, 0.5, 0.86, DEEP, a);
     for (let i = 0; i < 4; i++) { const f = i * E, V = local(k, p, f), q = at(p, f + E / 2, 0, (w / 2 - 0.1) * Math.SQRT2); k.lathe(q, 0.52, [[0.17, 0], [0.17, 0.07], [0.1, 0.12], [0.13, 0.24], [0.1, 0.36], [0.085, 0.58], [0.12, 0.62], [0.1, 0.66], [0.17, 0.74], [0.17, 0.84]], CAST(INK.brass), { n: 14 });

@@ -2,9 +2,10 @@
 // two levels share are in catalogue-tools.js, the heroes in catalogue-drum.js and catalogue-type.js. How it works: README.md.
 import * as M from './catalogue-tools.js';
 import { drum, altar } from './catalogue-drum.js';
+import { gallery, rails, sort } from './catalogue-type.js';
 const { KIT, INK, E, S, sides, at, polar } = M;
 
-const shared = { contents: M.contents, cabinet: KIT.cabinet, desk: KIT.desk, prop: M.prop, pool: M.pool };
+const shared = { contents: M.contents, cabinet: KIT.cabinet, desk: KIT.desk, prop: M.prop, pool: M.pool, sort };
 const level = (o) => ({ ...o, pieces: M.benched({ ...shared, ...o.pieces }), rooms: M.benched(o.rooms), roads: M.benched(o.roads) });
 
 /* ---------- Keep It Dark: a hall that lives on its candles, everything in it filed ---------- */
@@ -26,7 +27,18 @@ const dark = {
   },
 };
 
+/* ---------- The Catalogue: shelves on rails under the floor, and an alphabet of brass ---------- */
+// Boards all one way from wall to wall: nothing on them may pass for a lane. Here and there one was replaced
+function plain(k, P, seed, n = 90) { k.floor(P, 0.013, ['plank', INK.plank]); const x = P.map((q) => q[0]), z = P.map((q) => q[1]), X = Math.min(...x), Z = Math.min(...z), dx = Math.max(...x) - X, dz = Math.max(...z) - Z; for (let i = 0; i < n; i++) { const u = X + dx * M.pick(i, seed), v = 0.3 * Math.round((Z + dz * M.pick(seed, i)) / 0.3), Q = M.clip(P, [u, v + 0.006], [u + 2.4 + 2 * M.pick(i, 7), v + 0.294]); if (Q.length > 2) k.floor(Q, 0.0145, ['plank', INK.plank], { tone: 0.72 + 0.5 * M.pick(i, 3, seed) }); } }
+const file = {
+  'index-court'(k, p) {
+    const w = M.rim(k), P = p.outline; k.floor(P, 0.012, FLAG, { holes: [M.inset(P, w + 1.9).reverse()] }); plain(k, M.inset(P, w + 1.9), 5, 130); M.hem(k, P, w + 1.8, w + 2.02, 0.02, ['walnut', INK.umber], 0.02); M.hem(k, P, w + 1.74, w + 1.8, 0.02, M.OLD, 0.02);
+    for (const s of sides) M.lights(k, [-112 + s * 44, -40], s * E, 2, 12, 4.6, { h: 26, pages: [s < 0 ? 0 : 1] });
+    for (const [x, z, n] of [[-133.4, -34, 5], [-90.6, -34.4, 5], [-140.6, 0.6, 5], [-84.6, 4.6, 4], [-132, 9.4, 4], [-104, 16.4, 5], [-119.6, 16.2, 4], [-142.6, -29, 3]]) M.candles(k, [x, z], n);
+  },
+};
+
 export const stages = {
   'keep-it-dark': level({ pieces: { drum, altar }, rooms: dark, roads: {} }),
-  'the-catalogue': level({ pieces: {}, rooms: {}, roads: {} }),
+  'the-catalogue': level({ pieces: { gallery, rails }, rooms: file, roads: {} }),
 };
