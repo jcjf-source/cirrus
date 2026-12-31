@@ -7,6 +7,10 @@ import { WATER, S, solid } from './kit.js';
 import { deck, crossing } from './ground.js';
 import { Finished } from './made/bench.js';
 import { around, dress } from './made/dress.js';
+import { ABOARD, aboard } from './made/crossings.js';
+import { Relief } from './made/relief.js';
+import { brink, ledges } from './made/debris.js';
+import { floorOf } from './made/shore.js';
 
 export function layout({rooms,views,edits,back,skyline}) {
   function fitPlan(doc) {
@@ -41,10 +45,13 @@ export function layout({rooms,views,edits,back,skyline}) {
     const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.97});
     material.name='Silent Sea greybox';
     if(seeThrough) material.onBeforeCompile=seeThrough;
+    // where water stands on a floor, so that the floor stays level there
+    const laid=[];
+    const finished=!w.fit&&!!seeThrough;
     return {
-      w,lay:w.lay,look:{},watching:[],material:()=>material,water:WATER,sea,
+      w,lay:w.lay,laid,relief:finished?new Relief(w.lay):null,look:{},watching:[],material:()=>material,water:WATER,sea:!sea||!finished?sea:Object.assign(Object.create(sea),{pool(x,z,rx,rz,a,y){laid.push([x,z,Math.max(rx,rz)]);sea.pool(x,z,rx,rz,a,y);}}),
       // The review, the exports and the tests measure the grey model. A visitor walks through the finished level.
-      finished:!w.fit&&!!seeThrough,fires:[],panel:null,
+      finished,fires:[],panel:null,
       ground(){},finish(){},dispose(){material.dispose();}
     };
   }
@@ -54,14 +61,23 @@ export function layout({rooms,views,edits,back,skyline}) {
     deck(k); k.layer='structure';
     rooms[p.id](k);
     marks(k);
-    if(c.finished) dress(k);
+    if(c.finished) {
+      dress(k);
+      // Decks have hogged, paving has sunk a little, and the salt has drifted.
+      const kind=floorOf(k),high=kind==='rings'?0:kind==='slate'?.45:p.surface==='wood'?.6:kind==='salt'?(k.masonry?2.4:3.7):k.masonry?.4:3.7;
+      const pools=c.laid;
+      if(high) c.relief.shape(p,{high,heavy:[...k.heavy,...pools],clear:(c.lay.items.get(p.id).clear??0)/2});
+      if(high>1.5) ledges(k);
+    }
     k.flush();
   }
   function road(c,b) {
     const k=bench(c,b,0);
     crossing(k,b);
     if(b.way==='secret') shutter(k,b);
+    if(k.finished) brink(k,b);
     k.flush();
+    if(k.finished&&ABOARD[b.id]) { const ship=bench(c,b,0); ship.level=true; aboard(ship,b); ship.flush(); }
   }
   function beyond(c) {
     const folder=c.lay.port.folder;
