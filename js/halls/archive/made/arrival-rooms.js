@@ -132,13 +132,13 @@ export const stacks = {
   'stacks-crossing'(k) { for (const s of sides) { fire(k, [s * 11, -160], 7.4, 1.05); scatter(k, [s * 19.4, -152], 1.8, 5, 4 + s); pile(k, [s * 22.4, -148.4], s, 5, 0.9, 0, 7 + s); pile(k, [s * 21.9, -132.4], s + 1, 4, 0.9, 0, 2 + s); lantern(k, [s * 25.4, -116], 5.2, 9, 1.4); hook(k, [s * 25.4, -116], 9); } fire(k, [0, -113.6], 7.8, 0.95); pipes(k, [0, -108.4], 0, 9, 0.3, -1); },
   'catalogue-approach'(k) { const p = [0, -217]; chequer(k, p, PI / 4, 5, 5, 2.2, (i, j) => ((i + j) % 2 ? NIGHT : FLAG)); for (const s of sides) { fire(k, [s * 13.2, -207], 8, 0.9); pile(k, [s * 14.6, -212], s, 6, 0.9, 0, 3 + s); sheet(k, [s * 13, -239], 0, 3, 3.2, 5, 'struck', 6 + s); } scatter(k, [10, -226], 2, 6, 3); scatter(k, [-9, -208], 1.8, 5, 8); },
 };
-// On a bridge, along its rails: what fell off a trolley, a few candles, papers. Only where it is level
+// On a bridge, along its rails: a few candles that have grown together, on every other one papers. Only where it is level. No other stuffs: a bridge is seen from every room, and each stuff is a draw
 export function road(k, b) {
   const a = angle(b.A, b.C), L = b.s1 - b.s0, was = k.y, G = (t) => k.c.lay.ground(...at(b.A, a, t)); ours(k);
   for (let i = 0, n = max(2, round(L / 8.5)); i < n; i++) {
-    const t = b.s0 + (L * (i + 0.3 + 0.4 * pick(i, b.A[0], L))) / n, y = G(t); if (abs(G(t - 1.6) - y) + abs(G(t + 1.6) - y) > 0.01 || t < b.s0 + 2 || t > b.s1 - 2) continue; const s = i % 2 ? 1 : -1, p = at(b.A, a, t, s * (b.w - 0.62)), r = L > 40 && i !== 1 ? 0 : pick(b.A[1], i, 5); k.y = was + y;
-    if (r < 0.42) { for (let j = 0; j < 4; j++) taper(k, at(p, a, (j - 1.5) * 0.3, -s * 0.16 * pick(j, i)), 0, 0.2 + 0.36 * pick(j, L, i), 0.075, j === 1 ? 1 : 0); puddle(k, p, 0.012, 0.5, i); } else if (r < 0.75) { pile(k, p, a + r, 3 + floor(4 * r), 0.74, 0, i); tome(k, at(p, a, 0.95, -s * 0.12), a + 2 * r, 0, 0.62, 0.12, i); } else scrolls(k, p, a, 0, 5, 1.05, 0.085);
-    scatter(k, at(p, a, 1.6, -s * 0.6), 0.8, 2, i);
+    const t = b.s0 + (L * (i + 0.3 + 0.4 * pick(i, b.A[0], L))) / n, y = G(t); if (abs(G(t - 1.6) - y) + abs(G(t + 1.6) - y) > 0.01 || t < b.s0 + 2 || t > b.s1 - 2) continue; const s = i % 2 ? 1 : -1, p = at(b.A, a, t, s * (b.w - 0.62)), r = pick(b.A[1], i, 5); k.y = was + y;
+    if (r < 0.7) { for (let j = 0; j < 4; j++) taper(k, at(p, a, (j - 1.5) * 0.3, -s * 0.16 * pick(j, i)), 0, 0.2 + 0.36 * pick(j, L, i), 0.075, j === 1 ? 1 : 0); puddle(k, p, 0.012, 0.5, i); }
+    if (b.id.at(-1) % 2 === 0) scatter(k, at(p, a, 1.6, -s * 0.6), 0.8, 2, i);
   }
   k.y = was;
 }
