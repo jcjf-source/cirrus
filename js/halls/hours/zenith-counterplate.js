@@ -7,7 +7,7 @@ import {
 import { arc, both, hours, course, pinnacle } from './east-frame.js';
 import { rose, rail, seal } from './west-arcades.js';
 import { chain, hangingBay, outcrop } from './metalwork.js';
-import { dial, tornCrown, clockTower, hourGate, terrace } from './zenith-duel.js';
+import { dial, dialSpan, tornCrown, clockTower, hourGate, terrace } from './zenith-duel.js';
 import { arcade, luminous, pier, mount, station, stanchion, threshold, gateway, opening } from './zenith-instruments.js';
 
 const east=Math.PI/2,south=Math.PI;
@@ -38,30 +38,36 @@ function bearing(k,p,a,y,r,speed,n,phase=0) {
 // A torn arch keeps its full section right up to the fractured teeth.
 // Both halves still bear on stone. The gap is off centre to the right.
 function broken(k,p,a,r,route) {
-  const s=r/31, y=3.11;
+  const s=r/31, {spring:y,bearing}=dialSpan;
+  const [tip,gap]=route?[10,45]:dialSpan.cuts;
   if(route)opening(k,route,p,a,2*(r-1.03*s));
   for(const side of [-1,1]){
     const q=at(p,a,(r-1.03*s)*side);
     pier(k,q,a,4.74*s,5.7*s,3.37,0,H.iron);
     k.box(q,4.22*s,5.4*s,3.37,.5,H.bronze,a);
     const left=side===-1;
-    const gap=r>30?62:45;
     for(const [off,w,d,c,breakage] of [
       [0,2.58,2.79,H.bronze,0],[.36,1.87,3.22,H.iron,2.5],
       [.08,.25,3.41,H.brass,-1.4],[2.17,.36,3.44,H.brass,1.4],
     ]){
-      const edge=left?10+breakage:gap-breakage;
+      const edge=left?tip+breakage:gap-breakage;
       hoop(k,p,y,r-off*s,w*s,d*s,c,a,left?-90:edge,left?edge:90,left?44:22);
       const v=(z,t)=>[(r-z*s)*Math.sin(rad(t)),y+(r-z*s)*Math.cos(rad(t))];
       k.section(p,a,[v(off,edge),v(off+w,edge),v(off+w*.35,edge-side*2.37)],d*s,c);
     }
-    const start=left?-85:gap+4,end=left?9:89;
+    const start=left?-85:gap+4,end=left?tip-1:89;
     for(let i=start;i<end;i+=7){
       const t=rad(i), v=(R,w)=>[R*Math.sin(t)+w*Math.cos(t),y+R*Math.cos(t)-w*Math.sin(t)];
       k.section(p,a,[v(r,-.13),v(r,.13),v(r-2.48*s,.13),v(r-2.48*s,-.13)],3.51*s,H.brass);
+      if(!route&&i+3.5<end){
+        const b=rad(i+3.5),R=r-1.26*s,q=at(p,a,R*Math.sin(b),1.66*s);
+        const h=y+R*Math.cos(b);
+        hoop(k,q,h,.44,.39,.19,H.bronze,a,0,360,16);
+        hoop(k,q,h,.26,.25,.26,H.gold,a,0,360,12);
+      }
     }
     const front=at(q,a,0,s*2.62);
-    pin(k,front,a,2.02,.86*s,.68*s);
+    pin(k,front,a,bearing,.86*s,.68*s);
     solid(k,at(q,a,0,3.08*s),1.83*s,1.32*s,a);
   }
 }
@@ -134,7 +140,7 @@ function plate(k) {
 
 function backOfNoon(k) {
   plate(k);
-  broken(k,center,0,32.52);
+  broken(k,center,0,dialSpan.radius);
   tornCrown(k,center);
   dial(k,center);
   clockTower(k);
@@ -663,9 +669,9 @@ export function beyond(k) {
     [-20,-100,-east,1.34],[9,181,Math.PI/2,1.16],[-60,171,-Math.PI/2,.94],
   ])train(k,[x,z],a,s);
 
-  // The north roof stops short of the broken rib. The view through
-  // the clock, over the narrow bridge and out to morning stays open.
-  for(const [x,z,w,d] of [[-131,16,180,398],[36,113,147,203],[-16,-79.5,50,182],[118,111,16,201]]){
+  // Finish the north roof over the last gear housing at x = -20.
+  // This opens the sightline across the broken rib to the clock.
+  for(const [x,z,w,d] of [[-131,16,180,398],[36,113,147,203],[-28,-79.5,26,182],[118,111,16,201]]){
     k.box([x,z],w,d,41.6,3.41,H.iron,0,'adrift');
     for(let i=-2;i<=2;i++)k.box([x+i*w*.194,z],2.44,d,39.5,2.12,H.bronze);
   }

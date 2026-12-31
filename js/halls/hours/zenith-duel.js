@@ -58,60 +58,71 @@ export function dial(k,p) {
   for(const a of [59,117,241,307])hangingBay(k,polar(p,34,a),rad(a+180),14.6,1.53);
 }
 
-// The long piece bears the gimbal on a bronze trunnion. Empty rings
-// follow the three witness globes upstairs. The short stump stays bare.
+// The stepped break, brass edging and bearings share the same arc.
+export const dialSpan={radius:32.52,spring:3.11,bearing:2.02,cuts:[27,67]};
+
 export function tornCrown(k,p) {
+  const {radius:r,spring,bearing,cuts:[tip,stump]}=dialSpan;
+  const R=r-1.03*r/31;
   for(const s of both) {
-    const x=31.44*s;
-    // The wheels are on the outside of the abutments, clear of the
-    // deck. Each bearing is connected to the foot of the broken span.
-    const outer=at(p,0,35.81*s);
-    k.box(outer,3.88,6.03,-3.4,3.44,H.dark);
-    k.bar(at(p,0,30*s),outer,4.61,-1.47,1.34,H.stone);
-    const bearing=at(p,0,39.14*s);
-    rod(k,at(p,0,x),bearing,-1.09,-1.09,1.82,H.bronze);
-    motion(k,bearing,-1.09,Math.PI/2,'spin',-s*.048,()=>{
-      wheel(k,bearing,-1.09,7.64,Math.PI/2,36);
+    // The pin on the front of each pier marks the wheel's axle.
+    // Expose the bearing above the deck with a short return below it.
+    const x=u=>at(p,0,s*u),a=Math.PI/2;
+    const foot=x(35.36),hub=x(38.45);
+    k.box(foot,3.08,5.54,-3.4,3.46,H.dark);
+    k.bar(x(30),foot,4.61,-1.47,1.34,H.stone);
+    k.box(foot,2.92,3.4,.06,1.98,H.stone);
+    rod(k,x(R),hub,bearing,bearing,1.34,H.iron);
+    hoop(k,foot,bearing,1.65,1.63,3.02,H.bronze,a);
+    for(const u of [34.28,36.74])hoop(k,x(u),bearing,1.8,.44,.36,H.brass,a);
+    motion(k,hub,bearing,a,'spin',-s*.048,()=>{
+      wheel(k,hub,bearing,7.64,a,36);
     });
   }
-  for(const [t,r] of [[-55,4.32],[-27,3.06],[69,3.66]]){
-    const q=at(p,0,31.26*Math.sin(rad(t))),y=3.11+31.26*Math.cos(rad(t));
-    const axle=at(q,0,0,-2.34);
+  for(const [t,radius] of [[-55,4.32],[-27,3.06],[17,3.43],[78,3.66]]){
+    const q=at(p,0,R*Math.sin(rad(t))),y=spring+R*Math.cos(rad(t));
+    const axle=at(q,0,0,-2.78);
     rod(k,q,axle,y,y,.86,H.iron);
-    motion(k,axle,y,0,'spin',t<0?.104:-.14,()=>wheel(k,axle,y,r,0,24,H.bronze));
+    motion(k,axle,y,0,'spin',t<0?.104:-.14,()=>wheel(k,axle,y,radius,0,24,H.bronze));
   }
-  // A broken brass outer race follows the same centre on both sides.
-  for(const [start,end] of [[-90,11.13],[65,90]]){
-    hoop(k,p,3.11,33.12,.62,2.68,H.bronze,0,start,end,36);
-    hoop(k,p,3.11,33.26,.24,2.91,H.brass,0,start,end,36);
-    for(let i=Math.ceil(start/7);i<=end/7;i++){
-      const t=rad(i*7-1.62),q=at(p,0,31.02*Math.sin(t),1.79);
-      const y=3.11+31.02*Math.cos(t);
-      hoop(k,q,y,.44,.39,.19,H.bronze,0,0,360,16);
-      hoop(k,q,y,.26,.25,.26,H.gold,0,0,360,12);
-    }
+  for(const [start,end] of [[-90,tip+1.13],[stump+3,90]]){
+    hoop(k,p,spring,r+.60,.62,2.68,H.bronze,0,start,end,36);
+    hoop(k,p,spring,r+.74,.24,2.91,H.brass,0,start,end,36);
   }
-  const hub=at(p,0,0,10.42),height=31.83;
-  const pivot=at(hub,0,0,-8.58);
-  rod(k,p,pivot,34.27,height,1.78,H.bronze);
-  for(const s of both)rod(k,at(p,0,s*4.3),pivot,33.94,height,.58,H.brass);
-  const ring=(a,lean,r,w,d,m)=>hoop(k,hub,height,r,w,d,m,a,0,360,68,lean);
-  ring(Math.PI/2,0,9.02,.51,.66,H.bronze);
-  ring(.28,1.22,9.48,.55,.67,H.bronze);
-  ring(.28,1.22,9.72,.25,.83,H.brass);
+  suspension(k,p,spring+R);
+}
+
+// Hang the empty gimbal on the dial spindle. The top bearing is
+// braced against the long arch, leaving daylight above the rings.
+function suspension(k,p,crown) {
+  const y=crown-12.18,top=y+9.02;
+  k.drum(p,1.26,top-.24,crown-top+.24,H.bronze,16);
+  for(const s of both){
+    rod(k,at(p,0,s*4.36),p,crown-.64,top,.59,H.brass);
+  }
+  k.drum(p,1.74,top+.09,.48,H.brass,20);
+  k.drum(p,2.06,top+1.34,.61,H.iron,20);
+  const ring=(a,lean,r,w,d,m)=>hoop(k,p,y,r,w,d,m,a,0,360,68,lean);
+  const half=Math.PI/2;
+  ring(half,0,9.02,.51,.66,H.bronze);
+  ring(0,half,9.76,.55,.67,H.bronze);
+  ring(0,half,10,.25,.83,H.brass);
   for(let i=0;i<36;i++){
     const t=i*10;
-    hoop(k,hub,height,9.91,.83,.89,i%3?H.brass:H.gold,.28,t-.73,t+.73,2,1.22);
+    hoop(k,p,y,10.21,.91,.89,i%3?H.brass:H.gold,0,t-.73,t+.73,2,half);
   }
-  rod(k,hub,hub,height-8.79,height+8.79,.32,H.brass);
-  for(const s of both)k.drum(hub,.74,height+s*7.84-.41,.82,H.gold,12);
-  motion(k,hub,height,0,'turn',.123,()=>{
-    for(const a of [0,Math.PI/2])ring(a,0,7.22,.51,.6,H.brass);
-    ring(.52,.61,7.17,.36,.43,H.bronze);
-    ring(0,-.91,7.23,.28,.38,H.gold);
-    k.drum(hub,.96,height-1.19,2.38,H.bronze,16);
-    k.drum(hub,1.18,height-.58,1.16,H.brass,16);
-    for(const s of both)rod(k,hub,at(hub,0,6.97*s),height,height,.29,H.gold);
+  rod(k,p,p,y-8.79,y+8.79,.32,H.brass);
+  for(const s of both){
+    k.drum(p,.74,y+s*7.84-.41,.82,H.gold,12);
+    rod(k,at(p,0,0,s*8.7),at(p,0,0,s*9.6),y,y,.56,H.gold);
+    hoop(k,at(p,0,0,s*9.1),y,.73,.72,.44,H.brass,0,0,360,16);
+  }
+  motion(k,p,y,0,'turn',.123,()=>{
+    for(const a of [0,half])ring(a,0,7.22,.51,.6,H.brass);
+    ring(0,-.91,6.42,.38,.43,H.bronze);
+    k.drum(p,.96,y-1.19,2.38,H.bronze,16);
+    k.drum(p,1.18,y-.58,1.16,H.brass,16);
+    for(const s of both)rod(k,p,at(p,0,6.97*s),y,y,.29,H.gold);
   });
 }
 

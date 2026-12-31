@@ -741,6 +741,39 @@ instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
 instrument('behind-the-veil','thirteenth-dial',(c,p,w,hall)=>{
   const {lay}=w,plate=lay.items.get('z-back-of-noon'),span=lay.road('p-dial-slot');
   const terrace=lay.at('thirteenth-slot-exit'),exit=lay.items.get('ex-h12');
+  // With the shift to the spindle, the meridians must fit below
+  // the arch for every rotation. Only their own axle enters the sweep.
+  w.g.updateMatrixWorld();
+  const rings=c.motions.find(m=>m.kind==='turn');
+  const hub=rings.centre,point=new T.Vector3();
+  assert.deepEqual([hub.x,hub.z],[p.x,p.z]);
+  assert.ok(hub.y>p.y+20&&hub.y<p.y+24);
+  const verts=rings.mesh.geometry.attributes.position;
+  for(let i=0;i<verts.count;i++){
+    point.fromBufferAttribute(verts,i).applyMatrix4(rings.mesh.matrixWorld);
+    assert.ok(point.distanceTo(hub)<7.3);
+  }
+  // The two outboard wheels share the pier pins. Check the rock
+  // under the apron too, where the lower teeth pass behind the lip.
+  const wheels=c.motions.filter(m=>Math.abs(m.axis.x)>.99&&m.centre.z===p.z);
+  assert.equal(wheels.length,2);
+  const [left,right]=wheels.map(m=>m.centre);
+  assert.equal(left.y,right.y);
+  assert.ok(left.y>p.y&&Math.abs((left.x+right.x)/2-p.x)<.001);
+  const fixed=w.g.children.filter(o=>!c.motions.some(m=>m.mesh===o));
+  for(const mesh of fixed){
+    const v=mesh.geometry.attributes.position;
+    for(let i=0;i<v.count;i++){
+      point.fromBufferAttribute(v,i).applyMatrix4(mesh.matrixWorld);
+      if(point.distanceToSquared(hub)<7.4**2)
+        assert.ok(Math.hypot(point.x-hub.x,point.z-hub.z)<.25,'clear meridians');
+      for(const {centre:q} of wheels){
+        if(Math.abs(point.x-q.x)>.95)continue;
+        const radius=Math.hypot(point.y-q.y,point.z-q.z);
+        assert.ok(radius<1||radius>7.8,'wheel clears the stone beneath the apron');
+      }
+    }
+  }
   assert.deepEqual([plate.h,plate.height,plate.w],[24,18,8]);
   assert.equal(p.z-(plate.y+plate.w/2),24);
   assert.equal(span.w*2,4.2);
