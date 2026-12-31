@@ -2,14 +2,15 @@
 // A weight hangs from the middle axle, two from the great dial overhead.
 import {
   H,at,angle,rad,polar,box2,solid,arch,obelisk,clock,wheel,gear,
-  rod,glass,weight,motion,hoop,armillary,
+  rod,glass,motion,hoop,armillary,
 } from './kit.js';
 import {
   both,axes,course,pier,archTop,arcade,row,dome,pinnacle,regulator,arc,
   girder,planet,hours,threshold,opening,
 } from './east-frame.js';
 import { chapel,crag,hoist } from './east-chapel.js';
-import { pointer,drive } from './east-movement.js';
+import { tideCase,tideGate,oiler,vault,sight,minutes } from './east-tide.js';
+import { pointer,drive,driver,tideWeight } from './east-movement.js';
 import { rail,seal } from './west-arcades.js';
 import { outcrop,hangingBay,pendant } from './metalwork.js';
 
@@ -37,9 +38,15 @@ function hand(k,b) {
       k.box(t(x,edge),h-l,.26,8.23,.11,H.iron,a);
       for(let i=0;i<n;i++) {
         const p=t(l+(h-l)*i/n,edge),q=t(l+(h-l)*(i+1)/n,edge);
-        rod(k,p,q,8.28,8.98,.099,H.bronze);
-        rod(k,p,q,8.98,8.28,.099,H.brass);
+        const centre=t(l+(h-l)*(i+.5)/n,edge);
+        for(const end of [p,q]){
+          rod(k,end,centre,8.623,8.978,.079,H.bronze);
+          rod(k,end,centre,8.623,8.306,.079,H.brass);
+        }
+        k.section(centre,a,[[-.441,8.63],[0,8.303],[.441,8.63],[0,8.958]],.166,H.brass);
+        k.section(centre,a,[[-.311,8.63],[0,8.413],[.311,8.63],[0,8.847]],.219,H.bronze);
         if(!(i%3))k.box(p,.45,.56,8,1.14,H.marble,a);
+        else k.box(p,.098,.139,8.297,.704,H.bronze,a);
       }
     }
     solid(k,t(0,edge),.45,.56,a);
@@ -54,6 +61,9 @@ function hand(k,b) {
       k.box(q,3.17,3.64,.43,6.63,H.pale,a);
       k.box(t(x,7.54*s),1.52,1.02,7.86,1.45,H.marble,a);
       k.box(t(x,7.54*s),1.77,1.19,9.31,.22,H.brass,a);
+      k.box(t(x,7.54*s),1.67,1.085,9.51,.139,H.white,a);
+      k.box(t(x,7.54*s),1.164,1.17,8.267,.789,H.stone,a);
+      k.box(t(x,7.54*s),.99,1.189,8.352,.621,H.marble,a);
     }
     for(let i=0;i<3;i++) {
       const start=spans[i], end=spans[i+1], r=(end-start)*.5, q=t(start+r,5.91*s);
@@ -80,7 +90,7 @@ function hand(k,b) {
   pointer(k,t,a,L);
   drive(k,t,a,L);
   k.box(t(u),3.4,14.79,5.48,1.73,H.bronze,a);
-  motion(k,t(u),5.74,a,'swing',.84,()=>weight(k,t(u),5.74,12.6,3.32,a),.91,.35);
+  motion(k,t(u),5.74,a,'swing',.84,()=>tideWeight(k,t(u),a,5.74,12.6,3.32,true),.91,.35);
 }
 
 function train(k,p,y,r,teeth,speed,phase=0) {
@@ -91,7 +101,10 @@ function train(k,p,y,r,teeth,speed,phase=0) {
   rod(k,p,anchor,-20.13,-8.15,1.51,H.bronze);
   k.drum(p,shaft,-29,29+y,H.iron,12);
   k.drum(p,shaft*1.55,y-.39*r,.61*r,H.bronze,12);
-  motion(k,p,y,0,'turn',speed,()=>gear(k,p,y,r,teeth,H.brass),phase);
+  motion(k,p,y,0,'turn',speed,()=>{
+    gear(k,p,y,r,teeth,H.brass);
+    driver(k,p,y,r,teeth);
+  },phase);
 }
 
 // All wheels in a train share a tooth pitch. Locate the follower on
@@ -114,6 +127,7 @@ function pinion(k) {
   arcade(k,row([174,119.6],[186,119.6],2),12.93,1.62);
   const road='p-pin-gear', {p,a,t}=threshold(k,road,4.6), span=15.51;
   arch(k,p,span,15.1,2.32,a,0,1.92);
+  tideGate(k,p,a,span,15.1,2.32,1.92);
   opening(k,road,t(-span/2),t(span/2));
   const pin=t(0,1.56);
   rod(k,p,pin,14.84,14.84,.72,H.iron);
@@ -180,14 +194,7 @@ function gallery(k) {
 }
 
 function oilPan(k) {
-  for(const s of both) {
-    const p=[64+s*8.44,193.44];
-    k.drum(p,2.09,0,.61,H.stone,12);
-    k.drum(p,1.78,.58,1.41,H.bronze,12,2.4);
-    k.drum(p,2.06,1.97,.18,H.ink,12);
-    solid(k,p,4.84,4.84);
-    k.drum(p,.21,2.01,7.13,H.brass,8);
-  }
+  for(const s of both)oiler(k,[64+s*8.44,193.44],s);
   const high=[64,193.44];
   girder(k,high,0,8.53,17.81,1.27,.74,10);
   for(const x of [59.7,68.3]){
@@ -198,6 +205,7 @@ function oilPan(k) {
     pendant(k,hook,8.12,3.68,.97);
   }
   planet(k,[64,190.6],4.34);
+  minutes(k,[64,190.6],4.34);
   arcade(k,row([56,201.67],[72,201.67],2),10.6,1.63);
   // The high winding drum cradles both chains.
   const crown=[64,201.67];
@@ -228,9 +236,14 @@ function cliffWalk(k) {
   k.drum([118,-6.8],1.72,3.41,.71,H.brass,16);
   solid(k,[118,-6.8],5.4,5.4);
   armillary(k,[118,-6.8],8.21,4.13);
+  sight(k,[118,-6.8]);
   outcrop(k,[102,4],k.part.outline,-2.11,19.36);
   regulator(k,[102,-12.25],0,1.03,{works:true});
-  for(const v of [90,180,270])planet(k,polar([102,4],10.7,v),3.02);
+  for(const v of [90,180,270]){
+    const q=polar([102,4],10.7,v);
+    planet(k,q,3.02);
+    minutes(k,q,3.02);
+  }
   for(const s of both)obelisk(k,[102+s*7,20],7.27,1.7);
   train(k,[58.5,6.5],-3.2,17,27,.12);
 }
@@ -264,6 +277,7 @@ function doubleWeight(k) {
   for(const s of both) {
     const q=t(s*28.1);
     pier(k,q,0,top,5.68,6.23);
+    tideCase(k,q,s);
     for(const v of both){
       const sh=t(28.1*s+v*2.17,2.34);
       k.box(sh,.93,1.4,2.25,top-3.41,H.marble);
@@ -317,14 +331,7 @@ function doubleWeight(k) {
   for(const [z,l,phase,r] of [[-3.54,18.69,-2.55,2.92],[4.07,21.84,.39,3.36]]) {
     const q=t(0,z);
     rod(k,p,q,top-.4,top-.4,1.38,H.brass);
-    motion(k,q,top-.4,0,'swing',Math.sqrt(9.81/l),()=>{
-      weight(k,q,top-.4,l,r);
-      const centre=top-.4-l;
-      hoop(k,q,centre,r*1.049,.047*r,.24*r,H.gold);
-      for(const v of both)hoop(k,t(0,z+v*.841*r),centre,.592*r,.091*r,.24*r,H.bronze);
-      for(const s of both)rod(k,t(s*.47,z),t(s*.47,z),top-1,top-l+.69,.19,H.brass);
-      for(const h of [1.17,l*.52,l-3.12])k.box(q,1.33,.68,top-h,.45,H.bronze);
-    },phase,.538);
+    motion(k,q,top-.4,0,'swing',Math.sqrt(9.81/l),()=>tideWeight(k,q,0,top-.4,l,r),phase,.538);
   }
 }
 
@@ -348,7 +355,7 @@ function wheelCourt(k) {
     k.bar(mid,q,.13,.022,.009,H.brass);
     k.ring(q,5.86,.36,.028,.004,H.bronze,0,360,48);
     if(s===d)seal(k,q,4.82,20);
-    else planet(k,q,4.68);
+    else { planet(k,q,4.68);minutes(k,q,4.68); }
   }
   for(const [i,j] of [[0,1],[2,3],[6,7]]){
     const P=k.part.outline,p=P[i],q=P[j],a=angle(p,q);
@@ -374,6 +381,7 @@ function cloister(k) {
   // section of the vault and leave alternating bays open to daylight.
   for(const x of [3,10.6,18.2,25.8]){
     const q=[x,-104.995];
+    vault(k,q);
     hoop(k,q,10.71,14.21,1.32,1.89,H.pale,Math.PI/2,-90,90,32);
     hoop(k,q,10.71,13.09,.36,2.12,H.brass,Math.PI/2,-90,90,32);
   }
@@ -384,13 +392,17 @@ function cloister(k) {
     pendant(k,q,22.48,9.61,1.41);
   }
   rail(k,[25.8,-118.47],[41,-118.47],12.26,1.17);
-  for(const x of [8,21.88])planet(k,[x,-104],5.91);
+  for(const x of [8,21.88]){
+    planet(k,[x,-104],5.91);
+    minutes(k,[x,-104],5.91);
+  }
 }
 
 function hubGate(k) {
   const centre=[-168,-152], exit=k.c.lay.items.get('ex-h6'), p=[exit.x,exit.y];
   const a=angle(centre,p)+Math.PI/2,span=14;
   arch(k,p,span,15.97,2.2,a,0,1.99);
+  tideGate(k,p,a,span,15.97,2.2,1.99);
   k.fit?.openings.push({what:k.part.id,a:centre,b:p,left:at(p,a,-span/2),right:at(p,a,span/2)});
   const crown=axes(p,a);
   for(const j of both) {
