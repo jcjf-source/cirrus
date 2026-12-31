@@ -21,7 +21,7 @@ export function drum(k) {
     for (let i = 0; i < N8; i++) for (let j = -4; j <= 4; j++) if (i || abs(j) > 3) k.box(at(p, face(i), j * 0.42, 4.95), 0.13, 0.12, 1.68, 0.78, NUT, face(i)); // the slatted vent under the drawers
     for (let i = 0; i < N8; i++) { // corner posts, three to a corner, on feet that curl out over the stone
       const a = face(i + 0.5), v = V(a), R = AP / COS; for (const [y0, y1] of [[2.4, 6.98], [7.3, 11.98], [12.3, 15.9]]) {
-        k.box(at(p, a, 0, R - 0.1), 0.58, 0.5, y0, y1 - y0, NUT, a); k.box(at(p, a, 0, R + 0.17), 0.26, 0.1, y0 + 0.2, y1 - y0 - 0.5, OAK, a); for (const s of sides) k.box(at(p, a, s * 0.22, R + 0.13), 0.05, 0.1, y0, y1 - y0, OLD, a);
+        k.box(at(p, a, 0, R - 0.1), 0.58, 0.5, y0, y1 - y0, NUT, a); k.box(at(p, a, 0, R + 0.17), 0.26, 0.1, y0 + 0.2, y1 - y0 - 0.5, CAST([0.42, 0.29, 0.13]), a); for (const s of sides) k.box(at(p, a, s * 0.22, R + 0.13), 0.05, 0.1, y0, y1 - y0, OLD, a);
         moulded(k, at(p, a, 0, R - 0.02), 0.58, 0.56, a, y1 - 0.42, [[0, 0.0], [0.08, 0.05], [0.16, 0.05], [0.24, 0.1], [0.36, 0.12]], OLD); moulded(k, at(p, a, 0, R - 0.02), 0.58, 0.56, a, y0, [[0, 0.06], [0.22, 0.06], [0.3, 0]], OLD); }
       k.beam([[5.02, 3.5], [5.08, 2.9], [5.18, 2.35], [5.4, 1.85], [5.72, 1.5], [6.02, 1.36], [6.2, 1.46], [6.16, 1.62]].map(([z, y]) => v(0, y, z)), 0.5, 0.3, NUT, { up: [cos(a), 0, sin(a)] }); k.beam([[5.2, 3.45], [5.27, 2.92], [5.37, 2.44], [5.57, 1.99], [5.84, 1.68], [6.06, 1.56]].map(([z, y]) => v(0, y, z)), 0.2, 0.09, B, { up: [cos(a), 0, sin(a)] });
     }
@@ -31,7 +31,7 @@ export function drum(k) {
       for (let j = 0; j < rows; j++) for (let c = 0; c < cols; c++) {
         const x = -W / 2 + c * dw, r = pick(i * 9 + c, j, t), n = floor(pick(j, c + i * 5, t) * 12); if (!i && t === 2 && j > 0 && j < 4 && c > 0 && c < 4) continue;
         if (!back && r > 0.965) { const o = 0.3 + 0.5 * pick(i, j, c); M.pulled(k, at(p, a, 0, AP - 0.06), a, x + dw / 2, y0 + j * dh + 0.015, dw - 0.04, dh - 0.035, o, i * 50 + j * 7 + c, r > 0.985); continue; }
-        M.front(k, v, x + 0.02, x + dw - 0.02, y0 + j * dh + 0.015, y0 + (j + 1) * dh - 0.02, AP + 0.03 + 0.035 * r, n, { ink: [1.02, 0.98, 0.84], tone: 0.92 + 0.4 * r, back: AP - 0.1, pull: !back && t < 2 });
+        M.front(k, v, x + 0.02, x + dw - 0.02, y0 + j * dh + 0.015, y0 + (j + 1) * dh - 0.02, AP + 0.03 + 0.035 * r, n, { ink: [1.16, 1.02, 0.7], tone: 0.92 + 0.4 * r, back: AP - 0.1, pull: !back && t < 2 });
       }
       for (let c = 0; c < cols; c++) { const q = at(p, a, -W / 2 + (c + 0.5) * dw, AP); k.sweep(q, a, top, dw / 2 - 0.01, [[0, -0.04], [0, 0.1], [0.07, 0.1], [0.07, -0.04]], OLD, { n: 6 }); if (c) k.box(at(p, a, -W / 2 + c * dw, AP + 0.02), 0.045, 0.16, y0, top - y0, OAK, a); k.lathe(at(p, a, -W / 2 + (c + 0.5) * dw, AP), top + 0.1, [[0, 0]], B, { n: 3 }); }
       k.box(at(p, a, 0, AP - 0.02), W, 0.12, top + dw / 2 - 0.02, 0.1, OAK, a); k.box(at(p, a, 0, AP + 0.05), W, 0.2, y0 - 0.14, 0.13, OAK, a);

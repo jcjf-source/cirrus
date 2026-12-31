@@ -44,6 +44,11 @@ export function sort(k, p, a, y, size, text, fall = 1.5, swing = false) {
 function girder(k, A, Z, h, w, y, c = IRON) { const a = M.angle(A, Z), l = len(A, Z), m = lerp(A, Z, 0.5), n = max(1, round(l / 3)); k.box(m, l, w, y, 0.16, c, a); k.box(m, l, w, y + h - 0.16, 0.16, c, a); k.box(m, l, w * 0.3, y + 0.14, h - 0.28, STEEL, a); for (let i = 0; i <= n; i++) { const q = at(m, a, l * (i / n - 0.5) * 0.985); k.box(q, 0.12, w * 0.92, y + 0.14, h - 0.28, c, a); } }
 const bolts = (k, V, x, y, z, w, h, n = [0, 0, 1], r = 0.07) => { for (const s of sides) for (const t of sides) k.rivet(V(x + s * w, y + t * h, z), n, r, STEEL); };
 
+// a leaf of cast brass on a pilaster: one shield with a rib and two rolled ears. s: 1 stands up, -1 hangs
+function carved(k, x, y, z, s, V) {
+  const R = [[0.12, 0], [0.34, 0.1], [0.4, 0.28], [0.3, 0.38], [0.33, 0.56], [0.2, 0.62], [0.2, 0.82], [0.08, 0.86], [0, 1.08]], P = [...R, ...R.slice(0, -1).reverse().map(([u, v]) => [-u, v])]; cut(k, (u, v, w) => V(x + u * s, y + v * s, z - 0.16 + w), P, [], 0, 0.14, 0.05, CAST(INK.gilt), { back: false });
+  k.beam([[0.02, 0], [0.09, 0.3], [0.06, 0.66], [0, 1.0]].map(([w, v]) => V(x, y + v * s, z + w)), 0.07, 0.06, CAST(INK.gilt), { up: [0, 0, 1], taper: (e) => 1 - 0.6 * e }); for (const e of sides) k.spindle(V(x + e * 0.3, y + 0.16 * s, z - 0.14), V(x + e * 0.3, y + 0.16 * s, z + 0.08), [[0.14, 0], [0.14, 0.8], [0.09, 1], [0, 0.9]], CAST(INK.gilt), { n: 10 });
+}
 export function gallery(k) {
   const p = [-112, -46], a = 0, V = local(k, p, a), at0 = (x, z) => [p[0] + x, p[1] + z];
   k.hero('type-gallery', 0, () => {
@@ -63,8 +68,10 @@ export function gallery(k) {
     /* the bank of drawers: three bays between pilasters, a moulding heavy enough for the room */
     const W = 28.6, z0 = -1.3, bay = W / 3, D = 2.6, top = 10.3, F = z0 + D / 2; k.box(at0(0, z0 - 0.15), W, D - 0.3, 0.6, top - 1, DEEP, a); k.box(at0(0, z0), W + 0.3, D + 0.24, 0.6, 0.5, NUT, a); k.box(at0(0, z0), W + 0.1, D + 0.1, 1.1, 0.12, OLD, a);
     round4(k, at0(0, z0), W, D, a, top - 0.4, M.CORNICE.map(([o, y]) => [o * 1.7, y * 1.6]), OAK); k.box(at0(0, z0), W + 0.7, D + 0.7, top + 0.27, 0.12, NUT, a); for (let i = 0; i < 48; i++) k.box(at0((i / 47 - 0.5) * (W - 0.3), F + 0.12), 0.24, 0.24, top - 0.62, 0.2, OAK, a);
-    for (let i = 0; i < 3; i++) M.contents(k, at0((i - 1) * bay, F - 0.2), a, bay - 0.96, 1.3, 7.95, 'drawers', i * 4 + 1);
-    for (let i = 0; i <= 3; i++) { const x = (i - 1.5) * bay + (i === 0 ? 0.36 : i === 3 ? -0.36 : 0); k.box(at0(x, F + 0.04), 0.84, 0.44, 1.1, 8.6, NUT, a); k.box(at0(x, F + 0.29), 0.44, 0.08, 1.9, 7.0, OAK, a); for (const y of [1.25, 8.75]) { k.box(at0(x, F + 0.2), 0.96, 0.4, y, 0.42, OLD, a); for (let j = 0; j < 5; j++) { const t = (j - 2) * 0.34, s = y < 5 ? 1 : -1; k.beam([[0, 0], [0.24, 0.32], [0.5, 0.62], [0.58, 0.86]].map(([u, v]) => V(x + sin(t) * u, (y < 5 ? y + 0.4 : y) + s * cos(t) * v, F + 0.42 + 0.1 * sin(u * 5))), 0.13, 0.06, GILT, { up: [0, 0, 1], taper: (e) => 1 - 0.6 * e }); } } }
+    for (let i = 0; i < 3; i++) { const w = bay - 0.98, nx = 8, ny = 11, dw = w / nx, dh = 8.0 / ny, u = local(k, at0((i - 1) * bay, 0), 0); k.box(at0((i - 1) * bay, F - 0.12), w, 0.1, 1.28, 8.1, BLACK, a); // fronts as wide as an arm, a brass pull on each that a hand can reach
+      for (let x = 0; x <= nx; x += 2) k.box(at0((i - 1) * bay - w / 2 + x * dw, F + 0.03), 0.09, 0.16, 1.28, 8.1, OAK, a);
+      for (let x = 0; x < nx; x++) for (let y = 0; y < ny; y++) { const r = pick(i * 9 + x, y, 4), X = -w / 2 + x * dw, Y = 1.32 + y * dh; if (r > 0.955 && y < 8) M.pulled(k, at0((i - 1) * bay, F - 0.02), a, X + dw / 2, Y + 0.02, dw - 0.09, dh - 0.05, 0.4 + 0.5 * pick(x, y), x * 7 + y, r > 0.98); else M.front(k, u, X + 0.05, X + dw - 0.05, Y + 0.015, Y + dh - 0.02, F + 0.03 + 0.03 * r, floor(pick(y, x + i * 8) * 12), { ink: [1.02, 0.98, 0.84], tone: 0.9 + 0.4 * r, back: F - 0.08 }); } }
+    for (let i = 0; i <= 3; i++) { const x = (i - 1.5) * bay + (i === 0 ? 0.36 : i === 3 ? -0.36 : 0); k.box(at0(x, F + 0.04), 0.84, 0.44, 1.1, 8.6, NUT, a); k.box(at0(x, F + 0.29), 0.44, 0.08, 1.9, 7.0, OAK, a); for (const y of [1.25, 8.75]) { k.box(at0(x, F + 0.2), 0.96, 0.4, y, 0.42, OLD, a); carved(k, x, y < 5 ? 1.62 : 8.8, F + 0.42, y < 5 ? 1 : -1, V); } }
     for (const s of sides) for (const [y, h] of [[1.4, 3.6], [5.3, 4.0]]) { k.box(at0(s * (W / 2 + 0.01), z0), 0.06, D - 0.7, y, h, OAK, a); k.box(at0(s * (W / 2 + 0.03), z0), 0.05, D - 1.2, y + 0.24, h - 0.48, DEEP, a); }
     KIT.ladder(k, at0(-W / 2 + 1.7, F + 0.3), a, 0.6, 9.2, 0.9); KIT.ladder(k, at0(bay * 0.5 + 1.2, F + 0.3), a, 0.6, 9.2, 0.9);
     /* the trough of ink along its foot, and the slopes where the entries are written up */
