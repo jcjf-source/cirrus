@@ -1,8 +1,17 @@
-# The Court of Hours · Geometry review
+# The Court of Hours · Environment review
 
 [Open the twelve levels](./index.html?hours) from a local HTTP server at the repository root. Start in the sundial court, or [arrive at six](./index.html?hours#first-dial/1) and follow the meridian north. **L** opens the level chooser and **M** brings up the floor plan. Room numbers identify viewpoints. Lines on the plan show which rooms connect.
 
 The 94 rooms and 113 crossings follow the [Court of Hours plans](../../plans/06-court-of-hours). The [realm guide](../../plans/realms/06-court-of-hours.md) and paintings set the scale and shape of the skyline, instruments and major landmarks. The twelve named Explore visits, viewer and model exports share the same meshes. The campaign retains its procedural levels.
+
+## The first art pass
+
+Explore labels the dressed stages **In progress**. Follow the [alignment checks](../../docs/BUILDING_LEVELS.md#align-the-greybox-before-dressing-it) whenever a new piece of carving changes a silhouette or a moving part.
+
+- In [The First Dial](./index.html?hours#first-dial/7), orbit low around the split shoe. The sight ring and braces meet the blade on both faces. Check the gold edge against the sky and the dark web against the paving.
+- In [Borrowed Time](./index.html?hours#borrowed-time/7), look through all three glasses. Each bulb is a separate transparent surface. The stream ends at the height of the sand below. Trace the centre of each balcony to the drain under its rim.
+- At the [teller desks](./index.html?hours#keep-it-dark/1), compare the gloss of the brass wickets with the wood grain and the ruled pages. In the balance court the altar steps are flush inlays. The scale at the back has physical steps.
+- At the [pawn counter](./index.html?hours#loan-office/1), follow the chains from the watches to their claim slips. In the rotunda the open sector of the broken glass faces the sand spill. The dark lattice begins beyond the Borrower’s 20 m strike radius.
 
 ## What to check
 
@@ -42,11 +51,11 @@ The 94 rooms and 113 crossings follow the [Court of Hours plans](../../plans/06-
 - At Dark-bead Terrace, the brass line between the two stands points through III to the bead over the stair. Walk behind the nearer stand and between it and the first column. Each smaller instrument sits in the centre of its own bay.
 - The glass dial in Three Signs keeps the three 6 m spheres at their planned positions. The glass above the running gear train is walkable. Look down through the lens at the spiral, then take the southeast stair into the shaft. Its lower landing and the exit sit 6 m below the dial on the same diagonal. The greybox shows the revealed route throughout the visit.
 - In Behind the Veil, sight upwards from the pivot of the dial to the turning rings. The longer half of the broken arch carries their upper bearing. The large wheels at either end share the pins on the piers and clear the rock below the floor. The bronze inlays stay still to keep the dash line readable. The counterplate keeps its 24 × 18 × 8 m envelope and stands 24 m north of the centre at its closest point. The fitted exit terrace moves due north. A 4.2 m bridge passes through the open slot between the turning gears. The paired winding balconies beside the plate are scenery. Hide the surroundings to inspect the route from above.
-- The static GLBs use metres and vertex colours. Each file separates Rooms, Connections and Distant city. Moving assemblies have their origins at the bearings. The node extras give the axis, movement, speed, phase and amplitude in radians and seconds. The interactive viewer and Explore play the movements.
+- The static GLBs use metres and vertex colours. Dressed stages also carry texture coordinates, surface colour, normal and wear maps, and separate material assignments for the metalwork, stone, glass and fittings. Each file separates Rooms, Connections and Distant city. Moving assemblies have their origins at the bearings. The node extras give the axis, movement, speed, phase and amplitude in radians and seconds. The interactive viewer and Explore play the movements.
 
 ## Game and exports
 
-Use `/?explore=hours&stage=first-dial&at=7&look` in a local game build. The stage slug matches the review link. Attack or dodge near a hidden panel to open it in Explore. Named greybox visits are excluded from the public Pages build.
+Use `/?explore=hours&stage=first-dial&at=7&look` in a local game build. The stage slug matches the review link. Attack or dodge near a hidden panel to open it in Explore. The public Pages build excludes these visits while they are under review.
 
 Run from the repository root with a recent Node.js. Only the portable HTML builder requires esbuild.
 
@@ -56,6 +65,8 @@ node --test tests/review_paintings.test.js
 node tools/cathedral-review/models.mjs handover/Models --hours
 node tools/cathedral-review/pack.mjs handover/Court-of-Hours.html --hours
 ```
+
+The viewer reads the sky lighting from `clouds.webp`, `vault.webp` and `banks.webp`. The game calculates its cloud layers from [the same sky model](../../js/cloudscape.js). After editing that model, run `node tools/cathedral-review/bake-clouds.mjs` with esbuild, Playwright, Chromium and sharp available. Set `CHROME` to the browser executable if needed. Geometry edits require no sky bake.
 
 For a [private export with paintings](./README.md#private-exports), add `--paintings`. Keep the 48 numbered references beside their plans. The optional city studies come from `concept-art/realms/06_court_of_hours/option_a_astrolabe_plaza.jpg`, `option_b_pendulum_galleria.jpg` and `option_c_sundial_courtyard.jpg` in the same folder.
 
