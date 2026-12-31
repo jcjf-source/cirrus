@@ -3,6 +3,7 @@
 import * as noon from './zenith-meridian.js';
 import * as post from './zenith-courier.js';
 import * as signs from './zenith-witness.js';
+import { dialOutline } from './zenith-works.js';
 import * as below from './zenith-counterplate.js';
 
 export const zenithRooms={...noon.rooms,...post.rooms,...signs.rooms,...below.rooms};
@@ -34,8 +35,17 @@ export const zenithEdits={
   'p-min-bag':{a:{room:'minute-station',x:.18,y:.38}},
   'p-bag-dead':{a:{room:'baggage-terrace',x:.23,y:.38},b:{room:'dead-letter-arc',x:-.23,y:-.38}},
   'p-dead-hall':{b:{room:'pendulum-sorting-hall',x:-.18,y:.33}},
-  'p-sun-dial':{b:{room:'open-works-dial',x:-.15,y:-.38}},
-  'p-dial-shaft':{b:{room:'thirteenth-shaft',x:-.34,y:-.23}},
+  // Keep the bridge bed outside the open machinery. The hub,
+  // descent, lower chamber and exit line up on one diagonal.
+  'open-works-dial':dialOutline,
+  'p-sun-dial':{flightPosition:.959,b:{room:'open-works-dial',x:-.216,y:-.29}},
+  'p-bead-dial':{flightPosition:.947,b:{room:'open-works-dial',x:-.354,y:.014}},
+  'thirteenth-shaft':{y:152,h:44,level:-6},
+  'ex-h11':{x:198,y:158},
+  'p-dial-shaft':{type:'stairs',end:-6,width:10,flightPosition:.082,
+    a:{room:'open-works-dial',x:.265625,y:.265625},
+    b:{room:'thirteenth-shaft',x:-.29,y:-.29}},
+  'p-bead-shaft':{end:-6,flightPosition:.84,b:{room:'thirteenth-shaft',x:-.368,y:.212}},
   'p-pin-pit':{a:{room:'pin-gallery',x:.31,y:.35},b:{room:'counterweight-pit',x:-.29,y:-.32}},
   'p-pit-ledge':{b:{room:'broken-span-ledge',x:-.28,y:.32}},
   'p-dial-slot':{b:{room:'thirteenth-slot-exit',x:-.37,y:.21}},
@@ -60,13 +70,13 @@ export const zenithViews={
   'dispatch-ring':        [[-6,13,-12,9,13],   [32,26,[121,6,-35],89,45]],
   'express-pier':         [[-8,6,-50,7,11],    [-64,14,[204,12.8,-125],36,55]],
 
-  'observatory-porch':    [[8,0,96,7,10],      [94,13,[174,12,-123],30,52]],
-  'sun-instrument-walk':  [[12,2,63,8,12],     [36,17,[51,8,-128],43,52]],
-  'crescent-arcade':      [[12,2,74,9,11],     [55,17,[-89,8,-83],41,52]],
-  'astrolabe-closet':     [[6,0,87,7,7],       [73,14,[-159,6,-82],19,53]],
-  'bead-terrace':         [[-8,-3,-91,7,11],   [-85,14,[-61,8,61],36,52]],
-  'open-works-dial':      [[-12,9,-24,11,14],  [-13,29,[74,1.5,34],55,52]],
-  'thirteenth-shaft':     [[-9,-4,-110,7,10],  [-112,14,[194,4.8,141],32,54]],
+  'observatory-porch':    [[8,0,96,7,10],      [43,16,[176,12,-126],37,53]],
+  'sun-instrument-walk':  [[12,2,63,8,12],     [21,19,[52,10,-127],43,57]],
+  'crescent-arcade':      [[12,2,74,9,11],     [41,18,[-90,10,-83],44,54]],
+  'astrolabe-closet':     [[6,0,87,7,7],       [81,12,[-159,6.87,-82],18.6,57]],
+  'bead-terrace':         [[-8,-3,-91,7,11],   [-85,14,[-61,9.25,61],37,53]],
+  'open-works-dial':      [[-12,9,-24,11,14],  [-16,21,[74,3.3,34],62,47]],
+  'thirteenth-shaft':     [[-9,-4,-110,7,10],  [-133,16,[192,1.54,152],35,55]],
 
   'shaft-landing':        [[-6,-4,-143,8,11],  [-147,13,[-175,14,-123],32,54]],
   'pin-gallery':          [[-10,6,-68,8,12],   [-45,18,[-134,8,7],40,53]],

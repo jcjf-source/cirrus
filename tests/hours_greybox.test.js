@@ -621,3 +621,59 @@ instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
     }
   }
 });
+
+instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
+  const spheres=c.motions.filter(m=>m.centre.y>p.y);
+  assert.equal(spheres.length,3);
+  const train=c.motions.filter(m=>m.centre.y<p.y);
+  const driver=train.find(m=>m.centre.x===p.x&&m.centre.z===p.z);
+  const followers=train.filter(m=>m!==driver);
+  assert.equal(followers.length,8);
+  const stair=w.lay.road('p-dial-shaft'),landing=w.lay.at('thirteenth-shaft');
+  hall.road(c,stair);
+  w.g.updateMatrixWorld();
+  const cover=w.g.children.find(m=>m.userData.layer==='deck'&&m.material.transparent);
+  assert.ok(cover&&!cover.castShadow&&!cover.material.depthWrite);
+  const light=w.g.children.filter(m=>m.userData.layer==='light');
+  const down=(x,z,meshes)=>new T.Raycaster(new T.Vector3(x,p.y+6,z),new T.Vector3(0,-1,0))
+    .intersectObjects(meshes,false);
+  for(const [i,m] of spheres.entries()){
+    const {x,z,y}=m.centre,item=w.lay.items.get('z-sphere-'+(i+1));
+    assert.deepEqual([x,z],[item.x,item.y]);
+    assert.equal(item.height,6);
+    const bounds=new T.Box3().setFromObject(m.mesh,true);
+    assert.ok(bounds.min.y>=p.y&&bounds.max.y<=p.y+item.height);
+    for(const t of [.15,.5,.85,.976]){
+      const hits=down(x+(p.x-x)*t,z+(p.z-z)*t,light);
+      assert.ok(hits.length>0,'ray follows its own bearing');
+      assert.ok(Math.abs(hits[0].point.y-((y+.176)*(1-t)+.171*t))<.001,'ray converges on the lens');
+    }
+  }
+  for(const [i,m] of followers.entries()){
+    const a=(i+.5)*Math.PI/4;
+    assert.ok(Math.abs(36*driver.speed+20*m.speed)<1e-8);
+    assert.ok(Math.abs(1+Math.cos(36*a+20*(a+Math.PI+m.phase)))<1e-7);
+    const {x,z}=m.centre;
+    assert.ok(new T.Box3().setFromObject(m.mesh,true).max.y<p.y-.5);
+    assert.equal(w.lay.ground(x,z),p.y);
+    // The bridge formerly continued across two sectors beneath the
+    // glass. Check the rendered faces, including the landing masonry.
+    const hits=down(x,z,w.g.children);
+    assert.equal(hits[0].object,cover);
+    assert.ok(Math.abs(hits[0].point.y-p.y)<.001);
+    assert.ok(hits.find(h=>h.object!==cover).point.y<p.y-.25);
+  }
+  const exit=w.lay.items.get('ex-h11');
+  for(const [x,z] of [stair.A,stair.C,[landing.x,landing.z],[exit.x,exit.y]])
+    assert.ok(Math.abs(x-p.x-(z-p.z))<.001,'shaft aligned to hub');
+  assert.equal(landing.y,p.y-6);
+  let y=p.y;
+  for(let j=0;j<=256;j++){
+    const x=stair.A[0]+(stair.C[0]-stair.A[0])*j/256;
+    const z=stair.A[1]+(stair.C[1]-stair.A[1])*j/256;
+    const next=w.lay.ground(x,z);
+    assert.ok(next<=y&&y-next<.24,'continuous descent to the shaft');
+    y=next;
+  }
+  assert.equal(y,landing.y);
+});
