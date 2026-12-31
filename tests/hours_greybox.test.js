@@ -563,6 +563,24 @@ instrument('citadel','meridian-dial',(c,p,w,hall)=>{
 
 instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
   const desk=w.lay.items.get('z-dispatch-post');
+  const field=w.fit.circles.find(q=>q.what===p.id),boss=w.lay.items.get('b-courier');
+  assert.deepEqual([field.x,field.z,field.radius],[boss.x,boss.y,20]);
+  const pivot=[p.x,p.z-6];
+  const pin=w.lay.keep({x:pivot[0],z:pivot[1]},.5);
+  assert.ok(Math.hypot(pin.x-pivot[0],pin.z-pivot[1])>1,'solid central spindle');
+  // Read the heel, sloping ridge, support and cracked shaft directly
+  // from the mesh on the XII axis. No part of the blade is on the rim.
+  w.g.updateMatrixWorld();
+  const top=run=>{
+    const eye=new T.Vector3(pivot[0],p.y+32,pivot[1]-run);
+    const ray=new T.Raycaster(eye,new T.Vector3(0,-1,0));
+    return ray.intersectObjects(w.g.children,false)[0].point.y-p.y;
+  };
+  assert.ok(Math.abs(top(0)-.7)<.01);
+  for(const run of [3,7,10,15])assert.ok(Math.abs(top(run)-(.92+.856*run))<.01);
+  assert.ok(top(18)>16&&top(20)>22,'blade meets the bronze support below the point');
+  assert.ok(desk.y+desk.w/2<pivot[1]-22);
+  for(const x of [-8,8])free(w.lay,'blade flank',p.x+x,pivot[1]-9,1.5);
   const bells=c.motions.filter(m=>m.kind==='swing');
   const gears=c.motions.filter(m=>m.kind==='spin');
   assert.equal(bells.length,6);
@@ -594,12 +612,12 @@ instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
   }
   c.update(1.12);
   w.g.updateMatrixWorld();
-  for(let i=0;i<16;i++){
-    const direction=new T.Vector3(Math.sin(i*Math.PI/8),0,Math.cos(i*Math.PI/8));
+  for(let i=0;i<32;i++){
+    const direction=new T.Vector3(Math.sin(i*Math.PI/16),0,Math.cos(i*Math.PI/16));
     for(const y of [.33,1.77]){
-      const origin=new T.Vector3(p.x,p.y+y,p.z);
-      const hits=new T.Raycaster(origin,direction,.001,20).intersectObjects(w.g.children,false);
-      assert.equal(hits.length,0,'clear parcel interception lines across the broken dial');
+      const origin=new T.Vector3(field.x,p.y+y,field.z);
+      const hits=new T.Raycaster(origin,direction,.001,field.radius).intersectObjects(w.g.children,false);
+      assert.equal(hits.length,0,'clear parcel interception lines south of the blade');
     }
   }
 

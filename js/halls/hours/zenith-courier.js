@@ -1,5 +1,5 @@
 // The Late Courier. Piles of tied mail and brass-bound cases accumulate
-// on the descent. The broken sundial lies on the outer terrace.
+// on the descent. The sundial is pinned to the spindle of the sunken dial.
 import {
   H, at, rad, polar, angle, box2, len, lerp, solid, rod, hoop, motion, orb,
   wheel, clock, arch, obelisk, column, weight, glass, numeral,
@@ -42,12 +42,12 @@ function chute(k,p,a) {
 }
 
 // Build the lower and upper parcel galleries on the same radial piers.
-// Drop the last bay of the upper level where the masonry has broken off.
+// The upper loggia breaks away after the first two bays.
 function balconies(k,c){
-  const pts=curve(c,30.6,54,144,5);
+  const pts=curve(c,34.6,55,103,3);
   for(const [i,p] of pts.entries()){
-    const a=rad(54+i*18);
-    const tall=i<5;
+    const a=rad(55+i*16);
+    const tall=i<=2;
     column(k,p,6.82,.97,0,a);
     k.box(p,1.66,2.19,6.82,4.51,H.pale,a);
     course(k,p,a,10.41,2.68,4.68);
@@ -95,12 +95,47 @@ function balconies(k,c){
     // right return of each balcony for trunks waiting for collection.
     const top=f(0,1.01);
     rod(k,top,top,16.72,21.78,.17,H.bronze);
-    clock(k,top,16.38,1.46,b,i===3,30*i,165);
+    clock(k,top,16.38,1.46,b,false,30*i,165);
     for(const u of [-2.72,2.72]){
       parcel(k,f(u,.24),b,11.26,1.86);
       parcel(k,f(u,.24),b,12.52,1.42,true);
     }
   }
+}
+
+// Continue each stair's brass edging across its flat apron, stopping
+// at the dial. The stamped squares face the actual landing bearings.
+function tracks(k,p){
+  for(const id of ['p-hall-ring','p-ridge-ring','p-ring-express']){
+    const b=k.c.lay.road(id),start=id==='p-ring-express';
+    const direction=angle(b.A,b.C),a=direction+(start?south:0);
+    const landing=at(b.A,direction,start?b.s0:b.s1),f=axes(landing,a);
+    const dx=p[0]-landing[0],dz=p[1]-landing[1];
+    const along=dx*Math.cos(a)+dz*Math.sin(a),offset=dz*Math.cos(a)-dx*Math.sin(a);
+    const reach=(r,v)=>along-Math.sqrt(r*r-(v-offset)**2);
+    for(const s of both){
+      for(const [inset,width] of [[1.13,.17],[1.57,.08]]){
+        const side=s*(b.w-inset);
+        k.bar(f(0,side),f(reach(25.85,side),side),width,.027,.007,H.bronze);
+      }
+      k.bar(f(0,s*.31),f(reach(20.26,s*.31),s*.31),.13,.036,.007,H.bronze);
+    }
+    const mid=f(reach(20.26,0)*.4);
+    k.box(mid,4.94,4.94,.044,.006,H.bronze,a);
+    k.box(mid,4.58,4.58,.05,.005,H.marble,a);
+    k.ring(mid,2.06,.24,.056,.006,H.brass,0,360,32);
+    for(let i=0;i<4;i++)k.box(mid,3.48,.21,.063,.005,H.bronze,a+rad(i*45));
+  }
+}
+
+// A sheared marker stands on the projecting bay, beyond the south
+// parapet. Keep the lower interception floor open to both landings.
+function remnant(k,p,a){
+  pier(k,p,a,4.59,3.25,2.63,.58);
+  course(k,p,a,3.21,4.76,3.43,.42);
+  k.slab(box2(p,3.32,2.84,a),3.63,3.62,H.marble,box2(p,2.94,2.56,a));
+  k.section(p,a,[[-1.47,7.25],[1.47,7.25],[1.35,9.44],[.32,10.34],[-1.36,8.16]],2.56,H.pale);
+  clock(k,at(p,a,0,-1.65),1.91,1.06,a+south,true,240,95);
 }
 
 // The western entrance is also a pendulum housing. The bays are laid
@@ -475,41 +510,52 @@ export const rooms={
 
   'dispatch-ring'(k) {
     dispatch(k);
-    const c=[132,-32], tangent=q=>angle(q,c)-east;
-    fallen(k,c);
-    socket(k,c);
-    outcrop(k,c,k.part.outline,-2.31,17);
+    const {x,z,outline}=k.part,c=[x,z],pivot=[x,z-6];
+    socket(k,pivot);
+    tracks(k,pivot);
+    fallen(k,pivot);
+    outcrop(k,c,outline,-2.31,17);
     balconies(k,c);
-    const q=polar(c,29.5,235),a=tangent(q);
+
+    // Place the cases, parcel return and projecting bays square to the
+    // actual facets. Keep the two angled stair mouths completely open.
+    const edge=(i,t,inset=0)=>{
+      const from=outline[i],to=outline[(i+1)%outline.length];
+      const a=angle(from,to),p=at(lerp(from,to,t),a,0,inset);
+      return {p,a};
+    };
+    const {p:q,a}=edge(2,.74,4.18);
     chute(k,q,a);
     for(const s of both){
       pile(k,at(q,a,s*5.46),a,2,2);
       sack(k,at(q,a,s*3.45,2.02),a);
     }
-    // The bridge mouths and the near curb stay open. Luggage sits in
-    // the recesses between them, tight against the cut masonry.
-    for(const [t,w] of [[285,3],[16,2],[149,2]]){
-      const v=polar(c,30.15,t),a=rad(t);
-      pile(k,v,a,w,2,t===16);
-      sack(k,at(v,a,1.13,1.69),a);
+    for(const [i,t,w] of [[4,.36,3],[5,.73,2],[0,.73,2]]){
+      const {p:v,a}=edge(i,t,3.1);
+      pile(k,v,a,w,2,i===5);
+      sack(k,at(v,a,1.13,1.89),a);
     }
-    // Luggage bays echo the polygonal setbacks in the painting. Leave
-    // the low south curb and every crossing between the corbels open.
-    for(const t of [12,153,237,284]){
-      const z=rad(t),a=angle([0,0],[35*Math.cos(z),33*Math.sin(z)]);
-      const h=[c[0]+35*Math.sin(z),c[1]-33*Math.cos(z)];
+    // The southeast return steps down to a single low parcel bay.
+    const low=edge(0,.38,3.27);
+    rack(k,low.p,low.a,8.67,3.74,0,9);
+    pile(k,at(low.p,low.a,0,1.72),low.a,3,2);
+    for(const side of both)sack(k,at(low.p,low.a,3.96*side,1.72),low.a);
+    // The brackets bear directly on each flat face of the plinth.
+    for(const [i,t] of [[5,.73],[0,.73],[1,.31],[2,.74],[4,.36]]){
+      const {p:h,a}=edge(i,t);
       const q=at(h,a,0,-1.13);
       k.footing(q,6.31,3.44,3.27,a);
       course(k,q,a,-.03,6.65,3.88,.61);
+      if(i===1)remnant(k,q,a);
       for(const s of both){
         rod(k,at(h,a,1.42*s,2.51),at(q,a,1.42*s),-8.24,-2.92,.98,H.stone);
-        parcel(k,at(q,a,1.21*s),a,.58,2.12,t===153);
+        if(i!==1)parcel(k,at(q,a,1.21*s),a,.58,2.12,i===5);
       }
-      rail(k,at(q,a,-3,-1.52),at(q,a,3,-1.52),.58,.94);
+      if(i!==1)rail(k,at(q,a,-3,-1.52),at(q,a,3,-1.52),.58,.94);
     }
-    for(const t of [63,99,135,230,252,279,303]){
-      const v=[c[0]+35*Math.sin(rad(t)),c[1]-33*Math.cos(rad(t))];
-      hangingBay(k,v,angle([0,0],[-35*Math.cos(rad(t)),-33*Math.sin(rad(t))]),10+(t%4),1.41);
+    for(const [i,t] of [[7,.18],[7,.82],[0,.31],[1,.76],[3,.23],[4,.78],[5,.3]]){
+      const {p,a}=edge(i,t);
+      hangingBay(k,p,a+south,10+i%4,1.41);
     }
   },
 

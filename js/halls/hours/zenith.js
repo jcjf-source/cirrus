@@ -21,17 +21,23 @@ export const zenithEdits={
   'p-merid-cradle':{type:'stairs',width:32,end:16},
   // The plan's three straight curbs run across the stairs. Follow the
   // exposed arcs of the floor instead and leave each mouth open.
-  'z-merid-southrim':{solid:false}, 'z-warr-southrim':{solid:false},
+  'z-merid-southrim':{solid:false},
   'z-veil6-southrim':{solid:false},
   // Seat both corners of each skew crossing inside its landing. The
   // north descent to the witnesses passes just west of the first globe.
   'p-ecl-merid':{a:{room:'ecliptic-court',x:.22,y:-.33}},
   'p-wring-merid':{a:{room:'west-ring-landing',x:.31,y:-.24},b:{room:'meridian-dial',x:-.34,y:.17}},
-  // The three flights meet the sunken dispatch ring. Keep a short
-  // flat apron on its side of each stair, including the return route.
-  'p-hall-ring':{flightPosition:.954},
-  'p-ridge-ring':{flightPosition:.94},
-  'p-ring-express':{flightPosition:.092},
+  // Set the broken blade on the original spindle, six metres north
+  // of the new yard centre. The longer south apron holds a complete
+  // 40 m interception circle. Keep the three approach bearings fixed
+  // and seat the two diagonal stairs inside the octagon.
+  'dispatch-ring':{shape:'octagon',w:76,h:78,y:-26,clearAt:[[132,-10]]},
+  'b-courier':{x:132,y:-10},
+  'z-warr-southrim':{solid:false,y:11},
+  'z-dispatch-post':{x:119,y:-59},
+  'p-hall-ring':{flightPosition:.954,b:{room:'dispatch-ring',x:-29.4/76,y:-2.7/78}},
+  'p-ridge-ring':{flightPosition:.924,b:{room:'dispatch-ring',x:-47*.31/76,y:(94.04*.31-6)/78}},
+  'p-ring-express':{flightPosition:.092,a:{room:'dispatch-ring',x:53.28*.32/76,y:(-78.4*.32-6)/78}},
   'p-min-bag':{a:{room:'minute-station',x:.18,y:.38}},
   'p-bag-dead':{a:{room:'baggage-terrace',x:.23,y:.38},b:{room:'dead-letter-arc',x:-.23,y:-.38}},
   'p-dead-hall':{b:{room:'pendulum-sorting-hall',x:-.18,y:.33}},
@@ -75,7 +81,7 @@ export const zenithViews={
   'lost-post-vault':      [[0,-6,175,8,7],     [168,14,[-72,6,159],19,53]],
   'pendulum-sorting-hall':[[-10,2,-81,8,11],   [-79,14,[-12,14.3,-18],44,55]],
   'pigeonhole-ridge':     [[-9,2,-67,8,11],    [-72,20,[63,10,76],33,56]],
-  'dispatch-ring':        [[-6,13,-12,9,13],   [32,26,[121,6,-35],89,45]],
+  'dispatch-ring':        [[12,10,33,9,13],    [34,28,[132,4,-28],96,47]],
   'express-pier':         [[-8,6,-50,7,11],    [-64,14,[204,12.8,-125],36,55]],
 
   'observatory-porch':    [[8,0,96,7,10],      [43,16,[176,12,-126],37,53]],

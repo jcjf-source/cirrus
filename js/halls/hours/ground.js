@@ -34,6 +34,9 @@ export function deck(k) {
   if(q.clear){
     for(const [x,z] of q.clearAt??[o])
       k.fit?.circles.push({what:p.id,x,z,radius:q.clear/2});
+    // The Warrant's split dial has its own spindle and paving. Its
+    // interception circle lies on the apron south of the instrument.
+    if(p.id==='dispatch-ring')return;
     if(p.boss||q.shape==='round'||q.shape==='octagon')dial(k,p,q.clear/2);
     else k.ring(o,q.clear/2+.065,.13,.009,.006,H.seam,0,360,72);
   }
