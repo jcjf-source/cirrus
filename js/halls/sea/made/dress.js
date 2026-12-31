@@ -14,7 +14,7 @@ import { bulwark, fence, rubble } from './heroes.js';
 import { drift, floorOf } from './shore.js';
 import { flats, hills } from './flats.js';
 import { strew } from './strew.js';
-import { litter, wreckage } from './debris.js';
+import { furnish, litter, wreckage } from './debris.js';
 import { len, lerp } from '../../cathedral/blocks.js';
 import { pick } from './bench.js';
 
@@ -38,7 +38,7 @@ function wash(k) {
 const kindOf = (k) => floorOf(k);
 export function dress(k) {
   puddles(k); if (floorOf(k) === 'slate') wash(k);
-  const p = k.part, { lay } = k.c; const slate = floorOf(k) === 'slate', deck = !slate && p.surface === 'wood', chief = p.boss || p.id === lay.port?.main; if (slate) p.surface = 'stone'; const E = lay.edges.filter((e) => e.source.item?.id === p.id).map((e) => ({ a: [e.a.x, e.a.y], b: [e.b.x, e.b.y], n: e.n })), runs = []; k.layer = 'structure'; if (!slate && !deck && kindOf(k) !== 'rings') strew(k, E); if (E.length) litter(k, E); if (!slate && !deck && (k.y > 0.6 || k.masonry)) return; k.layer = 'structure';
+  const p = k.part, { lay } = k.c; const slate = floorOf(k) === 'slate', deck = !slate && p.surface === 'wood', chief = p.boss || p.id === lay.port?.main; if (slate) p.surface = 'stone'; const E = lay.edges.filter((e) => e.source.item?.id === p.id).map((e) => ({ a: [e.a.x, e.a.y], b: [e.b.x, e.b.y], n: e.n })), runs = []; k.layer = 'structure'; if (!slate && !deck && kindOf(k) !== 'rings') strew(k, E); if (E.length) { litter(k, E); furnish(k, E, kindOf(k)); } if (!slate && !deck && (k.y > 0.6 || k.masonry)) return; k.layer = 'structure';
   for (const e of E) { const r = runs.at(-1); if (r && len(r.at(-1).b, e.a) < 0.05) r.push(e); else runs.push([e]); }
   for (const r of runs) { const L = r.reduce((s, e) => s + len(e.a, e.b), 0), on = (d) => { let q = d; for (const e of r) { const l = len(e.a, e.b); if (q <= l || e === r.at(-1)) { const c = lerp(e.a, e.b, Math.min(1, q / l)); return [c[0] + e.n.x * 0.34, c[1] + e.n.y * 0.34]; } q -= l; } }; for (let d = 1.6, i = 0; d < L - 3; i++) { const s = pick(p.x + i, p.z, d), l = Math.min(L - 1.4 - d, 3.6 + 6.5 * pick(i, p.x, 2)); if (l > 2 && s < (chief ? (deck ? 1 : 0.92) : 0.74)) { const m = Math.max(1, Math.round(l / 5)); for (let j = 0; j < m; j++) { const A = on(d + (l * j) / m), B = on(d + (l * (j + 1)) / m); const nn = r.reduce((m, e) => (len(lerp(e.a, e.b, 0.5), A) < len(lerp(m.a, m.b, 0.5), A) ? e : m)).n, back = nn.y > -0.35, top = chief ? (nn.y > 0.35 ? 2.2 : back ? 1.9 : 0.6) : back ? 1.2 : 0.5; if (deck) { if (k.part.boss || s < 0.45) bulwark(k, A, B, s * 99 + j, top); } else if (slate) rubble(k, A, B, s * 99 + j, top * 0.8); else s < 0.3 ? fence(k, A, B, s * 99 + j) : rubble(k, A, B, s * 99 + j, chief && back ? 1.35 : 0.8); } } d += l + (chief && deck ? 0.5 : 1) + (chief ? (deck ? 1 : 2.2) : 5) * pick(i, p.z, 3); } }
 }
