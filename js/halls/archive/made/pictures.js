@@ -173,14 +173,14 @@ export function dressed() { const W = 1024, c = paint(W), R = rng(5519); c.fillS
 /* ---------- metal ---------- */
 export function iron() { // black cast iron: one dull skin, a little cloudy, rust where the wet has stood
   const W = 1024, c = paint(W), R = rng(3361); c.fillStyle = '#9b9da1'; c.fillRect(0, 0, W, W);
-  stains(c, R, W, 150, [50, 190], ['72,74,80', '72,74,80', '196,198,204'], [0.05, 0.16]);
+  stains(c, R, W, 120, [90, 260], ['72,74,80', '72,74,80', '196,198,204'], [0.03, 0.1]);
   for (let i = 0; i < 9; i++) { const x = R(W), y = R(W); for (let j = 0; j < 16; j++) { const px = x + R(-60, 60), py = y + R(-46, 46), r = R(14, 52); wrap(c, W, px, py, r, () => haze(c, px, py, r, '150,84,46', R(0.1, 0.26))); } }
   speck(c, R, W, 9000, '40,40,44', '226,228,232', 0.35); return c;
 }
 // The relief of a metal on its own, since stains and scratches have no depth. grain: the skin of a casting; without it, a sheet beaten flat
 export function skin(grain) {
   const W = 512, c = paint(W), R = rng(grain ? 97 : 53); c.fillStyle = '#808080'; c.fillRect(0, 0, W, W);
-  stains(c, R, W, grain ? 160 : 90, grain ? [14, 60] : [34, 100], ['96,96,96', '160,160,160'], [0.08, 0.2]); if (grain) stains(c, R, W, 2600, [2.5, 6], ['104,104,104', '152,152,152'], [0.1, 0.28]); return c;
+  stains(c, R, W, grain ? 40 : 90, grain ? [60, 130] : [34, 100], ['96,96,96', '160,160,160'], grain ? [0.04, 0.1] : [0.08, 0.2]); if (grain) stains(c, R, W, 2600, [2.5, 6], ['104,104,104', '152,152,152'], [0.1, 0.28]); return c;
 }
 // One cast iron grating, seen from above: ribs, a stouter cross, bolts in its corners, and nothing but dark between them
 export function grate() {

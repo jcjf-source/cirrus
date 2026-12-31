@@ -135,7 +135,7 @@ export function deck(k) {
 
 // The arches a bridge stands on, down to the ink
 function vault(k, pos, a, t, u, y, w) {
-  const S = wood(k), L = u - t, n = max(1, round(L / 18)), s = L / n, top = -0.62, base = WATER - y - 0.4, R = s / 2 - 0.9, rise = min(R, max(1.2, -base - 2.6)), y0 = top - 0.5 - rise;
+  const S = k.white ? wood(k) : { ...wood(k), wall: ['masonry', INK.masonry] }, L = u - t, n = max(1, round(L / 18)), s = L / n, top = -0.62, base = WATER - y - 0.4, R = s / 2 - 0.9, rise = min(R, max(1.2, -base - 2.6)), y0 = top - 0.5 - rise;
   const N = 14, arc = Array.from({ length: N + 1 }, (_, i) => { const q = -PI / 2 + (PI * i) / N; return [R * sin(q), y0 + rise * cos(q)]; });
   for (let i = 0; i < n; i++) {
     const c = pos(t + (i + 0.5) * s), V = (x, e, v) => { const q = at(c, a, x, v); return [q[0], k.y + y + e, q[1]]; };
@@ -143,6 +143,41 @@ function vault(k, pos, a, t, u, y, w) {
     k.sheet(arc.map(([x, e]) => [V(x, e, -w + 0.16), V(x, e, w - 0.16)]), S.wall, { tone: () => 0.72 });
   }
   for (let i = 0; i <= n; i++) { const c = pos(t + i * s), h = top - base; k.slab(box2(c, 2.4, 2 * w + 1.3, a), base, h - 0.35, S.wall, box2(c, 1.8, 2 * w + 0.1, a)); moulded(k, c, 1.8, 2 * w + 0.1, a, top - 0.36, [[0, 0], [0.14, 0.1], [0.36, 0.1]], S.foot); }
+}
+// The iron ones hang between lattice girders, on braced columns that stand on stone in the ink
+function girders(k, pos, a, t, u, y, w) {
+  const S = wood(k), L = u - t, n = max(1, round(L / 17)), s = L / n, I = S.strap, hi = -0.66, lo = -2.5, base = WATER - y - 0.4, V = (d, v, e) => { const [x, z] = pos(d, v); return [x, k.y + y + e, z]; };
+  for (const f of sides) {
+    const v = f * (w - 0.3); for (const [e, h] of [[hi, 0.2], [lo, 0.24]]) k.bar(pos(t, v), pos(u, v), 0.3, y + e - h, h, I);
+    const m = max(2, round(L / 2.3)), d = L / m; for (let i = 0; i <= m; i++) { k.bar3(V(t + i * d, v, hi - 0.1), V(t + i * d, v, lo), 0.13, 0.16, I); if (i < m) k.bar3(V(t + (i + (i % 2)) * d, v, lo), V(t + (i + 1 - (i % 2)) * d, v, hi - 0.1), 0.09, 0.1, I); }
+  }
+  for (let i = 0; i < L / 3; i++) k.bar(pos(t + (i + 0.5) * 3 * (L / 3 / Math.ceil(L / 3)), -w + 0.3), pos(t + (i + 0.5) * 3 * (L / 3 / Math.ceil(L / 3)), w - 0.3), 0.16, y - 0.86, 0.2, I);
+  for (let i = 0; i <= n; i++) {
+    const c = t + i * s, foot = WATER - y + 0.9; k.slab(box2(pos(c), 2.2, 2 * w + 1.2, a), y + base, foot - base, ['masonry', INK.masonry], box2(pos(c), 1.9, 2 * w + 0.8, a)); if (lo - foot < 0.4) continue;
+    for (const f of sides) { const q = pos(c, f * (w - 0.3)); k.lathe(q, 0, [[0.42, y + foot], [0.42, y + foot + 0.18], [0.24, y + foot + 0.34], [0.2, y + lo - 0.5], [0.36, y + lo - 0.26], [0.36, y + lo - 0.2]], I, { n: 10 }); }
+    if (lo - foot > 2.5) for (const f of sides) k.bar3(V(c, f * (w - 0.3), foot + 0.4), V(c, -f * (w - 0.3), lo - 0.5), 0.09, 0.09, I);
+  }
+}
+// What a road is made of: decks: { 'p-a1-1': 'iron' } in a level's own file. The others go by where they stand
+export const WAYS = ['wood', 'stone', 'iron'];
+export const wayOf = (k, b) => { const w = k.c.stage?.decks?.[b.id] ?? (k.white ? 'wood' : ['wood', 'wood', 'stone', 'wood', 'iron', 'stone'][floor(pick(b.A[0] * 0.31, b.A[1] * 0.17, b.L) * 6)]); if (!WAYS.includes(w)) throw Error(`No such deck: ${w} (${WAYS})`); return w; };
+// stone: courses of flags, small setts between dressed bands, a gutter under a grating. iron: riveted plates, gratings between them
+function paved(k, pos, a, f, g, y, w, seed, iron) {
+  const S = wood(k), across = abs(cos(a)) > 0.7, n = max(2, round((g - f) / (iron ? 4.4 : 5.6))), d = (g - f) / n, Y = y - 0.012, R = (i, j = 0) => pick(seed * 83, i, j), rect = (s, e, v0 = -w, v1 = w) => [pos(s, v0), pos(e, v0), pos(e, v1), pos(s, v1)]; let was = -1;
+  const grate = (s, e, v0, v1) => { const V = (t, v) => { const [X, Z] = pos(t, v); return [X, k.y + Y + 0.01, Z]; }; k.card([V(s, v1), V(e, v1), V(e, v0), V(s, v0)], [0, 0, (e - s) / 2.83, (v1 - v0) / 2.83], ['grate', INK.grate], 0.95); for (const v of [v0, v1]) k.bar(pos(s, v), pos(e, v), 0.1, Y - 0.03, 0.044, S.fine); };
+  for (let i = 0; i < n; i++) {
+    const s = f + i * d, e = s + d, tone = 0.84 + 0.3 * R(i, 1), v = w - 0.62; let q = floor(R(i, 2) * 4); if (q === was) q = (q + 1) % 4; was = q;
+    if (!iron) {
+      k.floor(rect(s, e), Y, ['flag', q === 1 ? INK.shale ?? INK.flag : INK.flag], { turn: q === 1 ? !across : across, tone }); k.bar(pos(e, -v), pos(e, v), 0.42, Y - 0.05, 0.064, ['stone', INK.stone]);
+      if (q === 2) { const o = pos((s + e) / 2), r = min(1.7, v - 0.7, d / 2 - 0.5); if (r > 0.7) { const C = (z) => Array.from({ length: 24 }, (_, j) => at(o, 0, z * cos((j / 24) * 2 * PI), z * sin((j / 24) * 2 * PI))); border(k, C(r), 0, 0.3, Y - 0.006 + 0.012, ['stone', INK.stone]); border(k, C(r - 0.4), 0, 0.08, Y + 0.004, S.brass); } }
+      if (q === 3 && v > 1.6) for (const x of sides) grate(s + 0.5, e - 0.5, ...[x * (v - 0.75), x * (v - 0.2)].sort((l, m) => l - m));
+      continue;
+    }
+    const plates = max(2, round((2 * v) / 2.2)), b = (2 * v) / plates; k.floor(rect(s, e), Y - 0.012, S.strap, { tone: 0.5 });
+    for (let j = 0; j < plates; j++) { const v0 = -v + j * b, mid = abs(j - (plates - 1) / 2) < 0.6; if (q > 1 && (q === 2 ? mid : !mid)) { grate(s + 0.12, e - 0.12, v0 + 0.05, v0 + b - 0.05); continue; }
+      k.slab(rect(s + 0.02, e - 0.02, v0 + 0.02, v0 + b - 0.02), Y - 0.03, 0.036, [S.strap[0], S.strap[1].map((c) => c * (0.95 + 0.5 * R(i, j + 5)))]); for (const t of [s + 0.14, e - 0.14]) for (let r = 0; r < 4; r++) k.box(pos(t, v0 + ((r + 0.5) * b) / 4), 0.075, 0.075, Y + 0.002, 0.016, S.fine, a + 0.5); }
+    k.bar(pos(e, -v), pos(e, v), 0.16, Y - 0.03, 0.05, S.fine);
+  }
 }
 // What the way is laid with, bay by bay from f to g: a bridge this old has been mended by many hands. Nothing stands higher than the rule
 const BAYS = ['boards', 'renewed', 'stone', 'nailed', 'landing', 'grating', 'worn'];
@@ -174,18 +209,18 @@ function rims(k, pos, a, f, g, y, w, s, seed) {
 }
 export function crossing(k, b) {
   const S = wood(k), lay = k.c.lay, r = lay.floor.roads.find((q) => q.item.id === b.id), a = angle(b.A, b.C), pos = (t, v = 0) => at(b.A, a, t, v), w = b.w; k.layer = 'deck'; const board = k.white ? ['lime', INK.lime] : ['plank', INK.deck];
-  const left = []; k.firm(() => {
+  const left = [], way = wayOf(k, b), iron = way === 'iron', solid = way !== 'wood'; k.firm(() => {
   for (const [i, [t0, t1, y, h]] of b.parts.entries()) {
     const l = i === 0 ? 0 : t0, u = i === b.parts.length - 1 ? b.L : t1, slope = abs(y - h) > 0.01;
-    k.rake(pos(l), pos(u), 2 * w - 0.1, y - 0.62, h - 0.62, 0.3, k.white ? S.wall : S.deep); for (const s of sides) k.rake(pos(l, s * (w - 0.02)), pos(u, s * (w - 0.02)), 0.26, y - 0.46, h - 0.46, 0.44, S.cap);
+    k.rake(pos(l), pos(u), 2 * w - 0.1, y - 0.62, h - 0.62, 0.3, k.white ? S.wall : S.deep); for (const s of sides) k.rake(pos(l, s * (w - 0.02)), pos(u, s * (w - 0.02)), 0.26, y - 0.46, h - 0.46, 0.44, iron ? S.strap : solid ? ['stone', INK.stone] : S.cap);
     if (!slope) {
       const f = max(l, b.s0 - 0.2), g = min(u, b.s1 + 0.2), across = abs(cos(a)) > 0.7; if (k.c.stage?.plain?.includes(b.id) || g - f < 5) k.floor([pos(l, -w), pos(u, -w), pos(u, w), pos(l, w)], y - 0.012, board, { turn: across }); // boards laid across the way
-      else { for (const [s, e] of [[l, f], [g, u]]) if (e - s > 0.02) k.floor([pos(s, -w), pos(e, -w), pos(e, w), pos(s, w)], y - 0.012, board, { turn: across }); bays(k, pos, a, f, g, y, w, pick(b.A[0], b.A[1], i)); if (!k.white) sides.forEach((s) => left.push(() => rims(k, pos, a, f, g, y, w, s, pick(b.A[1], i, s)))); }
-      if (!k.white && g - f > 0.3) for (const s of sides) { k.floor([pos(f, s * w), pos(g, s * w), pos(g, s * (w - 0.55)), pos(f, s * (w - 0.55))], y - 0.004, ['flag', INK.flag]); k.bar(pos(f, s * (w - 0.6)), pos(g, s * (w - 0.6)), 0.1, y - 0.03, 0.034, S.brass); }
-      if (u - l > 5) vault(k, pos, a, l, u, y, w); continue;
+      else { for (const [s, e] of [[l, f], [g, u]]) if (e - s > 0.02) k.floor([pos(s, -w), pos(e, -w), pos(e, w), pos(s, w)], y - 0.012, board, { turn: across }); (solid ? paved : bays)(k, pos, a, f, g, y, w, pick(b.A[0], b.A[1], i), iron); if (!k.white) sides.forEach((s) => left.push(() => rims(k, pos, a, f, g, y, w, s, pick(b.A[1], i, s)))); }
+      if (!k.white && g - f > 0.3) for (const s of sides) { k.floor([pos(f, s * w), pos(g, s * w), pos(g, s * (w - 0.55)), pos(f, s * (w - 0.55))], y - 0.004, iron ? S.strap : ['flag', INK.flag]); k.bar(pos(f, s * (w - 0.6)), pos(g, s * (w - 0.6)), 0.1, y - 0.03, 0.034, S.brass); }
+      if (u - l > 5) (iron ? girders : vault)(k, pos, a, l, u, y, w); continue;
     }
-    const n = b.steps; for (let j = 0; j < n; j++) { const s = l + ((u - l) * j) / n, e = l + ((u - l) * (j + 1)) / n, top = y + ((h - y) * (j + 0.5)) / n; k.bar(pos(s - 0.03), pos(e + 0.03), 2 * w - 0.2, top - 0.3, 0.3, k.white ? S.cap : j % 2 ? ['walnut', INK.oak] : ['walnut', INK.burl]); const t = y < h ? s + 0.03 : e - 0.03; k.bar(pos(t, -w + 0.12), pos(t, w - 0.12), 0.07, top - 0.03, 0.042, S.brass); }
-    const d = u - l, m = max(1, round(d / 6)); for (let j = 0; j <= m; j++) { const t = l + (d * j) / m, e = y + ((h - y) * j) / m - 0.6; k.box(pos(t), 1.3, 2 * w * 0.8, WATER - 0.4, e - WATER + 0.4, S.wall, a); }
+    const n = b.steps; for (let j = 0; j < n; j++) { const s = l + ((u - l) * j) / n, e = l + ((u - l) * (j + 1)) / n, top = y + ((h - y) * (j + 0.5)) / n; k.bar(pos(s - 0.03), pos(e + 0.03), 2 * w - 0.2, top - 0.3, 0.3, k.white ? S.cap : iron ? S.strap : solid ? ['stone', INK.stone.map((v) => v * (0.8 + 0.3 * pick(j, b.L)))] : j % 2 ? ['walnut', INK.oak] : ['walnut', INK.burl]); if (!k.white && !iron) k.floor([pos(s, -w + 0.12), pos(e, -w + 0.12), pos(e, w - 0.12), pos(s, w - 0.12)], top + 0.003, solid ? ['flag', INK.flag] : ['plank', j % 2 ? INK.plank : INK.deck], { turn: abs(cos(a)) > 0.7, tone: 0.84 + 0.3 * pick(j, b.L, i) }); const t = y < h ? s + 0.03 : e - 0.03; k.bar(pos(t, -w + 0.12), pos(t, w - 0.12), 0.07, top - 0.03, 0.042, S.brass); }
+    const d = u - l, m = max(1, round(d / 6)); for (let j = 0; j <= m; j++) { const t = l + (d * j) / m, e = y + ((h - y) * j) / m - 0.6; k.box(pos(t), 1.3, 2 * w * 0.8, WATER - 0.4, e - WATER + 0.4, k.white ? S.wall : ['masonry', INK.masonry], a); }
   }
   }); for (const f of left) f();
   const Y = (p) => r.heightAt({ x: p[0], y: p[1] }), t = (p) => (p[0] - b.A[0]) * b.d[0] + (p[1] - b.A[1]) * b.d[1];
