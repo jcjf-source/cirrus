@@ -5,8 +5,9 @@ import { finishMesh, pack } from '../../pack.js';
 import { NOISE } from '../../../fxkit.js';
 import { own } from '../../stone.js';
 import { make, laid, material, INK } from './materials.js';
+import { add, sub, dot, cross, unit } from './bench.js';
 
-const { sin, cos, min, max, floor, round, hypot, PI } = Math;
+const { abs, sin, cos, min, max, floor, round, hypot, PI } = Math;
 const canvas = (w, h = w) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q.getContext('2d', { willReadFrequently: true }); };
 const haze = (c, x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
 const FACE = 'Georgia, "Times New Roman", serif';
@@ -111,10 +112,16 @@ const MADE = {
 const kept = {};
 export const stuff = (key) => (kept[key] ??= MADE[key]());
 
+// The tube of the shared bench has the faces of its wall turned inwards. This is the same tube the right way out
+function tube(P, r, c, { n = 7, closed = false, wide = 1, up, face, cap = true, tone } = {}) {
+  if (this.muted) return; const m = P.length, R = typeof r === 'function' ? r : () => r, rows = []; let side;
+  for (let i = 0; i < m; i++) { const p = P[i], q = closed ? P[(i + 1) % m] : P[min(m - 1, i + 1)], o = closed ? P[(i + m - 1) % m] : P[max(0, i - 1)], d = unit(sub(q, o)); if (face) side = face; else if (up) side = unit(cross(up, d)); else { side ??= abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; side = unit(add(side, d, -dot(side, d))); } const w = cross(d, side), k = R(i / (m - 1 || 1)); rows.push(Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, a = cos(t) * k * wide, b = sin(t) * k; return [0, 1, 2].map((e) => p[e] + side[e] * a + w[e] * b); })); }
+  if (closed) rows.push(rows[0]); this.sheet(rows, c, { around: true, along: true, tone, flip: true }); if (cap && !closed) { if (R(0) > 0.012) this.polygon(rows[0].slice().reverse(), c); if (R(1) > 0.012) this.polygon(rows.at(-1), c); }
+}
 // Lets a bench draw with the materials above: when a room is closed, their meshes are made here
 export function mine(k) {
   let r = k; while (!Object.hasOwn(r, 'lots')) r = Object.getPrototypeOf(r); if (r.closing) return k; r.worn = { ...r.worn, cast: 1.8, type: 1.3 }; r.bevel = { ...r.bevel, cast: 0.018, type: 0.012 };
-  r.closing = () => {
+  r.tube = tube; r.closing = () => {
     const { c } = r; for (const [key, lot] of [...r.lots]) {
       const [layer, mat, title, yaw] = key.split('|'); if (!MADE[mat]) continue; r.lots.delete(key); if (!lot.m) continue; const motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer, near = on !== 'surrounds', mesh = new T.Mesh(lot.geometry(), stuff(mat)); mesh.name = r.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: r.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw };
       mesh.castShadow = near && mat !== 'type' && mat !== 'page36' && mat !== 'spill'; mesh.receiveShadow = near; if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = r.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = new T.Vector3(0, 1, 0); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; } c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry);
