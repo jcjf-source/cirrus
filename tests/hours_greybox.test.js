@@ -260,7 +260,7 @@ function instrument(slug,room,inspect){
     try{
       const p=lay.at(room);
       hall.room(c,p);
-      inspect(c,p,w);
+      inspect(c,p,w,hall);
     }finally{
       for(const mesh of w.g.children)mesh.geometry.dispose();
       c.dispose();
@@ -353,4 +353,39 @@ instrument('loan-office','borrower-rotunda',(c,p,w)=>{
   assert.ok(globe&&globe.centre.y>p.y+24);
   assert.equal(globe.centre.x,p.x);
   assert.equal(globe.centre.z,p.z);
+});
+
+instrument('clock-street','pendulum-archway',(c,p,w,hall)=>{
+  const road=['three-gate','mainspring-row',p.id,'globe-causeway','armillary-terrace'];
+  for(const name of road)if(name!==p.id)hall.room(c,w.lay.at(name));
+  for(const id of ['p-three-main','p-main-pend','p-pend-globe','p-globe-terr'])
+    hall.road(c,w.lay.road(id));
+  const weights=c.motions.filter(m=>m.kind==='swing');
+  assert.equal(weights.length,4);
+  for(const m of weights){
+    const room=w.lay.at(m.mesh.userData.part);
+    assert.equal(m.centre.z,room.z,'pivot over street centre');
+    assert.ok(Math.abs(m.axis.x)>.999);
+    // Both faces support the truss on an 8 m bay joint.
+    const x=m.centre.x+2.04;
+    for(const side of [-1,1])for(const edge of [-1,1]) {
+      const hit=w.fit.stones.some(q=>q.what==='pier'&&
+        Math.abs(q.c[0]-x-.66*edge)<.001&&Math.sign(q.c[2]-room.z)===side);
+      assert.ok(hit,'pier under each end of the truss');
+    }
+    for(const phase of [-1,0,1]){
+      c.update((phase*Math.PI/2-m.phase+2*Math.PI)/m.speed);
+      w.g.updateMatrixWorld();
+      const box=new T.Box3().setFromObject(m.mesh,true);
+      assert.ok(box.min.y-room.y>6,'clear under the swinging bob');
+      assert.ok(m.centre.clone().applyMatrix4(m.mesh.matrixWorld).distanceTo(m.centre)<.001);
+    }
+  }
+  // The procession can see all the way from Three to the globe.
+  const first=w.lay.at(road[0]),last=w.lay.at(road.at(-1));
+  const along=new T.Vector3(last.x-first.x,0,last.z-first.z),length=along.length();
+  for(const y of [1.8,3.5]){
+    const ray=new T.Raycaster(new T.Vector3(first.x,y,first.z),along.normalize(),0,length);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0,'open avenue at '+y);
+  }
 });
