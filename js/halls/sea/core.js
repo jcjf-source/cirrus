@@ -7,6 +7,7 @@ import { WATER, S, solid } from './kit.js';
 import { deck, crossing } from './ground.js';
 import { Finished } from './made/bench.js';
 import { around, dress } from './made/dress.js';
+import { aboard } from './made/crossings.js';
 
 export function layout({rooms,views,edits,back,skyline}) {
   function fitPlan(doc) {
@@ -61,6 +62,7 @@ export function layout({rooms,views,edits,back,skyline}) {
     const k=bench(c,b,0);
     crossing(k,b);
     if(b.way==='secret') shutter(k,b);
+    if(k.finished) aboard(k,b);
     k.flush();
   }
   function beyond(c) {

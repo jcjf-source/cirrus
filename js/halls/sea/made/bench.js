@@ -38,8 +38,8 @@ export class Finished extends Blocks {
     const { c } = this;
     for (const [key, lot] of this.lots) {
       if (!lot.m) continue; const [layer, mat] = key.split('|'), mesh = new T.Mesh(lot.geometry(), material(mat));
-      mesh.name = this.part.id + ' / ' + layer + ' / ' + mat; Object.assign(mesh.userData, { part: this.part.id, layer }); mesh.castShadow = layer !== 'surrounds' && !['ember', 'crust', 'spray', 'froth', 'fall'].includes(mat); mesh.receiveShadow = layer !== 'surrounds'; c.w.g.add(mesh);
-      if (layer === 'panel') c.panel.parts.push(mesh); else if (mat !== 'ember' && mat !== 'spray' && mat !== 'froth' && mat !== 'fall') finishMesh(c, mesh);
+      mesh.name = this.part.id + ' / ' + layer + ' / ' + mat; Object.assign(mesh.userData, { part: this.part.id, layer }); mesh.castShadow = layer !== 'surrounds' && !['ember', 'crust', 'spray', 'froth', 'fall', 'stain', 'wave'].includes(mat); mesh.receiveShadow = layer !== 'surrounds'; c.w.g.add(mesh);
+      if (layer === 'panel') c.panel.parts.push(mesh); else if (mat !== 'ember' && mat !== 'spray' && mat !== 'froth' && mat !== 'fall' && mat !== 'stain' && mat !== 'wave') finishMesh(c, mesh);
     }
     this.lots.clear();
   }

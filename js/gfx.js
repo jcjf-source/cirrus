@@ -30,6 +30,10 @@ K.fog_fragment = `#ifdef USE_FOG
   if(fract(fogFar)>.25&&fract(fogFar)<.85){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,mix(fogColor*.6,fract(fogFar)>.7?vec3(.045,.04,.085):vec3(.055,.06,.08),.75),smoothstep(-9.,-22.,fy)); ff=max(air,smoothstep(-5.,-20.,fy)*.55+smoothstep(-15.,-27.,fy)*.25); }
   // over the Choir Stair whatever goes down ends in white mist before it meets the sheet of cloud
   if(abs(fract(fogFar)-.8)<.02){ float fy=vFP.y+2.2*sin(vFP.x*.11+fogNear*.17+sin(vFP.z*.09)*1.7), m=smoothstep(-7.,-21.,fy); fc=mix(fogColor,vec3(.175,.15,.27),m); ff=max(air,m); }
+  // over the Silent Sea a sea mist: it starts just past the fight, lies thickest on the water, and has closed before the camera stops drawing (420 m)
+  if(abs(fract(fogFar)-.84)<.015){ float low=1.-smoothstep(-1.,16.,vFP.y); ff=1.-exp(-max(vFogDepth-36.,0.)*(.0095+.0055*low)); ff=max(ff,smoothstep(170.,300.,vFogDepth)); float over=normalize(vFP-cameraPosition).y; fc=mix(fogColor,mix(vec3(.334,.393,.388),vec3(.1,.145,.16),smoothstep(.01,.085,over)),smoothstep(40.,200.,vFogDepth));
+    // and what is furthest off goes grain by grain, so that nothing is ever cut off or lights up against the clouds
+    if(smoothstep(170.,310.,vFogDepth)+smoothstep(.02,.07,over)*smoothstep(100.,190.,vFogDepth)>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.98+.01) discard; }
   // the air is brighter and warmer on the side where the sun stands (orb.dir in data.js: ahead, and to the right)
   { float fs=max(dot(normalize(vFP-cameraPosition),vec3(.36,.2,-.91)),0.); fs*=fs; fc*=1.+vec3(.42,.32,.14)*fs*fs*fs; }
   gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);
