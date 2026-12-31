@@ -50,8 +50,8 @@ const picture = (image, size, flip = false) => {
 };
 // c: a painting. size: metres across, or 0 when the model brings its own coordinates from 0 to 1. bump: how strong its relief is
 export const laid = (key, c, size, bump, set, o = {}) => {
-  const map = picture(c, size), n = relief(c.canvas ?? c, bump); n.wrapS = n.wrapT = T.RepeatWrapping; n.flipY = false; if (size) n.repeat.setScalar(1 / size); own(n);
-  const m = pbr({ map, normalMap: n, ...set }, 'soft'); Object.assign(m.defines, { FLAT: 1, GRAIN: '.4', BUMP: '.1' }); return make(key, m, { tile: size, ...o });
+  const map = picture(c, size), n = relief((o.form ?? c).canvas ?? o.form ?? c.canvas ?? c, bump); n.wrapS = n.wrapT = T.RepeatWrapping; n.flipY = false; if (size) n.repeat.setScalar(1 / size); own(n);
+  const m = pbr({ map, normalMap: n, ...set }, 'soft'); Object.assign(m.defines, { FLAT: 1, GRAIN: '.4', BUMP: o.form ? '.03' : '.1' }); return make(key, m, { tile: size, ...o });
 };
 // Paper and cloth let some of the light behind them through
 const THIN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.055,.05,.044);\n#include <opaque_fragment>'); };
@@ -98,9 +98,9 @@ const MAKE = {
   stone: () => laid('stone', P.dressed(), 2.4, 1.1, { roughness: 0.98 }, { stain: 0.45, share: 1.1 }),
   lime: () => laid('lime', P.flags(true), P.FLAGS, 0.8, { roughness: 0.92 }, { rise: 0, stain: 0.22, share: 0.8 }),
   pave: () => laid('pave', P.flags(true), 2.5, 0.7, { roughness: 0.92 }, { rise: 0, stain: 0.2, share: 0.8 }),
-  iron: () => laid('iron', P.iron(), 2, 1, { roughness: 0.62, metalness: 0.5, envMapIntensity: 1.5 }, { stain: 0.3, rust: true, share: 1.4 }),
+  iron: () => laid('iron', P.iron(), 2, 0.6, { roughness: 0.56, metalness: 0.55, envMapIntensity: 1.5 }, { form: P.skin(true), stain: 0.3, rust: true, share: 1.4 }),
   grate: () => laid('grate', P.grate(), 0, 1.3, { roughness: 0.66, metalness: 0.42 }, { stain: 0.3, rust: true, share: 1.2, more: GRATED }),
-  brass: () => laid('brass', P.brass(), 1.3, 0.6, { roughness: 0.6, metalness: 0.9, envMapIntensity: 1.35 }, { stain: 0.4, share: 1.5, more: SHINE(1.1) }),
+  brass: () => laid('brass', P.brass(), 1.3, 0.5, { roughness: 0.5, metalness: 0.9, envMapIntensity: 1.35 }, { form: P.skin(), stain: 0.45, share: 1.5, more: SHINE(1.15) }),
   leather: () => laid('leather', P.hide(), 0.9, 0.9, { roughness: 0.72 }, { stain: 0.3 }),
   lacquer: () => laid('lacquer', P.hide(), 1.4, 0.35, { roughness: 0.86, envMapIntensity: 0.5 }, { stain: 0.35, more: SHINE(0.3) }),
   wax: () => laid('wax', P.tallow(), 0.7, 0.5, { roughness: 0.42 }, { stain: 0, share: 0.9, more: MELT }),

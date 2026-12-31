@@ -171,13 +171,16 @@ export function flags(clean = false) {
 export function dressed() { const W = 1024, c = paint(W), R = rng(5519); c.fillStyle = '#b4b1ab'; c.fillRect(0, 0, W, W); pitted(c, R, W, 1.1); stains(c, R, W, 60, [6, 34], ['250,246,236'], [0.06, 0.2]); return c; }
 
 /* ---------- metal ---------- */
-export function iron() { // black scale, rubbed bright where it stands proud, rust coming through in the hollows
-  const W = 1024, c = paint(W), R = rng(3361); c.fillStyle = '#a2a4a8'; c.fillRect(0, 0, W, W);
-  stains(c, R, W, 260, [14, 120], ['60,62,68', '60,62,68', '214,216,220', '150,96,62'], [0.08, 0.32]);
-  stains(c, R, W, 520, [3, 14], ['168,92,48', '96,56,38', '40,40,44'], [0.18, 0.5]);
-  for (let i = 0; i < 2300; i++) { const x = R(W), y = R(W), r = R(0.8, 3.6); c.fillStyle = `rgba(28,24,24,${R(0.3, 0.7)})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fillStyle = 'rgba(240,232,220,.3)'; c.beginPath(); c.arc(x + 1, y + 1.4, r * 0.7, 0, TAU); c.fill(); }
-  for (let i = 0; i < 60; i++) { const x = R(W), y = R(W), l = R(40, 220), w = R(3, 12), g = c.createLinearGradient(0, y, 0, y + l); g.addColorStop(0, `rgba(150,78,38,${R(0.12, 0.36)})`); g.addColorStop(1, 'rgba(150,78,38,0)'); c.fillStyle = g; for (const v of [0, -W]) c.fillRect(x, y + v, w, l); }
-  speck(c, R, W, 26000, '26,24,24', '255,248,238'); return c;
+export function iron() { // black cast iron: one dull skin, a little cloudy, rust where the wet has stood
+  const W = 1024, c = paint(W), R = rng(3361); c.fillStyle = '#9b9da1'; c.fillRect(0, 0, W, W);
+  stains(c, R, W, 150, [50, 190], ['72,74,80', '72,74,80', '196,198,204'], [0.05, 0.16]);
+  for (let i = 0; i < 9; i++) { const x = R(W), y = R(W); for (let j = 0; j < 16; j++) { const px = x + R(-60, 60), py = y + R(-46, 46), r = R(14, 52); wrap(c, W, px, py, r, () => haze(c, px, py, r, '150,84,46', R(0.1, 0.26))); } }
+  speck(c, R, W, 9000, '40,40,44', '226,228,232', 0.35); return c;
+}
+// The relief of a metal on its own, since stains and scratches have no depth. grain: the skin of a casting; without it, a sheet beaten flat
+export function skin(grain) {
+  const W = 512, c = paint(W), R = rng(grain ? 97 : 53); c.fillStyle = '#808080'; c.fillRect(0, 0, W, W);
+  stains(c, R, W, grain ? 160 : 90, grain ? [14, 60] : [34, 100], ['96,96,96', '160,160,160'], [0.08, 0.2]); if (grain) stains(c, R, W, 2600, [2.5, 6], ['104,104,104', '152,152,152'], [0.1, 0.28]); return c;
 }
 // One cast iron grating, seen from above: ribs, a stouter cross, bolts in its corners, and nothing but dark between them
 export function grate() {
@@ -187,12 +190,11 @@ export function grate() {
   return c;
 }
 const iron_ = () => iron().canvas;
-export function brass() { // polished by hands, brown and green in the hollows
-  const W = 512, c = paint(W), R = rng(421); c.fillStyle = '#d0ccc4'; c.fillRect(0, 0, W, W);
-  stains(c, R, W, 150, [8, 80], ['58,46,34', '58,46,34', '54,78,66', '255,250,232'], [0.05, 0.18]);
-  for (let i = 0; i < 240; i++) { const x = R(W), y = R(W), a = R(TAU), l = R(6, 50); c.strokeStyle = R() < 0.5 ? `rgba(40,30,20,${R(0.1, 0.35)})` : `rgba(255,252,240,${R(0.1, 0.35)})`; c.lineWidth = R(0.5, 1.3); c.beginPath(); c.moveTo(x, y); c.lineTo(x + cos(a) * l, y + sin(a) * l); c.stroke(); }
-  for (let i = 0; i < 700; i++) { c.fillStyle = `rgba(30,22,16,${R(0.15, 0.45)})`; c.beginPath(); c.arc(R(W), R(W), R(0.5, 2.3), 0, TAU); c.fill(); }
-  speck(c, R, W, 8000, '40,30,20', '255,250,236'); return c;
+export function brass() { // polished by hands, brown where they do not reach
+  const W = 512, c = paint(W), R = rng(421); c.fillStyle = '#cdc9c1'; c.fillRect(0, 0, W, W);
+  stains(c, R, W, 90, [40, 130], ['84,68,50', '84,68,50', '74,88,76', '255,250,234'], [0.05, 0.15]);
+  for (let i = 0; i < 130; i++) { const x = R(W), y = R(W), a = R(TAU), l = R(10, 60); c.strokeStyle = R() < 0.4 ? `rgba(70,56,40,${R(0.04, 0.12)})` : `rgba(255,252,240,${R(0.05, 0.16)})`; c.lineWidth = R(0.6, 1.2); c.beginPath(); c.moveTo(x, y); c.lineTo(x + cos(a) * l, y + sin(a) * l); c.stroke(); }
+  return c;
 }
 
 /* ---------- books, scrolls and drawers ---------- */
