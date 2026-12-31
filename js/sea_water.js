@@ -58,7 +58,11 @@ const fragmentShader = `
     light*=.68+.59*swell.g;
     if(uMirrorOn>.5){
       vec4 q=uMirrorM*vec4(sea,1.);
+      #ifdef CHOP
+      vec2 at=q.xy/q.w+bend*vec2(.05,.03);
+      #else
       vec2 at=q.xy/q.w+bend*vec2(.033,.074);
+      #endif
       float edge=smoothstep(.0,.045,min(min(at.x,at.y),min(1.-at.x,1.-at.y)));
       vec3 reflected=min(textureLod(uMirror,at,.3+l.r).rgb,vec3(2.));
       #ifdef CHOP
@@ -190,16 +194,22 @@ export function ocean(w) {
         vec3 brine=mix(vec3(.029,.102,.11),vec3(.226,.27,.232),smoothstep(.06,.68,d));
         light=mix(brine,light,clamp(.321+n.x*.48+.18*grit.g,.13,.84));
         #ifdef CHOP
-        light=mix(light,light*vec3(.8,1.02,.86),.8);
+        light=mix(vec3(dot(light,vec3(.3,.5,.2))),light,.5)*vec3(.62,.74,.68);
         light+=vec3(.26,.32,.33)*max(0.,wake)*.21;
         #else
         light+=vec3(.26,.32,.33)*(smoothstep(.24,.46,n.y)+max(0.,wake)*.21);
         #endif
         vec3 col=mix(vec3(.158,.143,.125),light,deep);
+        #ifdef CHOP
+        col=mix(vec3(.25,.25,.215),light,deep);
+        #endif
         #ifndef CHOP
         col+=vec3(.43,.45,.443)*(1.-smoothstep(.001,.024,abs(line-d)))*grit.g;
         #endif
         float alpha=(1.-smoothstep(line-.01,.98,d))*(.69+.27*bed.r);
+        #ifdef CHOP
+        alpha*=mix(.6,1.,deep); // damp ground round it, and no hard line where that ends
+        #endif
         gl_FragColor=vec4(col,alpha);
         #include <colorspace_fragment>
       }`,

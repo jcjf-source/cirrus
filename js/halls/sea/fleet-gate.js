@@ -44,7 +44,7 @@ const stern=made('gilt-stern',(k,s)=>{
   // The guns pass on opposite sides, leaving real air between them.
   const z=s*1.17;
   box(-1.92,z,2.04,2.33,7.48,1.67,S.tar);
-  barrel(k,pos(.56,z),[-3.58*s,-130+z],8.79,13.02,.83);
+  barrel(k,pos(.56,z),[-3.58*s,-130+z],k.finished?9.3:8.79,k.finished?13.9:13.02,k.finished?1.2:.83,k.finished?'bronze':true);
   for(let i=0;i<3;i++){
     const x=s*(10.61+1.67*i),l=[x,-133.52],r=[x+2.2*s,-137.22];
     k.footing(l,1.16,1.22,6.2);

@@ -25,9 +25,9 @@ test('the sea chart, named Explore visits and review links cover the same twelve
   assert.equal(WATER,-.34);
   for(const [i,{slug,plan}] of ports.entries()){
     const v=stageVoyage(account,'sea',slug);
-    assert.deepEqual([v.stage,v.pal,v.walk],[slug,'salt',true]);
+    assert.deepEqual([v.stage,v.pal,v.walk],[slug,'brine',true]);
     assert.equal(plannedStage('sea',slug).plan,plan);
-    assert.match(labelOf('sea',stagesFor('sea')[i]),/ · Greybox$/);
+    assert.match(labelOf('sea',stagesFor('sea')[i]),/ · In progress$/);
     assert.equal(plannedStage('sea',slug,false),undefined);
     assert.deepEqual(destination(sea,'#'+slug),[i,sea[i].start]);
     for(const j of sea[i].rooms.keys()) assert.deepEqual(destination(sea,'#'+slug+'/'+(j+1)),[i,j]);

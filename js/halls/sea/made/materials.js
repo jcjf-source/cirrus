@@ -30,13 +30,12 @@ function crust() {
     const [x, y, s] = site(i, j); let P = [[x - 2 * D, y - 2 * D], [x + 2 * D, y - 2 * D], [x + 2 * D, y + 2 * D], [x - 2 * D, y + 2 * D]];
     for (let a = i - 2; a <= i + 2; a++) for (let b = j - 2; b <= j + 2; b++) if (a !== i || b !== j) { const [u, v] = site(a, b); P = cut(P, u - x, v - y, (u * u + v * v - x * x - y * y) / 2); }
     // the plate itself: a little dished, and no two of one white
-    c.beginPath(); P.forEach((p) => c.lineTo(...p)); c.closePath(); c.fillStyle = s < 0.3 ? `rgba(150,136,114,${0.06 + 0.3 * s})` : `rgba(255,255,250,${0.2 * (s - 0.3)})`; c.fill();
+    c.beginPath(); P.forEach((p) => c.lineTo(...p)); c.closePath(); c.fillStyle = s < 0.3 ? `rgba(128,122,110,${0.12 + 0.5 * s})` : `rgba(255,255,250,${0.45 * (s - 0.3)})`; c.fill();
     c.save(); c.clip(); const q = rng(((((i % n) + n) % n) * 57 + (((j % n) + n) % n)) * 7 + 1); for (let k = 0; k < 3 + s * 4; k++) { const a = q(TAU), e = [x + cos(a) * D, y + sin(a) * D], m = [x + q(-0.3, 0.3) * D, y + q(-0.3, 0.3) * D]; const L = wobble(m, e, q, 5); line(L, q(0.8, 1.9), `rgba(120,102,80,${q(0.2, 0.55)})`); line(L.map(([u, v]) => [u + 2, v + 2]), 1.5, 'rgba(255,255,250,.4)'); } c.restore();
     P.forEach((p, k) => { const r = P[(k + 1) % P.length], mx = ((((p[0] + r[0]) / 2) % W) + W) % W, my = ((((p[1] + r[1]) / 2) % W) + W) % W, key = round(mx / 3) + '/' + round(my / 3); if (hypot(p[0] - r[0], p[1] - r[1]) > 6) { if (!edges.has(key)) edges.set(key, []); edges.get(key).push([p, r]); } });
   }
   // every rim is raised salt, broken along the middle by the crack it came out of
   let k = 0; for (const list of edges.values()) { k++; for (const [a, b] of list) { const up = a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]), A = up ? a : b, B = up ? b : a, r = rng(k * 13 + 3), P = wobble(A, B, rng(k * 13 + 4), 9), w = r(6, 17) * (r() < 0.45 ? 0.35 : 1); line(P, w + 26, 'rgba(132,112,86,.07)'); line(P.map(([u, v]) => [u + 2.5, v + 3.5]), w, 'rgba(120,106,88,.2)'); line(P, w, 'rgba(244,242,234,.3)'); line(P, w * 0.55, 'rgba(255,255,253,.36)'); for (let q = 0; q < 4; q++) { const [x, y] = P[(r() * P.length) | 0]; c.fillStyle = 'rgba(255,255,253,.3)'; c.beginPath(); c.ellipse(x + r(-9, 9), y + r(-9, 9), r(5, 17), r(4, 11), r(TAU), 0, TAU); c.fill(); } if (r() < 0.94) line(P, r(1.6, 5), `rgba(74,60,46,${r(0.5, 0.9)})`); } }
-  for (let i = 0; i < 46; i++) { const x = R(W), y = R(W), a = R(TAU), l = R(120, 420), d = R(18, 34); wrap(c, W, x, y, l, () => { for (const o of [-d, 0, d]) for (let j = 0; j < 14; j++) { const t = (j / 14 - 0.5) * l, b = a + t * 0.0012; c.fillStyle = `rgba(150,130,104,${0.09 * sin((j / 14) * PI)})`; c.save(); c.translate(x + cos(b) * t - sin(b) * o, y + sin(b) * t + cos(b) * o); c.rotate(b); c.fillRect(-l / 24, -3, l / 12, 6); c.restore(); } }); } // what has been dragged over it
   // crystals, grit and a few pebbles
   speck(c, R, W, 110000, '120,104,84', '255,255,252', 0.8); for (let i = 0; i < 700; i++) { const x = R(W), y = R(W), r = R(0.8, 3.2) * (R() < 0.12 ? 1.8 : 1), v = R(120, 205); c.fillStyle = 'rgba(90,78,64,.3)'; c.beginPath(); c.arc(x + 1.2, y + 1.4, r, 0, TAU); c.fill(); c.fillStyle = `rgb(${v},${v * 0.96 | 0},${v * 0.89 | 0})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
   return c;
@@ -109,9 +108,9 @@ const PLATES = (s) => {
   s.fragmentShader = s.fragmentShader
     .replace('#include <map_fragment>', `{ vec4 a=texture2D(map,vMapUv), b=texture2D(map,mat2(.8,.6,-.6,.8)*vMapUv*.71+.37); float n=texture2D(tideN,vSea.xz*.021).r*.65+texture2D(tideN,vSea.xz*.067+.4).g*.35; float k=smoothstep(.44,.56,n);
       // over most of the pan fresh salt has drifted into the cracks; they show where the wind has cleaned it
-      vec4 soft=mix(textureLod(map,vMapUv,6.),textureLod(map,mat2(.8,.6,-.6,.8)*vMapUv*.71+.37,6.),k); float bare=texture2D(tideN,vSea.xz*.028+.61).g*.6+texture2D(tideN,vSea.xz*.09+.15).b*.4; still=smoothstep(.58,.46,bare)*.86; vec4 plate=mix(a,b,k); plate.rgb=mix(plate.rgb,soft.rgb*(1.+.35*(max(plate.r,soft.r*.8)-soft.r)),still); diffuseColor*=plate;
-      float sandy=smoothstep(.47,.68,texture2D(tideN,vSea.xz*.017+.83).r*.6+texture2D(tideN,vSea.xz*.061+.3).g*.4); diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.76,.61),sandy*.62);
-      float damp=smoothstep(.5,.7,texture2D(tideN,vSea.xz*.037+.21).b*.6+texture2D(tideN,vSea.xz*.12).r*.4)*(1.-smoothstep(.5,.95,dot(diffuseColor.rgb,vec3(.33)))*.55); diffuseColor.rgb*=mix(vec3(1.),vec3(.6,.53,.44),damp*.75); slick=damp*.5; }`)
+      vec4 soft=mix(textureLod(map,vMapUv,6.),textureLod(map,mat2(.8,.6,-.6,.8)*vMapUv*.71+.37,6.),k); float bare=texture2D(tideN,vSea.xz*.028+.61).g*.6+texture2D(tideN,vSea.xz*.09+.15).b*.4; still=smoothstep(.58,.46,bare)*.74; vec4 plate=mix(a,b,k); plate.rgb=mix(plate.rgb,soft.rgb*(1.+.35*(max(plate.r,soft.r*.8)-soft.r)),still); diffuseColor*=plate;
+      float sandy=smoothstep(.47,.68,texture2D(tideN,vSea.xz*.017+.83).r*.6+texture2D(tideN,vSea.xz*.061+.3).g*.4); diffuseColor.rgb*=mix(vec3(1.),vec3(.9,.84,.73),sandy*.5);
+      float damp=smoothstep(.5,.7,texture2D(tideN,vSea.xz*.037+.21).b*.6+texture2D(tideN,vSea.xz*.12).r*.4)*(1.-smoothstep(.5,.95,dot(diffuseColor.rgb,vec3(.33)))*.55); diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.64,.56),damp*.6); slick=damp*.5; }`)
     .replace('#include <normal_fragment_maps>', 'vec3 flatN=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(normal,flatN,still*.72));')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.32,slick);');
 };
@@ -119,10 +118,10 @@ const SHEEN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <op
 // Flagstones the sea still comes over: nearly black, with water lying on them and a lace of foam left behind
 const LACE = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
   { float a=texture2D(tideN,vSea.xz*.031+.13).r*.62+texture2D(tideN,vSea.xz*.093+.5).g*.38, b=texture2D(tideN,mat2(.8,.6,-.6,.8)*vSea.xz*.23+a*.7).r, e=texture2D(tideN,vSea.zx*.71+b*.5).g, web=smoothstep(.42,.62,b*.55+e*.45), here=smoothstep(.55,.74,a), pool=smoothstep(.5,.42,a)*smoothstep(.6,.95,vSeaN.y); float foam=here*web;
-    diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.5,pool),vec3(.42,.44,.43),min(.38,foam*.6)); roughnessFactor=mix(mix(.36,.06,pool),.8,min(1.,foam*1.3)); }`); };
+    diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.5,pool),vec3(.42,.44,.43),min(.16,foam*.25)); roughnessFactor=mix(mix(.36,.06,pool),.8,min(1.,foam*1.3)); }`); };
 const MAKE = {
   slate: () => { const m = painted(seaStone(), 3.4, 1.1, 'inlay'); m.roughness = 0.4; m.envMapIntensity = 1.5; return open(m, 'slate', { share: 1.7, more: LACE }); },
-  dusted: () => { const m = painted(seaStone(), 3.4, 1.0, 'inlay'); m.roughness = 0.75; return open(m, 'dusted', { share: 1.4, tide: 0.5, salt: 1.25, dust: 0.1 }); },
+  dusted: () => { const m = painted(seaStone(), 3.4, 1.0, 'inlay'); m.roughness = 0.75; return open(m, 'dusted', { share: 1.4, tide: 0.5, salt: 1.25, dust: 0.17 }); },
   // the back of a shell: ridged, dull and pale
   husk: () => { const m = painted(shellSkin(), 2.4, 1.3, 'inlay'); m.roughness = 0.88; return open(m, 'husk', { share: 1.2 }); },
   spray: () => { const W = 256, q = document.createElement('canvas'); q.width = q.height = W; const c = q.getContext('2d'), R = rng(611); for (let i = 0; i < 900; i++) { const f = R() ** 1.7, y = W * (1 - f), x = R(W), r = R(1, 13) * (1 - f * 0.75); haze(c, x, y, r + 2, '235,242,242', R(0.1, 0.5) * (1 - 0.6 * f)); } for (let i = 0; i < 1500; i++) { const f = R() ** 0.9; c.fillStyle = `rgba(248,252,252,${R(0.3, 0.9)})`; c.fillRect(R(W), W * (1 - f), R(0.7, 2.4), R(0.7, 3)); } const t = new T.CanvasTexture(q); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; const m = new T.MeshBasicMaterial({ map: own(t), color: 0xaab7b7, transparent: true, depthWrite: false, side: T.DoubleSide }); m.name = 'Sea spray'; return own(m); },
