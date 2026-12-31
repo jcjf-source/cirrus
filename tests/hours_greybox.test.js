@@ -546,14 +546,30 @@ instrument('long-swing','hub-dial',(c,p,w)=>{
     const distance=(Math.abs(teeth[i-1])+Math.abs(teeth[i]))*8/72;
     assert.ok(Math.abs(gears[i-1].centre.distanceTo(m.centre)-distance)<.001);
   }
-  // Keep the view across the dial clear at the low six o'clock curb.
-  for(const x of [-10,0,10]){
+  // Sample across the low six o'clock curb, including the newel caps.
+  for(let x=-12;x<=12;x+=.25){
     const ray=new T.Raycaster(new T.Vector3(p.x+x,p.y+.66,p.z+35),new T.Vector3(0,0,-1),0,55);
     assert.equal(ray.intersectObjects(w.g.children,false).length,0);
   }
 });
 
 instrument('noon-gate','noon-forecourt',(c,p,w,hall)=>{
+  // The fire and clockwork must pause and resume together. The
+  // zero-weight vertices at the base stay planted in the same bowl.
+  const flames=w.g.children.filter(q=>q.material===c.light);
+  assert.ok(flames.length);
+  for(const mesh of flames){
+    const attr=mesh.geometry.attributes;
+    assert.equal(attr.lift.count,attr.position.count);
+    assert.ok(attr.lift.normalized);
+    assert.ok(attr.lift.array.includes(0)&&attr.lift.array.includes(255));
+  }
+  const shader={vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>',uniforms:{}};
+  c.light.onBeforeCompile(shader);
+  for(const t of [2.5,5.2,2.5]){
+    c.update(t);
+    assert.equal(shader.uniforms.uDraught.value,t);
+  }
   const span=w.lay.road('p-noon-thresh'),sun=w.lay.items.get('z-noon-tower-e');
   assert.equal(span.w,8);
   assert.equal(span.A[0],p.x);

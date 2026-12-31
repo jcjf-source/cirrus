@@ -1,11 +1,13 @@
 // The outer clock towers sight back down the sun stair. All shoulders,
 // bearings and openings are in the tower frame, including its side face.
 import {
-  H, at, angle, box2, clock, column, hoop, motion, rod, solid, weight, wheel,
+  H, at, angle, box2, clock, hoop, motion, rod, solid, weight, wheel,
+  rad, len, lerp, turn, armillary,
 } from './kit.js';
 import {
   both, axes, course, archTop, arc, arcade, row, pad, pier, pinnacle,
 } from './east-frame.js';
+import { boss } from './east-sun.js';
 import { rail } from './west-arcades.js';
 import { pendant } from './metalwork.js';
 
@@ -13,11 +15,25 @@ function lantern(k,p,a,y,r){
   const f=axes(p,a);
   // Four sloping hips meet at a little dome with a ring of spires.
   k.slab(box2(p,2*r,2*r,a),y,.56*r,H.slate,box2(p,r*1.43,r*1.43,a));
-  k.drum(p,r*.76,y+r*.55,.18*r,H.bronze,12,r*.69);
-  k.drum(p,r*.72,y+r*.73,.49*r,H.copper,12,r*.52);
-  k.drum(p,r*.52,y+r*1.21,.41*r,H.brass,12,r*.18);
-  k.record(p,r,r,y,1.61*r,a,H.copper,'lantern');
-  k.drum(p,r*.21,y+r*1.58,.9*r,H.bronze,8,.03);
+  const profile=[
+    [.541,.731,H.bronze],[.61,.788,H.brass],[.689,.779,H.bronze],[.714,.73,H.copper],
+    [.882,.716,H.copper],[1.097,.636,H.copper],[1.274,.514,H.copper],
+    [1.448,.367,H.brass],[1.573,.189,H.bronze],[1.651,.193,H.brass],
+    [1.746,.123,H.gold],[2.406,.021],
+  ];
+  turn(k,p,y,profile.map(([h,w,c])=>[r*h,r*w,c]),24,a);
+  k.record(p,1.548*r,1.548*r,y,2.406*r,a,H.copper,'lantern');
+  for(let i=0;i<8;i++){
+    const u=a+rad(i*45);
+    for(let j=3;j<8;j++){
+      const [h,w]=profile[j],[H1,W]=profile[j+1];
+      rod(k,at(p,u,r*w),at(p,u,r*W),y+h*r,y+H1*r,.039*r,H.brass,.049*r);
+    }
+  }
+  for(let i=0;i<4;i++){
+    const u=a+rad(i*90),m=at(p,u,r*.948);
+    rod(k,m,at(p,u,r*.7),y,y+r*.573,.077*r,H.bronze,.099*r);
+  }
   for(const s of both)for(const j of both){
     const q=f(s*r*.86,r*j*.86);
     pinnacle(k,q,y,r*.32,a);
@@ -25,7 +41,10 @@ function lantern(k,p,a,y,r){
 }
 
 function works(k,p,a,y,r,n,speed,phase=0){
-  rod(k,at(p,a,0,-1.7),at(p,a,0,.31*r),y,y,.37*r,H.iron);
+  rod(k,at(p,a,0,-1.7),at(p,a,0,.17*r),y,y,.202*r,H.iron);
+  for(const [R,z,d,c] of [[.168,.131,.129,H.bronze],[.143,.194,.077,H.brass],
+    [.093,.239,.048,H.iron],[.061,.268,.031,H.gold]])
+    boss(k,at(p,a,0,z*r),y,R*r,d*r,c,12,a);
   motion(k,p,y,a,'spin',speed,()=>{
     wheel(k,p,y,r,a,n,H.brass);
     hoop(k,p,y,.61*r,.06*r,.092*r,H.bronze,a,0,360,32);
@@ -73,6 +92,17 @@ export function bastion(k,p,s,shoulder){
   // A second face reads from the western ledge and the return span.
   const b=a-s*Math.PI/2;
   clock(k,t(s*3.74),18.99,3.13,b,s>0);
+  // The sight on the outer cheek shares the bearing of that clock,
+  // beyond the moving wheels below it. The opposite cheek is ribbed.
+  const sight=t(s*7.833);
+  rod(k,t(s*3.61),sight,18.99,18.99,.368,H.iron);
+  armillary(k,sight,18.99,2.796,b);
+  for(const v of both){
+    const post=t(-3.614*s,2.433*v);
+    k.box(post,.263,.312,15.347,6.971,H.marble,a);
+    k.box(post,.312,.487,15.472,.311,H.brass,a);
+  }
+  for(const h of [15.71,21.883])k.box(t(-s*3.586),.367,5.63,h,.229,H.pale,a);
   for(const h of [6.33,13.37])
     works(k,t(s*4.76),b,h,3.74,26,h>10?.21:-.21,h>10?Math.PI/26:0);
   // Counterweights are visible from the far threshold. Their shafts
@@ -107,7 +137,18 @@ export function bastion(k,p,s,shoulder){
   rail(k,shoulder,end,9.63,1.14);
   rod(k,shoulder,end,14.76,9.61,1.09,H.marble,2.09);
   rod(k,shoulder,end,14.12,9.28,.22,H.brass,2.24);
-  const axis=at(pts[1],angle(shoulder,end),0,1.36*s);
+  // The inner opening beneath the rake lets daylight through the
+  // shoulder. Follow the same chord as the arcade below.
+  const u=angle(shoulder,end),L=len(shoulder,end);
+  const q=lerp(shoulder,end,.339);
+  arc(k,q,u,9.57,L*.346,2.487,.382,1.977,H.marble,-90,90,24);
+  arc(k,q,u,9.57,L*.337,2.163,.114,2.023,H.brass,-90,90,24);
+  for(const f of [.054,.187,.321,.456,.597,.779,.909]){
+    const p=lerp(shoulder,end,f);
+    const rise=f<.68?2.487*Math.sqrt(1-((f-.339)/.346)**2):0;
+    rod(k,p,p,9.337+rise,14.394-5.117*f,.24,H.stone,.736);
+  }
+  const axis=at(pts[1],u,0,1.36*s);
   rod(k,pts[1],axis,10.6,10.6,.55,H.bronze);
   wheel(k,axis,10.6,1.82,angle(shoulder,end),18);
 }

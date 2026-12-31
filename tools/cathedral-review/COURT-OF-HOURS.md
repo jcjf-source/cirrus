@@ -12,6 +12,10 @@ Explore labels the dressed stages **In progress**. Follow the [alignment checks]
 - In [Borrowed Time](./index.html?hours#borrowed-time/7), look through all three glasses. Each bulb is a separate transparent surface. The stream ends at the height of the sand below. Trace the centre of each balcony to the drain under its rim.
 - At the [teller desks](./index.html?hours#keep-it-dark/1), compare the gloss of the brass wickets with the wood grain and the ruled pages. In the balance court the altar steps are flush inlays. The scale at the back has physical steps.
 - At the [pawn counter](./index.html?hours#loan-office/1), follow the chains from the watches to their claim slips. In the rotunda the open sector of the broken glass faces the sand spill. The dark lattice begins beyond the Borrower’s 20 m strike radius.
+- From [Mainspring Row](./index.html?hours#clock-street/2), sight through the moving regulators to the globe. Look for the clock strikers on the plinths below the dials at the [entrance](./index.html?hours#clock-street/1).
+- Orbit under the [hand bridge](./index.html?hours#high-water/5). A small idler between two large wheels runs in reverse. The three axles are fixed to the rib of the bridge. The ivory inlay stays level with the deck.
+- At the [quartered dial](./index.html?hours#long-swing/6), the two suspension pins sit 8 m either side of the sun. Watch both weights cross their marks. Look back at the low rail at six to check the view from the south.
+- On the [sun stair](./index.html?hours#noon-gate/5), pause the clock to inspect the bronze bowls. Follow the line of flames to the great gate, then step under the broken sun.
 
 ## What to check
 
