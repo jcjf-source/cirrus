@@ -389,3 +389,38 @@ instrument('clock-street','pendulum-archway',(c,p,w,hall)=>{
     assert.equal(ray.intersectObjects(w.g.children,false).length,0,'open avenue at '+y);
   }
 });
+
+instrument('high-water','swing-wheel-court',(c,p,w,hall)=>{
+  const b=w.lay.road('p-pivot-dial'),length=b.s1-b.s0;
+  hall.road(c,b);
+  const train=c.motions.filter(m=>m.mesh.userData.part===b.id&&m.kind==='spin');
+  assert.equal(train.length,3);
+  for(const [i,m] of train.entries()){
+    if(i>0)assert.ok(Math.abs(train[i-1].centre.distanceTo(m.centre)-length/4)<.001);
+    assert.ok(Math.abs(m.speed*[28,-18,28][i]-5.4)<.001,'equal tooth rate');
+  }
+  const swings=c.motions.filter(m=>m.kind==='swing');
+  assert.equal(swings.length,3);
+  const ends=[];
+  for(const m of swings){
+    const sweep=new T.Box3();
+    for(const phase of [-1,0,1]){
+      c.update((phase*Math.PI/2-m.phase+2*Math.PI)/m.speed);
+      w.g.updateMatrixWorld();
+      sweep.expandByObject(m.mesh,true);
+    }
+    if(m.mesh.userData.part===b.id)assert.ok(sweep.max.y<p.y,'weight below deck');
+    else{
+      assert.ok(sweep.min.y>p.y+3.5,'headroom under pendulum');
+      ends.push(sweep);
+    }
+  }
+  assert.equal(ends.length,2);
+  assert.equal(ends[0].intersectsBox(ends[1]),false,'separate planes of swing');
+  const [x,z]=b.d;
+  for(const d of [-6.9,0,6.9])for(const h of [.4,1.4,3.5]){
+    const from=new T.Vector3(b.A[0]+b.s0*x-d*z,p.y+h,b.A[1]+b.s0*z+d*x);
+    const ray=new T.Raycaster(from,new T.Vector3(x,0,z),0,length);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0,'full 13.8 m on the hand');
+  }
+});
