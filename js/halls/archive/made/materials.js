@@ -9,7 +9,7 @@ import { C } from '../craft.js';
 import { palettes } from '../../realms/palettes.js';
 import * as P from './pictures.js';
 import { VEIL, GONE } from './veil.js';
-import { SEEN, INK_LOOK, WATER } from './ink.js';
+import { GLIMMER, INK_LOOK, WATER } from './ink.js';
 
 /* ---------- light and wear that every surface shares ---------- */
 // cavity: what lies deep in the picture gets less light from the room. worn: broad stains so that no picture is seen to repeat.
@@ -63,11 +63,11 @@ const last = (s, code) => { s.fragmentShader = s.fragmentShader.replace('#includ
 // no more shine than this, or a strip in the floor flares white where the light glances off it
 const SHINE = (much) => (s) => { s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>\n reflectedLight.directSpecular=min(reflectedLight.directSpecular,diffuseColor.rgb*${much.toFixed(2)}); reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular,diffuseColor.rgb*${much.toFixed(2)});`); };
 const DAMP = (much) => (s) => {
-  s.fragmentShader = s.fragmentShader.replace('void main() {', SEEN + 'void main() {');
-  last(s, `{ float damp=smoothstep(.52,.74,texture2D(evenN,vPlace.xz*.031+.3).r+.3*(texture2D(evenN,vPlace.zx*.21).g-.5))*${much.toFixed(2)};
+  s.fragmentShader = s.fragmentShader.replace('void main() {', GLIMMER + 'void main() {');
+  last(s, `{ float damp=smoothstep(.3,.95,texture2D(evenN,vPlace.xz*.031+.3).r+.3*(texture2D(evenN,vPlace.zx*.21).g-.5))*${much.toFixed(2)};
     vec3 e=normalize(vPlace-cameraPosition), n=normalize(vec3(0.,1.,0.)+.3*inverseTransformDirection(normal,viewMatrix)), r=reflect(e,n); r.y=max(r.y,.08);
     float f=.04+.96*pow(1.-max(0.,dot(-e,n)),4.); outgoingLight*=1.-.3*damp;
-    outgoingLight+=(seen(vPlace,r,1.4)+seen(vPlace,r,4.))*(.05+.9*f)*(.22+1.3*damp)+vec3(.03,.036,.04)*f*damp; }`);
+    outgoingLight+=(glimmer(vPlace,r,1.4)+glimmer(vPlace,r,4.))*(.05+.9*f)*(.3+.6*damp)+vec3(.03,.036,.04)*f*damp; }`);
 };
 const BOARDS = (s) => { DAMP(0.8)(s); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float row=floor(vMapUv.y*14.), run=texture2D(evenN,vec2(row*.137+.05,vMapUv.x*.17+row*.31)).r; diffuseColor.rgb*=.82+.38*run; }'); };
 // a front of drawers or pigeonholes: no two of one tone, whole cases darker than others. n: how many across and up the picture
