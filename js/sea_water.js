@@ -43,7 +43,11 @@ const fragmentShader = `
     vec4 l=texture2D(detail,p*STRETCH_C+wind*1.24+g.rg*.09);
     vec2 bend=(f.rg-.5)*.64+(g.rg-.5)*.49+(l.rg-.5)*.27;
     vec2 uv=(p-area.xy)*area.zw;
+    #ifdef CHOP
+    vec3 depth=texture2D(chart,uv+bend*area.zw*vec2(.42,.42)).rgb; // the shade under a pier keeps its edge
+    #else
     vec3 depth=texture2D(chart,uv+bend*area.zw*vec2(.96,1.6)).rgb;
+    #endif
     float shoal=depth.r;
     vec3 look=normalize(cameraPosition-sea);
     vec3 up=normalize(vec3(.39*bend.x,1.,.61*bend.y));
@@ -52,6 +56,9 @@ const fragmentShader = `
     float sky=smoothstep(.02,.97,see.y);
     float glint=clamp(dot(see,normalize(vec3(-.42,.60,-.79))),0.,1.);
     float shade=depth.g;
+    #ifdef CHOP
+    shade*=.6;
+    #endif
     vec3 bed=mix(abyss,brine,swell.r);
     bed=mix(bed,shoals,smoothstep(.04,.85,shoal));
     vec3 light=mix(vec3(.43,.526,.54), vec3(.11,.174,.207),sky);
@@ -187,7 +194,11 @@ export function ocean(w) {
         #endif
         if(d>.98) discard;
         float line=.68+.014*sin(t*1.2+p.x*.9+bed.g);
+        #ifdef CHOP
+        float deep=1.-smoothstep(line-.022,line,d);
+        #else
         float deep=1.-smoothstep(line-.08,line,d);
+        #endif
         vec2 q=sea.xz-walker.xz;
         float r=length(q);
         float wake=sin(r*14.-t*5.)*(1.-smoothstep(.12,1.92,r));
@@ -208,14 +219,14 @@ export function ocean(w) {
         #endif
         vec3 col=mix(vec3(.158,.143,.125),light,deep);
         #ifdef CHOP
-        light*=mix(1.12,.62,1.-smoothstep(.0,.5,d)); col=mix(vec3(.075,.078,.066),light,deep); // the margin is soaked, and dark for it
+        light*=mix(1.1,.86,1.-smoothstep(.1,.6,d)); light+=vec3(.05,.066,.066)*smoothstep(line-.14,line-.02,d); col=mix(vec3(.085,.085,.07),light,deep); // the margin is soaked, and dark for it
         #endif
         #ifndef CHOP
         col+=vec3(.43,.45,.443)*(1.-smoothstep(.001,.024,abs(line-d)))*grit.g;
         #endif
         float alpha=(1.-smoothstep(line-.01,.98,d))*(.69+.27*bed.r);
         #ifdef CHOP
-        alpha=mix((1.-smoothstep(line,line+.13,d))*.6,.95,deep); // damp ground round it, and no hard line where that ends
+        alpha=mix((1.-smoothstep(line,line+.1,d))*.55,.95,deep); // damp ground round it, and no hard line where that ends
         #endif
         gl_FragColor=vec4(col,alpha);
         #include <colorspace_fragment>
