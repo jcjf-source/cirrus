@@ -1,15 +1,17 @@
 // What makes each room of the Bindery and the Margins its own: the floor, what lies on it, what hangs over it.
-import { high, INK, CORD, FLAX, HIDE, TAR, POOL, TAU, m, frame, cog, meshed, rope, face, pin, pick } from './bindery-stuff.js';
+import { high, blot, INK, CORD, FLAX, HIDE, TAR, POOL, TAU, m, frame, cog, meshed, rope, face, pin, pick } from './bindery-stuff.js';
 import { DARK, KIT, round4, inkwell } from './kit.js';
 import { balustrade, WATER } from './ground.js';
-import { tapers, tome } from './bindery-books.js';
+import { tapers, tome, pile } from './bindery-books.js';
+export { pile };
 import { drips, arcade } from './bindery-rollers.js';
-import { IRON, STEEL, BRASS, OLD, OAK, BURL, DEEP, PALE, Y, tower, reel, cords, press, crate, barrel, awl, bench, awls, bend, pipe, basin, washing, chandelier, slabs, rosette, band, bars, within, area, box as extent } from './bindery-tools.js';
+import { IRON, STEEL, BRASS, OLD, OAK, BURL, DEEP, PALE, Y, tower, reel, cords, press, crate, barrel, awl, bench, awls, bend, pipe, basin, washing, chandelier, mast, slabs, rosette, band, bars, within, area, box as extent } from './bindery-tools.js';
+import { place, away, free, ironway, threadway, stoneway, folioway, perch } from './bindery-ways.js';
 import { hanging } from '../hall.js';
 import { at, angle, box2, sides, lerp, motion } from '../craft.js';
 
 const { sin, cos, min, max, abs, sqrt, floor, round, PI } = Math, S = DARK, E = PI / 2, W = -E, N = PI;
-const DRESSED = m('paving', [0.142, 0.119, 0.092]), LIGHT = m('paving', [0.165, 0.143, 0.113]), SLATE = m('slate', [0.25, 0.262, 0.268]);
+const DRESSED = m('paving', [0.054, 0.0415, 0.0275]), LIGHT = m('paving', [0.125, 0.105, 0.08]), SLATE = m('slate', [0.2, 0.21, 0.216]);
 
 /* ---------- what stands along the rims ---------- */
 export function prop(k, kind, p, a, w, d, h) {
@@ -22,12 +24,15 @@ export function prop(k, kind, p, a, w, d, h) {
   if (kind === 'crates') { crate(k, F.q(-w * 0.16, -d * 0.18), a, 0, w * 0.64, d * 0.6, h * 0.62, {}); crate(k, F.q(-w * 0.2, -d * 0.2), a + 0.16, h * 0.62 + 0.03, w * 0.5, d * 0.44, h * 0.44, { open: true }); crate(k, F.q(w * 0.31, d * 0.24), a - 0.2, 0, w * 0.36, d * 0.36, h * 0.4, { open: true }); KIT.stack(k, F.q(-w * 0.16, d * 0.32), a + 0.2, min(1.3, w * 0.36), h * 0.36); KIT.book(k, F.q(w * 0.32, -d * 0.26), a + 0.7, 0.02, 1.0, 0.3); return; }
   if (kind === 'barrels') { const q = [[-0.28, -0.14], [0.14, -0.22], [0.32, 0.2], [-0.12, 0.26]]; q.forEach(([x, z], i) => barrel(k, F.q(x * w, z * d), 0, 0.6 + 0.08 * pick(i, s), 1.42 + 0.16 * pick(s, i), { ink: i % 2 === 0, seed: pick(i, s, 3) })); if (!low) barrel(k, F.q(-0.06 * w, -0.19 * d), 1.54, 0.56, 1.3, { ink: false, seed: 0.3 }); spill(k, F.q(0.1 * w, d * 0.5), 1.3, 0.6, s * 9); tapers(k, F.q(0.14 * w, -0.22 * d), a, 1.58, 3, 0.7, s * 5); return; }
   if (kind === 'bales') { for (let i = 0; i < 3; i++) { const x = (i - 1) * w * 0.32; KIT.stack(k, F.q(x, 0.06 * (i - 1)), a + 0.05 * (i - 1), w * 0.29, h * (0.62 + 0.38 * pick(i, s)), true); } for (let i = 0; i < 3; i++) F.turned([-w * 0.3 + i * 0.1, 0.2 + 0.0 * i, d * 0.42 + i * 0.05], [w * (0.1 + 0.08 * i), 0.2, d * 0.45], [[0, 0], [0.16, 0], [0.17, 0.03], [0.17, 0.97], [0.16, 1], [0.05, 0.99], [0, 0.98]], m('paper', 'cream'), 12); return; }
-  if (kind === 'gears') { F.box(0, 0, w, d, 0, 0.36, S.deep); round4(k, p, w, d, a, 0, [[0.05, 0], [0.05, 0.14], [0, 0.18]], IRON); for (const x of sides) { F.box(x * (w / 2 - 0.3), 0, 0.34, d * 0.8, 0.36, 0.3, STEEL); F.beam([[x * (w / 2 - 0.3), 0.6, d * 0.3], [x * (w / 2 - 0.3), 1.9, 0.1], [x * (w / 2 - 0.3), 1.9, -0.1], [x * (w / 2 - 0.3), 0.6, -d * 0.3]], 0.26, 0.3, STEEL, [1, 0, 0]); } pin(k, F.P(-w / 2 + 0.05, 1.86, 0), F.P(w / 2 - 0.05, 1.86, 0), 0.16, PALE, 12); for (const [x, r, n] of [[-1.1, 1.42, 26], [0.2, 0.8, 15], [1.2, 1.2, 22]]) cog(k, F.P(x, 1.86, 0), F.dir(1, 0, 0), r, n, 0.3, x === 0.2 ? BRASS : OLD, { spokes: 6 }); tapers(k, F.q(w / 2 - 0.5, d / 2 - 0.4), a, 0.37, 4, 0.8, 3); return; }
+  if (kind === 'gears') { // a train that turns: the great wheel drives a pinion, the pinion the wheel over it
+    F.box(0, 0, w, d, 0, 0.36, S.deep); round4(k, p, w, d, a, 0, [[0.05, 0], [0.05, 0.14], [0, 0.18]], IRON); const up = 1.18, A = [-0.95, 1.74], r = [1.28, 0.64, 0.8], n = [24, 12, 15], B = [A[0] + r[0] + r[1], A[1]], C = [B[0] + (r[1] + r[2]) * cos(up + 0.25), B[1] + (r[1] + r[2]) * sin(up + 0.25)], o1 = meshed(0, n[0], -E, n[1]), t = E - (up + 0.25), o2 = meshed(o1, n[1], -t, n[2]), sp = 0.42;
+    for (const [q, R, N, off, ink, v] of [[A, r[0], n[0], 0, OLD, sp], [B, r[1], n[1], o1, BRASS, -sp * 2], [C, r[2], n[2], o2, OLD, (sp * n[0]) / n[2]]]) { motion(k, F.q(q[0], 0), q[1], a, 'spin', v, () => { cog(k, F.P(q[0], q[1], 0.2), F.dir(0, 0, 1), R, N, 0.3, ink, { off, spokes: N === 12 ? 0 : 6, solid: N === 12 }); pin(k, F.P(q[0], q[1], -0.95), F.P(q[0], q[1], 0.72), 0.12, PALE, 12); }); for (const z of [-0.72, 0.56]) { F.bar([q[0], 0.36, z], [q[0], q[1] - 0.12, z], 0.24, 0.2, STEEL); F.box(q[0], z, 0.46, 0.24, q[1] - 0.2, 0.4, IRON); } }
+    tapers(k, F.q(w / 2 - 0.5, d / 2 - 0.4), a, 0.37, 4, 0.8, 3); return; }
 }
 export const bobbin = (up) => (k, p, r = 2.52, h = 9) => { if (up.includes(k.part.id)) return tower(k, p, r, h); const R = r * 0.74, a = { 'awl-vault': p[0] > 28 ? 2.4 : -2.4 + PI * 2 }[k.part.id] ?? (pick(p[0], p[1]) - 0.5) * 0.5; reel(k, p, a, { R, L: 2 * sqrt((r * 0.94) ** 2 - R * R), ink: pick(p[1], p[0]) > 0.45 ? CORD : FLAX, high: R + 0.55 }); };
 
 /* ---------- small things that lie about ---------- */
-export function spill(k, p, rx, rz, seed, y = 0.0265) { k.floor(Array.from({ length: 22 }, (_, j) => { const t = (-j / 22) * TAU, e = 1 + 0.2 * sin(t * 3 + seed) + 0.14 * sin(t * 5 + seed * 3) + 0.08 * sin(t * 9 + seed); return [p[0] + cos(t) * rx * e, p[1] + sin(t) * rz * e]; }), y, POOL); for (let i = 0; i < 5; i++) { const t = seed * 7 + i * 1.9, r = 0.05 + 0.13 * pick(i, seed), q = [p[0] + cos(t) * rx * (1.3 + 0.5 * pick(seed, i)), p[1] + sin(t) * rz * (1.3 + 0.6 * pick(i, seed))]; k.floor(Array.from({ length: 9 }, (_, j) => at(q, (-j / 9) * TAU, r)).reverse(), y, POOL); } }
+export function spill(k, p, rx, rz, seed, y = 0.031) { blot(k, p, rx, rz, y, seed); for (let i = 0; i < 4; i++) { const t = seed * 7 + i * 1.9, r = 0.16 + 0.2 * pick(i, seed), q = [p[0] + cos(t) * rx * (1.35 + 0.5 * pick(seed, i)), p[1] + sin(t) * rz * (1.35 + 0.6 * pick(i, seed))]; blot(k, q, r, r * 0.8, y, t); } }
 const litter = (k, p, n, r, seed = pick(...p), kind) => { for (let i = 0; i < n; i++) { const t = i * 2.4 + seed * 9, q = at(p, t, r * sqrt((i + 0.4) / n)); k.lying(q, t * 3, 0.03 + i * 0.002, 0.5 + 0.4 * pick(i, seed), kind ?? (pick(seed, i) < 0.7 ? 'struck' : 'blank'), i * 3 + seed * 40); } };
 const heap = (k, p, seed = pick(...p)) => { KIT.stack(k, p, seed * 6, 1.25, 0.5 + 0.6 * pick(seed, 1)); const q = at(p, seed * 9, 1.25); KIT.book(k, q, seed * 20, Y, 1.0, 0.26); };
 // candles against the balustrade of a room
@@ -47,9 +52,12 @@ function gauntlet(k, P) {
   spill(k, [74.2, -78.4], 1.5, 2.1, 1); spill(k, [73.6, -93], 0.9, 1.3, 4); spill(k, [110, -88], 1.4, 1.8, 7); spill(k, [84.2, -106], 1.1, 0.7, 5); litter(k, [103, -111], 5, 2, 0.4); litter(k, [81, -111], 4, 1.8, 0.7);
 }
 /* ---------- pieces of the rooms ---------- */
+const tied = (k, list, h) => { for (const [A, p] of list) { const tie = mast(k, p, angle([A[0], A[2]], p) + E, WATER - 0.6 - k.y, h + 2 * pick(...p)); if (tie) cords(k, [[A, tie(1), 1.8], [A, tie(-1), 1.3]], 0.07); } };
+// Two posts and three long beams beside the loft, to which its lines are made fast
+function gallows(k, x, posts, [z0, z1]) { for (const z of posts) if (!k.c.lay.shapeOf(x, z)) k.box([x, z], 0.7, 0.7, WATER - 0.6 - k.y, 18.4 + 0.6 - (WATER - k.y) - 0, DARK.post); for (let i = 0; i < 3; i++) { k.box([x, (z0 + z1) / 2], 0.4, z1 - z0, 11 + 3 * i - 0.25, 0.42, DARK.cap); for (const z of posts) for (const e of sides) k.bar3([x, k.y + 11 + 3 * i, z + e * 1.7], [x, k.y + 9.6 + 3 * i, z], 0.2, 0.22, DARK.cap); } return x; }
 export function cordage(k, t) { // from the tower to the middle of the loft and on, and a great many more overhead
-  const y = k.y; for (const d of [-0.5, 0, 0.5]) rope(k, [[t[0], y + 8.3 + d, t[1] + d], [(t[0] + 28) / 2, y + 7.9 + d * 1.2, t[1] + d * 0.6], [28, y + 8.4 + d, 111 + d]], 0.1, CORD, { n: 7 }); if (t[0] > 28) return;
-  const L = []; for (let i = 0; i < 15; i++) { const a = pick(i, 3), b = pick(i, 7), z = 87 + 40 * pick(i, 11); L.push([[-3 + 2 * a, y + 12 + 6 * a, z], [58, y + 11 + 7 * b, 88 + 38 * b], 1 + 3 * pick(i, 5)]); } cords(k, L, 0.06); for (let i = 0; i < 6; i++) cords(k, [[[6 + i * 9, y + 17, 82], [10 + 7.4 * i, y + 13, 129], 2 + pick(i, 2)]], 0.05, i % 3 ? CORD : FLAX);
+  const y = k.y; for (const d of [-0.5, 0, 0.5]) rope(high(k), [[t[0], y + 8.3 + d, t[1] + d], [(t[0] + 28) / 2, y + 7.9 + d * 1.2, t[1] + d * 0.6], [28, y + 8.4 + d, 111 + d]], 0.1, CORD, { n: 7 }); if (t[0] > 28) return;
+  const L = [], W0 = gallows(k, -5, [98, 126], [92, 130]), E0 = gallows(k, 61, [101, 111], [93, 128]); for (let i = 0; i < 15; i++) { const a = pick(i, 3), b = pick(i, 7), z = 87 + 40 * pick(i, 11); L.push([[W0, y + 11.1 + 3 * floor(a * 3), max(93, z)], [E0, y + 11.1 + 3 * floor(b * 3), 94 + 33 * b], 1 + 2 * pick(i, 5)]); } cords(k, L, 0.06);
 }
 const CAST = m('iron', [0.24, 0.225, 0.2]);
 export function drip(k, s) { // two cast pipes bring the ink up out of the dark and let it fall into the basin
@@ -57,7 +65,8 @@ export function drip(k, s) { // two cast pipes bring the ink up out of the dark 
     F.tube([[0, H - 1.2, e * 3.62], [0.02, H * 0.6, e * 3.62], [-0.02, H * 0.3, e * 3.62], [0, 0.35, e * 3.62]], (t) => 0.13 - 0.05 * sin(t * 3), TAR, { n: 9 }); for (let i = 0; i < 4; i++) { const a = i * 1.7, l = 0.4 + 0.9 * pick(i, x); drips(k, F, [[cos(a) * 0.52, H - 1.46, e * 3.62 + sin(a) * 0.52, min(l, H - 1.9), 0.035]]); } if (!south) { F.turned([0.5, 6.7, 0], [0.86, 6.7, 0], [[0.1, 0], [0.1, 1], [0, 1]], OLD, 8); k.tube(Array.from({ length: 18 }, (_, i) => F.P(0.86, 6.7 + 0.46 * sin((i / 18) * TAU), 0.46 * cos((i / 18) * TAU))), 0.05, BRASS, { n: 6, closed: true }); } }
 }
 // What hangs over a fight throws no shadow on it
-export const overhead = { truss: (k, ...a) => KIT.truss(high(k), ...a), page: (k, ...a) => KIT.page(high(k), ...a) };
+const aloft = (k) => { if (!k.part.parts || Object.hasOwn(k, 'drum')) return; const drum = k.drum; k.drum = function (p, r, y, ...a) { return drum.call(y > 9 && r > 1.2 && r < 1.3 ? high(k) : k, p, r, y, ...a); }; };
+export const overhead = { truss: (k, ...a) => { aloft(k); KIT.truss(high(k), ...a); }, page: (k, ...a) => KIT.page(high(k), ...a) };
 export const trough = (k, p, a, w, d) => basin(k, p, a, w, d, { grate: 0.42 });
 export function proofs(k) { // strings of small wet pages, bank to bank, over the upper half of the court
   const y = k.y; for (const [z, h, s, n] of [[-88, 13.8, 2.6, 17], [-97, 14.8, 3.1, 18], [-106, 14.2, 2.4, 17]]) washing(k, [67 + 3, y + h, z], [117 - 3, y + h + 0.7, z + 1.5], s, n, 1.25, -z);
@@ -77,15 +86,15 @@ export function shutter(k) { // two leaves of riveted plate in an iron frame. Th
 /* ---------- what each room has besides ---------- */
 const lantern = (k, p, y, top) => chandelier(k, p, y, 1.35, top);
 export const bindery = {
-  'bobbin-quay'(k) { litter(k, [163, 156], 5, 1.9); heap(k, [172, 135.6]); rim(k, [[158.2, 136], [198, 169], [158.6, 169.2]]); cords(k, [[[195, k.y + 9.2, 141], [195, k.y + 9.2, 161], 2.4], [[194, k.y + 9.6, 141], [160, k.y + 13, 134], 2], [[193, k.y + 8, 161], [174, k.y + 12, 128], 2.6]], 0.08); lantern(k, [178, 146], 10.4, 24); },
-  'trestle-east'(k) { litter(k, [127, 33], 4, 1.7); heap(k, [126, 4.6]); rim(k, [[121.8, 13], [122, 52.6], [160.4, 3.6], [150, 3.4]]); for (const s of sides) hanging(k, [148 + s * 20, -3.4], 0, 21, 4.6, 9.5, 'struck', 1.4); lantern(k, [136, 14], 10.2, 24); cords(k, [[[136, k.y + 4.2, 5], [128, k.y + 15, -5], 1.2], [[154, k.y + 4.2, 5], [166, k.y + 16, -5], 1.4], [[136, k.y + 4.2, 5], [148, k.y + 17, -5], 1.6]], 0.06); },
+  'bobbin-quay'(k) { litter(k, [163, 156], 5, 1.9); heap(k, [172, 135.6]); rim(k, [[158.2, 136], [198, 169], [158.6, 169.2]]); cords(k, [[[195, k.y + 9.2, 141], [195, k.y + 9.2, 161], 2.4]], 0.08); tied(k, [[[194, k.y + 9.6, 141], [152, 129]], [[193, k.y + 8, 161], [184, 126]], [[195, k.y + 9.4, 161], [209, 131]]], 13); lantern(k, [178, 146], 10.4, 24); },
+  'trestle-east'(k) { litter(k, [127, 33], 4, 1.7); heap(k, [126, 4.6]); rim(k, [[121.8, 13], [122, 52.6], [160.4, 3.6], [150, 3.4]]); for (const s of sides) hanging(k, [148 + s * 20, -3.4], 0, 21, 4.6, 9.5, 'struck', 1.4); lantern(k, [136, 14], 10.2, 24); tied(k, [[[136, k.y + 4.2, 5], [127, -6]], [[154, k.y + 4.2, 5], [164, -6.6]], [[136.4, k.y + 4.2, 5], [146, -7]]], 14); },
   'cord-loft'(k) { litter(k, [8, 90], 5, 2); heap(k, [50.6, 88.4]); rim(k, [[2.4, 87.4], [54, 125], [42, 87]]); const F = frame(k, [44, 87.6], 0); void F; lantern(k, [18, 96], 10.4, 24); },
   'awl-vault'(k) {
     const P = area(k); slabs(k, P, [2.3, 2.3], m('leather', [0.115, 0.058, 0.042]), { shift: 0, tone: 1, spread: 0.3 }); band(k, P, 0, 0.12, -0.02, 0.046, BRASS); const [x0, x1, z0, z1] = extent(P); for (let x = x0 + (x1 - x0) / 11; x < x1 - 0.5; x += (x1 - x0) / 11) for (let z = z0 + (z1 - z0) / 11; z < z1 - 0.5; z += (z1 - z0) / 11) k.rivet([x, k.y + Y, z], [0, 1, 0], 0.07, OLD);
     for (const s of sides) { const F = frame(k, [28 + s * 8.35, 177.74], s > 0 ? E : W), w = 13.6; F.box(0, 0.06, w, 0.12, 0.7, 6.6, m('walnut', 'recess')); for (const [y, h] of [[0.5, 0.24], [3.9, 0.22], [7.2, 0.3]]) F.box(0, 0.16, w + 0.2, 0.3, y, h, OAK); for (const x of [-w / 2, 0, w / 2]) F.box(x, 0.14, 0.26, 0.28, 0.5, 7.0, S.cap); for (const [y, l, n] of [[7.0, 2.7, 13], [3.7, 2.5, 11]]) for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * ((w - 1) / (n - 1)); if (abs(x) < 0.3) continue; const q = l * (0.75 + 0.3 * pick(i, y)); F.box(x, 0.24, 0.2, 0.18, y - 0.3, 0.08, OLD); awl(k, F.P(x, y - 0.08, 0.3), F.dir(0, -1, 0), q, { wood: [BURL, OAK, DEEP][i % 3], steel: i % 4 ? PALE : BRASS }); } }
     heap(k, [18.5, 168.4]); heap(k, [37, 169]); rim(k, [[23.6, 183.4], [32.4, 183.4], [17.6, 165], [38.4, 165.4]], 7); litter(k, [31, 175.6], 4, 1.6);
   },
-  'spine-landing'(k) { litter(k, [6, -14], 5, 2); heap(k, [36.4, -8]); rim(k, [[1.6, -45.4], [34, -45], [2, -8]]); for (const x of [19]) hanging(k, [x, -48.6], 0, 21, 4.4, 10.5, 'struck', 1.4); lantern(k, [19, -36], 10.6, 24); cords(k, [[[1, k.y + 14, -47], [44, k.y + 16, -38], 3], [[3, k.y + 16, -40], [40, k.y + 12, -48], 2.4]], 0.06); },
+  'spine-landing'(k) { litter(k, [6, -14], 5, 2); heap(k, [36.4, -8]); rim(k, [[1.6, -45.4], [34, -45], [2, -8]]); for (const x of [19]) hanging(k, [x, -48.6], 0, 21, 4.4, 10.5, 'struck', 1.4); lantern(k, [19, -36], 10.6, 24); tied(k, [[[43.4, k.y + 13.8, -37], [-4, -50]], [[43.4, k.y + 13.8, -28], [-5.5, -46]]], 14); },
   'bookbinder-court'(k) { court(k); },
   'margins-nw-exit'(k) {
     litter(k, [-199, -118], 5, 2); heap(k, [-198.4, -139.6]); heap(k, [-180, -138.4]); rim(k, [[-177, -108], [-214.6, -141], [-199, -108]]); cords(k, [[[-207, k.y + 3, -137], [-188, k.y + 9, -138], 1.2]], 0.07); lantern(k, [-192, -133], 10.4, 24);
@@ -100,7 +109,7 @@ function court(k) {
   for (const [a, r] of [[-2.5, 28.4], [2.55, 28.6], [1.25, 28.8], [-1.2, 28.6], [0.42, 29], [-0.2, 29]]) { const p = at(c, a, r); tapers(k, p, a, 0.012, 7, 1.1, a); } heap(k, at(c, 2.2, 27.4)); heap(k, at(c, -2.02, 27.6));
   // struck leaves between the arches behind the book, as in painting 03, and the red lines that hold the hall together
   for (const x of [-118.4, -81.6]) for (const e of [-1, 0, 1]) hanging(k, [x + e * 2.9, -140.9 + 0.4 * abs(e)], 0, 23, 2.3, 8.6 + (e ? 0 : 1.6), e ? 'struck' : 'blank', 1.2);
-  cords(k, [[[-137, y + 15, -121], [-100, y + 18.6, -139.6], 4], [[-131, y + 18, -132], [-63, y + 17, -112], 4.4], [[-126, y + 20, -141], [-66, y + 14, -124], 3.6], [[-140, y + 17, -108], [-88, y + 19, -141], 5], [[-112, y + 19, -141], [-61, y + 19, -106], 4.5], [[-104, y + 20, -141], [-134, y + 16, -112], 4]], 0.07); for (const s of sides) lantern(k, [-100 + s * 17.5, -128], 11.6, 25);
+  cords(k, [[[-138.2, y + 15, -128], [-100, y + 18.6, -144], 4], [[-138.2, y + 18, -135], [-61.8, y + 17, -112], 4.4], [[-122, y + 20, -144], [-61.8, y + 14, -124], 3.6], [[-138.2, y + 17, -131], [-88, y + 19, -144], 5], [[-112, y + 19, -144], [-61.8, y + 19, -106], 4.5], [[-104, y + 20, -144], [-138.2, y + 16, -128], 4]], 0.07); for (const s of sides) lantern(k, [-100 + s * 17.5, -128], 11.6, 25);
 }
 function ringline(k, c, r, w, i) { const n = 72, P = (R) => Array.from({ length: n + 1 }, (_, j) => { const q = at(c, (j / n) * TAU, R); return [q[0], k.y + 0.026, q[1]]; }), D = (R) => P(R).map(([x, y, z]) => [x, y - 0.02, z]); k.sheet([D(r - w / 2), P(r - w / 2 + 0.01), P(r + w / 2 - 0.01), D(r + w / 2)], i, { flip: false }); }
 
@@ -128,17 +137,18 @@ export const margins = {
 };
 
 /* ---------- on and beside the bridges ---------- */
-const place = (b, t, v = 0) => { const a = angle(b.A, b.C), s = b.s0 + (b.s1 - b.s0) * t, part = b.parts.find(([l, h]) => s >= l && s <= h) ?? b.parts.at(-1), [l, h, y, z] = part; return { p: at(b.A, a, s, v), a, y: y + ((z - y) * (s - l)) / (h - l || 1), flat: abs(y - z) < 0.01 }; };
-// The side that never stands between the camera and the walker
-const away = (b) => { const a = angle(b.A, b.C), v = at([0, 0], a, 0, 1); return v[1] > 0 ? -1 : 1; };
-const free = (k, p, r) => ![[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]].some(([x, z]) => k.c.lay.shapeOf(p[0] + x * r, p[1] + z * r));
 // Books as high as houses stand in the ink beside the way (painting 02 of the Bindery)
 const standing = (list, w = 2.5) => (k, b) => { const s = away(b); for (const t of list) for (let i = 0; i < 3; i++) { const seed = pick(t, i, b.A[0]), th = w * (0.8 + 0.35 * seed), g = place(b, t), q = at(g.p, g.a, (i - 1) * w * 1.08, s * (b.w + 4.4 + 0.5 * seed)); if (!free(k, q, 2.7)) continue; tome(k, q, g.a + (s > 0 ? PI : 0), WATER - 0.6 - k.y, th, 4.4 + 0.7 * seed, g.y + 6 + 6.5 * pick(i, t) - WATER, { ink: Object.keys(HIDE)[floor(pick(t, i, 3) * 7)], style: i % 2, clasps: i === 1, ribbon: seed > 0.6, turn: 0.1 * (seed - 0.5) }); } };
-const red = (n, h) => (k, b) => { for (let i = 0; i < n; i++) { const A = place(b, 0.02, (pick(i, 1) - 0.5) * 2.6 * b.w), B = place(b, 0.98, (pick(i, 5) - 0.5) * 2.6 * b.w); cords(k, [[[A.p[0], k.y + A.y + h + 2 * pick(i, 8), A.p[1]], [B.p[0], k.y + B.y + h + 2 * pick(i, 9), B.p[1]], 1.5 + 2 * pick(i, 4)]], 0.055); } };
+const red = (n, h) => (k, b) => { // from mast to mast, down the side the camera does not look from
+  const s = away(b), T = Array.from({ length: n + 1 }, (_, i) => { const g = place(b, (i + 0.35 + 0.3 * pick(i, n)) / (n + 1)); return mast(k, at(g.p, g.a, 0, s * (b.w + 6.5 + 3 * pick(i, 2))), g.a + E, WATER - 0.6 - k.y, g.y + h + 3.5 * pick(i, 7)); }).filter(Boolean);
+  for (let i = 1; i < T.length; i++) cords(k, [[T[i - 1](1), T[i](1), 1.6], [T[i - 1](-1), T[i](-1), 1.1], [T[i - 1](1, 0.7), T[i](-1, 0.7), 2.1]], 0.055);
+};
+// and along the rail, drawn tight from post to post, under the hand
+const taut = (k, b) => { const s = away(b); for (const e of [s, -s]) for (const [i, h] of (e === s ? [1.5, 1.95, 2.4] : [0.5, 0.85]).entries()) { const n = max(2, round((b.s1 - b.s0) / 7)); for (let j = 0; j < n; j++) { const A = place(b, (j + 0.02) / n, e * (b.w + 0.34)), B = place(b, (j + 0.98) / n, e * (b.w + 0.34)); if (!i) k.box(A.p, 0.2, 0.2, A.y - 0.6, (e === s ? 3.2 : 1.5), IRON, A.a); rope(k, [[A.p[0], k.y + A.y + h, A.p[1]], [(A.p[0] + B.p[0]) / 2, k.y + (A.y + B.y) / 2 + h - 0.06, (A.p[1] + B.p[1]) / 2], [B.p[0], k.y + B.y + h, B.p[1]]], 0.05, i === 1 ? FLAX : CORD, { n: 5 }); } } };
 const galleys = (list, h) => (k, b) => { for (const [i, t] of list.entries()) { const A = place(b, t, -b.w - 1.4), B = place(b, t, b.w + 1.4), y = k.y + A.y; for (const q of [A, B]) { k.box(q.p, 0.26, 0.26, q.y - 2.2, h + 2.5, OAK, q.a); k.bar3([q.p[0], y + h, q.p[1]], [...at(q.p, q.a, 0.9)].reduce((o, v, e) => (e ? [o[0], y + h, v] : [v]), []), 0.12, 0.12, IRON); } washing(k, [A.p[0], y + h, A.p[1]], [B.p[0], y + h, B.p[1]], 0.7, round(b.w * 1.6), 1.05, i * 7 + b.A[0]); } };
 const mains = (k, b) => { const s = away(b), g = place(b, 0.5); if (!g.flat) return; const F = frame(k, at(g.p, g.a, 0, s * (b.w + 1.5)), g.a, g.y), l = (b.s1 - b.s0) * 0.36; pipe(k, F, [[-l, -6, 0], [-l, -1.6, 0], [-l + 0.2, -0.9, 0], [-l + 0.9, -0.7, 0], [0, -0.7, 0], [l - 0.9, -0.7, 0], [l - 0.2, -0.9, 0], [l, -1.6, 0], [l, -6, 0]], 0.42, [0.14, 0.4, 0.5, 0.6, 0.86]); for (const x of [-l * 0.5, l * 0.5]) { F.box(x, 0, 0.3, 0.3, -0.4, 0.9, OLD); k.tube(Array.from({ length: 16 }, (_, i) => F.P(x + 0.5 * cos((i / 16) * TAU), 0.5, 0.5 * sin((i / 16) * TAU))), 0.05, BRASS, { n: 6, closed: true }); drips(k, F, [[x + 0.6, -1.1, 0, 2.2, 0.05]]); } };
 const both = (...f) => (k, b) => { for (const q of f) q(k, b); };
 const paper = (n) => (k, b) => { for (let i = 0; i < n; i++) { const g = place(b, pick(i, b.A[0]), (pick(b.A[1], i) - 0.5) * 1.6 * b.w); if (g.flat) k.lying(g.p, i * 2, g.y + 0.024, 0.55, 'struck', i * 5 + b.A[0]); } };
-export const bindingWays = { 'p-a7-1': both(standing([0.25, 0.62]), paper(5)), 'p-a7-2': red(4, 8), 'p-a7-3': both(standing([0.3, 0.75]), red(5, 9)), 'p-a7-4': standing([0.5]), 'p-a7-5': both(red(8, 8.5), paper(4)), 'p-a7-6': standing([0.2, 0.8]), 'p-a7-7': both(standing([0.2, 0.5, 0.8]), red(6, 9)), 'p-a7-8': both(standing([0.3, 0.7]), paper(5)) };
-export const printingWays = { 'p-a8-1': both(mains, paper(4)), 'p-a8-2': galleys([0.12, 0.88], 7.4), 'p-a8-3': galleys([0.1, 0.9], 7.4), 'p-a8-4': both(galleys([0.14, 0.32, 0.68, 0.86], 7), paper(6)), 'p-a8-5': both(mains, paper(5)), 'p-a8-6': both(mains, galleys([0.2, 0.8], 7.2)), 'p-a8-7': both(mains, paper(5)), 'p-a8-8': paper(3) };
+export const bindingWays = { 'p-a7-1': both(standing([0.25, 0.62]), paper(5)), 'p-a7-2': perch([0.24, 0.8]), 'p-a7-3': both(threadway, standing([0.3, 0.75]), perch([0.52])), 'p-a7-4': standing([0.5]), 'p-a7-5': both(taut, red(2, 9), paper(4)), 'p-a7-6': standing([0.2, 0.8]), 'p-a7-7': both(folioway, standing([0.12, 0.36, 0.6, 0.88]), perch([0.24, 0.48, 0.74])), 'p-a7-8': both(standing([0.3, 0.7]), paper(5)) };
+export const printingWays = { 'p-a8-1': both(ironway({ open: 3 }), mains, paper(4)), 'p-a8-2': both(ironway(), galleys([0.12, 0.88], 7.4)), 'p-a8-3': galleys([0.1, 0.9], 7.4), 'p-a8-4': both(galleys([0.14, 0.32, 0.68, 0.86], 7), paper(6)), 'p-a8-5': both(mains, paper(5)), 'p-a8-6': both(ironway({ open: 4, side: 2.6 }), mains, galleys([0.2, 0.5, 0.8], 7.2)), 'p-a8-7': both(mains, paper(5)), 'p-a8-8': both(stoneway, paper(3)) };
 void face; void meshed; void balustrade; void lerp; void motion; void W; void N; void round;

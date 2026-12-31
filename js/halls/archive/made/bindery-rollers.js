@@ -1,6 +1,6 @@
 // The roller gate (sheet 04 of the Margins): a bank of great inked cylinders in cast frames, geared to one another, with the web of proofs
 // that runs through them. It is struck in the nip under the second roller and comes out over a brass guide, where it turns a right angle.
-import { INK, CORD, TAR, POOL, WEB, CLOCK, TAU, m, frame, cog, meshed, face, pin, pick, moving, hang, rope } from './bindery-stuff.js';
+import { INK, CORD, TAR, POOL, blot, WEB, CLOCK, TAU, m, frame, cog, meshed, face, pin, pick, moving, hang, rope } from './bindery-stuff.js';
 import { DARK, KIT, moulded, round4 } from './kit.js';
 import { tapers } from './bindery-books.js';
 import { at, box2, sides, motion } from '../craft.js';
@@ -67,7 +67,7 @@ function bank(k, p, a, n, f) {
   { const c = n === 3 ? [-3.55, h - 3.55] : [3.0, h - 2.95]; F.turned([X(c[0]), c[1], -W], [X(c[0]), c[1], W], [[0, 0], [0.3, 0], [0.9, 0.004], [0.93, 0.01], [0.93, 0.99], [0.9, 0.996], [0.3, 1], [0, 1]], m('paper', 'cream'), 24); pin(k, F.P(X(c[0]), c[1], -8.2), F.P(X(c[0]), c[1], 8.2), 0.18, OLD, 10); for (const s of sides) F.bar([X(c[0]), c[1], s * 8.1], [X(c[0] * 0.62), c[1], s * 8.2], 0.4, 0.36, STEEL); }
   if (!k.c.webbed) { k.c.webbed = true; k.c.motions.push({ id: 'web', mesh: {}, animate: (_, t) => { CLOCK.value = (t * SPEED) % (WEB * 50); } }); }
   // where it has run over: on the bed, down the plinth, and a pool of it on the floor
-  const spill = (x, z, rx, rz, q, c = 16) => { const O = Array.from({ length: c }, (_, j) => { const t = (j / c) * TAU, e = 1 + 0.22 * sin(t * 3 + z) + 0.13 * sin(t * 7 + x * 3); return F.q(X(x + cos(t) * rx * e), z + sin(t) * rz * e); }); k.floor(O.reverse(), q, POOL); }; spill(3.9, 8.9, 0.5, 0.7, 0.632); spill(4.1, -8.2, 0.55, 1.1, 0.632); spill(5.35, -3.2, 0.34, 1.2, 0.026); spill(5.3, 4.9, 0.3, 0.7, 0.026);
+  const spill = (x, z, rx, rz, q) => blot(k, F.q(X(x), z), rx, rz, q + 0.004, a); spill(3.9, 8.9, 0.5, 0.7, 0.632); spill(4.1, -8.2, 0.55, 1.1, 0.632); spill(5.55, -3.2, 0.6, 1.5, 0.028); spill(5.45, 4.9, 0.5, 0.9, 0.028);
   drips(k, F, [[X(4.94), 1.6, -3.4, 1.0, 0.06], [X(4.94), 1.6, -2.9, 0.7, 0.045], [X(4.94), 1.6, 4.7, 0.95, 0.05]]);
   for (const s of sides) tapers(k, F.q(X(4.1), s * 9.95), s, 0.62, 5, 0.9, seed * 9 + s);
 }

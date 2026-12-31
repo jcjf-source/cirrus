@@ -297,7 +297,8 @@ export const rooms={
     prop(k,'ink',[-36.2,151],-E,6,2.3,1.5);
     prop(k,'barrels',[12.4,147],0,3.2,3.2,2.4);
     tiles(k,[-12,146],0,4,4);
-    corner(k,'p-a8-2','p-a8-4',146,true);
+    // One square corner, clear of the two ink troughs
+    corner(k,'p-a8-2','p-a8-4',-12);
   },
   'ink-vat-vault'(k) {
     cupboard(k,[-12,223],S,'holes');

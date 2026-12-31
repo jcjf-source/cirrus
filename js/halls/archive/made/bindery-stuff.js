@@ -5,9 +5,9 @@ import { paint } from '../../../terrace_parts.js';
 import { finishMesh, pack } from '../../pack.js';
 import { INK, laid, make, material } from './materials.js';
 import { flags, FLAGS } from './pictures.js';
-import { INK_LOOK } from './ink.js';
+import { INK_LOOK, SEEN } from './ink.js';
 import { NOISE } from '../../../fxkit.js';
-import { wind } from '../../../props.js';
+import { wind, OPENING } from '../../../props.js';
 import { sub, add, dot, cross, unit, pick } from './bench.js';
 import { at } from '../craft.js';
 
@@ -25,6 +25,11 @@ const GILT = '#f0b43c', DEEP = 'rgba(28,24,22,.8)';
 const gilt = (c, R, draw, w = 5) => { c.lineJoin = c.lineCap = 'round'; c.strokeStyle = DEEP; c.lineWidth = w + 5; draw(); c.stroke(); c.strokeStyle = GILT; c.lineWidth = w; draw(); c.stroke(); void R; };
 function fleuron(c, x, y, s) { // one stamp: four petals, four leaves and a pearl
   c.save(); c.translate(x, y); for (const [q, w] of [[DEEP, 9], [GILT, 4.5]]) { c.strokeStyle = c.fillStyle = q; c.lineWidth = w; for (let i = 0; i < 4; i++) { c.save(); c.rotate((i * PI) / 2); c.beginPath(); c.moveTo(0, -s * 0.14); c.bezierCurveTo(s * 0.34, -s * 0.36, s * 0.2, -s * 0.8, 0, -s); c.bezierCurveTo(-s * 0.2, -s * 0.8, -s * 0.34, -s * 0.36, 0, -s * 0.14); c.stroke(); c.rotate(PI / 4); c.beginPath(); c.moveTo(0, -s * 0.2); c.lineTo(0, -s * 0.62); c.stroke(); c.beginPath(); c.arc(0, -s * 0.7, s * 0.07, 0, TAU); c.fill(); c.restore(); } c.beginPath(); c.arc(0, 0, s * 0.1, 0, TAU); c.fill(); } c.restore();
+}
+// Other stamps, so that no two panels of a spine repeat: rings in a knot, a sun, a lozenge, a crescent over a star of leaves
+function stamp(c, R, x, y, s, kind) {
+  if (kind === 0) return fleuron(c, x, y, s); const ring = (u, v, q) => { c.moveTo(x + (u + q) * s, y + v * s); c.arc(x + u * s, y + v * s, q * s, 0, TAU); };
+  gilt(c, R, () => { c.beginPath(); if (kind === 1) { for (let i = 0; i < 4; i++) ring(0.36 * cos((i * PI) / 2), 0.36 * sin((i * PI) / 2), 0.42); ring(0, 0, 0.14); } else if (kind === 2) { ring(0, 0, 0.3); for (let i = 0; i < 16; i++) { const t = (i / 16) * TAU, l = i % 2 ? 0.66 : 0.95; c.moveTo(x + cos(t) * 0.4 * s, y + sin(t) * 0.4 * s); c.lineTo(x + cos(t) * l * s, y + sin(t) * l * s); } } else if (kind === 3) { for (const q of [1, 0.72, 0.3]) { c.moveTo(x, y - q * s); c.lineTo(x + q * s * 1.25, y); c.lineTo(x, y + q * s); c.lineTo(x - q * s * 1.25, y); c.closePath(); } } else { c.moveTo(x + 0.62 * s, y - 0.5 * s); c.arc(x, y, 0.8 * s, -0.68, 0.68 + PI * 1.0 + 1.4); ring(0.16, 0, 0.26); } }, 5);
 }
 function hide(c, R, x, y, w, h) { // the skin itself inside a rectangle
   c.fillStyle = '#aca6a2'; c.fillRect(x, y, w, h); for (let i = 0; i < 150; i++) puff(c, x + R(w), y + R(h), R(30, 210), R() < 0.62 ? '46,38,36' : '232,226,220', R(0.05, 0.2));
@@ -48,7 +53,7 @@ function tome() {
     for (let i = 0; i < 6; i++) {
       const y0 = E[i] + (i ? 40 : 34), y1 = E[i + 1] - (i < 5 ? 40 : 34), y = (y0 + y1) / 2, h = y1 - y0;
       if (i === 1) { c.fillStyle = s ? 'rgba(74,28,24,.92)' : 'rgba(40,36,36,.92)'; c.fillRect(X + 62, y0 + 12, 388, h - 24); gilt(c, Q, () => { c.beginPath(); c.rect(X + 76, y0 + 26, 360, h - 52); }, 4); for (let q = 0; q < 3; q++) { let x = X + 122 + Q(26); const e = X + 512 - 122 - Q(30), b = y - 62 + q * 62; while (x < e) { const l = Q(9, 17); c.fillStyle = GILT; c.fillRect(x, b - 17, 4.5, 34); if (Q() < 0.6) c.fillRect(x, b - 17 + Q(30), l, 4.5); if (Q() < 0.5) c.fillRect(x + l, b - 17, 4.5, 34); x += l + 11; } } continue; }
-      gilt(c, Q, () => { c.beginPath(); c.roundRect(X + 66, y0 + 6, 380, h - 12, 4); }, 4); if (s ? i % 2 : i !== 4) { fleuron(c, X + 256, y, min(82, h * 0.36)); for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) fleuron(c, X + 256 + u * 140, y + v * h * 0.31, 27); } else gilt(c, Q, () => { c.beginPath(); for (let q = -3; q <= 3; q++) { c.moveTo(X + 256 + q * 46 - 40, y0 + 30); c.lineTo(X + 256 + q * 46 + 40, y1 - 30); c.moveTo(X + 256 + q * 46 + 40, y0 + 30); c.lineTo(X + 256 + q * 46 - 40, y1 - 30); } }, 3);
+      gilt(c, Q, () => { c.beginPath(); c.roundRect(X + 66, y0 + 6, 380, h - 12, 4); }, 4); const kind = (s ? [3, 0, -1, 1, 4, 2] : [2, 0, 0, 3, -1, 1])[i]; if (kind >= 0) { stamp(c, Q, X + 256, y, min(82, h * 0.36), kind); if (kind !== 3) for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) (kind % 2 ? gilt(c, Q, () => { c.beginPath(); c.arc(X + 256 + u * 146, y + v * h * 0.33, 13, 0, TAU); }, 4) : fleuron(c, X + 256 + u * 140, y + v * h * 0.31, 27)); } else gilt(c, Q, () => { c.beginPath(); for (let q = -3; q <= 3; q++) { c.moveTo(X + 256 + q * 46 - 40, y0 + 30); c.lineTo(X + 256 + q * 46 + 40, y1 - 30); c.moveTo(X + 256 + q * 46 + 40, y0 + 30); c.lineTo(X + 256 + q * 46 - 40, y1 - 30); } }, 3);
     }
     for (const v of BANDS) for (const d of [-30, 30]) gilt(c, Q, () => { c.beginPath(); c.moveTo(X, v * W + d); c.lineTo(X + 512, v * W + d); }, 4);
     for (const v of BANDS) for (let i = 0; i < 26; i++) puff(c, X + 512 * (0.5 + (Q() - 0.5) * 0.9), v * W + Q(-10, 10), Q(12, 40), '240,234,228', Q(0.15, 0.45));
@@ -92,10 +97,13 @@ export const WEB = 12;
 function web() {
   const W = 2048, w = 1024, q = document.createElement('canvas'); q.width = q.height = W; const c = q.getContext('2d', { willReadFrequently: true });
   for (const s of [0, 1]) {
-    const R = rng(1201), X = s * w, y0 = 70, y1 = W - 70, P = []; const go = (a, b, n) => { for (let i = 0; i < n; i++) { const t = i / n, d = R() < 0.1 ? R(8, 26) : R(0, 7), nx = -(b[1] - a[1]), ny = b[0] - a[0], l = hypot(nx, ny); P.push([a[0] + (b[0] - a[0]) * t + (nx / l) * d, a[1] + (b[1] - a[1]) * t + (ny / l) * d]); } };
-    go([X + 6, y0], [X + w - 6, y0], 26); go([X + w - 6, y0], [X + w - 6, y1 - 190], 44); go([X + w - 6, y1 - 190], [X + w - 200, y1], 9); go([X + w - 200, y1], [X + 6, y1], 24); go([X + 6, y1], [X + 6, y0], 44); const path = () => { c.beginPath(); for (const p of P) c.lineTo(p[0], p[1]); c.closePath(); };
-    path(); c.fillStyle = '#d9ccb0'; c.fill(); c.save(); path(); c.clip(); for (let i = 0; i < 120; i++) puff(c, X + R(w), R(W), R(40, 240), R() < 0.5 ? '160,120,72' : '252,244,218', R(0.05, 0.16)); c.strokeStyle = 'rgba(96,66,38,.28)'; for (const l of [40, 18]) { c.lineWidth = l; path(); c.stroke(); }
-    for (let j = 0; j < 40; j++) { const y = 260 + j * 37, k = j % 9; if (k === 8) continue; let x = X + 170 + (k ? 0 : 60); const e = X + (k === 7 ? R(500, 760) : 900); while (x < e) { const l = min(R(26, 104), e - x); c.fillStyle = `rgba(48,34,28,${R(0.55, 0.85)})`; for (let u = 0; u < l; u += 13) c.fillRect(x + u, y - R(13, 20), R(6, 10), R(12, 19)); x += l + 18; } } c.fillStyle = 'rgba(48,34,28,.85)'; for (let i = 0; i < 9; i++) c.fillRect(X + 300 + i * 48, 150, 34, 46);
+    const R = rng(1201), X = s * w, y0 = 0, y1 = W, P = []; const go = (a, b, n) => { for (let i = 0; i < n; i++) { const t = i / n, d = R() < 0.1 ? R(8, 26) : R(0, 7), nx = -(b[1] - a[1]), ny = b[0] - a[0], l = hypot(nx, ny); P.push([a[0] + (b[0] - a[0]) * t + (nx / l) * d, a[1] + (b[1] - a[1]) * t + (ny / l) * d]); } };
+    go([X + w - 6, 0], [X + w - 6, W], 58); P.push([X + w - 6, W]); go([X + 6, W], [X + 6, 0], 58); P.push([X + 6, 0]); const path = () => { c.beginPath(); for (const p of P) c.lineTo(p[0], p[1]); c.closePath(); };
+    path(); c.fillStyle = '#d9ccb0'; c.fill(); c.save(); path(); c.clip(); for (let i = 0; i < 120; i++) { const x = X + R(w), y = R(W), q = R(40, 240), t = R() < 0.5 ? '160,120,72' : '252,244,218', l = R(0.05, 0.16); for (const v of [-W, 0, W]) puff(c, x, y + v, q, t, l); } c.fillStyle = 'rgba(96,66,38,.26)'; for (const l of [44, 20]) { c.fillRect(X, 0, l, W); c.fillRect(X + w - l, 0, l, W); }
+    // the hand of the hanging pages, a hand high. A metre is 93 points across the web and 171 along it
+    const K = 1.83, scrawl = (x, y, l, h, col, t) => { c.save(); c.scale(1, K); y /= K; c.strokeStyle = col; c.lineWidth = t; c.lineCap = c.lineJoin = 'round'; c.beginPath(); let u = x; c.moveTo(u, y); while (u < x + l) { const q = R(), d = R(6.5, 12.5), v = q < 0.16 ? -h * 1.6 : q < 0.28 ? h * 1.2 : -h * R(0.55, 1); c.quadraticCurveTo(u + d * 0.2, y + v, u + d * 0.62, y + v * 0.3); c.quadraticCurveTo(u + d * 0.8, y + h * 0.16, u + d, y - h * R(0, 0.25)); u += d; } c.stroke(); c.restore(); };
+    for (let q = 0; q < 3; q++) scrawl(X + 250 + q * 190, 176, 150, 24, 'rgba(48,30,24,.92)', 3.6); for (let j = 0; j < 26; j++) { const y = 296 + j * 63; if (j % 7 === 6) continue; let x = X + 150 + (j % 7 ? 0 : 60); const e = X + (j % 7 === 5 ? R(500, 760) : 912); while (x < e) { const l = min(R(34, 104), e - x); scrawl(x, y, l, 13, `rgba(48,30,24,${R(0.66, 0.92)})`, 2.5); x += l + 21; } }
+    c.fillStyle = 'rgba(48,34,28,.6)'; for (let x = 8; x < w; x += 26) c.fillRect(X + x, 0, 13, 5); c.fillStyle = 'rgba(96,66,38,.2)'; c.fillRect(X, 5, w, 16); // where one sheet will be torn from the next
     if (s) for (let i = 0; i < 7; i++) { const y = 330 + i * 205 + R(-30, 30), x = X + R(130, 340), l = R(380, 640), h = R(40, 72), t = i % 3 === 1 ? R(-0.3, 0.3) : R(-0.04, 0.04); c.save(); c.translate(x, y); c.rotate(t); c.fillStyle = '#0d0b0d'; c.beginPath(); for (let u = 0; u <= 20; u++) c.lineTo((l * u) / 20, -h / 2 + R(-7, 7)); for (let u = 20; u >= 0; u--) c.lineTo((l * u) / 20 + R(-14, 14), h / 2 + R(-8, 8)); c.fill(); for (let u = 0; u < 5; u++) { const d = R(l); c.fillRect(d, 0, R(6, 13), R(60, 190)); } c.restore(); }
     c.restore(); c.globalCompositeOperation = 'destination-out'; for (const v of [0.24, 0.66]) { c.beginPath(); c.arc(X + 82, y0 + (y1 - y0) * v, 34, 0, TAU); c.fill(); } c.globalCompositeOperation = 'source-over';
   }
@@ -112,14 +120,41 @@ function paving() {
   for (let i = 0; i < 90; i++) { const x = R(W), y = R(W), l = R(60, 320), a = R(TAU); line(c, [[x, y], [x + cos(a) * l, y + sin(a) * l]], R(1, 2.2), `rgba(232,224,208,${R(0.12, 0.3)})`); }
   for (let i = 0; i < 16; i++) { const x = R(W), y = R(W), r = R(24, 110); all(x, y, r * 1.3, (u, v) => puff(c, u, v, r, '44,30,22', 0.12)); } return c;
 }
+// Chequered plate: lozenges stand up from it, bright where boots have been, brown round their feet
+export const TREAD = 2.4;
+function tread() {
+  const W = 1024, c = paint(W), R = rng(5117), n = 8, H = W / n; c.fillStyle = '#6d6b68'; c.fillRect(0, 0, W, W); const all = (x, y, r, f) => { for (const a of [-W, 0, W]) for (const b of [-W, 0, W]) if (x + a > -r && x + a < W + r && y + b > -r && y + b < W + r) f(x + a, y + b); };
+  for (let i = 0; i < 90; i++) { const x = R(W), y = R(W), r = R(30, 190), t = R() < 0.55 ? '44,42,42' : '150,146,140', a = R(0.08, 0.26); all(x, y, r, (u, v) => puff(c, u, v, r, t, a)); } for (let i = 0; i < 46; i++) { const x = R(W), y = R(W), r = R(16, 80); all(x, y, r, (u, v) => puff(c, u, v, r, '128,74,38', 0.3)); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = (i + 0.5) * H, y = (j + 0.5) * H, wear = R(0.75, 1.1); c.save(); c.translate(x, y); c.rotate((i + j) % 2 ? PI / 4 : -PI / 4); const loz = (k, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(-58 * k, 0); c.quadraticCurveTo(0, -30 * k, 58 * k, 0); c.quadraticCurveTo(0, 30 * k, -58 * k, 0); c.fill(); }; loz(1.2, 'rgba(26,22,20,.55)'); loz(1.08, 'rgba(30,26,24,.8)'); const v = (168 * wear) | 0; loz(0.94, `rgb(${v},${v - 4},${v - 10})`); loz(0.6, `rgba(226,222,214,${0.5 * wear})`); c.restore(); }
+  for (let i = 0; i < 240; i++) { const x = R(W), y = R(W), l = R(20, 160), a = R(TAU); line(c, [[x, y], [x + cos(a) * l, y + sin(a) * l]], R(0.8, 1.8), `rgba(216,212,206,${R(0.08, 0.3)})`); } return c;
+}
 function slate() { const c = flags(), W = 1024, R = rng(88); c.globalCompositeOperation = 'color'; c.fillStyle = '#7c8083'; c.globalAlpha = 0.72; c.fillRect(0, 0, W, W); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; for (let i = 0; i < 24; i++) puff(c, R(W), R(W), R(40, 150), '96,76,50', R(0.05, 0.16)); c.globalAlpha = 0.34; c.fillStyle = '#63666a'; c.fillRect(0, 0, W, W); c.globalAlpha = 1; return c; }
 
 /* ---------- materials ---------- */
 const GOLD = (s) => { s.fragmentShader = 'float leafed=0.;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec3 g=texture2D(map,vMapUv).rgb; leafed=smoothstep(.26,.5,g.r-g.b); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.29,.095)*(.35+g.r),leafed); }').replace('roughnessFactor=mix(roughnessFactor,.92,rust);', 'metalnessFactor=mix(metalnessFactor,.85,leafed); roughnessFactor=mix(roughnessFactor,.4,leafed);'); };
 const WET = (s) => { s.fragmentShader = 'float wet=0.;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float g=dot(texture2D(map,vMapUv).rgb,vec3(.33)); wet=1.-smoothstep(.015,.17,g); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.007,.01),wet); }').replace('roughnessFactor=mix(roughnessFactor,.92,rust);', 'metalnessFactor*=1.-wet; roughnessFactor=mix(roughnessFactor,.2,wet);'); };
 // Damp stone: the hollows hold a film of water, in broad pools that keep off the joints
-const DAMP = (s) => { s.fragmentShader = 'float wet=0.;\n' + s.fragmentShader.replace('roughnessFactor=mix(roughnessFactor,.92,rust);', '{ float a=texture2D(evenN,vPlace.xz*.037).r*.62+texture2D(evenN,vPlace.xz*.15+.3).g*.38; wet=smoothstep(.47,.66,a); roughnessFactor=mix(roughnessFactor,.24,wet*.85); diffuseColor.rgb*=1.-.3*wet; }'); };
+const DAMP = (s) => { s.fragmentShader = 'float wet=0.;\n' + s.fragmentShader.replace('roughnessFactor=mix(roughnessFactor,.92,rust);', '{ float a=texture2D(evenN,vPlace.xz*.037).r*.62+texture2D(evenN,vPlace.xz*.15+.3).g*.38; wet=smoothstep(.47,.66,a); roughnessFactor=mix(roughnessFactor,.5,wet*.85); diffuseColor.rgb*=1.-.3*wet; }'); };
+const DULL = (s) => { DAMP(s); s.fragmentShader = s.fragmentShader.replace('mix(roughnessFactor,.5,wet*.85)', 'mix(roughnessFactor,.72,wet*.85)'); }; // the court is dry under its dust
 export const CLOCK = { value: 0 }; // how far the paper has run, in metres
+// What a polished roller stands among: the pale light between the beams, the rows of candles, the floor. The drum turns under it, and it stays
+// where it is, long and broken: narrow and sharp on the film of ink, broad and dull on wiped steel
+const GLOSS = (s) => { WET(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 e=normalize(vPlace-cameraPosition), n=normalize(inverseTransformDirection(normal,viewMatrix)), r=reflect(e,n); float along=dot(vPlace.xz,vec2(.83,.55)), g=texture2D(evenN,vec2(along*.045,.37)).r, h=texture2D(evenN,vec2(along*.21,.71)).g;
+  float piers=smoothstep(.36,.6,g+.22*(h-.5)), k=mix(.11,.05,wet), sky=exp(-pow((r.y-.72)/(k*1.7),2.)), row=exp(-pow((r.y-.3)/k,2.)), low=exp(-pow((r.y+.42)/.2,2.)), f=.42+.58*pow(1.-max(0.,dot(-e,n)),3.);
+  vec3 shine=vec3(.36,.4,.45)*sky*(.25+.95*piers)+vec3(.42,.27,.14)*row*(.12+1.1*smoothstep(.42,.7,h))+vec3(.085,.062,.042)*low; outgoingLight+=shine*f*mix(vec3(.62),vec3(.95),wet); }
+  #include <opaque_fragment>`); };
+// Spilt ink: vColor falls from 1 in the middle to 0 at the rim. It thins out over the stone, and mirrors next to nothing
+const BLOT = (s) => { Object.assign(s.uniforms, { grain: NOISE, clock: wind }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain;\n' + SEEN + 'void main() {').replace('#include <opaque_fragment>', `{ vec3 e=normalize(vPlace-cameraPosition); float q=vColor.r+.34*(texture2D(evenN,vPlace.xz*.16).r-.5)+.2*(texture2D(evenN,vPlace.zx*.53).g-.5)+.07*(texture2D(grain,vPlace.xz*.9).r-.5), body=smoothstep(.3,.46,q);
+  vec3 r=reflect(e,normalize(vec3(.05*(texture2D(grain,vPlace.xz*.31).r-.5),1.,.05*(texture2D(grain,vPlace.zx*.31).g-.5)))); r.y=max(r.y,.08); float f=.05+.95*pow(1.-max(0.,-e.y),4.); vec3 fire=seen(vPlace,r,1.)+seen(vPlace,r,5.);
+  outgoingLight=mix(vec3(.013,.0105,.0095),vec3(.0045,.005,.0062)+vec3(.03,.036,.042)*(.25+f)+fire*(.06+f)*.16/(1.+3.*fire.r),body); diffuseColor.a=smoothstep(.12,.36,q)*(.62+.36*body); }
+  #include <opaque_fragment>`); };
+// A cord goes away before the camera as a whole, however little of it hangs there: every point asks for seventeen places along its cord
+const WHOLE = (s) => {
+  const near = OPENING.replace('uniform vec3 hole; uniform float thin;', 'uniform float thin;').replace('uniform vec3 hp;', '');
+  s.vertexShader = 'attribute vec3 cordA, cordM, cordB; varying float vGone;\n' + s.vertexShader.replace('void main() {', near + 'void main() {')
+    .replace('#include <fog_vertex>', '#include <fog_vertex>\n vGone=0.; for(int i=0;i<17;i++){ float t=float(i)/16.; vec3 c=mix(cordA,cordB,t)+(cordM-.5*(cordA+cordB))*4.*t*(1.-t); vGone=max(vGone,1.-opening((modelMatrix*vec4(c,1.)).xyz)); }');
+  s.fragmentShader = 'varying float vGone;\n' + s.fragmentShader.replace('hideAt(vHp,-vViewPosition,vTall)', 'vGone');
+};
 const RUN = (s) => { s.uniforms.ran = CLOCK; s.vertexShader = 'uniform float ran;\n' + s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n vMapUv.y-=ran/${WEB}.; vNormalMapUv.y-=ran/${WEB}.;`); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.055,.05,.044);\n#include <opaque_fragment>'); };
 const THIN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.06,.055,.046);\n#include <opaque_fragment>'); };
 const STILL = (s) => { Object.assign(s.uniforms, { grain: NOISE, clock: wind }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain; uniform float clock; const vec3 dusk=vec3(.02,.026,.03);\n' + INK_LOOK + 'void main() {').replace('#include <opaque_fragment>', '{ vec3 e=normalize(vPlace-cameraPosition); outgoingLight=inkLook(vPlace,e,distance(cameraPosition,vPlace)+30.,clock*.3); outgoingLight=min(outgoingLight*.42,vec3(.2,.13,.07))+vec3(.004,.005,.006); }\n#include <opaque_fragment>'); };
@@ -128,15 +163,17 @@ const MAKE = {
   folio: () => laid('folio', folio(), 0, 0.3, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.12, share: 0.75, more: THIN }),
   leaves: () => laid('leaves', leaves(), 0.9, 1.1, { roughness: 1 }, { stain: 0.3, share: 0.8 }),
   cord: () => laid('cord', cord(), 0.9, 1.5, { roughness: 0.82 }, { stain: 0.35, lift: 1.3 }),
-  inked: () => laid('inked', inked(), 0, 0.5, { roughness: 0.34, metalness: 0.85, envMapIntensity: 2.4 }, { stain: 0.25, share: 1.7, lift: 1.4, more: WET }),
+  inked: () => laid('inked', inked(), 0, 0.5, { roughness: 0.34, metalness: 0.85, envMapIntensity: 2.4 }, { stain: 0.25, share: 1.7, lift: 1.4, more: GLOSS }),
   web: () => laid('web', web(), 0, 0.3, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.1, share: 0.75, more: RUN }),
   slate: () => laid('slate', slate(), FLAGS, 1.35, { roughness: 0.82 }, { stain: 0.55, share: 1.2, more: DAMP }),
-  paving: () => laid('paving', paving(), PAVING, 0.75, { roughness: 0.84 }, { stain: 0.42, share: 1.25, more: DAMP }),
-  twine: () => stuff('cord'), galley: () => material('sheet'), // the same, high overhead: no shadow falls on the fight
+  paving: () => laid('paving', paving(), PAVING, 0.75, { roughness: 0.96, envMapIntensity: 0.6 }, { stain: 0.42, share: 1.25, more: DULL }),
+  tread: () => laid('tread', tread(), TREAD, 1.5, { roughness: 0.56, metalness: 0.55, envMapIntensity: 1.5 }, { stain: 0.5, rust: true, share: 1.35 }),
+  blot: () => make('blot', pbr({ roughness: 1, metalness: 0, envMapIntensity: 0, side: T.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'soft'), { stain: 0, share: 0.2, more: BLOT }),
+  twine: () => { const c = stuff('cord'); return make('twine', pbr({ map: c.map, normalMap: c.normalMap, roughness: 0.82 }, 'soft'), { stain: 0.35, lift: 1.3, more: WHOLE }); }, galley: () => material('sheet'), // cord and paper high overhead: no shadow falls on the fight
   pool: () => make('pool', pbr({ roughness: 0.3, metalness: 0, envMapIntensity: 0 }, 'soft'), { stain: 0, share: 0.2, more: STILL }), // the same lying still: it mirrors the flames as the sea of it does
   tar: () => make('tar', pbr({ roughness: 0.13, metalness: 0, envMapIntensity: 0.55 }, 'soft'), { stain: 0, share: 1.8 }), // ink as it comes from the drum
 };
-const kept = {}, stuff = (key) => (kept[key] ??= MAKE[key]()), QUIET = new Set(['web', 'folio', 'slate', 'paving', 'twine', 'galley', 'tar', 'pool']);
+const kept = {}, stuff = (key) => (kept[key] ??= MAKE[key]()), QUIET = new Set(['web', 'folio', 'slate', 'paving', 'twine', 'galley', 'tar', 'pool', 'blot', 'tread']);
 export const TAR = m('tar', [0.007, 0.0075, 0.01]);
 export const POOL = m('pool', [0.007, 0.0075, 0.01]);
 // Draw something overhead so that it throws no shadow
@@ -145,13 +182,18 @@ export const high = (k) => { const b = Object.create(k); b.lot = (mat) => k.lot(
 // Paper goes away before the camera leaf by leaf: each point is told where the middle of its leaf hangs (see bench.js)
 const hearts = (g, lot) => { const P = g.attributes.position.array, H = P.slice(); for (const [from, to] of lot.hung ?? []) for (let e = 0; e < 3; e++) { let s = 0; for (let i = from; i < to; i++) s += P[i * 3 + e] / (to - from); for (let i = from; i < to; i++) H[i * 3 + e] = s; } g.setAttribute('heart', new T.BufferAttribute(H, 3)); return g; };
 
+// The same for cord: each point is told where its cord begins, sags and ends
+const spans = (g, lot) => { const n = g.attributes.position.count; ['cordA', 'cordM', 'cordB'].forEach((name, e) => { const L = new Float32Array(n * 3); for (const [from, to, ...P] of lot.hung ?? []) for (let i = from; i < to; i++) L.set(P[e], i * 3); g.setAttribute(name, new T.BufferAttribute(L, 3)); }); return g; };
+// Ink that was spilt, with a rim that thins out. y: a hair over what it lies on
+export function blot(k, p, rx, rz, y = 0.031, a = 0) { const n = 26, ring = (q) => Array.from({ length: n + 1 }, (_, j) => { const t = (j / n) * TAU, [x, z] = at(p, a, cos(t) * rx * q * 1.45, sin(t) * rz * q * 1.45); return [x, k.y + y, z]; }), R = [0.001, 0.3, 0.55, 0.78, 1]; k.sheet(R.map(ring), m('blot', [1, 1, 1]), { flip: true, tone: (t) => 1 - R[round(t * 4)] }); }
+
 // The shared bench only knows the shared materials. What is made of these is laid down here, just before it closes its lots (Bound.flush)
 export function ready(k) {
   if (Object.hasOwn(k, 'closing')) return; k.closing = () => {
     const { c } = k;
     for (const [key, lot] of [...k.lots]) {
       const [layer, mat, title, yaw] = key.split('|'); if (!MAKE[mat]) continue; k.lots.delete(key); if (!lot.m) continue;
-      const motion = c.motions.find((q) => q.id === layer), on = motion?.layer ?? layer, mesh = new T.Mesh(mat === 'galley' ? hearts(lot.geometry(), lot) : lot.geometry(), stuff(mat)), near = on !== 'surrounds';
+      const motion = c.motions.find((q) => q.id === layer), on = motion?.layer ?? layer, mesh = new T.Mesh(mat === 'galley' ? hearts(lot.geometry(), lot) : mat === 'twine' ? spans(lot.geometry(), lot) : lot.geometry(), stuff(mat)), near = on !== 'surrounds';
       mesh.name = k.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; mesh.castShadow = near && !QUIET.has(mat); mesh.receiveShadow = near;
       if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = k.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = motion.kind === 'turn' || motion.kind === 'slide' ? new T.Vector3(0, 1, 0) : new T.Vector3(-sin(motion.a), 0, cos(motion.a)); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; }
       c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry);
@@ -187,7 +229,7 @@ export function cog(k, O, D, r, n, w, c, { off = 0, spokes = 6, hub = 0.2, up = 
 // how far a second wheel has to be turned so that its teeth fall into the gaps of the first. t: the way from the first to the second, from `up` towards cross(axle, up)
 export const meshed = (off, n1, t, n2) => { const f = ((t - off) * n1) / TAU; return t + PI - ((0.5 - f) * TAU) / n2; };
 // Laid cord through points. Its strands wind round it
-export function rope(k, P, r, ink = CORD, { n = 7, lay = 3 } = {}) { const mPt = P.length, rows = []; let side = null, s = 0; const S = []; for (let i = 0; i < mPt; i++) { const d = unit(sub(P[min(mPt - 1, i + 1)], P[max(0, i - 1)])); side ??= abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; side = unit(add(side, d, -dot(side, d))); const w = cross(d, side); if (i) s += hypot(...sub(P[i], P[i - 1])); S.push(s); const R = typeof r === 'function' ? r(i / (mPt - 1)) : r; rows.push(Array.from({ length: n + 1 }, (_, j) => { const t = (j / n) * TAU; return [0, 1, 2].map((e) => P[i][e] + (side[e] * cos(t) + w[e] * sin(t)) * R); })); } const r0 = typeof r === 'function' ? r(0.5) : r, turn = 0.1125 * lay; k.sheet(rows, m('cord', ink), { flip: false, uv: (i, j) => [S[i] * 0.6, (j / n) * turn + S[i] * (turn / max(0.2, r0 * 14))] }); }
+export function rope(k, P, r, ink = CORD, { n = 7, lay = 3 } = {}) { const mPt = P.length, rows = []; let side = null, s = 0; const S = []; for (let i = 0; i < mPt; i++) { const d = unit(sub(P[min(mPt - 1, i + 1)], P[max(0, i - 1)])); side ??= abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; side = unit(add(side, d, -dot(side, d))); const w = cross(d, side); if (i) s += hypot(...sub(P[i], P[i - 1])); S.push(s); const R = typeof r === 'function' ? r(i / (mPt - 1)) : r; rows.push(Array.from({ length: n + 1 }, (_, j) => { const t = (j / n) * TAU; return [0, 1, 2].map((e) => P[i][e] + (side[e] * cos(t) + w[e] * sin(t)) * R); })); } const r0 = typeof r === 'function' ? r(0.5) : r, turn = 0.1125 * lay, L = k.lot('cord'), from = L.n; k.sheet(rows, m('cord', ink), { flip: false, uv: (i, j) => [S[i] * 0.6, (j / n) * turn + S[i] * (turn / max(0.2, r0 * 14))] }); if (L.n > from) (L.hung ??= []).push([from, L.n, P[0], P[mPt >> 1], P.at(-1)]); }
 // The line a slack cord takes between two points
 export const hang = (A, B, sag, n = 10) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [0, 1, 2].map((e) => A[e] + (B[e] - A[e]) * t - (e === 1 ? sag * 4 * t * (1 - t) : 0)); });
 export { sub, add, dot, cross, unit, pick, INK, TAU };

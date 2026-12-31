@@ -14,7 +14,7 @@ const LEVELS = [0, 0.004, 0.02, ...BANDS.flatMap((b) => [-0.026, -0.015, -0.008,
 const band = (v) => { let s = 0; for (const b of BANDS) s = max(s, 1 - min(1, ((v - b) / 0.016) ** 2)); return sqrt(s); };
 // One closed book, its spine to the front. w thick, d deep, h high. style: which spine, clasps: brass on its corners and across its edge
 export function tome(k, p, a, y, w, d, h, { ink = 'madder', style = 0, clasps = false, ribbon = false, turn = 0, flip = false } = {}) {
-  const c = HIDE[ink], hide = m('leather', c), bound = m('tome', c.map((v) => v * 1.25)), F = frame(k, p, a + turn, y), t = min(0.34, w * 0.1), z1 = d / 2 - 0.17 * w, top = h - 0.24, X = w / 2 - t, tone = 0.86 + 0.3 * pick(p[0], p[1], h);
+  const c = HIDE[ink], hide = m('leather', c), bound = m('tome', c.map((v) => v * 1.25)), F = frame(k, p, a + turn, y), t = min(0.34, w * 0.1), z1 = d / 2 - 0.17 * w, top = h - 0.055, X = w / 2 - t, tone = 0.86 + 0.3 * pick(p[0], p[1], h);
   for (const s of sides) {
     F.box(s * (w / 2 - t / 2), (z1 - d / 2) / 2, t, z1 + d / 2, 0, h, hide); const x = s * (w / 2 + 0.006), e = 0.02, A = F.P(x, e, s > 0 ? z1 - e : -d / 2 + e), B = F.P(x, e, s > 0 ? -d / 2 + e : z1 - e), C = F.P(x, h - e, s > 0 ? -d / 2 + e : z1 - e), D = F.P(x, h - e, s > 0 ? z1 - e : -d / 2 + e);
     k.card([A, B, C, D], s > 0 ? [0.002, 0.001, 0.498, 0.999] : [0.498, 0.001, 0.002, 0.999], bound, tone);
@@ -23,10 +23,10 @@ export function tome(k, p, a, y, w, d, h, { ink = 'madder', style = 0, clasps = 
   // the hollow back over the sewing, with its bands
   const n = 10, u0 = 0.5 + 0.25 * style, rows = LEVELS.map((v) => Array.from({ length: n + 1 }, (_, j) => { const q = j / n - 0.5, r = 0.17 * w * sqrt(max(0, 1 - (2 * q) ** 2 * 0.92)), b = band(v) * 0.028 * w * (1 - abs(q) * 0.7), lip = v < 0.01 || v > 0.99 ? 0.03 * w : 0; return F.P(q * w * (1 + b * 0.05), (1 - v) * h, z1 + r * 0.98 + b - lip); }));
   k.sheet(rows, bound, { flip: false, uv: (i, j) => [flip ? u0 + 0.25 - (j / n) * 0.25 : u0 + (j / n) * 0.25, LEVELS[i]], tone: (v, u) => tone * (0.84 + 0.3 * band(v) + 0.1 * sin(u * PI)) });
-  // the leaves: their upper edge lies well below the boards, the fore-edge is hollowed
-  const lv = m('leaves', LEAF), N = 5, row = (z, Y, o = 0) => Array.from({ length: N + 1 }, (_, j) => F.P((j / N - 0.5) * 2 * X, Y + 0.03 * sin(j * 2.1 + h), z + o * sin((j / N) * PI)));
-  k.sheet([row(-d / 2 + 0.2, top, 0.3), row(0, top - 0.02), row(z1 + 0.02, top)], lv, { flip: true, uv: (i, j) => [i * d * 0.5, (j / N) * 2 * X] }); k.sheet([row(-d / 2 + 0.2, top, 0.3), row(-d / 2 + 0.2, h / 2, 0.3), row(-d / 2 + 0.2, 0.1, 0.3)], lv, { flip: false, uv: (i, j) => [i * h * 0.5, (j / N) * 2 * X], tone: () => 0.9 });
-  rope(k, Array.from({ length: 7 }, (_, j) => { const q = j / 6 - 0.5; return F.P(q * 2 * X, top + 0.06, z1 + 0.13 * w * (1 - 3 * q * q)); }), 0.055, style ? CORD : FLAX, { n: 5 }); // the headband
+  // the leaves come up almost to the edge of the boards, gathering by gathering; the fore-edge is hollowed
+  const lv = m('leaves', LEAF), N = 14, up = (j) => (j % 2 ? 0.02 : -0.035) + 0.03 * (pick(j, h, w) - 0.6), row = (z, Y, o = 0) => Array.from({ length: N + 1 }, (_, j) => F.P((j / N - 0.5) * 2 * X, Y + (Y > h * 0.6 ? up(j) : 0), z + o * sin((j / N) * PI)));
+  k.sheet([row(-d / 2 + 0.2, top, 0.3), row(0, top - 0.02), row(z1 + 0.02, top)], lv, { both: true, uv: (i, j) => [i * d * 0.5, (j / N) * 2 * X], tone: () => 1.3 }); k.sheet([row(-d / 2 + 0.2, top, 0.3), row(-d / 2 + 0.2, h / 2, 0.3), row(-d / 2 + 0.2, 0.1, 0.3)], lv, { flip: false, uv: (i, j) => [i * h * 0.5, (j / N) * 2 * X], tone: () => 0.9 });
+  rope(k, Array.from({ length: 7 }, (_, j) => { const q = j / 6 - 0.5; return F.P(q * 2 * X, top + 0.03, z1 + 0.13 * w * (1 - 3 * q * q)); }), 0.055, style ? CORD : FLAX, { n: 5 }); // the headband
   if (clasps) for (const v of [0.27, 0.72]) { F.box(0, -d / 2 - 0.02, w + 0.1, 0.09, v * h, 0.34, hide); for (const s of sides) { F.box(s * (w / 2 + 0.03), -d / 2 + 0.5, 0.07, 1.05, v * h - 0.04, 0.42, BRASS); F.rivet([s * (w / 2 + 0.07), v * h + 0.17, -d / 2 + 0.86], [s, 0, 0], 0.07, OLD); } F.box(w * 0.2, -d / 2 - 0.07, 0.36, 0.08, v * h - 0.06, 0.46, BRASS); }
   if (ribbon) { const x = -0.14 * w, L = [[x, top + 0.02, 0], [x, top + 0.05, z1 + 0.05 * w], [x, h - 0.1, z1 + 0.19 * w], [x, h - 0.5, z1 + 0.22 * w], [x + 0.05, h * 0.66, z1 + 0.24 * w], [x - 0.04, h * 0.5, z1 + 0.23 * w]]; k.sheet(L.map(([q, Y, z], i) => [F.P(q - 0.13 - 0.02 * i, Y, z), F.P(q + 0.13 + 0.02 * i, Y - (i > 4 ? 0.2 : 0), z)]), m('cord', CORD), { both: true, uv: (i, j) => [i, j * 0.22] }); }
 }
@@ -45,6 +45,20 @@ export function tapers(k, p, a, y, n = 5, s = 1, seed = 1, weight = 1) {
   const N = 15, ring = (R, h) => Array.from({ length: N }, (_, j) => { const t = (j / N) * TAU, q = R * (1 + 0.2 * sin(t * 3 + seed) + 0.12 * sin(t * 7 + seed * 2)); const [x, z] = at(p, a + t, q); return [x, k.y + y + h, z]; }), R = (0.36 + 0.13 * sqrt(n)) * s; k.sheet([ring(R, 0.004), ring(R * 0.96, 0.02), ring(R * 0.8, 0.026), ring(R * 0.4, 0.034), ring(0.01, 0.04)], wax, { around: true, tone: (t) => 0.8 + 0.2 * t });
   cluster(k, p, a, y + 0.02, L);
 }
+
+// The same book lying on its side: a its spine's way out, w along the spine, d across the board, t thick
+export function lying(k, p, a, y, w, d, t, { ink = 'madder', style = 0, clasps = true } = {}) {
+  const c = HIDE[ink], hide = m('leather', c), bound = m('tome', c.map((v) => v * 1.3)), F = frame(k, p, a, y), b = min(0.13, t * 0.24), z1 = d / 2 - 0.4 * t, tone = 0.9 + 0.25 * pick(p[0], y, w), n = 8;
+  for (const v of [0, t - b]) k.box(F.q(0, (z1 - d / 2) / 2), w, z1 + d / 2, y + v, b, hide, a);
+  const e = 0.03, Y = t + 0.006; k.card([F.P(-w / 2 + e, Y, -d / 2 + e), F.P(-w / 2 + e, Y, z1), F.P(w / 2 - e, Y, z1), F.P(w / 2 - e, Y, -d / 2 + e)], [0.002, 0.001, 0.498, 0.999], bound, tone);
+  const rows = LEVELS.map((v) => Array.from({ length: n + 1 }, (_, j) => { const q = (j / n) * PI, l = band(v) * 0.05 * t; return F.P((v - 0.5) * w, t / 2 + cos(q) * (t / 2 + l), z1 + sin(q) * (0.38 * t + l)); })); k.sheet(rows, bound, { both: true, uv: (i, j) => [0.5 + 0.25 * style + (j / n) * 0.25, LEVELS[i]], tone: (v) => tone * (0.86 + 0.3 * band(v)) });
+  for (let i = 0; i < 4; i++) k.box(F.q(0, (z1 - d / 2) / 2 + 0.04 + 0.03 * (i % 2)), w - 0.14 - 0.03 * (i % 3), z1 + d / 2 - 0.1, y + b + ((t - 2 * b) * i) / 4, (t - 2 * b) / 4, m('leaves', LEAF), a);
+  // cast corners, cut to a leaf and held by a boss
+  const q = min(0.62, d * 0.24); for (const s of sides) for (const f of sides) { const P = [[0, 0], [1, 0], [0.92, 0.2], [0.66, 0.26], [0.6, 0.44], [0.44, 0.6], [0.26, 0.66], [0.2, 0.92], [0, 1]].map(([u, v]) => F.q(s * (w / 2 + 0.015 - u * q), f > 0 ? z1 - 0.02 - v * q : -d / 2 - 0.015 + v * q)); k.slab(s * f > 0 ? P : P.reverse(), y + t - 0.01, 0.045, OLD); F.rivet([s * (w / 2 - 0.3 * q), t + 0.035, f > 0 ? z1 - 0.3 * q : -d / 2 + 0.3 * q], [0, 1, 0], 0.075, BRASS); k.box(F.q(s * (w / 2 - 0.2 * q), f > 0 ? z1 - 0.2 * q : -d / 2 + 0.2 * q), 0.4 * q + 0.04, 0.4 * q + 0.04, y - 0.012, 0.03, OLD, a); }
+  if (clasps) for (const s of sides) { const x = s * w * 0.24; F.box(x, -d / 2 - 0.02, 0.2, 0.06, 0.02, t - 0.02, hide); F.box(x, -d / 2 + 0.2, 0.26, 0.5, t - 0.004, 0.035, OLD); F.box(x, -d / 2 - 0.05, 0.24, 0.05, t * 0.4, t * 0.3, OLD); }
+}
+// A heap of them, no two alike and none quite square on the next
+export function pile(k, p, a, w, h) { const s = pick(p[0], p[1]); for (let i = 0, y = 0; y < h - 0.2; i++) { const t = min(h - y, 0.5 + 0.34 * pick(i, s)), u = w * (1 - 0.055 * i) * (0.93 + 0.07 * pick(s, i)); lying(k, at(p, a, 0.07 * w * sin(i * 2.7 + s * 9), 0.04 * w * cos(i * 1.9)), a + 0.3 * (pick(i, s, 4) - 0.5) + (pick(i, s, 7) > 0.75 ? PI : 0), y, u, u * 0.74, h - y - t < 0.3 ? h - y : t, { ink: HIDES[floor((s * 40 + i * 3) % HIDES.length)], style: i % 2 }); if (h - y - t < 0.3) break; y += t; } }
 
 /* ---------- the open book ---------- */
 const PAGE = INK.paper.map((v, i) => v * [1.16, 1.2, 1.3][i]);
@@ -102,7 +116,7 @@ export function codex(k) {
       for (const s of sides) { const u = WIDE + 0.2, b = board(WIDE), f = 1.0; F.beam([loc(s * u, h, b - 0.6), loc(s * u, h, b + 0.2), loc(s * u, h, b + f), loc(s * (u - 0.35), h, b + f + 0.16), loc(s * (u - 0.95), h, b + f + 0.12)], 0.2, 0.5, STEEL, up); const c = loc(s * (u + 0.42), h, b + 0.1), z = 0.12; k.prism(...[-z, z].map((n) => [[-0.42, -0.3], [0.2, -0.24], [0.4, 0], [0.2, 0.24], [-0.42, 0.3]].map(([x, y]) => F.P(c[0] + s * x, c[1] + y * ct + n * st, c[2] - y * st + n * ct))), STEEL); pin(k, F.P(c[0] + s * 0.12, c[1], c[2] + 0.17), F.P(c[0] + s * 0.12, c[1], c[2] - 0.17), 0.11, IRON, 10); for (const x of [-0.24, 0.24]) { const q = loc(s * (u + 0.1), h + x * 0.6, b + 0.5); F.rivet(q, [s, 0, 0], 0.07, OLD); } }
     }
     /* the shaft behind it, geared to the towers */
-    pin(k, F.P(-4.6, 3.35, -1.35), F.P(4.6, 3.35, -1.35), 0.2, IRON, 14); for (const s of sides) for (const x of [1.42, 3.95]) k.spindle(F.P(s * x - 0.36, 3.35, -1.35), F.P(s * x + 0.36, 3.35, -1.35), [[0, 0], [0.36, 0], [0.4, 0.2], [0.4, 0.8], [0.36, 1], [0, 1]], STEEL, { n: 14 });
+    pin(k, F.P(-7.0, 3.35, -1.35), F.P(7.0, 3.35, -1.35), 0.2, IRON, 14); for (const s of sides) for (const x of [1.42, 3.95]) k.spindle(F.P(s * x - 0.36, 3.35, -1.35), F.P(s * x + 0.36, 3.35, -1.35), [[0, 0], [0.36, 0], [0.4, 0.2], [0.4, 0.8], [0.36, 1], [0, 1]], STEEL, { n: 14 });
     motion(k, F.q(0, -1.35), 3.35, -E, 'spin', 0.19, () => { for (const x of [-2.6, 2.6]) cog(k, F.P(x, 3.35, -1.35), F.dir(1, 0, 0), 0.8, 20, 0.2, BRASS, { spokes: 5 }); });
     /* two towers of wheels that turn the leaves */
     for (const s of sides) {

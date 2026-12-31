@@ -36,6 +36,12 @@ export function reel(k, p, a, { R = 1.9, L = 2.9, ink = CORD, high = R + 0.7, fu
   if (crank) { const x = crank * (L / 2 + 0.8); F.bar([x, high - R * 0.1, 0], [x, high + R * 0.34, R * 0.3], 0.1, 0.12, IRON); pin(k, F.P(x, high + R * 0.33, R * 0.29), F.P(x + crank * 0.42, high + R * 0.33, R * 0.29), 0.06, BURL, 8); }
   if (tail) { const x = (s0 - 0.5) * L * 0.6, r = R * full * 1.01; rope(k, [[x, high + r * 0.5, r * 0.87], [x + 0.02, high, r + 0.03], [x + 0.05, high * 0.5, r + 0.08], [x + 0.08, 0.3, r + 0.1], [x + 0.2, 0.05, r + 0.2], [x + 0.55, 0.05, r + 0.16], [x + 0.7, 0.05, r - 0.1], [x + 0.35, 0.06, r - 0.3], [x, 0.06, r - 0.1], [x + 0.1, 0.07, r + 0.3]].map((v) => F.P(...v)), 0.045, ink, { n: 5 }); }
 }
+// A mast that stands in the ink with an arm for cords. Where it would stand on a floor or a way there is none, and nothing is tied to it
+export function mast(k, p, a, foot, top) {
+  for (const [x, z] of [[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]]) if (k.c.lay.shapeOf(p[0] + x, p[1] + z)) return null; const F = frame(k, p, a);
+  F.box(0, 0, 0.52, 0.52, foot, top - foot, S.post); F.box(0, 0, 0.72, 0.72, top - 0.5, 0.18, OLD); F.bar([-1.3, top - 0.9, 0], [1.3, top - 0.9, 0], 0.24, 0.26, S.cap); for (const s of sides) { F.bar([s * 0.95, top - 0.98, 0], [s * 0.2, top - 2.2, 0], 0.14, 0.16, S.cap); F.turned([s * 1.1, top - 1.24, 0], [s * 1.1, top - 1.02, 0], [[0.05, 0], [0.12, 0.3], [0.12, 0.7], [0.05, 1]], OLD, 8); }
+  return (s, d = 0) => F.P(s * 1.1, top - 1.14 - d, 0);
+}
 // The slack red lines that run from everywhere to everywhere, high over the heads
 export function cords(k0, list, r = 0.055, ink = CORD) { const k = high(k0); for (const [A, B, sag = 1.5] of list) rope(k, hang(A, B, sag, 14), r, ink, { n: 5 }); }
 
