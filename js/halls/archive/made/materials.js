@@ -87,6 +87,9 @@ export const HUNG = (s) => {
   s.vertexShader = 'attribute vec3 heart; varying vec3 vHung; varying float vHigh;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n { vec4 h=modelMatrix*vec4(heart,1.); vHigh=h.y-hole.z; vHung=(viewMatrix*h).xyz; }');
   s.fragmentShader = 'varying vec3 vHung; varying float vHigh;\n' + s.fragmentShader.replace('hideAt(vHp,-vViewPosition,vTall)', 'hideAt(vHp,vHung,vHigh)');
 };
+// A strip let into a floor breaks up into dots where it is thinner than a pixel: from there on it sinks into the tone of the floor.
+// from, to: how many metres of floor one pixel covers
+const SINK = (from, to, most) => (s) => last(s, `{ vec3 w=fwidth(vPlace); float flat_=smoothstep(.9,.98,inverseTransformDirection(normal,viewMatrix).y); outgoingLight=mix(outgoingLight,vec3(dot(outgoingLight,vec3(.3)))*vec3(.6,.52,.44),flat_*${most.toFixed(2)}*smoothstep(${from.toFixed(2)},${to.toFixed(2)},max(w.x,w.z))); }`);
 const both = (...f) => (s) => { for (const g of f) g(s); };
 
 const MAKE = {
@@ -100,9 +103,9 @@ const MAKE = {
   pave: () => laid('pave', P.flags(true), 2.5, 0.7, { roughness: 0.92 }, { rise: 0, stain: 0.2, share: 0.8 }),
   iron: () => laid('iron', P.iron(), 2, 0.6, { roughness: 0.56, metalness: 0.55, envMapIntensity: 1.5 }, { form: P.skin(true), stain: 0.3, rust: true, share: 1.4 }),
   grate: () => laid('grate', P.grate(), 0, 1.3, { roughness: 0.66, metalness: 0.42 }, { stain: 0.3, rust: true, share: 1.2, more: GRATED }),
-  brass: () => laid('brass', P.brass(), 1.3, 0.5, { roughness: 0.5, metalness: 0.9, envMapIntensity: 1.35 }, { form: P.skin(), stain: 0.45, share: 1.5, more: SHINE(1.15) }),
+  brass: () => laid('brass', P.brass(), 1.3, 0.5, { roughness: 0.5, metalness: 0.9, envMapIntensity: 1.35 }, { form: P.skin(), stain: 0.45, share: 1.5, more: both(SHINE(1.15), SINK(0.07, 0.3, 0.9)) }),
   leather: () => laid('leather', P.hide(), 0.9, 0.9, { roughness: 0.72 }, { stain: 0.3 }),
-  lacquer: () => laid('lacquer', P.hide(), 1.4, 0.35, { roughness: 0.86, envMapIntensity: 0.5 }, { stain: 0.35, more: SHINE(0.3) }),
+  lacquer: () => laid('lacquer', P.hide(), 1.4, 0.35, { roughness: 0.86, envMapIntensity: 0.5 }, { stain: 0.35, more: both(SHINE(0.3), SINK(0.16, 0.7, 0.7)) }),
   wax: () => laid('wax', P.tallow(), 0.7, 0.5, { roughness: 0.42 }, { stain: 0, share: 0.9, more: MELT }),
   paper: () => laid('paper', P.fibre(), 1.1, 0.5, { roughness: 1 }, { stain: 0.2, share: 0.75, more: THIN }),
   linen: () => laid('linen', P.linen(), 1.2, 0.5, { roughness: 1, side: T.DoubleSide }, { stain: 0.1, share: 0.7, more: both(SHEER, HUNG) }),
