@@ -1,5 +1,6 @@
 // 08. Follow the long centreline of the launch bridge right through
 // the lamp towers. Their feet are eight metres either side of the rail.
+import { made } from './made/made.js';
 import {
   F,approach,at,axis,frame,hoop,lamp,light,motion,opening,orb,
   plinth,rod,routeGate,sides,
@@ -10,7 +11,7 @@ import {manifold} from './pipes.js';
 import {suspended} from './wing.js';
 import {gallery,hook,slotted,trestle,walkway,works} from './yards.js';
 
-export function vane(k,p,a,y,r=3,cups=false){
+export const vane=made('vane',function vane(k,p,a,y,r=3,cups=false){
   const h=y+1.1;
   k.drum(p,.11*r,y,1.03,F.iron,8,.061*r);
   orb(k,p,h,.117*r,a,F.copper);
@@ -29,7 +30,7 @@ export function vane(k,p,a,y,r=3,cups=false){
         .map(([u,v])=>[u*r,h+s*v*r]),.076*r,F.brass);
     }
   });
-}
+});
 
 function tower(k,p,a){
   // The projecting plinth and four corner legs share one square.
@@ -86,13 +87,13 @@ function launch(k){
   k.ring([-108,0],11.34,.104,.035,.005,F.bronze,0,360,48);
 }
 
-function launchRail(k,b){
+const launchRail=made('launchRail',function launchRail(k,b){
   for(const s of sides){
     k.run(b,s*3.7,.57,F.black,.025);
     k.run(b,s*3.7,.31,F.steel,.034);
     k.run(b,s*5.31,.17,F.bronze,.03);
   }
-}
+});
 
 export const sky={
   folder:'the-launch-rails',

@@ -1,5 +1,6 @@
 // 05. The east line is built around a clear procession road. The
 // molten returns run down its two banks and pour out over the eastern lip.
+import { made } from './made/made.js';
 import {
   F,angle,at,axis,frame,light,plinth,rod,routeGate,sides,solid,
 } from './works.js';
@@ -7,6 +8,13 @@ import {channel,grille,rails,run,tram} from './deck.js';
 import {fall,furnace,ladle,plume,stock} from './forge.js';
 import {manifold} from './pipes.js';
 import {gallery,hook,reserve,slotted,trestle,walkway,works} from './yards.js';
+
+const stream=made('stream',function stream(k,p,lip,w){
+  light(k,()=>{
+    for(const [x,y,c] of [[1,.94,F.ember],[.78,.978,F.fire],[.32,1.012,F.hot]])
+      k.rake(p,lip,x*w,y,y-.16,.32,c);
+  });
+});
 
 // Overflow from a ladle to the air. The outlet rises just enough to
 // bridge the curb. Its support returns to the underside of the deck.
@@ -23,10 +31,7 @@ function overflow(k,p,q,w,bearing=8.5,skew=0){
     // Stagger the footings along its face where the lip crosses a chamfer.
     rod(k,t(-bearing-v*skew,v),t(-1.39,v),-4.22,.78,.4,F.copper);
   }
-  light(k,()=>{
-    for(const [x,y,c] of [[1,.94,F.ember],[.78,.978,F.fire],[.32,1.012,F.hot]])
-      k.rake(p,lip,x*w,y,y-.16,.32,c);
-  });
+  stream(k,p,lip,w);
   fall(k,lip,a-Math.PI/2,1.16,-26,w,.67);
   plume(k,t(0),1.24,1.31,5,true);
 }

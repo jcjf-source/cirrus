@@ -73,7 +73,7 @@ function crags() { const W = 1024, a = cloud(W, 4, 271, 6, 0.55), b = cloud(W, 9
 const COVER = `float nz(vec2 p){ return texture2D(evenN,p).r; }
 float bayer(){ return fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); }\n`;
 // Every surface: opens round the hero, takes the light of the small fires, and a larger pattern of damp, soot and snow lies over its own picture
-const open = (m, key, { share = 1, frost = 0, damp = 0, head = '', colour = '', rough = '', normal, light = '', floor: ground = false, packed = true } = {}) => {
+export const open = (m, key, { share = 1, frost = 0, damp = 0, head = '', colour = '', rough = '', normal, light = '', floor: ground = false, packed = true } = {}) => {
   const before = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     before.call(m, s, r); seeThrough(s); s.vertexShader = s.vertexShader.replace('vTall=(modelMatrix*stands).y-hole.z;', ground ? 'vTall=-1.;' : 'vTall=(modelMatrix*stands).y-hole.z-.9;'); glowing(s, share);
@@ -89,14 +89,14 @@ const open = (m, key, { share = 1, frost = 0, damp = 0, head = '', colour = '', 
   };
   m.customProgramCacheKey = () => 'ivory throne ' + key; m.name = 'Ivory ' + key; return own(m);
 };
-const laid = {}; const pic = (key, f) => (laid[key] ??= f());
-const std = (p, kind = 'soft', o = {}) => pbr({ map: p.map, normalMap: p.normalMap, ...o }, kind);
+const laid = {}; export const pic = (key, f) => (laid[key] ??= f());
+export const std = (p, kind = 'soft', o = {}) => pbr({ map: p.map, normalMap: p.normalMap, ...o }, kind);
 
 // Two by two squares are picked from the sixteen in the picture by where they lie, so that a floor of any size never repeats. They meet along joints
 const PICKED = `vec2 tuv, tdx, tdy;
 void pickTile(vec2 uv){ tdx=dFdx(uv); tdy=dFdy(uv); vec2 b=floor(uv*4.), h=fract(sin(vec2(dot(b,vec2(12.9898,78.233)),dot(b,vec2(39.346,11.135))))*43758.5453); tuv=uv+floor(h*4.)*.25; }\n`;
 // what the polished stone gives back: the bright sky ahead, and on the best picture the hall itself
-const POLISH = (much, base) => `{ vec3 E=normalize(vViewPosition), up=inverseTransformDirection(normal,viewMatrix), look=normalize(cameraPosition-vAt); up.xz*=1.3; up=normalize(up); vec3 to=reflect(-look,up); float away=1.-max(dot(up,look),0.), F=(${base.toFixed(3)}+${much.toFixed(2)}*away*away*away)*smoothstep(.75,.2,roughnessFactor)*(1.-drift);
+export const POLISH = (much, base) => `{ vec3 E=normalize(vViewPosition), up=inverseTransformDirection(normal,viewMatrix), look=normalize(cameraPosition-vAt); up.xz*=1.3; up=normalize(up); vec3 to=reflect(-look,up); float away=1.-max(dot(up,look),0.), F=(${base.toFixed(3)}+${much.toFixed(2)}*away*away*away)*smoothstep(.75,.2,roughnessFactor)*(1.-drift);
   vec3 sky=mix(vec3(.42,.46,.52),vec3(.74,.79,.86),smoothstep(.15,.9,to.y)); float bars=smoothstep(.35,.65,nz(vAt.xz*.02+to.xz*.35)); sky*=.42+.9*bars;
   outgoingLight+=sky*F; }`;
 export const MAKE = {
@@ -153,6 +153,8 @@ const BANNER = `float W=vColor.g*10., x=(vUv.x-.5)*W, side=W*.5-abs(x), y=vUv.y,
 function woven(key, code) { const m = std(pic('weave', weave), 'soft', { side: T.DoubleSide }); m.defines.USE_UV = ''; if (key === 'carpet') { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; } return open(m, key, { floor: key === 'carpet', head: THREAD, colour: `{ ${code} }`, light: key === 'banner' ? 'outgoingLight+=diffuseColor.rgb*vec3(.12,.11,.1);' : '' }); }
 const PANE = `{ vec2 p=vUv; vec2 g=vec2(p.x+p.y*.62,p.x-p.y*.62)*1.5, f=abs(fract(g)-.5), id=floor(g); float wide=max(fwidth(g.x),fwidth(g.y)), lead=mix(smoothstep(.455-wide,.455+wide,max(f.x,f.y)),.17,smoothstep(.35,.8,wide)), h=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5), n=nz(p*.06+vAt.xz*.01)*.6+nz(p*.31)*.4; vec3 day=mix(vec3(.38,.46,.56),vec3(.95,1.02,1.08),smoothstep(.3,.75,n*.75+h*.25)); day*=.75+.3*smoothstep(0.,9.,p.y); if(h>.95) day*=mix(.45,1.,smoothstep(.2,.6,wide)); paneLight=mix(day,vec3(.012),lead)*vColor; diffuseColor.rgb=mix(vec3(.2,.24,.28),vec3(.03),lead); }`;
 
+// the pictures, for whoever builds with the same stone
+export const PICTURES = { ashlar, carved, marble, flags, wood, metal, enamel, weave, rock: crags };
 const made = {};
 export const material = (key) => (made[key] ??= MAKE[key]());
 void hypot; void clamp;

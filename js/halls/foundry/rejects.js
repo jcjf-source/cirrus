@@ -1,5 +1,6 @@
 // 12. The scrap return below the line. Only low-contrast metal runs
 // through the middle of the last floor. All fires face the outside lanes.
+import { made } from './made/made.js';
 import {
   F,apron,at,axis,chain,frame,lamp,plinth,
   rod,routeGate,sides,truss,
@@ -37,7 +38,7 @@ function belt(k,p,a,w=24,d=8) {
   grille(k,p,a,w,d,false,true);
 }
 
-function inlay(k,p){
+const inlay=made('inlay',function inlay(k,p){
   const t=axis(p);
   // A split on one shoulder and an uninterrupted quill through the
   // middle, flush enough not to obscure the projectile silhouettes.
@@ -55,7 +56,7 @@ function inlay(k,p){
   }
   k.bar(t(-1.95,14),t(-.87,1),.23,.04,.008,F.bronze);
   k.bar(t(-.87,1),t(.06,-13.82),.16,.04,.008,F.bronze);
-}
+});
 
 function firstFeather(k){
   const p=[66,-112],t=axis(p);
