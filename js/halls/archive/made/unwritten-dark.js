@@ -12,6 +12,8 @@ import * as L from './unwritten-linen.js';
 
 const { sin, cos, max, min, abs, round, floor, PI } = Math;
 const FLAG = ['flag', INK.flag], PARQUET = ['parquet', [0.36, 0.245, 0.166]], BRASS = ['brass', INK.brass], RED = ['lacquer', INK.red], TYPES = ['types', [0.42, 0.33, 0.25]];
+// inlay trodden dull: true metal and lacquer flash white along a whole side of the court when the light falls along it
+const WORN = ['stone', [0.36, 0.25, 0.105]], DYED = ['stone', [0.34, 0.03, 0.035]];
 const line = (k, P, d0, d1, y, c, h = 0.012) => { const A = inset(P, d0), B = inset(P, d1); for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length; k.slab([A[i], A[j], B[j], B[i]], y, h, c); } };
 const octagon = ([x, z], apothem) => Array.from({ length: 8 }, (_, i) => { const t = ((i + 0.5) * PI) / 4, r = apothem / cos(PI / 8); return [x + r * sin(t), z - r * cos(t)]; });
 const quad = ([x, z], w, d, a = 0) => [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([u, v]) => at([x, z], a, u, v));
@@ -32,8 +34,13 @@ function ranges(k, p, a, bays, span = 12.6, h = 27) {
   for (let i = 0; i < bays; i++) for (const up of [0, 1]) { const x = (i + 0.5 - bays / 2) * span, y = y0 + (up ? mid + 0.6 : 2.1), H = mid - 1.4, W = span - 1.9, u = pick(i, up, p[0]), v = floor(u * 9) / SHELF.rows, rows = round(H / 0.95); k.card([F(x - W / 2, y, -0.9), F(x + W / 2, y, -0.9), F(x + W / 2, y + H, -0.9), F(x - W / 2, y + H, -0.9)], [u, v, u + W / SHELF.long, v + rows / SHELF.rows], ['spines', INK.spine], 0.8 + 0.4 * u); for (let j = 1; j < rows; j++) k.bar3(F(x - W / 2, y + (j * H) / rows, -0.82), F(x + W / 2, y + (j * H) / rows, -0.82), 0.12, 0.12, S.trim); k.box(at(p, a, x, -0.75), 0.24, 0.2, y, H, S.trim, a); const g = at(p, a, x - span / 2, 2.5); k.box(g, 0.9, 1.2, y + 4.1, 0.2, ['brass', INK.bronze], a); k.lathe(g, y + 4.3, [[0.12, 0], [0.12, 0.8], [0, 0.82]], ['wax', [0.8, 0.7, 0.5]], { n: 6 }); k.flame(g, y + 5.3, 0.62, 0); }
   for (const [e, t] of [[0.12, 0.16], [1.15, 0.2]]) k.box(at(p, a, 0, 3), w + 2, 0.18, y0 + mid + 0.5 + e, t, S.trim, a); for (let i = 0; i <= w / 1.05; i++) k.bar3(F(i * 1.05 - w / 2, y0 + mid + 0.6, 3), F(i * 1.05 - w / 2, y0 + mid + 1.7, 3), 0.11, 0.11, S.wood);
 }
+// Books on the back of a case too, where a road leads past it
+function backs(k, p, a, w, h) {
+  const F = (x, y, z = 0) => { const q = at(p, a, x, z); return [q[0], k.y + y, q[1]]; }, oak = ['walnut', INK.oak], rows = round((h - 2.4) / 0.95), dy = (h - 2.4) / rows; for (const [u, x0, x1] of [[0.13, -w / 2, -0.14], [0.57, 0.14, w / 2]]) k.card([F(x0, 1.4), F(x1, 1.4), F(x1, h - 1), F(x0, h - 1)], [u, 0.25, u + (x1 - x0) / SHELF.long, 0.25 + rows / SHELF.rows], ['spines', INK.spine], 0.62);
+  for (let j = 0; j <= rows; j++) k.bar3(F(-w / 2, 1.4 + j * dy, 0.1), F(w / 2, 1.4 + j * dy, 0.1), 0.3, 0.08, oak); for (const x of [-w / 2, 0, w / 2]) k.bar3(F(x, 1, 0.14), F(x, h - 0.6, 0.14), 0.34, 0.36, oak);
+}
 // The hall far off, as in the other levels, but its lamps stand on the shelves: here none hangs over the ink by itself
-const enclosure = (k, white) => { const own = Object.getOwnPropertyDescriptor(k, 'flame'), flame = k.flame; k.flame = (q, y, size, ...o) => { if (size !== 0.42 || (abs(y % 24 - 5.1) < 0.02 && pick(...q) < 0.4)) flame.call(k, q, y, size, ...o); }; try { KIT.enclosure(k, white); } finally { if (own) Object.defineProperty(k, 'flame', own); else delete k.flame; } ranges(k, [58, -24], -0.58, 4); ranges(k, [104, -42], -0.12, 4); ranges(k, [13, 61], -E, 3, 12.6, 20); };
+const enclosure = (k, white) => { const own = Object.getOwnPropertyDescriptor(k, 'flame'), flame = k.flame; k.flame = (q, y, size, ...o) => { if (size !== 0.42 || (abs(y % 24 - 5.1) < 0.02 && pick(...q) < 0.4)) flame.call(k, q, y, size, ...o); }; try { KIT.enclosure(k, white); } finally { if (own) Object.defineProperty(k, 'flame', own); else delete k.flame; } ranges(k, [58, -24], -0.58, 4); ranges(k, [104, -42], -0.12, 4); ranges(k, [13, 54], -E, 2, 12.6, 20); ranges(k, [7.6, 54], E, 2, 12.6, 20); };
 const dress = {
   'clue-west-quay'(k) { // plates of old type lie where the presses stood
     plates(k, [-207.4, -64], 9.2, 9.2); plates(k, [-184.6, -64], 9.2, 9.2); loose(k, [-207, -56], 5, 8, 'struck', 2);
@@ -48,8 +55,9 @@ const dress = {
     for (const x of [-9, -2, 5]) S.channel(k, [x, x === -2 ? -6 : -4.6], E, x === -2 ? 12 : 9, 0.86); S.channel(k, [-2, 3.2], 0, 14.9, 0.86); loose(k, [-18, 8], 5, 8, 'struck', 8);
   },
   'lectern-octagon'(k) { // parquet inside stone inside ink: the court of the three signs
-    const c = [112, 58], P = k.part.outline; k.floor(P, 0.015, FLAG); line(k, P, 1.9, 2.04, 0.008, ['iron', INK.steel]); const O = octagon(c, 16.7); k.floor(O, 0.0185, PARQUET); for (const [d0, d1, m] of [[-0.05, 0.07, BRASS], [0.16, 0.44, RED], [0.53, 0.65, BRASS]]) line(k, O, d0, d1, 0.01, m, 0.014);
-    { const M = octagon(c, 6.3), L0 = k.lot('rosette'), id = M.map(([x, z]) => L0.v([x, k.y + 0.022, z], [0, 1, 0], [0.235, 0.225, 0.2], 1, 0.5 + (x - c[0]) / 12.78, 0.5 + (z - c[1]) / 12.78)); for (let i = 1; i < 7; i++) L0.t(id[0], id[i + 1], id[i]); line(k, M, -0.16, 0.04, 0.012, ['brass', INK.bronze], 0.0145); }
+    const c = [112, 58], P = k.part.outline; k.floor(P, 0.015, FLAG); line(k, P, 1.9, 2.04, 0.008, ['stone', [0.1, 0.095, 0.09]]); const O = octagon(c, 16.7); k.floor(O, 0.0185, PARQUET); for (const [d0, d1, m] of [[-0.05, 0.07, WORN], [0.16, 0.44, DYED], [0.53, 0.65, WORN]]) line(k, O, d0, d1, 0.01, m, 0.014);
+    { const M = octagon(c, 6.3), L0 = k.lot('rosette'), id = M.map(([x, z]) => L0.v([x, k.y + 0.022, z], [0, 1, 0], [0.235, 0.225, 0.2], 1, 0.5 + (x - c[0]) / 12.78, 0.5 + (z - c[1]) / 12.78)); for (let i = 1; i < 7; i++) L0.t(id[0], id[i + 1], id[i]); line(k, M, -0.16, 0.04, 0.012, WORN, 0.0145); }
+    backs(k, at([70.4, 53.4], E, 0, 3.75), E, 10.4, 23);
     // the margin: pages hung from the fronts of the cases all round, candles in the corners of the rail
     const P2 = inset(P, 1.15); for (let i = 0; i < P2.length; i++) cluster(k, P2[i], i, 0.02, [[0, 0, 0.62, 0.12], [0.3, 0.12, 0.38, 0.1], [-0.16, 0.26, 0.26, 0.11], [0.08, -0.28, 0.46, 0.09]].slice(0, 2 + (i % 3)));
     for (const [q, a, xs] of RIM) for (const x of xs) { const h = 7 + 1.6 * pick(x, q[0]), w = 2.5 + 0.5 * pick(q[1], x), o = at(q, a, x, 2.75), y = 20.2 - h - 2.2 * pick(x, q[1], 2); KIT.page(k, o, a, y, w, h, 'struck'); k.box(o, w + 0.5, 0.16, y + h - 0.1, 0.16, ['iron', INK.iron], a); for (const s of sides) k.chain(at(o, a, s * w * 0.4), 22.4, y + h + 0.05); k.box(at(o, a, 0, -0.5), w * 0.94, 1.1, 22.3, 0.2, ['iron', INK.iron], a); }
