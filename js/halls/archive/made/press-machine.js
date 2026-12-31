@@ -170,6 +170,7 @@ export function sealPress(k, p, a, m = 1, proof = false) {
   KIT.foot(k, p, 24 * m, 14 * m, a); k.hero(proof ? 'proof-press' : 'seal-press', -a, () => {
     plinth(R); cheeks(R, !proof); beam(R, B + 0.0, 4.15, 9.65, 10.75, 9.35, 11.3, 1.7); beam(R, B - 2.1, 4.2, 1.5, 2.6, 1.4, 2.7, 0.7, false); crown(R, !proof); bearings(R); train(R, live); ram(R, live); headgear(R, live); bed(R, proof); rollers(R, live); paper(R); weights(R, live); if (!proof) { fittings(R); const g = { r: 1.02, n: 20 }; moving(R, [0, 16.75, B], [0, 0, 1], { angle: (t) => (rocker(t) - LOW) * 1.6 }, () => gear(k, R.front(B + 0.25, 0, 16.75), { ...g, w: 0.3, c: IRON, spokes: 5, hub: 0.3, boss: BRASS })); }
   });
+  if (!proof) for (const [x, y, z, w] of [[-6.4, 4.2, 6.2, 1.25], [6.4, 4.2, 6.2, 1.25], [0, 8.5, 5.4, 1.1], [-9.6, 9.6, 1.5, 0.9], [9.6, 9.6, 1.5, 0.9]]) k.c.w.lamps?.push([...R.V(x, y, z), w, k.y, 0xffb878, 11]);
   const at = (x, y, z) => R.V(x, y, z), beat = period, f = 1 - strike / period; steam(k, [...S2.flatMap((s) => [0, 0.12].map((d, i) => [...at(3.6 * s, 3.9, B + 2.6 - i), 1.05 * m, f - 0.02 - d * 0.4, beat, 0.8])), ...(proof ? [] : S2.flatMap((s) => [0, 0.33, 0.66].map((d) => [...at(9.9 * s, 4.7, -5.2), 1.25 * m, d + 0.1 * s, 0, 1]))), ...(proof ? [] : S2.map((s) => [...at(6.9 * s, 2.0, B + 3.2), 1.3 * m, f - 0.05, beat, 0.6]))]);
 }
 void bolts;

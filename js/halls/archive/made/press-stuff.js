@@ -99,6 +99,7 @@ const DRIFT = (s) => { // leaves that ride on the warm air: orbit = [radius, hei
 };
 const thin = (key, pic, bump, set, o) => laid(key, pic, 0, bump, { alphaTest: 0.5, side: T.DoubleSide, ...set }, o);
 const MADE = {
+  spill: () => make('spill', pbr({ roughness: 0.3, metalness: 0, envMapIntensity: 0.35 }, 'soft'), { stain: 0, share: 1.1, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=mix(min(outgoingLight,diffuseColor.rgb*1.6+.006),outgoingLight,.1);\n#include <opaque_fragment>'); } }), // ink on a floor, wax on a floor: smooth, and dark where no flame stands in it
   cast: () => laid('cast', cast(), 2.2, 0.8, { roughness: 0.6, metalness: 0.5, envMapIntensity: 1.7 }, { stain: 0.42, share: 1.45, lift: 1.25 }),
   type: () => laid('type', type(), 0, 1.5, { roughness: 0.58, metalness: 0.55, envMapIntensity: 1.3 }, { stain: 0.34, share: 1.2 }),
   page36: () => thin('page36', page36(), 0.5, { roughness: 0.96 }, { stain: 0.3, share: 0.8, more: FINE }),
@@ -116,7 +117,7 @@ export function mine(k) {
   r.closing = () => {
     const { c } = r; for (const [key, lot] of [...r.lots]) {
       const [layer, mat, title, yaw] = key.split('|'); if (!MADE[mat]) continue; r.lots.delete(key); if (!lot.m) continue; const motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer, near = on !== 'surrounds', mesh = new T.Mesh(lot.geometry(), stuff(mat)); mesh.name = r.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: r.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw };
-      mesh.castShadow = near && mat !== 'type' && mat !== 'page36'; mesh.receiveShadow = near; if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = r.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = new T.Vector3(0, 1, 0); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; } c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry);
+      mesh.castShadow = near && mat !== 'type' && mat !== 'page36' && mat !== 'spill'; mesh.receiveShadow = near; if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = r.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = new T.Vector3(0, 1, 0); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; } c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry);
     }
   };
   return k;
