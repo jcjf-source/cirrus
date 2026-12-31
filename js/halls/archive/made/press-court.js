@@ -51,8 +51,7 @@ export function sealFloor(k) {
 const floorId = (t, u, v) => abs(round(t / 10 + u * 1.5 + v * 3 + 6)) % 8;
 // The one thing in the realm that is truly gold. It has slid from the press and lies flat beside its foot, off the ground of the fight
 export function goldPage(k, t, a) {
-  const n = 12, m = 16, w = 3.62, h = 4.72; k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = j / n, q = i / m, [x, z] = at(t, a, (s - 0.5) * w, (q - 0.5) * h); return [x, k.y + 0.05 + 0.006 * sin(s * 7 + q * 3) * sin(q * 6 + 1), z]; })), ['gilt', [0.78, 0.5, 0.19]], { flip: false, uv: (i, j) => [j / n, i / m] });
-  k.c.w.lamps?.push([t[0], k.y + 1.5, t[1], 0.3, k.y, 0xffc65c, 5]);
+  const n = 12, m = 16, w = 3.62, h = 4.72; k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = j / n, q = i / m, [x, z] = at(t, a, (s - 0.5) * w, (q - 0.5) * h); return [x, k.y + 0.05 + 0.006 * sin(s * 7 + q * 3) * sin(q * 6 + 1), z]; })), ['gilt', [0.5, 0.31, 0.11]], { flip: false, uv: (i, j) => [j / n, i / m] });
 }
 
 /* ---------- arches, shelves, ribs ---------- */
@@ -137,11 +136,13 @@ export function errataFloor(k) {
 const RED = ['wax', INK.seal];
 export function errataWalls(k) {
   mine(k); const o = [122, -62], roads = k.c.lay.B.filter((b) => [b.a, b.b].some((i) => k.c.lay.P[i] === k.part)).map((b) => ({ A: b.A, C: b.C, w: b.w }));
-  rotunda(k, { o, r: 42.4, roads, gothic: true, spring: 21.6, crown: 43, from: -105, to: 120, stock(k, R, w, G, kind, i) {
+  rotunda(k, { o, r: 42.4, roads, gothic: true, spring: 21.6, crown: 43, from: -105, to: 135, stock(k, R, w, G, kind, i) {
     const y = -0.02; k.box(R.q(0, -4.6), w + 1.6, 0.5, y, G, WALL, R.a); if (kind === 1 || kind === 3) { const q = (x, z) => R.q(x, z); for (let j = 0; j < 4; j++) for (let e = 0; e < 5 - (j >> 1); e++) { const u = pick(i, j, e); if (j === 3 && u < 0.4) continue; crate(k, q((e - (4 - (j >> 1)) / 2) * (w / 5.4), -2.9 + 0.2 * u), R.a + (u - 0.5) * 0.12, w / 5.8, 1.2, 1.12, y + j * 1.2); } }
     else if (kind === 0) { KIT.contents(k, R.q(0, -4.1), R.a, w - 1, 0.5, 5.4, 'books', i); k.box(R.q(0, -3.9), w - 0.8, 0.9, y, 0.5, ['walnut', INK.umber], R.a); k.box(R.q(0, -3.9), w - 0.8, 0.95, 5.8, 0.35, ['walnut', INK.oak], R.a); KIT.ladder(k, R.q(w * 0.2, -3.2), R.a, 0, 5.6, 1.1); bundle(k, R.q(-w * 0.28, -1.9), R.a + 0.2, 1.4, 1.1, y, 1.9); bundle(k, R.q(-w * 0.05, -1.7), R.a - 0.1, 1.3, 1.0, y, 1.0); }
     else { handpress(k, R.q(-0.4, -2.3), R.a); bundle(k, R.q(w * 0.32, -2.3), R.a + 0.3, 1.3, 1.1, y, 2.3); bundle(k, R.q(-w * 0.36, -2.3), R.a - 0.3, 1.2, 1.0, y, 1.5); }
     candles(k, R.q((i % 2 ? 1 : -1) * w * 0.36, -0.5), 5, 1.1); strewn(k, R.q(0, -0.9), 2.2, 6, { seed: i, squash: 0.3, a: R.a }); } });
+  // Far out on the open side, in the ink before the outer wall: a dark screen of pointed arches, for whoever looks that way
+  const was = k.layer; k.layer = 'surrounds'; const Q = rig(k, [173.5, 2], PI / 2), W = 9.4; for (let i = 0; i <= 8; i++) { const x = (i - 4) * W; k.box(Q.q(x, 0), 1.7, 2.2, -6, 44, WALL, Q.a); k.lathe(Q.q(x, 1.2), -5, [[0.55, 0], [0.5, 15.4], [0.8, 16], [0.8, 16.4], [0.4, 16.8], [0.36, 32], [0.7, 33]], STONE, { n: 9 }); if (i === 8) continue; const m = x + W / 2; for (const [y0, y1, top] of [[10, 15, 17.4], [27, 32.4, 38]]) { over(k, Q, pointed(W / 2 - 0.8, y0, y1).map(([u, v]) => [m + u, v]), top, 1.4, 0, WALL, 0.5); k.box(Q.q(m, 0.3), W, 1.6, top, 0.6, TRIM, Q.a); } k.box(Q.q(m, -0.7), 0.4, 0.5, -5, 17, STONE, Q.a); k.box(Q.q(m, -0.7), 0.34, 0.4, 18, 14, STONE, Q.a); k.box(Q.q(m, -1.6), W, 0.3, -5, 44, DARK, Q.a); if (i % 2) k.box(Q.q(m, -1.2), W * 0.7, 0.5, 18.4, 7.4, ['walnut', INK.umber], Q.a); } k.layer = was;
   // long struck banners before the piers, and bowls of candles between them
   for (const [t, y, h] of [[-90, 18.6, 11], [-60, 19, 11.6], [-30, 18.6, 11], [0, 19.2, 12], [30, 18.4, 10.6], [60, 18.8, 11.6], [105, 18.6, 11]]) { const Q = rig(k, [o[0] + 42.4 * sin(t * RAD), o[1] - 42.4 * cos(t * RAD)], t * RAD); for (const s of S2) Q.bar([s * 1.1, 19.9, -0.2], [s * 1.1, 19.9, 1.9], 0.2, 0.24, IRON); broadsheet(Q, 0, 1.8, 19.9, y, 3.1, h, t % 60 ? 'print' : 'struck', 0.25); k.lathe(Q.q(0, 1.95), y - 0.62, [[0, 0], [0.3, 0.02], [0.3, 0.1], [0, 0.14]], RED, { n: 9 }); }
   for (const t of [-75, -45, -15, 15, 45, 75]) { const Q = rig(k, [o[0] + 42.4 * sin(t * RAD), o[1] - 42.4 * cos(t * RAD)], t * RAD); Q.bar([0, 17.4, 0], [0, 17.4, 4.4], 0.24, 0.34, IRON); Q.bar([0, 15.2, 0.3], [0, 17.2, 3.2], 0.14, 0.18, IRON); chain(Q, [0, 17.2, 4.3], [0, 11.8, 4.3], { s: 0.36 }); bowl(Q, 0, 4.3, 10.4, 1.05); }

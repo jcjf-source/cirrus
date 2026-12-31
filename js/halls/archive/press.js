@@ -219,6 +219,8 @@ export const rooms={
       if(i%2===0)heap(k,[x,167.46],S);
     }
     for(const x of [-1,-51])well(k,[x,161],E,6.31,4.25);
+    // Where the fight can see them: one on either hand of the far wall.
+    for(const s of sides)heap(k,[-26+s*12.6,137.6],0,s>0?3.4:1.8);
     tiles(k,[-26,152],0,5,5);
     corner(k,'p-a10-1','p-a10-2',152,true);
     furnish(k,[['crates',-38,128.3,0],['table',-14,128.2,0],['handpress',.8,145,E],
@@ -251,6 +253,7 @@ export const rooms={
     bank(k,[-10,-100],0,34.68,12.73,3,'holes');
     gate(k,threshold(k,'p-a10-6',7.4),16.38,17.31,'swing','I');
     heap(k,[-29,-86],W,3.46);
+    for(const s of sides)heap(k,[-10+s*12.2,-95.4],0,s>0?2.7:3.5);
     tiles(k,[-10,-82],0,5,4);
     corner(k,'p-a10-4','p-a10-6',-10);
     furnish(k,[['handpress',-31.6,-79,W],['typecase',-32.2,-94,W],['crates',12,-95,E],
@@ -263,8 +266,10 @@ export const rooms={
     press(k,polar(p,27.11,32),rad(32),.36,true);
     errataWalls(k);
     for(const u of [-41,-23,128,143,176,235]){
-      heap(k,polar(p,26,u),rad(u),2.51+Math.abs(u%4)*.58);
-      watchfire(k,polar(p,27,u+7));
+      // Low on the side of the camera: nothing there may hide a warning.
+      const near=u>90;
+      heap(k,polar(p,near?27.4:26,u),rad(u),near?1.35:3.1+Math.abs(u%4)*.4);
+      if(!near)watchfire(k,polar(p,27,u+7));
     }
     furnish(k,[['crates',95.8,-54.6,W+rad(-14)],['table',148.6,-75,E+rad(-26)],
       ['lowcrates',131.4,-34.4,S+rad(-18)],['crates',130.7,-91.2,rad(16)]]);
@@ -297,7 +302,7 @@ export const edits={
   // Leave the north feed and south headstock of the press exposed.
   'p-a9-6':{b:{room:'redactor-court',x:.19,y:-.379}},
 };
-export const roads={...passages(9,'VCCLPPLV'),...passages(10,'BLPPLCLV')};
+export const roads={...passages(9,'VCCLPPLV'),...passages(10,'ILPPLCLV')};
 export const views={
   'outer-turn-sw':shot(0,0,-84,-78,16,28,4),
   'turn-se':shot(-7,7,-32,-51,17,36,6),

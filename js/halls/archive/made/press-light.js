@@ -16,7 +16,7 @@ let glow; const shine = () => (glow ??= own(new T.ShaderMaterial({ transparent: 
   fragmentShader: `uniform float gap, turn; varying vec3 w; varying float far;
 float under(vec2 f){ float d=21.5-f.x; if(d<8.) return 0.; float s=7.5/d, y=9.*(1.-s), z=(f.y+72.)*s, e=.10+.012*d; return smoothstep(4.3-e,4.3+e,y)*(1.-smoothstep(4.4+gap-e,4.4+gap+e,y))*(1.-smoothstep(3.5-e*2.,3.5+e*2.,abs(z)))*smoothstep(.05,.5,gap)*(1.-smoothstep(14.,34.,d)*.8); }
 float wheels(vec2 f){ float d=abs(f.y+72.); if(d<8.5) return 0.; float s=8.24/d, y=10.*(1.-s)-4.73, x=24.+(f.x-24.)*s-16.78, r=length(vec2(x,y))/3.1, a=atan(y,x)-turn*sign(f.y+72.), e=.02+.0022*d; float rim=smoothstep(.79+e,.79-e,r)*smoothstep(.36-e,.36+e,r), arm=abs(sin(a*3.))*r, open=smoothstep(.16-e*2.,.16+e*2.,arm)*rim; float edge=1.02+.035*sign(sin(a*40.)); open+=.7*smoothstep(edge-e,edge+e,r)*(1.-smoothstep(1.2,1.6,r)); return open*(1.-smoothstep(16.,36.,d)); }
-void main(){ float in_=1.-smoothstep(33.,35.4,length(w.xz-vec2(-16.,-68.))); float k=(under(w.xz)*.75+wheels(w.xz)*2.4)*in_*(1.-smoothstep(70.,120.,far)); if(k<.01) discard; gl_FragColor=vec4(vec3(1.,.72,.42)*k,1.); }` })));
+void main(){ float in_=1.-smoothstep(33.,35.4,length(w.xz-vec2(-16.,-68.))); float k=(under(w.xz)*.75+wheels(w.xz)*1.4)*in_*(1.-smoothstep(70.,120.,far)); if(k<.01) discard; gl_FragColor=vec4(vec3(1.,.72,.42)*k,1.); }` })));
 export function pressLight(k) {
   const g = new T.PlaneGeometry(44, 72); g.rotateX(-PI / 2); const m = new T.Mesh(g, shine()); m.position.set(0, k.y + 0.0565, -68); m.name = 'Light of the press'; m.userData.layer = 'light'; m.renderOrder = -2; m.onBeforeRender = () => { const t = k.c.w.time?.value ?? 0; U.gap.value = rise(t) * SIZE; U.turn.value = turned(t); }; k.c.w.g.add(m);
 }
