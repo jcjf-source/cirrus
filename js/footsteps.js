@@ -29,7 +29,7 @@ export function footing(world, { x, z }, pools) {
   })) return 'water';
   // The ends of planned piers can be offset from both room centres.
   // Query their actual outline before the radial bridge approximation.
-  const surface = world.lay.planned && world.lay.realm === 'sea' && world.lay.shapeOf?.(x, z)?.surface;
+  const surface = world.lay.planned && (world.lay.realm === 'sea' || world.lay.visit) && world.lay.shapeOf?.(x, z)?.surface;
   if (surface) return surface;
   const { P, B } = world.lay;
   for (const b of B) {

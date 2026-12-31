@@ -3,6 +3,8 @@
 import { decode } from './editor/storage.js';
 import { levelFrom } from './plan_level.js';
 import { ports } from './halls/sea/stages.js';
+import { courts } from './halls/hours/stages.js';
+import { registers, halls } from './halls/realms/stages.js';
 
 const cathedral = (name, folder = 'the-' + name) => ({
   plan: 'plans/03-thousand-lamps/' + folder + '/' + folder + '.cirrus.json',
@@ -58,6 +60,14 @@ const stages = {
 };
 for (const { slug, plan } of ports) {
   stages['sea/' + slug] = { plan, pal: 'salt', grey: true, hall: () => import('./halls/sea.js') };
+}
+for (const { slug, plan } of courts) {
+  stages['hours/' + slug] = { plan, pal: 'meridian', grey: true, hall: () => import('./halls/hours.js') };
+}
+for (const [realm, levels] of Object.entries(registers)) {
+  for (const { slug, plan } of levels) {
+    stages[realm + '/' + slug] = { plan, pal: realm, grey: true, hall: halls[realm] };
+  }
 }
 const key = (realm, slug) => realm + '/' + slug, loaded = new Map();
 // Grey levels are for whoever makes the game. On the public site a visitor finds the realm's usual scenery there instead.

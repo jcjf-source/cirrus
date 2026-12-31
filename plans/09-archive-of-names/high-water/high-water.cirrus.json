@@ -1,0 +1,620 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "high-water",
+  "site": "archive.tide",
+  "name": "High Water",
+  "notes": "Realm: The Archive of Names, level 6, The Tide (archive.tide). No boss. Twist: Long Candles. Designed by: Antigravity.\nNorth-to-south stepped terraced basin over black ink-water where loose pages are stitched into signatures; strictly uses 16 x 13 x 6 m tall corded sewing frames (NO press shown here so the great press in The Citadel stays a surprise) (4 bridges, 3 corridors, 3 stairs).\nJob: Hold the corded terrace until the Tide recedes.",
+  "items": [
+    {
+      "id": "folio-pier",
+      "type": "room",
+      "name": "Loose-sheet pier",
+      "notes": "Elevated +4 m north landing overlooking dark flooded bindery pools.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -206,
+      "angle": 0,
+      "w": 46,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "thread-west",
+      "type": "room",
+      "name": "West linen-cord deck",
+      "notes": "Timber platform strung with waxed crimson sewing cords over black pools. Guarded by 2 Ink Hounds and 1 Margin Scribe.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        }
+      ],
+      "x": -92,
+      "y": -102,
+      "angle": 0,
+      "w": 56,
+      "h": 52,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3462
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "glue-east",
+      "type": "room",
+      "name": "East paste-vat terrace",
+      "notes": "Lower 0 m water-level terrace beside simmering bone-glue pots. Guarded by 1 Name Collector and 1 Palimpsest; hides Thread Vault east.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -88,
+      "angle": 0,
+      "w": 56,
+      "h": 52,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "thread-vault",
+      "type": "room",
+      "name": "Waxed-cord cache",
+      "notes": "Secret. Flooded twine storeroom behind stacked folio boards east of East paste-vat terrace.",
+      "refs": [
+        {
+          "file": "04_sewing_frame.png"
+        }
+      ],
+      "x": 164,
+      "y": -88,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "signature-hub",
+      "type": "room",
+      "name": "Signature folding deck",
+      "notes": "Central island surrounded by black water and hanging stitched gatherings. Guarded by 1 Margin Scribe, 1 Name Collector, and 2 Ink Hounds.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        },
+        {
+          "file": "04_sewing_frame.png"
+        }
+      ],
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "w": 52,
+      "h": 46,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "sewing-frame-court",
+      "type": "room",
+      "name": "Sewing-frame terrace",
+      "notes": "Climax Tide arena from 06_the_bindery.jpg (58 x 54 m): wide square stone terrace over black pools framed along the west rim by a 16 x 13 x 6 m row of tall corded sewing frames (replacing the painted press so The Citadel press remains a surprise). Tide hold trigger.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_sewing_frame.png"
+        }
+      ],
+      "x": 0,
+      "y": 118,
+      "angle": 0,
+      "w": 62,
+      "h": 58,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 36,
+      "level": 0
+    },
+    {
+      "id": "bindery-court-exit",
+      "type": "room",
+      "name": "Spine-hall gate",
+      "notes": "South gate opening onto The Bindery and The Bookbinder.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 206,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-a6-1",
+      "type": "corridor",
+      "name": "Upper folio walk",
+      "notes": "Shelf-lined timber walk along the red ink strip.",
+      "refs": [],
+      "a": {
+        "room": "folio-pier",
+        "x": -0.4,
+        "y": 0.4
+      },
+      "b": {
+        "room": "thread-west",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a6-2",
+      "type": "stairs",
+      "name": "Paste-vat steps",
+      "notes": "Wet stone stairs descending to water level.",
+      "refs": [],
+      "a": {
+        "room": "folio-pier",
+        "x": 0.4,
+        "y": 0.4
+      },
+      "b": {
+        "room": "glue-east",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a6-sec",
+      "type": "corridor",
+      "name": "Folio-board gap",
+      "notes": "Hidden slot behind tall glued book-boards.",
+      "refs": [],
+      "a": {
+        "room": "glue-east",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "thread-vault",
+        "x": -0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a6-3",
+      "type": "bridge",
+      "name": "Pool-cross span",
+      "notes": "Descending timber span over dark mirror pools.",
+      "refs": [],
+      "a": {
+        "room": "thread-west",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "glue-east",
+        "x": -0.45,
+        "y": -0.05
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a6-4",
+      "type": "stairs",
+      "name": "West gathering stair",
+      "notes": "Oak stairs dropping onto Signature folding deck.",
+      "refs": [],
+      "a": {
+        "room": "thread-west",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "signature-hub",
+        "x": -0.4,
+        "y": -0.38
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a6-5",
+      "type": "bridge",
+      "name": "East vat bridge",
+      "notes": "Low black-water bridge lined with lanterns.",
+      "refs": [],
+      "a": {
+        "room": "glue-east",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "signature-hub",
+        "x": 0.4,
+        "y": -0.38
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a6-6",
+      "type": "stairs",
+      "name": "West cord stairs",
+      "notes": "Long descending steps curving onto the west sewing-frame rim.",
+      "refs": [],
+      "a": {
+        "room": "thread-west",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "sewing-frame-court",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a6-7",
+      "type": "corridor",
+      "name": "East tide causeway",
+      "notes": "Walled stone gallery entering the east rim of the Tide court.",
+      "refs": [],
+      "a": {
+        "room": "glue-east",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "sewing-frame-court",
+        "x": 0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a6-8",
+      "type": "bridge",
+      "name": "Tide terrace bridge",
+      "notes": "Wide black-water bridge entering Sewing-frame terrace.",
+      "refs": [],
+      "a": {
+        "room": "signature-hub",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "sewing-frame-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a6-9",
+      "type": "bridge",
+      "name": "Bindery span",
+      "notes": "Square bridge crossing black water to Spine-hall gate.",
+      "refs": [],
+      "a": {
+        "room": "sewing-frame-court",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "bindery-court-exit",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-a6",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Descending into the flooded sewing terraces of the bindery.",
+      "refs": [],
+      "x": 0,
+      "y": -214,
+      "parent": "folio-pier"
+    },
+    {
+      "id": "ex-a6",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Leads south to The Bindery (The Bookbinder).",
+      "refs": [],
+      "x": 0,
+      "y": 214,
+      "parent": "bindery-court-exit"
+    },
+    {
+      "id": "d-a6-sec",
+      "type": "door",
+      "name": "Stacked folio boards",
+      "notes": "Conceals Waxed-cord cache.",
+      "refs": [],
+      "x": 119.5,
+      "y": -88,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "glue-east",
+      "hidden": true
+    },
+    {
+      "id": "tr-a6-sec",
+      "type": "treasure",
+      "name": "Gold-leaf binding box",
+      "notes": "Gilt tooling irons and silk thread.",
+      "refs": [],
+      "x": 168,
+      "y": -88,
+      "parent": "thread-vault"
+    },
+    {
+      "id": "e-a6-tw1",
+      "type": "enemy",
+      "name": "West Cord Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -98,
+      "y": -106,
+      "parent": "thread-west",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a6-tw2",
+      "type": "enemy",
+      "name": "West Cord Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": -96,
+      "parent": "thread-west",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a6-ge1",
+      "type": "enemy",
+      "name": "Paste Collector",
+      "notes": "",
+      "refs": [],
+      "x": 86,
+      "y": -92,
+      "parent": "glue-east",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a6-ge2",
+      "type": "enemy",
+      "name": "Paste Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": 98,
+      "y": -84,
+      "parent": "glue-east",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a6-sh1",
+      "type": "enemy",
+      "name": "Folding Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -8,
+      "y": -4,
+      "parent": "signature-hub",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a6-sh2",
+      "type": "enemy",
+      "name": "Folding Collector",
+      "notes": "",
+      "refs": [],
+      "x": 8,
+      "y": -4,
+      "parent": "signature-hub",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a6-sh3",
+      "type": "enemy",
+      "name": "Folding Hounds",
+      "notes": "",
+      "refs": [],
+      "x": 0,
+      "y": 10,
+      "parent": "signature-hub",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-a6",
+      "type": "trigger",
+      "name": "Archive High Water — The Tide",
+      "notes": "Hold the corded terrace until the Tide recedes.",
+      "refs": [],
+      "x": 0,
+      "y": 118,
+      "angle": 0,
+      "w": 46,
+      "h": 42,
+      "parent": "sewing-frame-court"
+    },
+    {
+      "id": "e-a6-t1",
+      "type": "enemy",
+      "name": "Tide Pilgrims",
+      "notes": "First Tide surge.",
+      "refs": [],
+      "x": -12,
+      "y": 108,
+      "parent": "sewing-frame-court",
+      "enemy": "pilgrim",
+      "count": 6,
+      "radius": 7,
+      "trigger": "trig-a6",
+      "wave": 1
+    },
+    {
+      "id": "e-a6-t2",
+      "type": "enemy",
+      "name": "Tide Ink Hounds",
+      "notes": "Fast archive flankers.",
+      "refs": [],
+      "x": 14,
+      "y": 112,
+      "parent": "sewing-frame-court",
+      "enemy": "inkhound",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-a6",
+      "wave": 1
+    },
+    {
+      "id": "e-a6-t3",
+      "type": "enemy",
+      "name": "Tide Hounds",
+      "notes": "Second Tide wave.",
+      "refs": [],
+      "x": -10,
+      "y": 128,
+      "parent": "sewing-frame-court",
+      "enemy": "hound",
+      "count": 4,
+      "radius": 5,
+      "trigger": "trig-a6",
+      "wave": 2
+    },
+    {
+      "id": "e-a6-t4",
+      "type": "enemy",
+      "name": "Tide Palimpsests",
+      "notes": "Shapeshifters joining the Tide.",
+      "refs": [],
+      "x": 12,
+      "y": 128,
+      "parent": "sewing-frame-court",
+      "enemy": "palimpsest",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a6",
+      "wave": 2
+    },
+    {
+      "id": "z-a6-frames",
+      "type": "zone",
+      "name": "Tall corded sewing frames (13 m)",
+      "notes": "16 x 13 x 6 m row of tall timber sewing frames strung with taut crimson cords (no press revealed here).",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_sewing_frame.png"
+        }
+      ],
+      "x": -25,
+      "y": 118,
+      "angle": 0,
+      "w": 6,
+      "h": 16,
+      "parent": "sewing-frame-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 13
+    }
+  ]
+}

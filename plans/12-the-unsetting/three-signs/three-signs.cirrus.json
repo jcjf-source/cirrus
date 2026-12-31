@@ -1,0 +1,614 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "three-signs",
+  "site": "unsetting.clue",
+  "name": "Three Signs",
+  "notes": "Realm: The Unsetting, level 11, Riddle (unsetting.clue). No boss. Twist: Procession. Designed by: Antigravity.\nWest-to-south-east trident approach descending from +4 m to 0 m where the eternal golden noon finally starts lengthening into amber-dusk shadows, converging on the round arena backed by three dark obelisks (order 1, 2, 3 clockwise from the far side; shadow of the tallest cuts across the middle) (3 bridges, 4 corridors, 3 stairs).\nJob: Clear the wardens and follow the three obelisk shadow signs in order 1, 2, 3.",
+  "items": [
+    {
+      "id": "dusk-turn-w",
+      "type": "room",
+      "name": "First-shadow landing",
+      "notes": "+4 m outer terrace where noon light first begins slanting into long copper-gold shadows.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": -196,
+      "y": -64,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "first-ob-wing",
+      "type": "room",
+      "name": "West shadow wing",
+      "notes": "+4 m north colonnade crossed by a crisp dark obelisk shadow. Guarded by 1 Dawn Herald and 2 Horizon Cutters.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": -98,
+      "y": -112,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "second-ob-wing",
+      "type": "room",
+      "name": "Copper-dusk gallery",
+      "notes": "+4 m south-west terrace cooling toward evening copper. Guarded by 1 Sun Eater and 1 Vesper Ferryman; hides Obelisk Vault south.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": -92,
+      "y": 46,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3478
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "obelisk-vault",
+      "type": "room",
+      "name": "Longest-shadow niche",
+      "notes": "Secret. Cool dusk-shaded vault behind a dark basalt obelisk slab south of Copper-dusk gallery.",
+      "refs": [
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": -92,
+      "y": 114,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "trident-u-hub",
+      "type": "room",
+      "name": "Three-shadow dais",
+      "notes": "+4 m octagonal overlook lining up the three towering dark obelisks ahead.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": -2,
+      "y": -4,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "obelisk-riddle-court",
+      "type": "room",
+      "name": "Three-obelisk riddle court",
+      "notes": "Climax riddle court from 11_three_signs_unsetting.jpg (58 x 58 m at 0 m): round black-and-white stone floor backed by three tall dark obelisks (sequence 1, 2, 3 clockwise from far side), the shadow of the tallest slicing straight across the middle as light begins to turn toward evening.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 112,
+      "y": 58,
+      "angle": 0,
+      "w": 60,
+      "h": 60,
+      "shape": "round",
+      "role": "arena",
+      "clear": 34,
+      "level": 0
+    },
+    {
+      "id": "twilight-clue-exit",
+      "type": "room",
+      "name": "First-evening arch",
+      "notes": "0 m south-east exit opening into the first patch of starry violet evening in Behind the Veil.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        }
+      ],
+      "x": 194,
+      "y": 144,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-u11-1",
+      "type": "corridor",
+      "name": "North shadow aisle",
+      "notes": "Level +4 m darkening colonnade heading north-east.",
+      "refs": [],
+      "a": {
+        "room": "dusk-turn-w",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "first-ob-wing",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u11-2",
+      "type": "corridor",
+      "name": "South copper aisle",
+      "notes": "Level +4 m amber-dusk arcade heading south-east.",
+      "refs": [],
+      "a": {
+        "room": "dusk-turn-w",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "second-ob-wing",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u11-sec",
+      "type": "corridor",
+      "name": "Basalt-slab slit",
+      "notes": "Concealed seam behind a dark basalt obelisk base.",
+      "refs": [],
+      "a": {
+        "room": "second-ob-wing",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "obelisk-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u11-3",
+      "type": "bridge",
+      "name": "Dusk-air span",
+      "notes": "Open +4 m stone span linking the two dusk wings.",
+      "refs": [],
+      "a": {
+        "room": "first-ob-wing",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "second-ob-wing",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u11-4",
+      "type": "bridge",
+      "name": "North dais bridge",
+      "notes": "Level +4 m bridge to Three-shadow dais.",
+      "refs": [],
+      "a": {
+        "room": "first-ob-wing",
+        "x": 0.32,
+        "y": 0.42
+      },
+      "b": {
+        "room": "trident-u-hub",
+        "x": -0.35,
+        "y": -0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u11-5",
+      "type": "stairs",
+      "name": "Obelisk court descent",
+      "notes": "Broad steps descending 4 m into Three-obelisk riddle court.",
+      "refs": [],
+      "a": {
+        "room": "trident-u-hub",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "obelisk-riddle-court",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-u11-6",
+      "type": "stairs",
+      "name": "North obelisk stairs",
+      "notes": "Arcing stairs descending cleanly north-east into the court.",
+      "refs": [],
+      "a": {
+        "room": "first-ob-wing",
+        "x": 0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "obelisk-riddle-court",
+        "x": 0.15,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-u11-7",
+      "type": "stairs",
+      "name": "South dusk stairs",
+      "notes": "Descending steps entering the west rim of the court.",
+      "refs": [],
+      "a": {
+        "room": "second-ob-wing",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "obelisk-riddle-court",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-u11-8",
+      "type": "bridge",
+      "name": "South dais catwalk",
+      "notes": "Level +4 m bridge to Three-shadow dais.",
+      "refs": [],
+      "a": {
+        "room": "second-ob-wing",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "trident-u-hub",
+        "x": -0.4,
+        "y": 0.32
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u11-9",
+      "type": "corridor",
+      "name": "Twilight veil passage",
+      "notes": "Cool dusk corridor opening toward Behind the Veil.",
+      "refs": [],
+      "a": {
+        "room": "obelisk-riddle-court",
+        "x": 0.38,
+        "y": 0.4
+      },
+      "b": {
+        "room": "twilight-clue-exit",
+        "x": -0.38,
+        "y": -0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-u11",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping into the first lengthening shadows after Haemuri’s fall.",
+      "refs": [],
+      "x": -204,
+      "y": -68,
+      "parent": "dusk-turn-w"
+    },
+    {
+      "id": "ex-u11",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens Behind the Veil (Evening, At Last).",
+      "refs": [],
+      "x": 202,
+      "y": 150,
+      "parent": "twilight-clue-exit"
+    },
+    {
+      "id": "d-u11-sec",
+      "type": "door",
+      "name": "Dark basalt obelisk base",
+      "notes": "Conceals Longest-shadow niche.",
+      "refs": [],
+      "x": -92,
+      "y": 68.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "second-ob-wing",
+      "hidden": true
+    },
+    {
+      "id": "tr-u11-sec",
+      "type": "treasure",
+      "name": "First-dusk coffer",
+      "notes": "Indigo twilight cloth and brass sun-dials.",
+      "refs": [],
+      "x": -92,
+      "y": 118,
+      "parent": "obelisk-vault"
+    },
+    {
+      "id": "e-u11-fo1",
+      "type": "enemy",
+      "name": "Shadow Herald",
+      "notes": "",
+      "refs": [],
+      "x": -104,
+      "y": -116,
+      "parent": "first-ob-wing",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-u11-fo2",
+      "type": "enemy",
+      "name": "Shadow Cutters",
+      "notes": "",
+      "refs": [],
+      "x": -90,
+      "y": -108,
+      "parent": "first-ob-wing",
+      "enemy": "horizoncutter",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-u11-so1",
+      "type": "enemy",
+      "name": "Dusk Sun Eater",
+      "notes": "",
+      "refs": [],
+      "x": -98,
+      "y": 42,
+      "parent": "second-ob-wing",
+      "enemy": "suneater",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u11-so2",
+      "type": "enemy",
+      "name": "Dusk Ferryman",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": 52,
+      "parent": "second-ob-wing",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "trig-u11",
+      "type": "trigger",
+      "name": "Three Signs Wardens",
+      "notes": "Clear the wardens, then activate the three dark obelisks in order 1, 2, 3 clockwise from the far side.",
+      "refs": [],
+      "x": 112,
+      "y": 58,
+      "angle": 0,
+      "w": 44,
+      "h": 42,
+      "parent": "obelisk-riddle-court"
+    },
+    {
+      "id": "e-u11-w1",
+      "type": "enemy",
+      "name": "Obelisk Cutters",
+      "notes": "Riddle wardens.",
+      "refs": [],
+      "x": 102,
+      "y": 50,
+      "parent": "obelisk-riddle-court",
+      "enemy": "horizoncutter",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-u11",
+      "wave": 1
+    },
+    {
+      "id": "e-u11-w2",
+      "type": "enemy",
+      "name": "Obelisk Heralds",
+      "notes": "Daylight casters.",
+      "refs": [],
+      "x": 124,
+      "y": 66,
+      "parent": "obelisk-riddle-court",
+      "enemy": "dawnherald",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-u11",
+      "wave": 1
+    },
+    {
+      "id": "e-u11-w3",
+      "type": "enemy",
+      "name": "Obelisk Ferryman",
+      "notes": "Shadow warden.",
+      "refs": [],
+      "x": 112,
+      "y": 68,
+      "parent": "obelisk-riddle-court",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-u11",
+      "wave": 1
+    },
+    {
+      "id": "z-u11-o1",
+      "type": "zone",
+      "name": "Obelisk 1 — Tallest shadow spire (1st)",
+      "notes": "Far-side tallest dark basalt obelisk whose shadow cuts across centre (order: 1st in sequence 1, 2, 3).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 112,
+      "y": 33,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "obelisk-riddle-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 18
+    },
+    {
+      "id": "z-u11-o2",
+      "type": "zone",
+      "name": "Obelisk 2 — East dusk spire (2nd)",
+      "notes": "East dark basalt obelisk (order: 2nd in sequence 1, 2, 3).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 135,
+      "y": 58,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "obelisk-riddle-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 14
+    },
+    {
+      "id": "z-u11-o3",
+      "type": "zone",
+      "name": "Obelisk 3 — West dusk spire (3rd)",
+      "notes": "West dark basalt obelisk (order: 3rd in sequence 1, 2, 3).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 89,
+      "y": 58,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "obelisk-riddle-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 14
+    }
+  ]
+}

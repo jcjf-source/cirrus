@@ -1,0 +1,39 @@
+import { H,rad,polar } from './kit.js';
+import { deck as foundation } from '../realms/ground.js';
+export { crossing } from '../realms/ground.js';
+
+function dial(k,p,r) {
+  // Leave room between indices for the numerals in each room's study.
+  // The dial is centred on the instrument. The landing circles can
+  // sit either side of it, as on the First Dial.
+  const o=[p.x,p.z], n=72;
+  const ring=(R,w,y,c)=>k.ring(o,R,w,y-.006,.006,c,0,360,n);
+  const quiet=p.id==='thirteenth-dial';
+  if(!quiet) {
+    const hues=[0xd6d1c5,0xd1cbbd,0xd9d3c5,0xd7d1c6];
+    for(let i=0;i<n;i++) {
+      const t=i*360/n;
+      k.slab([polar(o,.73*r,t),polar(o,r,t),polar(o,r,t+4.88),polar(o,.73*r,t+4.88)],
+        .001,.005,hues[i%4]);
+    }
+  }
+  ring(r+.08,.22,.012,H.bronze);
+  ring(r-.16,.083,.014,H.brass);
+  ring(r*.748,.21,.012,quiet?H.seam:H.bronze);
+  ring(r*.714,.065,.014,H.brass);
+  for(let i=0;i<60;i++){
+    const main=i%5===0,d=main?.039*r:.017*r;
+    k.box(polar(o,r-.31-d/2,6*i),main?.19:.074,d,.015,.007,main?H.bronze:H.seam,rad(6*i));
+  }
+}
+
+export function deck(k) {
+  const p=k.part,q=k.c.lay.items.get(p.id),o=[p.x,p.z];
+  foundation(k);
+  if(q.clear){
+    for(const [x,z] of q.clearAt??[o])
+      k.fit?.circles.push({what:p.id,x,z,radius:q.clear/2});
+    if(p.boss||q.shape==='round'||q.shape==='octagon')dial(k,p,q.clear/2);
+    else k.ring(o,q.clear/2+.065,.13,.009,.006,H.seam,0,360,72);
+  }
+}

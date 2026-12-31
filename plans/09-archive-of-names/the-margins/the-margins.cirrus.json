@@ -1,0 +1,593 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-margins",
+  "site": "archive.gate",
+  "name": "The Margins",
+  "notes": "Realm: The Archive of Names, level 8, Honour Guard (archive.gate). No boss. Twist: Second Verse. Designed by: Antigravity.\nWest-to-north-east tightening square hook where the press thump grows deafening; the marked blank page turns its penultimate corner and a narrow slit grants the very first glimpse of the great working press (3 bridges, 4 corridors, 3 stairs).\nJob: Defeat the two honour-guard champions between twin 24 x 16 x 10 m ink roller banks (12 m gap).",
+  "items": [
+    {
+      "id": "margin-entry",
+      "type": "room",
+      "name": "Margin gate quay",
+      "notes": "South-west landing where iron pipes drip black printer’s ink into the pools below.",
+      "refs": [
+        {
+          "file": "02_the_margins_mood.jpg"
+        }
+      ],
+      "x": -200,
+      "y": 92,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "brayer-yard",
+      "type": "room",
+      "name": "Brayer trough deck",
+      "notes": "Wet black-ink platform beside spinning proof drums. Guarded by 1 Name Collector, 2 Ink Hounds, 1 Margin Scribe.",
+      "refs": [
+        {
+          "file": "03_the_margins_arena.jpg"
+        }
+      ],
+      "x": -102,
+      "y": 92,
+      "angle": 0,
+      "w": 58,
+      "h": 48,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "galley-south",
+      "type": "room",
+      "name": "Galley-proof annex",
+      "notes": "Raised +4 m proofing terrace under hanging damp sheets. Guarded by 1 Palimpsest and 1 Margin Scribe; hides Ink-Vat Vault south.",
+      "refs": [
+        {
+          "file": "02_the_margins_mood.jpg"
+        }
+      ],
+      "x": -12,
+      "y": 146,
+      "angle": 0,
+      "w": 54,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3636
+        },
+        {
+          "x": 0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "ink-vat-vault",
+      "type": "room",
+      "name": "Lampblack cache",
+      "notes": "Secret. Brick ink-store hidden behind a tipped brass ink drum south of Galley-proof annex.",
+      "refs": [
+        {
+          "file": "04_roller_gate.png"
+        }
+      ],
+      "x": -12,
+      "y": 212,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "slit-lookout",
+      "type": "room",
+      "name": "Press-slit corner",
+      "notes": "Square-turning +4 m corner gallery; a narrow vertical shutter slit gives the player their first glimpse of the colossal working press ahead. Guarded by 1 Name Collector and 2 Ink Hounds.",
+      "refs": [
+        {
+          "file": "03_the_margins_arena.jpg"
+        },
+        {
+          "file": "04_roller_gate.png"
+        }
+      ],
+      "x": -14,
+      "y": -8,
+      "angle": 0,
+      "w": 52,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "roller-gauntlet",
+      "type": "room",
+      "name": "Twin ink-roller court",
+      "notes": "Climax honour-guard hall from 08_the_margins.jpg (58 x 62 m): raised stone walk flanked west and east by two towering 16 m ink roller banks leaving a crisp central lane; two champions guard the pale press-room arch.",
+      "refs": [
+        {
+          "file": "01_the_margins.jpg"
+        },
+        {
+          "file": "04_roller_gate.png"
+        }
+      ],
+      "x": 92,
+      "y": -84,
+      "angle": 0,
+      "w": 62,
+      "h": 62,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 34,
+      "level": 4
+    },
+    {
+      "id": "press-room-door",
+      "type": "room",
+      "name": "Press-room threshold",
+      "notes": "Pale elevated +8 m stone arch opening directly onto The Citadel and The Redactor’s working press.",
+      "refs": [
+        {
+          "file": "01_the_margins.jpg"
+        }
+      ],
+      "x": 176,
+      "y": -158,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "p-a8-1",
+      "type": "bridge",
+      "name": "Ink-pool span",
+      "notes": "Iron-bolted bridge over simmering black ink water.",
+      "refs": [],
+      "a": {
+        "room": "margin-entry",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "brayer-yard",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a8-2",
+      "type": "stairs",
+      "name": "Galley climb",
+      "notes": "Stepped iron stair climbing onto +4 m Galley-proof annex.",
+      "refs": [],
+      "a": {
+        "room": "brayer-yard",
+        "x": 0.38,
+        "y": 0.4
+      },
+      "b": {
+        "room": "galley-south",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a8-sec",
+      "type": "corridor",
+      "name": "Tipped drum passage",
+      "notes": "Concealed doorway behind an overturned brass lampblack barrel.",
+      "refs": [],
+      "a": {
+        "room": "galley-south",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "ink-vat-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a8-3",
+      "type": "stairs",
+      "name": "Slit-corner stair",
+      "notes": "Walnut-and-iron stairs rising to Press-slit corner.",
+      "refs": [],
+      "a": {
+        "room": "brayer-yard",
+        "x": 0.38,
+        "y": -0.4
+      },
+      "b": {
+        "room": "slit-lookout",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a8-4",
+      "type": "bridge",
+      "name": "Hanging-proof span",
+      "notes": "Open elevated span under damp suspended galleys.",
+      "refs": [],
+      "a": {
+        "room": "galley-south",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "slit-lookout",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a8-5",
+      "type": "corridor",
+      "name": "Roller approach",
+      "notes": "Raised walk entering squarely between the giant ink roller banks.",
+      "refs": [],
+      "a": {
+        "room": "slit-lookout",
+        "x": 0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "roller-gauntlet",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a8-6",
+      "type": "bridge",
+      "name": "East proofing bridge",
+      "notes": "Flanking iron catwalk sweeping into the south-east rim of Twin ink-roller court.",
+      "refs": [],
+      "a": {
+        "room": "galley-south",
+        "x": 0.45,
+        "y": -0.3
+      },
+      "b": {
+        "room": "roller-gauntlet",
+        "x": 0.2,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a8-7",
+      "type": "corridor",
+      "name": "North shutter bypass",
+      "notes": "Narrow upper proofing aisle flanking the northern roller frame.",
+      "refs": [],
+      "a": {
+        "room": "slit-lookout",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "roller-gauntlet",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a8-8",
+      "type": "stairs",
+      "name": "Pale arch steps",
+      "notes": "Broad stone steps rising through the pale arch to The Citadel.",
+      "refs": [],
+      "a": {
+        "room": "roller-gauntlet",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "press-room-door",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "st-a8",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Approaching the roaring ink rollers of the inner Archive.",
+      "refs": [],
+      "x": -208,
+      "y": 92,
+      "parent": "margin-entry"
+    },
+    {
+      "id": "ex-a8",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens The Citadel (The Redactor).",
+      "refs": [],
+      "x": 184,
+      "y": -164,
+      "parent": "press-room-door"
+    },
+    {
+      "id": "d-a8-sec",
+      "type": "door",
+      "name": "Tipped ink drum",
+      "notes": "Conceals Lampblack cache.",
+      "refs": [],
+      "x": -12,
+      "y": 167.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "galley-south",
+      "hidden": true
+    },
+    {
+      "id": "tr-a8-sec",
+      "type": "treasure",
+      "name": "Lead-type chest",
+      "notes": "Cast silver letters and red seal wax.",
+      "refs": [],
+      "x": -12,
+      "y": 216,
+      "parent": "ink-vat-vault"
+    },
+    {
+      "id": "e-a8-by1",
+      "type": "enemy",
+      "name": "Brayer Collector",
+      "notes": "",
+      "refs": [],
+      "x": -108,
+      "y": 86,
+      "parent": "brayer-yard",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a8-by2",
+      "type": "enemy",
+      "name": "Brayer Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -94,
+      "y": 96,
+      "parent": "brayer-yard",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a8-by3",
+      "type": "enemy",
+      "name": "Brayer Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -106,
+      "y": 100,
+      "parent": "brayer-yard",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a8-gs1",
+      "type": "enemy",
+      "name": "Galley Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": -18,
+      "y": 142,
+      "parent": "galley-south",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a8-gs2",
+      "type": "enemy",
+      "name": "Galley Margin Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -6,
+      "y": 150,
+      "parent": "galley-south",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a8-sl1",
+      "type": "enemy",
+      "name": "Slit Collector",
+      "notes": "",
+      "refs": [],
+      "x": -20,
+      "y": -12,
+      "parent": "slit-lookout",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a8-sl2",
+      "type": "enemy",
+      "name": "Slit Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -8,
+      "y": -4,
+      "parent": "slit-lookout",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-a8",
+      "type": "trigger",
+      "name": "Margins Honour Guard",
+      "notes": "Defeat the two Archive champions guarding the pale press arch.",
+      "refs": [],
+      "x": 92,
+      "y": -84,
+      "angle": 0,
+      "w": 46,
+      "h": 46,
+      "parent": "roller-gauntlet"
+    },
+    {
+      "id": "e-a8-c1",
+      "type": "enemy",
+      "name": "Roller Champion West",
+      "notes": "First honour-guard champion.",
+      "refs": [],
+      "x": 78,
+      "y": -90,
+      "parent": "roller-gauntlet",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-a8",
+      "wave": 1
+    },
+    {
+      "id": "e-a8-c2",
+      "type": "enemy",
+      "name": "Roller Champion East",
+      "notes": "Second honour-guard champion.",
+      "refs": [],
+      "x": 106,
+      "y": -78,
+      "parent": "roller-gauntlet",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-a8",
+      "wave": 1
+    },
+    {
+      "id": "z-a8-roll-w",
+      "type": "zone",
+      "name": "West ink roller bank (16 m)",
+      "notes": "West half of the twin 16 m spinning black-ink roller banks flanking the honour-guard walk.",
+      "refs": [
+        {
+          "file": "01_the_margins.jpg"
+        },
+        {
+          "file": "04_roller_gate.png"
+        }
+      ],
+      "x": 67,
+      "y": -92,
+      "angle": 0,
+      "w": 10,
+      "h": 22,
+      "parent": "roller-gauntlet",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 16
+    },
+    {
+      "id": "z-a8-roll-e",
+      "type": "zone",
+      "name": "East ink roller bank (16 m)",
+      "notes": "East half of the twin 16 m spinning black-ink roller banks flanking the honour-guard walk.",
+      "refs": [
+        {
+          "file": "01_the_margins.jpg"
+        },
+        {
+          "file": "04_roller_gate.png"
+        }
+      ],
+      "x": 117,
+      "y": -76,
+      "angle": 0,
+      "w": 10,
+      "h": 22,
+      "parent": "roller-gauntlet",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 16
+    }
+  ]
+}

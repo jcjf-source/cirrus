@@ -1,0 +1,674 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-hothouse",
+  "site": "garden.west",
+  "name": "The Hothouse",
+  "notes": "Realm: The Garden of Eclipses, level 2, Vanquish (garden.west). No boss. Twist: Glare. Designed by: Antigravity.\nSouth-to-north elevated glass-roof walk climbing from +8 m to +12 m directly OVER the 24 m wide white root with its split bronze collar repair and missing glass pane (looking down onto The Cuttings passing below) (3 bridges, 4 corridors, 3 stairs).\nJob: Survive two waves inside the steaming golden glasshouse framed by three 10 x 5 m roof vents open to 62 degrees.",
+  "items": [
+    {
+      "id": "roof-entry-s",
+      "type": "room",
+      "name": "Bronze-collar landing",
+      "notes": "+8 m roof-level entry directly atop the 24 m white root repaired with a split bronze collar and violet wick; looking down through the missing glass pane reveals The Cuttings far below.",
+      "refs": [
+        {
+          "file": "02_the_hothouse_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 210,
+      "angle": 0,
+      "w": 46,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "amber-ridge-w",
+      "type": "room",
+      "name": "West steam-ridge",
+      "notes": "+8 m bronze-ribbed roof walk bathed in amber steam. Guarded by 1 Prism Lily, 3 Sunblind Moths, 1 Shade Grazer.",
+      "refs": [
+        {
+          "file": "03_the_hothouse_arena.jpg"
+        }
+      ],
+      "x": -88,
+      "y": 120,
+      "angle": 0,
+      "w": 54,
+      "h": 58,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 8
+    },
+    {
+      "id": "white-tree-e",
+      "type": "room",
+      "name": "Great white-tree bay",
+      "notes": "+12 m upper glasshouse terrace wrapping a colossal white trunk bursting through roof panes. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Steam Vault east.",
+      "refs": [
+        {
+          "file": "02_the_hothouse_mood.jpg"
+        }
+      ],
+      "x": 92,
+      "y": 92,
+      "angle": 0,
+      "w": 54,
+      "h": 54,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 12,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3704
+        },
+        {
+          "x": 0.2963,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "steam-vault",
+      "type": "room",
+      "name": "Copper-pipe potting nook",
+      "notes": "Secret. Humid bronze-framed potting room behind white bark ribs east of Great white-tree bay.",
+      "refs": [
+        {
+          "file": "04_the_hothouse_props_turnaround.jpg"
+        }
+      ],
+      "x": 162,
+      "y": 92,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "vent-gallery-w",
+      "type": "room",
+      "name": "Upper louver walk",
+      "notes": "+12 m elevated catwalk beside tilted bronze skylight louvers. Guarded by 1 Prism Lily, 1 Sundial Mantis, 3 Sunblind Moths.",
+      "refs": [
+        {
+          "file": "03_the_hothouse_arena.jpg"
+        },
+        {
+          "file": "04_the_hothouse_props_turnaround.jpg"
+        }
+      ],
+      "x": -76,
+      "y": -24,
+      "angle": 0,
+      "w": 54,
+      "h": 48,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 12
+    },
+    {
+      "id": "lily-basin-e",
+      "type": "room",
+      "name": "Sky-pool terrace",
+      "notes": "+12 m roof-level reflecting pool blooming with giant pale lilies.",
+      "refs": [
+        {
+          "file": "02_the_hothouse_mood.jpg"
+        }
+      ],
+      "x": 72,
+      "y": -32,
+      "angle": 0,
+      "w": 46,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "hothouse-court",
+      "type": "room",
+      "name": "Steaming glasshouse court",
+      "notes": "Climax vanquish hall from 02_the_hothouse.jpg (56 x 56 m at +12 m): golden steaming glasshouse beside a great white tree and lily pools, crowned north by three 10 x 5 m roof vents angled open at 62 degrees. Two-wave trigger.",
+      "refs": [
+        {
+          "file": "01_the_hothouse.jpg"
+        },
+        {
+          "file": "04_the_hothouse_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -138,
+      "angle": 0,
+      "w": 58,
+      "h": 58,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 34,
+      "level": 12
+    },
+    {
+      "id": "sun-collect-exit",
+      "type": "room",
+      "name": "Golden-petal arch",
+      "notes": "+12 m north glass arch leading onward along the roof to Keep It Dark.",
+      "refs": [
+        {
+          "file": "01_the_hothouse.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -218,
+      "angle": 0,
+      "w": 44,
+      "h": 36,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "p-g2-1",
+      "type": "corridor",
+      "name": "Root-collar walk",
+      "notes": "Level +8 m glass-ribbed corridor crossing over the 24 m white root.",
+      "refs": [],
+      "a": {
+        "room": "roof-entry-s",
+        "x": -0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "amber-ridge-w",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-g2-2",
+      "type": "stairs",
+      "name": "White-tree climb",
+      "notes": "Bronze-railed stairs climbing 4 m to +12 m Great white-tree bay.",
+      "refs": [],
+      "a": {
+        "room": "roof-entry-s",
+        "x": 0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "white-tree-e",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-g2-sec",
+      "type": "corridor",
+      "name": "Root-rib slot",
+      "notes": "Concealed glass door wedged behind white bark.",
+      "refs": [],
+      "a": {
+        "room": "white-tree-e",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "steam-vault",
+        "x": -0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g2-3",
+      "type": "stairs",
+      "name": "West louver stairs",
+      "notes": "Stepped iron-and-glass stairs climbing to +12 m Upper louver walk.",
+      "refs": [],
+      "a": {
+        "room": "amber-ridge-w",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "vent-gallery-w",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-g2-4",
+      "type": "stairs",
+      "name": "Roof-rib steps",
+      "notes": "Stepped sky-bridge rising across the glass roof.",
+      "refs": [],
+      "a": {
+        "room": "amber-ridge-w",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "white-tree-e",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-g2-5",
+      "type": "corridor",
+      "name": "East glazing aisle",
+      "notes": "Steaming glasshouse aisle lined with climbing lilies.",
+      "refs": [],
+      "a": {
+        "room": "white-tree-e",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "lily-basin-e",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g2-6",
+      "type": "bridge",
+      "name": "Skylight catwalk",
+      "notes": "Open bronze catwalk spanning steaming glass bays.",
+      "refs": [],
+      "a": {
+        "room": "vent-gallery-w",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "lily-basin-e",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 10,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g2-7",
+      "type": "bridge",
+      "name": "West vent bridge",
+      "notes": "Level +12 m roof bridge entering Steaming glasshouse court.",
+      "refs": [],
+      "a": {
+        "room": "vent-gallery-w",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "hothouse-court",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g2-8",
+      "type": "bridge",
+      "name": "Lily-pool bridge",
+      "notes": "Open bronze span crossing steaming pools into the east rim.",
+      "refs": [],
+      "a": {
+        "room": "lily-basin-e",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "hothouse-court",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g2-9",
+      "type": "corridor",
+      "name": "Conservatory arch",
+      "notes": "Glasshouse arch opening north toward Keep It Dark (+12 m).",
+      "refs": [],
+      "a": {
+        "room": "hothouse-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "sun-collect-exit",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "st-g2",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Crossing atop the 24 m bronze-collared root above The Cuttings.",
+      "refs": [],
+      "x": 0,
+      "y": 218,
+      "parent": "roof-entry-s"
+    },
+    {
+      "id": "ex-g2",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Leads north along the glass roof to Keep It Dark (+12 m).",
+      "refs": [],
+      "x": 0,
+      "y": -224,
+      "parent": "sun-collect-exit"
+    },
+    {
+      "id": "d-g2-sec",
+      "type": "door",
+      "name": "White-root bark panel",
+      "notes": "Conceals Copper-pipe potting nook.",
+      "refs": [],
+      "x": 118.5,
+      "y": 92,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "white-tree-e",
+      "hidden": true
+    },
+    {
+      "id": "tr-g2-sec",
+      "type": "treasure",
+      "name": "Bronze-collar coffer",
+      "notes": "Gilded pruning knives and violet wicks.",
+      "refs": [],
+      "x": 166,
+      "y": 92,
+      "parent": "steam-vault"
+    },
+    {
+      "id": "e-g2-ar1",
+      "type": "enemy",
+      "name": "Steam-Ridge Lily",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": 124,
+      "parent": "amber-ridge-w",
+      "enemy": "prismlily",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g2-ar2",
+      "type": "enemy",
+      "name": "Steam-Ridge Moths",
+      "notes": "",
+      "refs": [],
+      "x": -82,
+      "y": 114,
+      "parent": "amber-ridge-w",
+      "enemy": "sunblindmoth",
+      "count": 3,
+      "radius": 5
+    },
+    {
+      "id": "e-g2-ar3",
+      "type": "enemy",
+      "name": "Steam-Ridge Grazer",
+      "notes": "",
+      "refs": [],
+      "x": -88,
+      "y": 128,
+      "parent": "amber-ridge-w",
+      "enemy": "shadegrazer",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-g2-wt1",
+      "type": "enemy",
+      "name": "Tree-Bay Mantis",
+      "notes": "",
+      "refs": [],
+      "x": 88,
+      "y": 88,
+      "parent": "white-tree-e",
+      "enemy": "sundialmantis",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g2-wt2",
+      "type": "enemy",
+      "name": "Tree-Bay Grazer",
+      "notes": "",
+      "refs": [],
+      "x": 98,
+      "y": 98,
+      "parent": "white-tree-e",
+      "enemy": "shadegrazer",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-g2-vg1",
+      "type": "enemy",
+      "name": "Louver Lily",
+      "notes": "",
+      "refs": [],
+      "x": -82,
+      "y": -28,
+      "parent": "vent-gallery-w",
+      "enemy": "prismlily",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g2-vg2",
+      "type": "enemy",
+      "name": "Louver Mantis",
+      "notes": "",
+      "refs": [],
+      "x": -70,
+      "y": -18,
+      "parent": "vent-gallery-w",
+      "enemy": "sundialmantis",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g2-vg3",
+      "type": "enemy",
+      "name": "Louver Moths",
+      "notes": "",
+      "refs": [],
+      "x": -76,
+      "y": -30,
+      "parent": "vent-gallery-w",
+      "enemy": "sunblindmoth",
+      "count": 3,
+      "radius": 5
+    },
+    {
+      "id": "trig-g2",
+      "type": "trigger",
+      "name": "The Hothouse — Two Waves",
+      "notes": "Survive two waves beneath the three open 62-degree glass roof vents.",
+      "refs": [],
+      "x": 0,
+      "y": -138,
+      "angle": 0,
+      "w": 44,
+      "h": 42,
+      "parent": "hothouse-court"
+    },
+    {
+      "id": "e-g2-w1a",
+      "type": "enemy",
+      "name": "Wave 1 Sunblind Moths",
+      "notes": "First wave swarm.",
+      "refs": [],
+      "x": -14,
+      "y": -144,
+      "parent": "hothouse-court",
+      "enemy": "sunblindmoth",
+      "count": 4,
+      "radius": 5,
+      "trigger": "trig-g2",
+      "wave": 1
+    },
+    {
+      "id": "e-g2-w1b",
+      "type": "enemy",
+      "name": "Wave 1 Prism Lilies",
+      "notes": "First wave casters.",
+      "refs": [],
+      "x": 14,
+      "y": -144,
+      "parent": "hothouse-court",
+      "enemy": "prismlily",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-g2",
+      "wave": 1
+    },
+    {
+      "id": "e-g2-w2a",
+      "type": "enemy",
+      "name": "Wave 2 Shade Grazers",
+      "notes": "Second wave hazard eaters.",
+      "refs": [],
+      "x": -12,
+      "y": -128,
+      "parent": "hothouse-court",
+      "enemy": "shadegrazer",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-g2",
+      "wave": 2
+    },
+    {
+      "id": "e-g2-w2b",
+      "type": "enemy",
+      "name": "Wave 2 Sundial Mantises",
+      "notes": "Second wave ambushers.",
+      "refs": [],
+      "x": 12,
+      "y": -128,
+      "parent": "hothouse-court",
+      "enemy": "sundialmantis",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-g2",
+      "wave": 2
+    },
+    {
+      "id": "z-g2-vents",
+      "type": "zone",
+      "name": "Three 62-degree glass roof vents (11 m)",
+      "notes": "Three 10 x 5 m bronze-ribbed glass roof vent leaves propped open to 62 degrees.",
+      "refs": [
+        {
+          "file": "01_the_hothouse.jpg"
+        },
+        {
+          "file": "04_the_hothouse_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -162,
+      "angle": 90,
+      "w": 7,
+      "h": 24,
+      "parent": "hothouse-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 11
+    },
+    {
+      "id": "z-g2-root",
+      "type": "zone",
+      "name": "24 m root collar & missing glass pane",
+      "notes": "View down through the missing roof pane onto The Cuttings crossing underneath.",
+      "refs": [
+        {
+          "file": "04_the_hothouse_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 200,
+      "angle": 0,
+      "w": 14,
+      "h": 6,
+      "parent": "roof-entry-s",
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.2
+    }
+  ]
+}

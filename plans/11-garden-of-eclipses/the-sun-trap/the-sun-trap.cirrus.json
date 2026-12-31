@@ -1,0 +1,538 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-sun-trap",
+  "site": "garden.a",
+  "name": "The Sun Trap",
+  "notes": "Realm: The Garden of Eclipses, level 4, First Duel (garden.a). Boss: The Heliotrope. Twist: Shrapnel Saints. Designed by: Antigravity.\nEast-to-west glass-crown roof approach climbing from +8 m to +12 m into the circular Sun Trap arena (3 bridges, 3 corridors, 3 stairs).\nBoss fight (The Heliotrope): 42 m unobstructed quiet stone floor with NO strong lines of light painted on the floor so the 30 m x 3.3 m rotating beam and 2 m gold root spot (2 m from centre) read crisply; 14 x 20 x 12 m twin fans of pointed glass blades (one cut short) crown the north rim, exit leaves west.",
+  "items": [
+    {
+      "id": "prism-entry-e",
+      "type": "room",
+      "name": "Blade-glass entry",
+      "notes": "+8 m roof-side entry framed by jagged vertical glass petals catching both eclipsed suns.",
+      "refs": [
+        {
+          "file": "02_the_sun_trap_mood.jpg"
+        }
+      ],
+      "x": 202,
+      "y": 42,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "lens-walk-s",
+      "type": "room",
+      "name": "Burning-lens gallery",
+      "notes": "+8 m conservatory terrace lined with bronze focusing mirrors. Guarded by 1 Prism Lily, 3 Sunblind Moths, 1 Shade Grazer.",
+      "refs": [
+        {
+          "file": "03_the_sun_trap_arena.jpg"
+        }
+      ],
+      "x": 110,
+      "y": 96,
+      "angle": 0,
+      "w": 58,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 8
+    },
+    {
+      "id": "crown-loft-n",
+      "type": "room",
+      "name": "Cut-blade terrace",
+      "notes": "+12 m upper ledge beside a snapped pointed glass blade. Guarded by 1 Sundial Mantis and 1 Prism Lily; hides Lens Vault north.",
+      "refs": [
+        {
+          "file": "02_the_sun_trap_mood.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -62,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 12,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.2857,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2609
+        }
+      ]
+    },
+    {
+      "id": "lens-vault",
+      "type": "room",
+      "name": "Solar-mirror room",
+      "notes": "Secret. Bronze mirror-grinder closet hidden behind a tilted prism rack north of Cut-blade terrace.",
+      "refs": [
+        {
+          "file": "04_the_sun_trap_props_turnaround.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -130,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "focus-vest",
+      "type": "room",
+      "name": "Crown vestibule",
+      "notes": "+12 m sunlit octagonal landing facing the soaring open glass crown of The Heliotrope.",
+      "refs": [
+        {
+          "file": "03_the_sun_trap_arena.jpg"
+        },
+        {
+          "file": "04_the_sun_trap_props_turnaround.jpg"
+        }
+      ],
+      "x": 6,
+      "y": 18,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "heliotrope-court",
+      "type": "room",
+      "name": "Court of The Heliotrope",
+      "notes": "Boss arena from 04_heliotrope_court.jpg (58 x 64 m at +12 m, 42 m clear): quiet unmarked stone floor (NO strong lines of light on floor) so the 30 m x 3.3 m rotating beam aims cleanly onto the 2 m gold root spot; 14 x 20 x 12 m twin fans of pointed 20 m glass blades (one cut short) rise on the north rim.",
+      "refs": [
+        {
+          "file": "01_the_sun_trap.jpg"
+        },
+        {
+          "file": "04_the_sun_trap_props_turnaround.jpg"
+        }
+      ],
+      "x": -112,
+      "y": -16,
+      "angle": 0,
+      "w": 62,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 42,
+      "level": 12
+    },
+    {
+      "id": "sundial-west-exit",
+      "type": "room",
+      "name": "West roof descent",
+      "notes": "+12 m west arch opening toward The Sundial (+6 m) and The Warrant (+12 m).",
+      "refs": [
+        {
+          "file": "01_the_sun_trap.jpg"
+        }
+      ],
+      "x": -216,
+      "y": -16,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "p-g4-1",
+      "type": "corridor",
+      "name": "Mirror gallery",
+      "notes": "Level +8 m glasshouse corridor along focusing mirrors.",
+      "refs": [],
+      "a": {
+        "room": "prism-entry-e",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "lens-walk-s",
+        "x": 0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-g4-2",
+      "type": "stairs",
+      "name": "Cut-blade climb",
+      "notes": "Stone stairs ascending 4 m to +12 m Cut-blade terrace.",
+      "refs": [],
+      "a": {
+        "room": "prism-entry-e",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "crown-loft-n",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-g4-sec",
+      "type": "corridor",
+      "name": "Prism-rack slit",
+      "notes": "Concealed doorway behind bronze prism racks.",
+      "refs": [],
+      "a": {
+        "room": "crown-loft-n",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "lens-vault",
+        "x": 0,
+        "y": 0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g4-3",
+      "type": "stairs",
+      "name": "Lens cross-stair",
+      "notes": "Stepped roof span rising to Cut-blade terrace.",
+      "refs": [],
+      "a": {
+        "room": "lens-walk-s",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "crown-loft-n",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-g4-4",
+      "type": "stairs",
+      "name": "Crown vestibule climb",
+      "notes": "Broad marble steps rising onto Crown vestibule.",
+      "refs": [],
+      "a": {
+        "room": "lens-walk-s",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "focus-vest",
+        "x": 0.38,
+        "y": 0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-g4-5",
+      "type": "bridge",
+      "name": "Glass-crown span",
+      "notes": "Level +12 m bronze-railed sky bridge.",
+      "refs": [],
+      "a": {
+        "room": "crown-loft-n",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "focus-vest",
+        "x": 0.38,
+        "y": -0.38
+      },
+      "width": 10,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g4-6",
+      "type": "bridge",
+      "name": "Heliotrope causeway",
+      "notes": "Wide +12 m bridge opening directly onto Court of The Heliotrope.",
+      "refs": [],
+      "a": {
+        "room": "focus-vest",
+        "x": -0.45,
+        "y": -0.15
+      },
+      "b": {
+        "room": "heliotrope-court",
+        "x": 0.42,
+        "y": 0.12
+      },
+      "width": 13,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g4-7",
+      "type": "bridge",
+      "name": "North blade flank",
+      "notes": "Flanking bridge entering the north-east rim of the court.",
+      "refs": [],
+      "a": {
+        "room": "crown-loft-n",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "heliotrope-court",
+        "x": 0.25,
+        "y": -0.4
+      },
+      "width": 10,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g4-8",
+      "type": "corridor",
+      "name": "West sundial arch",
+      "notes": "Glazed exit arch opening west toward The Sundial.",
+      "refs": [],
+      "a": {
+        "room": "heliotrope-court",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "sundial-west-exit",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "st-g4",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the pointed glass crown of The Sun Trap.",
+      "refs": [],
+      "x": 210,
+      "y": 42,
+      "parent": "prism-entry-e"
+    },
+    {
+      "id": "ex-g4",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens The Sundial (+6 m) and The Warrant (+12 m).",
+      "refs": [],
+      "x": -224,
+      "y": -16,
+      "parent": "sundial-west-exit"
+    },
+    {
+      "id": "d-g4-sec",
+      "type": "door",
+      "name": "Tilted prism rack",
+      "notes": "Conceals Solar-mirror room.",
+      "refs": [],
+      "x": 92,
+      "y": -84.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "crown-loft-n",
+      "hidden": true
+    },
+    {
+      "id": "tr-g4-sec",
+      "type": "treasure",
+      "name": "Heliotrope lens box",
+      "notes": "Ground crystal discs and brass sun-gears.",
+      "refs": [],
+      "x": 92,
+      "y": -134,
+      "parent": "lens-vault"
+    },
+    {
+      "id": "e-g4-lw1",
+      "type": "enemy",
+      "name": "Lens Prism Lily",
+      "notes": "",
+      "refs": [],
+      "x": 104,
+      "y": 90,
+      "parent": "lens-walk-s",
+      "enemy": "prismlily",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g4-lw2",
+      "type": "enemy",
+      "name": "Lens Moths",
+      "notes": "",
+      "refs": [],
+      "x": 118,
+      "y": 100,
+      "parent": "lens-walk-s",
+      "enemy": "sunblindmoth",
+      "count": 3,
+      "radius": 5
+    },
+    {
+      "id": "e-g4-lw3",
+      "type": "enemy",
+      "name": "Lens Shade Grazer",
+      "notes": "",
+      "refs": [],
+      "x": 106,
+      "y": 104,
+      "parent": "lens-walk-s",
+      "enemy": "shadegrazer",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-g4-cl1",
+      "type": "enemy",
+      "name": "Blade Mantis",
+      "notes": "",
+      "refs": [],
+      "x": 86,
+      "y": -66,
+      "parent": "crown-loft-n",
+      "enemy": "sundialmantis",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g4-cl2",
+      "type": "enemy",
+      "name": "Blade Prism Lily",
+      "notes": "",
+      "refs": [],
+      "x": 98,
+      "y": -58,
+      "parent": "crown-loft-n",
+      "enemy": "prismlily",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-heliotrope",
+      "type": "boss",
+      "name": "The Heliotrope",
+      "notes": "Root-legged porcelain colossus with a rotating golden sun-clock head firing a 30 m x 3.3 m beam. Rotate its flower head to burn its 2 m gold root spot (2 m from centre); floor kept completely free of strong painted light lines.",
+      "refs": [
+        {
+          "file": "01_the_sun_trap.jpg"
+        },
+        {
+          "file": "04_the_sun_trap_props_turnaround.jpg"
+        }
+      ],
+      "x": -112,
+      "y": -16,
+      "parent": "heliotrope-court"
+    },
+    {
+      "id": "z-g4-fans",
+      "type": "zone",
+      "name": "Twin pointed glass blade fans (20 m)",
+      "notes": "14 x 20 x 12 m twin fans of 20 m tall pointed glass blades standing like an open crown (one blade cut short) on the north rim.",
+      "refs": [
+        {
+          "file": "01_the_sun_trap.jpg"
+        },
+        {
+          "file": "04_the_sun_trap_props_turnaround.jpg"
+        }
+      ],
+      "x": -112,
+      "y": -45,
+      "angle": 90,
+      "w": 12,
+      "h": 22,
+      "parent": "heliotrope-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 20
+    },
+    {
+      "id": "z-g4-curb",
+      "type": "zone",
+      "name": "Low south glass curb",
+      "notes": "Low 0.55 m pale stone curb leaving the 30 m solar beam cleanly visible.",
+      "refs": [
+        {
+          "file": "01_the_sun_trap.jpg"
+        }
+      ],
+      "x": -112,
+      "y": 15.5,
+      "angle": 90,
+      "w": 1.5,
+      "h": 22,
+      "parent": "heliotrope-court",
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

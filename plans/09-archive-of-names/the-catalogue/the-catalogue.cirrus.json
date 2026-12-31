@@ -1,0 +1,538 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-catalogue",
+  "site": "archive.a",
+  "name": "The Catalogue",
+  "notes": "Realm: The Archive of Names, level 4, First Duel (archive.a). Boss: The Index. Twist: Second Verse. Designed by: Antigravity.\nEast-to-west counter-spiral weaving through brass filing galleries and curved under-floor shelf rails into the unruled circular Index Court (3 bridges, 3 corridors, 3 stairs).\nBoss fight (The Index): Unruled floor >= 42 m clear for the 5 m lit lane shifting left → middle → right as shelves close in alphabetical order; colossal 38 x 17 x 14 m A / Æ / Z brass letter bank towers cleanly on the north rim (hiding the press behind the drawers), exit leaves west.",
+  "items": [
+    {
+      "id": "alpha-entry",
+      "type": "room",
+      "name": "Alphabet entry",
+      "notes": "East arrival hall under a swinging brass letter A; curved iron rails disappear beneath the floor.",
+      "refs": [
+        {
+          "file": "02_the_catalogue_mood.jpg"
+        }
+      ],
+      "x": 202,
+      "y": 42,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "filing-gallery-s",
+      "type": "room",
+      "name": "Lower rail gallery",
+      "notes": "Dark walnut cabinet aisle straddling iron shelf-tracks over black water. Guarded by 1 Name Collector, 2 Ink Hounds, 1 Margin Scribe.",
+      "refs": [
+        {
+          "file": "03_the_catalogue_arena.jpg"
+        }
+      ],
+      "x": 110,
+      "y": 96,
+      "angle": 0,
+      "w": 58,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "index-loft-n",
+      "type": "room",
+      "name": "Upper cross-reference loft",
+      "notes": "Raised +4 m wooden mezzanine suspended over shifting cabinet tracks. Guarded by 1 Palimpsest and 1 Margin Scribe; hides Errata Alcove north.",
+      "refs": [
+        {
+          "file": "02_the_catalogue_mood.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -62,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.2857,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2609
+        }
+      ]
+    },
+    {
+      "id": "card-vault",
+      "type": "room",
+      "name": "Unfiled card vault",
+      "notes": "Secret. Chained brass filing strongroom tucked behind drawer Z north of Upper cross-reference loft.",
+      "refs": [
+        {
+          "file": "04_type_gallery.png"
+        }
+      ],
+      "x": 92,
+      "y": -130,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "tab-vestibule",
+      "type": "room",
+      "name": "Tab-rail vestibule",
+      "notes": "Square-cornered brass landing overlooking the curved floor tracks leading west into Index Court.",
+      "refs": [
+        {
+          "file": "03_the_catalogue_arena.jpg"
+        },
+        {
+          "file": "04_type_gallery.png"
+        }
+      ],
+      "x": 6,
+      "y": 18,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "index-court",
+      "type": "room",
+      "name": "Court of The Index",
+      "notes": "Boss arena from 04_index_court.jpg (58 x 70 m): completely UNRULED circular dark floor over curved rails (42 m clear) so the 5 m lit lane reads cleanly left → middle → right. Colossal 38 x 17 x 14 m brass A / Æ / Z letter gallery stands unbroken on the north rim hiding the press behind its drawers.",
+      "refs": [
+        {
+          "file": "01_the_catalogue.jpg"
+        },
+        {
+          "file": "04_type_gallery.png"
+        }
+      ],
+      "x": -112,
+      "y": -16,
+      "angle": 0,
+      "w": 68,
+      "h": 72,
+      "shape": "round",
+      "role": "boss",
+      "clear": 42,
+      "level": 0
+    },
+    {
+      "id": "margins-west-exit",
+      "type": "room",
+      "name": "West spiral exit",
+      "notes": "West exit arch opening the way onward to The Margins and The Warrant.",
+      "refs": [
+        {
+          "file": "01_the_catalogue.jpg"
+        }
+      ],
+      "x": -216,
+      "y": -16,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-a4-1",
+      "type": "corridor",
+      "name": "Rail-track aisle",
+      "notes": "Cabinet-flanked aisle tracing curved brass shelf tracks.",
+      "refs": [],
+      "a": {
+        "room": "alpha-entry",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "filing-gallery-s",
+        "x": 0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a4-2",
+      "type": "stairs",
+      "name": "Upper loft stair",
+      "notes": "Oak library stairs rising to +4 m Upper cross-reference loft.",
+      "refs": [],
+      "a": {
+        "room": "alpha-entry",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "index-loft-n",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a4-sec",
+      "type": "corridor",
+      "name": "Drawer Z slide",
+      "notes": "Concealed brass-framed opening behind unnumbered Z drawers.",
+      "refs": [],
+      "a": {
+        "room": "index-loft-n",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "card-vault",
+        "x": 0,
+        "y": 0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a4-3",
+      "type": "bridge",
+      "name": "Track-well bridge",
+      "notes": "Stepped iron bridge spanning black water and sunken rails.",
+      "refs": [],
+      "a": {
+        "room": "filing-gallery-s",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "index-loft-n",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a4-4",
+      "type": "stairs",
+      "name": "Vestibule rise",
+      "notes": "Broad timber steps climbing into Tab-rail vestibule.",
+      "refs": [],
+      "a": {
+        "room": "filing-gallery-s",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "tab-vestibule",
+        "x": 0.38,
+        "y": 0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a4-5",
+      "type": "bridge",
+      "name": "Brass rail span",
+      "notes": "High iron-balustrade span carrying hanging tabs.",
+      "refs": [],
+      "a": {
+        "room": "index-loft-n",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "tab-vestibule",
+        "x": 0.38,
+        "y": -0.38
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a4-6",
+      "type": "stairs",
+      "name": "Index court descent",
+      "notes": "Wide stepped descent straight onto the unruled circular floor of The Index.",
+      "refs": [],
+      "a": {
+        "room": "tab-vestibule",
+        "x": -0.45,
+        "y": -0.15
+      },
+      "b": {
+        "room": "index-court",
+        "x": 0.42,
+        "y": 0.12
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a4-7",
+      "type": "bridge",
+      "name": "South rail span",
+      "notes": "Flanking square bridge entering the south-east rim of Index Court.",
+      "refs": [],
+      "a": {
+        "room": "filing-gallery-s",
+        "x": -0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "index-court",
+        "x": 0.25,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a4-8",
+      "type": "corridor",
+      "name": "Spiral gate corridor",
+      "notes": "West arch opening toward The Margins and The Warrant.",
+      "refs": [],
+      "a": {
+        "room": "index-court",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "margins-west-exit",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-a4",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering The Catalogue where brass rails hum beneath the floor.",
+      "refs": [],
+      "x": 210,
+      "y": 42,
+      "parent": "alpha-entry"
+    },
+    {
+      "id": "ex-a4",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens The Margins and The Warrant.",
+      "refs": [],
+      "x": -224,
+      "y": -16,
+      "parent": "margins-west-exit"
+    },
+    {
+      "id": "d-a4-sec",
+      "type": "door",
+      "name": "Unindexed Z drawer",
+      "notes": "Slides open behind the Z bank.",
+      "refs": [],
+      "x": 92,
+      "y": -84.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "index-loft-n",
+      "hidden": true
+    },
+    {
+      "id": "tr-a4-sec",
+      "type": "treasure",
+      "name": "Master key-card coffer",
+      "notes": "Gilded master tabs and brass seals.",
+      "refs": [],
+      "x": 92,
+      "y": -134,
+      "parent": "card-vault"
+    },
+    {
+      "id": "e-a4-fg1",
+      "type": "enemy",
+      "name": "Rail Name Collector",
+      "notes": "",
+      "refs": [],
+      "x": 104,
+      "y": 90,
+      "parent": "filing-gallery-s",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a4-fg2",
+      "type": "enemy",
+      "name": "Rail Ink Hounds",
+      "notes": "",
+      "refs": [],
+      "x": 118,
+      "y": 100,
+      "parent": "filing-gallery-s",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a4-fg3",
+      "type": "enemy",
+      "name": "Rail Margin Scribe",
+      "notes": "",
+      "refs": [],
+      "x": 106,
+      "y": 104,
+      "parent": "filing-gallery-s",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a4-il1",
+      "type": "enemy",
+      "name": "Loft Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": 86,
+      "y": -66,
+      "parent": "index-loft-n",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a4-il2",
+      "type": "enemy",
+      "name": "Loft Margin Scribe",
+      "notes": "",
+      "refs": [],
+      "x": 98,
+      "y": -58,
+      "parent": "index-loft-n",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-index",
+      "type": "boss",
+      "name": "The Index",
+      "notes": "Spider-legged walnut-and-brass card cabinet chained with parchment arms. Shelves close alphabetically leaving a single 5 m lit lane (left → middle → right); floor strictly unruled.",
+      "refs": [
+        {
+          "file": "01_the_catalogue.jpg"
+        },
+        {
+          "file": "04_type_gallery.png"
+        }
+      ],
+      "x": -112,
+      "y": -16,
+      "parent": "index-court"
+    },
+    {
+      "id": "z-a4-letters",
+      "type": "zone",
+      "name": "Brass A / Æ / Z type gallery",
+      "notes": "38 x 17 x 14 m bank of drawers crowned by giant brass A, Æ, and Z letters on the north rim, concealing the press behind.",
+      "refs": [
+        {
+          "file": "01_the_catalogue.jpg"
+        },
+        {
+          "file": "04_type_gallery.png"
+        }
+      ],
+      "x": -112,
+      "y": -46,
+      "angle": 90,
+      "w": 12,
+      "h": 36,
+      "parent": "index-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 17
+    },
+    {
+      "id": "z-a4-curb",
+      "type": "zone",
+      "name": "Low south rail curb",
+      "notes": "Low 0.55 m dark timber rim keeping the camera view across the unruled circular floor completely unobstructed.",
+      "refs": [
+        {
+          "file": "01_the_catalogue.jpg"
+        }
+      ],
+      "x": -112,
+      "y": 18.5,
+      "angle": 90,
+      "w": 1.5,
+      "h": 22,
+      "parent": "index-court",
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

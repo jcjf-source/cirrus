@@ -1,0 +1,664 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-stacks",
+  "site": "archive.west",
+  "name": "The Stacks",
+  "notes": "Realm: The Archive of Names, level 2, Vanquish (archive.west). No boss. Twist: Second Verse. Designed by: Antigravity.\nSouth-to-north vertical walnut bookshelf canyon climbing onto +4 m and +8 m rolling-ladder catwalks, with two open eastern shelf bays offering sightlines across black water into The Reading Room (3 bridges, 4 corridors, 3 stairs).\nJob: Survive two waves at the crossing flanked by four 17.5 m tall shelf bays (37 m end to end) with rolling ladders.",
+  "items": [
+    {
+      "id": "folio-entry",
+      "type": "room",
+      "name": "Folio vestibule",
+      "notes": "South book-wall entrance where the marked blank page drifts upward along a ceiling wire.",
+      "refs": [
+        {
+          "file": "02_the_stacks_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 210,
+      "angle": 0,
+      "w": 46,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "west-aisle",
+      "type": "room",
+      "name": "West folio aisle",
+      "notes": "Canyon between five-storey walnut bookcases over black water. Guarded by 2 Ink Hounds and 1 Margin Scribe.",
+      "refs": [
+        {
+          "file": "03_the_stacks_arena.jpg"
+        }
+      ],
+      "x": -88,
+      "y": 120,
+      "angle": 0,
+      "w": 54,
+      "h": 58,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "sightline-bay",
+      "type": "room",
+      "name": "Open sightline bay",
+      "notes": "Raised +4 m landing where two eastern shelf bays stand open, revealing the candlelit Reading Room across the water. Guarded by 1 Name Collector and 1 Palimpsest; hides Ladder Vault east.",
+      "refs": [
+        {
+          "file": "02_the_stacks_mood.jpg"
+        }
+      ],
+      "x": 92,
+      "y": 92,
+      "angle": 0,
+      "w": 54,
+      "h": 54,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3704
+        },
+        {
+          "x": 0.2963,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "ladder-vault",
+      "type": "room",
+      "name": "Rolling-ladder nook",
+      "notes": "Secret. Concealed shelf recess behind a chained rolling ladder on the east wall of Open sightline bay.",
+      "refs": [
+        {
+          "file": "04_stack_end.png"
+        }
+      ],
+      "x": 162,
+      "y": 92,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "upper-catwalk-hall",
+      "type": "room",
+      "name": "Rolling-ladder mezzanine",
+      "notes": "High +8 m library deck strung between upper bookcase tiers. Guarded by 1 Palimpsest, 1 Margin Scribe, and 2 Ink Hounds.",
+      "refs": [
+        {
+          "file": "03_the_stacks_arena.jpg"
+        },
+        {
+          "file": "04_stack_end.png"
+        }
+      ],
+      "x": -76,
+      "y": -24,
+      "angle": 0,
+      "w": 54,
+      "h": 48,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 8
+    },
+    {
+      "id": "cross-index-deck",
+      "type": "room",
+      "name": "Mid-stack crossing",
+      "notes": "Mid-height +4 m square junction turning the red floor line north under hanging brass letter G.",
+      "refs": [
+        {
+          "file": "02_the_stacks_mood.jpg"
+        }
+      ],
+      "x": 72,
+      "y": -32,
+      "angle": 0,
+      "w": 46,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "stacks-crossing",
+      "type": "room",
+      "name": "Great stacks crossing",
+      "notes": "Climax crossing from 02_the_stacks.jpg (56 x 52 m fighting floor): black-water intersection flanked by the 4 monumental shelf bays (37 m end to end, 17.5 m tall) with rolling iron ladders. Two-wave vanquish trigger.",
+      "refs": [
+        {
+          "file": "01_the_stacks.jpg"
+        },
+        {
+          "file": "04_stack_end.png"
+        }
+      ],
+      "x": 0,
+      "y": -138,
+      "angle": 0,
+      "w": 60,
+      "h": 56,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 34,
+      "level": 4
+    },
+    {
+      "id": "catalogue-approach",
+      "type": "room",
+      "name": "Drum gallery door",
+      "notes": "North exit aisle curving toward the brass catalogue drum of Keep It Dark.",
+      "refs": [
+        {
+          "file": "01_the_stacks.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -218,
+      "angle": 0,
+      "w": 44,
+      "h": 36,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-a2-1",
+      "type": "corridor",
+      "name": "South stack lane",
+      "notes": "High-shelved walnut aisle along the red ink line.",
+      "refs": [],
+      "a": {
+        "room": "folio-entry",
+        "x": -0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "west-aisle",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a2-2",
+      "type": "stairs",
+      "name": "East bay steps",
+      "notes": "Stepped oak climb rising to +4 m Open sightline bay.",
+      "refs": [],
+      "a": {
+        "room": "folio-entry",
+        "x": 0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "sightline-bay",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a2-sec",
+      "type": "corridor",
+      "name": "Ladder latch gap",
+      "notes": "Hidden narrow gap behind a locked rolling ladder.",
+      "refs": [],
+      "a": {
+        "room": "sightline-bay",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "ladder-vault",
+        "x": -0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a2-3",
+      "type": "stairs",
+      "name": "Upper tier climb",
+      "notes": "Long timber library flight rising to the +8 m upper shelves.",
+      "refs": [],
+      "a": {
+        "room": "west-aisle",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "upper-catwalk-hall",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 8
+    },
+    {
+      "id": "p-a2-4",
+      "type": "bridge",
+      "name": "Water-well span",
+      "notes": "Stepped iron-railed span crossing black water between routes.",
+      "refs": [],
+      "a": {
+        "room": "west-aisle",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "sightline-bay",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a2-5",
+      "type": "corridor",
+      "name": "Open-bay gallery",
+      "notes": "Shelved gallery with gaps overlooking The Reading Room.",
+      "refs": [],
+      "a": {
+        "room": "sightline-bay",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "cross-index-deck",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a2-6",
+      "type": "bridge",
+      "name": "High truss span",
+      "notes": "Descending iron bridge dropping from +8 m to +4 m.",
+      "refs": [],
+      "a": {
+        "room": "upper-catwalk-hall",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "cross-index-deck",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 4
+    },
+    {
+      "id": "p-a2-7",
+      "type": "stairs",
+      "name": "North mezzanine stair",
+      "notes": "Steep ladder-rail steps descending onto Great stacks crossing.",
+      "refs": [],
+      "a": {
+        "room": "upper-catwalk-hall",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "stacks-crossing",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 4
+    },
+    {
+      "id": "p-a2-8",
+      "type": "bridge",
+      "name": "Crossing black-water bridge",
+      "notes": "Open square bridge spanning black water to the great crossing.",
+      "refs": [],
+      "a": {
+        "room": "cross-index-deck",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "stacks-crossing",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a2-9",
+      "type": "corridor",
+      "name": "North shelf arch",
+      "notes": "Tall walnut arch opening toward Keep It Dark.",
+      "refs": [],
+      "a": {
+        "room": "stacks-crossing",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "catalogue-approach",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "st-a2",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the towering walnut stacks along the red floor strip.",
+      "refs": [],
+      "x": 0,
+      "y": 218,
+      "parent": "folio-entry"
+    },
+    {
+      "id": "ex-a2",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Leads north to Keep It Dark.",
+      "refs": [],
+      "x": 0,
+      "y": -224,
+      "parent": "catalogue-approach"
+    },
+    {
+      "id": "d-a2-sec",
+      "type": "door",
+      "name": "Chained rolling ladder",
+      "notes": "Slides aside when unlatched.",
+      "refs": [],
+      "x": 118.5,
+      "y": 92,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "sightline-bay",
+      "hidden": true
+    },
+    {
+      "id": "tr-a2-sec",
+      "type": "treasure",
+      "name": "First-edition strongbox",
+      "notes": "Gilded bookplates and silver inkpots.",
+      "refs": [],
+      "x": 166,
+      "y": 92,
+      "parent": "ladder-vault"
+    },
+    {
+      "id": "e-a2-wa1",
+      "type": "enemy",
+      "name": "West Aisle Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": 124,
+      "parent": "west-aisle",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a2-wa2",
+      "type": "enemy",
+      "name": "West Aisle Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -82,
+      "y": 114,
+      "parent": "west-aisle",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a2-sb1",
+      "type": "enemy",
+      "name": "Sightline Collector",
+      "notes": "",
+      "refs": [],
+      "x": 88,
+      "y": 88,
+      "parent": "sightline-bay",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a2-sb2",
+      "type": "enemy",
+      "name": "Sightline Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": 98,
+      "y": 98,
+      "parent": "sightline-bay",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a2-uc1",
+      "type": "enemy",
+      "name": "Mezzanine Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": -82,
+      "y": -28,
+      "parent": "upper-catwalk-hall",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a2-uc2",
+      "type": "enemy",
+      "name": "Mezzanine Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -70,
+      "y": -18,
+      "parent": "upper-catwalk-hall",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a2-uc3",
+      "type": "enemy",
+      "name": "Mezzanine Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -76,
+      "y": -30,
+      "parent": "upper-catwalk-hall",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-a2",
+      "type": "trigger",
+      "name": "The Stacks — Two Waves",
+      "notes": "Survive two waves between the four towering shelf bays.",
+      "refs": [],
+      "x": 0,
+      "y": -138,
+      "angle": 0,
+      "w": 44,
+      "h": 40,
+      "parent": "stacks-crossing"
+    },
+    {
+      "id": "e-a2-w1a",
+      "type": "enemy",
+      "name": "Wave 1 Ink Hounds",
+      "notes": "First wave trackers.",
+      "refs": [],
+      "x": -14,
+      "y": -144,
+      "parent": "stacks-crossing",
+      "enemy": "inkhound",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-a2",
+      "wave": 1
+    },
+    {
+      "id": "e-a2-w1b",
+      "type": "enemy",
+      "name": "Wave 1 Margin Scribes",
+      "notes": "First wave border cutters.",
+      "refs": [],
+      "x": 14,
+      "y": -144,
+      "parent": "stacks-crossing",
+      "enemy": "marginscribe",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a2",
+      "wave": 1
+    },
+    {
+      "id": "e-a2-w2a",
+      "type": "enemy",
+      "name": "Wave 2 Palimpsests",
+      "notes": "Second wave shapeshifters.",
+      "refs": [],
+      "x": -12,
+      "y": -128,
+      "parent": "stacks-crossing",
+      "enemy": "palimpsest",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a2",
+      "wave": 2
+    },
+    {
+      "id": "e-a2-w2b",
+      "type": "enemy",
+      "name": "Wave 2 Name Collectors",
+      "notes": "Second wave label markers.",
+      "refs": [],
+      "x": 12,
+      "y": -128,
+      "parent": "stacks-crossing",
+      "enemy": "namecollector",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a2",
+      "wave": 2
+    },
+    {
+      "id": "z-a2-bay-w",
+      "type": "zone",
+      "name": "West shelf bays (17.5 m tall)",
+      "notes": "Two of four monumental 17.5 m walnut shelf bays with rolling iron ladders framing the west side.",
+      "refs": [
+        {
+          "file": "01_the_stacks.jpg"
+        },
+        {
+          "file": "04_stack_end.png"
+        }
+      ],
+      "x": -26,
+      "y": -138,
+      "angle": 0,
+      "w": 5,
+      "h": 37,
+      "parent": "stacks-crossing",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 17.5
+    },
+    {
+      "id": "z-a2-bay-e",
+      "type": "zone",
+      "name": "East shelf bays (17.5 m tall)",
+      "notes": "Two of four monumental 17.5 m walnut shelf bays with rolling ladders framing the east side.",
+      "refs": [
+        {
+          "file": "01_the_stacks.jpg"
+        },
+        {
+          "file": "04_stack_end.png"
+        }
+      ],
+      "x": 26,
+      "y": -138,
+      "angle": 0,
+      "w": 5,
+      "h": 37,
+      "parent": "stacks-crossing",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 17.5
+    }
+  ]
+}

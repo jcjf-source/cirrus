@@ -10,6 +10,7 @@ The water is 0.34 m below the salt flats. Move over exposed salt, causeways, dec
 
 | Control | Action |
 | --- | --- |
+| P or Paintings | [Compare the room with its references](./index.html?sea&paintings). Turn off Follow room to hold a painting. See [private exports](./README.md#private-exports) to include artwork in the viewer. |
 | L or the level name | Choose one of twelve levels. Page Up and Page Down step between them. |
 | M or Plan | Jump to a viewpoint. Use the number keys or square brackets to change rooms. |
 | Orbit | Drag to orbit, scroll or pinch to zoom, and right-drag or Shift-drag to pan. Double-click a surface to centre it. |

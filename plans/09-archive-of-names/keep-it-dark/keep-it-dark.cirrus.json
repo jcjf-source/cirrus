@@ -1,0 +1,620 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "keep-it-dark",
+  "site": "archive.watch",
+  "name": "Keep It Dark",
+  "notes": "Realm: The Archive of Names, level 3, Altar (archive.watch). No boss. Twist: Long Candles. Designed by: Antigravity.\nSouth-west to north-east diagonal L-turn over dark catalogue pools (3 bridges, 3 corridors, 3 stairs).\nJob: Wake the central altar (clear: 0) and hold for 28 seconds; the 14 x 20 x 14 m brass drawer drum (one drawer pulled out) sits behind the fight so the altar occupies dead centre cleanly.",
+  "items": [
+    {
+      "id": "drawer-entry",
+      "type": "room",
+      "name": "Drawer-hall entry",
+      "notes": "North-west candlelit landing where brass drawer handles glint along flooded walls.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": -160,
+      "y": -138,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "slip-sorting-hall",
+      "type": "room",
+      "name": "Slip-sorting gallery",
+      "notes": "Square pool-rimmed room of filing tables turning south along the bronze strip. Guarded by 1 Name Collector, 2 Ink Hounds, and 1 Margin Scribe.",
+      "refs": [
+        {
+          "file": "03_keep_it_dark_arena.jpg"
+        }
+      ],
+      "x": -154,
+      "y": 16,
+      "angle": 0,
+      "w": 58,
+      "h": 54,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "card-bridge-deck",
+      "type": "room",
+      "name": "Brass-tab mezzanine",
+      "notes": "Elevated +4 m southern walkway turning east over square water wells with hanging index cards. Guarded by 1 Palimpsest and 2 Ink Hounds; hides Tab Vault south.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": -42,
+      "y": 134,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3478
+        },
+        {
+          "x": 0.2857,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tab-vault",
+      "type": "room",
+      "name": "Pulled-drawer alcove",
+      "notes": "Secret. Flooded filing closet behind a jammed brass catalogue drawer south of Brass-tab mezzanine.",
+      "refs": [
+        {
+          "file": "04_catalogue_drum.png"
+        }
+      ],
+      "x": -42,
+      "y": 200,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "drum-overlook",
+      "type": "room",
+      "name": "Index turn landing",
+      "notes": "South-east square corner deck where the red ink line turns crisp 90° north toward the towering brass drum. Guarded by 1 Margin Scribe and 1 Name Collector.",
+      "refs": [
+        {
+          "file": "03_keep_it_dark_arena.jpg"
+        },
+        {
+          "file": "04_catalogue_drum.png"
+        }
+      ],
+      "x": 112,
+      "y": 112,
+      "angle": 0,
+      "w": 52,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 22,
+      "level": 4
+    },
+    {
+      "id": "altar-rotunda",
+      "type": "room",
+      "name": "Catalogue drum rotunda",
+      "notes": "Climax altar court from 03_the_catalogue.jpg (54 x 68 m): round hall ringed by cut floor pools. Altar occupies dead centre (clear: 0); the 14 x 20 x 14 m brass drawer drum with one pulled drawer stands behind the fight on the west rim.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark.jpg"
+        },
+        {
+          "file": "04_catalogue_drum.png"
+        }
+      ],
+      "x": 120,
+      "y": -34,
+      "angle": 0,
+      "w": 62,
+      "h": 68,
+      "shape": "round",
+      "role": "arena",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "index-exit",
+      "type": "room",
+      "name": "Catalogue court gate",
+      "notes": "North exit passage leading directly to The Catalogue and The Index.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark.jpg"
+        }
+      ],
+      "x": 120,
+      "y": -158,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-a3-1",
+      "type": "corridor",
+      "name": "Filing aisle",
+      "notes": "Walnut-panelled corridor beside square black water troughs.",
+      "refs": [],
+      "a": {
+        "room": "drawer-entry",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "slip-sorting-hall",
+        "x": -0.05,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a3-2",
+      "type": "stairs",
+      "name": "Tab loft steps",
+      "notes": "Short square stairs climbing up to +4 m Brass-tab mezzanine.",
+      "refs": [],
+      "a": {
+        "room": "slip-sorting-hall",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "card-bridge-deck",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a3-sec",
+      "type": "corridor",
+      "name": "Jammed drawer slot",
+      "notes": "Concealed gap behind an overstuffed brass filing drawer.",
+      "refs": [],
+      "a": {
+        "room": "card-bridge-deck",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "tab-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a3-3",
+      "type": "bridge",
+      "name": "South horseshoe bridge",
+      "notes": "Long open timber span crossing dark candle-lit pools eastward.",
+      "refs": [],
+      "a": {
+        "room": "card-bridge-deck",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "drum-overlook",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a3-4",
+      "type": "bridge",
+      "name": "North shortcut span",
+      "notes": "Direct black-water bridge cutting across the horseshoe to the west rim.",
+      "refs": [],
+      "a": {
+        "room": "drawer-entry",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "altar-rotunda",
+        "x": -0.42,
+        "y": -0.2
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a3-5",
+      "type": "stairs",
+      "name": "West drum descent",
+      "notes": "Stepped walnut descent curving into the south-west rim of the rotunda.",
+      "refs": [],
+      "a": {
+        "room": "card-bridge-deck",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "altar-rotunda",
+        "x": -0.35,
+        "y": 0.38
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a3-6",
+      "type": "stairs",
+      "name": "Rotunda descent",
+      "notes": "Broad stairs dropping northward onto Catalogue drum rotunda.",
+      "refs": [],
+      "a": {
+        "room": "drum-overlook",
+        "x": 0.05,
+        "y": -0.45
+      },
+      "b": {
+        "room": "altar-rotunda",
+        "x": 0.05,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a3-7",
+      "type": "bridge",
+      "name": "Middle pool bridge",
+      "notes": "Low square bridge crossing the flooded horseshoe courtyard.",
+      "refs": [],
+      "a": {
+        "room": "slip-sorting-hall",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "altar-rotunda",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a3-8",
+      "type": "corridor",
+      "name": "Index passage",
+      "notes": "Dark walnut arch leading north to The Catalogue.",
+      "refs": [],
+      "a": {
+        "room": "altar-rotunda",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "index-exit",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-a3",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Following the bronze strip southward around the horseshoe toward the brass drum.",
+      "refs": [],
+      "x": -160,
+      "y": -146,
+      "parent": "drawer-entry"
+    },
+    {
+      "id": "ex-a3",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens The Catalogue (The Index).",
+      "refs": [],
+      "x": 120,
+      "y": -166,
+      "parent": "index-exit"
+    },
+    {
+      "id": "d-a3-sec",
+      "type": "door",
+      "name": "Jammed catalogue drawer",
+      "notes": "Concealed drawer front.",
+      "refs": [],
+      "x": -42,
+      "y": 156.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "card-bridge-deck",
+      "hidden": true
+    },
+    {
+      "id": "tr-a3-sec",
+      "type": "treasure",
+      "name": "Brass index casket",
+      "notes": "Engraved index tabs and candles.",
+      "refs": [],
+      "x": -42,
+      "y": 204,
+      "parent": "tab-vault"
+    },
+    {
+      "id": "e-a3-ss1",
+      "type": "enemy",
+      "name": "Sorting Collector",
+      "notes": "",
+      "refs": [],
+      "x": -160,
+      "y": 8,
+      "parent": "slip-sorting-hall",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a3-ss2",
+      "type": "enemy",
+      "name": "Sorting Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -146,
+      "y": 20,
+      "parent": "slip-sorting-hall",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a3-ss3",
+      "type": "enemy",
+      "name": "Sorting Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -158,
+      "y": 26,
+      "parent": "slip-sorting-hall",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a3-cb1",
+      "type": "enemy",
+      "name": "Mezzanine Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": -48,
+      "y": 130,
+      "parent": "card-bridge-deck",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a3-cb2",
+      "type": "enemy",
+      "name": "Mezzanine Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -34,
+      "y": 138,
+      "parent": "card-bridge-deck",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a3-do1",
+      "type": "enemy",
+      "name": "Overlook Scribe",
+      "notes": "",
+      "refs": [],
+      "x": 106,
+      "y": 108,
+      "parent": "drum-overlook",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a3-do2",
+      "type": "enemy",
+      "name": "Overlook Collector",
+      "notes": "",
+      "refs": [],
+      "x": 118,
+      "y": 116,
+      "parent": "drum-overlook",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-a3",
+      "type": "trigger",
+      "name": "Archive Watch Altar (28 s)",
+      "notes": "Wake the central altar and defend it for 28 seconds.",
+      "refs": [],
+      "x": 120,
+      "y": -34,
+      "angle": 0,
+      "w": 48,
+      "h": 48,
+      "parent": "altar-rotunda"
+    },
+    {
+      "id": "e-a3-w1a",
+      "type": "enemy",
+      "name": "Altar Wave 1 Hounds",
+      "notes": "First wave swarm.",
+      "refs": [],
+      "x": 106,
+      "y": -22,
+      "parent": "altar-rotunda",
+      "enemy": "inkhound",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-a3",
+      "wave": 1
+    },
+    {
+      "id": "e-a3-w1b",
+      "type": "enemy",
+      "name": "Altar Wave 1 Scribes",
+      "notes": "Border cutters.",
+      "refs": [],
+      "x": 134,
+      "y": -22,
+      "parent": "altar-rotunda",
+      "enemy": "marginscribe",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a3",
+      "wave": 1
+    },
+    {
+      "id": "e-a3-w2a",
+      "type": "enemy",
+      "name": "Altar Wave 2 Palimpsests",
+      "notes": "Second wave mimics.",
+      "refs": [],
+      "x": 108,
+      "y": -46,
+      "parent": "altar-rotunda",
+      "enemy": "palimpsest",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a3",
+      "wave": 2
+    },
+    {
+      "id": "e-a3-w2b",
+      "type": "enemy",
+      "name": "Altar Wave 2 Collectors",
+      "notes": "Label markers.",
+      "refs": [],
+      "x": 132,
+      "y": -46,
+      "parent": "altar-rotunda",
+      "enemy": "namecollector",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a3",
+      "wave": 2
+    },
+    {
+      "id": "z-a3-altar",
+      "type": "zone",
+      "name": "Central archive altar",
+      "notes": "Candle-ringed brass altar dead centre (clear: 0).",
+      "refs": [
+        {
+          "file": "01_keep_it_dark.jpg"
+        }
+      ],
+      "x": 120,
+      "y": -34,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "altar-rotunda",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 2.2
+    },
+    {
+      "id": "z-a3-drum",
+      "type": "zone",
+      "name": "Brass catalogue drum (20 m tall)",
+      "notes": "14 x 20 x 14 m brass drum of catalogue drawers with one drawer pulled out, set behind the fight on the east rim.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark.jpg"
+        },
+        {
+          "file": "04_catalogue_drum.png"
+        }
+      ],
+      "x": 142,
+      "y": -34,
+      "angle": 0,
+      "w": 14,
+      "h": 14,
+      "parent": "altar-rotunda",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 20
+    }
+  ]
+}

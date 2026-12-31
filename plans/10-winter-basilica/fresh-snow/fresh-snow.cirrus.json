@@ -1,0 +1,665 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "fresh-snow",
+  "site": "winter.arrival",
+  "name": "Fresh Snow",
+  "notes": "Realm: The Winter Basilica, level 1, Landing (winter.arrival). No boss. Twist: Short of Breath. Designed by: Antigravity.\nPale snow-and-gold church rim stepping down from +4 m approach ridges to the 0 m fractured forecourt, where a narrow slit in the ice floor reveals the golden ember shrine burning far below (3 bridges, 3 corridors, 4 stairs).\nJob: Clear the landing party before the 24 x 23 x 9 m split cathedral entrance and 12 m rose window (one spoke broken at 2 o’clock).",
+  "items": [
+    {
+      "id": "drift-quay",
+      "type": "room",
+      "name": "Snow-rim landing",
+      "notes": "Untouched +4 m snow landing lit by twin golden fire bowls under a grey-and-aurora sky.",
+      "refs": [
+        {
+          "file": "02_fresh_snow_mood.jpg"
+        }
+      ],
+      "x": -204,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "brazier-parvis",
+      "type": "room",
+      "name": "Brazier parvis",
+      "notes": "Snow-dusted pale stone terrace where one long crack begins along the stones. Holds the signature Last Aisle pack: 1 Frostbound Nun, 1 Ice Penitent, 2 Cathedral Wolves.",
+      "refs": [
+        {
+          "file": "03_fresh_snow_arena.jpg"
+        }
+      ],
+      "x": -110,
+      "y": 0,
+      "angle": 0,
+      "w": 62,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "north-cloister",
+      "type": "room",
+      "name": "North drift cloister",
+      "notes": "Broken +4 m side arcade draped in blue icicles. Guarded by 1 Thaw Bearer and 2 Cathedral Wolves.",
+      "refs": [
+        {
+          "file": "02_fresh_snow_mood.jpg"
+        }
+      ],
+      "x": -18,
+      "y": -96,
+      "angle": 0,
+      "w": 56,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0909
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.4286,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0909
+        }
+      ]
+    },
+    {
+      "id": "south-buttress",
+      "type": "room",
+      "name": "South frost terrace",
+      "notes": "Lower 0 m snow-mantled ledge beside a frozen angel pier. Guarded by 1 Ice Penitent and 1 Frostbound Nun; hides Censer Vault south.",
+      "refs": [
+        {
+          "file": "03_fresh_snow_arena.jpg"
+        }
+      ],
+      "x": -18,
+      "y": 96,
+      "angle": 0,
+      "w": 56,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "censer-vault",
+      "type": "room",
+      "name": "Ember-censer crypt",
+      "notes": "Secret. Frost-sealed vestry tucked behind a snow-drifted buttress arch south of South frost terrace.",
+      "refs": [
+        {
+          "file": "04_split_rose.png"
+        }
+      ],
+      "x": -18,
+      "y": 162,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "slit-deck",
+      "type": "room",
+      "name": "Ember-slit gallery",
+      "notes": "0 m rim balcony with a low-curbed floor slit looking straight down onto the burning golden ember shrine far below (rubble kept strictly low).",
+      "refs": [
+        {
+          "file": "02_fresh_snow_mood.jpg"
+        },
+        {
+          "file": "04_split_rose.png"
+        }
+      ],
+      "x": 64,
+      "y": 0,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "rose-forecourt",
+      "type": "room",
+      "name": "Split-rose forecourt",
+      "notes": "Climax landing terrace from 01_fresh_snow.jpg (58 x 60 m at 0 m): blue ice and snow around fire bowls facing the 24 x 23 x 9 m split cathedral front and 12 m rose window with its broken 2 o’clock spoke. Landing wave trigger.",
+      "refs": [
+        {
+          "file": "01_fresh_snow.jpg"
+        },
+        {
+          "file": "04_split_rose.png"
+        }
+      ],
+      "x": 158,
+      "y": 0,
+      "angle": 0,
+      "w": 62,
+      "h": 60,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 34,
+      "level": 0
+    },
+    {
+      "id": "descent-split",
+      "type": "room",
+      "name": "Cathedral rim drop",
+      "notes": "Broken nave threshold dropping west toward The Footpath (-4 m) and east toward The Pilgrimage (-4 m).",
+      "refs": [
+        {
+          "file": "01_fresh_snow.jpg"
+        }
+      ],
+      "x": 248,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-w1-1",
+      "type": "bridge",
+      "name": "Snow-rim bridge",
+      "notes": "Gilded pale-stone bridge spanning icy abyssal clouds.",
+      "refs": [],
+      "a": {
+        "room": "drift-quay",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "brazier-parvis",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-w1-2",
+      "type": "corridor",
+      "name": "North cloister walk",
+      "notes": "Half-roofed snow arcade curving north.",
+      "refs": [],
+      "a": {
+        "room": "brazier-parvis",
+        "x": 0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "north-cloister",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-w1-3",
+      "type": "stairs",
+      "name": "South drift steps",
+      "notes": "Broad snow-covered stairs dropping to 0 m.",
+      "refs": [],
+      "a": {
+        "room": "brazier-parvis",
+        "x": 0.3,
+        "y": 0.45
+      },
+      "b": {
+        "room": "south-buttress",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-w1-sec",
+      "type": "corridor",
+      "name": "Vestry drift slot",
+      "notes": "Hidden frost-rimmed doorway beneath broken statues.",
+      "refs": [],
+      "a": {
+        "room": "south-buttress",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "censer-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-w1-4",
+      "type": "stairs",
+      "name": "North slit descent",
+      "notes": "Icy marble steps descending onto Ember-slit gallery.",
+      "refs": [],
+      "a": {
+        "room": "north-cloister",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "slit-deck",
+        "x": -0.38,
+        "y": -0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-w1-5",
+      "type": "bridge",
+      "name": "South brazier span",
+      "notes": "Open bridge lined with warm fire bowls.",
+      "refs": [],
+      "a": {
+        "room": "south-buttress",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "slit-deck",
+        "x": -0.38,
+        "y": 0.4
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-w1-6",
+      "type": "stairs",
+      "name": "North transept drop",
+      "notes": "Steep outer steps dropping onto the north rim of Split-rose forecourt.",
+      "refs": [],
+      "a": {
+        "room": "north-cloister",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "rose-forecourt",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-w1-7",
+      "type": "bridge",
+      "name": "Ember-slit bridge",
+      "notes": "Level frosted stone bridge leading straight toward the split rose window.",
+      "refs": [],
+      "a": {
+        "room": "slit-deck",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "rose-forecourt",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-w1-8",
+      "type": "stairs",
+      "name": "West drop stair",
+      "notes": "Direct central steps stepping down from +4 m to 0 m.",
+      "refs": [],
+      "a": {
+        "room": "brazier-parvis",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "slit-deck",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-w1-9",
+      "type": "corridor",
+      "name": "Split-nave arch",
+      "notes": "Open shattered church doorway splitting west and east.",
+      "refs": [],
+      "a": {
+        "room": "rose-forecourt",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "descent-split",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-w1",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving on the untouched +4 m snow rim of the Winter Basilica.",
+      "refs": [],
+      "x": -212,
+      "y": 0,
+      "parent": "drift-quay"
+    },
+    {
+      "id": "ex-w1",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Descends west to The Footpath (-4 m) and east to The Pilgrimage (-4 m).",
+      "refs": [],
+      "x": 256,
+      "y": 0,
+      "parent": "descent-split"
+    },
+    {
+      "id": "d-w1-sec",
+      "type": "door",
+      "name": "Frost-sealed vestry arch",
+      "notes": "Conceals Ember-censer crypt.",
+      "refs": [],
+      "x": -18,
+      "y": 117.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "south-buttress",
+      "hidden": true
+    },
+    {
+      "id": "tr-w1-sec",
+      "type": "treasure",
+      "name": "Warm ember reliquary",
+      "notes": "Gilded oil flasks and frost-carved seals.",
+      "refs": [],
+      "x": -18,
+      "y": 166,
+      "parent": "censer-vault"
+    },
+    {
+      "id": "e-w1-fn",
+      "type": "enemy",
+      "name": "Parvis Frostbound Nun",
+      "notes": "Seals wounded allies in frost.",
+      "refs": [],
+      "x": -116,
+      "y": -10,
+      "parent": "brazier-parvis",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w1-ip",
+      "type": "enemy",
+      "name": "Parvis Ice Penitent",
+      "notes": "Swings a chained block of blue ice.",
+      "refs": [],
+      "x": -104,
+      "y": 6,
+      "parent": "brazier-parvis",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w1-cw",
+      "type": "enemy",
+      "name": "Parvis Cathedral Wolves",
+      "notes": "Leave tracks and pounce in tandem.",
+      "refs": [],
+      "x": -108,
+      "y": 12,
+      "parent": "brazier-parvis",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-w1-nc1",
+      "type": "enemy",
+      "name": "Cloister Thaw Bearer",
+      "notes": "",
+      "refs": [],
+      "x": -24,
+      "y": -100,
+      "parent": "north-cloister",
+      "enemy": "thawbearer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w1-nc2",
+      "type": "enemy",
+      "name": "Cloister Wolves",
+      "notes": "",
+      "refs": [],
+      "x": -10,
+      "y": -92,
+      "parent": "north-cloister",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-w1-sb1",
+      "type": "enemy",
+      "name": "Terrace Ice Penitent",
+      "notes": "",
+      "refs": [],
+      "x": -24,
+      "y": 92,
+      "parent": "south-buttress",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w1-sb2",
+      "type": "enemy",
+      "name": "Terrace Frostbound Nun",
+      "notes": "",
+      "refs": [],
+      "x": -12,
+      "y": 100,
+      "parent": "south-buttress",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-w1",
+      "type": "trigger",
+      "name": "Fresh Snow Landing Party",
+      "notes": "Clear the basilica rim guard before the split rose entrance.",
+      "refs": [],
+      "x": 158,
+      "y": 2,
+      "angle": 0,
+      "w": 46,
+      "h": 42,
+      "parent": "rose-forecourt"
+    },
+    {
+      "id": "e-w1-w1",
+      "type": "enemy",
+      "name": "Forecourt Wolves",
+      "notes": "Snow pack hunters.",
+      "refs": [],
+      "x": 144,
+      "y": 10,
+      "parent": "rose-forecourt",
+      "enemy": "cathedralwolf",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-w1",
+      "wave": 1
+    },
+    {
+      "id": "e-w1-w2",
+      "type": "enemy",
+      "name": "Forecourt Nuns",
+      "notes": "Frost shield casters.",
+      "refs": [],
+      "x": 168,
+      "y": -6,
+      "parent": "rose-forecourt",
+      "enemy": "frostboundnun",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-w1",
+      "wave": 1
+    },
+    {
+      "id": "e-w1-w3",
+      "type": "enemy",
+      "name": "Forecourt Penitent",
+      "notes": "Chained-ice bruiser.",
+      "refs": [],
+      "x": 168,
+      "y": 12,
+      "parent": "rose-forecourt",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-w1",
+      "wave": 1
+    },
+    {
+      "id": "e-w1-w4",
+      "type": "enemy",
+      "name": "Forecourt Thaw Bearer",
+      "notes": "Wakes frozen congregation.",
+      "refs": [],
+      "x": 148,
+      "y": -10,
+      "parent": "rose-forecourt",
+      "enemy": "thawbearer",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-w1",
+      "wave": 1
+    },
+    {
+      "id": "z-w1-rose",
+      "type": "zone",
+      "name": "Split cathedral entrance & 12 m rose",
+      "notes": "24 x 23 x 9 m split church facade with 12 m rose window missing its 2 o’clock spoke.",
+      "refs": [
+        {
+          "file": "01_fresh_snow.jpg"
+        },
+        {
+          "file": "04_split_rose.png"
+        }
+      ],
+      "x": 158,
+      "y": -25,
+      "angle": 90,
+      "w": 9,
+      "h": 24,
+      "parent": "rose-forecourt",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 23
+    },
+    {
+      "id": "z-w1-slit",
+      "type": "zone",
+      "name": "Ember-view floor slit",
+      "notes": "Narrow low-rimmed slit looking straight down onto the burning ember shrine below.",
+      "refs": [
+        {
+          "file": "04_split_rose.png"
+        }
+      ],
+      "x": 64,
+      "y": 0,
+      "angle": 0,
+      "w": 10,
+      "h": 3,
+      "parent": "slit-deck",
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.2
+    }
+  ]
+}
