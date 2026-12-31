@@ -1,0 +1,538 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "behind-the-veil",
+  "site": "archive.secret",
+  "name": "Behind the Veil",
+  "notes": "Realm: The Archive of Names, level 12, Secret (archive.secret). Boss: The Unwritten Child. Twists: Long Candles, Thin Shadows. Designed by: Antigravity.\nNorth-east to south-west unprinted descent stripped completely of the red ink line, bronze guide strip, and hanging letters: pure white hanging blank sheets over still black water (3 bridges, 3 corridors, 3 stairs).\nBoss fight (The Unwritten Child): Pure white unprinted 42 m clear floor so the 3.8 m dark ink reveal patch under the player and the 14-shot / 12-shot volleys read crisply; 22 x 19 x 10 m Empty Double Bay with bare brass letter fixings towers at the north rim, exit leaves south-west.",
+  "items": [
+    {
+      "id": "unlettered-entry",
+      "type": "room",
+      "name": "Unlettered bay landing",
+      "notes": "Silent +4 m entry behind the outer shelves: NO red ink line, NO bronze strip, NO letter overhead — only pale blank paper.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        }
+      ],
+      "x": 150,
+      "y": -138,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "blank-curtain-hall",
+      "type": "room",
+      "name": "Blank-sheet hall",
+      "notes": "White unprinted sheets hang floor-to-ceiling over still black mirror water. Guarded by 1 Palimpsest, 2 Ink Hounds, 1 Margin Scribe.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        }
+      ],
+      "x": 124,
+      "y": -14,
+      "angle": 0,
+      "w": 58,
+      "h": 50,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 4
+    },
+    {
+      "id": "porcelain-west",
+      "type": "room",
+      "name": "Broken-porcelain deck",
+      "notes": "Water-level 0 m terrace strewn with blank white shards and unlit chandeliers. Guarded by 1 Name Collector and 1 Palimpsest; hides Blank Vault north.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -132,
+      "angle": 0,
+      "w": 54,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.3043
+        }
+      ]
+    },
+    {
+      "id": "blank-vault",
+      "type": "room",
+      "name": "Unwritten reliquary",
+      "notes": "Secret. White-draped chamber behind bare iron shelf fixings north of Broken-porcelain deck.",
+      "refs": [
+        {
+          "file": "04_blank_portal.png"
+        }
+      ],
+      "x": -12,
+      "y": -198,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "still-water-hub",
+      "type": "room",
+      "name": "Still-mirror landing",
+      "notes": "Quiet pale-stone octagon surrounded by motionless ink-black water and blank linen veils.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        },
+        {
+          "file": "04_blank_portal.png"
+        }
+      ],
+      "x": 18,
+      "y": 26,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "unwritten-court",
+      "type": "room",
+      "name": "Court of The Unwritten Child",
+      "notes": "Secret boss arena from 12_unwritten_child_court.jpg (56 x 62 m): stark white unprinted circular floor over black water (42 m clear) ringed by hanging blank sheets; 22 x 19 x 10 m Empty Double Bay with bare letter fixings stands on the north rim, leaving the centre immaculate for the 3.8 m ink reveal patch.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil.jpg"
+        },
+        {
+          "file": "04_blank_portal.png"
+        }
+      ],
+      "x": -88,
+      "y": 74,
+      "angle": 0,
+      "w": 64,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 42,
+      "level": 0
+    },
+    {
+      "id": "unwritten-exit-sw",
+      "type": "room",
+      "name": "Silent return arch",
+      "notes": "Lower -4 m south-west exit leaving the unprinted sanctuary.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil.jpg"
+        }
+      ],
+      "x": -168,
+      "y": 128,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -4
+    },
+    {
+      "id": "p-a12-1",
+      "type": "corridor",
+      "name": "Blank veil aisle",
+      "notes": "Unmarked white-draped library aisle with no red floor line.",
+      "refs": [],
+      "a": {
+        "room": "unlettered-entry",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "blank-curtain-hall",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a12-2",
+      "type": "stairs",
+      "name": "Porcelain steps",
+      "notes": "Pale stone stairs descending westward to water level.",
+      "refs": [],
+      "a": {
+        "room": "unlettered-entry",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "porcelain-west",
+        "x": 0.42,
+        "y": -0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a12-sec",
+      "type": "corridor",
+      "name": "Bare-fixing gap",
+      "notes": "Concealed doorway beneath empty letter brackets.",
+      "refs": [],
+      "a": {
+        "room": "porcelain-west",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "blank-vault",
+        "x": 0,
+        "y": 0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a12-3",
+      "type": "stairs",
+      "name": "Mirror-water steps",
+      "notes": "Descending white-timber steps over ink-black pools.",
+      "refs": [],
+      "a": {
+        "room": "blank-curtain-hall",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "porcelain-west",
+        "x": 0.38,
+        "y": 0.35
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a12-4",
+      "type": "stairs",
+      "name": "Still-water descent",
+      "notes": "Quiet pale steps dropping onto Still-mirror landing.",
+      "refs": [],
+      "a": {
+        "room": "blank-curtain-hall",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "still-water-hub",
+        "x": 0.4,
+        "y": -0.2
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a12-5",
+      "type": "bridge",
+      "name": "Blank-sheet bridge",
+      "notes": "Low pale bridge framed by unprinted hanging banners turning south-east.",
+      "refs": [],
+      "a": {
+        "room": "porcelain-west",
+        "x": 0.15,
+        "y": 0.45
+      },
+      "b": {
+        "room": "still-water-hub",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a12-6",
+      "type": "bridge",
+      "name": "Unwritten court span",
+      "notes": "Wide white-stone bridge opening directly onto the blank circular floor.",
+      "refs": [],
+      "a": {
+        "room": "still-water-hub",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "unwritten-court",
+        "x": 0.4,
+        "y": -0.25
+      },
+      "width": 13,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a12-7",
+      "type": "corridor",
+      "name": "West veil gallery",
+      "notes": "Quiet pale gallery entering the north-west edge of the court.",
+      "refs": [],
+      "a": {
+        "room": "porcelain-west",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "unwritten-court",
+        "x": -0.2,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a12-8",
+      "type": "stairs",
+      "name": "South-west return steps",
+      "notes": "Pale stone steps descending to the lower return arch.",
+      "refs": [],
+      "a": {
+        "room": "unwritten-court",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "unwritten-exit-sw",
+        "x": 0.42,
+        "y": -0.28
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "st-a12",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping through the unlettered shelf bay where everything is white and unprinted.",
+      "refs": [],
+      "x": 158,
+      "y": -142,
+      "parent": "unlettered-entry"
+    },
+    {
+      "id": "ex-a12",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Secret realm sanctuary complete.",
+      "refs": [],
+      "x": -176,
+      "y": 134,
+      "parent": "unwritten-exit-sw"
+    },
+    {
+      "id": "d-a12-sec",
+      "type": "door",
+      "name": "Bare shelf fixings",
+      "notes": "Conceals Unwritten reliquary.",
+      "refs": [],
+      "x": -12,
+      "y": -154.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "porcelain-west",
+      "hidden": true
+    },
+    {
+      "id": "tr-a12-sec",
+      "type": "treasure",
+      "name": "Porcelain halo coffer",
+      "notes": "Delicate brass halo fragments and virgin vellum.",
+      "refs": [],
+      "x": -12,
+      "y": -202,
+      "parent": "blank-vault"
+    },
+    {
+      "id": "e-a12-bc1",
+      "type": "enemy",
+      "name": "Curtain Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": 118,
+      "y": -20,
+      "parent": "blank-curtain-hall",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a12-bc2",
+      "type": "enemy",
+      "name": "Curtain Hounds",
+      "notes": "",
+      "refs": [],
+      "x": 132,
+      "y": -8,
+      "parent": "blank-curtain-hall",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a12-bc3",
+      "type": "enemy",
+      "name": "Curtain Scribe",
+      "notes": "",
+      "refs": [],
+      "x": 118,
+      "y": -6,
+      "parent": "blank-curtain-hall",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a12-pw1",
+      "type": "enemy",
+      "name": "Porcelain Collector",
+      "notes": "",
+      "refs": [],
+      "x": -18,
+      "y": -136,
+      "parent": "porcelain-west",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a12-pw2",
+      "type": "enemy",
+      "name": "Porcelain Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": -6,
+      "y": -128,
+      "parent": "porcelain-west",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-unwritten",
+      "type": "boss",
+      "name": "The Unwritten Child",
+      "notes": "Faceless glossy black-ink child beneath a delicate brass halo. Lead it into the 3.8 m ink reveal patch under the player through volleys of 14 and 12 shots on a stark white unprinted floor.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil.jpg"
+        },
+        {
+          "file": "04_blank_portal.png"
+        }
+      ],
+      "x": -88,
+      "y": 74,
+      "parent": "unwritten-court"
+    },
+    {
+      "id": "z-a12-bay",
+      "type": "zone",
+      "name": "Empty double bay with bare fixings (19 m)",
+      "notes": "22 x 19 x 10 m tall white-draped double shelf bay with empty brass letter brackets on the north rim.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil.jpg"
+        },
+        {
+          "file": "04_blank_portal.png"
+        }
+      ],
+      "x": -88,
+      "y": 45,
+      "angle": 90,
+      "w": 10,
+      "h": 22,
+      "parent": "unwritten-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 19
+    },
+    {
+      "id": "z-a12-curb",
+      "type": "zone",
+      "name": "Low south blank rim",
+      "notes": "Low 0.55 m pale rim keeping the dark 3.8 m ink reveal patch and shot volleys completely legible.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil.jpg"
+        }
+      ],
+      "x": -88,
+      "y": 105,
+      "angle": 90,
+      "w": 1.5,
+      "h": 22,
+      "parent": "unwritten-court",
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

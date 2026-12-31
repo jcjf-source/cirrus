@@ -35,8 +35,10 @@ function voyageLayout(v) {
     return s;
   },
   'js/world.js'(s) {
-    const key = 'const set = this.setting = settings.get(this.pal.style)?.(this);';
-    s = patch(s, key, 'const set = this.setting = this.lay.lampWalk ? buildWalk(this) : settings.get(this.pal.style)?.(this);');
+    // Only replace the standard scenery lookup. Plans with their own hall
+    // still use the game's normal Explore branch.
+    const key = 'settings.get(this.pal.style)?.(this)';
+    s = patch(s, key, `(this.lay.lampWalk ? buildWalk(this) : ${key})`);
     s = patch(s, 'this.dockShip();', 'this.dockShip(); if (this.lay.lampWalk) this.ship.visible = false;');
     return `import { buildWalk } from '/${folder}build.js';
 ${s}`;

@@ -1,0 +1,620 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "keep-it-dark",
+  "site": "winter.watch",
+  "name": "Keep It Dark",
+  "notes": "Realm: The Winter Basilica, level 3, Altar (winter.watch). No boss. Twist: Thick Gilding. Designed by: Antigravity.\nNorth-west to north wide U-horseshoe stepping down from -4 m to -8 m where the player meets the golden ember shrine at eye level (3 bridges, 3 corridors, 3 stairs).\nJob: Wake the central altar (clear: 0) and defend for 28 seconds; the 20 x 18 x 9 m twin broken cathedral ribs framing the ember shrine sit set back on the east rim so the altar claims dead centre.",
+  "items": [
+    {
+      "id": "crypt-rim-nw",
+      "type": "room",
+      "name": "Upper crypt rim",
+      "notes": "-4 m snow landing where the warm amber glow of the ember shrine shines upward through broken ribs.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": -160,
+      "y": -138,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": -4
+    },
+    {
+      "id": "lamp-cloister-w",
+      "type": "room",
+      "name": "Hanging-lamp cloister",
+      "notes": "-4 m broken arcade hung with frozen gilded lanterns. Guarded by 1 Frostbound Nun, 1 Ice Penitent, 2 Cathedral Wolves.",
+      "refs": [
+        {
+          "file": "03_keep_it_dark_arena.jpg"
+        }
+      ],
+      "x": -154,
+      "y": 16,
+      "angle": 0,
+      "w": 58,
+      "h": 54,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": -4
+    },
+    {
+      "id": "ember-step-s",
+      "type": "room",
+      "name": "South rib landing",
+      "notes": "-8 m horseshoe curve beneath fallen masonry and warm fire bowls. Guarded by 1 Thaw Bearer and 2 Cathedral Wolves; hides Rib Vault south.",
+      "refs": [
+        {
+          "file": "02_keep_it_dark_mood.jpg"
+        }
+      ],
+      "x": -42,
+      "y": 134,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": -8,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3478
+        },
+        {
+          "x": 0.2857,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "rib-vault",
+      "type": "room",
+      "name": "Fractured-rib crypt",
+      "notes": "Secret. Recessed frost-draped reliquary behind a broken altar screen south of South rib landing.",
+      "refs": [
+        {
+          "file": "04_mourning_arch.png"
+        }
+      ],
+      "x": -42,
+      "y": 200,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": -8
+    },
+    {
+      "id": "arch-turn-se",
+      "type": "room",
+      "name": "Mourning-arch turn",
+      "notes": "-8 m south-east corner turning straight north toward the slender golden ember shrine. Guarded by 1 Ice Penitent and 1 Frostbound Nun.",
+      "refs": [
+        {
+          "file": "03_keep_it_dark_arena.jpg"
+        },
+        {
+          "file": "04_mourning_arch.png"
+        }
+      ],
+      "x": 112,
+      "y": 112,
+      "angle": 0,
+      "w": 52,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 22,
+      "level": -8
+    },
+    {
+      "id": "ember-altar-court",
+      "type": "room",
+      "name": "Ember-shrine rotunda",
+      "notes": "Climax altar court from 03_burial_ground.jpg (54 x 60 m at -8 m): round ice court under broken arches. Altar occupies dead centre (clear: 0); the 20 x 18 x 9 m twin broken cathedral ribs with the golden ember shrine (broken left ice fin + bronze tie) stand moved back into the east arch.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark.jpg"
+        },
+        {
+          "file": "04_mourning_arch.png"
+        }
+      ],
+      "x": 120,
+      "y": -34,
+      "angle": 0,
+      "w": 60,
+      "h": 62,
+      "shape": "round",
+      "role": "arena",
+      "clear": 0,
+      "level": -8
+    },
+    {
+      "id": "sexton-drop-n",
+      "type": "room",
+      "name": "Sexton descent arch",
+      "notes": "North exit arch descending next to Burial Ground (-12 m).",
+      "refs": [
+        {
+          "file": "01_keep_it_dark.jpg"
+        }
+      ],
+      "x": 120,
+      "y": -158,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -8
+    },
+    {
+      "id": "p-w3-1",
+      "type": "corridor",
+      "name": "Lamp arcade",
+      "notes": "Level -4 m frozen arcade heading south.",
+      "refs": [],
+      "a": {
+        "room": "crypt-rim-nw",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "lamp-cloister-w",
+        "x": -0.05,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-w3-2",
+      "type": "stairs",
+      "name": "Horseshoe drop steps",
+      "notes": "Broad icy steps descending 4 m to -8 m South rib landing.",
+      "refs": [],
+      "a": {
+        "room": "lamp-cloister-w",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "ember-step-s",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": -4,
+      "end": -8
+    },
+    {
+      "id": "p-w3-sec",
+      "type": "corridor",
+      "name": "Screen-crack gap",
+      "notes": "Concealed doorway behind a shattered choir screen.",
+      "refs": [],
+      "a": {
+        "room": "ember-step-s",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "rib-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-w3-3",
+      "type": "bridge",
+      "name": "South frost bridge",
+      "notes": "Level -8 m gilded-stone span over dark glacier chasm.",
+      "refs": [],
+      "a": {
+        "room": "ember-step-s",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "arch-turn-se",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 11,
+      "way": "main",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-w3-4",
+      "type": "stairs",
+      "name": "North rib descent",
+      "notes": "Direct icy stairs cutting across the horseshoe down to -8 m.",
+      "refs": [],
+      "a": {
+        "room": "crypt-rim-nw",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "ember-altar-court",
+        "x": -0.42,
+        "y": -0.2
+      },
+      "width": 10,
+      "way": "side",
+      "level": -4,
+      "end": -8
+    },
+    {
+      "id": "p-w3-5",
+      "type": "bridge",
+      "name": "West shrine bridge",
+      "notes": "Level -8 m bridge curving into the south-west rim.",
+      "refs": [],
+      "a": {
+        "room": "ember-step-s",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "ember-altar-court",
+        "x": -0.35,
+        "y": 0.38
+      },
+      "width": 11,
+      "way": "side",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-w3-6",
+      "type": "bridge",
+      "name": "Mourning approach bridge",
+      "notes": "Wide frosted bridge entering Ember-shrine rotunda from the south.",
+      "refs": [],
+      "a": {
+        "room": "arch-turn-se",
+        "x": 0.05,
+        "y": -0.45
+      },
+      "b": {
+        "room": "ember-altar-court",
+        "x": 0.05,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-w3-7",
+      "type": "stairs",
+      "name": "Mid-cloister drop",
+      "notes": "Stepped flank dropping from -4 m directly onto the west rim.",
+      "refs": [],
+      "a": {
+        "room": "lamp-cloister-w",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "ember-altar-court",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 10,
+      "way": "side",
+      "level": -4,
+      "end": -8
+    },
+    {
+      "id": "p-w3-8",
+      "type": "corridor",
+      "name": "Burial passage",
+      "notes": "Broken northern arch leading toward Burial Ground (-12 m).",
+      "refs": [],
+      "a": {
+        "room": "ember-altar-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "sexton-drop-n",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "st-w3",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Descending into the lantern-hung ruins toward the ember seen from Fresh Snow.",
+      "refs": [],
+      "x": -160,
+      "y": -146,
+      "parent": "crypt-rim-nw"
+    },
+    {
+      "id": "ex-w3",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Descends to Burial Ground (The Snow Sexton, -12 m).",
+      "refs": [],
+      "x": 120,
+      "y": -166,
+      "parent": "sexton-drop-n"
+    },
+    {
+      "id": "d-w3-sec",
+      "type": "door",
+      "name": "Shattered choir screen",
+      "notes": "Conceals Fractured-rib crypt.",
+      "refs": [],
+      "x": -42,
+      "y": 156.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "ember-step-s",
+      "hidden": true
+    },
+    {
+      "id": "tr-w3-sec",
+      "type": "treasure",
+      "name": "Gilded ember coffer",
+      "notes": "Warm coals and consecrated bronze ties.",
+      "refs": [],
+      "x": -42,
+      "y": 204,
+      "parent": "rib-vault"
+    },
+    {
+      "id": "e-w3-lc1",
+      "type": "enemy",
+      "name": "Cloister Nun",
+      "notes": "",
+      "refs": [],
+      "x": -160,
+      "y": 8,
+      "parent": "lamp-cloister-w",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w3-lc2",
+      "type": "enemy",
+      "name": "Cloister Penitent",
+      "notes": "",
+      "refs": [],
+      "x": -146,
+      "y": 20,
+      "parent": "lamp-cloister-w",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w3-lc3",
+      "type": "enemy",
+      "name": "Cloister Wolves",
+      "notes": "",
+      "refs": [],
+      "x": -158,
+      "y": 26,
+      "parent": "lamp-cloister-w",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-w3-es1",
+      "type": "enemy",
+      "name": "South Thaw Bearer",
+      "notes": "",
+      "refs": [],
+      "x": -48,
+      "y": 130,
+      "parent": "ember-step-s",
+      "enemy": "thawbearer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w3-es2",
+      "type": "enemy",
+      "name": "South Wolves",
+      "notes": "",
+      "refs": [],
+      "x": -34,
+      "y": 138,
+      "parent": "ember-step-s",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-w3-at1",
+      "type": "enemy",
+      "name": "Arch Penitent",
+      "notes": "",
+      "refs": [],
+      "x": 106,
+      "y": 108,
+      "parent": "arch-turn-se",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w3-at2",
+      "type": "enemy",
+      "name": "Arch Nun",
+      "notes": "",
+      "refs": [],
+      "x": 118,
+      "y": 116,
+      "parent": "arch-turn-se",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-w3",
+      "type": "trigger",
+      "name": "Winter Watch Altar (28 s)",
+      "notes": "Wake the central altar and defend it for 28 seconds.",
+      "refs": [],
+      "x": 120,
+      "y": -34,
+      "angle": 0,
+      "w": 46,
+      "h": 46,
+      "parent": "ember-altar-court"
+    },
+    {
+      "id": "e-w3-w1a",
+      "type": "enemy",
+      "name": "Altar Wave 1 Wolves",
+      "notes": "First wave hunters.",
+      "refs": [],
+      "x": 106,
+      "y": -22,
+      "parent": "ember-altar-court",
+      "enemy": "cathedralwolf",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-w3",
+      "wave": 1
+    },
+    {
+      "id": "e-w3-w1b",
+      "type": "enemy",
+      "name": "Altar Wave 1 Nuns",
+      "notes": "First wave casters.",
+      "refs": [],
+      "x": 134,
+      "y": -22,
+      "parent": "ember-altar-court",
+      "enemy": "frostboundnun",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-w3",
+      "wave": 1
+    },
+    {
+      "id": "e-w3-w2a",
+      "type": "enemy",
+      "name": "Altar Wave 2 Penitents",
+      "notes": "Second wave bruisers.",
+      "refs": [],
+      "x": 108,
+      "y": -46,
+      "parent": "ember-altar-court",
+      "enemy": "icepenitent",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-w3",
+      "wave": 2
+    },
+    {
+      "id": "e-w3-w2b",
+      "type": "enemy",
+      "name": "Altar Wave 2 Bearers",
+      "notes": "Second wave summoners.",
+      "refs": [],
+      "x": 132,
+      "y": -46,
+      "parent": "ember-altar-court",
+      "enemy": "thawbearer",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-w3",
+      "wave": 2
+    },
+    {
+      "id": "z-w3-altar",
+      "type": "zone",
+      "name": "Central frozen altar",
+      "notes": "Altar dead centre (clear: 0) lit by hanging golden lamps.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark.jpg"
+        }
+      ],
+      "x": 120,
+      "y": -34,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "ember-altar-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 2.2
+    },
+    {
+      "id": "z-w3-ribs",
+      "type": "zone",
+      "name": "Broken mourning ribs & ember shrine (18 m)",
+      "notes": "20 x 18 x 9 m twin broken cathedral ribs framing the ember shrine (broken left ice fin & short bronze tie), set back on the east rim.",
+      "refs": [
+        {
+          "file": "01_keep_it_dark.jpg"
+        },
+        {
+          "file": "04_mourning_arch.png"
+        }
+      ],
+      "x": 143,
+      "y": -34,
+      "angle": 0,
+      "w": 9,
+      "h": 20,
+      "parent": "ember-altar-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 18
+    }
+  ]
+}

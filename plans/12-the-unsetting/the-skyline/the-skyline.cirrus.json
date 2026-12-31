@@ -1,0 +1,541 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-skyline",
+  "site": "unsetting.a",
+  "name": "The Skyline",
+  "notes": "Realm: The Unsetting, level 4, First Duel (unsetting.a). Boss: The Horizon. Twist: Second Verse. Designed by: Antigravity.\nEast-to-west high broken-crown sweep (+8 m → +12 m) opening onto the shattered-back Skyline Court where two immense pieces of the great broken sun ring rise close and huge behind the open rim (3 bridges, 3 corridors, 3 stairs).\nBoss fight (The Horizon): 44 m clear edge-to-edge readable black-and-white stone floor (66 x 66 m) so advancing 5 m walls of daylight with single breaks are unmistakable from rim to rim; twin broken ring fragments frame the open north horizon, exit leaves west.",
+  "items": [
+    {
+      "id": "horizon-entry-e",
+      "type": "room",
+      "name": "Broken-crown gate",
+      "notes": "+8 m east entry along chained stone parapets glaring in direct eternal noon.",
+      "refs": [
+        {
+          "file": "02_the_skyline_mood.jpg"
+        }
+      ],
+      "x": 202,
+      "y": 42,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "arcade-fold-s",
+      "type": "room",
+      "name": "Folded-arcade terrace",
+      "notes": "+8 m open plaza strewn with tilted marble arcade sections. Guarded by 1 Dawn Herald, 1 Vesper Ferryman, 1 Sun Eater, 1 Horizon Cutter.",
+      "refs": [
+        {
+          "file": "03_the_skyline_arena.jpg"
+        }
+      ],
+      "x": 110,
+      "y": 96,
+      "angle": 0,
+      "w": 58,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 8
+    },
+    {
+      "id": "glare-ledge-n",
+      "type": "room",
+      "name": "Upper glare bastion",
+      "notes": "+12 m blazing parapet offering a close-up view of the shattered colossal sky ring. Guarded by 2 Horizon Cutters and 1 Dawn Herald; hides Skyline Vault north.",
+      "refs": [
+        {
+          "file": "02_the_skyline_mood.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -62,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 12,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.2857,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2609
+        }
+      ]
+    },
+    {
+      "id": "skyline-vault",
+      "type": "room",
+      "name": "Sun-seam chamber",
+      "notes": "Secret. Scorched marble reliquary behind a broken parapet column north of Upper glare bastion.",
+      "refs": [
+        {
+          "file": "04_the_skyline_props_turnaround.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -130,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "seam-ante",
+      "type": "room",
+      "name": "Daylight threshold",
+      "notes": "+12 m high octagonal overlook facing the broken-open back wall of Skyline Court.",
+      "refs": [
+        {
+          "file": "03_the_skyline_arena.jpg"
+        },
+        {
+          "file": "04_the_skyline_props_turnaround.jpg"
+        }
+      ],
+      "x": 6,
+      "y": 18,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "horizon-court",
+      "type": "room",
+      "name": "Court of The Horizon",
+      "notes": "Boss arena from 04_horizon_court.jpg (66 x 66 m at +12 m, 44 m clear): completely readable edge-to-edge black-and-white stone floor for the 5 m advancing daylight walls with single breaks; back wall broken wide open revealing two colossal close fragments of the great broken sun ring on the north-west & north-east rim.",
+      "refs": [
+        {
+          "file": "01_the_skyline.jpg"
+        },
+        {
+          "file": "04_the_skyline_props_turnaround.jpg"
+        }
+      ],
+      "x": -112,
+      "y": -16,
+      "angle": 0,
+      "w": 68,
+      "h": 68,
+      "shape": "round",
+      "role": "boss",
+      "clear": 44,
+      "level": 12
+    },
+    {
+      "id": "bell-west-exit",
+      "type": "room",
+      "name": "West bell-road arch",
+      "notes": "+12 m west arch opening onward to The Last Bell and The Warrant.",
+      "refs": [
+        {
+          "file": "01_the_skyline.jpg"
+        }
+      ],
+      "x": -218,
+      "y": -16,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "p-u4-1",
+      "type": "corridor",
+      "name": "Parapet walk",
+      "notes": "Level +8 m scorched arcade skirting broken columns.",
+      "refs": [],
+      "a": {
+        "room": "horizon-entry-e",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "arcade-fold-s",
+        "x": 0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-u4-2",
+      "type": "stairs",
+      "name": "Glare-bastion climb",
+      "notes": "Sun-cracked steps climbing 4 m to +12 m Upper glare bastion.",
+      "refs": [],
+      "a": {
+        "room": "horizon-entry-e",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "glare-ledge-n",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-u4-sec",
+      "type": "corridor",
+      "name": "Parapet seam gap",
+      "notes": "Hidden door behind scorched marble balusters.",
+      "refs": [],
+      "a": {
+        "room": "glare-ledge-n",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "skyline-vault",
+        "x": 0,
+        "y": 0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-u4-3",
+      "type": "stairs",
+      "name": "Folded-arcade steps",
+      "notes": "Stepped ascent linking south and north bastions.",
+      "refs": [],
+      "a": {
+        "room": "arcade-fold-s",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "glare-ledge-n",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-u4-4",
+      "type": "stairs",
+      "name": "Threshold steps",
+      "notes": "Broad marble steps climbing onto Daylight threshold.",
+      "refs": [],
+      "a": {
+        "room": "arcade-fold-s",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "seam-ante",
+        "x": 0.38,
+        "y": 0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-u4-5",
+      "type": "bridge",
+      "name": "Glare sky-bridge",
+      "notes": "Level +12 m sun-blasted stone bridge.",
+      "refs": [],
+      "a": {
+        "room": "glare-ledge-n",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "seam-ante",
+        "x": 0.38,
+        "y": -0.38
+      },
+      "width": 10,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-u4-6",
+      "type": "bridge",
+      "name": "Horizon causeway",
+      "notes": "Wide open bridge entering Court of The Horizon.",
+      "refs": [],
+      "a": {
+        "room": "seam-ante",
+        "x": -0.45,
+        "y": -0.15
+      },
+      "b": {
+        "room": "horizon-court",
+        "x": 0.42,
+        "y": 0.12
+      },
+      "width": 13,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-u4-7",
+      "type": "bridge",
+      "name": "North ring-shadow span",
+      "notes": "Flanking bridge entering the north-east rim.",
+      "refs": [],
+      "a": {
+        "room": "glare-ledge-n",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "horizon-court",
+        "x": 0.25,
+        "y": -0.4
+      },
+      "width": 10,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-u4-8",
+      "type": "corridor",
+      "name": "West skyline arch",
+      "notes": "Arch opening west toward The Last Bell and The Warrant.",
+      "refs": [],
+      "a": {
+        "room": "horizon-court",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "bell-west-exit",
+        "x": 0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "st-u4",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Advancing toward the shattered back rim where two halves of the great ring loom close.",
+      "refs": [],
+      "x": 210,
+      "y": 42,
+      "parent": "horizon-entry-e"
+    },
+    {
+      "id": "ex-u4",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens The Last Bell and The Warrant.",
+      "refs": [],
+      "x": -226,
+      "y": -16,
+      "parent": "bell-west-exit"
+    },
+    {
+      "id": "d-u4-sec",
+      "type": "door",
+      "name": "Scorched parapet baluster",
+      "notes": "Conceals Sun-seam chamber.",
+      "refs": [],
+      "x": 92,
+      "y": -84.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "glare-ledge-n",
+      "hidden": true
+    },
+    {
+      "id": "tr-u4-sec",
+      "type": "treasure",
+      "name": "Horizon seam coffer",
+      "notes": "White arcade fragments and blazing golden ingots.",
+      "refs": [],
+      "x": 92,
+      "y": -134,
+      "parent": "skyline-vault"
+    },
+    {
+      "id": "e-u4-af1",
+      "type": "enemy",
+      "name": "Folded Herald",
+      "notes": "",
+      "refs": [],
+      "x": 104,
+      "y": 90,
+      "parent": "arcade-fold-s",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-u4-af2",
+      "type": "enemy",
+      "name": "Folded Ferryman",
+      "notes": "",
+      "refs": [],
+      "x": 118,
+      "y": 100,
+      "parent": "arcade-fold-s",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u4-af3",
+      "type": "enemy",
+      "name": "Folded Sun Eater",
+      "notes": "",
+      "refs": [],
+      "x": 106,
+      "y": 104,
+      "parent": "arcade-fold-s",
+      "enemy": "suneater",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u4-gl1",
+      "type": "enemy",
+      "name": "Bastion Cutters",
+      "notes": "",
+      "refs": [],
+      "x": 86,
+      "y": -66,
+      "parent": "glare-ledge-n",
+      "enemy": "horizoncutter",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-u4-gl2",
+      "type": "enemy",
+      "name": "Bastion Herald",
+      "notes": "",
+      "refs": [],
+      "x": 98,
+      "y": -58,
+      "parent": "glare-ledge-n",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-horizon",
+      "type": "boss",
+      "name": "The Horizon",
+      "notes": "Colossal accordion-wall of white marble cathedral arcades folded around a blazing spiked sun. Advancing 5 m daylight walls sweep edge-to-edge with a single break; floor stays completely open and unobstructed.",
+      "refs": [
+        {
+          "file": "01_the_skyline.jpg"
+        },
+        {
+          "file": "04_the_skyline_props_turnaround.jpg"
+        }
+      ],
+      "x": -112,
+      "y": -16,
+      "parent": "horizon-court"
+    },
+    {
+      "id": "z-u4-ring-w",
+      "type": "zone",
+      "name": "Broken sky-ring horn west (28 m)",
+      "notes": "West jagged horn of the colossal broken sun ring rising right behind the shattered north rim.",
+      "refs": [
+        {
+          "file": "01_the_skyline.jpg"
+        },
+        {
+          "file": "04_the_skyline_props_turnaround.jpg"
+        }
+      ],
+      "x": -132,
+      "y": -45,
+      "angle": 0,
+      "w": 8,
+      "h": 12,
+      "parent": "horizon-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 28
+    },
+    {
+      "id": "z-u4-ring-e",
+      "type": "zone",
+      "name": "Broken sky-ring horn east (28 m)",
+      "notes": "East jagged horn of the colossal broken sun ring framing the open blazing gap.",
+      "refs": [
+        {
+          "file": "01_the_skyline.jpg"
+        },
+        {
+          "file": "04_the_skyline_props_turnaround.jpg"
+        }
+      ],
+      "x": -92,
+      "y": -45,
+      "angle": 0,
+      "w": 8,
+      "h": 12,
+      "parent": "horizon-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 28
+    }
+  ]
+}

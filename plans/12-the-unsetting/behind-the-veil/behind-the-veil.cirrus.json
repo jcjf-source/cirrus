@@ -1,0 +1,538 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "behind-the-veil",
+  "site": "unsetting.secret",
+  "name": "Behind the Veil",
+  "notes": "Realm: The Unsetting, level 12, Secret (unsetting.secret). Boss: Evening, At Last. Twists: Thick Gilding, Falling Candles. Designed by: Antigravity.\nNorth-east to south-west quiet descent (0 m → -4 m → -8 m) into the ONLY stage in the realm where the blazing sky finally turns — low gold sun dying on the left, deep starry violet twilight opening on the right (2 bridges, 3 corridors, 4 stairs).\nBoss fight (Evening, At Last): 42 m unobstructed cool stone court (64 x 66 m) so players can track and remain inside the travelling 3.6 m pool of starry violet twilight as the dying star tries to relight itself.",
+  "items": [
+    {
+      "id": "vesper-entry-ne",
+      "type": "room",
+      "name": "First-star landing",
+      "notes": "0 m quiet north-east stone pier beneath the very first violet stars appearing in the Unsetting sky.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        }
+      ],
+      "x": 150,
+      "y": -138,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "twilight-hall-e",
+      "type": "room",
+      "name": "Star-cloak colonnade",
+      "notes": "0 m half-lit colonnade splitting warm low gold on the left and deep indigo night on the right. Guarded by 1 Dawn Herald, 1 Vesper Ferryman, 1 Sun Eater.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        }
+      ],
+      "x": 124,
+      "y": -14,
+      "angle": 0,
+      "w": 58,
+      "h": 50,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "indigo-terrace-n",
+      "type": "room",
+      "name": "Violet-sky terrace",
+      "notes": "-4 m serene stone balcony bathed in cool starlight and faint unlit lanterns. Guarded by 2 Horizon Cutters and 1 Vesper Ferryman; hides Evening Vault north.",
+      "refs": [
+        {
+          "file": "02_behind_the_veil_mood.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -132,
+      "angle": 0,
+      "w": 54,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": -4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.3043
+        }
+      ]
+    },
+    {
+      "id": "evening-vault",
+      "type": "room",
+      "name": "Last-dusk sanctuary",
+      "notes": "Secret. Star-embroidered stone chamber behind a dark indigo curtain arch north of Violet-sky terrace.",
+      "refs": [
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -198,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": -4
+    },
+    {
+      "id": "vesper-mid",
+      "type": "room",
+      "name": "Twilight threshold",
+      "notes": "-4 m calm dusk octagon where the dying sun rests low on the left horizon and stars bloom on the right.",
+      "refs": [
+        {
+          "file": "03_behind_the_veil_arena.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": 18,
+      "y": 26,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": -4
+    },
+    {
+      "id": "evening-court",
+      "type": "room",
+      "name": "Court of Evening, At Last",
+      "notes": "Secret boss arena from 12_evening_at_last_court.jpg (64 x 66 m at -4 m, 42 m clear): the round Unsetting arena transformed beneath a turning sky (low gold sun left, deep violet starry night right), keeping the entire floor unobstructed for tracking the travelling 3.6 m pool of twilight.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": -88,
+      "y": 74,
+      "angle": 0,
+      "w": 64,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 42,
+      "level": -4
+    },
+    {
+      "id": "night-exit-sw",
+      "type": "room",
+      "name": "Higher-up threshold",
+      "notes": "-8 m quiet south-west exit beneath a single second of true evening — until the lamps catch again, higher up.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil.jpg"
+        }
+      ],
+      "x": -168,
+      "y": 128,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -8
+    },
+    {
+      "id": "p-u12-1",
+      "type": "corridor",
+      "name": "Half-lit colonnade",
+      "notes": "Level 0 m arcade straddling gold sunset and violet night.",
+      "refs": [],
+      "a": {
+        "room": "vesper-entry-ne",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "twilight-hall-e",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-u12-2",
+      "type": "stairs",
+      "name": "Starlight descent",
+      "notes": "Quiet stone stairs descending 4 m westward into violet twilight.",
+      "refs": [],
+      "a": {
+        "room": "vesper-entry-ne",
+        "x": -0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "indigo-terrace-n",
+        "x": 0.42,
+        "y": -0.05
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-u12-sec",
+      "type": "corridor",
+      "name": "Indigo-arch slot",
+      "notes": "Concealed doorway beneath star-embroidered stone.",
+      "refs": [],
+      "a": {
+        "room": "indigo-terrace-n",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "evening-vault",
+        "x": 0,
+        "y": 0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-u12-3",
+      "type": "stairs",
+      "name": "East dusk steps",
+      "notes": "Stepped stone drop into Violet-sky terrace.",
+      "refs": [],
+      "a": {
+        "room": "twilight-hall-e",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "indigo-terrace-n",
+        "x": 0.38,
+        "y": 0.35
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-u12-4",
+      "type": "stairs",
+      "name": "Vesper descent",
+      "notes": "Broad cool steps dropping onto Twilight threshold.",
+      "refs": [],
+      "a": {
+        "room": "twilight-hall-e",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "vesper-mid",
+        "x": 0.4,
+        "y": -0.2
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-u12-5",
+      "type": "bridge",
+      "name": "Violet-sky bridge",
+      "notes": "Level -4 m stone bridge under emerging stars.",
+      "refs": [],
+      "a": {
+        "room": "indigo-terrace-n",
+        "x": 0.15,
+        "y": 0.45
+      },
+      "b": {
+        "room": "vesper-mid",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-u12-6",
+      "type": "bridge",
+      "name": "Evening court span",
+      "notes": "Wide quiet stone span opening onto Court of Evening, At Last.",
+      "refs": [],
+      "a": {
+        "room": "vesper-mid",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "evening-court",
+        "x": 0.4,
+        "y": -0.25
+      },
+      "width": 13,
+      "way": "main",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-u12-7",
+      "type": "corridor",
+      "name": "West starlight gallery",
+      "notes": "Shadowed stone gallery entering the north-west rim.",
+      "refs": [],
+      "a": {
+        "room": "indigo-terrace-n",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "evening-court",
+        "x": -0.2,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-u12-8",
+      "type": "stairs",
+      "name": "First-night steps",
+      "notes": "Quiet final steps descending to Higher-up threshold.",
+      "refs": [],
+      "a": {
+        "room": "evening-court",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "night-exit-sw",
+        "x": 0.42,
+        "y": -0.28
+      },
+      "width": 12,
+      "way": "main",
+      "level": -4,
+      "end": -8
+    },
+    {
+      "id": "st-u12",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping into the first true patch of starry evening in the Unsetting.",
+      "refs": [],
+      "x": 158,
+      "y": -142,
+      "parent": "vesper-entry-ne"
+    },
+    {
+      "id": "ex-u12",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Realm 12 complete — then the lamps catch again, higher up.",
+      "refs": [],
+      "x": -176,
+      "y": 134,
+      "parent": "night-exit-sw"
+    },
+    {
+      "id": "d-u12-sec",
+      "type": "door",
+      "name": "Star-carved indigo arch",
+      "notes": "Conceals Last-dusk sanctuary.",
+      "refs": [],
+      "x": -12,
+      "y": -154.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "indigo-terrace-n",
+      "hidden": true
+    },
+    {
+      "id": "tr-u12-sec",
+      "type": "treasure",
+      "name": "Twilight-sphere coffer",
+      "notes": "Star-woven violet cloth and extinguished gold lamps.",
+      "refs": [],
+      "x": -12,
+      "y": -202,
+      "parent": "evening-vault"
+    },
+    {
+      "id": "e-u12-th1",
+      "type": "enemy",
+      "name": "Colonnade Herald",
+      "notes": "",
+      "refs": [],
+      "x": 118,
+      "y": -20,
+      "parent": "twilight-hall-e",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-u12-th2",
+      "type": "enemy",
+      "name": "Colonnade Ferryman",
+      "notes": "",
+      "refs": [],
+      "x": 132,
+      "y": -8,
+      "parent": "twilight-hall-e",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u12-th3",
+      "type": "enemy",
+      "name": "Colonnade Sun Eater",
+      "notes": "",
+      "refs": [],
+      "x": 118,
+      "y": -6,
+      "parent": "twilight-hall-e",
+      "enemy": "suneater",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u12-it1",
+      "type": "enemy",
+      "name": "Terrace Cutters",
+      "notes": "",
+      "refs": [],
+      "x": -18,
+      "y": -136,
+      "parent": "indigo-terrace-n",
+      "enemy": "horizoncutter",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-u12-it2",
+      "type": "enemy",
+      "name": "Terrace Ferryman",
+      "notes": "",
+      "refs": [],
+      "x": -6,
+      "y": -128,
+      "parent": "indigo-terrace-n",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "b-evening",
+      "type": "boss",
+      "name": "Evening, At Last",
+      "notes": "Sorrowful star-cloaked violet-and-gold angel cradling a tiny swirling sphere of starry night. Stay inside the travelling 3.6 m pool of twilight as the dying star tries to relight itself.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": -88,
+      "y": 74,
+      "parent": "evening-court"
+    },
+    {
+      "id": "z-u12-cols",
+      "type": "zone",
+      "name": "Twilight-veiled gold-banded columns (14 m)",
+      "notes": "Broken gold-banded columns draped in cool indigo twilight shadow framing the north rim beneath emerging stars.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil.jpg"
+        },
+        {
+          "file": "04_behind_the_veil_props_turnaround.jpg"
+        }
+      ],
+      "x": -88,
+      "y": 44,
+      "angle": 90,
+      "w": 6,
+      "h": 22,
+      "parent": "evening-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 14
+    },
+    {
+      "id": "z-u12-curb",
+      "type": "zone",
+      "name": "Low south twilight curb",
+      "notes": "Low 0.55 m rim leaving the moving 3.6 m pool of twilight completely clear.",
+      "refs": [
+        {
+          "file": "01_behind_the_veil.jpg"
+        }
+      ],
+      "x": -88,
+      "y": 105,
+      "angle": 90,
+      "w": 1.5,
+      "h": 22,
+      "parent": "evening-court",
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

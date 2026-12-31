@@ -1,0 +1,262 @@
+// Plan coordinates [x,z], relative heights. The dials count clockwise
+// from the top, both on the paving and on the faces of the towers.
+import { at, angle, len, lerp, box2, rad, polar } from '../cathedral/blocks.js';
+export { at, angle, len, lerp, box2, rad, polar };
+
+export const H={
+  white:0xf4efdf, marble:0xe2ded0, pale:0xcac7bd, stone:0xaaa9a5, base:0x85898c,
+  slate:0x626c78, dark:0x394450, seam:0x93928b, blue:0x597790, glass:0x81b4bb,
+  iron:0x494b51, brass:0xc29c5f, bronze:0x936c42, gold:0xedb955, light:0xffedac,
+  sand:0xdcb47f, copper:0xad7854, ink:0x252d36, shade:0x344657,
+};
+
+export function solid(k,p,w,d,a=0) {
+  if(k.layer!=='surrounds') k.stop(box2(p,w,d,a));
+}
+
+export function column(k,p,h=10,r=1,y=0,a=0) {
+  const f=Math.min(h*.19,1.52*r);
+  k.box(p,2.65*r,2.65*r,y,.35*f,H.stone,a);
+  k.drum(p,1.26*r,y+.35*f,.4*f,H.pale,12,1.07*r);
+  k.drum(p,1.1*r,y+.75*f,.25*f,H.brass);
+  k.drum(p,r,y+f,h-2*f,H.marble,12,.86*r);
+  // Narrow recessed flutes. Keep the smaller and faraway shafts plain.
+  if(r>=.6&&k.layer!=='surrounds') for(let i=0;i<12;i++) {
+    const a=(i+.5)*Math.PI/6, l=y+1.18*f,u=y+h-1.18*f;
+    rod(k,at(p,a,.963*r),at(p,a,.838*r),l,u,.055*r,H.pale,r*.162);
+  }
+  k.drum(p,.99*r,y+h-f,.2*f,H.bronze);
+  k.drum(p,.95*r,y+h-.8*f,.52*f,H.white,12,1.27*r);
+  k.box(p,2.64*r,2.64*r,y+h-.28*f,.28*f,H.pale,a);
+  if(y===0)solid(k,p,2.65*r,2.65*r,a);
+}
+
+export function obelisk(k,p,h=10,w=2.2,a=0,y=0) {
+  const plinth=Math.min(w*.72,h*.23);
+  k.box(p,w*1.25,w*1.25,y,plinth*.38,H.base,a);
+  k.box(p,w*1.09,w*1.09,y+plinth*.38,plinth*.62,H.brass,a);
+  const foot=box2(p,w,w,a),tip=box2(p,w*.51,w*.51,a);
+  k.slab(foot,y+plinth,h-2*plinth,H.marble,tip);
+  k.record(p,w,w,y+plinth,h-2*plinth,a,H.marble,'shaft');
+  k.box(p,w*.55,w*.55,y+h-plinth,w*.06,H.bronze,a);
+  k.slab(tip,y+h-plinth,plinth,H.gold,box2(p,.018,.018,a));
+  k.record(p,.51*w,.51*w,y+h-plinth,plinth,a,H.gold,'point');
+  if(y===0)solid(k,p,1.25*w,1.25*w,a);
+}
+
+export function rod(k,p,q,y0,y1,w=.14,color=H.bronze,d=w) {
+  const run=len(p,q),rise=y1-y0, L=Math.hypot(run,rise);
+  if(L<1e-5) return;
+  const a=angle(p,q),u=-w/2*rise/L,v=w/2*run/L;
+  k.section(p,a,[[u,y0+v],[run+u,y1+v],[run-u,y1-v],[-u,y0-v]],d,color);
+  k.record(lerp(p,q,.5),L,d,(y0+y1-w)/2,w,a,color,'strut',Math.atan2(rise,run));
+}
+
+// Four faces per segment, with end caps only at a break in the rim.
+// Lean about local X for the intersecting planes of an armillary.
+export function hoop(k,p,y,r,w,d,color=H.brass,a=0,start=0,end=360,n=40,lean=0) {
+  const c=Math.cos(lean),s=Math.sin(lean), b=k.batch;
+  function edge(t) {
+    const u=Math.sin(t),v=Math.cos(t);
+    return [[r,d/2],[r-w,d/2],[r-w,-d/2],[r,-d/2]].map(([R,D])=>{
+      const [x,z]=at(p,a,R*u,R*v*s+D*c);
+      return [x,k.y+y+R*v*c-D*s,z];
+    });
+  }
+  const open=Math.abs(end-start)<359.999, count=Math.max(2,Math.ceil(n));
+  if(k.fit) {
+    const steps=Math.ceil(count/2),R=r-w/2;
+    const point=i=>{
+      const t=rad(start+(end-start)*i/steps);
+      return [at(p,a,R*Math.sin(t),R*Math.cos(t)*s),y+R*Math.cos(t)*c];
+    };
+    for(let j=0;j<steps;j++) {
+      const [l,bottom]=point(j),[q,top]=point(j+1),run=len(l,q),rise=top-bottom;
+      k.record(lerp(l,q,.5),Math.hypot(run,rise)+.03,d,(bottom+top-w)/2,w,
+        angle(l,q),color,'rim',Math.atan2(rise,run));
+    }
+  }
+  let prev=edge(rad(start));
+  if(open)b.face(prev.slice().reverse(),color);
+  for(let j=1;j<=count;j++) {
+    const next=edge(rad(start+(end-start)*j/count));
+    for(let i=0;i<4;i++){
+      const l=(i+1)%4;
+      b.face([prev[i],prev[l],next[l],next[i]],color,i===0?1:.9);
+    }
+    prev=next;
+  }
+  if(open)b.face(prev,color);
+}
+
+export function arch(k,p,span,h,d=1.4,a=0,y=0,w=1.28) {
+  const r=(span+w)/2,post=h-r,f=Math.min(post*.18,w*.78);
+  for(const s of [-1,1]){
+    const t=at(p,a,span*s/2);
+    k.box(t,w*1.24,d*1.16,y,f,H.stone,a);
+    k.box(t,w,d,y+f,post-f,H.marble,a,'jamb');
+    k.box(t,w*1.06,d*1.04,y+f,.16*f,H.brass,a);
+    k.box(t,w*1.12,d*1.12,y+post-f*.72,f*.72,H.pale,a);
+    k.box(t,w*1.21,d*1.18,y+post-.18*f,.18*f,H.bronze,a);
+    if(y===0)solid(k,t,w*1.24,d*1.16,a);
+  }
+  hoop(k,p,y+post,r,w,d,H.marble,a,-90,90,20);
+  hoop(k,p,y+post,r-w*.74,w*.2,d*1.08,H.brass,a,-90,90,20);
+  hoop(k,p,y+post,r,w*.12,d*1.07,H.pale,a,-90,90,20);
+  k.section(p,a,[[-.34*w,y+h-w],[.34*w,y+h-w],[.55*w,y+h],[-.55*w,y+h]],d*1.26,H.brass);
+}
+
+// A meridian is a radial section of a vertical dial.
+function spoke(k,p,y,a,t,from,to,w,d,color) {
+  const v=(l,u)=>[l*Math.sin(t)+u*Math.cos(t),y+l*Math.cos(t)-u*Math.sin(t)];
+  k.section(p,a,[v(from,-w/2),v(from,w/2),v(to,w/2),v(to,-w/2)],d,color);
+  const [x,h]=v((from+to)/2,0);
+  k.record(at(p,a,x),to-from,d,h-w/2,w,a,color,'spoke',Math.PI/2-t);
+}
+
+function disc(k,p,y,r,d,color,a,n=24) {
+  const face=Array.from({length:n},(_,i)=>[r*Math.sin(2*Math.PI*i/n),y+r*Math.cos(2*Math.PI*i/n)]);
+  k.section(p,a,face,d,color);
+  k.record(p,2*r,d,y-r,2*r,a,color,'dial');
+}
+
+function cog(k,p,y,r,a,teeth,color,flat) {
+  const n=Math.max(6,Math.round(teeth)),u=Math.min(.15,2.68/n)*r,d=r*.112;
+  function rim(R,w,depth,mat){
+    hoop(k,p,y,R,w,depth,mat,a,0,360,Math.max(n,24),flat?Math.PI/2:0);
+  }
+  function beam(t,lo,hi,w,depth,mat) {
+    if(flat)k.box(at(p,t,0,-(lo+hi)/2),w,hi-lo,y-depth/2,depth,mat,t);
+    else spoke(k,p,y,a,t,lo,hi,w,depth,mat);
+  }
+  rim(r-u,r*.114,d,color);
+  rim(r-u-.08*r,r*.041,d*1.18,H.bronze);
+  for(let i=0;i<n;i++)beam(i*2*Math.PI/n,r-u*1.18,r,2.85*r/n,d*.94,color);
+  const spokes=n%6===0?6:8;
+  for(let i=0;i<spokes;i++)beam(i*2*Math.PI/spokes,.108*r,r-u-.092*r,.083*r,d*.69,color);
+  if(flat){
+    k.drum(p,r*.2,y-d*.72,d*1.44,H.bronze);
+    k.drum(p,r*.106,y-d,d*2,H.iron);
+  }else{
+    disc(k,p,y,r*.2,d*1.44,H.bronze,a,12);
+    disc(k,p,y,r*.106,d*2,H.iron,a,12);
+  }
+}
+export function wheel(k,p,y,r,a=0,teeth=20,color=H.brass){cog(k,p,y,r,a,teeth,color,false);}
+export function gear(k,p,y,r,teeth=20,color=H.brass){cog(k,p,y,r,0,teeth,color,true);}
+
+export function clock(k,p,y,r,a=0,missing=false,hour=305,minute=43) {
+  const start=missing?15:0,end=360-start;
+  hoop(k,p,y,r,.09*r,.18*r,H.bronze,a,start,end,36);
+  hoop(k,p,y,.98*r,.033*r,.208*r,H.brass,a,start,end,36);
+  if(missing)hoop(k,p,y,.92*r,.832*r,.065*r,H.marble,a,start,end,36);
+  else disc(k,p,y,.92*r,.065*r,H.marble,a,36);
+  hoop(k,p,y,.63*r,.016*r,.077*r,H.brass,a,start,end,36);
+  for(let i=missing?1:0;i<12;i++) {
+    const major=i%3===0;
+    spoke(k,p,y,a,rad(i*30),r*(major?.66:.72),r*.871,r*(major?.066:.044),.098*r,H.dark);
+  }
+  const c=at(p,a,0,r*.073);
+  spoke(k,c,y,a,rad(hour),-.138*r,.57*r,.075*r,r*.034,H.iron);
+  spoke(k,c,y,a,rad(minute),-.17*r,.808*r,.041*r,r*.045,H.bronze);
+  disc(k,p,y,.105*r,.24*r,H.brass,a,12);
+}
+
+export function orb(k,p,y,r,a=0,color=H.gold) {
+  k.record(p,2*r,2*r,y-r,2*r,a,color,'globe');
+  const m=r>2?18:12,n=m/2;
+  const band=j=>{
+    const t=j*Math.PI/n, R=r*Math.sin(t);
+    return Array.from({length:m},(_,i)=>{
+      const [x,z]=at(p,a+2*i*Math.PI/m,R);
+      return [x,k.y+y+r*Math.cos(t),z];
+    });
+  };
+  let top=band(0);
+  for(let j=1;j<=n;j++) {
+    const bot=band(j);
+    for(let i=0;i<m;i++) {
+      const l=(i+1)%m;
+      const face=[top[i],top[l],bot[l],bot[i]];
+      if(j===1)face.shift();
+      if(j===n)face.pop();
+      k.batch.face(face,color);
+    }
+    top=bot;
+  }
+}
+
+export function armillary(k,p,y,r,a=0,color=H.gold) {
+  const band=(R,w,yaw,tilt,mat)=>hoop(k,p,y,r*R,r*w,.042*r,mat,a+rad(yaw),0,360,36,rad(tilt));
+  band(.957,.047,0,0,H.bronze);
+  band(.9,.045,90,0,H.brass);
+  band(.915,.042,0,90,H.brass);
+  band(.96,.067,57,53,H.gold);
+  band(.879,.045,-36,-42,H.bronze);
+  rod(k,p,p,y-r,y+r,.048*r,H.bronze);
+  for(const s of [-1,1])orb(k,p,y+s*r*.922,.077*r,a,H.brass);
+  if(color!=null)orb(k,p,y,.26*r,a,color);
+}
+
+export function glass(k,p,y,h=7,r=2,fill=.5,a=0) {
+  const mid=y+h/2,neck=r*.085,lim=r*.74;
+  for(const s of [-1,1]){
+    const bottom=s===-1;
+    const plate=(from,to,R,mat,R2=R)=>k.drum(p,R,y+(bottom?from:1-to)*h,(to-from)*h,mat,16,R2);
+    plate(0,.053,r,H.bronze);
+    plate(.053,.081,r*.94,H.brass);
+    plate(.081,.093,r*.81,H.shade);
+    const part=bottom?1-fill:fill;
+    if(part>0) {
+      const t=1-Math.cbrt(1-part),b=bottom?.093:.5-.401*Math.cbrt(part);
+      const v=bottom?.093+.406*t:.5;
+      k.drum(p,bottom?lim:neck+(lim-neck)*Math.cbrt(part),y+b*h,(v-b)*h,H.sand,16,bottom?lim*(1-t)+neck*t:neck);
+    }
+    // An open cage leaves the changing level of sand legible in silhouette.
+    for(let j=0;j<8;j++){
+      const t=a+rad(j*45+22.5);
+      rod(k,at(p,t,neck),at(p,t,lim),mid,mid+s*.411*h,r*.035,H.glass);
+    }
+  }
+  for(let j=0;j<4;j++)k.drum(at(p,a+rad(45+90*j),r*.849),r*.064,y+.074*h,h*.852,H.brass,8);
+  k.drum(p,.148*r,mid-.032*h,.064*h,H.bronze);
+  if(fill>0&&fill<1)k.drum(p,r*.026,y+.09*h,.406*h,H.gold,6);
+}
+
+export function weight(k,p,y,length=5,r=1,a=0) {
+  const Y=y-length;
+  rod(k,p,p,Y,y,.132*r,H.bronze);
+  disc(k,p,y,r*.207,r*.315,H.brass,a,12);
+  orb(k,p,Y,r,a,H.brass);
+  hoop(k,p,Y,r*1.027,.105*r,r*.36,H.bronze,a,0,360,24);
+  disc(k,p,Y,r*.37,r*1.88,H.bronze,a,16);
+  disc(k,p,Y,r*.243,r*2.04,H.gold,a,16);
+}
+
+export function numeral(k,p,value,size=2,a=0,y=.031,color=H.bronze) {
+  const roman=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII'][value];
+  const width=l=>l==='I'?.18:.57;
+  let x=-(Array.from(roman,width).reduce((s,w)=>s+w,0)+(roman.length-1)*.13)/2;
+  function stroke(u,v,t,b) {
+    k.bar(at(p,a,(u+x)*size,v*size),at(p,a,(t+x)*size,b*size),size*.106,y,.014,color);
+  }
+  for(const l of roman) {
+    const w=width(l);
+    if(l==='I')stroke(w/2,-.49,w/2,.49);
+    else {
+      stroke(0,-.49,l==='V'?w/2:w,.49);
+      stroke(w,-.49,l==='V'?w/2:0,.49);
+    }
+    x+=w+.13;
+  }
+}
+
+// Keep the bearing and its moving pieces in separate draw calls. All
+// vertices, even moving ones, retain their world coordinates at rest.
+export function motion(k,p,y,a,kind,speed,draw,phase=0,amplitude=.32) {
+  const layer=k.layer;
+  const id='clockwork '+(k.c.motions.length+1);
+  k.c.motions.push({id,layer,pivot:[p[0],k.y+y,p[1]],a,kind,speed,phase,amplitude});
+  k.layer=id;
+  try { draw(); } finally { k.layer=layer; }
+}

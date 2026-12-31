@@ -1,0 +1,538 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-warrant",
+  "site": "garden.hunt",
+  "name": "The Warrant",
+  "notes": "Realm: The Garden of Eclipses, level 10, Bounty (garden.hunt). Boss: Saint Umbel. Twists: Full Choir, Glare. Designed by: Antigravity.\nSouth-west to north upper glass-bell spur climbing from +8 m to +12 m through shattered conservatory bells overtaken by giant pale porcelain blooms (3 bridges, 2 corridors, 4 stairs).\nBoss fight (Saint Umbel): 44 m clear circular floor (64 x 74 m) with STRICTLY NO flower shapes painted on the floor so players never mistake decoration for the 4.2 m safe petal shadow (6 m out) before fleeing its fall and the 8-shot half-circle volley; 22 x 26 x 14 m overgrown flower bursting out of a glass bell looms on the east rim, exit leaves north.",
+  "items": [
+    {
+      "id": "bell-entry-sw",
+      "type": "room",
+      "name": "Shattered-bell landing",
+      "notes": "+8 m upper spur strewn with cracked curved panes from burst glass cloches.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -168,
+      "y": 148,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "petal-ridge-se",
+      "type": "room",
+      "name": "Overgrown cloche hall",
+      "notes": "+8 m conservatory terrace shaded by towering white porcelain stems. Guarded by 1 Prism Lily, 3 Sunblind Moths, 1 Shade Grazer.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -26,
+      "y": 152,
+      "angle": 0,
+      "w": 58,
+      "h": 50,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 8
+    },
+    {
+      "id": "umbel-switchback",
+      "type": "room",
+      "name": "Glass-bell switchback",
+      "notes": "+12 m high spur terrace looking up into giant hanging petals. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Cloche Vault west.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -106,
+      "y": 8,
+      "angle": 0,
+      "w": 54,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 12,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3478
+        },
+        {
+          "x": 0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "cloche-vault",
+      "type": "room",
+      "name": "Burst-cloche niche",
+      "notes": "Secret. Shaded alcove behind shattered glass-bell shards west of Glass-bell switchback.",
+      "refs": [
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": -176,
+      "y": 8,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "canopy-ante",
+      "type": "room",
+      "name": "Canopy threshold",
+      "notes": "+12 m pale stone balcony directly beneath the 20 m wide hanging canopy shadow.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": -10,
+      "y": -82,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "umbel-court",
+      "type": "room",
+      "name": "Court of Saint Umbel",
+      "notes": "Bounty arena from 10_saint_umbel_court.jpg (62 x 74 m at +12 m, 44 m clear): clean unmarked circular floor (STRICTLY NO flower shapes painted on floor) so the 4.2 m sheltering petal shadow and falling petal hazards read cleanly; 22 x 26 x 14 m overgrown flower bursting out of a glass bell rises on the east rim.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -62,
+      "angle": 0,
+      "w": 72,
+      "h": 74,
+      "shape": "round",
+      "role": "boss",
+      "clear": 44,
+      "level": 12
+    },
+    {
+      "id": "umbel-exit-n",
+      "type": "room",
+      "name": "North spur return",
+      "notes": "+12 m north arch returning from the upper bounty spur.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -172,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "p-g10-1",
+      "type": "bridge",
+      "name": "Cloche-shard span",
+      "notes": "Level +8 m stone span littered at edges with burst glass.",
+      "refs": [],
+      "a": {
+        "room": "bell-entry-sw",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "petal-ridge-se",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-g10-2",
+      "type": "stairs",
+      "name": "Switchback bell steps",
+      "notes": "Z-turn carved steps climbing 4 m to +12 m Glass-bell switchback.",
+      "refs": [],
+      "a": {
+        "room": "petal-ridge-se",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "umbel-switchback",
+        "x": 0.35,
+        "y": 0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-g10-sec",
+      "type": "corridor",
+      "name": "Glass-bell crack",
+      "notes": "Concealed doorway behind curved glass ribs.",
+      "refs": [],
+      "a": {
+        "room": "umbel-switchback",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "cloche-vault",
+        "x": 0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g10-3",
+      "type": "stairs",
+      "name": "West spur climb",
+      "notes": "Direct steps climbing straight north onto Glass-bell switchback.",
+      "refs": [],
+      "a": {
+        "room": "bell-entry-sw",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "umbel-switchback",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-g10-4",
+      "type": "bridge",
+      "name": "Canopy bridge",
+      "notes": "Level +12 m bronze-railed span turning east.",
+      "refs": [],
+      "a": {
+        "room": "umbel-switchback",
+        "x": 0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "canopy-ante",
+        "x": -0.4,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g10-5",
+      "type": "stairs",
+      "name": "Central stem steps",
+      "notes": "Steep vertical shortcut rising to Canopy threshold.",
+      "refs": [],
+      "a": {
+        "room": "petal-ridge-se",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "canopy-ante",
+        "x": -0.05,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-g10-6",
+      "type": "bridge",
+      "name": "Umbel court bridge",
+      "notes": "Wide pale stone bridge entering Court of Saint Umbel.",
+      "refs": [],
+      "a": {
+        "room": "canopy-ante",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "umbel-court",
+        "x": -0.42,
+        "y": -0.1
+      },
+      "width": 13,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g10-7",
+      "type": "stairs",
+      "name": "South cloche climb",
+      "notes": "Flanking stone stairs entering the south rim of Umbel Court.",
+      "refs": [],
+      "a": {
+        "room": "petal-ridge-se",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "umbel-court",
+        "x": -0.2,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-g10-8",
+      "type": "corridor",
+      "name": "North spur arch",
+      "notes": "Ruined glasshouse arch leaving the upper bounty spur.",
+      "refs": [],
+      "a": {
+        "room": "umbel-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "umbel-exit-n",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "st-g10",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Climbing the burst-glass upper spur toward Saint Umbel.",
+      "refs": [],
+      "x": -176,
+      "y": 148,
+      "parent": "bell-entry-sw"
+    },
+    {
+      "id": "ex-g10",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Bounty complete.",
+      "refs": [],
+      "x": 122,
+      "y": -180,
+      "parent": "umbel-exit-n"
+    },
+    {
+      "id": "d-g10-sec",
+      "type": "door",
+      "name": "Burst glass-bell rib",
+      "notes": "Conceals Burst-cloche niche.",
+      "refs": [],
+      "x": -132.5,
+      "y": 8,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "umbel-switchback",
+      "hidden": true
+    },
+    {
+      "id": "tr-g10-sec",
+      "type": "treasure",
+      "name": "Porcelain-petal casket",
+      "notes": "Gilded censers and white blossom dust.",
+      "refs": [],
+      "x": -180,
+      "y": 8,
+      "parent": "cloche-vault"
+    },
+    {
+      "id": "e-g10-pr1",
+      "type": "enemy",
+      "name": "Cloche Prism Lily",
+      "notes": "",
+      "refs": [],
+      "x": -32,
+      "y": 146,
+      "parent": "petal-ridge-se",
+      "enemy": "prismlily",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g10-pr2",
+      "type": "enemy",
+      "name": "Cloche Moths",
+      "notes": "",
+      "refs": [],
+      "x": -18,
+      "y": 158,
+      "parent": "petal-ridge-se",
+      "enemy": "sunblindmoth",
+      "count": 3,
+      "radius": 5
+    },
+    {
+      "id": "e-g10-pr3",
+      "type": "enemy",
+      "name": "Cloche Grazer",
+      "notes": "",
+      "refs": [],
+      "x": -30,
+      "y": 160,
+      "parent": "petal-ridge-se",
+      "enemy": "shadegrazer",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-g10-us1",
+      "type": "enemy",
+      "name": "Spur Mantis",
+      "notes": "",
+      "refs": [],
+      "x": -112,
+      "y": 4,
+      "parent": "umbel-switchback",
+      "enemy": "sundialmantis",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g10-us2",
+      "type": "enemy",
+      "name": "Spur Grazer",
+      "notes": "",
+      "refs": [],
+      "x": -100,
+      "y": 12,
+      "parent": "umbel-switchback",
+      "enemy": "shadegrazer",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "b-umbel",
+      "type": "boss",
+      "name": "Saint Umbel",
+      "notes": "Enormous floating porcelain-and-gold umbrella blossom hanging above ruined glasshouses. Shelter beneath a 4.2 m petal shadow (6 m out) during the pulse, then flee before the petal drops and eight shots fan out in a half circle; NO flower shapes painted on floor.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -62,
+      "parent": "umbel-court"
+    },
+    {
+      "id": "z-g10-flower",
+      "type": "zone",
+      "name": "26 m flower bursting out of glass bell",
+      "notes": "22 x 26 x 14 m colossal white-canopy flower bursting straight through a shattered bronze glass bell on the east rim.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": 151,
+      "y": -62,
+      "angle": 0,
+      "w": 10,
+      "h": 22,
+      "parent": "umbel-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 26
+    },
+    {
+      "id": "z-g10-curb",
+      "type": "zone",
+      "name": "Low south spur rim",
+      "notes": "Low 0.55 m rim leaving falling petal shadows completely legible.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -26,
+      "angle": 90,
+      "w": 1.5,
+      "h": 22,
+      "parent": "umbel-court",
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

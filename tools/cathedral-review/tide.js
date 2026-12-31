@@ -2,6 +2,7 @@
 // effects. Use the same sea level and shoreline callbacks as Explore.
 // R is the wash against a bank, G the shadow cast by a pier, B a ship.
 import * as T from '../../js/three.js';
+import { waves } from './air.js';
 import { WATER } from '../../js/halls/sea/kit.js';
 
 function depthChart(lay) {
@@ -92,19 +93,6 @@ void main() {
   gl_FragColor=vec4(col,1.);
   #include <colorspace_fragment>
 }`;
-function waves(){
-  const data=new Uint8Array(128*128*4);
-  let n=148;
-  for(let i=0;i<data.length;i++) {
-    n=(Math.imul(n,1664525)+1013904223)>>>0;
-    data[i]=n>>>24;
-  }
-  const tex=new T.DataTexture(data,128,128);
-  tex.generateMipmaps=true;tex.needsUpdate=true;
-  tex.wrapS=tex.wrapT=T.RepeatWrapping;
-  tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;
-  return tex;
-}
 export function tide(lay){
   const map=depthChart(lay),noise=waves();
   const flip=new T.PerspectiveCamera(),buffer=new T.WebGLRenderTarget(1,1);

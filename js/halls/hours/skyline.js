@@ -1,0 +1,136 @@
+// A second hour track outside the playable one. Distant aqueducts fall
+// away below the cloud line, broken by the noon and six o'clock views.
+// This entire layer can be hidden without touching the walking model.
+import { H,at,angle,box2,rad,polar,clock,hoop,orb,rod,wheel } from './kit.js';
+
+function tower(k,p,y,a,s,kind) {
+  const face=at(p,a,0,5.97*s);
+  k.box(p,11*s,11*s,y,26*s,H.stone,a);
+  for(const x of [-1,1])for(const z of [-1,1])
+    k.box(at(p,a,x*5.07*s,z*5.07*s),1.87*s,1.88*s,y,26.6*s,H.marble,a);
+  k.box(p,12.46*s,12.46*s,y+12.7*s,1.18*s,H.pale,a);
+  k.box(p,13.16*s,13.16*s,y+25.4*s,1.6*s,H.pale,a);
+  k.box(p,12.69*s,12.69*s,y+27*s,.65*s,H.bronze,a);
+  if(kind===1) {
+    k.drum(p,5.27*s,y+27.65*s,3.5*s,H.pale,8);
+    k.drum(p,5.6*s,y+31.15*s,6.37*s,H.brass,8,.47*s);
+    k.drum(p,.53*s,y+37.52*s,4.25*s,H.bronze,8,.064*s);
+  } else {
+    for(const side of [-1,1]) {
+      const q=at(p,a,side*4.12*s);
+      k.box(q,2.27*s,4.2*s,y+27.65*s,5.4*s,H.marble,a);
+    }
+    hoop(k,p,y+32.94*s,5.27*s,2.28*s,4.2*s,H.pale,a,-90,90,9);
+  }
+  if(kind===2){
+    k.box(face,7.74*s,1.3*s,y+5*s,19.3*s,H.shade,a);
+    wheel(k,at(face,a,0,1.2*s),y+17.4*s,s*6.48,a,18,H.bronze);
+  }else {
+    clock(k,face,y+20*s,5.23*s,a,kind===0);
+    const bob=at(face,a,0,.78*s);
+    k.box(face,5.58*s,.11*s,y+.34*s,11.73*s,H.shade,a);
+    rod(k,bob,bob,y+3.9*s,y+12.34*s,.38*s,H.brass);
+    orb(k,bob,y+3.9*s,1.85*s,a,H.brass);
+  }
+}
+
+// Broad, open bays. Only the silhouette, base and string courses
+// need to read at these distances. Preserve daylight through the arches.
+function loggia(k,p,a,n,width,y,h,upper,kind) {
+  const L=n*width, base=i=>at(p,a,(i-n/2)*width);
+  const w=width*.19,s=kind%2?1:-1;
+  k.box(p,L+3,9.42,y-2.2,2.2,H.stone,a,'adrift');
+  for(let i=0;i<=n;i++) {
+    const q=base(i);
+    k.box(q,w*1.46,8.76,y-40,38,H.base,a,'pier');
+    k.box(q,w*1.9,9.92,y-6.7,1.05,H.pale,a);
+    if(i)hoop(k,at(q,a,-width/2),y-width*.59,width*.63,w*1.25,8.4,H.stone,a,-90,90,9);
+    if(i===0||i===n){
+      const v=(i===n?1:-1)===s?1:.63;
+      k.slab(box2(q,w*1.62,9,a),y-43,36,H.slate,box2(q,16*v,16*v,a));
+      k.box(q,16*v,16*v,y-7,5.9,H.stone,a);
+      k.box(q,16.68*v,16.68*v,y-1.81,1.81,H.marble,a);
+      k.slab(box2(at(q,a,1.5),1,1,a),y-53,11,H.slate,box2(q,w*1.62,9,a));
+    }
+  }
+  function storey(z,step,span,bays,breadth) {
+    const r=(span+breadth)/2, rise=step-r;
+    for(let i=0;i<=bays;i++) {
+      const q=at(p,a,(i-bays/2)*span);
+      k.box(q,breadth,6.4,z,rise,H.marble,a);
+      k.box(q,breadth*1.27,7.02,z,1.07,H.stone,a);
+      k.box(q,breadth*1.31,7.26,z+rise-.87,.87,H.brass,a);
+      if(!i)continue;
+      const b=at(q,a,-span/2);
+      hoop(k,b,z+rise,r,breadth,6.4,H.pale,a,-90,90,10);
+    }
+    k.box(p,L+3,7.78,z+step-.45,1.7,H.stone,a);
+    k.box(p,L+3.78,8.36,z+step+1.25,.7,H.marble,a);
+  }
+  storey(y,h,width,n,w);
+  let level=y+h+1.95;
+  if(upper) {
+    storey(level,h*.6,width/2,n*2,w*.56);
+    level+=h*.6+1.95;
+  }
+  const q=at(p,a,s*L/2);
+  k.box(q,10.24,10.24,y,level-y,H.pale,a);
+  for(const dx of [-1,1])k.box(at(q,a,3.98*dx,5.3),1.66,1.9,y,level-y,H.marble,a);
+  k.box(q,13.74,13.74,level-2.53,2.53,H.stone,a);
+  k.box(q,14.3,14.3,level-.57,.57,H.marble,a);
+  tower(k,q,level,a,kind===1?.84:1.075,kind);
+}
+
+function skerry(k,p,r,y,a,num) {
+  // Faceted stone cut away below a marble cap. Make a recognisable
+  // horizon at both standing height and from the high review cameras.
+  const n=7;
+  const path=s=>Array.from({length:n},(_,i)=>at(p,a+i*2*Math.PI/n,r*s*(i%3===0?.84:1)));
+  k.slab(path(.13),y-r*2.1,1.35*r,H.slate,path(.71));
+  k.slab(path(.71),y-.75*r,.68*r,H.base,path(1));
+  k.slab(path(1),y-.07*r,.07*r,H.pale);
+  if(!num)return;
+  k.fit?.decks.push({P:path(1),y});
+  if(num===1){
+    const h=r*.51;
+    k.drum(p,h,y,r*.93,H.marble,8,h*.77);
+    k.drum(p,h*.84,y+r*.93,.79,H.bronze,8);
+    k.drum(p,h*.76,y+r*.93+.79,r*.93,H.stone,8,.15);
+  }else tower(k,p,y,a,.72,num%3);
+}
+
+const horizons=[
+  // Outside the main court, beyond the nearby architecture specific to
+  // each stage. A long aperture between the two wings frames its exit.
+  [[-89,-189,-.52,5,15,2,24,1,0],[106,-195,.52,4,16,-2,24,0,1]],
+  [[-196,-121,-1.08,5,15,-7,26,1,1],[65,-197,.43,4,17,-9,28,0,2]],
+  [[-61,-197,-.64,5,18,2,19,0,1],[124,-227,.6,3,17,-6,26,0,2]],
+  [[-64,-159,-.77,5,14,1,19,1,1],[46,-231,.45,4,15,-4,29,0,0]],
+  [[221,-109,1.12,5,16,-11,21,1,1],[236,83,2.12,5,17,-9,20,0,2]],
+  [[-233,-17,-1.76,5,14,-15,30,0,2],[-213,-261,-.28,5,14,-4,23,1,1]],
+  [[-151,-142,-.84,5,17,-12,26,1,1],[-13,-162,.42,5,17,-5,26,0,0]],
+  [[-89,-182,-.86,5,13,-7,24,1,2],[85,-188,.86,5,13,-7,24,1,1]],
+  [[-92,-215,-.84,6,14,-9,21,1,1],[107,-232,.71,6,16,-2,18,1,0]],
+  [[31,-121,-.62,5,13,-5,22,1,0],[163,-212,.56,3,16,-13,25,0,1]],
+  [[-18,-65,-1.13,4,14,-6,21,0,1],[178,10,1.17,4,14,-12,22,1,2]],
+  [[270,-207,.74,4,15,-10,26,0,0]],
+];
+
+export function skyline(k) {
+  const index=Number(k.c.lay.hour.number)-1;
+  for(const [x,z,a,...args] of horizons[index])loggia(k,[x,z],a,...args);
+  if(index===11)return;
+  // The staggered gaps between galleries keep the clock legible on a
+  // full turn and leave both ends of the meridian open to the sky.
+  for(const i of [1,2,3,4,5,7,8,9,10,11]){
+    const t=i*30+((i*5+index)%9-4),a=rad(t);
+    const number=(i*13+index*7)%5;
+    const radius=288+((i*73+index*41)%59);
+    const p=polar([0,0],radius,t);
+    if(number<3)loggia(k,p,a,4+number,18+number,-16+(i%4)*4,31,false,number);
+    else skerry(k,p,20+number,-7+(i%3)*6,a,2+i%2);
+    const q=polar([0,0],radius-42,t+12);
+    skerry(k,q,10+number,-14+i%3*5,angle(q,p),number===3?1:0);
+    skerry(k,at(q,a,14,8),4.72,-19+i%4,0,0);
+  }
+}

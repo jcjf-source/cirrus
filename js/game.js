@@ -329,7 +329,7 @@ class Core {
     if (this.mirror.on) this.mirror.light(w.pal, GAIN);
     LIFT.raise(w.zone && w.lay);
     const lay = w.lay,
-      pal = D.PALETTES[s.pal];
+      pal = w.pal;
     s.isle = s.first || s.length === null ? lay.name : NODES[s.node].name;
     this.hemi.color.set(pal.hemi[0]);
     this.hemi.groundColor.set(pal.hemi[1]);

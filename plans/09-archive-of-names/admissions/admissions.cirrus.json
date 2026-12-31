@@ -1,0 +1,665 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "admissions",
+  "site": "archive.arrival",
+  "name": "Admissions",
+  "notes": "Realm: The Archive of Names, level 1, Landing (archive.arrival). No boss. Twist: Thin Shadows. Designed by: Antigravity.\nDark walnut-and-iron library floating over square black water pools: one continuous red ink line alongside a bronze floor strip begins under the counter and turns square corners across desks, bridges, and short stairs (3 bridges, 4 corridors, 3 stairs).\nJob: Clear the landing party below the 18 x 13 x 7 m pigeonhole wall with its 4.4 m brass slot extruding a single blank punched sheet (the press stays hidden behind a dark panel).",
+  "items": [
+    {
+      "id": "intake-quay",
+      "type": "room",
+      "name": "Intake quay",
+      "notes": "Dark oak landing over black water; the first red-ink-and-bronze floor line begins beneath the intake desk.",
+      "refs": [
+        {
+          "file": "02_admissions_mood.jpg"
+        }
+      ],
+      "x": -204,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "ledger-well",
+      "type": "room",
+      "name": "Ledger well",
+      "notes": "Square-balustrade deck wrapping candle pools and hanging redacted sheets. Holds the signature Reading Room pack: 1 Name Collector, 2 Ink Hounds, 1 Margin Scribe.",
+      "refs": [
+        {
+          "file": "03_admissions_arena.jpg"
+        }
+      ],
+      "x": -112,
+      "y": 0,
+      "angle": 0,
+      "w": 62,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "pigeon-north",
+      "type": "room",
+      "name": "North pigeonhole loft",
+      "notes": "Elevated +4 m walnut shelf gallery looking down into black water pools. Guarded by 1 Palimpsest and 2 Ink Hounds.",
+      "refs": [
+        {
+          "file": "02_admissions_mood.jpg"
+        }
+      ],
+      "x": -20,
+      "y": -96,
+      "angle": 0,
+      "w": 56,
+      "h": 42,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0952
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.4286,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0952
+        }
+      ]
+    },
+    {
+      "id": "stamp-south",
+      "type": "room",
+      "name": "South stamp deck",
+      "notes": "Candlelit sorting tables over square water cutouts. Guarded by 1 Margin Scribe and 1 Name Collector; conceals Slip Vault south.",
+      "refs": [
+        {
+          "file": "03_admissions_arena.jpg"
+        }
+      ],
+      "x": -20,
+      "y": 96,
+      "angle": 0,
+      "w": 56,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "slip-vault",
+      "type": "room",
+      "name": "Redacted slip vault",
+      "notes": "Secret. Unindexed oak cupboard hidden behind a sliding pigeonhole panel south of South stamp deck.",
+      "refs": [
+        {
+          "file": "04_admissions_slot.png"
+        }
+      ],
+      "x": -20,
+      "y": 162,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "corner-letter-a",
+      "type": "room",
+      "name": "First letter corner",
+      "notes": "Raised +4 m square junction under a hanging iron letter A; the red floor line makes a crisp right-angle turn toward the slot.",
+      "refs": [
+        {
+          "file": "02_admissions_mood.jpg"
+        },
+        {
+          "file": "04_admissions_slot.png"
+        }
+      ],
+      "x": 64,
+      "y": 0,
+      "angle": 0,
+      "w": 46,
+      "h": 42,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "admissions-court",
+      "type": "room",
+      "name": "Admissions counter court",
+      "notes": "Climax landing hall from 01_admissions.jpg (58 x 54 m footprint): square stone terraces over black pools with the 18 x 13 x 7 m pigeonhole wall & 4.4 m brass slot extruding the punched blank sheet on the north rim; dark grille panel hides the rumbling press behind it.",
+      "refs": [
+        {
+          "file": "01_admissions.jpg"
+        },
+        {
+          "file": "04_admissions_slot.png"
+        }
+      ],
+      "x": 158,
+      "y": 0,
+      "angle": 0,
+      "w": 62,
+      "h": 56,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 34,
+      "level": 0
+    },
+    {
+      "id": "spiral-split",
+      "type": "room",
+      "name": "Spiral threshold",
+      "notes": "Square library crossing splitting west into The Stacks and east into The Reading Room.",
+      "refs": [
+        {
+          "file": "01_admissions.jpg"
+        }
+      ],
+      "x": 246,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-a1-1",
+      "type": "bridge",
+      "name": "Intake timber span",
+      "notes": "Timber-and-iron bridge spanning a square black pool.",
+      "refs": [],
+      "a": {
+        "room": "intake-quay",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "ledger-well",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a1-2",
+      "type": "stairs",
+      "name": "North loft steps",
+      "notes": "Walnut library stairs turning a square corner up to +4 m.",
+      "refs": [],
+      "a": {
+        "room": "ledger-well",
+        "x": 0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "pigeon-north",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a1-3",
+      "type": "corridor",
+      "name": "Red-line aisle",
+      "notes": "Shelved passage carrying the bronze strip and red ink line.",
+      "refs": [],
+      "a": {
+        "room": "ledger-well",
+        "x": 0.3,
+        "y": 0.45
+      },
+      "b": {
+        "room": "stamp-south",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a1-sec",
+      "type": "corridor",
+      "name": "Pigeonhole slide",
+      "notes": "Hidden walnut panel behind unnumbered slips.",
+      "refs": [],
+      "a": {
+        "room": "stamp-south",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "slip-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a1-4",
+      "type": "bridge",
+      "name": "Hanging-page catwalk",
+      "notes": "High open span framed by hanging crossed-out sheets.",
+      "refs": [],
+      "a": {
+        "room": "pigeon-north",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "corner-letter-a",
+        "x": -0.38,
+        "y": -0.4
+      },
+      "width": 10,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a1-5",
+      "type": "stairs",
+      "name": "Stamp corner stair",
+      "notes": "Short square-turning stairs climbing to First letter corner.",
+      "refs": [],
+      "a": {
+        "room": "stamp-south",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "corner-letter-a",
+        "x": -0.38,
+        "y": 0.4
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a1-6",
+      "type": "stairs",
+      "name": "Counter descent",
+      "notes": "Broad timber-and-stone stairs descending onto Admissions counter court.",
+      "refs": [],
+      "a": {
+        "room": "corner-letter-a",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "admissions-court",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a1-7",
+      "type": "corridor",
+      "name": "North gallery flank",
+      "notes": "Shelf-lined stepped passage entering the court from the north-west.",
+      "refs": [],
+      "a": {
+        "room": "pigeon-north",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "admissions-court",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a1-8",
+      "type": "bridge",
+      "name": "South pool bridge",
+      "notes": "Low square bridge crossing candle-lit black water.",
+      "refs": [],
+      "a": {
+        "room": "stamp-south",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "admissions-court",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a1-9",
+      "type": "corridor",
+      "name": "Route split passage",
+      "notes": "Barred arch opening toward The Stacks and The Reading Room.",
+      "refs": [],
+      "a": {
+        "room": "admissions-court",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "spiral-split",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-a1",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Hearing the distant press thump before ever seeing it.",
+      "refs": [],
+      "x": -212,
+      "y": 0,
+      "parent": "intake-quay"
+    },
+    {
+      "id": "ex-a1",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens The Stacks (west) and The Reading Room (east).",
+      "refs": [],
+      "x": 254,
+      "y": 0,
+      "parent": "spiral-split"
+    },
+    {
+      "id": "d-a1-sec",
+      "type": "door",
+      "name": "Sliding pigeonhole panel",
+      "notes": "Concealed oak drawer panel.",
+      "refs": [],
+      "x": -20,
+      "y": 116.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "stamp-south",
+      "hidden": true
+    },
+    {
+      "id": "tr-a1-sec",
+      "type": "treasure",
+      "name": "Unstruck ledger chest",
+      "notes": "Brass nibs and unredacted seals.",
+      "refs": [],
+      "x": -20,
+      "y": 166,
+      "parent": "slip-vault"
+    },
+    {
+      "id": "e-a1-nc",
+      "type": "enemy",
+      "name": "Ledger Name Collector",
+      "notes": "Hangs a paper label over targets.",
+      "refs": [],
+      "x": -118,
+      "y": -10,
+      "parent": "ledger-well",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a1-ih",
+      "type": "enemy",
+      "name": "Ledger Ink Hounds",
+      "notes": "Trace footprints then pounce straight.",
+      "refs": [],
+      "x": -104,
+      "y": 8,
+      "parent": "ledger-well",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a1-ms",
+      "type": "enemy",
+      "name": "Ledger Margin Scribe",
+      "notes": "Draws a cutting box border.",
+      "refs": [],
+      "x": -120,
+      "y": 10,
+      "parent": "ledger-well",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a1-pn1",
+      "type": "enemy",
+      "name": "Loft Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": -26,
+      "y": -100,
+      "parent": "pigeon-north",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a1-pn2",
+      "type": "enemy",
+      "name": "Loft Ink Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -12,
+      "y": -92,
+      "parent": "pigeon-north",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a1-ss1",
+      "type": "enemy",
+      "name": "Stamp Margin Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -26,
+      "y": 92,
+      "parent": "stamp-south",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a1-ss2",
+      "type": "enemy",
+      "name": "Stamp Name Collector",
+      "notes": "",
+      "refs": [],
+      "x": -12,
+      "y": 100,
+      "parent": "stamp-south",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-a1",
+      "type": "trigger",
+      "name": "Admissions Landing Party",
+      "notes": "Clear the archive intake guard beneath the brass slot.",
+      "refs": [],
+      "x": 158,
+      "y": 2,
+      "angle": 0,
+      "w": 46,
+      "h": 38,
+      "parent": "admissions-court"
+    },
+    {
+      "id": "e-a1-w1",
+      "type": "enemy",
+      "name": "Admissions Hounds",
+      "notes": "Fast ink trackers.",
+      "refs": [],
+      "x": 144,
+      "y": 10,
+      "parent": "admissions-court",
+      "enemy": "inkhound",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-a1",
+      "wave": 1
+    },
+    {
+      "id": "e-a1-w2",
+      "type": "enemy",
+      "name": "Admissions Scribes",
+      "notes": "Border drawers.",
+      "refs": [],
+      "x": 168,
+      "y": -6,
+      "parent": "admissions-court",
+      "enemy": "marginscribe",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a1",
+      "wave": 1
+    },
+    {
+      "id": "e-a1-w3",
+      "type": "enemy",
+      "name": "Admissions Collector",
+      "notes": "Label marker.",
+      "refs": [],
+      "x": 168,
+      "y": 12,
+      "parent": "admissions-court",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-a1",
+      "wave": 1
+    },
+    {
+      "id": "e-a1-w4",
+      "type": "enemy",
+      "name": "Admissions Palimpsest",
+      "notes": "Layer copier.",
+      "refs": [],
+      "x": 148,
+      "y": -10,
+      "parent": "admissions-court",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-a1",
+      "wave": 1
+    },
+    {
+      "id": "z-a1-slot",
+      "type": "zone",
+      "name": "Pigeonhole wall & 4.4 m brass slot",
+      "notes": "18 x 13 x 7 m walnut pigeonhole wall with 4.4 m brass slot extruding a blank punched sheet; dark panel hides the press.",
+      "refs": [
+        {
+          "file": "01_admissions.jpg"
+        },
+        {
+          "file": "04_admissions_slot.png"
+        }
+      ],
+      "x": 158,
+      "y": -23.5,
+      "angle": 90,
+      "w": 7,
+      "h": 18,
+      "parent": "admissions-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 13
+    },
+    {
+      "id": "z-a1-line",
+      "type": "zone",
+      "name": "Red ink & bronze guide line",
+      "notes": "Single red ink line beside a bronze strip turning crisp square corners.",
+      "refs": [
+        {
+          "file": "04_admissions_slot.png"
+        }
+      ],
+      "x": -112,
+      "y": 0,
+      "angle": 0,
+      "w": 26,
+      "h": 2,
+      "parent": "ledger-well",
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    }
+  ]
+}

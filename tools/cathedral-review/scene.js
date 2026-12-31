@@ -2,12 +2,16 @@
 // campaign or player save is loaded by this page.
 import * as T from '../../js/three.js';
 import { contacts } from './depth.js';
+import { waves } from './air.js';
+import { light as lighting, atmosphere } from './lighting.js';
+import { gardenSuns } from '../../js/halls/realms/suns.js';
+import { frozen } from './ice.js';
 import { levelFrom } from '../../js/plan_level.js';
 import * as shell from '../../js/halls/cathedral.js';
 import { rad } from '../../js/halls/cathedral/blocks.js';
 
 export function build(doc,geometry=true,hall=shell,water) {
-  const realm=doc.site?.startsWith('sea.')?'sea':'lamps';
+  const realm=doc.site?.split('.')[0]??'lamps';
   const lay=levelFrom(hall.fitPlan(doc),{realm});
   lay.view=hall.view(lay);
   if(!geometry) return {lay};
@@ -21,7 +25,7 @@ export function build(doc,geometry=true,hall=shell,water) {
   g.name=doc.name;
   return {lay,g,work,sea,dispose(){
     for(const mesh of g.children) mesh.geometry.dispose();
-    work.dispose();sea?.dispose();
+    work.dispose();sea?.dispose();this.ice?.dispose();
   }};
 }
 
@@ -37,6 +41,7 @@ const skyFragment=`
 varying vec3 direction;
 uniform vec3 zenith, edge, under;
 uniform bool coastal;
+uniform bool daylight;
 uniform sampler2D air;
 float weather(vec2 v){
   vec3 a=texture2D(air,v*.79).rgb-.5;
@@ -46,6 +51,7 @@ float weather(vec2 v){
   return dot(a,vec3(.45,.17,.19))+dot(b,vec3(.21,.09,.079))+
     dot(c,vec3(.12,.09,.07))+dot(d,vec3(.064,.05,.04));
 }
+${atmosphere}
 void main(){
   vec3 n=normalize(direction);
   vec3 col=mix(edge,zenith,smoothstep(-.17,.66,n.y));
@@ -62,6 +68,28 @@ void main(){
     col=mix(edge,cloud,smoothstep(.004,.254,h));
     col=mix(col,under,smoothstep(.01,.52,-n.y));
   }
+  if(daylight){
+    // Two cloud banks, one high and one far below the floating terraces.
+    float h=abs(n.y);
+    float sun=max(0.,dot(n,normalize(vec3(-.72,.46,.6))));
+    float high=step(0.,n.y);
+    vec2 pos=n.xz/(h+.115)+cameraPosition.xz*mix(.0042,.00035,high);
+    vec2 uv=pos*vec2(.017,.024)+vec2(.71,.26);
+    float bank=weather(uv*.51+.15);
+    uv+=.007*vec2(bank,-bank);
+    float v=weather(uv)+.58*bank;
+    float flank=weather(uv+vec2(.0026,-.0034))+.58*bank;
+    vec3 blue=mix(vec3(.38,.60,.79),vec3(.041,.156,.375),smoothstep(0.,.62,h));
+    float cover=smoothstep(-.06,.15,v-.026-h*.12);
+    float mist=smoothstep(-.28,.19,v+.06);
+    float rim=clamp(.48+(v-flank)*2.7,0.,1.);
+    vec3 vapour=mix(vec3(.27,.335,.425),vec3(.98,.9,.73),rim);
+    vec3 below=mix(vec3(.215,.273,.357),vapour,mist);
+    vec3 above=mix(blue,mix(vapour,vec3(.93,.935,.88),.46),cover);
+    col=mix(edge,mix(below,above,high),smoothstep(.0,.133,h));
+    col+=vec3(1.,.82,.57)*(.19*pow(sun,5.)+.4*pow(sun,40.)+1.5*pow(sun,410.));
+  }
+  if(clouds>0.)col=weathering(n,col);
   gl_FragColor=vec4(col,1.);
   #include <colorspace_fragment>
 }`;
@@ -78,23 +106,68 @@ export function studio(canvas, figureColour) {
   const map=sun.shadow, res=innerWidth<650?1024:2048;
   map.mapSize.set(res,res);
   map.bias=-.00022; map.normalBias=.045;
+  const pearl=new T.DirectionalLight(...gardenSuns.pearlLight);
+  pearl.castShadow=true;
+  pearl.shadow.mapSize.copy(map.mapSize);
+  pearl.shadow.bias=map.bias;
+  pearl.shadow.normalBias=map.normalBias;
   const hemi=new T.HemisphereLight(0xbfd3f8,0x73655a,1.28);
   const bounce=new T.DirectionalLight(0xc3d6f4,.46);
   bounce.position.set(42,25,-44);
   world.add(hemi,sun,sun.target,bounce);
   const sky=new T.Mesh(new T.SphereGeometry(1000,32,16),new T.ShaderMaterial({
-    uniforms:{coastal:{value:false},air:{value:null},zenith:{value:new T.Color(0x263447)},edge:{value:new T.Color(0x9daebb)},under:{value:new T.Color(0x394552)}},
+    uniforms:{coastal:{value:false},daylight:{value:false},air:{value:null},
+      clouds:{value:0},climate:{value:0},towardSun:{value:new V()},towardMoon:{value:new V()},
+      zenith:{value:new T.Color(0x263447)},edge:{value:new T.Color(0x9daebb)},under:{value:new T.Color(0x394552)}},
     vertexShader:skyVertex,fragmentShader:skyFragment,side:T.BackSide,depthWrite:false
   }));
   sky.frustumCulled=false; sky.renderOrder=-1; world.add(sky);
   world.fog=new T.FogExp2(0x8799b1,.0048);
   const rulers={value:0}, ceiling={value:9999};
-  let current,span=-1;
+  let current,span=-1,air;
   const man=scaleFigure(figureColour);
   world.add(man);
   const change=model=>{
     if(current) world.remove(current.g);
     if(current?.sea) world.remove(current.sea.mesh);
+    const hours=!!model.lay.hour;
+    sky.material.uniforms.daylight.value=hours;
+    sky.material.uniforms.coastal.value=!!model.sea;
+    const theme=lighting[model.lay.theme],stars=model.lay.view?.sky;
+    if(stars?.second&&!pearl.parent)world.add(pearl,pearl.target);
+    else if(!stars?.second&&pearl.parent)world.remove(pearl,pearl.target);
+    if(theme){
+      const u=sky.material.uniforms;
+      u.air.value=air??=waves();
+      u.clouds.value=theme.cloud;
+      u.climate.value=stars?.climate??(['foundry','winter'].indexOf(model.lay.theme)+1);
+      u.towardSun.value.fromArray(stars?.bearing??theme.bearing);
+      u.towardMoon.value.fromArray(stars?.second??theme.bearing);
+      [u.zenith,u.edge,u.under].forEach((slot,i)=>slot.value.setHex(theme.sky[i]));
+      world.fog.color.setHex(theme.mist);
+      sun.color.setHex(theme.sun[0]);
+      sun.intensity=theme.sun[1];
+      hemi.color.setHex(theme.fill[0]);
+      hemi.groundColor.setHex(theme.fill[1]);
+      hemi.intensity=theme.fill[2];
+      bounce.color.setHex(theme.bounce);
+      if(stars?.climate===5){
+        world.fog.color.setHex(0xb7909f);
+        hemi.color.setHex(0xbdc0ff);
+        hemi.groundColor.setHex(0x8c515e);
+        sun.intensity=1.93;
+      }
+    }
+    if(hours) {
+      sky.material.uniforms.air.value=air??=waves();
+      sky.material.uniforms.edge.value.setHex(0xe7e2d3);
+      world.fog.color.setHex(0xd6d9d8);
+      const below=model.lay.hour.slug==='behind-the-veil';
+      hemi.color.setHex(below?0x8eabd4:0xcadffa);
+      hemi.groundColor.setHex(0x898173);
+      hemi.intensity=below?1.14:1.31;
+      sun.intensity=below?2.45:3.32;
+    }
     if(model.sea) {
       world.add(model.sea.mesh);
       sky.material.uniforms.coastal.value=true;
@@ -105,35 +178,51 @@ export function studio(canvas, figureColour) {
       hemi.color.setHex(0xc9dcdf);
     }
     current=model;
-    const m=model.work.material();
-    m.onBeforeCompile=s=>{
-      s.uniforms.uGrid=rulers;
-      s.uniforms.uCut=ceiling;
-      s.vertexShader='varying vec3 P;\n'+s.vertexShader.replace('#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\n P=(modelMatrix*vec4(position,1.)).xyz;');
-      s.fragmentShader='varying vec3 P; uniform float uGrid,uCut;\n'+s.fragmentShader
-        .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-          if(P.y>uCut)discard;`)
-        .replace('#include <color_fragment>',`#include <color_fragment>
-          if (uGrid>0. && abs(dFdx(P.y))+abs(dFdy(P.y))<.001 && P.y<10.) {
-            vec2 g=abs(fract(P.xz-.5)-.5)/max(fwidth(P.xz),vec2(.0001));
-            vec2 v=abs(fract(P.xz*.2-.5)-.5)/max(fwidth(P.xz*.2),vec2(.0001));
-            float thin=1.-smoothstep(.12,.88,min(g.x,g.y));
-            float wide=1.-smoothstep(.3,1.3,min(v.x,v.y));
-            float close=1.-smoothstep(.11,.52,length(fwidth(P.xz)));
-            diffuseColor.rgb*=1.-.19*thin*close-.32*wide;
-          }`);
-    };
+    for(const m of new Set([model.work.material(),model.work.light,...model.g.children
+      .filter(m=>['steam','water','ice','mirror'].includes(m.userData.layer)).map(m=>m.material)].filter(Boolean))){
+      m.onBeforeCompile=s=>{
+        s.uniforms.uGrid=rulers;
+        s.uniforms.uCut=ceiling;
+        s.vertexShader='varying vec3 P;\n'+s.vertexShader.replace('#include <worldpos_vertex>',
+          '#include <worldpos_vertex>\n P=(modelMatrix*vec4(position,1.)).xyz;');
+        s.fragmentShader='varying vec3 P; uniform float uGrid,uCut;\n'+s.fragmentShader
+          .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+            if(P.y>uCut)discard;`)
+          .replace('#include <color_fragment>',`#include <color_fragment>
+            if (uGrid>0. && abs(dFdx(P.y))+abs(dFdy(P.y))<.001 && P.y<13.) {
+              vec2 g=abs(fract(P.xz-.5)-.5)/max(fwidth(P.xz),vec2(.0001));
+              vec2 v=abs(fract(P.xz*.2-.5)-.5)/max(fwidth(P.xz*.2),vec2(.0001));
+              float thin=1.-smoothstep(.12,.88,min(g.x,g.y));
+              float wide=1.-smoothstep(.3,1.3,min(v.x,v.y));
+              float close=1.-smoothstep(.11,.52,length(fwidth(P.xz)));
+              diffuseColor.rgb*=1.-.19*thin*close-.32*wide;
+            }`);
+        if(hours)s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`#include <fog_fragment>
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.755,.79,.82),smoothstep(12.,57.,-P.y)*.79);`);
+      };
+    }
+    const ice=model.g.children.find(m=>['ice','mirror'].includes(m.userData.layer));
+    if(ice){
+      model.ice?.dispose();
+      model.ice=frozen(ice);
+    }
     world.add(model.g);span=-1;
   };
   function light(target,dist) {
     const next=dist>160?244:dist>80?112:dist>38?76:48;
     if(next===span && sun.target.position.distanceTo(target)<span*.24) return;
     span=next;
-    const v=new V(-.83,1.28,.67).normalize().multiplyScalar(next*2+115);
+    const bearing=current.lay.view?.sky?.bearing??lighting[current.lay.theme]?.bearing??(current.lay.hour?[-.89,.91,.74]:[-.83,1.28,.67]);
+    const v=new V(...bearing).normalize().multiplyScalar(next*2+115);
     sun.position.copy(target).add(v);sun.target.position.copy(target);
     Object.assign(map.camera,{left:-span,right:span,bottom:-span,top:span,near:.3,far:next*4+260});
     map.camera.updateProjectionMatrix();
+    if(pearl.parent){
+      v.fromArray(current.lay.view.sky.second).normalize().multiplyScalar(next*2+115);
+      pearl.position.copy(target).add(v);
+      pearl.target.position.copy(target);
+      pearl.shadow.camera.copy(map.camera);
+    }
     renderer.shadowMap.needsUpdate=true;
   }
   function draw(view) {
@@ -148,13 +237,16 @@ export function studio(canvas, figureColour) {
       camera.lookAt(target);
     }
     camera.fov=fov;
-    if(current.sea){
+    if(current.sea||current.lay.visit){
       camera.near=walk ? .105 : Math.max(.12,radius*.003);
       camera.far=Math.max(1600,radius*1.51);
     }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     sky.position.copy(camera.position);
-    world.fog.density=(current.sea ? .00399 : .00495)/(1+Math.max(0,radius-58)*.018);
+    const density=lighting[current.lay.theme]?.density??(current.lay.hour ? .00375 : current.sea ? .00399 : .00495);
+    world.fog.density=density/(1+Math.max(0,radius-58)*.018);
+    current.work.update?.(view.time??0);
+    if(current.work.motions?.length && !view.fast)renderer.shadowMap.needsUpdate=true;
     if(marker) { man.position.copy(marker);man.rotation.y=yaw; }
     man.visible=!walk && !!marker && radius<152;
     for(const mesh of current.g.children) if(mesh.userData.layer==='surrounds')
@@ -165,6 +257,7 @@ export function studio(canvas, figureColour) {
     else if(!sun.castShadow) { sun.castShadow=true;renderer.shadowMap.enabled=true;span=-1; }
     light(target,radius);
     current.sea?.reflect(renderer,camera,world,sky,view);
+    current.ice?.reflect(renderer,camera,world,sky,view);
     if(view.fast || cut) renderer.render(world,camera);
     else shaded(world);
   }
@@ -175,7 +268,8 @@ export function studio(canvas, figureColour) {
   };
   function pick(x,y,deckOnly=false) {
     const caster=new T.Raycaster();
-    caster.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
+    const rect=canvas.getBoundingClientRect();
+    caster.setFromCamera({x:(x-rect.left)/rect.width*2-1,y:1-(y-rect.top)/rect.height*2},camera);
     const parts=current.g.children.filter(m=>m.visible&&(!deckOnly||m.userData.layer==='deck'));
     // A visible ocean is a measurable surface. Hide it with T to pick
     // the footings instead of selecting them through the water.
@@ -260,6 +354,9 @@ export function framed(p,aspect,opening,maritime) {
     const factor=T.MathUtils.clamp(1/aspect,1,2.5);
     v.fov=Math.min(82,v.fov+factor*7);
     if(opening)v.radius*=1+(factor-1)*.12;
+    // The reverse view compares the two ends of a long stair. Keep
+    // the blade in frame as well as the figure on the near terrace.
+    if(p.id==='noon-sightline')v.radius*=factor**.78;
   }
   if(maritime&&aspect<1.21) {
     const a=v.yaw,d=v.radius*Math.cos(v.pitch),s=Math.sin(a),c=Math.cos(a);
@@ -279,12 +376,28 @@ export function framed(p,aspect,opening,maritime) {
 export function whole(model,aspect){
   const portrait=aspect<1;
   const direction=model.lay.at('uncounted-rotunda')?-1:1;
-  const yaw=rad(direction*(portrait?-22:41)),pitch=rad(portrait?59:51),fov=42;
+  // Long processions can use the width of a tablet, or the height of
+  // a phone. Keep the entrance on the near side where the fit allows.
+  if(model.lay.visit){
+    const start=model.lay.P[0],point=new V(start.x,start.y,start.z);
+    let best,score=Infinity;
+    for(let i=0;i<24;i++){
+      const v=routeView(model,aspect,rad(7.5+15*i));
+      const forward=(point.x-v.target.x)*Math.sin(v.yaw)+(point.z-v.target.z)*Math.cos(v.yaw);
+      const cost=v.radius-Math.min(0,forward)*.15;
+      if(cost<score){best=v;score=cost;}
+    }
+    return best;
+  }
+  return routeView(model,aspect,rad(direction*(portrait?-22:41)));
+}
+function routeView(model,aspect,yaw){
+  const pitch=rad(aspect<1?59:51),fov=42;
   const eye=new V(Math.cos(pitch)*Math.sin(yaw),Math.sin(pitch),Math.cos(pitch)*Math.cos(yaw));
   const right=new V(Math.cos(yaw),0,-Math.sin(yaw)),up=new V().crossVectors(eye,right);
   const projected=new T.Box3(),pts=[];
   for(const mesh of model.g.children) {
-    if(mesh.userData.layer==='surrounds')continue;
+    if(mesh.userData.layer==='surrounds'||mesh.userData.part==='Horizon')continue;
     const g=mesh.geometry;
     if(!g.boundingBox)g.computeBoundingBox();
     const b=g.boundingBox;
@@ -297,6 +410,7 @@ export function whole(model,aspect){
   const c=projected.getCenter(new V());
   const target=new V().addScaledVector(right,c.x).addScaledVector(up,c.y).addScaledVector(eye,c.z);
   const slope=Math.tan(rad(fov/2));
-  const radius=Math.max(...pts.map(p=>p.z-c.z+Math.max(Math.abs(p.x-c.x)/(aspect*.8),Math.abs(p.y-c.y)/.72)/slope));
+  const pad=model.lay.visit ? .86 : .72,side=model.lay.visit ? .85 : .8;
+  const radius=Math.max(...pts.map(p=>p.z-c.z+Math.max(Math.abs(p.x-c.x)/(aspect*side),Math.abs(p.y-c.y)/pad)/slope));
   return {target,radius,yaw,pitch,fov,overview:true,floor:0,walk:false,cut:false,surrounds:false};
 }
