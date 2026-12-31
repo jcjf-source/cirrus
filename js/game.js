@@ -341,7 +341,7 @@ class Core {
     this.shade.open(...(pal.view ? [0.0254, 0.086] : [0.0205, 0.063]), w);
     this.post.grade(w.lay.view?.tone ? { ...pal.grade, ...w.lay.view.tone } : pal.grade); // a painted hall may set its own exposure
     setShade(pal.away);
-    DAY.value = pal.bright ? 1 : 0;
+    DAY.value = pal.bright || pal.pale ? 1 : 0; // pale: a white floor under a dark hall
     this.lightIsland(pal);
     document.body.dataset.pal = s.pal; // the title's ink turns pale at dusk
     this.seen = {};
