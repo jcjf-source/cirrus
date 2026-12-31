@@ -76,12 +76,12 @@ export function worn(k, p, a, w, d, n, seed = 1, mat = 'plank') {
   const of = (c) => [mat, c[1]];   const B_ = 0.3, turned = abs(sin(a)) > 0.7, snap = (q) => { const v = turned ? q[0] : q[1], s = round(v / B_) * B_; return turned ? [s, q[1]] : [q[0], s]; };
   for (let i = 0; i < n; i++) {
     const r = pick(seed, i, 1), c = snap(at(p, a, (pick(i, seed, 2) - 0.5) * w * 0.8, (pick(seed, i, 3) - 0.5) * d * 0.8)), l = 1.1 + 1.7 * pick(i, seed, 4), F_ = (x, z) => at(c, a, x, z);
-    if (r > 0.72) { for (const o of r > 0.86 ? [0, 1] : [0]) { const z = o * B_, u = o * 0.7; k.floor([F_(u - l * 0.8, z + 0.015), F_(u + l * 0.8, z + 0.015), F_(u + l * 0.8, z + B_ - 0.015), F_(u - l * 0.8, z + B_ - 0.015)], 0.0215, of(NEW), { turn: turned, tone: 0.85 + 0.3 * pick(i, o) }); for (const e of sides) for (const v of [0.09, 0.21]) k.floor(rect(F_(u + e * (l * 0.8 - 0.1), z + v), a, 0.045, 0.045), 0.024, of(BLACK)); } continue; }
+    if (r > 0.72) { for (const o of r > 0.86 ? [0, 1] : [0]) { const z = o * B_, u = o * 0.7; k.floor([F_(u - l * 0.8, z + 0.015), F_(u + l * 0.8, z + 0.015), F_(u + l * 0.8, z + B_ - 0.015), F_(u - l * 0.8, z + B_ - 0.015)], 0.0215, of(NEW), { turn: -a, tone: 0.85 + 0.3 * pick(i, o) }); for (const e of sides) for (const v of [0.09, 0.21]) k.floor(rect(F_(u + e * (l * 0.8 - 0.1), z + v), a, 0.045, 0.045), 0.024, of(BLACK)); } continue; }
     const rows = 1 + floor(2.4 * pick(seed, 5, i)); for (let j = 0; j < rows; j++) {
       const x0 = -l / 2 + 0.7 * (pick(i, j, 6) - 0.5), x1 = l / 2 + 0.9 * (pick(j, i, 7) - 0.5), z = j * B_, T = (e, s) => Array.from({ length: 5 }, (_, q) => [e + s * (q % 2 ? 0.17 + 0.14 * pick(q, i, j) : 0.03 * pick(i, q)), z + (q * B_) / 4]);
       const L_ = T(x0, -1), R_ = T(x1, 1); k.floor([...L_.map((q) => F_(...q)).reverse(), ...R_.map((q) => F_(...q))], 0.0215, of(BLACK)); // the dark under it
-      if (!j) { const s = turned ? (sin(a) > 0 ? 1 : -1) : 1; if (s > 0) k.floor([F_(x0, 0), F_(x1, 0), F_(x1 - 0.05, 0.05), F_(x0 + 0.05, 0.05)], 0.025, of(LIP), { turn: turned, tone: 0.8 }); }
-      for (let x = Math.ceil((x0 + 0.2) / 0.85) * 0.85; x < x1 - 0.2; x += 0.85) k.floor([F_(x, z), F_(x + 0.13, z), F_(x + 0.13, z + B_), F_(x, z + B_)], 0.0235, of(JOIST), { turn: !turned });
+      if (!j) { const s = turned ? (sin(a) > 0 ? 1 : -1) : 1; if (s > 0) k.floor([F_(x0, 0), F_(x1, 0), F_(x1 - 0.05, 0.05), F_(x0 + 0.05, 0.05)], 0.025, of(LIP), { turn: -a, tone: 0.8 }); }
+      for (let x = Math.ceil((x0 + 0.2) / 0.85) * 0.85; x < x1 - 0.2; x += 0.85) k.floor([F_(x, z), F_(x + 0.13, z), F_(x + 0.13, z + B_), F_(x, z + B_)], 0.0235, of(JOIST), { turn: E - a });
     }
     if (pick(i, seed, 9) > 0.45) k.box(at(c, a, 0.3 * (r - 0.5), rows * B_ + 0.12), l * 0.8, B_ * 0.86, 0.018, 0.04, of(RUGGED), a + 0.5 * (pick(seed, 8, i) - 0.5));
   }

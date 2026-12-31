@@ -39,7 +39,7 @@ export function gallery(k, b) {
   wear(k, f);
 }
 // Boards gone or made good, on every other tread
-function wear(k, { treads, step, q, a, w }) { treads.forEach(([x, l], i) => { if (i % 2) step(x, () => worn(k, q(x, w * (pick(i, w) - 0.5)), a + E, w * 1.1, l * 0.6, 2, i + round(l), 'walnut')); }); }
+function wear(k, { treads, step, q, a, w }) { treads.forEach(([x, l], i) => { if (i % 2) step(x, () => worn(k, q(x, w * 0.5 * (pick(i, w) - 0.5)), a + E, w * 0.9, l * 0.6, 2, i + round(l), 'walnut')); }); }
 // An iron post out of the ink with an arm to either side: a sheet of names on one, a lamp on the other
 function gibbet(k, { q, a }, x, z, seed) {
   const V = (u, y, v = 0) => { const [X, Z] = q(x + u, z + v); return [X, k.y + y, Z]; }, H = 7.1; k.box(q(x, z), 0.42, 0.42, -7, H + 7, IRON, a); k.box(q(x, z), 0.8, 0.8, -0.8, 0.5, I, a); k.box(q(x, z), 0.62, 0.62, 0.9, 0.3, J, a); k.box(q(x, z), 0.6, 0.6, H, 0.18, J, a);
