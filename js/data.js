@@ -421,10 +421,10 @@ PALETTES.organ = {
   ...PALETTES.hall,
   billows: true,
   thin: true,
-  sky: [0x12122a, 0x453f5e, 0x292640],
-  fog: 0x3d3853,
+  sky: [0x34354f, 0x5f5575, 0x54506f],
+  fog: 0x403d52,
   sea: 0x4a4664,
-  cloud: [0xdccfe6, 0x7d7698, 0x3a3956],
+  cloud: [0xb3a2c2, 0x716a8c, 0x3a3956],
   hemi: [0xbcbed2, 0x7a736e],
   light: { dir: [-11, 20, 19], sun: 1.6, sky: 2.05 },
 };

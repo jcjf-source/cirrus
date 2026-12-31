@@ -26,15 +26,15 @@ export function lancet(F, { w, y, h, rose = false, blind = false, z = 0, plain =
   if (blind) F.pane(outline(w, y, spring, b, 0, n), z + 0.02, 'chalk', (x, v) => [x, v], INK.soot);
   else {
     // bright where the light behind it stands, and deep red towards its foot and its sides
-    const heart = y + h * 0.5, cell = min(1.6, lw), luck = (a, b) => { const q = sin(a * 12.9898 + b * 78.233 + w * 9.1) * 43758.5453; return q - floor(q); }, tone = (x, v) => { const e = Math.exp(-(((x / w) * 1.9) ** 2) - ((v - heart) / (h * 0.32)) ** 2), k = (0.24 + 1.2 * e) * (0.55 + 0.9 * luck(floor((x + w / 2) / lw), floor((v - y) / (cell * 1.4)))); return [k, k * (0.55 + 1.5 * e * e), k * (0.8 + 0.5 * e * e)]; }, m = far ? 3 : clamp(round(h / 1.2), 4, 18), k = lights === 1 ? 6 : 3;
-    for (let i = 0; i < lights; i++) { const x0 = -w / 2 + i * lw; for (let j = 0; j < k; j++) { const a = x0 + (lw * j) / k, b_ = x0 + (lw * (j + 1)) / k, A = [], n_ = m; for (let q = 0; q <= n_; q++) A.push([a, lerp(y, top(a), q / n_)], [b_, lerp(y, top(b_), q / n_)]); F.mesh(A, Array.from({ length: n_ }, (_, q) => [2 * q, 2 * q + 1, 2 * q + 3, 2 * q, 2 * q + 3, 2 * q + 2]).flat(), Z, 'lancet', (x, v) => [(x - x0) / lw, (v - y) / (2 * lw) + (i % 2) * 0.25 + 0.1], tone); } }
+    const heart = y + h * 0.5, cell = min(1.6, lw), luck = (a, b) => { const q = sin(a * 12.9898 + b * 78.233 + w * 9.1) * 43758.5453; return q - floor(q); }, tone = (x, v) => { const e = Math.exp(-(((x / w) * 1.9) ** 2) - ((v - heart) / (h * 0.32)) ** 2), k = (0.26 + 1.5 * e) * (0.55 + 0.9 * luck(floor((x + w / 2) / lw), floor((v - y) / (cell * 1.4)))); return [k, k * (0.6 + 1.7 * e * e), k * (0.8 + 0.9 * e * e)]; }, m = far ? 3 : clamp(round(h / 1.2), 4, 18), k = lights === 1 ? 6 : 3;
+    for (let i = 0; i < lights; i++) { const x0 = -w / 2 + i * lw; for (let j = 0; j < k; j++) { const a = x0 + (lw * j) / k, b_ = x0 + (lw * (j + 1)) / k, A = [], n_ = m; for (let q = 0; q <= n_; q++) A.push([a, lerp(y, top(a), q / n_)], [b_, lerp(y, top(b_), q / n_)]); F.mesh(A, Array.from({ length: n_ }, (_, q) => [2 * q, 2 * q + 1, 2 * q + 3, 2 * q, 2 * q + 3, 2 * q + 2]).flat(), Z, 'lancet', (x, v) => [((i % 2) + (x - x0) / lw) / 2, (v - y) / (4 * lw) + (i >> 1) * 0.31 + luck(w, h)], tone); } }
   }
   // orders of stone, one outside the other, and a thread of gold between them
   F.draw(at(outline(w, y - 0.1, spring, b, t * 0.5, n), z + 0.24), PRO.mould(t, 0.46), INK.pale, { joint: far ? 0 : 0.75 });
   if (!plain) { F.draw(at(outline(w, y - 0.1, spring, b, t * 1.45, n), z + 0.36), PRO.mould(t * 1.1, 0.74), INK.stone, { joint: far ? 0 : 0.9 }); F.draw(at(outline(w, y, spring, b, t * 0.98, n), z + 0.5), PRO.bead(0.028 + t * 0.05), INK.gold, { ends: false }); F.draw(at(outline(w, spring - h * 0.04, spring, b, t * 2.3, n), z + 0.42), PRO.mould(t * 0.7, 0.6), INK.pale); }
   F.loft([0, y - 0.46, z + 0.02], w + 0.5 + t, 0.92, [[-0.04, 0], [0.02, 0.1], [0.16, 0.24], [0.18, 0.34], [0.04, 0.46]], INK.pale);
   if (lights > 1 || h > 4) {
-    const s = clamp(lw * 0.1, 0.06, 0.3), W = rose ? wheelIn(w, y, h) : { r: 0, y: 0 }, R = W.r, ry = W.y, low = rose ? min(spring, ry - R - lw * 0.55) : spring - lw * 0.1, bar = PRO.mould(s, 0.26), r = lw * 0.62;
+    const s = clamp(lw * 0.1, 0.06, 0.3), W = rose ? wheelIn(w, y, h) : { r: 0, y: 0 }, R = W.r, ry = W.y, low = rose ? min(spring, ry - R - lw * 0.55) : spring - lw * 0.1, bar = PRO.mould(s, max(0.26, s * 1.7)), r = lw * 0.62;
     for (let i = 1; i < lights; i++) { const x = -w / 2 + i * lw; F.draw([[x, y, Z + 0.1], [x, rose ? low + r * 0.2 : top(x), Z + 0.1]], bar, INK.stone); }
     if (lights > 1) for (let i = 0; i < lights; i++) { const x = -w / 2 + (i + 0.5) * lw, P = pointed(lw / 2, r, 0, 4), fits = top(abs(x) + lw * 0.3) > low + r * 0.6; if (!fits) continue; F.draw([...P.map(([u, v]) => [x + u, low + v, Z + 0.1]), ...P.slice(0, -1).reverse().map(([u, v]) => [x - u, low + v, Z + 0.1])], bar, INK.stone, { ends: false }); if (!far) for (const q of SIDES) F.plate([[x + q * lw * 0.46, low + r * 0.1], [x + q * lw * 0.17, low + r * 0.32], [x + q * lw * 0.34, low + r * 0.62]], Z + 0.16, 0.1, INK.stone, { mute: true }); }
     if (!rose && lights > 1) { const cy = low + r + (top(0) - low - r) * 0.42, cr = min(lw * 0.55, (top(0) - low - r) * 0.4); if (cr > 0.2) eye(F, 0, cy, Z + 0.12, cr, s); }
@@ -63,7 +63,7 @@ export function roseWindow(F, { y, r, z = 0, glass = true, tint = INK.stone, far
 }
 
 /* ---------- stone that reaches up ---------- */
-const crocket = (F, p, s, a, ink = INK.pale) => { F.turn(p, [[0.05 * s, -0.1 * s], [0.12 * s, 0.1 * s], [0.34 * s, 0.34 * s], [0.4 * s, 0.56 * s], [0.2 * s, 0.76 * s], [0, 0.8 * s]], ink, { n: 5, a }); };
+export const crocket = (F, p, s, a, ink = INK.pale) => { F.turn(p, [[0.05 * s, -0.1 * s], [0.12 * s, 0.1 * s], [0.34 * s, 0.34 * s], [0.4 * s, 0.56 * s], [0.2 * s, 0.76 * s], [0, 0.8 * s]], ink, { n: 5, a }); };
 export function finial(F, p, s, ink = INK.pale) { F.turn(p, [[0.1 * s, 0], [0.12 * s, 0.2 * s], [0.34 * s, 0.3 * s], [0.36 * s, 0.4 * s], [0.13 * s, 0.5 * s], [0.13 * s, 0.7 * s], [0.42 * s, 0.86 * s], [0.46 * s, 1 * s], [0.2 * s, 1.16 * s], [0.06 * s, 1.5 * s], [0, 1.9 * s]], ink, { n: 8 }); }
 // a square spire with leaves up its four edges
 export function spirelet(F, [x, y, z], w, h, { ink = INK.dark, n = clamp(round(h / (w * 0.62)), 2, 9), leaf = INK.pale, a = 0 } = {}) {

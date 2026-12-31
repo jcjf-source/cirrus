@@ -21,6 +21,9 @@ import { layGlow } from './choir/light.js';
 
 const { abs, max, min, round, hypot } = Math;
 
+// the hall that the level's opening picture shows: the one that stands in warm light
+const first = (c, spec) => { const [x, z] = spec.views[0].stand, far = (p) => Math.hypot(p.x - x, p.z - z) / p.bound; return c.lay.P.reduce((a, b) => (far(b) < far(a) ? b : a)); };
+
 // more: { tone, craft, kit, hand, sets, dress: { room id: (c, p, q) => }, clouds, calm }
 export function stairHall(spec, more = {}) {
   const grey = greybox(spec), solids = more.solids ?? [], dress = more.dress ?? {};
@@ -33,7 +36,7 @@ export function stairHall(spec, more = {}) {
   function workshop(w) {
     const c = mason(w), floors = c.ground, finish = c.finish; c.plan = choirplan(c);
     c.ground = () => { floors(); c.inlay = survey(c, spec, { ...more, sets: { ...SETS, ...WORKS, ...more.sets } }).flats; };
-    c.finish = () => { finish(); for (const m of w.g.children) if (m.name === 'flags') m.material = flagstones(); if (w.fit) return; inlay(c); layGlow(w, { ruby: c.ruby, fire: c.fires, pool: c.lay.P.map((p) => [p.x, p.y + 12, p.z, c.lay.items.get(p.id).clear ? 0.6 : 0.46, p.bound * 0.95]) }); thrown(c); heroLight(c); };
+    c.finish = () => { finish(); for (const m of w.g.children) if (m.name === 'flags') m.material = flagstones(); if (w.fit) return; inlay(c); layGlow(w, { ruby: c.ruby, fire: c.fires, pool: c.lay.P.map((p) => [p.x, p.y + 12, p.z, p === first(c, spec) ? 2.6 : c.lay.items.get(p.id).clear ? 0.34 : 0.44, p.bound * 0.95]) }); thrown(c); heroLight(c); };
     return c;
   }
   const close = (c, id) => { c.plan.done(id); closeArea(c, id); for (const m of c.made[id] ?? []) if (/^cut stone/.test(m.name)) m.material = quarried(m.material); };
@@ -51,6 +54,8 @@ export function stairHall(spec, more = {}) {
   function road(c, b) {
     c.base = 0; const q = c.plan.work(b.id), { S, B } = q; c.paved(b, c.look[c.lay.P[b.b].id]);
     for (const e of c.sides(b)) { c.base = e.y; if (!e.slope) { c.skirt(S, e, { down: 2.4 }); if (e.L > 1) border(S, e, { w: 0.6, tone: 0.56 }); } B.as('balustrade', () => balustrade(q, e, { gone: 0.08 })); B.as('cornice', () => cornice(q, e)); }
+    // the worn edge of every tread catches the light
+    if (!S.fit) for (const [t0, t1, y0, y1] of b.parts) { if (abs(y1 - y0) < 0.01) continue; const rise = (y1 - y0) / b.steps, run = (t1 - t0) / b.steps; for (let i = 0; i < b.steps; i++) { const t = t0 + run * (rise > 0 ? i : i + 1) + (rise > 0 ? -0.045 : 0.045), top = rise > 0 ? y0 + rise * (i + 1) : y0 + rise * i; B.at(b.A[0] + b.d[0] * t, 0, b.A[1] + b.d[1] * t, Math.atan2(b.d[0], b.d[1])).box([0, top - 0.052, 0], [2 * b.w - 0.9, 0.06, 0.07], INK.pale, { b: 0.02 }); } }
     c.base = 0; const P = (t, u = 0) => [b.A[0] + b.d[0] * t + b.d[1] * u, b.A[1] + b.d[1] * t - b.d[0] * u], L = b.s1 - b.s0, n = max(1, round(L / 11)), y0 = c.lay.ground(...P(b.s0 + 0.05)), y1 = c.lay.ground(...P(b.s1 - 0.05)); if (L > 5) B.as('pier', () => arches(q, { at: P((b.s0 + b.s1) / 2), along: b.d, L, half: b.w, level: (t) => min(...[-1.3, 0, 1.3].map((d) => c.lay.ground(...P(max(b.s0 + 0.05, min(b.s1 - 0.05, t + (b.s0 + b.s1) / 2 + d)))))), deep: 9 + abs(y1 - y0) * 0.75, n }));
     close(c, b.id);
   }
@@ -99,7 +104,7 @@ function thrown(c) {
   for (const { F, w, y, h } of c.panes) {
     const floor = (x, z) => { const [X, , Z] = F.world([x, 0, z]); return lay.P.some((p) => hypot(p.x - X, p.z - Z) < p.bound) && lay.shapeOf(X, Z) ? lay.ground(X, Z) : null; }; let z0 = 0.4; while (z0 < 16 && !((floor(0, z0) ?? 1e9) < y + h * 0.4)) z0 += 0.4; if (z0 >= 16) continue;
     const L = min(17, 3 + h * 0.75), W = min(w, 9) * 1.15, lights = max(2, min(5, round(W / 1.5))), at = P.length / 3, on = [];
-    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const t = j / nz, s = i / nx - 0.5, x = s * W * (1 + 0.35 * t), z = z0 + 0.3 + t * L, g = floor(x, z), [X, , Z] = F.world([x, 0, z]), far = max(0, t - 0.62) / 0.38, arch = 1 - far * far, edge = max(0, min(1, (arch - abs(s) * 2) * 6)), k = 0.3 * edge * (1 - t * 0.55) * min(1, t * 6); on.push(g); P.push(X, (g ?? 0) + 0.035, Z); N.push(0, 1, 0); U.push((s + 0.5) * lights, (t * L * lights) / (2 * W)); K.push(k, k, k); }
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const t = j / nz, s = i / nx - 0.5, x = s * W * (1 + 0.35 * t), z = z0 + 0.3 + t * L, g = floor(x, z), [X, , Z] = F.world([x, 0, z]), far = max(0, t - 0.62) / 0.38, arch = 1 - far * far, edge = max(0, min(1, (arch - abs(s) * 2) * 6)), k = 0.3 * edge * (1 - t * 0.55) * min(1, t * 6); on.push(g); P.push(X, (g ?? 0) + 0.035, Z); N.push(0, 1, 0); U.push(((s + 0.5) * lights) / 2, (t * L * lights) / (4 * W)); K.push(k, k, k); }
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, q = [a, a + 1, a + nx + 1, a + nx + 2].map((v) => on[v]); if (q.some((v) => v === null) || max(...q) - min(...q) > 0.9) continue; I.push(at + a, at + a + nx + 1, at + a + 1, at + a + 1, at + a + nx + 1, at + a + nx + 2); }
   }
   if (!I.length) return; const g = new T.BufferGeometry(); for (const [id, L, s] of [['position', P, 3], ['normal', N, 3], ['color', K, 3], ['uv', U, 2]]) g.setAttribute(id, new T.Float32BufferAttribute(L, s)); g.setIndex(I); const m = new T.Mesh(g, material('thrown')); m.name = 'window light'; m.renderOrder = 1; c.w.g.add(m);

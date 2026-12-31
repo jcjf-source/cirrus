@@ -11,10 +11,10 @@ const { sin, cos, PI, abs, max, min, round, hypot, floor } = Math;
 
 /* ---------- colours, linear, as they multiply a texture that is nearly white ---------- */
 export const INK = {
-  stone: [0.28, 0.292, 0.325], dark: [0.155, 0.165, 0.195], pale: [0.355, 0.36, 0.385], rock: [0.15, 0.165, 0.21],
+  stone: [0.262, 0.262, 0.29], dark: [0.15, 0.153, 0.178], pale: [0.37, 0.36, 0.372], rock: [0.15, 0.165, 0.21],
   silver: [0.44, 0.47, 0.54], dull: [0.27, 0.295, 0.36], brass: [0.62, 0.38, 0.135], gold: [0.86, 0.55, 0.19], bronze: [0.3, 0.19, 0.095], iron: [0.1, 0.1, 0.115], steel: [0.42, 0.46, 0.54], verdigris: [0.2, 0.36, 0.31], aged: [0.46, 0.33, 0.16],
   oak: [0.2, 0.105, 0.062], pine: [0.31, 0.175, 0.105], black: [0.05, 0.036, 0.034], bark: [0.11, 0.075, 0.075],
-  ivory: [0.78, 0.7, 0.55], ebony: [0.022, 0.021, 0.026], page: [0.62, 0.54, 0.4], leather: [0.05, 0.062, 0.105], cloth: [0.16, 0.06, 0.09], wax: [0.75, 0.62, 0.42], soot: [0.012, 0.012, 0.016],
+  ivory: [0.78, 0.7, 0.55], ebony: [0.022, 0.021, 0.026], page: [0.95, 0.82, 0.58], leather: [0.05, 0.062, 0.105], cloth: [0.16, 0.06, 0.09], wax: [0.75, 0.62, 0.42], soot: [0.012, 0.012, 0.016],
   bloom: [0.94, 0.72, 0.9], lilac: [0.76, 0.6, 0.88], ruby: [1, 1, 1], glass: [0.32, 0.42, 0.58], blue: [0.4, 0.55, 1.1], leaf: [0.1, 0.13, 0.08],
 };
 
@@ -24,17 +24,17 @@ const speck = (c, R, S, n, dark, light) => { for (let i = 0; i < n; i++) { c.fil
 
 // Ashlar: eight metres of coursed blocks, no two of one height next to each other, their edges chipped, damp running down from the joints
 function ashlar() {
-  const S = 1024, M = S / 8, c = paint(S), R = rng(6101); c.fillStyle = '#3c3f47'; c.fillRect(0, 0, S, S);
+  const S = 1024, M = S / 8, c = paint(S), R = rng(6101); c.fillStyle = '#666972'; c.fillRect(0, 0, S, S);
   const H = [0.5, 0.42, 0.58, 0.46, 0.54, 0.5, 0.4, 0.6, 0.5, 0.44, 0.56, 0.5, 0.42, 0.58, 0.48, 0.52]; let y = 0;
   H.forEach((h) => {
     const y1 = y + h * M, x0 = R(S); let x = 0; while (x < S - 1) {
-      let w = R(0.7, 1.35) * M; if (S - x - w < 0.7 * M) w = S - x; const v = R(166, 214), k = R(-7, 7), a = x0 + x, chips = Array.from({ length: 3 }, () => [R(w), R() < 0.5 ? 0 : h * M, R(3, 9)]), tilt = R(-10, 10);
-      for (const u of [-S, 0]) { if (a + u + w < 0 || a + u > S) continue; c.fillStyle = `rgb(${v + k},${v + 1},${v - k + 4})`; c.beginPath(); c.roundRect(a + u + 2, y + 2, w - 4, y1 - y - 4, 5); c.fill(); const g = c.createLinearGradient(a + u, y, a + u + tilt, y1); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(0.18, 'rgba(255,255,255,0)'); g.addColorStop(0.8, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.2)'); c.fillStyle = g; c.fill(); c.fillStyle = '#484b54'; for (const [p, q, r] of chips) { c.beginPath(); c.ellipse(a + u + p, y + q, r * 1.6, r, 0, 0, TAU); c.fill(); } }
+      let w = R(0.7, 1.35) * M; if (S - x - w < 0.7 * M) w = S - x; const v = R(158, 204), k = R(-8, 8), a = x0 + x, chips = Array.from({ length: 3 }, () => [R(w), R() < 0.5 ? 0 : h * M, R(3, 9)]), tilt = R(-10, 10);
+      for (const u of [-S, 0]) { if (a + u + w < 0 || a + u > S) continue; c.fillStyle = `rgb(${v + k},${v + 1},${v - k + 4})`; c.beginPath(); c.roundRect(a + u + 2, y + 2, w - 4, y1 - y - 4, 5); c.fill(); const g = c.createLinearGradient(a + u, y, a + u + tilt, y1); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(0.18, 'rgba(255,255,255,0)'); g.addColorStop(0.8, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.12)'); c.fillStyle = g; c.fill(); c.fillStyle = '#6a6d76'; for (const [p, q, r] of chips) { c.beginPath(); c.ellipse(a + u + p, y + q, r * 1.6, r, 0, 0, TAU); c.fill(); } }
       x += w;
     } y = y1;
   });
   for (let i = 0; i < 150; i++) { const x = R(S), q = R(S), r = R(20, 130), col = R() < 0.62 ? '22,24,32' : '214,214,222', a = R(0.04, 0.15); wrap(c, S, x, q, r, () => haze(c, x, q, r, col, a)); }
-  for (let i = 0; i < 60; i++) { const x = R(S), q = R(S), l = R(40, 200), w = R(3, 14), g = c.createLinearGradient(0, q, 0, q + l); g.addColorStop(0, `rgba(18,20,28,${R(0.1, 0.28)})`); g.addColorStop(1, 'rgba(18,20,28,0)'); c.fillStyle = g; c.fillRect(x, q, w, l); }
+  for (let i = 0; i < 130; i++) { const x = R(S), q = R(S), l = R(60, 420), w = R(3, 26), g = c.createLinearGradient(0, q, 0, q + l); g.addColorStop(0, `rgba(16,17,24,${R(0.1, 0.34)})`); g.addColorStop(1, 'rgba(18,20,28,0)'); c.fillStyle = g; c.fillRect(x, q, w, l); }
   speck(c, R, S, 42000, '20,22,28', '240,238,232'); return c;
 }
 // Carved stone, wood, metal and cloth share this way of being painted: a ground, clouds in it, and grain
@@ -48,20 +48,21 @@ function metalSkin() { const S = 512, c = paint(S), R = rng(421); c.fillStyle = 
 const REDS = ['#f0182c', '#c80a20', '#ff3a3c', '#98061c', '#ff4a48', '#e0142a', '#b40a26', '#ff6a54', '#7a0420', '#f42836'];
 // lead between pieces of glass, each brighter in its middle. The picture is the light itself
 const shard = (c, R, P, col = REDS[(R(REDS.length)) | 0]) => { const mx = P.reduce((a, p) => a + p[0], 0) / P.length, my = P.reduce((a, p) => a + p[1], 0) / P.length, r = max(...P.map((p) => hypot(p[0] - mx, p[1] - my))); c.beginPath(); P.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.closePath(); c.fillStyle = col; c.fill(); c.save(); c.clip(); haze(c, mx, my, r, '255,150,130', R(0.08, 0.36)); for (let i = 0; i < 3; i++) haze(c, mx + R(-r, r), my + R(-r, r), r * 0.7, R() < 0.6 ? '60,0,14' : '255,90,90', R(0.08, 0.3)); c.restore(); c.stroke(); };
-// one light of a window, one metre wide and two high, that repeats upwards: diamonds, a border, and a medallion
+// two lights of a window side by side, each four squares high, and no two squares alike: some are leaves of glass and nothing else, some hold a
+// flower, a lozenge or a tall figure. Hotter towards the middle of a light
 function lancetGlass() {
-  const W = 512, H = 1024, q = document.createElement('canvas'); q.width = W; q.height = H; const c = q.getContext('2d', { willReadFrequently: true }), R = rng(907); c.fillStyle = '#160408'; c.fillRect(0, 0, W, H); c.strokeStyle = '#1c0509'; c.lineWidth = 6; c.lineJoin = 'round';
-  // leaves of no regular shape between two borders, no two alike, and paler towards the middle of the light
-  const b = 44, m = 4, n = 11, w = (W - 2 * b) / m, h = H / n, red = (x, k = 1) => { const e = max(0, 1 - abs(x - W / 2) / (W * 0.5)) ** 1.3 * R(0.55, 1.1) * k; return `rgb(${132 + 123 * min(1, e * 1.2) | 0},${5 + 92 * e * e | 0},${20 + 70 * e * e | 0})`; };
-  const at = (i, j) => { const k = ((j % n) + n) % n, r = rng(k * 41 + i * 7 + 3); return [b + i * w + (i > 0 && i < m ? (r() - 0.5) * w * 0.7 : 0) + (k % 2 && i > 0 && i < m ? w * 0.22 : 0), j * h + (r() - 0.5) * h * 0.75]; };
-  c.save(); c.beginPath(); c.rect(b, 0, W - 2 * b, H); c.clip(); for (let j = -1; j <= n; j++) for (let i = 0; i < m; i++) { const P = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], col = rng((((j % n) + n) % n) * 13 + i * 5 + 1); if (col() < 0.45) { const d = col() < 0.5; shard(c, rng(j * 9 + i), d ? [P[0], P[1], P[2]] : [P[0], P[1], P[3]], red((i + 0.4) * w + b)); shard(c, rng(j * 9 + i + 70), d ? [P[0], P[2], P[3]] : [P[1], P[2], P[3]], red((i + 0.6) * w + b, 0.8)); } else shard(c, rng(j * 9 + i), P, red((i + 0.5) * w + b)); } c.restore();
-  for (let i = 0; i < 16; i++) for (const x of [0, W - b]) { const y = (i * H) / 16; shard(c, R, [[x, y], [x + b, y], [x + b, y + H / 16], [x, y + H / 16]], i % 4 ? '#7a0a1c' : '#b8342c'); }
-  // two medallions to a length, each a flower of eight leaves in a ring, hot in the middle
-  for (const [k, y] of [[0, 256], [1, 768]]) { const x = W / 2, P = (r, a) => [x + cos(a) * r, y + sin(a) * r * 1.12], t = k ? PI / 8 : 0, e = PI / 8;
-    c.fillStyle = '#160408'; c.beginPath(); c.ellipse(x, y, 200, 224, 0, 0, TAU); c.fill();
-    for (let i = 0; i < 16; i++) { const a = t + (i / 16) * TAU; shard(c, R, [P(166, a), P(194, a), P(194, a + e), P(166, a + e)], i % 2 ? '#d8482c' : '#8c0c1e'); }
-    for (let i = 0; i < 8; i++) { const a = t + (i / 8) * TAU; shard(c, R, [P(62, a), P(112, a - e * 0.85), P(160, a), P(112, a + e * 0.85)], i % 2 ? '#ff5a44' : '#ff7c56'); shard(c, R, [P(112, a + e * 0.85), P(162, a), P(162, a + e), P(162, a + 2 * e), P(112, a + e * 1.15)], '#a00c22'); shard(c, R, [P(26, a), P(58, a), P(58, a + 2 * e), P(26, a + 2 * e)], '#ffb07a'); }
-    shard(c, R, Array.from({ length: 10 }, (_, i) => P(24, (i / 10) * TAU)), '#ffe2b8'); }
+  const W = 1024, H = 2048, q = document.createElement('canvas'); q.width = W; q.height = H; const c = q.getContext('2d', { willReadFrequently: true }), R = rng(907), L = 512, b = 34; c.fillStyle = '#160408'; c.fillRect(0, 0, W, H); c.strokeStyle = '#1a0408'; c.lineWidth = 7; c.lineJoin = 'round';
+  const hot = (e) => `rgb(${min(255, 96 + 170 * e) | 0},${4 + 118 * e ** 2.2 | 0},${16 + 74 * e ** 2 | 0})`, m = 5, n = 24, w = (L - 2 * b) / m, h = H / n;
+  for (const X of [0, L]) {
+    const at = (i, j) => { const k = ((j % n) + n) % n, r = rng(k * 41 + i * 7 + 3 + X); return [X + b + i * w + (i > 0 && i < m ? (r() - 0.5) * w * 0.95 : 0), j * h + (r() - 0.5) * h * 0.95]; }, warm = (i) => max(0, 1 - abs((i + 0.5) / m - 0.5) * 1.7);
+    c.save(); c.beginPath(); c.rect(X + b, 0, L - 2 * b, H); c.clip(); for (let j = -1; j <= n; j++) for (let i = 0; i < m; i++) { const k = ((j % n) + n) % n, P = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], r = rng(k * 13 + i * 5 + X + 1), e = () => warm(i) * (0.35 + 0.6 * r()) * (r() < 0.12 ? 0.3 : 1); if (r() < 0.5) { const d = r() < 0.5; shard(c, R, d ? [P[0], P[1], P[2]] : [P[0], P[1], P[3]], hot(e())); shard(c, R, d ? [P[0], P[2], P[3]] : [P[1], P[2], P[3]], hot(e())); } else shard(c, R, P, hot(e())); } c.restore();
+    for (let i = 0; i < 40; i++) for (const x of [X, X + L - b]) { const y = (i * H) / 40; shard(c, R, [[x, y], [x + b, y], [x + b, y + H / 40], [x, y + H / 40]], i % 5 ? '#6a0816' : '#a83026'); }
+    const x = X + L / 2, kinds = X ? ['lozenge', '', 'flower', ''] : ['', 'figure', '', 'small'];
+    kinds.forEach((kind, k) => { const y = (k + 0.5) * L, P = (r, a, s = 1.12) => [x + cos(a) * r, y + sin(a) * r * s], ring = (r0, r1, N, col, a0 = 0) => { for (let i = 0; i < N; i++) { const a = a0 + (i / N) * TAU, z = a0 + ((i + 1) / N) * TAU; shard(c, R, [P(r0, a), P(r1, a), P(r1, z), P(r0, z)], col(i)); } };
+      if (kind === 'flower' || kind === 'small') { const s = kind === 'small' ? 0.62 : 1; ring(158 * s, 188 * s, 16, (i) => (i % 2 ? '#c43c28' : '#8c0c1e')); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, e = PI / 8; shard(c, R, [P(112 * s, a + e * 0.85), P(158 * s, a), P(158 * s, a + e), P(158 * s, a + 2 * e), P(112 * s, a + e * 1.15)], '#960a20'); shard(c, R, [P(48 * s, a), P(112 * s, a - e * 0.85), P(156 * s, a), P(112 * s, a + e * 0.85)], i % 2 ? '#f04c3a' : '#ff7048'); } ring(0, 50 * s, 6, () => '#ffa070'); }
+      if (kind === 'lozenge') { const D = (r) => [[x, y - r * 1.5], [x + r, y], [x, y + r * 1.5], [x - r, y]]; for (const [r, col] of [[176, '#8c0a1c'], [140, '#d83828'], [100, '#a20c20'], [66, '#ff7a4e']]) shard(c, R, D(r), col); for (const s of [-1, 1]) for (const t of [-1, 1]) shard(c, R, [[x + s * 66, y], [x, y + t * 99], [x, y]], s * t > 0 ? '#ff8a58' : '#f0543c'); }
+      if (kind === 'figure') { const A = [[-120, 240], [-120, -60], [-70, -170], [0, -236], [70, -170], [120, -60], [120, 240]].map(([u, v]) => [x + u, y + v]); shard(c, R, A, '#700614'); shard(c, R, [[-84, 236], [-60, -20], [0, -70], [60, -20], [84, 236]].map(([u, v]) => [x + u, y + v]), '#c81e24'); shard(c, R, [[-30, 236], [-20, 10], [20, 10], [30, 236]].map(([u, v]) => [x + u, y + v]), '#ff7a50'); shard(c, R, Array.from({ length: 10 }, (_, i) => [x + cos((i / 10) * TAU) * 58, y - 110 + sin((i / 10) * TAU) * 58]), '#f06a40'); shard(c, R, Array.from({ length: 9 }, (_, i) => [x + cos((i / 9) * TAU) * 27, y - 106 + sin((i / 9) * TAU) * 34]), '#ffd0a0'); } });
+  }
   return q;
 }
 // a rose: rings of petals round a heart that burns nearly white
@@ -108,7 +109,7 @@ const texture = (image, repeat, srgb = true) => { const t = new T.Texture(image)
 const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); glowing(s, share, pool); more?.(s); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; return own(m); };
 const painted = (c, size, bump, kind) => { const m = stone(c, bump); for (const t of [m.map, m.normalMap]) t.repeat.setScalar(1 / size); own(m.map); own(m.normalMap); if (kind) { const n = pbr({ map: m.map, normalMap: m.normalMap }, kind); m.dispose(); return n; } return m; };
 const MAKE = {
-  wall: () => { const m = painted(ashlar(), 8, 1.5); m.roughness = 0.86; return open(m, 'wall', 1); },
+  wall: () => { const m = painted(ashlar(), 12.5, 1.1); m.roughness = 0.8; return open(m, 'wall', 1); },
   carved: () => { const m = painted(plainStone(), 2.6, 0.9); m.roughness = 0.82; return open(m, 'carved', 1); },
   wood: () => { const m = painted(boards(), 1.5, 1.2, 'soft'); m.roughness = 0.62; return open(m, 'wood', 0.5); },
   metal: () => { const c = metalSkin(), m = painted(c, 1.7, 0.45, 'soft'); m.metalness = 0.92; m.roughness = 0.42; m.envMapIntensity = 1; return open(m, 'metal', 0.8); },
@@ -120,7 +121,7 @@ const MAKE = {
   ember: () => open(new T.MeshStandardMaterial({ color: 0x100804, emissive: 0xffffff, vertexColors: true, roughness: 0.8 }), 'ember', 0, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor;'); }),
   lancet: () => glazing('lancet', lancetGlass()), rose: () => glazing('rose', roseGlass()),
   // what a window throws on the floor in front of it
-  thrown: () => { const q = lancetGlass(), soft = document.createElement('canvas'); soft.width = 128; soft.height = 256; const x = soft.getContext('2d'); x.filter = 'blur(2.2px)'; x.drawImage(q, 0, 0, 128, 256); const m = glazing('thrown', soft); m.color.set(0); m.blending = T.AdditiveBlending; m.transparent = true; m.depthWrite = false; m.fog = false; m.roughness = 1; m.envMapIntensity = 0; m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; return m; },
+  thrown: () => { const q = lancetGlass(), soft = document.createElement('canvas'); soft.width = 256; soft.height = 512; const x = soft.getContext('2d'); x.filter = 'blur(2.2px)'; x.drawImage(q, 0, 0, 256, 512); const m = glazing('thrown', soft); m.color.set(0); m.blending = T.AdditiveBlending; m.transparent = true; m.depthWrite = false; m.fog = false; m.roughness = 1; m.envMapIntensity = 0; m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; return m; },
   blossom: () => { const m = pbr({ map: texture(blossoms(), 1), alphaTest: 0.42, side: T.DoubleSide, roughness: 0.9 }, 'soft'); return open(m, 'blossom', 0.7, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace(/float faceDirection = [^;]+;/, 'float faceDirection = 1.;')).replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.2,.17,.24);\n#include <opaque_fragment>'); }); },
 };
 function glazing(key, image) { const map = texture(image, 1), m = new T.MeshStandardMaterial({ color: 0x120608, emissive: 0xffffff, emissiveMap: map, vertexColors: true, roughness: 0.4, metalness: 0, envMapIntensity: 0.5, side: T.DoubleSide }); return open(m, key, 0, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor;'); }); }
@@ -128,6 +129,6 @@ export const material = (key) => (made[key] ??= MAKE[key]());
 
 // The flags of the floor and the stones laid by the quarry are those of the lamps, in the blue of this place
 let flags, laid;
-export function flagstones() { if (flags) return flags; flags = painted(slate(), 1, 1.3, 'inlay'); for (const t of [flags.map, flags.normalMap]) t.repeat.setScalar(TILE / SPREAD); flags.roughness = 0.5; flags.color.setRGB(0.142, 0.138, 0.146); return open(flags, 'flags', 2.3, undefined, true); }
+export function flagstones() { if (flags) return flags; flags = painted(slate(), 1, 1.3, 'inlay'); for (const t of [flags.map, flags.normalMap]) t.repeat.setScalar(TILE / SPREAD); flags.roughness = 0.5; flags.color.setRGB(0.122, 0.124, 0.136); return open(flags, 'flags', 2.3, undefined, true); }
 export function quarried(o) { if (laid) return laid; laid = pbr({ map: o.map, normalMap: o.normalMap, roughness: 0.86 }, 'inlay'); laid.color.setRGB(0.62, 0.67, 0.8); return open(laid, 'quarried', 1); }
 void abs; void floor; void PI;

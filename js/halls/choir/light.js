@@ -32,5 +32,5 @@ export function glowing(s, share = 1, pool = false) {
         gw=instanceMatrix*gw;
       #endif
       vGlow=(modelMatrix*gw).xyz; }`);
-  s.fragmentShader = 'varying vec3 vGlow; uniform sampler2D rubyGlow, fireGlow; uniform vec4 rubyGlowBox, fireGlowBox;' + (pool ? 'uniform sampler2D poolGlow; uniform vec4 poolGlowBox;' : '') + '\n#define SHARE ' + share.toFixed(2) + '\n' + s.fragmentShader.replace('#include <opaque_fragment>', part('rubyGlow', 'vec3(1.75,.25,.25)', '11.', '.16') + part('fireGlow', 'vec3(2.5,1.25,.46)', '3.2', '.2') + (pool ? part('poolGlow', 'vec3(1.02,.95,.94)', '40.', '.5', '.012') : '') + '\n#include <opaque_fragment>');
+  s.fragmentShader = 'varying vec3 vGlow; uniform sampler2D rubyGlow, fireGlow; uniform vec4 rubyGlowBox, fireGlowBox;' + (pool ? 'uniform sampler2D poolGlow; uniform vec4 poolGlowBox;' : '') + '\n#define SHARE ' + share.toFixed(2) + '\n' + s.fragmentShader.replace('#include <opaque_fragment>', part('rubyGlow', 'vec3(1.75,.25,.25)', '11.', '.16') + part('fireGlow', 'vec3(2.5,1.25,.46)', '3.2', '.2') + (pool ? part('poolGlow', 'mix(vec3(.88,.93,1.),vec3(1.72,1.26,.8),smoothstep(.55,1.15,cf.z))', '40.', '.5', '.012') : '') + '\n#include <opaque_fragment>');
 }

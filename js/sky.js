@@ -16,7 +16,7 @@ const paints = (pal) => {
 };
 // billows: over a painted hall the clouds stand in heaps to the horizon, instead of one soft bank of mist
 const misty = (pal) => pal.style === 'hall' && !pal.billows;
-const flags = (pal) => ({ ...(pal.style && !pal.bright && { STORM: 1 }), ...(pal.style && pal.plain && !pal.billows && { NIGHT: 1 }), ...(pal.stars && { STARS: 1 }), ...(pal.milky && { MILKY: 1 }), ...(pal.bright && { BRIGHT: 1 }), ...(pal.orb.moon && { MOON: 1 }) });
+const flags = (pal) => ({ ...(pal.style && !pal.bright && { STORM: 1 }), ...(pal.style && pal.plain && !pal.billows && { NIGHT: 1 }), ...(pal.stars && { STARS: 1 }), ...(pal.milky && { MILKY: 1 }), ...(pal.bright && { BRIGHT: 1 }), ...(pal.orb.moon && { MOON: 1 }), ...(pal.thin && { DUSK: 1 }) });
 // Water, ink and clouds all fade into the same sunlit air as the dome.
 export const AIR = `uniform vec3 hor,sun,G;
 vec3 airAt(vec3 V){ float n=max(dot(V,G),0.), m=n*n; m*=m*m*n; return hor+sun*(m*.16+pow(n,60.)*.2); }`;
@@ -76,6 +76,10 @@ export function skyDome(pal, time, rich) {
         // it drifts to and fro, so slowly that one only notices having looked away
         vec2 u=panoOf(d); u.x+=sin(t*.012)*.01; vec4 p=textureLod(pic,u,0.); float S=p.r*p.r*2., A=p.g*p.g;
         vec3 c=mix(hor,mid,smoothstep(.02,.3,h)); c=mix(c,zen,smoothstep(.2,.8,h));
+        #ifdef DUSK
+          // the last of the evening lies rose along the edge of the cloud, wider in some places than in others
+          c=mix(c,vec3(.235,.135,.215),exp(-max(h-.02,0.)*(4.6+1.8*sin(d.x*3.1+d.z*2.3+.8)))*.8);
+        #endif
         #ifndef MILKY
           c+=sun*(pow(near,7.)*.16+pow(near,60.)*.2)*(1.-max(h,0.)*.6);
         #endif
@@ -106,7 +110,11 @@ export function skyDome(pal, time, rich) {
             c=mix(c,sun*2.2+.2,exp(-r*r*.7)*.85);
           #else
             // a clean disc in a bright mist of its own
-            c+=sun*(exp(-max(r-1.,0.)*1.5)*.6+exp(-max(r-1.,0.)*.45)*.12); c=mix(c,sun*3.+.4,smoothstep(1.03,.96,r));
+            #ifdef DUSK
+              c+=sun*(exp(-max(r-1.,0.)*1.5)*.14+exp(-max(r-1.,0.)*.45)*.06); // it stands behind a veil
+            #else
+              c+=sun*(exp(-max(r-1.,0.)*1.5)*.6+exp(-max(r-1.,0.)*.45)*.12); c=mix(c,sun*3.+.4,smoothstep(1.03,.96,r));
+            #endif
           #endif
         #endif
         #ifdef MILKY

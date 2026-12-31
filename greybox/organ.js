@@ -121,11 +121,11 @@ export function organ(k) {
     q.box(o, 0.6, 0.6, y - 1, h + 1, C.stone).bar(xyz(o, y + h - 0.3), xyz(a, y + h - 0.1), 0.3, C.dark).bar(xyz(o, y + h * 0.7), xyz(mix(o, a, 0.6), y + h - 0.2), 0.2, C.dark).bar(xyz(a, y + h - 0.1), xyz(a, y + h - drop + 0.9), 0.1, C.metal).drum(a, 0.2, y + h - drop, 0.4, S.gold, 8, 0.6).drum(a, 0.6, y + h - drop + 0.4, 0.55, S.gold, 8, 0.12);
   });
   // A white arch that stands free across a way, cracked, with one shoulder gone
-  const arch = (id, s, { h = 6.4, w = 1.3, broken = true } = {}) => {
+  const arch = own('arch', (id, s, { h = 6.4, w = 1.3, broken = true } = {}) => {
     const c = room(id), y = c.heightAt(onPath(c, s)), a = Math.atan2(c.forward.y, c.forward.x) * (180 / PI), k_ = c.item.width / 2 + w / 2 + 0.3, L = onPath(c, s, -k_), R = onPath(c, s, k_); if (!free(L, w * 0.55) || !free(R, w * 0.55)) return;
     const q = piece('white arch'); for (const [p, e] of [[L, -1], [R, 1]]) { corbel(onPath(c, s, (e * c.item.width) / 2), p, y - 0.1, w * 1.2); q.box(p, w, w, y - 3, 3 + h * 0.52, C.pale, a).box(p, w * 1.25, w * 1.25, y, 0.6, C.stone, a).box(p, w * 1.25, w * 1.25, y + h * 0.5, 0.35, S.brass, a); }
     const P = (t) => { const e = t < 0.5 ? t * 2 : 2 - t * 2, m = mix(L, R, t); return [m.x, y + h * 0.54 + h * 0.46 * e ** 0.6, m.y]; }, n = 10, cut = broken ? 6 + round(chance(L.x, L.y) * 2) : n; for (let i = 0; i < n; i++) if (i < cut || i > 8) q.bar(P(i / n), P((i + 1) / n), w * 0.85, C.pale, w * 0.7);
-  };
+  });
   // Petals of thin brass laid into a floor, as in the painting of the upper court
   const petals = (p, r, y, n = 8) => { for (let i = 0; i < n; i++) k.band(add(p, mul(dir((i * 360) / n), r / 2)), r / 2, 0.12, y + 0.05, S.brass); k.band(p, r, 0.2, y + 0.05, S.brass); k.band(p, r * 0.22, 0.14, y + 0.055, S.brass); };
   // two lines of brass that run up a way beside each other
