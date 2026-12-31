@@ -1,0 +1,219 @@
+// The grey levels of the Choir Stair (greybox/) say where everything stands and how large it is. This file runs the same plan and has each thing
+// made: what the level asks for by name comes from parts.js, and every plain mass that is left is carved, panelled or turned after what it is of.
+import { C, stage } from '../../../greybox/kit.js';
+import { S as O } from '../../../greybox/organ.js';
+import { G } from '../../../greybox/instruments.js';
+import { boulder } from '../stone.js';
+import { HAND, kit as lampKit, sizeOf, workplan } from '../vigil/layout.js';
+import { turn } from '../vigil/masonry.js';
+import { PRO, bench, shade, vec } from './bench.js';
+import { INK } from './materials.js';
+import * as P from './parts.js';
+
+const { sin, cos, PI, abs, max, min, round, hypot, atan2, floor, sqrt } = Math, H = PI / 2, TAU = 2 * PI, SIDES = [-1, 1], clamp = (v, a, b) => max(a, min(b, v));
+const LOW = -30; // nothing is seen through the clouds below this
+
+/* ---------- what each grey tint stands for ---------- */
+const TINT = new Map([[C.stone, 'stone'], [C.dark, 'dark'], [C.pale, 'pale'], [C.metal, 'bronze'], [C.wood, 'pine'], [C.inlay, 'brass'], [C.wax, 'wax'], [C.unlit, 'iron'], [O.silver, 'silver'], [O.dull, 'dull'], [O.gold, 'gold'], [O.oak, 'oak'], [O.dark, 'black'], [O.ruby, 'ruby'], [0xc23a50, 'ruby'], [0x8d3a6a, 'ruby'], [0x6d3040, 'ruby'], [0x5d2b3a, 'ruby'], [0xc2703a, 'ruby'], [O.rose, 'ruby'], [O.lilac, 'lilac'], [O.bloom, 'bloom'], [O.page, 'page'], [0xe4dac2, 'page'], [0xc9bda3, 'page'], [0xc2b69c, 'page'], [O.cover, 'leather'], [G.ivory, 'ivory'], [G.ebony, 'ebony'], [G.steel, 'steel'], [G.verdigris, 'verdigris'], [G.glass, 'glass'], [0x6d6a78, 'cloth'], [0x565a66, 'iron'], [0x7a5f56, 'leather'], [0xb8904a, 'gold'], [0x99524a, 'cloth'], [0x9a7fb0, 'oak']]);
+const FAMILY = { stone: 'stone', dark: 'stone', pale: 'stone', oak: 'wood', pine: 'wood', black: 'wood', brass: 'metal', gold: 'metal', bronze: 'metal', iron: 'metal', steel: 'metal', silver: 'metal', dull: 'metal', verdigris: 'metal' };
+export const inkOf = (tint) => INK[TINT.get(tint) ?? 'stone'];
+
+/* ---------- the plan of the work, with a bench in every part of the level ---------- */
+export function choirplan(c) {
+  const plan = workplan(c), { done } = plan; c.ruby = []; c.fires = [];
+  plan.touch = (q) => {
+    q.B = bench(c, q.S, q.id); q.far = /^(far|adrift)/.test(q.id); q.group = 1.6;
+    // there is no wax here: whatever the parts of the lamps would put on a ledge stays away
+    const none = () => none, X = q.X; q.X = new Proxy(X, { get: (t, k) => (k === 'R' || k === 'base' ? t[k] : typeof t[k] === 'function' ? () => {} : t[k]) }); q.c = Object.create(c, { w: { value: Object.create(c.w, { wicks: { value: [] }, halos: { value: [] }, lamps: { value: [] } }) } }); 
+  };
+  plan.bench = (id) => bench(c, { fit: c.w.fit, part: (n, f) => f(n) }, id);
+  const opened = new Map(), { work } = plan; plan.work = (id) => { const q = work(id); opened.set(id, q); return q; }; plan.done = (id) => { opened.get(id)?.B.flush(); opened.delete(id); done(id); };
+  return plan;
+}
+// a fire: its flame, its light on the stone, and now and then a lamp for the hero
+export function fire(c, x, y, z, r = 0.3, { power = 1, flame = true, lamp = 0 } = {}) { if (flame) (c.w.wicks ??= []).push([x, y, z, r]); c.fires.push([x, y + 0.3, z, power * 1.4, 5.5]); c.w.halos.push([x, y + 0.2, z, r * 3.4, 0xffa850]); if (lamp) c.w.lamps.push([x, y + 0.8, z, lamp, y, 0xffa860, 11]); }
+
+/* ---------- named things ---------- */
+function crafts(c, k) {
+  const { plan } = c, yawOf = (p, d) => atan2(d.x - p.x, d.y - p.y);
+  const stand = (what, f, u, v, make) => { const p = f(u, v); plan.later(p, (Q) => Q.B.as(what, () => make(Q.B.at(p.x, 0, p.y, yawOf(p, f(u, v + 1))), Q))); return true; };
+  const place = (what, p, angle, make, id) => { const q = k.piece(what); plan.later(p, (Q) => Q.B.as(what, () => make(Q.B.at(p.x, 0, p.y, turn(angle)), Q)), id); return q; };
+  const glow = (F, y, z, power, reach) => { const [x, Y, Z] = F.world([0, y, z]); c.ruby.push([x, Y, Z, power, reach]); };
+  const pipeAt = (F, r, y, h, tint, far) => P.pipe(F, r, y, h, { ink: inkOf(tint ?? O.silver), far });
+  const own = {
+    pipe: (q, f, angle, u, v, r, y, h, tint) => stand('pipe', f, u, v, (F, Q) => pipeAt(F, r, y, h, tint, Q.far)),
+    rank: (q, f, angle, u0, u1, v, r, y, tall, { foot = 1.2, tint } = {}) => stand('pipe', f, (u0 + u1) / 2, v, (F, Q) => {
+      const L = u1 - u0, n = max(1, round(L / (r * 2.06))), w = L / n, D = r * 2.6; P.casework(F, L + 0.1, max(0.3, foot), D, { y: y - foot, far: Q.far, faces: [0, 1, 3], tracery: foot > 1 });
+      for (let i = 0; i < n; i++) { const h = tall((i + 0.5) / n); pipeAt(F.child([u0 + (i + 0.5) * w - (u0 + u1) / 2, 0, 0]), w * 0.485, y + 0.06, h, tint ?? (k.chance(u0 + i, h) < 0.12 ? O.dull : O.silver), Q.far); }
+      // a rail across them, carved and gilt
+      const low = min(tall(0.02), tall(0.98), tall(0.5)) * 0.62; F.draw([[-L / 2, y + low, r * 1.05], [L / 2, y + low, r * 1.05]], PRO.mould(r * 0.9, r * 0.5), INK.oak, { ends: false }); for (const e of [-0.5, 0.5]) F.draw([[-L / 2, y + low + r * e, r * 1.2], [L / 2, y + low + r * e, r * 1.2]], PRO.bead(r * 0.1), INK.gold, { ends: false });
+      for (const s of SIDES) { const h = tall(s < 0 ? 0.02 : 0.98) * 0.82; F.box([(s * (L + 0.12)) / 2, y - foot, 0], [max(0.14, r * 0.5), foot + h, D], INK.oak); P.finial(F, [(s * (L + 0.12)) / 2, y + h, 0], max(0.3, r * 0.9), INK.gold); }
+    }),
+    glass: (q, f, angle, u, v, w, y, h, { rose = true, blind } = {}) => stand('window', f, u, v, (F, Q) => { P.lancet(F, { w, y, h, rose: rose && w > 1.6, blind, far: Q.far, plain: w < 1 }); if (rose && w > 1.6) P.roseWindow(F.child([0, 0, 0.24]), { y: y + h * 0.66, r: w * 0.33, far: Q.far }); if (!blind) glow(F, y + h * 0.42, 2.4, clamp((w * h) / 26, 0.25, 2.1), clamp(4 + h * 0.75, 7, 17)); }),
+    wheelOf: (q, f, u, v, y, r, lit = true, tint = C.stone) => stand('rose', f, u, v, (F, Q) => { P.roseWindow(F, { y, r, tint: inkOf(tint), far: Q.far }); if (lit) glow(F, y, 2.4, clamp((r * r) / 9, 0.3, 2.4), clamp(6 + r * 1.6, 8, 20)); }),
+    gable: (q, f, u, v, w, d, y, rise, tint) => stand('gable', f, u, v, (F, Q) => P.gable(F, w, d, y, rise, { ink: inkOf(tint ?? C.stone), far: Q.far })),
+    pinnacle: (q, p, w, y0, y1, angle = 0, tip = w * 2.6) => { plan.later(p, (Q) => Q.B.as('pinnacle', () => { sunk(Q.B, p.x, p.y, w, w, max(LOW, y0), 0); P.pinnacle(Q.B.at(p.x, 0, p.y, turn(angle)), w, max(LOW, y0), y1, tip, { far: Q.far || w < 0.7 }); })); return true; },
+    flyer: (q, a, b, w = 1) => { plan.later({ x: (a[0] + b[0]) / 2, y: (a[2] + b[2]) / 2 }, (Q) => Q.B.as('buttress', () => P.flyer(Q.B, a, b, w, { far: Q.far }))); return true; },
+    duct: (points, r, tint, q = k.piece('wind duct')) => { const m = points[points.length >> 1]; plan.later({ x: m[0], y: m[2] }, (Q) => Q.B.as('duct', () => P.duct(Q.B, points, r, { ink: inkOf(tint ?? O.brass) }))); return q; },
+    bellFrame: (p, y, h = 8.5, { angle = 0, w = h * 0.5 } = {}) => place('bell frame', p, angle, (F) => P.bellFrame(F, y, h, w)),
+    bank: (p, w, d, y, h, { angle = 0, ...o } = {}) => place('stall bank', p, angle, (F) => P.stalls(F, w, d, y, h, o)),
+    tree: (p, y, h = 5, { planter = true, r = h * 0.3 } = {}) => place('lilac', p, 0, (F, Q) => P.lilac(Q.B, F.child([0, y, 0]), h * 1.12, r * 1.5, { planter, dense: Q.far ? 0.5 : 1 })),
+    rock: (p, r, y, base = -48) => place('rock', p, 0, (F, Q) => { crag(Q.B, F, r, y, base, p.x * 3 + p.y); if (Q.B.S.fit) Q.B.as('adrift', () => F.box([0, y - 3, 0], [r * 1.5, 3, r * 1.5], INK.rock)); }),
+    censer: (id, p, { h = 7, drop = 3.4, reach = 2.6 } = {}) => {
+      const e = k.edge(id, p), t = k.unit(k.sub(p, e)), o = k.add(e, k.mul(t, 1)), y = k.level(id); if (!k.free(o, 0.5)) return k.piece('censer'); k.corbel(e, o, y - 0.02, 1.2);
+      return place('censer', o, atan2(-t.x, t.y) * (180 / PI), (F) => { const T = y + h; P.post(F, 0.52, y - 0.9, h + 1.2); F.draw([[0, T - 2.6, 0.2], [0, T - 1, 0.55], [0, T - 0.25, reach * 0.55], [0, T - 0.1, reach], [0, T - 0.34, reach + 0.3], [0, T - 0.6, reach + 0.12]], PRO.bar(0.16, 0.12), INK.iron, { face: [1, 0, 0], ends: false }); F.beam([0, T - 0.12, 0], [0, T - 0.12, reach], 0.14, 0.18, INK.iron); P.finial(F, [0, T + 0.28, 0], 0.4, INK.gold); P.chain(F, [0, T - 0.1, reach], [0, T - drop + 0.9, reach]); const G = F.child([0, 0, reach]); P.censer(G, T - drop - 0.45, 1.15); const [x, Y, z] = G.world([0, T - drop, 0]); fire(c, x, Y - 0.05, z, 0.24, { flame: false, power: 0.8 }); c.w.smokes.push([x, Y + 0.5, z, 1.6, 0x9a86a8]); });
+    },
+    gear: (q, f, u, y, r, v, { tint = C.metal, teeth, t } = {}) => { stand('gear', f, u, v, (F) => P.gear(F, y, r, 0, { ink: inkOf(tint), teeth, t: t && t * 0.7 })); return q; },
+    bell: (q, p, y, h, { tint = O.gold, cracked = false, angle = 0 } = {}) => { plan.later(p, (Q) => Q.B.as('bell', () => P.bell(Q.B.at(p.x, 0, p.y, turn(angle)), y, h, { ink: inkOf(tint), cracked, tongue: !cracked }))); return q; },
+  };
+  return own;
+}
+export function crag(B, F, r, y, base, seed = 1, deep) { if (B.S.fit) return; const [V, N, I] = P.crag(F, r, y, deep ? y - deep : max(base, LOW - 14), seed, deep && 0.08); B.push('carved', INK.rock, V, N, I, undefined, { jit: 0.1 }); }
+
+/* ---------- plain masses ---------- */
+const mid = (Q) => [0, 1, 2].map((k) => Q.reduce((t, v) => t + v[k], 0) / Q.length), level = (Q) => max(...Q.map((p) => p[1])) - min(...Q.map((p) => p[1])) < 1e-4;
+function read(b) { const [A, Z] = b.ends, a = mid(A), z = mid(Z), n = A.length, l = hypot(...vec.sub(z, a)), rad = (Q, m) => hypot(...vec.sub(Q[0], m)); return { b, n, a, z, l, r0: rad(A, a), r1: rad(Z, z), prism: level(A) && level(Z), w: hypot(...vec.sub(A[1], A[0])), d: hypot(...vec.sub(A[2], A[1])), side: vec.unit(vec.sub(A[0], A[1])), ink: inkOf(b.tint), kind: TINT.get(b.tint) ?? 'stone', glow: b.glow }; }
+const rectangle = (Q) => { const s = Q.map((p, i) => vec.sub(Q[(i + 1) % 4], p)); return abs(vec.dot(vec.unit(s[0]), vec.unit(s[1]))) < 0.02 && abs(hypot(...s[0]) - hypot(...s[2])) < 0.02; };
+
+export function dressed(q, p) {
+  const { B, c } = q, chains = [], near = (a, b) => hypot(...vec.sub(a, b)) < 0.03;
+  B.as(p.what, () => {
+    for (const box of p.boxes) {
+      const o = read(box); if (o.n === 4 && !o.prism && rectangle(o.b.ends[0])) { const L = chains.find((h) => h.kind === o.kind && abs(h.w - o.w) < 0.02 && abs(h.d - o.d) < 0.02 && !h.shut && near(h.path.at(-1), o.a) && vec.dot(vec.unit(vec.sub(o.z, o.a)), h.way) > 0.3); if (L) { L.path.push(o.z); L.way = vec.unit(vec.sub(o.z, o.a)); L.shut = near(L.path[0], o.z); } else chains.push({ ...o, path: [o.a, o.z], way: vec.unit(vec.sub(o.z, o.a)) }); continue; }
+      const last = o; if (o.n > 4 || !rectangle(o.b.ends[0])) round_(q, last, p); else square(q, o, p);
+    }
+    for (const L of chains) run(q, L, p);
+  }); void c;
+}
+// bars that follow one another are one bent thing
+function run(q, L, p) {
+  const { B } = q, F = B, { ink, kind, w, d } = L, fam = FAMILY[kind]; let path = L.path, l = 0; for (let i = 1; i < path.length; i++) l += hypot(...vec.sub(path[i], path[i - 1]));
+  if (L.glow || kind === 'ruby') { for (let i = 1; i < path.length; i++) glassBar(q, path[i - 1], path[i], w, d, L.side); return; }
+  if (path.length === 2 && fam !== 'stone') {
+    const [a, z] = path, big = max(w, d); if (fam === 'metal' && big < 0.5 && abs(w - d) < 0.05) { F.rod(a, z, big * 0.46, ink, { n: 10 }); if (big > 0.12) for (const t of [0.04, 0.96]) F.rod(vec.add3(a, vec.sub(z, a), t - 0.02), vec.add3(a, vec.sub(z, a), t + 0.02), big * 0.62, kind === 'gold' ? INK.brass : INK.gold, { n: 10 }); return; }
+    F.sweep(path, PRO.bar(d, w), L.side, ink); if (big > 0.5 && fam === 'wood') for (const t of [0.06, 0.94]) { const m = vec.add3(a, vec.sub(z, a), t), u = vec.unit(vec.sub(z, a)); F.sweep([vec.add3(m, u, -0.09), vec.add3(m, u, 0.09)], PRO.bar(d * 1.12, w * 1.12), L.side, INK.iron); } return;
+  }
+  // smooth it, unless it has real corners
+  const turnAt = (i) => vec.dot(vec.unit(vec.sub(path[i], path[i - 1])), vec.unit(vec.sub(path[i + 1], path[i]))), shut = !!L.shut && path.length > 4; if (shut) path = path.slice(0, -1); const n = path.length;
+  if (n > 2) { const at = (i) => (shut ? path[(i + n) % n] : path[clamp(i, 0, n - 1)]), out = [], m = n > 14 ? 2 : 3, bend = (i) => shut || (i > 0 && i < n - 1 && turnAt(i) > 0.55); for (let i = 0; i < (shut ? n : n - 1); i++) for (let j = 0; j < m; j++) { const t = j / m, [a, b, c_, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)], A = bend(i) || i === 0, Z = bend(i + 1) || i === n - 2; out.push([0, 1, 2].map((v) => { const t0 = A ? (c_[v] - a[v]) / 2 : c_[v] - b[v], t1 = Z ? (e[v] - b[v]) / 2 : c_[v] - b[v]; return (2 * t ** 3 - 3 * t * t + 1) * b[v] + (t ** 3 - 2 * t * t + t) * t0 + (-2 * t ** 3 + 3 * t * t) * c_[v] + (t ** 3 - t * t) * t1; })); } if (!shut) out.push(path.at(-1)); path = out; }
+  const front = L.side[2] < -0.05 ? L.side.map((v) => -v) : L.side, thick = min(w, d), more = { closed: shut, joint: fam === 'stone' && thick > 0.5 ? clamp(thick * 0.9, 0.7, 1.6) : 0 };
+  if (thick < 0.24 || fam === 'wood') { F.sweep(path, thick < 0.24 ? PRO.bar(d, w) : PRO.mould(d, w), front, ink, more); return; }
+  F.sweep(path, both(d, w), front, ink, more); if (fam === 'stone' && kind === 'pale' && thick > 0.7) for (const s of [1, -1]) F.sweep(path.map((v) => vec.add3(v, front, s * w * 0.47)), PRO.bead(0.035), front, INK.gold, { ...more, joint: 0, ends: false });
+}
+// a rib that has hollows on both of its faces
+const both = (w, d) => [[w / 2, 0], [w * 0.5, d * 0.24], [w * 0.38, d * 0.3], [w * 0.32, d * 0.42], [w * 0.18, d * 0.5], [-w * 0.18, d * 0.5], [-w * 0.32, d * 0.42], [-w * 0.38, d * 0.3], [-w * 0.5, d * 0.24], [-w / 2, 0], [-w * 0.5, -d * 0.24], [-w * 0.38, -d * 0.3], [-w * 0.32, -d * 0.42], [-w * 0.18, -d * 0.5], [w * 0.18, -d * 0.5], [w * 0.32, -d * 0.42], [w * 0.38, -d * 0.3], [w * 0.5, -d * 0.24]].reverse();
+function glassBar({ B }, a, z, w, d, side) { if (B.S.fit) return; const t = vec.unit(vec.sub(z, a)), l = hypot(...vec.sub(z, a)), up = abs(t[1]) > 0.7, f = up ? vec.unit(vec.cross(side, t)) : side, s = vec.unit(vec.cross(t, f)), n = f[2] < 0 ? f.map((v) => -v) : f, W = w / 2, Q = [[a, -1], [a, 1], [z, 1], [z, -1]].flatMap(([p, e]) => vec.add3(vec.add3(p, s, e * W), n, d / 2)); B.push('lancet', INK.ruby, Q, [...n, ...n, ...n, ...n], [0, 1, 2, 0, 2, 3], [0, 0, w, 0, w, l / 2, 0, l / 2]); }
+
+// drums, cones and wheels, and floors with more than four corners
+function round_(q, o, p) {
+  const { B, c } = q, { a, z, l, r0, r1, n, ink, kind } = o, fam = FAMILY[kind], up = o.prism && hypot(a[0] - z[0], a[2] - z[2]) < 0.02 * l + 1e-3;
+  if (o.glow || kind === 'ruby') { if (kind === 'ruby') { B.rod(a, z, r0, INK.ruby, { end: max(0.01, r1), coat: 'lancet', n: 14 }); return; } if (r0 > 0.2) fire(c, a[0], a[1] + 0.05, a[2], min(0.6, r0 * 0.8), { power: 1.4, lamp: r0 > 0.5 ? 0.7 : 0 }); else fire(c, a[0], a[1], a[2], 0.11, { power: 0.25 }); return; }
+  if (o.b.tint === C.fire) return;
+  const regular = o.b.ends[0].every((v) => abs(hypot(...vec.sub(v, a)) - r0) < 0.05 * r0 + 0.01);
+  if (!regular) { slab(q, o); return; }
+  if (!up) { const N = n >= 8 ? 24 : n, more = { n: N, end: max(0.01, r1) }; B.rod(a, z, r0, ink, more); if (l > r0 * 0.7 && r0 > 0.25) for (const t of [0.07, 0.93]) { const m = (e) => vec.add3(a, vec.sub(z, a), e), r = r0 + (r1 - r0) * t; B.rod(m(t - 0.03), m(t + 0.03), r * 1.05, fam === 'stone' ? ink : INK.gold, { n: N }); } return; }
+  const base = max(a[1], LOW), cut = r0 + ((r1 - r0) * (base - a[1])) / l, h = z[1] - base, F = B.at(a[0], base, a[2]); if (h <= 0) return; sunk(B, a[0], a[2], r0, r0, base, 0);
+  if (n === 4 && r1 < 0.15 && h > r0) { P.spirelet(F, [0, 0, 0], r0 * 1.414, h, { ink: fam === 'stone' ? INK.dark : ink, leaf: fam === 'stone' ? INK.pale : INK.gold, a: 0 }); return; }
+  if (r1 < 0.16 && h > r0 * 0.7 && r0 > 0.3 && kind !== 'gold') { const N = clamp(n, 6, 12); F.turn([0, 0, 0], [[cut * 1.04, 0], [cut * 1.04, 0.12], [cut * 0.94, 0.2], [cut * 0.5, h * 0.42], [cut * 0.2, h * 0.78], [0.05, h * 0.98]], ink, { n: N, flat: true }); for (let i = 0; i < N; i++) { const t = ((i + 0.5) / N) * TAU; for (const [u, v] of [[0, 1], [1, 2]]) { const pts = [[cut * 0.96, 0.18], [cut * 0.52, h * 0.42], [0.08, h * 0.96]], [A, Z] = [pts[u], pts[v]]; F.rod([sin(t) * A[0], A[1], cos(t) * A[0]], [sin(t) * Z[0], Z[1], cos(t) * Z[0]], r0 * 0.05, fam === 'stone' ? INK.pale : INK.gold, { n: 5 }); } } P.finial(F, [0, h * 0.95, 0], max(0.3, r0 * 0.4), fam === 'stone' ? INK.pale : INK.gold); return; }
+  if (/gold|brass|verdigris|bronze/.test(kind) && r1 < r0 * 0.62 && h > r0 * 1.05 && h < r0 * 3) { P.bell(F, 0, h * 1.12, { ink }); return; }
+  if (/lilac|bloom/.test(kind)) { P.spray(B, F, [0, h / 2, 0], max(r0, r1) * 1.05, 26); return; }
+  if (r0 < 0.16 && r1 < 0.2) { F.turn([0, 0, 0], h > 0.6 ? [[r0 * 1.5, 0], [r0 * 1.5, 0.03], [r0, 0.07], [r0, h * 0.42], [r0 * 1.5, h * 0.44], [r0 * 1.5, h * 0.47], [r0, h * 0.5], [r1, h - 0.03], [r1 * 1.3, h - 0.02], [0, h]] : [[r0, 0], [r1, h], [0, h]], ink, { n: 10 }); return; }
+  const wood = fam === 'wood', b = clamp(min(r0 * 0.1, h * 0.16), 0.02, 0.3), sides = wood && n < 9 ? n : max(18, min(40, round(r0 * 12)));
+  if (h < r0 * 0.9) { const t = r1 - cut; F.turn([0, 0, 0], [[0, 0], [cut - b, 0], [cut, b * 0.6], [cut + t * 0.4, h * 0.45], [r1 + b * 0.2, h * 0.62], [r1 + b * 0.5, h * 0.72], [r1 + b * 0.5, h - b * 0.6], [r1, h], [0, h]], ink, { n: sides, coat: fam === 'stone' ? 'carved' : undefined }); if (kind !== 'gold' && r0 > 0.5 && h > 0.12) F.turn([0, 0, 0], [[r1 + b * 0.45, h * 0.7], [r1 + b * 0.5 + 0.025, h * 0.74], [r1 + b * 0.5 + 0.025, h * 0.8], [r1 + b * 0.45, h * 0.84]], INK.gold, { n: sides }); return; }
+  // a tall one: a foot, a shaft with small columns on it if it is large, and a head
+  F.turn([0, 0, 0], [[cut * 1.08, 0], [cut * 1.08, b * 1.4], [cut * 1.02, b * 2], [cut, b * 2.6], [r1, h - b * 2.6], [r1 * 1.04, h - b * 2], [r1 * 1.1, h - b * 1.2], [r1 * 1.1, h - b * 0.2], [r1, h], [0, h]], ink, { n: sides, flat: wood && n < 9 });
+  if (r0 > 0.9 && fam !== 'metal') { const m = wood ? n : 12; for (let i = 0; i < m; i++) { const t = ((i + 0.5) / m) * TAU, k = wood ? 1.0 : 1.03; F.rod([sin(t) * cut * k, b * 2, cos(t) * cut * k], [sin(t) * r1 * k, h - b * 2, cos(t) * r1 * k], clamp(r0 * 0.07, 0.06, 0.24), wood ? INK.pine : INK.pale, { n: 7 }); } for (let v = 5.5; v < h - 2; v += 5.5) { const r = cut + ((r1 - cut) * v) / h; F.turn([0, v, 0], [[r, -0.16], [r * 1.12, -0.1], [r * 1.12, 0.1], [r, 0.16]], INK.gold, { n: sides }); } }
+  else if (fam === 'metal' && h > 1) F.turn([0, h * 0.5, 0], [[(cut + r1) / 2, -b], [(cut + r1) / 2 + b * 0.6, -b * 0.5], [(cut + r1) / 2 + b * 0.6, b * 0.5], [(cut + r1) / 2, b]], kind === 'gold' ? INK.brass : INK.gold, { n: sides });
+}
+// a flat thing with corners of its own: a floor, or a wedge
+function slab(q, { b, ink, a, z }) { const { B } = q, A = b.ends[0], Z = b.ends[1], n = A.length, V = [], N = [], I = [], c = mid([a, z]), face = (L) => { let m = vec.unit(vec.cross(vec.sub(L[1], L[0]), vec.sub(L[2], L[0]))); if (vec.dot(m, vec.sub(mid(L), c)) < 0) { m = m.map((v) => -v); L = L.toReversed(); } const i = V.length / 3; for (const v of L) { V.push(...v); N.push(...m); } for (let j = 1; j < L.length - 1; j++) I.push(i, i + j, i + j + 1); }; for (let i = 0; i < n; i++) { const j = (i + 1) % n; face([A[i], B2(Z, i), B2(Z, j), A[j]]); } face(A); face(Z); if (B.S.fit) return; B.push(FAMILY[TINT.get(b.tint)] === 'stone' ? 'carved' : 'chalk', ink, V, N, I); }
+const B2 = (Z, i) => Z[i];
+
+// what goes on down under the clouds has its foot where nobody looks: the check for floating stones is told so
+function sunk(B, x, z, w, d, base, yaw) { if (B.S.fit && base <= LOW + 0.01) B.as('adrift', () => B.at(x, base, z, yaw).box([0, 0, 0], [w, 0.3, d], INK.dark)); }
+function square(q, o, p) {
+  const { B, c } = q, { kind, ink } = o, fam = FAMILY[kind], s = sizeOf(o.b); let yaw = s.yaw; if (cos(yaw) < -0.01) yaw += PI; let { w, d } = s; if (s.h <= 0.004) return;
+  const base = max(s.y, LOW), h = s.y + s.h - base; if (h <= 0) return; sunk(B, s.x, s.z, w, d, base, yaw); const F = B.at(s.x, base, s.z, yaw), seen = [0, 1, 2, 3].filter((i) => cos(yaw + i * H) > -0.3), long = max(w, d), slim = min(w, d);
+  if (o.glow || kind === 'ruby') { if (kind === 'ruby' && B.S.fit) F.box([0, 0, 0], [w, h, d], INK.dark); else if (kind === 'ruby') for (const i of seen) { const L = i % 2 ? d : w, D = i % 2 ? w : d; if (L > 0.3) F.child([0, 0, 0], i * H).child([0, 0, D / 2]).pane([[-L / 2, 0], [L / 2, 0], [L / 2, h], [-L / 2, h]], 0, 'lancet', (x, y) => [x / 1.1 + 0.5, y / 2.2]); } else if (h < 0.1) return; else fire(c, s.x, base, s.z, min(0.5, slim * 0.6)); return; }
+  if (fam === 'stone') { stoneBox(q, F, { ...s, y: base, w, d, h, yaw, seen, long, slim, kind, ink }, p); return; }
+  if (fam === 'wood') {
+    if (slim < 0.42 && h > 0.7 && long < 0.42) { if (h < 1.7 && !p.set) { F.box([0, 0, 0], [w, h * 0.12, d], ink); F.box([0, h * 0.88, 0], [w, h * 0.12, d], ink); F.turn([0, h * 0.12, 0], [[0.42, 0], [0.3, 0.06], [0.52, 0.24], [0.26, 0.55], [0.3, 0.72], [0.46, 0.76]].map(([r, y]) => [r * slim, y * h]), ink, { n: 9 }); } else { F.box([0, 0, 0], [w, h, d], ink, { b: slim * 0.16 }); if (!p.set) for (const y of [0, h - 0.18]) F.box([0, y, 0], [w * 1.25, 0.18, d * 1.25], kind === 'black' ? INK.iron : INK.gold); } return; }
+    if (h > 0.85 && long > 0.9 && slim > 0.25 && kind !== 'black') { P.casework(F, w, h, d, { ink, faces: seen, cap: h > 2 && !p.set, gilt: !p.set, tracery: h > 1.4, far: q.far }); return; }
+    // boards, laid beside each other
+    const flat = h < 0.4 && slim > 0.42; if (flat && !q.far) { const m = max(2, round(slim / 0.28)), along = w >= d; for (let i = 0; i < m; i++) { const e = ((i + 0.5) / m - 0.5) * slim; F.box(along ? [0, 0, e] : [e, 0, 0], along ? [w, h - B.R(0.008), slim / m - 0.012] : [slim / m - 0.012, h - B.R(0.008), d], i % 3 ? ink : shade(ink, 0.84)); } if (long > 2 && h > 0.14 && !p.set) for (const i of seen) { const L = i % 2 ? d : w, D = i % 2 ? w : d; F.child([0, 0, 0], i * H).box([0, h * 0.25, D / 2], [L + 0.03, min(0.06, h * 0.3), 0.04], INK.gold); } return; }
+    F.box([0, 0, 0], [w, h, d], ink); return;
+  }
+  if (fam === 'metal') { if (long > 1.4 && h < 1.4 && h > 0.1) { P.moulding(F, [0, 0, 0], w * 0.97, d * 0.97, h, min(0.14, h * 0.3), ink); if (!q.far && long > 3) for (const i of seen) { const L = i % 2 ? d : w, D = i % 2 ? w : d, G_ = F.child([0, h * 0.72, 0], i * H), m = round(L / 0.62); for (let j = 0; j < m; j++) G_.turn([((j + 0.5) / m - 0.5) * L, 0, D * 0.485 + min(0.13, h * 0.29)], [[0.07, 0], [0.06, 0.04], [0, 0.06]], kind === 'gold' ? INK.brass : INK.gold, { a: [H, 0, 0], n: 6 }); } } else F.box([0, 0, 0], [w, h, d], ink, { b: min(0.05, slim * 0.16) }); return; }
+  F.box([0, 0, 0], [w, h, d], ink, { b: min(0.05, 0.14 * min(w, h, d)) }); if (kind === 'page' && h > 0.5 && long > 2) F.loft([0, h * 0.5, 0], w, d, [[0, 0], [0.01, 0.01], [0, 0.02]], INK.gold);
+}
+function stoneBox(q, F, s, p) {
+  const { B } = q, { w, d, h, y, long, slim, kind, ink, seen, yaw } = s, tone = kind === 'pale' ? INK.pale : ink;
+  if (p.set) { F.box([0, 0, 0], [w, h, d], tone, { b: min(0.05, 0.14 * min(w, h, d)), coat: 'carved' }); return; }
+  // a course that lies across something
+  if (h < 1.7 && long > h * 1.6) { if (h < 0.09) { F.box([0, 0, 0], [w, h, d], tone); return; } P.moulding(F, [0, 0, 0], w - 0.1, d - 0.1, h, min(0.16, h * 0.32), tone, { gold: long > 1.6 && kind !== 'dark' && h > 0.2, coat: 'carved' }); return; }
+  if (long < 1 || h < 1.5) { F.box([0, 0, 0], [w, h, d], tone, { b: min(0.07, 0.14 * min(w, h, d)), coat: 'carved' }); if (long > 0.9 && h > 0.8) F.loft([0, h * 0.86, 0], w, d, [[0, 0], [0.05, 0.05], [0.05, 0.14 * h], [0, 0.14 * h + 0.02]], INK.pale); return; }
+  if (long < 3.4 && slim > long * 0.55 && h > 3) { pierOf(F, w, d, h, tone, kind); return; }
+  const G0 = INK.stone; F.loft([0, 0, 0], w, d, [[0, 0], [0, h]], kind === 'dark' ? INK.dark : G0, { coat: 'wall' });
+  // whatever is a slice of a broken wall ends in loose stones
+  if (w < 2.7 && h > 5) for (let i = 0; i < 3; i++) { const v = B.R(0.32, 0.62), e = B.R(0.24, 0.5); F.box([(i - 1) * w * 0.31, h - 0.08, B.R(-0.2, 0.2) * d], [w * B.R(0.26, 0.36), v, d * B.R(0.5, 0.92)], shade(G0, 0.95), { a: B.R(-0.09, 0.09), b: 0.06, coat: 'carved' }); void e; }
+  if (kind === 'dark') return; const stage = q.far ? 9 : 6.4, top = y + h;
+  for (const i of seen) {
+    const L = i % 2 ? d : w, D = i % 2 ? w : d; if (L < 1) continue; const Q = F.child([0, -y, 0], i * H).child([0, 0, D / 2]), n = max(1, round(L / (q.far ? 3.4 : 2.2))), a = L / n, down = max(y, top - (q.far ? 22 : 34));
+    for (let v = floor(down / stage) * stage; v < top; v += stage) {
+      const y0 = max(v + 0.5, down + 0.2), y1 = min(v + stage - 0.35, top - 0.5); if (v > down && v < top - 0.8) { Q.draw([[-L / 2, v + 0.1, 0.02], [L / 2, v + 0.1, 0.02]], PRO.mould(0.42, 0.34), INK.pale, { ends: false }); Q.draw([[-L / 2, v + 0.26, 0.17], [L / 2, v + 0.26, 0.17]], PRO.bead(0.03), INK.gold, { ends: false }); }
+      if (y1 - y0 < 2.2) continue; for (let j = 0; j < n; j++) { const x = ((j + 0.5) / n - 0.5) * L, W = min(a * 0.66, 1.9), b = W * 0.95, O_ = P.outline(W, y0, y1 - b, b, 0, 4).map(([u, e]) => [u + x, e]); if (y1 - b < y0 + 0.4) continue; Q.pane(O_, 0.015, 'chalk', (u, e) => [u, e], shade(INK.dark, 0.34)); Q.draw(O_.map(([u, e]) => [u, e, 0.04]), PRO.mould(0.2, 0.2), INK.pale, { ends: false }); if (!q.far && W > 1) Q.draw([[x, y0, 0.03], [x, y1 - b * 0.4, 0.03]], PRO.mould(0.12, 0.1), INK.stone, { ends: false }); }
+    }
+  } void yaw;
+}
+// a pier: a square core with a round shaft at each corner and on each face, on a moulded foot
+export function pierOf(F, w, d, h, ink, kind = 'stone') {
+  const b = min(0.55, h * 0.1), a = min(w, d), r = a * 0.12; F.loft([0, 0, 0], w * 0.8, d * 0.8, [[0, 0], [0, h]], kind === 'pale' ? INK.pale : ink, { coat: 'wall' }); F.loft([0, 0, 0], w * 0.8, d * 0.8, [[a * 0.16, 0], [a * 0.16, b], [a * 0.11, b * 1.3], [a * 0.12, b * 1.5], [a * 0.04, b * 1.9], [0, b * 2]], INK.stone, { coat: 'carved' });
+  for (const s of SIDES) for (const t of SIDES) F.rod([s * w * 0.4, b * 1.7, t * d * 0.4], [s * w * 0.4, h - b, t * d * 0.4], r, shade(INK.stone, 1.12), { n: 9, coat: 'wall' }); for (let i = 0; i < 4; i++) { const D = i % 2 ? w : d, G_ = F.child([0, 0, 0], i * H); G_.rod([0, b * 1.7, D * 0.42], [0, h - b, D * 0.42], r * 0.8, INK.stone, { n: 8, coat: 'wall' }); }
+  for (let v = 4.6; v < h - 2.4; v += 4.8) { F.loft([0, v, 0], w * 0.8, d * 0.8, [[a * 0.02, 0], [a * 0.14, 0.09], [a * 0.14, 0.3], [a * 0.02, 0.4]], INK.pale, { coat: 'carved' }); F.loft([0, v + 0.16, 0], w * 0.8, d * 0.8, [[a * 0.14, 0], [a * 0.14 + 0.02, 0.015], [a * 0.14 + 0.02, 0.055], [a * 0.14, 0.07]], INK.gold, { top: false }); }
+  F.loft([0, h - b * 1.4, 0], w * 0.8, d * 0.8, [[0, 0], [a * 0.05, b * 0.3], [a * 0.05, b * 0.45], [a * 0.12, b], [a * 0.18, b * 1.1], [a * 0.18, b * 1.4]], INK.pale, { coat: 'carved' }); F.loft([0, h - b * 0.3, 0], w * 0.8, d * 0.8, [[a * 0.18, 0], [a * 0.19 + 0.01, 0.02], [a * 0.19 + 0.01, 0.07], [a * 0.18, 0.09]], INK.gold, { top: false });
+}
+
+/* ---------- the run through the plan ---------- */
+export function survey(c, spec, more = {}) {
+  const { lay, plan } = c, lost = /^(footing|leg|under arch|far tower)$/;
+  const wrapped = { ...spec, build(k) {
+    const over = lampKit(k, c, plan), craft = { ...crafts(c, k), ...more.craft?.(c, k) }; for (const n of ['lantern', 'spool', 'facade', 'keep', 'nave', 'aqueduct', 'tower', 'saint']) if (n !== 'keep' && n !== 'nave' && n !== 'aqueduct' && n !== 'facade') delete over[n];
+    Object.assign(k, over, {
+      craft, standard: (p, y, lit = true) => plan.later(p, (Q) => Q.B.as('lantern', () => lantern(c, Q.B.at(p.x, y, p.y, p.x), 2.9, lit))), bowl: (p, y, { r = 1, h = 1.3, lit = true } = {}) => plan.later(p, (Q) => Q.B.as('brazier', () => brazier(c, Q.B.at(p.x, y, p.y, p.x), r, h, lit))),
+      chandelier: (p, y, d = 4.5, top = y + 7) => plan.later(p, (Q) => Q.B.as('chandelier', () => { const F = Q.B.at(p.x, y, p.y); lantern(c, F.child([0, -0.6, 0]), 0, true, 1.3); P.chain(F, [0, 0.9, 0], [0, top - y, 0]); })),
+      islet: (p, y, r, ruin = 9) => plan.later(p, (Q) => { const F = Q.B.at(p.x, 0, p.y); Q.B.as('adrift', () => islet(Q, F, y, r, ruin, p.x + p.y)); }, `far ${round(p.x)} ${round(p.y)}`),
+    }, more.kit?.(k, over)); return spec.build(k);
+  } }, built = stage(null, wrapped, { plan: lay.plan, floor: lay.floor }), hands = { aisle: HAND.aisle, crumbs() {}, 'hidden door': secret, 'fallen stone': fallen, 'gallery wall': null, ...more.hand };
+  for (const p of built.pieces) {
+    if (!p.boxes.length || lost.test(p.what) || hands[p.what] === null) { if (p.what !== 'footing' || !p.boxes.some((b) => TINT.get(b.tint) && !FAMILY[TINT.get(b.tint)])) continue; p.boxes = p.boxes.filter((b) => !FAMILY[TINT.get(b.tint)]); }
+    const b = p.boxes[0], at = { x: (b.lo[0] + b.hi[0]) / 2, y: (b.lo[2] + b.hi[2]) / 2 }, set = p.set && more.sets?.[p.set], hand = hands[p.what];
+    if (p.what === 'crumbs') { for (const e of p.boxes) if (e.tint !== C.wax) plan.later({ x: (e.lo[0] + e.hi[0]) / 2, y: (e.lo[2] + e.hi[2]) / 2 }, (Q) => { const o = sizeOf(e); Q.B.as('crumb', () => Q.B.box([o.x, o.y - 0.02, o.z], [o.w, o.h * 1.1, o.d], inkOf(e.tint), { a: [Q.B.R(-0.2, 0.2), o.yaw, 0], b: 0.05 })); }); continue; }
+    plan.later(at, set ? (Q) => Q.B.as(p.set, () => set(Q, Q.B.at(p.at.x, p.at.floor, p.at.y, turn(p.at.angle ?? 0)), p)) : hand ? (Q) => hand(Q, p) : (Q) => dressed(Q, p));
+  }
+  return built;
+}
+// a secret way that stands open: a pointed doorcase as wide as the way itself, under a gable
+function secret(Q, p) {
+  const o = sizeOf(p.boxes[0]), long = max(o.w, o.d), F = Q.B.at(o.x, o.y, o.z, o.w > o.d ? o.yaw : o.yaw + H), w = long + 0.4, s = 2.6, b = w * 0.62;
+  Q.B.as('doorcase', () => {
+    for (const t of SIDES) { const x = t * (w / 2 + 0.36); F.box([t * (w / 2 + 1.02), -0.1, 0], [1.5, s + 0.1, 0.9], INK.stone, { coat: 'wall' }); P.moulding(F, [t * (w / 2 + 1.02), s, 0], 1.5, 0.9, 0.34, 0.12, INK.pale, { gold: true }); F.loft([x, -0.1, 0], 0.72, 1.3, [[0.12, 0], [0.12, 0.3], [0, 0.46], [0, s - 0.2], [0.1, s], [0.12, s + 0.1], [0.12, s + 0.3], [0, s + 0.34]], INK.pale); F.loft([x, s + 0.02, 0], 0.72, 1.3, [[0.12, 0], [0.135, 0.02], [0.135, 0.07], [0.12, 0.09]], INK.gold, { top: false }); P.pinnacle(F.child([x, 0, 0]), 0.62, s + 0.2, s + b + 0.9, 1.5, { far: true }); }
+    const A = P.outline(w, s, s + 0.2, b, 0.3, 7).slice(1, -1); F.plate([...P.outline(w, s + 0.2, s + 0.2, b, 0.62, 7).slice(1, -1), ...P.outline(w, s + 0.2, s + 0.2, b, 0, 7).slice(1, -1).reverse()], 0.5, 1, INK.stone, { coat: 'wall' }); for (const z of SIDES) F.draw(A.map(([x, y]) => [x, y, z * 0.5]), PRO.mould(0.4, 0.3), INK.pale, { face: [0, 0, z], ends: false }); F.draw(P.outline(w, s + 0.2, s + 0.2, b, 0.62, 7).slice(1, -1).map(([x, y]) => [x, y, 0.5]), PRO.bead(0.04), INK.gold, { ends: false });
+    P.finial(F, [0, s + b + 0.75, 0], 0.7, INK.gold);
+  });
+}
+function fallen(Q, p) { Q.B.as('fallen stone', () => { for (const b of p.boxes) { const o = read(b); if (o.n > 4) { Q.B.rod(o.a, o.z, o.r0, INK.stone, { n: 14 }); for (const t of [0.08, 0.92]) { const m = (e) => vec.add3(o.a, vec.sub(o.z, o.a), e); Q.B.rod(m(t - 0.05), m(t + 0.05), o.r0 * 1.06, INK.pale, { n: 14 }); } } else { const s = sizeOf(b); Q.B.box([s.x, s.y - 0.03, s.z], [s.w, s.h, s.d], INK.stone, { a: [Q.B.R(-0.08, 0.08), s.yaw, Q.B.R(-0.08, 0.08)], b: 0.08, coat: 'carved' }); } } }); }
+export function lantern(c, F, h = 2.9, lit = true, k = 1) {
+  if (h) { F.turn([0, 0, 0], [[0.34, 0], [0.34, 0.08], [0.24, 0.16], [0.12, 0.3], [0.07, 0.42], [0.055, 1.1], [0.1, 1.16], [0.1, 1.24], [0.055, 1.3], [0.05, h - 0.72], [0.12, h - 0.66], [0.2, h - 0.6]], INK.bronze, { n: 12 }); }
+  const y = h ? h - 0.6 : 0; F.turn([0, y, 0], [[0.05, 0], [0.24 * k, 0.05], [0.24 * k, 0.09], [0.2 * k, 0.12]], INK.gold, { n: 8 }); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; F.rod([sin(a) * 0.2 * k, y + 0.1, cos(a) * 0.2 * k], [sin(a) * 0.25 * k, y + 0.62 * k, cos(a) * 0.25 * k], 0.016 * k, INK.gold, { n: 5 }); } F.turn([0, y + 0.62 * k, 0], [[0.3, 0], [0.31, 0.04], [0.2, 0.12], [0.16, 0.2], [0.05, 0.34], [0.05, 0.42], [0.08, 0.46], [0, 0.54]].map(([a, b]) => [a * k, b * k]), INK.gold, { n: 8, flat: true });
+  if (!lit || F.fit) return; F.turn([0, y + 0.12, 0], [[0.13 * k, 0], [0.18 * k, 0.24 * k], [0.15 * k, 0.46 * k]], [3.2, 1.5, 0.5], { n: 6, coat: 'ember' }); const [x, Y, z] = F.world([0, y + 0.22, 0]); fire(c, x, Y, z, 0.13, { power: 1, lamp: h ? 0.5 : 0.8 });
+}
+export function brazier(c, F, r = 1, h = 1.3, lit = true) {
+  F.turn([0, 0, 0], [[r * 0.8, 0], [r * 0.8, h * 0.1], [r * 0.62, h * 0.17], [r * 0.3, h * 0.26], [r * 0.24, h * 0.42], [r * 0.32, h * 0.46], [r * 0.32, h * 0.52], [r * 0.24, h * 0.56]], INK.pale, { n: 16, coat: 'carved' }); F.turn([0, h * 0.54, 0], [[r * 0.2, 0], [r * 0.52, h * 0.1], [r * 0.86, h * 0.28], [r * 0.98, h * 0.42], [r * 1.04, h * 0.44], [r * 1.04, h * 0.5], [r * 0.9, h * 0.5], [r * 0.7, h * 0.36], [0, h * 0.33]], INK.gold, { n: 22 }); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; F.turn([sin(a) * r, h * 0.96, cos(a) * r], [[0.06 * r, 0], [0.07 * r, 0.06 * r], [0, 0.13 * r]], INK.brass, { n: 6 }); }
+  if (!lit) return; for (let i = 0; i < 9; i++) { const a = i * 2.4, q = r * 0.55 * sqrt(i / 9); F.box([sin(a) * q, h * 0.86, cos(a) * q], [0.24 * r, 0.16 * r, 0.2 * r], [2.4, 0.5, 0.1], { a: [a, a, 0], coat: 'ember' }); } const [x, y, z] = F.world([0, h * 0.98, 0]); fire(c, x, y, z, r * 0.52, { power: 1.6 * r, lamp: 0.9 }); for (const s of [-0.26, 0.24]) c.w.wicks.push([x + s * r, y - 0.05, z + s * 0.4 * r, r * 0.34]);
+}
+// a rock that has come adrift with a piece of the church on it
+function islet(q, F, y, r, ruin, seed) {
+  if (q.B.S.fit) return; const { B } = q, G_ = F.child([0, y, 0], sin(seed) * 0.5), v = (P.crag(G_, r * 0.95, 0, -r * 2.1, seed)); B.push('carved', INK.rock, ...v, undefined, { jit: 0.1 }); const w = r * 0.62, a = [-w, -w * 0.05, w * 0.85], h = [1, 0.86, 0.5];
+  a.forEach((x, i) => { const g = G_.child([x, -0.2, 0]); pierOf(g, r * 0.2, r * 0.2, ruin * 0.62 * h[i], INK.stone); if (i < 2) P.pinnacle(G_.child([x, 0, 0]), r * 0.17, ruin * 0.6 * h[i], ruin * (0.62 * h[i] + 0.16), r * 0.4, { far: true }); }); const L = P.outline(w * 0.95, ruin * 0.5, ruin * 0.5, ruin * 0.3, 0, 6).map(([x, e]) => [x - w * 0.52, e, 0]); G_.draw(L, both(r * 0.11, r * 0.13), INK.pale, { joint: 0.9 }); G_.draw(L.slice(0, 6).map(([x, e]) => [x + w * 0.9, e - ruin * 0.07, 0]), both(r * 0.1, r * 0.12), INK.stone, { joint: 0.9 });
+  G_.loft([0, -0.25, 0], w * 2.5, r * 0.75, [[0, 0], [0, 0.3], [-0.1, 0.42]], INK.stone, { coat: 'carved' }); for (let i = 0; i < 5; i++) G_.box([B.R(-w, w), 0.1, B.R(0.1, 0.34) * r], [B.R(0.4, 0.9), B.R(0.3, 0.6), B.R(0.4, 0.8)], INK.stone, { a: B.R(TAU), b: 0.08, coat: 'carved' }); void boulder;
+}

@@ -419,11 +419,13 @@ PALETTES.hall = {
 // The Choir Stair: violet dusk over the clouds
 PALETTES.organ = {
   ...PALETTES.hall,
-  sky: [0x120e26, 0x6a5078, 0x2b2344],
-  fog: 0x40364f,
-  sea: 0x3b3350,
-  cloud: [0xa294b4, 0x5c5072, 0x282140],
-  hemi: [0xaca4c4, 0x6e5c60],
+  billows: true,
+  sky: [0x14142c, 0x776b8e, 0x3a3558],
+  fog: 0x544f68,
+  sea: 0x4a4664,
+  cloud: [0xdccfe6, 0x7d7698, 0x3a3956],
+  hemi: [0xbcbed2, 0x7a736e],
+  light: { dir: [-11, 20, 19], sun: 1.6, sky: 2.05 },
 };
 // The Tithe Door: deep night. The stone is nearly dark but for the moon along its edges, and a candle lights no more than what stands beside it
 PALETTES.tithe = {

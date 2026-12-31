@@ -1,0 +1,82 @@
+// The Choir Stair: ten thousand pipes on rocks over a violet sea of cloud, held up by oak and brass, and lit from inside by ruby glass. All twelve of
+// its levels are finished here. Where things stand comes from the approved grey level of each (greybox/), how they are made from js/halls/choir/.
+import * as T from '../three.js';
+import { greybox } from './greybox.js';
+import { mason } from './mason.js';
+import { closeArea } from './pack.js';
+import { age, border } from './ground.js';
+import { vaulted } from './ruins.js';
+import { cloud, mist } from './air.js';
+import { clearCircles } from './vigil/layout.js';
+import { plinth } from './waxworks/structure.js';
+import { C } from '../../greybox/kit.js';
+import { S as O } from '../../greybox/organ.js';
+import { G } from '../../greybox/instruments.js';
+import { choirplan, crag, survey } from './choir/dress.js';
+import { balustrade, undercroft } from './choir/edges.js';
+import { SETS } from './choir/furnishings.js';
+import { INK, flagstones, material, quarried } from './choir/materials.js';
+import { layGlow } from './choir/light.js';
+
+const { abs, max, min, round, hypot } = Math;
+
+// more: { tone, craft, kit, hand, sets, dress: { room id: (c, p, q) => }, clouds, calm }
+export function stairHall(spec, more = {}) {
+  const grey = greybox(spec), dress = more.dress ?? {};
+  const fitPlan = (doc) => { const plan = grey.fitPlan(doc); // the wall that a secret door stands in closes the rest of its way
+    const walls = plan.items.filter((i) => i.type === 'door').flatMap((i) => [-1, 1].map((s) => { const a = ((i.angle ?? 0) * Math.PI) / 180, d = s * (max(i.w, i.h) / 2 + 1.1); return { type: 'zone', kind: 'architecture', name: 'Door wall', notes: '', id: `solid ${i.id} ${s}`, parent: i.parent, x: i.x + Math.cos(a) * d, y: i.y + Math.sin(a) * d, w: 1.8, h: 1.2, angle: i.angle ?? 0, shape: 'rect', solid: true, height: 2.6, draw() {} }; }));
+    return { ...plan, items: [...clearCircles(plan.items), ...walls] }; };
+  const view = (lay) => ({ ...grey.view(lay), tone: { expo: 1.04, sat: 0.92, con: 1.04, high: [1.01, 1, 0.97], ...more.tone } });
+  function workshop(w) {
+    const c = mason(w), floors = c.ground, finish = c.finish; c.plan = choirplan(c);
+    c.ground = () => { floors(); c.inlay = survey(c, spec, { ...more, sets: { ...SETS, ...more.sets } }).flats; };
+    c.finish = () => { finish(); for (const m of w.g.children) if (m.name === 'flags') m.material = flagstones(); if (w.fit) return; inlay(c); layGlow(w, { ruby: c.ruby, fire: c.fires }); heroLight(c); };
+    return c;
+  }
+  const close = (c, id) => { c.plan.done(id); closeArea(c, id); for (const m of c.made[id] ?? []) if (/^cut stone/.test(m.name)) m.material = quarried(m.material); };
+  function room(c, p) {
+    c.base = p.y; const { id } = p, q = c.plan.work(id), { S, B } = q, item = c.lay.items.get(id), around = c.plan.edges.get(id) ?? [];
+    if (item.clear) S.fit?.circles.push({ what: id, x: p.x, z: p.z, radius: item.clear / 2 });
+    for (const e of c.edges(id)) {
+      const on = around.filter((o) => o.on({ x: e.n[0], y: e.n[1] })); border(S, e, { w: p.outline.length > 14 ? 0.7 : 1.05, tone: 0.6 });
+      if (on.length && e.L > 0.6) plinth(c, S, e, 3.2, id); B.as('balustrade', () => balustrade(q, e, { gone: item.clear ? 0.05 : 0.14 })); if (e.n[1] > -0.5 && !on.length) B.as('undercroft', () => undercroft(q, e)); else c.skirt(S, e, { down: on.length ? 1.6 : 5 });
+    }
+    const R = min(p.bound, 34) * 0.74; B.as('rock', () => crag(B, B.at(p.x, 0, p.z), R, p.y - 7.5, -40, round(abs(p.x)) + 5));
+    age(c, p, { each: 120, much: 0.8, S, keep: item.clear ? [[p.x, p.z, item.clear * 0.5]] : [] }); dress[id]?.(c, p, q); close(c, id); close(c, 'foot ' + id);
+  }
+  function road(c, b) {
+    c.base = 0; const q = c.plan.work(b.id), { S, B } = q; c.paved(b, c.look[c.lay.P[b.b].id]);
+    for (const e of c.sides(b)) { c.base = e.y; if (!e.slope) { c.skirt(S, e, { down: 2.4 }); if (e.L > 1) border(S, e, { w: 0.6, tone: 0.56 }); } B.as('balustrade', () => balustrade(q, e, { gone: 0.08 })); }
+    c.base = 0; const P = (t, u = 0) => [b.A[0] + b.d[0] * t + b.d[1] * u, b.A[1] + b.d[1] * t - b.d[0] * u], L = b.s1 - b.s0, n = max(1, round(L / 11)), y0 = c.lay.ground(...P(b.s0 + 0.05)), y1 = c.lay.ground(...P(b.s1 - 0.05)); if (L > 5) vaulted(c, S, b, { y0, y1, level: (t) => min(...[-1.3, 0, 1.3].map((d) => c.lay.ground(...P(max(b.s0 + 0.05, min(b.s1 - 0.05, t + d)))))), piers: Array.from({ length: n + 1 }, (_, i) => b.s0 + 0.4 + ((L - 0.8) * i) / n), deep: 9 + abs(y1 - y0) * 0.75 });
+    close(c, b.id);
+  }
+  function beyond(c) {
+    c.base = 0; for (const id of [...c.plan.jobs.keys()]) { c.plan.work(id); close(c, id); } if (c.w.fit) return;
+    heaps(c, more.clouds);
+  }
+  return { fitPlan, view, workshop, room, road, beyond, look: more.look };
+}
+
+// Heaps of cloud round every room, their tops in the last light, and rocks that have come adrift between them
+function heaps(c) {
+  const { R, lay } = c, clear = (x, z, d) => lay.P.every((p) => hypot(p.x - x, p.z - z) > p.bound + d) && !lay.shapeOf(x, z); let k = 0;
+  for (const p of lay.P) {
+    for (const [a, d, w, h, tint, o] of [[-0.5, 34, 90, 34, 0xc8b0d6, 0.8], [0.5, 40, 96, 38, 0xbaa0cc, 0.8], [0, 62, 130, 46, 0xa78cbc, 0.72], [-1.25, 30, 76, 28, 0xb49cc8, 0.7], [1.25, 32, 80, 28, 0xb49cc8, 0.7]]) { const t = a + R(-0.2, 0.2), r = p.bound + d, x = p.x + Math.sin(t) * r, z = p.z - Math.cos(t) * r; if (clear(x, z, 14)) cloud(c, x, p.y - h * 0.62 + R(-4, 2), z, w * R(0.9, 1.2), h, tint, o); }
+    mist(c, p.x + R(-20, 20), p.y - 17, p.z + p.bound * 0.4, p.bound * 4, 26, 0x8d78a4, 0.4);
+    for (let i = 0; i < 9; i++) { const t = R(-2.2, 2.2), r = p.bound + R(9, 40), x = p.x + Math.sin(t) * r, z = p.z - Math.cos(t) * r; if (!clear(x, z, 7)) continue; const id = 'adrift ' + k++, B = c.plan.bench(id), s = R() < 0.25 ? R(2.6, 4.6) : R(0.7, 2); crag(B, B.at(x, 0, z), s, p.y + R(-9, 13), p.y - 40, k * 7, s * R(1.2, 1.9)); B.flush(); }
+  }
+}
+
+// Brass, ivory and ebony let into the floors: what the grey level drew there in flat colours. Its treads and risers are laid in stone
+const LAID = [[C.inlay, 'brass'], [O.brass, 'brass'], [O.gold, 'gold'], [0xe8d6a8, 'brass'], [0xb8904a, 'gold'], [G.ivory, 'ivory'], [G.ebony, 'ebony'], [O.ruby, 'cloth'], [O.lilac, 'lilac'], [O.page, 'page'], [O.cover, 'leather']].map(([t, k]) => [new T.Color(t), k]);
+function inlay(c) {
+  const { positions: P, colours: K } = c.inlay, out = { inlaid: [[], [], []], chalk: [[], [], []] };
+  for (let i = 0; i < P.length; i += 9) {
+    const hit = LAID.find(([t]) => { const r = [K[i] / t.r, K[i + 1] / t.g, K[i + 2] / t.b], m = (r[0] + r[1] + r[2]) / 3; return m > 0.45 && m < 1.06 && r.every((v) => abs(v - m) < 0.035 * m); }); if (!hit) continue;
+    const u = [P[i + 3] - P[i], P[i + 4] - P[i + 1], P[i + 5] - P[i + 2]], v = [P[i + 6] - P[i], P[i + 7] - P[i + 1], P[i + 8] - P[i + 2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = hypot(...n); if (l < 1e-9) continue; for (let k = 0; k < 3; k++) n[k] /= l; const turn = n[1] < -0.5; if (turn) for (let k = 0; k < 3; k++) n[k] *= -1;
+    const [p, m, col] = out[/brass|gold/.test(hit[1]) ? 'inlaid' : 'chalk'], flat = n[1] > 0.5; for (const j of turn ? [0, 2, 1] : [0, 1, 2]) { p.push(P[i + j * 3], P[i + j * 3 + 1] - (flat ? 0.022 : 0), P[i + j * 3 + 2]); m.push(...n); col.push(...INK[hit[1]].map((q) => q * (flat ? 1.15 : 0.8))); }
+  }
+  for (const [coat, [p, n, k]] of Object.entries(out)) { if (!p.length) continue; const g = new T.BufferGeometry(), uv = new Float32Array((p.length / 3) * 2); for (let i = 0; i < uv.length / 2; i++) { uv[2 * i] = p[3 * i]; uv[2 * i + 1] = p[3 * i + 2]; } for (const [id, L, s] of [['position', p, 3], ['normal', n, 3], ['color', k, 3], ['uv', uv, 2]]) g.setAttribute(id, new T.Float32BufferAttribute(L, s)); const m = new T.Mesh(g, material(coat)); m.name = 'inlay'; m.receiveShadow = true; c.w.g.add(m); }
+}
+// The largest windows also shine on whoever walks past them
+function heroLight(c) { for (const [x, y, z, power, reach] of c.ruby) { if (power < 0.7) continue; const p = c.lay.P.find((q) => hypot(q.x - x, q.z - z) < q.bound + 9); if (p && y - p.y < 26) c.w.lamps.push([x, min(y, p.y + 5), z, min(1.6, power * 0.8), p.y, 0xff4a38, reach]); } }
