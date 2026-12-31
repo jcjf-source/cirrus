@@ -289,11 +289,11 @@ export const rooms={
   },
   'index-court'(k) {
     gallery(k);
-    facade(k,[-112,-62],0,4,11.65,28,'barred');
+    facade(k,[-112,-62],0,4,11.65,28,'books');
     for(const s of sides){
       facade(k,[-112+s*29,-51],0,1,13,25,'drawers');
       hanging(k,[-112+s*29,-49.36],0,25,5.31,8.23);
-      facade(k,[-112+s*44,-40],s*E,2,12,26,'barred');
+      facade(k,[-112+s*44,-40],s*E,2,12,26,'drawers');
       watchfire(k,[-112+s*24,-31]);
     }
     rails(k,[-112,-16],36,63,298);

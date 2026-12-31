@@ -65,8 +65,10 @@ function dies() {
 }
 
 /* ---------- materials of these two levels ---------- */
+// no two fronts of one tone, some cases darker than the next
+const UNEVEN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec2 cell=floor(vMapUv*vec2(3.,4.))+.5; float a=texture2D(evenN,cell*vec2(.173,.119)).r, b=texture2D(evenN,vPlace.xz*.06+vPlace.y*.05).g; diffuseColor.rgb*=(.78+.48*a)*(.82+.44*b); }'); };
 const OWN = {
-  cards: () => laid('archive-cards', cards(), 0, 1.25, { roughness: 0.7 }, { lift: 1.45, stain: 0.35, share: 1.05 }),
+  cards: () => laid('archive-cards', cards(), 0, 1.25, { roughness: 0.7 }, { lift: 1.6, stain: 0.42, share: 1.1, more: UNEVEN }),
   cast: () => laid('archive-cast', casting(), 2.7, 0.8, { roughness: 0.36, metalness: 0.86, envMapIntensity: 2.4 }, { lift: 2, stain: 0.3, share: 1.7 }),
   dies: () => laid('archive-dies', dies(), 0, 1.5, { roughness: 0.62, metalness: 0.5 }, { stain: 0.45, share: 1.2 }),
 }, kept = {}, STAND = 'pave'; // the bench lays unknown materials as this one, and then they get their own
@@ -164,12 +166,12 @@ export function sconce(k, p, a, y, n = 2) {
 // Candles on the floor that have run together, in a skin of their own wax. n of them, no two of one height
 export function candles(k, p, n = 6, seed = pick(...p) * 90, y = 0) {
   const R = (i, j = 0) => pick(seed, i, j), L = []; for (let i = 0; i < n; i++) { const t = i * 2.4 + R(i), d = 0.17 * sqrt(i) * (0.95 + 0.35 * R(i, 1)); L.push([cos(t) * d, sin(t) * d * 0.8, (i ? 0.14 + 0.32 * R(i, 2) : 0.52), 0.06 + 0.035 * R(i, 3)]); }
-  const r = 0.16 + 0.12 * sqrt(n), m = 26, o = R(5) * 6; k.floor(Array.from({ length: m }, (_, i) => { const t = (i / m) * TAU; return polar(p, r * (1 + 0.16 * sin(t * 3 + o) + 0.1 * sin(t * 5 + o * 2) + 0.05 * sin(t * 9 + o * 3)), (i / m) * 360); }), y + 0.02, ['wax', INK.tallow.map((v) => v * 0.42)]);
+  const r = 0.16 + 0.12 * sqrt(n), m = 26, o = R(5) * 6; k.floor(Array.from({ length: m }, (_, i) => { const t = (i / m) * TAU; return polar(p, r * (1 + 0.16 * sin(t * 3 + o) + 0.1 * sin(t * 5 + o * 2) + 0.05 * sin(t * 9 + o * 3)), (i / m) * 360); }), y + 0.03, ['wax', INK.tallow.map((v) => v * 0.42)]);
   for (const [x, z, h, r] of L) { const q = at(p, R(77) * 6, x, z), s = pick(...q); // plain candles: hundreds of them stand in a level
     k.lathe(q, y + 0.012, [[r * 2.6, 0], [r * 1.5, r * 0.6], [r * 1.05, r * 1.8], [r * (0.96 + 0.1 * s), h * 0.55], [r * 1.05, h * 0.96], [r * 0.72, h], [0, h * 0.95]], ['wax', INK.tallow], { n: 7, a: s * 6, tone: (t) => 0.66 + 0.8 * t * t }); if (s > 0.4) { const t = s * 40, u = at(q, t, 0, r * 1.02), Y = k.y + y; k.tube([[u[0], Y + h * 0.95, u[1]], [u[0], Y + h * (0.75 - 0.4 * s), u[1]]], (v) => r * (0.14 + 0.16 * v), ['wax', INK.tallow], { n: 4 }); } k.flame(q, y + h + 0.03, 0.2 + r * 1.5 + h * 0.05, 0.4); }
 }
 // Loose sheets blown together. They lie flat: nobody trips over them
-export function litter(k, p, n = 5, r = 1.4, seed = pick(...p) * 70, y = 0.014) { for (let i = 0; i < n; i++) { const t = pick(seed, i) * TAU, d = r * sqrt(pick(i, seed)); k.lying([p[0] + cos(t) * d, p[1] + sin(t) * d], pick(seed, i, 2) * 7, y + i * 0.006, 0.4 + 0.26 * pick(i, 3, seed), i % 4 === 3 ? 'print' : i % 5 === 4 ? 'blank' : 'struck', seed + i); } }
+export function litter(k, p, n = 5, r = 1.4, seed = pick(...p) * 70, y = 0.046) { for (let i = 0; i < n; i++) { const t = pick(seed, i) * TAU, d = r * sqrt(pick(i, seed)); k.lying([p[0] + cos(t) * d, p[1] + sin(t) * d], pick(seed, i, 2) * 7, y + i * 0.006, 0.4 + 0.26 * pick(i, 3, seed), i % 4 === 3 ? 'print' : i % 5 === 4 ? 'blank' : 'struck', seed + i); } }
 // Books dropped on the floor, no higher than a boot, one of them open on its face
 export function dropped(k, p, n = 4, seed = pick(...p) * 50, y = 0) {
   const R = (i, j = 0) => pick(seed, i, j), H = [C.oak, C.leather, C.iron]; let top = y + 0.012; for (let i = 0; i < n; i++) { const pile = i && R(i, 1) < 0.4 && top < 0.3, h = 0.09 + 0.07 * R(i, 2), q = at(p, i * 2.3 + R(0) * 6, pile ? 0.05 : 0.25 + 0.34 * i); if (!pile) top = y + 0.012; KIT.book(k, q, R(i, 4) * 7, top, 0.46 + 0.24 * R(i, 5), h, H[floor(R(i, 6) * 3)]); top += h; }
@@ -250,16 +252,14 @@ export function hung(k, p, a, hook, y, w, h, kind = 'struck') {
 export function lights(k, p, a, n, span, y = 4.3, { from = 0, to = n, pages = [], h = 23, two = 2 } = {}) {
   for (let i = from; i <= to; i++) sconce(k, at(p, a, (i - n / 2) * span, 1.46), a, y, two); for (const i of pages) hung(k, at(p, a, (i + 0.5 - n / 2) * span, 2.2), a, h - 0.6, h * 0.45, span * 0.3, h * 0.4, 'struck');
 }
-// a strip along an outline, between two depths from its edge
-export function hem(k, P, d0, d1, y, c, h = 0.006, tone) { const A = inset(P, d0), Z = inset(P, d1); for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length; if (c[0] === 'flag') k.floor([A[i], A[j], Z[j], Z[i]], y, c, { tone }); else k.slab([A[i], A[j], Z[j], Z[i]], y - h, h, c); } }
 // how deep the stone border of a room is (see deck in ground.js)
-export const rim = (k) => { const p = k.part, P = p.outline, R = min(...P.map((q, i) => { const r = P[(i + 1) % P.length], a = angle(q, r); return abs((p.x - q[0]) * -sin(a) + (p.z - q[1]) * cos(a)); })); return min(2.1, R * 0.17); };
+export const rim = (k) => { const p = k.part, P = p.outline, R = min(...P.map((q, i) => { const r = P[(i + 1) % P.length], a = angle(q, r); return abs((p.x - q[0]) * -sin(a) + (p.z - q[1]) * cos(a)); })); return p.kind === 'vault' ? 2.1 : min(5.2, max(2.4, R * 0.19)); };
 
 /* ---------- floors ---------- */
 export const clip = (P, lo, hi) => { for (const e of [0, 1]) for (const [v, s] of [[lo[e], 1], [hi[e], -1]]) { const Q = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], a = (p[e] - v) * s, b = (q[e] - v) * s; if (a >= 0) Q.push(p); if ((a > 0) !== (b > 0) && a !== b) Q.push(lerp(p, q, a / (a - b))); }); P = Q.filter((p, i) => len(p, Q[(i + 1) % Q.length]) > 0.004); if (P.length < 3) return []; } return P; };
 const span = (P) => [0, 1].map((e) => [min(...P.map((p) => p[e])), max(...P.map((p) => p[e]))]);
 // Boards in squares, each across the next, as in the paintings of the arenas
-export function parquet(k, P, s = 2.1, y = 0.013, ink = INK.plank, stone = 0) { const [X, Z] = span(P); for (let i = 0; X[0] + i * s < X[1]; i++) for (let j = 0; Z[0] + j * s < Z[1]; j++) { const Q = clip(P, [X[0] + i * s, Z[0] + j * s], [X[0] + (i + 1) * s, Z[0] + (j + 1) * s]); if (Q.length > 2) { const r = pick(i, j, X[0]), f = r < stone; k.floor(Q, y, f ? ['flag', INK.flag] : ['plank', ink], { turn: (i + j) % 2 === 0, tone: f ? 0.9 : 0.8 + 0.34 * pick(j, i, 5) }); } } }
+export function parquet(k, P, s = 2.1, y = 0.006, ink = INK.plank, stone = 0) { const [X, Z] = span(P); for (let i = 0; X[0] + i * s < X[1]; i++) for (let j = 0; Z[0] + j * s < Z[1]; j++) { const Q = clip(P, [X[0] + i * s, Z[0] + j * s], [X[0] + (i + 1) * s, Z[0] + (j + 1) * s]); if (Q.length > 2) { const r = pick(i, j, X[0]), f = r < stone; k.floor(Q, y, f ? ['flag', INK.flag] : ['plank', ink], { turn: (i + j) % 2 === 0, tone: f ? 0.9 : 0.8 + 0.34 * pick(j, i, 5) }); } } }
 export const ringed = (p, r, n = 48, from = 0) => Array.from({ length: n }, (_, i) => polar(p, r, from + (i / n) * 360));
 // a flat ring sector as one plate with a picture on it
 export function sector(k, p, r0, r1, a0, a1, y, uv, c, tone = 1) { const P = (r, a) => { const q = polar(p, r, a); return [q[0], k.y + y, q[1]]; }, n = 4; for (let i = 0; i < n; i++) { const t = a0 + ((a1 - a0) * i) / n, u = a0 + ((a1 - a0) * (i + 1)) / n, U = (e) => uv[0] + ((uv[2] - uv[0]) * e) / n; k.card([P(r0, t), P(r0, u), P(r1, u), P(r1, t)], [U(i), uv[1], U(i + 1), uv[3]], c, tone); } }
