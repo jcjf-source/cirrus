@@ -36,6 +36,7 @@ class Lot {
 export class Finished extends Blocks {
   coat = coat; material = material; bevel = BEVEL; worn = WORN; upright = null;
   finished = true; muted = false; still = false; lots = new Map(); seed = 1;
+  grain() {} // how the grain lies on a face, for a realm that says so itself (ivory/made/bench.js)
   heavy = []; level = false; // level: what is made here stands as it is, and does not follow the rise of the ground
   constructor(c, part, y) { super(c, part, y); this.fit = undefined; this.from = [c.w.lamps?.length ?? 0, c.w.halos?.length ?? 0, c.fires?.length ?? 0]; }
   lot(mat) { const key = this.layer + '|' + mat; let l = this.lots.get(key); if (!l) this.lots.set(key, (l = new Lot())); return l; }
@@ -97,7 +98,7 @@ export class Finished extends Blocks {
     const faces = [low.map((p, i) => [i, p]), high.map((p, i) => [n + i, p]).reverse()]; for (let i = 0; i < n; i++) { const j = (i + 1) % n; faces.push([[i, low[i]], [n + i, high[i]], [n + j, high[j]], [j, low[j]]]); }
     const mid = [0, 0, 0]; for (const p of low) { mid[0] += p[0] / n / 2; mid[1] += p[1] / n / 2; mid[2] += p[2] / n / 2; } for (const p of high) { mid[0] += p[0] / n / 2; mid[1] += p[1] / n / 2; mid[2] += p[2] / n / 2; }
     const normal = (F) => { const s = [0, 0, 0]; for (let i = 0; i < F.length; i++) { const p = F[i], q = F[(i + 1) % F.length]; s[0] += (p[1] - q[1]) * (p[2] + q[2]); s[1] += (p[2] - q[2]) * (p[0] + q[0]); s[2] += (p[0] - q[0]) * (p[1] + q[1]); } return s; };
-    const project = (N) => { if (courses) { if (abs(N[1]) > 0.75) return (p) => [p[0], -p[2]]; const u = unit([N[2], 0, -N[0]]); return (p) => [dot(p, u), p[1]]; } if (flat || uv) return (p) => [p[0], -p[2]]; let u = G; if (abs(dot(N, G)) > 0.8) u = unit(cross(N, abs(N[1]) < 0.8 ? [0, 1, 0] : [1, 0, 0])); else u = unit(add(G, N, -dot(N, G))); const v = cross(N, u); return (p) => [dot(p, u) + off[0], dot(p, v) + off[1]]; };
+    const project = (N) => { const g = this.grain(mat, N, low[0]); if (g) return g; if (courses) { if (abs(N[1]) > 0.75) return (p) => [p[0], -p[2]]; const u = unit([N[2], 0, -N[0]]); return (p) => [dot(p, u), p[1]]; } if (flat || uv) return (p) => [p[0], -p[2]]; let u = G; if (abs(dot(N, G)) > 0.8) u = unit(cross(N, abs(N[1]) < 0.8 ? [0, 1, 0] : [1, 0, 0])); else u = unit(add(G, N, -dot(N, G))); const v = cross(N, u); return (p) => [dot(p, u) + off[0], dot(p, v) + off[1]]; };
     const put = (P, N, k) => { const f = project(N), id = P.map((p) => L.v(p, N, ink, k, ...f(p))); for (let j = 2; j < id.length; j++) L.t(id[0], id[j - 1], id[j]); };
     const smooth = n >= 9, made = faces.map((F) => {
       let N = normal(F.map((q) => q[1])); const s = hypot(...N); if (s < 1e-7) return null; N = [N[0] / s, N[1] / s, N[2] / s]; if (dot(N, sub(F[0][1], mid)) < 0) { N = [-N[0], -N[1], -N[2]]; F.reverse(); }

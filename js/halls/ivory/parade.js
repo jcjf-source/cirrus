@@ -1,11 +1,12 @@
 // The inspection stands follow a twelve-metre bay. A pair of harnesses
 // occupies its two middle sockets. The outer sockets keep lances at rest.
+import { made } from './made/made.js';
 import { C,at,loc,pi,signs,solid,base,post,spike,arcade,line,gate,lancet,runner,
   carpetBridge,roadFrame,grate,brazier } from './stone.js';
 import { rank,guard,canopy } from './regalia.js';
 import { viaduct,niche } from './avenue.js';
 
-export function locker(k,p,a=0,w=4.8,h=6,y=0) {
+export const locker=made('locker',function locker(k,p,a=0,w=4.8,h=6,y=0) {
   const pt=loc(p,a);
   if(!y)solid(k,p,w,1.97,a);
   k.box(p,w,1.97,y,.52,C.iron,a);
@@ -18,9 +19,9 @@ export function locker(k,p,a=0,w=4.8,h=6,y=0) {
     k.drum(q,.17,y+h-1.09,.18,C.gold,6,.14,a);
     k.section(q,a,[[0,y+h-1.12],[-.23,y+h-.77],[0,y+h],[.23,y+h-.77]],.114,C.silver);
   }
-}
+});
 
-export function muster(k,p,a=0,empty=0) {
+export const muster=made('muster',function muster(k,p,a=0,empty=0) {
   const pt=loc(p,a);
   base(k,p,a,11.97,5.96,.66);
   base(k,pt(0,-.36),a,11.54,5.21,.54,.66);
@@ -30,7 +31,7 @@ export function muster(k,p,a=0,empty=0) {
     else k.box(v,3.53,4.05,1.2,.11,C.slate,a);
     locker(k,pt(s*4.68),a,1.96,5.1,1.2);
   }
-}
+});
 
 function arch(k) {
   const flight=k.c.lay.road('p-arch-visor');
@@ -104,7 +105,7 @@ function parade(k) {
   locker(k,[34,92.6],a+pi,6.82,6.67);
 }
 
-export function chapelDoor(k,p,a=0,w=13) {
+export const chapelDoor=made('chapelDoor',function chapelDoor(k,p,a=0,w=13) {
   canopy(k,p,a,w,{spring:10.31,rise:7.14,w:2.72});
   const pt=loc(p,a);
   for(const s of signs) {
@@ -114,7 +115,7 @@ export function chapelDoor(k,p,a=0,w=13) {
     for(let j=0;j<4;j++)k.box(pt(s*(j+.51)*w*.091,1.58),.111,.15,.35,9.87,C.oak,a);
     solid(k,q,w*.36,1.08,a);
   }
-}
+});
 
 function porch(k) {
   const b=roadFrame(k.c.lay.road('p-parade-exit'));

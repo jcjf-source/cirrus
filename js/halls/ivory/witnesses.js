@@ -1,5 +1,6 @@
 // Three witnesses. The same carvings appear along the route, on the
 // faces of the plinths and on the three seals at the knights' feet.
+import { made } from './made/made.js';
 import { C,at,angle,len,loc,lerp,pi,rad,polar,signs,mark,base,brazier,banner,arcade,line,
   curve,rod,gate,roadFrame,runner,carpetBridge,grate,solid } from './stone.js';
 import { rank,guard,throne,canopy } from './regalia.js';
@@ -7,7 +8,7 @@ import { niche,viaduct } from './avenue.js';
 
 // Flat silhouettes designed to read from a very low or very high camera.
 // Drawing them from the same sections keeps all three clues consistent.
-function sign(id,shape,ink,light) {
+const sign=made('sign',function sign(id,shape,ink,light) {
   if(id===1) {
     shape([[-1.07,-.42],[.47,.53],[.54,.46],[-.96,-.56]],ink);
     shape([[-.51,-.1],[.09,.25],[.94,.21],[.54,-.12],[.8,-.4],[.14,-.32]],ink);
@@ -21,20 +22,20 @@ function sign(id,shape,ink,light) {
     shape([[-.35,.16],[.59,.14],[.35,.04],[-.41,.01]],light);
     for(const u of [-.16,.04,.24])shape([[u,-.1],[u+.07,-.1],[u+.03,-.38],[u-.04,-.38]],light);
   }
-}
+});
 
-function carving(k,p,a,id,y,s=1) {
+const carving=made('carving',function carving(k,p,a,id,y,s=1) {
   const pt=loc(p,a);
   k.box(p,3.76*s,.146,y-.76*s,1.52*s,C.bronze,a);
   k.box(pt(0,.084),3.51*s,.091,y-.653*s,1.31*s,C.bone,a);
   const stamp=(P,c)=>k.section(pt(0,c===C.iron?.158:.212),a,P.map(([x,b])=>[x*s,y+b*s]),.062,c);
   sign(id,stamp,C.iron,C.gilt);
-}
+});
 
-function plaque(k,p,a,id) {
+const plaque=made('plaque',function plaque(k,p,a,id) {
   base(k,p,a,5.33,2.31,3.72);
   carving(k,at(p,a,0,1.11),a,id,2,1.21);
-}
+});
 
 function cloister(k) {
   const row=line([166,102.61],[201,102.61],3);
@@ -76,7 +77,7 @@ function helmet(k) {
   runner(k,b.pt(-27),b.pt());
 }
 
-function witness(k,id,p,q) {
+const witness=made('witness',function witness(k,id,p,q) {
   // Face the shield, front panel and chest directly down the radius.
   const a=angle(p,q)+pi/2,seal=lerp(p,q,11.88/len(p,q));
   base(k,q,a,6,5,1.67);
@@ -91,7 +92,7 @@ function witness(k,id,p,q) {
   // north witness. Helm first, then folded standard, then lance.
   const count=[3,1,2].indexOf(id)+1;
   for(let i=0;i<count;i++)k.drum(at(seal,a,.64*(i-(count-1)/2),1.97),.197,.041,.009,C.light,8);
-}
+});
 
 function rotunda(k) {
   const p=[72,-32],turn=rad(22.5);

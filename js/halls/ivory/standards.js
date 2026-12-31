@@ -1,5 +1,6 @@
 // Regimental Chapel. All the fixed silks are old and faded. The three
 // striking colours at seven metres belong to the encounter.
+import { made } from './made/made.js';
 import { C,at,angle,len,lerp,pi,rad,polar,signs,base,brazier,banner,arcade,line,rod,gate,
   roadFrame,runner,carpetBridge,grate,solid } from './stone.js';
 import { rank,throne,canopy } from './regalia.js';
@@ -8,7 +9,7 @@ import { locker } from './parade.js';
 
 // Paired crossed lances, with collars where the shafts are lashed. Their
 // sockets and the pedestal all turn on the same radial plane.
-export function standards(k,p,a,s=1) {
+export const standards=made('standards',function standards(k,p,a,s=1) {
   const pt=(u,v=0)=>at(p,a,u*s,v*s);
   base(k,p,a,9.72*s,4.77*s,1.42*s);
   for(const x of signs){
@@ -28,17 +29,17 @@ export function standards(k,p,a,s=1) {
     k.box(pt(x*3.47,1.96),1.67*s,.17*s,.47*s,.69*s,C.bronze,a);
   }
   k.drum(pt(0),.51*s,6.52*s,.57*s,C.gilt,8);
-}
+});
 
-export function curb(k,p,a,w=22,d=1.35) {
+export const curb=made('curb',function curb(k,p,a,w=22,d=1.35) {
   k.box(p,w,d,0,.36,C.stone,a);
   k.box(p,w,d,.36,.19,C.ash,a);
   k.box(p,w,d*.7,.34,.049,C.gold,a);
   solid(k,p,w,d,a);
-}
+});
 
 // A pale disc of large coping stones around the quiet fighting floor.
-export function seal(k,p,r,points,tone=C.ash) {
+export const seal=made('seal',function seal(k,p,r,points,tone=C.ash) {
   k.drum(p,r,.023,.009,tone,64);
   for(const [R,t,c] of [[r,.78,C.slate],[r-.78,.16,C.gold],[r-1,.28,C.grey],
       [.61*r,.71,C.stone],[.61*r-.71,.12,C.bronze],[.26*r,.28,C.chalk]])
@@ -49,14 +50,14 @@ export function seal(k,p,r,points,tone=C.ash) {
     k.slab([l,u,v],.032,.006,j%2?C.stone:C.chalk);
     k.bar(polar(p,r*.615,a),polar(p,r-1.28,a),.112,.032,.006,C.grey);
   }
-}
+});
 
 // Reach from the landing rim to the outer ring, even on an oblique arm.
-export function spoke(k,p,id,r,width=6) {
+export const spoke=made('spoke',function spoke(k,p,id,r,width=6) {
   const b=k.c.lay.road(id),frame=roadFrame(b);
   const end=frame.pt(k.c.lay.P[b.a]===k.part?0:frame.L);
   runner(k,end,lerp(p,end,(r-.21)/len(p,end)),width);
-}
+});
 
 function porch(k) {
   const q=roadFrame(k.c.lay.road('p-pen-arm'));
@@ -90,14 +91,14 @@ function escort(k) {
   brazier(k,[19.36,129.87],1.21);
 }
 
-function folded(k,p,a,i) {
+const folded=made('folded',function folded(k,p,a,i) {
   base(k,p,a,4.96,2.56,.85);
   for(const s of signs){
     const foot=at(p,a,-s*1.41,s*.16),head=at(p,a,s*1.41,s*.16);
     rod(k,foot,head,.81,6.79,.21,C.bronze);
     if(i%2===+(s>0))rod(k,lerp(foot,head,.43),lerp(foot,head,.917),3.38,6.31,.73,C.velvet);
   }
-}
+});
 
 function west(k) {
   const {pt}=roadFrame(k.c.lay.road('p-wcap-court'));

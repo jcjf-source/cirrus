@@ -1,5 +1,6 @@
 // Sorrel. The only empty socket in the gallery is the source of the
 // fifth ribbon. The door under the throne continues to the witnesses.
+import { made } from './made/made.js';
 import { C,at,angle,len,loc,lerp,pi,rad,polar,signs,post,base,brazier,lancet,arcade,line,
   gate,roadFrame,runner,carpetBridge,grate,rod,hoop,solid } from './stone.js';
 import { rank,clasp,throne,greatDoor } from './regalia.js';
@@ -24,7 +25,7 @@ function oath(k) {
   for(const x of [25,42,59])grate(k,[x,174.71],0,5.3,3.4);
 }
 
-function fastenings(k,p,a,w=4.64) {
+const fastenings=made('fastenings',function fastenings(k,p,a,w=4.64) {
   const pt=loc(p,a);
   base(k,p,a,w,2.19,1.52);
   for(const u of signs) {
@@ -39,7 +40,7 @@ function fastenings(k,p,a,w=4.64) {
     hoop(k,q,3.75,.61,.188,.36,C.gold,a,-111,171,12);
     k.box(q,.21,.3,3.41,.75,C.bronze,a);
   }
-}
+});
 
 function broken(k) {
   for(const x of [-111.31,-104.75,-73.14])fastenings(k,[x,75],0,6.31);
@@ -79,7 +80,7 @@ function balcony(k) {
 
 // A raised tribune carries the seat. Its low rear passage avoids both
 // the fighting circle and the arcs of the two flanking galleries.
-function tribune(k) {
+const tribune=made('tribune',function tribune(k) {
   const p=[-12,-166.6],pt=loc(p,0),w=17.46,b=k.c.lay.road('p-seal-wit');
   for(const z of [-2.41,2.41]){
     const l=pt(-w/2,z),r=pt(w/2,z);
@@ -99,7 +100,7 @@ function tribune(k) {
   arcade(k,[l,r],{y:9.84,w:2.52,spring:10.71,rise:8.31});
   k.box(pt(0,-2.89),w,1.37,9.84,10.73,C.depth);
   k.section(pt(0,-2.89),0,[[-8.73,20.5],[0,28.64],[8.73,20.5]],1.37,C.depth);
-}
+});
 
 function sorrel(k) {
   const p=[-12,-138],r=11.84;

@@ -77,7 +77,7 @@ for (const { slug, plan, art } of courts) {
 }
 for (const [realm, levels] of Object.entries(registers)) {
   for (const { slug, plan } of levels) {
-    stages[realm + '/' + slug] = { plan, pal: realm, grey: true, state: realm === 'archive' ? 'In progress' : 'Greybox', hall: halls[realm] };
+    stages[realm + '/' + slug] = { plan, pal: realm === 'ivory' ? 'regalia' : realm, grey: true, state: realm === 'archive' || realm === 'ivory' ? 'In progress' : 'Greybox', hall: halls[realm] };
   }
 }
 const key = (realm, slug) => realm + '/' + slug, loaded = new Map();

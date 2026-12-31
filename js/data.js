@@ -446,6 +446,23 @@ PALETTES.brine = {
   veil: [38, 235],
   grade: { ao: 1.2, low: [0.95, 1, 1.02], high: [1.01, 1, 0.98], sat: 1, con: 1.08 },
 };
+// The Ivory Throne as it is walked in Explore: a cold overcast day above the clouds. Only the fire bowls are warm
+PALETTES.regalia = {
+  ...PALETTES.brine,
+  style: 'hall',
+  overcast: true,
+  lofty: true,
+  mist: 60,
+  sky: [0x3d4854, 0x93a1ae, 0x667380],
+  fog: 0x6f7d8b,
+  sea: 0x6f7d8b,
+  cloud: [0x98a3ae, 0x66717d, 0x3a4450],
+  sun: 0xfff0d8,
+  hemi: [0xa3b1c4, 0x6a5e50],
+  light: { dir: [-22, 25, 9], sun: 2.75, sky: 1.05 },
+  orb: { dir: [-0.62, 0.36, -0.69], size: 0.036 },
+  grade: { ao: 1.3, low: [0.96, 0.99, 1.04], high: [1.03, 1, 0.96], sat: 1, con: 1.1 },
+};
 // The Tithe Door: deep night. The stone is nearly dark but for the moon along its edges, and a candle lights no more than what stands beside it
 PALETTES.tithe = {
   ...PALETTES.hall,

@@ -16,7 +16,7 @@ import {destination} from '../tools/cathedral-review/levels.js';
 import {framed} from '../tools/cathedral-review/scene.js';
 import {levelPaintings,realmPaintings,roomPainting} from '../tools/cathedral-review/references.js';
 
-// The Archive is finished over its grey model, and what it is made of is painted on a canvas that is not there and not needed here
+// The Archive and the Ivory Throne are finished over their grey models, and what they are made of is painted on a canvas that is not there and not needed here
 const nothing=()=>new Proxy(function(){},{get:(_,k)=>k===Symbol.toPrimitive?()=>0:k==='width'?100:k==='data'?new Uint8ClampedArray(4):nothing(),apply:()=>nothing(),set:()=>true});
 globalThis.document??={createElement:()=>({width:0,height:0,getContext:()=>nothing(),style:{}})};
 
@@ -36,7 +36,7 @@ test('Explore, the painting index and the map agree on every stop from the Ivory
       const {hash,start}=level,s=stages[i];
       assert.equal(plannedStage(realm,hash).plan,s.plan);
       assert.equal(plannedStage(realm,hash,false),undefined);
-      assert.match(labelOf(realm,menu[i]),realm==='archive'?/ · In progress$/:/ · Greybox$/);
+      assert.match(labelOf(realm,menu[i]),realm==='archive'||realm==='ivory'?/ · In progress$/:/ · Greybox$/);
       assert.deepEqual(destination(levels,'#'+hash),[i,start]);
       assert.equal(level.rooms[start].id,s.main);
       const paintings=levelPaintings(level);

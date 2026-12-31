@@ -14,6 +14,7 @@ import * as citadel from './ivory/citadel.js';
 import * as warrant from './ivory/warrant.js';
 import * as witnesses from './ivory/witnesses.js';
 import * as robes from './ivory/robes.js';
+import * as finished from './ivory/made/rooms.js';
 
 const chapters=[avenue,parade,chapel,standards,swords,tilt,measure,audience,citadel,warrant,witnesses,robes];
 const merge=key=>Object.assign({},...chapters.map(group=>group[key]));
@@ -24,5 +25,5 @@ const back=Object.fromEntries([
 ].map(id=>[id,mountains]));
 
 export const {fitPlan,view,workshop,room,road,beyond,setting}=layout('ivory',{
-  rooms:merge('rooms'),roads:merge('roads'),views:merge('views'),edits:merge('edits'),back
+  rooms:merge('rooms'),roads:merge('roads'),views:merge('views'),edits:merge('edits'),back,finished
 });

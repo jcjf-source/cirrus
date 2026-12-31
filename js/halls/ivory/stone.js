@@ -1,8 +1,10 @@
 // The gallery of the kneeling guard. Plan coordinates are [x,z] in metres,
 // the front of an unturned fitting is south. All heights are local.
-import { at,angle,box2,len,lerp,polar,rad,rod,hoop,solid } from '../hours/kit.js';
+import { made } from './made/made.js';
+import { at,angle,box2,len,lerp,polar,rad,rod as greyRod,hoop as greyHoop,solid } from '../hours/kit.js';
 import { line,curve,roadFrame } from '../hours/west-arcades.js';
-export { at,angle,box2,len,lerp,polar,rad,rod,hoop,solid,line,curve,roadFrame };
+export { at,angle,box2,len,lerp,polar,rad,solid,line,curve,roadFrame };
+export const rod=made('rod',greyRod),hoop=made('hoop',greyHoop);
 
 export const C={
   bone:0xf3e6c7, chalk:0xe3ded1, white:0xfff2d9, ash:0xb9b6ad, stone:0x959699,
@@ -19,15 +21,15 @@ export const mark=(k,id)=>{const q=k.c.lay.items.get(id);return [q.x,q.y];};
 
 // A continuous plinth carries both the visible stone and the obstacle.
 // Foot corners, not just the centre, have to stand on this landing.
-export function base(k,p,a,w,d,h=.8,y=0,tone=C.stone,stop=true) {
+export const base=made('base',function base(k,p,a,w,d,h=.8,y=0,tone=C.stone,stop=true) {
   const toe=Math.min(.27,h*.31),cap=Math.min(.18,h*.25);
   k.box(p,w,d,y,toe,C.slate,a,'foot');
   k.box(p,w*.96,d*.94,y+toe,h-toe-cap,tone,a);
   k.box(p,w,d,y+h-cap,cap,C.ash,a);
   if(!y&&stop) solid(k,p,w,d,a);
-}
+});
 
-export function post(k,p,a,h,w=3,y=0) {
+export const post=made('post',function post(k,p,a,h,w=3,y=0) {
   // Grouped shafts set into the four corners of a square load-bearing core.
   k.box(p,.67*w,.67*w,y,h,C.stone,a,'pier');
   for(const [b,t,r,c] of [[0,.15,1,C.slate],[.15,.18,.94,C.ash],[.33,.07,.88,C.bronze],
@@ -39,20 +41,20 @@ export function post(k,p,a,h,w=3,y=0) {
     k.drum(q,.158*w,y+h-.56*w,.15*w,C.gold,8,.17*w,a);
   }
   if(!y)solid(k,p,w,w,a);
-}
+});
 
-export function spike(k,p,y,h,w,a=0) {
+export const spike=made('spike',function spike(k,p,y,h,w,a=0) {
   k.box(p,w,w,y,.12*h,C.stone,a);
   k.box(p,w*1.09,w*1.09,y+.1*h,.067*h,C.ash,a);
   k.drum(p,.6*w,y+.166*h,h*.835,C.slate,6,.025*w,a);
   k.drum(p,.49*w,y+.235*h,.058*h,C.bronze,6,.47*w,a);
   k.drum(p,.101*w,y+.908*h,.135*h,C.gold,6,.02*w,a);
-}
+});
 
 // Two circular arcs share a crown. Their centres lie on the springing
 // line, so the intrados leaves each shaft vertically. For a full wall,
 // carry the haunches up to the level of the balcony floor.
-export function lancet(k,l,r,y,rise,w=.8,d=1.32,top=0,tone=C.stone) {
+export const lancet=made('lancet',function lancet(k,l,r,y,rise,w=.8,d=1.32,top=0,tone=C.stone) {
   const m=lerp(l,r,.5),a=angle(l,r),half=len(l,r)/2;
   const run=half-w*.5;
   // A long, low gallery needs an elliptical section. Without this
@@ -85,11 +87,11 @@ export function lancet(k,l,r,y,rise,w=.8,d=1.32,top=0,tone=C.stone) {
   k.section(m,a,[[0,crown-1.52*w],[-.54*w,crown-.36*w],[0,crown+.21*w],[.54*w,crown-.36*w]],
     d+.39,C.ash);
   k.record(m,.85*w,d,crown-1.36*w,1.55*w,a,C.ash,'key');
-}
+});
 
 // Cut stained-stone tracery from the open sky. Three lobes and a pair of
 // subsidiary lancets leave the broad centre of a tall window unfilled.
-export function tracery(k,l,r,y,rise,w=.48) {
+export const tracery=made('tracery',function tracery(k,l,r,y,rise,w=.48) {
   const m=lerp(l,r,.5),a=angle(l,r),d=len(l,r);
   const high=rise*.52;
   k.box(m,w,1.08,y,high*.31,C.ash,a);
@@ -100,11 +102,11 @@ export function tracery(k,l,r,y,rise,w=.48) {
   rod(k,m,m,hub+R*.9,y+rise+.25,.21,C.ash);
   for(const s of signs)rod(k,at(m,a,s*d*.25),at(m,a,s*R*.72),
     y+high*1.32,hub-R*.61,.23,C.ash);
-}
+});
 
 // Banners hang on an iron bar. A folded hem catches the light from either
 // side. The two tails are cut to different lengths.
-export function banner(k,p,a,y,h=7,w=2.7,tone=C.velvet) {
+export const banner=made('banner',function banner(k,p,a,y,h=7,w=2.7,tone=C.velvet) {
   const pt=loc(p,a);
   k.box(p,w+.46,.22,y-.12,.22,C.bronze,a,'rail');
   const strip=(u,t,v=0)=>{
@@ -125,9 +127,9 @@ export function banner(k,p,a,y,h=7,w=2.7,tone=C.velvet) {
     if(i===8)face(l,r,.16,.34,.014,C.gold);
     if(i===8)face(l,r,.34,.64,.014,C.gold);
   }
-}
+});
 
-export function bowl(k,p,y,r=1.6) {
+export const bowl=made('bowl',function bowl(k,p,y,r=1.6) {
   for(const [t,h,R,T,c] of [[-.47,.15,.13,.36,C.gold],[-.32,.33,.37,1,C.iron],
       [0,.098,1.04,1,C.gold],[.09,.05,.88,.82,C.coal]])k.drum(p,r*R,y+t*r,r*h,c,12,r*T);
   const layer=k.layer;k.layer='light';
@@ -136,32 +138,32 @@ export function bowl(k,p,y,r=1.6) {
     k.drum(q,(j?.26:.44)*r,y+.122*r,(j?.42+.36*(j%2):1.04)*r,j?C.fire:C.light,5,.014);
   }
   k.layer=layer;
-}
+});
 
-export function brazier(k,p,r=1.15,a=0) {
+export const brazier=made('brazier',function brazier(k,p,r=1.15,a=0) {
   base(k,p,a,2.08*r,2.08*r,.72*r);
   k.drum(p,.72*r,.69*r,.89*r,C.iron,8,.57*r,a);
   k.drum(p,.74*r,1.39*r,.28*r,C.bronze,8,.57*r,a);
   bowl(k,p,1.96*r,r);
-}
+});
 
-export function lamp(k,p,top,drop=6,r=1.38) {
+export const lamp=made('lamp',function lamp(k,p,top,drop=6,r=1.38) {
   const y=top-drop,joint=y+r*2.18;
   rod(k,p,p,joint,top,.14,C.iron);
   for(let i=0;i<3;i++)rod(k,polar(p,r*.95,i*120),p,y,joint,.086,C.iron);
   k.drum(p,.216,joint-.18,.38,C.gold,8);
   bowl(k,p,y,r);
-}
+});
 
-export function rail(k,p,q,y,h=1.42) {
+export const rail=made('rail',function rail(k,p,q,y,h=1.42) {
   const L=len(p,q),a=angle(p,q),n=Math.max(1,Math.floor(L/1.47));
   k.bar(p,q,.54,y,.23,C.ash);
   for(let j=0;j<=n;j++)k.box(lerp(p,q,j/n),.29,.36,y+.21,h-.34,C.stone,a);
   k.bar(p,q,.57,y+h-.15,.23,C.chalk);
-}
+});
 
 // An upper gallery grows from the same grid as its ground arcade.
-export function arcade(k,pts,opts={}) {
+export const arcade=made('arcade',function arcade(k,pts,opts={}) {
   const {spring=12,rise=8,w=3,y=0,d=w*.72,balcony=false,lights=false,flags=false,
     fret=false,ends=true,peaks=false}=opts;
   const top=y+spring+rise+w*.63;
@@ -189,12 +191,12 @@ export function arcade(k,pts,opts={}) {
     }
   }
   if(balcony)arcade(k,pts,{y:top+.31,spring:6,rise:rise*.82,w:w*.8,peaks,fret:true});
-}
+});
 
-export function archway(k,what,l,r,a,b,opts={}) {
+export const archway=made('archway',function archway(k,what,l,r,a,b,opts={}) {
   arcade(k,[l,r],opts);
   k.fit?.openings.push({what,a,b,left:l,right:r});
-}
+});
 export function gate(k,id,atEnd=false,back=4,opts={}) {
   const b=k.c.lay.road(id),{a,pt,L}=roadFrame(b);
   const t=atEnd?L+back:-back,half=opts.span?opts.span/2:b.w+2.4;
@@ -203,7 +205,7 @@ export function gate(k,id,atEnd=false,back=4,opts={}) {
 
 // A 6 m runner with narrow orphreys and worn edges. Shrink each
 // ragged piece inwards from the selvage so nothing hangs over the deck.
-export function runner(k,p,q,width=6,y=.025,worn=true) {
+export const runner=made('runner',function runner(k,p,q,width=6,y=.025,worn=true) {
   const d=len(p,q),a=angle(p,q),pt=loc(p,a),w=width*.5;
   const n=Math.max(3,Math.ceil(d/1.29));
   k.box(pt(d/2),d,2*w-.78,y,.006,C.red,a,'cloth');
@@ -223,17 +225,17 @@ export function runner(k,p,q,width=6,y=.025,worn=true) {
     const ring=[pt(mid-1.37),pt(mid,-.74),pt(mid+1.37),pt(mid,.74)];
     for(let n=0;n<4;n++)k.bar(ring[n],ring[(n+1)%4],.088,y+.006,.004,C.hem);
   }
-}
+});
 
-export function carpetBridge(k,b) {
+export const carpetBridge=made('carpetBridge',function carpetBridge(k,b) {
   k.run(b,0,6,C.red);
   for(const s of signs) {
     k.run(b,s*2.78,.41,C.velvet,.028);
     k.run(b,s*2.7,.097,C.gold,.034);
   }
-}
+});
 
-export function grate(k,p,a,w=4,d=3) {
+export const grate=made('grate',function grate(k,p,a,w=4,d=3) {
   k.box(p,w,d,.022,.006,C.depth,a);
   const n=Math.floor(w/.36);
   for(let i=0;i<n;i++)k.box(at(p,a,((i+.5)/n-.5)*w),.117,d,.028,.006,C.grey,a);
@@ -241,4 +243,4 @@ export function grate(k,p,a,w=4,d=3) {
     k.box(at(p,a,s*w/2),.24,d+.26,.03,.007,C.iron,a);
     k.box(at(p,a,0,s*d/2),w,.24,.03,.007,C.iron,a);
   }
-}
+});

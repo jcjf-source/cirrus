@@ -1,10 +1,11 @@
 // The public side of a plinth faces +Z. The armed figures all kneel
 // facing the mended door, even those the visitor first sees from behind.
+import { made } from './made/made.js';
 import { C,at,box2,loc,signs,pi,solid,lerp,rod,hoop,post,lancet,spike,base,banner } from './stone.js';
 
 // A bowed visored helm, layered pauldrons, one greave flat to the stone,
 // the other supporting the shield. The long ranks share a coarse profile.
-export function guard(k,p,a,y=0,s=1,nick=false) {
+export const guard=made('guard',function guard(k,p,a,y=0,s=1,nick=false) {
   const pt=(u,v)=>at(p,a,u*s,v*s),h=b=>y+b*s;
   const loop=(x,z,w,d,n=6)=>{
     const P=[];
@@ -62,11 +63,11 @@ export function guard(k,p,a,y=0,s=1,nick=false) {
   square(0,1.453,.51,.12,.08,1.4,C.gold);square(0,1.455,1.5,.93,.09,.11,C.gold);
   if(nick)k.section(pt(0,1.518),a,[[.29,1.42],[.56,2.16],[.83,2.03]].map(([x,b])=>[x*s,h(b)]),.11*s,C.ink);
   k.record(p,s*2.97,s*3.29,y,3.69*s,a,C.bone,'armour');
-}
+});
 
 // One or two ranks on a granite step. Their spacing, the shield niches
 // and the bronze fastenings are all measured from the same edge.
-export function rank(k,p,a,n,opts={}) {
+export const rank=made('rank',function rank(k,p,a,n,opts={}) {
   const {s=1,pitch=3.86*s,depth=4.13*s,h=.84,y=0,rows=1,nick=-1,empty=-1,reverse=false}=opts;
   const W=n*pitch,D=rows*depth;
   base(k,p,a,W,D,h,y);
@@ -78,10 +79,10 @@ export function rank(k,p,a,n,opts={}) {
     if(i!==empty||j)guard(k,q,reverse?a+pi:a,y+h+.13,s,nick===i);
     else clasp(k,q,a,y+h+.14,s);
   }
-}
+});
 
 // One bright outline on the worn flag where a knight tore free.
-export function clasp(k,p,a,y,s=1) {
+export const clasp=made('clasp',function clasp(k,p,a,y,s=1) {
   const pt=(x,z)=>at(p,a,x*s,z*s);
   k.box(p,s*2.68,s*3.06,y,.047,C.ash,a);
   for(const u of signs) {
@@ -95,11 +96,11 @@ export function clasp(k,p,a,y,s=1) {
   hoop(k,q,y+.46,.63,.15,.27,C.bronze,a,-141,33,12);
   k.box(q,1.63,.57,y,.164,C.slate,a);
   k.box(pt(.47,.93),.76,.34,y+.048,.147,C.gold,a+.39);
-}
+});
 
 // Six stepped courses, a red cushion and a pair of rising fans of ivory
 // blades. The points open out from the shoulder of the empty seat.
-export function throne(k,p,a=0,s=1,y=0) {
+export const throne=made('throne',function throne(k,p,a=0,s=1,y=0) {
   const pt=(u,v=0)=>at(p,a,u*s,v*s),Y=b=>y+b*s;
   const block=(u,v,w,d,b,h,c)=>k.box(pt(u,v),s*w,s*d,Y(b),s*h,c,a);
   for(let i=0;i<6;i++) {
@@ -138,9 +139,9 @@ export function throne(k,p,a=0,s=1,y=0) {
   hoop(k,pt(0,-1.92),Y(8.41),2.7*s,.16*s,.59*s,C.gold,a,0,360,32);
   k.drum(pt(0,-1.38),.58*s,Y(7.85),4.39*s,C.bone,6,.024*s,a);
   k.drum(pt(0,-1.38),.64*s,Y(8.11),.61*s,C.gilt,8,.41*s,a);
-}
+});
 
-export function canopy(k,p,a=0,span=20,opts={}) {
+export const canopy=made('canopy',function canopy(k,p,a=0,span=20,opts={}) {
   const {spring=10,rise=8,w=3.42,flags=true,back=true}=opts;
   const pt=loc(p,a),l=pt(-span/2),r=pt(span/2);
   for(const u of signs) {
@@ -160,11 +161,11 @@ export function canopy(k,p,a=0,span=20,opts={}) {
     rod(k,q,p,spring+rise*.44,spring+rise+1.89,.76,C.stone,w*.91);
     rod(k,q,p,spring+rise*.44+.35,spring+rise+2.17,.277,C.chalk,w*.93);
   }
-}
+});
 
 // Seen closed from the great door landing and open from the return
 // arcade. The bronze repair crosses both faces of the west leaf.
-export function greatDoor(k,p,a,open,route) {
+export const greatDoor=made('greatDoor',function greatDoor(k,p,a,open,route) {
   const pt=loc(p,a),width=14;
   const left=pt(-8.4),right=pt(8.4);
   for(const s of signs) {
@@ -209,4 +210,4 @@ export function greatDoor(k,p,a,open,route) {
   hoop(k,p,19.1,3.41,.46,1.59,C.gold,a,0,360,24);
   for(const s of signs)rod(k,p,pt(s*3.19),22.23,16.94,.29,C.bronze);
   k.fit?.openings.push({what:'Mended doors',...route,left,right});
-}
+});
