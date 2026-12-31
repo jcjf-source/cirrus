@@ -546,8 +546,8 @@ instrument('long-swing','hub-dial',(c,p,w)=>{
     const distance=(Math.abs(teeth[i-1])+Math.abs(teeth[i]))*8/72;
     assert.ok(Math.abs(gears[i-1].centre.distanceTo(m.centre)-distance)<.001);
   }
-  // Keep the view across the dial clear at the low six o'clock curb.
-  for(const x of [-10,0,10]){
+  // Sample across the low six o'clock curb, including the newel caps.
+  for(let x=-12;x<=12;x+=.25){
     const ray=new T.Raycaster(new T.Vector3(p.x+x,p.y+.66,p.z+35),new T.Vector3(0,0,-1),0,55);
     assert.equal(ray.intersectObjects(w.g.children,false).length,0);
   }

@@ -6,7 +6,10 @@ import { H,turn,at,lerp,len,angle,box2 } from './kit.js';
 export function balustrade(k,l,r,boss,height) {
   const d=len(l,r),a=angle(l,r),bridge=!!height;
   if(d<.14)return;
-  const y=height??(()=>0),h=bridge?1.04:boss?.68:.965;
+  // Six o’clock on the Twins’ dial has a low sightline across the
+  // fighting floor. Include the 109 mm cap when setting the rail.
+  const low=boss&&k.part.id==='hub-dial';
+  const y=height??(()=>0),h=bridge?1.04:low?.52:boss?.68:.965;
   const beam=(w,z,thick,stone,what='coping')=>k.rake(l,r,w,y(l)+z,y(r)+z,thick,stone,what);
   if(bridge){
     beam(.61,-1.19,1.37,H.pale,'edge');
