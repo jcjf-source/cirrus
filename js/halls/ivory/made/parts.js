@@ -65,10 +65,10 @@ export function quad(k, Q, coat, tone = 1) { const N = unit(cross(sub(Q[1], Q[0]
 // two lights under a wheel of four leaves, with cusps in their heads
 WORKS.tracery = (k, l, r, y, rise, w = 0.48, foot) => {
   const m = lerp(l, r, 0.5), a = angle(l, r), half = len(l, r) / 2, d = max(0.24, w * 0.8), sub_ = half * 0.42, pt = arcs(half, rise, y, w * 2), top = pt(1, 1, 0)[1], y0 = y + rise * 0.06, R = min(half * 0.33, rise * 0.24), hub = y + rise * 0.66;
-  if (foot !== undefined) { k.drum(m, w * 0.36, foot, y0 - foot, C.ash, 10); k.drum(m, w * 0.62, foot, 0.4, C.ash, 8, w * 0.5); k.drum(m, w * 0.4, y0 - 0.45, 0.42, C.ash, 8, w * 0.62); }
+  if (foot !== undefined) { k.drum(m, w * 0.62, foot, y0 - foot, C.ash, 10); k.drum(m, w * 1, foot, 0.5, C.ash, 8, w * 0.8); k.drum(m, w * 0.66, y0 - 0.45, 0.42, C.ash, 8, w * 0.95); }
   // nothing stands in a way through: the wheel hangs in the arch on four short arms
   else for (const s of S) for (const v of [-0.5, 0.28]) { let q = pt(s, 0, w * 1.2); for (let i = 0; i <= 40; i++) { const e = pt(s, i / 40, w * 1.2); if (e[1] <= hub + v * R * 1.5) q = e; } k.trace(m, a, [[s * R * Math.sqrt(1 - v * v) * 0.98, hub + v * R], q], w * 0.6, d, STONE); }
-  if (foot !== undefined) for (const s of S) { const q = arcs(half * 0.5, rise * 0.42, y0, w * 0.6), cx = s * half * 0.5; for (const z of S) k.trace(m, a, Array.from({ length: 7 }, (_, i) => { const [u, h] = q(z, i / 6, 0); return [cx + u, h]; }), w * 0.42, d, STONE); }
+  if (foot !== undefined) for (const s of S) { const q = arcs(half * 0.5, rise * 0.42, y0, w * 0.6), cx = s * half * 0.5; for (const z of S) k.trace(m, a, Array.from({ length: 7 }, (_, i) => { const [u, h] = q(z, i / 6, 0); return [cx + u, h]; }), w * 0.7, d, STONE); }
   const circle = (cx, cy, rr, n, tw) => k.tube(Array.from({ length: n }, (_, i) => k.up(m, a, cx + rr * cos((i / n) * TAU), cy + rr * sin((i / n) * TAU))), tw, STONE, { n: 5, closed: true });
   circle(0, hub, R, 20, w * 0.4); if (!quiet(k)) for (let i = 0; i < 4; i++) { const t = (i / 4) * TAU + PI / 4; circle(cos(t) * R * 0.46, hub + sin(t) * R * 0.46, R * 0.4, 9, w * 0.2); }
   k.trace(m, a, [[0, hub + R], [0, top + 0.3]], w * 0.6, d, STONE); if (foot !== undefined) for (const s of S) k.trace(m, a, [[s * R * 0.9, hub - R * 0.3], [s * half * 0.62, hub - R * 0.75], pt(s, 0.42, w * 0.8)], w * 0.55, d, STONE);
@@ -78,6 +78,8 @@ WORKS.tracery = (k, l, r, y, rise, w = 0.48, foot) => {
 // Above a run of arches stands their wall, a cornice on brackets, and a parapet that the weather has bitten
 WORKS.arcade = (k, pts, o = {}) => {
   const was = k.walled; k.walled = true; greyArcade.grey(k, pts, o); k.walled = was; const { spring = 12, rise = 8, w = 3, y = 0, d = w * 0.72, balcony = false } = o; if (balcony || w < 1.2 || quiet(k)) return;
+  // the ends of the row are closed by a pier up to the parapet
+  if (len(pts[0], pts.at(-1)) > 1) for (const [p, q] of [[pts[0], pts[1]], [pts.at(-1), pts.at(-2)]]) { const e = angle(p, q); k.box(at(p, e, 0.1), w * 0.86, d * 1.08, y + spring - 0.05, rise + w * 0.62 + 0.5, C.stone, e); k.box(at(p, e, 0.1), w, d * 1.25, y + spring + rise + w * 0.62 + 0.4, 0.3, C.ash, e); }
   const top = y + spring + rise + w * 0.62; for (let i = 1; i < pts.length; i++) crest(k, pts[i - 1], pts[i], { y: y + spring, rise, w: w * 0.37, d: d * 0.86, top, half: w * 0.5, whole: k.gateway });
 };
 // the wall between two arches and what is left of the parapet over it

@@ -112,8 +112,8 @@ export const MAKE = {
   snow: () => open(std(pic('snow', snowfield)), 'snow', { packed: true, light: 'outgoingLight+=diffuseColor.rgb*vec3(.05,.07,.1);' }),
   rock: () => open(std(pic('rock', crags)), 'rock', { colour: '{ float n=nz(vAt.xz*.02)*.6+nz(vAt.xz*.09+vAt.y*.02)*.4, s=smoothstep(.42,.72,vUp.y+(n-.5)*.9+(packedR-.9)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.51,.58)*(.7+.5*n),s*.85); drift=s; }' }),
   // the floors. vColor.r: how much of a border's shade lies on it, vColor.g: how much snow the wind has left here
-  chequer: () => paved('chequer', pic('chequer', chequer), 0.8, { much: 0.95, base: 0.08, picked: true, tint: [0.66, 0.615, 0.55] }),
-  grand: () => paved('grand', pic('chequer', chequer), 0.5, { much: 0.85, base: 0.07, picked: true, tint: [0.66, 0.615, 0.55] }),
+  chequer: () => paved('chequer', pic('chequer', chequer), 0.8, { much: 0.7, base: 0.06, picked: true, tint: [0.66, 0.615, 0.55] }),
+  grand: () => paved('grand', pic('chequer', chequer), 0.5, { much: 0.62, base: 0.05, picked: true, tint: [0.66, 0.615, 0.55] }),
   flags: () => paved('flags', pic('flags', flags), 0.62, { much: 0.4, base: 0.02, tint: [0.45, 0.43, 0.395], share: 1.35 }),
   black: () => paved('black', pic('black', () => blackMarble()), 1, { much: 0.7, base: 0.03, tint: [1, 1, 1] }),
   ring: () => paved('ring', pic('flags', flags), 0.75, { much: 0.2, base: 0.01, tint: [0.5, 0.45, 0.385], share: 1.2 }),

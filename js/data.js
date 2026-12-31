@@ -456,7 +456,7 @@ PALETTES.regalia = {
   sky: [0x3d4854, 0x93a1ae, 0x667380],
   fog: 0x6f7d8b,
   sea: 0x6f7d8b,
-  cloud: [0xb8bfc6, 0x66717d, 0x3a4450],
+  cloud: [0x98a3ae, 0x66717d, 0x3a4450],
   sun: 0xfff0d8,
   hemi: [0xa3b1c4, 0x6a5e50],
   light: { dir: [-22, 25, 9], sun: 2.75, sky: 1.05 },

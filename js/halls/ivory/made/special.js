@@ -5,7 +5,7 @@ import { gauge, greyScales } from '../tilt.js';
 import { arcs, balustrade, blindOn, c, chain, quad } from './parts.js';
 import { blindPanel, gable } from './heroes.js';
 import { egg, MAN } from './knights.js';
-import { torch } from './castle.js';
+import { arms, torch } from './castle.js';
 import { WORKS } from './made.js';
 import { stamp } from './stamp.js';
 import { add, angle, at, len, lerp, pick, polar } from './bench.js';
@@ -15,13 +15,13 @@ const STONE = c('carved'), PALE = c('carved', 'pale'), WORN = c('carved', 'worn'
 const circle = (f, n) => Array.from({ length: n }, (_, i) => f((i / n) * TAU));
 
 /* ---------- swords ---------- */
-const BLADE = c('metal', 'steel', 2.2);
+const BLADE = c('metal', 'steel', 1.25);
 WORKS.sword = (k, p, a, y, h, w = 0.6) => { const s = h * 0.77, b = min(0.2, w * 0.36), P = (u, v, d) => k.up(p, a, u, y + v, d); for (const z of S) k.sheet([[0, 0.004], [h * 0.14, b * 0.62], [s * 0.6, b * 0.86], [s, b]].map(([v, e]) => [P(-e, v, 0), P(0, v, z * 0.035), P(e, v, 0)]), BLADE, { flip: z > 0 }); k.tube([P(-b * 2.7, s + 0.05, 0), P(-b * 1.2, s, 0), P(b * 1.2, s, 0), P(b * 2.7, s + 0.05, 0)], 0.055, GOLD, { n: 5 }); k.tube([P(0, s, 0), P(0, h * 0.93, 0)], 0.06, c('metal', 'brass'), { n: 5, cap: false }); k.lump(P(0, h * 0.965, 0), [0.13, 0.13, 0.09], 2, GOLD, { detail: 1, base: -2, a }); };
 // a case two storeys high: stone piers at its ends, oak shelves, a row of pointed heads over each row of blades
 WORKS.screen = (k, p, a = 0, { w = 14, h = 15, missing = -1, y = 0 } = {}) => {
-  const n = max(3, floor(w / 1.52)), bay = (w - 2.54) / n, blades = max(5, round((w - 2.9) / 0.86)), Z = (i) => ((i + 0.5) / blades - 0.5) * (w - 2.7), X = (i) => (i - (n - 1) / 2) * bay; WORKS.base(k, p, a, w, 3.97, 0.72, y, C.slate); for (const t of [-1, 0, 1]) { const q = at(p, a, t * (w / 2 - 0.72)); WORKS.post(k, q, a, h, t ? 1.5 : 1.1, y); }
+  const n = max(3, floor(w / 1.52)), bay = (w - 2.54) / n, blades = max(6, round((w - 2.9) / 0.74)), Z = (i) => ((i + 0.5) / blades - 0.5) * (w - 2.7), X = (i) => (i - (n - 1) / 2) * bay; WORKS.base(k, p, a, w, 3.97, 0.72, y, C.slate); for (const t of [-1, 0, 1]) { const q = at(p, a, t * (w / 2 - 0.72)); WORKS.post(k, q, a, h, t ? 1.5 : 1.1, y); }
   for (let j = 0; j < 2; j++) { const b = y + 0.72 + ((h - 0.72) * j) / 2, dy = (h - 0.72) / 2, head = b + dy - 0.57; k.box(p, w, 3.4, head, 0.34, C.oak, a); k.box(p, w + 0.1, 3.7, head + 0.34, 0.24, C.stone, a); k.box(p, w - 1, 0.12, b, dy - 0.57, C.hide, a);
-    for (const z of S) { const f = z > 0 ? a : a + PI, q = at(p, a, 0, z * 1.4); for (const v of [head - dy * 0.21, b + 0.8]) k.box(at(p, a, 0, z * 0.6), w - 1.4, 0.3, v, 0.13, C.oak, a); for (let i = 0; i < blades; i++) { const e = at(p, a, Z(i), z * 0.95); if (j !== missing && pick(e[0], e[1], j) > 0.08) WORKS.sword(k, e, f, b + 0.2, dy - 1.75, 0.56); } if (j !== missing) { const g = k.up(at(p, a, 0, z * 3), a, 0, b + 1.4); k.c.fires.push([...g, 0.5, 7]); }
+    for (const z of S) { const f = z > 0 ? a : a + PI, q = at(p, a, 0, z * 1.4); for (const v of [head - dy * 0.21, b + 0.8]) k.box(at(p, a, 0, z * 0.6), w - 1.4, 0.3, v, 0.13, C.oak, a); for (let i = 0; i < blades; i++) { const e = at(p, a, Z(i), z * 0.95); if (j !== missing && pick(e[0], e[1], j) > 0.08) WORKS.sword(k, e, f, b + 0.2, dy - 1.75, 0.46); else if (j === missing) { const v = b + 0.2, s = dy - 1.75, F = (u, h) => k.up(at(p, a, Z(i), z * 0.6), f, u, h, 0.24 * 1); k.polygon([F(0.09, v + s * 0.12), F(0.13, v + s * 0.76), F(-0.13, v + s * 0.76), F(-0.09, v + s * 0.12), F(0, v)], c('slate', 'soot', 1.4)); k.box(at(e, f, 0, -0.1), 0.34, 0.3, v + s * 0.78, 0.09, C.brass, f); } } if (j !== missing) { const g = k.up(at(p, a, 0, z * 3), a, 0, b + 1.4); k.c.fires.push([...g, 0.5, 7]); }
       for (let i = 0; i < n; i++) { const m = at(q, f, X(i)), pt = arcs(bay / 2, 1.05, head - 1.15, 0); k.trace(m, f, [...Array.from({ length: 4 }, (_, t) => pt(-1, t / 3, 0)), ...Array.from({ length: 3 }, (_, t) => pt(1, 1 - (t + 1) / 3, 0))], 0.12, 0.2, OAK, 0, true); } } }
   const R = line(at(p, a, -w / 2 + 0.72), at(p, a, w / 2 - 0.72), 2); WORKS.arcade(k, R, { spring: 3.36, rise: 4.28, w: 1.38, y: y + h }); WORKS.rail(k, R[0], R[2], y + h, 1.28);
 };
@@ -85,6 +85,7 @@ WORKS.lining = (k, l, r, h, missing = false, cloth = false) => {
   const q = lerp(l, r, 0.5), w = len(l, r), a = angle(l, r), pt = (u, v = 0) => at(q, a, u, v); h *= h > 8 ? 0.9 : 0.86; const n = 5, P = (u, v, d) => k.up(q, a, u, v, d);
   WORKS.base(k, q, a, w, 4.2, 1.16, 0, C.stone); k.box(pt(0, -1.86), w, 0.16, 1.1, h - 1.3, C.hide, a); for (let i = 0; i < n; i++) k.box(pt(((i + 0.5) / n - 0.5) * w, -1.74), (w / n) * 0.9, 0.12, 1.16, h - 1.5, C.oak, a); for (const v of [1.4, h * 0.5]) k.box(pt(0, -1.64), w - 0.2, 0.12, v, 0.26, C.oak, a);
   for (const u of S) { const x = u * (w / 2 - 0.14); k.box(pt(x, -0.95), 0.2, 1.7, 1.1, h - 1.6, C.oak, a); k.lathe(pt(x, 1.72), 1.16, [[0.2, 0], [0.2, 0.3], [0.12, 0.42], [0.16, h * 0.3], [0.12, h * 0.52], [0.19, h - 2.2], [0.19, h - 1.7]], OAK, { n: 8 }); }
+  if (pick(q[0], q[1]) < 0.55) arms(k, pt(0, -1.98), a + PI, h * 0.6, 0.8); for (const v of [1.5, h * 0.42, h - 1]) k.box(pt(0, -1.98), w, 0.1, v, 0.24, C.oak, a);
   quad(k, [P(-w / 2, h - 0.35, 2), P(w / 2, h - 0.35, 2), P(w / 2, h + 0.35, 0.2), P(-w / 2, h + 0.35, 0.2)], c('slate', 'slate', 0.8)); quad(k, [P(w / 2, h + 0.35, 0.2), P(w / 2, h - 0.5, -2.1), P(-w / 2, h - 0.5, -2.1), P(-w / 2, h + 0.35, 0.2)].reverse().reverse(), c('slate', 'slate', 0.8)); k.box(pt(0, 1.86), w + 0.05, 0.3, h - 0.62, 0.32, C.oak, a); k.box(pt(0, 0.2), w + 0.05, 0.3, h + 0.2, 0.24, C.stone, a);
   const pt2 = arcs(w / 2 - 0.2, min(1.3, w * 0.36), h - 0.6 - min(1.3, w * 0.36), 0); k.trace(pt(0, 1.86), a, [...Array.from({ length: 5 }, (_, i) => pt2(-1, i / 4, 0)), ...Array.from({ length: 4 }, (_, i) => pt2(1, 1 - (i + 1) / 4, 0))], 0.2, 0.2, OAK);
   k.c.fires.push([...((v) => [v[0], k.y + h * 0.62, v[1]])(pt(0, 2.6)), 0.6, 6.5]); if (!missing) WORKS.harness(k, pt(0, 0.1), a, 1.16, h > 8 ? 1.2 : 1.05, cloth);
@@ -95,7 +96,7 @@ WORKS['robes bench'] = (k, p, a) => { k.box(p, 4.6, 1.9, 1.05, 0.16, C.oak, a); 
 
 /* ---------- the scales ---------- */
 WORKS.scales = (k, p, a, s = 1, rule = true) => {
-  greyScales(k, p, a, s, rule); const pt = (x, z = 0) => at(p, a, x * s, z * s), l = pt(-8.38, -1.27), r = pt(8.38, -1.27), m = pt(0, -1.27); gable(k, m, a, 5.6 * s, 13.4 * s, 4.6 * s, 1.1 * s); for (const q of [l, r]) WORKS.spike(k, q, 10 * s, 6 * s, 1.7 * s, a);
+  greyScales(k, p, a, s, rule); const pt = (x, z = 0) => at(p, a, x * s, z * s), l = pt(-8.38, -1.27), r = pt(8.38, -1.27), m = pt(0, -1.27); if (16.76 * s <= 13) gable(k, m, a, 5.6 * s, 13.4 * s, 4.6 * s, 1.1 * s); for (const q of [l, r]) WORKS.spike(k, q, 10 * s, 6 * s, 1.7 * s, a);
 };
 
 /* ---------- windows ---------- */
