@@ -11,22 +11,24 @@ const SAIL = ['cloth', INK.sail];
 
 /* ---------- the hull ---------- */
 const smooth = (P, x) => { let i = 1; while (i < P.length - 1 && P[i][0] < x) i++; const a = P[max(0, i - 2)], b = P[i - 1], c = P[i], d = P[min(P.length - 1, i + 1)], t = max(0, min(1, (x - b[0]) / (c[0] - b[0]))); return [1, 2].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t)); };
-WORKS.loft = (k, p, a, s, hero, L) => {
+WORKS.loft = (k, p, a, s, hero, L, open = false) => {
   const P = place(k, p, a), seed = pick(p[0], p[1]), far = !hero && s < 0.75, n = hero ? 54 : far ? 26 : 36, strakes = hero ? 26 : far ? 15 : 20;
   // how a frame of the ship is bent: [how far aft of its station, how wide, how high]
   const frame = curve([[0.67, 0.1, -5.1], [0.8, 0.5, -3.4], [0.9, 0.82, -1.2], [0.97, 1.0, 1.4], [1, 1.03, 4], [1, 1, 8]], 10), on = (x, q, side, out = 0) => { const [w, h] = smooth(L, x), f = q * (frame.length - 1), i = min(frame.length - 2, floor(f)), [u, v, y] = mix3(frame[i], frame[i + 1], f - i), Y = y < 0 ? y : (y / 8) * h; return P(x * u * s, Y * s, (w * v + out) * side * s); };
-  const x0 = L[0][0], x1 = L.at(-1)[0], X = (i) => x0 + ((x1 - x0) * i) / n, torn = (x, q, side) => { if (q < 0.3) return false; const c = [x0 + (x1 - x0) * (0.3 + 0.4 * seed), 0.62], r = hypot((x - c[0]) / (hero ? 9 : 15), (q - c[1]) / 0.24); return side === (seed < 0.5 ? 1 : -1) && r + 0.5 * (pick(floor(x / 3), floor(q * strakes)) - 0.5) < 1; };
+  const x0 = L[0][0], x1 = L.at(-1)[0], X = (i) => x0 + ((x1 - x0) * i) / n, torn = (x, q, side) => { if (open) return q < 0.5 + 0.16 * sin(x * 0.13 + side) + 0.16 * (pick(floor(x / 4 + q * 9), floor(q * strakes), side) - 0.5) && x > x0 + 7; if (q < 0.3) return false; const c = [x0 + (x1 - x0) * (0.3 + 0.4 * seed), 0.62], r = hypot((x - c[0]) / (hero ? 9 : 15), (q - c[1]) / 0.24); return side === (seed < 0.5 ? 1 : -1) && r + 0.5 * (pick(floor(x / 3), floor(q * strakes)) - 0.5) < 1; };
   for (const side of [1, -1]) {
     // the dark inside
-    k.sheet(Array.from({ length: 9 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => on(X(i), 0.1 + 0.9 * (j / 8), side, -0.9))), W('tar'), { both: true, tone: () => 0.5 });
+    k.sheet(Array.from({ length: 9 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => on(X(i), (open ? 0.62 : 0.1) + (open ? 0.38 : 0.9) * (j / 8), side, -0.9))), W('tar'), { both: true, tone: () => 0.5 });
     for (let j = 0; j < strakes; j++) { const q0 = j / strakes, q1 = (j + 1) / strakes, band = q1 > 0.74 && q0 < 0.86, wale = j === round(strakes * 0.62) || j === round(strakes * 0.9), out = wale ? 0.34 : 0.05 * pick(j, seed), ink = shade(q0 < 0.52 ? W('tar') : band ? W('timber') : W('tar'), (q0 < 0.52 ? 1.5 : band ? 1.05 : 1.9) * (0.78 + 0.4 * pick(j, side, seed)));
       let run = []; const lay = () => { if (run.length > 1) { const rows = run.map((i) => [on(X(i), q0 + 0.0015, side, out - 0.12), on(X(i), q0 + 0.004, side, out), on(X(i), q1 - 0.004, side, out + 0.02), on(X(i), q1 - 0.0015, side, out - 0.12)]); k.sheet(rows, ink, { along: true, flip: side < 0 }); } run = []; };
       for (let i = 0; i <= n; i++) { if (torn(X(i), q0, side)) { lay(); continue; } run.push(i); } lay(); }
     for (let i = 0; i < n * 1.5; i++) { const x = x0 + ((x1 - x0) * (i + 0.5)) / (n * 1.5); if (!torn(x, 0.62, side)) continue; k.beam(Array.from({ length: 9 }, (_, j) => on(x, 0.36 + 0.64 * (j / 8), side, -0.35)), 0.55 * s, 0.5 * s, shade(W('bone'), 0.62), { up: [cos(a), 0, sin(a)] }); }
+    if (open) { for (let i = 0; i < 44; i++) { const x = x0 + 5 + ((x1 - x0 - 7) * i) / 43, r = pick(i, side, 9), low = r < 0.2 ? 0.3 : r < 0.5 ? 0.12 : 0.02; k.beam(Array.from({ length: 12 }, (_, j) => on(x, low + (0.98 - low) * (j / 11), side, -0.4)), 0.8, 0.95, shade(W('bone'), 0.45 + 0.3 * r), { up: [cos(a), 0, sin(a)] }); } for (const q of [0.3, 0.47]) k.beam(Array.from({ length: n + 1 }, (_, i) => on(X(i), q, side, -1)), 0.7, 0.35, shade(W('timber'), 0.8)); }
     // rail and its posts
     const rail = Array.from({ length: n + 1 }, (_, i) => { const o = on(X(i), 1, side); return [o[0], o[1] + 1.5 * s, o[2]]; }); k.beam(rail, 0.42 * s, 0.24 * s, shade(W('timber'), 0.9)); for (let i = 0; i <= n; i += far ? 2 : 1) { const o = on(X(i), 1, side); k.beam([o, [o[0], o[1] + 1.45 * s, o[2]]], 0.26 * s, 0.26 * s, W('tar'), { up: [cos(a), 0, sin(a)] }); }
     if (!hero && s > 0.55) for (const q of [0.66, 0.8]) for (let x = -34; x < 40; x += 6.4) if (!torn(x, q, side) && !torn(x + 2, q, side)) port(k, on(x, q, side, 0.2), a, side, 0.8 * s, pick(x, q, seed) < 0.3);
   }
+  if (open) { k.beam(Array.from({ length: n + 1 }, (_, i) => mix3(on(X(i), 0, 1), on(X(i), 0, -1), 0.5)), 1.5, 1.6, shade(W('timber'), 0.8)); for (let i = 0; i < 15; i++) { const x = x0 + 8 + i * 6.4; if (x < x1 - 3) k.beam([on(x, 0.6, 1, -0.6), on(x, 0.6, -1, -0.6)], 0.9, 0.9, shade(W('timber'), 0.7)); } }
   // decks, plank by plank across their width
   const m = hero ? 40 : far ? 14 : 24; k.sheet(Array.from({ length: n + 1 }, (_, i) => { const l = on(X(i), 1, 1), r = on(X(i), 1, -1); return Array.from({ length: m + 1 }, (_, j) => mix3(r, l, j / m)); }), shade(W('oak'), 0.62), { along: true, tone: (u, v) => 0.72 + 0.5 * pick(round(v * m), seed), flip: true });
   // stem and transom
