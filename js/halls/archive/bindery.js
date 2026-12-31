@@ -216,7 +216,7 @@ export const rooms={
     prop(k,'press',[145,4.7],0,4.9,3.8,7.7);
     prop(k,'leather',[122.3,27],-E,6.6,2.4,1.5);
     prop(k,'crates',[173.2,52.2],0,3.2,2.6,1.6);
-    gantry(k,[145,23],0,37.8,16.14,'blank',3);
+    gantry(k,[145,23],0,37.8,18.3,'blank',3);
     tiles(k,[148,28],0,5,4);
     corner(k,'p-a7-1','p-a7-4',28,true);
   },
