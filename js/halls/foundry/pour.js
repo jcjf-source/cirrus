@@ -18,7 +18,7 @@ const stream=made('stream',function stream(k,p,lip,w){
 
 // Overflow from a ladle to the air. The outlet rises just enough to
 // bridge the curb. Its support returns to the underside of the deck.
-function overflow(k,p,q,w,bearing=8.5,skew=0){
+const overflow=made('overflow',function overflow(k,p,q,w,bearing=8.5,skew=0){
   const a=angle(p,q),t=axis(q,a);
   const lip=t(0),throat=t(-.6*bearing);
   k.bar(p,throat,w+.65,.01,.92,F.black);
@@ -34,7 +34,7 @@ function overflow(k,p,q,w,bearing=8.5,skew=0){
   stream(k,p,lip,w);
   fall(k,lip,a-Math.PI/2,1.16,-26,w,.67);
   plume(k,t(0),1.24,1.31,5,true);
-}
+});
 
 function avenue(k){
   for(const s of sides){

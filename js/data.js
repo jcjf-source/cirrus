@@ -470,7 +470,7 @@ PALETTES.smelter = {
   sky: [0x343b41, 0x9a9c96, 0x5b6265],
   fog: 0x61696d,
   sea: 0x61696d,
-  cloud: [0x94958f, 0x50575b, 0x2a3034],
+  cloud: [0xa8a89f, 0x626a6e, 0x353c41],
   sun: 0xffe9cb,
   hemi: [0xa8b0b4, 0x6f5d4b],
   light: { dir: [-20, 25, 11], sun: 2.6, sky: 1.15 },

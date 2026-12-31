@@ -1,6 +1,7 @@
 // 07. Build each copper trough up to the actual side of the crossing.
 // Three grilles follow their incoming bridges. The fourth is the local
 // service crossing on the north-west quadrant of the ring.
+import {made} from './made/made.js';
 import {
   F,angle,apron,at,axis,frame,len,lerp,plinth,rad,routeGate,sides,
 } from './works.js';
@@ -10,7 +11,7 @@ import {hood,manifold} from './pipes.js';
 import {suspended} from './wing.js';
 import {trestle,trestleLine,walkway,works} from './yards.js';
 
-function shutter(k,p,a,w=9.2) {
+const shutter=made('shutter',function shutter(k,p,a,w=9.2) {
   const t=axis(p,a);
   plinth(k,p,a,w,3.54,.91);
   k.box(p,w-.21,2.91,.89,8.78,F.iron,a);
@@ -22,7 +23,7 @@ function shutter(k,p,a,w=9.2) {
   for(const s of sides)k.box(t(s*(w/2-.39),1.31),.76,.89,.91,8.71,F.copper,a);
   k.box(p,w,3.32,9.46,.61,F.teal,a);
   k.box(p,w+.36,3.57,10.03,.31,F.bronze,a);
-}
+});
 
 // Intersect a signed offset from the approach centreline with each
 // concentric edge. Oblique crossings then keep their full width even

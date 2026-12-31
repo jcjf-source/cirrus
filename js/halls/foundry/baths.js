@@ -1,5 +1,6 @@
 // 06. The two wells share an overhead crane rail. Their edges are
 // measured from the outside of the lip so the entire 4 m strip is free.
+import {made} from './made/made.js';
 import {
   F,chain,frame,lamp,opening,
   routeGate,sides,
@@ -9,6 +10,18 @@ import {plume} from './forge.js';
 import {hood,manifold} from './pipes.js';
 import {suspended,wing} from './wing.js';
 import {gallery,trestle,walkway,works} from './yards.js';
+
+const quenched=made('quenched',function quenched(k,casting){
+  const z=casting[1];
+  // The third primary is visible above the left bath. The lifting
+  // shackles at each end meet the actual spine of the casting.
+  wing(k,casting,0,-.81,8.26,{metal:F.steel,edge:F.pale,dark:F.copper});
+  for(const [u,h] of [[.97,.11],[6.21,2.86]]){
+    const p=[casting[0]+u,z];
+    chain(k,p,15.71,h,.102);
+    k.box(p,.34,.84,h-.37,.73,F.bronze);
+  }
+});
 
 function tanks(k) {
   const x=-72,z=-83.72;
@@ -22,15 +35,7 @@ function tanks(k) {
     }
   }
   grille(k,[x,z],Math.PI/2,10,4,false);
-  // The third primary is visible above the left bath. The lifting
-  // shackles at each end meet the actual spine of the casting.
-  const casting=[x-11,z];
-  wing(k,casting,0,-.81,8.26,{metal:F.steel,edge:F.pale,dark:F.copper});
-  for(const [u,h] of [[.97,.11],[6.21,2.86]]){
-    const p=[casting[0]+u,z];
-    chain(k,p,15.71,h,.102);
-    k.box(p,.34,.84,h-.37,.73,F.bronze);
-  }
+  quenched(k,[x-11,z]);
   frame(k,[x,z],0,29.1,17.87,2.28,3.51);
   suspended(k,[x+7,z],0,15.74,5.31,{metal:F.steel,edge:F.brass});
   // A straight clear apron separates the Tide spawns from the tanks.

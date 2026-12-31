@@ -12,6 +12,7 @@ import './iron.js';
 import './floor.js';
 import './forge.js';
 import './wings.js';
+import './heroes.js';
 import './yards.js';
 import { court, crossing, deck } from './ground.js';
 import { enclose, litter } from './dress.js';

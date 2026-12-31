@@ -1,6 +1,7 @@
 // 02. Three stations on the high dry line. The drawn rooms are much
 // further apart than one 12 m machine bay. Keep each hammer in its own
 // named room and carry the 12 m pitch through the line of iron frames.
+import {made} from './made/made.js';
 import {
   F,at,chain,frame,hoop,lamp,motion,pier,polar,rad,rod,
   routeGate,sides,truss,
@@ -20,7 +21,7 @@ function rack(k,p,a){
   }
 }
 
-function craneHammer(k){
+export const craneHammer=made('craneHammer',function craneHammer(k){
   // A fixed cantilever and a travelling tool. Two bellows rods keep the
   // head vertical. Their sliding ends never clear the upper sleeve.
   const b=[-69,-118],head=[-60,-118];
@@ -41,7 +42,7 @@ function craneHammer(k){
     k.box(head,3.64,3.62,y+.21,.27,F.copper);
     k.box(head,2.98,3.02,y+1.68,.53,F.steel);
   },1.29,2.11);
-}
+});
 
 function fourPits(k) {
   const p=[-38,-118];

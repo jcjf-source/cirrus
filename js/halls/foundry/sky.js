@@ -32,7 +32,7 @@ export const vane=made('vane',function vane(k,p,a,y,r=3,cups=false){
   });
 });
 
-function tower(k,p,a){
+const tower=made('tower',function tower(k,p,a){
   // The projecting plinth and four corner legs share one square.
   // The tower tapers from a broad plinth to the octagonal lantern seat.
   const t=axis(p,a);
@@ -65,7 +65,7 @@ function tower(k,p,a){
   k.drum(p,2.43,17.22,.23,F.iron,8);
   k.drum(p,2.53,17.45,1.07,F.bronze,8,.31,a);
   vane(k,p,a,18.49,3.16);
-}
+});
 
 function launch(k){
   const {t,a}=approach(k,'p-lr-sky',5);

@@ -13,7 +13,7 @@ export const flow = { value: 0 }; // the time, for whatever runs
 export const INK = {
   ...STONES, wall: [0.36, 0.34, 0.31], pale: [0.6, 0.565, 0.505], carved: [0.45, 0.425, 0.385], worn: [0.32, 0.303, 0.277], slate: [0.13, 0.127, 0.125], deep: [0.035, 0.035, 0.038],
   iron: [0.15, 0.138, 0.13], black: [0.082, 0.077, 0.076], steel: [0.4, 0.385, 0.37], lead: [0.23, 0.215, 0.205], rust: [0.24, 0.105, 0.048], bronze: [0.27, 0.165, 0.08], brass: [0.56, 0.37, 0.15], gold: [0.95, 0.63, 0.24],
-  copper: [0.42, 0.185, 0.085], teal: [0.13, 0.33, 0.27], oxide: [0.2, 0.42, 0.35], sand: [0.42, 0.31, 0.19], soot: [0.022, 0.021, 0.021], brick: [0.2, 0.105, 0.07], rock: [0.17, 0.16, 0.15],
+  copper: [0.42, 0.185, 0.085], teal: [0.125, 0.25, 0.205], oxide: [0.17, 0.3, 0.25], sand: [0.42, 0.31, 0.19], soot: [0.022, 0.021, 0.021], brick: [0.2, 0.105, 0.07], rock: [0.17, 0.16, 0.15],
   ember: [1.7, 0.27, 0.03], fire: [2.3, 0.6, 0.075], hot: [2.7, 1.02, 0.18], white: [3.1, 1.75, 0.5], water: [0.05, 0.07, 0.073],
 };
 
@@ -48,7 +48,7 @@ function grit() { const W = 1024, big = cloud(W, 5, 503, 4), fine = noise(W, 256
 // soot gathers under every ledge and runs down whatever stands
 const SOOT = `{ float s=nz(vec2(vAt.x+vAt.z,vAt.y*.13)*.21)*.6+nz(vec2(vAt.x-vAt.z,vAt.y*.3)*.7)*.4; diffuseColor.rgb*=mix(vec3(1.06,1.03,1.),vec3(.4,.385,.38),smoothstep(.46,.78,s)*(1.-.5*abs(vUp.y))); }`;
 const RUSTED = `{ float s=nz(vec2(vAt.x+vAt.z,vAt.y*.2)*.17)*.55+nz(vAt.xz*.63+vAt.y*.41)*.45; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.066,.027)*(.5+pic.g),smoothstep(.54,.8,s)*.55); packedR=mix(packedR,.95,smoothstep(.5,.74,s)*.8); }`;
-const GREEN = `{ float s=nz(vec2(vAt.x+vAt.z,vAt.y*.16)*.19)*.5+nz(vAt.xz*.5+vAt.y*.33)*.3+(1.-pic.g)*.35+.1*vUp.y; float g=smoothstep(.3,.58,s); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.34,.28)*(.45+.75*pic.g),g*.86); packedR=mix(packedR,.92,g); }`;
+const GREEN = `{ float s=nz(vec2(vAt.x+vAt.z,vAt.y*.16)*.19)*.5+nz(vAt.xz*.5+vAt.y*.33)*.3+(1.-pic.g)*.35+.1*vUp.y; float g=smoothstep(.3,.58,s); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.125,.265,.215)*(.45+.75*pic.g),g*.86); packedR=mix(packedR,.92,g); }`;
 const hold = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, F = (key) => 'foundry ' + key;
 // what is thrown back by a wet floor: the day between the clouds, and every fire beyond it
 const LAVA = `vec3 run(vec2 st,float speed,float crust){ vec2 p=st-vec2(0.,.62*speed)*flowT; vec4 a=texture2D(evenN,p*vec2(.31,.13)); float w=(a.r-.5)*.3; float f=texture2D(evenN,p*vec2(.5,.21)+w).r*.6+texture2D(evenN,p*vec2(1.3,.62)-w+flowT*.013).r*.4, v=abs(texture2D(evenN,p*vec2(.42,.2)+vec2(w,-w)).r-.5);
@@ -76,7 +76,7 @@ export const MAKE = {
   inset: () => open(std(pic('carved', PICTURES.carved), 'soft', { roughness: 0.8, ...hold }), F('inset'), { floor: true, damp: 0.9, light: POLISH(0.12, 0.01) }),
   // the floors. vColor.r: how much of a border's shade lies on it
   plates: () => paved('plates', pic('floorplates', floorplates), 1, { tint: [0.3, 0.282, 0.262], metal: 0.34, wet: 0.92, share: 1.3 }),
-  flags: () => paved('flags', pic('flags', PICTURES.flags), 0.62, { tint: [0.4, 0.385, 0.36], wet: 0.72, share: 1.35 }),
+  flags: () => paved('flags', pic('flags', PICTURES.flags), 0.62, { tint: [0.315, 0.3, 0.282], wet: 0.85, share: 1.35 }),
   ring: () => paved('ring', pic('flags', PICTURES.flags), 0.8, { tint: [0.35, 0.335, 0.31], wet: 0.7, share: 1.3 }),
   dark: () => paved('dark', pic('flags', PICTURES.flags), 0.62, { tint: [0.2, 0.195, 0.192], wet: 0.8, share: 1.3 }),
   ember: () => basic('ember', '', '#include <color_fragment>'),
@@ -90,13 +90,13 @@ export const MAKE = {
   pane: () => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, side: T.DoubleSide }); m.defines.USE_UV = ''; return open(m, F('pane'), { packed: false, share: 0.3, colour: PANE, light: 'outgoingLight=paneLight+outgoingLight*.25;', head: 'vec3 paneLight=vec3(0.);\n' }); },
 };
 // leaded glass with the furnaces behind it. vColor.r: how much of them shows
-const PANE = `{ vec2 g=vec2(vUv.x*2.1+vUv.y*1.35,vUv.x*2.1-vUv.y*1.35), f=abs(fract(g)-.5), id=floor(g); float wide=max(fwidth(g.x),fwidth(g.y)), lead=mix(smoothstep(.45-wide,.45+wide,max(f.x,f.y)),.15,smoothstep(.35,.8,wide)), h=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5), n=nz(vUv*.05+vAt.xz*.01)*.7+nz(vUv*.3)*.3; vec3 day=mix(vec3(.3,.335,.36),vec3(.74,.77,.77),smoothstep(.3,.72,n*.85+h*.15)), fire=mix(vec3(.5,.1,.015),vec3(2.1,.72,.13),smoothstep(.34,.66,n*.8+h*.2))*smoothstep(12.,3.,vUv.y); if(h>.93) { day*=.2; fire*=.15; } paneLight=mix(mix(day,fire,vColor.r*smoothstep(11.,3.5,vUv.y+3.*(n-.5))),vec3(.01),lead); diffuseColor.rgb=mix(vec3(.12,.13,.14),vec3(.02),lead); }`;
+const PANE = `{ vec2 g=vec2(vUv.x*2.1+vUv.y*1.35,vUv.x*2.1-vUv.y*1.35), f=abs(fract(g)-.5), id=floor(g); float wide=max(fwidth(g.x),fwidth(g.y)), lead=mix(smoothstep(.45-wide,.45+wide,max(f.x,f.y)),.15,smoothstep(.35,.8,wide)), h=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5), n=nz(vUv*.05+vAt.xz*.01)*.7+nz(vUv*.3)*.3; vec3 day=mix(vec3(.13,.15,.165),vec3(.44,.46,.455),smoothstep(.3,.72,n*.8+h*.2)), fire=mix(vec3(.5,.1,.015),vec3(2.1,.72,.13),smoothstep(.34,.66,n*.8+h*.2))*smoothstep(12.,3.,vUv.y); if(h>.975) { day*=.3; fire*=.2; } paneLight=mix(mix(day,fire,vColor.r*smoothstep(11.,3.5,vUv.y+3.*(n-.5))),vec3(.01),lead); diffuseColor.rgb=mix(vec3(.12,.13,.14),vec3(.02),lead); }`;
 function paved(key, p, scale, { tint, share = 1, metal = 0, wet = 0.5 }) {
-  const m = std(p, 'soft', { metalness: metal, envMapIntensity: 1.15 }); m.color.setRGB(...tint);
+  const m = std(p, 'soft', { metalness: metal, envMapIntensity: metal ? 0.7 : 1 }); m.color.setRGB(...tint);
   open(m, F(key), { floor: true, share, colour: `{ diffuseColor.rgb=diffuse*pic.rgb; float n=nz(vAt.xz*.021+.13)*.62+nz(vAt.xz*.083+.5)*.38, e=nz(vAt.xz*.33)*.6+nz(vAt.zx*.91)*.4; diffuseColor.rgb*=mix(1.12,.6,smoothstep(.36,.7,n)*.85); diffuseColor.rgb*=1.-.6*vColor.r;
       // soot trodden in, rust that has bled out of the iron, and puddles where the steam comes down again
       float s=nz(vAt.xz*.057+.77)*.6+e*.4; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.075,.04)*(.4+pic.r),smoothstep(.56,.74,s)*.4); puddle=smoothstep(${(0.72 - 0.16 * wet).toFixed(3)},${(0.8 - 0.16 * wet).toFixed(3)},nz(vAt.xz*.034+.41)*.6+nz(vAt.xz*.16+.2)*.28+e*.12-.1*(pic.a-.6)); diffuseColor.rgb*=1.-.5*puddle; packedR=mix(packedR,.13,puddle); }`,
-    head: 'float puddle=0.;\n', normal: '#include <normal_fragment_maps>\n normal=normalize(mix(normal,nonPerturbedNormal,puddle*.9));', light: POLISH(0.62, 0.02) });
+    head: 'float puddle=0.;\n', normal: '#include <normal_fragment_maps>\n normal=normalize(mix(normal,nonPerturbedNormal,puddle*.9));', light: POLISH(metal ? 0.26 : 0.36, 0.015) });
   const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n vMapUv*=${scale.toFixed(3)}; vNormalMapUv*=${scale.toFixed(3)};`); }; return m;
 }
 const done = {};
