@@ -62,7 +62,7 @@ WORKS.plinth = (k, p, a, w, d, h = 1.15, col = F.iron, y = 0) => {
 // a ledge outside the hall: in the hall's own stone, on a rock that grows out of the cliff
 WORKS.apron = (k, p, a, w, d, h = 5) => {
   k.box(p, w, d, -0.5, 0.5, C.ash, a); k.box(p, w * 0.97, d * 0.97, -1.7, 1.2, C.stone, a); k.box(p, w, d, -2.1, 0.4, F.iron, a);
-  if (!far(k)) { k.slab(sq(p, w * 0.7, d * 0.7, a), -h - 8, h + 6, C.stone, sq(p, w * 0.95, d * 0.95, a)); return; }
+  if (!far(k)) { k.slab(sq(p, w * 0.22, d * 0.22, a), -h - 24, h + 22, C.stone, sq(p, w * 0.95, d * 0.95, a)); return; }
   const n = 26, m = 7, R = (t) => { const cx = cos(t), sx = sin(t), e = (abs(cx) ** 5 + abs(sx) ** 5) ** -0.2; return [cx * e * w * 0.5, sx * e * d * 0.5]; }; k.sheet(Array.from({ length: m + 1 }, (_, i) => { const v = i / m; return loop(n, (t, j) => { const [u, z] = R(t), s = (1 - v) ** 0.7 * (0.86 + 0.28 * pick(i, j, p[0])) + 0.02, q = at(p, a, u * s, z * s); return [q[0], k.y - 2 - v * (h + 16) * (0.8 + 0.4 * pick(j, p[1])), q[1]]; }); }), c('rock'), { around: true, flip: true, uv: (i, j, q) => [q[0] + q[2], q[1]] });
 };
 

@@ -27,8 +27,8 @@ export function workshop(w, palette) {
 const box4 = (p, a, w, d) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => at(p, a, (u * w) / 2, (v * d) / 2));
 // without drawing: what may be walked into, what is cut out of the floor, and what must have level floor under it
 function measure(k, f) {
-  const n = k.c.motions.length, { hypot, max } = Math; k.muted = true; k.holes = []; k.flats = []; k.tracks = k.carpets = []; k.hub = null; const o = [k.part.x ?? 0, k.part.z ?? 0];
-  k.note = (name, a) => { const [p] = a; if (name === 'pit' || name === 'pocket') { k.holes.push(box4(p, a[1], a[2], a[3])); k.flats.push([p, hypot(a[2], a[3]) / 2 + 0.5]); } else if (name === 'grille') k.flats.push([p, hypot(a[2], a[3]) / 2]); else if (name === 'turntable') { if (hypot(p[0] - o[0], p[1] - o[1]) < 6 && (!k.hub || a[1] > k.hub[1])) k.hub = [p, a[1]]; else k.flats.push([p, a[1]]); } else if (name === 'channel' || name === 'rails') k.tracks.push([p, a[1], (a[2] ?? 1.3) + 1.6]); else if (['mould', 'anvil', 'pan', 'basin'].includes(name)) k.flats.push([p, max(3, 4 * (a[2] > 0 && a[2] < 3 ? a[2] : 1))]); };
+  const n = k.c.motions.length, { hypot, max } = Math; k.muted = true; k.holes = []; k.flats = []; k.tracks = k.carpets = []; k.hub = null; k.posts = []; const o = [k.part.x ?? 0, k.part.z ?? 0];
+  k.note = (name, a) => { const [p] = a; if (name === 'pier') k.posts.push([p, max(a[3] ?? 2.5, a[4] ?? 0) * 0.7]); if (name === 'pit' || name === 'pocket') { k.holes.push(box4(p, a[1], a[2], a[3])); k.flats.push([p, hypot(a[2], a[3]) / 2 + 0.5]); } else if (name === 'grille') k.flats.push([p, hypot(a[2], a[3]) / 2]); else if (name === 'turntable') { if (hypot(p[0] - o[0], p[1] - o[1]) < 6 && (!k.hub || a[1] > k.hub[1])) k.hub = [p, a[1]]; else k.flats.push([p, a[1]]); } else if (name === 'channel' || name === 'rails') k.tracks.push([p, a[1], (a[2] ?? 1.3) + 1.6]); else if (['mould', 'anvil', 'pan', 'basin'].includes(name)) k.flats.push([p, max(3, 4 * (a[2] > 0 && a[2] < 3 ? a[2] : 1))]); };
   f(); k.muted = false; k.still = true; k.c.motions.length = n;
 }
 export function room(c, p, style) {

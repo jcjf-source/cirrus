@@ -2,14 +2,14 @@
 export const LAND = {
   'iron-apron': { 'weighing-apron': { main: true, motif: 'compass', veins: 'bracket', own: true }, 'mould-bay': { walls: 'furnace' } },
   'the-hammer': { 'four-pit-deck': { main: true, motif: 'wheel', engines: 'hammer' } },
-  'keep-it-dark': { gloom: 0.74, 'wing-mould-court': { main: true, motif: 'grates', windows: true, storey: 9 }, 'pattern-floor': { windows: true } },
-  'the-die': { 'rivet-rotunda': { main: true, motif: 'wheel', veins: 'seams', angels: 3, heated: 'ring', engines: 'press', clear: true } },
-  'hot-metal': { 'pouring-avenue': { main: true, sink: 0, over: [[[99, -54.6], [99, 10.6]], [[128, -54.6], [128, 10.6]]] } },
+  'keep-it-dark': { gloom: 0.74, 'wing-mould-court': { main: true, own: true, motif: 'grates', windows: true, storey: 9 }, 'pattern-floor': { windows: true } },
+  'the-die': { 'rivet-rotunda': { main: true, motif: 'wheel', veins: 'seams', angels: 3, heated: 'ring', engines: 'press', clear: true, dome: true } },
+  'hot-metal': { 'pouring-avenue': { main: true, storey: 8, arcade: [[90, -58.5], [138, -58.5], 6], sink: 0, over: [[[99, -54.6], [99, 10.6]], [[128, -54.6], [128, 10.6]]] } },
   'high-water': { 'quench-baths-deck': { main: true, motif: 'ripple', veins: 'bracket', angels: 2 } },
   'cooling-ponds': { 'quench-court': { main: true, clear: true, motif: 'ripple', storey: 8 } },
   'the-launch-rails': { 'launch-rails-court': { main: true, clear: true, motif: 'compass' } },
   'the-citadel': { 'oria-turntable': { main: true, motif: 'rose', own: true, heated: true, angels: 2 } },
   'the-warrant': { 'broken-launch-deck': { main: true, veins: 'bracket', own: true } },
   'three-signs': { 'three-pans-court': { main: true, motif: 'signs', veins: 'cross', own: true } },
-  'behind-the-veil': { dark: true, gloom: 0.86, 'first-feather-court': { main: true, veins: 'seams', own: true, angels: 1 } },
+  'behind-the-veil': { dark: true, gloom: 0.86, 'first-feather-court': { main: true, clear: true, veins: 'seams', own: true, angels: 1 } },
 };

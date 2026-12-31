@@ -67,6 +67,11 @@ const tower=made('tower',function tower(k,p,a){
   vane(k,p,a,18.49,3.16);
 });
 
+const launchMark=made('launchMark',function launchMark(k,p){
+  k.ring(p,11.75,.36,.026,.008,F.iron,0,360,48);
+  k.ring(p,11.34,.104,.035,.005,F.bronze,0,360,48);
+});
+
 function launch(k){
   const {t,a}=approach(k,'p-lr-sky',5);
   const posts=sides.map(s=>t(12*s));
@@ -83,8 +88,7 @@ function launch(k){
     grille(k,[-122,9.23*s],0,9.17,4.66);
   }
   // Flush mark on the lateral champions' approach.
-  k.ring([-108,0],11.75,.36,.026,.008,F.iron,0,360,48);
-  k.ring([-108,0],11.34,.104,.035,.005,F.bronze,0,360,48);
+  launchMark(k,[-108,0]);
 }
 
 const launchRail=made('launchRail',function launchRail(k,b){
