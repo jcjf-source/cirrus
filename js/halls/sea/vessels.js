@@ -201,6 +201,8 @@ const loft=made('loft',(k,p,a,s,hero,L)=>{
 // The low strakes are lofted between corresponding stations to keep
 // the sheer line continuous down either flank and over the transom.
 function ship(k,p,a,s,hero) {
+  // Seen from the arenas the fleet stands tall in the water, and each has settled a little to one side.
+  if(k.finished&&!hero) k=k.warp({o:[p[0],0,p[1]],a,scale:[.64,1.08,.6],roll:.16*Math.sin(p[0]),pitch:.05*Math.sin(p[1])});
   const pos=(x,z)=>at(p,a,x*s,z*s);
   const L=[[-55,.7,14],[-46,13.2,11],[-29,22,8.1],[-7,25,8],[16,24,8.04],[36,21,9.6],[48,18.4,10],[55,15.4,10]];
   loft(k,p,a,s,hero,L);
@@ -234,6 +236,7 @@ function ship(k,p,a,s,hero) {
   }
   // Surviving foremast, a stump, then the forked stern.
   mast(k,pos(-24,0),a,8*s,30*s,s);
+  if(k.finished&&!hero) mast(k,pos(6,0),a,8*s,40*s,s);
   if(k.finished&&hero){mast(k,pos(9,0),a,8*s,38*s,s);mast(k,pos(33,0),a,9*s,27*s,.8*s);}
   k.drum(pos(13,0),1.49*s,7.59*s,4.89*s,S.timber,9,1.23*s);
   k.drum(pos(13,0),1.58*s,10.79*s,.49*s,S.iron,9);

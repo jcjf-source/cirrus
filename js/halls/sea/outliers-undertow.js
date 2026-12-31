@@ -277,14 +277,15 @@ function hangingHulk(k) {
 function silt(k) {
   const {x,y:z,w}=k.c.lay.items.get('z-silt-stain'), p=[x,z];
   const shade=[0xafaf9e,0xbcbba9,0xb4b3a3,0xbebfae];
+  const ink=k.finished?['crust',[.42,.4,.335]]:null;
   for(let j=0;j<4;j++){
     const pt=(i,s)=>{
       const t=i/53, width=.06+1.42*Math.sin(Math.PI*t)**1.6;
       return polar(p,(1.7+t*(w*.5-1.7))+s*width,j*90+t*286);
     };
-    for(let i=0;i<53;i++) k.slab([pt(i,-1),pt(i,1),pt(i+1,1),pt(i+1,-1)],.013,.008,shade[j]);
+    for(let i=0;i<53;i++) k.slab([pt(i,-1),pt(i,1),pt(i+1,1),pt(i+1,-1)],.013,.008,ink??shade[j]);
   }
-  k.drum(p,1.91,.012,.01,shade[0],24);
+  k.drum(p,1.91,.012,.01,ink??shade[0],24);
   hangingHulk(k);
   const rim=k.c.lay.items.get('z-basin-southrim');
   k.box([rim.x,rim.y],rim.h,rim.w,0,.4,S.wall);

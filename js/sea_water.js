@@ -18,6 +18,15 @@ const vertexShader = `
 
 const fragmentShader = `
   ${AIR}
+  #ifdef CHOP
+    #define STRETCH_A vec2(.071,.079)
+    #define STRETCH_B vec2(.163,.187)
+    #define STRETCH_C vec2(.41,.47)
+  #else
+    #define STRETCH_A vec2(.078,.136)
+    #define STRETCH_B vec2(.121,.219)
+    #define STRETCH_C vec2(.215,.48)
+  #endif
   uniform sampler2D detail, chart, uMirror;
   uniform mat4 uMirrorM;
   uniform float uMirrorOn, t;
@@ -29,9 +38,9 @@ const fragmentShader = `
   void main(){
     vec2 p=sea.xz, wind=vec2(0.014,-0.033)*t;
     vec2 swell=texture2D(detail,p*.022+wind*.28).rg;
-    vec4 f=texture2D(detail,p*vec2(.078,.136)-wind*.83+swell*.12);
-    vec4 g=texture2D(detail,mat2(.94,-.34,.34,.94)*p*vec2(.121,.219)+wind*.68+f.r*.024);
-    vec4 l=texture2D(detail,p*vec2(.215,.48)+wind*1.24+g.rg*.09);
+    vec4 f=texture2D(detail,p*STRETCH_A-wind*.83+swell*.12);
+    vec4 g=texture2D(detail,mat2(.94,-.34,.34,.94)*p*STRETCH_B+wind*.68+f.r*.024);
+    vec4 l=texture2D(detail,p*STRETCH_C+wind*1.24+g.rg*.09);
     vec2 bend=(f.rg-.5)*.64+(g.rg-.5)*.49+(l.rg-.5)*.27;
     vec2 uv=(p-area.xy)*area.zw;
     vec3 depth=texture2D(chart,uv+bend*area.zw*vec2(.96,1.6)).rgb;
@@ -124,6 +133,7 @@ export function ocean(w) {
       veil: { value: new T.Vector2(...(w.pal.veil ?? [31, 124])) },
     },
     vertexShader, fragmentShader,
+    defines: w.pal.water ? { CHOP: 1 } : {}, // open water, seen from every side: its waves are as broad as they are long
   });
   const sea = new T.Mesh(new T.PlaneGeometry(dx + 500, dz + 500), material);
   sea.rotation.x = -Math.PI / 2;

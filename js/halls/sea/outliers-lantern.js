@@ -94,7 +94,9 @@ const lantern=made('beacon-lantern',(b,near)=>{
   crook(b,O,0,[[0,23.36,.16],[.28,23.93,.14],[.04,24.5,.043]],.13,S.tar);
 });
 
+const foot=made('tower-foot',()=>{});
 export function tower(k,p,a=0,near=true) {
+  if(near) foot(k,p,a);
   k.footing(p,10,10,4,a);
   k.box(p,10,10,0,.67,S.wall,a);
   k.drum(p,5,.6,.75,S.stone,12,4.75,a);

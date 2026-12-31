@@ -1,6 +1,7 @@
 // 04 Anchor Watch. Work backwards from the broken drum. Its spikes
 // reappear as teeth on the shelf and as an oak beam over the haul road.
 import {at, angle, box2, len, polar, rad} from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import {S, bollard, cable, chain, crate, lamp, rail, rock, wreck} from './kit.js';
 import {boards, buriedChain, coil, eye, floatLight, ribs, wheel, windlass} from './west-goods.js';
 
@@ -34,7 +35,7 @@ function ropewalk(k) {
 
 // Scored salt between snapped timbers. All the gouges are low enough
 // to cross. They narrow to white chips and rust flecks near each end.
-function furrow(k,p,q,w) {
+const furrow=made('furrow',(k,p,q,w)=>{
   const a=angle(p,q),L=len(p,q),pt=(u,v=0)=>at(p,a,u,v*w);
   k.slab([pt(0,-.2),pt(L*.07,-.53),pt(L*.91,-.5),pt(L,-.1),
     pt(L*.94,.41),pt(L*.1,.5)],.001,.013,S.sand);
@@ -47,7 +48,7 @@ function furrow(k,p,q,w) {
       k.slab([pt(u-1,v*1.77),pt(u-.62,v*2.17),pt(u+1.64,v*1.67)],.003,.023,S.chalk);
     }
   }
-}
+});
 
 function flood(k) {
   // Paired broken shelves pinch the eastern outlet below the haul arm.

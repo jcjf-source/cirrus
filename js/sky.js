@@ -79,7 +79,7 @@ export function skyDome(pal, time, rich) {
           // the rolls that hang out of it, painted
           vec2 u=panoOf(normalize(vec3(d.x,max(h*.8,.0),d.z))); u.x+=t*.0002; vec4 p=textureLod(pic,u,0.); float S=p.r*p.r*2., A=p.g*p.g;
           vec3 roll=mix(mix(deep,shade,A*1.1),lit,min(1.,S*.62)); c=mix(c,roll*(.86+.28*a),p.a*smoothstep(.62,.2,h)*.85);
-          float low=exp(-h*8.5), way=.5+.5*dot(normalize(d.xz),normalize(G.xz)); c=mix(c,hor*(.82+.2*way),clamp(low*(1.05-.55*p.a)+.1*low,0.,1.));
+          float low=exp(-h*12.), way=.5+.5*dot(normalize(d.xz),normalize(G.xz)); c=mix(c,hor*(.82+.2*way),clamp(low*(1.05-.55*p.a)+.1*low,0.,1.));
           c+=sun*pow(max(dot(d,G),0.),7.)*.12*smoothstep(.45,.65,n); return mix(hor*(.84+.18*way),c,smoothstep(-.01,.045,d.y)); }
       #endif
       void main(){

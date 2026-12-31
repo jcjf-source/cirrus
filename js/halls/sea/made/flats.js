@@ -30,6 +30,6 @@ export function flats(k, { cover = 0.55, moat = 5, wide = 34, seed = 1, reach = 
 // a line of low hills all the way round, and nearer ones where the coast comes forward
 export function hills(k, { high = 1, seed = 1 } = {}) {
   const E = k.c.lay.P, cx = (min(...E.map((p) => p.x)) + max(...E.map((p) => p.x))) / 2, cz = (min(...E.map((p) => p.z)) + max(...E.map((p) => p.z))) / 2, n = 120, wide = max(...E.map((p) => hypot(p.x - cx, p.z - cz) + p.bound));
-  for (const [R, H, ink] of [[wide + 215, 15, [0.16, 0.185, 0.19]], [wide + 150, 7, [0.24, 0.24, 0.22]]]) k.sheet(Array.from({ length: 5 }, (_, i) => Array.from({ length: n }, (_, j) => { const a = (j / n) * PI * 2, ridge = max(0, drift(cos(a) * 4 + seed, sin(a) * 4, seed + R) - (R > wide + 200 ? 0.3 : 0.52)) * 2.2 + 0.12 * drift(j * 0.7, 3, seed), t = i / 4, q = at([cx, cz], a, R - 26 + 40 * t); return [q[0], -1 + H * high * ridge * sin(PI * 0.5 * min(1, t * 1.25)) * (1 + 0.16 * drift(j, i, 5)), q[1]]; })), ['stone', ink], { around: true, flip: false });
+  for (const [R, H, ink] of [[wide + 128, 17, [0.17, 0.19, 0.19]]]) k.sheet(Array.from({ length: 5 }, (_, i) => Array.from({ length: n }, (_, j) => { const a = (j / n) * PI * 2, ridge = max(0, drift(cos(a) * 4 + seed, sin(a) * 4, seed + R) - 0.42) * 2.6, t = i / 4, q = at([cx, cz], a, R - 26 + 40 * t); return [q[0], -1 + H * high * ridge * sin(PI * min(1, t * 1.02)) ** 0.7 * (1 + 0.16 * drift(j, i, 5)), q[1]]; })), ['stone', ink], { around: true, flip: false });
   void rad; void abs; void ceil; void floor; void pick;
 }

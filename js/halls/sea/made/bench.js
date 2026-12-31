@@ -28,12 +28,18 @@ export class Finished extends Blocks {
   finished = true; muted = false; still = false; lots = new Map(); seed = 1;
   constructor(c, part, y) { super(c, part, y); this.fit = undefined; }
   lot(mat) { const key = this.layer + '|' + mat; let l = this.lots.get(key); if (!l) this.lots.set(key, (l = new Lot())); return l; }
+  // The same bench, but all that is made on it comes out turned, stretched and shifted about a point
+  warp({ o, scale = [1, 1, 1], a = 0, turn = 0, roll = 0, pitch = 0 }) {
+    const k = this, b = Object.create(k), S = new T.Matrix4().makeScale(...scale), A = new T.Matrix4().makeRotationY(-a), M = new T.Matrix4().makeTranslation(...o).multiply(new T.Matrix4().makeRotationY(-turn)).multiply(A).multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(roll, 0, pitch))).multiply(S).multiply(A.clone().invert()).multiply(new T.Matrix4().makeTranslation(-o[0], 0, -o[2])), N = new T.Matrix3().getNormalMatrix(M), q = new T.Vector3();
+    b.lot = (mat) => { const l = k.lot(mat); return { v: (p, n, c, t, u, v) => { const P = q.set(...p).applyMatrix4(M).toArray(); return l.v(P, q.set(...n).applyMatrix3(N).normalize().toArray(), c, t, u, v); }, t: (x, y, z) => l.t(x, y, z) }; };
+    b.moved = (p) => q.set(...p).applyMatrix4(M).toArray(); return b;
+  }
   flush() {
     const { c } = this;
     for (const [key, lot] of this.lots) {
       if (!lot.m) continue; const [layer, mat] = key.split('|'), mesh = new T.Mesh(lot.geometry(), material(mat));
-      mesh.name = this.part.id + ' / ' + layer + ' / ' + mat; Object.assign(mesh.userData, { part: this.part.id, layer }); mesh.castShadow = layer !== 'surrounds' && !['ember', 'crust'].includes(mat); mesh.receiveShadow = layer !== 'surrounds'; c.w.g.add(mesh);
-      if (layer === 'panel') c.panel.parts.push(mesh); else if (mat !== 'ember') finishMesh(c, mesh);
+      mesh.name = this.part.id + ' / ' + layer + ' / ' + mat; Object.assign(mesh.userData, { part: this.part.id, layer }); mesh.castShadow = layer !== 'surrounds' && !['ember', 'crust', 'spray'].includes(mat); mesh.receiveShadow = layer !== 'surrounds'; c.w.g.add(mesh);
+      if (layer === 'panel') c.panel.parts.push(mesh); else if (mat !== 'ember' && mat !== 'spray') finishMesh(c, mesh);
     }
     this.lots.clear();
   }
@@ -52,7 +58,7 @@ export class Finished extends Blocks {
     const b = min(0.03, h * 0.25, R * 0.3), c = coat(color); if (c[0] === 'ember' && c[1][0] > 2) this.burn(this.v(p, y + h / 2), min(1.6, 0.7 + R)); this.lathe(p, y, [[0, 0], [max(0.001, r - b), 0], [r, b], [r2, h - b], [max(0.001, r2 - b), h], [0, h]], c, { n: round(min(40, max(n, 9 + R * 9))), a });
   }
   // whatever is painted as a flame gives light
-  burn([x, y, z], strength) { const { w, fires } = this.c; fires.push([x, y, z, 0.62 * strength, 7]); if (this.layer !== 'surrounds') { w.lamps?.push([x, y, z, strength, this.y, EMBER, 10]); w.halos?.push([x, y, z, 1.5 * sqrt(strength), 0xffa54a]); } }
+  burn(p, strength) { const [x, y, z] = this.moved?.(p) ?? p, { w, fires } = this.c; fires.push([x, y, z, 0.62 * strength, 7]); if (this.layer !== 'surrounds') { w.lamps?.push([x, y, z, strength, this.y, EMBER, 10]); w.halos?.push([x, y, z, 1.5 * sqrt(strength), 0xffa54a]); } }
   ring(p, r, w, y, h, color, start = 0, end = 360, n = ceil(((end - start) * r) / 110)) {
     if (this.muted) return; const c = coat(color), N = max(3, n, ceil(((end - start) / 360) * (14 + r * 5))), b = min(0.03, h * 0.3, w * 0.25), rows = [], ends = end - start < 359.9, prof = [[r - w, 0], [r - w, h - b], [r - w + b, h], [r - b, h], [r, h - b], [r, 0]];
     for (let i = 0; i <= N; i++) { const a = start + ((end - start) * i) / N; rows.push(prof.map(([R, Y]) => this.v(polar(p, R, a), y + Y))); }

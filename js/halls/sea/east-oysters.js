@@ -255,7 +255,8 @@ function fan(k) {
 }
 
 function bed(k) {
-  fan(k);
+  const z0=k.c.lay.items.get('z-nacre-fan');
+  fan(k.finished?k.warp({o:[z0.x,0,z0.y-1.2],scale:[1.42,1.45,1.3]}):k);
   // Shallow, worn limestone treads. The southern chord stays at .55 m.
   // The boardwalks meet open notches. No pearl marks on the fight floor.
   const o=[18,92];

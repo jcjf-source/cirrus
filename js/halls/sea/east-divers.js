@@ -1,6 +1,7 @@
 // Pearl Divers. The procession's pool is hidden behind a pair of
 // listing oak hulls. Green glass marks the way through the wrecks.
 import { at, angle, len, lerp, rad } from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import { S, solid, pile, bollard, crate, plank, cable, lamp, rock, rail, shell, drum } from './kit.js';
 import { frames, boards, rib, shoal } from './east-shore.js';
 import { porthole, davit } from './east-bell.js';
@@ -72,7 +73,7 @@ function netQuay(k) {
 
 // The split transom is seen end-on on the descent. The window bays
 // flare above a narrow keel. The missing corner exposes floor beams.
-function sternWing(k,p,a,s) {
+const sternWing=made('sternWing',(k,p,a,s)=>{
   const pos=(u,v=0)=>at(p,a,u*s,v);
   k.box(p,10.5,5.94,0,.77,S.tar,a);
   solid(k,pos(0,.22),10.55,6.44,a);
@@ -128,7 +129,7 @@ function sternWing(k,p,a,s) {
   plank(k,pos(-10,-.54),pos(4.1,-.54),.55,13.32,17.62,.48,S.tar);
   cable(k,pos(-5.4,-.47),pos(5.45,3.42),20.66,9.79,1.21,.077);
   return pos(-7.15,-.54);
-}
+});
 
 function stern(k) {
   const left=sternWing(k,[-89,41],rad(84),-1);

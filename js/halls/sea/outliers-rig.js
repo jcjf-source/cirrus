@@ -75,7 +75,7 @@ export const buoy=made('buoy',(k,p,r=1)=>{
 
 // A rack of concave frames cut from one hull. Its ends curl up, the
 // keel and two strakes still tie the frames together. Local +Z is open.
-export function ribs(k,p,a,n,s=1,broken=0) {
+export const ribs=made('torn-ribs',(k,p,a,n,s=1,broken=0)=>{
   const l=(n-1)*1.24*s;
   const path=[[0,0,1.2],[.58,2.35,1.03],[2.28,4.4,.86],[4.6,5.9,.67],[5.6,6.27,.14]];
   const pt=(i,v=0)=>at(p,a,i*2.48*s-l,v*s);
@@ -91,7 +91,7 @@ export function ribs(k,p,a,n,s=1,broken=0) {
   }
   k.bar(pt(0,.24),pt(n-1,.24),.33*s,1.26*s,.53*s,S.oak);
   k.bar(pt(0,.34),pt(n-1,.34),.35*s,1.86*s,.44*s,S.timber);
-}
+});
 
 // Loose triangle of shrouds. The snapped spar and its yard are one
 // tilted assembly with independent taut lines running to deck cleats.
