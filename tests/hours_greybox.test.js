@@ -290,3 +290,24 @@ instrument('borrowed-time','bare-works-dial',(c,p,w)=>{
     }
   }
 });
+
+instrument('keep-it-dark','balance-court',(c,p,w)=>{
+  // The altar and its new balance must fit the existing solid. Check
+  // player clearance all the way under each pan, up to jump height.
+  const altar=w.lay.items.get('z-balance-altar');
+  assert.equal(altar.w,3.5);
+  assert.deepEqual([p.x,p.z],[altar.x,altar.y]);
+  w.g.updateMatrixWorld();
+  for(let i=0;i<72;i++){
+    const a=i*Math.PI/36,x=Math.cos(a),z=Math.sin(a);
+    for(const r of [2.62,6.3,15,22])free(w.lay,'altar run',p.x+r*x,p.z+r*z,.63);
+    const start=new T.Vector3(p.x+x*2,p.y+3.5,p.z+z*2);
+    const ray=new T.Raycaster(start,new T.Vector3(x,0,z),0,20);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0);
+  }
+  for(const s of [-1,1]){
+    const start=new T.Vector3(p.x+s*6.29,p.y,p.z);
+    const up=new T.Raycaster(start,new T.Vector3(0,1,0),3.5,6);
+    assert.ok(up.intersectObjects(w.g.children,false).length>0,'suspended pan');
+  }
+});

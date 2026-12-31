@@ -1,5 +1,7 @@
 // The counting house. The little drawer grid is the repeated unit of
 // scale, from the ground floor wickets up to the clocks over the court.
+import { barrel, dais, undercroft, bellBridge, finial } from './west-counting.js';
+import { pendant } from './metalwork.js';
 import { H, at, angle, len, box2, polar, rad, solid, rod, column, hoop, arch, wheel,
   weight, clock, armillary, motion, orb } from './kit.js';
 import { sides, line, curve, arcade, pier, rose, lintel, rail, roadFrame, globe, seal } from './west-arcades.js';
@@ -50,6 +52,18 @@ function tower(k,p,a,h=22,w=6.6,y=0) {
     if(i)k.box(pt(0,face+.09),w-.58,.76,low-.31,.26,H.brass,a);
   }
   clock(k,pt(0,face+.23),y+upper+.407*w,w*.343,a);
+  // Approaching from either stair, the player sees the returns of
+  // the stacks long before the faces looking into the court.
+  if(k.part.id==='balance-court')for(const s of sides){
+    const q=pt(s*(w/2+.18)),turn=a-s*Math.PI/2;
+    clock(k,q,y+upper+.407*w,d*.369,turn);
+    for(const j of [0,1]){
+      const low=y+1.14+D*j;
+      archive(k,q,turn,low,d-1.02,D-.35,5,Math.round(D/.97));
+      k.box(at(q,turn,0,.086),d-.72,.44,low-.29,.184,H.brass,turn);
+    }
+    for(const x of sides)k.box(at(q,turn,x*(d/2-.175)),.36,.45,.57,upper-.72,H.pale,turn);
+  }
   for(let j=-2;j<=2;j++) {
     const q=pt(j*w*.17,face);
     k.box(q,w*.117,.085,y+h+.09,.91,H.shade,a);
@@ -64,6 +78,7 @@ function tower(k,p,a,h=22,w=6.6,y=0) {
 // ends of the 14 m beam. The pans remain level under their three stays.
 function scales(k,p,a=0,s=1,y=0) {
   const pt=(x=0,z=0)=>at(p,a,x*s,z*s),height=t=>y+t*s;
+  if(s>=.8)finial(k,p,a,s,y);
   const base=[[2.33,0,.41,H.slate],[2.18,.41,.29,H.brass],[1.71,.7,.74,H.bronze],
     [1.61,1.44,.33,H.brass],[.89,1.77,5.84,H.iron],[1.05,7.58,.34,H.brass],
     [.55,7.89,2.92,H.bronze],[.68,10.71,.26,H.brass]];
@@ -77,10 +92,21 @@ function scales(k,p,a=0,s=1,y=0) {
     rod(k,pt(.65*sign,.238),pt(sign*6.8,.238),height(9.25),top,.107*s,H.brass);
     orb(k,pin,top,.35*s,a,H.brass);
     const cup=top-5.15*s;
-    for(let j=0;j<3;j++)rod(k,pin,polar(pin,1.69*s,a*180/Math.PI+120*j),top,cup,.086*s,H.bronze);
+    // The three stays share a single hanging ring. Keep the pans level
+    // under the sloping beam, including their mitred bronze rims.
+    for(let j=0;j<3;j++){
+      const q=polar(pin,1.69*s,a*180/Math.PI+120*j);
+      rod(k,pin,q,top-(s>=.8?1.06*s:0),cup,.086*s,H.bronze);
+      if(s>=.8)orb(k,q,cup+.09*s,.109*s,a,H.gold);
+    }
     k.drum(pin,.52*s,cup-.69*s,.65*s,H.bronze,16,1.79*s);
     k.drum(pin,1.83*s,cup-.07*s,.16*s,H.brass,16);
     k.drum(pin,1.59*s,cup+.072*s,.065*s,H.iron,16);
+    if(s>=.8){
+      k.drum(pin,1.27*s,cup-.29*s,.119*s,H.gold,16,1.56*s);
+      k.drum(pin,.48*s,cup-.96*s,.28*s,H.brass,12,.54*s);
+      k.ring(pin,1.53*s,.12*s,cup+.135*s,.035*s,H.gold,0,360,24);
+    }
   }
   hoop(k,p,height(9.08),1.09*s,.23*s,.78*s,H.brass,a,0,360,24);
   orb(k,pt(0,.38),height(9.07),.71*s,a,H.bronze);
@@ -132,12 +158,13 @@ function aisle(k) {
   for(const x of [centre-23,centre+23]) {
     const p=[x,north],q=[x,south];
     tower(k,p,0,22.4,8.02);
-    tower(k,q,Math.PI,13.7,8.02);
+    tower(k,q,Math.PI,22.4,8.02);
     rose(k,[x,z],6.62);
     lintel(k,p,q,24.39,2.8,4.02,H.pale);
     rail(k,p,q,24.4,1.06);
     for(const s of sides)weight(k,[x,z+s*10],18.22,7.7,1.57,Math.PI/2);
   }
+  barrel(k,[centre,z]);
   tower(k,[centre-12.8,north],0,17.4,8.02);
   tower(k,[centre-2.6,north],0,21.42,8.02);
   const p=[centre,137.5],left=[centre-10.24,south],right=[centre+10.24,south];
@@ -186,19 +213,37 @@ function assay(k) {
     scales(k,p,0,.445,1.48);
     k.box([x,row[i][1]],.62,9.31,14.69,.99,H.bronze);
     const v=[x,84.16];
-    weight(k,v,15.24,7.33,1.27);
+    pendant(k,v,15.24,7.33,1.27);
   }
   for(const s of sides) {
     const q=[34+s*20.5,124.13];
     pier(k,q,0,4.18,5.17,2.46,Math.PI);
     archive(k,[q[0],122.85],Math.PI,.67,4.84,2.62,6,4);
   }
+  // Archive wall behind the weighing tables. A clear opening beyond
+  // the last arch looks straight down the counterweight gallery.
+  for(const [j,v] of row.entries()){
+    k.box(v,1.88,2.46,15.57,5.34,H.pale);
+    if(!j)continue;
+    const q=row[j-1],x=(q[0]+v[0])/2;
+    k.box([x,v[1]],9.88,1.79,15.64,5.15,H.stone);
+    archive(k,[x,v[1]+.94],0,15.97,7.86,4.47,9,6);
+    k.bar(q,v,2.73,20.78,.46,H.marble);
+    if(j<4){
+      k.box([x,v[1]-.62],8.4,1.42,0,9.65,H.stone);
+      archive(k,[x,v[1]+.13],0,.66,8.18,8.4,8,10);
+      solid(k,[x,v[1]-.62],8.42,1.86);
+    }
+  }
   rose(k,[34,108],9.13,12,15);
   globe(k,[60.13,110.24],2.81,2.59);
 }
 
 function balcony(k) {
-  tower(k,[-84.9,-7.92],-Math.PI/2,18.37,6.64);
+  tower(k,[-84.9,-7.92],-Math.PI/2,23.16,6.64);
+  tower(k,[-84.9,15.63],-Math.PI/2,23.16,6.64);
+  lintel(k,[-84.9,-7.92],[-84.9,15.63],21.54,2.62,4.42);
+  pendant(k,[-84.9,3.855],20.1,12.46,1.87,Math.PI/2);
   for(const s of sides) {
     const p=[-64+s*15.1,18.98],a=Math.PI;
     wicket(k,p,a);
@@ -242,7 +287,7 @@ function balances(k) {
   for(let j=0;j<3;j++){
     const x=26.4+5.6*j,p=[x,Z];
     k.box(p,5.7,1.36,1.15,5.41,H.stone);
-    k.box([x,Z-.51],5.47,.19,6.51,5.71,H.shade);
+    k.box([x,Z-.51],5.47,.19,6.51,.46,H.shade);
     archive(k,[x,Z+.711],0,1.73,4.96,4.67,6,7);
     const q=[x-2.8,Z],v=[x+2.8,Z];
     lintel(k,q,v,13,1.01,1.38);
@@ -264,18 +309,29 @@ function altar(k,p) {
   for(const j of [0,1,2,3])k.box(p,.108,2.21,1.69,.09,H.gold,rad(j*45));
   k.ring(p,1.24,.18,1.69,.09,H.brass,0,360,24);
   k.drum(p,.27,1.78,.25,H.gold,8,.179);
-  for(const r of [3.08,3.42,6.23])k.ring(p,r,.182,.033,.005,H.brass,0,360,32);
+  // The exact elevation still stands in its three ledger bays to the
+  // north. This balance shares the 3.5 m altar foot. Its lower pan
+  // clears a jump anywhere in the annular approach.
+  k.drum(p,1.47,1.79,.39,H.bronze,16,1.39);
+  for(const [b,r,c] of [[.21,1.76,H.marble],[.48,1.68,H.bronze],[.75,1.56,H.pale],
+    [1.02,1.47,H.brass],[1.29,1.41,H.stone]]){
+    k.drum(p,r,b,.265,c,12,r-.032);
+  }
+  scales(k,p,0,.91,2.18);
+  for(const s of sides)clock(k,at(p,0,0,1.1*s),4.13,1.11,s<0?Math.PI:0);
+  k.drum(p,.91,3.56,1.36,H.bronze,16,1.13);
+  k.drum(p,1.26,4.92,.21,H.brass,16);
 }
 
 function court(k) {
   const p=[32,-106];
-  balances(k);altar(k,p);
+  balances(k);altar(k,p);dais(k,p);undercroft(k,p);
   // The audit bridge bisects its tower pair and passes directly
   // beneath the pendulum. The other bays follow the curving wall.
   const exit=k.c.lay.road('p-balance-audit'),bearing=90+angle(exit.A,exit.C)*180/Math.PI;
   // Seat the deeper west stacks on a tighter, evenly spaced arc.
-  const positions=[[-110,20.1],[-83,29.9],[-56,23.7],[-29,27.4],
-    [26.5,23.7],[bearing-20,27.4],[bearing+20,30.9],[112,19.7]];
+  const positions=[[-110,25.1],[-83,34.9],[-56,31.7],[-29,24.4],
+    [26.5,24.7],[bearing-20,34.4],[bearing+20,36.9],[112,23.7]];
   const towers=positions.map(([d,h],i)=>{
     const v=polar(p,i<4?29.1:29.78,d);
     tower(k,v,rad(d),h,i>=4&&i<=6?6.36:7.42);
@@ -284,22 +340,23 @@ function court(k) {
   k.fit?.openings.push({what:'Audit bridge',a:p,b:exit.C,left:towers[5],right:towers[6]});
   for(const [i,h] of [[0,14.6],[1,16.77],[2,13.42],[5,21.86],[6,14.68]]) {
     const l=towers[i],r=towers[i+1],a=angle(l,r);
-    lintel(k,l,r,h,2.84,2.31);
-    rail(k,l,r,h+.06,1);
+    if(i===1||i===5)bellBridge(k,l,r,h);
+    else lintel(k,l,r,h,2.84,2.31);
+    rail(k,l,r,h+(i===1||i===5?.4:.06),1);
     const v=at(l,a,len(l,r)/2);
     if(i===1||i===5) {
-      const y=h+2.71;
-      motion(k,v,y,a,'turn',.28,()=>armillary(k,v,y,2.91,a));
+      const y=h+4.94;
+      k.drum(v,1.62,h+.31,.34,H.bronze,12);
+      k.drum(v,.85,h+.61,.91,H.brass,12,.54);
+      motion(k,v,y,a,'turn',.28,()=>armillary(k,v,y,3.8,a));
       motion(k,v,h-1.87,a,'swing',1.2,()=>weight(k,v,h-1.87,6.25,1.36,a));
     }
   }
-  for(const r of [10.93,14.82,21.93])k.ring(p,r,r===14.82?.19:.11,.027,.004,H.brass,0,360,60);
-  for(let j=0;j<12;j++) {
-    const a=j*30;
-    if(j%3===0)seal(k,polar(p,18.27,a),2.68);
-    else k.bar(polar(p,14.81,a),polar(p,21.86,a),.109,.028,.004,H.bronze);
+  for(const [i,j] of [[3,0],[4,1]]){
+    const v=towers[i],u=[j?40.4:23.6,-135.27];
+    lintel(k,v,u,12.74,1.13,1.66);
+    rail(k,v,u,12.8,1.16);
   }
-  for(const s of sides)rose(k,[32+s*12.61,-94.51],2.16,8,s*19);
 }
 
 function audit(k) {
@@ -309,6 +366,12 @@ function audit(k) {
   wheel(k,q,8.71,3.69,0,24,H.bronze);
   rod(k,q,q,8.71,13.89,.31,H.brass);
   tower(k,[125.6,-168.7],-Math.PI/2,15.46,5.87);
+  for(const i of [0,2]){
+    const v=[(points[i][0]+points[i+1][0])/2,points[i][1]];
+    k.box(v,9.08,1.54,0,7.16,H.stone);
+    archive(k,[v[0],v[1]+.83],0,.65,8.51,6.05,9,8);
+    solid(k,v,9.08,1.91);
+  }
   const p=[159.4,-158.55];
   wicket(k,p,Math.PI/2);
   rose(k,[142,-162],8.21);
