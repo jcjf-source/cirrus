@@ -2,13 +2,13 @@
 // storeys under a stone vault, the fifth open to the lamps of the Reading Room side. The books stand in a channel of ink, as in the painting.
 // x runs along its front, z out of it: the cases stand at 0.5, their posts at 0.95, the eaves hang out to 2.45, the kerb of the channel is at 2.5.
 import { motion } from '../craft.js';
-import { STILL, raw, face, rivets, frameOf, sconce, ours, taper, puddle, pile, links, gear, table, pipe, pick, at, sides, E, m, INK, DARK, TAU } from './arrival-parts.js';
+import { STILL, raw, face, rivets, frameOf, sconce, taper, puddle, pile, links, gear, table, pipe, pick, at, sides, E, m, INK, DARK, TAU } from './arrival-parts.js';
 import { vault, cove, cheek, sweepBand } from './arrival-shapes.js';
 import { cases, post, gallery, balusters, strip, row } from './arrival-shelves.js';
 
 const { sin, cos, PI, min, max, abs } = Math;
 const N = 5, BAY = 7.4, L = N * BAY, W = 1.36, Z = 0.5, CAP = 13.0, EAVE = 16.45, TOP = 17.5, DECK = 8.2, R = 2.42;
-const S = m('rubble', [0.3, 0.285, 0.255]), D = m('stone', [0.3, 0.285, 0.255]), PLAIN = m('stone', [0.26, 0.248, 0.222]), I = DARK.strap, J = DARK.steel, B = DARK.brass, F = DARK.fine;
+const S = m('arrival-rubble', [0.3, 0.285, 0.255]), D = m('stone', [0.3, 0.285, 0.255]), PLAIN = m('stone', [0.26, 0.248, 0.222]), I = DARK.strap, J = DARK.steel, B = DARK.brass, F = DARK.fine;
 const EDGE = { wall: 0.6, lip: 2.45, cap: CAP, eave: EAVE };
 
 // A lantern on a chain. y: its foot, hook: where the chain ends. Its flame is behind four small panes
@@ -37,7 +37,7 @@ export function winch(k, g, y, s = 1, seed = 0) {
 
 export function rollingShelves(k, p, a, s) {
   const build = () => {
-    ours(k); const f = { ...frameOf(k, p, a), a }, { q, V } = f, o = -s, X = (i) => o * (-L / 2 + BAY * i), span = (i) => [min(X(i), X(i + 1)), max(X(i), X(i + 1))], hub = (x, d) => q(x, d), n = f.n;
+    const f = { ...frameOf(k, p, a), a }, { q, V } = f, o = -s, X = (i) => o * (-L / 2 + BAY * i), span = (i) => [min(X(i), X(i + 1)), max(X(i), X(i + 1))], hub = (x, d) => q(x, d), n = f.n;
     /* --- the stone --- */
     const len4 = BAY * 4, mid = o * (-L / 2 + len4 / 2); k.box(q(mid, -1.3), len4 - 0.1, 2.4, 0, EAVE, S, a); // the core behind the books
     k.box(q(0, 0), L, 5.0, EAVE + 0.1, 0.5, D, a); for (let i = 0, x = -L / 2; x < L / 2 - 0.1; i++) { const w = min(L / 2 - x, 2.3 + 1.2 * pick(i, s)); for (const [z, d] of [[1.75, 1.55], [0.1, 1.7], [-1.65, 1.75]]) raw(k, q(x + w / 2, z), w - 0.03, d - 0.03, EAVE + 0.6, TOP - EAVE - 0.68 + 0.04 * pick(i, z), D, a, 0.85 + 0.3 * pick(i, z, 3)); x += w; }
@@ -81,5 +81,5 @@ export function rollingShelves(k, p, a, s) {
     for (const [i, l, w] of [[0.62, 3.1, 1.0], [2.46, 4.0, 0.95], [3.72, 2.6, 0.9]]) strip(k, f, X(i), DECK + 0.98, 2.07, w, l, i * 10 + s); for (const i of [1, 3]) sign(k, f, X(i), 12.0);
     for (const i of [0, 2, 4]) sconce(k, q(max(-L / 2 + W / 2, min(L / 2 - W / 2, X(i))), 0.96), a, 4.9, 3, 1.45); for (const i of [1, 3, 5]) lantern(k, q(max(-L / 2 + 0.5, min(L / 2 - 0.5, X(i))), 1.75), 5.7, DECK - 0.36, 1.35, a); for (const i of [2, 4]) sconce(k, q(X(i), 0.96), a, DECK + 3.0, 2, 1.3); void hub; void rivets; void abs; void J;
   };
-  if (s < 0) k.hero('stack-end', PI / 2, build); else build();
+  k.whole(() => (s < 0 ? k.hero('stack-end', PI / 2, build) : build()), { host: true });
 }

@@ -4,7 +4,7 @@ import { KIT } from './kit.js';
 import { rollingShelves } from './arrival-stacks.js';
 import { admissions, stacks, pool, prop, vigil, tiles, road } from './arrival-rooms.js';
 import { gallery, span } from './arrival-ways.js';
-import { unshaded } from './arrival-parts.js';
+import { openings } from './arrival-wells.js';
 import { bookwall, cabinet } from './arrival-shelves.js';
 
 const both = { bookwall, cabinet, pool, prop, vigil, tiles };
@@ -13,8 +13,8 @@ const crossing = (n, last) => Object.fromEntries(Array.from({ length: last }, (_
 export const stages = {
   'admissions': {
     pieces: { ...both, intake(k, p) { slot(k, p); for (const x of [-5.78, 5.78]) KIT.watchfire(k, [p[0] + x, p[1] + 5.21], 0, 0, 0.84); } },
-    floors: { 'pigeon-north': 'chevron', 'stamp-south': 'hearth', 'admissions-court': 'stone' }, rooms: admissions, roads: { ...crossing(1, 9), 'p-a1-7': gallery }, back: null,
+    floors: { 'pigeon-north': 'chevron', 'stamp-south': 'hearth', 'admissions-court': 'stone' }, rooms: admissions, roads: { ...crossing(1, 9), 'p-a1-7': gallery }, back: null, openings, decks: { 'p-a1-1': 'stone' },
   },
-  'the-stacks': { pieces: { ...both, rollingShelves, truss(k, ...a) { if (k.part.id === 'stacks-crossing') unshaded(k, () => KIT.truss(k, ...a)); else KIT.truss(k, ...a); } }, // no bar of shade across the fight
-    floors: { 'stacks-crossing': 'plain', 'catalogue-approach': 'aisle', 'folio-entry': 'aisle', 'ladder-vault': 'chevron' }, rooms: stacks, roads: { ...crossing(2, 9), 'p-a2-4': span, 'p-a2-6': span }, back: null },
+  'the-stacks': { pieces: { ...both, rollingShelves, truss(k, ...a) { if (k.part.id === 'stacks-crossing') k.overhead(() => KIT.truss(k, ...a)); else KIT.truss(k, ...a); } }, // no bar of shade across the fight
+    floors: { 'stacks-crossing': 'plain', 'catalogue-approach': 'aisle', 'folio-entry': 'aisle', 'ladder-vault': 'chevron' }, rooms: stacks, roads: { ...crossing(2, 9), 'p-a2-4': span, 'p-a2-6': span }, back: null, openings, decks: { 'p-a2-4': 'iron', 'p-a2-6': 'iron' } },
 };

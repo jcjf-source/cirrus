@@ -2,12 +2,12 @@
 // pigeonholes of scrolls under barred arches, and between them a brass mouth out of which one blank sheet has come.
 // x runs across its front, z out of it: the wall itself stands at 2.5, its pilasters at 3.4, the roof hangs out to 5.
 import { motion } from '../craft.js';
-import { raw, face, rivets, frameOf, scroll, ours, sconce, puddle, pipe, links, pick, TAU, INK, DARK, sides, E, m } from './arrival-parts.js';
+import { raw, face, rivets, frameOf, scroll, sconce, puddle, pipe, links, pick, TAU, INK, DARK, sides, E, m } from './arrival-parts.js';
 import { vault as vaulting, cheek as closing, cove as curve } from './arrival-shapes.js';
 
 const { min, max, sin, cos, sqrt, PI, round } = Math;
 const WALL = 2.5, FRONT = 3.38, LIP = 5.05, CAP = 8.45, EAVE = 11.75, TOP = 13, X = [-8.4, -3.5, 3.5, 8.4], W = 1.16;
-const I = DARK.strap, J = DARK.steel, B = DARK.brass, F = DARK.fine, S = m('rubble', [0.175, 0.167, 0.152]), D = m('stone', [0.2, 0.192, 0.176]), IRON = m('iron', [0.2, 0.186, 0.17]);
+const I = DARK.strap, J = DARK.steel, B = DARK.brass, F = DARK.fine, S = m('arrival-rubble', [0.175, 0.167, 0.152]), D = m('stone', [0.2, 0.192, 0.176]), IRON = m('iron', [0.2, 0.186, 0.17]);
 
 const SOOT = ['walnut', [0.012, 0.0095, 0.0075]];
 const EDGE = { wall: WALL, lip: LIP, cap: CAP, eave: EAVE }, cove = (t, y0) => curve(EDGE, t, y0), vault = (k, f, x0, x1, r, y0) => vaulting(k, f, EDGE, x0, x1, r, y0, { wall: S, stone: D, iron: IRON }), cheek = (k, f, x, s) => closing(k, f, EDGE, x, s, S, face);
@@ -73,7 +73,7 @@ function sheet(k, f) {
   const { V } = f, R = 0.165, path = [[WALL - 0.7, 4.62], [WALL - 0.1, 4.5], [WALL + 0.36, 4.475]]; for (let i = 0; i <= 6; i++) { const t = (i / 6) * 0.2; path.push([BAR[0] + 0.06 + R * sin(t), BAR[1] + R * cos(t)]); }
   let [z, y] = path.at(-1); for (let i = 1; i <= 17; i++) { const t = i / 17, a = 0.2 + 1.02 * sin(min(1, t * 1.35) * PI / 2) - 0.6 * max(0, t - 0.72) ** 1.4 * 3, d = 0.196; z += cos(a) * d; y -= sin(a) * d; path.push([z, y]); }
   const L = [0]; for (let i = 1; i < path.length; i++) L.push(L[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); const all = L.at(-1), n = 22, rows = path.map(([Z, Y], i) => Array.from({ length: n + 1 }, (_, j) => { const s = j / n, t = L[i] / all, free = max(0, t - 0.36) / 0.64, e = Math.abs(s - 0.5) * 2, wave = free * (0.09 * sin(s * 6.4 + 0.7) + 0.035 * sin(s * 15 + t * 5)), curl = free ** 2 * e ** 5 * 0.3; return V((s - 0.5) * 4.36 * (1 - 0.018 * free), Y + curl * 0.35, Z + wave * 0.8 + curl); }));
-  ours(k); k.sheet(rows, ['slip', [0.64, 0.585, 0.485]], { flip: false, uv: (i, j) => [0.001 + (j / n) * 0.998, 0.002 + (L[i] / all) * 0.996], tone: (t, s) => 1 + 0.06 * sin(s * 6.4 + 1.9) });
+  k.sheet(rows, ['admissions-slip', [0.64, 0.585, 0.485]], { flip: false, uv: (i, j) => [0.001 + (j / n) * 0.998, 0.002 + (L[i] / all) * 0.996], tone: (t, s) => 1 + 0.06 * sin(s * 6.4 + 1.9) });
 }
 // A walk of iron bars over the ink, and the red rule let into it
 function grate(k, f) {
@@ -101,7 +101,7 @@ function door(k, f, x, y, w, h, z, n, square = false) { const { V, q } = f, r = 
 export function slot(k, p) {
   const f = { ...frameOf(k, p, 0), a: 0 }, { V, q } = f;
   k.hero('admissions-slot', 0, () => {
-    ours(k); k.box(q(0, -0.45), 17.9, 1.9, 0, EAVE, S, 0); // the core of the wall, and its two ends
+    k.box(q(0, -0.45), 17.9, 1.9, 0, EAVE, S, 0); // the core of the wall, and its two ends
     for (const s of sides) { k.box(q(s * 8.62, 1.35), 0.66, 2.3, 0, EAVE, S, 0); k.box(q(s * 8.72, 1.35), 0.6, 2.36, 0, 0.6, D, 0); cheek(k, f, s * 8.4, s); cheek(k, f, s * 8.92, s); }
     // facing of the middle bay, cut out round the mouth
     for (const [x0, x1, y0, y1] of [[-2.96, 2.96, 0, 3.55], [-2.96, 2.96, 5.8, CAP - 0.6], [-2.96, -2.5, 3.55, 5.8], [2.5, 2.96, 3.55, 5.8]]) k.box(q((x0 + x1) / 2, WALL - 0.12), x1 - x0, 0.24, y0, y1 - y0, S, 0);
@@ -115,7 +115,7 @@ export function slot(k, p) {
     // the eaves: a riveted girder, and one course of blocks on it
     k.box(q(0, LIP - 0.1), 17.6, 0.34, EAVE - 0.06, 0.16, J, 0); k.box(q(0, LIP - 0.16), 17.6, 0.22, EAVE + 0.1, 0.3, IRON, 0); k.box(q(0, LIP - 0.06), 17.6, 0.42, EAVE + 0.4, 0.12, IRON, 0); rivets(k, V(-8, EAVE + 0.25, LIP - 0.04), V(8, EAVE + 0.25, LIP - 0.04), f.n, 0.045, J, 0.8);
     for (let x = -8.7, i = 0; x < 8.7; i++) { const w = min(8.7 - x, 0.9 + 0.8 * pick(i, 4)); k.box(q(x + w / 2, LIP - 0.55 - 0.05 * pick(i, 2)), w - 0.03, 1.1, EAVE + 0.52, TOP - EAVE - 0.56 + 0.1 * pick(i, 7), D, 0.01 * (pick(i, 1) - 0.5)); x += w; }
-    k.box(q(0, 0.7), 17.8, 7.9, EAVE + 0.12, TOP - EAVE - 0.3, D, 0); k.box(q(0, (LIP - 4.4) / 2), 16.4, LIP + 2.4, TOP - 0.3, 0.26, ['rubble', [0.25, 0.235, 0.205]], 0);
+    k.box(q(0, 0.7), 17.8, 7.9, EAVE + 0.12, TOP - EAVE - 0.3, D, 0); k.box(q(0, (LIP - 4.4) / 2), 16.4, LIP + 2.4, TOP - 0.3, 0.26, ['arrival-rubble', [0.25, 0.235, 0.205]], 0);
     for (const s of sides) for (let i = 0, z = -3.4; i < 5; i++) { const d = 1.45; k.box(q(s * 8.62, z + d / 2), 0.86, d - 0.03, TOP - 0.3, 0.34 + 0.06 * pick(i, s), D, 0); z += d; }
     mouth(k, f); grate(k, f); rear(k, f);
     // it breathes a little: something behind the wall is pulling at the other end

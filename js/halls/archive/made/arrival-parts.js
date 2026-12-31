@@ -2,14 +2,13 @@
 // beds, book heaps. Nothing in here blocks the way. Whatever stands on a floor people cross is low, or has a grey twin in ../arrival.js.
 import { T, TAU, rng } from '../../../gfx.js';
 import { paint } from '../../../terrace_parts.js';
-import { finishMesh, pack } from '../../pack.js';
 import { at, angle, len, lerp, box2, sides, E } from '../craft.js';
-import { INK, laid, make, material } from './materials.js';
+import { INK, laid, make, register } from './materials.js';
 import { DARK, wood } from './kit.js';
 import { pick } from './bench.js';
-import { INK_LOOK } from './ink.js';
-import { fireField } from '../../choir/light.js';
+import { wind } from '../../../props.js';
 import { NOISE } from '../../../fxkit.js';
+import { SEEN } from './ink.js';
 
 const { min, max, abs, round, floor, ceil, sin, cos, sqrt, PI, hypot } = Math;
 export const m = (key, ink) => [key, INK[ink] ?? ink];
@@ -63,50 +62,40 @@ function rubble() {
 }
 const THIN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.1,.092,.078);\n#include <opaque_fragment>'); };
 // The sheet in the slot is let out by a hand's breadth or two, stops, and is pulled back. What hangs moves, and its lower edge rolls up
-const feed = { value: 0 }, let_ = (t) => { const p = (t / 17) % 1, s = (a, b) => { const u = max(0, min(1, (p - a) / (b - a))); return u * u * (3 - 2 * u); }; return 0.36 * s(0, 0.3) + 0.24 * s(0.38, 0.55) + 0.4 * s(0.62, 0.78) - s(0.88, 1); };
-const CREEP = (s) => { THIN(s); s.uniforms.feed = feed; s.vertexShader = 'uniform float feed;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-  { float v=uv.y, h=smoothstep(.3,.62,v), e=smoothstep(.62,1.,v); vec3 go=vec3(0.,-.6*feed*h+.44*feed*e*e,.95*feed*e*e); mvPosition.xyz+=(viewMatrix*vec4(go,0.)).xyz; gl_Position=projectionMatrix*mvPosition; }`); };
-const OWN = {
-  rubble: () => laid('rubble', rubble(), 3.6, 1.5, { roughness: 1 }, { lift: 1.5, stain: 0.5, share: 1.1 }),
-  type: () => laid('type', types(), 0, 1.6, { roughness: 0.62, metalness: 0.45, envMapIntensity: 1.4 }, { stain: 0.42, share: 1.35 }),
-  slip: () => laid('slip', slip(), 0, 0.35, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.08, share: 0.55, more: CREEP }),
-  // cast metal that feet have worn smooth: no picture on it, only broad soft stains and a fine scuff
-  cast: () => make('cast', new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0.6, envMapIntensity: 1.5 }), { stain: 0, share: 1.3, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float q=texture2D(evenN,vPlace.xz*.21).r, e=texture2D(evenN,vPlace.xz*vec2(.9,1.7)).r; diffuseColor.rgb*=.62+.5*q+.22*e; }'); } }),
-  lattice: () => material('iron'), // iron that throws no shadow: a truss over a floor where people fight
+const CREEP = (s) => { THIN(s); s.uniforms.breath = wind; s.vertexShader = 'uniform float breath;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  { float t=fract(breath/17.), feed=.36*smoothstep(0.,.3,t)+.24*smoothstep(.38,.55,t)+.4*smoothstep(.62,.78,t)-smoothstep(.88,1.,t), v=uv.y, h=smoothstep(.3,.62,v), e=smoothstep(.62,1.,v); vec3 go=vec3(0.,-.6*feed*h+.44*feed*e*e,.95*feed*e*e); mvPosition.xyz+=(viewMatrix*vec4(go,0.)).xyz; gl_Position=projectionMatrix*mvPosition; }`); };
+register('arrival-rubble', () => laid('arrival-rubble', rubble(), 3.6, 1.5, { roughness: 1 }, { lift: 1.5, stain: 0.5, share: 1.1 }), { bevel: 0.045, worn: 1.24, coursed: true });
+register('arrival-type', () => laid('arrival-type', types(), 0, 1.6, { roughness: 0.62, metalness: 0.45, envMapIntensity: 1.4 }, { stain: 0.42, share: 1.35 }), { shadow: false });
+register('admissions-slip', () => laid('admissions-slip', slip(), 0, 0.35, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.08, share: 0.55, more: CREEP }));
+// cast metal that feet have worn smooth: no picture on it, only broad soft stains and a fine scuff
+register('arrival-cast', () => make('arrival-cast', new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0.6, envMapIntensity: 1.5 }), { stain: 0, share: 1.3, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float q=texture2D(evenN,vPlace.xz*.21).r, e=texture2D(evenN,vPlace.xz*vec2(.9,1.7)).r; diffuseColor.rgb*=.62+.5*q+.22*e; }'); } }), { shadow: false });
+// Ink that has stood in a well for years is a black mirror. The kit's still ink breaks the light of many candles close by into streaks, which
+// look like straw from above; here every flame is one soft shine, drawn out a little where the surface breathes
+const POOL = (s) => {
+  Object.assign(s.uniforms, { grain: NOISE, clock: wind }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain; uniform float clock;\n' + SEEN + 'void main() {').replace('#include <opaque_fragment>', `{
+    vec3 e=normalize(vPlace-cameraPosition); vec2 p=vPlace.xz, a=texture2D(grain,p*.09+vec2(.006,.004)*clock).rg-.5, b=texture2D(grain,p*.31-vec2(.008,.011)*clock+a*.1).gr-.5;
+    vec3 n=normalize(vec3(a.x*.2+b.x*.07,1.,a.y*.2+b.y*.07)), r=reflect(e,n); r.y=max(r.y,.12); float f=.05+.95*pow(1.-max(0.,dot(-e,n)),4.);
+    vec3 fire=seen(vPlace,r,1.4)+seen(vPlace,r,2.6)*.7+seen(vPlace,r,8.)*.8; float spark=smoothstep(.2,.3,texture2D(grain,p*vec2(.5,1.05)+a*.4).r-.5+b.x*.45); fire*=fire.r*(.002+.3*f*f+spark*(.11+.3*f)); outgoingLight=vec3(.0046,.0062,.0078)+vec3(.013,.018,.0215)*smoothstep(.02,.3,b.y+a.y*.8)*(.5+3.*f)+fire/(1.+2.4*fire.r); }\n#include <opaque_fragment>`);
 };
-const kept = {};
-// The ink in a pool or a channel looks like the sea of it below (light.js): it mirrors the flames, and nothing else
-export const STILL = ['still', [0, 0, 0]];
-const still = (c) => (c.stillInk ??= new T.ShaderMaterial({
-  uniforms: { ...fireField(), t: c.w.time, grain: NOISE, haze: { value: c.w.fog.color }, reach: { value: new T.Vector2(c.w.fog.near, c.w.fog.far) }, dusk: { value: new T.Color(c.w.pal.sky[1]).multiplyScalar(0.5) } },
-  vertexShader: 'varying vec3 P; void main(){ P=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }',
-  fragmentShader: `uniform sampler2D fireGlow, grain; uniform vec4 fireGlowBox; uniform float t; uniform vec3 haze, dusk; uniform vec2 reach; varying vec3 P;\n${INK_LOOK}
-    void main(){ float d=distance(cameraPosition,P); vec3 col=mix(inkLook(P,(P-cameraPosition)/d,d,t*.6),haze,smoothstep(reach.x,reach.y,d)); gl_FragColor=vec4(col,1.);\n#include <colorspace_fragment>\n}`,
-}));
-// The bench only knows the shared materials. What is drawn in one of ours is taken off it just before it packs up a room
-export function ours(k) {
-  if (k.closing) return k; k.upright = new Set([...(k.upright ?? []), 'rubble']); k.bevel = { ...k.bevel, rubble: 0.045, lattice: k.bevel?.iron }; k.worn = { ...k.worn, rubble: 1.24, lattice: k.worn?.iron };
-  k.closing = () => {
-    for (const [key, lot] of [...k.lots]) {
-      const [layer, mat, title, yaw] = key.split('|'); if (!OWN[mat] && mat !== 'still') continue; k.lots.delete(key); if (!lot.m) continue;
-      if (mat === 'still') { const mesh = new T.Mesh(lot.geometry(), still(k.c)); mesh.name = k.part.id + ' / ' + layer + ' / still'; Object.assign(mesh.userData, { part: k.part.id, layer }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; k.c.w.g.add(mesh); continue; }
-      const { c } = k, motion = c.motions.find((q) => q.id === layer), on = motion?.layer ?? layer, near = on !== 'surrounds', mesh = new T.Mesh(lot.geometry(), (kept[mat] ??= OWN[mat]()));
-      mesh.name = k.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; mesh.castShadow = near && (mat === 'slip' || mat === 'rubble'); mesh.receiveShadow = near; if (mat === 'slip') mesh.onBeforeRender = () => { feed.value = let_(c.w.time.value); };
-      if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = k.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = new T.Vector3(-sin(motion.a), 0, cos(motion.a)); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; }
-      c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry);
-    }
-  };
-  return k;
-}
-
-// Everything of iron that draw() makes throws no shadow
-export function unshaded(k, draw) { ours(k); const lot = k.lot; k.lot = function (mat) { return lot.call(this, mat === 'iron' ? 'lattice' : mat); }; try { return draw(); } finally { delete k.lot; } }
+register('arrival-pool', () => make('arrival-pool', new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, envMapIntensity: 0 }), { stain: 0, share: 0.2, more: POOL }), { shadow: false });
+export const STILL = ['arrival-pool', INK.ink];
+// Drawn here is a floor inside an opening of the room (arrival-wells.js): what else the kit would cut out there again
+export function within(k, draw) { const was = k.openings; k.openings = null; try { return draw(); } finally { k.openings = was; } }
 
 /* ---------- small tools ---------- */
 // A place in the frame of a thing: x across its front, y over the floor, z out of it. On plan: q(x, z)
 export const frameOf = (k, p, a) => { const q = (x, z = 0) => at(p, a, x, z), V = (x, y, z = 0) => { const [u, w] = q(x, z); return [u, k.y + y, w]; }; return { q, V, n: [-sin(a), 0, cos(a)], u: [cos(a), 0, sin(a)] }; };
 // A block without worn edges: a quarter of the weight, for what is thin or far
 export function raw(k, p, w, d, y, h, c, a = 0, tone = 1) { if (k.muted) return; const P = box2(p, w, d, a), lift = (e) => P.map(([x, z]) => [x, k.y + e, z]); k.prism(lift(y), lift(y + h), c, { b: 0, tone }); }
+// The same against something else: only the faces that can be seen. x: its middle, z1: its front, d: how deep. show: front, left, right, top, bottom
+export function cut(k, f, x, w, z1, d, y, h, [mat, ink], show = 'f', tone = 1) {
+  if (k.muted) return; const L = k.lot(mat), { V, u, n } = f, [a, b, z0] = [x - w / 2, x + w / 2, z1 - d], o = pick(x, y, z1) * 7, tall = h > w;
+  const put = (P, N, g) => { const i = P.map((p) => L.v(V(...p), N, ink, tone, ...g(p))); L.t(i[0], i[1], i[2]); L.t(i[0], i[2], i[3]); }, up = ([X, Y, Z]) => (tall ? [Y + o, X + Z + o] : [X + Z + o, Y + o]), flat = ([X, , Z]) => [X + o, Z + o];
+  for (const s of show) {
+    if (s === 'f') put([[a, y, z1], [b, y, z1], [b, y + h, z1], [a, y + h, z1]], n, up); else if (s === 'l') put([[a, y, z0], [a, y, z1], [a, y + h, z1], [a, y + h, z0]], u.map((e) => -e), up);
+    else if (s === 'r') put([[b, y, z1], [b, y, z0], [b, y + h, z0], [b, y + h, z1]], u, up); else if (s === 't') put([[a, y + h, z1], [b, y + h, z1], [b, y + h, z0], [a, y + h, z0]], [0, 1, 0], flat); else put([[a, y, z0], [b, y, z0], [b, y, z1], [a, y, z1]], [0, -1, 0], flat);
+  }
+}
 // A flat face, turned to the side n looks to
 export function face(k, P, n, c, tone = 1) { if (k.muted) return; const s = [0, 0, 0]; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; s[0] += (p[1] - q[1]) * (p[2] + q[2]); s[1] += (p[2] - q[2]) * (p[0] + q[0]); s[2] += (p[0] - q[0]) * (p[1] + q[1]); } k.polygon(s[0] * n[0] + s[1] * n[1] + s[2] * n[2] < 0 ? P.slice().reverse() : P, c, tone); }
 // a row of rivets between two points in space
@@ -131,7 +120,7 @@ export function heap(k, p, a, r = 1.6, n = 3, seed = 1) {
 }
 export function scatter(k, p, r, n, seed = 1, kinds = ['struck', 'print', 'struck', 'blank']) { for (let i = 0; i < n; i++) { const t = pick(seed, i) * TAU, d = r * sqrt(pick(i, seed, 2)); k.lying(at(p, t, d), pick(i, seed, 8) * 7, 0.014 + i * 0.003, 0.4 + 0.3 * pick(i, seed, 4), kinds[floor(pick(i, seed, 5) * kinds.length)], i * 3 + seed); } }
 // Scrolls lying together, tied with red tape. L: how long
-export function scroll(k, A, B, r, seed = 0) { k.spindle(A, B, [[0, 0.02], [r * 0.45, 0.02], [r * 0.5, 0], [r, 0.004], [r * (0.96 + 0.06 * pick(seed)), 0.5], [r, 0.996], [r * 0.5, 1], [r * 0.45, 0.98], [0, 0.98]], ['paper', INK.paper.map((v) => v * (0.8 + 0.35 * pick(seed, r)))], { n: 9 }); if (r > 0.05) k.spindle(lerp3(A, B, 0.47), lerp3(A, B, 0.53), [[r * 1.05, 0], [r * 1.06, 1]], ['leather', INK.cord ?? INK.red], { n: 9 }); }
+export function scroll(k, A, B, r, seed = 0) { k.spindle(A, B, r > 0.07 ? [[0, 0.02], [r * 0.45, 0.02], [r * 0.5, 0], [r, 0.004], [r, 0.996], [r * 0.5, 1], [r * 0.45, 0.98], [0, 0.98]] : [[r * 0.3, 0.02], [r, 0.004], [r, 0.996], [r * 0.3, 0.98]], ['paper', INK.paper.map((v) => v * (0.8 + 0.35 * pick(seed, r)))], { n: r > 0.07 ? 9 : 7 }); if (r > 0.07 || pick(seed, 5) > 0.5) k.spindle(lerp3(A, B, 0.47), lerp3(A, B, 0.53), [[r * 1.05, 0], [r * 1.06, 1]], ['leather', INK.cord ?? INK.red], { n: r > 0.07 ? 9 : 7 }); }
 export const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 export function scrolls(k, p, a, y, n = 5, l = 1, r = 0.085) { const { V } = frameOf(k, p, a); let i = 0, row = 0; while (i < n) { const m_ = max(1, ceil((n - i) * (row ? 0.7 : 0.62))); for (let j = 0; j < m_ && i < n; j++, i++) { const z = (j - (m_ - 1) / 2) * r * 2.04, e = 0.12 * (pick(i, p[0]) - 0.5), Y = y + r + row * r * 1.74; scroll(k, V(-l / 2 + e, Y, z), V(l / 2 + e, Y, z + 0.03 * e), r * (0.9 + 0.1 * pick(i, 3)), i + p[0]); } row++; } }
 // An open book: two leaves that arch out of the fold
@@ -144,11 +133,11 @@ export function open(k, p, a, y, w = 1, tilt = 0) {
 /* ---------- light ---------- */
 // One plain candle, half the weight of the kit's: for beds of many
 export function taper(k, p, y, h, r, weight = 0) {
-  const s = pick(...p, h), wax = m('wax', 'tallow'); k.lathe(p, y, [[r * 1.7, 0], [r * 1.25, r * 0.35], [r, r * 1.3], [r * (0.93 + 0.1 * s), h * 0.6], [r * 1.05, h * 0.95], [r * 0.7, h], [0, h * 0.97]], wax, { n: 8, tone: (t) => 0.66 + 0.8 * t * t });
-  const q = at(p, s * 9, r), Y = k.y + y; k.tube([[q[0], Y + h * 0.96, q[1]], [q[0], Y + h * (0.8 - 0.4 * s), q[1]]], (v) => r * (0.16 + 0.14 * v), wax, { n: 4 }); k.flame(p, y + h + 0.02, 0.17 + r * 1.3, weight);
+  const s = pick(...p, h), wax = m('wax', 'tallow'); k.lathe(p, y, [[r * 1.7, 0], [r * 1.15, r * 0.5], [r * (0.95 + 0.1 * s), h * 0.6], [r * 1.05, h * 0.95], [0, h * 0.975]], wax, { n: 7, tone: (t) => 0.66 + 0.8 * t * t });
+  const q = at(p, s * 9, r), Y = k.y + y; if (weight || s > 0.5) k.tube([[q[0], Y + h * 0.96, q[1]], [q[0], Y + h * (0.8 - 0.4 * s), q[1]]], (v) => r * (0.16 + 0.14 * v), wax, { n: 3, cap: false }); k.flame(p, y + h + 0.02, 0.17 + r * 1.3, weight);
 }
 // A thin pool of cold wax with a crisp rim
-export function puddle(k, p, y, r, seed = 1) { const n = 13, R = (i) => r * (0.62 + 0.5 * pick(seed, i % n, r)), P = (q, h) => Array.from({ length: n }, (_, i) => { const [x, z] = at(p, (i / n) * TAU, R(i) * q); return [x, k.y + y + h, z]; }); k.sheet([P(1, 0), P(0.95, 0.014), P(0.5, 0.017), P(0.01, 0.018)], ['wax', INK.tallow.map((v) => v * 0.6)], { around: true, flip: true, tone: () => 0.62 }); }
+export function puddle(k, p, y, r, seed = 1) { const n = 13, R = (i) => r * (0.62 + 0.5 * pick(seed, i % n, r)), P = (q, h) => Array.from({ length: n }, (_, i) => { const [x, z] = at(p, (i / n) * TAU, R(i) * q); return [x, k.y + y + h, z]; }); k.sheet([P(1, 0), P(0.95, 0.014), P(0.01, 0.018)], ['wax', INK.tallow.map((v) => v * 0.6)], { around: true, flip: true, tone: () => 0.62 }); }
 // Candles that people have left along a railing, run together over the years. path: points on plan, w: how deep the bed is
 export function vigil(k, path, w = 1.3, per = 3.2, seed = 1, y = 0) {
   let left = 0; for (let j = 1; j < path.length; j++) {
@@ -175,12 +164,12 @@ export function clerk(k, p, y, a = 0, s = 1) {
 // A bowl of coals on three chains. hook: how high the chain goes up
 export function brazier(k, p, y, hook, r = 0.8) {
   const I = DARK.strap; k.lathe(p, y, [[0, 0], [0.16 * r, 0.02], [0.62 * r, 0.16 * r], [0.94 * r, 0.42 * r], [r, 0.56 * r], [1.07 * r, 0.57 * r], [1.07 * r, 0.65 * r], [0.95 * r, 0.65 * r], [0.86 * r, 0.44 * r], [0, 0.36 * r]], I, { n: 16 }); k.lathe(p, y - 0.24 * r, [[0, 0], [0.06 * r, 0.05 * r], [0.11 * r, 0.14 * r], [0.04 * r, 0.24 * r]], DARK.brass, { n: 8 });
-  for (let i = 0; i < 9; i++) { const q = at(p, i * 2.4, 0.2 * r * sqrt(i)), [x, z] = q; k.lump([x, k.y + y + 0.5 * r, z], [0.2 * r, 0.14 * r, 0.18 * r], i + p[0], i % 3 ? ['stone', [0.035, 0.03, 0.03]] : ['wax', [0.95, 0.3, 0.08]], { detail: 1, base: -1 }); }
+  for (let i = 0; i < 9; i++) { const q = at(p, i * 2.4, 0.2 * r * sqrt(i)), [x, z] = q; k.lump([x, k.y + y + 0.5 * r, z], [0.2 * r, 0.14 * r, 0.18 * r], i + p[0], i % 3 ? ['stone', [0.035, 0.03, 0.03]] : ['wax', [0.95, 0.3, 0.08]], { detail: 0, base: -1 }); }
   for (const [u, s, w] of [[0, 0.66, 1.3], [2.1, 0.46, 0], [4.2, 0.5, 0], [1, 0.36, 0]]) k.flame(at(p, u, u ? 0.32 * r : 0), y + 0.56 * r, s * r * 1.15, w);
-  const top = y + 2.1 * r; for (let i = 0; i < 3; i++) { const [x, z] = at(p, i * TAU / 3 + 0.3, 1.0 * r); links(k, [x, k.y + y + 0.62 * r, z], [p[0], k.y + top, p[1]], 0.16, 0.017); } k.link([p[0], k.y + top + 0.06, p[1]], [0, 1, 0], [0, 0, 1], 0.13, 0.12, 0.024, DARK.steel, 5); if (hook > top + 0.2) k.chain(p, hook, top + 0.14, DARK.strap, 0.3, 0.024);
+  const top = y + 2.1 * r; for (let i = 0; i < 3; i++) { const [x, z] = at(p, i * TAU / 3 + 0.3, 1.0 * r); links(k, [x, k.y + y + 0.62 * r, z], [p[0], k.y + top, p[1]], 0.2, 0.018); } k.link([p[0], k.y + top + 0.06, p[1]], [0, 1, 0], [0, 0, 1], 0.13, 0.12, 0.024, DARK.steel, 5); if (hook > top + 0.2) k.chain(p, hook, top + 0.14, DARK.strap, 0.3, 0.024);
 }
 // a chain between any two points
-export function links(k, A, B, s = 0.24, r = 0.022, sag = 0, c = DARK.strap) { const l = hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), n = max(1, round((l + sag) / (s * 0.76))), P = (t) => { const q = lerp3(A, B, t); q[1] -= sag * 4 * t * (1 - t); return q; }; for (let i = 0; i < n; i++) { const a = P(i / n), b = P((i + 1) / n), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e = hypot(...d) || 1, u = d.map((v) => v / e), side = abs(u[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], w = [u[1] * side[2] - u[2] * side[1], u[2] * side[0] - u[0] * side[2], u[0] * side[1] - u[1] * side[0]], wl = hypot(...w) || 1, f = i % 2 ? side : w.map((v) => v / wl), g = [u[1] * f[2] - u[2] * f[1], u[2] * f[0] - u[0] * f[2], u[0] * f[1] - u[1] * f[0]], o = P((i + 0.5) / n); k.tube(Array.from({ length: 6 }, (_, j) => { const t = (j / 6) * TAU, x = cos(t) * s * 0.6, y = sin(t) * s * 0.26; return [0, 1, 2].map((q) => o[q] + u[q] * x + g[q] * y); }), r, c, { n: 4, closed: true }); } }
+export function links(k, A, B, s = 0.24, r = 0.022, sag = 0, c = DARK.strap) { const l = hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), n = max(1, round((l + sag) / (s * 0.76))), P = (t) => { const q = lerp3(A, B, t); q[1] -= sag * 4 * t * (1 - t); return q; }; for (let i = 0; i < n; i++) { const a = P(i / n), b = P((i + 1) / n), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e = hypot(...d) || 1, u = d.map((v) => v / e), side = abs(u[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], w = [u[1] * side[2] - u[2] * side[1], u[2] * side[0] - u[0] * side[2], u[0] * side[1] - u[1] * side[0]], wl = hypot(...w) || 1, f = i % 2 ? side : w.map((v) => v / wl), g = [u[1] * f[2] - u[2] * f[1], u[2] * f[0] - u[0] * f[2], u[0] * f[1] - u[1] * f[0]], o = P((i + 0.5) / n); k.tube(Array.from({ length: 6 }, (_, j) => { const t = (j / 6) * TAU, x = cos(t) * s * 0.6, y = sin(t) * s * 0.26; return [0, 1, 2].map((q) => o[q] + u[q] * x + g[q] * y); }), r, c, { n: 3, closed: true }); } }
 
 /* ---------- iron ---------- */
 // A toothed wheel that stands upright and looks along a. y: the height of its middle. teeth: 0 for a plain rim
@@ -189,7 +178,7 @@ export function gear(k, p, y, r, a, { teeth = round(r * 16), w = 0.16 * r + 0.06
   for (let i = 0; i < n; i++) { const t = turn + i * step; if (teeth) R.push([t - 0.27 * step, r - h], [t - 0.15 * step, r], [t + 0.15 * step, r], [t + 0.27 * step, r - h]); else R.push([t, r]); }
   R.push([R[0][0] + TAU, R[0][1]]); const z = w / 2, inn = r - h - rim * r, L = (f) => R.map(([t, q]) => f(t, q)), flat = (s) => k.sheet([L((t, q) => P(t, q, s * z)), L((t) => P(t, inn, s * z))], c, { flip: s > 0 });
   flat(1); flat(-1); k.sheet([L((t, q) => P(t, q, -z)), L((t, q) => P(t, q, z))], c, { flip: true, tone: () => 1.2 }); k.sheet([L((t) => P(t, inn, z)), L((t) => P(t, inn, -z))], c, { flip: true, tone: () => 0.8 });
-  for (const s of sides) k.tube(Array.from({ length: 28 }, (_, i) => P((i / 28) * TAU, inn + rim * r * 0.42, s * z)), 0.028 * r + 0.006, c, { n: 5, closed: true });
+  for (const s of sides) { const N = r > 0.8 ? 28 : 18; k.tube(Array.from({ length: N }, (_, i) => P((i / N) * TAU, inn + rim * r * 0.42, s * z)), 0.028 * r + 0.006, c, { n: r > 0.8 ? 5 : 3, closed: true }); }
   for (let i = 0; i < spokes; i++) { const t = turn + (i / spokes) * TAU, o = V(sin(t) * 0, y, 0); k.beam([P(t, hub * r * 0.8, 0), P(t, inn + 0.03 * r, 0)], w * 0.62, 0.13 * r, c, { up: [cos(t) * cos(a), -sin(t), cos(t) * sin(a)], taper: (q) => 1.15 - 0.35 * q }); void o; }
   k.spindle(V(0, y, -z * 1.5), V(0, y, z * 1.5), [[0, 0], [hub * r * 0.8, 0], [hub * r, 0.12], [hub * r, 0.88], [hub * r * 0.8, 1], [hub * r * 0.4, 1], [hub * r * 0.34, 1.12], [0, 1.14]], c, { n: 14 });
 }
@@ -230,8 +219,8 @@ export function table(k, p, a, w = 2.6, d = 1.3, { lamp = true, seat = true, boo
 /* ---------- floors ---------- */
 // A field of cast type plates between timber sleepers, n across and m deep, each of them d wide
 export function forme(k, p, a, n, l, d, { seed = 0, ink = [0.36, 0.3, 0.225], beam = 0.16, y = 0.018 } = {}) {
-  if (k.muted) return; ours(k); const w = (n * d) / 2, h = (l * d) / 2, { V, q } = frameOf(k, p, a);
-  for (let j = 0; j < l; j++) for (let i = 0; i < n; i++) { const c = floor(pick(i + seed, j, p[0]) * TYPE * TYPE), u = (c % TYPE) / TYPE, v = floor(c / TYPE) / TYPE, x = i * d - w + beam / 2, z = j * d - h + beam / 2, s = d - beam, e = 0.002; k.card([V(x, y, z + s), V(x + s, y, z + s), V(x + s, y, z), V(x, y, z)], [u + e, v + e, u + 1 / TYPE - e, v + 1 / TYPE - e], ['type', ink], 0.8 + 0.3 * pick(i, j, seed + p[1])); }
+  if (k.muted) return; const w = (n * d) / 2, h = (l * d) / 2, { V, q } = frameOf(k, p, a);
+  for (let j = 0; j < l; j++) for (let i = 0; i < n; i++) { const c = floor(pick(i + seed, j, p[0]) * TYPE * TYPE), u = (c % TYPE) / TYPE, v = floor(c / TYPE) / TYPE, x = i * d - w + beam / 2, z = j * d - h + beam / 2, s = d - beam, e = 0.002; k.card([V(x, y, z + s), V(x + s, y, z + s), V(x + s, y, z), V(x, y, z)], [u + e, v + e, u + 1 / TYPE - e, v + 1 / TYPE - e], ['arrival-type', ink], 0.8 + 0.3 * pick(i, j, seed + p[1])); }
   for (let i = 0; i <= n; i++) raw(k, q(i * d - w, 0), beam, 2 * h + beam, -0.02, 0.045, i % n ? DARK.cap : DARK.fine, a); for (let j = 0; j <= l; j++) raw(k, q(0, j * d - h), 2 * w + beam, beam, -0.02, 0.043, j % l ? DARK.cap : DARK.fine, a);
 }
 // Another floor laid over part of a room
