@@ -3,14 +3,14 @@
 import { at, sides, E } from '../craft.js';
 import { cluster, inkwell, moulded, KIT } from './kit.js';
 import { pick, TAU } from './bench.js';
-import { m, place, boxes, side, strip, curl, pinned, openBook, quill, spill, OAK, DEEP, SHADE, PIT, EDGE, IRON, STEEL, BRASS, OLD, STONE, RED } from './reading-tools.js';
+import { m, place, boxes, side, strip, curl, pinned, openBook, quill, spill, OAK, DEEP, SHADE, PIT, EDGE, IRON, STEEL, BRASS, OLD, STONE, RED, trifles } from './reading-tools.js';
 
 const { sin, cos, PI, abs, hypot } = Math;
 const SHOE = 0.24, TOP = 1.86, RAIL = 4.72; // the floor it stands on, the board, the middle of the rail
 const Z0 = 0.3, Z1 = 1.52, Y0 = TOP + 0.76, Y1 = TOP + 0.09; // a slope, from its ridge to its lower edge
 const LEGS = [-2.95, 0, 2.95], EDGE_Z = 1.835; // where paper hangs down, outside the moulding and the number plate
 const HIDE = [m('leather', [0.06, 0.075, 0.07]), m('leather', 'leather'), m('leather', [0.13, 0.085, 0.05]), m('leather', 'oxblood')];
-// No two desks are left alike. sheets: [seed, x, wide, what is on it]; books that lie open and leaves: [x, down the slope, wide, turn, …];
+// No two desks are left alike. sheets: [seed, x, wide, what is on it]; books that lie open and leaves: [x, down the slope, wide, turn, ...];
 // quills: [x, dark]; shut: books against the lip [x, wide, thick, hide]. The first is the desk of the sheet
 const LAID = [
   { sheets: [[0, -1.98, 1.18, 'blank'], [1, 1.82, 1.16, 'struck']], books: [[-0.16, 0.04, 1.36, 0, HIDE[0]]], leaves: [[0.84, -0.12, 0.42, 0.28, 'struck'], [0.86, 0.2, 0.4, -0.15, 'blank']], quills: [[0.46], [-1.36, true]], shut: [] },
@@ -75,7 +75,7 @@ function slope(k, p, f, lift, seed) {
   if (lift) for (const u of [-2.62, 2.62]) { const M = v(u, TOP + (ry - TOP) * 0.5, Z0 + 0.5); k.bar3(v(u, TOP + 0.05, Z0 + 0.62), M, 0.06, 0.03, STEEL); k.bar3(M, v(u, ry - 0.16, Z0 + 0.22), 0.06, 0.03, STEEL); k.spindle(v(u - 0.05, TOP + (ry - TOP) * 0.5, Z0 + 0.5), v(u + 0.05, TOP + (ry - TOP) * 0.5, Z0 + 0.5), [[0, 0], [0.055, 0], [0.055, 1], [0, 1]], IRON, { n: 10 }); } // the stay that holds it up
   return { S, H, down: (t, h) => { const o = S(0, t, h); return [-(o[0] - p[0]) * sin(f) + (o[2] - p[1]) * cos(f), o[1] - k.y]; } };
 }
-function rail(k, p, a, V) {
+function rail(k, p, a, V, round) {
   const X = 3.2, r = 0.72, N = 8, bend = (s) => Array.from({ length: N + 1 }, (_, i) => { const f = (i / N) * (PI / 2); return V(s * (X - r + r * cos(f)), RAIL - r + r * sin(f), 0); });
   k.tube([V(-X, TOP, 0), V(-X, RAIL - r - 0.6, 0), ...bend(-1), V(-1.2, RAIL, 0), V(0, RAIL, 0), V(1.2, RAIL, 0), ...bend(1).reverse(), V(X, RAIL - r - 0.6, 0), V(X, TOP, 0)], 0.062, BRASS, { n: 12, cap: false });
   for (const s of sides) {
@@ -85,8 +85,8 @@ function rail(k, p, a, V) {
   for (const [i, x] of [-1.95, 0, 1.95].entries()) {
     const q = at(p, a, x), y = RAIL - 0.74, R = 0.37; k.spindle(V(x - 0.09, RAIL, 0), V(x + 0.09, RAIL, 0), [[0.064, 0], [0.092, 0.06], [0.092, 0.94], [0.064, 1]], OLD, { n: 12 });
     // the shade: a bell with a rolled rim, a collar and a turned neck
-    k.lathe(q, y, [[R, 0], [R * 1.05, 0.018], [R, 0.04], [R * 0.95, 0.12], [R * 0.82, 0.22], [R * 0.6, 0.3], [R * 0.36, 0.345], [R * 0.36, 0.38], [R * 0.24, 0.4], [R * 0.17, 0.46], [R * 0.24, 0.52], [R * 0.24, 0.56], [0.045, 0.59], [0.045, 0.7]], BRASS, { n: 20 });
-    k.lathe(q, y, [[0, 0.3], [R * 0.55, 0.28], [R * 0.79, 0.2], [R * 0.92, 0.11], [R * 0.97, 0.01]], m('glow', [0.95, 0.52, 0.17]), { n: 16 });
+    k.lathe(q, y, [[R, 0], [R * 1.05, 0.018], [R, 0.04], [R * 0.95, 0.12], [R * 0.82, 0.22], [R * 0.6, 0.3], [R * 0.36, 0.345], [R * 0.36, 0.38], [R * 0.24, 0.4], [R * 0.17, 0.46], [R * 0.24, 0.52], [R * 0.24, 0.56], [0.045, 0.59], [0.045, 0.7]], BRASS, { n: round });
+    k.lathe(q, y, [[0, 0.3], [R * 0.55, 0.28], [R * 0.79, 0.2], [R * 0.92, 0.11], [R * 0.97, 0.01]], m('glow', [0.95, 0.52, 0.17]), { n: round });
     k.lathe(q, y + 0.03, [[0, 0], [0.05, 0.02], [0.075, 0.09], [0.05, 0.17], [0, 0.2]], m('glow', [4.4, 2.7, 1.1]), { n: 8 }); k.flame(q, y - 0.02, 0.13, i === 1 ? 1.1 : 0.55);
   }
 }
@@ -99,14 +99,14 @@ export function table(k, p, a, hero = false) {
   // the board: planks in a frame with a moulded edge
   for (let i = 0; i < 4; i++) B(0, -1.2 + 0.8 * i, 6.4, 0.794, TOP - 0.11, 0.1, m('walnut', 'oak', 0.86 + 0.25 * R(i))); for (const s of sides) { B(0, s * 1.68, 7.06, 0.2, TOP - 0.12, 0.13, OAK); B(s * 3.36, 0, 0.34, 3.17, TOP - 0.12, 0.13, OAK); }
   moulded(k, p, 7.0, 3.5, a, TOP - 0.19, [[0, -0.1], [0.05, -0.03], [0.08, -0.02]], EDGE); for (const x of [-3.36, 3.36]) for (const z of [-1.2, 0.4, 1.2]) k.rivet(V(x, TOP + 0.012, z), [0, 1, 0], 0.03, EDGE);
-  rail(k, p, a, V);
-  for (const s of sides) {
+  rail(k, p, a, V, hero ? 20 : 12);
+  trifles(k, () => { for (const s of sides) {
     const f = s > 0 ? a : a + PI, v = place(k, p, f), { S, H, down } = slope(k, p, f, R(s + 5) > 0.55 ? 0.1 : 0, id + s), seed = id * 1.7 + s, set = LAID[hero ? 0 : (1 + Math.floor(R(40) * 40) + (s > 0 ? 2 : 0)) % 5];
     // the long sheets. Each comes off the slope, lies over the edge of the board, hangs clear of its moulding and comes to rest in the trough
     for (const [i, x, w, kind] of set.sheets) {
       const up = 0.16 + 0.14 * R(i + 3 * s), z = EDGE_Z + 0.03 * R(i), bulge = 0.05 + 0.05 * R(i + 6);
       const line = [down(-H + up, 0.012), down(-H + up + 0.4, 0.014), down(0, 0.012), down(H - 0.12, 0.016), down(H, 0.14), down(H + 0.075, 0.15), [1.7, TOP + 0.05], [1.76, TOP + 0.022], [z - 0.035, TOP + 0.022], [z - 0.008, TOP + 0.008], [z, TOP - 0.03], [z + 0.004, TOP - 0.2], [z + bulge, TOP - 0.62], [z + 0.03 + bulge, SHOE + 0.66], [z + 0.01, SHOE + 0.28], [z + 0.05, SHOE + 0.07], [z + 0.12, SHOE - 0.03], ...curl(2.03, SHOE - 0.085, 0.16 + 0.03 * R(i + 9), 1.75)];
-      strip(k, p, f, x, w, line, kind, { seed: seed + i, m: 48, skew: 0.05 * (R(i + 11) - 0.5), tone: (t) => (t > 0.86 ? 0.8 : 1) });
+      strip(k, p, f, x, w, line, kind, { seed: seed + i, m: hero ? 48 : 30, skew: 0.05 * (R(i + 11) - 0.5), tone: (t) => (t > 0.86 ? 0.8 : 1) });
     }
     // what is being read, and what it is copied on
     for (const [u, v, w, turn, hide] of set.books) openBook(k, S, u + 0.12 * (R(20 + s) - 0.5), v, w, turn + 0.03 * (R(21) - 0.5), { seed: seed + u, hide });
@@ -119,5 +119,5 @@ export function table(k, p, a, hero = false) {
     // a brass number let into the edge, wax that ran down from the stub
     k.box(at(p, f, 0, 1.775), 0.34, 0.02, TOP - 0.1, 0.09, BRASS, f); for (const x of [-0.13, 0.13]) k.rivet(v(x, TOP - 0.055, 1.8), [-sin(f), 0, cos(f)], 0.012, OLD);
     const E0 = -3.24 * e; k.tube([[0.02, TOP + 0.012, 1.0], [0.05, TOP + 0.012, 1.4], [0.02, TOP + 0.012, 1.72], [0.02, TOP - 0.02, 1.785], [0.03, TOP - 0.14, 1.785], [0.02, TOP - 0.17, 1.77]].map(([x, y, z]) => v(E0 + x, y, z)), (t) => 0.026 + 0.012 * sin(t * 9), m('wax', 'tallow', 0.9), { n: 6, wide: 1.5 });
-  }
+  } });
 }

@@ -4,9 +4,12 @@
 import {piece,C,E,S,W,sides,at,solid,trim,foot,ringStop,plinth,
   rod,hoop,lit,page,desk,stack,watchfire,cabinet} from './craft.js';
 import {pier,threshold,gate,exit,bank,facade,gantry,hanging,
-  truss,well,tiles,cupboard,enclosure} from './hall.js';
+  truss,well as basin,tiles,cupboard,enclosure} from './hall.js';
 import {rule,corner,passages} from './ways.js';
 import {shot} from './views.js';
+
+// The finished ones are sunken pools, see made/reading-pools.js
+const well=piece('well',basin);
 
 // Opposed writing slopes, two curled scrolls and three pool lights.
 const table=piece('table',function table(k,p,a) {
@@ -284,9 +287,13 @@ export const rooms={
     tiles(k,[0,118],0,9,9,3.86);
     rule(k,'p-a6-8','p-a6-9');
     // Two more stations look over the floor from its north rim, one on
-    // either side of the bridge and outside the ground people fight on.
-    for(const s of sides)sewingFrame(k,[s*15.9,92.1],0);
-    place(k,[['rack',29.5,118,E],['rack',29.5,128,E],
+    // either side of the bridge. They stand on footings in the ink and take
+    // no more than a step of the floor.
+    for(const s of sides){
+      foot(k,[s*15.9,86.1],16.6,5.6);
+      sewingFrame(k,[s*15.9,87.2],0);
+    }
+    place(k,[['rack',29.5,129.6,E],
       ['reels',-28.9,138.6,W],['crates',-29.2,143.6,W],['barrels',28.9,144,E],['heap',29.2,139,E]]);
   },
   'bindery-court-exit'(k) {

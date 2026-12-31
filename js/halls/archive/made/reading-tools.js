@@ -1,9 +1,6 @@
-// Small tools shared by the two reading levels: a local frame, paper that follows a path, books that lie open, pens, and geometry
-// that is drawn with other settings than the rest of its room.
-import { T } from '../../../gfx.js';
-import { finishMesh, pack } from '../../pack.js';
+// Small tools shared by the two reading levels: a local frame, paper that follows a path, books that lie open, pens.
 import { at } from '../craft.js';
-import { INK, material } from './materials.js';
+import { INK } from './materials.js';
 import { pick, TAU } from './bench.js';
 
 const { min, max, abs, sin, cos, hypot, PI } = Math;
@@ -16,28 +13,12 @@ export const boxes = (k, p, a) => (x, z, w, d, y, h, c, turn = 0) => k.box(at(p,
 // boards cut to an outline seen from the side, [[z, y], ...], and `w` broad across the front
 export const side = (k, p, a) => (x, w, P, c) => k.section(at(p, a, x, 0), a + PI / 2, P, w, c);
 
-// what hangs goes away as a whole before the camera, see hearts() in bench.js
-function hearts(g, lot, linen) {
-  const P = g.attributes.position.array, H = P.slice(); for (const [from, to] of lot.hung ?? []) { const c = [0, 0, 0]; for (let i = from; i < to; i++) for (let e = 0; e < 3; e++) c[e] += P[i * 3 + e] / (to - from); for (let i = from; i < to; i++) for (let e = 0; e < 3; e++) if (!linen || e === 1) H[i * 3 + e] = c[e]; }
-  g.setAttribute('heart', new T.BufferAttribute(H, 3));
-}
-// Everything drawn in here goes into meshes of its own. shadow: false keeps beams and ribs far overhead from ruling black bars over
-// a floor people fight on. use: { key: material } puts a painting of our own on what is drawn with that key.
-export function apart(k, name, draw, { shadow = true, use = {} } = {}) {
-  if (k.muted) return; const was = k.lots; k.lots = new Map();
-  try {
-    draw();
-    for (const [key, lot] of k.lots) {
-      if (!lot.m) continue; const [layer, mat] = key.split('|'), far = layer === 'surrounds', g = lot.geometry(); if (mat === 'sheet' || mat === 'linen') hearts(g, lot, mat === 'linen'); const mesh = new T.Mesh(g, use[mat] ?? material(mat));
-      mesh.name = k.part.id + ' / ' + name + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer }); mesh.castShadow = shadow && !far && mat !== 'glow'; mesh.receiveShadow = !far; k.c.w.g.add(mesh); if (far) pack(mesh.geometry); else finishMesh(k.c, mesh);
-    }
-  } finally { k.lots = was; }
-}
-// What hangs over a room or a bridge is gathered and drawn at its end in one set of meshes, without a shadow
-export function aloft(k, draw) {
-  if (k.muted) return; if (!k.high) { k.high = []; const was = k.closing; k.closing = () => { was?.call(k); const L = k.high, y = k.y; k.high = null; k.closing = was; apart(k, 'aloft', () => { for (const [h, f] of L) { k.y = h; f(); } k.y = y; }, { shadow: false }); }; }
-  k.high.push([k.y, draw]);
-}
+// what hangs over a room or a bridge: beams, ribs and arches throw no bars over a floor people fight on
+export const aloft = (k, draw) => k.overhead(draw);
+// and what is too small for its shadow to be missed: papers, pens and candles on a table that throws one itself
+export const trifles = aloft;
+// The same bench for what is only ever seen from far off: its edges are left sharp, its curves have fewer corners. A fifth of the triangles
+export function plain(k) { const b = Object.create(k); b.prism = (l, h, c, o) => k.prism(l, h, c, { ...o, b: 0 }); b.sweep = (p, a, y, r, cut, c, o = {}) => k.sweep(p, a, y, r, cut, c, { ...o, n: o.n > 4 ? Math.min(o.n, 12) : 1 }); return b; }
 // runs a grey builder once more for its finished pieces only: what it blocks has been blocked already
 export function again(k, draw) { const was = k.still; k.still = true; try { return draw(); } finally { k.still = was; } }
 

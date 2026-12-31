@@ -3,7 +3,7 @@
 import { at, sides, E } from '../craft.js';
 import { KIT, cluster, inkwell, moulded, round4, strap } from './kit.js';
 import { pick, TAU } from './bench.js';
-import { m, place, boxes, pinned, openBook, quill, spill, OAK, DEEP, SHADE, EDGE, IRON, STEEL, BRASS, OLD, STONE, PALE, PAPER, CREAM, CORD, RED, COPPER, ROPE } from './reading-tools.js';
+import { m, place, boxes, pinned, openBook, quill, spill, OAK, DEEP, SHADE, EDGE, IRON, STEEL, BRASS, OLD, STONE, PALE, PAPER, CREAM, CORD, RED, COPPER, ROPE, trifles } from './reading-tools.js';
 
 const { sin, cos, PI, abs, floor, max } = Math;
 const HIDES = [m('leather', 'leather'), m('leather', [0.15, 0.085, 0.05]), m('leather', [0.06, 0.066, 0.075]), m('leather', [0.12, 0.09, 0.045]), m('leather', 'oxblood')];
@@ -13,7 +13,8 @@ const flat = (k, p, a, y) => { const V = place(k, p, a); return (u, v, h) => V(u
 // a closed book by itself: boards, a rounded back, its leaves a little in from the edge
 export function tome(k, p, a, y, w, d, h, hide) { const t = 0.03; k.box(p, w, d, y, t, hide, a); k.box(p, w, d, y + h - t, t, hide, a); k.box(at(p, a, 0.02, 0), w - 0.07, d * 0.93, y + t, h - 2 * t, m(...CREAM, 0.8 + 0.4 * pick(p[0], y)), a); k.box(at(p, a, -w / 2 + 0.012, 0), 0.05, d, y + 0.004, h - 0.008, m(hide[0], hide[1], 1.12), a); }
 export function pile(k, p, a, y, n, w = 0.8, seed = 1) { let Y = y; for (let i = 0; i < n; i++) { const r = (q) => pick(seed, i, q), h = 0.1 + 0.13 * r(1), s = w * (0.72 + 0.32 * r(2)); tome(k, at(p, a, 0.12 * w * (r(3) - 0.5), 0.12 * w * (r(4) - 0.5)), a + 0.5 * (r(5) - 0.5) + (r(6) > 0.7 ? PI / 2 : 0), Y, s, s * 0.74, h, HIDES[floor(r(7) * 5)]); Y += h; } return Y; }
-export const candles = (k, p, seed = 1, n = 5, big = 1) => { const L = Array.from({ length: n }, (_, i) => { const t = (i / n) * TAU + seed, r = i ? 0.17 + 0.2 * pick(seed, i) : 0; return [cos(t) * r * big, sin(t) * r * big, (i ? 0.16 + 0.42 * pick(i, seed) : 0.78) * big, (0.065 + 0.035 * pick(seed, i, 2)) * big]; }); const R = 0.5 * big, N = 20, rim = (f, y) => Array.from({ length: N }, (_, i) => { const t = (i / N) * TAU, q = at(p, t, R * f * (0.86 + 0.2 * sin(t * 3 + seed) + 0.12 * sin(t * 7 + seed * 3))); return [q[0], k.y + y, q[1]]; }); k.sheet([rim(1.05, 0.016), rim(0.98, 0.034), rim(0.6, 0.045), rim(0.02, 0.05)], m('wax', 'tallow', 0.72), { around: true }); cluster(k, p, 0, 0.03, L); };
+export const candles = (k, ...q) => trifles(k, () => burnt(k, ...q));
+const burnt = (k, p, seed = 1, n = 5, big = 1) => { const L = Array.from({ length: n }, (_, i) => { const t = (i / n) * TAU + seed, r = i ? 0.17 + 0.2 * pick(seed, i) : 0; return [cos(t) * r * big, sin(t) * r * big, (i ? 0.16 + 0.42 * pick(i, seed) : 0.78) * big, (0.065 + 0.035 * pick(seed, i, 2)) * big]; }); const R = 0.5 * big, N = 20, rim = (f, y) => Array.from({ length: N }, (_, i) => { const t = (i / N) * TAU, q = at(p, t, R * f * (0.86 + 0.2 * sin(t * 3 + seed) + 0.12 * sin(t * 7 + seed * 3))); return [q[0], k.y + y, q[1]]; }); k.sheet([rim(1.05, 0.016), rim(0.98, 0.034), rim(0.6, 0.045), rim(0.02, 0.05)], m('wax', 'tallow', 0.72), { around: true }); cluster(k, p, 0, 0.03, L); };
 export function litter(k, p, r, n, seed = 1, kinds = ['struck', 'print', 'blank']) { for (let i = 0; i < n; i++) { const q = at(p, pick(seed, i) * TAU, r * Math.sqrt(pick(i, seed, 4))); k.lying(q, pick(i, seed, 9) * TAU, 0.016 + 0.006 * i, 0.42 + 0.32 * pick(seed, i, 6), kinds[i % kinds.length], i + seed); } }
 const roll = (k, A, B, r, c = PAPER) => k.spindle(A, B, [[0, 0.03], [r * 0.7, 0.03], [r * 0.72, 0], [r, 0], [r, 1], [r * 0.72, 1], [r * 0.7, 0.97], [0, 0.97]], c, { n: 10 });
 
@@ -35,9 +36,9 @@ export function readers(k, p, a, w, d) {
   for (const s of sides) { const x = s * (W / 2 - 0.75); B(x, 0, 0.5, D * 0.86, 0, 0.13, SHADE); B(x, 0, 0.2, D * 0.62, 0.13, h - 0.3, DEEP); for (const z of sides) { k.lathe(at(p, a, x, z * D * 0.31), 0.13, [[0.12, 0], [0.12, 0.06], [0.07, 0.12], [0.12, 0.36], [0.13, 0.5], [0.07, 0.72], [0.11, 0.8], [0.11, h - 0.36]], OAK, { n: 10 }); B(x, z * D * 0.31, 0.3, 0.26, h - 0.27, 0.12, OAK); } B(x, 0, 0.36, D * 0.9, h - 0.2, 0.1, SHADE); B(x, 0, 0.24, D * 0.3, 0.42, 0.5, EDGE); }
   B(0, 0, W - 1.5, 0.16, 0.3, 0.16, DEEP); for (const s of sides) B(0, s * (D / 2 - 0.12), W - 0.5, 0.07, h - 0.27, 0.18, SHADE); for (let i = 0; i < 3; i++) B(0, (i - 1) * (D / 3), W, D / 3 - 0.004, h - 0.1, 0.1, m('walnut', [0.33, 0.2, 0.125], 0.85 + 0.3 * R(i))); moulded(k, p, W, D, a, h - 0.15, [[0, -0.05], [0.05, 0.03], [0.1, 0.035]], EDGE);
   const n = max(3, floor(W / 1.75)); for (const s of sides) for (let i = 0; i < n; i++) { const r = pick(seed, i, s + 3); if (r < 0.1) continue; chair(k, at(p, a, (i - (n - 1) / 2) * (W / n) + 0.12 * (r - 0.5), s * (d / 2 - 0.4 - 0.1 * r)), a + (s > 0 ? PI : 0) + 0.5 * (pick(i, seed, s) - 0.5) * (r > 0.6 ? 1 : 0.3), seed + i); }
-  const S = flat(k, p, a, h), lamps = w > 9 ? [-0.34, 0, 0.34] : [-0.27, 0.27]; for (const [i, u] of lamps.entries()) shaded(k, at(p, a, u * W, 0.06 * (R(i) - 0.5)), h, a, 1.12, glass, 1.1);
+  const S = flat(k, p, a, h), lamps = w > 9 ? [-0.34, 0, 0.34] : [-0.27, 0.27]; trifles(k, () => { for (const [i, u] of lamps.entries()) shaded(k, at(p, a, u * W, 0.06 * (R(i) - 0.5)), h, a, 1.12, glass, 1.1);
   for (let i = 0; i < n * 2; i++) { const s = i % 2 ? 1 : -1, x = (floor(i / 2) - (n - 1) / 2) * (W / n), z = s * D * 0.25, q = pick(i, seed, 8), t = s > 0 ? 0 : PI; if (q < 0.42) openBook(k, S, x, z, 0.92, t + 0.3 * (q - 0.2), { seed: seed + i, thick: 0.06, hide: HIDES[i % 5], kind: 'print' }); else if (q < 0.62) { pinned(k, S, x - 0.12, z, 0.4, 0.56, t + 0.3, 'struck', i); pinned(k, S, x + 0.22, z + 0.03, 0.4, 0.56, t - 0.15, 'print', i + 1); quill(k, V(x + 0.1, h + 0.03, z), V(x + 0.55, h + 0.09, z - 0.2 * s)); } else if (q < 0.82) pile(k, at(p, a, x, z * 0.9), a + q * 9, h, 2 + floor(q * 30) % 4, 0.52, i + seed); else { roll(k, V(x - 0.36, h + 0.07, z - 0.05), V(x + 0.34, h + 0.07, z + 0.12), 0.07); pinned(k, S, x + 0.3, z - 0.1 * s, 0.38, 0.52, t + 0.7, 'print', i); } }
-  inkwell(k, at(p, a, W * 0.12, 0.05), h, a + 1, 1.0); inkwell(k, at(p, a, -W * 0.43, -0.12), h, a + 2.6, 0.9); if (R(9) > 0.4) spill(k, at(p, a, W * 0.17, 0.1), h + 0.006, 0.09, seed);
+  inkwell(k, at(p, a, W * 0.12, 0.05), h, a + 1, 1.0); inkwell(k, at(p, a, -W * 0.43, -0.12), h, a + 2.6, 0.9); if (R(9) > 0.4) spill(k, at(p, a, W * 0.17, 0.1), h + 0.006, 0.09, seed); });
 }
 // Where loose sheets are knocked together, folded with a bone and tied: a plain bench with a sheaf-rack along its back
 export function workbench(k, p, a, w, d) {
@@ -59,7 +60,7 @@ function coals(k, p, a, seed) {
 // A copper of bone glue on its hearth. It is never let go cold: coals show in the three mouths, and what boiled over has set on the side
 export function cauldron(k, p, a) {
   const V = place(k, p, a), seed = Math.round(abs(p[0] * 2 + p[1])), R = (n) => pick(seed, n, 2.2), n = 12; for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * TAU, mouth = i % 4 === 0, c = m(...STONE, 0.8 + 0.36 * R(i)), q = at(p, a + t, 1.88), f = a + t - PI / 2; k.box(q, 0.94, 0.62, 0, mouth ? 0.16 : 0.42, c, f); if (mouth) { k.box(q, 1.02, 0.64, 0.42, 0.2, STEEL, f); coals(k, at(p, a + t, 1.78), f, seed + i); k.flame(at(p, a + t, 1.86), 0.2, 0.14, 0.85); } else k.box(q, 0.96, 0.6, 0.42, 0.2, m(...PALE, 0.72 + 0.3 * R(i + 9)), f); }
-  k.lathe(p, 0, [[1.6, 0.1], [1.5, 0.6]], m('stone', 'dark'), { n: 16 });
+  k.lathe(p, 0, [[1.6, 0.1], [1.5, 0.6]], m('stone', 'dark'), { n: 16 }); k.box(p, 2.2, 2.2, 0.1, 1.1, m('stone', 'dark'), a);
   // the pan: beaten copper, riveted along a band, a rolled rim
   k.lathe(p, 0.5, [[1.05, 0], [1.45, 0.14], [1.66, 0.4], [1.7, 0.7], [1.62, 1.05], [1.58, 1.22]], COPPER, { n: 32, tone: (t) => 0.5 + 0.7 * t + 0.1 * sin(t * 40) }); k.lathe(p, 1.7, [[1.58, 0], [1.72, 0.02], [1.78, 0.07], [1.74, 0.13], [1.6, 0.14], [1.5, 0.08], [1.48, -0.1]], m('brass', [0.62, 0.27, 0.12]), { n: 32 }); k.lathe(p, 1.18, [[1.68, 0], [1.72, 0.01], [1.7, 0.16], [1.64, 0.17]], m(...COPPER, 0.8), { n: 32 }); for (let i = 0; i < 24; i++) { const t = (i / 24) * TAU, [x, z] = at(p, t, 1.71); k.rivet([x, k.y + 1.26, z], [cos(t), 0, sin(t)], 0.035, COPPER); }
   // the glue: a skin with folds where the paddle has been
@@ -103,14 +104,13 @@ PROPS.line = function (k, p, a, w, d) {
   k.tube(Array.from({ length: 13 }, (_, i) => { const x = (i / 12 - 0.5) * (w - 0.4); return V(x, dip(x), 0); }), 0.022, ROPE, { n: 5 });
   for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 2 + 0.24 * (pick(i, 1) - 0.5), W = 1.32 + 0.2 * pick(i, 2), L = 1.6 + 0.65 * pick(i, 3), Y = dip(x), lean = 0.1 * (pick(i, 4) - 0.5); k.leaf((s, t) => V(x + (s - 0.5) * W + lean * t, Y - t * L + 0.02, 0.05 + 0.1 * sin(t * 3 + i) * t + 0.05 * sin(s * 6 + i * 2) * t), i === 2 ? 'print' : 'blank', { n: 6, m: 8, seed: i + 3 }); for (const s of sides) k.bar3(V(x + s * W * 0.38, Y - 0.12, 0.03), V(x + s * W * 0.38, Y + 0.12, 0.02), 0.035, 0.05, EDGE); }
 };
-const coil = (k, p, seed) => { for (let j = 0; j < 4; j++) k.tube(Array.from({ length: 16 }, (_, i) => { const t = (i / 16) * TAU, r = 0.36 - 0.02 * j + 0.02 * sin(t * 3 + seed + j), q = at(p, t, r); return [q[0], k.y + 0.04 + 0.055 * j, q[1]]; }), 0.034, ROPE, { n: 5, closed: true }); };
 const bucket = (k, p) => { k.lathe(p, 0, [[0.2, 0], [0.27, 0.42], [0.29, 0.44], [0.25, 0.44], [0.22, 0.34], [0, 0.33]], OAK, { n: 12 }); for (const y of [0.08, 0.32]) k.lathe(p, y, [[0.212 + 0.16 * y, 0], [0.236 + 0.16 * y, 0.005], [0.24 + 0.16 * y, 0.05], [0.22 + 0.16 * y, 0.055]], STEEL, { n: 12 }); };
-// Along a bridge, close to its rails, never on steps: what was put down on the way and never taken up again
+// Along a bridge, close to its rails, never on steps: what was put down on the way and never taken up again. The candles and the coils of rope there are the kit's
 export function wayside(k, b, wet) {
   const a = Math.atan2(b.C[1] - b.A[1], b.C[0] - b.A[0]), was = k.y, seed = b.A[0] + b.C[1]; let n = 0;
   try {
     for (const [lo, hi, y, z] of b.parts) if (abs(y - z) < 0.06 * (hi - lo)) for (let s = lo + 5; s < hi - 4; s += 8.5 + 3 * pick(seed, s)) {
-      k.y = y + ((z - y) * (s - lo)) / (hi - lo); const e = n % 2 ? 1 : -1, q = (u, v) => at(b.A, a, s + u, e * (b.w - 0.85 - v)), kind = n++ % 4; if (kind === 0 || kind === 3) candles(k, q(0, 0), seed + n, 3, 0.95); if (kind === 1) { if (wet) coil(k, q(0, 0), n); else litter(k, q(0.6, 0.2), 0.7, 3, n + 7); } if (kind === 2 && wet) bucket(k, q(0.9, 0.1)); if (kind) litter(k, q(kind === 3 ? 1.6 : -0.9, 0.7), 1, 3, n + 1, wet ? ['blank', 'print'] : undefined);
+      k.y = y + ((z - y) * (s - lo)) / (hi - lo); const e = n % 2 ? 1 : -1, q = (u, v) => at(b.A, a, s + u, e * (b.w - 0.85 - v)), kind = n++ % 4; if (kind === 1) litter(k, q(0.6, 0.2), 0.7, 3, n + 7); if (kind === 2 && wet) k.whole(() => bucket(k, q(0.9, 0.1))); if (kind) litter(k, q(kind === 3 ? 1.6 : -0.9, 0.7), 1, 3, n + 1, wet ? ['blank', 'print'] : undefined);
     }
   } finally { k.y = was; }
 }

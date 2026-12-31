@@ -6,7 +6,7 @@ import { WATER } from './ink.js';
 import { m, place, IRON, OAK, SHADE, STEEL } from './reading-tools.js';
 
 const { round, max, min } = Math;
-const wetStone = (deep, f = 1) => m('stone', [0.2 - 0.09 * deep, 0.196 - 0.08 * deep, 0.184 - 0.066 * deep], f); // the nearer the ink the darker
+const wetStone = (deep, f = 1) => m('stone', [0.148 - 0.075 * deep, 0.143 - 0.066 * deep, 0.13 - 0.05 * deep], f); // the nearer the ink the darker
 // p: the middle of the rim there, a: at(p, a, 0, 1) is one metre out from it. w: how broad. The stair is in the middle, a landing on each side
 export function terrace(k, p, a, w, seed = 1) {
   const sea = WATER - k.y, y0 = -0.62, deep = (y) => max(0, min(1, (y - y0) / (sea - y0))), V = place(k, p, a), S = min(6, w * 0.5), rise = 0.36, n = round((y0 - sea) / rise) + 2, run = 1.02, B = (x, z, l, d, top, tone = 1) => k.box(at(p, a, x, z), l, d, sea - 1.2, top - sea + 1.2, wetStone(deep(top), tone), a);
