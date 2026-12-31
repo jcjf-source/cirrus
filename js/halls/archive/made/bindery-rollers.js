@@ -54,7 +54,7 @@ function bank(k, p, a, n, f) {
     });
   }
   // the pinion of the drive, half the teeth and twice as fast, and the hand wheel on its shaft
-  { const r = PITCH / 2, x = PITCH + r, c = LOW, o = meshed(0, TEETH, -E * 1, TEETH / 2); motion(k, F.q(x * 1, 0), c, a, 'spin', -2 * sign(0) * TURN, () => { cog(k, F.P(x, c, 9.55), D, r, TEETH / 2, 0.5, BRASS, { off: o, spokes: 0, solid: true }); pin(k, F.P(x, c, 7.7), F.P(x, c, 10.75), 0.2, STEEL, 10); cog(k, F.P(x, c, 10.45), D, 1.32, 40, 0.16, IRON, { spokes: 5 }); }); F.box(x, 8.4, 0.9, 0.7, 0.6, c - 0.6 + 0.35, STEEL); F.box(x, 8.4, 1.1, 0.9, c + 0.3, 0.16, OLD); }
+  { const r = PITCH / 2, x = PITCH + r, c = LOW, o = meshed(0, TEETH, -E * 1, TEETH / 2); motion(k, F.q(x * 1, 0), c, a, 'spin', -2 * sign(0) * TURN, () => { cog(k, F.P(x, c, 9.55), D, r, TEETH / 2, 0.5, OLD, { off: o, spokes: 0, solid: true }); pin(k, F.P(x, c, 7.7), F.P(x, c, 10.75), 0.2, STEEL, 10); cog(k, F.P(x, c, 10.45), D, 1.32, 40, 0.16, IRON, { spokes: 5 }); }); F.box(x, 8.4, 0.9, 0.7, 0.6, c - 0.6 + 0.35, STEEL); F.box(x, 8.4, 1.1, 0.9, c + 0.3, 0.16, OLD); }
   /* a small roller that lays the ink on, turning against the second cylinder by touch alone */
   const top = min(n - 1, 1), r1 = 0.5, t1 = n === 3 ? 0.62 : 0.35, cx = cos(t1) * (R + r1 + 0.02), cy = y(top) + sin(t1) * (R + r1 + 0.02); motion(k, F.q(X(cx), 0), cy, a, 'spin', (-sign(top) * TURN * R) / r1, () => { const N = 18, Z = [-6.9, 6.9]; k.sheet(Z.map((z) => Array.from({ length: N + 1 }, (_, j) => { const t = (j / N) * TAU; return F.P(X(cx) + cos(t) * r1, cy + sin(t) * r1, z); })), m('inked', [0.4, 0.4, 0.42]), { flip: true, uv: (r, j) => [r * 0.95, (j / N) * 0.24 + 0.4] }); for (const s of sides) F.turned([X(cx), cy, s * 6.7], [X(cx), cy, s * 7.0], [[r1, 0], [r1 + 0.05, 0.3], [r1, 1], [0, 1]], BRASS, 18); pin(k, F.P(X(cx), cy, -7.9), F.P(X(cx), cy, 7.9), 0.15, STEEL, 10); });
   for (const s of sides) { F.bar([X(cx), cy, s * 7.75], [X(1.9), y(top) + 0.2, s * 7.95], 0.34, 0.3, STEEL); F.turned([X(cx), cy, s * 7.5], [X(cx), cy, s * 8.0], [[0, 0], [0.34, 0], [0.34, 1], [0, 1]], OLD); }
@@ -74,7 +74,8 @@ function bank(k, p, a, n, f) {
 
 /* ---------- the stone behind them ---------- */
 // Two bays of pointed arches, a dark recess in each, timber under the eaves. x: how far behind p, z0 to z1 along the bank
-export function arcade(k, p, a, z0, z1, h, n = 2, shelves = false, foot = h * 0.5) {
+export function arcade(k, ...a) { k.whole(() => bays(k, ...a), { host: true }); }
+function bays(k, p, a, z0, z1, h, n = 2, shelves = false, foot = h * 0.5) {
   const L = z1 - z0, s = L / n, F = frame(k, at(p, a, 0, (z0 + z1) / 2), a), w = s / 2 - 1.15, r = w * 1.32, d = r - w, spring = foot, rise = sqrt(r * r - d * d), crown = spring + rise, wall = m('ashlar', INK.ashlar.map((v) => v * 1.12));
   KIT.foot(k, F.q(-0.75, 0), 3.2, L + 1, a); F.box(-1.55, 0, 0.5, L, 0, h, wall); F.box(-0.2, 0, 1.9, L + 0.5, 0, 0.7, S.foot); F.box(-0.3, 0, 2.2, L + 0.7, h, 0.7, S.foot); F.box(-0.2, 0, 1.9, L + 0.6, h + 0.7, 0.5, S.wall); F.box(0.9, 0, 0.5, L + 0.4, h - 0.6, 0.6, S.cap);
   for (let i = 0; i <= n; i++) { const z = -L / 2 + i * s, q = F.q(-0.1, z); moulded(k, q, 1.9, 2.2, a, 0.7, [[0, 0.14], [0.5, 0.14], [0.7, 0]], S.foot); k.box(q, 1.7, 1.9, 1.4, h - 1.4, wall, a); for (const e of sides) F.turned([0.75, 1.4, z + e * 0.62], [0.75, spring, z + e * 0.62], [[0.32, 0], [0.32, 0.02], [0.22, 0.04], [0.22, 0.955], [0.34, 0.985], [0.36, 1]], S.foot, 10); moulded(k, q, 1.9, 2.1, a, spring - 0.1, [[0, 0], [0.3, 0.18], [0.5, 0.2], [0.7, 0.2]], S.foot);

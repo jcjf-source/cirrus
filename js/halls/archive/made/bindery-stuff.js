@@ -2,17 +2,18 @@
 // paper that runs with its rollers. Painted once, like the pictures of the shared kit (pictures.js): dark is deep.
 import { T, TAU, rng, pbr } from '../../../gfx.js';
 import { paint } from '../../../terrace_parts.js';
-import { finishMesh, pack } from '../../pack.js';
-import { INK, laid, make, material } from './materials.js';
+import { INK, laid, make, register } from './materials.js';
 import { flags, FLAGS } from './pictures.js';
-import { INK_LOOK, SEEN } from './ink.js';
+import { SEEN } from './ink.js';
 import { NOISE } from '../../../fxkit.js';
-import { wind, OPENING } from '../../../props.js';
+import { wind } from '../../../props.js';
 import { sub, add, dot, cross, unit, pick } from './bench.js';
 import { at } from '../craft.js';
 
 const { sin, cos, min, max, abs, round, floor, hypot, sqrt, PI } = Math;
-export const m = (key, ink) => [key, Array.isArray(ink) ? ink : INK[ink]];
+// The materials that are painted here, among the shared ones known as 'bindery-…' (register in materials.js)
+const OWN = new Set(['tome', 'folio', 'leaves', 'cord', 'inked', 'web', 'slate', 'paving', 'tread', 'blot', 'tar']);
+export const m = (key, ink) => [OWN.has(key) ? 'bindery-' + key : key, Array.isArray(ink) ? ink : INK[ink]];
 // Hides, by the name of what they were dyed with
 export const HIDE = { madder: [0.2, 0.07, 0.045], tan: [0.25, 0.135, 0.07], oxblood: [0.15, 0.04, 0.036], bark: [0.135, 0.08, 0.052], moss: [0.085, 0.098, 0.06], slate: [0.075, 0.085, 0.1], calf: [0.33, 0.215, 0.125] };
 export const CORD = [0.27, 0.026, 0.022], FLAX = [0.4, 0.29, 0.17], LEAF = [0.5, 0.42, 0.3];
@@ -140,65 +141,43 @@ export const CLOCK = { value: 0 }; // how far the paper has run, in metres
 // What a polished roller stands among: the pale light between the beams, the rows of candles, the floor. The drum turns under it, and it stays
 // where it is, long and broken: narrow and sharp on the film of ink, broad and dull on wiped steel
 const GLOSS = (s) => { WET(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 e=normalize(vPlace-cameraPosition), n=normalize(inverseTransformDirection(normal,viewMatrix)), r=reflect(e,n); float along=dot(vPlace.xz,vec2(.83,.55)), g=texture2D(evenN,vec2(along*.045,.37)).r, h=texture2D(evenN,vec2(along*.21,.71)).g;
-  float piers=smoothstep(.36,.6,g+.22*(h-.5)), k=mix(.11,.05,wet), sky=exp(-pow((r.y-.72)/(k*1.7),2.)), row=exp(-pow((r.y-.3)/k,2.)), low=exp(-pow((r.y+.42)/.2,2.)), f=.42+.58*pow(1.-max(0.,dot(-e,n)),3.);
-  vec3 shine=vec3(.36,.4,.45)*sky*(.25+.95*piers)+vec3(.42,.27,.14)*row*(.12+1.1*smoothstep(.42,.7,h))+vec3(.085,.062,.042)*low; outgoingLight+=shine*f*mix(vec3(.62),vec3(.95),wet); }
+  float piers=smoothstep(.3,.58,g+.22*(h-.5)), k=mix(.13,.055,wet), sky=exp(-pow((r.y-.74)/(k*1.8),2.)), edge=exp(-pow((r.y-.5)/(k*.42),2.)), row=exp(-pow((r.y-.27)/k,2.)), low=exp(-pow((r.y+.3)/(k*.8),2.)), broad=exp(-pow((r.y-.62)/.42,2.)), f=.46+.54*pow(1.-max(0.,dot(-e,n)),3.);
+  vec3 shine=vec3(.42,.46,.51)*sky*(.45+.85*piers)+vec3(.3,.33,.37)*edge*smoothstep(.34,.56,h)+vec3(.46,.29,.15)*row*(.2+1.1*smoothstep(.4,.68,h))+vec3(.16,.105,.06)*low*(.3+piers)+vec3(.1,.112,.128)*broad*(1.-.72*wet); outgoingLight+=shine*f*mix(vec3(.8),vec3(1.),wet); }
   #include <opaque_fragment>`); };
 // Spilt ink: vColor falls from 1 in the middle to 0 at the rim. It thins out over the stone, and mirrors next to nothing
 const BLOT = (s) => { Object.assign(s.uniforms, { grain: NOISE, clock: wind }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain;\n' + SEEN + 'void main() {').replace('#include <opaque_fragment>', `{ vec3 e=normalize(vPlace-cameraPosition); float q=vColor.r+.34*(texture2D(evenN,vPlace.xz*.16).r-.5)+.2*(texture2D(evenN,vPlace.zx*.53).g-.5)+.07*(texture2D(grain,vPlace.xz*.9).r-.5), body=smoothstep(.3,.46,q);
   vec3 r=reflect(e,normalize(vec3(.05*(texture2D(grain,vPlace.xz*.31).r-.5),1.,.05*(texture2D(grain,vPlace.zx*.31).g-.5)))); r.y=max(r.y,.08); float f=.05+.95*pow(1.-max(0.,-e.y),4.); vec3 fire=seen(vPlace,r,1.)+seen(vPlace,r,5.);
   outgoingLight=mix(vec3(.013,.0105,.0095),vec3(.0045,.005,.0062)+vec3(.03,.036,.042)*(.25+f)+fire*(.06+f)*.16/(1.+3.*fire.r),body); diffuseColor.a=smoothstep(.12,.36,q)*(.62+.36*body); }
   #include <opaque_fragment>`); };
-// A cord goes away before the camera as a whole, however little of it hangs there: every point asks for seventeen places along its cord
-const WHOLE = (s) => {
-  const near = OPENING.replace('uniform vec3 hole; uniform float thin;', 'uniform float thin;').replace('uniform vec3 hp;', '');
-  s.vertexShader = 'attribute vec3 cordA, cordM, cordB; varying float vGone;\n' + s.vertexShader.replace('void main() {', near + 'void main() {')
-    .replace('#include <fog_vertex>', '#include <fog_vertex>\n vGone=0.; for(int i=0;i<17;i++){ float t=float(i)/16.; vec3 c=mix(cordA,cordB,t)+(cordM-.5*(cordA+cordB))*4.*t*(1.-t); vGone=max(vGone,1.-opening((modelMatrix*vec4(c,1.)).xyz)); }');
-  s.fragmentShader = 'varying float vGone;\n' + s.fragmentShader.replace('hideAt(vHp,-vViewPosition,vTall)', 'vGone');
-};
 const RUN = (s) => { s.uniforms.ran = CLOCK; s.vertexShader = 'uniform float ran;\n' + s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n vMapUv.y-=ran/${WEB}.; vNormalMapUv.y-=ran/${WEB}.;`); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.055,.05,.044);\n#include <opaque_fragment>'); };
 const THIN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.06,.055,.046);\n#include <opaque_fragment>'); };
-const STILL = (s) => { Object.assign(s.uniforms, { grain: NOISE, clock: wind }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain; uniform float clock; const vec3 dusk=vec3(.02,.026,.03);\n' + INK_LOOK + 'void main() {').replace('#include <opaque_fragment>', '{ vec3 e=normalize(vPlace-cameraPosition); outgoingLight=inkLook(vPlace,e,distance(cameraPosition,vPlace)+30.,clock*.3); outgoingLight=min(outgoingLight*.42,vec3(.2,.13,.07))+vec3(.004,.005,.006); }\n#include <opaque_fragment>'); };
 const MAKE = {
-  tome: () => laid('tome', tome(), 0, 1.1, { roughness: 0.66 }, { stain: 0.35, share: 1.15, lift: 1.25, more: GOLD }),
-  folio: () => laid('folio', folio(), 0, 0.3, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.12, share: 0.75, more: THIN }),
-  leaves: () => laid('leaves', leaves(), 0.9, 1.1, { roughness: 1 }, { stain: 0.3, share: 0.8 }),
-  cord: () => laid('cord', cord(), 0.9, 1.5, { roughness: 0.82 }, { stain: 0.35, lift: 1.3 }),
-  inked: () => laid('inked', inked(), 0, 0.5, { roughness: 0.34, metalness: 0.85, envMapIntensity: 2.4 }, { stain: 0.25, share: 1.7, lift: 1.4, more: GLOSS }),
-  web: () => laid('web', web(), 0, 0.3, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.1, share: 0.75, more: RUN }),
-  slate: () => laid('slate', slate(), FLAGS, 1.35, { roughness: 0.82 }, { stain: 0.55, share: 1.2, more: DAMP }),
-  paving: () => laid('paving', paving(), PAVING, 0.75, { roughness: 0.96, envMapIntensity: 0.6 }, { stain: 0.42, share: 1.25, more: DULL }),
-  tread: () => laid('tread', tread(), TREAD, 1.5, { roughness: 0.56, metalness: 0.55, envMapIntensity: 1.5 }, { stain: 0.5, rust: true, share: 1.35 }),
-  blot: () => make('blot', pbr({ roughness: 1, metalness: 0, envMapIntensity: 0, side: T.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'soft'), { stain: 0, share: 0.2, more: BLOT }),
-  twine: () => { const c = stuff('cord'); return make('twine', pbr({ map: c.map, normalMap: c.normalMap, roughness: 0.82 }, 'soft'), { stain: 0.35, lift: 1.3, more: WHOLE }); }, galley: () => material('sheet'), // cord and paper high overhead: no shadow falls on the fight
-  pool: () => make('pool', pbr({ roughness: 0.3, metalness: 0, envMapIntensity: 0 }, 'soft'), { stain: 0, share: 0.2, more: STILL }), // the same lying still: it mirrors the flames as the sea of it does
-  tar: () => make('tar', pbr({ roughness: 0.13, metalness: 0, envMapIntensity: 0.55 }, 'soft'), { stain: 0, share: 1.8 }), // ink as it comes from the drum
+  tome: () => laid('bindery-tome', tome(), 0, 1.1, { roughness: 0.66 }, { stain: 0.35, share: 1.15, lift: 1.25, more: GOLD }),
+  folio: () => laid('bindery-folio', folio(), 0, 0.3, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.12, share: 0.75, more: THIN }),
+  leaves: () => laid('bindery-leaves', leaves(), 0.9, 1.1, { roughness: 1 }, { stain: 0.3, share: 0.8 }),
+  cord: () => laid('bindery-cord', cord(), 0.9, 1.5, { roughness: 0.82 }, { stain: 0.35, lift: 1.3 }),
+  inked: () => laid('bindery-inked', inked(), 0, 0.5, { roughness: 0.34, metalness: 0.85, envMapIntensity: 2.4 }, { stain: 0.25, share: 1.7, lift: 1.4, more: GLOSS }),
+  web: () => laid('bindery-web', web(), 0, 0.3, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.1, share: 0.75, more: RUN }),
+  slate: () => laid('bindery-slate', slate(), FLAGS, 1.35, { roughness: 0.82 }, { stain: 0.55, share: 1.2, more: DAMP }),
+  paving: () => laid('bindery-paving', paving(), PAVING, 0.75, { roughness: 0.96, envMapIntensity: 0.6 }, { stain: 0.42, share: 1.25, more: DULL }),
+  tread: () => laid('bindery-tread', tread(), TREAD, 1.5, { roughness: 0.56, metalness: 0.55, envMapIntensity: 1.5 }, { stain: 0.5, rust: true, share: 1.35 }),
+  blot: () => make('bindery-blot', pbr({ roughness: 1, metalness: 0, envMapIntensity: 0, side: T.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'soft'), { stain: 0, share: 0.2, more: BLOT }),
+  tar: () => make('bindery-tar', pbr({ roughness: 0.13, metalness: 0, envMapIntensity: 0.55 }, 'soft'), { stain: 0, share: 1.8 }), // ink as it comes from the drum
 };
-const kept = {}, stuff = (key) => (kept[key] ??= MAKE[key]()), QUIET = new Set(['web', 'folio', 'slate', 'paving', 'twine', 'galley', 'tar', 'pool', 'blot', 'tread']);
+for (const [key, f] of Object.entries(MAKE)) register('bindery-' + key, f, { shadow: ['tome', 'leaves', 'cord', 'inked'].includes(key), order: key === 'blot' ? 1 : 0 });
 export const TAR = m('tar', [0.007, 0.0075, 0.01]);
-export const POOL = m('pool', [0.007, 0.0075, 0.01]);
-// Draw something overhead so that it throws no shadow
-const HIGH = { cord: 'twine', sheet: 'galley', iron: 'lacquer', wax: 'lacquer', brass: 'lacquer', walnut: 'lacquer' };
-export const high = (k) => { const b = Object.create(k); b.lot = (mat) => k.lot(HIGH[mat] ?? mat); return b; };
-// Paper goes away before the camera leaf by leaf: each point is told where the middle of its leaf hangs (see bench.js)
-const hearts = (g, lot) => { const P = g.attributes.position.array, H = P.slice(); for (const [from, to] of lot.hung ?? []) for (let e = 0; e < 3; e++) { let s = 0; for (let i = from; i < to; i++) s += P[i * 3 + e] / (to - from); for (let i = from; i < to; i++) H[i * 3 + e] = s; } g.setAttribute('heart', new T.BufferAttribute(H, 3)); return g; };
-
-// The same for cord: each point is told where its cord begins, sags and ends
-const spans = (g, lot) => { const n = g.attributes.position.count; ['cordA', 'cordM', 'cordB'].forEach((name, e) => { const L = new Float32Array(n * 3); for (const [from, to, ...P] of lot.hung ?? []) for (let i = from; i < to; i++) L.set(P[e], i * 3); g.setAttribute(name, new T.BufferAttribute(L, 3)); }); return g; };
+export const POOL = m('still', 'ink');
+// Something that hangs: it throws no shadow on what goes on below, and before the camera it goes away in one piece
+export const aloft = (k, draw) => k.overhead(() => k.whole(draw));
 // Ink that was spilt, with a rim that thins out. y: a hair over what it lies on
 export function blot(k, p, rx, rz, y = 0.031, a = 0) { const n = 26, ring = (q) => Array.from({ length: n + 1 }, (_, j) => { const t = (j / n) * TAU, [x, z] = at(p, a, cos(t) * rx * q * 1.45, sin(t) * rz * q * 1.45); return [x, k.y + y, z]; }), R = [0.001, 0.3, 0.55, 0.78, 1]; k.sheet(R.map(ring), m('blot', [1, 1, 1]), { flip: true, tone: (t) => 1 - R[round(t * 4)] }); }
 
-// The shared bench only knows the shared materials. What is made of these is laid down here, just before it closes its lots (Bound.flush)
-export function ready(k) {
-  if (Object.hasOwn(k, 'closing')) return; k.closing = () => {
-    const { c } = k;
-    for (const [key, lot] of [...k.lots]) {
-      const [layer, mat, title, yaw] = key.split('|'); if (!MAKE[mat]) continue; k.lots.delete(key); if (!lot.m) continue;
-      const motion = c.motions.find((q) => q.id === layer), on = motion?.layer ?? layer, mesh = new T.Mesh(mat === 'galley' ? hearts(lot.geometry(), lot) : mat === 'twine' ? spans(lot.geometry(), lot) : lot.geometry(), stuff(mat)), near = on !== 'surrounds';
-      mesh.name = k.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; mesh.castShadow = near && !QUIET.has(mat); mesh.receiveShadow = near;
-      if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = k.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = motion.kind === 'turn' || motion.kind === 'slide' ? new T.Vector3(0, 1, 0) : new T.Vector3(-sin(motion.a), 0, cos(motion.a)); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; }
-      c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry);
-    }
-  };
+// What stands wholly in the mist has its colour, and need not be drawn. The far walls stay
+export function horizon(k) {
+  const { c } = k; let list; c.watching.push(({ cam }) => {
+    if (!list) { list = []; const seen = new Set(['surrounds', 'panel']), box = new T.Box3(); for (const g of c.w.g.children) { const m = g.isMesh ? g : g.isGroup && c.motions.some((q) => q.mesh === g) ? g : null; if (!m || m.userData.part === 'Bridges' || m.isInstancedMesh || (g.isMesh && (!m.userData.part || seen.has(m.userData.layer)))) continue; box.setFromObject(m); if (!box.isEmpty()) list.push([m, box.getBoundingSphere(new T.Sphere()), true]); } }
+    const end = (c.w.fog?.far ?? 1e4) + 6; for (const q of list) { const on = q[1].distanceToPoint(cam.position) < end; if (on !== q[2]) { q[2] = on; q[0].traverse((o) => (on ? o.layers.enable(0) : o.layers.disable(0))); } }
+  });
 }
 // Something that moves in a way of its own: move(group, seconds)
 export function moving(k, draw, move) { const layer = k.layer, id = 'clockwork ' + (k.c.motions.length + 1); k.c.motions.push({ id, layer, pivot: [0, 0, 0], a: 0, kind: 'free', speed: 0, phase: 0, amplitude: 0, animate: (q, t) => move(q.mesh, t) }); k.layer = id; try { draw(); } finally { k.layer = layer; } }
@@ -229,7 +208,7 @@ export function cog(k, O, D, r, n, w, c, { off = 0, spokes = 6, hub = 0.2, up = 
 // how far a second wheel has to be turned so that its teeth fall into the gaps of the first. t: the way from the first to the second, from `up` towards cross(axle, up)
 export const meshed = (off, n1, t, n2) => { const f = ((t - off) * n1) / TAU; return t + PI - ((0.5 - f) * TAU) / n2; };
 // Laid cord through points. Its strands wind round it
-export function rope(k, P, r, ink = CORD, { n = 7, lay = 3 } = {}) { const mPt = P.length, rows = []; let side = null, s = 0; const S = []; for (let i = 0; i < mPt; i++) { const d = unit(sub(P[min(mPt - 1, i + 1)], P[max(0, i - 1)])); side ??= abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; side = unit(add(side, d, -dot(side, d))); const w = cross(d, side); if (i) s += hypot(...sub(P[i], P[i - 1])); S.push(s); const R = typeof r === 'function' ? r(i / (mPt - 1)) : r; rows.push(Array.from({ length: n + 1 }, (_, j) => { const t = (j / n) * TAU; return [0, 1, 2].map((e) => P[i][e] + (side[e] * cos(t) + w[e] * sin(t)) * R); })); } const r0 = typeof r === 'function' ? r(0.5) : r, turn = 0.1125 * lay, L = k.lot('cord'), from = L.n; k.sheet(rows, m('cord', ink), { flip: false, uv: (i, j) => [S[i] * 0.6, (j / n) * turn + S[i] * (turn / max(0.2, r0 * 14))] }); if (L.n > from) (L.hung ??= []).push([from, L.n, P[0], P[mPt >> 1], P.at(-1)]); }
+export function rope(k, P, r, ink = CORD, { n = 7, lay = 3 } = {}) { const mPt = P.length, rows = []; let side = null, s = 0; const S = []; for (let i = 0; i < mPt; i++) { const d = unit(sub(P[min(mPt - 1, i + 1)], P[max(0, i - 1)])); side ??= abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; side = unit(add(side, d, -dot(side, d))); const w = cross(d, side); if (i) s += hypot(...sub(P[i], P[i - 1])); S.push(s); const R = typeof r === 'function' ? r(i / (mPt - 1)) : r; rows.push(Array.from({ length: n + 1 }, (_, j) => { const t = (j / n) * TAU; return [0, 1, 2].map((e) => P[i][e] + (side[e] * cos(t) + w[e] * sin(t)) * R); })); } const r0 = typeof r === 'function' ? r(0.5) : r, turn = 0.1125 * lay; k.sheet(rows, m('cord', ink), { flip: false, uv: (i, j) => [S[i] * 0.6, (j / n) * turn + S[i] * (turn / max(0.2, r0 * 14))] }); }
 // The line a slack cord takes between two points
 export const hang = (A, B, sag, n = 10) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [0, 1, 2].map((e) => A[e] + (B[e] - A[e]) * t - (e === 1 ? sag * 4 * t * (1 - t) : 0)); });
 export { sub, add, dot, cross, unit, pick, INK, TAU };

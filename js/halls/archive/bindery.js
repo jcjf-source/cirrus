@@ -363,7 +363,17 @@ export const edits={
   // the return aisle out of the western roller's bearing.
   'p-a8-7':{a:{room:'slit-lookout',x:.32,y:-.412},b:{room:'roller-gauntlet',x:-.424,y:-.432}},
 };
-export const roads={...passages(7,'BLBVCPVC'),...passages(8,'LCLPVLCV')};
+// The red rule lies flat on what is walked on. In the finished hall it
+// has to stay when things before the camera go away.
+const lies=draw=>(k,b)=>{
+  if(!k.firm)return draw(k,b);
+  const run=k.run;
+  k.run=(...q)=>k.firm(()=>run.apply(k,q));
+  try{return draw(k,b);}finally{delete k.run;}
+};
+export const roads=Object.fromEntries(Object.entries(
+  {...passages(7,'BLBVCPVC'),...passages(8,'LCLPVLCV')})
+  .map(([id,draw])=>[id,lies(draw)]));
 export const views={
   'bobbin-quay':shot(0,0,21,13,16,25,4),
   'trestle-east':shot(-7,5,-73,-64,16,35,5),
