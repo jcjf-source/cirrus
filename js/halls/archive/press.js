@@ -46,7 +46,8 @@ const courtWalls=piece('courtWalls',function(k) {
   facade(k,[13,-23],S,2,11.86,25,'books');
 });
 
-function crossedQuills(k) {
+// Finished in made/press-quills.js.
+const crossedQuills=piece('crossedQuills',function(k) {
   const p=[148,-62],a=E,q=(x,z=0)=>at(p,a,x,z);
   foot(k,p,8,16);
   solid(k,p,16,8,a);
@@ -90,18 +91,33 @@ function crossedQuills(k) {
     }
     strut(.39,.93,.26,C.lightBrass);
   }
-}
+});
 
 // Flat rejected proofs sit in stacks, with a waxed bundle on top and
 // loose slips at the foot. No circular mark enters the Errata floor.
-function heap(k,p,a,h=2.54) {
+const heap=piece('heap',function(k,p,a,h=2.54) {
   stack(k,p,a,3.67,h,true);
   for(const s of sides) {
     const t=at(p,a,s*.92,1.84);
     trim(k,t,1.54,1.4,.021,.009,C.paper,a+s*.12);
     trim(k,t,1.22,.17,.03,.007,C.wax,a-s*.18);
   }
-}
+});
+
+// Furniture for the edges of the rooms, by its size on the floor.
+// Finished in made/press-dress.js.
+const SIZE={table:[3.5,1.7,1.1],crates:[4,1.7,2.3],barrels:[2.5,1.9,1.4],
+  handpress:[2.4,3.4,3.3],typecase:[3.2,1.6,1.5],rolls:[3.2,1.6,1.5]};
+const props=piece('props',function(k,p,a,kind) {
+  const [w,d,h]=SIZE[kind];
+  solid(k,p,w,d,a);
+  k.box(p,w,d,0,h,C.oak,a);
+});
+
+const errataWalls=piece('errataWalls',function(k) {
+  facade(k,[160,-62],E,4,12.14,26,'drawers');
+  for(const s of sides)facade(k,[142,-62+s*34],s===1?S:0,1,13.84,24,'barred');
+});
 
 export const rooms={
   'outer-turn-sw'(k) {
@@ -210,8 +226,7 @@ export const rooms={
     crossedQuills(k);
     const p=[122,-62];
     press(k,polar(p,27.11,32),rad(32),.36,true);
-    facade(k,[160,-62],E,4,12.14,26,'drawers');
-    for(const s of sides)facade(k,[142,-62+s*34],s===1?S:0,1,13.84,24,'barred');
+    errataWalls(k);
     for(const u of [-41,-23,128,143,176,235]){
       heap(k,polar(p,26,u),rad(u),2.51+Math.abs(u%4)*.58);
       watchfire(k,polar(p,27,u+7));

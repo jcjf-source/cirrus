@@ -1,0 +1,83 @@
+// What stands and lies about in The Citadel and The Warrant: tied bundles and heaps of proofs, crates, barrels, type cases, work tables,
+// wooden hand presses, spilt ink, candles on the floor. What blocks the way stands in for the grey piece `props` of ../press.js.
+import { INK } from './materials.js';
+import { pick, TAU } from './bench.js';
+import { KIT, cluster, inkwell } from './kit.js';
+import { at } from '../craft.js';
+import { rig, plate, thread, wheel, IRON, STEEL, RUSTY, BRASS, BRONZE, WET, SEAL } from './press-parts.js';
+import { barrel } from './press-machine.js';
+import { mine } from './press-stuff.js';
+
+const { sin, cos, PI, max, min, hypot, round } = Math, S2 = [-1, 1], OAK = ['walnut', INK.oak], NUT = ['walnut', INK.walnut], DEEP = ['walnut', INK.umber];
+const PAPERS = [1, 0.9, 1.06, 0.8, 0.96].map((v) => ['paper', INK.paper.map((c, i) => c * v * (i === 2 ? 0.94 : 1))]), CORD = ['leather', [0.23, 0.12, 0.07]], BOARD = [['walnut', [0.205, 0.128, 0.078]], ['walnut', [0.165, 0.1, 0.062]], ['walnut', [0.235, 0.15, 0.092]]];
+
+/* ---------- paper ---------- */
+// one loose sheet, light enough to strew by the hundred. lean: how far it is tipped off the floor
+export function loose(k, p, a, y, w = 0.7, { kind, lean = 0, seed = pick(...p) * 99, seal = false } = {}) {
+  const u = pick(seed, 1), v = pick(seed, 2), h = w * 1.42, c = 0.05 + 0.2 * v, K = kind ?? ['struck', 'print', 'struck', 'blank', 'print'][round(u * 40) % 5], cl = cos(lean), sl = sin(lean); k.leaf((s, t) => { const X = (s - 0.5) * w, Z = (t - 0.5) * h, up = max(0, u > 0.5 ? s + t * v - 1.0 : 0.85 * t - s * v - 0.4), q = at(p, a, X, Z * cl); return [q[0], k.y + y + (0.5 - t) * h * sl + 0.012 * sin(s * 6 + u * 9) * sin(t * 5 + v * 7) + 0.013 + up * up * c * 3 * w, q[1]]; }, K, { n: 3, m: 4, seed });
+  if (seal && lean < 0.3) waxed(k, at(p, a, 0, h * 0.24), y + 0.02, w * 0.11);
+}
+export const waxed = (k, p, y, r = 0.09) => { k.lathe(p, y, [[0, 0], [r, 0], [r * 1.1, r * 0.12], [r * 0.94, r * 0.3], [r * 0.74, r * 0.3], [r * 0.68, r * 0.18], [0, r * 0.18]], SEAL, { n: 9 }); };
+// sheets strewn round p, more of them near the middle
+export function strewn(k, p, r, n, { seed = 1, w = [0.6, 0.95], seals = 0.25, squash = 1, a = 0, kind } = {}) { for (let i = 0; i < n; i++) { const t = pick(i, seed, 1) * TAU, d = r * pick(i, seed, 2) ** 0.8, q = at(p, a, cos(t) * d, sin(t) * d * squash); loose(k, q, pick(i, seed, 3) * TAU, 0.004 + 0.008 * (i % 9), w[0] + (w[1] - w[0]) * pick(i, seed, 4), { kind, seed: i * 7.3 + seed, seal: pick(i, seed, 5) < seals }); } }
+// proofs tied up with cord and sealed with wax. w, d, h: its size
+export function bundle(k, p, a, w, d, y, h, { seal = true, seed = pick(...p, y) * 50, neat = 0.5 } = {}) {
+  const n = max(2, round(h / 0.13)), s = h / n; let e = 0, f = 0; for (let i = 0; i < n; i++) { const u = pick(i, seed), v = pick(i, seed, 2); e = e * 0.8 + (u - 0.5) * 0.16 * (1 - neat); f = f * 0.8 + (v - 0.5) * 0.16 * (1 - neat); k.box(at(p, a, e, f), w * (0.94 + 0.08 * v), d * (0.94 + 0.08 * u), y + i * s, s * 0.9, PAPERS[(i * 3 + round(seed)) % 5], a + (u - 0.5) * 0.12 * (1.4 - neat)); }
+  for (const [W, D, x] of [[0.05, d * 1.05, -w * 0.12], [w * 1.05, 0.05, 0]]) k.box(at(p, a, x, 0), W, D, y - 0.005, h + 0.02, CORD, a); if (seal) waxed(k, at(p, a, -w * 0.12, 0), y + h + 0.01, min(w, d) * 0.12);
+}
+// a slope of loose proofs thrown against something. r: how far it spreads, h: how high it lies in the middle
+export function mound(k, p, r, h, n, { seed = 1, span = [0, TAU], y = 0 } = {}) {
+  const H = (q) => h * max(0, 1 - q) ** 1.25; k.lathe(p, y, [0, 0.2, 0.4, 0.6, 0.8, 0.95].map((q) => [r * q, max(0.004, H(q) - 0.07)]).reverse(), ['paper', INK.paper.map((v) => v * 0.5)], { n: 14 });
+  for (let i = 0; i < n; i++) { const t = span[0] + pick(i, seed, 1) * (span[1] - span[0]), q = pick(i, seed, 2) ** 0.62, slope = Math.atan((1.25 * h * max(0, 1 - q) ** 0.25) / r), o = [p[0] + cos(t) * r * q, p[1] + sin(t) * r * q]; loose(k, o, t - PI / 2 + (pick(i, seed, 3) - 0.5) * 1.2, y + H(q) + 0.012 * (i % 5), 0.62 + 0.42 * pick(i, seed, 4), { lean: slope * (0.75 + 0.5 * pick(i, seed, 6)), seed: i * 3.7 + seed, seal: i % 5 === 0 }); }
+}
+export function scroll(k, p, a, y, l, r, seal = true) { const A = at(p, a, -l / 2), B = at(p, a, l / 2), Y = k.y + y + r; k.spindle([A[0], Y, A[1]], [B[0], Y, B[1]], [[r * 0.3, 0.01], [r * 0.95, 0], [r, 0.02], [r * 0.96, 0.5], [r, 0.98], [r * 0.95, 1], [r * 0.3, 0.99]], PAPERS[0], { n: 11 }); if (seal) { const c = at(p, a, -0.02), d = at(p, a, 0.02); k.spindle([c[0], Y, c[1]], [d[0], Y, d[1]], [[r, 0], [r * 1.05, 0.1], [r * 1.05, 0.9], [r, 1]], SEAL, { n: 11 }); } }
+// The heaps of The Warrant, over the grey stack of 3.67 m. No two alike: a leaning tower of bundles, or a slope with bundles in it
+export function heap(k, p, a, h = 2.54) {
+  mine(k); const s = pick(...p) * 100, kind = round(s) % 3, tall = h > 3.2; KIT.foot?.(k, p, 0.01, 0.01, a);
+  const tower = (x, z, w, d, H, i) => { let y = 0, j = 0, ex = 0; while (y < H - 0.25 && j < 9) { const b = min(H - y, 0.55 + 0.75 * pick(s, i, j)); ex += (pick(s, i, j, 2) - 0.5) * 0.16; bundle(k, at(p, a, x + ex, z + ex * 0.6), a + (pick(s, i, j, 3) - 0.5) * 0.34, w * (0.92 + 0.12 * pick(j, s)), d * (0.92 + 0.12 * pick(j, s, 1)), y, b, { seal: pick(s, i, j, 4) > 0.45, neat: pick(j, s, 5) * 0.8 }); y += b; j++; } return y; };
+  if (kind === 0 || tall) { const y = tower(-0.55, -0.6, 1.9, 1.5, h, 1); tower(1.05, -0.45, 1.3, 1.7, h * 0.62, 2); tower(-0.9, 0.95, 1.4, 1.1, h * 0.4, 3); mound(k, at(p, a, 0.75, 1.1), 1.5, h * 0.3, 34, { seed: s }); loose(k, at(p, a, -0.4, -0.5), a + 0.5, y + 0.03, 0.95, { seal: true }); }
+  else if (kind === 1) { mound(k, at(p, a, 0.1, 0.1), 2.1, h * 0.72, 66, { seed: s }); tower(-1.0, -1.0, 1.4, 1.2, h * 0.85, 1); bundle(k, at(p, a, 1.05, -0.9), a + 0.3, 1.2, 0.9, 0, 0.9); bundle(k, at(p, a, 0.5, 1.35), a - 0.4, 1.1, 0.8, 0, 0.5); }
+  else { tower(-0.95, -0.4, 1.5, 1.9, h * 0.8, 1); tower(0.75, -0.7, 1.7, 1.4, h, 2); crate(k, at(p, a, 0.9, 0.95), a + 0.12, 1.3, 1.0, 0.95, 0, true); mound(k, at(p, a, -0.6, 1.35), 1.2, h * 0.24, 24, { seed: s }); }
+  strewn(k, at(p, a, 0, 1.5), 2.4, 13, { seed: s, squash: 0.6, a }); if (round(s * 3) % 2) { scroll(k, at(p, a, 1.6, 1.9), a + 0.7, 0, 1.15, 0.13); scroll(k, at(p, a, 1.8, 1.55), a + 0.45, 0, 1.0, 0.11); }
+}
+
+/* ---------- wood and iron ---------- */
+// A packing crate: boards between battens, a red stamp on its front, now and then without its lid
+export function crate(k, p, a, w, d, h, y, open = false) {
+  const n = max(3, round(h / 0.26)), t = 0.06; for (let i = 0; i < n; i++) for (const s of S2) { const c = BOARD[(i + (s > 0 ? 1 : 0)) % 3], b = h / n; k.box(at(p, a, 0, s * (d / 2 - t)), w - 0.04, t, y + i * b + 0.012, b - 0.022, c, a); k.box(at(p, a, s * (w / 2 - t)), t, d - 0.1, y + i * b + 0.012, b - 0.022, BOARD[(i + 2) % 3], a); }
+  for (const u of S2) for (const v of S2) { k.box(at(p, a, u * (w / 2 - 0.08), v * (d / 2 - 0.02)), 0.16, 0.07, y, h, NUT, a); k.box(at(p, a, u * (w / 2 - 0.02), v * (d / 2 - 0.08)), 0.07, 0.16, y, h, NUT, a); } for (const v of S2) { const F = (e, g) => { const q = at(p, a, e, v * (d / 2 + 0.0)); return [q[0], k.y + y + g, q[1]]; }; k.bar3(F(-w / 2 + 0.14, 0.1), F(w / 2 - 0.14, h - 0.1), 0.13, 0.05, NUT); }
+  if (open) { k.box(p, w - 0.16, d - 0.16, y + h * 0.4, h * 0.38, PAPERS[3], a); for (let i = 0; i < 6; i++) loose(k, at(p, a, (pick(i, w) - 0.5) * w * 0.4, (pick(i, h) - 0.5) * d * 0.3), a + pick(i, 3) * 6, y + h * 0.8 + 0.02 * i, 0.6); } else { for (let i = 0; i < 4; i++) k.box(at(p, a, 0, (i - 1.5) * (d / 4)), w, d / 4 - 0.02, y + h, 0.05, BOARD[(i + 1) % 3], a); for (const s of S2) k.box(at(p, a, s * w * 0.34), 0.14, d - 0.06, y + h + 0.05, 0.045, NUT, a); }
+  const q = (e, g) => { const o = at(p, a, w * 0.16 + e, d / 2 + 0.034); return [o[0], k.y + y + h * 0.52 + g, o[1]]; }, r = min(w, h) * 0.17; k.polygon(Array.from({ length: 12 }, (_, i) => q(r * cos((i / 12) * TAU), r * sin((i / 12) * TAU))), ['wax', [0.42, 0.03, 0.025]]);
+}
+export function crates(k, p, a, w, d, h, seed = 1) { const n = max(1, round(w / 1.35)), m = max(1, round(h / 1.1)); for (let j = 0; j < m; j++) for (let i = 0; i < n - (j && pick(j, seed) > 0.4 ? 1 : 0); i++) { const s = w / n; crate(k, at(p, a, (i - (n - 1) / 2) * s + (j ? 0.3 * (pick(j, seed, 3) - 0.3) : 0), (pick(i, j, seed) - 0.5) * 0.14), a + (pick(i, j, seed, 2) - 0.5) * 0.16, s * 0.93, min(d, 1.3) * 0.95, h / m - 0.12, (j * h) / m, j === m - 1 && i === 0); } }
+// a sloping case of type on a chest of shallow drawers
+export function typecase(k, p, a, w = 3.1, tall = 1.15) {
+  const R = rig(k, p, a), d = 1.35, n = 6, cols = round(w / 0.78); R.box(0, 0, w, d, 0, 0.12, DEEP); R.box(0, -0.04, w - 0.16, d - 0.16, 0.12, tall - 0.12, NUT); for (const s of S2) R.box(s * (w / 2 - 0.09), 0, 0.18, d, 0.12, tall - 0.1, OAK);
+  for (let i = 0; i < n; i++) for (const s of w > 2 ? S2 : [0]) { const y = 0.2 + (i * (tall - 0.26)) / n, out = pick(i, s, ...p) > 0.85 ? 0.22 : 0, W = w > 2 ? w / 2 - 0.24 : w - 0.4, x = s * (w / 4 - 0.05); R.box(x, d / 2 - 0.05 + out, W, 0.1, y, (tall - 0.26) / n - 0.025, OAK); for (const e of S2) R.pin([x + e * W * 0.25, y + 0.07, d / 2 + out], [x + e * W * 0.25, y + 0.07, d / 2 + 0.05 + out], 0.028, BRASS, { n: 7 }); }
+  const T = (x, z, e) => R.V(x, tall + 0.28 - z * 0.34 + e, z), cell = w / cols; k.beam([T(0, -0.7, 0), T(0, 0.7, 0)], w, 0.09, DEEP); for (let i = 0; i <= cols; i++) k.bar3(T(-w / 2 + i * cell, -0.68, 0.09), T(-w / 2 + i * cell, 0.68, 0.09), 0.045, 0.12, OAK); for (let j = 0; j <= 4; j++) k.bar3(T(-w / 2, -0.68 + j * 0.34, 0.09), T(w / 2, -0.68 + j * 0.34, 0.09), 0.05, 0.13, OAK);
+  for (let i = 0; i < cols; i++) for (let j = 0; j < 4; j++) for (let q = 0; q < 3; q++) { const x = -w / 2 + (i + 0.25 + 0.25 * q) * cell, z = -0.68 + (j + 0.3 + 0.4 * pick(i, j, q)) * 0.34; k.beam([T(x, z - 0.07, 0.06), T(x, z + 0.07, 0.06)], 0.09, 0.05, pick(i, j, q, 2) > 0.3 ? STEEL : BRONZE); }
+}
+export function table(k, p, a, w = 3.3, d = 1.5, seed = pick(...p) * 40) {
+  const R = rig(k, p, a), h = 1.02; for (let i = 0; i < 4; i++) R.box(0, (i - 1.5) * (d / 4), w, d / 4 - 0.012, h, 0.1, BOARD[i % 3]); for (const s of S2) { R.box(s * (w / 2 - 0.36), 0, 0.2, d - 0.1, h - 0.17, 0.17, NUT); for (const v of S2) R.lathe(s * (w / 2 - 0.36), v * (d / 2 - 0.26), 0, [[0.11, 0], [0.13, 0.08], [0.07, 0.16], [0.06, 0.4], [0.11, 0.55], [0.06, 0.68], [0.12, 0.8], [0.12, 0.86]], OAK, { n: 11 }); } R.box(0, 0, w - 0.6, 0.14, 0.2, 0.1, NUT);
+  const Y = h + 0.1, q = (x, z) => R.q(x, z); bundle(k, q(-w * 0.34, -0.2), a + 0.12, 0.62, 0.82, Y, 0.3 + 0.4 * pick(seed)); KIT.page && loose(k, q(-0.1, 0.1), a + 0.06, Y, 0.72, { kind: 'struck' }); loose(k, q(0.5, -0.1), a - 0.3, Y + 0.004, 0.7, { kind: 'print' }); loose(k, q(0.15, -0.3), a + 0.7, Y + 0.008, 0.6); inkwell(k, q(0.62, 0.38), Y, 1 + seed, 1.2); inkwell(k, q(0.92, 0.3), Y, 2 + seed, 0.9); cluster(k, q(w * 0.38, -0.32), seed, Y, [[0, 0, 0.42, 0.07], [0.18, 0.05, 0.27, 0.06], [-0.12, 0.14, 0.33, 0.06]]); if (seed % 2 > 1) scroll(k, q(-0.2, 0.52), a + 0.1, Y, 0.95, 0.075); else for (let i = 0; i < 3; i++) waxed(k, q(-0.6 + i * 0.2, 0.5), Y, 0.055); R.box(-w * 0.34, 0.45, 0.42, 0.12, Y, 0.06, BRASS); KIT.book(k, q(w * 0.3, 0.42), a + 0.3, Y, 0.62, 0.17); loose(k, at(p, a, w * 0.6, d * 0.7), a + 1, 0, 0.7); loose(k, at(p, a, -w * 0.45, d * 0.8), a + 2, 0, 0.7);
+}
+// The wooden press of the sheets: two cheeks, a head, a screw worked by a bar, a bed that slides under the platen
+export function handpress(k, p, a) {
+  mine(k); const R = rig(k, p, a), Z = -0.35; for (const s of S2) { R.box(s * 0.95, Z, 0.34, 1.5, 0, 0.26, NUT); R.box(s * 0.95, Z, 0.28, 0.46, 0.26, 3.1, OAK); R.box(s * 0.95, Z, 0.42, 0.6, 3.3, 0.2, NUT); for (const y of [0.9, 1.9, 2.8]) R.rivet([s * 1.095, y, Z], [s, 0, 0], 0.055, BRASS); R.lathe(s * 0.95, Z, 3.5, [[0.14, 0], [0.17, 0.06], [0.07, 0.13], [0.11, 0.24], [0, 0.34]], BRASS, { n: 11 }); R.bar([s * 0.95, 0.3, Z - 0.7], [s * 0.95, 1.5, Z - 0.2], 0.16, 0.16, NUT); }
+  R.box(0, Z, 1.7, 0.56, 2.72, 0.46, NUT); R.box(0, Z, 1.86, 0.38, 3.32, 0.16, OAK); R.box(0, Z, 1.7, 0.42, 1.0, 0.2, NUT); R.box(0, Z, 1.6, 0.4, 2.0, 0.14, OAK); thread(R, 0, Z, 1.72, 2.8, 0.12, { depth: 0.03, lead: 0.2, starts: 2, c: STEEL }); R.lathe(0, Z, 1.86, [[0.16, 0], [0.2, 0.05], [0.2, 0.16], [0.16, 0.2]], BRASS, { n: 14 }); R.tube([[0.1, 1.95, Z + 0.1], [0.5, 1.95, Z + 0.5], [1.15, 1.98, Z + 0.72]], 0.035, IRON, { n: 7 }); R.pin([1.0, 1.97, Z + 0.67], [1.35, 1.99, Z + 0.8], [[0, 0], [0.06, 0.1], [0.07, 0.5], [0.05, 1], [0, 1]], OAK, { n: 9 }); R.box(0, Z, 0.94, 0.72, 1.46, 0.16, NUT); R.box(0, Z, 0.9, 0.68, 1.4, 0.06, BRASS); for (const s of S2) R.tube([[s * 0.3, 1.62, Z], [s * 0.3, 2.0, Z]], 0.025, STEEL, { n: 5 });
+  for (const s of S2) { R.box(s * 0.45, 0.35, 0.12, 3.0, 1.12, 0.12, OAK); R.box(s * 0.45, 1.7, 0.16, 0.16, 0, 1.12, NUT); } R.box(0, 1.7, 1.1, 0.1, 0.4, 0.1, NUT); R.box(0, 0.62, 1.1, 1.36, 1.24, 0.12, NUT); R.box(0, 0.62, 0.94, 1.2, 1.35, 0.03, IRON); loose(k, R.q(0, 0.62), a, 1.39, 0.8, { kind: 'struck' }); wheel(k, R.side(-0.72, 0.62, 1.05), { r: 0.32, w: 0.08, c: OAK, spokes: 4 }); R.lathe(1.35, 1.1, 0, [[0, 0], [0.24, 0], [0.26, 0.05], [0.24, 0.4], [0.28, 0.44], [0.24, 0.44], [0.22, 0.34], [0, 0.34]], IRON, { n: 13 }); R.lathe(1.35, 1.1, 0.35, [[0.22, 0], [0, 0.003]], WET, { n: 12 });
+}
+export function barrels(k, p, a) { const R = rig(k, p, a); barrel(R, -0.68, -0.2, 0, 1.1); barrel(R, 0.55, -0.28, 0, 1.05); barrel(R, 0.0, 0.58, 0, 0.9, true); puddle(k, at(p, a, 0.2, 1.4), 0.75, pick(...p) * 30); if (pick(...p) > 0.5) barrel(R, -0.1, -0.26, 1.33, 0.86); }
+export function rolls(k, p, a) { const R = rig(k, p, a); for (const s of S2) { R.box(s * 1.25, 0, 0.12, 1.3, 0, 0.18, NUT); for (const v of S2) R.bar([s * 1.25, 0, v * 0.62], [s * 1.25, 1.5, v * 0.7], 0.12, 0.12, OAK); } for (const [z, y, r] of [[-0.4, 0.18, 0.26], [0.14, 0.18, 0.25], [0.5, 0.2, 0.14], [-0.14, 0.62, 0.24], [0.32, 0.6, 0.2], [-0.4, 1.0, 0.18], [0.1, 1.02, 0.17]]) scroll(k, R.q((pick(z, y) - 0.5) * 0.4, z), a, y, 2.7 + 0.5 * pick(y, r), r, pick(r, z) > 0.5); }
+
+export const sizes = { table: [3.5, 1.7], crates: [4.0, 1.7], barrels: [2.5, 1.9], handpress: [2.4, 3.4], typecase: [3.2, 1.6], rolls: [3.2, 1.6] };
+export function props(k, p, a, kind) { mine(k); if (kind === 'crates') { crates(k, p, a, 3.9, 1.4, 1.1 + 1.2 * round(1 + pick(...p)), pick(...p) * 9); strewn(k, at(p, a, 0, 1.6), 1.7, 7, { seed: pick(...p) * 20 }); } else ({ table, barrels, handpress, typecase, rolls })[kind](k, p, a); }
+
+/* ---------- on the floor ---------- */
+// spilt ink: a pool with a wandering edge and drops flung from it
+export function puddle(k, p, r, seed = 1, c = WET) { const n = 30, blob = (o, R, s, y) => k.floor(Array.from({ length: n }, (_, i) => { const t = (i / n) * TAU, e = R * (0.78 + 0.16 * sin(t * 2 + s) + 0.12 * sin(t * 3 + s * 2.3) + 0.07 * sin(t * 7 + s * 5)); return [o[0] + e * cos(t), o[1] + e * sin(t) * 0.8]; }), y, c); blob(p, r, seed, 0.016); for (let i = 0; i < 9; i++) { const t = pick(i, seed) * TAU, d = r * (1.05 + 0.9 * pick(i, seed, 2)), q = r * (0.04 + 0.1 * pick(i, seed, 3)), o = [p[0] + d * cos(t), p[1] + d * sin(t)]; k.floor(Array.from({ length: 9 }, (_, j) => [o[0] + q * (1 + 0.5 * cos(t) ** 2) * cos((j / 9) * TAU), o[1] + q * sin((j / 9) * TAU)]), 0.016, c); } }
+// candles that stand on the floor in their own wax
+export const candles = (k, p, n = 4, s = 1) => cluster(k, p, pick(...p) * 6, 0, Array.from({ length: n }, (_, i) => { const t = i * 2.4 + pick(...p) * 5, d = i ? 0.2 + 0.13 * i : 0; return [d * cos(t) * s, d * sin(t) * s, (0.62 - 0.08 * i + 0.2 * pick(i, ...p)) * s, (0.115 - 0.008 * i) * s]; }));
+// a line from A to B hung with small proofs, y: how high
+export function washing(k, A, B, y, n, { w = 1.0, sag = 0.5, seed = 1 } = {}) { const l = hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], Y = (t) => k.y + y - sag * 4 * t * (1 - t); k.tube(Array.from({ length: 13 }, (_, i) => { const t = i / 12; return [A[0] + (B[0] - A[0]) * t, Y(t), A[1] + (B[1] - A[1]) * t]; }), 0.022, CORD, { n: 4 }); for (let i = 0; i < n; i++) { const t = (i + 0.5 + 0.4 * (pick(i, seed) - 0.5)) / n, W = w * (0.8 + 0.4 * pick(i, seed, 2)), H = W * 1.45, o = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], b = 0.1 + 0.25 * pick(i, seed, 3); k.leaf((s, v) => { const x = (s - 0.5) * W, z = b * W * sin(v * PI * 0.8) * (i % 2 ? 1 : -1) + 0.05 * sin(s * 7 + i); return [o[0] + u[0] * x - u[1] * z, Y(t) - v * H, o[1] + u[1] * x + u[0] * z]; }, i % 3 ? 'struck' : 'print', { n: 4, m: 6, seed: i * 5 + seed }); } }
+void plate; void RUSTY; void TAU;
