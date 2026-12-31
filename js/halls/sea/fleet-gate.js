@@ -136,7 +136,7 @@ function muster(k) {
     rail(k,[s*45,9],[s*45,24]);
     for(const x of [6,14,22])bollard(k,[x*s,34]);
     cable(k,[s*6,34],[s*14,34],.39,.39,.23);
-    for(const z of [1,9,17,25])k.box([s*5.61,z],.31,6,.009,.013,S.brass);
+    if(!k.finished)for(const z of [1,9,17,25])k.box([s*5.61,z],.31,6,.009,.013,S.brass);
   }
 }
 function spur(k) {

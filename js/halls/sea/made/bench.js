@@ -21,12 +21,21 @@ class Lot {
     const i = this.n++, j = i * 3; this.P[j] = p[0]; this.P[j + 1] = p[1]; this.P[j + 2] = p[2]; this.N[j] = n[0]; this.N[j + 1] = n[1]; this.N[j + 2] = n[2]; this.C[j] = c[0] * k; this.C[j + 1] = c[1] * k; this.C[j + 2] = c[2] * k; this.U[i * 2] = u; this.U[i * 2 + 1] = v; return i;
   }
   t(a, b, c) { if (this.m + 3 > this.I.length) { const q = new Uint32Array(this.I.length * 2); q.set(this.I); this.I = q; } this.I[this.m++] = a; this.I[this.m++] = b; this.I[this.m++] = c; }
+  // A long board can't follow the ground with a corner at each end only. Every side longer than l, where the ground R is not level, gets a point in its middle
+  split(l, R) {
+    const half = new Map(), out = [], bent = new Map(), H = (i) => { let h = bent.get(i); if (h === undefined) bent.set(i, (h = R(this.P[i * 3], this.P[i * 3 + 2]))); return h; };
+    const F = this.foot; const far = (a, b) => { if (F && (F[a] >= 0 || F[b] >= 0)) return 0; const { P } = this, x = P[a * 3], z = P[a * 3 + 2], u = P[b * 3] - x, v = P[b * 3 + 2] - z, d = hypot(u, v); if (d <= l) return 0; const p = H(a), q = H(b), off = (t) => abs(R(x + u * t, z + v * t) - p - (q - p) * t) > 0.022; return off(0.5) || (d > 4 && (off(0.25) || off(0.75))) || (d > 12 && (off(0.12) || off(0.38) || off(0.62) || off(0.88))) ? d : 0; };
+    const mid = (a, b) => { const key = a < b ? a * 4194304 + b : b * 4194304 + a; let m = half.get(key); if (m === undefined) { const { P, N, C, U } = this, e = (A, w) => Array.from({ length: w }, (_, i) => (A[a * w + i] + A[b * w + i]) / 2), [u, v] = e(U, 2); m = this.v(e(P, 3), unit(e(N, 3)), e(C, 3), 1, u, v); half.set(key, m); } return m; };
+    const cut = (a, b, c, depth) => { const x = far(a, b), y = far(b, c), z = far(c, a), m = max(x, y, z); if (!m || depth > 9) { out.push(a, b, c); return; } if (m === x) { const q = mid(a, b); cut(a, q, c, depth + 1); cut(q, b, c, depth + 1); } else if (m === y) { const q = mid(b, c); cut(a, b, q, depth + 1); cut(a, q, c, depth + 1); } else { const q = mid(c, a); cut(a, b, q, depth + 1); cut(q, b, c, depth + 1); } };
+    for (let i = 0; i < this.m; i += 3) cut(this.I[i], this.I[i + 1], this.I[i + 2], 0); if (out.length > this.m) { this.I = Uint32Array.from(out); this.m = out.length; }
+  }
   geometry() { const g = new T.BufferGeometry(), n = this.n; for (const [key, a, w] of [['position', this.P, 3], ['normal', this.N, 3], ['color', this.C, 3], ['uv', this.U, 2]]) g.setAttribute(key, new T.BufferAttribute(a.slice(0, n * w), w)); g.setIndex(new T.BufferAttribute(n < 65535 ? Uint16Array.from(this.I.subarray(0, this.m)) : this.I.slice(0, this.m), 1)); return g; }
 }
 
 export class Finished extends Blocks {
   finished = true; muted = false; still = false; lots = new Map(); seed = 1;
-  constructor(c, part, y) { super(c, part, y); this.fit = undefined; }
+  heavy = []; level = false; // level: what is made here stands as it is, and does not follow the rise of the ground
+  constructor(c, part, y) { super(c, part, y); this.fit = undefined; this.from = [c.w.lamps?.length ?? 0, c.w.halos?.length ?? 0, c.fires?.length ?? 0]; }
   lot(mat) { const key = this.layer + '|' + mat; let l = this.lots.get(key); if (!l) this.lots.set(key, (l = new Lot())); return l; }
   // The same bench, but all that is made on it comes out turned, stretched and shifted about a point
   warp({ o, scale = [1, 1, 1], a = 0, turn = 0, roll = 0, pitch = 0 }) {
@@ -34,16 +43,25 @@ export class Finished extends Blocks {
     b.lot = (mat) => { const l = k.lot(mat); return { v: (p, n, c, t, u, v) => { const P = q.set(...p).applyMatrix4(M).toArray(); return l.v(P, q.set(...n).applyMatrix3(N).normalize().toArray(), c, t, u, v); }, t: (x, y, z) => l.t(x, y, z) }; };
     b.moved = (p) => q.set(...p).applyMatrix4(M).toArray(); return b;
   }
+  // from here until what it hands back is called, all that is made is one thing with its foot at p
+  stand(p) { const from = new Map([...this.lots].map(([key, l]) => [key, l.n])); return () => { for (const [key, l] of this.lots) { const n = from.get(key) ?? 0; if (l.n > n) (l.feet ??= []).push([n, l.n, p]); } }; }
+  // everything goes up with the ground under it. What reaches down below the floor keeps its foot where it is
+  bend() {
+    const R = !this.level && this.c.relief?.of(this.part); if (!R) return; const { w, fires } = this.c, base = this.y, road = !!this.part.A, up = (y) => max(0, min(1, (y - base + 2) / 1.2)), g = 0.4;
+    for (const [key, lot] of this.lots) if (!key.startsWith('surrounds') && !key.endsWith('|crust')) { const F = lot.feet && (lot.foot = new Float32Array(lot.n).fill(-1)); for (const [a, b, p] of lot.feet ?? []) F.fill(max(0, R(p[0], p[1])), a, b); lot.split(1.5, R); }
+    for (const [key, { P, N, n }] of this.lots) if (!key.startsWith('surrounds')) for (let i = 0, F = this.lots.get(key).foot; i < n * 3; i += 3) { if (F?.[i / 3] >= 0) { P[i + 1] += F[i / 3] * up(P[i + 1]); continue; } const x = P[i], y = P[i + 1], z = P[i + 2], f = up(y) * (road ? 1 : max(0, min(1, (3.6 - y + base) / 1.8))); if (!f) continue; const h = R(x, z), a = ((R(x + g, z) - R(x - g, z)) / (2 * g)) * f, b = ((R(x, z + g) - R(x, z - g)) / (2 * g)) * f; P[i + 1] = y + h * f; if (a || b) { const u = N[i] - a * N[i + 1], v = N[i + 1], s = N[i + 2] - b * N[i + 1], l = hypot(u, v, s) || 1; N[i] = u / l; N[i + 1] = v / l; N[i + 2] = s / l; } }
+    [w.lamps, w.halos, fires].forEach((A, i) => { for (const q of A?.slice(this.from[i]) ?? []) q[1] += R(q[0], q[2]) * up(q[1]) * (road ? 1 : max(0.35, min(1, (5.5 - q[1] + base) / 2))); });
+  }
   flush() {
-    const { c } = this;
+    const { c } = this; this.bend();
     for (const [key, lot] of this.lots) {
       if (!lot.m) continue; const [layer, mat] = key.split('|'), mesh = new T.Mesh(lot.geometry(), material(mat));
-      mesh.name = this.part.id + ' / ' + layer + ' / ' + mat; Object.assign(mesh.userData, { part: this.part.id, layer }); mesh.castShadow = layer !== 'surrounds' && !['ember', 'crust', 'spray', 'froth', 'fall'].includes(mat); mesh.receiveShadow = layer !== 'surrounds'; c.w.g.add(mesh);
-      if (layer === 'panel') c.panel.parts.push(mesh); else if (mat !== 'ember' && mat !== 'spray' && mat !== 'froth' && mat !== 'fall') finishMesh(c, mesh);
+      mesh.name = this.part.id + ' / ' + layer + ' / ' + mat; Object.assign(mesh.userData, { part: this.part.id, layer }); mesh.castShadow = layer !== 'surrounds' && !((mat === 'cloth' || (layer === 'deck' && mat !== 'timber' && mat !== 'plank')) && this.part.b !== undefined) && !['ember', 'crust', 'spray', 'froth', 'fall', 'stain', 'wave'].includes(mat); mesh.receiveShadow = layer !== 'surrounds'; c.w.g.add(mesh);
+      if (layer === 'panel') c.panel.parts.push(mesh); else if (mat !== 'ember' && mat !== 'spray' && mat !== 'froth' && mat !== 'fall' && mat !== 'stain' && mat !== 'wave') finishMesh(c, mesh);
     }
     this.lots.clear();
   }
-  stop(P) { if (!this.still) super.stop(P); }
+  stop(P) { if (this.still) return; super.stop(P); const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length, r = max(...P.map((p) => hypot(p[0] - x, p[1] - z))); if (r > 1.9) { if (r < 5) this.heavy.push([x, z, r]); else for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], n = ceil(hypot(a[0] - b[0], a[1] - b[1]) / 2.5); for (let j = 0; j < n; j++) this.heavy.push([a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n, 1.4]); } } }
   record() {}
   footing(p, w, d, h, a = 0) { if (this.y + h > 0) void 0; void p; void w; void d; void a; } // what holds a thing up under the floor is not seen
   v(p, y) { return [p[0], this.y + y, p[1]]; }
