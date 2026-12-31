@@ -1,4 +1,5 @@
 import { H,rad,polar } from './kit.js';
+import { clockBed } from './zenith-works.js';
 import { deck as foundation } from '../realms/ground.js';
 export { crossing } from '../realms/ground.js';
 
@@ -29,7 +30,7 @@ function dial(k,p,r) {
 
 export function deck(k) {
   const p=k.part,q=k.c.lay.items.get(p.id),o=[p.x,p.z];
-  foundation(k);
+  foundation(k,p.id==='open-works-dial'?clockBed:undefined);
   if(q.clear){
     for(const [x,z] of q.clearAt??[o])
       k.fit?.circles.push({what:p.id,x,z,radius:q.clear/2});

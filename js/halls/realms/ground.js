@@ -85,12 +85,17 @@ function coping(k,l,q,boss) {
   }
 }
 
-export function deck(k) {
+export function deck(k,bed) {
   const H=k.palette??court;
   const p=k.part, lay=k.c.lay,q=lay.items.get(p.id),o=[p.x,p.z],P=p.outline;
   k.layer='deck'; p.surface=H.surface??'marble';
-  foundation(k,p,o);
-  paving(k,P,o,rad(q.angle||0));
+  // A recessed mechanism can supply its own foundation and surface.
+  // The room perimeter and every bridge opening still come from the plan.
+  if(bed)bed(k);
+  else {
+    foundation(k,p,o);
+    paving(k,P,o,rad(q.angle||0));
+  }
   for(let i=0;i<P.length;i++) {
     const l=P[i],r=P[(i+1)%P.length];
     for(const [w,t,c] of [[.46,.049,H.stone],[.127,.073,H.brass]]){
