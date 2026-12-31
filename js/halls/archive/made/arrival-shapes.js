@@ -16,7 +16,9 @@ export const cove = (o, t, y0 = o.cap) => [o.wall + (o.lip - o.wall) * (1 - cos(
 // One bay from x0 to x1 with an arch of radius r in the wall, sprung from y0: the wall over it leans out into the straight edge of the eaves
 export function vault(k, f, o, x0, x1, r, y0, { wall, stone, iron, stones = 13, n = 18 }) {
   const { V } = f, c = (x0 + x1) / 2, h = (x1 - x0) / 2, arch = (s) => { const u = s * h; return Math.abs(u) < r ? y0 + Math.sqrt(r * r - u * u) : y0; };
-  k.sheet(Array.from({ length: 9 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = -1 + (2 * j) / n, [z, y] = cove(o, i / 8, Math.max(o.cap - 0.05, arch(s) + 0.34)); return V(c + s * h, y, z); })), wall, { flip: true, tone: (t) => 1 - 0.36 * t, uv: (i, j) => [(-1 + (2 * j) / n) * h, 0.3 + i * 0.42] });
+  // its courses are counted down from the eaves along the curve of every column, so that they lie level and are nowhere drawn out
+  const foot = Array.from({ length: n + 1 }, (_, j) => Math.max(o.cap - 0.05, arch(-1 + (2 * j) / n) + 0.34)), down = foot.map((y) => { const d = Array(9).fill(0); for (let i = 7; i >= 0; i--) { const [a, b] = cove(o, i / 8, y), [e, g] = cove(o, (i + 1) / 8, y); d[i] = d[i + 1] + Math.hypot(e - a, g - b); } return d; });
+  k.sheet(Array.from({ length: 9 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = -1 + (2 * j) / n, [z, y] = cove(o, i / 8, Math.max(o.cap - 0.05, arch(s) + 0.34)); return V(c + s * h, y, z); })), wall, { flip: true, tone: (t) => 1 - 0.36 * t, uv: (i, j) => [(-1 + (2 * j) / n) * h, -down[j][i]] });
   sweepBand(k, f, c, y0, r + 0.36, 0.36, o.wall - 0.1, o.wall + 0.16, stone, stones); if (iron) sweepBand(k, f, c, y0, r + 0.06, 0.16, o.wall, o.wall + 0.26, iron, 0);
 }
 // the side of an end bracket, closed with stone up to its curve. s: which way it looks

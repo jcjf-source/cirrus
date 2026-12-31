@@ -13,10 +13,12 @@ const S = PI, I = DARK.strap, J = DARK.steel, B = DARK.brass, F = DARK.fine, D =
 /* ---------- pieces that block ---------- */
 // A square hole down to the ink. In the courts a frame of timber, flush with the floor; elsewhere a kerb with a low rail
 export function pool(k, p, a = 0, w = 5, d = 4) {
-  const { q, V } = frameOf(k, p, a), rails = k.part.id !== 'admissions-court' && k.part.id !== 'stamp-south', K = rails ? D : DARK.post, t = 0.5, h = 0.24; ours(k);
+  const { q, V } = frameOf(k, p, a), rails = w >= 5 && k.part.id !== 'admissions-court' && k.part.id !== 'stamp-south', K = rails ? D : DARK.cap, t = 0.5, h = rails ? 0.24 : 0.3; ours(k);
+  // a sunk frame round the frame: dark boards, a line of brass
+  if (!rails) { inlay(k, box2(p, w + 0.62, d + 0.62, a), [[0, 0.7, 0, DARK.deep]]); inlay(k, box2(p, w + 1.02, d + 1.02, a), [[0, 0.09, 0.006, F]]); for (const s of sides) { raw(k, q(0, s * (d / 2 - 0.12)), w + 0.1, 0.12, h, 0.05, DARK.post, a, 0.8); raw(k, q(s * (w / 2 - 0.12), 0), 0.12, d - 0.1, h, 0.05, DARK.post, a, 0.8); } }
   k.floor(box2(p, w - t, d - t, a), 0.035, STILL); for (const s of sides) { k.box(q(0, s * (d - t) / 2), w, t, 0, h, K, a); k.box(q(s * (w - t) / 2, 0), t, d - 2 * t, 0, h, K, a); }
   // the inside of the frame goes down into the dark
-  for (const s of sides) { face(k, [V(-w / 2 + t, 0.036, s * (d / 2 - t - 0.01)), V(w / 2 - t, 0.036, s * (d / 2 - t - 0.01)), V(w / 2 - t, h, s * (d / 2 - t - 0.01)), V(-w / 2 + t, h, s * (d / 2 - t - 0.01))], [sin(a) * s, 0, -cos(a) * s], K, 0.45); }
+  for (const s of sides) { face(k, [V(-w / 2 + t, 0.036, s * (d / 2 - t - 0.01)), V(w / 2 - t, 0.036, s * (d / 2 - t - 0.01)), V(w / 2 - t, h, s * (d / 2 - t - 0.01)), V(-w / 2 + t, h, s * (d / 2 - t - 0.01))], [sin(a) * s, 0, -cos(a) * s], K, 0.3); face(k, [V(s * (w / 2 - t - 0.01), 0.036, t - d / 2), V(s * (w / 2 - t - 0.01), 0.036, d / 2 - t), V(s * (w / 2 - t - 0.01), h, d / 2 - t), V(s * (w / 2 - t - 0.01), h, t - d / 2)], [-cos(a) * s, 0, -sin(a) * s], K, 0.3); }
   if (rails) { const e = 0.16, c = [q(-w / 2 + e, -d / 2 + e), q(w / 2 - e, -d / 2 + e), q(w / 2 - e, d / 2 - e), q(-w / 2 + e, d / 2 - e)]; for (let i = 0; i < 4; i++) balusters(k, c[i], c[(i + 1) % 4], h, 0.82, { step: 0.34, post: 2.4 }); }
   else for (const x of sides) for (const z of sides) { raw(k, q(x * (w / 2 - 0.28), z * (d / 2 - 0.28)), 0.6, 0.6, h, 0.02, I, a); for (const u of sides) k.rivet(V(x * (w / 2 - 0.28) + u * 0.18, h + 0.02, z * (d / 2 - 0.28)), [0, 1, 0], 0.04, J); }
   for (const [x, z, n] of [[-1, -1, 4], [1, 1, 5]]) { const c = q(x * (w / 2 - 0.55), z * (d / 2 - 0.26)); for (let i = 0; i < n; i++) taper(k, at(c, a, -x * i * 0.27, (rails ? -z * 0.12 : 0) + 0.12 * (pick(i, p[0]) - 0.5)), h, 0.2 + 0.4 * pick(p[0], i, z), 0.07 + 0.035 * pick(i, z, p[1]), i === 1 ? 1 : 0); puddle(k, at(c, a, -x * 0.4), h + 0.004, 0.42, x + p[0]); }
@@ -47,7 +49,7 @@ export function prop(k, p, a, kind) {
 }
 // The winding engine in the corners of the crossing: a frame of iron on a stone bed, two posts up to the galleries, ropes that go on up
 function engine(k, p, a) {
-  const f = { ...frameOf(k, p, a), a }, { q, V } = f; k.box(p, 4.5, 2.2, 0, 0.36, D, a); k.box(q(0, -0.2), 4.1, 1.5, 0.36, 0.3, D, a); for (const x of [-1.75, 1.75]) { k.box(q(x, -0.3), 0.42, 0.5, 0.6, 8.6, IRON, a); for (const y of [0.62, 4.8, 8.9]) k.box(q(x, -0.3), 0.62, 0.7, y, 0.32, IRON, a); k.beam(Array.from({ length: 6 }, (_, i) => { const t = (i / 5) * PI / 2; return V(x - Math.sign(x) * 1.7 * (1 - cos(t)), 8.9 - 1.7 * (1 - sin(t)), -0.3); }), 0.2, 0.2, IRON); }
+  const f = { ...frameOf(k, p, a), a }, { q, V } = f; k.box(p, 4.5, 2.2, 0, 0.36, D, a); k.box(q(0, -0.2), 4.1, 1.5, 0.36, 0.3, D, a); for (const x of [-1.75, 1.75]) { k.box(q(x, -0.3), 0.42, 0.5, 0.6, 8.6, IRON, a); for (const y of [0.62, 4.8, 8.9]) k.box(q(x, -0.3), 0.62, 0.7, y, 0.32, IRON, a); k.beam(Array.from({ length: 6 }, (_, i) => { const t = (i / 5) * PI / 2; return V(x - Math.sign(x) * 1.7 * (1 - cos(t)), 8.9 - 1.7 * (1 - sin(t)), -0.3); }), 0.2, 0.2, IRON, { up: f.n }); }
   k.box(q(0, -0.3), 4.6, 0.6, 9.2, 0.4, IRON, a); k.box(q(0, -0.55), 3.1, 0.12, 0.7, 7.6, DARK.deep, a); for (const y of [2.6, 6.4]) k.box(q(0, -0.42), 3.2, 0.2, y, 0.3, IRON, a);
   const g = { ...f, V: (x, y, z = 0) => V(x, y, z - 0.35), q: (x, z = 0) => q(x, z - 0.35) }, c = winch(k, g, 3.4, 1.08, p[0]); links(k, c, [c[0], k.y + 8.7, c[2]], 0.3, 0.024); gear(k, q(-0.86, 0.24), 8.75, 0.44, a, { teeth: 0, c: F, spokes: 5 });
   pipe(k, [V(1.2, 0.4, 0.5), V(1.2, 1.3, 0.5), V(1.5, 1.6, 0.4), V(2.1, 1.6, 0.4), V(2.1, 0.4, 0.4)], 0.13, F); lantern(k, q(1.75, 0.35), 5.4, 7.2, 1.3, a); k.bar3(V(1.75, 7.2, -0.2), V(1.75, 7.2, 0.45), 0.08, 0.08, I);
@@ -55,29 +57,66 @@ function engine(k, p, a) {
 
 /* ---------- floors ---------- */
 const NIGHT = m('stone', [0.13, 0.125, 0.118]), FLAG = m('flag', [0.33, 0.295, 0.245]), GREY = m('stone', [0.215, 0.2, 0.176]), SLAB = m('flag', [0.29, 0.268, 0.232]), DIM = m('brass', [0.25, 0.172, 0.085]), WARM = m('flag', [0.25, 0.215, 0.168]), RUG = m('plank', [0.235, 0.158, 0.108]);
+// The same for a stroke that bends: through points of the square, cut as one plate, with a dark bed under it
+function bowed(k, p, a, size, P) {
+  const n = P.length, at_ = ([x, z]) => at(p, a, x * size, (0.5 - z) * size), N = P.map((q, i) => { const A = P[max(0, i - 1)], C = P[min(n - 1, i + 1)], l = len(A, C); return [-(C[1] - A[1]) / l, (C[0] - A[0]) / l]; });
+  const edge = (w, e) => { const S_ = (s) => P.map((q, i) => { const o = i === 0 ? -e : i === n - 1 ? e : 0; return at_([q[0] + N[i][0] * s * w / 2 + N[i][1] * o, q[1] + N[i][1] * s * w / 2 - N[i][0] * o]); }); return [...S_(1), ...S_(-1).reverse()]; };
+  k.floor(edge(0.2, 0.022), 0.041, m('plank', [0.05, 0.036, 0.027])); k.floor(edge(0.155, 0), 0.046, CAST, { tone: 1.0 });
+}
+const CAST = m('cast', [0.135, 0.1, 0.06]); // smooth metal, trodden bright
 const LOOP = [[0, 0.56, 0, F], [0, 0.42, 0.003, DARK.deep], [0, 0.17, 0.006, RED]];
 const rect = (p, a, w, d) => box2(p, w, d, a);
 // a chequer of two stuffs between thin laths. rule: which one lies at i, j
 function chequer(k, p, a, n, l, d, rule) { for (let j = 0; j < l; j++) for (let i = 0; i < n; i++) { const c = rule(i, j); if (c) k.floor(rect(at(p, a, (i - (n - 1) / 2) * d, (j - (l - 1) / 2) * d), a, d - 0.09, d - 0.09), 0.019, c, { tone: 0.82 + 0.3 * pick(i, j, p[0]), turn: (i + j) % 2 === 0 }); } k.floor(rect(p, a, n * d + 0.16, l * d + 0.16), 0.0155, m('iron', [0.05, 0.045, 0.04])); inlay(k, rect(p, a, n * d + 0.2, l * d + 0.2), [[0, 0.16, 0, F]]); }
 // strokes of brass let into a field of stone. list: [x0, z0, x1, z1] over a square of 1, z up the letter
-function letterFloor(k, p, a, size, strokes) { for (const [w, y, c] of [[0.2, 0.0, DARK.deep], [0.155, 0.003, DIM]]) for (const [x0, z0, x1, z1] of strokes) { const A = at(p, a, x0 * size, (0.5 - z0) * size), C = at(p, a, x1 * size, (0.5 - z1) * size); raw(k, lerp(A, C, 0.5), len(A, C) + w * size * 0.62, w * size, -0.02, 0.042 + y, c, angle(A, C), 0.8); } }
+function letterFloor(k, p, a, size, strokes) { for (const [w, y, c] of [[0.2, 0.0, DARK.deep], [0.155, 0.003, CAST]]) for (const [x0, z0, x1, z1] of strokes) { const A = at(p, a, x0 * size, (0.5 - z0) * size), C = at(p, a, x1 * size, (0.5 - z1) * size); raw(k, lerp(A, C, 0.5), len(A, C) + w * size * 0.62, w * size, -0.02, 0.042 + y, c, angle(A, C), 0.8); } }
+// Boards that rotted and were never made good. w, d: a field of boards that run along x of a, n: how many places. The ends are splintered
+const BLACK = m('plank', [0.017, 0.013, 0.011]), LIP = m('plank', [0.3, 0.21, 0.145]), JOIST = m('plank', [0.085, 0.06, 0.044]), NEW = m('plank', [0.42, 0.315, 0.225]);
+export function worn(k, p, a, w, d, n, seed = 1, mat = 'plank') {
+  const of = (c) => [mat, c[1]];   const B_ = 0.3, turned = abs(sin(a)) > 0.7, snap = (q) => { const v = turned ? q[0] : q[1], s = round(v / B_) * B_; return turned ? [s, q[1]] : [q[0], s]; };
+  for (let i = 0; i < n; i++) {
+    const r = pick(seed, i, 1), c = snap(at(p, a, (pick(i, seed, 2) - 0.5) * w * 0.8, (pick(seed, i, 3) - 0.5) * d * 0.8)), l = 1.1 + 1.7 * pick(i, seed, 4), F_ = (x, z) => at(c, a, x, z);
+    if (r > 0.72) { for (const o of r > 0.86 ? [0, 1] : [0]) { const z = o * B_, u = o * 0.7; k.floor([F_(u - l * 0.8, z + 0.015), F_(u + l * 0.8, z + 0.015), F_(u + l * 0.8, z + B_ - 0.015), F_(u - l * 0.8, z + B_ - 0.015)], 0.0215, of(NEW), { turn: turned, tone: 0.85 + 0.3 * pick(i, o) }); for (const e of sides) for (const v of [0.09, 0.21]) k.floor(rect(F_(u + e * (l * 0.8 - 0.1), z + v), a, 0.045, 0.045), 0.024, of(BLACK)); } continue; }
+    const rows = 1 + floor(2.4 * pick(seed, 5, i)); for (let j = 0; j < rows; j++) {
+      const x0 = -l / 2 + 0.7 * (pick(i, j, 6) - 0.5), x1 = l / 2 + 0.9 * (pick(j, i, 7) - 0.5), z = j * B_, T = (e, s) => Array.from({ length: 5 }, (_, q) => [e + s * (q % 2 ? 0.17 + 0.14 * pick(q, i, j) : 0.03 * pick(i, q)), z + (q * B_) / 4]);
+      const L_ = T(x0, -1), R_ = T(x1, 1); k.floor([...L_.map((q) => F_(...q)).reverse(), ...R_.map((q) => F_(...q))], 0.0215, of(BLACK)); // the dark under it
+      if (!j) { const s = turned ? (sin(a) > 0 ? 1 : -1) : 1; if (s > 0) k.floor([F_(x0, 0), F_(x1, 0), F_(x1 - 0.05, 0.05), F_(x0 + 0.05, 0.05)], 0.025, of(LIP), { turn: turned, tone: 0.8 }); }
+      for (let x = Math.ceil((x0 + 0.2) / 0.85) * 0.85; x < x1 - 0.2; x += 0.85) k.floor([F_(x, z), F_(x + 0.13, z), F_(x + 0.13, z + B_), F_(x, z + B_)], 0.0235, of(JOIST), { turn: !turned });
+    }
+    if (pick(i, seed, 9) > 0.45) k.box(at(c, a, 0.3 * (r - 0.5), rows * B_ + 0.12), l * 0.8, B_ * 0.86, 0.018, 0.04, of(RUGGED), a + 0.5 * (pick(seed, 8, i) - 0.5));
+  }
+}
+const RUGGED = m('plank', [0.36, 0.262, 0.183]);
+// A floor in fields between dark beams, as in painting 03. xs, zs: where the beams lie. map: x and z are boards that way, f is flags
+function fields(k, xs, zs, map, seed = 1, wear = 3) {
+  for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
+    const t = map[j][i], c = [(xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2], w = xs[i + 1] - xs[i], d = zs[j + 1] - zs[j], P = rect(c, 0, w, d), tone = 0.84 + 0.3 * pick(i, j, seed); if (t === '.') continue;
+    if (t === 'f') k.floor(P, 0.0155, FLAG, { tone, turn: (i + j) % 2 === 0 }); else { k.floor(P, 0.0155, m('plank', [0.31, 0.216, 0.151]), { tone, turn: t === 'z' }); if (t === 'x') worn(k, c, 0, w, d, wear, seed * 9 + i * 3 + j * 5); else worn(k, c, E, d, w, wear, seed * 7 + i * 5 + j * 3); }
+  }
+  const [x0, x1, z0, z1] = [xs[0], xs.at(-1), zs[0], zs.at(-1)]; for (const [o, y, c, t] of [[0.27, 0.026, BLACK, 1], [0.19, 0.0275, m('plank', [0.19, 0.128, 0.088]), 1]]) { for (const x of xs) k.floor([[x - o, z0 - o], [x + o, z0 - o], [x + o, z1 + o], [x - o, z1 + o]], y, c, { turn: true, tone: t }); for (const z of zs) k.floor([[x0 - o, z - o], [x1 + o, z - o], [x1 + o, z + o], [x0 - o, z + o]], y + 0.0004, c, { tone: t }); }
+}
 const floors = {
   'intake-quay'(k, p) { k.floor(rect(p, 0, 12.4, 9.4), 0.017, FLAG); inlay(k, rect(p, 0, 12.4, 9.4), [[0, 0.5, 0, DARK.post], [0, 0.12, 0.004, F]]); forme(k, [p[0], p[1]], 0, 3, 2, 3.0, { seed: 4 }); },
-  'ledger-well'(k, p) { chequer(k, p, 0, 6, 6, 2.6, (i, j) => ((i + j) % 2 ? NIGHT : WARM)); },
-  'pigeon-north'() {}, // laid in a herringbone (see arrival.js)
+  'ledger-well'(k, p) { fields(k, [-142, -132.6, -120.6], [-21.6, -11.4, 0, 11.6, 21.8], ['xf', 'zx', 'xz', 'fx'], 3); fields(k, [-103.4, -95.2, -82.4], [-21.6, -11.4, 0, 11.6, 21.8], ['zx', 'xz', 'zf', 'xz'], 5); worn(k, [-112, -14.6], 0, 13, 7, 4, 8); worn(k, [-112, 14.4], 0, 12, 6, 3, 9); chequer(k, p, 0, 6, 6, 2.6, (i, j) => ((i + j) % 2 ? NIGHT : WARM)); },
+  'pigeon-north'(k) { fields(k, [-42.2, -33.4, -23.2, -12.6, -2.4, 6.4], [-109, -101.6, -90.2, -82.4], ['xzfxz', 'fxzxf', 'zfxzx'], 7); },
   'stamp-south'(k, p) { forme(k, p, 0, 6, 5, 1.9, { seed: 21, beam: 0.12 }); },
   'corner-letter-a'(k, p) { const o = at(p, 0, 1, -0.6); k.floor(rect(p, 0, 16, 14), 0.017, SLAB); inlay(k, rect(p, 0, 16, 14), [[0, 0.44, 0, DARK.post], [0, 0.1, 0.004, B]]); letterFloor(k, o, E, 9.4, [[-0.42, 0, 0, 1], [0.42, 0, 0, 1], [-0.26, 0.34, 0.26, 0.34]]); },
-  'admissions-court'(k, p) { for (const [x, z, w, d] of [[142, 14, 13, 9], [174, 14, 13, 9], [139.5, -8.5, 9, 6.5], [176.5, -8.5, 9, 6.5]]) { const P = rect([x, z], 0, w, d); k.floor(P, 0.0155, m('plank', 'deck'), { turn: x > 158 }); inlay(k, P, [[0, 0.2, 0, DARK.post]]); } forme(k, [p[0], p[1] + 1.2], 0, 7, 5, 3.42, { seed: 9 }); for (const s of sides) forme(k, [p[0] + s * 20.6, p[1] + 3], 0, 2, 2, 3.0, { seed: 30 + s }); },
+  'admissions-court'(k, p) { for (const [x, z, w, d] of []) { void x; void z; void w; void d; } fields(k, [130, 138, 145.7], [10.5, 19.4], ['xz'], 11); fields(k, [170.3, 178, 186], [10.5, 19.4], ['zx'], 12); fields(k, [145.7, 153.4, 162.6, 170.3], [10.5, 18.4], ['zfz'], 14); fields(k, [131, 138.4, 145.7], [-15.4, -7.6], ['zx'], 13); fields(k, [170.3, 177.6, 185], [-15.4, -7.6], ['xz'], 15); inlay(k, rect([p[0], p[1] + 1.2], 0, 25.2, 18.3), [[0, 0.62, 0, DARK.deep], [0, 0.12, 0.006, F]]); for (const s of sides) inlay(k, rect([p[0] + s * 20.6, p[1] + 3], 0, 7.0, 7.0), [[0, 0.5, 0, DARK.deep], [0, 0.1, 0.006, F]]); forme(k, [p[0], p[1] + 1.2], 0, 7, 5, 3.42, { seed: 9 }); for (const s of sides) forme(k, [p[0] + s * 20.6, p[1] + 3], 0, 2, 2, 3.0, { seed: 30 + s }); },
   'folio-entry'() {},
   'west-aisle'(k, p) { KIT.tiles(k, p, 0, 3, 6); inlay(k, rect(p, 0, 9.3, 17.8), [[0, 0.3, 0, DARK.post]]); }, // and the drains along both sides: the ink is very near
   'sightline-bay'(k, p) { chequer(k, p, 0, 5, 5, 3.0, (i, j) => (i === 2 || j === 2 ? FLAG : (i + j) % 2 ? RUG : WARM)); inlay(k, rect(p, 0, 9, 9), [[0, 0.1, 0.004, B]]); },
   'upper-catwalk-hall'(k, p) { KIT.tiles(k, p, 0, 7, 2, 2.83); for (const s of sides) { const c = at(p, 0, 0, s * 5.6); k.floor(rect(c, 0, 20, 4.6), 0.017, RUG); inlay(k, rect(c, 0, 20, 4.6), [[0, 0.12, 0.004, F]]); } },
-  'cross-index-deck'(k, p) { k.floor(rect(p, 0, 15, 15), 0.017, m('flag', [0.27, 0.25, 0.225])); inlay(k, rect(p, 0, 15, 15), [[0, 0.44, 0, DARK.post], [0, 0.1, 0.004, B]]); letterFloor(k, [p[0], p[1] - 0.4], 0, 9.4, [[0.36, 0.86, 0.12, 1], [0.12, 1, -0.2, 0.96], [-0.2, 0.96, -0.4, 0.68], [-0.4, 0.68, -0.4, 0.26], [-0.4, 0.26, -0.18, 0.02], [-0.18, 0.02, 0.16, 0], [0.16, 0, 0.38, 0.16], [0.38, 0.16, 0.38, 0.48], [0.38, 0.48, 0.05, 0.48]]); },
+  'cross-index-deck'(k, p) { k.floor(rect(p, 0, 15, 15), 0.017, m('flag', [0.27, 0.25, 0.225])); inlay(k, rect(p, 0, 15, 15), [[0, 0.44, 0, DARK.post], [0, 0.1, 0.004, B]]); letterFloor(k, [p[0], p[1] - 0.4], 0, 9.4, []); bowed(k, [p[0], p[1] - 0.4], 0, 9.4, [...Array.from({ length: 41 }, (_, i) => { const t = (0.23 + (1.57 * i) / 40) * PI; return [0.02 + 0.42 * cos(t), 0.5 + 0.5 * sin(t)]; }), [0.4, 0.32], [0.41, 0.4], [0.41, 0.52]]); letterFloor(k, [p[0], p[1] - 0.4], 0, 9.4, [[0.41, 0.5, 0.1, 0.5]]); },
   // painting 03: boards inside a stepped border of brass and red, flags all round, a patch of stone where the fights begin
   'stacks-crossing'(k, p) {
     const x = 17.2, z0 = -157, z1 = -119.4, c = 3.6, e = 3.4, L = [[-x + c, z0], [x - c, z0], [x - c, z0 + e], [x, z0 + e], [x, z1 - e], [x - c, z1 - e], [x - c, z1], [-x + c, z1], [-x + c, z1 - e], [-x, z1 - e], [-x, z0 + e], [-x + c, z0 + e]];
     k.floor(rect([0, -138], 0, 46.4, 51), 0.0155, FLAG, { holes: [L.slice().reverse()] }); k.floor(L, 0.0155, m('plank', [0.33, 0.24, 0.17]), { turn: false }); inlay(k, L, LOOP);
-for (const [X, Z, w, d] of [[0, -138, 6.4, 4.6], [-3.6, -137.4, 2.4, 2.2], [3.9, -138.8, 2.6, 1.9], [-0.9, -141.1, 3.4, 2.0], [1.2, -134.9, 3.2, 2.2], [-1.5, -133.2, 1.6, 1.4], [2.2, -142.5, 1.7, 1.2]]) k.floor(rect([X, Z], 0, w, d), 0.0205, m('flag', [0.37, 0.335, 0.28])); for (const s of sides) for (const z of [-146, -131]) k.box([s * 20.2, z], 6, 0.26, -0.02, 0.04, DARK.cap, 0);
+    // the patch: rows of flags, each as long as somebody had stones for
+    const ST = m('flag', [0.35, 0.315, 0.262]), rows = [[-143.9, -1.6, 2.4], [-142.5, -4.4, 3.6], [-141.1, -6.0, 5.8], [-139.7, -7.4, 6.6], [-138.3, -7.0, 8.0], [-136.9, -8.2, 7.4], [-135.5, -6.6, 6.0], [-134.1, -5.2, 5.4], [-132.7, -2.8, 3.8], [-131.3, -0.8, 2.2]];
+    for (const [z, l, r] of rows) { k.floor([[l - 0.14, z - 0.12], [r + 0.14, z - 0.12], [r + 0.14, z + 1.52], [l - 0.14, z + 1.52]], 0.0185, BLACK); } for (const [z, l, r] of rows) k.floor([[l, z], [r, z], [r, z + 1.4], [l, z + 1.4]], 0.0225, ST);
+    for (const [x_, z, w, d, n] of [[-11.6, -149.6, 8, 9, 4], [11.4, -149, 9, 8, 4], [-12.6, -135.6, 7, 8, 3], [12.8, -138.4, 6, 9, 3], [-11, -125.6, 8, 6, 3], [10.6, -126, 9, 6, 4], [0, -151, 8, 6, 2]]) worn(k, [x_, z], 0, w, d, n, x_ + 40);
+    for (const s of sides) for (const z of [-154.6, -139, -122.6]) { const c = [s * 20.2, z]; k.floor(rect(c, 0, 4.4, 5.6), 0.0185, BLACK); forme(k, c, 0, 2, 3, 1.9, { seed: z + s, beam: 0.12, y: 0.024 }); }
+ for (const s of sides) for (const z of [-146, -131]) k.box([s * 20.2, z], 6, 0.26, -0.02, 0.04, DARK.cap, 0);
   },
 };
 export function tiles(k, p, a, n, l, d) { const f = floors[k.part.id]; ours(k); return f ? f(k, p) : KIT.tiles(k, p, a, n, l, d); }

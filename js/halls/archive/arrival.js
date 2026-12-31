@@ -111,6 +111,8 @@ export const rooms={
     vigil(k,[[-142.5,-8.5],[-142.5,-22.5],[-132.5,-22.5]]);
     vigil(k,[[-81.5,-19],[-81.5,-5]]);
     prop(k,[-83.4,1.6],E,'table');
+    pool(k,[-126.9,6.4],0,4.4,3.4);
+    prop(k,[-129.4,-7.2],.1,'table');
     prop(k,[-139.8,20.8],.15,'heap');
     prop(k,[-126.4,-20.6],0,'crates');
   },
@@ -123,6 +125,9 @@ export const rooms={
     watchfire(k,[-7,-79]);
     tiles(k,[-20,-96],0,4,3);
     corner(k,'p-a1-2','p-a1-4',-96,true);
+    pool(k,[-34.4,-102.6],0,4.4,3.4);
+    pool(k,[-34.8,-89],0,4.4,3.4);
+    prop(k,[-3.4,-103.4],0,'table');
     prop(k,[-41.6,-86.4],.4,'tubs');
     prop(k,[4.4,-107],E+.2,'table');
     prop(k,[-42.6,-113.6],.2,'heap');
@@ -154,7 +159,9 @@ export const rooms={
     bank(k,[64,-17],0,18,10.84,2,'drawers');
     pool(k,[64,16],0,8,4.36);
     tiles(k,[64,0],0,4,4);
-    corner(k,'p-a1-4','p-a1-6',57);
+    // the red line breaks off at the great letter and goes on behind it
+    corner(k,'p-a1-4',[55.6,0],54);
+    rule(k,[72.4,0],'p-a1-6');
     vigil(k,[[76,-20.5],[86.5,-20.5],[86.5,-10.5]]);
     vigil(k,[[86.5,10.5],[86.5,20.5],[76,20.5]]);
     prop(k,[43.2,0],-E,'table');
@@ -181,6 +188,9 @@ export const rooms={
     vigil(k,[[127.5,-8],[127.5,-20]],1.4);
     vigil(k,[[151,27.5],[142,27.5]]);
     prop(k,[129.6,12],-E,'table');
+    prop(k,[131.6,-12.4],-E,'table');
+    prop(k,[185.8,9.2],E,'table');
+    prop(k,[166.6,25.4],S,'table');
     prop(k,[185.4,-12.6],E,'tubs');
     prop(k,[131.4,17.2],-E,'heap');
     prop(k,[158,26.2],S,'crates');
@@ -282,6 +292,7 @@ export const rooms={
     corner(k,'p-a2-7','p-a2-9',-138,true);
     for(const s of sides){
       prop(k,[27*s,-162],s*E*.5,'engine');
+      prop(k,[15.7*s,-155.4],s*.12,s>0?'cart':'crates');
       pool(k,[14.6*s,-161.6],0,5.4,4.4);
       prop(k,[26.6*s,-114.6],s*.2,s>0?'table':'heap');
     }

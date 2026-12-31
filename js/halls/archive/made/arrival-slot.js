@@ -9,6 +9,7 @@ const { min, max, sin, cos, sqrt, PI, round } = Math;
 const WALL = 2.5, FRONT = 3.38, LIP = 5.05, CAP = 8.45, EAVE = 11.75, TOP = 13, X = [-8.4, -3.5, 3.5, 8.4], W = 1.16;
 const I = DARK.strap, J = DARK.steel, B = DARK.brass, F = DARK.fine, S = m('rubble', [0.175, 0.167, 0.152]), D = m('stone', [0.2, 0.192, 0.176]), IRON = m('iron', [0.2, 0.186, 0.17]);
 
+const SOOT = ['walnut', [0.012, 0.0095, 0.0075]];
 const EDGE = { wall: WALL, lip: LIP, cap: CAP, eave: EAVE }, cove = (t, y0) => curve(EDGE, t, y0), vault = (k, f, x0, x1, r, y0) => vaulting(k, f, EDGE, x0, x1, r, y0, { wall: S, stone: D, iron: IRON }), cheek = (k, f, x, s) => closing(k, f, EDGE, x, s, S, face);
 
 function pilaster(k, f, x) {
@@ -25,13 +26,13 @@ function pilaster(k, f, x) {
   for (const [w, z, y, h, col] of [[0.1, 0.03, CAP - 0.98, 0.12, J], [0, -0.05, CAP - 0.86, 0.3, IRON], [0.12, 0.05, CAP - 0.56, 0.1, J], [0.22, 0.1, CAP - 0.46, 0.18, IRON], [0.32, 0.16, CAP - 0.28, 0.28, IRON]]) block(W + w, FRONT + z, y, h, col);
   rivets(k, V(x - 0.38, CAP - 0.71, FRONT - 0.045), V(x + 0.38, CAP - 0.71, FRONT - 0.045), f.n, 0.045, J, 0.38);
   // the bracket: two flanges and a web, sprung from the capital out to the eaves
-  const n = 14, arm = (inn, w, h) => k.beam(Array.from({ length: n + 1 }, (_, i) => { const [z, y] = cove(i / n, CAP), t = (i / n) * PI / 2; return V(x, y - inn * sin(t) * 1 + 0, z + 0.86 - 0.86 * (i / n) + inn * cos(t) * 0 - inn * cos(t)); }), w, h, IRON, { up: [f.n[0], 0.01, f.n[2]] });
+  const n = 14, arm = (inn, w, h) => k.beam(Array.from({ length: n + 1 }, (_, i) => { const [z, y] = cove(i / n, CAP), t = (i / n) * PI / 2; return V(x, y + inn * sin(t), z + 0.86 - 0.86 * (i / n) - inn * cos(t)); }), h, w, IRON, { up: f.u });
   arm(0, 1.0, 0.13); arm(0.05, 0.62, 0.16); arm(0.36, 0.3, 0.6); arm(0.66, 0.74, 0.1);
   for (const s of sides) for (let i = 1; i < 9; i++) { const [z, y] = cove(i / 9, CAP), t = (i / 9) * PI / 2; k.rivet(V(x + s * 0.34, y - 0.075 * sin(t), z + 0.86 - 0.86 * (i / 9) + 0.07 * cos(t)), [f.n[0] * cos(t), -sin(t), f.n[2] * cos(t)], 0.042, J); }
   void mid; void d;
 }
 // the shoe of iron over each bracket, up on the eaves
-function shoe(k, f, x) { const { V, q } = f, w = 1.34; k.box(q(x, LIP - 0.52), w, 1.4, EAVE - 0.12, TOP - EAVE + 0.24, IRON, f.a); raw(k, q(x, LIP + 0.2), w - 0.34, 0.06, EAVE + 0.1, TOP - EAVE - 0.22, IRON, f.a, 0.86); for (const s of sides) for (const y of [EAVE + 0.02, TOP - 0.02]) k.rivet(V(x + s * (w / 2 - 0.12), y, LIP + 0.18), f.n, 0.055, J); }
+function shoe(k, f, x) { const { V, q } = f, w = 1.34; k.box(q(x, LIP - 0.52), w, 1.4, EAVE - 0.12, TOP - EAVE + 0.24, IRON, f.a); raw(k, q(x, LIP + 0.18), w - 0.34, 0.03, EAVE + 0.1, TOP - EAVE - 0.22, IRON, f.a, 0.86); for (const s of sides) for (const y of [EAVE + 0.02, TOP - 0.02]) k.rivet(V(x + s * (w / 2 - 0.12), y, LIP + 0.18), f.n, 0.055, J); }
 
 function lunette(k, f, x, r, y0) { // bars, and the dark that the machine is in
   const { V, q } = f; face(k, Array.from({ length: 15 }, (_, i) => { const t = PI * (i / 14); return V(x + cos(t) * r, y0 + sin(t) * r, WALL - 0.9); }).concat([V(x - r, CAP - 0.1, WALL - 0.9), V(x + r, CAP - 0.1, WALL - 0.9)]), f.n, ['iron', [0.012, 0.012, 0.014]]);
@@ -60,7 +61,7 @@ function mouth(k, f) {
   P(-x1 - 0.05, x1 + 0.05, y1 - 0.16, 0.2, 0.36); P(-x1 - 0.02, x1 + 0.02, y1 - 0.24, 0.09, 0.27, F); P(-ox - 0.12, ox + 0.12, oy1 - 0.02, 0.12, 0.3); for (const s of sides) { P(min(s * (x1 - 0.13), s * (x1 + 0.03)), max(s * (x1 - 0.13), s * (x1 + 0.03)), y0, y1 - y0, 0.24); P(min(s * ox, s * (ox + 0.1)), max(s * ox, s * (ox + 0.1)), oy0, oy1 - oy0, 0.24, F); }
   for (let i = 0; i < 7; i++) k.rivet(V(-2.55 + i * 0.85, oy1 + 0.27, Z + 0.17), f.n, 0.055, F); for (const s of sides) for (const y of [y0 + 0.2, 4.2, 5.1]) k.rivet(V(s * 2.56, y, Z + 0.17), f.n, 0.055, F);
   // the throat, bent up and back into the dark
-  const T = [[Z, oy0], [Z - 0.7, oy0 + 0.1], [Z - 1.5, oy0 + 0.9]], U = [[Z, oy1], [Z - 0.35, oy1 + 0.1], [Z - 1.0, oy1 + 0.75]]; for (const [L, up] of [[T, 1], [U, -1]]) k.sheet(L.map(([z, y]) => [V(-ox, y, z), V(ox, y, z)]), F, { flip: up > 0, tone: (t) => 0.75 - 0.62 * t }); for (const s of sides) k.sheet([0, 1, 2].map((i) => [V(s * ox, T[i][1], T[i][0]), V(s * ox, U[i][1], U[i][0])]), F, { flip: s < 0, tone: (t) => 0.7 - 0.6 * t }); face(k, [V(-ox, T[2][1], T[2][0]), V(ox, T[2][1], T[2][0]), V(ox, U[2][1], U[2][0]), V(-ox, U[2][1], U[2][0])], f.n, ['iron', [0.008, 0.008, 0.009]]);
+  const T = [[Z, oy0], [Z - 0.7, oy0 + 0.1], [Z - 1.5, oy0 + 0.9]], U = [[Z, oy1], [Z - 0.35, oy1 + 0.1], [Z - 1.0, oy1 + 0.75]]; for (const L of [T, U]) for (const [i, c, t0] of [[0, F, 0.5], [1, SOOT, 1]]) k.sheet(L.slice(i, i + 2).map(([z, y]) => [V(-ox, y, z), V(ox, y, z)]), c, { both: true, tone: (t) => t0 * (1 - 0.8 * t) }); for (const s of sides) for (const [e, c, t0] of [[0, F, 0.45], [1, SOOT, 1]]) k.sheet([e, e + 1].map((i) => [V(s * ox, T[i][1], T[i][0]), V(s * ox, U[i][1], U[i][0])]), c, { both: true, tone: (t) => t0 * (1 - 0.8 * t) }); face(k, [V(-ox, T[2][1], T[2][0]), V(ox, T[2][1], T[2][0]), V(ox, U[2][1], U[2][0]), V(-ox, U[2][1], U[2][0])], f.n, SOOT, 0.3);
   // the sill, worn bright where every sheet has gone over it
   k.sheet(Array.from({ length: 7 }, (_, i) => { const t = (i / 6) * PI * 0.5; return [V(-ox, oy0 - 0.16 + 0.16 * cos(t) + 0.02, Z + 0.1 + 0.2 * sin(t)), V(ox, oy0 - 0.16 + 0.16 * cos(t) + 0.02, Z + 0.1 + 0.2 * sin(t))]; }), m('brass', 'gilt'), { flip: true });
   for (const s of sides) { k.box(q(s * 2.62, Z + 0.32), 0.16, 0.66, BAR[1] - 0.34, 0.5, F, a); k.beam([V(s * 2.62, BAR[1] - 0.9, Z + 0.12), V(s * 2.62, BAR[1] - 0.72, Z + 0.34), V(s * 2.62, BAR[1] - 0.3, Z + 0.5)], 0.13, 0.12, F); }
@@ -85,7 +86,7 @@ function grate(k, f) {
 function rear(k, f) {
   const { V, q } = f, a = f.a, z0 = -1.5, z1 = -3.42, n = [-f.n[0], 0, -f.n[2]], h = EAVE + 0.1;
   for (const s of sides) k.box(q(s * 8.62, (z0 + z1) / 2 + 0.05), 0.76, z0 - z1 + 0.1, 0, h, S, a); k.box(q(0, (z0 + z1) / 2), 18, z0 - z1 + 0.04, h, TOP - h - 0.12, D, a);
-  for (const x of [-3.5, 3.5]) { k.box(q(x, z1 + 0.2), 0.36, 0.34, 0, h, IRON, a); for (const y of [0.02, 4.0, h - 0.5]) k.box(q(x, z1 + 0.2), 0.56, 0.5, y, 0.5, J, a); for (const y of [4.02, h]) for (const s of sides) k.beam(Array.from({ length: 7 }, (_, i) => { const t = (i / 6) * PI / 2; return V(x + s * (0.18 + 1.5 * (1 - cos(t))), y - 1.5 * (1 - sin(t)), z1 + 0.2); }), 0.14, 0.14, IRON, { up: [n[0], 0.01, n[2]] }); }
+  for (const x of [-3.5, 3.5]) { k.box(q(x, z1 + 0.2), 0.36, 0.34, 0, h, IRON, a); for (const y of [0.02, 4.0, h - 0.5]) k.box(q(x, z1 + 0.2), 0.56, 0.5, y, 0.5, J, a); for (const y of [4.02, h]) for (const s of sides) k.beam(Array.from({ length: 7 }, (_, i) => { const t = (i / 6) * PI / 2; return V(x + s * (0.18 + 1.5 * (1 - cos(t))), y - 1.5 * (1 - sin(t)), z1 + 0.2); }), 0.14, 0.14, IRON, { up: n }); }
   k.box(q(0, (z0 + z1) / 2 + 0.05), 16.5, z0 - z1 + 0.1, 4.0, 0.16, DARK.deep, a); for (const y of [3.84, 4.18]) k.box(q(0, z1 + 0.1), 16.5, 0.16, y, 0.16, IRON, a); for (let i = 0; i <= 22; i++) raw(k, q(-8.2 + i * 0.745, z1 + 0.1), 0.05, 0.05, 4.3, 0.94, J, a); for (const y of [4.76, 5.22]) raw(k, q(0, z1 + 0.1), 16.5, 0.07, y, 0.07, J, a);
   // the housing: riveted plates, its top sloping to the wall, and its drain
   const P = [[-2.05, 4.5], [2.05, 4.5], [2.05, 6.3], [2.05, 7.2], [-2.05, 7.2], [-2.05, 6.3]], bz = z0 - 1.25; k.box(q(0, z0 - 0.62), 4.1, 1.28, 4.6, 1.9, m('iron', [0.24, 0.17, 0.13]), a); k.slab([q(-2.05, z0), q(2.05, z0), q(2.05, bz), q(-2.05, bz)], 6.5, 0.86, m('iron', [0.26, 0.18, 0.135]), [q(-2.05, z0), q(2.05, z0), q(2.05, z0 - 0.45), q(-2.05, z0 - 0.45)]); void P;
@@ -118,7 +119,7 @@ export function slot(k, p) {
     for (const s of sides) for (let i = 0, z = -3.4; i < 5; i++) { const d = 1.45; k.box(q(s * 8.62, z + d / 2), 0.86, d - 0.03, TOP - 0.3, 0.34 + 0.06 * pick(i, s), D, 0); z += d; }
     mouth(k, f); grate(k, f); rear(k, f);
     // it breathes a little: something behind the wall is pulling at the other end
-    motion(k, q(0, BAR[0]), BAR[1], E, 'swing', 0.62, () => { sheet(k, f); }, 0.4, 0.016);
+    motion(k, q(0, BAR[0]), BAR[1], E, 'swing', 0.62, () => { sheet(k, f); }, 0.4, 0.03);
   });
   // what the years have left on the grate
   for (const [x, z, r] of [[-5.3, 5.9, 0.42], [6.35, 5.8, 0.5], [5.2, 4.3, 0.36]]) puddle(k, q(x, z), 0.056, r, x); for (const x of [X[1], X[2]]) sconce(k, q(x, FRONT - 0.06), 0, 6.3, 3, 1.15); for (const x of [X[0], X[3]]) sconce(k, q(x, FRONT - 0.06), 0, 3.4, 2, 1);

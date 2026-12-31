@@ -4,7 +4,7 @@ import { T, TAU, rng } from '../../../gfx.js';
 import { paint } from '../../../terrace_parts.js';
 import { finishMesh, pack } from '../../pack.js';
 import { at, angle, len, lerp, box2, sides, E } from '../craft.js';
-import { INK, laid, make } from './materials.js';
+import { INK, laid, make, material } from './materials.js';
 import { DARK, wood } from './kit.js';
 import { pick } from './bench.js';
 import { INK_LOOK } from './ink.js';
@@ -62,11 +62,17 @@ function rubble() {
   for (let i = 0; i < 26000; i++) { c.fillStyle = R() < 0.6 ? 'rgba(24,20,18,.3)' : 'rgba(255,250,236,.2)'; c.fillRect(R(W), R(W), R(1, 3.5), R(1, 3)); } return c;
 }
 const THIN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.1,.092,.078);\n#include <opaque_fragment>'); };
+// The sheet in the slot is let out by a hand's breadth or two, stops, and is pulled back. What hangs moves, and its lower edge rolls up
+const feed = { value: 0 }, let_ = (t) => { const p = (t / 17) % 1, s = (a, b) => { const u = max(0, min(1, (p - a) / (b - a))); return u * u * (3 - 2 * u); }; return 0.36 * s(0, 0.3) + 0.24 * s(0.38, 0.55) + 0.4 * s(0.62, 0.78) - s(0.88, 1); };
+const CREEP = (s) => { THIN(s); s.uniforms.feed = feed; s.vertexShader = 'uniform float feed;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  { float v=uv.y, h=smoothstep(.3,.62,v), e=smoothstep(.62,1.,v); vec3 go=vec3(0.,-.6*feed*h+.44*feed*e*e,.95*feed*e*e); mvPosition.xyz+=(viewMatrix*vec4(go,0.)).xyz; gl_Position=projectionMatrix*mvPosition; }`); };
 const OWN = {
   rubble: () => laid('rubble', rubble(), 3.6, 1.5, { roughness: 1 }, { lift: 1.5, stain: 0.5, share: 1.1 }),
   type: () => laid('type', types(), 0, 1.6, { roughness: 0.62, metalness: 0.45, envMapIntensity: 1.4 }, { stain: 0.42, share: 1.35 }),
-  slip: () => laid('slip', slip(), 0, 0.35, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.08, share: 0.55, more: THIN }),
-  glass: () => { const g = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.16, metalness: 0, emissive: 0xffffff, envMapIntensity: 1.8 }); return make('glass', g, { stain: 0, share: 1, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor*vColor*1.6;'); } }); },
+  slip: () => laid('slip', slip(), 0, 0.35, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.08, share: 0.55, more: CREEP }),
+  // cast metal that feet have worn smooth: no picture on it, only broad soft stains and a fine scuff
+  cast: () => make('cast', new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0.6, envMapIntensity: 1.5 }), { stain: 0, share: 1.3, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float q=texture2D(evenN,vPlace.xz*.21).r, e=texture2D(evenN,vPlace.xz*vec2(.9,1.7)).r; diffuseColor.rgb*=.62+.5*q+.22*e; }'); } }),
+  lattice: () => material('iron'), // iron that throws no shadow: a truss over a floor where people fight
 };
 const kept = {};
 // The ink in a pool or a channel looks like the sea of it below (light.js): it mirrors the flames, and nothing else
@@ -79,19 +85,22 @@ const still = (c) => (c.stillInk ??= new T.ShaderMaterial({
 }));
 // The bench only knows the shared materials. What is drawn in one of ours is taken off it just before it packs up a room
 export function ours(k) {
-  if (k.closing) return k; k.upright = new Set([...(k.upright ?? []), 'rubble']); k.bevel = { ...k.bevel, rubble: 0.045 }; k.worn = { ...k.worn, rubble: 1.24 };
+  if (k.closing) return k; k.upright = new Set([...(k.upright ?? []), 'rubble']); k.bevel = { ...k.bevel, rubble: 0.045, lattice: k.bevel?.iron }; k.worn = { ...k.worn, rubble: 1.24, lattice: k.worn?.iron };
   k.closing = () => {
     for (const [key, lot] of [...k.lots]) {
       const [layer, mat, title, yaw] = key.split('|'); if (!OWN[mat] && mat !== 'still') continue; k.lots.delete(key); if (!lot.m) continue;
       if (mat === 'still') { const mesh = new T.Mesh(lot.geometry(), still(k.c)); mesh.name = k.part.id + ' / ' + layer + ' / still'; Object.assign(mesh.userData, { part: k.part.id, layer }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; k.c.w.g.add(mesh); continue; }
       const { c } = k, motion = c.motions.find((q) => q.id === layer), on = motion?.layer ?? layer, near = on !== 'surrounds', mesh = new T.Mesh(lot.geometry(), (kept[mat] ??= OWN[mat]()));
-      mesh.name = k.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; mesh.castShadow = near && (mat === 'slip' || mat === 'rubble'); mesh.receiveShadow = near;
+      mesh.name = k.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; mesh.castShadow = near && (mat === 'slip' || mat === 'rubble'); mesh.receiveShadow = near; if (mat === 'slip') mesh.onBeforeRender = () => { feed.value = let_(c.w.time.value); };
       if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = k.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = new T.Vector3(-sin(motion.a), 0, cos(motion.a)); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; }
       c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry);
     }
   };
   return k;
 }
+
+// Everything of iron that draw() makes throws no shadow
+export function unshaded(k, draw) { ours(k); const lot = k.lot; k.lot = function (mat) { return lot.call(this, mat === 'iron' ? 'lattice' : mat); }; try { return draw(); } finally { delete k.lot; } }
 
 /* ---------- small tools ---------- */
 // A place in the frame of a thing: x across its front, y over the floor, z out of it. On plan: q(x, z)
@@ -122,7 +131,7 @@ export function heap(k, p, a, r = 1.6, n = 3, seed = 1) {
 }
 export function scatter(k, p, r, n, seed = 1, kinds = ['struck', 'print', 'struck', 'blank']) { for (let i = 0; i < n; i++) { const t = pick(seed, i) * TAU, d = r * sqrt(pick(i, seed, 2)); k.lying(at(p, t, d), pick(i, seed, 8) * 7, 0.014 + i * 0.003, 0.4 + 0.3 * pick(i, seed, 4), kinds[floor(pick(i, seed, 5) * kinds.length)], i * 3 + seed); } }
 // Scrolls lying together, tied with red tape. L: how long
-export function scroll(k, A, B, r, seed = 0) { k.spindle(A, B, [[0, 0.02], [r * 0.45, 0.02], [r * 0.5, 0], [r, 0.004], [r * (0.96 + 0.06 * pick(seed)), 0.5], [r, 0.996], [r * 0.5, 1], [r * 0.45, 0.98], [0, 0.98]], ['paper', INK.paper.map((v) => v * (0.8 + 0.35 * pick(seed, r)))], { n: 9 }); if (r > 0.05) k.spindle(lerp3(A, B, 0.47), lerp3(A, B, 0.53), [[r * 1.05, 0], [r * 1.06, 1]], m('lacquer', 'cord'), { n: 9 }); }
+export function scroll(k, A, B, r, seed = 0) { k.spindle(A, B, [[0, 0.02], [r * 0.45, 0.02], [r * 0.5, 0], [r, 0.004], [r * (0.96 + 0.06 * pick(seed)), 0.5], [r, 0.996], [r * 0.5, 1], [r * 0.45, 0.98], [0, 0.98]], ['paper', INK.paper.map((v) => v * (0.8 + 0.35 * pick(seed, r)))], { n: 9 }); if (r > 0.05) k.spindle(lerp3(A, B, 0.47), lerp3(A, B, 0.53), [[r * 1.05, 0], [r * 1.06, 1]], ['leather', INK.cord ?? INK.red], { n: 9 }); }
 export const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 export function scrolls(k, p, a, y, n = 5, l = 1, r = 0.085) { const { V } = frameOf(k, p, a); let i = 0, row = 0; while (i < n) { const m_ = max(1, ceil((n - i) * (row ? 0.7 : 0.62))); for (let j = 0; j < m_ && i < n; j++, i++) { const z = (j - (m_ - 1) / 2) * r * 2.04, e = 0.12 * (pick(i, p[0]) - 0.5), Y = y + r + row * r * 1.74; scroll(k, V(-l / 2 + e, Y, z), V(l / 2 + e, Y, z + 0.03 * e), r * (0.9 + 0.1 * pick(i, 3)), i + p[0]); } row++; } }
 // An open book: two leaves that arch out of the fold
@@ -160,13 +169,13 @@ export function sconce(k, p, a, y, n = 2, s = 1) {
 export function clerk(k, p, y, a = 0, s = 1) {
   const { V } = frameOf(k, p, a), B = DARK.brass; k.lathe(p, y, [[0, 0], [0.17 * s, 0], [0.18 * s, 0.03 * s], [0.1 * s, 0.06 * s], [0.04 * s, 0.09 * s], [0.03 * s, 0.14 * s]], B, { n: 12 });
   k.tube([V(0, y + 0.1 * s), V(0, y + 0.5 * s), V(0, y + 0.66 * s, 0.05 * s), V(0, y + 0.68 * s, 0.17 * s)], 0.02 * s, B, { n: 5 }); const n = 6, w = 0.3 * s;
-  const arc = (R, x) => Array.from({ length: n + 1 }, (_, i) => { const t = (-0.08 + (1.16 * i) / n) * PI; return V(x, y + 0.52 * s + sin(t) * R * 0.95, 0.2 * s + cos(t) * R); }), G = ['glass', [0.024, 0.27, 0.095]]; ours(k); k.sheet([arc(0.13 * s, -w), arc(0.15 * s, -w * 0.9), arc(0.15 * s, w * 0.9), arc(0.13 * s, w)], G, { both: true, tone: (t, u) => 0.7 + 0.5 * u });
+  const arc = (R, x) => Array.from({ length: n + 1 }, (_, i) => { const t = (-0.08 + (1.16 * i) / n) * PI; return V(x, y + 0.52 * s + sin(t) * R * 0.95, 0.2 * s + cos(t) * R); }), G = ['wax', [0.05, 0.62, 0.2]]; k.sheet([arc(0.13 * s, -w), arc(0.15 * s, -w * 0.9), arc(0.15 * s, w * 0.9), arc(0.13 * s, w)], G, { both: true, tone: (t, u) => 0.7 + 0.5 * u });
   k.flame(at(p, a, 0, 0.2 * s), y + 0.44 * s, 0.12 * s, 0.9);
 }
 // A bowl of coals on three chains. hook: how high the chain goes up
 export function brazier(k, p, y, hook, r = 0.8) {
   const I = DARK.strap; k.lathe(p, y, [[0, 0], [0.16 * r, 0.02], [0.62 * r, 0.16 * r], [0.94 * r, 0.42 * r], [r, 0.56 * r], [1.07 * r, 0.57 * r], [1.07 * r, 0.65 * r], [0.95 * r, 0.65 * r], [0.86 * r, 0.44 * r], [0, 0.36 * r]], I, { n: 16 }); k.lathe(p, y - 0.24 * r, [[0, 0], [0.06 * r, 0.05 * r], [0.11 * r, 0.14 * r], [0.04 * r, 0.24 * r]], DARK.brass, { n: 8 });
-  for (let i = 0; i < 9; i++) { const q = at(p, i * 2.4, 0.2 * r * sqrt(i)), [x, z] = q; k.lump([x, k.y + y + 0.5 * r, z], [0.2 * r, 0.14 * r, 0.18 * r], i + p[0], i % 3 ? ['stone', [0.035, 0.03, 0.03]] : ['glow', INK.coal.map((v) => v * 0.3)], { detail: 1, base: -1 }); }
+  for (let i = 0; i < 9; i++) { const q = at(p, i * 2.4, 0.2 * r * sqrt(i)), [x, z] = q; k.lump([x, k.y + y + 0.5 * r, z], [0.2 * r, 0.14 * r, 0.18 * r], i + p[0], i % 3 ? ['stone', [0.035, 0.03, 0.03]] : ['wax', [0.95, 0.3, 0.08]], { detail: 1, base: -1 }); }
   for (const [u, s, w] of [[0, 0.66, 1.3], [2.1, 0.46, 0], [4.2, 0.5, 0], [1, 0.36, 0]]) k.flame(at(p, u, u ? 0.32 * r : 0), y + 0.56 * r, s * r * 1.15, w);
   const top = y + 2.1 * r; for (let i = 0; i < 3; i++) { const [x, z] = at(p, i * TAU / 3 + 0.3, 1.0 * r); links(k, [x, k.y + y + 0.62 * r, z], [p[0], k.y + top, p[1]], 0.16, 0.017); } k.link([p[0], k.y + top + 0.06, p[1]], [0, 1, 0], [0, 0, 1], 0.13, 0.12, 0.024, DARK.steel, 5); if (hook > top + 0.2) k.chain(p, hook, top + 0.14, DARK.strap, 0.3, 0.024);
 }
@@ -197,7 +206,7 @@ export function banner(k, p, a, y, w, h, hook, kind = 'struck', seed = 0) {
 export function jib(k, p, a, y, l, h = 1.5, { tip = 1, brace = 3.4 } = {}) {
   const { V, q } = frameOf(k, p, a), I = DARK.strap, J = DARK.steel, n = max(3, round(l / 1.5)), top = (t) => y + h * (1 - 0.62 * t), P = (t, e, z = 0) => V(t * l, e, z); // it reaches along +x of its frame
   for (const s of sides) { k.beam([P(0, y, s * 0.24), P(1, y, s * 0.2)], 0.12, 0.2, I); k.beam([P(0, top(0), s * 0.24), P(1, top(1), s * 0.2)], 0.12, 0.2, I); for (let i = 0; i < n; i++) { const u = i / n, v = (i + 1) / n; k.bar3(P(u, i % 2 ? top(u) : y, s * 0.23), P(v, i % 2 ? y : top(v), s * 0.23), 0.09, 0.09, J); if (i) k.bar3(P(u, y, s * 0.23), P(u, top(u), s * 0.23), 0.08, 0.08, J); } }
-  if (brace) k.beam(Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * (PI / 2); return V(brace * (1 - cos(t)), y - brace * (1 - sin(t))); }), 0.3, 0.26, I);
+  if (brace) k.beam(Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * (PI / 2); return V(brace * (1 - cos(t)), y - brace * (1 - sin(t))); }), 0.26, 0.3, I, { up: [-sin(a), 0, cos(a)] });
   if (tip) { const c = V(l + 0.1, y + 0.42); for (const s of sides) k.box(q(l - 0.05, s * 0.24), 0.9, 0.07, y - 0.14, 1.1, I, a); k.spindle([c[0] - sin(a) * -0.2, c[1], c[2] - cos(a) * 0.2], [c[0] + sin(a) * -0.2, c[1], c[2] + cos(a) * 0.2], [[0, 0], [0.52, 0], [0.52, 0.12], [0.44, 0.3], [0.44, 0.7], [0.52, 0.88], [0.52, 1], [0, 1]], J, { n: 18 }); }
   return q(l + (tip ? 0.55 : 0), 0);
 }
