@@ -1,6 +1,6 @@
 // One index letter is absent from the gallery. Beyond that opening the
 // walnut, printed cards and bronze line give way to empty linen and stone.
-import {C,E,S,W,sides,at,rad,solid,trim,foot,rod,hoop,candle,lit,
+import {piece,C,E,S,W,sides,at,rad,solid,trim,foot,rod,hoop,candle,lit,
   lamp,desk,watchfire,cabinet} from './craft.js';
 import {pier,threshold,gate,exit,bank,facade,gantry,hanging,letter,
   truss,well,tiles,enclosure,rib,opening} from './hall.js';
@@ -78,7 +78,7 @@ function slots(k,p) {
 
 // Double-sided low-poly linen, with a catenary-like sag at the top,
 // hanging off two end rings. Vary the bottom wave independently.
-function veil(k,p,a,w,y,h,sag=.57) {
+const veil=piece('veil',function(k,p,a,w,y,h,sag=.57) {
   const n=18;
   const edge=(i,j)=>{
     const u=i/n,x=(u-.5)*w,t=sag*4*u*(1-u);
@@ -99,7 +99,7 @@ function veil(k,p,a,w,y,h,sag=.57) {
     const q=at(p,a,s*w/2);
     hoop(k,q,y+.14,.23,.09,.16,C.steel,a,0,360,12);
   }
-}
+});
 
 function loom(k,p,a,w,h,n) {
   const span=w/n;

@@ -74,19 +74,19 @@ export function planks() {
   const W = 2048, n = 14, c = paint(W), R = rng(4413), H = W / n;
   c.fillStyle = '#231d19'; c.fillRect(0, 0, W, W);
   for (let j = 0; j < n; j++) {
-    const cuts = [R(0, W * 0.4)]; cuts.push(cuts[0] + W * R(0.36, 0.62));
+    const cuts = [R(0, W * 0.9)]; if (j % 3 === 1) cuts.push(cuts[0] + W * R(0.36, 0.62));
     for (const [i, x] of cuts.entries()) {
-      const w = (i ? cuts[0] + W : cuts[1]) - x - 5, y = j * H + 2.5, h = H - 5, v = R(104, 176), hue = R(-9, 9);
+      const w = (i || cuts.length < 2 ? cuts[0] + W : cuts[1]) - x - 5, y = j * H + 2.5, h = H - 5, v = R(116, 164), hue = R(-7, 7);
       for (const u of [0, -W]) {
         const r = rng(j * 31 + i * 7 + 5); c.save(); c.translate(u, 0);
         c.beginPath(); c.roundRect(x, y, w, h, 5); c.fillStyle = `rgb(${v * 0.62 | 0},${v * 0.6 | 0},${v * 0.58 | 0})`; c.fill();
         c.beginPath(); c.roundRect(x + 3, y + 3, w - 6, h - 6, 5); c.fillStyle = `rgb(${v + hue | 0},${v * 0.985 | 0},${v * 0.95 - hue | 0})`; c.fill(); c.clip();
-        fibres(c, r, x, y, w, h, 95, '44,32,24', '246,232,212', 1.1);
+        fibres(c, r, x, y, w, h, 150, '44,32,24', '246,232,212', 1.1);
         for (let q = 0; q < 5; q++) { const l = r(60, 340), a = x + r(w - l), b = y + r(8, h - 8); c.strokeStyle = `rgba(18,13,10,${r(0.4, 0.8)})`; c.lineWidth = r(1.2, 3.2); c.beginPath(); for (let k = 0; k <= 8; k++) c.lineTo(a + l * k / 8, b + r(-2, 2)); c.stroke(); }
         if (r() < 0.45) knot(c, r, x + r(60, w - 60), y + r(24, h - 24), r(6, 13));
         const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(20,14,10,.3)'); g.addColorStop(0.25, 'rgba(255,244,226,.09)'); g.addColorStop(0.75, 'rgba(255,244,226,.06)'); g.addColorStop(1, 'rgba(20,14,10,.34)'); c.fillStyle = g; c.fillRect(x, y, w, h);
         c.restore(); c.save(); c.translate(u, 0);
-        for (const e of [x + 20, x + w - 20]) for (const f of [0.22, 0.78]) { const q = y + h * f; haze(c, e, q, 15, '14,10,8', 0.55); c.fillStyle = '#3a332e'; c.beginPath(); c.arc(e, q, 5.4, 0, TAU); c.fill(); c.fillStyle = 'rgba(214,200,184,.5)'; c.beginPath(); c.arc(e - 1.4, q - 1.6, 2, 0, TAU); c.fill(); }
+        for (const e of [x + 20, x + w - 20]) for (const f of [0.22, 0.78]) { const q = y + h * f; haze(c, e, q, 11, '14,10,8', 0.34); c.fillStyle = '#4a413a'; c.beginPath(); c.arc(e, q, 5.4, 0, TAU); c.fill(); c.fillStyle = 'rgba(214,200,184,.5)'; c.beginPath(); c.arc(e - 1.4, q - 1.6, 2, 0, TAU); c.fill(); }
         c.restore();
       }
     }
@@ -142,7 +142,7 @@ export function ashlar() {
 export const FLAGS = 4.4;
 // Flagstones of every size, fitted together by cutting a square again and again, hollowed where people walked
 export function flags(clean = false) {
-  const W = 1024, c = paint(W), R = rng(clean ? 911 : 6121); c.fillStyle = clean ? '#6d675e' : '#262523'; c.fillRect(0, 0, W, W);
+  const W = 1024, c = paint(W), R = rng(clean ? 911 : 6121); c.fillStyle = clean ? '#a09a8e' : '#262523'; c.fillRect(0, 0, W, W);
   const n = 4, G = W / n, taken = new Set(), at = (i, j) => (i % n) + n * (j % n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     if (taken.has(at(i, j))) continue; let a = 1, b = 1; const t = R();
@@ -168,6 +168,14 @@ export function iron() { // black scale, rubbed bright where it stands proud, ru
   for (let i = 0; i < 60; i++) { const x = R(W), y = R(W), l = R(40, 220), w = R(3, 12), g = c.createLinearGradient(0, y, 0, y + l); g.addColorStop(0, `rgba(150,78,38,${R(0.12, 0.36)})`); g.addColorStop(1, 'rgba(150,78,38,0)'); c.fillStyle = g; for (const v of [0, -W]) c.fillRect(x, y + v, w, l); }
   speck(c, R, W, 26000, '26,24,24', '255,248,238'); return c;
 }
+// One cast iron grating, seen from above: ribs, a stouter cross, bolts in its corners, and nothing but dark between them
+export function grate() {
+  const W = 512, c = paint(W), R = rng(77), iron = iron_(); c.fillStyle = '#060607'; c.fillRect(0, 0, W, W); const lay = (x, y, w, h) => { c.save(); c.beginPath(); c.roundRect(x, y, w, h, 3); c.clip(); c.drawImage(iron, R(400), R(400), 512, 512, 0, 0, W, W); c.fillStyle = 'rgba(255,246,230,.3)'; c.fillRect(x, y, w, 2.6); c.fillRect(x, y, 2.6, h); c.fillStyle = 'rgba(0,0,0,.42)'; c.fillRect(x, y + h - 3.4, w, 3.4); c.fillRect(x + w - 3.4, y, 3.4, h); c.restore(); };
+  for (let i = 0; i < 9; i++) lay(34 + i * 50 + 2, 20, 26, W - 40); for (const y of [128, 246, 364]) lay(20, y, W - 40, 20); for (const [x, y, w, h] of [[0, 0, W, 34], [0, W - 34, W, 34], [0, 0, 34, W], [W - 34, 0, 34, W], [W / 2 - 22, 0, 44, W]]) lay(x, y, w, h);
+  for (const x of [17, W / 2, W - 17]) for (const y of [17, 256, W - 17]) { haze(c, x, y, 17, '8,8,8', 0.8); c.fillStyle = '#a89a88'; c.beginPath(); c.arc(x, y, 9, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,246,230,.55)'; c.beginPath(); c.arc(x - 2.4, y - 2.6, 3.6, 0, TAU); c.fill(); }
+  return c;
+}
+const iron_ = () => iron().canvas;
 export function brass() { // polished by hands, brown and green in the hollows
   const W = 512, c = paint(W), R = rng(421); c.fillStyle = '#d0ccc4'; c.fillRect(0, 0, W, W);
   stains(c, R, W, 150, [8, 80], ['58,46,34', '58,46,34', '54,78,66', '255,250,232'], [0.07, 0.3]);
@@ -244,9 +252,9 @@ export function sheets() {
     const r = X + w - m, b = Y + h - m; go([X + m, Y + m], [r, Y + m], 20);
     if (white) { go([r, Y + m], [r, b], N); go([r, b], [X + m, b], 26); } else { go([r, Y + m], [r, Y + h * 0.84], N); go([r, Y + h * 0.84], [X + w * 0.78, b], 7); go([X + w * 0.78, b], [X + m, b], 20); }
     go([X + m, b], [X + m, Y + m], N); const path = () => { c.beginPath(); P.forEach((p) => c.lineTo(...p)); c.closePath(); };
-    path(); c.fillStyle = white ? '#e9e5da' : '#d9c8a2'; c.fill(); c.save(); path(); c.clip();
+    path(); c.fillStyle = white ? '#e9e5da' : '#d8cbb0'; c.fill(); c.save(); path(); c.clip();
     for (let i = 0; i < 70; i++) haze(c, X + R(w), Y + R(h), R(20, 150), white ? (R() < 0.5 ? '206,204,200' : '255,255,252') : R() < 0.55 ? '150,110,62' : '252,242,214', R(0.05, 0.2));
-    if (!white) { c.strokeStyle = 'rgba(104,66,32,.3)'; for (const l of [44, 26, 12]) { c.lineWidth = l; path(); c.stroke(); } } // handled brown along its edges
+    if (!white) { c.strokeStyle = 'rgba(96,66,38,.24)'; for (const l of [26, 14, 6]) { c.lineWidth = l; path(); c.stroke(); } } // handled brown along its edges
     for (let i = 1; i < 4; i++) { const y = Y + (h * i) / 4 + R(-8, 8); c.fillStyle = 'rgba(92,66,40,.2)'; c.fillRect(X, y, w, 2.4); c.fillStyle = 'rgba(255,250,232,.3)'; c.fillRect(X, y + 2.4, w, 2); }
     for (let i = 0; i < 1700; i++) { c.fillStyle = R() < 0.5 ? 'rgba(110,80,46,.14)' : 'rgba(255,250,234,.18)'; c.fillRect(X + R(w), Y + R(h), R(1, 6), 1.2); }
     if (n < 6) { const ink = '42,28,24', x0 = X + w * 0.17; for (let q = 0; q < 3; q++) scrawl(R, X + w * (0.2 + 0.23 * q), Y + h * 0.085, w * 0.17, 15, `rgba(${ink},.92)`); let y = Y + h * 0.14, k = 0; while (y < Y + h * 0.83) { let x = x0 + (k % 6 === 0 ? 26 : 0); const end = X + w * (k % 6 === 5 ? R(0.4, 0.7) : R(0.84, 0.9)); while (x < end) { const l = R(16, 62); scrawl(R, x, y, min(l, end - x), 8.4, `rgba(${ink},${R(0.62, 0.9)})`); x += l + 11; } y += k % 6 === 5 ? 38 : 25; k++; } scrawl(R, X + w * 0.56, Y + h * 0.89, w * 0.18, 17, `rgba(${ink},.85)`); }

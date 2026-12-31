@@ -10,7 +10,7 @@ import { SHEETS } from './pictures.js';
 
 export { pick, sub, add, dot, cross, unit, TAU };
 const { hypot, abs, max, min, sin, cos, round, ceil, PI } = Math;
-const BEVEL = { walnut: 0.022, ashlar: 0.045, stone: 0.045, lime: 0.05, iron: 0.016, brass: 0.014, leather: 0.02, paper: 0.012, plank: 0.012, lacquer: 0.004, ink: 0.002 };
+const BEVEL = { walnut: 0.022, ashlar: 0.045, stone: 0.045, lime: 0.05, iron: 0.016, brass: 0.014, leather: 0.02, paper: 0.012, plank: 0.012, lacquer: 0.004, ink: 0.002, flag: 0.02, pave: 0.03 };
 const WORN = { walnut: 1.32, plank: 1.2, ashlar: 1.24, stone: 1.25, lime: 1.1, iron: 1.7, brass: 1.45, leather: 1.4, paper: 1.05, lacquer: 1.1, ink: 1, glow: 1 };
 const COURSED = new Set(['ashlar', 'lime', 'flag']);
 // what is too thin, or gives light, throws no shadow

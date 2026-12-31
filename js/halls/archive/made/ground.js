@@ -34,11 +34,20 @@ function wall(k, l, r, o) { // from the edge of the floor down into the ink
   k.mould(p, q, -0.26, [[0.12, 0], [0.135, 0], [0.135, 0.07], [0.12, 0.07]], S.brass, { caps: false });
   if (k.part.outline.length > 20 && d < 6) return; const n = max(1, round(d / 7.5)); for (let i = 0; i < n; i++) { const c = A((d * (i + 0.5)) / n, -0.1); k.slab(box2(c, 1.5, 1.7, a), -drop, drop - 1.3, S.wall, box2(A((d * (i + 0.5)) / n, -0.25), 1.15, 0.8, a)); moulded(k, A((d * (i + 0.5)) / n, -0.2), 1.3, 0.9, a, -1.3, [[0, 0], [0.16, 0.08], [0.3, 0.08]], S.foot); }
 }
+// what is left of a convex outline between two lines
+const cut = (P, e, v, s) => { const Q = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], a = (p[e] - v) * s, b = (q[e] - v) * s; if (a >= 0) Q.push(p); if (a > 0 !== b > 0 && a !== b) Q.push(lerp(p, q, a / (a - b))); }); return Q.filter((p, i) => len(p, Q[(i + 1) % Q.length]) > 0.004); };
+const within = (P, x0, x1, z0, z1) => [[0, x0, 1], [0, x1, -1], [1, z0, 1], [1, z1, -1]].reduce((Q, [e, v, s]) => (Q.length > 2 ? cut(Q, e, v, s) : Q), P);
+// Boards laid in fields between sleepers, one field across the next, here and there one of stone where boards had rotted
+function panels(k, I, turn, S) {
+  const x = I.map((p) => p[0]), z = I.map((p) => p[1]), lo = [min(...x), min(...z)], hi = [max(...x), max(...z)], n = [0, 1].map((i) => max(1, round((hi[i] - lo[i]) / 7.4))), d = [0, 1].map((i) => (hi[i] - lo[i]) / n[i]);
+  for (let i = 0; i < n[0]; i++) for (let j = 0; j < n[1]; j++) { const Q = within(I, lo[0] + i * d[0], lo[0] + (i + 1) * d[0], lo[1] + j * d[1], lo[1] + (j + 1) * d[1]); if (Q.length < 3) continue; const r = pick(i + k.part.x, j, k.part.z), across = (i + j) % 2 === 0; k.floor(Q, 0, r < 0.13 ? ['flag', INK.flag] : ['plank', INK.plank], { turn: across !== turn, tone: r < 0.13 ? 1 : 0.86 + 0.26 * pick(j, i, 5) }); }
+  const line = (Q) => { if (Q.length > 2) k.slab(Q, -0.03, 0.036, S.cap); }; for (let i = 1; i < n[0]; i++) { const v = lo[0] + i * d[0]; line(within(I, v - 0.11, v + 0.11, lo[1], hi[1])); } for (let j = 1; j < n[1]; j++) { const v = lo[1] + j * d[1]; line(within(I, lo[0], hi[0], v - 0.11, v + 0.11)); }
+}
 export function deck(k) {
   const S = wood(k), p = k.part, lay = k.c.lay, P = p.outline, o = [p.x, p.z], R = min(...P.map((q, i) => { const r = P[(i + 1) % P.length], a = angle(q, r); return abs((o[0] - q[0]) * -sin(a) + (o[1] - q[1]) * cos(a)); }));
   k.layer = 'deck'; const w = min(2.1, R * 0.17), turn = pick(p.x, p.z) > 0.5;
-  if (k.white) { k.floor(P, 0, ['lime', INK.lime]); border(k, P, w, w + 0.1, -0.006, S.brass); }
-  else { const I = inset(P, w); k.floor(I, 0, ['plank', INK.plank], { turn }); k.floor(P, 0, ['flag', INK.flag], { holes: [I.slice().reverse()] }); border(k, P, w - 0.09, w + 0.09, -0.006, S.brass, 0.014); border(k, P, w + 0.55, w + 0.6, -0.006, S.brass, 0.012); }
+  if (k.white) { k.floor(P, 0, ['pave', INK.lime]); border(k, P, w, w + 0.1, -0.006, S.brass); }
+  else { const I = inset(P, w); panels(k, I, turn, S); k.floor(P, 0, ['flag', INK.flag], { holes: [I.slice().reverse()] }); border(k, P, w - 0.09, w + 0.09, -0.006, S.brass, 0.014); border(k, P, w + 0.55, w + 0.6, -0.006, S.brass, 0.012); }
   border(k, P, 0.02, 0.3, -0.02, S.foot, 0.05);
   for (let i = 0; i < P.length; i++) wall(k, P[i], P[(i + 1) % P.length], o);
   for (const e of lay.edges) if (e.source.item.id === p.id) balustrade(k, point(e.a), point(e.b), { h: p.boss ? 0.82 : 1.05 });
@@ -64,8 +73,8 @@ export function crossing(k, b) {
     const l = i === 0 ? 0 : t0, u = i === b.parts.length - 1 ? b.L : t1, slope = abs(y - h) > 0.01;
     k.rake(pos(l), pos(u), 2 * w - 0.1, y - 0.62, h - 0.62, 0.3, k.white ? S.wall : S.deep); for (const s of sides) k.rake(pos(l, s * (w - 0.02)), pos(u, s * (w - 0.02)), 0.26, y - 0.46, h - 0.46, 0.44, S.cap);
     if (!slope) {
-      const Q = [pos(l, -w), pos(u, -w), pos(u, w), pos(l, w)]; k.floor(Q, y, board, { turn: abs(cos(a)) > 0.7 }); // boards laid across the way
-      if (!k.white) for (const s of sides) { k.floor([pos(l, s * w), pos(u, s * w), pos(u, s * (w - 0.55)), pos(l, s * (w - 0.55))], y + 0.004, ['flag', INK.flag]); k.bar(pos(l, s * (w - 0.6)), pos(u, s * (w - 0.6)), 0.1, y - 0.01, 0.022, S.brass); }
+      const Q = [pos(l, -w), pos(u, -w), pos(u, w), pos(l, w)]; k.floor(Q, y - 0.012, board, { turn: abs(cos(a)) > 0.7 }); // boards laid across the way
+      const f = max(l, b.s0 - 0.2), g = min(u, b.s1 + 0.2); if (!k.white && g - f > 0.3) for (const s of sides) { k.floor([pos(f, s * w), pos(g, s * w), pos(g, s * (w - 0.55)), pos(f, s * (w - 0.55))], y - 0.004, ['flag', INK.flag]); k.bar(pos(f, s * (w - 0.6)), pos(g, s * (w - 0.6)), 0.1, y - 0.03, 0.034, S.brass); }
       if (u - l > 5) vault(k, pos, a, l, u, y, w); continue;
     }
     const n = b.steps; for (let j = 0; j < n; j++) { const s = l + ((u - l) * j) / n, e = l + ((u - l) * (j + 1)) / n, top = y + ((h - y) * (j + 0.5)) / n; k.bar(pos(s - 0.03), pos(e + 0.03), 2 * w - 0.2, top - 0.3, 0.3, k.white ? S.cap : j % 2 ? ['walnut', INK.oak] : ['walnut', INK.burl]); const t = y < h ? s + 0.03 : e - 0.03; k.bar(pos(t, -w + 0.12), pos(t, w - 0.12), 0.07, top - 0.03, 0.042, S.brass); }

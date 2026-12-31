@@ -39,6 +39,7 @@ const laid = (key, c, size, bump, set, o = {}) => {
 };
 // Paper and cloth let some of the light behind them through
 const THIN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.055,.05,.044);\n#include <opaque_fragment>'); };
+const VEIL = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.2,.205,.215);\n#include <opaque_fragment>'); };
 const MELT = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(1.05,.44,.12)*max(0.,vColor.r-.62)*1.6;\n#include <opaque_fragment>'); };
 
 const MAKE = {
@@ -48,13 +49,15 @@ const MAKE = {
   flag: () => laid('flag', P.flags(), P.FLAGS, 1.35, { roughness: 0.9 }, { stain: 0.55, share: 1.1 }),
   stone: () => laid('stone', P.dressed(), 2.4, 1.1, { roughness: 0.98 }, { stain: 0.45, share: 1.1 }),
   lime: () => laid('lime', P.flags(true), P.FLAGS, 0.8, { roughness: 0.92 }, { stain: 0.22, share: 0.8 }),
-  iron: () => laid('iron', P.iron(), 2, 1, { roughness: 0.66, metalness: 0.82, envMapIntensity: 1.5 }, { stain: 0.3, rust: true, share: 1.4 }),
+  pave: () => laid('pave', P.flags(true), 2.5, 0.7, { roughness: 0.92 }, { stain: 0.2, share: 0.8 }),
+  iron: () => laid('iron', P.iron(), 2, 1, { roughness: 0.62, metalness: 0.5, envMapIntensity: 1.5 }, { stain: 0.3, rust: true, share: 1.4 }),
+  grate: () => laid('grate', P.grate(), 0, 1.3, { roughness: 0.66, metalness: 0.42 }, { stain: 0.3, rust: true, share: 1.2 }),
   brass: () => laid('brass', P.brass(), 1.3, 0.6, { roughness: 0.44, metalness: 0.92, envMapIntensity: 1.5 }, { stain: 0.4, share: 1.5 }),
   leather: () => laid('leather', P.hide(), 0.9, 0.9, { roughness: 0.72 }, { stain: 0.3 }),
   lacquer: () => laid('lacquer', P.hide(), 1.4, 0.35, { roughness: 0.5 }, { stain: 0.35 }),
   wax: () => laid('wax', P.tallow(), 0.7, 0.5, { roughness: 0.42 }, { stain: 0, share: 0.9, more: MELT }),
   paper: () => laid('paper', P.fibre(), 1.1, 0.5, { roughness: 1 }, { stain: 0.2, share: 0.75, more: THIN }),
-  linen: () => laid('linen', P.linen(), 1.2, 0.5, { roughness: 1, side: T.DoubleSide }, { stain: 0.16, share: 0.7, more: THIN }),
+  linen: () => laid('linen', P.linen(), 1.2, 0.5, { roughness: 1, side: T.DoubleSide }, { stain: 0.1, share: 0.7, more: VEIL }),
   // 0 to 1 over the whole picture: see SHEETS, SPINES and CASE in pictures.js
   sheet: () => laid('sheet', P.sheets(), 0, 0.35, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.12, share: 0.75, more: THIN }),
   spines: () => laid('spines', P.spines(), 0, 1.1, { roughness: 0.8 }, { stain: 0.3, share: 1.15 }),
@@ -71,13 +74,13 @@ void wind;
 
 /* ---------- inks, linear ---------- */
 export const INK = {
-  walnut: [0.215, 0.121, 0.074], oak: [0.27, 0.165, 0.106], burl: [0.33, 0.2, 0.125], umber: [0.13, 0.076, 0.05], black: [0.035, 0.027, 0.024], recess: [0.045, 0.03, 0.023],
+  walnut: [0.25, 0.146, 0.092], oak: [0.27, 0.165, 0.106], burl: [0.33, 0.2, 0.125], umber: [0.17, 0.103, 0.068], black: [0.035, 0.027, 0.024], recess: [0.045, 0.03, 0.023],
   plank: [0.32, 0.222, 0.155], deck: [0.27, 0.186, 0.13],
-  ashlar: [0.2, 0.195, 0.186], stone: [0.255, 0.245, 0.225], pale: [0.36, 0.34, 0.305], flag: [0.31, 0.3, 0.275], dark: [0.1, 0.1, 0.104],
-  iron: [0.105, 0.108, 0.118], steel: [0.21, 0.21, 0.218], brass: [0.66, 0.42, 0.16], bronze: [0.32, 0.195, 0.092], gilt: [0.86, 0.6, 0.27],
-  paper: [0.74, 0.62, 0.42], cream: [0.6, 0.48, 0.31], leather: [0.17, 0.062, 0.042], oxblood: [0.12, 0.03, 0.028], print: [0.05, 0.035, 0.03],
+  ashlar: [0.2, 0.195, 0.186], stone: [0.255, 0.245, 0.225], pale: [0.36, 0.34, 0.305], flag: [0.34, 0.298, 0.24], dark: [0.1, 0.1, 0.104],
+  iron: [0.15, 0.14, 0.13], steel: [0.27, 0.255, 0.235], brass: [0.66, 0.42, 0.16], bronze: [0.32, 0.195, 0.092], gilt: [0.86, 0.6, 0.27],
+  paper: [0.56, 0.5, 0.4], cream: [0.5, 0.42, 0.295], leather: [0.17, 0.062, 0.042], oxblood: [0.12, 0.03, 0.028], print: [0.05, 0.035, 0.03],
   red: [0.42, 0.028, 0.022], cord: [0.2, 0.022, 0.02], seal: [0.46, 0.04, 0.03], tallow: [0.62, 0.52, 0.36], ink: [0.006, 0.007, 0.011],
-  lime: [0.62, 0.585, 0.52], porcelain: [0.72, 0.71, 0.68], bone: [0.5, 0.46, 0.39], linen: [0.66, 0.655, 0.63], shadow: [0.26, 0.255, 0.25],
+  lime: [0.62, 0.585, 0.52], porcelain: [0.72, 0.71, 0.68], grate: [0.3, 0.27, 0.235], bone: [0.5, 0.46, 0.39], linen: [0.9, 0.89, 0.86], shadow: [0.26, 0.255, 0.25],
   flame: [5.5, 2.9, 0.95], coal: [3.2, 1.05, 0.25], pane: [0.34, 0.4, 0.5], gold: [2.6, 1.62, 0.5], one: [1, 1, 1],
 };
 const I = INK, H = palettes.archive;
