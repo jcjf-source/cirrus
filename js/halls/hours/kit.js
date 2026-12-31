@@ -198,29 +198,57 @@ export function armillary(k,p,y,r,a=0,color=H.gold) {
   if(color!=null)orb(k,p,y,.26*r,a,color);
 }
 
-export function glass(k,p,y,h=7,r=2,fill=.5,a=0) {
-  const mid=y+h/2,neck=r*.085,lim=r*.74;
-  for(const s of [-1,1]){
-    const bottom=s===-1;
-    const plate=(from,to,R,mat,R2=R)=>k.drum(p,R,y+(bottom?from:1-to)*h,(to-from)*h,mat,16,R2);
-    plate(0,.053,r,H.bronze);
-    plate(.053,.081,r*.94,H.brass);
-    plate(.081,.093,r*.81,H.shade);
-    const part=bottom?1-fill:fill;
-    if(part>0) {
-      const t=1-Math.cbrt(1-part),b=bottom?.093:.5-.401*Math.cbrt(part);
-      const v=bottom?.093+.406*t:.5;
-      k.drum(p,bottom?lim:neck+(lim-neck)*Math.cbrt(part),y+b*h,(v-b)*h,H.sand,16,bottom?lim*(1-t)+neck*t:neck);
+// The two bulbs share a profile measured outwards from the waist. Sand
+// fills the upper bulb from the waist and the lower one from its base.
+// One cut through both profiles conserves volume at every reading.
+const bulb=[[0,.061],[.12,.125],[.44,.54],[.71,.716],[.89,.739],[1,.705]];
+function sandLine(fill) {
+  const volume=([x,r],[t,R])=>(t-x)*(r*r+r*R+R*R);
+  let remaining=bulb.slice(1).reduce((v,b,i)=>v+volume(bulb[i],b),0)*fill;
+  for(let i=1;i<bulb.length;i++){
+    const [x,r]=bulb[i-1],[t,R]=bulb[i],v=volume(bulb[i-1],bulb[i]);
+    if(remaining<=v){
+      const q=Math.cbrt(r**3+(R**3-r**3)*remaining/v);
+      return [x+(t-x)*(q-r)/(R-r),q];
     }
-    // An open cage leaves the changing level of sand legible in silhouette.
-    for(let j=0;j<8;j++){
-      const t=a+rad(j*45+22.5);
-      rod(k,at(p,t,neck),at(p,t,lim),mid,mid+s*.411*h,r*.035,H.glass);
+    remaining-=v;
+  }
+  return bulb.at(-1);
+}
+
+export function glass(k,p,y,h=7,r=2,fill=.5,a=0) {
+  const mid=y+h/2,span=.406*h,[cut,rim]=sandLine(Math.min(1,Math.max(0,fill)));
+  for(const s of [-1,1]){
+    const bottom=s<0;
+    const plate=(from,to,R,mat,R2=R)=>k.drum(p,bottom?R:R2,y+(bottom?from:1-to)*h,
+      (to-from)*h,mat,20,bottom?R2:R);
+    plate(0,.016,r,H.brass);
+    plate(.016,.055,r*.964,H.bronze,r*.935);
+    plate(.055,.074,r*.96,H.brass);
+    plate(.074,.094,r*.806,H.iron,r*.754);
+    const levels=bottom?[[cut,rim],...bulb.filter(([t])=>t>cut)].reverse()
+      :[...bulb.filter(([t])=>t<cut),[cut,rim]];
+    for(let j=1;j<levels.length;j++){
+      const [t,R]=levels[j-1],[v,V]=levels[j];
+      if(Math.abs(v-t)>1e-5)k.drum(p,.98*r*R,mid+s*t*span,Math.abs(v-t)*span,
+        H.sand,16,.98*r*V,a,'sand');
+    }
+    // A few bowed ribs suggest clear glass without concealing the fill.
+    for(let j=0;j<6;j++){
+      const t=a+rad(j*60);
+      for(let i=1;i<bulb.length;i++){
+        const [v,V]=bulb[i-1],[b,B]=bulb[i];
+        rod(k,at(p,t,V*r),at(p,t,B*r),mid+s*v*span,mid+s*b*span,r*.021,H.glass);
+      }
     }
   }
-  for(let j=0;j<4;j++)k.drum(at(p,a+rad(45+90*j),r*.849),r*.064,y+.074*h,h*.852,H.brass,8);
-  k.drum(p,.148*r,mid-.032*h,.064*h,H.bronze);
-  if(fill>0&&fill<1)k.drum(p,r*.026,y+.09*h,.406*h,H.gold,6);
+  for(let j=0;j<4;j++){
+    const q=at(p,a+rad(45+90*j),r*.864);
+    k.drum(q,r*.057,y+.074*h,h*.852,H.bronze,8);
+    for(const b of [.078,.252,.722,.896])k.drum(q,r*.093,y+b*h,.026*h,H.brass,8);
+  }
+  k.drum(p,.116*r,mid-.02*h,.04*h,H.brass);
+  if(fill>0&&fill<1)k.drum(p,r*.026,y+.094*h,span,H.gold,6);
 }
 
 export function weight(k,p,y,length=5,r=1,a=0) {

@@ -2,7 +2,8 @@
 // and continues through the two halves of the gnomon's shoe.
 import { H, rad, at, polar, box2, obelisk, arch, rod, hoop, wheel, clock,
   numeral, motion, armillary, weight } from './kit.js';
-import { sides, line, curve, arcade, broken, pier, plinth, rose, roadFrame, globe, seal } from './west-arcades.js';
+import { needle, hangingBay, pendant, outcrop } from './metalwork.js';
+import { sides, line, curve, arcade, broken, lintel, pier, plinth, rose, roadFrame, globe, seal, rail } from './west-arcades.js';
 
 function meridian(k,p,q,y=0) {
   k.bar(p,q,.84,y+.029,.006,H.shade);
@@ -27,7 +28,7 @@ function register(k,p,h,a=0) {
 function six(k) {
   for(const s of sides) {
     const a=0,p=[s*11.65,176.8];
-    obelisk(k,p,10.45,2.8,a);
+    needle(k,p,10.45,2.8,a);
     hoop(k,p,4.38,2.39,.204,.28,H.brass,a+.53,0,360,24,1.09);
     k.drum(p,1.84,4.23,.27,H.bronze,8);
     const q=[s*15.69,188];
@@ -36,6 +37,9 @@ function six(k) {
     k.drum(q,.92,1.36,3.89,H.white,10,.77);
     k.drum(q,1.16,4.68,.47,H.brass,10);
   }
+  // Two brackets below the arrival terrace echo the larger pair
+  // hanging from the sundial at the end of the approach.
+  for(const s of sides)hangingBay(k,[s*20,186],-s*Math.PI/2,12.7,1.31);
   meridian(k,[0,169],[0,201.7]);
   for(const r of [6.35,6.86])k.ring([0,181],r,.113,.035,.005,H.brass,0,360,48);
   numeral(k,[0,181],6,5,0,.034,H.bronze);
@@ -47,6 +51,16 @@ function apron(k) {
     arcade(k,line([x,99],[x,125],4),8.4,.89,2.03);
     const p=[14.78*s,90.78];
     register(k,p,11.16);
+    // A high loggia on either side of the central span. The outer
+    // corners are kept open where the two diagonal stairs land.
+    const l=[s*7.45,p[1]];
+    pier(k,l,0,9.6,1.98,2.3);
+    lintel(k,l,p,9.6,.94,2.24);
+    rail(k,l,p,9.6,.95);
+    const globePos=[s*11,p[1]];
+    k.drum(globePos,1.22,9.64,.54,H.bronze,12,.76);
+    armillary(k,globePos,12.54,2.42);
+    seal(k,[s*18,95.72],3.62);
     const q=[s*21.4,118.43];
     globe(k,q,2.17,1.44,s*.34);
     rose(k,[s*20,105],5.64);
@@ -54,7 +68,46 @@ function apron(k) {
   }
   meridian(k,[0,87],[0,129]);
   for(const r of [6.5,10.47,11.21])k.ring([0,108],r,r*.027,.035,.005,H.bronze,0,360,56);
-  numeral(k,[0,108],6,7.21,0,.034,H.bronze);
+  for(let i=0;i<12;i++) {
+    const t=i*30;
+    const l=polar([0,108],6.5,t+15),r=polar([0,108],10.47,t+15);
+    k.bar(l,r,i%3?.096:.255,.025,.01,H.bronze);
+    numeral(k,polar([0,108],8.46,t),i||12,1.71,rad(t),.034,H.bronze);
+  }
+  rose(k,[0,108],5.83,12);
+}
+
+// The IX and III terraces carry matching full-size instruments. Centre
+// each face on the short edge of the walk, between the two diagonal
+// stair mouths. The 24 m combat circle and the meridian stay open.
+function rimBlade(k,side) {
+  const room=k.part;
+  const p=[room.x-side*15.75,room.z],mark=[room.x+side*3,room.z];
+  gnomon(k,p);
+  const ring=(r,w,y,c)=>k.ring(p,r,w,y,.005,c,0,360,72);
+  ring(9.94,.23,.022,H.bronze);
+  ring(8.91,.16,.023,H.brass);
+  ring(6.51,2.8,.017,H.slate);
+  for(const r of [3.76,5.12,6.6])ring(r,.114,.023,H.brass);
+  for(let i=0;i<48;i++){
+    const t=i*7.5;
+    k.ring(p,8.74,1.96,.018,.006,i%2?H.marble:H.pale,t+.16,t+7.34,3);
+    k.box(polar(p,9.34,t),i%4?.087:.278,i%4?.33:.71,.027,.007,H.bronze,rad(t));
+    if(i%4===0){
+      k.bar(polar(p,3.71,t),polar(p,6.45,t),.108,.03,.005,H.brass);
+      if(i%24)numeral(k,polar(p,7.69,t),i/4,1.33,rad(t),.029,H.bronze);
+    }
+  }
+  // The slot in the shoe leads to XII on both flanks, even where
+  // the incoming stairs meet the room from different bearings.
+  for(const s of sides){
+    const end=s<0?-18.87:17.07;
+    meridian(k,at(p,0,0,8*s),at(p,0,0,end));
+    for(const x of sides)k.bar(at(p,0,x*1.45,10.1*s),at(p,0,x*1.45,end),.14,.037,.005,H.brass);
+  }
+  for(const r of [6.58,7.43,7.92])k.ring(mark,r,.146,.032,.005,H.bronze,0,360,48);
+  for(let i=0;i<12;i++)k.box(polar(mark,6.93,i*30),.133,.59,.032,.005,H.brass,rad(i*30));
+  numeral(k,mark,side<0?9:3,4.85,side*rad(90));
 }
 
 // The western housing faces the afternoon sun. A second, cut section
@@ -63,16 +116,14 @@ function west(k) {
   const a=rad(90);
   for(const s of sides) {
     const p=[-115.7,24+s*7.63];
-    obelisk(k,p,s<0?14.63:11.38,3.08,a);
+    needle(k,p,s<0?14.63:11.38,3.08,a);
     hoop(k,p,6.55,2.63,.21,.33,H.brass,a+s*.39,0,360,24,1.03);
     if(s<0)arcade(k,curve([-98,24],17.68,-55,14,3),11.4,.93);
   }
   const v=[-113.91,10.58];
   wheel(k,v,8,5.33,a,24,H.bronze);
   pier(k,[-114.27,10.58],0,5.89,3.52,3.58,a);
-  const line=[-97,24];
-  k.ring(line,7.86,.22,.032,.005,H.brass);
-  numeral(k,line,9,4.85,-a);
+  rimBlade(k,-1);
   rose(k,[-104.3,37.1],4.26);
   globe(k,[-90,39.04],2.43,1.58);
 }
@@ -109,15 +160,14 @@ function east(k) {
   }
   rod(k,[114,24],[114,24],13.32,15.45,.24,H.brass);
   motion(k,[114,24],13.32,a,'swing',.93,()=>weight(k,[114,24],13.32,6.25,1.35,a));
-  k.ring([98,24],8.18,.18,.032,.006,H.brass);
-  numeral(k,[98,24],3,5.52,-a);
+  rimBlade(k,1);
 }
 
 function span(k) {
   meridian(k,[0,1.4],[0,35]);
   for(const s of sides) {
     const p=[s*9.03,7.64],q=[s*9.92,28.8];
-    obelisk(k,p,17.1,3.26);
+    needle(k,p,17.1,3.26);
     hoop(k,p,7.2,2.96,.31,.49,H.brass,s*.41,0,360,28,1.21);
     hoop(k,p,7.2,2.96,.19,.41,H.bronze,Math.PI/2-s*.31,0,360,28,1.02);
     obelisk(k,q,6.81,2.48);
@@ -222,41 +272,89 @@ function gnomon(k,p) {
   rod(k,pos(-.26,-4.01),pos(-.26,4.01),7.65,7.65,.24,H.brass);
 }
 
-// The broken outer ring has lost noon. The smaller bearing remains
-// closed, supporting the revolving armillary on its central spindle.
+// The axle centres sit on a common arc. Solve for the chord between
+// neighbouring wheels using the sum of the two pitch radii. Each wheel
+// turns the same number of teeth per second as the next, in reverse.
+function crownTrain(k,p,y,side) {
+  const R=12.6, pitch=.15;
+  let angle=rad(24),prev;
+  for(const [i,n] of [18,22,16].entries()) {
+    if(prev)angle+=2*Math.asin((n+prev.n)*pitch/(2*R));
+    const r=n*pitch+.158;
+    const x=side*R*Math.sin(angle),h=y+R*Math.cos(angle);
+    const point=at(p,0,x,-1.38);
+    // Carry the spindle on a radial outrigger behind the cast band.
+    const anchor=at(p,0,x*.81,-.53);
+    rod(k,anchor,at(p,0,x,-.53),y+(h-y)*.81,h,.69,H.bronze,.56);
+    rod(k,at(p,0,x,-.47),at(p,0,x,-1.85),h,h,.38,H.iron);
+    let phase=0;
+    if(prev){
+      const line=Math.atan2(x-prev.x,h-prev.h);
+      phase=(Math.PI-prev.n*(line+prev.phase))/n-line-Math.PI;
+    }
+    motion(k,point,h,0,'spin',side*(i===1?-1:1)*5.4/n,()=>{
+      wheel(k,point,h,r,0,n,i===1?H.bronze:H.brass);
+    },phase);
+    prev={n,x,h,phase};
+  }
+}
+
+// A broken annulus with a continuous inner race. The suspension pin
+// bears on the inner race, so there is daylight through the lost hour.
 function crown(k) {
-  const p=[0,-125.13],y=10.58;
+  const p=[0,-124.82],y=11.64;
   const b=k.c.lay.road('p-dial-sight'),jamb=s=>at(p,0,s*10.18);
   k.fit?.openings.push({what:'Dawn arch',a:b.A,b:b.C,left:jamb(-1),right:jamb(1)});
   for(const s of sides){
-    pier(k,jamb(s),0,y,4.4,3.22);
-    for(const x of [8.94,11.4])k.drum([s*x,-123.45],.39,.7,y-1.49,H.white,10);
-    for(const [r,w,d,c] of [[11.28,1.94,1.31,H.bronze],[11.42,.166,1.6,H.brass],
-      [10.57,.4,1.39,H.slate],[9.51,.24,1.76,H.brass]])
-      hoop(k,p,y,r,w,d,c,0,s<0?-91:13,s<0?-11:91,18);
-    for(let j=0;j<=6;j++) {
-      const a=rad(16+12*j),x=10.35*Math.sin(a),h=y+10.35*Math.cos(a);
-      k.section([s*x,p[1]],0,[[-.18,h-.32],[.18,h-.32],[.18,h+.32],[-.18,h+.32]],1.54,H.brass);
+    const base=jamb(s);
+    pier(k,base,0,y,4.4,3.22);
+    for(const x of [8.94,11.4]){
+      const post=[s*x,p[1]+1.59];
+      k.drum(post,.41,.72,y-1.53,H.white,10);
+      for(const h of [.83,y-1.2])k.drum(post,.52,h,.28,H.brass,10);
     }
-    for(const [x,h,r,n] of [[6.81,20.82,2.64,18],[10.72,17.42,2.68,17],[12.74,13.2,2.07,15]]){
-      const v=[s*x,p[1]-.87];
-      motion(k,v,h,0,'spin',(n%2?-1:1)*s*.24,()=>wheel(k,v,h,r,0,n,H.brass));
+    k.box(base,5.44,4.25,y-.37,.42,H.bronze);
+    k.box(base,5.15,4.07,y+.05,.29,H.marble);
+    const start=s<0?-90:11,end=s<0?-11:90;
+    for(const [r,w,d,c] of [[11.6,2.76,1.72,H.bronze],[11.66,.22,2,H.brass],
+      [11.23,.49,1.91,H.dark],[10.63,.14,1.95,H.brass],[9.69,.6,1.96,H.iron],
+      [9.37,.13,2.02,H.brass],[8.96,.18,2,H.gold]])
+      hoop(k,p,y,r,w,d,c,0,start,end,28);
+    for(let j=0;j<8;j++) {
+      const t=11+j*10;
+      // Individual marble voussoirs and gold straps wrap both faces.
+      const a=s===1?t:-t-8.8;
+      hoop(k,p,y,10.47,.67,1.91,j%2?H.pale:H.brass,0,a,a+8.8,4);
+      if(!(j%2))hoop(k,p,y,11.15,2.09,2.07,H.brass,0,s*t-.53,s*t+.53,2);
     }
+    crownTrain(k,p,y,s);
     const pts=curve([0,-96],30,s*28,s*74,4).map(([x,z])=>[x*1.34,z]);
+    const post=[s*14.88,pts[0][1]];
+    pier(k,post,0,10.95,2.3,2.8);
+    const a=at(p,0,s*12.28,1.03);
+    k.bar(a,post,2.01,9.11,1.82,H.pale);
+    k.bar(a,post,2.28,10.46,.24,H.brass);
+    // A quarter wheel winds below each side gallery on an axle run
+    // out of the jamb. It stays outside the headroom of the stair.
+    const hub=at(p,0,s*12.27,-2.52);
+    rod(k,hub,at(p,0,s*12.27,1.2),6.53,6.53,.78,H.bronze);
+    wheel(k,hub,6.53,4.59,0,28,H.bronze);
+    lintel(k,post,pts[0],9.1,.8,1.79);
     arcade(k,pts,9.1,.8,1.79);
     const q=pts.at(-1);
+    for(let i=1;i<pts.length;i++)k.bar(pts[i-1],pts[i],1.97,9.16,.14,H.brass);
     broken(k,q,s===1?1.42:1.72,9.1);
     const q2=[s*18.5,-69.44];
-    obelisk(k,q2,s===1?14.1:12.72,3.1);
+    needle(k,q2,s===1?14.1:12.72,3.1);
     hoop(k,q2,5.54,2.58,.29,.31,H.brass,s*.34,0,360,24,1.19);
-    const post=[s*14.88,-122.11];
-    pier(k,post,0,10.95,2.3,2.8);
-    hoop(k,[s*12.5,-125.6],6.4,4.49,.59,1.12,H.brass,0,s*90-90,s*90+90,16);
+    hangingBay(k,[s*42,-96],-s*Math.PI/2,14.5,2.1);
   }
-  hoop(k,p,y,8.51,.78,1.09,H.bronze,0,-90,90,36);
-  hoop(k,p,y,8.61,.16,1.34,H.brass,0,-90,90,36);
-  rod(k,p,p,16.12,18.6,.23,H.brass);
-  motion(k,p,12.21,0,'turn',.21,()=>armillary(k,p,12.21,4.19,.36,H.gold));
+  hoop(k,p,y,8.85,.98,1.47,H.bronze,0,-90,90,48);
+  hoop(k,p,y,8.61,.16,1.74,H.brass,0,-90,90,48);
+  hoop(k,p,y,8.12,.24,1.78,H.gold,0,-90,90,48);
+  rod(k,p,p,17.4,19.74,.34,H.brass);
+  k.drum(p,.64,18.89,.65,H.bronze,12);
+  motion(k,p,13.06,0,'turn',.21,()=>armillary(k,p,13.06,4.79,.36,H.gold));
 }
 
 function terrace(k) {
@@ -264,6 +362,21 @@ function terrace(k) {
   // An inlaid bearing locks the split foot to the clock face. Keep
   // the dark meridian off the numeral band so VI and XII both read.
   const rim=(r,w,y,c)=>k.ring(p,r,w,y,.006,c,0,360,72);
+  // The outer table is a fitted pavement. The slate ray panels
+  // and the four gear inlays sit between the long octagonal bands.
+  const edge=f=>k.part.outline.map(([x,z])=>[x*f,p[1]+(z-p[1])*f]);
+  for(const [f,w,c] of [[.855,.21,H.bronze],[.873,.54,H.stone],[.889,.15,H.brass]]){
+    const ring=edge(f);
+    ring.forEach((a,i)=>k.bar(a,ring[(i+1)%8],w,.009,.007,c));
+  }
+  for(let i=0;i<48;i++) {
+    const t=7.5*i;
+    const panel=(r,R,l,u)=>[polar(p,r,l),polar(p,R,l),polar(p,R,u),polar(p,r,u)];
+    k.slab(panel(8.78,12.85,t+.16,t+7.34),.003,.007,i%2?H.pale:H.marble);
+    if(i%4===2)k.slab(panel(11.27,12.76,t-1.94,t+1.94),.011,.008,H.brass);
+    if(i%2===0)k.slab(panel(18.18,19.16,t-5,t+5),.006,.007,H.pale);
+  }
+  rim(19.22,.13,.017,H.bronze);
   rim(8.71,5.19,.008,H.slate);
   rim(7.17,1.94,.016,H.iron);
   for(const r of [3.62,5.27,7.19,8.7,12.93,17.82])rim(r,.18,.022,H.brass);
@@ -274,7 +387,9 @@ function terrace(k) {
     k.bar(polar(p,8.71,t),polar(p,12.91,t),.1,.018,.008,H.stone);
     const a=t+15,v=polar(p,18.23,a),q=polar(p,26.38,a);
     if(j%3===1) {
-      seal(k,polar(p,22.52,a),3.23,16);
+      const v=polar(p,22.8,a);
+      seal(k,v,3.52,20);
+      for(const side of sides)seal(k,polar(p,24.39,a+side*11.36),1.6,14);
     } else {
       const slab=(w,r)=>[polar(p,18.21,a-w),polar(p,r,a-w),polar(p,r,a+w),polar(p,18.21,a+w)];
       k.slab(slab(5.09,26.51),.002,.006,H.bronze);
@@ -290,7 +405,10 @@ function terrace(k) {
   meridian(k,[0,-125.5],[0,-114.18]);
   meridian(k,[0,-108.93],[0,-104.38]);
   meridian(k,[0,-77.73],[0,-66.51]);
-  gnomon(k,p);crown(k);
+  gnomon(k,p);
+  crown(k);
+  outcrop(k,p,k.part.outline);
+  for(const s of sides)hangingBay(k,[s*13,-65],0,9.2,1.45);
 }
 
 function sight(k) {
@@ -299,9 +417,14 @@ function sight(k) {
   for(const s of sides) {
     const x=s*18;
     arcade(k,line([x,-200.37],[x,-177],3),9.85,.85);
-    obelisk(k,[s*10.37,-200.72],7.7,2.28);
+    needle(k,[s*10.37,-200.72],7.7,2.28);
     rose(k,[s*10.36,-187.49],4.21,8,23);
   }
+  for(let i=0;i<12;i++) {
+    const t=30*i;
+    k.bar(polar([0,-184],4.37,t),polar([0,-184],5.45,t),i%3?.13:.25,.034,.008,H.brass);
+  }
+  for(const r of [4.33,5.54])k.ring([0,-184],r,.14,.026,.007,H.bronze,0,360,60);
   numeral(k,[0,-184],12,4.13,0,.034);
 }
 
@@ -332,7 +455,7 @@ function weights(k,b) {
     const q=pt(.48*L,s*(b.w+.96));
     k.box(q,1.98,2.16,y-1.38,1.31,H.base,a);
     rod(k,q,pt(.48*L),y-1.01,y-.76,.52,H.brass);
-    weight(k,q,y-1.29,8.62,1.65,a);
+    pendant(k,q,y-1.29,10.6,1.79,a);
   }
 }
 
@@ -361,6 +484,7 @@ export function beyond(k) {
   k.drum(p,8.22,-53,48,H.base,9,32.6);
   k.drum(p,31.5,-5,8.26,H.stone,12,35.89);
   k.drum(p,36,3.25,1.71,H.pale,12);
+  outcrop(k,p,Array.from({length:12},(_,j)=>polar(p,36,j*30)),3.27,32);
   for(const s of sides) {
     const x=s*15.8;
     pier(k,[x,p[1]],4.95,39,11.84,12);

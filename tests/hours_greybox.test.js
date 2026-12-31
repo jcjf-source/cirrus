@@ -64,6 +64,25 @@ function firstDial(w){
   assert.ok(Math.hypot(foot.x-p.x,foot.z-p.z)>2,'solid marble shoe');
   // Inspect the mesh itself as well as the fitted plan. A blade with
   // walkable space underneath can still obscure the entire gate.
+  const spines=w.fit.stones.filter(s=>s.what==='spine');
+  assert.equal(spines.length,3,'a single Dawn Blade on each rim and the terrace');
+  for(const [side,name] of [[-1,'west'],[1,'east']]){
+    const rim=lay.at(name+'-rim-walk'),x=rim.x-side*15.75;
+    const pin=lay.keep({x,z:rim.z});
+    assert.ok(Math.hypot(pin.x-x,pin.z-rim.z)>2,'solid rim shoe');
+    const line=spines.find(s=>Math.abs(s.c[0]-x)<.01);
+    assert.ok(line&&Math.abs(line.c[2]-rim.z+.46)<.01);
+    const meshes=w.g.children.filter(m=>m.userData.part===rim.id&&m.userData.layer==='structure');
+    const highest=new T.Vector3();
+    for(const mesh of meshes){
+      const attr=mesh.geometry.attributes.position;
+      for(let i=0;i<attr.count;i++){
+        if(Math.abs(attr.getX(i)-x)<1 && attr.getY(i)>highest.y)highest.fromBufferAttribute(attr,i);
+      }
+    }
+    assert.ok(Math.abs(highest.y-rim.y-blade.height)<.01,'same height as the terrace');
+    assert.ok(Math.abs(highest.z-rim.z+9.4)<.01,'both point toward noon');
+  }
   const structure=w.g.children.filter(m=>m.userData.part===p.id&&m.userData.layer==='structure');
   const tip=new T.Vector3(),v=new T.Vector3();
   for(const mesh of structure){
@@ -229,4 +248,85 @@ for(const [index,stage] of courts.entries())test('hours/'+stage.slug+' has a con
   assert.equal(thin.value,0);
   for(const mesh of w.g.children)mesh.geometry.dispose();
   assert.equal(before,JSON.stringify(doc));
+});
+
+// Inspect the actual bearings and mesh pivots, independently of the
+// editor's reserved rectangles and labels.
+function instrument(slug,room,inspect){
+  test(slug+' clockwork geometry',async()=>{
+    const hall=await plannedStage('hours',slug).hall();
+    const lay=buildPlanned(hours.find(q=>q.hash===slug).doc,hall,{realm:'hours',stage:slug});
+    const w={lay,g:new T.Group(),fit:record()},c=hall.workshop(w);
+    try{
+      const p=lay.at(room);
+      hall.room(c,p);
+      inspect(c,p,w);
+    }finally{
+      for(const mesh of w.g.children)mesh.geometry.dispose();
+      c.dispose();
+    }
+  });
+}
+
+instrument('first-dial','first-dial-court',(c,p)=>{
+  const globe=c.motions.find(m=>m.kind==='turn');
+  assert.equal(globe.centre.x,p.x);
+  assert.ok(globe.centre.y-p.y>12 && globe.centre.z<p.z-25);
+  for(const side of [-1,1]){
+    const bank=c.motions.filter(m=>m.kind==='spin'&&Math.sign(m.centre.x-p.x)===side);
+    assert.equal(bank.length,3);
+    const teeth=[18,22,16];
+    for(let j=1;j<bank.length;j++){
+      const a=bank[j-1],b=bank[j],m=teeth[j-1],n=teeth[j];
+      const line=Math.atan2(b.centre.x-a.centre.x,b.centre.y-a.centre.y);
+      assert.ok(Math.abs(a.centre.distanceTo(b.centre)-.15*(m+n))<1e-5);
+      assert.ok(Math.abs(a.speed*m+b.speed*n)<1e-5);
+      const phase=(line+a.phase)*m+(line+Math.PI+b.phase)*n;
+      assert.ok(Math.abs(1+Math.cos(phase))<1e-5,'tooth faces a gap');
+    }
+  }
+});
+
+instrument('borrowed-time','bare-works-dial',(c,p,w)=>{
+  const sand=w.fit.stones.filter(s=>s.what==='sand'),groups=new Map();
+  for(const s of sand){
+    const [x,y,z]=s.c;
+    const key=[x,z].join(',');
+    assert.ok(Math.abs(Math.hypot(x-p.x,z-p.z)-24)<.001,'balcony sits on the 24 m arc');
+    if(!groups.has(key))groups.set(key,{a:Math.atan2(x-p.x,p.z-z),top:-Infinity,base:Infinity});
+    const g=groups.get(key);
+    g.top=Math.max(g.top,y+s.h[1]);
+    g.base=Math.min(g.base,y-s.h[1]);
+  }
+  assert.equal(groups.size,3);
+  const glasses=[...groups.values()].sort((a,b)=>a.a-b.a);
+  const waist=p.y+3.22+.18+3.5;
+  for(const [i,g] of glasses.entries()){
+    assert.ok(g.base<waist&&g.top>waist,'sand in both bulbs');
+    if(i){
+      assert.ok(glasses[i-1].top>g.top,'less sand at the next station');
+      assert.ok(Math.abs(g.a-glasses[i-1].a-Math.PI/10)<.001);
+    }
+  }
+});
+
+instrument('keep-it-dark','balance-court',(c,p,w)=>{
+  // The altar and its new balance must fit the existing solid. Check
+  // player clearance all the way under each pan, up to jump height.
+  const altar=w.lay.items.get('z-balance-altar');
+  assert.equal(altar.w,3.5);
+  assert.deepEqual([p.x,p.z],[altar.x,altar.y]);
+  w.g.updateMatrixWorld();
+  for(let i=0;i<72;i++){
+    const a=i*Math.PI/36,x=Math.cos(a),z=Math.sin(a);
+    for(const r of [2.62,6.3,15,22])free(w.lay,'altar run',p.x+r*x,p.z+r*z,.63);
+    const start=new T.Vector3(p.x+x*2,p.y+3.5,p.z+z*2);
+    const ray=new T.Raycaster(start,new T.Vector3(x,0,z),0,20);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0);
+  }
+  for(const s of [-1,1]){
+    const start=new T.Vector3(p.x+s*6.29,p.y,p.z);
+    const up=new T.Raycaster(start,new T.Vector3(0,1,0),3.5,6);
+    assert.ok(up.intersectObjects(w.g.children,false).length>0,'suspended pan');
+  }
 });
