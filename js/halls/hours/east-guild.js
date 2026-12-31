@@ -1,12 +1,72 @@
 // A section of Clock Street measures eight metres from joint to joint.
 // The galleries are three storeys high. A few clock towers project past
 // the cornice and the girders bear on pairs of ground-floor piers.
-import { H, at, rad, solid, rod, hoop, clock, wheel, weight, motion } from './kit.js';
+import { H, at, rad, solid, rod, hoop, clock, wheel, weight, motion, turn } from './kit.js';
+import { enamel, regulatorBob } from './east-chasing.js';
 import { both, axes, pier, archTop, arc, course, pinnacle, girder } from './east-frame.js';
 
 export const bay=8;
 const half=bay/2;
 const east=rad(90);
+
+// Every ground arch has a pair of enamel spandrels set just outside
+// the brass archivolt. The little six-spoked wheels are inlaid in
+// these plates. Their feet are clear of the curve of the opening.
+function spandrels(k,t,a){
+  for(const s of both){
+    const u=t(s*3.34,1.972);
+    turn(k,u,0,[
+      [.52,.344,H.stone],[.68,.294,H.brass],[.765,.257,H.white],
+      [3.067,.227,H.bronze],[3.18,.258,H.brass],[3.36,.33,H.brass],[3.53,.35],
+    ],8,a);
+    k.box(u,.72,.77,3.488,.152,H.marble,a);
+    const corner=(z,x,y,r,c)=>k.section(t(0,z),a,[[x*s,y],[(x-r)*s,y],[x*s,y-r]],.094,c);
+    corner(2.283,3.323,6.94,1.932,H.bronze);
+    corner(2.331,3.228,6.857,1.597,H.shade);
+    const m=t(s*2.763,2.398);
+    const disk=r=>Array.from({length:8},(_,i)=>[r*Math.cos(rad(i*45)),6.385+r*Math.sin(rad(i*45))]);
+    k.section(m,a,disk(.39),.095,H.brass);
+    k.section(at(m,a,0,.048),a,disk(.316),.039,H.slate);
+    k.record(t(s*2.763,2.335),.78,.23,5.995,.78,a,H.brass,'spandrel');
+    for(const u of [0,60,120]){
+      const x=.337*Math.cos(rad(u)),h=.337*Math.sin(rad(u));
+      rod(k,at(m,a,-x,.063),at(m,a,x,.063),6.385-h,6.385+h,.065,H.brass,.058);
+    }
+    // The lancet on the high pier continues through both storeys.
+    k.section(t(3.55*s,2.473),a,[[-.164,7.95],[.164,7.95],[.164,15.05],[0,15.56],[-.164,15.05]],.071,H.stone);
+  }
+}
+
+// Continuous moulding around the windows. Each section folds from
+// the marble above the reveal over a chamfer and back to the glass.
+// Close the end of the moulding against the capital of its mullion.
+function light(k,p,a,top){
+  const y=top-1.86,t=axes(p,a);
+  let prev;
+  for(let i=-5;i<=5;i++){
+    const u=Math.sin(rad(18*i)),v=Math.cos(rad(18*i));
+    const point=(r,h,d)=>{
+      const [x,z]=t(r*u,d);
+      return [x,k.y+h,z];
+    };
+    const edge=[point(1.515,top,.416),point(1.515,top,2.171),point(1.515,y+1.29*v,2.171),
+      point(1.305,y+1.113*v,2.289),point(1.224,y+1.036*v,2.17),point(1.224,y+1.036*v,.416)];
+    if(prev)for(let j=0;j<edge.length;j++){
+      const b=(j+1)%edge.length;
+      k.batch.face([prev[j],prev[b],edge[b],edge[j]],j===2?H.white:j===3?H.brass:H.pale);
+    }
+    if(Math.abs(i)===5){
+      const [A,B,C,D,E,F]=edge;
+      const cap=pts=>k.batch.face(i<0?pts.slice().reverse():pts,H.pale);
+      cap([A,B,C]);cap([A,C,F]);cap([F,C,E]);cap([C,D,E]);
+    }
+    prev=edge;
+  }
+  k.section(t(0,2.245),a,[[-.111,top-.91],[.111,top-.91],[.254,top],[-.254,top]],.245,H.brass);
+  k.record(t(0,1.34),3.03,1.84,top-.65,.65,a,H.pale,'arch head');
+}
+
+const baluster=[[0,.157,H.white],[.177,.13,H.marble],[.45,.081,H.marble],[.698,.152]];
 
 // A dark recess, two arched lights and a balcony. The bearing of the
 // cornice is the same on a gallery and on its cut end.
@@ -21,11 +81,19 @@ function loggia(k,p,a,y,top){
     k.box(u,.71,1.95,y,.31,H.white,a);
   }
   for(const s of both)
-    archTop(k,t(1.515*s,1.34),a,3.03,top,1.66,1.14,.62);
+    light(k,t(1.515*s),a,top);
   k.box(t(0,2.28),6.84,.59,y,.23,H.stone,a);
   k.box(t(0,2.36),6.77,.51,y+.87,.17,H.marble,a);
-  for(let j=-6;j<=6;j++)
-    k.box(t(j*.501,2.35),j%6?.174:.39,.27,y+.22,.68,H.white,a);
+  for(let j=-6;j<=6;j++){
+    const q=t(j*.501,2.35);
+    if(j%6)turn(k,q,y+.205,baluster,5,a);
+    else k.box(q,.39,.27,y+.22,.68,H.white,a);
+  }
+  for(const s of both){
+    const q=t(1.515*s,.635);
+    k.box(q,.084,.167,y+.31,h-.89,H.brass,a);
+    k.box(q,2.646,.117,y+1.714,.075,H.bronze,a);
+  }
 }
 
 function workshop(k,p,a,open){
@@ -49,32 +117,61 @@ function workshop(k,p,a,open){
     rod(k,t(-1.33,1.68),t(-1.33,1.68),7.47,10.87,.27,H.brass);
   }else{
     clock(k,t(0,2.47),12.44,2.62,a);
+    enamel(k,t(0,2.47),a,12.44,2.62);
     for(const s of both)k.box(t(s*.87,1.92),.22,.31,7.46,2.95,H.brass,a);
     wheel(k,t(0,1.91),9.38,1.61,a,16,H.bronze);
     const pin=t(0,.47);
     weight(k,pin,6.43,4.27,.95,a);
     solid(k,pin,2.08,2.01,a);
   }
-  k.box(t(0,2.19),5.85,.72,7.42,.29,H.bronze,a);
-  for(let j=-5;j<=5;j++)k.box(t(.52*j,2.45),.18,.22,7.69,.83,H.brass,a);
-  k.box(t(0,2.42),5.71,.36,8.5,.16,H.gold,a);
+  // The bronze oriel bows out over the arch on two cut brackets.
+  // Every rod lands on the same arc as the rim of the sill.
+  const rail=x=>t(x,3.196-.111*x*x);
+  k.box(t(0,2.18),5.81,.66,7.42,.29,H.stone,a);
+  for(const s of both){
+    const q=t(1.992*s,2.219);
+    k.section(q,a+east,[[.091,6.48],[.82,7.234],[.82,7.5],[-.31,7.5],[-.31,6.48]],.31,H.bronze);
+  }
+  for(let i=-6;i<=6;i++){
+    const x=.462*i,q=rail(x);
+    k.drum(q,.091,7.63,.93,H.brass,6,.061,a);
+    if(i===6)continue;
+    const v=rail(x+.462);
+    k.slab([t(x,2.17),q,v,t(x+.462,2.17)],7.378,.248,H.bronze);
+    k.bar(q,v,.299,7.554,.152,H.brass);
+    k.bar(q,v,.252,8.442,.164,H.brass);
+  }
 }
 
 // A single raised clock on the important returns. No roof over the
 // rest of the street, just the balustrade and the cut line of the sky.
 function turret(k,p,a){
   const t=axes(p,a);
-  k.box(p,5.14,4.29,17,5.26,H.stone,a);
+  k.box(p,5.14,4.29,17,5.26,H.marble,a);
+  // A dark pitched cap behind the white pediment, with brass ribs
+  // terminating in a jack rail between the two ridge finials.
+  const roof=t(0,-.23);
+  k.section(roof,a,[[-2.52,22.43],[2.52,22.43],[1.62,24.82],[-1.62,24.82]],3.95,H.shade);
+  k.box(roof,3.46,4.02,24.79,.14,H.brass,a);
+  for(const s of both){
+    for(const z of [-2,-.82,.36,1.54])
+      rod(k,t(s*2.51,z),t(s*1.62,z),22.53,24.82,.102,H.bronze);
+    pinnacle(k,t(s*1.56,1.57),24.86,.41,a);
+    const g=at(p,a,s*2.559);
+    k.section(g,a+east,[[-.74,17.24],[.74,17.24],[.74,20.39],[0,21.38],[-.74,20.39]],.132,H.shade);
+    k.box(g,.21,.111,17.46,3.46,H.brass,a);
+  }
   for(const s of both){
     k.box(t(2.36*s,1.86),.56,1.02,17,5.13,H.marble,a);
     pinnacle(k,t(2.31*s,1.84),22.45,.57,a);
   }
   clock(k,t(0,2.27),19.52,2.07,a);
   course(k,p,a,21.95,5.72,4.86,.56);
-  k.section(p,a,[[-2.76,22.5],[2.76,22.5],[0,24.46]],4.52,H.marble);
+  k.section(t(0,2.05),a,[[-2.76,22.5],[2.76,22.5],[0,24.46]],.54,H.marble);
+  k.section(t(0,2.34),a,[[-1.87,22.75],[1.87,22.75],[0,24.08]],.08,H.stone);
   k.record(p,5.52,4.52,22.5,1.96,a,H.marble,'pediment');
-  for(const s of both)rod(k,t(2.87*s),p,22.53,24.56,.28,H.brass,4.66);
-  pinnacle(k,p,24.48,.69,a);
+  for(const s of both)rod(k,t(2.87*s,2.07),t(0,2.07),22.53,24.56,.28,H.brass,.67);
+  pinnacle(k,t(0,2.05),24.48,.69,a);
 }
 
 function frontage(k,p,a,kind){
@@ -87,6 +184,7 @@ function frontage(k,p,a,kind){
     k.box(t(s*3.55,2.23),.79,.59,15.86,.49,H.brass,a);
   }
   archTop(k,p,a,6.68,7.04,4.51,2.48,1.63);
+  spandrels(k,t,a);
   arc(k,t(0,2.33),a,3.84,3.11,2.8,.12,.18,H.brass);
   course(k,p,a,7.01,bay,4.98,.46);
   if(kind===0){
@@ -112,7 +210,18 @@ export function fronts(k,x,z,s,n){
     k.box(q,3.82,.24,7.54,8.71,H.dark,face);
     for(const j of both) k.box(t(j*2.06,.11),.38,.38,7.51,8.88,H.marble,face);
     wheel(k,t(0,.26),13.43,1.78,face,18);
-    for(const j of both)k.box(t(j*.59,.21),.13,.17,7.54,4.55,H.brass,face);
+    rod(k,q,t(0,.692),13.43,13.43,.36,H.iron);
+    for(const j of both){
+      const u=t(j*.59,.21);
+      k.box(u,.13,.17,7.54,4.55,H.brass,face);
+      const h=(dir*j>0?9.65:8.48);
+      k.drum(u,.308,h,.886,H.copper,8,.264);
+      k.drum(u,.333,h+.17,.167,H.brass,8);
+    }
+    // Deeply sunk marble back to the exposed lower pier.
+    k.box(t(0,-.155),3.36,.208,.78,2.394,H.stone,face);
+    k.box(t(0,-.049),2.992,.164,.961,2.076,H.marble,face);
+    k.section(t(0,.073),face,[[0,1.268],[.612,1.981],[0,2.694],[-.612,1.981]],.109,H.brass);
   }
 }
 
@@ -131,6 +240,12 @@ export function bridgeClock(k,p,w,phase){
     if(large){
       k.box(t(s*(w/2-1.59)),.45,2.99,17,h,H.marble,east);
       for(const v of both)clock(k,t(s*w/2,v*1.63),y-4.73,1.53,v>0?east:-east);
+    }
+    // A paired strap fastens the steel springing to the truss.
+    for(const d of [-1.12,1.12]){
+      const foot=t(s*r,d);
+      k.box(foot,.728,.207,y-rise-.25,1.963,H.brass,east);
+      hoop(k,foot,y-rise+.582,.322,.127,.362,H.bronze,east,0,360,12);
     }
     course(k,q,east,y-.41,4.14,3.52,.65);
     k.box(q,2.69,2.72,y+.19,1.7,H.stone,east);
@@ -152,7 +267,8 @@ export function bridgeClock(k,p,w,phase){
     hoop(k,face,centre,large?2.37:1.83,.21,.37,H.brass,east,0,360,30);
   }
   motion(k,pivot,centre,east,'swing',Math.sqrt(9.81/length),()=>{
-    weight(k,pivot,centre,length,bob,east);
+    rod(k,pivot,pivot,centre-length+.87*bob,centre,.137*bob,H.bronze);
+    regulatorBob(k,pivot,east,centre,length,bob,large);
     for(const s of both){
       const q=at(pivot,east,s*bob*.34);
       k.box(q,.163,.22,centre-length+bob*.73,length-bob*.73,H.brass,east);
