@@ -2,7 +2,7 @@
 // The current plans spread the two decks 125 m apart. The intervening
 // waist has lost its outer boards, with the exposed ribs left below.
 import { at, angle, len, lerp, box2 } from '../cathedral/blocks.js';
-import { made } from './made/made.js';
+import { made, WORKS } from './made/made.js';
 import { S, solid, bollard, crate, lamp, pile, drum, crane, plank, cable, chain, rail, wreck } from './kit.js';
 import { eye, flukes } from './west-goods.js';
 import { gallery, mast, portsAlong } from './vessels.js';
@@ -190,6 +190,7 @@ function broadside(k) {
       const top=h+(H-h)*(j+.5)/n;
       k.record(pos((j+.5)/n,-6.64),d*1.053/n,14.72,3.09,top-3.09,a,S.timber,'hull');
     }
+    if(k.finished) { if(i===2)bower(k,pos(.29,3.55),a); k.c.sea?.shadow(...pos(.5,-1),d,.31*d,-a); continue; }
     bay(k,l,q,h,H,i===1);
     if(i===2)bower(k,pos(.29,3.55),a);
     // Iron wales, a short run of lighter planking, then the gunwale.
@@ -229,11 +230,18 @@ function broadside(k) {
     }
     k.c.sea?.shadow(...pos(.5,-1),d,.31*d,-a);
   }
+  if(k.finished) {
+    // lofted as one hull, with a bluff bow in place of the square one
+    WORKS.flagship(k,[[-176,91],[-198,93.5],[-211,97],[-216.5,104],[-209,112.5],[-194,114.5],...P.slice(2)],[21.5,23,24.6,25.4,25,23.6,...heights.slice(2)],49.5);
+    // the stages she was being stripped from
+    WORKS.stage(k,[-106.9,65.6],angle([-119,79],[-102,48]),8.4,3.6,[4.6,9.2,13.6],-2);
+    WORKS.stage(k,[-133,96.2],angle([-153,106],[-119,79]),9,3.6,[5,10,15],-2);
+  }
   // Bowsprit, chains and a fallen spar. The mizzen stays are severed
   // where the scaffold meets the ship.
   plank(k,[-200,107],[-231,99],1.58,23.2,34,1.63,S.oak);
-  plank(k,[-203,101],[-218,98],1.64,-1.22,28.95,1.89,S.tar);
-  for(const [i,h] of [5.21,9.1,15.44,19.7].entries()) {
+  if(!k.finished) plank(k,[-203,101],[-218,98],1.64,-1.22,28.95,1.89,S.tar);
+  if(!k.finished) for(const [i,h] of [5.21,9.1,15.44,19.7].entries()) {
     const tip=[-205.74-i*3.48,101-i*.66];
     plank(k,[-199,114],tip,.92,h,h+3.42,1.07,S.oak);
     plank(k,tip,[-196,112],.99,h+3.44,h+2.18,.98,S.tar);
