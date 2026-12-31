@@ -1,5 +1,5 @@
 // The source of the red rule and the gallery of rejected proofs.
-import {C,E,S,W,sides,at,polar,rad,solid,trim,foot,rod,lit,
+import {piece,C,E,S,W,sides,at,polar,rad,solid,trim,foot,rod,lit,
   stack,watchfire,cabinet} from './craft.js';
 import {threshold,gate,exit,bank,facade,gantry,hanging,truss,well,tiles,
   cupboard,enclosure} from './hall.js';
@@ -7,7 +7,8 @@ import {rule,corner,passages} from './ways.js';
 import {shot} from './views.js';
 import {press} from './presshouse.js';
 
-function sealFloor(k) {
+// Finished in made/press-court.js.
+const sealFloor=piece('sealFloor',function(k) {
   const p=[-16,-68];
   trim(k,p,36,36,.01,.01,C.linen);
   for(const s of sides){
@@ -33,7 +34,17 @@ function sealFloor(k) {
   for(const s of sides)k.drum(at(t,A,-1.23,s*1.16),.146,.045,.004,C.ink,10);
   for(let j=-3;j<=3;j++)
     trim(k,at(t,A,.14,j*.41),j===3?1.15:1.84,.164,.045,.004,C.bronze,A);
-}
+});
+
+// The three arcades round the seal. The finished court joins them into
+// one ring under a half dome, on the same side of the water.
+const courtWalls=piece('courtWalls',function(k) {
+  facade(k,[30,-72],E,3,11.79,30,'barred');
+  for(const s of sides)
+    hanging(k,at([30,-72],E,s*11.79,1.63),E,30,6.86,15.74,'struck',1.62);
+  facade(k,[-22,-110],0,2,12.36,26,'drawers');
+  facade(k,[13,-23],S,2,11.86,25,'books');
+});
 
 function crossedQuills(k) {
   const p=[148,-62],a=E,q=(x,z=0)=>at(p,a,x,z);
@@ -133,15 +144,11 @@ export const rooms={
   'redactor-court'(k) {
     sealFloor(k);
     press(k,[16,-72],E);
-    facade(k,[30,-72],E,3,11.79,30,'barred');
+    courtWalls(k);
     for(const s of sides) {
-      const t=at([30,-72],E,s*11.79,1.63);
-      hanging(k,t,E,30,6.86,15.74,'struck',1.62);
       watchfire(k,[s>0?-1:-9,-68+s*23.1]);
       watchfire(k,[-43.5,-68+s*8]);
     }
-    facade(k,[-22,-110],0,2,12.36,26,'drawers');
-    facade(k,[13,-23],S,2,11.86,25,'books');
   },
   'citadel-exit-nw'(k) {
     gate(k,exit(k,3.13),15.16,16.64,'open');

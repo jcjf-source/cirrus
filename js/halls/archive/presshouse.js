@@ -1,8 +1,9 @@
 // One mechanical drawing for the glimpse through the shutter, the
 // Redactor's working press and the small proof press in Errata.
-import {C,S,sides,at,foot,solid,trim,rod,wheel,motion,page} from './craft.js';
+import {piece,C,S,sides,at,foot,solid,trim,rod,wheel,motion,page} from './craft.js';
 
-export function press(k,p,a,scale=1,proof=false) {
+// Its finished form is sealPress in made/press-machine.js. A level takes it on as `press` among its pieces.
+export const press=piece('press',function(k,p,a,scale=1,proof=false) {
   const m=scale,q=(x,z=0)=>at(p,a,x*m,z*m);
   const b=(x,z,w,d,y,h,c)=>k.box(q(x,z),w*m,d*m,y*m,h*m,c,a);
   const beam=(x,u,y,X,U,Y,d,c)=>rod(k,q(x,u),q(X,U),y*m,Y*m,d*m,c);
@@ -75,4 +76,4 @@ export function press(k,p,a,scale=1,proof=false) {
   k.rake(q(0,5.18),q(0,6.48),7.64*m,4.07*m,3.72*m,.11*m,C.paper);
   page(k,q(0,6.48),a,.91*m,7.64*m,2.88*m,proof?'struck':'print');
   for(const s of sides)trim(k,q(4.4*s,6.19),.57*m,1.29*m,.88*m,2.84*m,C.steel,a);
-}
+});
