@@ -92,7 +92,7 @@ const TIDE = `{ float ty=vSea.y+.3*(texture2D(tideN,vSea.xz*.13+vSea.y*.05).r-.5
 const open = (m, key, { share = 1, tide = 0, salt = 0, dust = 0, more } = {}) => {
   const before = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
-    before.call(m, s, r); seeThrough(s); glowing(s, share);
+    before.call(m, s, r); seeThrough(s); if (key === 'crust' || key === 'stain') s.vertexShader = s.vertexShader.replace('vTall=(modelMatrix*stands).y-hole.z;', 'vTall=-1.;'); /* the ground itself is never cut open, however it rises */ glowing(s, share);
     s.uniforms.tideN = EVEN;
     s.vertexShader = 'varying vec3 vSea, vSeaN;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vSea=(modelMatrix*vec4(transformed,1.)).xyz; vSeaN=normalize(mat3(modelMatrix)*objectNormal);');
     s.fragmentShader = `varying vec3 vSea, vSeaN; uniform sampler2D tideN;\n#define TIDAL ${tide.toFixed(2)}\n#define SALTY ${salt.toFixed(2)}\n#define DUST ${dust.toFixed(3)}\nfloat slick=0., still=0.;\n` + s.fragmentShader

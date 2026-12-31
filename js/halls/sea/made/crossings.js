@@ -15,7 +15,7 @@ export const ABOARD = {
   'p-tow-stores': ['over', 0.5, -8, -1], 'p-fluke-lantern': ['through', 0.5, 38, 1], 'p-capes-keeper': ['over', 0.5, 6, 1],
   'p-flood-haul': ['through', 0.5, 46, -1], 'p-ratchet-court': ['over', 0.5, 10, 1], 'p-flood-shoal': ['over', 0.5, -8, 1],
   'p-stern-port': ['through', 0.5, 50, 1], 'p-stbd-shell': ['over', 0.5, 7, -1], 'p-port-stbd': ['over', 0.5, -9, 1],
-  'p-inner-corner': ['over', 0.42, -7, -1], 'p-inner-wreck': ['through', 0.5, 46, 1],
+  'p-wreck-outfall': ['over', 0.5, -7, -1], 'p-inner-wreck': ['through', 0.5, 46, 1],
   'p-bank-saddle': ['over', 0.5, 9, 1], 'p-valves-nacre': ['through', 0.62, 44, -1], 'p-coral-nacre': ['over', 0.28, 8, -1],
   'p-twin-mag': ['through', 0.5, 46, 1], 'p-twin-prize': ['over', 0.5, -7, 1], 'p-mag-prize': ['through', 0.5, 58, -1],
   'p-offing-wharf': ['through', 0.5, 38, 1], 'p-port-lighter': ['over', 0.5, 6, -1],
@@ -30,25 +30,31 @@ export const berthOf = (b) => { if (!ABOARD[b.id]) return null; const { kind, tu
 
 export function aboard(k, b) {
   if (!ABOARD[b.id]) return; const was = k.still, layer = k.layer; k.still = true; k.layer = 'structure';
-  const q = lie(b); try { (q.kind === 'over' ? over : through)(k, b, q); } finally { k.still = was; k.layer = layer; }
+  const q = lie(b); q.up = k.c.relief?.deck(b.id) ?? 0; q.base = q.y; q.y += q.up; try { (q.kind === 'over' ? over : through)(k, b, q); } finally { k.still = was; k.layer = layer; }
 }
 
 /* ---------- a ship across the road ---------- */
-function over(k0, b, { p, y, a: road, turn, way }) {
-  const s = scaleOf(y), a = road + ((90 * way + turn) * PI) / 180, k = Object.create(k0), lift = max(0, y - 0.1 - 4.6 * s); k.y = k0.y + lift;
+function over(k0, b, { p, y, base, a: road, turn, way }) {
+  const s = scaleOf(base), a = road + ((90 * way + turn) * PI) / 180, k = Object.create(k0), lift = max(0, y - 0.1 - 4.6 * s); k.y = k0.y + lift;
   const h = (y - 0.3 - lift) / s, G = (b.w + 0.9) / s / cos((turn * PI) / 180), seed = pick(p[0], p[1]), P = place(k, p, a), S = (u, Y, v) => P(u * s, Y * s, v * s);
-  const L = [[-44, 0.7, h + 9.4], [-38, 6.8, h + 7.4], [-30, 11, h + 5.6], [-G - 7, 12.9, h + 3.4], [-G - 1.2, 13.2, h], [-G, 13.3, h], [G, 13.3, h], [G + 1.2, 13.2, h], [G + 7, 13, h + 3.2], [33, 12.8, 9.2], [45, 12.2, 10], [54, 11.6, 10.6]]; L.gap = [-G - 2, G + 2]; L.floor = h;
+  const L = [[-44, 0.7, h + 9.4], [-38, 6.8, h + 7.4], [-30, 11, h + 5.6], [-G - 9, 12.9, h + 3.4], [-G - 3.2, 13.2, h + 2.5], [-G - 1.4, 13.2, h], [-G, 13.3, h], [G, 13.3, h], [G + 1.4, 13.2, h], [G + 3.2, 13.2, h + 2.5], [G + 9, 13, h + 3.2], [33, 12.8, 9.2], [45, 12.2, 10], [54, 11.6, 10.6]]; L.gap = [-G - 2, G + 2]; L.floor = h;
+  const deckY = (u) => { let i = 1; while (i < L.length - 2 && L[i][0] < u) i++; const t = (u - L[i - 1][0]) / (L[i][0] - L[i - 1][0]); return L[i - 1][2] + (L[i][2] - L[i - 1][2]) * max(0, min(1, t)); };
   WORKS.loft(k, p, a, s, true, L); WORKS.castle(k, p, a, s);
   // the torn ends of her side stand up at both hands of the road
   for (const e of [-1, 1]) for (const v of [-1, 1]) {
     for (let i = 0; i < 4; i++) { const u = e * (G + 0.7 + i * 1.5), H = h + 0.4 + (1.2 + 3.4 * pick(i, e, v + seed)) * (0.5 + i * 0.2) / s * 0.8, z = v * (13.1 - 0.1 * i), l = 0.6 * (pick(i, v, seed) - 0.5); k.beam([S(u, h - 0.6, z), S(u + l * 0.4, (h + H) / 2, z + v * 0.12), S(u + l, H, z - v * 0.25)], 0.3, 0.34, shade(W('bone'), 0.55 + 0.35 * pick(i, seed, v)), { up: [cos(a), 0, sin(a)], taper: (t) => 1 - 0.4 * t }); }
     for (let i = 0; i < 4; i++) { const Y = h + 0.8 + i * 0.95, u = e * (G + 0.4 + 2.2 * pick(i, e, v)), l = 5.5; k.beam([S(u, Y, v * 13.25), S(u + e * l, Y + 0.55, v * 13.2)], 0.12, 0.46, shade(W(i % 2 ? 'tar' : 'timber'), i % 2 ? 1.7 : 0.8)); }
   }
+  // her deck ends short of the road: the beams under it, and the broken ends of the boards, no two the same length
+  for (const e of [-1, 1]) { const Y = deckY(e * (G + 3.4)); for (let i = 0; i < 27; i++) { const v = (i - 13) * 0.94, d = 0.3 + 1.9 * pick(i, e, seed), hang = pick(i, 9, seed) < 0.2 ? 1.2 : 0.12; k.beam([S(e * (G + 5.5), Y + 0.28, v), S(e * (G + 3.2), Y + 0.22, v), S(e * (G + 3.2 - d), Y + 0.2 - hang * d * 0.5, v)], 0.9 * s, 0.2 * s, shade(W('oak'), 0.5 + 0.3 * pick(i, seed, e))); } k.beam([S(e * (G + 2.9), Y - 0.45, -12.6), S(e * (G + 2.9), Y - 0.35, 0), S(e * (G + 2.9), Y - 0.45, 12.6)], 0.85 * s, 0.95 * s, shade(W('timber'), 0.6)); for (let i = 0; i < 7; i++) { const v = (i - 3) * 3.7; k.beam([S(e * (G + 2.6), h - 0.4, v), S(e * (G + 2.7), Y - 0.5, v)], 0.6 * s, 0.6 * s, shade(W('bone'), 0.5 + 0.25 * pick(i, e)), { up: [cos(a), 0, sin(a)] }); } }
+  // she has settled: salt and sand lie banked against her on both sides
+  { const wide = (u) => { let i = 1; while (i < L.length - 1 && L[i][0] < u) i++; const t = (u - L[i - 1][0]) / (L[i][0] - L[i - 1][0]); return L[i - 1][1] + (L[i][1] - L[i - 1][1]) * t; }, Pw = place(k0, p, a), ink = shade(Ch('salt'), 0.6), rim = [[], []];
+    [-1, 1].forEach((side, q) => [[-46, -G - 1.5], [G + 1.5, 56]].forEach(([from, to]) => { const rows = []; for (let i = 0; i <= 30; i++) { const u = from + ((to - from) * i) / 30, w = u < -44 ? 0.2 : u > 54 ? 0 : wide(u), n = drift(u * 0.09, side * 4 + seed * 9, 13), m = drift(u * 0.31, side, 23), top = -0.1 + (1.5 * n + 0.35 * m) * min(1, 0.15 + (abs(u) - G) / 9), out = 2 + 5.5 * n; rows.push([[-1.6, top + 0.12], [0.25, top], [0.35 + out * 0.3, top * 0.55 - 0.1], [0.4 + out * 0.65, 0.08 * m - 0.24], [0.6 + out, -0.75]].map(([d, Y]) => Pw(u * s, Y, side * (w * 0.94 * s + d)))); const o = rows.at(-1)[3]; rim[q].push([o[0], o[2]]); } k0.sheet(rows, ink, { both: true, along: true, tone: (t, v) => 0.62 + 0.5 * v * (1 - v) * 2 + 0.2 * drift(t * 30, v * 3, 7) }); }));
+    k0.c.sea?.shore({ x: 0, z: 0 }, [...rim[0], ...rim[1].reverse()]); }
   // boards sprung out of the deck beside the way, a coaming, cargo that slid down to it
-  for (let i = 0; i < 12; i++) { const e = i % 2 ? 1 : -1, u = e * (G + 0.6 + 4.2 * pick(i, seed)), v = (pick(i, 2, seed) - 0.5) * 20, l = (2 + 3 * pick(i, 3)) * 0.5, t = pick(i, 5) * 3; const o = S(u, h + 0.35 + (abs(u) - G) * 0.42, v); k.beam([[o[0] - cos(t) * l, o[1], o[2] - sin(t) * l], [o[0] + cos(t) * l, o[1] + 0.2 + 0.5 * pick(i, 7), o[2] + sin(t) * l]], 0.3, 0.08, shade(W('oak'), 0.6 + 0.5 * pick(i, 8))); }
-  for (let i = 0; i < 6; i++) { const e = i % 2 ? 1 : -1, u = e * (G + 1.7 + 1.6 * pick(i, 11, seed)), v = (i < 3 ? 1 : -1) * (5 + 5 * pick(i, 12, seed)), c = at(p, a, u * s, v * s), d = at(c, a + 1.57 + 0.5 * pick(i, 13), 1.1), Y = (h + 0.9 + (abs(u) - G) * 0.42) * s; WORKS.barrel?.(k, c, d, Y, Y, 0.4, false); }
+  for (let i = 0; i < 12; i++) { const e = i % 2 ? 1 : -1, u = e * (G + 0.6 + 4.2 * pick(i, seed)), v = (pick(i, 2, seed) - 0.5) * 20, l = (2 + 3 * pick(i, 3)) * 0.5, t = pick(i, 5) * 3; const o = S(u, (abs(u) < G + 2.4 ? h : deckY(u)) + 0.35, v); k.beam([[o[0] - cos(t) * l, o[1], o[2] - sin(t) * l], [o[0] + cos(t) * l, o[1] + 0.2 + 0.5 * pick(i, 7), o[2] + sin(t) * l]], 0.3, 0.08, shade(W('oak'), 0.6 + 0.5 * pick(i, 8))); }
+  for (let i = 0; i < 6; i++) { const e = i % 2 ? 1 : -1, u = e * (G + 6 + 3 * pick(i, 11, seed)), v = (i < 3 ? 1 : -1) * (5 + 5 * pick(i, 12, seed)), c = at(p, a, u * s, v * s), d = at(c, a + 1.57 + 0.5 * pick(i, 13), 1.1), Y = (deckY(u) + 0.75) * s; WORKS.barrel?.(k, c, d, Y, Y, 0.4, false); }
   // a hatch on either side with its grating, a gun that broke loose, and the bulkhead under the after deck
-  const deckY = (u) => { let i = 1; while (i < L.length - 2 && L[i][0] < u) i++; const t = (u - L[i - 1][0]) / (L[i][0] - L[i - 1][0]); return L[i - 1][2] + (L[i][2] - L[i - 1][2]) * max(0, min(1, t)); };
   for (const [u, w, d] of [[-24, 4.2, 3], [26, 3.4, 3.2]]) { const D = (e, v, z = 0) => S(u + e, deckY(u + e) + z, v); for (const v of [-d, d]) k.beam([D(-w, v, 0.35), D(w, v, 0.35)], 0.32, 0.55, shade(W('timber'), 0.85)); for (const e of [-w, w]) k.beam([D(e, -d - 0.2, 0.35), D(e, d + 0.2, 0.35)], 0.32, 0.55, shade(W('timber'), 0.95)); k.polygon([D(-w, -d, 0.12), D(-w, d, 0.12), D(w, d, 0.12), D(w, -d, 0.12)], shade(W('tar'), 0.25)); for (let e = -w + 0.6; e < w; e += 0.62) k.beam([D(e, -d, 0.5), D(e, d, 0.5)], 0.13, 0.12, shade(W('oak'), 0.75)); for (let v = -d + 0.6; v < d; v += 0.62) k.beam([D(-w, v, 0.56), D(w, v, 0.56)], 0.13, 0.1, shade(W('oak'), 0.9)); }
   { const x = 33.7, y0 = 9.2, y1 = 15.6, z = 11.6, put = (v, Y, w, H, c, o = 0.12) => k.prism([S(x, Y, v - w / 2), S(x, Y, v + w / 2), S(x - o / s, Y, v + w / 2), S(x - o / s, Y, v - w / 2)], [S(x, Y + H, v - w / 2), S(x, Y + H, v + w / 2), S(x - o / s, Y + H, v + w / 2), S(x - o / s, Y + H, v - w / 2)], c);
     for (let i = 0; i <= 8; i++) put(-z + (2 * z * i) / 8, y0, 0.5, y1 - y0, shade(W('oak'), 0.7), 0.2); for (const Y of [y0, 12.9, y1 - 0.2]) put(0, Y, z * 2, 0.42, Y > 13 ? B('aged') : shade(W('oak'), 0.6), 0.32); put(0, y0, 3.4, 3.6, shade(W('tar'), 0.5), 0.16); for (const v of [-1.8, 1.8]) put(v, y0, 0.45, 3.9, B('aged'), 0.3);
@@ -79,7 +85,6 @@ function through(k, b, { p, y, a, turn: l, way }) {
     k.beam(Array.from({ length: n + 1 }, (_, i) => on(U(i) * 0.8, 0.72, side, -0.62)), 0.34, 0.5, shade(W('oak'), 0.55));
     // inside: the ceiling between the road and the frames, with salt drifted over it
     const m = 5; k.sheet(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => { const o = on(U(i), 0.24, side, -0.1), q = P(U(i), y, side * (b.w - 0.3)); return mix3(q, o, j / m).map((v, e) => (e === 1 ? k.y + y - 0.14 + 0.5 * (j / m) ** 2 : v)); })), shade(W('oak'), 0.5), { along: true, both: true, tone: (t, v) => 0.7 + 0.5 * pick(round(v * m), round(t * 9), seed) });
-    for (let i = 0; i < l / 4; i++) { const u = (pick(i, side, 21) - 0.5) * l * 0.9, r = 0.7 + 0.9 * pick(i, side, 22), o = P(u, y - 0.12, side * (b.w + 1.25)); k.lump(o, [r * 2.6, 0.2 * r, r * 0.75], i + seed * 9, shade(Ch('salt'), 0.62), { detail: 4, a, rough: 0.03 }); }
   }
   // deck beams overhead on their knees: a few whole, some hanging broken from one side
   const M = floor(l / 5.6); for (let i = 0; i < M; i++) { const u = (i + 0.5 - M / 2) * 5.6 * 0.86, r = pick(i, seed, 31), A = on(u, 0.74, -1, -0.5), Z = on(u, 0.74, 1, -0.5), mid = mix3(A, Z, 0.5); mid[1] += 0.45; if (top(u, 1) < 0.74 || top(u, -1) < 0.74) continue;
