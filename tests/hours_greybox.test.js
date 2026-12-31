@@ -496,3 +496,67 @@ instrument('noon-gate','noon-forecourt',(c,p,w,hall)=>{
   assert.ok(Math.abs(bobs[0].centre.x+bobs[1].centre.x-2*p.x)<.001);
   assert.equal(bobs[0].centre.z,bobs[1].centre.z);
 });
+
+instrument('citadel','meridian-dial',(c,p,w,hall)=>{
+  const b=w.lay.road('p-merid-cradle'),rear=w.lay.at('armillary-cradle');
+  hall.road(c,b);
+  hall.room(c,rear);
+  assert.equal(b.A[0],p.x);
+  assert.equal(b.C[0],rear.x);
+  assert.equal(b.w,16);
+  assert.equal(rear.y-p.y,4);
+  assert.equal(b.steps,24);
+  for(const dx of [-12,0,12]){
+    const x=p.x+dx;
+    let y=p.y;
+    for(let j=0;j<=96;j++){
+      const z=b.A[1]+(b.C[1]-b.A[1])*j/96,h=w.lay.ground(x,z);
+      assert.ok(h>=y&&h-y<.11,'each stair climbs on the same continuous grade');
+      y=h;
+    }
+    assert.equal(y,rear.y);
+  }
+  const turns=c.motions.filter(m=>m.kind==='turn');
+  const globe=turns.find(m=>m.centre.y>p.y+10);
+  assert.equal(globe.centre.x,p.x);
+  for(let i=0;i<24;i++){
+    c.update(i*Math.PI/(12*globe.speed));
+    const box=new T.Box3().setFromObject(globe.mesh,true);
+    assert.ok(box.max.z<=p.z-26,'turning rings clear the court throughout a revolution');
+    assert.ok(box.min.y>=p.y+7.5);
+  }
+  const hands=turns.filter(m=>m.speed<0&&m.centre.x===p.x);
+  assert.equal(hands.length,2);
+  assert.ok(Math.abs(hands[0].speed/hands[1].speed-12)<1e-7);
+  const driver=turns.find(m=>m.speed>0&&m!==globe);
+  const train=turns.filter(m=>m.centre.x!==p.x);
+  assert.equal(train.length,8);
+  for(const [i,m] of train.entries()){
+    const a=(i+.5)*Math.PI/4;
+    assert.ok(Math.abs(m.centre.x-p.x-10.62*Math.sin(a))<1e-6);
+    assert.ok(Math.abs(m.centre.z-p.z+10.62*Math.cos(a))<1e-6);
+    assert.ok(Math.abs(42*driver.speed+18*m.speed)<1e-6);
+    assert.ok(Math.abs(1+Math.cos(42*a+18*(a+Math.PI+m.phase)))<1e-6);
+  }
+  for(const road of w.lay.B)if(road.b===w.lay.P.indexOf(p))hall.road(c,road);
+  hall.beyond(c);
+  c.update(1.34);
+  w.g.updateMatrixWorld();
+  const ray=(x,h,z,dx,dy,dz)=>{
+    const direction=new T.Vector3(dx,dy,dz),d=direction.length();
+    const start=new T.Vector3(p.x+x,p.y+h,p.z+z);
+    // Skip zero-distance hits on coplanar extensions of the radial joints.
+    return new T.Raycaster(start,direction.normalize(),.001,d).intersectObjects(w.g.children,false);
+  };
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    for(const h of [.34,1.8])
+      assert.equal(ray(0,h,0,16*Math.sin(a),0,16*Math.cos(a)).length,0,'16 m strike line');
+  }
+  for(const x of [-12,-8,0,8,12]){
+    assert.equal(ray(x,2.15,0,0,0,-37).length,0,'open below the ring');
+    assert.equal(ray(x,2.15,-37,0,4,-11).length,0,'headroom over the stair');
+  }
+  const blade=ray(0,1.8,0,0,28,398)[0];
+  assert.ok(blade&&blade.point.z>244&&blade.point.z<264,'unbroken view to six o’clock');
+});
