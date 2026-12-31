@@ -330,3 +330,27 @@ instrument('keep-it-dark','balance-court',(c,p,w)=>{
     assert.ok(up.intersectObjects(w.g.children,false).length>0,'suspended pan');
   }
 });
+
+instrument('loan-office','borrower-rotunda',(c,p,w)=>{
+  const standards=w.fit.stones.filter(s=>s.what==='sand');
+  const sockets=new Set(standards.map(s=>[s.c[0],s.c[2]].join(',')));
+  assert.equal(sockets.size,10);
+  for(const s of standards){
+    const [x,,z]=s.c;
+    assert.ok(Math.abs(Math.hypot(x-p.x,z-p.z)-30.84)<.001,'glass seats on the rim');
+  }
+  w.g.updateMatrixWorld();
+  const centre=new T.Vector3(p.x,p.y+1,p.z);
+  for(let i=0;i<72;i++){
+    const a=i*Math.PI/36,d=new T.Vector3(Math.sin(a),0,Math.cos(a));
+    const end=centre.clone().addScaledVector(d,20);
+    free(w.lay,'Borrower circle',end.x,end.z,.78);
+    const ray=new T.Raycaster(centre,d,0,20);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0,'uninterrupted boss sightline');
+  }
+  // The rotating sky globe is directly over centre, clear of the fight.
+  const globe=c.motions.find(m=>m.kind==='turn'&&m.speed===.21);
+  assert.ok(globe&&globe.centre.y>p.y+24);
+  assert.equal(globe.centre.x,p.x);
+  assert.equal(globe.centre.z,p.z);
+});

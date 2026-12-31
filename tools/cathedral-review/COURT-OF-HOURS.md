@@ -8,10 +8,10 @@ The 94 rooms and 113 crossings follow the [Court of Hours plans](../../plans/06-
 
 | Level | Review stop | Rooms | Crossings |
 | --- | --- | ---: | ---: |
-| 01 · The First Dial | Compare [the Dawn Blade](./index.html?hours&paintings#first-dial/7) with its painting. [Look back from Noon Sightline](./index.html?hours&paintings#first-dial/8) to check the gap between blade and gate. | 8 | 10 |
-| 02 · Borrowed Time | [Follow the glass arcade](./index.html?hours&paintings#borrowed-time/7) out to [Nine o’clock gate](./index.html?hours&paintings#borrowed-time/8). Both pendulums cross the same bridge axis. The third stair joins before the second arch. Watch the paired wheels run on both faces. | 8 | 10 |
-| 03 · Keep It Dark | [Circle the altar](./index.html?hours#keep-it-dark/7) between the brass scales and the high banks of drawers. | 8 | 10 |
-| 04 · The Loan Office | [The Borrower](./index.html?hours#loan-office/7) has a 40 m clear floor beneath the broken crown of hands. | 8 | 9 |
+| 01 · The First Dial | Find the three Dawn Blades on the [west rim](./index.html?hours&paintings#first-dial/3), [east rim](./index.html?hours&paintings#first-dial/5) and [central terrace](./index.html?hours&paintings#first-dial/7). [Look back from Noon Sightline](./index.html?hours&paintings#first-dial/8) to check the gap between blade and gate. | 8 | 10 |
+| 02 · Borrowed Time | [Follow the three sand balconies](./index.html?hours&paintings#borrowed-time/7) out to [Nine o’clock gate](./index.html?hours&paintings#borrowed-time/8). Both pendulums cross the same bridge axis. The third stair joins before the second arch. Watch the paired wheels run on both faces. | 8 | 10 |
+| 03 · Keep It Dark | Walk through the counting house, then [circle the altar](./index.html?hours&paintings#keep-it-dark/7) beneath the pans of the high balance. | 8 | 10 |
+| 04 · The Loan Office | Follow the [vaulted gallery](./index.html?hours&paintings#loan-office/2) to [the Borrower’s rotunda](./index.html?hours&paintings#loan-office/7). Ten hourglasses surround the 40 m fighting floor. Look up through the broken dome. | 8 | 9 |
 | 05 · Clock Street | [Sight down the avenue](./index.html?hours#clock-street/1) between the makers’ galleries and suspended weights. | 8 | 9 |
 | 06 · High Water | [Cross the fixed 13.8 m hand](./index.html?hours#high-water/5) over the gear train. Orbit below it to see the counterweight. | 8 | 10 |
 | 07 · The Long Swing | [The Pendulum Twins](./index.html?hours#long-swing/6) share a beam on the far side of a quartered 40 m dial. | 8 | 10 |
@@ -34,7 +34,7 @@ The 94 rooms and 113 crossings follow the [Court of Hours plans](../../plans/06-
 
 ## Model and route decisions
 
-- The First Dial uses the painting’s central pivot. The blade sits 25 m south of its drawn position and rises 16.5 m from the paving. Its split marble shoe points along the line to XII. The terrace widens from 68 to 84 m to leave a 36 m fighting circle on each side. The bridge endpoints, 12 m stair and seven enemy positions stay in place. In Walk mode both views start facing noon.
+- The First Dial uses the painting’s central pivot. The blade sits 25 m south of its drawn position and rises 16.5 m from the paving. Its split marble shoe points along the line to XII. Each rim walk has one dial between the stair landings. All three blades share the same height and bearing. The terrace widens from 68 to 84 m to leave a 36 m fighting circle on each side. The bridge endpoints, 12 m stair and seven enemy positions stay in place. In Walk mode both views start facing noon.
 - The city stands above clouds, including High Water. The fixed hand forms the walking deck. Moving gears, weights and instruments are scenery. The five arenas leave their near rims low. Markers reserve space for encounters without adding enemies or combat.
 - The working layouts extend shallow diagonal landings, move seals into the necks of their passages and replace several broad placeholder blocks with the footprints of their actual supports. This keeps routes open beneath arches and across split rims. The saved drawings stay unchanged.
 - Behind the Veil descends into the mechanism. Breaks in the casing admit daylight and the final terrace returns to open sky. Hide the surroundings to inspect the enclosed route from above.

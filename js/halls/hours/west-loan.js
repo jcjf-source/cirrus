@@ -3,8 +3,10 @@
 import { H, at, angle, len, polar, rad, solid, box2, rod, hoop, wheel, clock, weight,
   column, arch, glass, armillary, numeral, motion, obelisk } from './kit.js';
 import { sides, arcade, line, curve, rose, roadFrame, plinth,
-  pier, globe, broken, lintel } from './west-arcades.js';
+  pier, globe, broken, lintel, rail } from './west-arcades.js';
 import { archive } from './west-ledger.js';
+import { radius, spring, standard, rib, coffers, orrery, hours } from './west-cupola.js';
+import { outcrop, pendant } from './metalwork.js';
 import { drift } from './west-sand.js';
 
 // Smaller faces do not need the full relief of a tower dial.
@@ -35,6 +37,27 @@ function watches(k,p,a) {
   }
 }
 
+// The watch cabinets repeat the bay grid, including one deep shelf
+// for each row of pocket watches, below an open transom.
+function cabinet(k,p,a) {
+  k.box(p,7.6,1.92,0,8.48,H.bronze,a);
+  k.box(at(p,a,0,.99),7.16,.19,.33,7.73,H.ink,a);
+  solid(k,at(p,a,0,.39),7.68,2.81,a);
+  for(const s of sides)k.box(at(p,a,s*3.57,1.3),.28,.94,.27,7.81,H.brass,a);
+  for(let j=0;j<4;j++){
+    const y=.37+1.91*j;
+    k.box(at(p,a,0,1.34),7.14,.91,y,.17,H.bronze,a);
+    for(let i=-2;i<=2;i++){
+      const r=.54+.054*((j+i+2)%3),m=at(p,a,i*1.366,1.41);
+      k.box(m,.73,.39,y+.15,.16,H.brass,a);
+      watch(k,m,y+.26+r,r,a);
+      hoop(k,m,y+.35+2*r,.179,.062,.1,H.brass,a,0,360,10);
+    }
+  }
+  k.box(at(p,a,0,.43),7.83,2.86,8.17,.38,H.brass,a);
+  k.box(at(p,a,0,.43),8.1,3.06,8.55,.19,H.marble,a);
+}
+
 function threshold(k) {
   // The transverse arches spring from opposite pairs of columns.
   const {x,z}=k.part,bay=8.5;
@@ -44,6 +67,12 @@ function threshold(k) {
     const p=[x-1.5*bay,z+13.94*s];
     pier(k,p,0,8.24,8.2,2,a);
     archive(k,at(p,a,0,1.13),a,1.1,7.36,6.02,6,7);
+    cabinet(k,[x+1.5*bay,z+14.32*s],a);
+    for(const j of [-1,1]) {
+      const u=[x+j*bay,z+s*15.96];
+      k.box(u,2.23,2.62,12.88,8.77,H.stone);
+      k.box(u,2.44,2.94,21.65,.72,H.marble);
+    }
     arcade(k,line([x-2*bay,z+s*15.96],[x+2*bay,z+s*15.96],4),12.98,.97,2.57);
   }
   for(const s of sides) {
@@ -51,6 +80,18 @@ function threshold(k) {
     lintel(k,[p[0],z-15.96],[p[0],z+15.96],22.13,1.65,2.93);
     rod(k,p,p,19.71,21.83,.24,H.bronze);
     weight(k,p,19.71,8.21,1.61,Math.PI/2);
+  }
+  // The return vault stops on the inner face of the two end walls.
+  for(const s of sides){
+    const u=[x,z+s*15.96];
+    k.box(u,17,2.46,12.97,9.25,H.pale);
+    for(let j=-1;j<=1;j++)arch(k,[x+j*5.47,u[1]],4.59,8.61,2.99,0,13.18,.67);
+    k.box(u,17.23,3.17,22.13,.44,H.marble);
+  }
+  for(let j=-1;j<=1;j++){
+    const v=[x+j*bay,z];
+    hoop(k,v,5.91,14.82,.43,1.03,H.brass,Math.PI/2,-61,61,28);
+    if(j===0)hoop(k,v,5.91,15.27,.54,16.74,H.stone,Math.PI/2,-80,80,32);
   }
   rose(k,[x,z],6.76,12,15);
 }
@@ -92,6 +133,21 @@ function collateral(k) {
     const p=[x,north],q=[x,south];
     lintel(k,p,q,24.57,1.31,2.67);
     k.box([x,136],3.67,36.63,24.31,.76,H.marble);
+  }
+  // A vaulted range with two open skylights above the stolen clocks.
+  // The opening for the sloping side stair remains clear below.
+  for(const [j,v] of [[1,3],[3,7]]){
+    const w=X[v]-X[j],q=[(X[j]+X[v])/2,136];
+    const yaw=Math.PI/2;
+    for(const s of sides) {
+      hoop(k,q,7.13,16.57,.59,w,H.stone,yaw,18*s,80*s,18);
+      hoop(k,q,7.13,16.01,.21,w,H.pale,yaw,18*s,19.4*s,3);
+    }
+    for(let i=j;i<v;i++){
+      const t=[X[i],136];
+      hoop(k,t,7.13,16.23,.77,1.06,H.marble,yaw,-80,80,32);
+      hoop(k,t,7.13,15.53,.18,.83,H.brass,yaw,-80,80,32);
+    }
   }
   k.bar([-101,126],[-53,126],.13,.031,.005,H.brass);
   k.bar([-101,146],[-53,146],.13,.031,.005,H.brass);
@@ -200,6 +256,13 @@ function foreclosure(k) {
     plinth(k,v,2.32,1.55);
     glass(k,v,1.55,8.24,2.07,.173,axis);
   }
+  // Edge courses and a broken inner arch frame the view up the stair.
+  for(const s of sides){
+    const q=at(gate,axis,s*half);
+    k.box(q,2.87,3.81,9.84,1.14,H.pale,axis);
+    hoop(k,gate,10.45,10.07,.39,3.37,H.bronze,axis,s<0?-90:27,s<0?-19:90,18);
+    rod(k,q,at(q,axis,0,4.37),9.98,9.72,.52,H.brass);
+  }
   rose(k,[-22,22],7.21,12);
 }
 
@@ -213,6 +276,17 @@ function debt(k) {
     clock(k,v,5.55,2.09,a,true);
     wheel(k,at(q,a,0,-.56),10.26,3.48,a,23,H.brass);
   }
+  // A high cross-arch grows up from both watch cases, above the
+  // open approach to the thirteen metre boss bridge.
+  for(const s of sides){
+    const q=[96+s*19.44,14];
+    for(const dx of sides)column(k,at(q,0,1.32*dx),5.83,.53,7.91);
+    k.box(q,4.51,5.27,13.68,.58,H.pale);
+    k.box(q,4.78,5.41,14.26,.26,H.brass);
+  }
+  hoop(k,p,14.33,20.74,2.5,3.89,H.pale,0,-90,90,40);
+  hoop(k,p,14.33,18.56,.45,4.18,H.brass,0,-90,90,40);
+  pendant(k,p,33.39,16.81,2.59);
   const pts=line([95.6,-3.1],[108.6,-3.1],2);
   arcade(k,pts,10.84,.91);
   broken(k,pts[0],Math.PI,10.84);
@@ -233,6 +307,8 @@ function fan(k) {
     k.box([16,z],12.76-i*.39,.51,.43,.165*(i+1),H.pale);
     k.box([16,z+.17],12.78-i*.39,.16,.48+.165*i,.121,H.white);
   }
+  // The raised wings return across the stair cheeks at the two
+  // bronze bearings. Sand falls just clear of the centre step.
   for(const s of sides) {
     pier(k,[16+s*7.42,-125.65],.44,3.87,2.29,4.55);
     for(const x of [2.19,5.62]) {
@@ -255,7 +331,17 @@ function fan(k) {
     for(const s of sides)k.section(shaft,0,[pt(R),pt(r,s*.42),pt(r-.75)],
       .44,s<0?H.gold:H.bronze);
     const q=at(p,0,x(6.56),.53);
-    k.drum(q,.112,cy+z(6.56)-.14,.28,H.brass,7);
+    k.drum(q,.154,cy+z(6.56)-.16,.32,H.brass,7);
+    if(i%2===0)for(const side of sides){
+      k.section(shaft,0,[pt(r),pt(r-.92,.57*side),pt(r-1.79),pt(r-.92,.32*side)],
+        .51,H.brass);
+    }
+  }
+  // Open diamond at the tip of the longest hand.
+  for(const s of sides){
+    const top=at(p,0,0,-.71),out=at(top,0,.82*s);
+    rod(k,top,out,14.74,13.15,.146,H.gold);
+    rod(k,out,top,13.15,11.82,.146,H.brass);
   }
   const v=[16,-124.68];
   plinth(k,v,2.42,.82,12,1.36);
@@ -269,65 +355,59 @@ function fan(k) {
   drift(k,[16,-120.91],1.52,2.04,1.05);
 }
 
-// Each curved rib grows out of an hourglass collar. Some reach the
-// open crown. Others still carry part of a broken outer ring.
-function rib(k,p,a,from,stop) {
-  const pt=t=>at(p,a,0,-30.84*Math.sin(rad(t)));
-  const y=t=>from+17.41*Math.cos(rad(t));
-  let t=90;
-  while(t>stop) {
-    const v=Math.max(stop,t-6);
-    rod(k,pt(t),pt(v),y(t),y(v),1.09,H.pale,1.42);
-    rod(k,pt(t),pt(v),y(t)-.43,y(v)-.43,.34,H.bronze,1.08);
-    for(const s of sides)rod(k,at(pt(t),a,s*.72),at(pt(v),a,s*.72),
-      y(t),y(v),.24,H.brass,.15);
-    t=v;
-  }
-  const q=pt(stop);
-  k.box(q,1.78,1.26,y(stop)-.64,1.37,H.brass,a);
-}
-
 function canopy(k,p) {
   // The exit is radial. Its flanking glasses straddle the bridge on a
   // chord perpendicular to it. The entry cuts the circle obliquely,
   // so intersect its two offset lines with the same ring of sockets.
   const exit=k.c.lay.road('p-rotunda-forf'),entry=k.c.lay.road('p-debt-rotunda');
-  const radius=30.84,bearing=90+angle(exit.A,exit.C)*180/Math.PI;
+  const bearing=90+angle(exit.A,exit.C)*180/Math.PI;
   const approach=angle(entry.C,entry.A);
   const offset=(entry.C[1]-p[1])*Math.cos(approach)-(entry.C[0]-p[0])*Math.sin(approach);
   const socket=s=>90+(approach+Math.asin((offset+s*(entry.w+5))/radius))*180/Math.PI;
-  const bearings=[[-133,0],[-103,43],[-72,14],[-44,14],[-22,14],
-    [22,14],[bearing-20,14],[bearing+20,14],[socket(-1),54],[socket(1),0]];
+  // Fit a 3 m socket and a half metre joint beyond each 9 m wing
+  // of the clock-hand fan. These are also the edges of the two vaults.
+  const wing=Math.asin((9+3+.5)/radius)*180/Math.PI;
+  const bearings=[[-133,0],[-103,43],[-72,14],[-44,14],[-wing,14],
+    [wing,14],[bearing-20,14],[bearing+20,14],[socket(-1),54],[socket(1),0]];
   const centres=bearings.map(([deg])=>polar(p,radius,deg));
   k.fit?.openings.push({what:'Rotunda exit',a:p,b:exit.C,left:centres[6],right:centres[7]});
   for(const [i,[deg,stop]] of bearings.entries()) {
     const q=centres[i],a=rad(deg);
-    // The round shoe follows the rim without projecting a square
-    // corner over the coping. Its footprint is also the obstacle.
-    k.drum(q,3,0,.137,H.base,16);
-    k.stop(Array.from({length:16},(_,j)=>polar(q,3,j*22.5)));
-    plinth(k,q,2.71,1.43-.137,10,.137);
-    glass(k,q,1.43,12.54,2.38,.49+.33*Math.sin(deg*2),a);
-    k.drum(q,2.43,13.93,.46,H.brass,16);
-    if(stop)rib(k,p,a,14.29,stop);
-    if(!stop||i===6||deg===-72)wheel(k,q,14.34,1.62,a,17,H.bronze);
+    standard(k,q,a,.49+.33*Math.sin(rad(2*deg)),!stop);
+    if(stop)rib(k,p,deg,stop,i===2||i===6||i===7);
   }
-  for(const [start,end] of [[-111,-51],[-48,53],[62,113]]) {
-    k.ring(p,30.99,.79,14.03,.38,H.bronze,start,end,17);
-    k.ring(p,31.07,.91,14.39,.19,H.brass,start,end,17);
+  coffers(k,p,-72,-44,46);
+  coffers(k,p,-44,-wing,62);
+  coffers(k,p,wing,bearing-20,38);
+  // The surviving ring has two spans. Finish both on the capitals,
+  // leaving the bridge and the two broken ribs open to the sky.
+  for(const [start,end] of [[-103,bearing-20],[bearing+20,socket(-1)]]) {
+    const n=Math.ceil((end-start)/3);
+    k.ring(p,31.34,1.19,spring-.43,.62,H.bronze,start,end,n);
+    k.ring(p,31.52,1.56,spring+.18,.24,H.brass,start,end,n);
+    k.ring(p,31.45,1.43,spring-.56,.14,H.brass,start,end,n);
   }
-  for(const [r,w,y,h,c] of [[8.37,1.69,30.72,.8,H.bronze],[8.64,1.76,31.51,.24,H.brass],
-    [7.26,.42,30.53,.19,H.brass]])k.ring(p,r,w,y,h,c,0,360,40);
-  for(const s of sides)rod(k,polar(p,7.42,s*77),p,30.98,30.31,.26,H.brass);
-  rod(k,p,p,28.69,30.41,.32,H.bronze);
-  motion(k,p,24.61,0,'turn',.23,()=>armillary(k,p,24.61,4.38,.61,H.gold));
-  const q=polar(p,22.2,-72),a=rad(-72);
-  motion(k,q,26.17,a,'swing',.97,()=>weight(k,q,26.17,7.8,1.51,a));
+  // Rail between sockets only. Gaps face the exit, the fan, the
+  // two approaches and the much lower south parapet.
+  for(const i of [0,1,2,3,5,7]){
+    const l=bearings[i][0]+4.08,r=bearings[i+1][0]-4.08;
+    const rim=curve(p,32.49,l,r,Math.ceil((r-l)/6));
+    for(let j=1;j<rim.length;j++){
+      const u=rim[j-1],v=rim[j];
+      k.bar(u,v,.89,0,.31,H.stone);
+      rail(k,u,v,.31,1.08);
+      k.bar(u,v,.51,1.4,.12,H.brass);
+      solid(k,[(u[0]+v[0])/2,(u[1]+v[1])/2],len(u,v),.89,angle(u,v));
+    }
+  }
+  orrery(k,p);
+  const q=polar(p,22.2,-72),a=rad(-72),y=spring+11.88;
+  motion(k,q,y,a,'swing',.97,()=>weight(k,q,y,7.8,1.51,a));
 }
 
 function rotunda(k) {
   const p=[16,-98];
-  fan(k);canopy(k,p);
+  fan(k);canopy(k,p);hours(k,p);
   // Both ends stop short of the southwest landing and the curb
   // follows the curve. Nothing in the southern arc exceeds .55 m.
   for(let j=0;j<6;j++) {
@@ -336,8 +416,7 @@ function rotunda(k) {
     k.bar(l,r,1.21,.35,.2,H.pale);
     solid(k,polar(p,32.49,a+2.17),2.54,1.36,rad(a+2.17));
   }
-  // All the warning silhouettes on this floor will be gameplay. Keep
-  // the middle plain and reserve the hours for the outer inscription.
+  // The centre stays low contrast so the delayed strike is legible.
   for(let j=1;j<=12;j++)numeral(k,polar(p,17.15,j*30),j,1.86,rad(j*30),.032,H.seam);
 }
 
@@ -356,6 +435,14 @@ function forfeit(k) {
   pier(k,p,0,8.34,4.91,3.54,Math.PI/2);
   clock(k,[140.74,p[1]],6.12,2.17,Math.PI/2,true);
   globe(k,[111.73,-161.49],2.61,1.98);
+  for(const s of sides){
+    const q=at(gate,axis,s*half);
+    const axle=at(q,axis,0,1.75);
+    rod(k,q,axle,11.87,11.87,.46,H.bronze);
+    motion(k,axle,11.87,axis,'spin',s*.19,()=>wheel(k,axle,11.87,3.16,axis,19,H.bronze));
+  }
+  hoop(k,gate,7.085,9.43,.34,2.71,H.bronze,axis,-90,90,28);
+  outcrop(k,[k.part.x,k.part.z],k.part.outline);
   rose(k,at(gate,a,-9.72),7.6);
   numeral(k,at(gate,a,4.42),12,2.45,axis);
 }
@@ -415,12 +502,26 @@ export function beyond(k) {
     k.drum(q,4.2,-27,26,H.slate,8,14);
     k.drum(q,14,-1,9,H.stone,10,17.92);
     k.drum(q,17.99,8,.7,H.pale,12);
+    outcrop(k,q,Array.from({length:10},(_,j)=>polar(q,17.91,j*36)),7.54,25);
     arch(k,q,16.45,24.5,6.66,a,8.65,3.6);
+    // The two ruined clock portals follow the same line as the
+    // wings of the fan. Both have deep, open side galleries.
+    for(const t of sides){
+      const end=at(q,a,t*15.4),root=at(q,a,t*8.21);
+      pier(k,end,8.68,14.73,2.98,4.94,a);
+      lintel(k,root,end,24.42,1.51,4.75);
+      const v=at(q,a,t*15.4,6.1);
+      rod(k,end,v,18.3,15.8,.91,H.bronze);
+      pendant(k,v,15.9,5.1,1.13,a);
+    }
+    k.box(q,12.1,5.13,30.38,9.08,H.pale,a);
+    k.box(q,12.76,5.78,39.33,.58,H.marble,a);
     for(const u of sides) {
       pier(k,at(q,a,u*11.82),8.49,20.33,3.9,5.45,a);
       wheel(k,at(q,a,u*11.71),28.57,4.71,a,24,H.bronze);
     }
-    clock(k,at(q,a,0,2.55),33.13,5.89,a);
+    hoop(k,at(q,a,0,3.34),33.13,6.07,1.34,2.33,H.bronze,a);
+    clock(k,at(q,a,0,4.85),33.13,5.89,a);
     rod(k,q,q,28.63,32.24,.38,H.brass);
     weight(k,q,28.63,10.76,2.04,a);
   }
