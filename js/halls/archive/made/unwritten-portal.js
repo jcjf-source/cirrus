@@ -18,7 +18,7 @@ export function bracket(k, p, a, y, s = 1, c = W.dark) {
   for (const h of [-0.55, 0.55]) k.rivet(S(0, h, 0.06), [-sin(a), 0, cos(a)], 0.05 * s, c); k.bar3(S(0, 0.3, 0.02), S(0, 0.2, 1.15), 0.1 * s, 0.1 * s, c); k.bar3(S(0, 0.2, 1.1), S(0, 0.24, 1.34), 0.085 * s, 0.09 * s, c); k.bar3(S(0, 0.2, 1.33), S(0, 0.42, 1.4), 0.08 * s, 0.085 * s, c);
   const P = Array.from({ length: 20 }, (_, i) => { const t = i / 19; return t < 0.55 ? [0.08 + 0.62 * sin((t / 0.55) * PI * 0.5), -0.42 + 0.56 * (1 - cos((t / 0.55) * PI * 0.5))] : [0.7 + 0.1 * sin((t - 0.55) * 14) * (1.2 - t), 0.14 - 0.1 * (1 - cos((t - 0.55) * 14)) * (1.25 - t)]; }); k.tube(P.map(([z, h]) => S(0, h, z)), (t) => (0.042 - 0.016 * t) * s, c, { n: 6 });
   k.tube(Array.from({ length: 11 }, (_, i) => { const t = i * 0.5, r = 0.1 * (1 - i / 13); return S(0, -0.42 - 0.1 + cos(t) * r, 0.1 + sin(t) * r); }), 0.028 * s, c, { n: 5 });
-  k.polygon([S(-0.02, -0.72, 0.004), S(0.03, -0.72, 0.004), S(0.02, -1.7, 0.004), S(-0.01, -1.6, 0.004)], ['chalk', [0.62, 0.55, 0.47]]); // it has wept a little rust
+  k.polygon([S(-0.02, -0.72, 0.004), S(0.03, -0.72, 0.004), S(0.02, -1.7, 0.004), S(-0.01, -1.6, 0.004)], ['unwritten-chalk', [0.62, 0.55, 0.47]]); // it has wept a little rust
 }
 // Stones of a wall with their joints: rows of blocks on a plane, for the piers of the arch
 function courses(k, p, a, w, d, y0, y1, seed, h = 0.86) {
@@ -46,7 +46,7 @@ export function portal(k, p, a) {
     round4(k, p, 21.9, 9.9, a, 0, [[0.05, 0], [0.05, 0.2], [0.02, 0.24], [-0.24, 0.24]], W.cap); k.floor(plan(0.05), 0.235, W.cap, { holes: [hole.slice().reverse()] });
     round4(k, p, 21.2, 9.3, a, 0.23, [[0.03, 0], [0.03, 0.19], [0, 0.23], [-0.3, 0.23]], W.cap); k.floor(plan(0.42), STEP, W.lime, { holes: [hole.slice().reverse()] });
     { const P = hole.map(([x, z]) => [x, z]), n = P.length; for (let i = 0; i < n; i++) { const [q, r] = [P[i], P[(i + 1) % n]]; k.polygon([[r[0], k.y + 0.02, r[1]], [q[0], k.y + 0.02, q[1]], [q[0], k.y + STEP, q[1]], [r[0], k.y + STEP, r[1]]], W.deep, 0.8); } // the basin
-      const c = A(0, pz), L = k.lot('skin'), id = P.map((q) => { const d = [(q[0] - c[0]) * cos(a) + (q[1] - c[1]) * sin(a), -(q[0] - c[0]) * sin(a) + (q[1] - c[1]) * cos(a)]; return L.v([q[0], k.y + 0.17, q[1]], [0, 1, 0], [1, 1, 1], 1, 0.49 + d[0] / 10, 0.42 + d[1] / 10); }), m = L.v([c[0], k.y + 0.17, c[1]], [0, 1, 0], [1, 1, 1], 1, 0.49, 0.42); for (let i = 0; i < n; i++) L.t(m, id[(i + 1) % n], id[i]); }
+      const c = A(0, pz), L = k.lot('unwritten-skin'), id = P.map((q) => { const d = [(q[0] - c[0]) * cos(a) + (q[1] - c[1]) * sin(a), -(q[0] - c[0]) * sin(a) + (q[1] - c[1]) * cos(a)]; return L.v([q[0], k.y + 0.17, q[1]], [0, 1, 0], [1, 1, 1], 1, 0.49 + d[0] / 10, 0.42 + d[1] / 10); }), m = L.v([c[0], k.y + 0.17, c[1]], [0, 1, 0], [1, 1, 1], 1, 0.49, 0.42); for (let i = 0; i < n; i++) L.t(m, id[(i + 1) % n], id[i]); }
     const curb = pool(0.24, 30), inner = pool(-0.06, 30); for (let i = 0; i < 30; i++) { const e = 0.008 * pick(i, 3); k.slab([A(...inner[i]), A(...inner[i + 1]), A(...curb[i + 1]), A(...curb[i])].map((q, j, P) => { const m = [0, 1].map((v) => (P[0][v] + P[1][v] + P[2][v] + P[3][v]) / 4); return [q[0] + (m[0] - q[0]) * 0.012, q[1] + (m[1] - q[1]) * 0.012]; }), STEP - 0.1, 0.19 + e, W.cap); }
     { const u = pool(0.32, 34), v = pool(0.39, 34); for (let i = 0; i < 34; i++) k.slab([A(...u[i]), A(...u[i + 1]), A(...v[i + 1]), A(...v[i])], STEP - 0.01, 0.018, W.dull); }
     // the two piers of the arch, their buttresses, and the attached shafts inside them

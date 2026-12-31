@@ -4,14 +4,14 @@ import { INK } from './materials.js';
 import { KIT, cluster } from './kit.js';
 import { SHELF } from './pictures.js';
 import { pick, TAU } from './bench.js';
-import { inset } from './ground.js';
+import { inset, WATER } from './ground.js';
 import { claim, clock, creep } from './unwritten-stuff.js';
 import { bracket } from './unwritten-portal.js';
 import * as S from './unwritten-signs.js';
 import * as L from './unwritten-linen.js';
 
 const { sin, cos, max, min, abs, round, floor, PI } = Math;
-const FLAG = ['flag', INK.flag], PARQUET = ['parquet', [0.36, 0.245, 0.166]], BRASS = ['brass', INK.brass], RED = ['lacquer', INK.red], TYPES = ['types', [0.42, 0.33, 0.25]];
+const FLAG = ['flag', INK.flag], PARQUET = ['unwritten-parquet', [0.36, 0.245, 0.166]], BRASS = ['brass', INK.brass], RED = ['lacquer', INK.red], TYPES = ['unwritten-types', [0.42, 0.33, 0.25]];
 // inlay trodden dull: true metal and lacquer flash white along a whole side of the court when the light falls along it
 const WORN = ['stone', [0.36, 0.25, 0.105]], DYED = ['stone', [0.34, 0.03, 0.035]];
 const line = (k, P, d0, d1, y, c, h = 0.012) => { const A = inset(P, d0), B = inset(P, d1); for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length; k.slab([A[i], A[j], B[j], B[i]], y, h, c); } };
@@ -39,8 +39,14 @@ function backs(k, p, a, w, h) {
   const F = (x, y, z = 0) => { const q = at(p, a, x, z); return [q[0], k.y + y, q[1]]; }, oak = ['walnut', INK.oak], rows = round((h - 2.4) / 0.95), dy = (h - 2.4) / rows; for (const [u, x0, x1] of [[0.13, -w / 2, -0.14], [0.57, 0.14, w / 2]]) k.card([F(x0, 1.4), F(x1, 1.4), F(x1, h - 1), F(x0, h - 1)], [u, 0.25, u + (x1 - x0) / SHELF.long, 0.25 + rows / SHELF.rows], ['spines', INK.spine], 0.62);
   for (let j = 0; j <= rows; j++) k.bar3(F(-w / 2, 1.4 + j * dy, 0.1), F(w / 2, 1.4 + j * dy, 0.1), 0.3, 0.08, oak); for (const x of [-w / 2, 0, w / 2]) k.bar3(F(x, 1, 0.14), F(x, h - 0.6, 0.14), 0.34, 0.36, oak);
 }
-// The hall far off, as in the other levels, but its lamps stand on the shelves: here none hangs over the ink by itself
-const enclosure = (k, white) => { const own = Object.getOwnPropertyDescriptor(k, 'flame'), flame = k.flame; k.flame = (q, y, size, ...o) => { if (size !== 0.42 || (abs(y % 24 - 5.1) < 0.02 && pick(...q) < 0.4)) flame.call(k, q, y, size, ...o); }; try { KIT.enclosure(k, white); } finally { if (own) Object.defineProperty(k, 'flame', own); else delete k.flame; } ranges(k, [58, -24], -0.58, 4); ranges(k, [104, -42], -0.12, 4); ranges(k, [13, 54], -E, 2, 12.6, 20); ranges(k, [7.6, 54], E, 2, 12.6, 20); };
+const enclosure = (k, white) => { KIT.enclosure(k, white); ranges(k, [70, -26], 0.735, 4); ranges(k, [104, -42], -0.12, 4); ranges(k, [22.4, 43.2], -1.12, 1, 12.6, 20); ranges(k, [17.6, 40.8], -1.12 + PI, 1, 12.6, 20); ranges(k, [50, 141], -2.5, 5, 12.6, 21); };
+// South-west of the court the hall went under. Cases lean out of the ink there, a desk floats, candles burn on what is left: all of it lower than the floor
+function drowned(k) {
+  const y0 = WATER - k.y;
+  const stand = (p, a, w, h, sink, roll, pitch, u) => { const b = k.warp({ o: [p[0], WATER - sink, p[1]], a, roll, pitch }); b.y = 0; const F = (x, y, z) => { const q = at(p, a, x, z); return [q[0], y, q[1]]; }, oak = ['walnut', INK.oak], n = max(1, round(w / 2)); b.box(at(p, a, 0, -0.3), w, 0.5, 0, h, ['walnut', INK.umber], a); for (let i = 0; i <= n; i++) b.box(at(p, a, (i / n - 0.5) * w, 0.1), 0.16, 1.3, 0, h, oak, a); for (let y = 0.2; y < h; y += 0.95) b.box(at(p, a, 0, 0.1), w, 1.2, y - 0.06, 0.1, oak, a); b.box(p, w + 0.4, 1.7, h, 0.24, oak, a); b.card([F(-w / 2, 0.2, 0.55), F(w / 2, 0.2, 0.55), F(w / 2, h, 0.55), F(-w / 2, h, 0.55)], [u, 0.25, u + w / SHELF.long, 0.25 + round(h / 0.95) / SHELF.rows], ['spines', INK.spine], 1.7); };
+  for (const [x, z, a, w, h, sink, roll, pitch] of [[74, 96, -2.2, 7.6, 7.4, 3.1, 0.13, 0.1], [63.5, 101.5, -2.6, 9.2, 8, 3.6, -0.1, -0.12], [84, 103, -2.9, 6.4, 7, 2.7, -0.2, 0.08], [54, 112, -2.2, 10, 8.4, 3.8, 0.08, 0.1], [73, 113, -2.7, 7.4, 7.6, 3, 0.2, -0.1]]) stand([x, z], a, w, h, sink, roll, pitch, pick(x, z) * 0.8);
+  for (const [x, z, h, s] of [[78.6, 91.4, 1.0, 1], [69, 98.6, 0.7, 0.8], [80, 98, 0.8, 0.9], [62, 106, 0.9, 1], [71.6, 106, 0.7, 0.8]]) { const p = [x, z]; k.box(p, 2.6 * s, 1.5 * s, y0 - 0.5, 0.5 + h * 0.4, ['walnut', INK.umber], pick(x) * 3); const y = y0 + h * 0.4; for (const [u, v, t] of [[0, 0, 0.7], [0.34, 0.1, 0.45], [-0.3, 0.16, 0.34]]) { const q = [x + u, z + v]; k.lathe(q, y, [[0.13, 0], [0.12, t], [0.03, t + 0.02], [0, t]], ['wax', INK.tallow], { n: 8 }); k.flame(q, y + t + 0.12, 0.34, u ? 0 : 1, true); } }
+}
 const dress = {
   'clue-west-quay'(k) { // plates of old type lie where the presses stood
     plates(k, [-207.4, -64], 9.2, 9.2); plates(k, [-184.6, -64], 9.2, 9.2); loose(k, [-207, -56], 5, 8, 'struck', 2);
@@ -56,11 +62,11 @@ const dress = {
   },
   'lectern-octagon'(k) { // parquet inside stone inside ink: the court of the three signs
     const c = [112, 58], P = k.part.outline; k.floor(P, 0.015, FLAG); line(k, P, 1.9, 2.04, 0.008, ['stone', [0.1, 0.095, 0.09]]); const O = octagon(c, 16.7); k.floor(O, 0.0185, PARQUET); for (const [d0, d1, m] of [[-0.05, 0.07, WORN], [0.16, 0.44, DYED], [0.53, 0.65, WORN]]) line(k, O, d0, d1, 0.01, m, 0.014);
-    { const M = octagon(c, 6.3), L0 = k.lot('rosette'), id = M.map(([x, z]) => L0.v([x, k.y + 0.022, z], [0, 1, 0], [0.235, 0.225, 0.2], 1, 0.5 + (x - c[0]) / 12.78, 0.5 + (z - c[1]) / 12.78)); for (let i = 1; i < 7; i++) L0.t(id[0], id[i + 1], id[i]); line(k, M, -0.16, 0.04, 0.012, WORN, 0.0145); }
-    backs(k, at([70.4, 53.4], E, 0, 3.75), E, 10.4, 23);
+    { const M = octagon(c, 6.3), L0 = k.lot('unwritten-rosette'), id = M.map(([x, z]) => L0.v([x, k.y + 0.022, z], [0, 1, 0], [0.235, 0.225, 0.2], 1, 0.5 + (x - c[0]) / 12.78, 0.5 + (z - c[1]) / 12.78)); for (let i = 1; i < 7; i++) L0.t(id[0], id[i + 1], id[i]); line(k, M, -0.16, 0.04, 0.012, WORN, 0.0145); }
+    drowned(k); backs(k, at([70.4, 53.4], E, 0, 3.75), E, 10.4, 23);
     // the margin: pages hung from the fronts of the cases all round, candles in the corners of the rail
     const P2 = inset(P, 1.15); for (let i = 0; i < P2.length; i++) cluster(k, P2[i], i, 0.02, [[0, 0, 0.62, 0.12], [0.3, 0.12, 0.38, 0.1], [-0.16, 0.26, 0.26, 0.11], [0.08, -0.28, 0.46, 0.09]].slice(0, 2 + (i % 3)));
-    for (const [q, a, xs] of RIM) for (const x of xs) { const h = 7 + 1.6 * pick(x, q[0]), w = 2.5 + 0.5 * pick(q[1], x), o = at(q, a, x, 2.75), y = 20.2 - h - 2.2 * pick(x, q[1], 2); KIT.page(k, o, a, y, w, h, 'struck'); k.box(o, w + 0.5, 0.16, y + h - 0.1, 0.16, ['iron', INK.iron], a); for (const s of sides) k.chain(at(o, a, s * w * 0.4), 22.4, y + h + 0.05); k.box(at(o, a, 0, -0.5), w * 0.94, 1.1, 22.3, 0.2, ['iron', INK.iron], a); }
+    for (const [q, a, xs] of RIM) for (const x of xs) { const h = 7 + 1.6 * pick(x, q[0]), w = 2.5 + 0.5 * pick(q[1], x), o = at(q, a, x, 2.75), y = 20.2 - h - 2.2 * pick(x, q[1], 2); k.whole(() => { KIT.page(k, o, a, y, w, h, 'struck'); k.box(o, w + 0.5, 0.16, y + h - 0.1, 0.16, ['iron', INK.iron], a); for (const s of sides) k.chain(at(o, a, s * w * 0.4), 22.4, y + h + 0.05); for (const s of sides) k.box(at(o, a, s * w * 0.4, -0.5), 0.12, 1.1, 22.3, 0.14, ['iron', INK.iron], a); }); }
     loose(k, [112, 39], 4, 7, 'struck', 1); loose(k, [128, 62], 4, 6, 'blank', 2); loose(k, [96, 62], 4, 6, 'white', 3);
     let now = 0; k.c.watching?.push((game, dt) => { clock((now += dt || 0)); });
   },
@@ -79,4 +85,5 @@ export const dark = {
   pieces: { lectern: S.lectern, letters: S.letters, slots: S.slots, pool: S.pool, page: S.page, enclosure, tiles: S.tiles, heap: S.heap, thin, greatpress: S.greatpress, loom: L.loom, veil: L.veil, pier: (k, p, a, h, w, d, y, pale) => (pale ? L.pier : KIT.pier)(k, p, a, h, w, d, y, pale) },
   floors: { 'register-wing': 'aisle', 'trident-hub': 'stone', 'card-wing': 'cross', 'veil-clue-exit': 'long' },
   rooms: Object.fromEntries(Object.entries(dress).map(([id, draw]) => [id, (k) => { claim(k); draw(k); }])), roads, back: null,
+  light: { pale: true }, // the limewash is as white as the last level: warnings are drawn in ink here too, which reads on the dark boards as well
 };

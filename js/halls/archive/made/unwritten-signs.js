@@ -7,7 +7,7 @@ import { at, motion, sides, E } from '../craft.js';
 import { SIGNS, frame, shade, slot } from './unwritten-stuff.js';
 
 const { sin, cos, max, min, abs, round, floor, PI } = Math;
-const WOOD = ['walnut', [0.36, 0.215, 0.135]], EDGE = ['walnut', [0.27, 0.158, 0.1]], IRON = ['iron', [0.17, 0.165, 0.16]], BRASS = ['brass', [0.95, 0.65, 0.27]], STEP = ['stone', [0.4, 0.38, 0.345]], RED = ['lacquer', INK.red], PAGE = ['signs', [0.82, 0.78, 0.7]], CARD = ['signs', [0.98, 0.95, 0.86]], WHITE = ['signs', [1.2, 1.2, 1.19]];
+const WOOD = ['walnut', [0.36, 0.215, 0.135]], EDGE = ['walnut', [0.27, 0.158, 0.1]], IRON = ['iron', [0.17, 0.165, 0.16]], BRASS = ['brass', [0.95, 0.65, 0.27]], STEP = ['stone', [0.4, 0.38, 0.345]], RED = ['lacquer', INK.red], PAGE = ['unwritten-signs', [0.82, 0.78, 0.7]], CARD = ['unwritten-signs', [0.98, 0.95, 0.86]], WHITE = ['unwritten-signs', [1.2, 1.2, 1.19]];
 
 // A block in any frame M(u, v, n) with its outer edges cut: lo and hi are its corners. b: how much is cut off round its face
 export function block(k, M, [u0, v0, n0], [u1, v1, n1], c, { b = 0.02, tone = 1, back = true } = {}) {
@@ -132,7 +132,7 @@ const FLOORED = new Set(['trident-hub', 'register-wing', 'lectern-octagon']);
 export const tiles = (k, ...o) => { if (!FLOORED.has(k.part.id)) KIT.tiles(k, ...o); };
 export function page(k, p, a, y, w, h, kind = 'struck') {
   const id = k.part.id, reg = id === 'register-wing' && kind === 'struck', card = id === 'card-wing' && kind === 'blank'; if (!reg && !card) return KIT.page(k, p, a, y, w, h, kind);
-  const s0 = pick(...p), box = card ? SIGNS.card : s0 > 0.45 ? SIGNS.torn : SIGNS.page, U = uvOf(box), n = 10; const draw = () => { k.hung('signs', () => k.sheet(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = j / n, t = i / n, q = max(0, t - 0.7 + 0.3 * s), z = 0.05 * w * sin(PI * t + s0 * 4) + 0.03 * w * sin(s * 5 + s0 * 9) * t + 0.5 * w * q * q, r = at(p, a, (s - 0.5) * w, z); return [r[0], k.y + y + (1 - t) * h + 0.3 * h * q * q, r[1]]; })), card ? CARD : PAGE, { flip: false, uv: (i, j) => U(j / n, i / n) })); const m = card ? BRASS : IRON; for (const x of card ? [0] : [-0.34, 0, 0.34]) { const c = at(p, a, x * w); k.box(c, card ? w * 0.42 : 0.42, 0.16, y + h - 0.42, 0.6, m, a); k.box(at(c, a, 0, 0.1), card ? w * 0.36 : 0.3, 0.07, y + h - 0.52, 0.16, ['brass', INK.bronze], a); k.rivet(frame(k, c, a)(0, y + h - 0.12, 0.08), [-sin(a), 0, cos(a)], 0.07, BRASS); } };
+  const s0 = pick(...p), box = card ? SIGNS.card : s0 > 0.45 ? SIGNS.torn : SIGNS.page, U = uvOf(box), n = 10; const draw = () => { k.hung('unwritten-signs', () => k.sheet(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = j / n, t = i / n, q = max(0, t - 0.7 + 0.3 * s), z = 0.05 * w * sin(PI * t + s0 * 4) + 0.03 * w * sin(s * 5 + s0 * 9) * t + 0.5 * w * q * q, r = at(p, a, (s - 0.5) * w, z); return [r[0], k.y + y + (1 - t) * h + 0.3 * h * q * q, r[1]]; })), card ? CARD : PAGE, { flip: false, uv: (i, j) => U(j / n, i / n) })); const m = card ? BRASS : IRON; for (const x of card ? [0] : [-0.34, 0, 0.34]) { const c = at(p, a, x * w); k.box(c, card ? w * 0.42 : 0.42, 0.16, y + h - 0.42, 0.6, m, a); k.box(at(c, a, 0, 0.1), card ? w * 0.36 : 0.3, 0.07, y + h - 0.52, 0.16, ['brass', INK.bronze], a); k.rivet(frame(k, c, a)(0, y + h - 0.12, 0.08), [-sin(a), 0, cos(a)], 0.07, BRASS); } };
   if (card) motion(k, p, y + h + 0.6, a, 'swing', 0.6 + 0.3 * s0, draw, s0 * 6, 0.09); else draw();
 }
 

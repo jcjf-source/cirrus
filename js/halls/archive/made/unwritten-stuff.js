@@ -1,11 +1,10 @@
 // What only Three Signs and Behind the Veil are made of, and how their rooms come by it. The bench looks materials up in materials.js.
-// Those of this file go into the scene by a hook of their own: claim(k), once for every room, road and for what lies far off.
+// Those of this file are registered there. claim(k), once for every room, road and for what lies far off, bleaches the last level.
 import { T, TAU, pbr, rng } from '../../../gfx.js';
 import { paint } from '../../../terrace_parts.js';
 import { NOISE } from '../../../fxkit.js';
 import { fireField } from '../../choir/light.js';
-import { finishMesh, pack } from '../../pack.js';
-import { INK, laid, make } from './materials.js';
+import { INK, laid, material, register, HUNG, HANGS } from './materials.js';
 import * as P from './pictures.js';
 import { at } from '../craft.js';
 
@@ -132,37 +131,34 @@ export function skin() {
 const thin = (k) => (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight+=diffuseColor.rgb*vec3(${k});\n#include <opaque_fragment>`); };
 // Limewash creeping over a floor: the colour of a corner says how much of it there is, from 0 to 1, in its first channel
 const CREEP = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `diffuseColor.rgb=mix(vec3(.68,.665,.62),diffuseColor.rgb*2.7,.42); { /* laid on with a broad brush along the boards: strokes that run out dry, each with its bristles */ vec2 q=vPlace.xz; float lane=floor(q.y/.42+.35*texture2D(evenN,q*.05).r), end=texture2D(evenN,vec2(q.x*.045+lane*.37,lane*.613)).r, hairs=texture2D(evenN,vec2(q.x*.07+lane*.19,q.y*2.9)).g, fine=texture2D(evenN,vec2(q.x*.3,q.y*6.1)).r; float n=end*.62+hairs*.26+fine*.12; float d=smoothstep(.0,.12,vColor.r-n*.98); if(d<.03) discard; diffuseColor.a*=d*.94; }`); };
-// linen before the camera goes away as a whole sheet, as the shared linen does (HUNG in materials.js)
-const HUNG = (s) => {
-  s.vertexShader = 'attribute vec3 heart; varying vec3 vHung; varying float vHigh;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n { vec4 h=modelMatrix*vec4(heart,1.); vHigh=h.y-hole.z; vHung=(viewMatrix*h).xyz; }');
-  s.fragmentShader = 'varying vec3 vHung; varying float vHigh;\n' + s.fragmentShader.replace('hideAt(vHp,-vViewPosition,vTall)', 'hideAt(vHp,vHung,vHigh)');
-};
-const heart = (g, lot) => { const P = g.attributes.position.array, H = P.slice(); for (const [from, to] of lot.hung ?? []) { let m = 0; for (let i = from; i < to; i++) m += P[i * 3 + 1] / (to - from); for (let i = from; i < to; i++) H[i * 3 + 1] = m; } g.setAttribute('heart', new T.BufferAttribute(H, 3)); };
+// In the bleached bay whatever the shared kit cuts from lime is limewashed masonry, and its brass has gone dull
+const BLEACHED = { lime: 'chalk', stone: 'chalk', pave: 'setts', linen: 'lawn' };
+let glass = null;
 const MAKE = {
-  setts: () => laid('unwritten setts', setts(), 3.1, 0.6, { roughness: 0.86 }, { stain: 0.1, share: 0.55, more: thin('.05,.052,.056') }),
-  chalk: () => laid('unwritten chalk', chalk(), 4.4, 0.7, { roughness: 0.94 }, { stain: 0.16, lift: 1.15, share: 0.6 }),
-  glaze: () => laid('unwritten glaze', glaze(), 1.6, 0.25, { roughness: 0.24, envMapIntensity: 1.3 }, { stain: 0.05, share: 0.8, more: thin('.045,.047,.052') }),
-  tile: () => laid('unwritten tile', tiles(), 4.5, 0.5, { roughness: 0.42, envMapIntensity: 1.1 }, { stain: 0.12, share: 0.6, more: thin('.03,.031,.034') }),
-  types: () => laid('unwritten types', types(), TYPES, 1.3, { roughness: 0.74, metalness: 0.15 }, { stain: 0.5, share: 1.1, lift: 1.25 }),
+  setts: () => laid('unwritten setts', setts(), 3.1, 0.6, { roughness: 0.86 }, { rise: 0, stain: 0.1, share: 0.55, more: thin('.05,.052,.056') }),
+  chalk: () => laid('unwritten chalk', chalk(), 4.4, 0.7, { roughness: 0.94 }, { rise: 0, stain: 0.16, lift: 1.15, share: 0.6 }),
+  glaze: () => laid('unwritten glaze', glaze(), 1.6, 0.25, { roughness: 0.24, envMapIntensity: 1.3 }, { rise: 0, stain: 0.05, share: 0.8, more: thin('.045,.047,.052') }),
+  tile: () => laid('unwritten tile', tiles(), 4.5, 0.5, { roughness: 0.42, envMapIntensity: 1.1 }, { rise: 0, stain: 0.12, share: 0.6, more: thin('.03,.031,.034') }),
+  types: () => laid('unwritten types', types(), TYPES, 1.3, { roughness: 0.74, metalness: 0.15 }, { stain: 0.4, share: 1.25, lift: 1.6 }),
   rosette: () => laid('unwritten rosette', rosette(), 0, 1.5, { roughness: 0.88 }, { stain: 0.3, share: 1.1, lift: 1.2 }),
-  parquet: () => laid('unwritten parquet', parquet(), PARQUET, 0.9, { roughness: 0.82 }, { stain: 0.5, share: 1.1 }),
+  parquet: () => laid('unwritten parquet', parquet(), PARQUET, 0.9, { roughness: 0.82 }, { cool: 0.45, stain: 0.5, share: 1.1 }),
   signs: () => laid('unwritten signs', signs(), 0, 0.35, { roughness: 0.92, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0, share: 0.8, more: thin('.075,.068,.056') }),
   skin: () => laid('unwritten skin', skin(), 0, 0.3, { roughness: 0.16, envMapIntensity: 1.5 }, { stain: 0, share: 1 }),
-  lawn: () => laid('unwritten lawn', weave(), 0.9, 0.3, { roughness: 1, side: T.DoubleSide }, { stain: 0.02, share: 0.7, more: (s) => { HUNG(s); thin('.15,.156,.168')(s); } }),
-  limed: () => laid('unwritten limed', limed(), LIMED, 0.7, { roughness: 0.9 }, { stain: 0.1, lift: 1.15, share: 0.6 }),
+  lawn: () => laid('unwritten lawn', weave(), 0.9, 0.3, { roughness: 1, side: T.DoubleSide }, { rise: 0, stain: 0.02, share: 0.7, more: (s) => { HUNG(s); thin('.15,.156,.168')(s); } }),
+  limed: () => laid('unwritten limed', limed(), LIMED, 0.7, { roughness: 0.9 }, { rise: 0, stain: 0.1, lift: 1.15, share: 0.6 }),
   dull: () => laid('unwritten dull', P.brass(), 1.3, 0.5, { roughness: 0.5, metalness: 0.38, envMapIntensity: 1.4 }, { stain: 0.35, share: 1 }),
-  hungdull: () => laid('unwritten hung dull', P.brass(), 1.3, 0.5, { roughness: 0.5, metalness: 0.38, envMapIntensity: 1.4 }, { stain: 0.35, share: 1 }), // the same metal where it hangs high: its shadow on a white floor looked like a row of holes
   // the same stone where it hangs high over a floor: its shadow would lie there as a hard black bar
-  aloft: () => mine('chalk'),
+  aloft: () => material('unwritten-chalk'),
+  // what the shared kit cuts from lime, stone, paving and linen, in the bleached bay
+  ...Object.fromEntries(Object.entries(BLEACHED).map(([had, now]) => ['kit-' + had, () => material('unwritten-' + now)])),
   creep: () => { const m = laid('unwritten creep', P.planks(), P.PLANK, 1, { roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, { stain: 0.2, share: 0.7, more: CREEP }); return m; },
   shade: () => { const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, uniforms: {},
     vertexShader: 'attribute vec3 color; varying vec2 U; varying vec3 K; void main(){ U=uv; K=color; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: 'varying vec2 U; varying vec3 K; void main(){ float d=1.-min(1.,length(U)); gl_FragColor=vec4(.02,.025,.034,K.r*d*d*(3.-2.*d));\n#include <colorspace_fragment>\n }' }); m.name = 'Archive unwritten shade'; m.userData.keep = true; return m; },
   slot: () => slotGlass(),
 };
-const SILENT = new Set(['aloft', 'hungdull', 'creep', 'shade', 'slot', 'lawn', 'skin']);
-const kept = {};
-const mine = (key) => (kept[key] ??= MAKE[key]());
+const quiet = { shadow: false }, SET = { aloft: quiet, skin: quiet, lawn: { ...quiet, hangs: 'cloth' }, 'kit-linen': { ...quiet, hangs: 'cloth' }, creep: { ...quiet, order: 1 }, shade: { ...quiet, order: 2, plain: true }, slot: { ...quiet, plain: true } };
+for (const [key, draw] of Object.entries(MAKE)) register('unwritten-' + key, key === 'slot' ? () => (glass = draw()) : draw, SET[key]);
 // Narrow channels cut in a floor. The face is flat: behind it the eye is followed down four walls to the ink. uv: -1 to 1 over the slot.
 // colour: half its length, half its width, its depth. normal: which way its length runs
 function slotGlass() {
@@ -180,24 +176,17 @@ function slotGlass() {
       }` });
   m.name = 'Archive unwritten slot'; m.userData.keep = true; return m;
 }
-export const clock = (t) => { if (kept.slot) kept.slot.uniforms.clock.value = t; };
+export const clock = (t) => { if (glass) glass.uniforms.clock.value = t; };
 
 /* ---------- the hook ---------- */
-// In the bleached bay whatever the shared kit cuts from lime is limewashed masonry, and its brass has gone dull
-const BLEACHED = { lime: 'chalk', stone: 'chalk', pave: 'setts', linen: 'lawn' };
+// The bleached bay: what the kit has cut from lime and stone turns to limewash, the cloth stirs in the draught, and the pool learns what stands over it
 export function claim(k) {
-  if (k.closing) return k; const { c } = k, white = k.white;
+  if (k.closing || !k.white) return k;
   k.closing = () => {
-    if (white && k.layer !== undefined) reflectLots(k);
+    if (k.layer !== undefined) reflectLots(k);
     for (const [key, lot] of [...k.lots]) {
-      const [layer, had, title, yaw] = key.split('|'), mat = (white && BLEACHED[had]) || had; if (!MAKE[mat]) continue; k.lots.delete(key); if (!lot.m) continue; if (white && had === 'stone') for (let i = 0; i < lot.n * 3; i++) lot.C[i] = min(1, lot.C[i] * 2.3);
-      const motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer, near = on !== 'surrounds', g = lot.geometry(), mesh = new T.Mesh(g, mine(mat));
-      if (mat === 'lawn') heart(g, lot);
-      if (mat === 'lawn' && !motion) { const u = g.attributes.uv.array, n = u.length / 2, s = new Float32Array(n); for (let i = 0; i < n; i++) s[i] = min(0.24, max(0, u[2 * i + 1] - 0.6) * 0.02); g.setAttribute('sway', new T.BufferAttribute(s, 1)); }
-      mesh.name = k.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw };
-      mesh.castShadow = near && !SILENT.has(mat); mesh.receiveShadow = near; if (mat === 'shade' || mat === 'creep') mesh.renderOrder = mat === 'shade' ? 2 : 1;
-      if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = k.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = motion.kind === 'turn' || motion.kind === 'slide' ? new T.Vector3(0, 1, 0) : new T.Vector3(-sin(motion.a), 0, cos(motion.a)); c.w.g.add(motion.mesh); } pack(g); motion.mesh.add(mesh); continue; }
-      c.w.g.add(mesh); if (on === 'panel') c.panel.parts.push(mesh); else if (near && mat !== 'shade' && mat !== 'slot') finishMesh(c, mesh); else if (mat !== 'slot') pack(g);
+      const q = key.split('|'), had = q[1]; if (BLEACHED[had]) { if (had === 'stone') for (let i = 0; i < lot.n * 3; i++) lot.C[i] = min(1, lot.C[i] * 2.3); q[1] = 'unwritten-kit-' + had; k.lots.delete(key); k.lots.set(q.join('|'), lot); }
+      if (HANGS[q[1]] === 'cloth' && Object.hasOwn(lot, 'geometry')) { const cut = lot.geometry; lot.geometry = function () { const g = cut.call(this), u = g.attributes.uv.array, n = u.length / 2, s = new Float32Array(n); for (let i = 0; i < n; i++) s[i] = min(0.24, max(0, u[2 * i + 1] - 0.6) * 0.02); g.setAttribute('sway', new T.BufferAttribute(s, 1)); return g; }; }
     }
     k.after?.();
   };
@@ -205,25 +194,25 @@ export function claim(k) {
 }
 
 /* ---------- small tools ---------- */
-export const W = { lime: ['chalk', [0.84, 0.825, 0.78]], cap: ['chalk', [0.91, 0.9, 0.865]], deep: ['chalk', [0.46, 0.47, 0.48]], high: ['aloft', [0.88, 0.87, 0.83]], glaze: ['glaze', [0.93, 0.94, 0.95]], lawn: ['lawn', [0.95, 0.945, 0.92]], oak: ['limed', [0.84, 0.81, 0.74]], ash: ['limed', [0.56, 0.54, 0.5]], dull: ['dull', [0.62, 0.46, 0.24]], dark: ['iron', [0.2, 0.2, 0.2]], book: ['paper', [1.12, 1.12, 1.1]], leaf: ['paper', [0.95, 0.95, 0.93]], ink: ['ink', INK.ink] };
+export const W = { lime: ['unwritten-chalk', [0.84, 0.825, 0.78]], cap: ['unwritten-chalk', [0.91, 0.9, 0.865]], deep: ['unwritten-chalk', [0.46, 0.47, 0.48]], high: ['unwritten-aloft', [0.88, 0.87, 0.83]], glaze: ['unwritten-glaze', [0.93, 0.94, 0.95]], lawn: ['unwritten-lawn', [0.95, 0.945, 0.92]], oak: ['unwritten-limed', [0.84, 0.81, 0.74]], ash: ['unwritten-limed', [0.56, 0.54, 0.5]], dull: ['unwritten-dull', [0.62, 0.46, 0.24]], dark: ['iron', [0.2, 0.2, 0.2]], book: ['paper', [1.12, 1.12, 1.1]], leaf: ['paper', [0.95, 0.95, 0.93]], ink: ['ink', INK.ink] };
 // The hollows of white cloth and white stone are not grey but cool
 export const cool = (ink, v) => [ink[0] * (0.46 + 0.56 * v), ink[1] * (0.49 + 0.53 * v), ink[2] * (0.53 + 0.5 * v)];
 // a place in a frame: across, up, out
 export const frame = (k, p, a) => (x, y, z = 0) => { const q = at(p, a, x, z); return [q[0], k.y + y, q[1]]; };
 // The soft dark where a thing meets the floor. w, d: its foot, m: how far the shade reaches
 export function shade(k, p, a, w, d, m = 0.7, strength = 0.42, y = 0.034) {
-  if (k.muted) return; const L = k.lot('shade'), X = [-w / 2 - m, -w / 2, w / 2, w / 2 + m], Z = [-d / 2 - m, -d / 2, d / 2, d / 2 + m], u = [-1, 0, 0, 1], F = frame(k, p, a);
+  if (k.muted) return; const L = k.lot('unwritten-shade'), X = [-w / 2 - m, -w / 2, w / 2, w / 2 + m], Z = [-d / 2 - m, -d / 2, d / 2, d / 2 + m], u = [-1, 0, 0, 1], F = frame(k, p, a);
   const id = Z.map((z, j) => X.map((x, i) => L.v(F(x, y, z), [0, 1, 0], [strength, 1, 0], 1, u[i], u[j]))); for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { L.t(id[j][i], id[j + 1][i], id[j + 1][i + 1]); L.t(id[j][i], id[j + 1][i + 1], id[j][i + 1]); }
 }
 // A slot in the floor, l long and w wide. depth: how far down the ink stands
 export function slot(k, p, a, l, w, depth = 1.2, y = 0.02) {
-  if (k.muted) return; const L = k.lot('slot'), F = frame(k, p, a), n = [cos(a), 0, sin(a)], id = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => L.v(F((u * l) / 2, y, (v * w) / 2), n, [l / 2, w / 2, depth], 1, u, v)); L.t(id[0], id[2], id[1]); L.t(id[0], id[3], id[2]);
+  if (k.muted) return; const L = k.lot('unwritten-slot'), F = frame(k, p, a), n = [cos(a), 0, sin(a)], id = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => L.v(F((u * l) / 2, y, (v * w) / 2), n, [l / 2, w / 2, depth], 1, u, v)); L.t(id[0], id[2], id[1]); L.t(id[0], id[3], id[2]);
 }
 // Limewash over a floor. rows of points [x, z, how much]
-export function creep(k, rows, y = 0.03) { if (k.muted) return; const L = k.lot('creep'), id = rows.map((r) => r.map(([x, z, v]) => L.v([x, k.y + y, z], [0, 1, 0], [v, v, v], 1, x, z))); for (let i = 1; i < rows.length; i++) for (let j = 1; j < rows[i].length; j++) { const [a, b, c, d] = [id[i - 1][j - 1], id[i - 1][j], id[i][j], id[i][j - 1]], A = rows[i - 1][j - 1], B = rows[i - 1][j], D = rows[i][j - 1], up = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) < 0; if (up) { L.t(a, b, c); L.t(a, c, d); } else { L.t(a, c, b); L.t(a, d, c); } } }
+export function creep(k, rows, y = 0.03) { if (k.muted) return; const L = k.lot('unwritten-creep'), id = rows.map((r) => r.map(([x, z, v]) => L.v([x, k.y + y, z], [0, 1, 0], [v, v, v], 1, x, z))); for (let i = 1; i < rows.length; i++) for (let j = 1; j < rows[i].length; j++) { const [a, b, c, d] = [id[i - 1][j - 1], id[i - 1][j], id[i][j], id[i][j - 1]], A = rows[i - 1][j - 1], B = rows[i - 1][j], D = rows[i][j - 1], up = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) < 0; if (up) { L.t(a, b, c); L.t(a, c, d); } else { L.t(a, c, b); L.t(a, d, c); } } }
 // A crack that ink has filled, drawn on any flat face: from o, in the plane of u and v (unit vectors), n out of it
 export function inkCrack(k, o, u, v, n, seed, { l = 3, w = 0.012, t = 0, forks = 2, off = 0.007 } = {}) {
-  if (k.muted) return; const R = rng(floor(abs(seed) * 977) + 7), L = k.lot('aloft'), put = (x, y, h) => [0, 1, 2].map((e) => o[e] + u[e] * x + v[e] * y + n[e] * (off + h));
+  if (k.muted) return; const R = rng(floor(abs(seed) * 977) + 7), L = k.lot('unwritten-aloft'), put = (x, y, h) => [0, 1, 2].map((e) => o[e] + u[e] * x + v[e] * y + n[e] * (off + h));
   // a hair of ink with a broken lip of stone along it, pale on one side, in shade on the other: so it lies in the wall and not on it. It jumps, as stone breaks
   const go = (x, y, t0, m, w0, deep) => { const P = [[x, y]]; let s = 0; for (let i = 0; i < m; i++) { const q = t0 + s + (R() < 0.3 ? R(-1.0, 1.0) : R(-0.28, 0.28)); s = max(-0.7, min(0.7, s + R(-0.2, 0.2))); const d = R(0.05, 0.2); x += cos(q) * d; y += sin(q) * d; P.push([x, y]); if (deep && i > 2 && R() < forks / m) go(x, y, q + R(0.5, 1.0) * (R() < 0.5 ? 1 : -1), max(1, floor((m - i) * 0.5)), w0 * 0.6, deep - 1); }
     for (const [side, wide, ink, h] of [[1, 2.6, [0.93, 0.92, 0.89], 0], [-1, 2.4, [0.5, 0.5, 0.5], 0.001], [0, 1, [0.17, 0.172, 0.185], 0.003]]) { let was = null; for (let i = 0; i <= m; i++) { const A = P[max(0, i - 1)], B = P[min(m, i + 1)], a = Math.atan2(B[1] - A[1], B[0] - A[0]) + PI / 2, W0 = w0 * (1 - (0.8 * i) / m) * (0.7 + 0.6 * R()), c = [cos(a), sin(a)], e0 = side ? (side > 0 ? 0 : -wide * W0) : -W0, e1 = side ? (side > 0 ? wide * W0 : 0) : W0, id = [e1, e0].map((e) => L.v(put(P[i][0] + c[0] * e, P[i][1] + c[1] * e, h), n, ink, 1, 0, 0)); if (was) { L.t(was[0], was[1], id[1]); L.t(was[0], id[1], id[0]); L.t(was[0], id[1], was[1]); L.t(was[0], id[0], id[1]); } was = id; } } };
@@ -236,7 +225,7 @@ const CELL = 1;
 function mirrorOf(c) { if (c.mirror) return c.mirror; const Q = c.lay.P, x0 = min(...Q.map((p) => p.x - p.bound)) - 46, z0 = min(...Q.map((p) => p.z - p.bound)) - 46, w = min(512, ceil((max(...Q.map((p) => p.x + p.bound)) + 46 - x0) / CELL)), h = min(512, ceil((max(...Q.map((p) => p.z + p.bound)) + 46 - z0) / CELL)); return (c.mirror = { x0, z0, w, h, lo: new Float32Array(w * h).fill(1e3), hi: new Float32Array(w * h).fill(-1e3), tone: new Float32Array(w * h) }); }
 function reflectLots(k) {
   const M = mirrorOf(k.c), put = (x, y, z, t) => { const i = floor((x - M.x0) / CELL), j = floor((z - M.z0) / CELL); if (i < 0 || j < 0 || i >= M.w || j >= M.h) return; const q = j * M.w + i; if (y < M.lo[q]) M.lo[q] = y; if (y > M.hi[q]) M.hi[q] = y; if (t > M.tone[q]) M.tone[q] = t; };
-  for (const [key, l] of k.lots) { const mat = key.split('|')[1]; if (!['lime', 'chalk', 'lawn', 'linen', 'limed', 'aloft', 'sheet'].includes(mat)) continue; const { P, C, I } = l, k1 = mat === 'lawn' || mat === 'linen' ? 1 : mat === 'limed' ? 0.5 : mat === 'sheet' ? 1 : 0.72;
+  for (const [key, l] of k.lots) { const mat = key.split('|')[1]; if (!['lime', 'unwritten-chalk', 'unwritten-lawn', 'linen', 'unwritten-limed', 'unwritten-aloft', 'sheet'].includes(mat)) continue; const { P, C, I } = l, k1 = mat === 'unwritten-lawn' || mat === 'linen' ? 1 : mat === 'unwritten-limed' ? 0.5 : mat === 'sheet' ? 1 : 0.72;
     for (let i = 0; i < l.m; i += 3) for (let e = 0; e < 3; e++) { const a = I[i + e] * 3, b = I[i + ((e + 1) % 3)] * 3, dx = P[b] - P[a], dy = P[b + 1] - P[a + 1], dz = P[b + 2] - P[a + 2], n = min(40, ceil(hypot(dx, dz) / (CELL * 0.8))), t = k1 * min(1, C[a + 1]); for (let s = 0; s < max(1, n); s++) { const f = s / max(1, n); put(P[a] + dx * f, P[a + 1] + dy * f, P[a + 2] + dz * f, t); } } }
 }
 // Black and quite still. Nothing moves in it but a slow swell that bends what it shows
