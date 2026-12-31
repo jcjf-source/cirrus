@@ -402,6 +402,26 @@ instrument('keep-it-dark','balance-court',(c,p,w)=>{
 });
 
 instrument('loan-office','borrower-rotunda',(c,p,w)=>{
+  // Curved bulbs catch a continuous highlight. The opaque stone
+  // shader and its per-edge attributes must never replace the glass.
+  const glass=w.g.children.filter(m=>m.material===c.material('crystal'));
+  assert.ok(glass.length);
+  for(const {geometry:g,material} of glass){
+    const {position,normal,finish}=g.attributes;
+    assert.equal(finish,undefined);
+    assert.ok(material.transparent&&!material.depthWrite);
+    const left=new T.Vector3(),right=new T.Vector3();
+    for(let j=0;j<position.count;j+=4){
+      left.fromBufferAttribute(normal,j);
+      right.fromBufferAttribute(normal,j+1);
+      assert.ok(Math.abs(left.length()-1)<1e-5);
+      assert.ok(Math.abs(right.length()-1)<1e-5);
+      assert.ok(left.dot(right)>.88);
+    }
+    // The four corners of a glass patch cannot all have the same normal.
+    left.fromBufferAttribute(normal,0);
+    assert.ok(left.dot(right.fromBufferAttribute(normal,2))<.99999);
+  }
   const standards=w.fit.stones.filter(s=>s.what==='sand');
   const sockets=new Set(standards.map(s=>[s.c[0],s.c[2]].join(',')));
   assert.equal(sockets.size,10);

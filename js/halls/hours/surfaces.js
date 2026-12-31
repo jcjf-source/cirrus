@@ -39,6 +39,34 @@ const chalk=[0,0,.65,.47];
 const a=new T.Vector3(),b=new T.Vector3(),normal=new T.Vector3();
 const v=new T.Vector3(),e=new T.Vector3(),side=new T.Vector3();
 
+// Lathed surfaces keep one slope per course. Globes use their exact
+// centre, so their highlights pass continuously over the pole.
+function polish(normals,i,v,centre){
+  const [x,y,z,slope]=centre;
+  e.set(v.x-x,v.y-y,v.z-z);
+  if(slope!=null)e.y=Math.hypot(e.x,e.z)*slope;
+  e.normalize();
+  normals.setXYZ(i,e.x,e.y,e.z);
+}
+
+// Crystal shares the lathe with the metalwork. It gets the same rounded
+// profile but retains its own transparency and has no quarry attributes.
+class Crystal extends Batch {
+  profiles=[];
+  face(points,color,k,shape,centre){
+    if(centre)this.profiles.push([this.positions.length/3,points.length,centre]);
+    super.face(points,color,k);
+  }
+  mesh(material){
+    const mesh=super.mesh(material);
+    const {normal,position}=mesh.geometry.attributes;
+    for(const [start,n,centre] of this.profiles){
+      for(let i=start;i<start+n;i++)polish(normal,i,v.fromBufferAttribute(position,i),centre);
+    }
+    return mesh;
+  }
+}
+
 // The distance to each edge is linear over a planar face. Interpolating
 // it gives a narrow worn arris in metres, even on mitred paving, without
 // subdividing any of the large stones or cutting a line on the diagonal.
@@ -69,15 +97,7 @@ class Dressed extends Batch {
       const u=shift>.5?1:-1,scale=metal?.19:.083;
       for(let l=i;l<i+count;l++){
         v.fromArray(xyz,l*3);
-        if(centre){
-          // A lathed profile has a separate slope for each course.
-          // A sphere's normal points directly out from the bearing.
-          const [x,y,z,slope]=centre;
-          e.set(v.x-x,v.y-y,v.z-z);
-          if(slope!=null)e.y=Math.hypot(e.x,e.z)*slope;
-          e.normalize();
-          normals.setXYZ(l,e.x,e.y,e.z);
-        }
+        if(centre)polish(normals,l,v,centre);
         const s=centre?v.x+.61*v.z:level?v.x:v.x*normal.z-v.z*normal.x;
         const t=centre?v.y+.32*v.z:level?v.z:v.y;
         // Stretch the quarry along the direction of the drawer front.
@@ -113,7 +133,8 @@ export class CourtMason extends Mason {
   get batch(){
     if(this.c.dressed&&!this.batches.has(this.layer)){
       const source=this.c.motions.find(m=>m.id===this.layer)?.layer??this.layer;
-      if(this.c.material(source)===this.c.material())this.batches.set(this.layer,new Dressed());
+      if(source==='crystal')this.batches.set(this.layer,new Crystal());
+      else if(this.c.material(source)===this.c.material())this.batches.set(this.layer,new Dressed());
     }
     return super.batch;
   }
