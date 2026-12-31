@@ -56,6 +56,12 @@ function lancetGlass() {
   const at = (i, j) => { const k = ((j % n) + n) % n, r = rng(k * 41 + i * 7 + 3); return [b + i * w + (i > 0 && i < m ? (r() - 0.5) * w * 0.7 : 0) + (k % 2 && i > 0 && i < m ? w * 0.22 : 0), j * h + (r() - 0.5) * h * 0.75]; };
   c.save(); c.beginPath(); c.rect(b, 0, W - 2 * b, H); c.clip(); for (let j = -1; j <= n; j++) for (let i = 0; i < m; i++) { const P = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], col = rng((((j % n) + n) % n) * 13 + i * 5 + 1); if (col() < 0.45) { const d = col() < 0.5; shard(c, rng(j * 9 + i), d ? [P[0], P[1], P[2]] : [P[0], P[1], P[3]], red((i + 0.4) * w + b)); shard(c, rng(j * 9 + i + 70), d ? [P[0], P[2], P[3]] : [P[1], P[2], P[3]], red((i + 0.6) * w + b, 0.8)); } else shard(c, rng(j * 9 + i), P, red((i + 0.5) * w + b)); } c.restore();
   for (let i = 0; i < 16; i++) for (const x of [0, W - b]) { const y = (i * H) / 16; shard(c, R, [[x, y], [x + b, y], [x + b, y + H / 16], [x, y + H / 16]], i % 4 ? '#7a0a1c' : '#b8342c'); }
+  // two medallions to a length, each a flower of eight leaves in a ring, hot in the middle
+  for (const [k, y] of [[0, 256], [1, 768]]) { const x = W / 2, P = (r, a) => [x + cos(a) * r, y + sin(a) * r * 1.12], t = k ? PI / 8 : 0, e = PI / 8;
+    c.fillStyle = '#160408'; c.beginPath(); c.ellipse(x, y, 200, 224, 0, 0, TAU); c.fill();
+    for (let i = 0; i < 16; i++) { const a = t + (i / 16) * TAU; shard(c, R, [P(166, a), P(194, a), P(194, a + e), P(166, a + e)], i % 2 ? '#d8482c' : '#8c0c1e'); }
+    for (let i = 0; i < 8; i++) { const a = t + (i / 8) * TAU; shard(c, R, [P(62, a), P(112, a - e * 0.85), P(160, a), P(112, a + e * 0.85)], i % 2 ? '#ff5a44' : '#ff7c56'); shard(c, R, [P(112, a + e * 0.85), P(162, a), P(162, a + e), P(162, a + 2 * e), P(112, a + e * 1.15)], '#a00c22'); shard(c, R, [P(26, a), P(58, a), P(58, a + 2 * e), P(26, a + 2 * e)], '#ffb07a'); }
+    shard(c, R, Array.from({ length: 10 }, (_, i) => P(24, (i / 10) * TAU)), '#ffe2b8'); }
   return q;
 }
 // a rose: rings of petals round a heart that burns nearly white
@@ -99,7 +105,7 @@ function runner() {
 /* ---------- the materials ---------- */
 const made = {};
 const texture = (image, repeat, srgb = true) => { const t = new T.Texture(image); t.needsUpdate = true; if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.repeat.setScalar(1 / repeat); return own(t); };
-const open = (m, key, share, more) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); glowing(s, share); more?.(s); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; return own(m); };
+const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); glowing(s, share, pool); more?.(s); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; return own(m); };
 const painted = (c, size, bump, kind) => { const m = stone(c, bump); for (const t of [m.map, m.normalMap]) t.repeat.setScalar(1 / size); own(m.map); own(m.normalMap); if (kind) { const n = pbr({ map: m.map, normalMap: m.normalMap }, kind); m.dispose(); return n; } return m; };
 const MAKE = {
   wall: () => { const m = painted(ashlar(), 8, 1.5); m.roughness = 0.86; return open(m, 'wall', 1); },
@@ -113,6 +119,8 @@ const MAKE = {
   inlaid: () => { const m = painted(metalSkin(), 1.7, 0.3, 'soft'); m.metalness = 0.55; m.roughness = 0.4; return open(m, 'inlaid', 0.8, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.1;\n#include <opaque_fragment>'); }); },
   ember: () => open(new T.MeshStandardMaterial({ color: 0x100804, emissive: 0xffffff, vertexColors: true, roughness: 0.8 }), 'ember', 0, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor;'); }),
   lancet: () => glazing('lancet', lancetGlass()), rose: () => glazing('rose', roseGlass()),
+  // what a window throws on the floor in front of it
+  thrown: () => { const q = lancetGlass(), soft = document.createElement('canvas'); soft.width = 128; soft.height = 256; const x = soft.getContext('2d'); x.filter = 'blur(2.2px)'; x.drawImage(q, 0, 0, 128, 256); const m = glazing('thrown', soft); m.color.set(0); m.blending = T.AdditiveBlending; m.transparent = true; m.depthWrite = false; m.fog = false; m.roughness = 1; m.envMapIntensity = 0; m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; return m; },
   blossom: () => { const m = pbr({ map: texture(blossoms(), 1), alphaTest: 0.42, side: T.DoubleSide, roughness: 0.9 }, 'soft'); return open(m, 'blossom', 0.7, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace(/float faceDirection = [^;]+;/, 'float faceDirection = 1.;')).replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.2,.17,.24);\n#include <opaque_fragment>'); }); },
 };
 function glazing(key, image) { const map = texture(image, 1), m = new T.MeshStandardMaterial({ color: 0x120608, emissive: 0xffffff, emissiveMap: map, vertexColors: true, roughness: 0.4, metalness: 0, envMapIntensity: 0.5, side: T.DoubleSide }); return open(m, key, 0, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor;'); }); }
@@ -120,6 +128,6 @@ export const material = (key) => (made[key] ??= MAKE[key]());
 
 // The flags of the floor and the stones laid by the quarry are those of the lamps, in the blue of this place
 let flags, laid;
-export function flagstones() { if (flags) return flags; flags = painted(slate(), 1, 1.3, 'inlay'); for (const t of [flags.map, flags.normalMap]) t.repeat.setScalar(TILE / SPREAD); flags.roughness = 0.5; flags.color.setRGB(0.2, 0.206, 0.228); return open(flags, 'flags', 1.6); }
+export function flagstones() { if (flags) return flags; flags = painted(slate(), 1, 1.3, 'inlay'); for (const t of [flags.map, flags.normalMap]) t.repeat.setScalar(TILE / SPREAD); flags.roughness = 0.5; flags.color.setRGB(0.142, 0.138, 0.146); return open(flags, 'flags', 2.3, undefined, true); }
 export function quarried(o) { if (laid) return laid; laid = pbr({ map: o.map, normalMap: o.normalMap, roughness: 0.86 }, 'inlay'); laid.color.setRGB(0.62, 0.67, 0.8); return open(laid, 'quarried', 1); }
 void abs; void floor; void PI;

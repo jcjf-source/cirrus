@@ -3,7 +3,6 @@
 import { C, stage } from '../../../greybox/kit.js';
 import { S as O } from '../../../greybox/organ.js';
 import { G } from '../../../greybox/instruments.js';
-import { boulder } from '../stone.js';
 import { HAND, kit as lampKit, sizeOf, workplan } from '../vigil/layout.js';
 import { turn } from '../vigil/masonry.js';
 import { PRO, bench, shade, vec } from './bench.js';
@@ -21,7 +20,7 @@ export const inkOf = (tint) => INK[TINT.get(tint) ?? 'stone'];
 
 /* ---------- the plan of the work, with a bench in every part of the level ---------- */
 export function choirplan(c) {
-  const plan = workplan(c), { done } = plan; c.ruby = []; c.fires = [];
+  const plan = workplan(c), { done } = plan; c.ruby = []; c.fires = []; c.panes = [];
   plan.touch = (q) => {
     q.B = bench(c, q.S, q.id); q.far = /^(far|adrift)/.test(q.id); q.group = 1.6;
     // there is no wax here: whatever the parts of the lamps would put on a ledge stays away
@@ -50,15 +49,15 @@ function crafts(c, k) {
       const low = min(tall(0.02), tall(0.98), tall(0.5)) * 0.62; F.draw([[-L / 2, y + low, r * 1.05], [L / 2, y + low, r * 1.05]], PRO.mould(r * 0.9, r * 0.5), INK.oak, { ends: false }); for (const e of [-0.5, 0.5]) F.draw([[-L / 2, y + low + r * e, r * 1.2], [L / 2, y + low + r * e, r * 1.2]], PRO.bead(r * 0.1), INK.gold, { ends: false });
       for (const s of SIDES) { const h = tall(s < 0 ? 0.02 : 0.98) * 0.82; F.box([(s * (L + 0.12)) / 2, y - foot, 0], [max(0.14, r * 0.5), foot + h, D], INK.oak); P.finial(F, [(s * (L + 0.12)) / 2, y + h, 0], max(0.3, r * 0.9), INK.gold); }
     }),
-    glass: (q, f, angle, u, v, w, y, h, { rose = true, blind } = {}) => stand('window', f, u, v, (F, Q) => { P.lancet(F, { w, y, h, rose: rose && w > 1.6, blind, far: Q.far, plain: w < 1 }); if (rose && w > 1.6) P.roseWindow(F.child([0, 0, 0.16]), { ...P.wheelIn(w, y, h), far: Q.far }); if (!blind) glow(F, y + h * 0.42, 2.4, clamp((w * h) / 26, 0.25, 2.1), clamp(4 + h * 0.75, 7, 17)); }),
-    wheelOf: (q, f, u, v, y, r, lit = true, tint = C.stone) => stand('rose', f, u, v, (F, Q) => { P.roseWindow(F, { y, r, tint: inkOf(tint), far: Q.far }); if (lit) glow(F, y, 2.4, clamp((r * r) / 9, 0.3, 2.4), clamp(6 + r * 1.6, 8, 20)); }),
+    glass: (q, f, angle, u, v, w, y, h, { rose = true, blind } = {}) => stand('window', f, u, v, (F, Q) => { P.lancet(F, { w, y, h, rose: rose && w > 1.6, blind, far: Q.far, plain: w < 1 }); if (rose && w > 1.6) P.roseWindow(F.child([0, 0, 0.16]), { ...P.wheelIn(w, y, h), far: Q.far }); if (!blind && !Q.far && w > 2.2) c.panes.push({ F, w, y, h }); if (!blind) glow(F, y + h * 0.42, 2.4, clamp((w * h) / 26, 0.25, 2.1), clamp(4 + h * 0.75, 7, 17)); }),
+    wheelOf: (q, f, u, v, y, r, lit = true, tint = C.stone) => stand('rose', f, u, v, (F, Q) => { P.roseWindow(F, { y, r, tint: inkOf(tint), far: Q.far }); if (lit && !Q.far && r > 2.4) c.panes.push({ F, w: r * 1.7, y: y - r, h: r * 2 }); if (lit) glow(F, y, 2.4, clamp((r * r) / 9, 0.3, 2.4), clamp(6 + r * 1.6, 8, 20)); }),
     gable: (q, f, u, v, w, d, y, rise, tint) => stand('gable', f, u, v, (F, Q) => P.gable(F, w, d, y, rise, { ink: inkOf(tint ?? C.stone), far: Q.far })),
     pinnacle: (q, p, w, y0, y1, angle = 0, tip = w * 2.6) => { plan.later(p, (Q) => Q.B.as('pinnacle', () => { sunk(Q.B, p.x, p.y, w, w, max(LOW, y0), 0); P.pinnacle(Q.B.at(p.x, 0, p.y, turn(angle)), w, max(LOW, y0), y1, tip, { far: Q.far || w < 0.7 }); })); return true; },
     flyer: (q, a, b, w = 1) => { plan.later({ x: (a[0] + b[0]) / 2, y: (a[2] + b[2]) / 2 }, (Q) => Q.B.as('buttress', () => P.flyer(Q.B, a, b, w, { far: Q.far }))); return true; },
     duct: (points, r, tint, q = k.piece('wind duct')) => { const m = points[points.length >> 1]; plan.later({ x: m[0], y: m[2] }, (Q) => Q.B.as('duct', () => P.duct(Q.B, points, r, { ink: inkOf(tint ?? O.brass) }))); return q; },
     bellFrame: (p, y, h = 8.5, { angle = 0, w = h * 0.5 } = {}) => place('bell frame', p, angle, (F) => P.bellFrame(F, y, h, w)),
     bank: (p, w, d, y, h, { angle = 0, ...o } = {}) => place('stall bank', p, angle, (F) => P.stalls(F, w, d, y, h, o)),
-    tree: (p, y, h = 5, { planter = true, r = h * 0.3 } = {}) => place('lilac', p, 0, (F, Q) => P.lilac(Q.B, F.child([0, y, 0]), h * 1.12, r * 1.5, { planter, dense: Q.far ? 0.5 : 1 })),
+    tree: (p, y, h = 5, { planter = true, r = h * 0.3 } = {}) => place('lilac', p, 0, (F, Q) => P.lilac(Q.B, F.child([0, y, 0]), h * 1.12, r * 1.85, { planter, dense: Q.far ? 0.5 : 1 })),
     rock: (p, r, y, base = -48) => place('rock', p, 0, (F, Q) => { crag(Q.B, F, r, y, base, p.x * 3 + p.y); if (Q.B.S.fit) Q.B.as('adrift', () => F.box([0, y - 3, 0], [r * 1.5, 3.4, r * 1.5], INK.rock)); }),
     censer: (id, p, { h = 7, drop = 3.4, reach = 2.6 } = {}) => {
       const e = k.edge(id, p), t = k.unit(k.sub(p, e)), o = k.add(e, k.mul(t, 1)), y = k.level(id); if (!k.free(o, 0.5)) return k.piece('censer'); k.corbel(e, o, y - 0.02, 1.2);
@@ -66,10 +65,20 @@ function crafts(c, k) {
     },
     gear: (q, f, u, y, r, v, { tint = C.metal, teeth, t } = {}) => { stand('gear', f, u, v, (F) => P.gear(F, y, r, 0, { ink: inkOf(tint), teeth, t: t && t * 0.7 })); return q; },
     bell: (q, p, y, h, { tint = O.gold, cracked = false, angle = 0 } = {}) => { plan.later(p, (Q) => Q.B.as('bell', () => P.bell(Q.B.at(p.x, 0, p.y, turn(angle)), y, h, { ink: tint === G.verdigris ? INK.aged : inkOf(tint), cracked, tongue: !cracked }))); return q; },
+    // a coil of one thick wire between two plates
+    spring: (q, p, y, r, h, turns = 6, tint = C.metal) => { plan.later(p, (Q) => Q.B.as('spring', () => { const F = Q.B.at(p.x, 0, p.y), n = round(turns * 14), t = r * 0.13; F.tube(Array.from({ length: n + 1 }, (_, i) => { const a = (i / 14) * TAU; return [cos(a) * r, y + t + ((h - 2 * t) * i) / n, sin(a) * r]; }), t, inkOf(tint), { n: 9 }); for (const v of [y - 0.4, y + h - 0.2]) F.turn([0, v, 0], [[0, 0], [r * 1.2, 0], [r * 1.28, 0.12], [r * 1.28, 0.42], [r * 1.18, 0.6], [0, 0.6]], INK.iron, { n: 22 }); F.rod([0, y, 0], [0, y + h, 0], r * 0.3, INK.dull, { n: 14 }); })); return q; },
+    // the key that winds the great cylinder: a stem, a collar, and a bow of three lobes that is cut from one plate
+    windingKey: (p, y, h, { angle = 0 } = {}) => place('winding key', p, angle, (F) => {
+      const t = h * 0.07, c = y + h * 0.74, R = h * 0.135, L = [[-h * 0.175, 0], [h * 0.175, 0], [0, h * 0.15]], ray = (a) => max(h * 0.1, ...L.map(([u, v]) => { const b = u * cos(a) + v * sin(a), e = b * b - (u * u + v * v) + R * R; return e > 0 ? b + sqrt(e) : 0; })), n = 72, edge = Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU; return [cos(a) * ray(a), c + sin(a) * ray(a)]; });
+      F.plate(edge, t / 2, t, INK.aged, { holes: L.map(([u, v]) => P.circle(u, c + v, 0, R * 0.56, 20).map(([q, e]) => [q, e]).reverse()), bevel: t * 0.18 }); for (const s of SIDES) { F.draw(edge.map(([u, v]) => [u * 0.95, c + (v - c) * 0.95, s * t * 0.52]), PRO.bead(t * 0.1), INK.gold, { closed: true, ends: false }); for (const [u, v] of L) F.ring([u, c + v, s * t * 0.5], R * 0.6, t * 0.13, INK.gold, { a: [H, 0, 0], n: 28, m: 6 }); }
+      F.turn([0, 0, 0], [[h * 0.3, y - 2], [h * 0.3, y + 0.2], [h * 0.31, y + 0.35], [h * 0.31, y + 0.6], [h * 0.28, y + 0.7], [h * 0.22, y + 0.7], [h * 0.22, y + 1.1], [h * 0.2, y + 1.3], [0, y + 1.3]], INK.stone, { n: 32, coat: 'carved' }); for (const v of [0.45, 1]) F.turn([0, 0, 0], [[h * (v < 0.6 ? 0.312 : 0.222), y + v - 0.08], [h * (v < 0.6 ? 0.312 : 0.222) + 0.05, y + v], [h * (v < 0.6 ? 0.312 : 0.222), y + v + 0.08]], INK.gold, { n: 32 });
+      F.turn([0, 0, 0], [[h * 0.11, y + 1.2], [h * 0.11, y + 1.6], [h * 0.075, y + 2.1], [h * 0.07, y + h * 0.24], [h * 0.09, y + h * 0.25], [h * 0.09, y + h * 0.28], [h * 0.07, y + h * 0.29], [h * 0.065, y + h * 0.46], [h * 0.1, y + h * 0.48], [h * 0.11, y + h * 0.52], [h * 0.09, y + h * 0.56], [h * 0.06, y + h * 0.6], [h * 0.045, y + h * 0.68], [0, y + h * 0.7]], INK.aged, { n: 26 }); for (let i = 0; i < 4; i++) F.rod([0, y + h * (0.05 + 0.1 * i), h * 0.05], [0, y + h * (0.05 + 0.1 * i), h * 0.078], 0.16, INK.gold, { n: 8 });
+    }),
   };
   return own;
 }
-export function crag(B, F, r, y, base, seed = 1, deep) { if (B.S.fit) return; const [V, N, I, K] = P.crag(F, r, y, deep ? y - deep : max(base, LOW - 14), seed, deep && 0.08); B.push('carved', INK.rock, V, N, I, undefined, { jit: 0.1, tone: K }); }
+export function boulder(B, F, r, y, seed) { if (B.S.fit) return; const [V, N, I, K] = P.chunk(F, r, y, seed); B.push('carved', INK.rock, V, N, I, undefined, { jit: 0.12, tone: K }); }
+export function crag(B, F, r, y, base, seed = 1, deep, wide) { if (B.S.fit) return; const [V, N, I, K] = P.crag(F, r, y, deep ? y - deep : max(base, LOW - 14), seed, deep && 0.08, wide); B.push('carved', INK.rock, V, N, I, undefined, { jit: 0.1, tone: K }); }
 
 /* ---------- plain masses ---------- */
 const mid = (Q) => [0, 1, 2].map((k) => Q.reduce((t, v) => t + v[k], 0) / Q.length), level = (Q) => max(...Q.map((p) => p[1])) - min(...Q.map((p) => p[1])) < 1e-4;
@@ -111,9 +120,9 @@ function run(q, L, p) {
   // smooth it, unless it has real corners
   const turnAt = (i) => vec.dot(vec.unit(vec.sub(path[i], path[i - 1])), vec.unit(vec.sub(path[i + 1], path[i]))), shut = !!L.shut && path.length > 4; if (shut) path = path.slice(0, -1); const n = path.length;
   if (n > 2) { const at = (i) => (shut ? path[(i + n) % n] : path[clamp(i, 0, n - 1)]), out = [], m = n > 14 ? 2 : 3, bend = (i) => shut || (i > 0 && i < n - 1 && turnAt(i) > 0.55); for (let i = 0; i < (shut ? n : n - 1); i++) for (let j = 0; j < m; j++) { const t = j / m, [a, b, c_, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)], A = bend(i) || i === 0, Z = bend(i + 1) || i === n - 2; out.push([0, 1, 2].map((v) => { const t0 = A ? (c_[v] - a[v]) / 2 : c_[v] - b[v], t1 = Z ? (e[v] - b[v]) / 2 : c_[v] - b[v]; return (2 * t ** 3 - 3 * t * t + 1) * b[v] + (t ** 3 - 2 * t * t + t) * t0 + (-2 * t ** 3 + 3 * t * t) * c_[v] + (t ** 3 - t * t) * t1; })); } if (!shut) out.push(path.at(-1)); path = out; }
-  const front = L.side[2] < -0.05 ? L.side.map((v) => -v) : L.side, thick = min(w, d), more = { closed: shut, joint: fam === 'stone' && thick > 0.5 ? clamp(thick * 0.9, 0.7, 1.6) : 0 };
+  const front = L.side[2] < -0.05 ? L.side.map((v) => -v) : L.side, thick = min(w, d), more = { closed: shut, joint: fam === 'stone' && thick > 0.34 ? clamp(thick * 0.8, 0.5, 1.4) : 0 };
   if (thick < 0.24 || fam === 'wood') { F.sweep(path, thick < 0.24 ? PRO.bar(d, w) : PRO.mould(d, w), front, ink, more); return; }
-  F.sweep(path, both(d, w), front, ink, more); if (fam === 'stone' && kind === 'pale' && thick > 0.7) for (const s of [1, -1]) F.sweep(path.map((v) => vec.add3(v, front, s * w * 0.47)), PRO.bead(0.035), front, INK.gold, { ...more, joint: 0, ends: false });
+  F.sweep(path, both(d, w), front, ink, { ...more, ...(thick > 0.8 && { coat: 'wall' }) }); if (fam === 'stone' && thick > 0.7) for (const s of [1, -1]) F.sweep(path.map((v) => vec.add3(v, front, s * w * 0.47)), PRO.bead(0.035), front, INK.gold, { ...more, joint: 0, ends: false });
 }
 // a rib that has hollows on both of its faces
 const both = (w, d) => [[w / 2, 0], [w * 0.5, d * 0.24], [w * 0.38, d * 0.3], [w * 0.32, d * 0.42], [w * 0.18, d * 0.5], [-w * 0.18, d * 0.5], [-w * 0.32, d * 0.42], [-w * 0.38, d * 0.3], [-w * 0.5, d * 0.24], [-w / 2, 0], [-w * 0.5, -d * 0.24], [-w * 0.38, -d * 0.3], [-w * 0.32, -d * 0.42], [-w * 0.18, -d * 0.5], [w * 0.18, -d * 0.5], [w * 0.32, -d * 0.42], [w * 0.38, -d * 0.3], [w * 0.5, -d * 0.24]].reverse();
@@ -181,11 +190,12 @@ function stoneBox(q, F, s, p) {
   const G0 = INK.stone; F.loft([0, 0, 0], w, d, [[0, 0], [0, h]], kind === 'dark' ? INK.dark : G0, { coat: 'wall' });
   // whatever is a slice of a broken wall ends in loose stones
   if (w < 2.7 && h > 5) for (let i = 0; i < 3; i++) { const v = B.R(0.32, 0.62), e = B.R(0.24, 0.5); F.box([(i - 1) * w * 0.31, h - 0.08, B.R(-0.2, 0.2) * d], [w * B.R(0.26, 0.36), v, d * B.R(0.5, 0.92)], shade(G0, 0.95), { a: B.R(-0.09, 0.09), b: 0.06, coat: 'carved' }); void e; }
-  if (kind === 'dark') return; const stage = q.far ? 9 : 6.4, top = y + h;
+  if (kind === 'dark') return; const top = y + h, [gap, near, high] = q.c.lay.P.reduce((a, p) => { const e = hypot(p.x - s.x, p.z - s.z) - p.bound; return e < 34 ? [min(a[0], e), min(a[1], p.y), max(a[2], p.y)] : [min(a[0], e), a[1], a[2]]; }, [1e9, 1e9, -1e9]), afar = q.far && gap > 34, seenAt = (v) => afar || (v > near - 10 && v < high + 19) || v > top - 13;
+  const stage = afar ? 9 : 6.4; if (!afar && long > 7 && h > 7) for (const i of seen) { const L = i % 2 ? d : w, D = i % 2 ? w : d, m = round(L / 5.6), hi = min(top - 0.8, high + 21), lo = max(y, near - 12); if (m < 2 || hi - lo < 5) continue; const Q = F.child([0, -y, 0], i * H).child([0, 0, D / 2]); for (let j = 1; j < m; j++) { Q.loft([(j / m - 0.5) * L, lo, 0], 1.05, 0.9, [[0.14, 0], [0.14, (hi - lo) * 0.36], [0, (hi - lo) * 0.36 + 0.5], [0, (hi - lo) * 0.82], [-0.3, hi - lo]], INK.stone, { coat: 'wall' }); Q.loft([(j / m - 0.5) * L, lo + (hi - lo) * 0.62, 0], 1.05, 0.9, [[0, 0], [0.09, 0.08], [0.09, 0.26], [0, 0.36]], INK.pale); } }
   for (const i of seen) {
-    const L = i % 2 ? d : w, D = i % 2 ? w : d; if (L < 1) continue; const Q = F.child([0, -y, 0], i * H).child([0, 0, D / 2]), n = max(1, round(L / (q.far ? 3.4 : 2.2))), a = L / n, down = max(y, top - (q.far ? 22 : 34));
+    const L = i % 2 ? d : w, D = i % 2 ? w : d; if (L < 1) continue; const Q = F.child([0, -y, 0], i * H).child([0, 0, D / 2]), n = max(1, round(L / (afar ? 3.4 : 2.2))), a = L / n, down = afar ? max(y, top - 22) : y;
     for (let v = floor(down / stage) * stage; v < top; v += stage) {
-      const y0 = max(v + 0.5, down + 0.2), y1 = min(v + stage - 0.35, top - 0.5); if (v > down && v < top - 0.8) { Q.draw([[-L / 2, v + 0.1, 0.02], [L / 2, v + 0.1, 0.02]], PRO.mould(0.42, 0.34), INK.pale, { ends: false }); Q.draw([[-L / 2, v + 0.26, 0.17], [L / 2, v + 0.26, 0.17]], PRO.bead(0.03), INK.gold, { ends: false }); }
+      if (!seenAt(v)) continue; const y0 = max(v + 0.5, down + 0.2), y1 = min(v + stage - 0.35, top - 0.5); if (v > down && v < top - 0.8) { Q.draw([[-L / 2, v + 0.1, 0.02], [L / 2, v + 0.1, 0.02]], PRO.mould(0.42, 0.34), INK.pale, { ends: false }); Q.draw([[-L / 2, v + 0.26, 0.17], [L / 2, v + 0.26, 0.17]], PRO.bead(0.03), INK.gold, { ends: false }); }
       if (y1 - y0 < 2.2) continue; for (let j = 0; j < n; j++) { const x = ((j + 0.5) / n - 0.5) * L, W = min(a * 0.66, 1.9), b = W * 0.95, O_ = P.outline(W, y0, y1 - b, b, 0, 4).map(([u, e]) => [u + x, e]); if (y1 - b < y0 + 0.4) continue; Q.pane(O_, 0.015, 'chalk', (u, e) => [u, e], shade(INK.dark, 0.34)); Q.draw(O_.map(([u, e]) => [u, e, 0.04]), PRO.mould(0.2, 0.2), INK.pale, { ends: false }); if (!q.far && W > 1) Q.draw([[x, y0, 0.03], [x, y1 - b * 0.4, 0.03]], PRO.mould(0.12, 0.1), INK.stone, { ends: false }); }
     }
   } void yaw;
@@ -207,12 +217,12 @@ export function survey(c, spec, more = {}) {
     Object.assign(k, over, {
       craft, standard: (p, y, lit = true) => plan.later(p, (Q) => Q.B.as('lantern', () => lantern(c, Q.B.at(p.x, y, p.y, p.x), 2.9, lit))), bowl: (p, y, { r = 1, h = 1.3, lit = true } = {}) => plan.later(p, (Q) => Q.B.as('brazier', () => brazier(c, Q.B.at(p.x, lay.shapeOf(p.x, p.y) ? y : y - 0.55, p.y, p.x), r, h, lit))),
       chandelier: (p, y, d = 4.5, top = y + 7) => plan.later(p, (Q) => Q.B.as('chandelier', () => { const F = Q.B.at(p.x, y, p.y); lantern(c, F.child([0, -0.6, 0]), 0, true, 1.3); P.chain(F, [0, 0.9, 0], [0, top - y, 0]); })),
-      islet: (p, y, r, ruin = 9) => plan.later(p, (Q) => { const F = Q.B.at(p.x, 0, p.y); Q.B.as('adrift', () => islet(Q, F, y, r, ruin, p.x + p.y)); }, `far ${round(p.x)} ${round(p.y)}`),
+      corbel: (e, p, y, w = 1.6) => plan.later(p, (Q) => Q.B.as('corbel', () => console_(Q.B, e, p, y, w))), islet: (p, y, r, ruin = 9) => plan.later(p, (Q) => { const F = Q.B.at(p.x, 0, p.y); Q.B.as('adrift', () => islet(Q, F, y, r, ruin, p.x + p.y)); }, `far ${round(p.x)} ${round(p.y)}`),
       nave: (p, w, L, top, { angle = 0 } = {}) => afar('nave', p, angle, L, w, (F, seed) => ruins.nave(F, w, L, LOW, top, seed)), keep: (p, w, top, { angle = 0 } = {}) => afar('keep', p, angle, w, w, (F, seed) => ruins.keep(F, w, LOW, top, seed)),
       aqueduct: (a, b, top, { broken = 4 } = {}) => { const p = k.mix(a, b, 0.5), L = hypot(b.x - a.x, b.y - a.y), t = { x: (b.x - a.x) / L, y: (b.y - a.y) / L }, over_ = (x) => [-3, 0, 3].some((u) => [-3, 0, 3].some((v) => lay.shapeOf(p.x + t.x * (x + u) - t.y * v, p.y + t.y * (x + u) + t.x * v))); afar('viaduct', p, (atan2(t.y, t.x) * 180) / PI, L, 2, (F, seed) => ruins.aqueduct(F, L, top, LOW, broken, seed, over_)); },
       facade: (p, w, h, y, angle = 0) => afar('front', p, angle, w, 3, (F, seed) => ruins.facade(F, w, h, y, LOW, seed)),
     }, more.kit?.(k, over)); return spec.build(k);
-  } }, built = stage(null, wrapped, { plan: lay.plan, floor: lay.floor }), hands = { aisle: (Q, p) => (p.boxes[0].ends[0].length === 4 ? HAND.aisle(Q, p) : dressed(Q, p)), crumbs() {}, 'hidden door': secret, 'fallen stone': fallen, pendulum: swinging, 'gallery wall': null, ...more.hand };
+  } }, built = stage(null, wrapped, { plan: lay.plan, floor: lay.floor }), hands = { aisle: (Q, p) => (p.boxes[0].ends[0].length === 4 ? HAND.aisle(Q, p) : dressed(Q, p)), crumbs() {}, 'hidden door': secret, 'fallen stone': fallen, pendulum: swinging, post: stake, dais: shrine, 'gallery wall': null, ...more.hand };
   for (const p of built.pieces) {
     const under = p.what === 'leg' && p.boxes[0] && !lay.shapeOf((p.boxes[0].lo[0] + p.boxes[0].hi[0]) / 2, (p.boxes[0].lo[2] + p.boxes[0].hi[2]) / 2); // a leg under a machine, not under a floor
     if (!p.boxes.length || (lost.test(p.what) && !under) || hands[p.what] === null) { if (p.what !== 'footing' || !p.boxes.some((b) => TINT.get(b.tint) && !FAMILY[TINT.get(b.tint)])) continue; p.boxes = p.boxes.filter((b) => !FAMILY[TINT.get(b.tint)]); }
@@ -230,6 +240,22 @@ function secret(Q, p) {
     const A = P.outline(w, s, s + 0.2, b, 0.3, 7).slice(1, -1); F.plate([...P.outline(w, s + 0.2, s + 0.2, b, 0.62, 7).slice(1, -1), ...P.outline(w, s + 0.2, s + 0.2, b, 0, 7).slice(1, -1).reverse()], 0.5, 1, INK.stone, { coat: 'wall' }); for (const z of SIDES) F.draw(A.map(([x, y]) => [x, y, z * 0.5]), PRO.mould(0.4, 0.3), INK.pale, { face: [0, 0, z], ends: false }); F.draw(P.outline(w, s + 0.2, s + 0.2, b, 0.62, 7).slice(1, -1).map(([x, y]) => [x, y, 0.5]), PRO.bead(0.04), INK.gold, { ends: false });
     P.finial(F, [0, s + b + 0.75, 0], 0.7, INK.gold);
   });
+}
+// the steps of a side chapel with what stands on them, and a gilt shrine with a saint in it on either side
+function shrine(Q, p) {
+  dressed(Q, p); const o = sizeOf(p.boxes[0]); Q.B.as('shrine', () => { const F = Q.B.at(o.x, 0, o.z, o.yaw), y = o.y + 0.02, z = -o.d * 0.1; for (const s of SIDES) {
+    const G = F.child([s * (o.w * 0.5 + 1.5), 0, z]), w = 1.7, h = 3.1, a = w * 0.62; P.moulding(G, [0, y - 0.1, 0], w + 0.3, 1.3, 0.9, 0.14, INK.pale, { gold: true }); G.box([0, y + 0.8, -0.32], [w, h, 0.5], INK.aged);
+    for (const t of SIDES) { G.rod([t * w * 0.42, y + 0.8, 0.22], [t * w * 0.42, y + 0.8 + h * 0.62, 0.22], 0.07, INK.gold, { n: 9 }); P.pinnacle(G.child([t * w * 0.5, 0, 0]), 0.34, y + 0.8, y + 0.9 + h, 0.9, { far: true }); } const O = P.outline(a * 1.2, y + 0.9, y + 0.8 + h * 0.62, a * 0.9, 0, 6); G.pane(O, -0.05, 'chalk', (u, v) => [u, v], INK.black); G.draw(O.map(([u, v]) => [u, v, 0.14]), PRO.mould(0.16, 0.3), INK.gold, { ends: false }); G.plate([[-w * 0.6, y + 0.8 + h], [w * 0.6, y + 0.8 + h], [0, y + 1.9 + h]], 0.18, 0.6, INK.gold); P.finial(G, [0, y + 1.85 + h, 0], 0.5, INK.gold);
+    G.turn([0, y + 0.8, 0.12], [[0.26, 0], [0.24, 0.1], [0.2, 0.5], [0.24, 0.95], [0.26, 1.1], [0.12, 1.26], [0.13, 1.36], [0.15, 1.46], [0.1, 1.58], [0, 1.62]], INK.pale, { n: 12, coat: 'carved' }); if (!Q.B.S.fit) for (let i = 0; i < 5; i++) { const u = (i - 2) * 0.3, H_ = 0.2 + 0.09 * ((i * 3) % 4); G.rod([u, y + 0.8, 0.5], [u, y + 0.8 + H_, 0.5], 0.045, INK.wax, { n: 7 }); const [X, Y, Z] = G.world([u, y + 0.8 + H_, 0.5]); fire(Q.c, X, Y, Z, 0.09, { power: 0.3 }); }
+  } });
+}
+// a stake of carved stone beside a way: a small pinnacle on a foot
+function stake(Q, p) { const o = sizeOf(p.boxes[0]), w = max(o.w, o.d); Q.B.as('post', () => { const F = Q.B.at(o.x, 0, o.z, o.yaw), y = o.y, h = o.h; F.loft([0, y, 0], w, w, [[0, 0], [0, h * 0.5], [-0.05, h * 0.54], [-0.12, h * 0.56]], INK.stone, { coat: 'carved' }); P.pinnacle(F, w * 0.72, y + h * 0.5, y + h + 0.9, w * 1.9, { far: true }); }); }
+// what a thing beside the floor stands on: a moulded slab on two scrolled brackets
+function console_(B, e, p, y, w) {
+  const l = hypot(p.x - e.x, p.y - e.y) || 1, t = [(p.x - e.x) / l, (p.y - e.y) / l], L = l + w * 0.62, F = B.at(e.x, y, e.y, atan2(t[0], t[1])), back = -0.45; // z looks away from the floor
+  F.loft([0, -0.36, (L + back) / 2], w * 1.06, L - back, [[-0.14, 0], [-0.04, 0.08], [0.03, 0.2], [0.03, 0.34], [0, 0.36]], INK.stone, { coat: 'carved' });
+  const Q = F.child([0, 0, 0], H), n = 8, S = [[-back, -0.34], ...Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * H; return [-(L * 0.92 * cos(a) + 0.02), -0.4 - (0.5 + L * 0.72) * sin(a) ** 1.15]; }), [-back, -0.5 - L * 0.86]]; for (const x of w > 1.2 ? [-w * 0.3, w * 0.3] : [0]) Q.plate(S.map(([a, b]) => [a, b]).reverse(), x + w * 0.14, w * 0.28, INK.pale, { coat: 'carved' });
 }
 // the great pendulum: two rails and their rungs, and an open globe of rings round a heart of gold
 function swinging(Q, p) {
@@ -254,7 +280,9 @@ export function brazier(c, F, r = 1, h = 1.3, lit = true) {
 }
 // a rock that has come adrift with a piece of the church on it
 function islet(q, F, y, r, ruin, seed) {
-  if (q.B.S.fit) return; const { B } = q, G_ = F.child([0, y, 0], sin(seed) * 0.5), [V, N, I, K] = P.crag(G_, r * 0.95, 0, -r * 2.1, seed); B.push('carved', INK.rock, V, N, I, undefined, { jit: 0.1, tone: K }); const w = r * 0.62, a = [-w, -w * 0.05, w * 0.85], h = [1, 0.86, 0.5];
+  if (q.B.S.fit) return; const { B } = q, G_ = F.child([0, y, 0], sin(seed) * 0.5), [V, N, I, K] = P.crag(G_, r * 0.95, 0, -r * 1.5, seed, 0.4); B.push('carved', INK.rock, V, N, I, undefined, { jit: 0.1, tone: K }); const w = r * 0.62, a = [-w, -w * 0.05, w * 0.85], h = [1, 0.86, 0.5];
   a.forEach((x, i) => { const g = G_.child([x, -0.2, 0]); pierOf(g, r * 0.2, r * 0.2, ruin * 0.62 * h[i], INK.stone); if (i < 2) P.pinnacle(G_.child([x, 0, 0]), r * 0.17, ruin * 0.6 * h[i], ruin * (0.62 * h[i] + 0.16), r * 0.4, { far: true }); }); const L = P.outline(w * 0.95, ruin * 0.5, ruin * 0.5, ruin * 0.3, 0, 6).map(([x, e]) => [x - w * 0.52, e, 0]); G_.draw(L, both(r * 0.11, r * 0.13), INK.pale, { joint: 0.9 }); G_.draw(L.slice(0, 6).map(([x, e]) => [x + w * 0.9, e - ruin * 0.07, 0]), both(r * 0.1, r * 0.12), INK.stone, { joint: 0.9 });
-  G_.loft([0, -0.25, 0], w * 2.5, r * 0.75, [[0, 0], [0, 0.3], [-0.1, 0.42]], INK.stone, { coat: 'carved' }); for (let i = 0; i < 5; i++) G_.box([B.R(-w, w), 0.1, B.R(0.1, 0.34) * r], [B.R(0.4, 0.9), B.R(0.3, 0.6), B.R(0.4, 0.8)], INK.stone, { a: B.R(TAU), b: 0.08, coat: 'carved' }); void boulder;
+  G_.loft([0, -0.25, 0], w * 2.5, r * 0.75, [[0, 0], [0, 0.3], [-0.1, 0.42]], INK.stone, { coat: 'carved' }); for (let i = 0; i < 5; i++) G_.box([B.R(-w, w), 0.1, B.R(0.1, 0.34) * r], [B.R(0.4, 0.9), B.R(0.3, 0.6), B.R(0.4, 0.8)], INK.stone, { a: B.R(TAU), b: 0.08, coat: 'carved' });
+  for (let i = 0; i < 9; i++) { const t = i * 0.7 + seed, k = B.R(0.86, 1.02); boulder(B, G_.child([cos(t) * r * k, 0, sin(t) * r * k]), r * B.R(0.07, 0.17), -r * 0.03, seed + i); }
+  for (let i = 0; i < 2; i++) for (let j = 0, t = B.R(-0.9, 0.9) + H; j < 7; j++) P.spray(B, G_, [cos(t) * r * 0.98, 0.2 - j * 0.42, sin(t) * r * 0.98], 0.6 - j * 0.05, 10);
 }

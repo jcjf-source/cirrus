@@ -4,4 +4,5 @@ import { stairHall } from '../stair.js';
 
 export const { fitPlan, view, workshop, room, road, beyond, look } = stairHall(spec, {
   solids: [{ parent: 'reading-floor', x: 0, y: -86.6, w: 4.6, h: 2.4 }], // the lectern
+  dress: { 'reading-floor': (c, p) => { for (const s of [-1.6, 1.6]) c.fires.push([s, p.y + 4, -82.4, 1.5, 8]); } }, // the open pages catch the light of the hall
 });

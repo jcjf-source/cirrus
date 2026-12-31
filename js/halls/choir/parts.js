@@ -22,23 +22,25 @@ const at = (P, z) => P.map(([x, y]) => [x, y, z]);
 // where the wheel sits in the head of a window: as large as leaves the arch round it
 export function wheelIn(w, y, h) { const r = min(w * 0.36, h * 0.2), b = h * 0.42, s = y + h * 0.58, room = (c) => { let m = Infinity; for (const [x, v] of pointed(w / 2, b, 0, 24)) m = min(m, hypot(x, s + v - c)); return m; }; let c = s + b * 0.1; while (room(c + 0.05) > r * 1.16 && c < s + b) c += 0.05; return { r, y: c }; }
 export function lancet(F, { w, y, h, rose = false, blind = false, z = 0, plain = false, far = false }) {
-  const spring = y + h * 0.58, b = h * 0.42, t = clamp(0.055 * w + 0.09, 0.12, 0.42), n = far ? 4 : 7, lights = w < 1.5 ? 1 : max(2, round(w / 1.25)), lw = w / lights, top = (x) => spring + crownAt(w / 2, b, x), Z = z + 0.14;
+  const spring = y + h * 0.58, b = h * 0.42, t = clamp(0.055 * w + 0.09, 0.12, 0.42), n = far ? 4 : 7, lights = w < 1.5 ? 1 : w < 6 ? max(2, round(w / 1.35)) : max(4, min(6, round(w / 2.1))), lw = w / lights, top = (x) => spring + crownAt(w / 2, b, x), Z = z + 0.14;
   if (blind) F.pane(outline(w, y, spring, b, 0, n), z + 0.02, 'chalk', (x, v) => [x, v], INK.soot);
   else {
     // bright where the light behind it stands, and deep red towards its foot and its sides
-    const heart = y + h * 0.5, tone = (x, v) => 0.3 + 1.15 * Math.exp(-(((x / w) * 1.75) ** 2) - ((v - heart) / (h * 0.36)) ** 2), m = far ? 3 : clamp(round(h / 1.6), 4, 12), k = lights === 1 ? 6 : 3;
-    for (let i = 0; i < lights; i++) { const x0 = -w / 2 + i * lw; for (let j = 0; j < k; j++) { const a = x0 + (lw * j) / k, b_ = x0 + (lw * (j + 1)) / k, A = [], n_ = m; for (let q = 0; q <= n_; q++) A.push([a, lerp(y, top(a), q / n_)], [b_, lerp(y, top(b_), q / n_)]); F.mesh(A, Array.from({ length: n_ }, (_, q) => [2 * q, 2 * q + 1, 2 * q + 3, 2 * q, 2 * q + 3, 2 * q + 2]).flat(), Z, 'lancet', (x, v) => [(x - x0) / lw, (v - y) / (2 * min(1.6, lw)) + i * 0.37], tone); } }
+    const heart = y + h * 0.5, cell = min(1.6, lw), luck = (a, b) => { const q = sin(a * 12.9898 + b * 78.233 + w * 9.1) * 43758.5453; return q - floor(q); }, tone = (x, v) => { const e = Math.exp(-(((x / w) * 1.9) ** 2) - ((v - heart) / (h * 0.32)) ** 2), k = (0.24 + 1.2 * e) * (0.55 + 0.9 * luck(floor((x + w / 2) / lw), floor((v - y) / (cell * 1.4)))); return [k, k * (0.55 + 1.5 * e * e), k * (0.8 + 0.5 * e * e)]; }, m = far ? 3 : clamp(round(h / 1.2), 4, 18), k = lights === 1 ? 6 : 3;
+    for (let i = 0; i < lights; i++) { const x0 = -w / 2 + i * lw; for (let j = 0; j < k; j++) { const a = x0 + (lw * j) / k, b_ = x0 + (lw * (j + 1)) / k, A = [], n_ = m; for (let q = 0; q <= n_; q++) A.push([a, lerp(y, top(a), q / n_)], [b_, lerp(y, top(b_), q / n_)]); F.mesh(A, Array.from({ length: n_ }, (_, q) => [2 * q, 2 * q + 1, 2 * q + 3, 2 * q, 2 * q + 3, 2 * q + 2]).flat(), Z, 'lancet', (x, v) => [(x - x0) / lw, (v - y) / (2 * lw) + (i % 2) * 0.25 + 0.1], tone); } }
   }
   // orders of stone, one outside the other, and a thread of gold between them
   F.draw(at(outline(w, y - 0.1, spring, b, t * 0.5, n), z + 0.24), PRO.mould(t, 0.46), INK.pale, { joint: far ? 0 : 0.75 });
   if (!plain) { F.draw(at(outline(w, y - 0.1, spring, b, t * 1.45, n), z + 0.36), PRO.mould(t * 1.1, 0.74), INK.stone, { joint: far ? 0 : 0.9 }); F.draw(at(outline(w, y, spring, b, t * 0.98, n), z + 0.5), PRO.bead(0.028 + t * 0.05), INK.gold, { ends: false }); F.draw(at(outline(w, spring - h * 0.04, spring, b, t * 2.3, n), z + 0.42), PRO.mould(t * 0.7, 0.6), INK.pale); }
   F.loft([0, y - 0.46, z + 0.02], w + 0.5 + t, 0.92, [[-0.04, 0], [0.02, 0.1], [0.16, 0.24], [0.18, 0.34], [0.04, 0.46]], INK.pale);
   if (lights > 1 || h > 4) {
-    const s = clamp(lw * 0.09, 0.06, 0.16), W = rose ? wheelIn(w, y, h) : { r: 0, y: 0 }, R = W.r, ry = W.y, low = rose ? min(spring, ry - R - lw * 0.55) : spring - lw * 0.1, bar = PRO.mould(s, 0.26), r = lw * 0.62;
+    const s = clamp(lw * 0.1, 0.06, 0.3), W = rose ? wheelIn(w, y, h) : { r: 0, y: 0 }, R = W.r, ry = W.y, low = rose ? min(spring, ry - R - lw * 0.55) : spring - lw * 0.1, bar = PRO.mould(s, 0.26), r = lw * 0.62;
     for (let i = 1; i < lights; i++) { const x = -w / 2 + i * lw; F.draw([[x, y, Z + 0.1], [x, rose ? low + r * 0.2 : top(x), Z + 0.1]], bar, INK.stone); }
     if (lights > 1) for (let i = 0; i < lights; i++) { const x = -w / 2 + (i + 0.5) * lw, P = pointed(lw / 2, r, 0, 4), fits = top(abs(x) + lw * 0.3) > low + r * 0.6; if (!fits) continue; F.draw([...P.map(([u, v]) => [x + u, low + v, Z + 0.1]), ...P.slice(0, -1).reverse().map(([u, v]) => [x - u, low + v, Z + 0.1])], bar, INK.stone, { ends: false }); if (!far) for (const q of SIDES) F.plate([[x + q * lw * 0.46, low + r * 0.1], [x + q * lw * 0.17, low + r * 0.32], [x + q * lw * 0.34, low + r * 0.62]], Z + 0.16, 0.1, INK.stone, { mute: true }); }
     if (!rose && lights > 1) { const cy = low + r + (top(0) - low - r) * 0.42, cr = min(lw * 0.55, (top(0) - low - r) * 0.4); if (cr > 0.2) eye(F, 0, cy, Z + 0.12, cr, s); }
     if (!far && !blind) for (let v = y + 0.9; v < low; v += max(0.95, h / 9)) F.rod([-w / 2, v, Z + 0.05], [w / 2, v, Z + 0.05], 0.022, INK.iron, { n: 4 });
+    // a very large one is held by a gallery of stone at half its height
+    if (h > 13 && (!far || w > 5) && !blind) for (const e of rose ? [0.4, 0.72] : [0.33, 0.66]) { const v = y + (low - y) * e; F.draw([[-w / 2, v, Z + 0.16], [w / 2, v, Z + 0.16]], PRO.mould(s * 2.4, 0.34), INK.stone, { ends: false }); for (let i = 0; i < lights; i++) { const x = -w / 2 + (i + 0.5) * lw, P = pointed(lw / 2, r * 0.8, 0, 4); F.draw([...P.map(([u, q]) => [x + u, v - r * 0.95 + q, Z + 0.1]), ...P.slice(0, -1).reverse().map(([u, q]) => [x - u, v - r * 0.95 + q, Z + 0.1])], bar, INK.stone, { ends: false }); } }
   }
 }
 // a ring with four leaves in it
@@ -89,13 +91,20 @@ export function flyer(B, a, b, w, { far = false } = {}) {
   if (!far) for (let i = 1, m = round(L / 1.6); i < m; i++) crocket(F, [(L * i) / m, hi((L * i) / m) + w * 0.24, 0], w * 0.5, 0);
 }
 // A shaft of living rock, wide at the top, with ledges in it
-export function crag(F, r, y, base, seed = 1, foot = 0.24) {
+// wide: how far it reaches to each side, for a rock under a floor that is not round
+export function crag(F, r, y, base, seed = 1, foot = 0.24, wide) {
   const h = min(y - base, 60), n = clamp(round(r * 3.4), 14, 44), m = clamp(round(h / 1.5), 8, 26), P = [], N = [], I = [], K = [], V = (a, b) => { const v = sin(a * 12.9898 + b * 78.233 + seed * 3.71) * 43758.5453; return v - floor(v); }, soft = (t) => t * t * (3 - 2 * t);
   // blocks that split along beds: coarse ones first, small ones on them
   const noise = (u, v, k) => { const U = u * k, i = floor(U), j = floor(v), a = soft(U - i), b = soft(v - j), at = (p, q) => V((((p % k) + k) % k) + k * 17, q); return lerp(lerp(at(i, j), at(i + 1, j), a), lerp(at(i, j + 1), at(i + 1, j + 1), a), b); }, body = (t) => lerp(1, foot, max(0, (t - 0.05) / 0.95) ** 0.66), pts = [];
-  for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) { const t = j / m, bed = j % 3 === 1 ? 0.07 : j % 3 === 2 ? -0.04 : 0, a = ((i + (V(i, j) - 0.5) * 0.4) / n) * TAU, u = i / n, big = noise(u, t * 5, 6), mid = noise(u, t * 11, 13), k = j ? 0.72 + 0.44 * big + 0.24 * mid + bed + (V(i, j + 90) - 0.5) * 0.07 : 1.02, d = r * body(t) * k; pts.push([cos(a) * d, y - h * t + (j ? (V(i, j + 7) - 0.5) * (h / m) * 0.55 : (V(i, 5) - 0.5) * 0.16), sin(a) * d]); }
-  const tri = (a, b, c, t) => { const p = [a, b, c].map((q) => F.world(pts[q])), u = vec.unit(vec.cross(vec.sub(p[1], p[0]), vec.sub(p[2], p[0]))), i = P.length / 3; for (const q of p) { P.push(...q); N.push(...u); K.push((1.12 - 0.5 * t) * (0.8 + 0.5 * max(0, u[1]))); } I.push(i, i + 1, i + 2); };
+  for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) { const t = j / m, bed = j % 3 === 1 ? 0.07 : j % 3 === 2 ? -0.04 : 0, a = ((i + (V(i, j) - 0.5) * 0.4) / n) * TAU, u = i / n, big = noise(u, t * 5, 6), mid = noise(u, t * 11, 13), k = j ? 0.72 + 0.44 * big + 0.24 * mid + bed + (V(i, j + 90) - 0.5) * 0.07 : wide ? 0.55 : 1.02, d = r * body(t) * k; const [wx, wz] = wide ? wide.map((v) => (v / r) * lerp(max(abs(cos(a)), abs(sin(a))) ** -0.8, 1, min(1, t * 1.6))) : [1, 1]; pts.push([cos(a) * d * wx, y - h * t + (j ? (V(i, j + 7) - 0.5) * (h / m) * 0.55 : (V(i, 5) - 0.5) * 0.16), sin(a) * d * wz]); }
+  const tri = (a, b, c, t) => { const p = [a, b, c].map((q) => F.world(pts[q])), u = vec.unit(vec.cross(vec.sub(p[1], p[0]), vec.sub(p[2], p[0]))), i = P.length / 3; for (const q of p) { P.push(...q); N.push(...u); K.push((1.12 - 0.5 * t) * (0.92 - 0.2 * max(0, u[1]))); } I.push(i, i + 1, i + 2); };
   for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + ((i + 1) % n), c = a + n, d = b + n; tri(a, b, c, j / m); tri(b, d, c, j / m); } pts.push([0, y - 0.12 + (h < r * 3 ? r * 0.22 : 0), 0]); for (let i = 0; i < n; i++) tri(pts.length - 1, (i + 1) % n, i, 0); return [P, N, I, K];
+}
+
+// a boulder: a ball that has lost a piece on every side
+export function chunk(F, r, y, seed = 1) {
+  const V = (a) => { const v = sin(a * 12.9898 + seed * 3.71) * 43758.5453; return v - floor(v); }, cuts = Array.from({ length: 11 }, (_, i) => { const t = V(i) * TAU, u = V(i + 20) * 2 - 1, s = sqrt(1 - u * u); return [[cos(t) * s, u, sin(t) * s], 0.55 + 0.35 * V(i + 40)]; }), g = new T.IcosahedronGeometry(1, 3).attributes.position, P = [], N = [], I = [], K = [], s = [1 + 0.4 * V(70), 0.8 + 0.4 * V(71), 0.9 + 0.3 * V(72)];
+  for (let i = 0; i < g.count; i += 3) { const p = [0, 1, 2].map((j) => { let q = [g.getX(i + j), g.getY(i + j), g.getZ(i + j)]; for (const [n, d] of cuts) { const e = vec.dot(q, n) - d; if (e > 0) q = vec.add3(q, n, -e * 0.94); } return F.world([q[0] * r * s[0], y + q[1] * r * s[1], q[2] * r * s[2]]); }), u = vec.unit(vec.cross(vec.sub(p[1], p[0]), vec.sub(p[2], p[0]))), k = P.length / 3; for (const q of p) { P.push(...q); N.push(...u); K.push(1 + 0.25 * u[1]); } I.push(k, k + 1, k + 2); } return [P, N, I, K];
 }
 
 /* ---------- pipes ---------- */
@@ -145,9 +154,9 @@ export function lilac(B, F, h, r, { planter = true, seed = 1, dense = 1 } = {}) 
   // three storeys of twigs round the stem, each with its own small head of flowers and air between them
   const heads = [[top, 0.3]]; for (const [m, k, y, z] of [[6, 0.95, 0.56, 0.27], [6, 0.7, 0.78, 0.3], [4, 0.34, 0.94, 0.28]]) for (let i = 0; i < m; i++) heads.push([tip((i / m) * TAU + R(-0.35, 0.35) + y * 3, k * R(0.85, 1.12), y + R(-0.06, 0.06)), z * R(0.85, 1.2)]); for (const [p] of heads.slice(1)) F.tube(line(fork, p), h * 0.013, INK.bark, { n: 5, fat: (t) => 1.2 - 0.8 * t });
   if (B.S.fit) return; const up = new T.Vector3(0, 0, 1), card = new T.PlaneGeometry(1, 1);
-  for (const [p, s] of heads) spray(B, F, p, r * s, round(17 * dense), card, up); for (let i = 0; i < 38; i++) { const q = R(TAU), d = r * sqrt(R(3.2)); petal(B, F.world([cos(q) * d, planter ? 0.03 : 0.3, sin(q) * d])); }
+  for (const [p, s] of heads) spray(B, F, p, r * s * 0.86, round(18 * dense), card, up); for (let i = 0; i < 38; i++) { const q = R(TAU), d = r * sqrt(R(3.2)); petal(B, F.world([cos(q) * d, planter ? 0.03 : 0.3, sin(q) * d])); }
 }
-const petal = (B, p) => { const s = B.R(0.05, 0.1), a = B.R(TAU); B.push('chalk', INK.bloom, [[-1, -0.6], [1, -0.6], [1, 0.6], [-1, 0.6]].flatMap(([u, v]) => [p[0] + (cos(a) * u - sin(a) * v) * s, p[1], p[2] + (sin(a) * u + cos(a) * v) * s]), [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], [0, 2, 1, 0, 3, 2]); };
+export const petal = (B, p) => { const s = B.R(0.03, 0.065), a = B.R(TAU); B.push('chalk', shade(INK.lilac, 0.62), [[-1, -0.6], [1, -0.6], [1, 0.6], [-1, 0.6]].flatMap(([u, v]) => [p[0] + (cos(a) * u - sin(a) * v) * s, p[1], p[2] + (sin(a) * u + cos(a) * v) * s]), [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], [0, 2, 1, 0, 3, 2]); };
 // a cloud of cards that all look out of its middle; those inside and below it are darker
 export function spray(B, F, p, r, n, card = new T.PlaneGeometry(1, 1), up = new T.Vector3(0, 0, 1), inks = [INK.bloom, INK.lilac, INK.bloom]) {
   const { R } = B, d = new T.Vector3(), q = new T.Quaternion(), M = new T.Matrix4(), turn = new T.Matrix4(); for (let i = 0; i < n; i++) { const y = 1 - 2 * ((i + 0.5) / n), t = i * 2.39996, s = sqrt(1 - y * y), k = R(0.55, 1.02); d.set(cos(t) * s, y, sin(t) * s); q.setFromUnitVectors(up, d); const z = r * R(0.7, 1.05); M.makeRotationFromQuaternion(q).multiply(turn.makeRotationFromEuler(new T.Euler(R(-0.6, 0.6), R(-0.6, 0.6), R(TAU)))).scale(new T.Vector3(z, z, z)).setPosition(p[0] + d.x * r * k, p[1] + d.y * r * k * 0.74, p[2] + d.z * r * k); M.premultiply(F.M);

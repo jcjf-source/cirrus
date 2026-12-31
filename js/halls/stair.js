@@ -8,15 +8,15 @@ import { contains, polygon } from '../editor/geometry.js';
 import { age, border } from './ground.js';
 import { cloud, mist } from './air.js';
 import { clearCircles } from './vigil/layout.js';
-import { plinth } from './waxworks/structure.js';
 import { C } from '../../greybox/kit.js';
 import { S as O } from '../../greybox/organ.js';
 import { G } from '../../greybox/instruments.js';
-import { choirplan, crag, survey } from './choir/dress.js';
+import { boulder, choirplan, crag, survey } from './choir/dress.js';
 import { arches, balustrade, cornice, undercroft } from './choir/edges.js';
 import { SETS } from './choir/furnishings.js';
 import { WORKS } from './choir/workshops.js';
 import { INK, flagstones, material, quarried } from './choir/materials.js';
+import { goldwork } from './choir/patterns.js';
 import { layGlow } from './choir/light.js';
 
 const { abs, max, min, round, hypot } = Math;
@@ -33,7 +33,7 @@ export function stairHall(spec, more = {}) {
   function workshop(w) {
     const c = mason(w), floors = c.ground, finish = c.finish; c.plan = choirplan(c);
     c.ground = () => { floors(); c.inlay = survey(c, spec, { ...more, sets: { ...SETS, ...WORKS, ...more.sets } }).flats; };
-    c.finish = () => { finish(); for (const m of w.g.children) if (m.name === 'flags') m.material = flagstones(); if (w.fit) return; inlay(c); layGlow(w, { ruby: c.ruby, fire: c.fires }); heroLight(c); };
+    c.finish = () => { finish(); for (const m of w.g.children) if (m.name === 'flags') m.material = flagstones(); if (w.fit) return; inlay(c); layGlow(w, { ruby: c.ruby, fire: c.fires, pool: c.lay.P.map((p) => [p.x, p.y + 12, p.z, c.lay.items.get(p.id).clear ? 0.6 : 0.46, p.bound * 0.95]) }); thrown(c); heroLight(c); };
     return c;
   }
   const close = (c, id) => { c.plan.done(id); closeArea(c, id); for (const m of c.made[id] ?? []) if (/^cut stone/.test(m.name)) m.material = quarried(m.material); };
@@ -42,9 +42,10 @@ export function stairHall(spec, more = {}) {
     if (item.clear) S.fit?.circles.push({ what: id, x: p.x, z: p.z, radius: item.clear / 2 });
     for (const e of c.edges(id)) {
       const on = around.filter((o) => o.on({ x: e.n[0], y: e.n[1] })); border(S, e, { w: p.outline.length > 14 ? 0.7 : 1.05, tone: 0.6 });
-      const tight = crowded(c, e); if (on.length && e.L > 0.6 && !tight) plinth(c, S, e, 3.2, id); B.as('balustrade', () => balustrade(q, e, { gone: item.clear ? 0.05 : 0.14 })); if (e.n[1] > -0.5 && !on.length && !tight) B.as('undercroft', () => undercroft(q, e)); else if (tight) B.as('stone', () => B.at(e.x, e.y - 4.4, e.z, e.yaw).loft([0, 0, 0.34], e.L, 0.56, [[0, 0], [0, 4.2]], INK.stone, { coat: 'wall' })); else c.skirt(S, e, { down: on.length ? 1.6 : 5 });
+      const tight = crowded(c, e); if (on.length && e.L > 0.6 && !tight) ledge(c, q, e, 3.2); B.as('balustrade', () => balustrade(q, e, { gone: item.clear ? 0.12 : 0.18 })); if (e.n[1] > -0.5 && !on.length && !tight) B.as('undercroft', () => undercroft(q, e)); else if (tight) B.as('stone', () => B.at(e.x, e.y - 4.4, e.z, e.yaw).loft([0, 0, 0.34], e.L, 0.56, [[0, 0], [0, 4.2]], INK.stone, { coat: 'wall' })); else c.skirt(S, e, { down: on.length ? 1.6 : 5 });
     }
-    const R = min(p.bound, 34) * 0.74; B.as('rock', () => crag(B, B.at(p.x, 0, p.z), R, p.y - 7.5, -40, round(abs(p.x)) + 5));
+    const E = c.edges(id), wide = ['x', 'z'].map((k) => max(...E.map((e) => abs(e[k] - p[k])))), low = wide.some((v) => v > 44) || [...Array(16).keys()].some((i) => { const a = (i * Math.PI) / 8, x = p.x + Math.cos(a) * wide[0] * 1.35, z = p.z + Math.sin(a) * wide[1] * 1.35; return c.lay.shapeOf(x, z) && c.lay.ground(x, z) < p.y - 5; }), k = low ? 0.72 : 1.06; B.as('rock', () => crag(B, B.at(p.x, 0, p.z), max(...wide) * k, p.y - (low ? 7.5 : 12.5), -40, round(abs(p.x)) + 5, undefined, wide.map((v) => v * k)));
+    goldwork(B, { O: p.outline, x: p.x, z: p.z, y: p.y, from: item.clear ? min(item.clear / 2, p.bound * 0.62) : 0, broad: !!item.clear });
     age(c, p, { each: 120, much: 0.8, S, keep: item.clear ? [[p.x, p.z, item.clear * 0.5]] : [] }); dress[id]?.(c, p, q); close(c, id); close(c, 'foot ' + id);
   }
   function road(c, b) {
@@ -60,6 +61,11 @@ export function stairHall(spec, more = {}) {
   return { fitPlan, view, workshop, room, road, beyond, look: more.look };
 }
 
+// a broader sill for whatever stands outside the balustrade. It is built like the edge itself
+function ledge(c, q, e, out) {
+  const { S, B } = q, [a, b] = S.span(e, out), [x, z] = e.at((a + b) / 2, out - 0.1), o = { ...e, x, z, L: b - a + 0.6, at: (u, v) => e.at((a + b) / 2 + u, out - 0.1 + v) }; c.sole(S, e, out, { down: 1.2, more: 0.42 });
+  if (crowded(c, o)) c.skirt(S, o, { down: 1.6 }); else B.as('undercroft', () => undercroft(q, o));
+}
 // a way runs right under this edge: nothing may stand out from it
 const crowded = (c, e) => [-0.45, -0.2, 0, 0.2, 0.45].some((u) => [0.6, 1.6].some((d) => { const [x, z] = e.at(u * e.L, d); return c.lay.shapeOf(x, z) && c.lay.ground(x, z) < e.y - 0.5; }));
 const solidAt = (id, o) => ({ type: 'zone', kind: 'architecture', name: 'Solid', notes: '', id, angle: 0, shape: 'rect', solid: true, height: 1.4, draw() {}, ...o });
@@ -67,10 +73,12 @@ const solidAt = (id, o) => ({ type: 'zone', kind: 'architecture', name: 'Solid',
 // Heaps of cloud round every room, their tops in the last light, and rocks that have come adrift between them
 function heaps(c) {
   const { R, lay } = c, clear = (x, z, d) => lay.P.every((p) => hypot(p.x - x, p.z - z) > p.bound + d) && !lay.shapeOf(x, z); let k = 0;
+  // a ring of dark banks far out, so that no way of looking ends in an empty sky
+  const X = lay.P.map((p) => p.x), Z = lay.P.map((p) => p.z), mx = (max(...X) + min(...X)) / 2, mz = (max(...Z) + min(...Z)) / 2, far = hypot(max(...X) - mx, max(...Z) - mz) + 130; for (let i = 0; i < 22; i++) { const t = (i / 22) * 2 * Math.PI + R(-0.1, 0.1), d = far * R(0.9, 1.25), up = R(-0.4, 0.3); cloud(c, mx + Math.sin(t) * d, up * 60 - 12, mz + Math.cos(t) * d, 230 * R(0.8, 1.3), 90 * R(0.7, 1.2), [0x6a5e8a, 0x584d78, 0x7d6c9a][i % 3], 0.75); }
   for (const p of lay.P) {
     for (const [a, d, w, h, tint, o] of [[-0.5, 34, 90, 34, 0xc8b0d6, 0.8], [0.5, 40, 96, 38, 0xbaa0cc, 0.8], [0, 62, 130, 46, 0xa78cbc, 0.72], [-1.25, 30, 76, 28, 0xb49cc8, 0.7], [1.25, 32, 80, 28, 0xb49cc8, 0.7]]) { const t = a + R(-0.2, 0.2), r = p.bound + d, x = p.x + Math.sin(t) * r, z = p.z - Math.cos(t) * r; if (clear(x, z, 14)) cloud(c, x, p.y - h * 0.62 + R(-4, 2), z, w * R(0.9, 1.2), h, tint, o); }
     mist(c, p.x + R(-20, 20), p.y - 17, p.z + p.bound * 0.4, p.bound * 4, 26, 0x8d78a4, 0.4);
-    for (let i = 0; i < 9; i++) { const t = R(-2.2, 2.2), r = p.bound + R(9, 40), x = p.x + Math.sin(t) * r, z = p.z - Math.cos(t) * r; if (!clear(x, z, 7)) continue; const id = 'adrift ' + k++, B = c.plan.bench(id), s = R() < 0.25 ? R(2.6, 4.6) : R(0.7, 2); crag(B, B.at(x, 0, z), s, p.y + R(-9, 13), p.y - 40, k * 7, s * R(1.2, 1.9)); B.flush(); }
+    for (let i = 0; i < 9; i++) { const t = R(-2.2, 2.2), r = p.bound + R(9, 40), x = p.x + Math.sin(t) * r, z = p.z - Math.cos(t) * r; if (!clear(x, z, 7)) continue; const id = 'adrift ' + k++, B = c.plan.bench(id), s = R() < 0.25 ? R(2, 3.6) : R(0.5, 1.6); boulder(B, B.at(x, 0, z), s, p.y + R(-9, 13), k * 7); B.flush(); }
   }
 }
 
@@ -84,6 +92,17 @@ function inlay(c) {
     const edge = max(hypot(...u), hypot(...v), hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2])), [p, m, col] = out[/brass|gold/.test(hit[1]) ? (l / edge > 0.24 && edge > 1.8 ? 'runner' : 'inlaid') : 'chalk'], flat = n[1] > 0.5; for (const j of turn ? [0, 2, 1] : [0, 1, 2]) { p.push(P[i + j * 3], P[i + j * 3 + 1] - (flat ? 0.022 : 0), P[i + j * 3 + 2]); m.push(...n); col.push(...INK[hit[1]].map((q) => q * (flat ? 1.15 : 0.8))); }
   }
   for (const [coat, [p, n, k]] of Object.entries(out)) { if (!p.length) continue; const g = new T.BufferGeometry(), uv = new Float32Array((p.length / 3) * 2); for (let i = 0; i < uv.length / 2; i++) { uv[2 * i] = p[3 * i]; uv[2 * i + 1] = p[3 * i + 2] - p[3 * i + 1]; } for (const [id, L, s] of [['position', p, 3], ['normal', n, 3], ['color', k, 3], ['uv', uv, 2]]) g.setAttribute(id, new T.Float32BufferAttribute(L, s)); const m = new T.Mesh(g, material(coat)); m.name = 'inlay'; m.receiveShadow = true; c.w.g.add(m); }
+}
+// The picture of a window, thrown on whatever floor lies in front of it, and fading as it goes
+function thrown(c) {
+  const P = [], K = [], U = [], I = [], N = [], { lay } = c, nx = 10, nz = 14;
+  for (const { F, w, y, h } of c.panes) {
+    const floor = (x, z) => { const [X, , Z] = F.world([x, 0, z]); return lay.P.some((p) => hypot(p.x - X, p.z - Z) < p.bound) && lay.shapeOf(X, Z) ? lay.ground(X, Z) : null; }; let z0 = 0.4; while (z0 < 16 && !((floor(0, z0) ?? 1e9) < y + h * 0.4)) z0 += 0.4; if (z0 >= 16) continue;
+    const L = min(17, 3 + h * 0.75), W = min(w, 9) * 1.15, lights = max(2, min(5, round(W / 1.5))), at = P.length / 3, on = [];
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const t = j / nz, s = i / nx - 0.5, x = s * W * (1 + 0.35 * t), z = z0 + 0.3 + t * L, g = floor(x, z), [X, , Z] = F.world([x, 0, z]), far = max(0, t - 0.62) / 0.38, arch = 1 - far * far, edge = max(0, min(1, (arch - abs(s) * 2) * 6)), k = 0.3 * edge * (1 - t * 0.55) * min(1, t * 6); on.push(g); P.push(X, (g ?? 0) + 0.035, Z); N.push(0, 1, 0); U.push((s + 0.5) * lights, (t * L * lights) / (2 * W)); K.push(k, k, k); }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, q = [a, a + 1, a + nx + 1, a + nx + 2].map((v) => on[v]); if (q.some((v) => v === null) || max(...q) - min(...q) > 0.9) continue; I.push(at + a, at + a + nx + 1, at + a + 1, at + a + 1, at + a + nx + 1, at + a + nx + 2); }
+  }
+  if (!I.length) return; const g = new T.BufferGeometry(); for (const [id, L, s] of [['position', P, 3], ['normal', N, 3], ['color', K, 3], ['uv', U, 2]]) g.setAttribute(id, new T.Float32BufferAttribute(L, s)); g.setIndex(I); const m = new T.Mesh(g, material('thrown')); m.name = 'window light'; m.renderOrder = 1; c.w.g.add(m);
 }
 // The largest windows also shine on whoever walks past them
 function heroLight(c) { for (const [x, y, z, power, reach] of c.ruby) { if (power < 0.7) continue; const p = c.lay.P.find((q) => hypot(q.x - x, q.z - z) < q.bound + 9); if (p && y - p.y < 26) c.w.lamps.push([x, min(y, p.y + 5), z, min(1.6, power * 0.8), p.y, 0xff4a38, reach]); } }

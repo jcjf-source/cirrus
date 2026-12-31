@@ -24,8 +24,8 @@ K.fog_fragment = `#ifdef USE_FOG
     // a sky that is not violet gives half a metre more to its fog, and gets grey shadows from its clouds
     gl_FragColor.rgb*=mix(vec3(1.),fract(fogFar)>.85?vec3(.9,.91,.93):fract(fogFar)>.25?vec3(.7,.72,.8):vec3(.66,.68,.90),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y)*(abs(fract(fogFar)-.6)<.02?.25:1.));
   #endif
-  // nothing on the island he stands on is touched, and beyond it every ten metres count
-  float air=1.-exp(-max(vFogDepth-50.,0.)*.0095), ff=max(air,smoothstep(-3.,-26.,vFP.y)*(fract(fogFar)>.85?.4:.72)); vec3 fc=fogColor;
+  // nothing on the island he stands on is touched, and beyond it every ten metres count. Over the Choir Stair the air is thin, and never closes
+  float air=abs(fract(fogFar)-.8)<.02?min(.6,1.-exp(-max(vFogDepth-55.,0.)*.0036)):1.-exp(-max(vFogDepth-50.,0.)*.0095), ff=max(air,smoothstep(-3.,-26.,vFP.y)*(fract(fogFar)>.85?.4:.72)); vec3 fc=fogColor;
   // over the storm: pale gold mist rising round the cliffs, slate blue below it
   if(fract(fogFar)>.25&&fract(fogFar)<.85){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,mix(fogColor*.6,fract(fogFar)>.7?vec3(.045,.04,.085):vec3(.055,.06,.08),.75),smoothstep(-9.,-22.,fy)); ff=max(air,smoothstep(-5.,-20.,fy)*.55+smoothstep(-15.,-27.,fy)*.25); }
   // the air is brighter and warmer on the side where the sun stands (orb.dir in data.js: ahead, and to the right)
