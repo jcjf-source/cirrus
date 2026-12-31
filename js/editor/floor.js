@@ -54,7 +54,10 @@ function crossing(item, index, rooms) {
   const rise = high - low,
     steps = Math.max(1, Math.round(Math.abs(rise) / 0.17));
   const flight = item.type === 'stairs' ? Math.min(clear, steps * 0.36) : clear;
-  const s0 = entry + (clear - flight) / 2;
+  // A stair may sit near either landing. Share its position between
+  // the drawn treads, the nav surface and the walking height.
+  const position = Number.isFinite(item.flightPosition) ? clamp(item.flightPosition, 0, 1) : 0.5;
+  const s0 = entry + (clear - flight) * position;
   const forward = unit(sub(b, a));
   return {
     ...cell(item, strip(a, b, item.width)),

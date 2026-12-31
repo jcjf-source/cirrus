@@ -560,3 +560,64 @@ instrument('citadel','meridian-dial',(c,p,w,hall)=>{
   const blade=ray(0,1.8,0,0,28,398)[0];
   assert.ok(blade&&blade.point.z>244&&blade.point.z<264,'unbroken view to six o’clock');
 });
+
+instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
+  const desk=w.lay.items.get('z-dispatch-post');
+  const bells=c.motions.filter(m=>m.kind==='swing');
+  const gears=c.motions.filter(m=>m.kind==='spin');
+  assert.equal(bells.length,6);
+  assert.equal(gears.length,2);
+  assert.equal(gears[0].speed,-gears[1].speed);
+  for(let i=0;i<24;i++){
+    c.update((i*Math.PI/12-bells[0].phase)/bells[0].speed);
+    const boxes=bells.map(m=>new T.Box3().setFromObject(m.mesh,true));
+    for(const box of boxes){
+      assert.ok(box.min.x>=desk.x-desk.h/2&&box.max.x<=desk.x+desk.h/2,'bells stay within the wings');
+      assert.ok(box.max.x<desk.x-3.34||box.min.x>desk.x+3.34,'clear of the shutters');
+      assert.ok(box.min.z>desk.y-.32&&box.max.z<desk.y+desk.w/2,'in front of the quills');
+      assert.ok(box.min.y>p.y+2.75&&box.max.y<p.y+desk.height);
+    }
+  }
+
+  for(const id of ['p-hall-ring','p-ridge-ring','p-ring-express']){
+    const b=w.lay.road(id);
+    hall.road(c,b);
+    const [l,u,y,h]=b.parts.find(q=>q[2]!==q[3]);
+    const apron=y===p.y?l-b.s0:b.s1-u;
+    assert.ok(apron>3&&apron<5,'lower landing at the rim of the dispatch ring');
+    assert.equal(b.steps,24);
+    for(let j=0;j<=b.steps;j++){
+      const t=(l+(u-l)*j/b.steps)/b.L;
+      const x=b.A[0]+(b.C[0]-b.A[0])*t,z=b.A[1]+(b.C[1]-b.A[1])*t;
+      assert.ok(Math.abs(w.lay.ground(x,z)-y-(h-y)*j/b.steps)<.001,'stair and walking height agree');
+    }
+  }
+  c.update(1.12);
+  w.g.updateMatrixWorld();
+  for(let i=0;i<16;i++){
+    const direction=new T.Vector3(Math.sin(i*Math.PI/8),0,Math.cos(i*Math.PI/8));
+    for(const y of [.33,1.77]){
+      const origin=new T.Vector3(p.x,p.y+y,p.z);
+      const hits=new T.Raycaster(origin,direction,.001,20).intersectObjects(w.g.children,false);
+      assert.equal(hits.length,0,'clear parcel interception lines across the broken dial');
+    }
+  }
+
+  const end=w.lay.at('express-pier');
+  hall.room(c,end);
+  w.g.updateMatrixWorld();
+  const wheels=c.motions.filter(m=>m.mesh.userData.part===end.id);
+  assert.equal(wheels.length,2);
+  const stone=w.g.children.filter(m=>m.userData.part===end.id&&!wheels.some(t=>t.mesh===m));
+  for(const {centre,axis} of wheels){
+    const lateral=new T.Vector3(axis.z,0,-axis.x);
+    for(const z of [-.32,0,.32]){
+      const origin=centre.clone().addScaledVector(axis,z);
+      for(let i=0;i<24;i++){
+        const dir=lateral.clone().applyAxisAngle(axis,i*Math.PI/12);
+        const hits=new T.Raycaster(origin,dir,.89,4.74).intersectObjects(stone,false);
+        assert.equal(hits.length,0,'departure gear clears stonework, bells and belfry');
+      }
+    }
+  }
+});

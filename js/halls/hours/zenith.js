@@ -26,6 +26,11 @@ export const zenithEdits={
   // north descent to the witnesses passes just west of the first globe.
   'p-ecl-merid':{a:{room:'ecliptic-court',x:.22,y:-.33}},
   'p-wring-merid':{a:{room:'west-ring-landing',x:.31,y:-.24},b:{room:'meridian-dial',x:-.34,y:.17}},
+  // The three flights meet the sunken dispatch ring. Keep a short
+  // flat apron on its side of each stair, including the return route.
+  'p-hall-ring':{flightPosition:.954},
+  'p-ridge-ring':{flightPosition:.94},
+  'p-ring-express':{flightPosition:.092},
   'p-min-bag':{a:{room:'minute-station',x:.18,y:.38}},
   'p-bag-dead':{a:{room:'baggage-terrace',x:.23,y:.38},b:{room:'dead-letter-arc',x:-.23,y:-.38}},
   'p-dead-hall':{b:{room:'pendulum-sorting-hall',x:-.18,y:.33}},
@@ -48,12 +53,12 @@ export const zenithViews={
 
   'minute-station':       [[-8,-4,-138,8,10],  [-128,14,[-182,11,-124],30,52]],
   'baggage-terrace':      [[-11,-8,-111,9,12], [-108,18,[-137,7,-21],42,53]],
-  'dead-letter-arc':      [[-11,-7,-104,8,11], [-105,16,[-72,8,93],39,51]],
+  'dead-letter-arc':      [[-11,-7,-104,8,11], [149,18,[-73,9,91],34,54]],
   'lost-post-vault':      [[0,-6,175,8,7],     [168,14,[-72,6,159],19,53]],
-  'pendulum-sorting-hall':[[-10,2,-81,8,11],   [-82,14,[-12,9,-18],35,55]],
-  'pigeonhole-ridge':     [[-9,2,-67,8,11],    [-78,16,[66,8,77],30,55]],
-  'dispatch-ring':        [[-6,13,-12,9,13],   [10,20,[132,4,-35],53,51]],
-  'express-pier':         [[-8,6,-50,7,11],    [-72,14,[204,10,-125],31,54]],
+  'pendulum-sorting-hall':[[-10,2,-81,8,11],   [-79,14,[-12,14.3,-18],44,55]],
+  'pigeonhole-ridge':     [[-9,2,-67,8,11],    [-72,20,[63,10,76],33,56]],
+  'dispatch-ring':        [[-6,13,-12,9,13],   [32,26,[121,6,-35],89,45]],
+  'express-pier':         [[-8,6,-50,7,11],    [-64,14,[204,12.8,-125],36,55]],
 
   'observatory-porch':    [[8,0,96,7,10],      [94,13,[174,12,-123],30,52]],
   'sun-instrument-walk':  [[12,2,63,8,12],     [36,17,[51,8,-128],43,52]],
