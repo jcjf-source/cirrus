@@ -20,7 +20,7 @@ const shared = { page, cupboard, contents: M.contents, cabinet: KIT.cabinet, des
 const level = (o) => ({ ...o, pieces: M.benched({ ...shared, ...o.pieces }), rooms: M.benched(o.rooms), roads: M.benched(o.roads) });
 
 /* ---------- floors: no two rooms of a level share one ---------- */
-const FLAG = ['flag', INK.flag], INKED = ['ink', INK.ink.map((v) => v * 0.4)];
+const FLAG = ['flag', INK.flag];
 const cells = (P, s, f) => { const x = P.map((q) => q[0]), z = P.map((q) => q[1]), X = Math.min(...x), Z = Math.min(...z), nx = Math.ceil((Math.max(...x) - X) / s), nz = Math.ceil((Math.max(...z) - Z) / s); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const Q = M.clip(P, [X + i * s, Z + j * s], [X + (i + 1) * s, Z + (j + 1) * s]); if (Q.length > 2) f(Q, i, j, [X + (i + 0.5) * s, Z + (j + 0.5) * s]); } };
 const inside = (P, [x, z]) => { let c = false; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; if (p[1] > z !== q[1] > z && x < ((q[0] - p[0]) * (z - p[1])) / (q[1] - p[1]) + p[0]) c = !c; }); return c; };
 // worn flags of two stones, laid like the squares of a board
@@ -30,7 +30,7 @@ function plates(k, P, s, want) { cells(P, s, (Q, i, j, m) => { if (Q.length !== 
 // The track of the moving shelves, sunk flush in a floor: two worn heads of steel in dark grooves, bent about o
 function track(k, P, o, r, from, to, gauge = 2.6) { const n = Math.ceil(((to - from) * Math.PI * r) / 180 / 1.3), R = M.inset(P, 0.5); for (let i = 0; i < n; i++) { const a = from + ((to - from) * i) / n, b = from + ((to - from) * (i + 1)) / n; if (![a, b].every((t) => [-1, 0, 1].every((s) => inside(R, polar(o, r + s * (gauge / 2 + 0.2), t))))) continue; for (const s of sides) { const e = r + (s * gauge) / 2; for (const [w, y, c] of [[0.34, 0.0085, M.IRON], [0.11, 0.0118, ['iron', INK.steel.map((v) => v * 1.5)]]]) k.floor([polar(o, e - w / 2, a), polar(o, e + w / 2, a), polar(o, e + w / 2, b), polar(o, e - w / 2, b)], y, c); } if (i % 2) k.floor([polar(o, r - gauge / 2, a), polar(o, r + gauge / 2, a), polar(o, r + gauge / 2, a + (b - a) * 0.2), polar(o, r - gauge / 2, a + (b - a) * 0.2)], 0.0072, M.IRON); } }
 // standing ink where the stone has sunk
-function puddle(k, p, r) { const o = M.pick(...p) * 9, edge = (q, n) => Array.from({ length: n }, (_, i) => { const t = (i / n) * M.TAU; return polar(p, r * q * (1 + 0.2 * Math.sin(2 * t + o) + 0.11 * Math.sin(3 * t + o * 2) + 0.05 * Math.sin(5 * t + o)), (i / n) * 360); }); for (const [q, y, v] of [[1.24, 0.0045, 0.62], [1.14, 0.0065, 0.42], [1.05, 0.0085, 0.24]]) k.floor(edge(q, 40), y, ['flag', INK.flag], { tone: v }); k.floor(edge(0.97, 48), 0.0115, INKED); } // wet stone round it, darker towards the ink
+function puddle(k, p, r) { const o = M.pick(...p) * 9, edge = (q, n) => Array.from({ length: n }, (_, i) => { const t = (i / n) * M.TAU; return polar(p, r * q * (1 + 0.2 * Math.sin(2 * t + o) + 0.11 * Math.sin(3 * t + o * 2) + 0.05 * Math.sin(5 * t + o)), (i / n) * 360); }); for (const [q, y, v] of [[1.24, 0.0045, 0.62], [1.14, 0.0065, 0.42], [1.05, 0.0085, 0.24]]) k.floor(edge(q, 40), y, ['flag', INK.flag], { tone: v }); k.floor(edge(0.97, 48), 0.0115, ['flag', INK.flag], { tone: 0.07 }); } // wet stone round it, darker towards the ink
 // what the day left: candles [x, z, how many], sheets [x, z, how many, how far], books [x, z, how many]
 function strew(k, { wax = [], sheets = [], books = [] }) { for (const [x, z, n] of wax) M.candles(k, [x, z], n); for (const [x, z, n, r] of sheets) M.litter(k, [x, z], n, r ?? 1.4); for (const [x, z, n] of books) M.dropped(k, [x, z], n ?? 4); }
 // The bridges: candles that ran down along the kerb, a sheet or two the draught left
@@ -55,7 +55,7 @@ const dark = {
   },
   'card-bridge-deck'(k, p) { // long boards over the wells, iron between them
     M.lights(k, [-38, 105], 0, 1, 12, 4.6, { h: 19 });
-    strew(k, { wax: [[-67, 124.4, 6], [-16.6, 113.6, 5], [-42, 153.6, 6], [-49.4, 149.6, 4], [-34.8, 149.6, 4], [-16.8, 142.4, 4], [-67.4, 142, 5], [-51.5, 112.8, 3]], sheets: [[-47, 139.4, 5, 2], [-30, 129, 4, 2], [-56, 126.4, 4, 2], [-40, 121.6, 4, 2]], books: [[-59, 113.6], [-22.6, 124, 4], [-43.4, 147.4, 5]] });
+    strew(k, { wax: [[-67, 124.4, 6], [-16.6, 113.6, 5], [-49.4, 149.6, 4], [-34.8, 149.6, 4], [-16.8, 142.4, 4], [-67.4, 142, 5], [-51.5, 112.8, 3]], sheets: [[-47, 139.4, 5, 2], [-30, 129, 4, 2], [-56, 126.4, 4, 2], [-40, 121.6, 4, 2]], books: [[-59, 113.6], [-22.6, 124, 4], [-43.4, 147.4, 5]] });
   },
   'tab-vault'(k, p) { // the closet flooded once, and the ink never quite left
     k.floor(M.inset(p.outline, 2.4), 0.003, ['flag', INK.flag.map((v) => v * 0.72)]); for (const [x, z, r] of [[-42.6, 197, 2.6], [-46.4, 206.4, 1.5], [-37, 203.4, 1.3], [-39, 192, 1.7], [-48, 193, 1.1]]) puddle(k, [x, z], r);
