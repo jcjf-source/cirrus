@@ -42,7 +42,8 @@ function foundation(k,p,o) {
   const H=k.palette??court;
   const loop=s=>p.outline.map(q=>lerp(o,q,s));
   const r=p.bound, h=Math.min(29,r*.88),deep=p.id==='thirteenth-dial';
-  k.slab(loop(.43),-h-6,h-1.2,deep?H.shade:H.slate,loop(.82));
+  if(k.c.keel)k.c.keel(k,o,p.outline,h);
+  else k.slab(loop(.43),-h-6,h-1.2,deep?H.shade:H.slate,loop(.82));
   k.slab(loop(.79),-7.2,4.85,H.base,loop(.925));
   k.slab(loop(.947),-2.35,.78,H.stone,loop(.99));
   k.slab(loop(.993),-1.57,.31,H.bronze);
@@ -66,6 +67,7 @@ function foundation(k,p,o) {
 }
 
 function coping(k,l,q,boss) {
+  if(k.c.balustrade)return k.c.balustrade(k,l,q,boss);
   const H=k.palette??court;
   const d=len(l,q), a=angle(l,q);
   if(d<.16)return;
@@ -114,6 +116,7 @@ function vault(k,pos,a,t,u,y0,y1,w) {
   const floor=s=>y0+(y1-y0)*(s-t)/L;
   for(let i=0;i<n;i++){
     const start=t+i*span, centre=pos(start+radius);
+    if(h>2.8)k.c.archivolt?.(k,centre,a,radius,h,floor(start+radius),w);
     const pt=(j,depth=0)=>{
       const v=-Math.PI/2+j*Math.PI/12,x=(radius-depth)*Math.sin(v);
       return [x,floor(start+radius+x)-2.23-h+(h-depth)*Math.cos(v)];
@@ -134,6 +137,7 @@ function vault(k,pos,a,t,u,y0,y1,w) {
 }
 
 function edge(k,l,r,y,a) {
+  if(k.c.balustrade)return k.c.balustrade(k,l,r,false,y);
   const H=k.palette??court;
   const d=len(l,r);
   if(d<.09)return;
@@ -171,7 +175,8 @@ export function crossing(k,b) {
     for(let j=0;j<n;j++) {
       const start=l+(u-l)*j/n,end=l+(u-l)*(j+1)/n;
       const top=y+(h-y)*(j+.5)/n-.022;
-      k.bar(pos(start),pos(end-(slope?.003:.049)),2*b.w,top-.284,.284,
+      if(k.c.ashlar&&!slope&&!dark)k.c.ashlar(k,b,a,pos,start,end,top,treads,i+j);
+      else k.bar(pos(start),pos(end-(slope?.003:.049)),2*b.w,top-.284,.284,
         dark?H.iron:treads[(i+j)%treads.length],'tread');
       if(slope){
         const t=y<h?start+.074:end-.074;

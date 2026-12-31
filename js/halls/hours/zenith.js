@@ -21,17 +21,23 @@ export const zenithEdits={
   'p-merid-cradle':{type:'stairs',width:32,end:16},
   // The plan's three straight curbs run across the stairs. Follow the
   // exposed arcs of the floor instead and leave each mouth open.
-  'z-merid-southrim':{solid:false}, 'z-warr-southrim':{solid:false},
+  'z-merid-southrim':{solid:false},
   'z-veil6-southrim':{solid:false},
   // Seat both corners of each skew crossing inside its landing. The
   // north descent to the witnesses passes just west of the first globe.
   'p-ecl-merid':{a:{room:'ecliptic-court',x:.22,y:-.33}},
   'p-wring-merid':{a:{room:'west-ring-landing',x:.31,y:-.24},b:{room:'meridian-dial',x:-.34,y:.17}},
-  // The three flights meet the sunken dispatch ring. Keep a short
-  // flat apron on its side of each stair, including the return route.
-  'p-hall-ring':{flightPosition:.954},
-  'p-ridge-ring':{flightPosition:.94},
-  'p-ring-express':{flightPosition:.092},
+  // Set the broken blade on the original spindle, six metres north
+  // of the new yard centre. The longer south apron holds a complete
+  // 40 m interception circle. Keep the three approach bearings fixed
+  // and seat the two diagonal stairs inside the octagon.
+  'dispatch-ring':{shape:'octagon',w:76,h:78,y:-26,clearAt:[[132,-10]]},
+  'b-courier':{x:132,y:-10},
+  'z-warr-southrim':{solid:false,y:11},
+  'z-dispatch-post':{x:119,y:-59},
+  'p-hall-ring':{flightPosition:.954,b:{room:'dispatch-ring',x:-29.4/76,y:-2.7/78}},
+  'p-ridge-ring':{flightPosition:.924,b:{room:'dispatch-ring',x:-47*.31/76,y:(94.04*.31-6)/78}},
+  'p-ring-express':{flightPosition:.092,a:{room:'dispatch-ring',x:53.28*.32/76,y:(-78.4*.32-6)/78}},
   'p-min-bag':{a:{room:'minute-station',x:.18,y:.38}},
   'p-bag-dead':{a:{room:'baggage-terrace',x:.23,y:.38},b:{room:'dead-letter-arc',x:-.23,y:-.38}},
   'p-dead-hall':{b:{room:'pendulum-sorting-hall',x:-.18,y:.33}},
@@ -39,7 +45,10 @@ export const zenithEdits={
   // descent, lower chamber and exit line up on one diagonal.
   'open-works-dial':dialOutline,
   'p-sun-dial':{flightPosition:.959,b:{room:'open-works-dial',x:-.216,y:-.29}},
-  'p-bead-dial':{flightPosition:.947,b:{room:'open-works-dial',x:-.354,y:.014}},
+  // The three ways share the terrace socket. Retain the offset at
+  // the eastern landing to pass north of the third witness's plinth.
+  'p-cres-bead':{b:{room:'bead-terrace',x:0,y:0}},
+  'p-bead-dial':{flightPosition:.947,a:{room:'bead-terrace',x:0,y:0},b:{room:'open-works-dial',x:-.354,y:.014}},
   'thirteenth-shaft':{y:152,h:44,level:-6},
   'ex-h11':{x:198,y:158},
   'p-dial-shaft':{type:'stairs',end:-6,width:10,flightPosition:.082,
@@ -75,14 +84,14 @@ export const zenithViews={
   'lost-post-vault':      [[0,-6,175,8,7],     [168,14,[-72,6,159],19,53]],
   'pendulum-sorting-hall':[[-10,2,-81,8,11],   [-79,14,[-12,14.3,-18],44,55]],
   'pigeonhole-ridge':     [[-9,2,-67,8,11],    [-72,20,[63,10,76],33,56]],
-  'dispatch-ring':        [[-6,13,-12,9,13],   [32,26,[121,6,-35],89,45]],
+  'dispatch-ring':        [[12,10,33,9,13],    [34,28,[132,4,-28],96,47]],
   'express-pier':         [[-8,6,-50,7,11],    [-64,14,[204,12.8,-125],36,55]],
 
   'observatory-porch':    [[8,0,96,7,10],      [43,16,[176,12,-126],37,53]],
   'sun-instrument-walk':  [[12,2,63,8,12],     [21,19,[52,10,-127],43,57]],
   'crescent-arcade':      [[12,2,74,9,11],     [41,18,[-90,10,-83],44,54]],
   'astrolabe-closet':     [[6,0,87,7,7],       [81,12,[-159,6.87,-82],18.6,57]],
-  'bead-terrace':         [[-8,-3,-91,7,11],   [-85,14,[-61,9.25,61],37,53]],
+  'bead-terrace':         [[-12,2.82,-76.8,7,11],[-76.8,23,[-64,9,62],53,50]],
   'open-works-dial':      [[-12,9,-24,11,14],  [-16,21,[74,3.3,34],62,47]],
   'thirteenth-shaft':     [[-9,-4,-110,7,10],  [-133,16,[192,1.54,152],35,55]],
 
@@ -91,6 +100,6 @@ export const zenithViews={
   'counterweight-pit':    [[-12,-7,-115,7,11], [-153,16,[-24,9,119],51,56]],
   'forgotten-tick-vault': [[0,-6,170,7,7],     [164,12,[-24,3.37,185],18.6,54]],
   'broken-span-ledge':    [[3,7,27,7,11],      [8,14,[93,13,42],42,55]],
-  'thirteenth-dial':      [[-7,13,-11,8,15],   [-34,26,[64,9,-84],91,48]],
+  'thirteenth-dial':      [[-7,13,-11,8,15],   [-47,24,[64,9.3,-84],79.5,54.5]],
   'thirteenth-slot-exit': [[-4,7,-14,8,10],    [17,16,[64,4,-176],36,51]],
 };

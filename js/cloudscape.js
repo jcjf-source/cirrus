@@ -2,7 +2,7 @@
 // and what comes out is kept as three pictures: a tile of the cloud sea seen from above, a sheet of single clouds seen from the side,
 // and the whole sky round the island. Every frame after that is one look into a picture where it used to be ten into noise.
 // All three speak the same language, so any palette can be laid over them: R sun, G light of the open sky (both as square roots), A how solid.
-import { T } from './gfx.js';
+import * as T from './three.js';
 
 const VS = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }';
 const tri = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)));

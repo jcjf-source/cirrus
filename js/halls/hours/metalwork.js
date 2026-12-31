@@ -1,4 +1,5 @@
 // Cast and cut details seen in silhouette against the clouds.
+import { crag } from './masonry.js';
 import { H, at, box2, hoop, orb, rod, solid } from './kit.js';
 
 // All four recessed faces follow the same taper. The gilded collar is
@@ -66,6 +67,10 @@ export function hangingBay(k,p,a,drop,r=1.6){
 // The marble rim is cut level over a rough plinth. Each cluster of
 // stone runs into the ledge above. Its long facets fall vertically.
 export function outcrop(k,o,outline,y=-2.2,depth=16) {
+  if(k.c.dressed){
+    if(o[0]===k.part.x&&o[1]===k.part.z)k.crag=true;
+    return crag(k,o,outline,y,depth);
+  }
   for(const [i,p] of outline.entries()){
     const q=outline[(i+1)%outline.length],dx=q[0]-p[0],dz=q[1]-p[1];
     const a=Math.atan2(dz,dx),n=Math.ceil(Math.hypot(dx,dz)/3.76);

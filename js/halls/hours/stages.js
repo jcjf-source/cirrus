@@ -13,6 +13,7 @@ export const courts=[
   ['three-signs','observatory-porch','open-works-dial'],
   ['behind-the-veil','shaft-landing','thirteenth-dial'],
 ].map(([folder,first,main],i)=>({
+  art:i<2,
   folder,first,main,slug:folder.replace(/^the-/,''),
   number:String(i+1).padStart(2,'0'),
   plan:'plans/06-court-of-hours/'+folder+'/'+folder+'.cirrus.json',

@@ -3,6 +3,7 @@
 // has its own local origin at floor level. No extra dependencies.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { courtMaterials } from './court-materials.mjs';
 import { glbWriter } from './glb.mjs';
 import { inner, finale } from './levels.js';
 import { build } from './scene.js';
@@ -21,18 +22,20 @@ const hall=chosen?await halls[chosen.id]():clockwork?dial:maritime?fleet:undefin
 const out=resolve(process.argv.slice(2).find(a=>!a.startsWith('--'))??(chosen?'handover/'+chosen.id:clockwork?'handover/court-of-hours':maritime?'handover/silent-sea':'handover/greyboxes'));
 mkdirSync(out,{recursive:true});
 function binary({g,lay,work}){
-  const {stream,accessors,finish}=glbWriter();
+  const writer=glbWriter(),{stream,accessors,finish}=writer;
   const nodes=[],meshes=[];
   const node=n=>nodes.push(n)-1;
   const parts=new Map();
   const categories=['Rooms','Connections',chosen?'Surroundings':clockwork?'Distant city':maritime?'Distant fleet':'Distant cathedral'].map(name=>node({name,children:[]}));
   const materials=[{name:'Greybox',pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.96}}];
+  const art=clockwork&&work.dressed?courtMaterials(writer,materials):null;
+  if(art)materials[0]={name:'Light',emissiveFactor:[.47,.39,.19],pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.8}};
   const materialFor=m=>{
     if(!(chosen||clockwork)||!m.material.transparent)return 0;
     const old=materials.findIndex(q=>q.name===m.material.name);
     if(old>=0)return old;
     return materials.push({name:m.material.name,alphaMode:'BLEND',doubleSided:true,
-      pbrMetallicRoughness:{baseColorFactor:[1,1,1,m.material.opacity],metallicFactor:0,roughnessFactor:1}})-1;
+      pbrMetallicRoughness:{baseColorFactor:[1,1,1,m.material.opacity],metallicFactor:0,roughnessFactor:art?m.material.roughness:1}})-1;
   };
   const add=(name,kind,label,origin,extras={})=>{
     const id=node({name:label,translation:origin,children:[],extras:{...extras,part:name}});
@@ -54,8 +57,9 @@ function binary({g,lay,work}){
     const base=nodes[root].translation,origin=motion?.pivot??base;
     const local=attr.position.array.map((n,i)=>n-origin[i%3]);
     const attributes={POSITION:stream(local,true),NORMAL:stream(attr.normal.array), COLOR_0:stream(attr.color.array)};
-    const indices=stream(geo.index.array);
-    const mesh=meshes.push({name:m.name,primitives:[{attributes,indices,material:materialFor(m)}]})-1;
+    const primitives=art&&attr.finish?art.groups(attributes,geo):
+      [{attributes,indices:stream(geo.index.array),material:materialFor(m)}];
+    const mesh=meshes.push({name:m.name,primitives})-1;
     const child={mesh,name:m.name,extras:{layer,part}};
     if(motion) {
       const {kind,axis,speed,phase,amplitude}=motion;
@@ -80,7 +84,7 @@ function binary({g,lay,work}){
     triangles+=2;
   }
   const generator='Cirrus · '+(chosen?.title??(clockwork?'Court of Hours':maritime?'Silent Sea':'Thousand Lamps'))+' geometry review';
-  const gltf={asset:{version:'2.0',generator},
+  const gltf={asset:{version:'2.0',generator},...art?.assets,
     scene:0,scenes:[{name:lay.name,nodes:categories}],materials,nodes,meshes,accessors};
   console.log(lay.name,meshes.length,'mesh layers,',triangles,'triangles');
   return finish(gltf);

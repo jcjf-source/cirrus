@@ -35,6 +35,8 @@ const js=outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
 const css=read('style.css').replace(/url\(([^)]+\.woff2)\)/g,(_,f)=>'url('+embed(f,'font/woff2')+')')+'\n'+read('paintings.css');
 const licences=['../../js/vendor/three.LICENSE.txt','../../art/fonts/gowun-batang.OFL.txt','../../art/fonts/gowun-dodum.OFL.txt'];
 let fallback='';
+if(levels===hours)fallback+='window.courtClouds='+JSON.stringify(
+  ['clouds','vault','banks'].map(n=>embed(n+'.webp','image/webp')))+';';
 if(stills) {
   const files=new Set(readdirSync(stills));
   const rows=levels.map(({rooms},i)=>rooms.map(({id},j)=>{
@@ -42,7 +44,7 @@ if(stills) {
     if(!files.has(file)) throw Error('Missing room image '+file);
     return linked?'Rooms/'+file:embed(resolve(stills,file),'image/jpeg');
   }));
-  fallback='window.roomViews='+JSON.stringify(rows)+';';
+  fallback+='window.roomViews='+JSON.stringify(rows)+';';
   if(linked&&(levels===sea||levels===hours||chosen)) {
     // Keep full resolution for the non-WebGL fallback. A hosted
     // atlas can use smaller cover images and an optional still gallery.
@@ -80,6 +82,7 @@ if(process.argv.includes('--paintings')){
   console.log(Object.keys(art).length,'paintings');
 }
 const html=read('index.html').replace('<body>','<body data-review="'+review+'">')
+  .replace('</head>',()=>'<link rel="icon" href="'+embed('../../art/ui/glyph-stars.webp','image/webp')+'"></head>')
   .replaceAll('The Thousand Lamps',chosen?.title??(levels===hours?'The Court of Hours':levels===sea?'The Silent Sea':'The Thousand Lamps'))
   .replace('Building the cathedral…',chosen?'Building the level…':levels===hours?'Assembling the dial…':levels===sea?'Charting the shore…':'Building the cathedral…')
   .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')

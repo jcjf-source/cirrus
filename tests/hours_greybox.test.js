@@ -14,7 +14,7 @@ import { destination } from '../tools/cathedral-review/levels.js';
 import { hours } from '../tools/cathedral-review/hours-levels.js';
 import { framed } from '../tools/cathedral-review/scene.js';
 
-test('Court of Hours greyboxes are the twelve named Explore visits',()=>{
+test('Court of Hours studies are the twelve named Explore visits',()=>{
   const {account}=practiceCrew('meridian');
   const stages=stagesFor('hours');
   assert.equal(courts.length,12);
@@ -27,11 +27,46 @@ test('Court of Hours greyboxes are the twelve named Explore visits',()=>{
     assert.deepEqual([v.stage,v.pal,v.walk],[slug,'meridian',true]);
     assert.equal(plannedStage('hours',slug).plan,plan);
     assert.equal(plannedStage('hours',slug,false),undefined);
-    assert.match(labelOf('hours',stages[i]),/ · Greybox$/);
+    assert.match(labelOf('hours',stages[i]),courts[i].art?/ · In progress$/:/ · Greybox$/);
     assert.equal(rooms[start].id,main);
     assert.deepEqual(destination(hours,'#'+slug),[i,start]);
     for(const j of rooms.keys())assert.deepEqual(destination(hours,'#'+slug+'/'+(j+1)),[i,j]);
   }
+});
+
+test('The First Dial shades clockwork in its rest frame and shares one quarry map',async()=>{
+  const hall=await plannedStage('hours','first-dial').hall();
+  const lay=buildPlanned(hours[0].doc,hall,{realm:'hours',stage:'first-dial'});
+  const base={orb:{},light:{}},pal=lay.view.lightFor(base);
+  assert.deepEqual(pal.orb.dir,pal.light.dir);
+  assert.deepEqual(base,{orb:{},light:{}});
+  const w={lay,g:new T.Group()},see=s=>{s.uniforms.hole={value:1};};
+  const c=hall.workshop(w,see);
+  hall.room(c,lay.at(lay.hour.main));
+  const {mesh}=c.motions.find(q=>q.mesh.material===c.material());
+  const {position,uv,finish}=mesh.geometry.attributes;
+  assert.equal(position.count,uv.count);
+  const sample=uv.array.slice();
+  c.update(3);
+  assert.deepEqual(uv.array,sample);
+  assert.ok(finish.array.some((v,i)=>i%4===0&&v>200),'working metal');
+  const floor=w.g.children.find(m=>m.userData.layer==='deck');
+  assert.ok(floor.geometry.attributes.finish.array.some((v,i)=>i%4===0&&v===0),'masonry');
+  const compile=m=>{
+    const shader={...T.ShaderLib.standard,uniforms:{}};
+    m.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.hole.value,1);
+    return shader.uniforms.uQuarry?.value;
+  };
+  const map=compile(mesh.material);
+  assert.ok(map.isDataTexture&&map.generateMipmaps);
+  assert.equal(compile(floor.material),map);
+  assert.equal(compile(c.material('crystal')),undefined);
+  let disposed=0;
+  map.addEventListener('dispose',()=>disposed++);
+  c.dispose();
+  assert.equal(disposed,1);
+  for(const m of w.g.children)m.geometry.dispose();
 });
 
 // Check the scale figure at both ends, including a portrait screen.
@@ -211,7 +246,18 @@ for(const [index,stage] of courts.entries())test('hours/'+stage.slug+' has a con
   assert.deepEqual(errors,[],JSON.stringify(errors.slice(0,5)));
   if(stage.slug==='first-dial')firstDial(w);
   for(const mesh of w.g.children) {
-    for(const attr of Object.values(mesh.geometry.attributes))assert.ok(attr.array.every(Number.isFinite),mesh.name);
+    const attr=mesh.geometry.attributes;
+    for(const value of Object.values(attr))assert.ok(value.array.every(Number.isFinite),mesh.name);
+    if(stage.art){
+      assert.notEqual(mesh.userData.layer,'marks','leave combat markers on the plan');
+      if(mesh.material.defines?.COURT_STONE){
+        for(const key of ['uv','finish','arris'])assert.equal(attr[key].count,attr.position.count,mesh.name);
+        assert.ok(attr.finish.normalized&&attr.arris.normalized);
+        if(attr.position.count>=512){
+          assert.ok(attr.normal.normalized&&attr.color.isFloat16BufferAttribute);
+        }
+      }
+    }
   }
   assert.ok(w.g.children.some(q=>q.userData.layer==='surrounds'));
   const moving=w.g.children.filter(m=>m.name.includes(' / clockwork '));
@@ -253,7 +299,7 @@ for(const [index,stage] of courts.entries())test('hours/'+stage.slug+' has a con
 // Inspect the actual bearings and mesh pivots, independently of the
 // editor's reserved rectangles and labels.
 function instrument(slug,room,inspect){
-  test(slug+' clockwork geometry',async()=>{
+  test(slug+' clockwork geometry · '+room,async()=>{
     const hall=await plannedStage('hours',slug).hall();
     const lay=buildPlanned(hours.find(q=>q.hash===slug).doc,hall,{realm:'hours',stage:slug});
     const w={lay,g:new T.Group(),fit:record()},c=hall.workshop(w);
@@ -563,6 +609,24 @@ instrument('citadel','meridian-dial',(c,p,w,hall)=>{
 
 instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
   const desk=w.lay.items.get('z-dispatch-post');
+  const field=w.fit.circles.find(q=>q.what===p.id),boss=w.lay.items.get('b-courier');
+  assert.deepEqual([field.x,field.z,field.radius],[boss.x,boss.y,20]);
+  const pivot=[p.x,p.z-6];
+  const pin=w.lay.keep({x:pivot[0],z:pivot[1]},.5);
+  assert.ok(Math.hypot(pin.x-pivot[0],pin.z-pivot[1])>1,'solid central spindle');
+  // Read the heel, sloping ridge, support and cracked shaft directly
+  // from the mesh on the XII axis. No part of the blade is on the rim.
+  w.g.updateMatrixWorld();
+  const top=run=>{
+    const eye=new T.Vector3(pivot[0],p.y+32,pivot[1]-run);
+    const ray=new T.Raycaster(eye,new T.Vector3(0,-1,0));
+    return ray.intersectObjects(w.g.children,false)[0].point.y-p.y;
+  };
+  assert.ok(Math.abs(top(0)-.7)<.01);
+  for(const run of [3,7,10,15])assert.ok(Math.abs(top(run)-(.92+.856*run))<.01);
+  assert.ok(top(18)>16&&top(20)>22,'blade meets the bronze support below the point');
+  assert.ok(desk.y+desk.w/2<pivot[1]-22);
+  for(const x of [-8,8])free(w.lay,'blade flank',p.x+x,pivot[1]-9,1.5);
   const bells=c.motions.filter(m=>m.kind==='swing');
   const gears=c.motions.filter(m=>m.kind==='spin');
   assert.equal(bells.length,6);
@@ -594,12 +658,12 @@ instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
   }
   c.update(1.12);
   w.g.updateMatrixWorld();
-  for(let i=0;i<16;i++){
-    const direction=new T.Vector3(Math.sin(i*Math.PI/8),0,Math.cos(i*Math.PI/8));
+  for(let i=0;i<32;i++){
+    const direction=new T.Vector3(Math.sin(i*Math.PI/16),0,Math.cos(i*Math.PI/16));
     for(const y of [.33,1.77]){
-      const origin=new T.Vector3(p.x,p.y+y,p.z);
-      const hits=new T.Raycaster(origin,direction,.001,20).intersectObjects(w.g.children,false);
-      assert.equal(hits.length,0,'clear parcel interception lines across the broken dial');
+      const origin=new T.Vector3(field.x,p.y+y,field.z);
+      const hits=new T.Raycaster(origin,direction,.001,field.radius).intersectObjects(w.g.children,false);
+      assert.equal(hits.length,0,'clear parcel interception lines south of the blade');
     }
   }
 
@@ -618,6 +682,48 @@ instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
         const hits=new T.Raycaster(origin,dir,.89,4.74).intersectObjects(stone,false);
         assert.equal(hits.length,0,'departure gear clears stonework, bells and belfry');
       }
+    }
+  }
+});
+
+instrument('three-signs','bead-terrace',(c,p,w)=>{
+  const {lay}=w,road=lay.road('p-bead-dial'),[dx,dz]=road.d;
+  const [cage]=c.motions;
+  const offset=(x,z)=>(z-p.z)*dx-(x-p.x)*dz;
+  assert.ok(Math.abs(offset(cage.centre.x,cage.centre.z))<.001);
+  assert.ok(Math.abs(cage.axis.x*dx+cage.axis.z*dz)<.001);
+  const sights=w.fit.stones.filter(s=>s.what==='globe'&&s.h[0]>1.8&&s.h[0]<2);
+  assert.equal(sights.length,2);
+  const [[x1,,z1],[x2,,z2]]=sights.map(s=>s.c);
+  assert.ok(Math.abs(offset(x1,z1)+offset(x2,z2))<.001,'sights flank the bead');
+  assert.ok(Math.abs(Math.abs(offset(x1,z1))-road.w)<.001,'aligned with the stair edges');
+  assert.ok(Math.abs((x2-x1)*dx+(z2-z1)*dz)<.001,'common baseline');
+
+  // The south model used to intersect the corner column. Inspect
+  // both the playable floor and the space outside each brass rim.
+  w.g.updateMatrixWorld();
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24,u=Math.cos(a),v=Math.sin(a),dir=new T.Vector3(u,0,v);
+    free(lay,p.id,p.x+10.36*u,p.z+10.36*v,.75);
+    for(const {c:[x,y,z]} of sights){
+      free(lay,p.id,x+3.62*u,z+3.62*v,.75);
+      for(const height of [p.y+.2,p.y+1.8,y,y+2.4]){
+        const origin=new T.Vector3(x,height,z);
+        const hits=new T.Raycaster(origin,dir,3.3,4.5).intersectObjects(w.g.children,false);
+        assert.equal(hits.length,0,'clear of gallery and parapet');
+      }
+    }
+  }
+  // The cage must pass outside the fixed hoop, inside the two
+  // bearings and high enough for the entire stair to remain usable.
+  const point=new T.Vector3(),verts=cage.mesh.geometry.attributes.position;
+  for(let i=0;i<24;i++){
+    c.update(i*Math.PI/(12*cage.speed));
+    cage.mesh.updateMatrixWorld();
+    for(let j=0;j<verts.count;j++){
+      point.fromBufferAttribute(verts,j).applyMatrix4(cage.mesh.matrixWorld);
+      const r=point.distanceTo(cage.centre);
+      assert.ok(r>4.58&&r<4.91&&point.y>p.y+5.5);
     }
   }
 });
@@ -681,6 +787,39 @@ instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
 instrument('behind-the-veil','thirteenth-dial',(c,p,w,hall)=>{
   const {lay}=w,plate=lay.items.get('z-back-of-noon'),span=lay.road('p-dial-slot');
   const terrace=lay.at('thirteenth-slot-exit'),exit=lay.items.get('ex-h12');
+  // With the shift to the spindle, the meridians must fit below
+  // the arch for every rotation. Only their own axle enters the sweep.
+  w.g.updateMatrixWorld();
+  const rings=c.motions.find(m=>m.kind==='turn');
+  const hub=rings.centre,point=new T.Vector3();
+  assert.deepEqual([hub.x,hub.z],[p.x,p.z]);
+  assert.ok(hub.y>p.y+20&&hub.y<p.y+24);
+  const verts=rings.mesh.geometry.attributes.position;
+  for(let i=0;i<verts.count;i++){
+    point.fromBufferAttribute(verts,i).applyMatrix4(rings.mesh.matrixWorld);
+    assert.ok(point.distanceTo(hub)<7.3);
+  }
+  // The two outboard wheels share the pier pins. Check the rock
+  // under the apron too, where the lower teeth pass behind the lip.
+  const wheels=c.motions.filter(m=>Math.abs(m.axis.x)>.99&&m.centre.z===p.z);
+  assert.equal(wheels.length,2);
+  const [left,right]=wheels.map(m=>m.centre);
+  assert.equal(left.y,right.y);
+  assert.ok(left.y>p.y&&Math.abs((left.x+right.x)/2-p.x)<.001);
+  const fixed=w.g.children.filter(o=>!c.motions.some(m=>m.mesh===o));
+  for(const mesh of fixed){
+    const v=mesh.geometry.attributes.position;
+    for(let i=0;i<v.count;i++){
+      point.fromBufferAttribute(v,i).applyMatrix4(mesh.matrixWorld);
+      if(point.distanceToSquared(hub)<7.4**2)
+        assert.ok(Math.hypot(point.x-hub.x,point.z-hub.z)<.25,'clear meridians');
+      for(const {centre:q} of wheels){
+        if(Math.abs(point.x-q.x)>.95)continue;
+        const radius=Math.hypot(point.y-q.y,point.z-q.z);
+        assert.ok(radius<1||radius>7.8,'wheel clears the stone beneath the apron');
+      }
+    }
+  }
   assert.deepEqual([plate.h,plate.height,plate.w],[24,18,8]);
   assert.equal(p.z-(plate.y+plate.w/2),24);
   assert.equal(span.w*2,4.2);

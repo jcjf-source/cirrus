@@ -1,14 +1,121 @@
 // The white track splits at six. A black meridian connects its terraces
 // and continues through the two halves of the gnomon's shoe.
-import { H, rad, at, polar, box2, obelisk, arch, rod, hoop, wheel, clock,
+import { H, rad, at, angle, len, lerp, polar, box2, turn, obelisk, arch, rod, hoop, wheel, clock,
   numeral, motion, armillary, weight } from './kit.js';
+import { gnomon } from './west-gnomon.js';
 import { needle, hangingBay, pendant, outcrop } from './metalwork.js';
-import { sides, line, curve, arcade, broken, lintel, pier, plinth, rose, roadFrame, globe, seal, rail } from './west-arcades.js';
+import { sides, line, curve, arcade as colonnade, broken, lintel, pier, plinth, rose, roadFrame, globe, seal, rail } from './west-arcades.js';
 
 function meridian(k,p,q,y=0) {
   k.bar(p,q,.84,y+.029,.006,H.shade);
   for(const s of sides)
     k.bar([p[0]+s*.53,p[1]],[q[0]+s*.53,q[1]],.092,y+.029,.006,H.brass);
+}
+
+// Register graduations, cast into the bezels of the horizontal dials.
+// These are veneers on solid stone, with no extra backs below the floor.
+function bezel(k,p,r,w,y,n) {
+  const arc=(d,t,h=y)=>{const [x,z]=polar(p,d,t);return [x,k.y+h,z];};
+  for(let i=0;i<n;i++) {
+    const a=i*360/n,b=(i+1)*360/n,t=i%4?.047:.102;
+    const mark=t/r*180/Math.PI;
+    k.batch.face([arc(r,a),arc(r-w,a),arc(r-w,b),arc(r,b)],H.slate);
+    k.batch.face([arc(r,a-mark,y+.005),arc(r-w,a-mark,y+.005),
+      arc(r-w,a+mark,y+.005),arc(r,a+mark,y+.005)],H.brass);
+  }
+}
+
+function lozenge(k,p,a,l,w,y=.024) {
+  for(const [s,d,c] of [[1,0,H.bronze],[.897,.005,H.brass],[.797,.011,H.slate]]) {
+    const P=[at(p,a,0,l*s),at(p,a,w*s),at(p,a,0,-l*s),at(p,a,-w*s)];
+    k.slab(P,y+d,.006,c);
+  }
+}
+
+// Each inclined rack is fixed at two points through the obelisk. Its
+// teeth follow the very same ellipse when seen in plan.
+function rack(k,p,y,r,w,d,a,lean) {
+  hoop(k,p,y,r,w,d,H.brass,a,0,360,48,lean);
+  hoop(k,p,y,r-.047,w*.43,d+.061,H.bronze,a,0,360,48,lean);
+  for(const side of sides) {
+    rod(k,p,at(p,a,side*(r-w*.5)),y,y,.156,H.bronze,.219);
+    k.drum(at(p,a,side*(r-w*.48)),.115,y-d*.62,d*1.24,H.brass,8);
+  }
+  const tooth=(t,z)=>[[-2.64,-.048],[-1.86,.173],[1.86,.173],[2.64,-.048]].map(([b,dr])=>{
+    const h=(r+dr)*Math.cos(rad(t+b)),u=(r+dr)*Math.sin(rad(t+b));
+    const [x,v]=at(p,a,u,h*Math.sin(lean)+z*Math.cos(lean));
+    return [x,k.y+y+h*Math.cos(lean)-z*Math.sin(lean),v];
+  });
+  for(let i=0;i<32;i++)k.shell(tooth(i*11.25,-d*.396),tooth(i*11.25,d*.396),H.brass);
+}
+
+function sundialPost(k,p,h,w,a=0) {
+  needle(k,p,h,w,a);
+  const foot=h*.181,rise=h*.702;
+  for(let i=0;i<4;i++) {
+    const t=a+i*Math.PI/2;
+    // A fan-shaped cut around the socket echoes the clocks at the fork.
+    const q=at(p,t,0,w*.548),y=foot*.61;
+    for(let j=0;j<8;j++) {
+      const ray=(d,x)=>{
+        const b=rad(45*j);
+        return [w*(d*Math.sin(b)+x*Math.cos(b)),y+w*(d*Math.cos(b)-x*Math.sin(b))];
+      };
+      k.section(q,t,[ray(.025,0),ray(.102,-.013),ray(.102,.013)],w*.048,H.brass);
+    }
+    for(const s of sides) {
+      const from=at(p,t,s*w*.413,w*.512);
+      k.box(from,w*.065,w*.06,foot*.343,foot*.51,H.bronze,t);
+    }
+    const x=(u,f,d)=> {
+      const [x,z]=at(p,t,w*(.38-.215*f)*u,w*(.454-.215*f)+d);
+      return [x,k.y+foot+rise*f,z];
+    };
+    // A split cutting through a side of the shaft. The narrow sloping
+    // planes differ on adjacent faces but meet at the same height.
+    const seam=b=>.49+.219*(.5+.5*Math.sin(2*b+p[0]*.46));
+    const l=seam((i+1)%4),r=seam(i);
+    const path=[[-1,l],[-.62,l+.039],[-.246,l-.019],[.23,r-.066],[.471,r-.017],[1,r]];
+    for(let j=1;j<path.length;j++) {
+      const [u,b]=path[j-1],[v,f]=path[j];
+      k.batch.face([x(u,b-.006,.009),x(v,f-.007,.009),x(v,f+.004,.009),x(u,b+.005,.009)],H.ink);
+      k.batch.face([x(u,b+.005,.009),x(v,f+.004,.009),x(v,f+.008,.003),x(u,b+.01,.003)],H.base);
+    }
+  }
+}
+
+// Small lengths of the gallery moulding broken away at the open ends.
+function spalls(k,p,a) {
+  for(let i=0;i<14;i++) {
+    const r=(i===0?.754:.308/Math.sqrt(i))*(1+.42*Math.cos(p[0]+3*i));
+    const q=at(p,a,.387*Math.sin(7*i)+i*.108,.74*Math.cos(5*i));
+    const poly=f=>[[-1,-.341],[-.36,-.592],[1,-.43],[.798,.272],[.21,.52],[-.82,.38]]
+      .map(([x,z])=>at(q,a+.82*i,x*r*f,z*r*f));
+    k.slab(poly(1),0,.234*r,i%3?H.pale:H.stone,poly(.822));
+  }
+}
+
+// A continuous frieze, stopped at the same bay lines as the columns.
+// Small diamond bosses pin each return, with a longer one at the key.
+function arcade(k,pts,h,r,d=1.85) {
+  colonnade(k,pts,h,r,d);
+  if(k.layer==='surrounds')return;
+  for(let j=1;j<pts.length;j++) {
+    const l=pts[j-1],q=pts[j],a=angle(l,q),m=lerp(l,q,.5),w=len(l,q)/2;
+    const boss=(x,y,s,t,z)=>{
+      const lozenge=f=>[[x,y-t*f],[x+s*f,y],[x,y+t*f],[x-s*f,y]];
+      k.section(m,a,lozenge(1),d+z,H.bronze);
+      k.section(m,a,lozenge(.731),d+z+.047,H.brass);
+      k.section(m,a,lozenge(.335),d+z+.076,H.stone);
+    };
+    boss(0,h-.923,.282,.463,.42);
+    for(const side of sides) {
+      boss(side*(w-.796),h-1.159,.423,.461,.133);
+      const skin=at(m,a,0,side*(d/2+.031));
+      k.box(skin,2*w-.57,.084,h-.702,.133,H.bronze,a);
+      k.box(skin,2*w-.74,.09,h-.743,.055,H.brass,a);
+    }
+  }
 }
 
 // A four-faced, stepped watch pillar rather than a habitable tower.
@@ -18,22 +125,31 @@ function register(k,p,h,a=0) {
   for(let j=0;j<4;j++) {
     const t=a+j*Math.PI/2;
     clock(k,at(p,t,0,1.94),h-2.09,1.55,t);
+    const post=at(p,t,0,1.714);
+    const neck=h-6.415;
+    hoop(k,post,neck,.782,.153,.22,H.bronze,t,-90,90,14);
+    k.section(post,t,[[-.651,1.436],[.651,1.436],[.651,neck],[-.651,neck]],.17,H.shade);
+    k.section(post,t,[[-.403,neck],[0,1.616],[.403,neck],[0,neck+.48]],.236,H.iron);
+    k.section(post,t,[[0,1.93],[.092,neck],[0,neck+.265],[-.092,neck]],.307,H.brass);
+    for(const s of sides)k.box(at(post,t,s*.704),.12,.249,1.3,neck-1.3,H.brass,t);
     k.box(at(p,t,1.78,1.78),.42,.42,h-4,4,H.brass,t);
   }
   k.box(p,4.36,4.36,h-.17,.33,H.pale,a);
   k.drum(p,1.75,h+.16,1.07,H.bronze,8,.37,a);
   k.drum(p,.25,h+1.2,1.38,H.brass,6,.035,a);
+  for(const t of [0,Math.PI/2])hoop(k,p,h+.53,1.403,.149,.147,H.brass,t+a,-90,90,16);
 }
 
 function six(k) {
   for(const s of sides) {
     const a=0,p=[s*11.65,176.8];
-    needle(k,p,10.45,2.8,a);
-    hoop(k,p,4.38,2.39,.204,.28,H.brass,a+.53,0,360,24,1.09);
+    sundialPost(k,p,10.45,2.8,a);
+    rack(k,p,4.38,2.39,.204,.28,a+.53,1.09);
     k.drum(p,1.84,4.23,.27,H.bronze,8);
     const q=[s*15.69,188];
     plinth(k,q,1.61,1.37,8);
     broken(k,q,s*Math.PI/2,7.6,2.79);
+    spalls(k,at(q,s*Math.PI/2,2.638),s*Math.PI/2);
     k.drum(q,.92,1.36,3.89,H.white,10,.77);
     k.drum(q,1.16,4.68,.47,H.brass,10);
   }
@@ -42,7 +158,13 @@ function six(k) {
   for(const s of sides)hangingBay(k,[s*20,186],-s*Math.PI/2,12.7,1.31);
   meridian(k,[0,169],[0,201.7]);
   for(const r of [6.35,6.86])k.ring([0,181],r,.113,.035,.005,H.brass,0,360,48);
+  bezel(k,[0,181],6.743,.382,.03,48);
   numeral(k,[0,181],6,5,0,.034,H.bronze);
+  for(const s of sides) {
+    lozenge(k,[s*9.53,181],Math.PI/2,2.787,1.467);
+    k.bar([s*5.21,170.04],[s*5.21,176.839],.116,.024,.006,H.brass);
+    k.bar([s*5.21,185.316],[s*5.21,201.57],.116,.024,.006,H.brass);
+  }
 }
 
 function apron(k) {
@@ -75,6 +197,7 @@ function apron(k) {
     numeral(k,polar([0,108],8.46,t),i||12,1.71,rad(t),.034,H.bronze);
   }
   rose(k,[0,108],5.83,12);
+  bezel(k,[0,108],10.897,.451,.028,72);
 }
 
 // The IX and III terraces carry matching full-size instruments. Centre
@@ -107,6 +230,7 @@ function rimBlade(k,side) {
   }
   for(const r of [6.58,7.43,7.92])k.ring(mark,r,.146,.032,.005,H.bronze,0,360,48);
   for(let i=0;i<12;i++)k.box(polar(mark,6.93,i*30),.133,.59,.032,.005,H.brass,rad(i*30));
+  bezel(k,mark,7.764,.324,.021,48);
   numeral(k,mark,side<0?9:3,4.85,side*rad(90));
 }
 
@@ -116,8 +240,8 @@ function west(k) {
   const a=rad(90);
   for(const s of sides) {
     const p=[-115.7,24+s*7.63];
-    needle(k,p,s<0?14.63:11.38,3.08,a);
-    hoop(k,p,6.55,2.63,.21,.33,H.brass,a+s*.39,0,360,24,1.03);
+    sundialPost(k,p,s<0?14.63:11.38,3.08,a);
+    rack(k,p,6.55,2.63,.21,.33,a+s*.39,1.03);
     if(s<0)arcade(k,curve([-98,24],17.68,-55,14,3),11.4,.93);
   }
   const v=[-113.91,10.58];
@@ -141,12 +265,31 @@ function niche(k) {
   k.box([-171,24],16.2,1.96,11.21,.66,H.stone,a);
   k.box([-171,24],16.73,2.27,11.75,.34,H.pale,a);
   rod(k,[-171.7,16.4],[-171.7,31.6],11.18,11.18,.14,H.brass);
+  // The fixed half of a chapter ring sits in front of the wheel.
+  // Its inner edge is a quarter metre clear of the tallest tooth.
+  const brow=[-170.18,24];
+  hoop(k,brow,6.6,5.18,.556,.55,H.bronze,a,-90,90,36);
+  hoop(k,brow,6.6,5.207,.111,.71,H.brass,a,-90,90,36);
+  hoop(k,brow,6.6,4.991,.239,.615,H.iron,a,-90,90,36);
+  for(let i=-12;i<=12;i++) {
+    const t=7.31*i;
+    hoop(k,brow,6.6,5.066,i%3?.244:.405,.67,H.brass,a,t-.838,t+.838,2);
+  }
   for(const s of sides) {
     const q=[-169.2,24+s*7.69];
     pier(k,q,0,11.27,1.65,2.16);
+    const face=at(q,a,0,.841);
+    k.section(face,a,[[-.697,1.36],[.697,1.36],[.697,9.739],[0,10.038],[-.697,9.739]],.16,H.pale);
+    k.section(face,a,[[0,1.786],[.436,8.577],[0,9.623],[-.436,8.577]],.199,H.shade);
+    k.section(face,a,[[0,2.438],[.162,8.072],[0,8.836],[-.162,8.072]],.236,H.brass);
+    hoop(k,face,8.54,.498,.101,.277,H.bronze,a,0,360,20);
+    rod(k,at(brow,a,s*4.872),at(q,a,0,-.612),6.68,7.36,.379,H.bronze,.458);
+    k.drum(at(brow,a,s*4.89),.496,6.36,.289,H.brass,12);
     rod(k,q,[-171,24+s*7.69],10.22,11.37,.53,H.bronze);
   }
   rose(k,[-166,24],3.86,8,20);
+  bezel(k,[-166,24],4.562,.375,.026,52);
+  for(const s of sides)lozenge(k,[-161,24+s*6.71],a,4.56,1.423);
 }
 
 function east(k) {
@@ -167,109 +310,15 @@ function span(k) {
   meridian(k,[0,1.4],[0,35]);
   for(const s of sides) {
     const p=[s*9.03,7.64],q=[s*9.92,28.8];
-    needle(k,p,17.1,3.26);
-    hoop(k,p,7.2,2.96,.31,.49,H.brass,s*.41,0,360,28,1.21);
+    sundialPost(k,p,17.1,3.26);
+    rack(k,p,7.2,2.96,.31,.49,s*.41,1.21);
     hoop(k,p,7.2,2.96,.19,.41,H.bronze,Math.PI/2-s*.31,0,360,28,1.02);
     obelisk(k,q,6.81,2.48);
     rose(k,[s*13.1,18],3.1);
   }
   k.ring([0,18],7.23,.195,.036,.005,H.bronze);
-}
-
-// The datum is the centre of the clock face. In the side elevation u
-// increases towards XII. The stair passes well beyond the pointed end.
-function gnomon(k,p) {
-  const a=rad(-90), pos=(u,v=0)=>at(p,a,u,v);
-  const plate=(profile,d,colour)=>k.section(p,a,profile,d,colour);
-
-  // Both halves of the marble shoe sit on one bronze sole. Clip the
-  // corners back towards the toe and use the same outline for walking.
-  const outline=(rows,s=1)=>[...rows.map(([u,w])=>pos(u,-s*w)),
-    ...rows.slice().reverse().map(([u,w])=>pos(u,s*w))];
-  const heel=[[-8.6,1.22],[-7.8,1.77],[-1,3],[1.87,3]];
-  const toe=[[2.32,2.98],[5.8,2.77],[8.3,1.55]];
-  const sole=outline([...heel,...toe]);
-  k.stop(sole);
-  k.slab(sole,0,.19,H.bronze);
-  for(const rows of [heel,toe]) {
-    k.slab(outline(rows),.19,.21,H.pale,outline(rows,.89));
-    k.slab(outline(rows,.89),.4,.41,H.marble);
-    k.slab(outline(rows,.94),.81,.15,H.white);
-    k.slab(outline(rows,.83),.96,.14,H.brass);
-    const l=rows[0][0],r=rows.at(-1)[0];
-    // Follow the taper in the contact check as well as in collision.
-    if(k.fit)for(let i=1;i<rows.length;i++){
-      const [u,w]=rows[i-1],[v,t]=rows[i],n=Math.ceil((v-u)/.5);
-      for(let j=0;j<n;j++){
-        const f=(j+.5)/n;
-        k.record(pos(u+(v-u)*f),(v-u)/n,2*(w+(t-w)*f),0,1.1,a,H.marble,'shoe');
-      }
-    }
-    k.box(pos((l+r)/2),r-l,1.92,1.1,.21,H.bronze,a);
-  }
-
-  // Two cast cheeks frame a real aperture. Each fan runs from a corner
-  // of the casting to the inside of the circular reveal.
-  const eye=pos(2.1), lip=t=>[2.1+2.69*Math.sin(rad(t)),3.93+2.69*Math.cos(rad(t))];
-  function cheek(points) {
-    for(let i=1;i<points.length;i++) {
-      const [from,b]=points[i-1],[to,c]=points[i];
-      plate([b,c,lip(from)],1.48,H.dark);
-      for(let t=from;t<to;t+=6)plate([c,lip(t),lip(Math.min(to,t+6))],1.48,H.dark);
-    }
-  }
-  cheek([[-174,[-8.16,1.22]],[-120,[-4.48,1.22]],[-60,[-2.47,6.09]],
-    [18,[2.48,10.19]],[64,[5.57,10.46]]]);
-  cheek([[106,[7.95,1.23]],[174,[5.47,1.23]]]);
-  for(const [start,end] of [[-174,64],[106,174]]) {
-    hoop(k,eye,3.93,2.93,.43,1.84,H.bronze,a,start,end);
-    hoop(k,eye,3.93,2.73,.14,1.96,H.brass,a,start,end);
-  }
-  plate([[-8.4,1.17],[-4.48,1.21],[-2.47,6.08]],1.49,H.dark);
-  plate([[2.48,10.19],[5.57,10.46],[6.5,12.09],[6.5,13.38]],1.48,H.dark);
-  plate([[4.65,3.16],[7.96,1.19],[6.13,1.25]],1.62,H.bronze);
-  plate([[4.4,5.23],[5.42,10.46],[6.51,12.1],[5.34,8.7],[4.79,5.12]],1.56,H.bronze);
-  plate([[4.61,5.49],[5.34,8.84],[4.76,5.34]],1.63,H.brass);
-  plate([[4.82,2.99],[7.86,1.22],[7.31,1.22],[4.61,2.77]],1.78,H.brass);
-  k.record(pos(-2.56),3.35,1.48,1.22,4.28,a,H.dark,'cheek');
-  k.record(pos(3.4),2.3,1.48,6.57,4.22,a,H.dark,'cheek');
-
-  // The folded ridge has bevels on both faces. Its dark core shows in
-  // the joints of the gilt cap. The last casting tapers in all axes.
-  const y=u=>1.28+(u+8.52)*15.22/17.92;
-  const section=(u,profile,scale=1)=>profile.map(([x,h])=>[p[0]+x*scale,k.y+y(u)-h*scale,p[1]-u]);
-  const web=[[-.83,2.04],[.83,2.04],[.83,.24],[-.83,.24]];
-  const cap=[[-.95,.76],[.95,.76],[.95,.36],[.61,.07],[-.61,.07],[-.95,.36]];
-  const bevel=[[-.62,.15],[.62,.15],[.51,0],[-.51,0]];
-  const segments=[-8.52,-6.1,-2.95,.2,3.35,6.5,9.4];
-  for(let i=1;i<segments.length;i++){
-    const l=segments[i-1],r=segments[i],start=i===1,end=i===segments.length-1;
-    for(const [profile,col] of [[web,H.ink],[cap,H.brass],[bevel,H.gold]]) {
-      const joint=profile===web?0:.057;
-      const first=section(start?l:l+joint,profile,start?.12:1);
-      const last=section(end?r:r-joint,profile,end?.023:1);
-      k.shell(first,last,col);
-    }
-  }
-  rod(k,pos(-6.13),pos(6.52),y(-6.13)-1.89,y(6.52)-1.89,.18,H.brass,1.79);
-  k.record(pos(.46),23.51,1.84,7.25,1.51,a,H.ink,'spine',Math.atan2(15.22,17.92));
-
-  // A smaller wheel sits in the heel. A transverse sight ring and
-  // axle key into the spine, visible head-on from either approach.
-  for(const s of sides) {
-    const v=pos(-2.55,s*.78);
-    hoop(k,v,3.45,1.58,.23,.34,H.bronze,a);
-    hoop(k,v,3.45,1.14,.12,.37,H.brass,a,15,312,26);
-    hoop(k,v,3.45,.52,.31,.43,H.gold,a,0,360,16);
-    rod(k,pos(-2.49,s*2.08),pos(-.26,s*.91),1.08,6.17,.22,H.brass);
-    hoop(k,pos(3.4,s*.76),8.25,.91,.14,.15,H.bronze,a);
-    hoop(k,pos(3.4,s*.76),8.25,.52,.19,.2,H.brass,a,36,322,18);
-  }
-  const joint=pos(-.26);
-  hoop(k,joint,7.65,3.79,.24,.49,H.bronze);
-  hoop(k,joint,7.65,3.65,.14,.55,H.gold);
-  hoop(k,joint,7.65,2.85,.13,.33,H.brass);
-  rod(k,pos(-.26,-4.01),pos(-.26,4.01),7.65,7.65,.24,H.brass);
+  bezel(k,[0,18],6.981,.45,.024,48);
+  for(const s of sides)lozenge(k,[s*3,18],0,4.863,1.983);
 }
 
 // The axle centres sit on a common arc. Solve for the chord between
@@ -299,6 +348,106 @@ function crownTrain(k,p,y,side) {
   }
 }
 
+// The arch has two independent curved rails. The narrow ribs line up
+// with the pins on the front, leaving daylight between the castings.
+function dawnRing(k,p,y,s) {
+  const start=s<0?-90:11, end=s<0?-11:90;
+  const arc=(r,w,d,c)=>hoop(k,p,y,r,w,d,c,0,start,end,32);
+  arc(11.64,1.59,1.68,H.bronze);
+  arc(11.66,.212,1.98,H.brass);
+  arc(11.37,.081,1.85,H.iron);
+  arc(10.47,.113,1.89,H.iron);
+  arc(10.27,.213,2,H.brass);
+  const radius=(t,r,w)=>{
+    const a=rad(t*s);
+    return [r*Math.sin(a)+w*Math.cos(a),y+r*Math.cos(a)-w*Math.sin(a)];
+  };
+  const plate=(t,profile,depth,c)=>k.section(p,0,profile.map(([r,w])=>radius(t,r,w)),depth,c);
+  for(const t of [13,32,51,70,89]) {
+    plate(t,[[8.69,-.333],[8.69,.333],[10.42,.24],[10.42,-.24]],1.03,H.bronze);
+    plate(t,[[8.81,-.13],[8.81,.13],[10.08,.089],[10.08,-.089]],1.11,H.brass);
+    plate(t,[[10.31,0],[10.85,.375],[11.42,0],[10.85,-.375]],1.805,H.brass);
+    plate(t,[[10.52,0],[10.85,.212],[11.18,0],[10.85,-.212]],1.835,H.iron);
+    plate(t,[[10.698,0],[10.85,.104],[11.002,0],[10.85,-.104]],1.909,H.brass);
+  }
+  for(let j=0;j<4;j++) {
+    const t=22.5+j*19;
+    const a=s*t-7.9;
+    hoop(k,p,y,11.276,.788,1.753,j%2?H.brass:H.copper,0,a,a+15.8,7);
+    for(const side of sides) {
+      const [x,h]=radius(t,10.86,.84*side);
+      hoop(k,at(p,0,x),h,.279,.075,1.855,H.bronze,0,0,360,12);
+      plate(t,[[10.526,side*.56],[10.758,side*.613],[11.182,side*.054],[11.057,side*.023]],
+        1.81,H.bronze);
+      plate(t,[[10.52,side*1.35],[11.19,side*1.302],[11.09,side*1.405],[10.5,side*1.41]],
+        1.818,H.bronze);
+    }
+    plate(t,[[10.47,0],[10.698,.141],[11.053,0],[10.698,-.141]],1.852,H.iron);
+  }
+  plate(15.8,[[11.58,-.39],[11.58,.39],[12.54,0]],1.533,H.bronze);
+  plate(15.8,[[11.59,-.157],[11.59,.157],[12.417,0]],1.63,H.brass);
+  // The cut end of each casting turns back over the rim.
+  hoop(k,p,y,11.73,1.754,2.051,H.brass,0,s*11.6-.673,s*11.6+.673,2);
+}
+
+// Marble pilasters with a gilded return and a pair of turned columns
+// under the spring. The narrow register in the middle faces the dial.
+function dawnPier(k,p,y) {
+  pier(k,p,0,y,4.4,3.22);
+  for(const side of sides) {
+    const post=at(p,0,side*1.23,1.59);
+    k.drum(post,.409,.72,y-1.53,H.white,16,.359);
+    turn(k,post,.72,[[0,.519,H.brass],[.17,.544,H.bronze],[.29,.509,H.brass],
+      [.376,.439,H.marble],[.515,.464,H.white],[.609,.403]],16);
+    turn(k,post,y-1.966,[[0,.35,H.bronze],[.12,.457,H.brass],[.222,.434,H.bronze],
+      [.823,.575,H.brass],[.976,.594,H.marble],[1.09,.473]],16);
+    for(let i=-2;i<=2;i++){
+      const t=rad(i*34),q=at(post,t,0,.448);
+      const u=at(post,t,0,.577);
+      rod(k,q,u,y-1.765,y-1.269,.121,H.brass,.157);
+    }
+    const face=at(p,0,0,1.716);
+    k.box(at(face,0,side*.656),.081,.083,1.97,y-3.61,H.brass);
+    k.box(face,1.39,.11,side===1?1.887:y-1.67,.088,H.bronze);
+  }
+  const face=at(p,0,0,1.753);
+  k.section(face,0,[[-.402,y-2.07],[.402,y-2.07],[.56,y-2.73],[0,2.382],[-.56,y-2.73]],.058,H.white);
+  hoop(k,face,y-3.03,.528,.089,.15,H.bronze,0,0,360,24);
+  for(let i=0;i<4;i++) {
+    const t=rad(90*i),x=.372*Math.sin(t),h=.372*Math.cos(t);
+    k.section(face,0,[[x,y-3.03+h],[h*.288,y-3.03-x*.288],[-h*.288,y-3.03+x*.288]],.176,H.brass);
+  }
+  k.box(p,5.44,4.25,y-.37,.42,H.bronze);
+  k.box(p,5.15,4.07,y+.05,.29,H.marble);
+  k.slab(box2(p,5.29,4.16),y-.624,.256,H.white,box2(p,5.457,4.26));
+  for(let j=-4;j<=4;j++) {
+    const x=j*.55;
+    k.section(p,0,[[x,y-.339],[x+.26,y-.158],[x,y+.02],[x-.26,y-.158]],4.303,H.brass);
+    k.section(p,0,[[x,y-.266],[x+.123,y-.158],[x,y-.05],[x-.123,y-.158]],4.335,H.bronze);
+  }
+}
+
+function dawnGlobe(k,p) {
+  const a=.36+rad(57),y=13.06;
+  armillary(k,p,y,4.79,.36,null);
+  const sun=Array.from({length:17},(_,i)=>{
+    const t=rad(-86+i*172/16);
+    return [Math.sin(t)*1.244,Math.cos(t)*1.244,H.gold];
+  });
+  turn(k,p,y,sun,32);
+  // A stepped ecliptic, tilted to follow the oblique gold meridian.
+  for(const [r,w,d,c] of [[5.3,.746,.207,H.bronze],[5.31,.123,.302,H.brass],
+    [4.802,.154,.275,H.brass]])hoop(k,p,y,r,w,d,c,a,0,360,64,rad(53));
+  for(let i=0;i<36;i++){
+    const t=i*10;
+    hoop(k,p,y,5.167,i%3?.198:.36,.262,H.brass,a,t-.718,t+.718,2,rad(53));
+  }
+  turn(k,p,y,[[-5.67,.025,H.brass],[-4.977,.278,H.bronze],[-4.902,.285,H.brass],
+    [-4.754,.175,H.bronze],[-4.436,.112]],8);
+  k.drum(p,1.283,y-.057,.114,H.bronze,32);
+  hoop(k,p,y,1.268,.063,.124,H.brass,.36,0,360,32,rad(-36));
+}
+
 // A broken annulus with a continuous inner race. The suspension pin
 // bears on the inner race, so there is daylight through the lost hour.
 function crown(k) {
@@ -307,30 +456,21 @@ function crown(k) {
   k.fit?.openings.push({what:'Dawn arch',a:b.A,b:b.C,left:jamb(-1),right:jamb(1)});
   for(const s of sides){
     const base=jamb(s);
-    pier(k,base,0,y,4.4,3.22);
-    for(const x of [8.94,11.4]){
-      const post=[s*x,p[1]+1.59];
-      k.drum(post,.41,.72,y-1.53,H.white,10);
-      for(const h of [.83,y-1.2])k.drum(post,.52,h,.28,H.brass,10);
-    }
-    k.box(base,5.44,4.25,y-.37,.42,H.bronze);
-    k.box(base,5.15,4.07,y+.05,.29,H.marble);
-    const start=s<0?-90:11,end=s<0?-11:90;
-    for(const [r,w,d,c] of [[11.6,2.76,1.72,H.bronze],[11.66,.22,2,H.brass],
-      [11.23,.49,1.91,H.dark],[10.63,.14,1.95,H.brass],[9.69,.6,1.96,H.iron],
-      [9.37,.13,2.02,H.brass],[8.96,.18,2,H.gold]])
-      hoop(k,p,y,r,w,d,c,0,start,end,28);
-    for(let j=0;j<8;j++) {
-      const t=11+j*10;
-      // Individual marble voussoirs and gold straps wrap both faces.
-      const a=s===1?t:-t-8.8;
-      hoop(k,p,y,10.47,.67,1.91,j%2?H.pale:H.brass,0,a,a+8.8,4);
-      if(!(j%2))hoop(k,p,y,11.15,2.09,2.07,H.brass,0,s*t-.53,s*t+.53,2);
-    }
+    dawnPier(k,base,y);
+    dawnRing(k,p,y,s);
     crownTrain(k,p,y,s);
     const pts=curve([0,-96],30,s*28,s*74,4).map(([x,z])=>[x*1.34,z]);
     const post=[s*14.88,pts[0][1]];
     pier(k,post,0,10.95,2.3,2.8);
+    const face=at(post,0,0,1.505);
+    k.section(face,0,[[-.661,1.69],[.661,1.69],[.661,8.716],[0,9.36],[-.661,8.716]],.13,H.bronze);
+    k.section(face,0,[[-.562,1.8],[.562,1.8],[.562,8.65],[0,9.213],[-.562,8.65]],.16,H.marble);
+    k.section(face,0,[[0,2.034],[.37,8.374],[0,8.908],[-.37,8.374]],.178,H.pale);
+    k.box(post,3.01,3.553,9.313,.357,H.bronze);
+    for(let j=-2;j<=2;j++){
+      const x=.516*j;
+      k.section(post,0,[[x,9.323],[x+.22,9.5],[x,9.659],[x-.22,9.5]],3.591,H.brass);
+    }
     const a=at(p,0,s*12.28,1.03);
     k.bar(a,post,2.01,9.11,1.82,H.pale);
     k.bar(a,post,2.28,10.46,.24,H.brass);
@@ -342,19 +482,30 @@ function crown(k) {
     lintel(k,post,pts[0],9.1,.8,1.79);
     arcade(k,pts,9.1,.8,1.79);
     const q=pts.at(-1);
-    for(let i=1;i<pts.length;i++)k.bar(pts[i-1],pts[i],1.97,9.16,.14,H.brass);
+    for(let i=1;i<pts.length;i++)k.bar(pts[i-1],pts[i],1.97,9.16,.14,H.white);
     broken(k,q,s===1?1.42:1.72,9.1);
+    spalls(k,at(q,1.57,2.38,s*.77),s*1.86);
     const q2=[s*18.5,-69.44];
-    needle(k,q2,s===1?14.1:12.72,3.1);
-    hoop(k,q2,5.54,2.58,.29,.31,H.brass,s*.34,0,360,24,1.19);
+    sundialPost(k,q2,s===1?14.1:12.72,3.1);
+    rack(k,q2,5.54,2.58,.29,.31,s*.34,1.19);
     hangingBay(k,[s*42,-96],-s*Math.PI/2,14.5,2.1);
   }
   hoop(k,p,y,8.85,.98,1.47,H.bronze,0,-90,90,48);
   hoop(k,p,y,8.61,.16,1.74,H.brass,0,-90,90,48);
   hoop(k,p,y,8.12,.24,1.78,H.gold,0,-90,90,48);
+  hoop(k,p,y,8.88,.126,1.81,H.brass,0,-90,90,48);
+  for(let i=-16;i<=16;i++) {
+    const t=5.37*i;
+    hoop(k,p,y,8.456,i%3?.171:.336,1.681,H.brass,0,t-.379,t+.379,2);
+  }
+  // The suspension shoe straddles the missing hour on the inner rail.
+  k.section(p,0,[[-.481,19.26],[.481,19.26],[.59,20.793],[0,21.398],[-.59,20.793]],2.019,H.bronze);
+  k.section(p,0,[[-.209,19.27],[.209,19.27],[.369,20.776],[0,21.085],[-.369,20.776]],2.111,H.brass);
+  k.section(p,0,[[0,19.328],[.142,20.139],[0,20.811],[-.142,20.139]],2.188,H.iron);
   rod(k,p,p,17.4,19.74,.34,H.brass);
-  k.drum(p,.64,18.89,.65,H.bronze,12);
-  motion(k,p,13.06,0,'turn',.21,()=>armillary(k,p,13.06,4.79,.36,H.gold));
+  turn(k,p,17.729,[[0,.168,H.brass],[.305,.266,H.bronze],[.61,.21,H.brass],
+    [1.08,.532,H.bronze],[1.184,.542,H.brass],[1.391,.408,H.iron],[1.574,.372]],16);
+  motion(k,p,13.06,0,'turn',.21,()=>dawnGlobe(k,p));
 }
 
 function terrace(k) {
@@ -377,6 +528,10 @@ function terrace(k) {
     if(i%2===0)k.slab(panel(18.18,19.16,t-5,t+5),.006,.007,H.pale);
   }
   rim(19.22,.13,.017,H.bronze);
+  bezel(k,p,12.747,.709,.034,96);
+  bezel(k,p,18.883,.681,.031,96);
+  rim(12.05,.116,.03,H.brass);
+  rim(18.997,.115,.029,H.brass);
   rim(8.71,5.19,.008,H.slate);
   rim(7.17,1.94,.016,H.iron);
   for(const r of [3.62,5.27,7.19,8.7,12.93,17.82])rim(r,.18,.022,H.brass);
@@ -385,19 +540,22 @@ function terrace(k) {
     numeral(k,polar(p,15.39,t),j||12,2.61,rad(t),.034,H.bronze);
     k.bar(polar(p,3.57,t),polar(p,8.65,t),.11,.021,.006,H.brass);
     k.bar(polar(p,8.71,t),polar(p,12.91,t),.1,.018,.008,H.stone);
-    const a=t+15,v=polar(p,18.23,a),q=polar(p,26.38,a);
+    const a=t+15,v=polar(p,18.23,a);
     if(j%3===1) {
       const v=polar(p,22.8,a);
       seal(k,v,3.52,20);
       for(const side of sides)seal(k,polar(p,24.39,a+side*11.36),1.6,14);
     } else {
       const slab=(w,r)=>[polar(p,18.21,a-w),polar(p,r,a-w),polar(p,r,a+w),polar(p,18.21,a+w)];
-      k.slab(slab(5.09,26.51),.002,.006,H.bronze);
-      k.slab(slab(4.48,26.23),.009,.006,H.seam);
-      k.bar(v,q,.1,.016,.006,H.brass);
+      const long=Math.abs(Math.sin(rad(a)))>.88,r=long?34.79:26.51;
+      k.slab(slab(5.09,r),.002,.006,H.bronze);
+      k.slab(slab(4.48,r-.212),.009,.006,H.slate);
+      k.bar(v,polar(p,r-.263,a),.109,.016,.006,H.brass);
+      for(const d of sides)k.bar(polar(p,19.021,a),polar(p,21.725,a+4.48*d),.103,.017,.006,H.brass);
     }
   }
   for(const s of sides) {
+    lozenge(k,polar(p,28.75,90*s),Math.PI/2,4.245,3.551);
     k.bar(polar(p,18.21,90*s),polar(p,37.82,90*s),1.44,.002,.006,H.pale);
     for(const d of sides)k.bar([18.21*s,.8*d-96],[37.82*s,.8*d-96],.12,.012,.006,H.brass);
   }
@@ -417,7 +575,7 @@ function sight(k) {
   for(const s of sides) {
     const x=s*18;
     arcade(k,line([x,-200.37],[x,-177],3),9.85,.85);
-    needle(k,[s*10.37,-200.72],7.7,2.28);
+    sundialPost(k,[s*10.37,-200.72],7.7,2.28);
     rose(k,[s*10.36,-187.49],4.21,8,23);
   }
   for(let i=0;i<12;i++) {
@@ -426,6 +584,10 @@ function sight(k) {
   }
   for(const r of [4.33,5.54])k.ring([0,-184],r,.14,.026,.007,H.bronze,0,360,60);
   numeral(k,[0,-184],12,4.13,0,.034);
+  for(const s of sides) {
+    k.bar([s*5.7,-203.8],[s*5.7,-172],.146,.021,.007,H.brass);
+    lozenge(k,[s*10.36,-195],0,2.736,1.759);
+  }
 }
 
 // A few numerals are set into the walkway rather than standing across
