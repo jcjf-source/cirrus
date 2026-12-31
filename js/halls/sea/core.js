@@ -5,6 +5,8 @@ import { Blocks, at, rad, angle, polar } from '../cathedral/blocks.js';
 import { ports, labelSeaItem } from './stages.js';
 import { WATER, S, solid } from './kit.js';
 import { deck, crossing } from './ground.js';
+import { Finished } from './made/bench.js';
+import { around, dress } from './made/dress.js';
 
 export function layout({rooms,views,edits,back,skyline}) {
   function fitPlan(doc) {
@@ -41,28 +43,33 @@ export function layout({rooms,views,edits,back,skyline}) {
     if(seeThrough) material.onBeforeCompile=seeThrough;
     return {
       w,lay:w.lay,look:{},watching:[],material:()=>material,water:WATER,sea,
+      // The review, the exports and the tests measure the grey model. A visitor walks through the finished level.
+      finished:!w.fit&&!!seeThrough,fires:[],panel:null,
       ground(){},finish(){},dispose(){material.dispose();}
     };
   }
+  const bench=(c,part,y)=>c.finished?new Finished(c,part,y):new Blocks(c,part,y);
   function room(c,p) {
-    const k=new Blocks(c,p);
+    const k=bench(c,p);
     deck(k); k.layer='structure';
     rooms[p.id](k);
     marks(k);
+    if(c.finished) dress(k);
     k.flush();
   }
   function road(c,b) {
-    const k=new Blocks(c,b,0);
+    const k=bench(c,b,0);
     crossing(k,b);
     if(b.way==='secret') shutter(k,b);
     k.flush();
   }
   function beyond(c) {
     const folder=c.lay.port.folder;
-    const k=new Blocks(c,{id:'Outer shoals'},0);
+    const k=bench(c,{id:'Outer shoals'},0);
     k.layer='surrounds';back[folder]?.(k);
     k.flush();
-    skyline?.(c);
+    skyline?.(c,bench);
+    if(c.finished){const far=bench(c,{id:'Salt flats'},0);around(far);far.flush();}
   }
   return {fitPlan,view,workshop,room,road,beyond};
 }
@@ -72,7 +79,7 @@ export function layout({rooms,views,edits,back,skyline}) {
 function marks(k) {
   k.layer='marks';
   for(const q of k.c.lay.plan.items) {
-    if(q.parent!==k.part.id)continue;
+    if(q.parent!==k.part.id||k.finished&&q.type!=='treasure')continue;
     const p=[q.x,q.y];
     if(q.type==='treasure') {
       k.box(p,1.6,.94,0,.7,S.tar);
@@ -107,6 +114,7 @@ function shutter(k,b) {
   }
   k.box(p,b.w*2+.81,1.16,y+3.88,.57,S.tar,a);
   k.layer='panel';
+  if(k.finished) k.c.panel={parts:[],set visible(v){for(const m of this.parts)m.visible=v;}};
   const iron=['d-chain-locker','d-powder-hulk'].includes(d.id);
   const tint=d.id==='d-pearl-fissure'?S.pearl:d.id==='d-chart-shack'?S.salt:iron?S.iron:S.oak;
   k.box(p,d.w,.54,y,3.91,S.tar,a,'door');

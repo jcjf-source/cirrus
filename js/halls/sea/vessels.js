@@ -2,13 +2,14 @@
 // companionways flank an 18 m middle. Its forward mast survives, the
 // main is snapped and the crown is split all the way down to the helm.
 import { at, angle, box2, len, lerp } from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import { S, cable, plank, lamp, solid } from './kit.js';
 
 const sides=[-1,1];
 
 // A solid of revolution with its axis running from p to q, possibly
 // inclined. Radii and stations are metres measured along the barrel.
-export function barrel(k,p,q,y0,y1,r,ornate=true) {
+export const barrel=made('barrel',(k,p,q,y0,y1,r,ornate=true)=>{
   const a=angle(p,q),L=len(p,q),slope=Math.atan2(y1-y0,L);
   const C=Math.cos(slope),H=Math.sin(slope),D=Math.hypot(L,y1-y0);
   const ring=(t,R)=>Array.from({length:12},(_,j)=>{
@@ -25,9 +26,9 @@ export function barrel(k,p,q,y0,y1,r,ornate=true) {
   }
   tube(.999,.79,1.004,.79,0x20292d);
   k.record(lerp(p,q,.5),D,r*2,(y0+y1)/2-r,2*r,a,S.iron,'gun',slope);
-}
+});
 
-function wheel(k,p,a,y) {
+const wheel=made('helm-wheel',(k,p,a,y)=>{
   const pos=(i,r)=>[Math.cos(i*Math.PI/12)*r,y+Math.sin(i*Math.PI/12)*r];
   for(let i=0;i<24;i++) {
     const band=(R,r,d,c)=>k.section(p,a,[pos(i,R),pos(i+1,R),pos(i+1,r),pos(i,r)],d,c);
@@ -39,9 +40,9 @@ function wheel(k,p,a,y) {
       k.section(p,a,[spoke(.086,.06),spoke(-.086,.06),spoke(-.086,2),spoke(.086,2)],.22,S.oak);
     }
   }
-}
+});
 
-export function gallery(k,p,a=0,y=0) {
+export const gallery=made('gallery',(k,p,a=0,y=0)=>{
   const pos=(x,z)=>at(p,a,x,z);
   const box=(x,z,w,d,b,h,c)=>k.box(pos(x,z),w,d,y+b,h,c,a);
   const spar=(x,z,u,v,b,h,d,c)=>plank(k,pos(x,z),pos(u,v),d,y+b,y+h,d,c);
@@ -124,10 +125,10 @@ export function gallery(k,p,a=0,y=0) {
     spar(s*14.67,-3.59,s*14.8,3.78,9.39,7.69,.54,S.brass);
     spar(s*14.3,-4.89,s*14.88,3.86,6.58,1.92,.49,S.iron);
   }
-}
+});
 
 // Mast, two cross-trees and the stays that fan out to the channels.
-export function mast(k,p,a,base,H,spread=1) {
+export const mast=made('mast',(k,p,a,base,H,spread=1)=>{
   const r=H/34;
   const pos=(u,v)=>at(p,a,u*r,v*spread);
   k.drum(p,1.19*r,base,1.36*r,S.iron,10,1.02*r);
@@ -148,9 +149,9 @@ export function mast(k,p,a,base,H,spread=1) {
       solid(k,foot,.59,.59,a);
     }
   }
-}
+});
 
-export function portsAlong(k,p,q,y,h,sign=1,count=Math.floor(len(p,q)/5.13)) {
+export const portsAlong=made('portsAlong',(k,p,q,y,h,sign=1,count=Math.floor(len(p,q)/5.13))=>{
   const a=angle(p,q);
   for(let i=0;i<count;i++) {
     const t=(i+.5)/count, u=lerp(p,q,t),Y=y+(h-y)*t;
@@ -158,13 +159,15 @@ export function portsAlong(k,p,q,y,h,sign=1,count=Math.floor(len(p,q)/5.13)) {
     k.box(at(u,a,0,.48*sign),2.1,1.33,Y+.82,.24,S.oak,a);
     barrel(k,u,at(u,a,0,1.63*sign),Y,Y,.34,false);
   }
-}
+});
 
-// The low strakes are lofted between corresponding stations to keep
-// the sheer line continuous down either flank and over the transom.
-function ship(k,p,a,s,hero) {
+const castle=made('castle',(k,p,a,s)=>{
+  const q=at(p,a,43*s);
+  k.box(q,19*s,26*s,9.5*s,5.8*s,S.timber,a);
+  k.box(q,20*s,27*s,15.24*s,.69*s,S.oak,a);
+});
+const loft=made('loft',(k,p,a,s,hero,L)=>{
   const pos=(x,z)=>at(p,a,x*s,z*s);
-  const L=[[-55,.7,14],[-46,13.2,11],[-29,22,8.1],[-7,25,8],[16,24,8.04],[36,21,9.6],[48,18.4,10],[55,15.4,10]];
   const pair=([x,w,h],u,v,y)=>sides.map(side=>{
     const [X,Z]=pos(x*u,w*v*side);
     return [X,k.y+y(h)*s,Z];
@@ -193,6 +196,14 @@ function ship(k,p,a,s,hero) {
       }
     }
   }
+});
+
+// The low strakes are lofted between corresponding stations to keep
+// the sheer line continuous down either flank and over the transom.
+function ship(k,p,a,s,hero) {
+  const pos=(x,z)=>at(p,a,x*s,z*s);
+  const L=[[-55,.7,14],[-46,13.2,11],[-29,22,8.1],[-7,25,8],[16,24,8.04],[36,21,9.6],[48,18.4,10],[55,15.4,10]];
+  loft(k,p,a,s,hero,L);
   k.footing(p,65*s,3*s,5.38*s,a);
   k.box(p,72*s,3.6*s,-4*s,11.91*s,S.tar,a,'keel');
   // Deck faces can slope. Record each gun line as a support at its
@@ -223,6 +234,7 @@ function ship(k,p,a,s,hero) {
   }
   // Surviving foremast, a stump, then the forked stern.
   mast(k,pos(-24,0),a,8*s,30*s,s);
+  if(k.finished&&hero){mast(k,pos(9,0),a,8*s,38*s,s);mast(k,pos(33,0),a,9*s,27*s,.8*s);}
   k.drum(pos(13,0),1.49*s,7.59*s,4.89*s,S.timber,9,1.23*s);
   k.drum(pos(13,0),1.58*s,10.79*s,.49*s,S.iron,9);
   plank(k,pos(-45,0),pos(-66,0),.94*s,10*s,18*s,.94*s,S.oak);
@@ -260,8 +272,7 @@ function ship(k,p,a,s,hero) {
       }
     }
   } else {
-    k.box(pos(43,0),19*s,26*s,9.5*s,5.8*s,S.timber,a);
-    k.box(pos(43,0),20*s,27*s,15.24*s,.69*s,S.oak,a);
+    castle(k,p,a,s);
     if(s>.71 || s<.5) {
       mast(k,pos(25,0),a,8.6*s,22*s,.85*s);
       cable(k,pos(-24,0),pos(25,0),35*s,29*s,4.5*s,.15*s);

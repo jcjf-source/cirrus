@@ -70,7 +70,7 @@ const stages = {
   },
 };
 for (const { slug, plan } of ports) {
-  stages['sea/' + slug] = { plan, pal: 'salt', grey: true, hall: () => import('./halls/sea.js') };
+  stages['sea/' + slug] = { plan, pal: 'brine', grey: true, state: 'In progress', hall: () => import('./halls/sea.js') };
 }
 for (const { slug, plan } of courts) {
   stages['hours/' + slug] = { plan, pal: 'meridian', grey: true, hall: () => import('./halls/hours.js') };

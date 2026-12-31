@@ -2,6 +2,7 @@
 // The exposed edges of the floor union tell us where to stop a sea wall
 // or a rail for an oblique landing. Nothing is placed across a mouth.
 import { S, cable } from './kit.js';
+import { made } from './made/made.js';
 import { at, angle, len, lerp, box2 } from '../cathedral/blocks.js';
 
 const wharves=new Set([
@@ -55,7 +56,7 @@ const boards=[0xb09c82,0xa89075,0xad987f,0xa9947c,0xb39d81,0xab957b];
 const ashlar=[0xafb0aa,0xb9bab2,0xb3b7b4,0xaeafa9,0xb4b6b0,0xb3b5ac];
 const pans=[0xced0c2,0xc9c9bc,0xd0cfc1,0xcbcbbc,0xd3d2c6,0xcecdbd];
 
-function paving(k,P,wood) {
+const paving=made('paving',(k,P,wood)=>{
   const [x0,x1]=bounds(P,0),[z0,z1]=bounds(P,1);
   const dx=wood?1.12:3.4,dz=wood?14:6.8,cols=wood?boards:ashlar;
   for(let i=0,x=x0;x<x1;i++,x+=dx) {
@@ -66,9 +67,9 @@ function paving(k,P,wood) {
       if(slab.length>2)k.slab(slab,-.096,.096,cols[Math.floor(pick(i,j)*cols.length)]);
     }
   }
-}
+});
 
-function salt(k,P,y=0) {
+const salt=made('salt',(k,P,y=0)=>{
   // Jittered neighbours define short, irregular salt fissures. The dark
   // backing runs under the joints. They are never holes in the floor.
   const size=7.4;
@@ -86,18 +87,22 @@ function salt(k,P,y=0) {
       if(cell.length>=3) k.slab(cell,y-.098,.098,pans[Math.floor(pick(i+j,j)*pans.length)]);
     }
   }
-}
+});
 
-function bank(k,p,P,masonry) {
+// The sloping footing of a bank, down into the brine, and its waterline.
+const footing=made('bank',(k,p,P,masonry)=>{
   const y=p.y,base=y+2.4,o=[p.x,p.z];
   const inset=d=>P.map(q=>lerp(o,q,1+d/p.bound));
   const toe=inset(masonry?1.5:3.6),wet=inset(.76);
   k.slab(toe,-base,base-.29,S.shoal,wet);
   k.slab(wet,-.29,.201,masonry?S.wall:S.sand,P);
+  if(!k.muted)k.c.sea?.shore(p,P.map(([x,z])=>[x-p.x,z-p.z]));
+});
+function bank(k,p,P,masonry) {
+  footing(k,p,P,masonry);
   if(masonry)paving(k,P,false);else salt(k,P);
-  k.c.sea?.shore(p,P.map(([x,z])=>[x-p.x,z-p.z]));
 }
-function sandEdge(k,e,l,r,d) {
+const sandEdge=made('sandEdge',(k,e,l,r,d)=>{
   const a=angle(l,r),count=Math.ceil(d/5.6);
   for(let i=0;i<count;i++){
     const v=lerp(l,r,(i+.5)/count),s=pick(...v);
@@ -118,7 +123,7 @@ function sandEdge(k,e,l,r,d) {
     k.slab(box2(b,w*.81,2.37,t),-k.y-1.6,1.36+s*.24,S.shoal,
            box2(b,w*.53,.98,t));
   }
-}
+});
 function quay(k,p,P,hull) {
   const o=[p.x,p.z],loop=s=>P.map(q=>lerp(o,q,s));
   if(hull){
@@ -157,6 +162,7 @@ export function deck(k) {
   const wood=wharves.has(p.id),hull=hulls.has(p.id),ash=stone.has(p.id);
   k.layer='deck';
   p.surface=wood?'wood':'stone';
+  k.masonry=ash;
   if(wood)quay(k,p,P,hull);else bank(k,p,P,ash);
   for(const e of lay.edges){
     if(e.source.item.id!==p.id)continue;
@@ -167,10 +173,29 @@ export function deck(k) {
   const dia=lay.items.get(p.id).clear;
   if(dia) {
     k.fit?.circles.push({what:p.id,x:p.x,z:p.z,radius:dia/2});
-    k.ring(o,dia/2+.07,.14,.006,.01,wood?S.timber:S.shoal,0,360,88);
+    if(!k.finished) k.ring(o,dia/2+.07,.14,.006,.01,wood?S.timber:S.shoal,0,360,88);
   }
 }
 
+const roadBed=made('roadBed',(k,b,pos,l,t,y,h,pan)=>{
+  const a=angle(b.A,b.C),bed=box2(pos((l+t)*.5),t-l,b.w*2+2.3,a);
+  const top=box2(pos((l+t)*.5),t-l,b.w*2,a);
+  k.shell(bed.map(([x,z])=>[x,-2.1,z]),top.map(([x,z],j)=>[x,(j===1||j===2?h:y)-.112,z]),pan?S.sand:S.stone);
+  if(!k.muted)k.c.sea?.shore({x:0,z:0},top);
+});
+const treads=made('treads',(k,b,pos,l,t,y,h,wood,N,i)=>{
+  const slope=Math.abs(y-h)>.01;
+  for(let j=0;j<N;j++) {
+    const start=l+(t-l)*j/N,end=l+(t-l)*(j+1)/N;
+      const top=y+(h-y)*(j+.5)/N-.016;
+      const col=wood?boards[(j*7+i)%boards.length]:ashlar[(j+3)%ashlar.length];
+      k.bar(pos(start),pos(end-(slope ? .008 : .036)),b.w*2,top-.291,.291,col,'tread');
+      if(slope) {
+        const t=y<h?start+.046:end-.046;
+        k.bar(pos(t,-b.w),pos(t,b.w),.076,top,.012,wood?S.timber:S.shoal,'nosing');
+      }
+  }
+});
 // Deep trestles carry elevated walks. The masonry causeways and low
 // shingle spits have a continuous battered footing down into the brine.
 export function crossing(k,b) {
@@ -188,23 +213,11 @@ export function crossing(k,b) {
     if(wood) {
       k.rake(pos(l),pos(t),b.w*2,y-.6,h-.6,.425,S.tar,'deck');
     } else {
-      const bed=box2(pos((l+t)*.5),t-l,b.w*2+2.3,a);
-      const top=box2(pos((l+t)*.5),t-l,b.w*2,a);
-      k.shell(bed.map(([x,z])=>[x,-2.1,z]),top.map(([x,z],j)=>[x,(j===1||j===2?h:y)-.112,z]),pan?S.sand:S.stone);
-      k.c.sea?.shore({x:0,z:0},top);
-      if(pan){salt(k,top,-.018);continue;}
+      roadBed(k,b,pos,l,t,y,h,pan);
+      if(pan){salt(k,box2(pos((l+t)*.5),t-l,b.w*2,a),-.018);continue;}
     }
     const N=slope?b.steps:Math.max(1,Math.ceil((t-l)/(wood ? .94 : 3.14)));
-    for(let j=0;j<N;j++) {
-      const start=l+(t-l)*j/N,end=l+(t-l)*(j+1)/N;
-      const top=y+(h-y)*(j+.5)/N-.016;
-      const col=wood?boards[(j*7+i)%boards.length]:ashlar[(j+3)%ashlar.length];
-      k.bar(pos(start),pos(end-(slope ? .008 : .036)),b.w*2,top-.291,.291,col,'tread');
-      if(slope) {
-        const t=y<h?start+.046:end-.046;
-        k.bar(pos(t,-b.w),pos(t,b.w),.076,top,.012,wood?S.timber:S.shoal,'nosing');
-      }
-    }
+    treads(k,b,pos,l,t,y,h,wood,N,i);
   }
   if(b.way!=='secret') for(const [t,s] of [[b.s0,1],[b.s1,-1]]) {
     k.fit?.approaches.push({what:b.id,a:pos(t-s*3.25),b:pos(t+s*4),width:3});

@@ -1,11 +1,12 @@
 // The fleet has grounded beyond the playable shoals. Compose the
 // silhouettes around each actual plan so even the long east-west views
 // retain an open channel. Their layer can be hidden for a clean survey.
-import { Blocks, at, rad, len } from '../cathedral/blocks.js';
+import { at, rad, len } from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import { S } from './kit.js';
 import { flagship, hulk } from './vessels.js';
 
-function islet(k,p,a,size,high) {
+const islet=made('islet',(k,p,a,size,high)=>{
   const band=(w,h)=>Array.from({length:9},(_,i)=>{
     const theta=i*2*Math.PI/9;
     const [x,z]=at(p,a,Math.cos(theta)*size*w,Math.sin(theta)*size*.36*w);
@@ -13,12 +14,12 @@ function islet(k,p,a,size,high) {
   });
   k.shell(band(1,-5),band(.94,high*.68),S.shoal);
   k.shell(band(.94,high*.68),band(.71,high),S.stone);
-}
+});
 
-export function skyline(c) {
+export function skyline(c,bench) {
   const {lay}=c,{folder,number}=lay.port;
   if(folder==='salt-harbour'||folder==='admiralty-pier'){
-    const ship=new Blocks(c,{id:'Vesper’s flagship'},0);
+    const ship=bench(c,{id:'Vesper’s flagship'},0);
     ship.layer='surrounds';
     if(folder==='salt-harbour')flagship(ship,[-17,-23],0);
     else flagship(ship,[-24.39,-269],-1.05);
@@ -38,7 +39,7 @@ export function skyline(c) {
     }
     const p=at(origin,a,d+19);
     const j=(i+Number(number))%7;
-    const k=new Blocks(c,{id:'Outer roadstead '+(i+1)},0);
+    const k=bench(c,{id:'Outer roadstead '+(i+1)},0);
     k.layer='surrounds';
     if(j!==1 && j!==5) {
       const heading=a+rad(66+j*11),s=.43+.076*j;

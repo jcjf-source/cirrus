@@ -8,6 +8,7 @@ import { AIR, horizonLight } from './sky.js';
 import { hero } from './props.js';
 import { beaconLight } from './beacon.js';
 
+const WATER = [new T.Vector3(.006, .024, .032), new T.Vector3(.039, .125, .133), new T.Vector3(.19, .274, .245), 1];
 const vertexShader = `
   varying vec3 sea;
   void main(){
@@ -21,7 +22,8 @@ const fragmentShader = `
   uniform mat4 uMirrorM;
   uniform float uMirrorOn, t;
   uniform vec4 area, sweep;
-  uniform vec3 mist;
+  uniform vec3 mist, abyss, brine, shoals;
+  uniform float dull;
   varying vec3 sea;
   void main(){
     vec2 p=sea.xz, wind=vec2(0.014,-0.033)*t;
@@ -40,8 +42,8 @@ const fragmentShader = `
     float sky=smoothstep(.02,.97,see.y);
     float glint=clamp(dot(see,normalize(vec3(-.42,.60,-.79))),0.,1.);
     float shade=depth.g;
-    vec3 bed=mix(vec3(.006,.024,.032),vec3(.039,.125,.133),swell.r);
-    bed=mix(bed,vec3(.19,.274,.245),smoothstep(.04,.85,shoal));
+    vec3 bed=mix(abyss,brine,swell.r);
+    bed=mix(bed,shoals,smoothstep(.04,.85,shoal));
     vec3 light=mix(vec3(.43,.526,.54), vec3(.11,.174,.207),sky);
     light*=.68+.59*swell.g;
     if(uMirrorOn>.5){
@@ -51,6 +53,7 @@ const fragmentShader = `
       vec3 reflected=min(textureLod(uMirror,at,.3+l.r).rgb,vec3(2.));
       light=mix(light,reflected,edge*.84);
     }
+    light*=dull;
     vec3 col=mix(bed,light,clamp(.27+fresnel*.67+bend.y*.52,.1,.94));
     col*=(.59+.41*f.g+.27*g.g)*(1.-.84*shade);
     // Long, broken silver streaks under the cloud opening.
@@ -114,6 +117,8 @@ export function ocean(w) {
       area: { value: new T.Vector4(x0, z0, 1 / dx, 1 / dz) },
       sweep: { value: sweep },
       mist: { value: w.fog.color },
+      // what lies under the surface: deep water, open water and shallows, and how much of the sky it gives back
+      ...Object.fromEntries(['abyss', 'brine', 'shoals', 'dull'].map((k, i) => [k, { value: (w.pal.water ?? WATER)[i] }])),
     },
     vertexShader, fragmentShader,
   });
@@ -191,6 +196,19 @@ export function ocean(w) {
       }
       ctx.fillStyle = '#ff0000';
       ctx.fill();
+    },
+    // many banks at once, some with pools in them. Each loop is a waterline
+    banks(loops) {
+      ctx.beginPath();
+      for (const loop of loops) { loop.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); ctx.closePath(); }
+      ctx.lineJoin = 'round';
+      for (let i = 14; i >= 0; i--) {
+        ctx.lineWidth = 0.4 + i * 0.75;
+        ctx.strokeStyle = `rgb(${244 - i * 16},0,0)`;
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#ff0000';
+      ctx.fill('evenodd');
     },
     shadow: (x, z, width, length, angle = 0) => spot(x, z, width, length, angle, '#00f300'),
     buoy(x, z) {

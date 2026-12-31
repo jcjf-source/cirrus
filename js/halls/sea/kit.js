@@ -2,6 +2,7 @@
 // local Z faces the viewer. Everything above the first course is built
 // from closed, vertex-coloured solids, including the individual links.
 import { at, angle, lerp, len, box2, rad } from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 
 export const S={
   salt:0xc9c9bc, chalk:0xe2e1cf, pale:0xc7c6b7, sand:0xb1aa95, shoal:0x8c9b91,
@@ -15,7 +16,7 @@ export function solid(k,p,w,d,a=0) {
   if(k.layer!=='surrounds') k.stop(box2(p,w,d,a));
 }
 
-export function pile(k,p,h=3,r=.34,y=0) {
+export const pile=made('pile',(k,p,h=3,r=.34,y=0)=>{
   if(!y) {
     k.footing(p,r*2.08,r*2.08,.65);
     if(h>.5) solid(k,p,2*r,2*r);
@@ -23,24 +24,24 @@ export function pile(k,p,h=3,r=.34,y=0) {
   k.drum(p,r,y,h,S.timber,8,r*.93);
   k.drum(p,r*1.08,y+h*.74,h*.105,S.iron,8);
   k.drum(p,r*.94,y+h-.034,.056,S.oak,8);
-}
+});
 
-export function bollard(k,p,a=0,s=1) {
+export const bollard=made('bollard',(k,p,a=0,s=1)=>{
   k.box(p,1.4*s,1.4*s,0,.25*s,S.wall,a);
   k.drum(p,.58*s,.23*s,.23*s,S.iron,8);
   k.drum(p,.4*s,.45*s,.82*s,S.tar,8,.44*s);
   k.drum(p,.59*s,1.26*s,.29*s,S.iron,8,.54*s);
   k.drum(p,.48*s,1.02*s,.14*s,S.rust,8);
   solid(k,p,1.4*s,1.4*s,a);
-}
+});
 
-export function crate(k,p,a=0,s=1,y=0) {
+export const crate=made('crate',(k,p,a=0,s=1,y=0)=>{
   k.box(p,1.55*s,1.3*s,y,1.31*s,S.oak,a);
   for(const i of [-1,1]) k.box(at(p,a,i*.53*s),.14*s,1.35*s,y,1.35*s,S.timber,a);
   if(!y && s>.38) solid(k,p,1.6*s,1.35*s,a);
-}
+});
 
-export function lamp(k,p,h=3.4,s=1,y=0) {
+export const lamp=made('lamp',(k,p,h=3.4,s=1,y=0)=>{
   k.box(p,.7*s,.7*s,y,.23*s,S.iron);
   const lens=y+h-1.07*s;
   k.drum(p,.15*s,y+.18*s,Math.max(.04,lens-y-.1*s),S.tar,8,.115*s);
@@ -48,9 +49,9 @@ export function lamp(k,p,h=3.4,s=1,y=0) {
   k.drum(p,.29*s,lens+.12*s,.62*s,S.amber,6);
   k.drum(p,.38*s,lens+.72*s,.35*s,S.iron,8,.08*s);
   if(!y) solid(k,p,.7*s,.7*s);
-}
+});
 
-export function drum(k,p,r=1.75,h=2.5) {
+export const drum=made('drum',(k,p,r=1.75,h=2.5)=>{
   for(const [d,b,t,colour,end] of [[1,0,.14,S.wall,1],[.87,.14,.11,S.iron,.87],
     [.7,.25,.5,S.timber,.64],[.73,.34,.13,S.oak,.73],[.73,.49,.12,S.oak,.73],
     [.88,.74,.15,S.iron,.88],[.55,.89,.11,S.brass,.42]]) {
@@ -58,7 +59,7 @@ export function drum(k,p,r=1.75,h=2.5) {
   }
   for(let i=0;i<3;i++) k.box(p,r*2.22,r*.155,.78*h,.084*h,S.timber,rad(i*60));
   solid(k,p,r*2,r*2);
-}
+});
 
 export function plank(k,p,q,width=.36,y0=0,y1=0,depth=.23,col=S.oak) {
   const d=len(p,q),rise=y1-y0;
@@ -74,18 +75,18 @@ export function plank(k,p,q,width=.36,y0=0,y1=0,depth=.23,col=S.oak) {
   k.record(lerp(p,q,.5),Math.hypot(d,rise),width,(y0+y1)/2,depth,a,col,'timber',tilt);
 }
 
-export function cable(k,p,q,y0,y1,drop=1.2,r=.065,col=S.tar) {
+export const cable=made('cable',(k,p,q,y0,y1,drop=1.2,r=.065,col=S.tar)=>{
   const h=t=>y0+(y1-y0)*t-4*drop*t*(1-t);
   const n=drop?Math.min(16,Math.max(5,Math.ceil(len(p,q)/3))):1;
   for(let i=0;i<n;i++) {
     const a=i/n,b=(i+1)/n;
     plank(k,lerp(p,q,a),lerp(p,q,b),2*r,h(a)-r,h(b)-r,2*r,col);
   }
-}
+});
 
 // Interlocked open iron links. Their long axes are tangent to the sagging
 // chain. Successive links turn a quarter turn about that axis.
-export function chain(k,p,q,y0,y1,drop=0,scale=1) {
+export const chain=made('chain',(k,p,q,y0,y1,drop=0,scale=1)=>{
   const a=angle(p,q), L=len(p,q), travel=Math.hypot(L,y1-y0,drop*2.22);
   const n=Math.max(1,Math.round(travel/(2.43*scale)));
   const step=travel/n, half=Math.min(1.6*scale,step*.69);
@@ -105,9 +106,9 @@ export function chain(k,p,q,y0,y1,drop=0,scale=1) {
       k.shell(rect(-1),rect(1),i%5===1?S.rust:S.iron);
     }
   }
-}
+});
 
-export function crane(k,p,a=0,s=1) {
+export const crane=made('crane',(k,p,a=0,s=1)=>{
   const pt=(x,z=0)=>at(p,a,x*s,z*s);
   k.box(p,3*s,3*s,0,.42*s,S.wall,a);
   solid(k,p,s*3,s*3,a);
@@ -123,9 +124,9 @@ export function crane(k,p,a=0,s=1) {
   k.box(pt(7.37),.68*s,.57*s,3.45*s,.8*s,S.brass,a);
   k.box(pt(-1.19),.82*s,.87*s,5.18*s,1.27*s,S.iron,a);
   for(const h of [2.72,5.7,7.5]) k.box(p,1.06*s,1.06*s,h*s,.38*s,S.iron,a);
-}
+});
 
-export function rock(k,p,a=0,w=4,d=2.5,h=1.8) {
+export const rock=made('rock',(k,p,a=0,w=4,d=2.5,h=1.8)=>{
   const ring=(u,v)=>Array.from({length:7},(_,i)=>{
     const t=i*2*Math.PI/7;
     return at(p,a,w*u*Math.cos(t),d*v*Math.sin(t));
@@ -134,19 +135,19 @@ export function rock(k,p,a=0,w=4,d=2.5,h=1.8) {
   k.slab(ring(.44,.42),h*.84,h*.16,S.pale,ring(.34,.32));
   k.record(p,w*.82,d*.82,0,h,a,S.stone,'rock');
   if(h>.5) solid(k,p,w,d,a);
-}
+});
 
-export function rail(k,p,q,h=1.16) {
+export const rail=made('rail',(k,p,q,h=1.16)=>{
   const n=Math.max(1,Math.ceil(len(p,q)/4.8));
   for(let i=0;i<=n;i++) pile(k,lerp(p,q,i/n),h+.16,.19);
   k.bar(p,q,.26,h-.19,.19,S.oak);
   k.bar(p,q,.15,h*.4,.15,S.timber);
   if(h>.52) solid(k,lerp(p,q,.5),len(p,q),.27,angle(p,q));
-}
+});
 
 // A stranded prow, split on one side. The keel seats the diagonal ribs
 // and the torn strakes turn back towards the prow at the waterline.
-export function wreck(k,p,a=0,s=1) {
+export const wreck=made('wreck',(k,p,a=0,s=1)=>{
   const pt=(x,z)=>at(p,a,x*s,z*s);
   const piece=(x,z,u,v,b,t,w,h,col)=>plank(k,pt(x,z),pt(u,v),w*s,b*s,t*s,h*s,col);
   k.box(p,1.3*s,6.52*s,-.35*s,1.3*s,S.tar,a,'keel');
@@ -170,10 +171,10 @@ export function wreck(k,p,a=0,s=1) {
     }
   }
   solid(k,p,7.3*s,6.7*s,a);
-}
+});
 
 // Fluted, faceted valves with a single contrasting pearl between them.
-export function shell(k,p,a=0,s=1) {
+export const shell=made('shell',(k,p,a=0,s=1)=>{
   const pos=(x,z,h)=>{
     const [u,v]=at(p,a,x*s,z*s);return [u,k.y+h*s,v];
   };
@@ -199,4 +200,4 @@ export function shell(k,p,a=0,s=1) {
     k.drum(q,radius(j),h(j),h(j+1)-h(j),S.pearl,12,radius(j+1));
   }
   solid(k,p,5.5*s,4.2*s,a);
-}
+});

@@ -2,6 +2,7 @@
 // over the cut. Its counterweights, the salvaged figureheads, lie low
 // in the opposite channels.
 import {at, angle, box2, lerp, polar, rad} from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import {S, bollard, cable, chain, crane, crate, lamp, pile, rail, rock, shell} from './kit.js';
 import {boards, buriedChain, cask, coil, eye, floatLight, wheel} from './west-goods.js';
 
@@ -9,7 +10,7 @@ const shoulder=7.44;
 const bearing=angle([-176.68,.6],[-113,-35.4]);
 const post=i=>i<=7?at([-192,-1],bearing,14*i):at(post(7),0,14*(i-7));
 
-function pier(k,p,a=0,planned=false) {
+const pier=made('pier',(k,p,a=0,planned=false)=>{
   // Faceted 6 m stone shoe, iron foot with knees, hollow fairlead
   // between the two collars, and an overhanging mushroom cap.
   const outside=k.layer==='surrounds';
@@ -35,7 +36,7 @@ function pier(k,p,a=0,planned=false) {
     wheel(k,ring,t+rad(90),shoulder,.73,.22,S.tar,10);
     eye(k,at(p,t,1.41),t+rad(90),shoulder,.8,.145,.25,S.rust,9);
   }
-}
+});
 
 function yard(k) {
   pier(k,post(0),bearing);
@@ -146,7 +147,7 @@ function tornBank(k) {
 
 // Gilded carvings in the water. A horse's arched neck, curled jaw,
 // serrated mane and open bridle identify the serpent from either side.
-function seaHorse(k,p,a,s) {
+const seaHorse=made('seaHorse',(k,p,a,s)=>{
   const section=(profile,d,col)=>k.section(p,a,profile.map(([u,y])=>[u*s,y*s]),d*s,col);
   k.footing(at(p,a,-1.5*s),4.25*s,1.6*s,4,a);
   section([[-3.65,-.1],[-1.62,-.1],[-.5,2.5],[-2.04,2.43]],1.54,S.brass);
@@ -165,9 +166,9 @@ function seaHorse(k,p,a,s) {
     wheel(k,pt,a,5.96*s,.14*s,.09*s,S.tar,8);
     eye(k,at(p,a,1.98*s,side*.55*s),a,4.57*s,.41*s,.08*s,.11*s,S.rust,12);
   }
-}
+});
 
-function wingedBust(k,p,a,s) {
+const wingedBust=made('wingedBust',(k,p,a,s)=>{
   const pt=(u,v)=>at(p,a,u*s,v*s);
   k.footing(p,3.9*s,2.68*s,4,a);
   k.drum(p,1.8*s,0,2.34*s,S.brass,8,.94*s);
@@ -186,7 +187,7 @@ function wingedBust(k,p,a,s) {
     k.rake(pt(1.21*side,.56),pt(2.47*side,1.27),.51*s,3.03*s,4.44*s,.63*s,S.brass);
   }
   eye(k,pt(0,-.59),a,4.93*s,1.14*s,.1*s,.19*s,S.brass,18);
-}
+});
 
 function shoal(k) {
   const pileLine=[[9.67,-68.8],[18.15,-70],[31.65,-70.55],[42.28,-68.9]];
