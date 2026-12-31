@@ -1,6 +1,6 @@
 // The decks of the bridges in the Bindery and the Margins, laid over the plain boards of ground.js: chequered iron,
 // letters in a forme, a trough for thread, and the way that is paved with the boards of a giant book.
-import { cog, meshed, pin, INK, CORD, FLAX, HIDE, POOL, TAU, m, frame, rope, pick } from './bindery-stuff.js';
+import { cog, meshed, pin, CORD, FLAX, HIDE, POOL, TAU, m, frame, rope, pick } from './bindery-stuff.js';
 import { DARK, KIT } from './kit.js';
 import { WATER } from './ground.js';
 import { barrel, IRON, STEEL, BRASS, OLD, OAK, PALE, reel, cords, mast } from './bindery-tools.js';
@@ -78,7 +78,7 @@ export const landing = (list) => (k, b) => { for (const [i, t] of list.entries()
 // Iron plates in long, low steps. Along both sides runs a gutter of black ink with the cords that are being dyed in it
 export const threadway = onDeck((k, b, a, pos) => {
   const w = b.w - 0.16, seed = b.A[0], turn = -a, T = treads(b), v0 = w - 1.55, v1 = w - 0.45;
-  for (const [q, s, e] of [[T[0], 0, T[0].s], [T.at(-1), T.at(-1).e, b.L]]) if (e - s > 0.1) { k.floor(quad(pos, s, e, -w, w), q.y + 0.013, m('tread', PLATE), { turn, tone: 0.86 }); k.bar(pos(s ? s : e, -w), pos(s ? s : e, w), 0.2, q.y + 0.004, 0.02, STEEL); } // where it lies in the angle of a room
+  for (const [q, s, e] of [[T[0], 0, T[0].s], [T.at(-1), T.at(-1).e, b.L]]) if (e - s > 0.1) { k.floor(quad(pos, s, e, -w, w), q.y + 0.013, m('tread', PLATE), { turn, tone: 0.86 }); k.bar(pos(s ? s : e, -w), pos(s ? s : e, w), 0.2, q.y + 0.004, 0.02, STEEL); const t = s ? e - 0.07 : 0.07; k.bar(pos(t, -w), pos(t, w), 0.16, q.y + 0.004, 0.022, STEEL); for (const v of [-w + 0.09, w - 0.09]) k.bar(pos(s, v), pos(e, v), 0.18, q.y + 0.004, 0.02, STEEL); } // where it lies in the angle of a room
   for (const [i, q] of T.entries()) {
     const Y = q.y + 0.013, n = max(1, round((q.e - q.s) / 1.9)), d = (q.e - q.s) / n; edge(k, pos, q, w, IRON, PALE);
     for (let j = 0; j < n; j++) { const s = q.s + j * d, mid = (pick(i, j) - 0.5) * 2; for (const [u, v] of [[-v0, mid], [mid, v0]]) k.floor(quad(pos, s + 0.015, s + d - 0.015, u + 0.015, v - 0.015), Y, m('tread', PLATE), { turn, tone: 0.8 + 0.34 * pick(j, i, u) }); for (const v of [-v0 + 0.2, mid - 0.16, mid + 0.16, v0 - 0.2]) for (const t of [s + 0.2, s + d - 0.2]) { const p = pos(t, v); k.rivet([p[0], k.y + Y, p[1]], [0, 1, 0], 0.05, STEEL); } }

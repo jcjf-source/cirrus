@@ -1,5 +1,5 @@
 // What makes each room of the Bindery and the Margins its own: the floor, what lies on it, what hangs over it.
-import { aloft, blot, INK, CORD, FLAX, HIDE, TAR, POOL, TAU, m, frame, cog, meshed, rope, face, pin, pick } from './bindery-stuff.js';
+import { aloft, blot, CORD, FLAX, HIDE, TAR, POOL, TAU, m, frame, cog, meshed, rope, face, pin, pick } from './bindery-stuff.js';
 import { DARK, KIT, round4, inkwell } from './kit.js';
 import { balustrade, WATER } from './ground.js';
 import { tapers, tome, pile } from './bindery-books.js';
@@ -9,6 +9,7 @@ import { IRON, STEEL, BRASS, OLD, OAK, BURL, DEEP, PALE, Y, tower, reel, cords, 
 import { place, away, free, ironway, threadway, folioway, perch, gearing, landing } from './bindery-ways.js';
 import { hanging } from '../hall.js';
 import { at, angle, box2, sides, lerp, motion } from '../craft.js';
+import { inset } from './ground.js';
 
 const { sin, cos, min, max, abs, sqrt, floor, round, PI } = Math, S = DARK, E = PI / 2, W = -E, N = PI;
 const DRESSED = m('paving', [0.054, 0.0415, 0.0275]), LIGHT = m('paving', [0.125, 0.105, 0.08]), SLATE = m('slate', [0.2, 0.21, 0.216]);
@@ -42,7 +43,7 @@ const rim = (k, list, n = 6, s = 1.05) => { for (const [x, z] of list) tapers(k,
 // Gratings over the ink where the way is wet; in the presses' and the cord-makers' rooms only boards, and slate in the court of the rollers
 const DRY = new Set(['trestle-east', 'cord-loft', 'galley-south', 'spine-landing', 'slit-lookout']);
 export function tiles(k, ...a) { if (k.part.id === 'roller-gauntlet') return gauntlet(k, area(k)); if (!DRY.has(k.part.id)) KIT.tiles(k, ...a); }
-export const fields = { 'the-bindery': { 'bobbin-quay': 'long', 'trestle-east': 'quarters', 'cord-loft': 'chevron', 'awl-vault': 'plain', 'spine-landing': 'stone', 'bookbinder-court': 'plain', 'margins-nw-exit': 'aisle' }, 'the-margins': { 'margin-entry': 'channel', 'brayer-yard': 'aisle', 'galley-south': 'stone', 'ink-vat-vault': 'stone', 'slit-lookout': 'cross', 'roller-gauntlet': 'plain', 'press-room-door': 'stone' } };
+export const fields = { 'the-bindery': { 'bobbin-quay': 'long', 'trestle-east': 'quarters', 'cord-loft': 'chevron', 'awl-vault': 'plain', 'spine-landing': 'flags', 'bookbinder-court': 'plain', 'margins-nw-exit': 'aisle' }, 'the-margins': { 'margin-entry': 'channel', 'brayer-yard': 'aisle', 'galley-south': 'flags', 'ink-vat-vault': 'stone', 'slit-lookout': 'cross', 'roller-gauntlet': 'plain', 'press-room-door': 'flags' } };
 // The Margins, painting 03: wet slate between beams. Painting 01: a paler walk through the middle, with two small gratings and carved slabs
 function gauntlet(k, P) {
   const [x0, x1, z0, z1] = extent(P), cx = 92, w = 4.3; k.floor(within(P, x0, cx - w, z0, z1), Y, SLATE); k.floor(within(P, cx + w, x1, z0, z1), Y, SLATE);
@@ -51,6 +52,10 @@ function gauntlet(k, P) {
   for (const z of [z0 + 6.4, z1 - 6.4]) { const q = [cx, z]; k.slab(box2(q, 3.1, 3.1, 0), -0.03, 0.05, S.foot); const V = (x, e) => [q[0] + x, k.y + 0.0265, q[1] + e]; k.card([V(-1.3, 1.3), V(1.3, 1.3), V(1.3, -1.3), V(-1.3, -1.3)], [0, 0, 1, 1], m('grate', 'grate'), 0.9); for (const s of sides) { k.slab(box2([cx + s * 1.36, z], 0.12, 2.84, 0), -0.03, 0.06, OLD); k.slab(box2([cx, z + s * 1.36], 2.84, 0.12, 0), -0.03, 0.06, OLD); } }
   spill(k, [74.2, -78.4], 1.5, 2.1, 1); spill(k, [73.6, -93], 0.9, 1.3, 4); spill(k, [110, -88], 1.4, 1.8, 7); spill(k, [84.2, -106], 1.1, 0.7, 5); litter(k, [103, -111], 5, 2, 0.4); litter(k, [81, -111], 4, 1.8, 0.7);
 }
+// Flags darker than the kit's, in fields between beams, as its own 'stone' floor: three rooms were too pale from play
+function flagged(k, tone) { const P = inset(area(k), 0.56), [x0, x1, z0, z1] = extent(P), nx = max(1, round((x1 - x0) / 9.5)), nz = max(1, round((z1 - z0) / 9.5)), X = (i) => x0 + ((x1 - x0) * i) / nx, Z = (j) => z0 + ((z1 - z0) * j) / nz;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const Q = within(P, X(i), X(i + 1), Z(j), Z(j + 1)); if (Q.length > 2) k.floor(Q, 0.013, m('flag', 'flag'), { turn: pick(i, j, x0) > 0.5, tone: tone * (0.86 + 0.28 * pick(j, i, z0)) }); }
+  for (let i = 1; i < nx; i++) k.floor(within(P, X(i) - 0.17, X(i) + 0.17, z0, z1), 0.0165, DARK.cap, { turn: true, tone: 0.8 }); for (let j = 1; j < nz; j++) k.floor(within(P, x0, x1, Z(j) - 0.17, Z(j) + 0.17), 0.0165, DARK.cap, { tone: 0.8 }); }
 /* ---------- pieces of the rooms ---------- */
 const tied = (k, list, h) => { for (const [A, p] of list) { const tie = mast(k, p, angle([A[0], A[2]], p) + E, WATER - 0.6 - k.y, h + 2 * pick(...p)); if (tie) cords(k, [[A, tie(1), 1.8], [A, tie(-1), 1.3]], 0.07); } };
 // Two posts and three long beams beside the loft, to which its lines are made fast
@@ -96,7 +101,7 @@ export const bindery = {
     for (const s of sides) { const F = frame(k, [28 + s * 8.35, 177.74], s > 0 ? E : W), w = 13.6; F.box(0, 0.06, w, 0.12, 0.7, 6.6, m('walnut', 'recess')); for (const [y, h] of [[0.5, 0.24], [3.9, 0.22], [7.2, 0.3]]) F.box(0, 0.16, w + 0.2, 0.3, y, h, OAK); for (const x of [-w / 2, 0, w / 2]) F.box(x, 0.14, 0.26, 0.28, 0.5, 7.0, S.cap); for (const [y, l, n] of [[7.0, 2.7, 13], [3.7, 2.5, 11]]) for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * ((w - 1) / (n - 1)); if (abs(x) < 0.3) continue; const q = l * (0.75 + 0.3 * pick(i, y)); F.box(x, 0.24, 0.2, 0.18, y - 0.3, 0.08, OLD); awl(k, F.P(x, y - 0.08, 0.3), F.dir(0, -1, 0), q, { wood: [BURL, OAK, DEEP][i % 3], steel: i % 4 ? PALE : BRASS }); } }
     heap(k, [18.5, 168.4]); heap(k, [37, 169]); rim(k, [[23.6, 183.4], [32.4, 183.4], [17.6, 165], [38.4, 165.4]], 7); litter(k, [31, 175.6], 4, 1.6);
   },
-  'spine-landing'(k) { litter(k, [6, -14], 5, 2); heap(k, [36.4, -8]); rim(k, [[1.6, -45.4], [34, -45], [2, -8]]); for (const x of [19]) hanging(k, [x, -48.6], 0, 21, 4.4, 10.5, 'struck', 1.4); lantern(k, [19, -36], 10.6, 24); tied(k, [[[43.4, k.y + 13.8, -37], [-4, -50]], [[43.4, k.y + 13.8, -28], [-5.5, -46]]], 14); },
+  'spine-landing'(k) { k.firm(() => flagged(k, 0.76)); litter(k, [6, -14], 5, 2); heap(k, [36.4, -8]); rim(k, [[1.6, -45.4], [34, -45], [2, -8]]); for (const x of [19]) hanging(k, [x, -48.6], 0, 21, 4.4, 10.5, 'struck', 1.4); lantern(k, [19, -36], 10.6, 24); tied(k, [[[43.4, k.y + 13.8, -37], [-4, -50]], [[43.4, k.y + 13.8, -28], [-5.5, -46]]], 14); },
   'bookbinder-court'(k) { court(k); },
   'margins-nw-exit'(k) {
     litter(k, [-199, -118], 5, 2); heap(k, [-198.4, -139.6]); heap(k, [-180, -138.4]); rim(k, [[-177, -108], [-214.6, -141], [-199, -108]]); cords(k, [[[-207, k.y + 3, -137], [-188, k.y + 9, -138], 1.2]], 0.07); lantern(k, [-192, -133], 10.4, 24);
@@ -121,7 +126,7 @@ export function behind(k) { const was = k.layer; k.layer = 'structure'; for (con
 export const margins = {
   'margin-entry'(k) { spill(k, [-196, 83.4], 1.4, 0.7, 2); spill(k, [-207.6, 100.8], 1.2, 0.6, 5); litter(k, [-187, 82], 5, 2); heap(k, [-219, 84.6]); rim(k, [[-219.4, 100], [-181, 76], [-181.4, 108]]); hanging(k, [-206.4, 72.2], 0, 20, 4.6, 10.4, 'struck', 1.4); hanging(k, [-193.8, 72.2], 0, 20, 4.6, 9, 'struck', 1.4); lantern(k, [-194, 80], 10.8, 24); },
   'brayer-yard'(k) { litter(k, [-120, 88], 5, 2); heap(k, [-84, 71.4]); rim(k, [[-128, 113], [-88.4, 70.8], [-76, 113.4]]); spill(k, [-99.5, 81.6], 1.0, 0.6, 6); washing(k, [-131, k.y + 9.4, 78], [-117, k.y + 10.4, 69], 1.2, 6, 1.1, 3); washing(k, [-90, k.y + 10.6, 69], [-74, k.y + 9.4, 80], 1.2, 7, 1.1, 8); lantern(k, [-88, 78], 10.6, 24); },
-  'galley-south'(k) {
+  'galley-south'(k) { k.firm(() => flagged(k, 0.82));
     const y = k.y; for (const [z, h, s] of [[128, 10.4, 1.6], [132.5, 11.2, 1.9], [137, 10.2, 1.5]]) washing(k, [-37, y + h, z], [13, y + h + 0.5, z + 1], s, 19, 1.15, z); spill(k, [-28.6, 141.2], 1.3, 0.8, 1); spill(k, [5, 140.4], 1.0, 0.7, 4); spill(k, [-14, 131], 0.9, 0.6, 7); litter(k, [-22, 129.6], 6, 2.4); heap(k, [-33.6, 127.6]); rim(k, [[-37, 165.4], [11, 127], [-37, 140]]); lantern(k, [-12, 134], 11.4, 24);
     const F = frame(k, [-19.4, 165.3], 0.3); F.turned([-1.4, 0.95, 0], [1.4, 0.95, 0], [[0, 0], [0.9, 0], [0.96, 0.03], [0.9, 0.08], [0.9, 0.92], [0.96, 0.97], [0.9, 1], [0.8, 0.99], [0, 0.96]], OLD, 24); for (const x of [-0.8, 0.8]) for (const s of sides) F.bar([x, 0, s * 0.8], [x, 0.3, s * 0.3], 0.18, 0.18, OAK); // the drum that is said to hide a way
   },
@@ -135,7 +140,7 @@ export const margins = {
     arcade(k, [59.6, -86], 0, -9.4, 12.4, 24.5, 1, false, 10); arcade(k, [124.4, -82], PI, -11, 11, 24.5, 1, false, 10); for (const x of [-17.4, -5.8, 5.8, 17.4]) KIT.sconce(k, [92 + x, -116.8], 0, 5.2, 2); arcade(k, [92, -117.8], E, -17.4, 17.4, 14.6, 3, true);
     for (const x of [-11.6, 11.6]) hanging(k, [92 + x, -118.3], 0, 11.8, 4.4, 8.4, 'struck', 1.2); rim(k, [[70, -112.6], [114, -112.8], [86.8, -112.8], [97.4, -112.8], [64, -112.4]], 8, 1.15); rim(k, [[63.6, -56], [74.6, -55.6], [110, -55.6], [120.6, -56]], 7, 1.1); heap(k, [76.4, -111.8]); heap(k, [120, -99.6]); for (const x of [80, 104]) lantern(k, [x, -108], 12.4, 26);
   },
-  'press-room-door'(k) { litter(k, [165, -166], 5, 2); heap(k, [157.6, -143.6]); rim(k, [[157, -143], [194.6, -142], [168, -174]]); washing(k, [155, k.y + 12, -170], [171, k.y + 13.4, -176], 1.4, 6, 1.2, 4); lantern(k, [172, -150], 10.6, 24); },
+  'press-room-door'(k) { k.firm(() => flagged(k, 0.74)); litter(k, [165, -166], 5, 2); heap(k, [157.6, -143.6]); rim(k, [[157, -143], [194.6, -142], [168, -174]]); washing(k, [155, k.y + 12, -170], [171, k.y + 13.4, -176], 1.4, 6, 1.2, 4); lantern(k, [172, -150], 10.6, 24); },
 };
 
 /* ---------- on and beside the bridges ---------- */

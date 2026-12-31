@@ -1,6 +1,6 @@
 // What stands about in the Bindery and the Margins: bobbins and reels, presses, benches in use, crates, barrels, awls, pipes, basins,
 // wet proofs on their lines. And the floors, which differ from room to room.
-import { aloft, INK, CORD, FLAX, HIDE, LEAF, TAR, POOL, TAU, m, frame, pin, pick, hang, rope } from './bindery-stuff.js';
+import { aloft, CORD, FLAX, HIDE, LEAF, TAR, POOL, TAU, m, frame, pin, pick, hang, rope } from './bindery-stuff.js';
 import { DARK, KIT, moulded, round4, inkwell } from './kit.js';
 import { inset } from './ground.js';
 import { tapers, tome } from './bindery-books.js';
