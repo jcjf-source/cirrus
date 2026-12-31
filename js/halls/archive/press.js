@@ -1,5 +1,5 @@
 // The source of the red rule and the gallery of rejected proofs.
-import {C,E,S,W,sides,at,polar,rad,solid,trim,foot,rod,lit,
+import {piece,C,E,S,W,sides,at,polar,rad,solid,trim,foot,rod,lit,
   stack,watchfire,cabinet} from './craft.js';
 import {threshold,gate,exit,bank,facade,gantry,hanging,truss,well,tiles,
   cupboard,enclosure} from './hall.js';
@@ -7,7 +7,8 @@ import {rule,corner,passages} from './ways.js';
 import {shot} from './views.js';
 import {press} from './presshouse.js';
 
-function sealFloor(k) {
+// Finished in made/press-court.js.
+const sealFloor=piece('sealFloor',function(k) {
   const p=[-16,-68];
   trim(k,p,36,36,.01,.01,C.linen);
   for(const s of sides){
@@ -33,9 +34,20 @@ function sealFloor(k) {
   for(const s of sides)k.drum(at(t,A,-1.23,s*1.16),.146,.045,.004,C.ink,10);
   for(let j=-3;j<=3;j++)
     trim(k,at(t,A,.14,j*.41),j===3?1.15:1.84,.164,.045,.004,C.bronze,A);
-}
+});
 
-function crossedQuills(k) {
+// The three arcades round the seal. The finished court joins them into
+// one ring under a half dome, on the same side of the water.
+const courtWalls=piece('courtWalls',function(k) {
+  facade(k,[30,-72],E,3,11.79,30,'barred');
+  for(const s of sides)
+    hanging(k,at([30,-72],E,s*11.79,1.63),E,30,6.86,15.74,'struck',1.62);
+  facade(k,[-22,-110],0,2,12.36,26,'drawers');
+  facade(k,[13,-23],S,2,11.86,25,'books');
+});
+
+// Finished in made/press-quills.js.
+const crossedQuills=piece('crossedQuills',function(k) {
   const p=[148,-62],a=E,q=(x,z=0)=>at(p,a,x,z);
   foot(k,p,8,16);
   solid(k,p,16,8,a);
@@ -79,18 +91,50 @@ function crossedQuills(k) {
     }
     strut(.39,.93,.26,C.lightBrass);
   }
-}
+});
 
 // Flat rejected proofs sit in stacks, with a waxed bundle on top and
 // loose slips at the foot. No circular mark enters the Errata floor.
-function heap(k,p,a,h=2.54) {
+const heap=piece('heap',function(k,p,a,h=2.54) {
   stack(k,p,a,3.67,h,true);
   for(const s of sides) {
     const t=at(p,a,s*.92,1.84);
     trim(k,t,1.54,1.4,.021,.009,C.paper,a+s*.12);
     trim(k,t,1.22,.17,.03,.007,C.wax,a-s*.18);
   }
+});
+
+// Furniture for the edges of the rooms, by its size on the floor.
+// Finished in made/press-dress.js.
+const SIZE={table:[3.5,1.7,1.1],crates:[4,1.7,2.3],barrels:[2.5,1.9,1.4],
+  handpress:[2.4,3.4,3.3],typecase:[3.2,1.6,1.5],rolls:[3.2,1.6,1.5],
+  lowcrates:[4,1.7,1.15],waxpot:[2.4,2.4,1.7]};
+const props=piece('props',function(k,p,a,kind) {
+  const [w,d,h]=SIZE[kind];
+  solid(k,p,w,d,a);
+  k.box(p,w,d,0,h,C.oak,a);
+});
+
+// Where it stands in each room: clear of every road and every fight.
+// A gantry with short proofs, all of them over the view in play: a long one
+// hangs between the camera and the fight.
+function proofs(k,p,a,w,h,kind,count=1) {
+  gantry(k,p,a,w,h,kind,0);
+  for(let i=0;i<count;i++) {
+    const x=(i-(count-1)/2)*w/(count+.31);
+    hanging(k,at(p,a,x),a,h,Math.min(5.4,.62*w/count),i%2?3.9:4.5,kind,.62);
+  }
 }
+const furnish=(k,list)=>{for(const [kind,x,z,a] of list)props(k,[x,z],a,kind);};
+
+// Finished in made/press-rooms.js, as a pool let down into the floor.
+const basin=piece('basin',well);
+
+const errataFloor=piece('errataFloor',function() {});
+const errataWalls=piece('errataWalls',function(k) {
+  facade(k,[160,-62],E,4,12.14,26,'drawers');
+  for(const s of sides)facade(k,[142,-62+s*34],s===1?S:0,1,13.84,24,'barred');
+});
 
 export const rooms={
   'outer-turn-sw'(k) {
@@ -101,22 +145,28 @@ export const rooms={
     }
     gate(k,threshold(k,'p-a9-1',7),15.98,17.21,'open','R');
     rule(k,[-180,152],'p-a9-1');
+    furnish(k,[['table',-193,150,W],['rolls',-193.2,158,W],['barrels',-172,169.4,S],
+      ['crates',-173,134.2,0],['lowcrates',-151.2,168,E]]);
   },
   'turn-se'(k) {
     facade(k,[22,182],S,4,12.48,25);
     bank(k,[22,172],S,43.21,13.72,4,'books',3.41,1);
     gate(k,threshold(k,'p-a9-2',11.3),16.21,19.83,'swing','R');
-    for(const x of [4,38])well(k,[x,165],0,7.22,4.72);
+    for(const x of [4,38])basin(k,[x,165],0,7.22,4.72);
     tiles(k,[22,152],0,5,5);
     corner(k,'p-a9-1','p-a9-2',22);
+    furnish(k,[['typecase',28,130.2,0],['typecase',-5.8,135,W],['table',-5.8,165,W],
+      ['barrels',49.8,152.4,E],['lowcrates',49.8,165,E]]);
   },
   'turn-ne'(k) {
     facade(k,[148,74],S,3,11.81,24,'barred');
-    gantry(k,[148,49],0,38,14.61,'struck',5);
+    proofs(k,[148,49],0,38,14.61,'struck',5);
     for(const x of [130,159])stack(k,[x,25],0,2.94,3.26,true);
-    well(k,[147,62],0,13.87,4.28);
+    basin(k,[147,62],0,13.87,4.28);
     tiles(k,[148,42],0,5,4);
     corner(k,'p-a9-2','p-a9-3',42,true);
+    furnish(k,[['table',153,18.4,0],['typecase',166.5,18.2,0],['handpress',173,26,E],
+      ['rolls',174,54,E],['crates',122.2,45,W]]);
   },
   'gold-leaf-vault'(k) {
     cupboard(k,[231,42],E,'drawers');
@@ -125,23 +175,23 @@ export const rooms={
   'inner-turn-n'(k) {
     facade(k,[112,-147],0,4,11.81,25,'drawers');
     bank(k,[112,-137],0,41.34,13.11,4,'holes');
-    for(const x of [102,118])well(k,[x,-130],0,8.91,4.18);
-    gantry(k,[99,-117],W,26.27,16.24,'blank');
+    for(const x of [102,118])basin(k,[x,-130],0,8.91,4.18);
+    proofs(k,[99,-117],W,26.27,16.24,'blank');
     tiles(k,[112,-118],0,5,4);
     corner(k,'p-a9-3','p-a9-6',112);
+    furnish(k,[['handpress',88.8,-130,W],['rolls',135.9,-128,E],['table',135.8,-117,E],
+      ['lowcrates',135.8,-105,E],['typecase',109,-97.2,S]]);
   },
   'redactor-court'(k) {
     sealFloor(k);
     press(k,[16,-72],E);
-    facade(k,[30,-72],E,3,11.79,30,'barred');
+    courtWalls(k);
     for(const s of sides) {
-      const t=at([30,-72],E,s*11.79,1.63);
-      hanging(k,t,E,30,6.86,15.74,'struck',1.62);
       watchfire(k,[s>0?-1:-9,-68+s*23.1]);
       watchfire(k,[-43.5,-68+s*8]);
     }
-    facade(k,[-22,-110],0,2,12.36,26,'drawers');
-    facade(k,[13,-23],S,2,11.86,25,'books');
+    furnish(k,[['barrels',-33.4,-96,rad(-30)],['table',-26.4,-99.2,rad(-18)],
+      ['typecase',-17,-101.2,0],['rolls',-49.6,-68,W],['lowcrates',-26.5,-36.8,S+rad(16)]]);
   },
   'citadel-exit-nw'(k) {
     gate(k,exit(k,3.13),15.16,16.64,'open');
@@ -150,6 +200,8 @@ export const rooms={
       watchfire(k,[-142+s*11,-138-s*9]);
     }
     corner(k,'p-a9-8',[-150,-144],-142);
+    furnish(k,[['table',-143.6,-154.6,0],['crates',-122.2,-139,E],['barrels',-161.9,-150,W],
+      ['rolls',-162,-132.5,W],['typecase',-138,-121.1,S]]);
   },
 
   'errata-quay'(k) {
@@ -158,8 +210,9 @@ export const rooms={
       heap(k,[x,163],S,x===-171?4.6:2.71);
       heap(k,[x+3.98,163],S);
     }
-    gantry(k,[-168,154],S,35.81,16.34,'struck',4);
+    proofs(k,[-168,154],S,35.81,16.34,'struck',4);
     corner(k,[-176,148],'p-a10-1',-164);
+    furnish(k,[['crates',-181,131.2,0],['table',-187.8,141,W],['barrels',-147.6,137,E]]);
   },
   'proof-pile-hall'(k) {
     facade(k,[-26,184],S,4,12,25,'books');
@@ -168,9 +221,13 @@ export const rooms={
       heap(k,[x,171],S,2+(i*3%5));
       if(i%2===0)heap(k,[x,167.46],S);
     }
-    for(const x of [-1,-51])well(k,[x,161],E,6.31,4.25);
+    for(const x of [-1,-51])basin(k,[x,161],E,6.31,4.25);
+    // Where the fight can see them: one on either hand of the far wall.
+    for(const s of sides)heap(k,[-26+s*12.6,137.6],0,s>0?3.4:1.8);
     tiles(k,[-26,152],0,5,5);
     corner(k,'p-a10-1','p-a10-2',152,true);
+    furnish(k,[['crates',-38,128.3,0],['table',-14,128.2,0],['handpress',.8,145,E],
+      ['typecase',1.5,153.4,E],['barrels',-53,141,W]]);
   },
   'red-wax-loft'(k) {
     facade(k,[-111,-21],0,3,11.21,22,'drawers');
@@ -186,29 +243,39 @@ export const rooms={
     }
     tiles(k,[-106,8],0,4,4);
     corner(k,'p-a10-2','p-a10-4',-99);
+    furnish(k,[['waxpot',-112.5,-5.2,0],['crates',-131,-2,W],['table',-131,17.6,W],
+      ['barrels',-80.7,4,E],['rolls',-80.7,14,E]]);
   },
   'errata-vault'(k) {
     cupboard(k,[-187,8],W,'drawers');
     for(const s of sides)heap(k,[-175,8+s*6],W);
+    furnish(k,[['lowcrates',-164.4,-2.4,W],['lowcrates',-164.4,18.4,W]]);
   },
   'nib-bridge-hub'(k) {
     facade(k,[-10,-110],0,3,12.61,24,'barred');
     bank(k,[-10,-100],0,34.68,12.73,3,'holes');
     gate(k,threshold(k,'p-a10-6',7.4),16.38,17.31,'swing','I');
     heap(k,[-29,-86],W,3.46);
+    for(const s of sides)heap(k,[-10+s*12.2,-95.4],0,s>0?2.7:3.5);
     tiles(k,[-10,-82],0,5,4);
     corner(k,'p-a10-4','p-a10-6',-10);
+    furnish(k,[['handpress',-31.6,-79,W],['typecase',-32.2,-94,W],['crates',12,-95,E],
+      ['barrels',12,-65,E],['rolls',1,-61.6,S]]);
   },
   'errata-court'(k) {
+    errataFloor(k);
     crossedQuills(k);
     const p=[122,-62];
     press(k,polar(p,27.11,32),rad(32),.36,true);
-    facade(k,[160,-62],E,4,12.14,26,'drawers');
-    for(const s of sides)facade(k,[142,-62+s*34],s===1?S:0,1,13.84,24,'barred');
+    errataWalls(k);
     for(const u of [-41,-23,128,143,176,235]){
-      heap(k,polar(p,26,u),rad(u),2.51+Math.abs(u%4)*.58);
-      watchfire(k,polar(p,27,u+7));
+      // Low on the side of the camera: nothing there may hide a warning.
+      const near=u>90;
+      heap(k,polar(p,near?27.4:26,u),rad(u),near?1.35:3.1+Math.abs(u%4)*.4);
+      if(!near)watchfire(k,polar(p,27,u+7));
     }
+    furnish(k,[['crates',95.8,-54.6,W+rad(-14)],['table',148.6,-75,E+rad(-26)],
+      ['lowcrates',131.4,-34.4,S+rad(-18)],['crates',130.7,-91.2,rad(16)]]);
   },
   'warrant-exit-e'(k) {
     gate(k,exit(k,4.32),15.26,16.54,'open');
@@ -217,6 +284,7 @@ export const rooms={
       heap(k,[122+12*s,-170],s*E,3.92);
     }
     rule(k,'p-a10-8',[122,-182]);
+    furnish(k,[['typecase',110.3,-161.5,W],['barrels',134.4,-160,E],['table',134,-178,E]]);
   },
 };
 
@@ -237,7 +305,7 @@ export const edits={
   // Leave the north feed and south headstock of the press exposed.
   'p-a9-6':{b:{room:'redactor-court',x:.19,y:-.379}},
 };
-export const roads={...passages(9,'VCCLPPLV'),...passages(10,'BLPPLCLV')};
+export const roads={...passages(9,'VCCLPPLV'),...passages(10,'ILPPLCLV')};
 export const views={
   'outer-turn-sw':shot(0,0,-84,-78,16,28,4),
   'turn-se':shot(-7,7,-32,-51,17,36,6),
