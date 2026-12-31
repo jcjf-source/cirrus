@@ -116,6 +116,15 @@ const props=piece('props',function(k,p,a,kind) {
 });
 
 // Where it stands in each room: clear of every road and every fight.
+// A gantry with short proofs, all of them over the view in play: a long one
+// hangs between the camera and the fight.
+function proofs(k,p,a,w,h,kind,count=1) {
+  gantry(k,p,a,w,h,kind,0);
+  for(let i=0;i<count;i++) {
+    const x=(i-(count-1)/2)*w/(count+.31);
+    hanging(k,at(p,a,x),a,h,Math.min(5.4,.62*w/count),i%2?3.9:4.5,kind,.62);
+  }
+}
 const furnish=(k,list)=>{for(const [kind,x,z,a] of list)props(k,[x,z],a,kind);};
 
 const errataFloor=piece('errataFloor',function() {});
@@ -148,7 +157,7 @@ export const rooms={
   },
   'turn-ne'(k) {
     facade(k,[148,74],S,3,11.81,24,'barred');
-    gantry(k,[148,49],0,38,14.61,'struck',5);
+    proofs(k,[148,49],0,38,14.61,'struck',5);
     for(const x of [130,159])stack(k,[x,25],0,2.94,3.26,true);
     well(k,[147,62],0,13.87,4.28);
     tiles(k,[148,42],0,5,4);
@@ -164,7 +173,7 @@ export const rooms={
     facade(k,[112,-147],0,4,11.81,25,'drawers');
     bank(k,[112,-137],0,41.34,13.11,4,'holes');
     for(const x of [102,118])well(k,[x,-130],0,8.91,4.18);
-    gantry(k,[99,-117],W,26.27,16.24,'blank');
+    proofs(k,[99,-117],W,26.27,16.24,'blank');
     tiles(k,[112,-118],0,5,4);
     corner(k,'p-a9-3','p-a9-6',112);
     furnish(k,[['handpress',88.8,-130,W],['rolls',135.9,-128,E],['table',135.8,-117,E],
@@ -198,7 +207,7 @@ export const rooms={
       heap(k,[x,163],S,x===-171?4.6:2.71);
       heap(k,[x+3.98,163],S);
     }
-    gantry(k,[-168,154],S,35.81,16.34,'struck',4);
+    proofs(k,[-168,154],S,35.81,16.34,'struck',4);
     corner(k,[-176,148],'p-a10-1',-164);
     furnish(k,[['crates',-181,131.2,0],['table',-187.8,141,W],['barrels',-147.6,137,E]]);
   },
