@@ -14,7 +14,9 @@ const paints = (pal) => {
   const k = pal.bright ? GAIN : 1;
   return { lit: col(pal.cloud[0], k), shade: col(pal.cloud[1], k), deep: col(pal.cloud[2], k), hor: col(pal.sky[1], k), sun: col(pal.sun), G: { value: orbOf(pal) } };
 };
-const flags = (pal) => ({ ...(pal.style && !pal.bright && { STORM: 1 }), ...(pal.style && pal.plain && { NIGHT: 1 }), ...(pal.stars && { STARS: 1 }), ...(pal.milky && { MILKY: 1 }), ...(pal.bright && { BRIGHT: 1 }), ...(pal.orb.moon && { MOON: 1 }) });
+// billows: over a painted hall the clouds stand in heaps to the horizon, instead of one soft bank of mist
+const misty = (pal) => pal.style === 'hall' && !pal.billows;
+const flags = (pal) => ({ ...(pal.style && !pal.bright && { STORM: 1 }), ...(pal.style && pal.plain && !pal.billows && { NIGHT: 1 }), ...(pal.stars && { STARS: 1 }), ...(pal.milky && { MILKY: 1 }), ...(pal.bright && { BRIGHT: 1 }), ...(pal.orb.moon && { MOON: 1 }), ...(pal.thin && { DUSK: 1 }) });
 // Water, ink and clouds all fade into the same sunlit air as the dome.
 export const AIR = `uniform vec3 hor,sun,G;
 vec3 airAt(vec3 V){ float n=max(dot(V,G),0.), m=n*n; m*=m*m*n; return hor+sun*(m*.16+pow(n,60.)*.2); }`;
@@ -62,7 +64,7 @@ export function skyDome(pal, time, rich) {
       fog: false,
       uniforms: { ...paints(pal), pic: { value: pic.texture }, ...(pal.milky && { N: NOISE }), ...(pal.orb.moon && { tile: { value: seaTile(rich).texture } }), t: time, zen: col(pal.sky[0], k), mid: col(pal.sky[2], k), size: { value: pal.orb.size } },
       // the painted halls have a quieter sky: half as many stars, smaller, over a greyer blue
-      defines: { ...flags(pal), ...(pal.style === 'hall' ? { FEW: '.1', DIM: '.58', FINE: '.72', HALL: 1 } : { FEW: '0.', DIM: '1.', FINE: '1.' }) },
+      defines: { ...flags(pal), ...(pal.style === 'hall' ? { FEW: '.1', DIM: '.58', FINE: '.72', ...(misty(pal) && { HALL: 1 }) } : { FEW: '0.', DIM: '1.', FINE: '1.' }) },
       vertexShader: NOLIFT + 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
       fragmentShader: `varying vec3 v; uniform sampler2D pic,tile,N; uniform float t,size; uniform vec3 zen,mid; ${PAINT}${PANO}
       #if defined(MOON) || defined(STARS)
@@ -74,6 +76,10 @@ export function skyDome(pal, time, rich) {
         // it drifts to and fro, so slowly that one only notices having looked away
         vec2 u=panoOf(d); u.x+=sin(t*.012)*.01; vec4 p=textureLod(pic,u,0.); float S=p.r*p.r*2., A=p.g*p.g;
         vec3 c=mix(hor,mid,smoothstep(.02,.3,h)); c=mix(c,zen,smoothstep(.2,.8,h));
+        #ifdef DUSK
+          // the last of the evening lies rose along the edge of the cloud, wider in some places than in others
+          c=mix(c,vec3(.235,.135,.215),exp(-max(h-.02,0.)*(4.6+1.8*sin(d.x*3.1+d.z*2.3+.8)))*.8);
+        #endif
         #ifndef MILKY
           c+=sun*(pow(near,7.)*.16+pow(near,60.)*.2)*(1.-max(h,0.)*.6);
         #endif
@@ -104,7 +110,11 @@ export function skyDome(pal, time, rich) {
             c=mix(c,sun*2.2+.2,exp(-r*r*.7)*.85);
           #else
             // a clean disc in a bright mist of its own
-            c+=sun*(exp(-max(r-1.,0.)*1.5)*.6+exp(-max(r-1.,0.)*.45)*.12); c=mix(c,sun*3.+.4,smoothstep(1.03,.96,r));
+            #ifdef DUSK
+              c+=sun*(exp(-max(r-1.,0.)*1.5)*.14+exp(-max(r-1.,0.)*.45)*.06); // it stands behind a veil
+            #else
+              c+=sun*(exp(-max(r-1.,0.)*1.5)*.6+exp(-max(r-1.,0.)*.45)*.12); c=mix(c,sun*3.+.4,smoothstep(1.03,.96,r));
+            #endif
           #endif
         #endif
         #ifdef MILKY
@@ -168,7 +178,7 @@ export function cloudSea(pal, time, isles, rich) {
     I = Array.from({ length: n }, (_, i) => (isles[i] ? new T.Vector3(isles[i].x, isles[i].z, isles[i].r) : new T.Vector3(9999, 9999, 1))),
     m = new T.ShaderMaterial({
       fog: false,
-      defines: { ...flags(pal), ...(pal.style === 'hall' && { HALL: 1 }) },
+      defines: { ...flags(pal), ...(misty(pal) && { HALL: 1 }) },
       uniforms: { ...paints(pal), n: { value: seaTile(rich).texture }, t: time, I: { value: I }, L: { value: HIGH } },
       vertexShader: `${NOLIFT}varying vec3 w; varying float dk; uniform vec3 I[${n}]; uniform vec3 L;
       void main(){ w=(modelMatrix*vec4(position,1.)).xyz; w.xz+=cameraPosition.xz; dk=1.; vec2 s=w.xz+L.xz/L.y*24.; for(int i=0;i<${n};i++) dk*=1.-.55*smoothstep(I[i].z*1.35,I[i].z*.45,distance(s,I[i].xy)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
@@ -258,7 +268,7 @@ const quads = (n, put, m, order) => {
   clouds = (pal, time, rich, more) =>
     soft({
       vertexShader: NOLIFT + UPRIGHT,
-      defines: { ...flags(pal), ...more, ...(pal.style === 'hall' && { WISP: 1 }) },
+      defines: { ...flags(pal), ...more, ...(misty(pal) && { WISP: 1 }) },
       uniforms: { ...paints(pal), N: NOISE, n: { value: puffSheet(rich).texture }, t: time },
       fragmentShader: `varying vec2 u; varying vec3 k,w; uniform sampler2D n,N; uniform float t; ${PAINT}
       void main(){ vec4 d=texture2D(n,u);

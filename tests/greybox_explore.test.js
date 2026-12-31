@@ -52,7 +52,7 @@ for (const [realm, slug] of all) {
 }
 
 test('Explore says which stages are grey', () => {
-  for (const [realm, slug] of all) assert.match(labelOf(realm, stageOf(realm, slug)), (realm === 'lamps' && ['vigil', 'spindle', 'processional', 'warrant'].includes(slug)) ? / · In progress$/ : / · Greybox$/);
+  for (const [realm, slug] of all) assert.match(labelOf(realm, stageOf(realm, slug)), realm === 'stair' || (realm === 'lamps' && ['vigil', 'spindle', 'processional', 'warrant'].includes(slug)) ? / · In progress$/ : / · Greybox$/);
   assert.equal(labelOf('lamps', stageOf('lamps', 'tithe-door')), stageOf('lamps', 'tithe-door').title);
 });
 

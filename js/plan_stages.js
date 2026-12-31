@@ -15,6 +15,8 @@ const grey = (realm, folder, file, pal = 'hall') => ({
   plan: `plans/${realm}/${folder}/${folder}.cirrus.json`, pal, grey: true,
   hall: () => Promise.all([import('./halls/greybox.js'), import(`../greybox/${file}.js`)]).then(([m, level]) => m.greybox(level.default)),
 });
+// The levels of the Choir Stair, on their way from grey level to finished hall
+const stair = (folder, file) => ({ ...grey('04-choir-stair', folder, file, 'organ'), state: 'In progress', hall: () => import(`./halls/stair/${file}.js`) });
 const stages = {
   // On its way from grey level to finished hall. It stays off the public site until it is approved
   'lamps/vigil': {
@@ -33,18 +35,18 @@ const stages = {
     plan: 'plans/03-thousand-lamps/the-warrant/the-warrant.cirrus.json',
     pal: 'warrant', props: 'tithe-door', grey: true, state: 'In progress', hall: () => import('./halls/warrant.js'),
   },
-  'stair/first-breath': grey('04-choir-stair', 'first-breath', 'first-breath', 'organ'),
-  'stair/rehearsal': grey('04-choir-stair', 'the-rehearsal', 'rehearsal', 'organ'),
-  'stair/open-book': grey('04-choir-stair', 'the-open-book', 'open-book', 'organ'),
-  'stair/choir-loft': grey('04-choir-stair', 'choir-loft', 'choir-loft', 'organ'),
-  'stair/bell-walk': grey('04-choir-stair', 'the-bell-walk', 'bell-walk', 'organ'),
-  'stair/pendulum': grey('04-choir-stair', 'the-pendulum', 'pendulum', 'organ'),
-  'stair/belfry': grey('04-choir-stair', 'the-belfry', 'belfry', 'organ'),
-  'stair/final-refrain': grey('04-choir-stair', 'final-refrain', 'final-refrain', 'organ'),
-  'stair/citadel': grey('04-choir-stair', 'the-citadel', 'choir-citadel', 'organ'),
-  'stair/warrant': grey('04-choir-stair', 'the-warrant', 'choir-warrant', 'organ'),
-  'stair/silent-keys': grey('04-choir-stair', 'the-silent-keys', 'silent-keys', 'organ'),
-  'stair/behind-the-veil': grey('04-choir-stair', 'behind-the-veil', 'choir-veil', 'organ'),
+  'stair/first-breath': stair('first-breath', 'first-breath'),
+  'stair/rehearsal': stair('the-rehearsal', 'rehearsal'),
+  'stair/open-book': stair('the-open-book', 'open-book'),
+  'stair/choir-loft': stair('choir-loft', 'choir-loft'),
+  'stair/bell-walk': stair('the-bell-walk', 'bell-walk'),
+  'stair/pendulum': stair('the-pendulum', 'pendulum'),
+  'stair/belfry': stair('the-belfry', 'belfry'),
+  'stair/final-refrain': stair('final-refrain', 'final-refrain'),
+  'stair/citadel': stair('the-citadel', 'choir-citadel'),
+  'stair/warrant': stair('the-warrant', 'choir-warrant'),
+  'stair/silent-keys': stair('the-silent-keys', 'silent-keys'),
+  'stair/behind-the-veil': stair('behind-the-veil', 'choir-veil'),
   'lamps/unlit-nave': { ...cathedral('unlit-nave'), pal: 'nave', props: 'tithe-door', state: 'In progress', hall: () => import('./halls/unlit-nave.js') },
   'lamps/citadel': { ...cathedral('citadel'), pal: 'citadel', props: 'tithe-door', state: 'In progress', hall: () => import('./halls/citadel.js') },
   'lamps/shadow-play': { ...cathedral('shadow-play'), pal: 'theatre', props: 'tithe-door', state: 'In progress', hall: () => import('./halls/shadow-play.js') },

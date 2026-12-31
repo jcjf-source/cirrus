@@ -39,6 +39,16 @@ for (const slug of stages) test(`lamps/${slug} fits together`, async () => {
   if (cathedralStages.includes(slug)) cathedralWalk(lay, w, workshop);
 });
 
+// The Choir Stair, finished from its approved grey levels: nothing hangs in the air, and no wall or chapel has closed the middle of a fight or of a way
+const choir=['first-breath','rehearsal','open-book','choir-loft','bell-walk','pendulum','belfry','final-refrain','citadel','warrant','silent-keys','behind-the-veil'];
+for (const slug of choir) test(`stair/${slug} fits together`, async () => {
+  const { w, lay } = await build('stair', slug), bad = faults(w.fit, lay);
+  assert.ok(w.fit.stones.length > 50000, 'nothing was written down');
+  assert.equal(bad.length, 0, bad.slice(0, 40).map((f) => `${f.rule}: ${f.what} at ${f.at.join(', ')} ${f.more}`).join('\n'));
+  const free = (id, x, z) => { const v = lay.keep({ x, z }, .7); assert.ok(lay.shapeOf(x, z) && Math.hypot(v.x - x, v.z - z) < .01, `${id} is blocked at ${x.toFixed(1)}, ${z.toFixed(1)}`); };
+  for (const q of w.fit.circles) for (let i = 0; i < 16; i++) for (const r of [0, q.radius * .5, q.radius - .8]) free('a fight', q.x + Math.cos(i * Math.PI / 8) * r, q.z + Math.sin(i * Math.PI / 8) * r);
+});
+
 // Exercise the opening as well as the saved route. The blocked and
 // unblocked states must agree in the rendered scene and in collision.
 function cathedralWalk(lay,w,workshop) {

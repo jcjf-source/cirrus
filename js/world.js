@@ -253,7 +253,7 @@ class Ground {
 
   /* ---------- sky ---------- */
   sky() {
-    this.fog = new T.Fog(this.pal.fog, this.pal.mist ?? 48, this.pal.bright ? 215.9 : this.pal.style ? (this.pal.violet ? 215.75 : this.pal.clear ? 215.6 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
+    this.fog = new T.Fog(this.pal.fog, this.pal.mist ?? 48, this.pal.bright ? 215.9 : this.pal.style ? (this.pal.thin ? 215.8 : this.pal.violet ? 215.75 : this.pal.clear ? 215.6 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
     if (this.pal.bright) this.fog.color.multiplyScalar(GAIN);
     this.g.add((this.dome = skyDome(this.pal, this.time, this.rich)));
   }

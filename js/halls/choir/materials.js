@@ -1,0 +1,139 @@
+// What the Choir Stair is made of: blue-grey ashlar, carved stone with gold leaf along its edges, silver pipes, brass, oak, ruby glass, ivory,
+// leather and lilac. Every texture is painted here, once, and shared by all twelve levels. Colours come from the vertices.
+import { T, TAU, rng, pbr } from '../../gfx.js';
+import { paint, stone } from '../../terrace_parts.js';
+import { seeThrough } from '../../props.js';
+import { own } from '../stone.js';
+import { TILE } from '../floor.js';
+import { glowing } from './light.js';
+
+const { sin, cos, PI, abs, max, min, round, hypot, floor } = Math;
+
+/* ---------- colours, linear, as they multiply a texture that is nearly white ---------- */
+export const INK = {
+  stone: [0.262, 0.262, 0.29], dark: [0.15, 0.153, 0.178], pale: [0.37, 0.36, 0.372], rock: [0.15, 0.165, 0.21],
+  silver: [0.44, 0.47, 0.54], dull: [0.27, 0.295, 0.36], brass: [0.62, 0.38, 0.135], gold: [0.86, 0.55, 0.19], bronze: [0.3, 0.19, 0.095], iron: [0.1, 0.1, 0.115], steel: [0.42, 0.46, 0.54], verdigris: [0.2, 0.36, 0.31], aged: [0.46, 0.33, 0.16],
+  oak: [0.2, 0.105, 0.062], pine: [0.31, 0.175, 0.105], black: [0.05, 0.036, 0.034], bark: [0.11, 0.075, 0.075],
+  ivory: [0.78, 0.7, 0.55], ebony: [0.022, 0.021, 0.026], page: [0.95, 0.82, 0.58], leather: [0.05, 0.062, 0.105], cloth: [0.16, 0.06, 0.09], wax: [0.75, 0.62, 0.42], soot: [0.012, 0.012, 0.016],
+  bloom: [0.94, 0.72, 0.9], lilac: [0.76, 0.6, 0.88], ruby: [1, 1, 1], glass: [0.32, 0.42, 0.58], blue: [0.4, 0.55, 1.1], leaf: [0.1, 0.13, 0.08],
+};
+
+const wrap = (c, S, x, y, r, f) => { for (const u of [-S, 0, S]) for (const v of [-S, 0, S]) if (x + u + r > 0 && x + u - r < S && y + v + r > 0 && y + v - r < S) { c.save(); c.translate(u, v); f(); c.restore(); } };
+const haze = (c, x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
+const speck = (c, R, S, n, dark, light) => { for (let i = 0; i < n; i++) { c.fillStyle = R() < 0.6 ? `rgba(${dark},${R(0.04, 0.2)})` : `rgba(${light},${R(0.03, 0.14)})`; c.fillRect(R(S), R(S), R(1, 3), R(1, 3)); } };
+
+// Ashlar: eight metres of coursed blocks, no two of one height next to each other, their edges chipped, damp running down from the joints
+function ashlar() {
+  const S = 1024, M = S / 8, c = paint(S), R = rng(6101); c.fillStyle = '#666972'; c.fillRect(0, 0, S, S);
+  const H = [0.5, 0.42, 0.58, 0.46, 0.54, 0.5, 0.4, 0.6, 0.5, 0.44, 0.56, 0.5, 0.42, 0.58, 0.48, 0.52]; let y = 0;
+  H.forEach((h) => {
+    const y1 = y + h * M, x0 = R(S); let x = 0; while (x < S - 1) {
+      let w = R(0.7, 1.35) * M; if (S - x - w < 0.7 * M) w = S - x; const v = R(158, 204), k = R(-8, 8), a = x0 + x, chips = Array.from({ length: 3 }, () => [R(w), R() < 0.5 ? 0 : h * M, R(3, 9)]), tilt = R(-10, 10);
+      for (const u of [-S, 0]) { if (a + u + w < 0 || a + u > S) continue; c.fillStyle = `rgb(${v + k},${v + 1},${v - k + 4})`; c.beginPath(); c.roundRect(a + u + 2, y + 2, w - 4, y1 - y - 4, 5); c.fill(); const g = c.createLinearGradient(a + u, y, a + u + tilt, y1); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(0.18, 'rgba(255,255,255,0)'); g.addColorStop(0.8, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.12)'); c.fillStyle = g; c.fill(); c.fillStyle = '#6a6d76'; for (const [p, q, r] of chips) { c.beginPath(); c.ellipse(a + u + p, y + q, r * 1.6, r, 0, 0, TAU); c.fill(); } }
+      x += w;
+    } y = y1;
+  });
+  for (let i = 0; i < 150; i++) { const x = R(S), q = R(S), r = R(20, 130), col = R() < 0.62 ? '22,24,32' : '214,214,222', a = R(0.04, 0.15); wrap(c, S, x, q, r, () => haze(c, x, q, r, col, a)); }
+  for (let i = 0; i < 130; i++) { const x = R(S), q = R(S), l = R(60, 420), w = R(3, 26), g = c.createLinearGradient(0, q, 0, q + l); g.addColorStop(0, `rgba(16,17,24,${R(0.1, 0.34)})`); g.addColorStop(1, 'rgba(18,20,28,0)'); c.fillStyle = g; c.fillRect(x, q, w, l); }
+  speck(c, R, S, 42000, '20,22,28', '240,238,232'); return c;
+}
+// Carved stone, wood, metal and cloth share this way of being painted: a ground, clouds in it, and grain
+function plainStone() { const S = 512, c = paint(S), R = rng(811); c.fillStyle = '#c3c4c8'; c.fillRect(0, 0, S, S); for (let i = 0; i < 120; i++) { const x = R(S), y = R(S), r = R(14, 90), col = R() < 0.6 ? '60,62,72' : '250,246,238', a = R(0.04, 0.14); wrap(c, S, x, y, r, () => haze(c, x, y, r, col, a)); } speck(c, R, S, 26000, '30,30,38', '255,252,246'); for (let i = 0; i < 24; i++) { let x = R(S), y = R(S), a = R(TAU); c.strokeStyle = `rgba(36,36,44,${R(0.15, 0.4)})`; c.lineWidth = R(0.6, 1.4); c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 6; j++) { a += R(-0.8, 0.8); c.lineTo((x += cos(a) * 14), (y += sin(a) * 14)); } c.stroke(); } return c; }
+function boards() { // a metre and a half of oak, its grain along v
+  const S = 512, c = paint(S), R = rng(1307), n = 5; for (let i = 0; i < n; i++) { const x = (i * S) / n, w = S / n, v = R(168, 214); c.fillStyle = `rgb(${v},${v * 0.96},${v * 0.92})`; c.fillRect(x, 0, w, S); for (let j = 0; j < 90; j++) { const p = R(w), a = R(0.05, 0.3), k = R(1, 4), s = R(TAU); c.strokeStyle = R() < 0.7 ? `rgba(40,24,16,${a})` : `rgba(255,236,206,${a * 0.6})`; c.lineWidth = R(0.6, 2.2); c.beginPath(); for (let y = 0; y <= S; y += 16) c.lineTo(x + min(w - 1, max(1, p + sin((y / S) * TAU * round(k) + s) * 5)), y); c.stroke(); } for (let j = 0; j < 2; j++) { const p = x + R(12, w - 12), q = R(S); for (let r = 12; r > 1; r -= 2.4) { c.strokeStyle = `rgba(30,16,10,${0.28})`; c.lineWidth = 1.2; c.beginPath(); c.ellipse(p, q, r * 0.7, r * 1.6, 0, 0, TAU); c.stroke(); } } c.fillStyle = 'rgba(8,5,4,.86)'; c.fillRect(x, 0, 3, S); } speck(c, R, S, 9000, '20,12,8', '255,240,220'); return c;
+}
+function metalSkin() { const S = 512, c = paint(S), R = rng(421); c.fillStyle = '#dcdcdc'; c.fillRect(0, 0, S, S); for (let i = 0; i < 160; i++) { const x = R(S), y = R(S), r = R(8, 80), a = R(0.05, 0.2); const col = R() < 0.65 ? '70,64,60' : '255,255,255'; wrap(c, S, x, y, r, () => haze(c, x, y, r, col, a)); } for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(30,24,20,${R(0.1, 0.4)})`; c.beginPath(); c.arc(R(S), R(S), R(0.5, 2.2), 0, TAU); c.fill(); } for (let i = 0; i < 260; i++) { c.strokeStyle = `rgba(${R() < 0.5 ? '255,255,255' : '40,36,34'},${R(0.05, 0.16)})`; c.lineWidth = 0.7; const x = R(S), y = R(S); c.beginPath(); c.moveTo(x, y); c.lineTo(x + R(-10, 10), y + R(10, 60)); c.stroke(); } return c; }
+
+/* ---------- ruby glass ---------- */
+const REDS = ['#f0182c', '#c80a20', '#ff3a3c', '#98061c', '#ff4a48', '#e0142a', '#b40a26', '#ff6a54', '#7a0420', '#f42836'];
+// lead between pieces of glass, each brighter in its middle. The picture is the light itself
+const shard = (c, R, P, col = REDS[(R(REDS.length)) | 0]) => { const mx = P.reduce((a, p) => a + p[0], 0) / P.length, my = P.reduce((a, p) => a + p[1], 0) / P.length, r = max(...P.map((p) => hypot(p[0] - mx, p[1] - my))); c.beginPath(); P.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.closePath(); c.fillStyle = col; c.fill(); c.save(); c.clip(); haze(c, mx, my, r, '255,150,130', R(0.08, 0.36)); for (let i = 0; i < 3; i++) haze(c, mx + R(-r, r), my + R(-r, r), r * 0.7, R() < 0.6 ? '60,0,14' : '255,90,90', R(0.08, 0.3)); c.restore(); c.stroke(); };
+// two lights of a window side by side, each four squares high, and no two squares alike: some are leaves of glass and nothing else, some hold a
+// flower, a lozenge or a tall figure. Hotter towards the middle of a light
+function lancetGlass() {
+  const W = 1024, H = 2048, q = document.createElement('canvas'); q.width = W; q.height = H; const c = q.getContext('2d', { willReadFrequently: true }), R = rng(907), L = 512, b = 34; c.fillStyle = '#160408'; c.fillRect(0, 0, W, H); c.strokeStyle = '#1a0408'; c.lineWidth = 7; c.lineJoin = 'round';
+  const hot = (e) => `rgb(${min(255, 96 + 170 * e) | 0},${4 + 118 * e ** 2.2 | 0},${16 + 74 * e ** 2 | 0})`, m = 5, n = 24, w = (L - 2 * b) / m, h = H / n;
+  for (const X of [0, L]) {
+    const at = (i, j) => { const k = ((j % n) + n) % n, r = rng(k * 41 + i * 7 + 3 + X); return [X + b + i * w + (i > 0 && i < m ? (r() - 0.5) * w * 0.95 : 0), j * h + (r() - 0.5) * h * 0.95]; }, warm = (i) => max(0, 1 - abs((i + 0.5) / m - 0.5) * 1.7);
+    c.save(); c.beginPath(); c.rect(X + b, 0, L - 2 * b, H); c.clip(); for (let j = -1; j <= n; j++) for (let i = 0; i < m; i++) { const k = ((j % n) + n) % n, P = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], r = rng(k * 13 + i * 5 + X + 1), e = () => warm(i) * (0.35 + 0.6 * r()) * (r() < 0.12 ? 0.3 : 1); if (r() < 0.5) { const d = r() < 0.5; shard(c, R, d ? [P[0], P[1], P[2]] : [P[0], P[1], P[3]], hot(e())); shard(c, R, d ? [P[0], P[2], P[3]] : [P[1], P[2], P[3]], hot(e())); } else shard(c, R, P, hot(e())); } c.restore();
+    for (let i = 0; i < 40; i++) for (const x of [X, X + L - b]) { const y = (i * H) / 40; shard(c, R, [[x, y], [x + b, y], [x + b, y + H / 40], [x, y + H / 40]], i % 5 ? '#6a0816' : '#a83026'); }
+    const x = X + L / 2, kinds = X ? ['lozenge', '', 'flower', ''] : ['', 'figure', '', 'small'];
+    kinds.forEach((kind, k) => { const y = (k + 0.5) * L, P = (r, a, s = 1.12) => [x + cos(a) * r, y + sin(a) * r * s], ring = (r0, r1, N, col, a0 = 0) => { for (let i = 0; i < N; i++) { const a = a0 + (i / N) * TAU, z = a0 + ((i + 1) / N) * TAU; shard(c, R, [P(r0, a), P(r1, a), P(r1, z), P(r0, z)], col(i)); } };
+      if (kind === 'flower' || kind === 'small') { const s = kind === 'small' ? 0.62 : 1; ring(158 * s, 188 * s, 16, (i) => (i % 2 ? '#c43c28' : '#8c0c1e')); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, e = PI / 8; shard(c, R, [P(112 * s, a + e * 0.85), P(158 * s, a), P(158 * s, a + e), P(158 * s, a + 2 * e), P(112 * s, a + e * 1.15)], '#960a20'); shard(c, R, [P(48 * s, a), P(112 * s, a - e * 0.85), P(156 * s, a), P(112 * s, a + e * 0.85)], i % 2 ? '#f04c3a' : '#ff7048'); } ring(0, 50 * s, 6, () => '#ffa070'); }
+      if (kind === 'lozenge') { const D = (r) => [[x, y - r * 1.5], [x + r, y], [x, y + r * 1.5], [x - r, y]]; for (const [r, col] of [[176, '#8c0a1c'], [140, '#d83828'], [100, '#a20c20'], [66, '#ff7a4e']]) shard(c, R, D(r), col); for (const s of [-1, 1]) for (const t of [-1, 1]) shard(c, R, [[x + s * 66, y], [x, y + t * 99], [x, y]], s * t > 0 ? '#ff8a58' : '#f0543c'); }
+      if (kind === 'figure') { const A = [[-120, 240], [-120, -60], [-70, -170], [0, -236], [70, -170], [120, -60], [120, 240]].map(([u, v]) => [x + u, y + v]); shard(c, R, A, '#700614'); shard(c, R, [[-84, 236], [-60, -20], [0, -70], [60, -20], [84, 236]].map(([u, v]) => [x + u, y + v]), '#c81e24'); shard(c, R, [[-30, 236], [-20, 10], [20, 10], [30, 236]].map(([u, v]) => [x + u, y + v]), '#ff7a50'); shard(c, R, Array.from({ length: 10 }, (_, i) => [x + cos((i / 10) * TAU) * 58, y - 110 + sin((i / 10) * TAU) * 58]), '#f06a40'); shard(c, R, Array.from({ length: 9 }, (_, i) => [x + cos((i / 9) * TAU) * 27, y - 106 + sin((i / 9) * TAU) * 34]), '#ffd0a0'); } });
+  }
+  return q;
+}
+// a rose: rings of petals round a heart that burns nearly white
+function roseGlass() {
+  const S = 1024, C = S / 2, c = paint(S), R = rng(313); c.fillStyle = '#120406'; c.fillRect(0, 0, S, S); c.strokeStyle = '#140507'; c.lineWidth = 7; c.lineJoin = 'round'; const P = (r, a) => [C + cos(a) * r, C + sin(a) * r];
+  for (const [r0, r1, n, cols] of [[424, 512, 48, ['#98061c', '#f23844']], [300, 424, 32, ['#d00e24', '#ff3038', '#a80a24']], [196, 300, 24, ['#ff443e', '#c00c22']], [100, 196, 16, ['#ff6a54', '#e01a2c']], [44, 100, 8, ['#ff9c84', '#ff4a44']]]) for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU, m = (a + b) / 2; shard(c, R, [P(r0, a), P(r1 * 0.97, a), P(r1, m), P(r1 * 0.97, b), P(r0, b)], cols[i % cols.length]); }
+  shard(c, R, Array.from({ length: 16 }, (_, i) => P(42, (i / 16) * TAU)), '#ffd9a0'); return c.canvas;
+}
+function blossoms() { // a spray of blossom, with nothing round it
+  const S = 256, q = document.createElement('canvas'); q.width = q.height = S; const c = q.getContext('2d', { willReadFrequently: true }), R = rng(77); for (let i = 0; i < 34; i++) { const a = R(TAU), d = 98 * Math.sqrt(R()), x = S / 2 + cos(a) * d, y = S / 2 + sin(a) * d, r = R(13, 23), v = R(0.72, 1) * (0.7 + 0.3 * (i / 34)), s = R(TAU); for (let j = 0; j < 5; j++) { const b = s + (j / 5) * TAU; c.fillStyle = `rgb(${255 * v},${236 * v},${248 * v})`; c.beginPath(); c.ellipse(x + cos(b) * r * 0.5, y + sin(b) * r * 0.5, r * 0.52, r * 0.36, b, 0, TAU); c.fill(); c.strokeStyle = `rgba(120,60,110,.35)`; c.lineWidth = 1; c.stroke(); } c.fillStyle = `rgba(150,40,90,.75)`; c.beginPath(); c.arc(x, y, r * 0.14, 0, TAU); c.fill(); }
+  return q;
+}
+
+// Slate, nineteen metres of it: wide slabs in courses, sawn close, so that from above a floor is one dark sheet with thin joints. Pale veins
+// run through them, and here and there a corner has gone
+const SLATE = 16, SPREAD = 19;
+function slate() {
+  const S = 2048, M = S / SLATE, c = paint(S), R = rng(5507); c.fillStyle = '#34363e'; c.fillRect(0, 0, S, S); const H = [1.55, 1.2, 1.75, 1.35, 1.6, 1.15, 1.7, 1.3, 1.5, 1.45, 1.45]; let y = 0; H[H.length - 1] = SLATE - H.slice(0, -1).reduce((a, b) => a + b, 0);
+  const vein = (x, q, l, a, k) => { c.strokeStyle = k; c.beginPath(); c.moveTo(x, q); for (let t = 0; t < l; t += 14) { a += R(-0.32, 0.32); x += cos(a) * 14; q += sin(a) * 14; c.lineTo(x, q); } c.stroke(); };
+  for (const h of H) {
+    const cuts = [], off = R(S); let x = 0; while (x < S - 1) { let w = R(1.3, 2.7) * M; if (S - x - w < 1.3 * M) w = S - x; cuts.push([x, w]); x += w; }
+    for (const [x0, w] of cuts) {
+      const v = R(176, 208), k = R(-5, 5), seed = R(1e6) | 0, a = (x0 + off) % S; for (const u of [0, -S]) {
+        if (a + u + w < 0 || a + u > S) continue; const Q = rng(seed), X = a + u, Y = y * M, W = w, G = h * M; c.save(); c.beginPath(); c.roundRect(X + 1.6, Y + 1.6, W - 3.2, G - 3.2, 4); c.fillStyle = `rgb(${v + k | 0},${v + 1 | 0},${v - k + 5 | 0})`; c.fill(); c.clip();
+        for (let i = 0; i < 5; i++) haze(c, X + Q(W), Y + Q(G), Q(40, 150), Q() < 0.55 ? '58,62,76' : '236,236,240', Q(0.05, 0.17)); c.lineWidth = 5; c.strokeStyle = 'rgba(26,28,36,.26)'; c.strokeRect(X + 1, Y + 1, W - 2, G - 2); c.lineWidth = 2; c.strokeStyle = 'rgba(250,250,255,.16)'; c.strokeRect(X + 5, Y + 5, W - 10, G - 10);
+        if (Q() < 0.24) { const g = Q(8, 30), sx = Q() < 0.5 ? X : X + W, sy = Q() < 0.5 ? Y : Y + G; c.fillStyle = 'rgba(40,42,50,.75)'; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + (sx === X ? g : -g), sy); c.lineTo(sx, sy + (sy === Y ? g : -g) * Q(0.6, 1.3)); c.fill(); }
+        if (Q() < 0.16) { let px = X + Q(W), py = Y; c.lineWidth = 1.6; c.strokeStyle = 'rgba(28,30,38,.7)'; c.beginPath(); c.moveTo(px, py); while (py < Y + G) { px += Q(-12, 12); py += 13; c.lineTo(px, py); } c.stroke(); } c.restore();
+      }
+    } y += h;
+  }
+  for (let i = 0; i < 90; i++) { c.lineWidth = R(0.6, 1.7); vein(R(S), R(S), R(90, 380), R(TAU), R() < 0.7 ? `rgba(236,238,246,${R(0.1, 0.28)})` : `rgba(30,32,42,${R(0.1, 0.3)})`); }
+  for (let i = 0; i < 60; i++) { const x = R(S), q = R(S), r = R(60, 230), k = R() < 0.6 ? '26,28,38' : '220,214,214', a = R(0.04, 0.12); wrap(c, S, x, q, r, () => haze(c, x, q, r, k, a)); } speck(c, R, S, 60000, '24,26,34', '248,246,244'); return c;
+}
+// a runner of beaten brass: knots in lozenges, and a border along each of its sides
+function runner() {
+  const S = 512, q = document.createElement('canvas'); q.width = q.height = S; const c = q.getContext('2d', { willReadFrequently: true }), R = rng(88); c.fillStyle = '#4a3a22'; c.fillRect(0, 0, S, S); const line = (w, k, f) => { c.lineWidth = w; c.strokeStyle = k; c.beginPath(); f(); c.stroke(); };
+  for (const [w, k] of [[30, '#1c140b'], [20, '#f2dcae'], [6, '#8a6a38']]) { for (const [x, y] of [[0, 0], [S, 0], [0, S], [S, S], [S / 2, S / 2]]) { line(w, k, () => { c.moveTo(x - S / 2, y); c.lineTo(x, y - S / 2); c.lineTo(x + S / 2, y); c.lineTo(x, y + S / 2); c.closePath(); }); line(w * 0.7, k, () => c.arc(x, y, S * 0.17, 0, TAU)); for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; line(w * 0.6, k, () => c.arc(x + cos(a) * S * 0.17, y + sin(a) * S * 0.17, S * 0.12, a - 1.5, a + 1.5)); } } }
+  speck(c, R, S, 9000, '40,28,14', '255,240,210'); return q;
+}
+
+/* ---------- the materials ---------- */
+const made = {};
+const texture = (image, repeat, srgb = true) => { const t = new T.Texture(image); t.needsUpdate = true; if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.repeat.setScalar(1 / repeat); return own(t); };
+// whatever goes down into the cloud frays and is gone before it could end in an edge
+const SINK = `#ifdef USE_FOG
+  if(vFP.y<-15.){ float e=smoothstep(-16.,-28.5,vFP.y+2.4*sin(vFP.x*.31+sin(vFP.z*.23)*1.9)+1.3*sin(vFP.z*.53+vFP.x*.17)); if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<e) discard; }
+#endif
+`;
+const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); glowing(s, share, pool); more?.(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', SINK + '#include <fog_fragment>'); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; return own(m); };
+const painted = (c, size, bump, kind) => { const m = stone(c, bump); for (const t of [m.map, m.normalMap]) t.repeat.setScalar(1 / size); own(m.map); own(m.normalMap); if (kind) { const n = pbr({ map: m.map, normalMap: m.normalMap }, kind); m.dispose(); return n; } return m; };
+const MAKE = {
+  wall: () => { const m = painted(ashlar(), 12.5, 1.1); m.roughness = 0.8; return open(m, 'wall', 1); },
+  carved: () => { const m = painted(plainStone(), 2.6, 0.9); m.roughness = 0.82; return open(m, 'carved', 1); },
+  wood: () => { const m = painted(boards(), 1.5, 1.2, 'soft'); m.roughness = 0.62; return open(m, 'wood', 0.5); },
+  metal: () => { const c = metalSkin(), m = painted(c, 1.7, 0.45, 'soft'); m.metalness = 0.8; m.roughness = 0.42; m.envMapIntensity = 1.25; return open(m, 'metal', 0.8); },
+  pipe: () => { const c = metalSkin(), m = painted(c, 3.1, 0.25, 'soft'); m.metalness = 0.86; m.roughness = 0.34; m.envMapIntensity = 1.15; return open(m, 'pipe', 0.42); },
+  chalk: () => { const m = painted(plainStone(), 1.3, 0.35, 'soft'); m.roughness = 0.6; return open(m, 'chalk', 1); },
+  runner: () => { const m = painted(runner(), 2.2, 1.1, 'soft'); m.metalness = 0.6; m.roughness = 0.42; return open(m, 'runner', 0.8, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.12;\n#include <opaque_fragment>'); }); },
+  // brass let into a floor: walked bright, so it shows from above under any sky
+  inlaid: () => { const m = painted(metalSkin(), 1.7, 0.3, 'soft'); m.metalness = 0.55; m.roughness = 0.4; return open(m, 'inlaid', 0.8, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.1;\n#include <opaque_fragment>'); }); },
+  ember: () => open(new T.MeshStandardMaterial({ color: 0x100804, emissive: 0xffffff, vertexColors: true, roughness: 0.8 }), 'ember', 0, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor;'); }),
+  lancet: () => glazing('lancet', lancetGlass()), rose: () => glazing('rose', roseGlass()),
+  // what a window throws on the floor in front of it
+  thrown: () => { const q = lancetGlass(), soft = document.createElement('canvas'); soft.width = 256; soft.height = 512; const x = soft.getContext('2d'); x.filter = 'blur(2.2px)'; x.drawImage(q, 0, 0, 256, 512); const m = glazing('thrown', soft); m.color.set(0); m.blending = T.AdditiveBlending; m.transparent = true; m.depthWrite = false; m.fog = false; m.roughness = 1; m.envMapIntensity = 0; m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; return m; },
+  blossom: () => { const m = pbr({ map: texture(blossoms(), 1), alphaTest: 0.42, side: T.DoubleSide, roughness: 0.9 }, 'soft'); return open(m, 'blossom', 0.7, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace(/float faceDirection = [^;]+;/, 'float faceDirection = 1.;')).replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.2,.17,.24);\n#include <opaque_fragment>'); }); },
+};
+function glazing(key, image) { const map = texture(image, 1), m = new T.MeshStandardMaterial({ color: 0x120608, emissive: 0xffffff, emissiveMap: map, vertexColors: true, roughness: 0.4, metalness: 0, envMapIntensity: 0.5, side: T.DoubleSide }); return open(m, key, 0, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor;'); }); }
+export const material = (key) => (made[key] ??= MAKE[key]());
+
+// The flags of the floor and the stones laid by the quarry are those of the lamps, in the blue of this place
+let flags, laid;
+export function flagstones() { if (flags) return flags; flags = painted(slate(), 1, 1.3, 'inlay'); for (const t of [flags.map, flags.normalMap]) t.repeat.setScalar(TILE / SPREAD); flags.roughness = 0.5; flags.color.setRGB(0.122, 0.124, 0.136); return open(flags, 'flags', 2.3, undefined, true); }
+export function quarried(o) { if (laid) return laid; laid = pbr({ map: o.map, normalMap: o.normalMap, roughness: 0.86 }, 'inlay'); laid.color.setRGB(0.62, 0.67, 0.8); return open(laid, 'quarried', 1); }
+void abs; void floor; void PI;
