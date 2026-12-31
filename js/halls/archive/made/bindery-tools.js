@@ -1,6 +1,6 @@
 // What stands about in the Bindery and the Margins: bobbins and reels, presses, benches in use, crates, barrels, awls, pipes, basins,
 // wet proofs on their lines. And the floors, which differ from room to room.
-import { INK, CORD, FLAX, HIDE, LEAF, TAR, TAU, m, frame, pin, pick, hang, rope } from './bindery-stuff.js';
+import { high, INK, CORD, FLAX, HIDE, LEAF, TAR, TAU, m, frame, pin, pick, hang, rope } from './bindery-stuff.js';
 import { DARK, KIT, moulded, round4, inkwell } from './kit.js';
 import { inset } from './ground.js';
 import { tapers, tome } from './bindery-books.js';
@@ -37,7 +37,7 @@ export function reel(k, p, a, { R = 1.9, L = 2.9, ink = CORD, high = R + 0.7, fu
   if (tail) { const x = (s0 - 0.5) * L * 0.6, r = R * full * 1.01; rope(k, [[x, high + r * 0.5, r * 0.87], [x + 0.02, high, r + 0.03], [x + 0.05, high * 0.5, r + 0.08], [x + 0.08, 0.3, r + 0.1], [x + 0.2, 0.05, r + 0.2], [x + 0.55, 0.05, r + 0.16], [x + 0.7, 0.05, r - 0.1], [x + 0.35, 0.06, r - 0.3], [x, 0.06, r - 0.1], [x + 0.1, 0.07, r + 0.3]].map((v) => F.P(...v)), 0.045, ink, { n: 5 }); }
 }
 // The slack red lines that run from everywhere to everywhere, high over the heads
-export function cords(k, list, r = 0.055, ink = CORD) { for (const [A, B, sag = 1.5] of list) rope(k, hang(A, B, sag, 14), r, ink, { n: 5 }); }
+export function cords(k0, list, r = 0.055, ink = CORD) { const k = high(k0); for (const [A, B, sag = 1.5] of list) rope(k, hang(A, B, sag, 14), r, ink, { n: 5 }); }
 
 /* ---------- presses ---------- */
 const screw = (k, F, x, z, y0, y1, r, c) => { const n = round((y1 - y0) / (r * 0.55)), P = []; for (let i = 0; i <= n; i++) P.push([i % 2 ? r : r * 0.76, i / n]); F.turned([x, y0, z], [x, y1, z], P, c, 14); };
@@ -98,27 +98,42 @@ export function basin(k, p, a, w, d, { grate = 0.5, wax = true } = {}) {
 }
 
 /* ---------- paper on lines ---------- */
-export function washing(k, A, B, sag, n, w = 0.9, seed = 1, wide = 0) { // A, B: points in space. Pages pegged to a slack line, turned a little by the draught
-  const L = hang(A, B, sag, 16), a = angle([A[0], A[2]], [B[0], B[2]]); rope(k, L, 0.03, FLAX, { n: 4 }); for (let i = 0; i < n; i++) { const t = (i + 0.5 + 0.25 * (pick(i, seed) - 0.5)) / n, u = t * 16, j = min(15, floor(u)), c = [0, 1, 2].map((e) => L[j][e] + (L[j + 1][e] - L[j][e]) * (u - j)), W = w * (0.85 + 0.3 * pick(seed, i)), h = W * (1.32 + wide), sw = 0.25 * (pick(i, seed, 2) - 0.5), kind = pick(i, seed, 3); k.leaf((s, q) => { const [x, z] = at([c[0], c[2]], a, (s - 0.5) * W, h * (sw * q * q + 0.06 * sin(s * 5 + i) * q)); return [x, c[1] - 0.03 - q * h + 0.03 * sin(s * PI) * -1, z]; }, kind < 0.55 ? 'struck' : kind < 0.8 ? 'print' : 'blank', { n: 3, m: 4, seed: i + seed }); for (const s of [-0.32, 0.32]) { const [x, z] = at([c[0], c[2]], a, s * W); k.box([x, z], 0.05, 0.07, c[1] - k.y - 0.12, 0.17, BURL, a); } }
+export function washing(k0, A, B, sag, n, w = 0.9, seed = 1, wide = 0) { // A, B: points in space. Pages pegged to a slack line, turned a little by the draught
+  const k = high(k0);  const L = hang(A, B, sag, 16), a = angle([A[0], A[2]], [B[0], B[2]]); rope(k, L, 0.03, FLAX, { n: 4 }); for (let i = 0; i < n; i++) { const t = (i + 0.5 + 0.25 * (pick(i, seed) - 0.5)) / n, u = t * 16, j = min(15, floor(u)), c = [0, 1, 2].map((e) => L[j][e] + (L[j + 1][e] - L[j][e]) * (u - j)), W = w * (0.85 + 0.3 * pick(seed, i)), h = W * (1.32 + wide), sw = 0.25 * (pick(i, seed, 2) - 0.5), kind = pick(i, seed, 3); k.leaf((s, q) => { const [x, z] = at([c[0], c[2]], a, (s - 0.5) * W, h * (sw * q * q + 0.06 * sin(s * 5 + i) * q)); return [x, c[1] - 0.03 - q * h + 0.03 * sin(s * PI) * -1, z]; }, kind < 0.55 ? 'struck' : kind < 0.8 ? 'print' : 'blank', { n: 3, m: 4, seed: i + seed }); for (const s of [-0.32, 0.32]) { const [x, z] = at([c[0], c[2]], a, s * W); k.box([x, z], 0.05, 0.07, c[1] - k.y - 0.12, 0.17, BURL, a); } }
 }
 // A ring of candles on chains. y: the height of the ring, top: where the chain is held
-export function chandelier(k, p, y, r, top, n = 8) { k.tube(Array.from({ length: 20 }, (_, i) => { const q = at(p, (i / 20) * TAU, r); return [q[0], k.y + y, q[1]]; }), 0.055, IRON, { n: 6, closed: true }); const C = [p[0], k.y + y + r * 1.5, p[1]]; for (let i = 0; i < 4; i++) { const q = at(p, (i / 4) * TAU, r); k.bar3([q[0], k.y + y, q[1]], C, 0.045, 0.045, IRON); k.bar3([q[0], k.y + y, q[1]], [p[0], k.y + y, p[1]], 0.05, 0.05, IRON); } k.lathe(p, y + r * 1.42, [[0, 0], [0.1, 0.03], [0.13, 0.12], [0.06, 0.24], [0, 0.26]], OLD, { n: 10 }); k.chain(p, top, y + r * 1.6, STEEL, 0.42, 0.03); for (let i = 0; i < n; i++) { const q = at(p, ((i + 0.5) / n) * TAU, r), h = 0.3 + 0.22 * pick(i, r); k.lathe(q, y, [[0.05, 0], [0.16, 0.06], [0.17, 0.09], [0, 0.09]], OLD, { n: 9 }); k.lathe(q, y + 0.09, [[0.085, 0], [0.08, h * 0.9], [0.05, h], [0, h]], m('wax', 'tallow'), { n: 7, tone: (t) => 0.7 + 0.6 * t }); k.flame(q, y + 0.12 + h, 0.32, i % 4 ? 0 : 0.8); } }
+export function chandelier(k0, p, y, r, top, n = 8) { const k = high(k0); k.tube(Array.from({ length: 20 }, (_, i) => { const q = at(p, (i / 20) * TAU, r); return [q[0], k.y + y, q[1]]; }), 0.055, IRON, { n: 6, closed: true }); const C = [p[0], k.y + y + r * 1.5, p[1]]; for (let i = 0; i < 4; i++) { const q = at(p, (i / 4) * TAU, r); k.bar3([q[0], k.y + y, q[1]], C, 0.045, 0.045, IRON); k.bar3([q[0], k.y + y, q[1]], [p[0], k.y + y, p[1]], 0.05, 0.05, IRON); } k.lathe(p, y + r * 1.42, [[0, 0], [0.1, 0.03], [0.13, 0.12], [0.06, 0.24], [0, 0.26]], OLD, { n: 10 }); k.chain(p, top, y + r * 1.6, STEEL, 0.42, 0.03); for (let i = 0; i < n; i++) { const q = at(p, ((i + 0.5) / n) * TAU, r), h = 0.3 + 0.22 * pick(i, r); k.lathe(q, y, [[0.05, 0], [0.16, 0.06], [0.17, 0.09], [0, 0.09]], OLD, { n: 9 }); k.lathe(q, y + 0.09, [[0.085, 0], [0.08, h * 0.9], [0.05, h], [0, h]], m('wax', 'tallow'), { n: 7, tone: (t) => 0.7 + 0.6 * t }); k.flame(q, y + 0.12 + h, 0.32, i % 4 ? 0 : 0.8, true); } }
 
-/* ---------- floors: all of them lie between 12 and 34 mm over the common deck ---------- */
-export const Y = 0.013;
+/* ---------- floors: what this file lays down lies at 19 mm, over the inlay of the common deck and under its rule ---------- */
+export const Y = 0.019;
 const cut = (P, n, d) => { const Q = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], a = p[0] * n[0] + p[1] * n[1] - d, b = q[0] * n[0] + q[1] * n[1] - d; if (a >= 0) Q.push(p); if (a > 0 !== b > 0 && a !== b) Q.push(lerp(p, q, a / (a - b))); }); return Q.filter((p, i) => len(p, Q[(i + 1) % Q.length]) > 0.004); };
 export const within = (P, x0, x1, z0, z1) => [[[1, 0], x0], [[-1, 0], -x1], [[0, 1], z0], [[0, -1], -z1]].reduce((Q, [n, d]) => (Q.length > 2 ? cut(Q, n, d) : Q), P);
 export const box = (P) => [min(...P.map((p) => p[0])), max(...P.map((p) => p[0])), min(...P.map((p) => p[1])), max(...P.map((p) => p[1]))];
-export const area = (k, d) => inset(k.part.outline, d ?? min(2.1, 9));
+// the field inside the margin that ground.js lays round every room
+export const area = (k, d) => { const P = k.part.outline, o = [k.part.x, k.part.z], R = min(...P.map((q, i) => { const r = P[(i + 1) % P.length], a = angle(q, r); return abs((o[0] - q[0]) * -sin(a) + (o[1] - q[1]) * cos(a)); })); return inset(P, d ?? min(5.2, max(2.4, R * 0.19)) - 0.12); };
 // A line let into the floor along an outline
 export function band(k, P, d0, d1, y, h, c) { const A = inset(P, d0), B = inset(P, d1); for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length; k.slab([A[i], A[j], B[j], B[i]], y, h, c); } }
 // Bars across an outline: x or z where they lie, w wide
 export function bars(k, P, axis, list, w, c, top = 0.03) { for (const v of list) { const Q = axis ? within(P, -1e4, 1e4, v - w / 2, v + w / 2) : within(P, v - w / 2, v + w / 2, -1e4, 1e4); if (Q.length > 2) k.slab(Q, -0.03, 0.03 + top, c); } }
+
+// One worn stone: its edges are round and dark towards the joint
+export function stone(k, P, y, c, tone = 1, turn = false, w = 0.085) {
+  if (k.muted || P.length < 3) return; let s = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; s += p[0] * q[1] - q[0] * p[1]; }); if (s < 0) P = P.slice().reverse(); const n = P.length, L = k.lot(c[0]), I = inset(P, w), uv = turn ? (x, z) => [-z, x] : (x, z) => [x, z], put = (p, h, N, t) => L.v([p[0], k.y + h, p[1]], N, c[1], t, ...uv(p[0], p[1])); k.floor(I, y, c, { tone, turn });
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n, d = len(P[i], P[j]); if (d < 1e-3) continue; const N = [(P[j][1] - P[i][1]) / d, -(P[j][0] - P[i][0]) / d], out = [N[0] * 0.5, 0.86, N[1] * 0.5], up = [N[0] * 0.12, 0.99, N[1] * 0.12], a = put(I[i], y, up, tone), b = put(I[j], y, up, tone), e = put(P[j], y, out, tone * 0.5), f = put(P[i], y, out, tone * 0.5); L.t(a, b, e); L.t(a, e, f); }
+}
+// The same for a piece of a ring, which is not convex: A along the inside, M back along the outside
+function wedge(k, A, M, y, c, tone, turn) {
+  const n = A.length, w = 0.09, O = M.slice().reverse(), L = k.lot(c[0]), dir = (u, v) => { const d = len(u, v) || 1; return [(v[0] - u[0]) / d, (v[1] - u[1]) / d]; }, put = (p, N, t) => L.v([p[0], k.y + y, p[1]], N, c[1], t, turn ? -p[1] : p[0], turn ? p[0] : p[1]), rows = [];
+  for (let i = 0; i < n; i++) { const r = dir(A[i], O[i]), s = dir(A[max(0, i - 1)], A[min(n - 1, i + 1)]), e = i === 0 ? 1 : i === n - 1 ? -1 : 0, shift = (p, u, v) => [p[0] + r[0] * u + s[0] * v, p[1] + r[1] * u + s[1] * v]; if (e > 0) rows.push([A[i], shift(A[i], w, 0), shift(O[i], -w, 0), O[i]].map((p, j) => [p, 0.5, r, s, j, -1])); rows.push([shift(A[i], 0, e * w), shift(A[i], w, e * w), shift(O[i], -w, e * w), shift(O[i], 0, e * w)].map((p, j) => [p, j % 3 ? 1 : 0.5, r, s, j, 0])); if (e < 0) rows.push([A[i], shift(A[i], w, 0), shift(O[i], -w, 0), O[i]].map((p, j) => [p, 0.5, r, s, j, 1])); }
+  const id = rows.map((q) => q.map(([p, t, r, s, j, e]) => { const u = j === 0 ? -0.5 : j === 3 ? 0.5 : 0, v = e * 0.5; return put(p, [r[0] * u + s[0] * v, 0.86, r[1] * u + s[1] * v], tone * t); })); const up = (a, b, d) => (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]) < 0;
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < 3; j++) { const [a, b, d, e] = [id[i][j], id[i][j + 1], id[i + 1][j + 1], id[i + 1][j]]; if (up(rows[0][0][0], rows[0][3][0], rows.at(-1)[3][0])) { L.t(a, b, d); L.t(a, d, e); } else { L.t(a, d, b); L.t(a, e, d); } }
+}
+const JOINT = m('paving', [0.035, 0.03, 0.026]);
 // Slabs of a stated size, each of its own tone, with dark joints
-export function slabs(k, P, [w, d], c, { shift = 0.5, y = Y, gap = 0.035, spread = 0.3, tone = 0.88, under = true } = {}) { if (under) k.floor(P, y - 0.003, m('stone', [0.05, 0.045, 0.04])); const [x0, x1, z0, z1] = box(P), nx = round((x1 - x0) / w), nz = round((z1 - z0) / d), W = (x1 - x0) / nx, D = (z1 - z0) / nz; for (let j = 0; j < nz; j++) for (let i = -1; i < nx; i++) { const x = x0 + W * (i + (j % 2 ? shift : 0) + (shift ? 0 : 1)) , Q = within(P, max(x0, x) + gap / 2, min(x1, x + W) - gap / 2, z0 + D * j + gap / 2, z0 + D * (j + 1) - gap / 2); if (Q.length > 2) k.floor(Q, y, c, { tone: tone + spread * (pick(i + x0, j, z0) - 0.5) }); } }
+export function slabs(k, P, [w, d], c, { shift = 0.5, y = Y, gap = 0.035, spread = 0.3, tone = 0.88, under = true } = {}) { if (under) k.floor(P, y - 0.0035, JOINT); const [x0, x1, z0, z1] = box(P), nx = round((x1 - x0) / w), nz = round((z1 - z0) / d), W = (x1 - x0) / nx, D = (z1 - z0) / nz; for (let j = 0; j < nz; j++) for (let i = -1; i < nx; i++) { const x = x0 + W * (i + (j % 2 ? shift : 0) + (shift ? 0 : 1)) , Q = within(P, max(x0, x) + gap / 2, min(x1, x + W) - gap / 2, z0 + D * j + gap / 2, z0 + D * (j + 1) - gap / 2); if (Q.length > 2) stone(k, Q, y, c, tone + spread * (pick(i + x0, j, z0) - 0.5), pick(j, i) > 0.5); } }
 // Rings of wedges round a middle
 export function rosette(k, p, radii, c, { y = Y, gap = 0.04, each = 3.2, spread = 0.26, tone = 0.9 } = {}) {
-  const R = radii.at(-1), circle = (r, n = 64) => Array.from({ length: n }, (_, i) => at(p, (i / n) * TAU, r)); k.floor(circle(R), y - 0.003, m('stone', [0.05, 0.045, 0.04])); k.floor(circle(radii[0] - gap, 40), y, c, { tone });
-  for (let i = 1; i < radii.length; i++) { const [r0, r1] = [radii[i - 1] + gap / 2, radii[i] - gap / 2], n = max(8, 4 * round((TAU * (r0 + r1)) / 2 / each / 4)); for (let j = 0; j < n; j++) { const t0 = ((j + (i % 2) * 0.5) / n) * TAU, t1 = t0 + TAU / n, s = max(2, ceil((r1 * TAU) / n / 1.2)), arc = (r, u) => Array.from({ length: s + 1 }, (_, q) => { const e = gap / 2 / r, t = t0 + e + ((t1 - t0 - 2 * e) * (u ? s - q : q)) / s; return at(p, t, r); }); k.floor([...arc(r0, 0), ...arc(r1, 1)], y, c, { tone: tone + spread * (pick(i, j, p[0]) - 0.5), turn: j % 2 === 0 }); } }
+  const R = radii.at(-1), circle = (r, n = 64) => Array.from({ length: n }, (_, i) => at(p, (i / n) * TAU, r)); k.floor(circle(R), y - 0.0035, JOINT); stone(k, circle(radii[0] - gap, 40), y, c, tone);
+  for (let i = 1; i < radii.length; i++) { const [r0, r1] = [radii[i - 1] + gap / 2, radii[i] - gap / 2], n = max(8, 4 * round((TAU * (r0 + r1)) / 2 / each / 4)); for (let j = 0; j < n; j++) { const t0 = ((j + (i % 2) * 0.5) / n) * TAU, t1 = t0 + TAU / n, s = max(2, ceil((r1 * TAU) / n / 1.2)), arc = (r, u) => Array.from({ length: s + 1 }, (_, q) => { const e = gap / 2 / r, t = t0 + e + ((t1 - t0 - 2 * e) * (u ? s - q : q)) / s; return at(p, t, r); }); wedge(k, arc(r0, 0), arc(r1, 1), y, c, tone + spread * (pick(i, j, p[0]) - 0.5), j % 2 === 0); } }
 }
 export { at, box2, sides, lerp, tome, LEAF, moulded, abs };

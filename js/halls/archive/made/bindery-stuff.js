@@ -3,7 +3,7 @@
 import { T, TAU, rng, pbr } from '../../../gfx.js';
 import { paint } from '../../../terrace_parts.js';
 import { finishMesh, pack } from '../../pack.js';
-import { INK, laid, make } from './materials.js';
+import { INK, laid, make, material } from './materials.js';
 import { flags, FLAGS } from './pictures.js';
 import { sub, add, dot, cross, unit, pick } from './bench.js';
 import { at } from '../craft.js';
@@ -98,7 +98,18 @@ function web() {
   }
   return q;
 }
-function slate() { const c = flags(), W = 1024, R = rng(88); c.globalCompositeOperation = 'color'; c.fillStyle = '#7c8083'; c.globalAlpha = 0.72; c.fillRect(0, 0, W, W); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; for (let i = 0; i < 24; i++) puff(c, R(W), R(W), R(40, 150), '96,76,50', R(0.05, 0.16)); return c; }
+// Broad stones that have been walked on for ages: pecked by the mason, polished, stained, cracked here and there
+export const PAVING = 5.2;
+function paving() {
+  const W = 2048, c = paint(W), R = rng(4411), all = (x, y, r, f) => { for (const a of [-W, 0, W]) for (const b of [-W, 0, W]) if (x + a > -r && x + a < W + r && y + b > -r && y + b < W + r) f(x + a, y + b); }; c.fillStyle = '#b3aa9c'; c.fillRect(0, 0, W, W);
+  for (let i = 0; i < 150; i++) { const x = R(W), y = R(W), r = R(120, 520), t = R() < 0.55 ? '112,92,70' : '206,198,184', a = R(0.05, 0.13); all(x, y, r, (u, v) => puff(c, u, v, r, t, a)); }
+  for (let i = 0; i < 26000; i++) { const x = R(W), y = R(W), l = R(3, 13), a = R(-0.5, 0.5) + 0.8; line(c, [[x, y], [x + cos(a) * l, y + sin(a) * l]], R(1.2, 3), R() < 0.55 ? `rgba(58,46,36,${R(0.08, 0.3)})` : `rgba(238,230,214,${R(0.06, 0.24)})`); }
+  for (let i = 0; i < 2600; i++) { const x = R(W), y = R(W), r = R(1.4, 5); c.fillStyle = `rgba(40,31,25,${R(0.2, 0.6)})`; c.beginPath(); c.ellipse(x, y, r, r * R(0.5, 1), R(PI), 0, TAU); c.fill(); }
+  for (let i = 0; i < 13; i++) { let x = R(W), y = R(W), a = R(TAU); const P = [[x, y]]; for (let j = 0; j < 22; j++) { a += R(-0.55, 0.55); P.push([(x += cos(a) * R(10, 34)), (y += sin(a) * R(10, 34))]); } all(0, 0, W, (u, v) => { line(c, P.map((p) => [p[0] + u, p[1] + v]), R(2, 3.4), 'rgba(34,26,21,.72)'); line(c, P.map((p) => [p[0] + u + 3, p[1] + v + 3]), 1.4, 'rgba(236,226,208,.3)'); }); }
+  for (let i = 0; i < 90; i++) { const x = R(W), y = R(W), l = R(60, 320), a = R(TAU); line(c, [[x, y], [x + cos(a) * l, y + sin(a) * l]], R(1, 2.2), `rgba(232,224,208,${R(0.12, 0.3)})`); }
+  for (let i = 0; i < 16; i++) { const x = R(W), y = R(W), r = R(24, 110); all(x, y, r * 1.3, (u, v) => puff(c, u, v, r, '44,30,22', 0.34)); } return c;
+}
+function slate() { const c = flags(), W = 1024, R = rng(88); c.globalCompositeOperation = 'color'; c.fillStyle = '#7c8083'; c.globalAlpha = 0.72; c.fillRect(0, 0, W, W); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; for (let i = 0; i < 24; i++) puff(c, R(W), R(W), R(40, 150), '96,76,50', R(0.05, 0.16)); c.globalAlpha = 0.34; c.fillStyle = '#63666a'; c.fillRect(0, 0, W, W); c.globalAlpha = 1; return c; }
 
 /* ---------- materials ---------- */
 const GOLD = (s) => { s.fragmentShader = 'float leafed=0.;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec3 g=texture2D(map,vMapUv).rgb; leafed=smoothstep(.26,.5,g.r-g.b); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.29,.095)*(.35+g.r),leafed); }').replace('roughnessFactor=mix(roughnessFactor,.92,rust);', 'metalnessFactor=mix(metalnessFactor,.85,leafed); roughnessFactor=mix(roughnessFactor,.4,leafed);'); };
@@ -116,10 +127,17 @@ const MAKE = {
   inked: () => laid('inked', inked(), 0, 0.5, { roughness: 0.34, metalness: 0.85, envMapIntensity: 1.7 }, { stain: 0.25, share: 1.7, lift: 1.4, more: WET }),
   web: () => laid('web', web(), 0, 0.3, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.1, share: 0.75, more: RUN }),
   slate: () => laid('slate', slate(), FLAGS, 1.35, { roughness: 0.82 }, { stain: 0.55, share: 1.2, more: DAMP }),
-  tar: () => make('tar', pbr({ roughness: 0.07, metalness: 0, envMapIntensity: 2.2 }, 'soft'), { stain: 0, share: 1.8 }), // ink as it comes from the drum
+  paving: () => laid('paving', paving(), PAVING, 1.25, { roughness: 0.84 }, { stain: 0.42, share: 1.25, more: DAMP }),
+  twine: () => stuff('cord'), galley: () => material('sheet'), // the same, high overhead: no shadow falls on the fight
+  tar: () => make('tar', pbr({ roughness: 0.13, metalness: 0, envMapIntensity: 0.55 }, 'soft'), { stain: 0, share: 1.8 }), // ink as it comes from the drum
 };
-const kept = {}, stuff = (key) => (kept[key] ??= MAKE[key]()), QUIET = new Set(['web', 'folio', 'slate']);
-export const TAR = m('tar', [0.012, 0.013, 0.018]);
+const kept = {}, stuff = (key) => (kept[key] ??= MAKE[key]()), QUIET = new Set(['web', 'folio', 'slate', 'paving', 'twine', 'galley', 'tar']);
+export const TAR = m('tar', [0.007, 0.0075, 0.01]);
+// Draw something overhead so that it throws no shadow
+const HIGH = { cord: 'twine', sheet: 'galley', iron: 'lacquer', wax: 'lacquer', brass: 'lacquer', walnut: 'lacquer' };
+export const high = (k) => { const b = Object.create(k); b.lot = (mat) => k.lot(HIGH[mat] ?? mat); return b; };
+// Paper goes away before the camera leaf by leaf: each point is told where the middle of its leaf hangs (see bench.js)
+const hearts = (g, lot) => { const P = g.attributes.position.array, H = P.slice(); for (const [from, to] of lot.hung ?? []) for (let e = 0; e < 3; e++) { let s = 0; for (let i = from; i < to; i++) s += P[i * 3 + e] / (to - from); for (let i = from; i < to; i++) H[i * 3 + e] = s; } g.setAttribute('heart', new T.BufferAttribute(H, 3)); return g; };
 
 // The shared bench only knows the shared materials. What is made of these is laid down here, just before it closes its lots (Bound.flush)
 export function ready(k) {
@@ -127,7 +145,7 @@ export function ready(k) {
     const { c } = k;
     for (const [key, lot] of [...k.lots]) {
       const [layer, mat, title, yaw] = key.split('|'); if (!MAKE[mat]) continue; k.lots.delete(key); if (!lot.m) continue;
-      const motion = c.motions.find((q) => q.id === layer), on = motion?.layer ?? layer, mesh = new T.Mesh(lot.geometry(), stuff(mat)), near = on !== 'surrounds';
+      const motion = c.motions.find((q) => q.id === layer), on = motion?.layer ?? layer, mesh = new T.Mesh(mat === 'galley' ? hearts(lot.geometry(), lot) : lot.geometry(), stuff(mat)), near = on !== 'surrounds';
       mesh.name = k.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; mesh.castShadow = near && !QUIET.has(mat); mesh.receiveShadow = near;
       if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = k.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = motion.kind === 'turn' || motion.kind === 'slide' ? new T.Vector3(0, 1, 0) : new T.Vector3(-sin(motion.a), 0, cos(motion.a)); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; }
       c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry);

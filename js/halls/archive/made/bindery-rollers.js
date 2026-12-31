@@ -74,11 +74,12 @@ function bank(k, p, a, n, f) {
 
 /* ---------- the stone behind them ---------- */
 // Two bays of pointed arches, a dark recess in each, timber under the eaves. x: how far behind p, z0 to z1 along the bank
-export function arcade(k, p, a, z0, z1, h, n = 2) {
+export function arcade(k, p, a, z0, z1, h, n = 2, shelves = false) {
   const L = z1 - z0, s = L / n, F = frame(k, at(p, a, 0, (z0 + z1) / 2), a), w = s / 2 - 1.15, r = w * 1.32, d = r - w, spring = h * 0.5, rise = sqrt(r * r - d * d), crown = spring + rise, wall = m('ashlar', INK.ashlar.map((v) => v * 1.12));
   KIT.foot(k, F.q(-0.75, 0), 3.2, L + 1, a); F.box(-1.55, 0, 0.5, L, 0, h, wall); F.box(-0.2, 0, 1.9, L + 0.5, 0, 0.7, S.foot); F.box(-0.3, 0, 2.2, L + 0.7, h, 0.7, S.foot); F.box(-0.2, 0, 1.9, L + 0.6, h + 0.7, 0.5, S.wall); F.box(0.9, 0, 0.5, L + 0.4, h - 0.6, 0.6, S.cap);
   for (let i = 0; i <= n; i++) { const z = -L / 2 + i * s, q = F.q(-0.1, z); moulded(k, q, 1.9, 2.2, a, 0.7, [[0, 0.14], [0.5, 0.14], [0.7, 0]], S.foot); k.box(q, 1.7, 1.9, 1.4, h - 1.4, wall, a); for (const e of sides) F.turned([0.75, 1.4, z + e * 0.62], [0.75, spring, z + e * 0.62], [[0.32, 0], [0.32, 0.02], [0.22, 0.04], [0.22, 0.955], [0.34, 0.985], [0.36, 1]], S.foot, 10); moulded(k, q, 1.9, 2.1, a, spring - 0.1, [[0, 0], [0.3, 0.18], [0.5, 0.2], [0.7, 0.2]], S.foot);
     F.beam([[0.9, h - 3.4, z], [1.35, h - 3.0, z], [2.1, h - 1.9, z], [2.9, h - 1.1, z]], 0.36, 0.5, S.cap, [0, 0, 1]); F.bar([-0.2, h - 0.85, z], [3.5, h - 0.85, z], 0.5, 0.55, S.post); F.box(1.05, z, 0.3, 0.6, h - 3.7, 0.6, IRON); }
+  if (shelves) for (let i = 0; i < n; i++) KIT.contents(k, F.q(-1.22, -L / 2 + (i + 0.5) * s), a - E, s - 2.5, 0.9, crown - 1.4, 'books', i + 3);
   for (let i = 0; i < n; i++) {
     const z = -L / 2 + (i + 0.5) * s, c = 9, th = asin(d / r), Q = (e, j) => { const t = th + ((E - th) * j) / c; return [e * (r * sin(t) - d), spring + r * cos(t)]; };
     for (const e of sides) { const arc = Array.from({ length: c + 1 }, (_, j) => Q(e, j)); for (const [o, x, wd, hg, ink] of [[0.16, 0.66, 0.34, 0.5, S.foot], [0.52, 0.8, 0.26, 0.3, m('stone', 'pale')]]) F.beam(arc.map(([v, y]) => [x - (o > 0.3 ? 0 : 0.1), y + o * 0.8 * ((y - spring) / rise) + 0.02, z + v + e * o * (1 - (y - spring) / rise)]), wd, hg, ink, [1, 0, 0]); for (let j = 0; j < c; j++) { const [A, B] = [arc[j], arc[j + 1]]; face(k, [F.P(0.45, A[1], z + A[0]), F.P(0.45, B[1], z + B[0]), F.P(0.45, h, z + B[0]), F.P(0.45, h, z + A[0])], F.dir(1, 0, 0), wall); face(k, [F.P(0.45, A[1], z + A[0]), F.P(0.45, B[1], z + B[0]), F.P(-1.3, B[1], z + B[0]), F.P(-1.3, A[1], z + A[0])], F.dir(0, -1, 0), S.foot, 0.7); } }
