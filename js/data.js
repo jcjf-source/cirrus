@@ -428,6 +428,24 @@ PALETTES.organ = {
   hemi: [0xbcbed2, 0x7a736e],
   light: { dir: [-11, 20, 19], sun: 1.6, sky: 2.05 },
 };
+// The Silent Sea as it is walked in Explore: noon under a lid of storm cloud, cold and even, with the colour left to lamps and shells
+PALETTES.brine = {
+  ...PALETTES.salt,
+  overcast: true,
+  thin: true,
+  still: true,
+  mist: 60,
+  sky: [0x344246, 0xadbab9, 0x55656a],
+  fog: 0x6c7d80,
+  cloud: [0xa3aead, 0x4b5b61, 0x1e2a31],
+  sun: 0xfffaf0,
+  hemi: [0xc9d5da, 0x7d7c70],
+  light: { dir: [-19, 24, 11], sun: 2.35, sky: 1.5 },
+  orb: { dir: [-0.5, 0.3, -0.81], size: 0.036 },
+  water: [{ x: 0.008, y: 0.034, z: 0.035 }, { x: 0.034, y: 0.118, z: 0.104 }, { x: 0.13, y: 0.27, z: 0.215 }, 0.5],
+  veil: [70, 300],
+  grade: { ao: 1.2, low: [0.95, 1, 1.02], high: [1.01, 1, 0.98], sat: 1, con: 1.08 },
+};
 // The Tithe Door: deep night. The stone is nearly dark but for the moon along its edges, and a candle lights no more than what stands beside it
 PALETTES.tithe = {
   ...PALETTES.hall,

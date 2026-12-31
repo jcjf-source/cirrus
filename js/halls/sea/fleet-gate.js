@@ -1,12 +1,13 @@
 // Admiralty Pier. A powder quay and a prize quay converge before the
 // crossed guns. The aperture narrows only at the two severed sterns.
 import { S, bollard, lamp, pile, wreck, drum, rail, crane, cable, chain, plank, solid } from './kit.js';
+import { made } from './made/made.js';
 import { barrel } from './vessels.js';
 import { cask, shot, gun, signal, hold, stores, grating } from './fleet-cargo.js';
 
 const sides=[-1,1];
 
-function stern(k,s) {
+const stern=made('gilt-stern',(k,s)=>{
   const p=[s*8,-130],pos=(x,z)=>[p[0]+s*x,p[1]+z];
   const box=(x,z,w,d,y,h,c)=>k.box(pos(x,z),w,d,y,h,c);
   // Hollow-looking tumblehome and the keel. The two hulls share a
@@ -50,7 +51,7 @@ function stern(k,s) {
     plank(k,l,r,.84,-.53,5.14+((i+s+1)%3)*1.13,.83,S.tar);
     solid(k,l,1.61,1.74);
   }
-}
+});
 
 function gate(k) {
   for(const s of sides) {

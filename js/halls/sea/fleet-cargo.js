@@ -1,10 +1,11 @@
 // Stores on either side of the naval approach. Scale is deliberately
 // visible in the spacing of the cart wheels, shot, hoops and gratings.
 import { at, rad } from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import { S, solid, crate, lamp, plank } from './kit.js';
 import { barrel } from './vessels.js';
 
-export function grating(k,p,w=6,d=4,a=0) {
+export const grating=made('grating',(k,p,w=6,d=4,a=0)=>{
   k.box(p,w,d,.004,.021,S.tar,a);
   for(let i=0;i<w;i++) k.box(at(p,a,.5+(i-w*.5)),.139,d,.024,.041,S.timber,a);
   for(let i=0;i<d;i++) k.box(at(p,a,0,.5+(i-d*.5)),w,.141,.022,.031,S.oak,a);
@@ -12,14 +13,14 @@ export function grating(k,p,w=6,d=4,a=0) {
     k.box(at(p,a,s*w/2),.28,d+.34,.018,.069,S.iron,a);
     k.box(at(p,a,0,s*d/2),w+.34,.28,.018,.069,S.iron,a);
   }
-}
-export function cask(k,p,s=1,y=0) {
+});
+export const cask=made('fleet-cask',(k,p,s=1,y=0)=>{
   k.drum(p,.71*s,y,1.04*s,S.timber,10,.83*s);
   k.drum(p,.83*s,y+1.04*s,.92*s,S.timber,10,.71*s);
   for(const h of [.16,.94,1.67])k.drum(p,(h===.94 ? .86 : .78)*s,y+h*s,.156*s,S.tar,10);
   k.drum(p,.61*s,y+1.95*s,.058*s,S.oak,10);
   if(!y)solid(k,p,1.56*s,1.56*s);
-}
+});
 export function stores(k,p,a=0) {
   const pt=(x,z)=>at(p,a,x,z);
   for(let i=-2;i<=2;i++)cask(k,pt(i*1.82,0));
@@ -33,7 +34,7 @@ export function stores(k,p,a=0) {
   solid(k,pt(0,-.08),9.12,5.47,a);
 }
 
-export function shot(k,p,a=0) {
+export const shot=made('shot',(k,p,a=0)=>{
   k.box(p,3.9,3.9,0,.32,S.timber,a);
   solid(k,p,3.9,3.9,a);
   for(let n=4;n>0;n--)for(let x=0;x<n;x++)for(let z=0;z<n;z++){
@@ -42,7 +43,7 @@ export function shot(k,p,a=0) {
     k.drum(v,.236,h,.41,S.iron,7,.467);
     k.drum(v,.467,h+.41,.41,S.iron,7,.211);
   }
-}
+});
 
 // The carriage and breech are solid. The muzzle projects out over the
 // gunwale or the yard, never into the reserve for a fight.
@@ -63,7 +64,7 @@ export function gun(k,p,a,s=1) {
   solid(k,pt(.79),4.72*s,2.45*s,a);
 }
 
-export function signal(k,p,a=0,h=7) {
+export const signal=made('signal',(k,p,a=0,h=7)=>{
   h=Math.max(7.04,h);
   k.box(p,1.16,1.16,0,.44,S.iron,a);
   k.drum(p,.33,.41,h-.41,S.timber,8,.23);
@@ -75,7 +76,7 @@ export function signal(k,p,a=0,h=7) {
     k.section(p,a,[[x-.72,h-3.87],[x+.72,h-3.87],[x+.72,h-4.71]],.118,S.iron);
   }
   lamp(k,p,1.57,.79,h-.03);
-}
+});
 
 export function hold(k,p,a=0) {
   const pt=(x,z)=>at(p,a,x,z);

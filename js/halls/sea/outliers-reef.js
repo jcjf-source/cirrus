@@ -3,6 +3,7 @@
 import { at, angle, box2, len, lerp, polar, rad } from '../cathedral/blocks.js';
 import { S, rock, pile, crate, wreck, bollard, rail, lamp, cable, plank, drum } from './kit.js';
 import { solid, ribs, arc, spar, skid, coils, keelbed } from './outliers-rig.js';
+import { made } from './made/made.js';
 import { tower, fresnel } from './outliers-lantern.js';
 
 function wall(k,p,q,h,d=1.36) {
@@ -125,6 +126,10 @@ function stores(k) {
   rock(k,[-18,145],.48,4.74,2.65,1.15);
 }
 
+const jewel=made('jewel',(k,q,y,h,j)=>{
+  k.drum(q,.93,y,h,j%2?S.glass:S.shoal,5,.19);
+});
+
 function vault(k) {
   for(const s of [-1,1]){
     const p=[-126,148+s*9];
@@ -133,7 +138,7 @@ function vault(k) {
     for(let j=0;j<5;j++){
       const q=at(p,0,(j-2)*2.43);
       k.box(q,1.93,1.92,2.24,.23,S.rust);
-      k.drum(q,.93,2.47,1.31+(j%3)*.48,j%2?S.glass:S.shoal,5,.19);
+      jewel(k,q,2.47,1.31+(j%3)*.48,j);
     }
   }
   rack(k,[-135,148],rad(-90),3.76);
@@ -195,10 +200,11 @@ function raft(k) {
   tower(k,[q.x,q.y],rad(q.angle));
   // Broken setting-out marks survive at the sixteen bearings of the
   // light. Keep the entire working circle quiet and free of obstacles.
+  if(k.finished) k.ring(p,23.04,.3,.03,.012,S.wall,0,360,160);
   for(let i=0;i<16;i++){
     const d=i*22.5;
     k.box(polar(p,22.3,d),.24,1.31,.012,.01,S.stone,rad(d));
-    k.ring(p,23.04,.17,.014,.008,S.shoal,d-9,d+9,5);
+    if(!k.finished) k.ring(p,23.04,.17,.014,.008,S.shoal,d-9,d+9,5);
   }
   // The curb runs clockwise as far as the south gangplank.
   const rim=k.c.lay.items.get('z-raft-southrim');

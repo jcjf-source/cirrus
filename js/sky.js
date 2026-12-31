@@ -16,7 +16,7 @@ const paints = (pal) => {
 };
 // billows: over a painted hall the clouds stand in heaps to the horizon, instead of one soft bank of mist
 const misty = (pal) => pal.style === 'hall' && !pal.billows;
-const flags = (pal) => ({ ...(pal.style && !pal.bright && { STORM: 1 }), ...(pal.style && pal.plain && !pal.billows && { NIGHT: 1 }), ...(pal.stars && { STARS: 1 }), ...(pal.milky && { MILKY: 1 }), ...(pal.bright && { BRIGHT: 1 }), ...(pal.orb.moon && { MOON: 1 }), ...(pal.thin && { DUSK: 1 }) });
+const flags = (pal) => ({ ...(pal.style && !pal.bright && { STORM: 1 }), ...(pal.style && pal.plain && !pal.billows && { NIGHT: 1 }), ...(pal.stars && { STARS: 1 }), ...(pal.milky && { MILKY: 1 }), ...(pal.bright && { BRIGHT: 1 }), ...(pal.orb.moon && { MOON: 1 }), ...(pal.thin && !pal.overcast && { DUSK: 1 }), ...(pal.overcast && { OVERCAST: 1 }) });
 // Water, ink and clouds all fade into the same sunlit air as the dome.
 export const AIR = `uniform vec3 hor,sun,G;
 vec3 airAt(vec3 V){ float n=max(dot(V,G),0.), m=n*n; m*=m*m*n; return hor+sun*(m*.16+pow(n,60.)*.2); }`;
@@ -62,7 +62,7 @@ export function skyDome(pal, time, rich) {
       side: T.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: { ...paints(pal), pic: { value: pic.texture }, ...(pal.milky && { N: NOISE }), ...(pal.orb.moon && { tile: { value: seaTile(rich).texture } }), t: time, zen: col(pal.sky[0], k), mid: col(pal.sky[2], k), size: { value: pal.orb.size } },
+      uniforms: { ...paints(pal), pic: { value: pic.texture }, ...((pal.milky || pal.overcast) && { N: NOISE }), ...(pal.orb.moon && { tile: { value: seaTile(rich).texture } }), t: time, zen: col(pal.sky[0], k), mid: col(pal.sky[2], k), size: { value: pal.orb.size } },
       // the painted halls have a quieter sky: half as many stars, smaller, over a greyer blue
       defines: { ...flags(pal), ...(pal.style === 'hall' ? { FEW: '.1', DIM: '.58', FINE: '.72', ...(misty(pal) && { HALL: 1 }) } : { FEW: '0.', DIM: '1.', FINE: '1.' }) },
       vertexShader: NOLIFT + 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
@@ -71,8 +71,24 @@ export function skyDome(pal, time, rich) {
         float cell(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
         vec3 stars(vec3 d){ vec2 g=d.xz/(max(d.y,0.)+.35)*34., id=floor(g); float k=cell(id); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); return vec3(1.3,1.22,1.5)*smoothstep(.09,0.,length(o))*step(.85,k)*smoothstep(.05,.3,d.y)*(.55+.45*sin(t*2.+k*60.)); }
       #endif
+      #ifdef OVERCAST
+        // A lid of storm cloud over an open sea: torn rolls, dark underneath, and one pale strip along the horizon where the day gets in
+        vec3 lid(vec3 d){ float h=max(d.y,0.); vec2 q=d.xz/(h+.24), w=vec2(t*.0009,t*.0003);
+          float a=texture2D(N,q*.021+w+.31).r, b=texture2D(N,q*vec2(.052,.043)+w*1.7+a*.05).r, e=texture2D(N,q*.13+w*2.4+b*.05).r;
+          float n=a*.5+b*.34+e*.16; vec3 c=mix(deep,shade,smoothstep(.34,.6,n)); c=mix(c,lit,smoothstep(.53,.76,n)*.7);
+          // the rolls that hang out of it, painted
+          vec2 u=panoOf(normalize(vec3(d.x,max(h*.8,.0),d.z))); u.x+=t*.0002; vec4 p=textureLod(pic,u,0.); float S=p.r*p.r*2., A=p.g*p.g;
+          vec3 roll=mix(mix(deep,shade,A*1.1),lit,min(1.,S*.62)); c=mix(c,roll*(.86+.28*a),p.a*smoothstep(.62,.2,h)*.85);
+          float low=exp(-h*12.), way=.5+.5*dot(normalize(d.xz),normalize(G.xz)); c=mix(c,hor*(.82+.2*way),clamp(low*(1.05-.55*p.a)+.1*low,0.,1.));
+          c+=sun*pow(max(dot(d,G),0.),7.)*.12*smoothstep(.45,.65,n); return mix(hor*(.84+.18*way),c,smoothstep(-.01,.045,d.y)); }
+      #endif
       void main(){
         vec3 d=normalize(v); float h=d.y, near=max(dot(d,G),0.);
+        #ifdef OVERCAST
+          gl_FragColor=vec4(lid(d),1.);
+          #include <colorspace_fragment>
+          return;
+        #endif
         // it drifts to and fro, so slowly that one only notices having looked away
         vec2 u=panoOf(d); u.x+=sin(t*.012)*.01; vec4 p=textureLod(pic,u,0.); float S=p.r*p.r*2., A=p.g*p.g;
         vec3 c=mix(hor,mid,smoothstep(.02,.3,h)); c=mix(c,zen,smoothstep(.2,.8,h));

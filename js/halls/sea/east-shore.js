@@ -2,11 +2,12 @@
 // it rises. Each station is [easting, depth, height, width, thickness]
 // in the local frame. The same stations give the feet their collision.
 import { at, angle, len, lerp, box2, rad } from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import { S } from './kit.js';
 
 // Small banks of ballast and salt at the waterline. Only a buried
 // foundation is rectangular. Two ledges break up the exposed edge.
-export function shoal(k,p,a,w,d) {
+export const shoal=made('shoal',(k,p,a,w,d)=>{
   const outline=(u,v)=>Array.from({length:16},(_,i)=>{
     const t=i*Math.PI/8;
     const r=.5*(1+.043*Math.sin(3*t+a)+.029*Math.cos(5*t-a));
@@ -16,9 +17,9 @@ export function shoal(k,p,a,w,d) {
   k.slab(outline(1.28,1.41),-1.91,1.8,S.shoal,outline(1.05,1.1));
   k.slab(outline(1.03,1.07),-.17,.23,S.sand,outline(.96,.93));
   k.record(p,w*.92,d*.87,-1.91,1.97,a,S.sand,'shoal');
-}
+});
 
-export function rib(k,p,a,rows,color,face) {
+export const rib=made('rib',(k,p,a,rows,color,face)=>{
   const ring=([x,z,,w,d])=>box2(at(p,a,x,z),w,d,a);
   for(let i=1;i<rows.length;i++) {
     const b=rows[i-1],t=rows[i], y=b[2], h=t[2]-y;
@@ -48,20 +49,20 @@ export function rib(k,p,a,rows,color,face) {
       k.stop(box2(...mark(b,end),a));
     }
   }
-}
+});
 
 // A broken run of short planks, almost flat on the salt.
-export function boards(k,p,a,length,count) {
+export const boards=made('short-boards',(k,p,a,length,count)=>{
   for(let i=0;i<count;i++) {
     const q=at(p,a,.19*Math.sin(i*7),.52*(i-(count-1)/2));
     const w=length*(.94+.08*Math.cos(i*4));
     k.box(q,w,.483,0,.104+.012*(i%3),i%3?S.oak:S.timber,a+.024*Math.sin(i*3.6));
   }
-}
+});
 
 // Shipwrights bent the frames across the keel. Where a planked bay
 // survives, the curves of both adjacent timbers carry its boards.
-export function frames(k,p,a,heights,step=6.8,bow=2.4,bays=[]) {
+export const frames=made('frames',(k,p,a,heights,step=6.8,bow=2.4,bays=[])=>{
   const ribs=heights.map((h,i)=>{
     const t=2*i/(heights.length-1)-1,x=t*step*(heights.length-1)/2,z=bow*t*t;
     const q=at(p,a,x,z);
@@ -90,4 +91,4 @@ export function frames(k,p,a,heights,step=6.8,bow=2.4,bays=[]) {
       if(y<2.15 && k.layer!=='surrounds') k.stop(box2(lerp(l,v,.5),len(l,v),.45,angle(l,v)));
     }
   }
-}
+});

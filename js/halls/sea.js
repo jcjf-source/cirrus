@@ -6,6 +6,7 @@ import { eastRooms, eastViews, eastEdits, eastBack } from './sea/east.js';
 import { fleetRooms, fleetViews, fleetEdits, fleetBack } from './sea/fleet.js';
 import { outliersRooms, outliersViews, outliersEdits, outliersBack } from './sea/outliers.js';
 import { skyline } from './sea/skyline.js';
+import { alight } from './sea/made/dress.js';
 
 export const {fitPlan,view,workshop,room,road,beyond}=layout({
   rooms:{...westRooms,...eastRooms,...fleetRooms,...outliersRooms},
@@ -21,7 +22,7 @@ export function setting(w,water,seeThrough,thin) {
     ocean:water,
     island(p){room(c,p);},
     bridge(b){road(c,b);},
-    horizon(){beyond(c);},
+    horizon(){beyond(c);if(c.finished)alight(c);},
     watch(g,dt){
       thin.value=g.cine?0:1;
       for(const visit of c.watching)visit(g,dt);

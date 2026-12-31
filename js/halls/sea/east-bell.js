@@ -2,6 +2,7 @@
 // towards the open water. The bell has a flared mouth, a dark hollow
 // and a separate green bull's-eye on a riveted bronze collar.
 import { at, rad } from '../cathedral/blocks.js';
+import { made } from './made/made.js';
 import { S, cable, chain, plank } from './kit.js';
 
 const bronze=0xa68660, patina=0x708984, lens=0x9cdbbc;
@@ -20,7 +21,7 @@ export function porthole(k,p,a,y,s=1) {
   }
 }
 
-function bell(k,p,a) {
+const bell=made('bell',(k,p,a)=>{
   const profile=[[1.19,1.49],[1.43,1.51],[1.82,1.25],[2.41,1.1],[3.62,.97],
     [3.79,.99],[4.19,.79],[4.39,.51],[4.51,.24]];
   const point=(j,d)=>at(p,a+rad(j*20),d);
@@ -46,7 +47,7 @@ function bell(k,p,a) {
   k.drum(p,.084,.99,3.59,S.iron,8);
   k.drum(p,.19,.86,.26,S.brass,8,.26);
   k.drum(p,.25,1.11,.17,S.brass,8,.1);
-}
+});
 
 function windlass(k,p,a) {
   k.box(p,1.76,2.21,.39,.26,S.tar,a);

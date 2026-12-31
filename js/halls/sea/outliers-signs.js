@@ -1,6 +1,7 @@
 // Three Signs. A line of soundings becomes a set of optical bearings.
 // All the instruments point to the same cage on the western horizon.
 import { at, angle, box2, len, lerp, polar, rad } from '../cathedral/blocks.js';
+import { WORKS } from './made/made.js';
 import { S, crate, rock, wreck, bollard, pile, lamp, rail, plank, cable } from './kit.js';
 import { solid, arc, ribs, buoy, spar, skid, coils, keelbed } from './outliers-rig.js';
 import { tower } from './outliers-lantern.js';
@@ -88,11 +89,12 @@ function projection(k,id,d,order) {
 
 function table(k) {
   const o=[-92,-32];
-  for(const [r,w,c] of [[27.26,.48,S.stone],[26.35,.13,S.sand],[22.4,.17,S.shoal],
+  if(k.finished) WORKS.rose(k,o,18.6);
+  else for(const [r,w,c] of [[27.26,.48,S.stone],[26.35,.13,S.sand],[22.4,.17,S.shoal],
     [19.73,.34,S.wall],[18.48,.14,S.brass],[16.92,.23,S.sand],[11.43,.14,S.shoal]]) {
     k.ring(o,r,w,.013,.004,c,0,360,128);
   }
-  for(let i=0;i<128;i++){
+  if(!k.finished) for(let i=0;i<128;i++){
     const d=i*360/128;
     k.box(polar(o,19.01,d),i%8 ? .083 : .22,i%4 ? .49 : .76,.014,.004,i%8?S.shoal:S.iron,rad(d));
     if(i%8)continue;

@@ -14,6 +14,10 @@ import { destination } from '../tools/cathedral-review/levels.js';
 import { sea } from '../tools/cathedral-review/sea-levels.js';
 import { framed } from '../tools/cathedral-review/scene.js';
 
+// The painter's canvas is not needed to see where a stone lies
+const nothing=()=>new Proxy(function(){},{get:(_,k)=>k===Symbol.toPrimitive?()=>0:k==='width'?100:k==='data'?new Uint8ClampedArray(4):nothing(),apply:()=>nothing(),set:()=>true});
+globalThis.document??={createElement:()=>({width:0,height:0,getContext:()=>nothing(),style:{}})};
+
 test('the sea chart, named Explore visits and review links cover the same twelve levels',()=>{
   const {account}=practiceCrew('vesper');
   assert.equal(ports.length,12);
@@ -25,9 +29,9 @@ test('the sea chart, named Explore visits and review links cover the same twelve
   assert.equal(WATER,-.34);
   for(const [i,{slug,plan}] of ports.entries()){
     const v=stageVoyage(account,'sea',slug);
-    assert.deepEqual([v.stage,v.pal,v.walk],[slug,'salt',true]);
+    assert.deepEqual([v.stage,v.pal,v.walk],[slug,'brine',true]);
     assert.equal(plannedStage('sea',slug).plan,plan);
-    assert.match(labelOf('sea',stagesFor('sea')[i]),/ · Greybox$/);
+    assert.match(labelOf('sea',stagesFor('sea')[i]),/ · In progress$/);
     assert.equal(plannedStage('sea',slug,false),undefined);
     assert.deepEqual(destination(sea,'#'+slug),[i,sea[i].start]);
     for(const j of sea[i].rooms.keys()) assert.deepEqual(destination(sea,'#'+slug+'/'+(j+1)),[i,j]);
@@ -157,4 +161,27 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' fits and preserves
   assert.equal(thin.value,0);
   assert.ok(released);
   assert.equal(JSON.stringify(doc),original);
+});
+
+// What a visitor walks through: the finished level stands on the grey one, and nothing it adds closes a fight, a road or an enemy's mark.
+for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways open once it is finished',async()=>{
+  const stage=plannedStage('sea',port.slug),hall=await stage.hall();
+  const doc=decode(JSON.parse(readFileSync(new URL('../'+stage.plan,import.meta.url))));
+  const lay=buildPlanned(doc,hall,{realm:'sea',stage:port.slug,seed:1482+i});
+  const w={lay,g:new T.Group(),lamps:[],glints:[],halos:[],smokes:[],time:{value:0}},pools=[];
+  const water={level:WATER,shore(){},shadow(){},pool:(...p)=>pools.push(p),buoy(){},dispose(){}};
+  const scene=hall.setting(w,water,()=>{},{value:0});
+  for(const p of lay.P)scene.island(p);
+  for(const b of lay.B)scene.bridge(b);
+  scene.horizon();
+  const solid=w.g.children.filter(m=>m.geometry?.attributes.position);
+  assert.ok(solid.reduce((n,m)=>n+m.geometry.attributes.position.count,0)>1e6,'the level is still grey');
+  assert.ok(solid.every(m=>m.geometry.attributes.position.array.every(Number.isFinite)));
+  for(const [x,z,,,,y] of pools)assert.ok(lay.shapeOf(x,z)&&y>lay.ground(x,z)&&y<lay.ground(x,z)+.12,'a pool hangs at '+[x,z,y]);
+  const free=(id,x,z,r)=>{const v=lay.keep({x,z},r);assert.ok(lay.shapeOf(x,z)&&Math.hypot(v.x-x,v.z-z)<.01,id+' blocked at '+[x,z]);};
+  for(const q of lay.plan.items)if(['start','exit','boss','enemy'].includes(q.type))free(q.id,q.x,q.y,1);
+  lay.unseal(); // the hidden way is walled up until someone finds it
+  assert.equal(lay.doors().length,0);
+  for(const b of lay.B)for(let u=0;u<=b.L;u+=.5)free(b.id,b.A[0]+b.d[0]*u,b.A[1]+b.d[1]*u,1.5);
+  scene.dispose();
 });

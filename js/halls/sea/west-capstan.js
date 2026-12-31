@@ -1,6 +1,7 @@
 // 04 Anchor Watch. Work backwards from the broken drum. Its spikes
 // reappear as teeth on the shelf and as an oak beam over the haul road.
 import {at, angle, box2, len, polar, rad} from '../cathedral/blocks.js';
+import { made, WORKS } from './made/made.js';
 import {S, bollard, cable, chain, crate, lamp, rail, rock, wreck} from './kit.js';
 import {boards, buriedChain, coil, eye, floatLight, ribs, wheel, windlass} from './west-goods.js';
 
@@ -34,7 +35,7 @@ function ropewalk(k) {
 
 // Scored salt between snapped timbers. All the gouges are low enough
 // to cross. They narrow to white chips and rust flecks near each end.
-function furrow(k,p,q,w) {
+const furrow=made('furrow',(k,p,q,w)=>{
   const a=angle(p,q),L=len(p,q),pt=(u,v=0)=>at(p,a,u,v*w);
   k.slab([pt(0,-.2),pt(L*.07,-.53),pt(L*.91,-.5),pt(L,-.1),
     pt(L*.94,.41),pt(L*.1,.5)],.001,.013,S.sand);
@@ -47,7 +48,7 @@ function furrow(k,p,q,w) {
       k.slab([pt(u-1,v*1.77),pt(u-.62,v*2.17),pt(u+1.64,v*1.67)],.003,.023,S.chalk);
     }
   }
-}
+});
 
 function flood(k) {
   // Paired broken shelves pinch the eastern outlet below the haul arm.
@@ -219,11 +220,12 @@ function teeth(k) {
   for(const [x,z,t,s] of [[84,-5.81,-119,.97],[104.32,-5.79,-53,1.12],
     [121.2,15,18,1.2],[106.5,37.68,88,1.13],[66,30.42,156,1.08]]) pawl(k,[x,z],t,s);
   const p=[92,16];
+  const cog=k.finished?['iron',[.3,.17,.11]]:S.shoal, up=k.finished?.19:.017;
   for(const [from,to] of [[117,223],[259,280],[309,344]]) {
-    k.ring(p,17.42,.45,.002,.017,S.shoal,from,to,20);
+    k.ring(p,17.42,.45,.002,up,cog,from,to,20);
     for(let j=from;j<=to-5;j+=8) {
       k.slab([polar(p,17.2,j),polar(p,19.14,j),polar(p,19.14,j+2.5),polar(p,17.12,j+4.4)],
-        .002,.017,S.shoal);
+        .002,up,cog);
     }
   }
   bollard(k,[112.62,24.96],.13,1.6);
@@ -308,6 +310,13 @@ function court(k) {
     }
   }
   brokenDrum(k);
+  // round the rim, out over the water, the machines that let the great chains go
+  if(k.finished) for(const d of [-128,-58,-30,34,78,128]) {
+    const q=polar(p,35.4,d);
+    if(k.c.lay.B.some(b=>{const u=(q[0]-b.A[0])*b.d[0]+(q[1]-b.A[1])*b.d[1],v=(q[0]-b.A[0])*b.d[1]-(q[1]-b.A[1])*b.d[0];return u>-6&&u<b.L+6&&Math.abs(v)<b.w+6;}))continue;
+    WORKS.stand(k,q,rad(d-90),9.5);
+    pawl(k,q,d-90,1.75);
+  }
   for(const [i,d] of [-103,-82,9,62,95].entries()){
     const q=polar(p,30,d);
     bollard(k,q,rad(d),1.8);
@@ -316,7 +325,7 @@ function court(k) {
   }
   // Scar left by the iron in the salt, interrupted where the players
   // enter the court. The clear circle itself is drawn by the deck.
-  for(const [a,b] of [[-162,-97],[-74,-32],[4,61],[83,124],[151,174]]) {
+  if(!k.finished) for(const [a,b] of [[-162,-97],[-74,-32],[4,61],[83,124],[151,174]]) {
     k.ring(p,23.99,.24,.014,.012,S.shoal,a,b,22);
     for(let j=a;j<b;j+=4) k.box(polar(p,23.36,j),.32,.78,0,.022,S.sand,rad(j));
   }

@@ -2,12 +2,13 @@
 // depth, nearby hulls and lamplight. Even without the second reflection
 // pass, breakers follow every bend and piling and the lights move with it.
 import { T } from './gfx.js';
-import { NOISE } from './fxkit.js';
+import { EVEN, NOISE } from './fxkit.js';
 import { reflection } from './polish.js';
 import { AIR, horizonLight } from './sky.js';
 import { hero } from './props.js';
 import { beaconLight } from './beacon.js';
 
+const WATER = [new T.Vector3(.006, .024, .032), new T.Vector3(.039, .125, .133), new T.Vector3(.19, .274, .245), 1];
 const vertexShader = `
   varying vec3 sea;
   void main(){
@@ -17,21 +18,36 @@ const vertexShader = `
 
 const fragmentShader = `
   ${AIR}
+  #ifdef CHOP
+    #define STRETCH_A vec2(.071,.079)
+    #define STRETCH_B vec2(.163,.187)
+    #define STRETCH_C vec2(.41,.47)
+  #else
+    #define STRETCH_A vec2(.078,.136)
+    #define STRETCH_B vec2(.121,.219)
+    #define STRETCH_C vec2(.215,.48)
+  #endif
   uniform sampler2D detail, chart, uMirror;
   uniform mat4 uMirrorM;
   uniform float uMirrorOn, t;
   uniform vec4 area, sweep;
-  uniform vec3 mist;
+  uniform vec3 mist, abyss, brine, shoals;
+  uniform float dull;
+  uniform vec2 veil;
   varying vec3 sea;
   void main(){
     vec2 p=sea.xz, wind=vec2(0.014,-0.033)*t;
     vec2 swell=texture2D(detail,p*.022+wind*.28).rg;
-    vec4 f=texture2D(detail,p*vec2(.078,.136)-wind*.83+swell*.12);
-    vec4 g=texture2D(detail,mat2(.94,-.34,.34,.94)*p*vec2(.121,.219)+wind*.68+f.r*.024);
-    vec4 l=texture2D(detail,p*vec2(.215,.48)+wind*1.24+g.rg*.09);
+    vec4 f=texture2D(detail,p*STRETCH_A-wind*.83+swell*.12);
+    vec4 g=texture2D(detail,mat2(.94,-.34,.34,.94)*p*STRETCH_B+wind*.68+f.r*.024);
+    vec4 l=texture2D(detail,p*STRETCH_C+wind*1.24+g.rg*.09);
     vec2 bend=(f.rg-.5)*.64+(g.rg-.5)*.49+(l.rg-.5)*.27;
     vec2 uv=(p-area.xy)*area.zw;
+    #ifdef CHOP
+    vec3 depth=texture2D(chart,uv+bend*area.zw*vec2(.42,.42)).rgb; // the shade under a pier keeps its edge
+    #else
     vec3 depth=texture2D(chart,uv+bend*area.zw*vec2(.96,1.6)).rgb;
+    #endif
     float shoal=depth.r;
     vec3 look=normalize(cameraPosition-sea);
     vec3 up=normalize(vec3(.39*bend.x,1.,.61*bend.y));
@@ -40,17 +56,30 @@ const fragmentShader = `
     float sky=smoothstep(.02,.97,see.y);
     float glint=clamp(dot(see,normalize(vec3(-.42,.60,-.79))),0.,1.);
     float shade=depth.g;
-    vec3 bed=mix(vec3(.006,.024,.032),vec3(.039,.125,.133),swell.r);
-    bed=mix(bed,vec3(.19,.274,.245),smoothstep(.04,.85,shoal));
+    #ifdef CHOP
+    shade*=.6;
+    #endif
+    vec3 bed=mix(abyss,brine,swell.r);
+    bed=mix(bed,shoals,smoothstep(.04,.85,shoal));
     vec3 light=mix(vec3(.43,.526,.54), vec3(.11,.174,.207),sky);
     light*=.68+.59*swell.g;
     if(uMirrorOn>.5){
       vec4 q=uMirrorM*vec4(sea,1.);
+      #ifdef CHOP
+      vec2 at=q.xy/q.w+bend*vec2(.016,.022);
+      #else
       vec2 at=q.xy/q.w+bend*vec2(.033,.074);
+      #endif
       float edge=smoothstep(.0,.045,min(min(at.x,at.y),min(1.-at.x,1.-at.y)));
       vec3 reflected=min(textureLod(uMirror,at,.3+l.r).rgb,vec3(2.));
+      #ifdef CHOP
+      reflected=max(reflected,light*.42); // a pier's underside is dark, not a hole
+      light=mix(light,reflected,smoothstep(.0,.16,min(min(at.x,at.y),min(1.-at.x,1.-at.y)))*.62);
+      #else
       light=mix(light,reflected,edge*.84);
+      #endif
     }
+    light*=dull;
     vec3 col=mix(bed,light,clamp(.27+fresnel*.67+bend.y*.52,.1,.94));
     col*=(.59+.41*f.g+.27*g.g)*(1.-.84*shade);
     // Long, broken silver streaks under the cloud opening.
@@ -60,12 +89,23 @@ const fragmentShader = `
     float line=1.-smoothstep(.005,.061,abs(crest-.71));
     float wash=smoothstep(.41,.9,crest)*smoothstep(.36,.84,l.b+f.r*.36);
     float ripple=1.-smoothstep(.002,.026,abs(crest-.49));
+    #ifdef CHOP
+    // open water leaves its foam in patches along a bank, never as a line all the way round it
+    float foam=(line*.4+wash*.42)*smoothstep(.46,.72,f.g*.5+swell.r*.5)*smoothstep(.3,.7,l.r);
+    #ifdef GALE
+    foam+=smoothstep(.56,.7,swell.g*.45+f.r*.55)*smoothstep(.4,.66,l.g*.6+g.g*.4)*.8;
+    #endif
+    #else
     float foam=(line*.65+wash*.6+ripple*.31)*smoothstep(.24,.81,l.r*.44+f.g*.76);
+    #endif
     col=mix(col,vec3(.73,.81,.78),min(.89,foam)*(1.-.67*shade));
     col*=1.-.36*shade;
     // A floating lantern casts a longer, more fragmented image than a
     // strip of sunlight. Its width follows the local wave gradient.
     col+=vec3(1.42,.67,.136)*depth.b*(.13+1.94*smoothstep(.43,.71,l.g*.55+g.g*.45));
+    #ifdef CHOP
+    col+=vec3(1.7,.72,.13)*depth.b*smoothstep(.45,.62,l.g*.55+g.g*.45)*1.6;
+    #endif
     vec2 ray=p-sweep.xy;
     float run=abs(dot(ray,sweep.zw));
     float across=abs(dot(ray,vec2(-sweep.w,sweep.z))+.97*bend.x);
@@ -73,7 +113,7 @@ const fragmentShader = `
     fan*=smoothstep(4.,18.,run)*(1.-smoothstep(36.,51.,run));
     col+=vec3(.87,.689,.37)*fan*(1.-shade)*(.08+.89*smoothstep(.48,.75,l.g*.53+g.g*.47));
     float dist=length(cameraPosition-sea);
-    col=mix(col,mix(mist,airAt(-look),smoothstep(65.,184.,dist)),smoothstep(31.,124.,dist));
+    col=mix(col,mix(mist,airAt(-look),smoothstep(65.,184.,dist)),smoothstep(veil.x,veil.y,dist));
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
   }`;
@@ -110,20 +150,25 @@ export function ocean(w) {
   let lens;
   const material = new T.ShaderMaterial({
     uniforms: {
-      ...reflection, ...horizonLight(w.dome), detail: NOISE, chart: { value: chart }, t: w.time,
+      ...reflection, ...horizonLight(w.dome), detail: w.pal.water ? EVEN : NOISE, chart: { value: chart }, t: w.time,
       area: { value: new T.Vector4(x0, z0, 1 / dx, 1 / dz) },
       sweep: { value: sweep },
       mist: { value: w.fog.color },
+      // what lies under the surface: deep water, open water and shallows, and how much of the sky it gives back
+      ...Object.fromEntries(['abyss', 'brine', 'shoals', 'dull'].map((k, i) => [k, { value: (w.pal.water ?? WATER)[i] }])),
+      // from where to where it fades into the mist
+      veil: { value: new T.Vector2(...(w.pal.veil ?? [31, 124])) },
     },
     vertexShader, fragmentShader,
+    defines: w.pal.water ? { CHOP: 1, ...(w.lay.port?.slug === 'high-water' && { GALE: 1 }) } : {}, // open water, seen from every side: its waves are as broad as they are long
   });
   const sea = new T.Mesh(new T.PlaneGeometry(dx + 500, dz + 500), material);
   sea.rotation.x = -Math.PI / 2;
   sea.position.set((x0 + x1) / 2, -0.34, (z0 + z1) / 2);
   w.g.add(sea);
   const shallow = new T.ShaderMaterial({
-    transparent: true, depthWrite: false,
-    uniforms: { ...reflection, detail: NOISE, t: w.time, walker: hero },
+    transparent: true, depthWrite: false, defines: w.pal.water ? { CHOP: 1 } : {},
+    uniforms: { ...reflection, detail: w.pal.water ? EVEN : NOISE, t: w.time, walker: hero },
     vertexShader: `
       varying vec2 shore;
       varying vec3 sea;
@@ -144,9 +189,16 @@ export function ocean(w) {
         vec4 bed=texture2D(detail,p*.069);
         vec4 grit=texture2D(detail,p*.304);
         float d=length(shore)+.51*(bed.r-.5)+.19*(bed.b-.5)+.096*(grit.r-.5);
+        #ifdef CHOP
+        d+=.34*(texture2D(detail,p*.11+.4).r-.5)-.13*(grit.r-.5)+.1;
+        #endif
         if(d>.98) discard;
         float line=.68+.014*sin(t*1.2+p.x*.9+bed.g);
+        #ifdef CHOP
+        float deep=1.-smoothstep(line-.022,line,d);
+        #else
         float deep=1.-smoothstep(line-.08,line,d);
+        #endif
         vec2 q=sea.xz-walker.xz;
         float r=length(q);
         float wake=sin(r*14.-t*5.)*(1.-smoothstep(.12,1.92,r));
@@ -159,10 +211,23 @@ export function ocean(w) {
         }
         vec3 brine=mix(vec3(.029,.102,.11),vec3(.226,.27,.232),smoothstep(.06,.68,d));
         light=mix(brine,light,clamp(.321+n.x*.48+.18*grit.g,.13,.84));
+        #ifdef CHOP
+        light=mix(vec3(dot(light,vec3(.3,.5,.2))),light,.5)*vec3(.62,.74,.68);
+        light+=vec3(.26,.32,.33)*max(0.,wake)*.21;
+        #else
         light+=vec3(.26,.32,.33)*(smoothstep(.24,.46,n.y)+max(0.,wake)*.21);
+        #endif
         vec3 col=mix(vec3(.158,.143,.125),light,deep);
+        #ifdef CHOP
+        light*=mix(1.1,.86,1.-smoothstep(.1,.6,d)); light+=vec3(.05,.066,.066)*smoothstep(line-.14,line-.02,d); col=mix(vec3(.085,.085,.07),light,deep); // the margin is soaked, and dark for it
+        #endif
+        #ifndef CHOP
         col+=vec3(.43,.45,.443)*(1.-smoothstep(.001,.024,abs(line-d)))*grit.g;
+        #endif
         float alpha=(1.-smoothstep(line-.01,.98,d))*(.69+.27*bed.r);
+        #ifdef CHOP
+        alpha=mix((1.-smoothstep(line,line+.1,d))*.55,.95,deep); // damp ground round it, and no hard line where that ends
+        #endif
         gl_FragColor=vec4(col,alpha);
         #include <colorspace_fragment>
       }`,
@@ -191,6 +256,19 @@ export function ocean(w) {
       }
       ctx.fillStyle = '#ff0000';
       ctx.fill();
+    },
+    // many banks at once, some with pools in them. Each loop is a waterline
+    banks(loops) {
+      ctx.beginPath();
+      for (const loop of loops) { loop.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); ctx.closePath(); }
+      ctx.lineJoin = 'round';
+      for (let i = 14; i >= 0; i--) {
+        ctx.lineWidth = 0.4 + i * 0.75;
+        ctx.strokeStyle = `rgb(${244 - i * 16},0,0)`;
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#ff0000';
+      ctx.fill('evenodd');
     },
     shadow: (x, z, width, length, angle = 0) => spot(x, z, width, length, angle, '#00f300'),
     buoy(x, z) {

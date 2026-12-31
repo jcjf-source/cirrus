@@ -16,7 +16,8 @@ export const tint = (c) => {
 
 /* ---------- textures ---------- */
 // r: cloudy noise, g: long streaks along x, b: edges of broken plates, a: stars. Tiles both ways.
-function noiseTexture() {
+// even: g has no direction to it, for ground and open water seen from every side
+function noiseTexture(even) {
   const N = 128,
     d = new Uint8Array(N * N * 4),
     R = rng(77);
@@ -35,7 +36,7 @@ function noiseTexture() {
     };
   };
   const f = [grid(5, 5), grid(11, 11), grid(23, 23)],
-    s = [grid(3, 17), grid(6, 37)],
+    s = even ? [grid(9, 9), grid(21, 21)] : [grid(3, 17), grid(6, 37)],
     M = 7,
     cell = Array.from({ length: M * M }, () => [R(), R()]);
   for (let j = 0; j < N; j++)
@@ -128,6 +129,7 @@ function crackTexture() {
   return t;
 }
 export const NOISE = { value: noiseTexture() };
+export const EVEN = { value: noiseTexture(true) };
 const CRACK = { value: crackTexture() };
 
 // Ink smoke going up a column: u round it, y up it, f how squarely it faces you. Leaves c, al, sm (violet body) and em (ember seams)
