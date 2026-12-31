@@ -1,7 +1,7 @@
 // The low sightline between the study benches ends in a high window.
 // On the opposite bank the same leaves are folded and sewn, never yet
 // printed. Desk, frame and cord are drawn in each machine's own axes.
-import {C,E,S,W,sides,at,solid,trim,foot,ringStop,plinth,
+import {piece,C,E,S,W,sides,at,solid,trim,foot,ringStop,plinth,
   rod,hoop,lit,page,desk,stack,watchfire,cabinet} from './craft.js';
 import {pier,threshold,gate,exit,bank,facade,gantry,hanging,
   truss,well,tiles,cupboard,enclosure} from './hall.js';
@@ -9,7 +9,7 @@ import {rule,corner,passages} from './ways.js';
 import {shot} from './views.js';
 
 // Opposed writing slopes, two curled scrolls and three pool lights.
-function table(k,p,a) {
+const table=piece('table',function table(k,p,a) {
   const q=(x,z=0)=>at(p,a,x,z);
   solid(k,p,8,5,a);
   k.box(p,8,5,0,.18,C.edge,a);
@@ -42,12 +42,12 @@ function table(k,p,a) {
   }
   k.rake(q(0,.25),q(0,1.57),1.79,2.26,1.79,.031,C.cream);
   k.rake(q(-.23,-.25),q(-.23,-1.71),2.1,2.26,1.74,.031,C.linen);
-}
+});
 
 // The low rise of the transverse vault leaves a long clerestory visible
 // at either side. Every voussoir shares its joint with the next.
 const naveZ=74,halfSpan=26.46;
-function vault(k,x) {
+const vault=piece('vault',function vault(k,x) {
   const p=[x,naveZ],a=E,span=halfSpan,spring=12.3,rise=16.48;
   for(const s of sides)pier(k,at(p,a,s*span),a,spring,2.29,2.11);
   const arch=(t,r)=>[(span+r)*Math.sin(t),spring+(rise+r)*Math.cos(t)];
@@ -64,9 +64,9 @@ function vault(k,x) {
     const y=spring+rise*Math.sqrt(1-(19.55/span)**2);
     hanging(k,t,a,y,4.86,9.37,'struck',1.48);
   }
-}
+});
 
-function sewingFrame(k,p,a) {
+const sewingFrame=piece('sewingFrame',function sewingFrame(k,p,a) {
   const q=(x,z=0)=>at(p,a,x,z);
   solid(k,p,16,6,a);
   k.box(p,16,6,0,.26,C.edge,a);
@@ -110,9 +110,9 @@ function sewingFrame(k,p,a) {
     const t=i*S/3;
     rod(k,axis,at(axis,a,1.2*Math.sin(t)),3.18,3.18+1.2*Math.cos(t),.133,C.brass);
   }
-}
+});
 
-function vats(k,p,a) {
+const vats=piece('vats',function vats(k,p,a) {
   ringStop(k,p,2.26,12,S/12);
   plinth(k,p,2.26,0,1.21,C.iron,12,1.94);
   k.drum(p,2.08,1.21,.21,C.brass,12);
@@ -121,7 +121,7 @@ function vats(k,p,a) {
   for(const s of sides)hoop(k,at(p,a,s*2),1.54,.61,.17,.22,C.bronze,a,-90,90,12);
   rod(k,p,at(p,a,1.76,.31),1.44,4.01,.23,C.wood);
   lit(k,()=>k.drum(p,2.22,.26,.21,C.coal,12,2.15));
-}
+});
 
 export const rooms={
   'quiet-porch'(k) {
