@@ -52,9 +52,10 @@ for (const { folder, slug } of registers.archive) test(`archive/${folder} is fin
   const grey = await build(slug, false), fine = await build(slug, true);
   assert.deepEqual(fine.blocked, grey.blocked, 'something blocks the way in one model and not in the other');
   let triangles = 0, bytes = 0, meshes = 0;
+  const counted = new Set(); // the sun's meshes share their points with the ones that are seen
   fine.w.g.traverse((m) => {
     if (!m.isMesh || m.geometry.isInstancedBufferGeometry) return; const g = m.geometry; meshes++; triangles += (g.index?.count ?? g.attributes.position.count) / 3;
-    for (const [name, a] of Object.entries(g.attributes)) { bytes += a.array.byteLength; if (name !== 'position' && name !== 'color') continue; let bad = 0; for (const v of a.array) if (!Number.isFinite(v)) bad++; assert.equal(bad, 0, `${m.name}: ${bad} broken numbers in ${name}`); }
+    for (const [name, a] of Object.entries(g.attributes)) { if (counted.has(a.array)) continue; counted.add(a.array); bytes += a.array.byteLength; if (name !== 'position' && name !== 'color') continue; let bad = 0; for (const v of a.array) if (!Number.isFinite(v)) bad++; assert.equal(bad, 0, `${m.name}: ${bad} broken numbers in ${name}`); }
     bytes += g.index?.array.byteLength ?? 0;
   });
   assert.ok(meshes > 40, 'nothing was made'); assert.ok(fine.c.flames.length > 20, 'no candle burns'); assert.ok(bytes < 165 * 1048576, `${(bytes / 1048576).toFixed(0)} MiB of geometry`);

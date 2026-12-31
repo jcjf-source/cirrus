@@ -41,7 +41,7 @@ export const make = (key, m, { lift = 1, share = 1, stain = 0.5, cool = 0, rise 
 // What hangs over a floor throws no hard shadow on it: the sun is shown the mesh without those triangles, on a layer of its own
 export function shade(mesh) {
   const g = mesh.geometry, W = g.attributes.whole?.array, I = g.index?.array; if (!W || !I || !mesh.castShadow) return; const keep = []; for (let i = 0; i < I.length; i += 3) if (!W[I[i] * 2 + 1]) keep.push(I[i], I[i + 1], I[i + 2]); if (keep.length === I.length) return;
-  mesh.castShadow = false; if (!keep.length) return; const q = new T.Mesh(new T.BufferGeometry(), mesh.material); for (const n of ['position', 'uv']) q.geometry.setAttribute(n, g.attributes[n]); q.geometry.setIndex(new T.BufferAttribute(I.constructor.from(keep), 1));
+  mesh.castShadow = false; if (!keep.length) return; const q = new T.Mesh(new T.BufferGeometry(), mesh.material); for (const n of mesh.material.alphaTest > 0 ? ['position', 'uv'] : ['position']) q.geometry.setAttribute(n, g.attributes[n]); q.geometry.setIndex(new T.BufferAttribute(I.constructor.from(keep), 1));
   q.position.copy(mesh.position); q.quaternion.copy(mesh.quaternion); q.scale.copy(mesh.scale); q.castShadow = true; q.layers.set(CASTER); q.name = mesh.name; q.userData.shadow = true; mesh.parent.add(q);
 }
 const picture = (image, size, flip = false) => {
