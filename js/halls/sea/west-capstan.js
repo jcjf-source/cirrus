@@ -1,7 +1,7 @@
 // 04 Anchor Watch. Work backwards from the broken drum. Its spikes
 // reappear as teeth on the shelf and as an oak beam over the haul road.
 import {at, angle, box2, len, polar, rad} from '../cathedral/blocks.js';
-import { made } from './made/made.js';
+import { made, WORKS } from './made/made.js';
 import {S, bollard, cable, chain, crate, lamp, rail, rock, wreck} from './kit.js';
 import {boards, buriedChain, coil, eye, floatLight, ribs, wheel, windlass} from './west-goods.js';
 
@@ -310,6 +310,13 @@ function court(k) {
     }
   }
   brokenDrum(k);
+  // round the rim, out over the water, the machines that let the great chains go
+  if(k.finished) for(const d of [-128,-58,-30,34,78,128]) {
+    const q=polar(p,35.4,d);
+    if(k.c.lay.B.some(b=>{const u=(q[0]-b.A[0])*b.d[0]+(q[1]-b.A[1])*b.d[1],v=(q[0]-b.A[0])*b.d[1]-(q[1]-b.A[1])*b.d[0];return u>-6&&u<b.L+6&&Math.abs(v)<b.w+6;}))continue;
+    WORKS.stand(k,q,rad(d-90),9.5);
+    pawl(k,q,d-90,1.75);
+  }
   for(const [i,d] of [-103,-82,9,62,95].entries()){
     const q=polar(p,30,d);
     bollard(k,q,rad(d),1.8);

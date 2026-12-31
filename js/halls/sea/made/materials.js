@@ -8,7 +8,7 @@ import { own } from '../../stone.js';
 import { glowing } from '../../choir/light.js';
 import { S } from '../kit.js';
 
-const { sin, cos, min, max, hypot, floor, round, PI } = Math;
+const { sin, cos, min, max, hypot, abs, floor, round, PI } = Math;
 
 const wrap = (c, W, x, y, r, f) => { for (const u of [-W, 0, W]) for (const v of [-W, 0, W]) if (x + u + r > 0 && x + u - r < W && y + v + r > 0 && y + v - r < W) { c.save(); c.translate(u, v); f(); c.restore(); } };
 const haze = (c, x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
@@ -87,7 +87,7 @@ function canvas() {
 const TIDE = `{ float ty=vSea.y+.3*(texture2D(tideN,vSea.xz*.13+vSea.y*.05).r-.5), wet=smoothstep(.62,.05,ty), up=clamp(vSeaN.y,0.,1.), hold=TIDAL*(1.-.8*up);
   diffuseColor.rgb*=mix(vec3(1.),vec3(.34,.38,.34),wet*hold); diffuseColor.rgb+=vec3(.012,.03,.018)*wet*smoothstep(-.3,.35,ty)*hold;
   float dry=smoothstep(.35,.85,ty)*smoothstep(1.7,.95,ty); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.49,.45),dry*hold*.26*smoothstep(.3,.75,texture2D(tideN,vSea.xz*.9+vSea.y*vec2(1.3,.9)).g));
-  float lum=dot(diffuseColor.rgb,vec3(.33))/max(.02,dot(vColor,vec3(.33))), blown=smoothstep(.47,.72,texture2D(tideN,vSea.xz*.037+.17).r*.55+texture2D(tideN,vSea.xz*.17+.3).g*.3+(lum-.7)*.32+.07+DUST)*smoothstep(.55,.9,vSeaN.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.615,.585)*(.62+.45*lum),min(1.,blown*SALTY));
+  float lum=dot(diffuseColor.rgb,vec3(.33))/max(.02,dot(vColor,vec3(.33))), blown=smoothstep(.47,DUST>.0?.6:.72,texture2D(tideN,vSea.xz*.037+.17).r*.55+texture2D(tideN,vSea.xz*.17+.3).g*.3+(lum-.7)*.32+.07+DUST)*smoothstep(.55,.9,vSeaN.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.615,.585)*(.62+.45*lum),min(1.,blown*SALTY));
   slick=wet*hold; }`;
 const open = (m, key, { share = 1, tide = 0, salt = 0, dust = 0, more } = {}) => {
   const before = m.onBeforeCompile;
@@ -121,10 +121,32 @@ const LACE = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <rou
     diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.5,pool),vec3(.42,.44,.43),min(.16,foam*.25)); roughnessFactor=mix(mix(.36,.06,pool),.8,min(1.,foam*1.3)); }`); };
 const MAKE = {
   slate: () => { const m = painted(seaStone(), 3.4, 1.1, 'inlay'); m.roughness = 0.4; m.envMapIntensity = 1.5; return open(m, 'slate', { share: 1.7, more: LACE }); },
-  dusted: () => { const m = painted(seaStone(), 3.4, 1.0, 'inlay'); m.roughness = 0.75; return open(m, 'dusted', { share: 1.4, tide: 0.5, salt: 1.25, dust: 0.17 }); },
+  dusted: () => { const m = painted(seaStone(), 3.4, 1.0, 'inlay'); m.roughness = 0.75; return open(m, 'dusted', { share: 1.4, tide: 0.5, salt: 1.25, dust: 0.15 }); },
   // the back of a shell: ridged, dull and pale
   husk: () => { const m = painted(shellSkin(), 2.4, 1.3, 'inlay'); m.roughness = 0.88; return open(m, 'husk', { share: 1.2 }); },
-  spray: () => { const W = 256, q = document.createElement('canvas'); q.width = q.height = W; const c = q.getContext('2d'), R = rng(611); for (let i = 0; i < 900; i++) { const f = R() ** 1.7, y = W * (1 - f), x = R(W), r = R(1, 13) * (1 - f * 0.75); haze(c, x, y, r + 2, '235,242,242', R(0.1, 0.5) * (1 - 0.6 * f)); } for (let i = 0; i < 1500; i++) { const f = R() ** 0.9; c.fillStyle = `rgba(248,252,252,${R(0.3, 0.9)})`; c.fillRect(R(W), W * (1 - f), R(0.7, 2.4), R(0.7, 3)); } const t = new T.CanvasTexture(q); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; const m = new T.MeshBasicMaterial({ map: own(t), color: 0xaab7b7, transparent: true, depthWrite: false, side: T.DoubleSide }); m.name = 'Sea spray'; return own(m); },
+  // foam left on stone and water: a net of thin white threads round bubbles of every size. A vertex's red says how much of it is there
+  froth: () => {
+    const W = 512, q = document.createElement('canvas'); q.width = q.height = W; const c = q.getContext('2d'), D = c.createImageData(W, W), nets = [7, 17].map((n, s) => ({ n, P: Array.from({ length: n * n }, (_, i) => { const r = rng(i * 91 + s * 7 + 3); return [r(), r()]; }) }));
+    const net = ({ n, P }, x, y) => { const X = (x / W) * n, Y = (y / W) * n, i = floor(X), j = floor(Y); let a = 9, b = 9; for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const p = P[((i + u + n) % n) * n + ((j + v + n) % n)], d = hypot(i + u + p[0] - X, j + v + p[1] - Y); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return b - a; };
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const X = (x / W) * TAU, Y = (y / W) * TAU, w = 15 * sin(Y * 3 + 2 * sin(X * 2)) + 7 * sin(X * 7 + 3 * sin(Y * 5)), v = 14 * sin(X * 3 + 2 * sin(Y * 2 + 1)) + 6 * sin(Y * 8 + 2 * sin(X * 6)), g = 0.5 + 0.5 * sin(X * 2 + 3 * sin(Y + 1)) * sin(Y * 3 + 2 * sin(X * 2)), k = max(0, 1 - net(nets[0], (x + w + W) % W, (y + v + W) % W) * (4 + 9 * g)), l = max(0, 1 - net(nets[1], (x + v + W) % W, (y + w + W) % W) * (2.6 + 3 * g)), o = (y * W + x) * 4; D.data[o] = 226; D.data[o + 1] = 235; D.data[o + 2] = 233; D.data[o + 3] = min(255, 255 * (0.62 * k ** 1.2 + 0.62 * l * (0.25 + 0.9 * (1 - g)))); }
+    c.putImageData(D, 0, 0); const t = new T.CanvasTexture(q); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8;
+    const m = new T.MeshBasicMaterial({ map: own(t), color: 0x9fadab, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide }); m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.a=smoothstep(.95-vColor.r,1.5-vColor.r,diffuseColor.a)*min(1.,vColor.r*1.6);'); }; m.customProgramCacheKey = () => 'sea froth'; m.name = 'Sea froth'; return own(m);
+  },
+  // water falling down a face of stone, in threads that part and join
+  fall: () => {
+    const W = 256, q = document.createElement('canvas'); q.width = q.height = W; const c = q.getContext('2d'), R = rng(77); for (let i = 0; i < 120; i++) { const x = R(W), w = R(0.6, 3.4), a = R(0.12, 0.7), p = R(TAU), n = floor(R(1, 3)); c.strokeStyle = `rgba(232,241,240,${a})`; c.lineWidth = w; for (const o of [-W, 0, W]) { c.beginPath(); for (let y = 0; y <= W; y += 8) c.lineTo(x + o + 5 * sin((y / W) * TAU * n + p), y); c.stroke(); } }
+    const t = new T.CanvasTexture(q); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; const m = new T.MeshBasicMaterial({ map: own(t), color: 0x7d8b8a, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide }); m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.a*=vColor.r;'); }; m.customProgramCacheKey = () => 'sea fall'; m.name = 'Sea fall'; return own(m);
+  },
+  // four plumes of spray side by side, each a burst of jets that hang, curl over and come apart in drops
+  spray: () => {
+    const W = 1024, H = 512, q = document.createElement('canvas'); q.width = W; q.height = H; const c = q.getContext('2d'), R = rng(611);
+    for (let n = 0; n < 4; n++) { const X = n * 256 + 128; c.save(); c.beginPath(); c.rect(n * 256 + 3, 0, 250, H); c.clip();
+      for (let i = 0; i < 150; i++) { const f = R() ** 1.6; haze(c, X + (R() - 0.5) * 190 * (1 - 0.35 * f), H - 6 - f * 330, R(12, 46) * (1 - 0.4 * f), '214,226,226', R(0.05, 0.2) * (1 - 0.55 * f)); }
+      for (let i = 0; i < 46; i++) { const x0 = X + (R() - 0.5) * 130, vx = (x0 - X) * 0.012 + (R() - 0.5) * 1.5, top = H * (0.35 + 0.6 * R()) * (1 - 0.35 * abs(x0 - X) / 65), N = 90, w = R(3, 8), wob = R(9), g = R(0.55, 1); for (let j = 0; j < N; j++) { const t = (j / N) * 1.25, y = H - 4 - top * (2 * t - t * t) * 0.96, x = x0 + vx * 62 * t + 5 * sin(j * 0.13 + wob), a = (1 - t / 1.3) ** 0.8; haze(c, x + (R() - 0.5) * 7 * t, y, w * (0.8 + 1.5 * t) * (0.6 + 0.6 * R()), '240,247,247', 0.34 * a * g); if (R() < 0.7) { c.fillStyle = `rgba(250,253,253,${0.85 * a + 0.1})`; const d = R(0.7, 2.6); c.beginPath(); c.ellipse(x + (R() - 0.5) * 34 * t, y + (R() - 0.5) * 26 * t, d * 0.8, d * R(0.8, 1.9), 0, 0, TAU); c.fill(); } } }
+      for (let i = 0; i < 420; i++) { const f = R(), d = R(0.6, 1.9); c.fillStyle = `rgba(248,252,252,${R(0.25, 0.85)})`; c.beginPath(); c.arc(X + (R() - 0.5) * 236, H - f * H * 0.97, d, 0, TAU); c.fill(); }
+      c.restore(); }
+    const t = new T.CanvasTexture(q); t.colorSpace = T.SRGBColorSpace; const m = new T.MeshBasicMaterial({ map: own(t), color: 0x9aa7a7, transparent: true, depthWrite: false, side: T.DoubleSide }); m.name = 'Sea spray'; return own(m);
+  },
   crust: () => { const m = painted(crust(), PAN, 1.25, 'inlay'); m.roughness = 0.9; return open(m, 'crust', { share: 1.5, more: PLATES }); },
   // salt in lumps and broken plates
   chalk: () => { const m = painted(seaStone(), 2.6, 0.9, 'inlay'); m.roughness = 0.86; return open(m, 'chalk', { share: 1.2, tide: 0.45 }); },

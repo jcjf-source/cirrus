@@ -84,6 +84,9 @@ const fragmentShader = `
     #ifdef CHOP
     // open water leaves its foam in patches along a bank, never as a line all the way round it
     float foam=(line*.4+wash*.42)*smoothstep(.46,.72,f.g*.5+swell.r*.5)*smoothstep(.3,.7,l.r);
+    #ifdef GALE
+    foam+=smoothstep(.56,.7,swell.g*.45+f.r*.55)*smoothstep(.4,.66,l.g*.6+g.g*.4)*.8;
+    #endif
     #else
     float foam=(line*.65+wash*.6+ripple*.31)*smoothstep(.24,.81,l.r*.44+f.g*.76);
     #endif
@@ -149,7 +152,7 @@ export function ocean(w) {
       veil: { value: new T.Vector2(...(w.pal.veil ?? [31, 124])) },
     },
     vertexShader, fragmentShader,
-    defines: w.pal.water ? { CHOP: 1 } : {}, // open water, seen from every side: its waves are as broad as they are long
+    defines: w.pal.water ? { CHOP: 1, ...(w.lay.port?.slug === 'high-water' && { GALE: 1 }) } : {}, // open water, seen from every side: its waves are as broad as they are long
   });
   const sea = new T.Mesh(new T.PlaneGeometry(dx + 500, dz + 500), material);
   sea.rotation.x = -Math.PI / 2;

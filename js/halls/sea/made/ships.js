@@ -2,6 +2,7 @@
 import { TAU } from '../../../gfx.js';
 import { angle, at, len, lerp, rad } from '../../cathedral/blocks.js';
 import { WORKS } from './made.js';
+import { drift } from './shore.js';
 import { add, cross, mix3, pick, sub, unit } from './bench.js';
 import { INK } from './materials.js';
 import { B, F, OLD, ROPE, W, curve, fire, lantern, place, shade } from './parts.js';
@@ -12,10 +13,10 @@ const SAIL = ['cloth', INK.sail];
 /* ---------- the hull ---------- */
 const smooth = (P, x) => { let i = 1; while (i < P.length - 1 && P[i][0] < x) i++; const a = P[max(0, i - 2)], b = P[i - 1], c = P[i], d = P[min(P.length - 1, i + 1)], t = max(0, min(1, (x - b[0]) / (c[0] - b[0]))); return [1, 2].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t)); };
 WORKS.loft = (k, p, a, s, hero, L, open = false) => {
-  const P = place(k, p, a), seed = pick(p[0], p[1]), far = !hero && s < 0.75, n = hero ? 54 : far ? 26 : 36, strakes = hero ? 26 : far ? 15 : 20;
+  const P = place(k, p, a), seed = pick(p[0], p[1]), far = !hero && s < 0.75, n = hero ? 54 : far ? 26 : 36, strakes = hero ? 17 : far ? 11 : 14;
   // how a frame of the ship is bent: [how far aft of its station, how wide, how high]
   const frame = curve([[0.67, 0.1, -5.1], [0.8, 0.5, -3.4], [0.9, 0.82, -1.2], [0.97, 1.0, 1.4], [1, 1.03, 4], [1, 1, 8]], 10), on = (x, q, side, out = 0) => { const [w, h] = smooth(L, x), f = q * (frame.length - 1), i = min(frame.length - 2, floor(f)), [u, v, y] = mix3(frame[i], frame[i + 1], f - i), Y = y < 0 ? y : (y / 8) * h; return P(x * u * s, Y * s, (w * v + out) * side * s); };
-  const x0 = L[0][0], x1 = L.at(-1)[0], X = (i) => x0 + ((x1 - x0) * i) / n, torn = (x, q, side) => { if (open) return q < 0.5 + 0.16 * sin(x * 0.13 + side) + 0.16 * (pick(floor(x / 4 + q * 9), floor(q * strakes), side) - 0.5) && x > x0 + 7; if (q < 0.3) return false; const c = [x0 + (x1 - x0) * (0.3 + 0.4 * seed), 0.62], r = hypot((x - c[0]) / (hero ? 9 : 15), (q - c[1]) / 0.24); return side === (seed < 0.5 ? 1 : -1) && r + 0.5 * (pick(floor(x / 3), floor(q * strakes)) - 0.5) < 1; };
+  const x0 = L[0][0], x1 = L.at(-1)[0], X = (i) => x0 + ((x1 - x0) * i) / n, torn = (x, q, side) => { if (open) return q < 0.5 + 0.16 * sin(x * 0.13 + side) + 0.16 * (pick(floor(x / 4 + q * 9), floor(q * strakes), side) - 0.5) && x > x0 + 7; if (q < 0.3) return false; if (!hero && drift(x * 0.13 + seed * 9, q * 5 + side, 17) > 0.7) return true; const c = [x0 + (x1 - x0) * (0.3 + 0.4 * seed), 0.62], r = hypot((x - c[0]) / (hero ? 9 : 15), (q - c[1]) / 0.24); return side === (seed < 0.5 ? 1 : -1) && r + 0.5 * (pick(floor(x / 3), floor(q * strakes)) - 0.5) < 1; };
   for (const side of [1, -1]) {
     // the dark inside
     k.sheet(Array.from({ length: 9 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => on(X(i), (open ? 0.62 : 0.1) + (open ? 0.38 : 0.9) * (j / 8), side, -0.9))), W('tar'), { both: true, tone: () => 0.5 });
