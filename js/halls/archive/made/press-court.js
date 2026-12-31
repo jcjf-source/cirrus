@@ -8,6 +8,7 @@ import { rig, gear, meshing, moving, chain, IRON, STEEL, RUSTY, BRASS, BRONZE } 
 import { railing, barrel, pipe, bowl } from './press-machine.js';
 import { mine, flock, TYPE } from './press-stuff.js';
 import { bundle, candles, crate, handpress, strewn } from './press-dress.js';
+import { pressLight, rails } from './press-light.js';
 
 const { sin, cos, min, max, abs, hypot, round, ceil, PI, sqrt } = Math, RAD = PI / 180, S2 = [-1, 1];
 export const STONE = ['stone', [0.215, 0.192, 0.163]], WALL = ['ashlar', [0.19, 0.172, 0.148]], TRIM = ['stone', [0.27, 0.238, 0.198]], DARK = ['ashlar', [0.045, 0.043, 0.042]];
@@ -25,32 +26,33 @@ export function plateOf(k, p, a, s, y, id, ink, tone = 1) { const [u0, v0, u1, v
 // a flat ring of metal let into the floor, hardly proud of it
 export const inlay = (k, o, r, w, y, c, tone = 1) => { const n = max(24, ceil(r * 7)); k.sheet([r - w / 2, r + w / 2].map((q) => Array.from({ length: n + 1 }, (_, i) => { const p = spoke(o, q, (i / n) * TAU); return [p[0], k.y + y, p[1]]; })), c, { flip: true, along: false, tone: () => tone }); };
 
-const SLAB = ['stone', [0.215, 0.163, 0.114]], WARM = ['stone', [0.183, 0.137, 0.094]], TYPED = [0.36, 0.27, 0.18], DULL = ['brass', [0.24, 0.158, 0.082]];
+const SLAB = ['stone', [0.118, 0.09, 0.063]], WARM = ['stone', [0.102, 0.077, 0.054]], TYPED = [0.29, 0.22, 0.148], DULL = ['brass', [0.24, 0.158, 0.082]];
+// Everything here lies under 6 cm: the warnings of the fight are drawn at 7. Paper to .034, the die .037, its stones .044, what is let into them .05
 export function sealFloor(k) {
-  mine(k); const o = [-16, -68], R = 16.3, y = 0.085, n = 56, H = 18, B = k.y + 0.047;
-  // the paper: flat where people walk, drawn up a little along its folds, its corners beginning to roll
-  k.sheet(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const u = (j / n) * 2 - 1, v = (i / n) * 2 - 1, x = u * H, z = v * H, r = hypot(x, z), e = max(abs(u), abs(v)), out = max(0, r - 21.2) / 4.2, f = min(...[-0.5, 0, 0.5].map((q) => min(abs(u - q), abs(v - q)))) * H; return [o[0] + x * (1 - 0.045 * out * out), B + (r > R ? 0.012 * (1 + sin(x * 0.9 + z * 0.4) * cos(z * 0.7)) + 0.028 * max(0, 1 - f / 0.35) + 0.05 * max(0, e - 0.95) * 20 * (0.4 + 0.6 * pick(round(u * 7), round(v * 7))) : 0) + 0.34 * out * out * out * (u * v > 0 ? 1 : 0.7), o[1] + z * (1 - 0.045 * out * out)]; })), ['page36', INK.paper.map((v) => v * 0.7)], { flip: false, uv: (i, j) => [0.001 + (j / n) * 0.998, 0.001 + (i / n) * 0.998], tone: (i, j) => 0.94 + 0.08 * pick(round(i * 9), round(j * 9)) });
+  mine(k); const o = [-16, -68], R = 16.3, y = 0.044, n = 56, H = 18, B = k.y + 0.024, Y = 0.049;
+  // the paper, open under the seal: flat where people walk, drawn up a little along its folds
+  const put = (i, j) => { const u = (j / n) * 2 - 1, v = (i / n) * 2 - 1, x = u * H, z = v * H, r = hypot(x, z), e = max(abs(u), abs(v)), f = min(...[-0.5, 0, 0.5].map((q) => min(abs(u - q), abs(v - q)))) * H; return [o[0] + x, B + (r > R ? 0.004 * (1 + sin(x * 0.9 + z * 0.4) * cos(z * 0.7)) + 0.007 * max(0, 1 - f / 0.35) + 0.012 * max(0, e - 0.95) * 20 * pick(round(u * 7), round(v * 7)) : 0), o[1] + z]; };
+  for (let i = 0; i < n; i++) { let a = -1; const row = (j0, j1) => k.sheet([i, i + 1].map((q) => Array.from({ length: j1 - j0 + 1 }, (_, j) => put(q, j0 + j))), ['page36', INK.paper.map((v) => v * 0.44)], { flip: false, uv: (q, j) => [0.001 + ((j0 + j) / n) * 0.998, 0.001 + ((i + q) / n) * 0.998], tone: () => 0.98 }); for (let j = 0; j <= n; j++) { const z = max(abs(i - n / 2), abs(i + 1 - n / 2)), x = max(abs(j - n / 2), abs(j + 1 - n / 2)), out = j < n && hypot(x, z) * ((2 * H) / n) > R - 0.4; if (out && a < 0) a = j; if (!out && a >= 0) { row(a, j); a = -1; } } }
   // the die that was brought down on it
-  k.floor(Array.from({ length: 96 }, (_, i) => spoke(o, R, (i / 96) * TAU)), y - 0.012, ['iron', [0.05, 0.046, 0.043]]); k.ring(o, R + 0.05, 0.3, 0.004, 0.096, DULL, 0, 360, 96);
-  inscribed(k, o, 14.72, 16.0, y, TYPE.scroll, [0.3, 0.215, 0.13]); inlay(k, o, 14.64, 0.1, y + 0.004, DULL, 1.2); inscribed(k, o, 13.72, 14.56, y, TYPE.line, [0.235, 0.18, 0.125]); inlay(k, o, 13.62, 0.12, y + 0.004, DULL);
-  const plated = (t) => { const q = ((t / TAU) * 8 + 80) % 1; return q > 0.36 && q < 0.64; }; void plated;
+  k.floor(Array.from({ length: 96 }, (_, i) => spoke(o, R, (i / 96) * TAU)), 0.037, ['iron', [0.092, 0.082, 0.072]]); inlay(k, o, R - 0.12, 0.26, Y, DULL);
+  inscribed(k, o, 14.72, 16.0, y, TYPE.scroll, [0.36, 0.265, 0.17]); inlay(k, o, 14.64, 0.1, Y, DULL, 1.2); inscribed(k, o, 13.72, 14.56, y, TYPE.line, [0.29, 0.225, 0.16]); inlay(k, o, 13.62, 0.12, Y, DULL);
   course(k, o, 10.9, 13.54, 40, y, SLAB, { seed: 1 }); course(k, o, 8.45, 10.9, 32, y, WARM, { seed: 2, turn: 0.07 }); course(k, o, 6.3, 8.45, 24, y, SLAB, { seed: 3, turn: 0.02 });
-  inlay(k, o, 6.22, 0.12, y + 0.004, DULL); inscribed(k, o, 5.3, 6.14, y, TYPE.double, [0.215, 0.168, 0.118]); inlay(k, o, 5.22, 0.1, y + 0.004, DULL);
-  course(k, o, 3.1, 5.15, 14, y, WARM, { seed: 4, turn: 0.1 }); inlay(k, o, 3.02, 0.09, y + 0.004, DULL); course(k, o, 1.25, 2.96, 9, y, SLAB, { seed: 5 }); k.floor(Array.from({ length: 24 }, (_, i) => spoke(o, 1.22, (i / 24) * TAU)), y, WARM);
+  inlay(k, o, 6.22, 0.12, Y, DULL); inscribed(k, o, 5.3, 6.14, y, TYPE.double, [0.2, 0.155, 0.11]); inlay(k, o, 5.22, 0.1, Y, DULL);
+  course(k, o, 3.1, 5.15, 14, y, WARM, { seed: 4, turn: 0.1 }); inlay(k, o, 3.02, 0.09, Y, DULL); course(k, o, 1.25, 2.96, 9, y, SLAB, { seed: 5 }); k.floor(Array.from({ length: 24 }, (_, i) => spoke(o, 1.22, (i / 24) * TAU)), y, WARM);
   for (let i = 0; i < 8; i++) { // between the rings, on the diagonals pairs of type plates, on the axes one letter by itself
-    const t = (i + 0.5) * (TAU / 8), a = t + PI / 2 + PI, big = i % 2 === 0; if (big) for (const s of S2) plateOf(k, at(spoke(o, 9.95, t), a, s * 1.42), a, 2.7, y + 0.006, (i + (s > 0 ? 3 : 0)) % 8, TYPED); else plateOf(k, spoke(o, 9.95, t), a, 1.7, y + 0.006, (i * 3 + 2) % 8, TYPED, 0.92);
+    const t = (i + 0.5) * (TAU / 8), a = t + PI / 2 + PI, big = i % 2 === 0; if (big) for (const s of S2) plateOf(k, at(spoke(o, 9.95, t), a, s * 1.42), a, 2.7, Y, (i + (s > 0 ? 3 : 0)) % 8, TYPED); else plateOf(k, spoke(o, 9.95, t), a, 1.7, Y, (i * 3 + 2) % 8, TYPED, 0.92);
   }
   // the points of his halo, struck in ink and bronze beyond the rim: four long ones run out to the corners
-  for (let i = 0; i < 24; i++) { const t = (i + 0.5) * (TAU / 24) + 0, d = abs(((((i + 0.5) / 24) * 4) % 1) - 0.5), long = d < 0.05, l = long ? 5.2 : i % 2 ? 1.35 : 0.8, w = long ? 0.62 : 0.34, A = (r, v) => { const q = spoke(o, r, t); return [q[0] - sin(t) * v, q[1] + cos(t) * v]; }; if (min(abs(cos(t)), 1) * (R + l) > 17.6 || abs(sin(t)) * (R + l) > 17.6) { if (!long) continue; } k.slab([A(R - 0.02, -w), A(R + l, 0), A(R - 0.02, w)], 0.05, 0.03, ['iron', [0.075, 0.064, 0.054]]); k.slab([A(R, -w * 0.42), A(R + l * 0.8, 0), A(R, w * 0.42)], 0.075, 0.012, DULL); if (long) { const p = spoke(o, R + 1.75, t); inlay(k, p, 0.95, 0.09, 0.09, DULL); inlay(k, p, 0.72, 0.05, 0.09, ['iron', [0.06, 0.05, 0.044]]); } }
-  goldPage(k, [-16, -63], PI / 2);
+  const flat = (P, y1, c) => k.floor(P, y1, c); for (let i = 0; i < 24; i++) { const t = (i + 0.5) * (TAU / 24) + 0, d = abs(((((i + 0.5) / 24) * 4) % 1) - 0.5), long = d < 0.05, l = long ? 5.2 : i % 2 ? 1.35 : 0.8, w = long ? 0.62 : 0.34, A = (r, v) => { const q = spoke(o, r, t); return [q[0] - sin(t) * v, q[1] + cos(t) * v]; }; if (min(abs(cos(t)), 1) * (R + l) > 17.6 || abs(sin(t)) * (R + l) > 17.6) { if (!long) continue; } flat([A(R - 0.02, w), A(R + l, 0), A(R - 0.02, -w)], 0.042, ['iron', [0.075, 0.064, 0.054]]); flat([A(R, w * 0.42), A(R + l * 0.8, 0), A(R, -w * 0.42)], Y, DULL); if (long) { const p = spoke(o, R + 1.75, t); inlay(k, p, 0.95, 0.09, 0.054, DULL); inlay(k, p, 0.72, 0.05, 0.054, ['iron', [0.06, 0.05, 0.044]]); } }
+  rails(k); pressLight(k); goldPage(k, [4.3, -64.2], PI / 2 + 0.34);
   // plates of type in the boards beyond, one group to each quarter that no road takes
-  for (const t of [20, 72, 152, 200, 262, 338]) { const a = t * RAD - PI / 2, p = spoke(o, 28.6, t * RAD); for (const u of S2) for (const v of S2) plateOf(k, at(p, a, u * 1.42, v * 1.42), a, 2.76, 0.05, floorId(t, u, v), [0.24, 0.175, 0.115], 0.95); for (const s of S2) { k.box(at(p, a, s * 2.9), 0.14, 5.94, 0, 0.055, DULL, a); k.box(at(p, a, 0, s * 2.9), 5.94, 0.14, 0, 0.055, DULL, a); } k.box(p, 0.08, 5.7, 0, 0.056, DULL, a); k.box(p, 5.7, 0.08, 0, 0.056, DULL, a); }
+  for (const t of [72, 152, 200, 262]) { const a = t * RAD - PI / 2, p = spoke(o, 28.6, t * RAD); for (const u of S2) for (const v of S2) plateOf(k, at(p, a, u * 1.42, v * 1.42), a, 2.76, 0.045, floorId(t, u, v), [0.24, 0.175, 0.115], 0.95); for (const s of S2) { k.box(at(p, a, s * 2.9), 0.14, 5.94, 0, 0.05, DULL, a); k.box(at(p, a, 0, s * 2.9), 5.94, 0.14, 0, 0.05, DULL, a); } k.box(p, 0.08, 5.7, 0, 0.051, DULL, a); k.box(p, 5.7, 0.08, 0, 0.051, DULL, a); }
 }
 const floorId = (t, u, v) => abs(round(t / 10 + u * 1.5 + v * 3 + 6)) % 8;
-// The one thing in the realm that is truly gold. It lies as it fell, two corners off the stone
+// The one thing in the realm that is truly gold. It has slid from the press and lies flat beside its foot, off the ground of the fight
 export function goldPage(k, t, a) {
-  const n = 16, m = 20, w = 3.62, h = 4.72; k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = j / n, q = i / m, c1 = max(0, s * 0.9 + (1 - q) - 1.28), c2 = max(0, (1 - s) + q * 0.8 - 1.36), [x, z] = at(t, a, (s - 0.5) * w * (1 - 0.1 * c1), (q - 0.5) * h); return [x, k.y + 0.12 + 0.03 * sin(s * 7 + q * 3) * sin(q * 6 + 1) + 0.02 + c1 * c1 * 1.7 + c2 * c2 * 1.5 + 0.03 * max(0, 1 - abs(q - 0.5) * 16), z]; })), ['gilt', [1.0, 0.68, 0.27]], { flip: false, uv: (i, j) => [j / n, i / m] });
-  k.c.w.halos?.push([t[0], k.y + 0.7, t[1], 3.4, 0xb8842e]); k.c.w.lamps?.push([t[0], k.y + 1.5, t[1], 0.62, k.y, 0xffc65c, 6]);
+  const n = 12, m = 16, w = 3.62, h = 4.72; k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = j / n, q = i / m, [x, z] = at(t, a, (s - 0.5) * w, (q - 0.5) * h); return [x, k.y + 0.05 + 0.006 * sin(s * 7 + q * 3) * sin(q * 6 + 1), z]; })), ['gilt', [0.78, 0.5, 0.19]], { flip: false, uv: (i, j) => [j / n, i / m] });
+  k.c.w.lamps?.push([t[0], k.y + 1.5, t[1], 0.3, k.y, 0xffc65c, 5]);
 }
 
 /* ---------- arches, shelves, ribs ---------- */

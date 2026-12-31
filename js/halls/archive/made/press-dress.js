@@ -13,8 +13,8 @@ const PAPERS = [1, 0.9, 1.06, 0.8, 0.96].map((v) => ['paper', INK.paper.map((c, 
 
 /* ---------- paper ---------- */
 // one loose sheet, light enough to strew by the hundred. lean: how far it is tipped off the floor
-export function loose(k, p, a, y, w = 0.7, { kind, lean = 0, seed = pick(...p) * 99, seal = false } = {}) {
-  const u = pick(seed, 1), v = pick(seed, 2), h = w * 1.42, c = 0.05 + 0.2 * v, K = kind ?? ['struck', 'print', 'struck', 'blank', 'print'][round(u * 40) % 5], cl = cos(lean), sl = sin(lean); k.leaf((s, t) => { const X = (s - 0.5) * w, Z = (t - 0.5) * h, up = max(0, u > 0.5 ? s + t * v - 1.0 : 0.85 * t - s * v - 0.4), q = at(p, a, X, Z * cl); return [q[0], k.y + y + (0.5 - t) * h * sl + 0.012 * sin(s * 6 + u * 9) * sin(t * 5 + v * 7) + 0.013 + up * up * c * 3 * w, q[1]]; }, K, { n: 3, m: 4, seed });
+export function loose(k, p, a, y, w = 0.7, { kind, lean = 0, seed = pick(...p) * 99, seal = false, flat = false, tone = 1 } = {}) {
+  const u = pick(seed, 1), v = pick(seed, 2), h = w * 1.42, c = 0.05 + 0.2 * v, K = kind ?? ['struck', 'print', 'struck', 'blank', 'print'][round(u * 40) % 5], cl = cos(lean), sl = sin(lean); k.leaf((s, t) => { const X = (s - 0.5) * w, Z = (t - 0.5) * h, up = max(0, u > 0.5 ? s + t * v - 1.0 : 0.85 * t - s * v - 0.4), q = at(p, a, X, Z * cl); return flat ? [q[0], k.y + y + 0.003 * sin(s * 6 + u * 9), q[1]] : [q[0], k.y + y + (0.5 - t) * h * sl + 0.012 * sin(s * 6 + u * 9) * sin(t * 5 + v * 7) + 0.013 + up * up * c * 3 * w, q[1]]; }, K, { n: 3, m: 4, seed, ink: INK.paper.map((v) => v * tone) });
   if (seal && lean < 0.3) waxed(k, at(p, a, 0, h * 0.24), y + 0.02, w * 0.11);
 }
 // a tall pile in place of the shared one: bundles set down askew

@@ -94,17 +94,23 @@ export function barb() {
 const THIN = (k = '.055,.05,.044') => (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight+=diffuseColor.rgb*vec3(${k});\n#include <opaque_fragment>`); };
 // close by, a picture of 36 m is too coarse: the fibres of ordinary paper lie over it
 const FINE = (s) => { s.uniforms.fibre = { value: material('paper').map }; s.fragmentShader = 'uniform sampler2D fibre;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb*=.42+.72*texture2D(fibre,vPlace.xz*.83).rgb*(.72+.36*texture2D(fibre,vPlace.zx*.21+.3).g);'); THIN('.05,.046,.04')(s); };
+// The fires of the court as the great press sees them, high and low before it: the lamps that follow the player never reach its head
+export const fires = { on: { value: 0 } };
+const HEAD = (s) => { s.uniforms.firesOn = fires.on; s.fragmentShader = 'uniform float firesOn;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `if(firesOn>.5){ vec3 q=vec3(0.); for(int i=0;i<4;i++){ vec3 o=i==0?vec3(4.,7.,-72.):i==1?vec3(6.,15.5,-61.):i==2?vec3(6.,15.5,-83.):vec3(7.,24.,-72.); vec3 l=(viewMatrix*vec4(o,1.)).xyz+vViewPosition; float d=length(l); l/=d; float f=clamp(1.-d/19.,0.,1.); q+=vec3(1.,.7,.42)*f*f*(max(dot(normal,l),0.)*3.2+pow(max(dot(normal,normalize(l+normalize(vViewPosition))),0.),26.)*2.6); } outgoingLight+=diffuseColor.rgb*q; }
+#include <opaque_fragment>`); };
 export const drifting = { t: { value: 0 } };
+// how far the sheet in the press has been drawn out, as a part of its length
+export const feeding = { value: 0, at: null };
 const DRIFT = (s) => { // leaves that ride on the warm air: orbit = [radius, height, where it swings about, speed], about = the middle
   s.uniforms.wind = drifting.t; s.vertexShader = 'attribute vec4 orbit; attribute vec3 about; uniform float wind;\nvec3 fly(vec3 p,float n){ float a=orbit.z+.55*sin(orbit.w*wind+orbit.x), e=orbit.z*7.; vec3 r=vec3(.35*sin(wind*.9+e),-a+e,.45*sin(wind*.63+e*1.7)); float c=cos(r.x),d=sin(r.x); p.yz=mat2(c,d,-d,c)*p.yz; c=cos(r.z);d=sin(r.z); p.xy=mat2(c,d,-d,c)*p.xy; c=cos(r.y);d=sin(r.y); p.xz=mat2(c,-d,d,c)*p.xz; return p+n*(about+vec3(cos(a)*orbit.x*(1.+.12*sin(wind*.31+e)),orbit.y+1.4*sin(wind*.37+e)+.4*sin(wind*1.1+e*2.),sin(a)*orbit.x*(1.+.12*sin(wind*.31+e)))); }\n' + s.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal=fly(normal,0.);').replace('#include <begin_vertex>', 'vec3 transformed=fly(position,1.);');
 };
 const thin = (key, pic, bump, set, o) => laid(key, pic, 0, bump, { alphaTest: 0.5, side: T.DoubleSide, ...set }, o);
 const MADE = {
   spill: () => make('spill', pbr({ roughness: 0.3, metalness: 0, envMapIntensity: 0.35 }, 'soft'), { stain: 0, share: 1.1, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=mix(min(outgoingLight,diffuseColor.rgb*1.6+.006),outgoingLight,.1);\n#include <opaque_fragment>'); } }), // ink on a floor, wax on a floor: smooth, and dark where no flame stands in it
-  cast: () => laid('cast', cast(), 2.2, 0.8, { roughness: 0.6, metalness: 0.5, envMapIntensity: 1.7 }, { stain: 0.42, share: 1.45, lift: 1.25 }),
+  cast: () => laid('cast', cast(), 2.2, 0.8, { roughness: 0.6, metalness: 0.5, envMapIntensity: 1.7 }, { stain: 0.42, share: 1.45, lift: 1.25, more: HEAD }),
   type: () => laid('type', type(), 0, 1.5, { roughness: 0.58, metalness: 0.55, envMapIntensity: 1.3 }, { stain: 0.34, share: 1.2 }),
   page36: () => thin('page36', page36(), 0.5, { roughness: 0.96 }, { stain: 0.3, share: 0.8, more: FINE }),
-  marked: () => thin('marked', marked(), 0.4, { roughness: 0.94 }, { stain: 0.08, share: 0.8, more: THIN('.09,.082,.07') }),
+  marked: () => thin('marked', marked(), 0.4, { roughness: 0.94 }, { stain: 0.08, share: 0.8, more: (s) => { THIN('.09,.082,.07')(s); s.uniforms.feed = feeding; s.vertexShader = 'uniform float feed; varying float vRun;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vRun=vMapUv.y-feed; vMapUv.y=vRun;\n#ifdef USE_NORMALMAP\n vNormalMapUv.y-=feed;\n#endif'); s.fragmentShader = 'varying float vRun;\n' + s.fragmentShader.replace('#include <map_fragment>', ' if(vRun<.002||vRun>.998) discard;\n#include <map_fragment>'); } }),
   gilt: () => thin('gilt', gilt(), 1.1, { roughness: 0.34, metalness: 0.86, envMapIntensity: 2.2, emissive: new T.Color(0.62, 0.36, 0.09), emissiveIntensity: 0.62 }, { stain: 0, share: 1.4 }),
   feather: () => thin('feather', barb(), 0.8, { roughness: 0.72 }, { stain: 0.12, share: 0.9, more: THIN('.1,.06,.06') }),
   drift: () => { const q = material('sheet'), m = pbr({ map: q.map, normalMap: q.normalMap, roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, 'soft'); return make('drift', m, { stain: 0, share: 0.6, more: (s) => { THIN('.12,.108,.09')(s); DRIFT(s); } }); },
@@ -124,7 +130,7 @@ export function mine(k) {
   r.tube = tube; r.closing = () => {
     const { c } = r; for (const [key, lot] of [...r.lots]) {
       const [layer, mat, title, yaw] = key.split('|'); if (!MADE[mat]) continue; r.lots.delete(key); if (!lot.m) continue; const motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer, near = on !== 'surrounds', mesh = new T.Mesh(lot.geometry(), stuff(mat)); mesh.name = r.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: r.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw };
-      mesh.castShadow = near && mat !== 'type' && mat !== 'page36' && mat !== 'spill'; mesh.receiveShadow = near; if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = r.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = new T.Vector3(0, 1, 0); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; } c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry);
+      mesh.castShadow = near && mat !== 'type' && mat !== 'page36' && mat !== 'spill'; mesh.receiveShadow = near; if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = r.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = new T.Vector3(0, 1, 0); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; } c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry); if (mat === 'marked') { const go = feeding.at; mesh.onBeforeRender = () => { feeding.value = go?.(c.w.time?.value ?? 0) ?? 0; }; }
     }
   };
   return k;
