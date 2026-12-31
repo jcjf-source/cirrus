@@ -64,7 +64,8 @@ function fields(k, xs, zs, skip = () => false, tone = 1) {
   for (let j = 1; j < zs.length - 1; j++) for (let i = 1; i < xs.length; i++) if (!(skip(i, j) && skip(i, j + 1))) line(k, [xs[i - 1], zs[j]], [xs[i], zs[j]], 0.2, m('walnut', 'oak', 0.9));
   for (let i = 1; i < xs.length - 1; i++) for (let j = 1; j < zs.length - 1; j++) if (!skip(i, j) && !skip(i + 1, j + 1) && !skip(i + 1, j) && !skip(i, j + 1)) plate(k, [xs[i], zs[j]], 0.44);
 }
-export const rug = (k, p, a, w, d, tone = 1) => apart(k, 'carpet', () => { const V = (x, z, y) => { const q = at(p, a, x, z); return [q[0], k.y + y, q[1]]; }; k.card([V(-w / 2, d / 2, 0.03), V(w / 2, d / 2, 0.03), V(w / 2, -d / 2, 0.03), V(-w / 2, -d / 2, 0.03)], [0, 0, w >= d ? 1 : d / w, 1], ['linen', [0.62, 0.56, 0.5]], tone); }, { shadow: false, use: { linen: CARPET() } });
+// every carpet of a room in one mesh. list: [x, z, across, deep, tone]
+export const rugs = (k, list) => apart(k, 'carpet', () => { for (const [x, z, w, d, tone = 1] of list) { const V = (u, v) => [x + u, k.y + 0.03, z + v]; k.card([V(-w / 2, d / 2), V(w / 2, d / 2), V(w / 2, -d / 2), V(-w / 2, -d / 2)], [0, 0, w >= d ? 1 : d / w, 1], ['linen', [0.62, 0.56, 0.5]], tone); } }, { shadow: false, use: { linen: CARPET() } });
 const plates = (k, list, s) => apart(k, 'type', () => { for (const [i, [x, z]] of list.entries()) { const u = (i % 2) / 2, v = (floor(i / 2) % 2) / 2, h = s / 2, V = (a, b) => [x + a * h, k.y + Y + 0.004, z + b * h]; k.card([V(-1, 1), V(1, 1), V(1, -1), V(-1, -1)], [u + 0.004, v + 0.004, u + 0.496, v + 0.496], ['iron', [0.44, 0.36, 0.26]], 0.86 + 0.24 * pick(i, x)); } }, { shadow: false, use: { iron: TYPE() } });
 
 // The nave of painting 03: boards everywhere, one road of stone for the procession, and where it is stopped a square of stone in brass
@@ -74,7 +75,7 @@ export function nave(k) {
   for (const s of sides) k.floor(rect(x[3], x[4], ...(s < 0 ? [62, 69.5] : [78.5, 86])), Y, ['plank', INK.plank], { turn: true, tone: 0.95 });
   k.floor(rect(71.05, x[3], 74 - L, 74 + L), Y, flag, { tone: 0.92 }); k.floor(rect(x[4], 132.95, 74 - L, 74 + L), Y, flag, { tone: 0.92 }); k.floor(rect(x[3], x[4], 69.5, 78.5), Y, flag, { tone: 1.08, turn: true });
   for (const s of sides) { for (const [u, v] of [[71.2, 95.4], [108.6, 132.8]]) { line(k, [u, 74 + s * L], [v, 74 + s * L], 0.26, m('stone', 'stone')); line(k, [u, 74 + s * (L - 0.42)], [v, 74 + s * (L - 0.42)], 0.07, OLD, Y - 0.02, 0.031); } line(k, [x[3], 74 + s * 4.5], [x[4], 74 + s * 4.5], 0.3, m('stone', 'pale')); for (const t of sides) line(k, [102 + t * 4.5, 74 + s * L], [102 + t * 4.5, 74 + s * 4.5], 0.3, m('stone', 'pale')); }
-  for (const s of sides) { const z = 74 + s * 6.2, q = 74 + s * (L + 0.13); line(k, [102 - 6.28, z], [102 + 6.28, z], 0.16, BRASS, Y - 0.016, 0.03); for (const t of sides) { line(k, [102 + t * 6.2, q], [102 + t * 6.2, z], 0.16, BRASS, Y - 0.017, 0.03); plate(k, [102 + t * 6.2, z], 0.34); } }
+  for (const s of sides) { const z = 74 + s * 6.2, q = 74 + s * (L + 0.13); line(k, [102 - 6.28, z], [102 + 6.28, z], 0.16, BRASS, Y - 0.013, 0.036); for (const t of sides) { line(k, [102 + t * 6.2, q], [102 + t * 6.2, z], 0.16, BRASS, Y - 0.014, 0.036); plate(k, [102 + t * 6.2, z], 0.34); } }
 }
 // One floor of long boards, framed by the red rule between two bars of brass; round it wet flagstones
 export function court(k) {
@@ -91,7 +92,7 @@ const inlay = (k, p, r, n, c, y, turn = 0, tone = 1) => k.floor(Array.from({ len
 export const middle = {
   // a wind rose of dark and light walnut
   'west-sight-bay'(k, p) { inlay(k, p, 6.5, 8, m('stone', 'stone', 0.92), Y); inlay(k, p, 5.8, 8, m('walnut', [0.2, 0.135, 0.095]), Y + 0.004); for (let i = 0; i < 16; i++) { const t = (i / 16) * TAU, r = i % 4 === 0 ? 5.2 : i % 2 ? 2.9 : 4.1, y = Y + (i % 4 === 0 ? 0.016 : i % 2 ? 0.008 : 0.012); for (const s of sides) k.floor([p, at(p, t + s * (PI / 16) * 1.2, r * 0.27), at(p, t, r)], y, m('walnut', s > 0 ? [0.31, 0.215, 0.145] : [0.13, 0.086, 0.062])); } for (let i = 0; i < 8; i++) { const [A, B] = [i, i + 1].map((j) => at(p, ((j + 0.5) / 8) * TAU, 6.12)); line(k, A, B, 0.12, OLD, Y - 0.016); } k.ring(p, 0.5, 0.1, Y - 0.012, 0.03, OLD); },
-  'clerestory-balcony'(k, p) { rug(k, [p[0], p[1] + 0.6], 0, 15, 9.4, 0.9); },
+  'clerestory-balcony'(k, p) { rugs(k, [[p[0], p[1] + 0.6, 15, 9.4, 0.9]]); },
   // stone round a small grate: here the ink stands right under the boards
   'lamp-crossing'(k, p) { k.floor(rect(p[0] - 6.8, p[0] + 6.8, p[1] - 6.8, p[1] + 6.8), Y, ['flag', INK.flag], { holes: [rect(p[0] - 3.6, p[0] + 3.6, p[1] - 3.6, p[1] + 3.6).reverse()], tone: 0.96 }); grates(k, p[0] - 3.6, p[1] - 3.6, 3, 3); for (const s of sides) { line(k, [p[0] - 6.8, p[1] + s * 6.8], [p[0] + 6.8, p[1] + s * 6.8], 0.24, m('stone', 'pale')); line(k, [p[0] + s * 6.8, p[1] - 6.8], [p[0] + s * 6.8, p[1] + 6.8], 0.24, m('stone', 'pale')); } },
   'thread-west'(k, p) { const [x, z] = p; fields(k, [-117.9, -110.6, -103.3, -96, -88.6, -81.2, -73.8, -66.1], [-125.9, -117.6, -109.3, -101, -92.7, -84.4]); for (const s of sides) grates(k, x - 7.2, z + s * 8.4 - 1.2, 6, 1); },
@@ -103,8 +104,8 @@ export const middle = {
 
 // rooms with nothing marked in their middle get a floor by which one knows them again
 export const ground = {
-  'quiet-porch'(k) { rug(k, [-194.5, -119.5], 0, 17, 6.4, 0.95); },
-  'scroll-vault'(k) { rug(k, [-48, -201], 0, 10, 8.4, 0.85); },
+  'quiet-porch'(k) { rugs(k, [[-194.5, -119.5, 17, 6.4, 0.95]]); },
+  'scroll-vault'(k) { rugs(k, [[-48, -201, 10, 8.4, 0.85]]); },
   'bindery-arch'(k) { const c = [194, 134]; k.floor(rect(c[0] - 9, c[0] + 9, c[1] - 9, c[1] + 9), Y, ['flag', INK.flag], { holes: [Array.from({ length: 8 }, (_, i) => at(c, -((i + 0.5) / 8) * TAU, 4.4))], tone: 0.95, turn: true }); inlay(k, c, 4.4, 8, m('walnut', [0.2, 0.135, 0.095]), Y); for (let i = 0; i < 8; i++) line(k, at(c, ((i + 0.5) / 8) * TAU, 4.4), at(c, ((i + 1.5) / 8) * TAU, 4.4), 0.18, OLD); for (const s of sides) { line(k, [c[0] - 9, c[1] + s * 9], [c[0] + 9, c[1] + s * 9], 0.24, m('stone', 'pale')); line(k, [c[0] + s * 9, c[1] - 9], [c[0] + s * 9, c[1] + 9], 0.24, m('stone', 'pale')); } },
   'folio-pier'(k) { fields(k, [-22.8, -15.2, -7.6, 0, 7.6, 15.2, 22.8], [-224.8, -217.3, -209.7, -202, -194.4, -187.2]); },
   'thread-vault'(k) { k.floor(rect(150.1, 177.9, -101.9, -74.1), Y, ['flag', INK.flag], { tone: 0.8 }); },

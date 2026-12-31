@@ -3,13 +3,13 @@ import { sides } from '../craft.js';
 import { KIT } from './kit.js';
 import { table } from './reading-table.js';
 import { frame } from './reading-frame.js';
-import { middle, ground, nave, windows, rug } from './reading-floors.js';
+import { middle, ground, nave, windows, rugs } from './reading-floors.js';
 import { PROPS, readers, workbench, cauldron, candles, litter, pile } from './reading-props.js';
 import { vault, purlins } from './reading-vault.js';
 import { apart } from './reading-tools.js';
 
-const here = (k, room) => k.part?.id === room, overhead = (name) => (k, ...a) => (k.layer === 'surrounds' ? KIT[name](k, ...a) : apart(k, name, () => KIT[name](k, ...a), { shadow: false }));
-// what both levels share
+const here = (k, room) => k.part?.id === room, overhead = (name) => (k, ...a) => (k.layer === 'surrounds' || /^p-a/.test(k.part.id) ? KIT[name](k, ...a) : apart(k, name, () => KIT[name](k, ...a), { shadow: false }));
+// what both levels share. Beams over a bridge may throw a shadow, those over a room may not
 const both = {
   tiles: (k, p) => middle[k.part.id]?.(k, p), truss: overhead('truss'),
   facade: { after(k, p, a, n, span = 12, h = 23, kind = 'books') { KIT.facade.after(k, p, a, n, span, h, kind); if (kind === 'window' && k.layer !== 'surrounds') windows(k, p, a, n, span, h); } },
@@ -25,11 +25,11 @@ export const stages = {
     pieces: { ...both, vault, desk: readers, table: (k, p, a) => (here(k, 'great-reading-nave') && p[0] === 101.5 && a ? k.hero('reading-table', -a, () => table(k, p, a)) : table(k, p, a)) },
     rooms: {
       'quiet-porch'(k) { ground['quiet-porch'](k); wax(k, [[-211.5, -110.5], [-173.6, -141.6], [-172.4, -109.6, 4]]); paper(k, [[-190, -135.6], [-205, -128, 1.4, 4]]); books(k, [[-173.4, -143.6, 3]]); },
-      'west-sight-bay'(k) { for (const z of [-61.5, -22.5]) rug(k, [-110, z], 0, 12.4, 5.6); wax(k, [[-130.6, -47.6], [-130.6, -31, 4], [-82, -65], [-81.6, -19]]); paper(k, [[-119, -39, 1.8, 6], [-98, -58], [-88, -20]]); books(k, [[-120.4, -49.6, 4], [-83.6, -65.6, 2]]); },
+      'west-sight-bay'(k) { rugs(k, [[-110, -61.5, 12.4, 5.6], [-110, -22.5, 12.4, 5.6]]); wax(k, [[-130.6, -47.6], [-130.6, -31, 4], [-82, -65], [-81.6, -19]]); paper(k, [[-119, -39, 1.8, 6], [-98, -58], [-88, -20]]); books(k, [[-120.4, -49.6, 4], [-83.6, -65.6, 2]]); },
       'clerestory-balcony'(k) { wax(k, [[-68, -156.6], [-27.4, -156.6], [-73.5, -119.6], [-22.6, -119.6]]); paper(k, [[-63, -148.6], [-30, -134, 2, 6]]); books(k, [[-30, -156.8, 5], [-22.4, -136, 3]]); },
       'scroll-vault'(k) { ground['scroll-vault'](k); wax(k, [[-59.8, -192.4], [-36.2, -192.4], [-48, -209.6, 4]]); paper(k, [[-54, -203.4, 1.5, 6], [-42, -202, 1.4, 5]]); },
       'lamp-crossing'(k) { wax(k, [[-9.8, -16.6], [-9.6, -29.6], [37.4, -3], [20, -39, 4]]); paper(k, [[3, -30], [27, -12, 2, 6]]); books(k, [[33.4, -34.6, 3]]); },
-      'great-reading-nave'(k) { nave(k); purlins(k, [85, 96, 107]); for (const s of sides) for (const x of [90.5, 101.5, 112.5]) rug(k, [x, 74 + s * 19.38], 0, 10, 4.6, 0.8); wax(k, [[85.4, 53.4], [96, 53.6, 4], [107, 53.6], [96, 94.4, 4], [107, 94.4], [85.4, 94.4], [131, 101], [118.4, 96.2]]); paper(k, [[89, 58.4], [110, 89, 1.7, 6], [122, 56], [78, 80, 1.4, 4]]); books(k, [[118.2, 49.6, 4], [96, 51.4, 3], [107, 51, 5], [96, 97, 5], [107, 97.4, 3]]); },
+      'great-reading-nave'(k) { nave(k); purlins(k, [85, 96, 107]); rugs(k, sides.flatMap((s) => [90.5, 101.5, 112.5].map((x) => [x, 74 + s * 19.38, 10, 4.6, 0.8]))); wax(k, [[85.4, 53.4], [96, 53.6, 4], [107, 53.6], [96, 94.4, 4], [107, 94.4], [85.4, 94.4], [131, 101], [118.4, 96.2]]); paper(k, [[89, 58.4], [110, 89, 1.7, 6], [122, 56], [78, 80, 1.4, 4]]); books(k, [[118.2, 49.6, 4], [96, 51.4, 3], [107, 51, 5], [96, 97, 5], [107, 97.4, 3]]); },
       'bindery-arch'(k) { ground['bindery-arch'](k); wax(k, [[174.4, 142.4], [194.4, 150.6], [213.6, 118], [193.6, 117.8, 4]]); paper(k, [[184, 128, 1.8, 6], [204, 140]]); books(k, [[176.6, 136.4, 3]]); },
     },
     roads: {}, back: null,
