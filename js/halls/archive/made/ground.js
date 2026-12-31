@@ -1,10 +1,10 @@
 // Floors, bridges and the stone under them. The grey deck has already run, silently: what is walked on comes from the plan alone.
 import { INK } from './materials.js';
-import { at, angle, len, lerp, box2, sides, E } from '../craft.js';
-import { wood, moulded, strap } from './kit.js';
+import { at, angle, len, lerp, box2, sides } from '../craft.js';
+import { wood, moulded } from './kit.js';
 import { pick } from './bench.js';
 
-const { min, max, abs, round, ceil, sqrt, sin, cos, PI, hypot } = Math;
+const { min, max, abs, round, floor, sin, cos, PI } = Math;
 export const WATER = -5; // where the ink stands
 const point = (q) => [q.x, q.y];
 
@@ -52,9 +52,8 @@ export function deck(k) {
   for (let i = 0; i < P.length; i++) wall(k, P[i], P[(i + 1) % P.length], o);
   for (const e of lay.edges) if (e.source.item.id === p.id) balustrade(k, point(e.a), point(e.b), { h: p.boss ? 0.82 : 1.05 });
   if (k.white) return; // leaves that came down and were never picked up lie along the edges
-  const n = min(34, round(p.bound * 0.8)); for (let i = 0; i < n; i++) { const e = floor2(pick(i, p.x) * P.length), q = lerp(P[e], P[(e + 1) % P.length], pick(p.z, i)), s = lerp(q, o, (0.6 + 2.6 * pick(i, 3, p.x) ** 2) / (len(q, o) || 1)); k.lying(s, pick(i, 9) * 7, 0.012, 0.36 + 0.3 * pick(i, 4), pick(i, 8) < 0.7 ? 'struck' : 'blank', i * 7 + p.x); }
+  const n = min(34, round(p.bound * 0.8)); for (let i = 0; i < n; i++) { const e = floor(pick(i, p.x) * P.length), q = lerp(P[e], P[(e + 1) % P.length], pick(p.z, i)), s = lerp(q, o, (0.6 + 2.6 * pick(i, 3, p.x) ** 2) / (len(q, o) || 1)); k.lying(s, pick(i, 9) * 7, 0.012, 0.36 + 0.3 * pick(i, 4), pick(i, 8) < 0.7 ? 'struck' : 'blank', i * 7 + p.x); }
 }
-const floor2 = (v) => Math.floor(v);
 
 // The arches a bridge stands on, down to the ink
 function vault(k, pos, a, t, u, y, w) {
@@ -83,4 +82,3 @@ export function crossing(k, b) {
   const Y = (p) => r.heightAt({ x: p[0], y: p[1] }), t = (p) => (p[0] - b.A[0]) * b.d[0] + (p[1] - b.A[1]) * b.d[1];
   for (const e of lay.edges) { if (e.source !== r) continue; const l = point(e.a), q = point(e.b), d = t(q) - t(l); if (abs(d) < 0.01) continue; const stops = [0, ...b.parts.slice(1).map(([u]) => (u - t(l)) / d).filter((s) => s > 0 && s < 1), 1].sort((x, z) => x - z); for (let i = 1; i < stops.length; i++) balustrade(k, lerp(l, q, stops[i - 1]), lerp(l, q, stops[i]), { y: Y, w: 0.9 }); }
 }
-void hypot; void ceil; void sqrt; void E; void strap;

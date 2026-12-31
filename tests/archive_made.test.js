@@ -11,7 +11,6 @@ const { plannedStage, buildPlanned } = await import('../js/plan_stages.js');
 const { registers } = await import('../js/halls/realms/stages.js');
 const { record } = await import('../js/halls/fit.js');
 const { T } = await import('../js/gfx.js');
-const { palettes } = await import('../js/halls/realms/palettes.js');
 
 async function build(slug, finished) {
   const stage = plannedStage('archive', slug), hall = await stage.hall(), doc = decode(JSON.parse(readFileSync(new URL('../' + stage.plan, import.meta.url), 'utf8')));
@@ -24,10 +23,8 @@ async function build(slug, finished) {
   hall.beyond(c); c.packForDisplay?.();
   return { w, c, lay, blocked };
 }
-void palettes;
 
-for (const { folder } of registers.archive) test(`archive/${folder} is finished over its own grey model`, async () => {
-  const slug = ({ 'the-stacks': 'stacks', 'the-catalogue': 'catalogue', 'the-reading-room': 'reading-room', 'the-bindery': 'bindery', 'the-margins': 'margins', 'the-citadel': 'citadel', 'the-warrant': 'warrant' })[folder] ?? folder;
+for (const { folder, slug } of registers.archive) test(`archive/${folder} is finished over its own grey model`, async () => {
   const grey = await build(slug, false), fine = await build(slug, true);
   assert.deepEqual(fine.blocked, grey.blocked, 'something blocks the way in one model and not in the other');
   let triangles = 0, bytes = 0, meshes = 0;

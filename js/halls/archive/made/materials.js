@@ -1,7 +1,7 @@
 // What the Archive is made of. A material is a key and an ink, ['walnut', INK.walnut]: the key picks the picture, how it shines and how it
 // takes the light, the ink is linear and multiplies the picture. All twelve levels share the same materials.
 import { T, pbr, relief } from '../../../gfx.js';
-import { seeThrough, wind } from '../../../props.js';
+import { seeThrough } from '../../../props.js';
 import { EVEN } from '../../../fxkit.js';
 import { own } from '../../stone.js';
 import { glowing } from '../../choir/light.js';
@@ -15,14 +15,14 @@ const SURFACE = `{ float deep=dot(texture2D(map,vMapUv).rgb,vec3(.33)); cavity=m
   vec2 q=vPlace.xz*.043+vPlace.y*vec2(.031,.053); float a=texture2D(evenN,q).r*.6+texture2D(evenN,q*3.1+.4).g*.4;
   diffuseColor.rgb*=mix(1.,.62+.76*a,STAIN); }`;
 const RUST = `{ float r=texture2D(map,vMapUv).r-texture2D(map,vMapUv).b, d=texture2D(evenN,vPlace.xz*.31+vPlace.y*.37).r; rust=smoothstep(.1,.34,r+.16*(d-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.047,.02)*(.6+.9*d),rust*.8); }`;
-const make = (key, m, { share = 1, stain = 0.5, tile, rust = false, more } = {}) => {
+export const make = (key, m, { lift = 1, share = 1, stain = 0.5, tile, rust = false, more } = {}) => {
   m.onBeforeCompile = (s) => {
     seeThrough(s); glowing(s, share); s.uniforms.evenN = EVEN;
     s.vertexShader = 'varying vec3 vPlace;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vPlace=(modelMatrix*vec4(transformed,1.)).xyz;');
-    s.fragmentShader = `varying vec3 vPlace; uniform sampler2D evenN; float cavity=1., rust=0.;\n#define STAIN ${stain.toFixed(2)}\n` + s.fragmentShader
+    s.fragmentShader = `varying vec3 vPlace; uniform sampler2D evenN; float cavity=1., rust=0.;\n#define STAIN ${stain.toFixed(2)}\n#define LIFT ${lift.toFixed(2)}\n` + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>\n${m.map ? SURFACE : ''}${rust ? RUST : ''}`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor*=1.-.9*rust; roughnessFactor=mix(roughnessFactor,.92,rust);')
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=cavity; reflectedLight.indirectSpecular*=cavity*cavity;');
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=cavity*LIFT; reflectedLight.indirectSpecular*=cavity*cavity;');
     more?.(s);
   };
   m.customProgramCacheKey = () => 'archive ' + key; m.name = 'Archive ' + key; m.userData.tile = tile;
@@ -33,7 +33,7 @@ const picture = (image, size, flip = false) => {
   if (size) t.repeat.setScalar(1 / size); return own(t);
 };
 // c: a painting. size: metres across, or 0 when the model brings its own coordinates from 0 to 1. bump: how strong its relief is
-const laid = (key, c, size, bump, set, o = {}) => {
+export const laid = (key, c, size, bump, set, o = {}) => {
   const map = picture(c, size), n = relief(c.canvas ?? c, bump); n.wrapS = n.wrapT = T.RepeatWrapping; n.flipY = false; if (size) n.repeat.setScalar(1 / size); own(n);
   const m = pbr({ map, normalMap: n, ...set }, 'soft'); Object.assign(m.defines, { FLAT: 1, GRAIN: '.4', BUMP: '.1' }); return make(key, m, { tile: size, ...o });
 };
@@ -44,8 +44,8 @@ const MELT = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opa
 
 const MAKE = {
   plank: () => laid('plank', P.planks(), P.PLANK, 1.2, { roughness: 0.92 }, { stain: 0.62, share: 1.1 }),
-  walnut: () => laid('walnut', P.walnut(), P.GRAIN, 1, { roughness: 0.78 }, { stain: 0.35, share: 1.15 }),
-  ashlar: () => laid('ashlar', P.ashlar(), P.ASHLAR, 1.5, { roughness: 1 }, { stain: 0.6, share: 1.1 }),
+  walnut: () => laid('walnut', P.walnut(), P.GRAIN, 1, { roughness: 0.78 }, { lift: 1.6, stain: 0.35, share: 1.15 }),
+  ashlar: () => laid('ashlar', P.ashlar(), P.ASHLAR, 1.5, { roughness: 1 }, { lift: 1.5, stain: 0.6, share: 1.1 }),
   flag: () => laid('flag', P.flags(), P.FLAGS, 1.35, { roughness: 0.9 }, { stain: 0.55, share: 1.1 }),
   stone: () => laid('stone', P.dressed(), 2.4, 1.1, { roughness: 0.98 }, { stain: 0.45, share: 1.1 }),
   lime: () => laid('lime', P.flags(true), P.FLAGS, 0.8, { roughness: 0.92 }, { stain: 0.22, share: 0.8 }),
@@ -60,9 +60,9 @@ const MAKE = {
   linen: () => laid('linen', P.linen(), 1.2, 0.5, { roughness: 1, side: T.DoubleSide }, { stain: 0.1, share: 0.7, more: VEIL }),
   // 0 to 1 over the whole picture: see SHEETS, SPINES and CASE in pictures.js
   sheet: () => laid('sheet', P.sheets(), 0, 0.35, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.12, share: 0.75, more: THIN }),
-  spines: () => laid('spines', P.spines(), 0, 1.1, { roughness: 0.8 }, { stain: 0.3, share: 1.15 }),
-  holes: () => laid('holes', P.holes(), 0, 1.2, { roughness: 0.9 }, { stain: 0.3 }),
-  drawers: () => laid('drawers', P.drawers(), 0, 1.2, { roughness: 0.75 }, { stain: 0.3 }),
+  spines: () => laid('spines', P.spines(), 0, 1.1, { roughness: 0.8 }, { lift: 1.8, stain: 0.3, share: 1.15 }),
+  holes: () => laid('holes', P.holes(), 0, 1.2, { roughness: 0.9 }, { lift: 1.8, stain: 0.3 }),
+  drawers: () => laid('drawers', P.drawers(), 0, 1.2, { roughness: 0.75 }, { lift: 1.5, stain: 0.3 }),
   ink: () => { const m = pbr({ roughness: 0.09, metalness: 0, envMapIntensity: 1.6 }, 'soft'); return make('ink', m, { stain: 0, share: 1.2 }); },
   // whatever gives light of its own: the ink is the light, 1 is white paper by day
   glow: () => { const m = new T.MeshStandardMaterial({ color: 0x080706, emissive: 0xffffff, vertexColors: true, roughness: 0.4 }); return make('glow', m, { share: 0, stain: 0, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor;'); } }); },
@@ -70,18 +70,17 @@ const MAKE = {
 const kept = {};
 export const material = (key) => (kept[key] ??= MAKE[key]());
 export const KEYS = Object.keys(MAKE);
-void wind;
 
 /* ---------- inks, linear ---------- */
 export const INK = {
   walnut: [0.25, 0.146, 0.092], oak: [0.27, 0.165, 0.106], burl: [0.33, 0.2, 0.125], umber: [0.17, 0.103, 0.068], black: [0.035, 0.027, 0.024], recess: [0.045, 0.03, 0.023],
   plank: [0.32, 0.222, 0.155], deck: [0.27, 0.186, 0.13],
-  ashlar: [0.2, 0.195, 0.186], stone: [0.255, 0.245, 0.225], pale: [0.36, 0.34, 0.305], flag: [0.34, 0.298, 0.24], dark: [0.1, 0.1, 0.104],
+  ashlar: [0.235, 0.224, 0.206], stone: [0.255, 0.245, 0.225], pale: [0.36, 0.34, 0.305], flag: [0.34, 0.298, 0.24], dark: [0.1, 0.1, 0.104],
   iron: [0.15, 0.14, 0.13], steel: [0.27, 0.255, 0.235], brass: [0.66, 0.42, 0.16], bronze: [0.32, 0.195, 0.092], gilt: [0.86, 0.6, 0.27],
   paper: [0.56, 0.5, 0.4], cream: [0.5, 0.42, 0.295], leather: [0.17, 0.062, 0.042], oxblood: [0.12, 0.03, 0.028], print: [0.05, 0.035, 0.03],
   red: [0.42, 0.028, 0.022], cord: [0.2, 0.022, 0.02], seal: [0.46, 0.04, 0.03], tallow: [0.62, 0.52, 0.36], ink: [0.006, 0.007, 0.011],
   lime: [0.62, 0.585, 0.52], porcelain: [0.72, 0.71, 0.68], grate: [0.3, 0.27, 0.235], bone: [0.5, 0.46, 0.39], linen: [0.9, 0.89, 0.86], shadow: [0.26, 0.255, 0.25],
-  flame: [5.5, 2.9, 0.95], coal: [3.2, 1.05, 0.25], pane: [0.34, 0.4, 0.5], gold: [2.6, 1.62, 0.5], one: [1, 1, 1],
+  flame: [5.5, 2.9, 0.95], coal: [3.2, 1.05, 0.25], pane: [0.34, 0.4, 0.5], gold: [2.6, 1.62, 0.5], one: [1, 1, 1], spine: [1.5, 1.42, 1.32],
 };
 const I = INK, H = palettes.archive;
 // which colour of the grey model is made of what. A colour that stands here twice is the same thing in both lists

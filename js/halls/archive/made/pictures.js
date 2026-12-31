@@ -1,6 +1,6 @@
 // The painted surfaces of the Archive. Each picture tiles, is painted once and is nearly white where the colour comes from the
 // vertices. What is dark lies deep: relief() reads the normal map and the polish off the same picture. Sizes are in metres.
-import { T, TAU, rng } from '../../../gfx.js';
+import { TAU, rng } from '../../../gfx.js';
 import { paint } from '../../../terrace_parts.js';
 
 const { sin, cos, min, max, hypot, floor, round, PI } = Math;
@@ -122,7 +122,7 @@ const pitted = (c, R, W, k = 1) => {
 export const ASHLAR = 4.2;
 // Rough courses of a cellar: no two of one height, every stone tooled a little differently, some of them warm
 export function ashlar() {
-  const W = 1024, c = paint(W), R = rng(2239); c.fillStyle = '#2b2a2a'; c.fillRect(0, 0, W, W);
+  const W = 1024, c = paint(W), R = rng(2239); c.fillStyle = '#4c4a47'; c.fillRect(0, 0, W, W);
   const rows = []; let y = 0; while (y < W) { const h = min(W - y, R(88, 140)); rows.push([y, W - y - h < 60 ? W - y : h]); y += rows.at(-1)[1]; }
   for (const [j, [top, h]] of rows.entries()) {
     const start = R(0, 160); let x = start;
@@ -178,7 +178,7 @@ export function grate() {
 const iron_ = () => iron().canvas;
 export function brass() { // polished by hands, brown and green in the hollows
   const W = 512, c = paint(W), R = rng(421); c.fillStyle = '#d0ccc4'; c.fillRect(0, 0, W, W);
-  stains(c, R, W, 150, [8, 80], ['58,46,34', '58,46,34', '54,78,66', '255,250,232'], [0.07, 0.3]);
+  stains(c, R, W, 150, [8, 80], ['58,46,34', '58,46,34', '54,78,66', '255,250,232'], [0.05, 0.18]);
   for (let i = 0; i < 240; i++) { const x = R(W), y = R(W), a = R(TAU), l = R(6, 50); c.strokeStyle = R() < 0.5 ? `rgba(40,30,20,${R(0.1, 0.35)})` : `rgba(255,252,240,${R(0.1, 0.35)})`; c.lineWidth = R(0.5, 1.3); c.beginPath(); c.moveTo(x, y); c.lineTo(x + cos(a) * l, y + sin(a) * l); c.stroke(); }
   for (let i = 0; i < 700; i++) { c.fillStyle = `rgba(30,22,16,${R(0.15, 0.45)})`; c.beginPath(); c.arc(R(W), R(W), R(0.5, 2.3), 0, TAU); c.fill(); }
   speck(c, R, W, 8000, '40,30,20', '255,250,236'); return c;
@@ -267,4 +267,3 @@ export function sheets() {
 export function linen() { const W = 512, c = paint(W), R = rng(64); c.fillStyle = '#dedbd3'; c.fillRect(0, 0, W, W); for (let i = 0; i < W; i += 3) { c.fillStyle = `rgba(110,106,100,${R(0.05, 0.24)})`; c.fillRect(0, i, W, 1.2); c.fillStyle = `rgba(110,106,100,${R(0.05, 0.24)})`; c.fillRect(i, 0, 1.2, W); } stains(c, R, W, 40, [30, 120], ['150,144,134', '255,255,252'], [0.05, 0.18]); return c; }
 export function hide() { const W = 512, c = paint(W), R = rng(33); c.fillStyle = '#b9b0a8'; c.fillRect(0, 0, W, W); stains(c, R, W, 110, [10, 80], ['36,24,20', '36,24,20', '244,222,196'], [0.06, 0.26]); for (let i = 0; i < 2600; i++) { const x = R(W), y = R(W), r = R(1.4, 4); c.strokeStyle = `rgba(24,16,12,${R(0.12, 0.34)})`; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, r, r * R(0.6, 1), R(PI), 0, TAU); c.stroke(); } for (let i = 0; i < 50; i++) crack(c, R, W, R(W), R(W), 6, 9, 0.9, 0.4); speck(c, R, W, 7000, '24,16,12', '255,240,220'); return c; }
 export function tallow() { const W = 256, c = paint(W), R = rng(12); c.fillStyle = '#ddd6c6'; c.fillRect(0, 0, W, W); stains(c, R, W, 60, [8, 50], ['168,140,96', '255,253,244'], [0.08, 0.3]); speck(c, R, W, 900, '120,96,64', '255,255,250'); return c; }
-void T;

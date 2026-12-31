@@ -64,7 +64,7 @@ function foot(k, p, w, d, a = 0) {
 /* ---------- books, scrolls and drawers ---------- */
 // one shelf of books from x0 to x1 (along a) on a board at height y, no taller than h
 function shelf(k, p, a, x0, x1, y, h, seed, real) {
-  const L = k.lot('spines'), ink = INK.one, f = [-sin(a), 0, cos(a)], u = [cos(a), 0, sin(a)], V = (x, Y, z) => { const q = at(p, a, x, z); return [q[0], k.y + y + Y, q[1]]; };
+  const L = k.lot('spines'), ink = INK.spine, f = [-sin(a), 0, cos(a)], u = [cos(a), 0, sin(a)], V = (x, Y, z) => { const q = at(p, a, x, z); return [q[0], k.y + y + Y, q[1]]; };
   const R = (n) => pick(seed * 1.31, n, x0), row = floor(R(1) * SHELF.rows), list = SPINES[row], v1 = (row + 1) / SHELF.rows;
   if (!real) { const w = x1 - x0, s = R(2); const P = [V(x0, 0, 0.3), V(x1, 0, 0.3), V(x1, h * 0.96, 0.3), V(x0, h * 0.96, 0.3)], o = w / SHELF.long, id = P.map((q, i) => L.v(q, f, ink, 0.92, s + (i === 1 || i === 2 ? o : 0), i > 1 ? v1 - 0.98 / SHELF.rows : v1)); L.t(id[0], id[1], id[2]); L.t(id[0], id[2], id[3]); return; }
   let x = x0 + 0.01, i = floor(R(3) * list.length), n = 0;
@@ -82,7 +82,7 @@ function shelf(k, p, a, x0, x1, y, h, seed, real) {
 }
 // Scrolls lie in a lattice, drawers stand a little out of theirs, and one in twenty has been left open
 function files(k, p, a, w, y, h, kind, seed, S) {
-  const holes = kind === 'holes', cw = holes ? CASE / 5 : CASE / 3, ch = holes ? CASE / 5 : CASE / 4, nx = max(1, round(w / cw)), ny = max(1, round(h / ch)), dx = w / nx, dy = h / ny, L = holes ? ['holes', INK.one] : ['drawers', INK.one], V = (x, Y, z) => { const q = at(p, a, x, z); return [q[0], k.y + y + Y, q[1]]; };
+  const holes = kind === 'holes', cw = holes ? CASE / 5 : CASE / 3, ch = holes ? CASE / 5 : CASE / 4, nx = max(1, round(w / cw)), ny = max(1, round(h / ch)), dx = w / nx, dy = h / ny, L = holes ? ['holes', INK.spine] : ['drawers', INK.one], V = (x, Y, z) => { const q = at(p, a, x, z); return [q[0], k.y + y + Y, q[1]]; };
   const quad = (x0, x1, y0, y1, z, uv, t) => k.card([V(x0, y0, z), V(x1, y0, z), V(x1, y1, z), V(x0, y1, z)], uv, L, t);
   const M = holes ? 5 : 3, N = holes ? 5 : 4;
   if (far(k) || y > 7) { quad(-w / 2, w / 2, 0, h, 0.24, [seed * 0.2, seed * 0.25, seed * 0.2 + nx / M, seed * 0.25 + ny / N], 0.95); return; }
@@ -112,7 +112,7 @@ export const CORNICE = [[0, 0], [0.05, 0], [0.05, 0.07], [0.1, 0.12], [0.18, 0.1
 // a moulding round the four sides of a box, mitred
 export function round4(k, p, w, d, a, y, profile, c, s = 1) { const P = box2(p, w, d, a), Q = profile.map(([o, h]) => [o * s, h * s]); for (let i = 0; i < 4; i++) k.mould(P[(i + 1) % 4], P[i], y, Q, c, { caps: false, cut: [-1, 1] }); }
 function cabinet(k, p, a, w, h, d = 2.6, kind = 'books', bays = 1, y = 0) {
-  const S = wood(k), span = w / bays, top = y + h - 0.42; k.box(p, w - 0.1, d - 0.1, y, h - 0.02, S.deep, a); round4(k, p, w - 0.1, d - 0.1, a, y, SKIRT, S.cap); round4(k, p, w - 0.1, d - 0.1, a, top, CORNICE, S.cap);
+  const S = wood(k), span = w / bays, top = y + h - 0.42; k.box(at(p, a, 0, -0.24), w - 0.1, d - 0.58, y, h - 0.02, S.deep, a); k.box(at(p, a, 0, d / 2 - 0.28), w - 0.1, 0.46, y, 0.44, S.deep, a); k.box(at(p, a, 0, d / 2 - 0.28), w - 0.1, 0.46, y + h - 0.44, 0.42, S.deep, a); round4(k, p, w - 0.1, d - 0.1, a, y, SKIRT, S.cap); round4(k, p, w - 0.1, d - 0.1, a, top, CORNICE, S.cap);
   for (let i = 0; i <= bays; i++) { const q = at(p, a, i * span - w / 2 + (i === 0 ? 0.2 : i === bays ? -0.2 : 0)); k.box(at(q, a, 0, d / 2 - 0.22), 0.36, 0.56, y + 0.3, h - 0.6, S.post, a); k.box(at(q, a, 0, d / 2 + 0.08), 0.2, 0.06, y + 0.72, h - 1.5, S.cap, a); for (const e of [0.54, h - 0.72]) k.box(at(q, a, 0, d / 2 + 0.06), 0.42, 0.14, y + e, 0.16, S.fine, a); }
   for (let i = 0; i < bays; i++) { contents(k, at(p, a, (i + 0.5) * span - w / 2, d / 2 - 0.42), a, span - 0.5, y + 0.46, h - 0.9, kind, i); if (h > 7) k.box(at(p, a, (i + 0.5) * span - w / 2, d / 2 - 0.1), span - 0.4, 0.3, y + 6.3, 0.13, S.trim, a); }
   if (d > 1) for (const s of sides) for (const t of sides) k.box(at(p, a, s * (w / 2 - 0.03), t * d * 0.22), 0.06, d * 0.34, y + 0.8, h - 1.6, S.cap, a); // panels on its two ends

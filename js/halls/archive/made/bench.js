@@ -26,7 +26,10 @@ export class Bound extends Finished {
   quiet(draw) { const was = this.muted; this.muted = true; try { return draw(); } finally { this.muted = was; } }
   // The other way round: draw in the middle of something quiet
   loud(draw) { const was = this.muted; this.muted = false; try { return draw(); } finally { this.muted = was; } }
-  lot(mat) { return super.lot((this.layer === 'light' ? 'glow' : mat) + (this.title ? '|' + this.title : '')); }
+  lot(mat) {
+    const was = this.layer; if (was === 'deck' || was === 'marks') this.layer = 'structure'; // the floor and what stands on it share their draws
+    try { return super.lot((was === 'light' ? 'glow' : mat) + (this.title ? '|' + this.title : '')); } finally { this.layer = was; }
+  }
   // What is drawn in here is one asset: hall-review --bench photographs it by itself from all sides. yaw: where its front looks, in degrees
   hero(title, yaw, draw) { const was = this.title; this.title = title + '|' + yaw; try { return draw(); } finally { this.title = was; } }
   // some of the kit writes its faces straight into the batch
@@ -37,7 +40,14 @@ export class Bound extends Finished {
   drum(p, r, y, h, color, n = 12, r2 = r, a = 0) {
     if (this.muted) return; const R = max(r, r2), c = this.coat(color); if (n <= 8 && R > 0.75) { const N = n; const loop = (q) => Array.from({ length: N }, (_, i) => at(p, a + (TAU * i) / N, q)); return this.slab(loop(r), y, h, color, loop(r2)); }
     const b = min(0.03, h * 0.25, R * 0.3), sides = this.layer === 'surrounds' ? 8 : round(min(44, max(n, 8 + R * 8)));
-    this.lathe(p, y, [[0, 0], [max(0.001, r - b), 0], [r, b], [r2, h - b], [max(0.001, r2 - b), h], [0, h]], c, { n: sides, a });
+    if (R < 0.6 || r2 < 0.3) return this.lathe(p, y, [[0, 0], [max(0.001, r - b), 0], [r, b], [r2, h - b], [max(0.001, r2 - b), h], [0, h]], c, { n: sides, a });
+    // a broad top is one slab: its picture lies flat instead of running round
+    this.lathe(p, y, [[0, 0], [max(0.001, r - b), 0], [r, b], [r2, h - b], [r2 - b, h]], c, { n: sides, a }); this.floor(Array.from({ length: sides }, (_, i) => at(p, a + (TAU * i) / sides, r2 - b)), y + h, c);
+  }
+  ring(p, r, w, y, h, color, start = 0, end = 360, n) {
+    if (this.muted) return; const was = this.sheet, k = this; // the same for the flat of a ring
+    if (w > 0.5) this.sheet = (rows, c, o) => { const f = rows[0], flat = f.length === 2 && abs(f[0][1] - f[1][1]) < 1e-4; was.call(k, rows, c, flat ? { ...o, uv: (i, j, q) => [q[0], q[2]] } : o); };
+    try { super.ring(p, r, w, y, h, color, start, end, n); } finally { if (w > 0.5) delete this.sheet; }
   }
   flush() {
     const { c } = this; this.closing?.();
