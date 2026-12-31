@@ -248,7 +248,7 @@ export const tiles=piece('tiles',function(k,p,a,n=3,m=3,d=2.83) {
   }
 });
 
-export function cupboard(k,p,a,kind='drawers',h=9.53) {
+export const cupboard=piece('cupboard',function(k,p,a,kind='drawers',h=9.53) {
   cabinet(k,p,a,23.48,h,3.56,kind,3);
   for(const s of sides){
     const q=at(p,a,10.2*s,9.26);
@@ -257,7 +257,7 @@ export function cupboard(k,p,a,kind='drawers',h=9.53) {
   const beam=at(p,a,0,9.26);
   truss(k,beam,a,21.5,h*.83,1.06);
   for(const s of sides)hanging(k,at(beam,a,s*5.4),a,h*.83,3.8,h*.37,'struck',.81);
-}
+});
 
 // Distant retaining walls enclose the same body of water as the near
 // piers. Leave the central roof open for high-angle exploration.
