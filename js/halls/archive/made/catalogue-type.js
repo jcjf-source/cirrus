@@ -66,7 +66,8 @@ export function gallery(k) {
       for (const z of [0.4, 5.2]) bolts(k, u, s * 0 + 0, 16.3, z, 0.55, 0.3, [0, 0, 1]);
     }
     /* the beam that carries all three */
-    const Zb = 3.25; girder(k, at0(-18.6, Zb), at0(18.6, Zb), 1.4, 1.1, 15.6, HULL, WEB); for (const x of [-12, -6, 0, 6, 12]) k.box(at0(x, Zb + 0.24), 1.5, 0.1, 15.85, 0.9, HULL, a);
+    const Zb = 3.25; girder(k, at0(-18.6, Zb), at0(18.6, Zb), 1.4, 1.1, 15.6, HULL, WEB); k.box(at0(0, Zb), 37.3, 1.24, 16.95, 0.09, DEEP, a); // a plank on it: the bare edge glints in dashes from afar
+    for (const x of [-12, -6, 0, 6, 12]) k.box(at0(x, Zb + 0.24), 1.5, 0.1, 15.85, 0.9, HULL, a);
     /* the bank of drawers: three bays between pilasters, a moulding heavy enough for the room */
     const W = 28.6, z0 = -1.3, bay = W / 3, D = 2.6, top = 10.3, F = z0 + D / 2; k.box(at0(0, z0 - 0.15), W, D - 0.3, 0.6, top - 1, DEEP, a); k.box(at0(0, z0), W + 0.3, D + 0.24, 0.6, 0.5, NUT, a); k.box(at0(0, z0), W + 0.1, D + 0.1, 1.1, 0.12, OLD, a);
     round4(k, at0(0, z0), W, D, a, top - 0.4, M.CORNICE.map(([o, y]) => [o * 1.7, y * 1.6]), OAK); k.box(at0(0, z0), W + 0.7, D + 0.7, top + 0.27, 0.12, NUT, a); for (let i = 0; i < 48; i++) k.box(at0((i / 47 - 0.5) * (W - 0.3), F + 0.12), 0.24, 0.24, top - 0.62, 0.2, OAK, a);

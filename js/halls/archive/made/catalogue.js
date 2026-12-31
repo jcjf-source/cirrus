@@ -54,12 +54,40 @@ function track(k, P, o, r, from, to, gauge = 2.6) {
   }
 }
 // standing ink where the stone has sunk
-function puddle(k, p, r) { const o = M.pick(...p) * 9, edge = (q, n) => Array.from({ length: n }, (_, i) => { const t = (i / n) * M.TAU; return polar(p, r * q * (1 + 0.2 * Math.sin(2 * t + o) + 0.11 * Math.sin(3 * t + o * 2) + 0.05 * Math.sin(5 * t + o)), (i / n) * 360); }); r *= 0.74; for (const [q, y, v] of [[1.6, 0.0035, 0.78], [1.4, 0.005, 0.6], [1.2, 0.0065, 0.42], [1.07, 0.0085, 0.25]]) k.floor(edge(q, 40), y, ['flag', INK.flag], { tone: v }); k.floor(edge(0.97, 48), 0.0115, ['still', INK.ink]); } // wet stone round it, darker towards the ink
+function puddle(k, p, r) { const o = M.pick(...p) * 9, edge = (q, n) => Array.from({ length: n }, (_, i) => { const t = (i / n) * M.TAU; return polar(p, r * q * (1 + 0.2 * Math.sin(2 * t + o) + 0.11 * Math.sin(3 * t + o * 2) + 0.05 * Math.sin(5 * t + o)), (i / n) * 360); }); r *= 0.74; for (const [q, y, v] of [[1.6, 0.0035, 0.78], [1.4, 0.005, 0.6], [1.2, 0.0065, 0.42], [1.07, 0.0085, 0.25]]) k.floor(edge(q, 40), y, ['flag', INK.flag], { tone: v }); k.floor(edge(0.94, 44), 0.0105, ['flag', INK.flag], { tone: 0.17 }); } // wet stone round it, darker towards the ink
 // what the day left: candles [x, z, how many], sheets [x, z, how many, how far], books [x, z, how many]
 function strew(k, { wax = [], sheets = [], books = [] }) { for (const [x, z, n] of wax) M.candles(k, [x, z], n); for (const [x, z, n, r] of sheets) M.litter(k, [x, z], n, r ?? 1.4); for (const [x, z, n] of books) M.dropped(k, [x, z], n ?? 4); }
 // The bridges: a sheet or two the draught left, a few books (the kit sets the candles)
 const road = (k, b) => { const a = M.angle(b.A, b.C) + E; let j = Math.floor(M.pick(...b.A) * 9); for (const [l, h, y, z] of b.parts) if (y === z && h - l > 5) for (let s = l + 3; s < h - 2; s += 11.5, j++) { const e = j % 2 ? 1 : -1, q = at(b.A, a, e * (b.w - 0.62), -s); if (j % 3 === 1) M.litter(k, at(b.A, a, -e * b.w * 0.4, -s - 4), 3, 1.1, j, y + 0.03); if (j % 4 === 2) M.dropped(k, at(b.A, a, -e * (b.w - 0.95), -s - 1.6), 3, j, y); } };
-const ways = (n) => Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`p-a${n}-${i + 1}`, road]));
+// The stepped iron bridge over the well of the tracks: every tread a frame of iron with a grating down its middle and worn boards either side
+const treads = (k, b) => {
+  const a = M.angle(b.A, b.C), pos = (t, v = 0) => at(b.A, a, t, v), w = b.w - 0.36; let j = 0;
+  for (const [i, [t0, t1, y, h]] of b.parts.entries()) {
+    const l = i ? t0 : 0, u = i === b.parts.length - 1 ? b.L : t1, slope = Math.abs(y - h) > 0.01, n = slope ? b.steps : Math.max(1, Math.round((u - l) / 2.6)), g = 1.25;
+    for (let q = 0; q < n; q++, j++) {
+      const s = l + ((u - l) * q) / n + 0.1, e = l + ((u - l) * (q + 1)) / n - 0.1, top = (slope ? y + ((h - y) * (q + 0.5)) / n : y) + 0.004, r = M.pick(j, b.w, b.A[0]), V = (t, v) => { const c = pos(t, v); return [c[0], k.y + top + 0.004, c[1]]; }; if (e - s < 0.3) continue;
+      for (const f of sides) { const Q = [pos(s, f * w), pos(e, f * w), pos(e, f * (g + 0.12)), pos(s, f * (g + 0.12))]; k.floor(Q, top, ['plank', INK.deck], { turn: Math.abs(Math.cos(a)) > 0.7 === (j % 7 !== 3), tone: (0.72 + 0.5 * M.pick(j, f)) * (M.pick(f, j, 4) < 0.12 ? 0.55 : 1) }); k.bar(pos(s, f * (g + 0.06)), pos(e, f * (g + 0.06)), 0.14, top - 0.02, 0.035, M.IRON); k.bar(pos(s, f * w), pos(e, f * w), 0.16, top - 0.02, 0.03, M.IRON); }
+      const m = Math.max(1, Math.round((e - s) / 2.6)); for (let c = 0; c < m; c++) { const p0 = s + ((e - s) * c) / m, p1 = s + ((e - s) * (c + 1)) / m; k.card([V(p0, g), V(p1, g), V(p1, -g), V(p0, -g)], [0, 0, Math.min(1, (p1 - p0) / 2.6), 0.94], ['grate', INK.grate], 0.82 + 0.36 * r); }
+      k.bar(pos(s - 0.02, -w), pos(s - 0.02, w), 0.12, top - 0.05, 0.062, M.IRON); if (j % 2) for (const f of sides) k.rivet((() => { const c = pos(s + 0.02, f * (g + 0.4)); return [c[0], k.y + top + 0.012, c[1]]; })(), [0, 1, 0], 0.05, M.STEEL);
+      const f = j % 4 < 2 ? 1 : -1; if (j % 4 === 1) M.candles(k, pos((s + e) / 2, f * (w - 0.3)), 3 + (j % 3), j, top); if (j % 5 === 2) M.litter(k, pos((s + e) / 2, -f * w * 0.62), 3, Math.min(0.5, (e - s) * 0.34), j, top + 0.03); if (j % 9 === 5) M.dropped(k, pos((s + e) / 2, -f * (w - 0.5)), 3, j, top);
+    }
+  }
+};
+// A case beside a bridge goes away before the camera, its bronze plinth does not: its top is then a bare sheet of gold. Here it gets a dark
+// one. Where the cases stand is what station() in ../ways.js says
+function plinths(k, b, type) {
+  if (type !== 'b' && type !== 'd') return; const l = b.s1 - b.s0, n = Math.max(1, Math.round(l / 29)), a = M.angle(b.A, b.C) + E, inset = 5.24;
+  for (let j = 0; j < n; j++) {
+    if (j % 2 && n > 2) continue; const goal = b.s0 + ((j + 0.5) / n) * l, bays = b.parts.filter(([u, v, y, z]) => y === z && v - u >= 2 * inset).map(([u, v, y]) => [Math.max(u + inset, Math.min(v - inset, goal)), y]).sort(([u], [v]) => Math.abs(u - goal) - Math.abs(v - goal));
+    if (!bays.length || Math.abs(bays[0][0] - goal) > Math.min(10, l * 0.36)) continue; const [t, y] = bays[0], p = at(b.A, a, 0, -t), Q = sides.map((s) => at(p, a, (b.w + 1.75) * s)); if (Q.some((q) => [q, ...M.box2(q, 3.42, 9.34, a)].some((v) => k.c.lay.shapeOf(...v)))) continue;
+    k.firm(() => { for (const q of Q) k.box(q, 3.3, 9.1, y + 0.5, 0.045, ['walnut', INK.umber], a); });
+  }
+}
+// The red rule of the grey model runs straight down a stair and dives into every second tread. Here it steps down with them
+function rule(k, b) {
+  if (b.way !== 'main') return; const a = M.angle(b.A, b.C), pos = (t) => at(b.A, a, t); k.firm(() => { for (const [l, u, y, h] of b.parts) if (Math.abs(y - h) > 0.01) for (let j = 0; j < b.steps; j++) { const s = l + ((u - l) * j) / b.steps, e = l + ((u - l) * (j + 1)) / b.steps, top = y + ((h - y) * (j + 0.5)) / b.steps; for (const [w, d, c] of [[0.68, 0.03, M.OLD], [0.42, 0.04, ['lacquer', INK.red]]]) k.floor([at(pos(s), a + E, -w / 2), at(pos(e), a + E, -w / 2), at(pos(e), a + E, w / 2), at(pos(s), a + E, w / 2)], top + d - 0.012, c); } });
+}
+const ways = (n, profile) => Object.fromEntries(Array.from(profile, (type, i) => [`p-a${n}-${i + 1}`, (k, b) => { plinths(k, b, type.toLowerCase()); rule(k, b); (n === 4 && i === 2 ? treads : road)(k, b); }]));
 
 /* ---------- Keep It Dark: a hall that lives on its candles, everything in it filed ---------- */
 // A round floor: boards in squares, a red line between two of brass along its edge, and rings of cast type round the altar
@@ -82,7 +110,7 @@ const dark = {
     strew(k, { wax: [[-67, 124.4, 6], [-16.6, 113.6, 5], [-49.4, 149.6, 4], [-34.8, 149.6, 4], [-16.8, 142.4, 4], [-67.4, 142, 5], [-51.5, 112.8, 3]], sheets: [[-47, 139.4, 5, 2], [-30, 129, 4, 2], [-56, 126.4, 4, 2], [-40, 121.6, 4, 2]], books: [[-59, 113.6], [-22.6, 124, 4], [-43.4, 147.4, 5]] });
   },
   'tab-vault'(k, p) { // the closet flooded once, and the ink never quite left
-    k.floor(M.inset(p.outline, 2.4), 0.003, ['flag', INK.flag.map((v) => v * 0.72)]); for (const [x, z, r] of [[-46.4, 206.4, 1.5], [-37, 203.4, 1.3], [-39, 192, 1.7], [-48, 193, 1.1]]) puddle(k, [x, z], r);
+    k.floor(M.inset(p.outline, 2.4), 0.003, ['flag', INK.flag.map((v) => v * 0.5)]); for (const [x, z, r] of [[-46.4, 206.4, 1.5], [-37, 203.4, 1.3], [-39, 192, 1.7], [-48, 193, 1.1]]) puddle(k, [x, z], r);
     strew(k, { wax: [[-52.4, 190, 5], [-31.6, 190.4, 5], [-47.4, 208.2, 4], [-36.4, 208, 4]], sheets: [[-44.4, 201.6, 7, 2], [-37.6, 197, 6, 1.8]], books: [[-49, 200, 6], [-35.4, 206, 5], [-46, 189.6, 4]] });
   },
   'drum-overlook'(k, p) { // two stones by turns: from here the drum is first seen
@@ -163,6 +191,6 @@ const file = {
 // the far hall lies deeper in the dark than elsewhere, as in the paintings
 const DUSK = { fog: 0x323a3b, sky: [0x323a3b, 0x323a3b, 0x323a3b], cloud: [0x333d3e, 0x313a3b, 0x2f3839], mist: 28 };
 export const stages = {
-  'keep-it-dark': level({ light: DUSK, tone: { con: 1.17 }, pieces: { drum, altar }, rooms: dark, roads: ways(3), openings: { 'slip-sorting-hall': [well(-162, 38, 8, 4.36), well(-149, 38, 8, 4.36)], 'card-bridge-deck': [well(-57.4, 151, 9.64, 5.72), well(-26.6, 151, 9.64, 5.72)], 'altar-rotunda': [well(139, -51, 7.26, 5.58, E), well(139, -17, 7.26, 5.58, E)] }, floors: { 'drawer-entry': 'stone', 'slip-sorting-hall': 'plain', 'card-bridge-deck': 'channel', 'tab-vault': 'plain', 'drum-overlook': 'plain', 'altar-rotunda': 'plain', 'index-exit': 'aisle' } }),
-  'the-catalogue': level({ light: DUSK, tone: { con: 1.17 }, pieces: { gallery, rails }, rooms: file, roads: ways(4), decks: { 'p-a4-3': 'iron' }, floors: { 'alpha-entry': 'plain', 'filing-gallery-s': 'plain', 'index-loft-n': 'chevron', 'card-vault': 'plain', 'tab-vestibule': 'plain', 'index-court': 'plain', 'margins-west-exit': 'aisle' } }),
+  'keep-it-dark': level({ light: DUSK, tone: { con: 1.18, expo: 1.07 }, pieces: { drum, altar }, rooms: dark, roads: ways(3, 'DPCBVCDV'), openings: { 'slip-sorting-hall': [well(-162, 38, 8, 4.36), well(-149, 38, 8, 4.36)], 'card-bridge-deck': [well(-57.4, 151, 9.64, 5.72), well(-26.6, 151, 9.64, 5.72)], 'altar-rotunda': [well(139, -51, 7.26, 5.58, E), well(139, -17, 7.26, 5.58, E)] }, floors: { 'drawer-entry': 'stone', 'slip-sorting-hall': 'plain', 'card-bridge-deck': 'channel', 'tab-vault': 'plain', 'drum-overlook': 'plain', 'altar-rotunda': 'plain', 'index-exit': 'aisle' } }),
+  'the-catalogue': level({ light: DUSK, tone: { con: 1.18, expo: 1.13 }, pieces: { gallery, rails }, rooms: file, roads: ways(4, 'DDBDPLCV'), decks: { 'p-a4-3': 'iron' }, floors: { 'alpha-entry': 'plain', 'filing-gallery-s': 'plain', 'index-loft-n': 'chevron', 'card-vault': 'plain', 'tab-vestibule': 'plain', 'index-court': 'plain', 'margins-west-exit': 'aisle' } }),
 };

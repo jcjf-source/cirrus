@@ -134,7 +134,7 @@ export const jib = entire(function (k, p, a, y, l, h = 1.1, w = 0.42) {
 // A crane on a footing of its own, out in the ink beside a floor: two riveted posts with braces between them, a lattice jib, its winch, and
 // a sheet that was hauled up to dry and forgotten. p: where it stands, a: where the jib points, l: how far, page: [width, height] of the sheet
 export const crane = entire(function (k, p, a, l, { H = 19, page = [4.6, 8.6], turn = 0, fire = 0 } = {}) {
-  const V = local(k, p, a), RUST = ['iron', [0.24, 0.17, 0.12]], foot = -5.6, w = 0.95; k.slab(box2(p, 4.2, 4.2, a), foot - 1, 5.2, ['masonry', INK.masonry], box2(p, 3.4, 3.4, a)); k.slab(box2(p, 3.7, 3.7, a), foot + 4.2, 0.4, ['stone', INK.stone.map((v) => v * 0.7)]);
+  const V = local(k, p, a), RUST = ['iron', [0.24, 0.17, 0.12]], foot = -5.6, w = 0.95; k.slab(box2(p, 3.8, 2.6, a), foot - 1, 5.2, ['masonry', INK.masonry.map((v) => v * 0.7)], box2(p, 3.1, 1.9, a)); k.slab(box2(p, 3.3, 2.1, a), foot + 4.2, 0.4, ['stone', INK.stone.map((v) => v * 0.7)]);
   for (const s of sides) { const q = at(p, a, s * w); k.box(q, 0.34, 0.12, foot + 4.6, H - foot - 3.4, IRON, a); for (const z of [-0.3, 0.3]) k.box(at(q, a, 0, z), 0.46, 0.1, foot + 4.6, H - foot - 3.4, IRON, a); for (let y = 0.6; y < H; y += 1.5) k.rivet(V(s * w, y, 0.36), [sin(a) * -1, 0, cos(a)], 0.075, STEEL); }
   for (let i = 0, y = foot + 5.4; y < H - 1.6; i++, y += 2.9) { for (const s of sides) k.bar3(V(-s * w, y, 0), V(s * w, y + 2.9, 0), 0.1, 0.14, i % 2 ? RUST : IRON); k.box(p, 2 * w + 0.3, 0.3, y - 0.1, 0.22, IRON, a); }
   k.box(p, 2 * w + 0.9, 1.0, H - 0.1, 0.5, IRON, a); for (const s of sides) k.bar3(V(s * 0.5, H - 4.2, 0.2), V(s * 0.3, H + 0.3, 3.6), 0.2, 0.26, IRON); // knees
@@ -261,7 +261,7 @@ export function pool(k, p, a, w = 5, d = 4) {
     for (let j = 0; j < h; j++) k.lathe(lerp(A, Z, (j + 0.9) / (h + 0.8)), y + 0.08, [[0.05, 0], [0.028, 0.08], [0.056, 0.24], [0.045, 0.52], [0.03, 0.6]], NUT, { n: 5 });
   }
   // candles on a ledge just over the ink, that stand in it upside down
-  for (const s of sides) { const q = at(p, a, s * (w / 2 - T - 0.42), -(d / 2 - T - 0.36)); k.box(q, 0.8, 0.7, -DOWN - 0.3, 0.72, EDGE, a); for (const [x, z, h] of [[-0.14, 0, 0.34], [0.1, -0.08, 0.5], [0.14, 0.13, 0.22]]) { const c = at(q, a, x, z); k.lathe(c, -DOWN + 0.42, [[0.11, 0], [0.065, 0.05], [0.06, h * 0.9], [0, h]], WAX, { n: 7, tone: (t) => 0.7 + 0.8 * t }); k.flame(c, -DOWN + 0.44 + h, 0.3, x > 0.12 ? 1.4 : 0, true); } }
+  for (const s of sides) { const q = at(p, a, s * (w / 2 - T - 0.42), -(d / 2 - T - 0.36)); k.box(q, 0.8, 0.7, -DOWN - 0.3, 0.72, EDGE, a); for (const [x, z, h] of [[-0.14, 0, 0.34], [0.1, -0.08, 0.5], [0.14, 0.13, 0.22]]) { const c = at(q, a, x, z); k.lathe(c, -DOWN + 0.42, [[0.11, 0], [0.065, 0.05], [0.06, h * 0.9], [0, h]], WAX, { n: 7, tone: (t) => 0.7 + 0.8 * t }); k.flame(c, -DOWN + 0.44 + h, 0.3, x > 0.12 ? 3 : 0, true); } }
 }
 
 // A torn sheet on its bar, two chains up to whatever it hangs from. y: its lower edge
