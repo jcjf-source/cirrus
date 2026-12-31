@@ -7,19 +7,6 @@ import { H, at, polar, box2, rad, glass, solid, wheel, gear, clock, hoop, weight
 import { sides, arcade, line, curve, plinth, rose, pier, rail, roadFrame,
   broken, globe, lintel } from './west-arcades.js';
 
-// Blown sand is flush with the paving. Several staggered edges make a
-// tapering tail, with a darker ridge where sand is still falling.
-export function drift(k,p,a,l=5,w=1.8) {
-  const pt=(x,z=0)=>at(p,a,l*x,w*z);
-  k.slab([pt(-.13),pt(-.09,-.64),pt(.16,-.91),pt(.62,-.49),pt(1,-.11),
-    pt(.67,.39),pt(.34,.67),pt(-.057,.53)],.029,.004,H.sand);
-  k.slab([pt(-.036,-.21),pt(.085,-.47),pt(.47,-.36),pt(.71,-.22),pt(.115,.021)],.033,.005,H.brass);
-  for(let j=0;j<11;j++) {
-    const q=pt(.23+j*.071,((j%2)*2-1)*(.53+.27*Math.cos(4.51*j)));
-    k.box(q,l*(.041+.016*(j%3)),w*(.067+.018*(j%4)),.034,.006,H.sand,a+.21*Math.sin(j*6.11));
-  }
-}
-
 // One continuous low ridge, swept downwind and worn away in the lee.
 // Keep the centre of the floor quiet. Even at a spout the crest is below
 // a boot sole, and at either long edge the sand sinks into the paving.
@@ -59,6 +46,8 @@ function trail(k,p,a,l=5,w=1.8) {
     for(let i=0;i<4;i++)k.batch.face([low[(i+1)%4],low[i],tip],H.sand);
   }
 }
+
+export { trail as drift };
 
 // An arched drain in the stone bracket under each balcony. The surface
 // leaves the mouth horizontally, then fans out into two low drifts.

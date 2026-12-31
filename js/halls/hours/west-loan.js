@@ -1,61 +1,60 @@
 // The pawnbroker keeps small clocks in rows and stolen seconds under
 // glass. The last, enormous case has split over the Borrower's court.
 import { H, at, angle, len, polar, rad, solid, box2, rod, hoop, wheel, clock, weight,
-  column, arch, glass, armillary, numeral, motion, obelisk } from './kit.js';
+  column, arch, glass, numeral, motion, obelisk } from './kit.js';
 import { sides, arcade, line, curve, rose, roadFrame, plinth,
   pier, globe, broken, lintel, rail } from './west-arcades.js';
 import { archive } from './west-ledger.js';
 import { radius, spring, standard, rib, coffers, orrery, hours } from './west-cupola.js';
 import { outcrop, pendant } from './metalwork.js';
 import { drift } from './west-sand.js';
+import { fan, burst } from './west-crown.js';
+import { watch, watches, cabinet, stopped } from './west-cases.js';
 
-// Smaller faces do not need the full relief of a tower dial.
-function watch(k,p,y,r,a) {
-  const edge=Array.from({length:16},(_,j)=>[r*.91*Math.sin(rad(j*22.5)),y+r*.91*Math.cos(rad(j*22.5))]);
-  k.section(p,a,edge,r*.102,H.marble);
-  k.record(p,r*1.82,r*.102,y-r*.91,r*1.82,a,H.marble,'dial');
-  hoop(k,p,y,r,.125*r,r*.21,H.brass,a,0,360,16);
-  const q=at(p,a,0,.067*r);
-  for(const s of sides) {
-    k.box(at(q,a,s*r*.73),r*.113,r*.052,y-r*.055,r*.11,H.bronze,a);
-    k.box(q,r*.113,r*.052,y+(s*.73-.055)*r,r*.11,H.bronze,a);
-    rod(k,q,at(q,a,s*r*(s>0?.49:.38)),y,y+(s>0?.4:.24)*r,.072*r,H.dark,.048*r);
+// The gilt lozenges recur on alternating voussoirs. Align their ends
+// with the joints of the hoop so each stone reads from either side.
+function archivolt(k,p,a,y,r,w,d,n=20) {
+  const pt=(ang,t,u=0)=>{
+    const v=rad(ang),R=r-t*w;
+    return [R*Math.sin(v)+u*w*Math.cos(v),y+R*Math.cos(v)-u*w*Math.sin(v)];
+  };
+  const b=180/n;
+  hoop(k,p,y,r-.16*w,.055*w,d*1.092,H.brass,a,-90,90,n);
+  for(const s of sides)for(let i=1;i<n/2;i++){
+    const l=s*(i+.026)*b,h=s*(i+.975)*b;
+    k.section(p,a,[pt(l,.213),pt(h,.213),pt(h,.704),pt(l,.704)],
+      d*(i%2?1.049:1.035),i%2?H.pale:H.white);
+    if(i%2===0)continue;
+    const t=(l+h)*.5;
+    const diamond=(l,u,c,d)=>k.section(p,a,[
+      pt(t,.451-l),pt(t,.451,u),pt(t,.451+l),pt(t,.451,-u)],d,c);
+    diamond(.227,.16,H.bronze,d*1.058);
+    diamond(.154,.088,H.brass,d*1.081);
+  }
+  // A raised stone on both sides of the key. Keep clear of the
+  // weights and wheels, just as at the two shoulders.
+  for(const [s,c,v] of [[.317,H.bronze,1.279],[.229,H.marble,1.311]]){
+    k.section(p,a,[pt(0,.48-s),pt(0,.48,s),pt(0,.48+s),pt(0,.48,-s)],d*v,c);
   }
 }
 
-function watches(k,p,a) {
-  k.box(p,9.44,2.73,0,1.66,H.dark,a);
-  k.box(p,9.82,2.92,1.64,.23,H.bronze,a);
-  solid(k,p,9.86,2.98,a);
-  archive(k,at(p,a,0,1.43),a,.24,8.97,1.15,9,2);
-  for(let j=-2;j<=2;j++) {
-    const q=at(p,a,j*1.77,j%2?.06:-.44),r=.79-.057*(j+2);
-    k.box(q,1.29,.68,1.85,.31,H.brass,a);
-    watch(k,q,2.04+r,r,a);
-    hoop(k,q,2.134+2*r,.186,.067,.11,H.brass,a,0,360,9);
-    k.box(at(p,a,j*1.77,.96),.58,.41,1.87,.045,H.sand,a+.16*j);
+function portal(k,p,span,h,d,a,y,w){
+  arch(k,p,span,h,d,a,y,w);
+  const r=(span+w)/2,post=h-r,f=Math.min(post*.18,w*.78);
+  archivolt(k,p,a,y+post,r,w,d);
+  for(const s of sides){
+    const q=at(p,a,s*span/2);
+    const bottom=y+f*1.274,top=y+post-f*.897;
+    const panel=(r,t,b,c)=>{
+      const l=bottom+t,u=top-t;
+      k.section(q,a,[[-r,l+t],[0,l],[r,l+t],[r,u-t],[0,u],[-r,u-t]],d*b,c);
+    };
+    panel(w*.377,w*.14,1.032,H.stone);
+    panel(w*.317,w*.166,1.047,H.pale);
+    panel(w*.249,w*.208,1.059,H.marble);
+    for(const t of sides)k.box(at(q,a,t*.441*w),.036*w,d*1.027,
+      y+f*1.15,post-1.861*f,H.brass,a);
   }
-}
-
-// The watch cabinets repeat the bay grid, including one deep shelf
-// for each row of pocket watches, below an open transom.
-function cabinet(k,p,a) {
-  k.box(p,7.6,1.92,0,8.48,H.bronze,a);
-  k.box(at(p,a,0,.99),7.16,.19,.33,7.73,H.ink,a);
-  solid(k,at(p,a,0,.39),7.68,2.81,a);
-  for(const s of sides)k.box(at(p,a,s*3.57,1.3),.28,.94,.27,7.81,H.brass,a);
-  for(let j=0;j<4;j++){
-    const y=.37+1.91*j;
-    k.box(at(p,a,0,1.34),7.14,.91,y,.17,H.bronze,a);
-    for(let i=-2;i<=2;i++){
-      const r=.54+.054*((j+i+2)%3),m=at(p,a,i*1.366,1.41);
-      k.box(m,.73,.39,y+.15,.16,H.brass,a);
-      watch(k,m,y+.26+r,r,a);
-      hoop(k,m,y+.35+2*r,.179,.062,.1,H.brass,a,0,360,10);
-    }
-  }
-  k.box(at(p,a,0,.43),7.83,2.86,8.17,.38,H.brass,a);
-  k.box(at(p,a,0,.43),8.1,3.06,8.55,.19,H.marble,a);
 }
 
 function threshold(k) {
@@ -94,22 +93,6 @@ function threshold(k) {
     if(j===0)hoop(k,v,5.91,15.27,.54,16.74,H.stone,Math.PI/2,-80,80,32);
   }
   rose(k,[x,z],6.76,12,15);
-}
-
-// Brass weights in open, blue-edged display cases. Each hangs quite
-// still here, in contrast to the travelling pendulums further outside.
-function stopped(k,p,a,h=9) {
-  const pt=(x=0,z=0)=>at(p,a,x,z);
-  for(const [b,t,c] of [[0,.33,H.iron],[.33,.67,H.bronze],[1,.13,H.brass],
-      [h-.42,.31,H.bronze],[h-.11,.16,H.brass]])k.box(p,3.62,2.58,b,t,c,a);
-  k.box(pt(0,-1.14),3.31,.25,.22,h-.42,H.shade,a);
-  solid(k,p,3.71,2.68,a);
-  for(const s of sides) {
-    for(const t of sides)k.box(pt(s*1.56,t*1.08),.23,.26,1,h-1.44,H.brass,a);
-    k.box(pt(s*1.31,1.18),.071,.065,1,h-1.28,H.glass,a);
-  }
-  weight(k,p,h-.47,h-2.86,.98,a);
-  watch(k,pt(0,.91),h+.58,1.31,a);
 }
 
 function collateral(k) {
@@ -154,35 +137,6 @@ function collateral(k) {
   rose(k,[-76,136],9.36);
 }
 
-// The glass has lost its front and one post. The broken tube and
-// splintered glass stand out against a pale spill beneath the joint.
-function burst(k,p,y=0,h=7,r=2,a=0) {
-  const q=(x,z)=>at(p,a,r*x,r*z),Y=t=>y+h*t;
-  for(const [t,c] of [[0,H.bronze],[.9,H.brass]]) {
-    k.drum(p,r,Y(t),.076*h,c,14);
-    k.drum(p,r*.86,Y(t+.076),.025*h,H.brass,14);
-  }
-  k.drum(p,.78*r,Y(.1),h*.265,H.sand,14,r*.135);
-  k.drum(p,.07*r,Y(.553),h*.257,H.sand,14,r*.59);
-  for(let i=0;i<4;i++) {
-    const v=a+rad(45+90*i);
-    const base=at(p,v,r*.84);
-    k.drum(base,.067*r,Y(.077),h*(i===0?.299:.84),H.bronze,8);
-    if(i===0)k.drum(base,.062*r,Y(.75),h*.163,H.bronze,8);
-  }
-  for(let i=0;i<12;i++) {
-    const v=a+rad(i*30),low=at(p,v,.731*r),tip=at(p,v,.089*r);
-    if(i!==2&&i!==3)rod(k,low,tip,Y(.111),Y(.46),.036*r,H.glass);
-    if(i!==4&&i!==2)rod(k,low,tip,Y(.91),Y(.537),.04*r,H.glass);
-  }
-  for(const t of [0,.29,-.4]) {
-    const b=at(p,a,0,r*t);
-    k.section(b,a,[[-.38*r,Y(.13)],[.27*r,Y(.16)],[r*(.75+t),Y(.42)]],.094,H.glass);
-  }
-  k.drum(p,.09*r,Y(.344),.24*h,H.gold,7);
-  k.drum(q(0,.13),.25*r,Y(.117),.21*h,H.light,7,.06*r);
-}
-
 function interest(k) {
   const p=[54,122];
   const row=curve([54,106.65],33.2,119,166,4);
@@ -196,7 +150,7 @@ function interest(k) {
   drift(k,at(q,a,1.54,2.72),-2.98,8.43,1.47);
   stopped(k,[2*p[0]-q[0],q[1]],-a,8.66);
   const gate=[54,141.36],span=11.61;
-  arch(k,gate,span,9.76,2,0,0,1.44);
+  portal(k,gate,span,9.76,2,0,0,1.44);
   k.fit?.openings.push({what:'Pledge threshold',a:p,b:k.c.lay.road('p-int-pledge').C,
     left:at(gate,0,-span/2),right:at(gate,0,span/2)});
   k.box([54,142.39],10.37,1.39,5.43,.26,H.bronze);
@@ -207,12 +161,38 @@ function interest(k) {
   clock(k,[43.97,105.32],6.02,2.23,0,true);
 }
 
+// Fold the wrought ties around the same chord as the five bars.
+// The collars below and above the lock are cast around the posts.
+function grill(k,l,r,j) {
+  const a=angle(l,r),m=at(l,a,len(l,r)/2);
+  for(const y of [.425,3.354,6.037]){
+    k.drum(l,.336,y,.346,H.brass,8,.312,a);
+    k.drum(l,.343,y+.128,.097,H.bronze,8,.343,a);
+  }
+  for(const s of sides){
+    const q=at(m,a,1.413*s);
+    for(const y of [1.549,5.534])rod(k,q,m,3.522,y,.113,H.brass,.23);
+  }
+  const plate=(w,h,d,c)=>k.section(m,a,[[0,3.522-h],[w,3.522],[0,3.522+h],
+    [-w,3.522]],d,c);
+  plate(.592,.861,.447,H.bronze);
+  plate(.438,.673,.488,H.brass);
+  if(j%2) {
+    plate(.274,.383,.507,H.copper);
+    return;
+  }
+  const profile=Array.from({length:8},(_,j)=>[.138*Math.cos(j*Math.PI/4),3.633+.138*Math.sin(j*Math.PI/4)]);
+  k.section(m,a,profile,.534,H.ink);
+  k.section(m,a,[[-.109,3.28],[.109,3.28],[.043,3.6],[-.043,3.6]],.535,H.ink);
+}
+
 function cage(k) {
   const p=[54,188.73];
   const P=curve(p,8.86,38,322,12);
   for(let j=1;j<P.length;j++) {
     const l=P[j-1],q=P[j];
     k.bar(l,q,.52,0,.46,H.slate);
+    grill(k,l,q,j);
     solid(k,[(l[0]+q[0])/2,(l[1]+q[1])/2],Math.hypot(l[0]-q[0],l[1]-q[1]),.62,Math.atan2(q[1]-l[1],q[0]-l[0]));
     for(const y of [.45,3.42,6.1])k.bar(l,q,.41,y,.215,H.brass);
     for(let i=0;i<=4;i++){
@@ -221,7 +201,7 @@ function cage(k) {
     }
   }
   const left=P.at(-1),right=P[0];
-  arch(k,[p[0],left[1]],len(left,right),11,1.66,0,0,1.27);
+  portal(k,[p[0],left[1]],len(left,right),11,1.66,0,0,1.27);
   k.fit?.openings.push({what:'Pledge cage',a:k.c.lay.road('p-int-pledge').A,b:p,left,right});
   for(const s of sides) {
     const q=[54+s*4.75,190.45];
@@ -249,7 +229,7 @@ function foreclosure(k) {
   const flight=k.c.lay.road('p-fore-rotunda'),{a,pt}=roadFrame(flight);
   const half=flight.w+5.24,axis=a+Math.PI/2,gate=pt(-6.6);
   const left=at(gate,axis,-half),right=at(gate,axis,half);
-  arch(k,gate,2*half,21.6,3.03,axis,0,1.83);
+  portal(k,gate,2*half,21.6,3.03,axis,0,1.83);
   k.fit?.openings.push({what:'Foreclosure stair',a:pt(-10),b:flight.C,left,right});
   for(const q of [left,right]) {
     const v=at(q,axis,0,4.37);
@@ -286,6 +266,7 @@ function debt(k) {
   }
   hoop(k,p,14.33,20.74,2.5,3.89,H.pale,0,-90,90,40);
   hoop(k,p,14.33,18.56,.45,4.18,H.brass,0,-90,90,40);
+  archivolt(k,p,0,14.33,20.74,2.5,3.89,40);
   pendant(k,p,33.39,16.81,2.59);
   const pts=line([95.6,-3.1],[108.6,-3.1],2);
   arcade(k,pts,10.84,.91);
@@ -293,66 +274,6 @@ function debt(k) {
   const [l,r]=k.part.outline;
   stopped(k,[111.39,24.64],angle(l,r),7.73);
   rose(k,p,12.5);
-}
-
-// A stepped half-dais. The Borrower's clock hands are forged in two
-// facets, with alternating intact and snapped spearheads. The longest
-// needle reaches sixteen metres exactly, directly above the leak.
-function fan(k) {
-  const p=[16,-127.14],cy=5;
-  k.box([16,-125],18,8,0,.43,H.stone);
-  k.box([16,-126.32],17.66,5.33,.43,.93,H.marble);
-  for(let i=0;i<6;i++) {
-    const z=-121.26-i*.48;
-    k.box([16,z],12.76-i*.39,.51,.43,.165*(i+1),H.pale);
-    k.box([16,z+.17],12.78-i*.39,.16,.48+.165*i,.121,H.white);
-  }
-  // The raised wings return across the stair cheeks at the two
-  // bronze bearings. Sand falls just clear of the centre step.
-  for(const s of sides) {
-    pier(k,[16+s*7.42,-125.65],.44,3.87,2.29,4.55);
-    for(const x of [2.19,5.62]) {
-      const v=at(p,0,s*x);
-      k.box(v,.71,.85,1.32,3.68,H.iron);
-      wheel(k,at(v,0,0,.27),3.17,x>3?1.73:1.17,0,17,H.bronze);
-    }
-  }
-  for(const [r,w,d,c] of [[7.18,.31,.94,H.brass],[6.83,.72,1.04,H.shade],[6.18,.14,1.19,H.brass],
-    [4.45,.27,.69,H.bronze]])hoop(k,p,cy,r,w,d,c,0,-90,90,36);
-  for(let i=-6;i<=6;i++) {
-    const a=rad(i*15),sin=Math.sin(a),cos=Math.cos(a);
-    const R=i===0?11:(i%2?7.74:8.94),x=t=>sin*t,z=t=>cos*t*(i===0?1:1.02);
-    const base=i%2===0?3.05:5.11;
-    const pt=(t,u=0)=>[x(t)+u*cos,cy+z(t)-u*sin];
-    const shaft=at(p,0,0,-.71);
-    rod(k,at(shaft,0,x(base)),at(shaft,0,x(R-.81)),cy+z(base),cy+z(R-.81),.316,H.brass,.38);
-    if(i===3||i===-5)continue;
-    const r=R-1.51;
-    for(const s of sides)k.section(shaft,0,[pt(R),pt(r,s*.42),pt(r-.75)],
-      .44,s<0?H.gold:H.bronze);
-    const q=at(p,0,x(6.56),.53);
-    k.drum(q,.154,cy+z(6.56)-.16,.32,H.brass,7);
-    if(i%2===0)for(const side of sides){
-      k.section(shaft,0,[pt(r),pt(r-.92,.57*side),pt(r-1.79),pt(r-.92,.32*side)],
-        .51,H.brass);
-    }
-  }
-  // Open diamond at the tip of the longest hand.
-  for(const s of sides){
-    const top=at(p,0,0,-.71),out=at(top,0,.82*s);
-    rod(k,top,out,14.74,13.15,.146,H.gold);
-    rod(k,out,top,13.15,11.82,.146,H.brass);
-  }
-  const v=[16,-124.68];
-  plinth(k,v,2.42,.82,12,1.36);
-  burst(k,v,2.18,7.29,1.92);
-  for(const s of sides) {
-    const q=at(v,0,s*2.12);
-    column(k,q,7.63,.44,1.34);
-    rod(k,at(q,0,.13*s),at(q,0,.13*s,-2.86),8.7,8.7,.29,H.brass);
-  }
-  k.drum([16,-123.22],.136,1.41,2.04,H.sand,8);
-  drift(k,[16,-120.91],1.52,2.04,1.05);
 }
 
 function canopy(k,p) {
@@ -428,7 +349,7 @@ function forfeit(k) {
   const run=(exit.x-entry[0])*Math.cos(a)+(exit.y-entry[1])*Math.sin(a);
   const gate=pt(L+run),axis=a+Math.PI/2,half=8.19;
   const left=at(gate,axis,-half),right=at(gate,axis,half);
-  arch(k,gate,2*half,16.43,2.41,axis,0,2.31);
+  portal(k,gate,2*half,16.43,2.41,axis,0,2.31);
   for(const q of [left,right])obelisk(k,q,10.43,2.28,axis,7.11);
   k.fit?.openings.push({what:'Forfeit arch',a:entry,b:pt(L+run+4),left,right});
   const p=[142.61,-161.38];
@@ -486,7 +407,7 @@ export const roads={
       const q=pt(t*L),y=t>.5?4:0;
       k.box(q,3.54,2*b.w+7,y-1.62,1.6,H.stone,a);
       const half=b.w+1.9;
-      arch(k,q,2*half,13.86,2.63,a+Math.PI/2,y,1.79);
+      portal(k,q,2*half,13.86,2.63,a+Math.PI/2,y,1.79);
       k.fit?.openings.push({what:'Collateral stair '+t,a:b.A,b:b.C,
         left:pt(t*L,-half),right:pt(t*L,half)});
     }

@@ -12,6 +12,8 @@ import { practiceCrew } from '../js/practice.js';
 import { labelOf,stageVoyage,stagesFor } from '../js/realm_stages.js';
 import { destination } from '../tools/cathedral-review/levels.js';
 import { hours } from '../tools/cathedral-review/hours-levels.js';
+import { courtMaterials } from '../tools/cathedral-review/court-materials.mjs';
+import { glbWriter } from '../tools/cathedral-review/glb.mjs';
 import { framed } from '../tools/cathedral-review/scene.js';
 
 test('Court of Hours studies are the twelve named Explore visits',()=>{
@@ -356,6 +358,28 @@ instrument('borrowed-time','bare-works-dial',(c,p,w)=>{
   }
 });
 
+instrument('keep-it-dark','teller-vestibule',(c,p,w)=>{
+  const materials=[],writer=glbWriter();
+  const {groups}=courtMaterials(writer,materials);
+  const inspect=layer=>{
+    const g=w.g.children.find(m=>m.userData.layer===layer).geometry;
+    const parts=groups({},g);
+    assert.equal(parts.reduce((n,o)=>n+writer.accessors[o.indices].count,0),g.index.count);
+    for(const part of parts)assert.equal(writer.accessors[part.attributes.TEXCOORD_0].count,g.attributes.position.count);
+    return new Set(parts.map(o=>materials[o.material].name));
+  };
+  const floor=inspect('deck'),desks=inspect('structure');
+  for(const name of ['Mahogany','Paper']){
+    assert.ok(desks.has(name));
+    assert.ok(!floor.has(name),'the lightest marble must still be stone');
+  }
+  for(const name of ['Bronze','Brass'])assert.ok(desks.has(name));
+  const pbr=name=>materials.find(m=>m.name===name).pbrMetallicRoughness;
+  assert.ok(pbr('Paper').roughnessFactor>pbr('Mahogany').roughnessFactor);
+  assert.equal(pbr('Paper').metallicFactor,0);
+  assert.ok(pbr('Brass').metallicFactor>.9);
+});
+
 instrument('keep-it-dark','balance-court',(c,p,w)=>{
   // The altar and its new balance must fit the existing solid. Check
   // player clearance all the way under each pan, up to jump height.
@@ -378,6 +402,26 @@ instrument('keep-it-dark','balance-court',(c,p,w)=>{
 });
 
 instrument('loan-office','borrower-rotunda',(c,p,w)=>{
+  // Curved bulbs catch a continuous highlight. The opaque stone
+  // shader and its per-edge attributes must never replace the glass.
+  const glass=w.g.children.filter(m=>m.material===c.material('crystal'));
+  assert.ok(glass.length);
+  for(const {geometry:g,material} of glass){
+    const {position,normal,finish}=g.attributes;
+    assert.equal(finish,undefined);
+    assert.ok(material.transparent&&!material.depthWrite);
+    const left=new T.Vector3(),right=new T.Vector3();
+    for(let j=0;j<position.count;j+=4){
+      left.fromBufferAttribute(normal,j);
+      right.fromBufferAttribute(normal,j+1);
+      assert.ok(Math.abs(left.length()-1)<1e-5);
+      assert.ok(Math.abs(right.length()-1)<1e-5);
+      assert.ok(left.dot(right)>.88);
+    }
+    // The four corners of a glass patch cannot all have the same normal.
+    left.fromBufferAttribute(normal,0);
+    assert.ok(left.dot(right.fromBufferAttribute(normal,2))<.99999);
+  }
   const standards=w.fit.stones.filter(s=>s.what==='sand');
   const sockets=new Set(standards.map(s=>[s.c[0],s.c[2]].join(',')));
   assert.equal(sockets.size,10);
