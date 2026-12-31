@@ -2,9 +2,14 @@
 
 The Unlit Nave, The Citadel, The Shadow Play and Behind the Veil share the same greybox geometry in Cirrus Explore, the review viewer and the GLB exports. The viewer uses a neutral light and a 1.8 m scale figure. Floor rings indicate encounter positions and clear combat space. Enemies, final materials, effects and progression are outside this pass.
 
-For the twelve maritime levels, see [The Silent Sea](./SILENT-SEA.md).
+See also [The Silent Sea](./SILENT-SEA.md), [The Court of Hours](./COURT-OF-HOURS.md) and
+[the six realms from The Ivory Throne to The Unsetting](./REALMS.md).
 
 ## Review the geometry
+
+Use the [alignment checklist for every greybox](../../docs/BUILDING_LEVELS.md#align-the-greybox-before-dressing-it).
+Follow the path through each gate in plan, then check the view from both sides at player height. Watch moving parts through
+a full cycle and compare the size and placement of each landmark with the painting.
 
 Open **Thousand-Lamps-Greybox.html** for levels 08 and 09 or **Thousand-Lamps-Finale.html** for levels 11 and 12 in a recent desktop browser with WebGL 2. Everything needed is in that file. The packaged version includes a still view of every room for browsers without 3D support.
 
@@ -12,6 +17,7 @@ Levels 08, 09 and 11 open in room 07. Level 12 opens in room 06. Choose **Plan**
 
 | Control | Action |
 | --- | --- |
+| P or Paintings | Compare the model and the room’s references. Drag the divider to change their sizes. |
 | V | Show the whole level without the surrounding cathedral. Press again to return. |
 | M or 1–8 | Open the plan or jump directly to a room. |
 | Orbit | Drag to rotate, scroll or pinch to zoom, right-drag to pan. Double-click a surface to centre it. |
@@ -24,6 +30,18 @@ Levels 08, 09 and 11 open in room 07. Level 12 opens in room 06. Choose **Plan**
 | 0 or H | Reset the room view or hide the controls. |
 
 Feedback stays in the browser. Export notes before closing the file, particularly in private browsing. Reloading restores both secret doors to their closed positions.
+
+## Reference paintings
+
+Open **Paintings** or append `?paintings` to a private viewer link. Add `&paintings` if the URL already has a query, as in [the finale](./index.html?finale&paintings#shadow/7). The model stays interactive. On a phone the reference appears below it.
+
+The gold dots mark the paintings assigned to this room in the plan. **Follow room** shows the first assigned painting when you change rooms. Switch it off to keep your selection. Where the plan has no reference, the panel starts with the level’s key view. Select a room under the painting to visit it.
+
+Select a thumbnail or use comma and period to move between paintings. Scroll or pinch on the image to zoom. Drag to pan. Press the magnification value to fit the whole painting. The expand button opens a larger view. Escape returns to the model.
+
+### Private exports
+
+The source viewer looks for the numbered reference files beside each plan. Put the originals in the folders named by the plans and keep them out of Git. For a private export, add `--paintings` to the pack command with `sharp` and `esbuild` available. The portable HTML embeds 2048 px copies and thumbnails. With `--linked` the builder copies the original files to a sibling `Paintings/` folder and loads just the selected original. Distribute that folder with the linked viewer. Omitting `--paintings` keeps the export free of concept art.
 
 ## Review stops
 

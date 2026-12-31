@@ -2,6 +2,10 @@ export const $=id=>document.getElementById(id);
 export const two=n=>String(n).padStart(2,'0');
 export const height=y=>(y>0?'+':'')+Number(y.toFixed(1))+' m';
 const icons={
+  picture:'M3 4h18v16H3zM3 16l5-5 4 4 5-6 4 5M11 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+  minus:'M5 12h14',plus:'M5 12h14M12 5v14',
+  skyline:'M2 21h20M4 21V8l3-6 3 6v13m4 0V8l3-6 3 6v13m-16-9h6m4 0h6M7 9v1m10-1v1m-7 6a2 2 0 0 1 4 0',
+  clock:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 5v7l5 3',
   ship:'M2 15l3 4h14l3-5-8 1V3l-9 9h7M2 21q3-2 5 0t5 0q2-2 5 0t5 0M17 6v6h4z',
   water:'M2 7q2.5 2.8 5 0t5 0 5 0 5 0M2 12q2.5 2.8 5 0t5 0 5 0 5 0M2 17q2.5 2.8 5 0t5 0 5 0 5 0',
   open:'M6 9l6 6 6-6',
@@ -66,7 +70,8 @@ export function plan(lay,room,visit,eye) {
     shape('title',{},g,p.called);
     shape('polygon',{points:p.outline.map(pt=>pt.join(',')).join(' '),fill:active?'#604f39':'#263542',stroke:active?gold:grey,'stroke-width':1.6},g);
     const q=lay.items.get(p.id);
-    if(q.clear)shape('circle',{cx:p.x,cy:p.z,r:q.clear/2,stroke:'#e7d9c388','stroke-dasharray':'2 2',fill:'none'},g);
+    if(q.clear)for(const [cx,cy] of q.clearAt??[[p.x,p.z]])
+      shape('circle',{cx,cy,r:q.clear/2,stroke:'#e7d9c388','stroke-dasharray':'2 2',fill:'none'},g);
     shape('circle',{cx:p.x,cy:p.z,r:12.5,fill:active?gold:'#121d28',stroke:active?gold:'#91a3b5','stroke-width':1.33},g);
     shape('text',{x:p.x,y:p.z+4.3},g,two(i+1));
     const btn=document.createElement('button');
@@ -91,8 +96,10 @@ export function plan(lay,room,visit,eye) {
 // pixels, independent of the render resolution and device pixel ratio.
 export function gestures(canvas,{turn,pan,zoom,select,centre,stick}) {
   const pointers=new Map();
+  let tap;
   canvas.oncontextmenu=e=>e.preventDefault();
   canvas.onpointerdown=e=>{
+    tap=null;
     canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,move:0,pan:e.button===1||e.button===2,primary:e.button===0});
     if(pointers.size>1) for(const p of pointers.values()) p.move=100;
@@ -113,14 +120,21 @@ export function gestures(canvas,{turn,pan,zoom,select,centre,stick}) {
   canvas.onpointerup=e=>{
     const p=pointers.get(e.pointerId);
     pointers.delete(e.pointerId);
-    if(p?.move<5 && p.primary)select(e.clientX,e.clientY);
+    tap=p?.move<5&&p.primary?[e.clientX,e.clientY]:null;
+  };
+  // A touch produces a click after pointerup. If the editor opens
+  // on release, that same click can hit its backdrop and close it.
+  canvas.onclick=()=>{
+    const point=tap;
+    tap=null;
+    if(point)select(...point);
   };
   canvas.onlostpointercapture=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
   canvas.ondblclick=e=>centre(e.clientX,e.clientY);
   canvas.addEventListener('wheel',e=>{
     e.preventDefault();zoom(Math.exp(Math.sign(e.deltaY)*Math.min(.55,Math.abs(e.deltaY)*(e.deltaMode===1?.06:.0013))));
   },{passive:false});
-  const pad=$('pad');
+  const pad=canvas.ownerDocument.getElementById('pad');
   pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pad.onpointermove(e);};
   pad.onpointermove=e=>{
     if(!pad.hasPointerCapture(e.pointerId)) return;

@@ -1,0 +1,75 @@
+// The long east avenue, the hand, the hub, then the approach to Noon.
+import {streetRooms,streetRoads,streetBack} from './east-street.js';
+import {handRooms,handRoads,handBack} from './east-hand.js';
+import {swingRooms,swingRoads,swingBack} from './east-swing.js';
+import {noonRooms,noonRoads,noonBack} from './east-noon.js';
+
+export const eastRooms={...streetRooms,...handRooms,...swingRooms,...noonRooms};
+export const eastRoads={...streetRoads,...handRoads,...swingRoads,...noonRoads};
+export const eastBack={
+  'clock-street':streetBack,'high-water':handBack,'the-long-swing':swingBack,'noon-gate':noonBack,
+};
+
+// Extend the inner end of an oblique stair behind its landing. Both
+// outside corners must lie on the floor. The exposed flight stays put.
+// Actual jambs and tower feet replace the solid study rectangles.
+export const eastEdits={
+  'z-clock-front-n':{solid:false},'z-clock-front-s':{solid:false},
+  'z-hand-chapel':{solid:false},'z-twin-beam':{solid:false},'z-hub-southrim':{solid:false},
+  'z-noon-tower-w':{solid:false},'z-noon-tower-e':{solid:false},
+  'p-pin-cliff':{a:{room:'pinion-landing',x:-.2321,y:-.4089},b:{room:'chapel-cliff-walk',x:.2419,y:.4277}},
+  // The plan describes a 13.8 m hand. Its saved width is rounded to 14.
+  'p-pivot-dial':{a:{room:'hand-pivot',x:-.1916,y:-.4},width:13.8},
+  'p-cliff-cloister':{a:{room:'chapel-cliff-walk',x:-.2828,y:-.4135},b:{room:'chapel-cloister',x:.277,y:.4037}},
+  'high-water/p-dial-exit':{b:{room:'hub-gate-exit',x:.3997,y:.3243}},
+  'p-pivot-exit':{a:{room:'hand-pivot',x:-.4156,y:-.1204},b:{room:'hub-gate-exit',x:-.1137,y:.4178}},
+  // The two arc sockets in the plan are mirrors. Calling out their
+  // centres avoids the polygon fallback changing just one bearing.
+  'p-hub-north':{b:{room:'north-arc',x:0,y:0}},
+  'p-hub-south':{b:{room:'south-arc',x:0,y:0}},
+  'the-long-swing/p-dial-exit':{b:{room:'escapement-exit',x:.4229,y:-.1397}},
+  'p-el-west':{a:{room:'eleventh-landing',x:-.3845,y:-.386},b:{room:'west-chime-court',x:.268,y:.4059}},
+  'p-el-east':{a:{room:'eleventh-landing',x:.3845,y:-.386},b:{room:'east-chime-court',x:-.268,y:.4059}},
+  'p-west-apron':{a:{room:'west-chime-court',x:.3166,y:-.3856}},
+  'p-east-apron':{a:{room:'east-chime-court',x:-.3166,y:-.3856}},
+};
+
+// Arrival and review cameras. Arrivals are relative to the room floor.
+// A review point can instead be the pivot of the instrument up ahead.
+export const eastViews={
+  'three-gate':          [[-8,0,-88,10,10],   [-85,7,[-196,4.7,0],32,57]],
+  'mainspring-row':      [[-12,0,-87,10,10],  [-85,8,[-105,5.2,-4],31,56]],
+  'missing-bay-alley':   [[-9,-5,-145,13,10],[-159,12,[-19,8.8,105],32,56]],
+  'mainspring-vault':    [[0,-7,180,14,7],    [-159,14,[-18,6.2,164],18.5,57]],
+  'pendulum-archway':    [[-15,0,-87,9,11],   [-83,4,[8,6,-10],32,54]],
+  'guild-overlook':      [[-7,2,-67,12,10],   [-65,10,[108,9.2,85],31,54]],
+  'globe-causeway':      [[-15,0,-88,10,10],  [-75,21,[128,6.2,-14],43,55]],
+  'armillary-terrace':   [[-12,0,-90,9,10],   [-72,7,[224,15,-14],45,55]],
+
+  'pinion-landing':      [[8,4,68,13,10],     [59,13,[173,3.8,134],31,56]],
+  'gear-gallery':        [[9,0,72,14,11],     [37,18,[69,6.5,117],43,53]],
+  'oil-pan-vault':       [[0,-7,180,11,7],    [163,12,[64,6.75,193],18,55]],
+  'chapel-cliff-walk':   [[9,8,41,12,11],     [49,9,[99,9,4],34,55]],
+  'hand-pivot':          [[-9,-11,13,10,11],  [23,14,[-63,8,10],70,50]],
+  'swing-wheel-court':   [[7,18,17,10,11],    [24,17,[-86,16,-80],60,55]],
+  'chapel-cloister':     [[8,6,76,12,10],     [33,12,[20,11.5,-107],35,58]],
+  'hub-gate-exit':       [[10,7,54,12,9],     [38,12,[-170,11,-153],25,57]],
+
+  'hub-vestibule':       [[8,0,90,11,10],     [87,11,[192,4.2,0],28,54]],
+  'north-arc':           [[12,6,72,12,11],    [51,12,[81,8,-88],35,57]],
+  'south-arc':           [[12,-6,107,13,11],  [113,10,[86,8.3,88],33,57]],
+  'beat-box-vault':      [[0,-7,179,13,7],    [161,13,[86,6.9,153],18,57]],
+  'pivot-gallery':       [[2,-9,163,11,10],   [162,8,[62,10.2,0],32,57]],
+  'hub-dial':            [[10,10,17,12,12],   [21,15,[-58,11.8,-8],47,50]],
+  'west-gate-tower':     [[9,6,46,10,9],      [39,11,[-143,15,-68],35,54]],
+  'escapement-exit':     [[6,-1,91,12,10],    [111,10,[-188,15,42],31,56]],
+
+  'eleventh-landing':    [[0,8,0,10,10],      [-4,8,[0,4.8,196],27,51]],
+  'west-chime-court':    [[10,9,17,12,11],    [35,11,[-103,8.2,99],31,55]],
+  'east-chime-court':    [[-4,4,-61,13,10],   [-53,9,[108,9.8,100],30,56]],
+  'missing-stone-vault': [[-8,0,-92,12,7],    [-73,13,[169,7,101],18,55]],
+  'sun-stair-landing':   [[-11,8,-13,11,11],  [-6,10,[0,12,9],44,52]],
+  'west-tower-ledge':    [[10,7,53,11,9],     [51,11,[-95,14,-53],33,54]],
+  'noon-forecourt':      [[0,5,0,9,11],       [-10,11,[0,20,-122],43,52]],
+  'noon-threshold':      [[0,-4,175,10,9],    [166,11,[0,15.6,-203],27,54]],
+};

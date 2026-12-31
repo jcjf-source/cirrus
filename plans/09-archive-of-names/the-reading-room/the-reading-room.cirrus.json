@@ -1,0 +1,629 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-reading-room",
+  "site": "archive.east",
+  "name": "The Reading Room",
+  "notes": "Realm: The Archive of Names, level 5, Procession (archive.east). No boss. Twist: Second Verse. Designed by: Antigravity.\nNorth-west to south-east long vaulted candlelit desk hall with low reading tables stopping short of the central procession lane and a low western sightline aligned with the open bays of The Stacks (3 bridges, 4 corridors, 3 stairs).\nJob: Intercept the procession before any bearer escapes across the vaulted desk hall.",
+  "items": [
+    {
+      "id": "quiet-porch",
+      "type": "room",
+      "name": "Silent vestibule",
+      "notes": "North-west elevated +4 m entrance hall where candle pools glow over long oak study benches.",
+      "refs": [
+        {
+          "file": "02_the_reading_room_mood.jpg"
+        }
+      ],
+      "x": -192,
+      "y": -126,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "west-sight-bay",
+      "type": "room",
+      "name": "Stacks-view alcove",
+      "notes": "Low-tabled study bay whose western arches align with the open shelf gap in The Stacks. Guarded by the signature Reading Room pack: 1 Name Collector, 2 Ink Hounds, 1 Margin Scribe.",
+      "refs": [
+        {
+          "file": "03_the_reading_room_arena.jpg"
+        }
+      ],
+      "x": -106,
+      "y": -42,
+      "angle": 0,
+      "w": 54,
+      "h": 52,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.3333,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2692
+        }
+      ]
+    },
+    {
+      "id": "clerestory-balcony",
+      "type": "room",
+      "name": "Clerestory lamp walk",
+      "notes": "Raised +4 m reading mezzanine below tall vaulted windows. Guarded by 1 Palimpsest and 2 Ink Hounds; hides Scroll Vault north.",
+      "refs": [
+        {
+          "file": "02_the_reading_room_mood.jpg"
+        }
+      ],
+      "x": -48,
+      "y": -138,
+      "angle": 0,
+      "w": 56,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "scroll-vault",
+      "type": "room",
+      "name": "Curled-scroll closet",
+      "notes": "Secret. Oak map-drawer room behind a hanging folio curtain north of Clerestory lamp walk.",
+      "refs": [
+        {
+          "file": "04_reading_table.png"
+        }
+      ],
+      "x": -48,
+      "y": -204,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "lamp-crossing",
+      "type": "room",
+      "name": "Central candle dais",
+      "notes": "Elevated +4 m square reading platform overlooking the black pool in front of the main vaulted nave. Guarded by 1 Margin Scribe and 1 Name Collector.",
+      "refs": [
+        {
+          "file": "03_the_reading_room_arena.jpg"
+        },
+        {
+          "file": "04_reading_table.png"
+        }
+      ],
+      "x": 14,
+      "y": -18,
+      "angle": 0,
+      "w": 52,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "great-reading-nave",
+      "type": "room",
+      "name": "Vaulted reading nave",
+      "notes": "Climax hall from 05_the_reading_room.jpg (56 x 54 m): vaulted room over a dark fore-pool lined with low lamp-lit reading tables (8 x 5 x 5 m) that stop strictly short of the wide central procession lane. Procession intercept trigger.",
+      "refs": [
+        {
+          "file": "01_the_reading_room.jpg"
+        },
+        {
+          "file": "04_reading_table.png"
+        }
+      ],
+      "x": 102,
+      "y": 74,
+      "angle": 0,
+      "w": 62,
+      "h": 58,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 34,
+      "level": 0
+    },
+    {
+      "id": "bindery-arch",
+      "type": "room",
+      "name": "Bindery channel gate",
+      "notes": "South-east exit arch descending toward the flooded sewing-frame terraces of High Water.",
+      "refs": [
+        {
+          "file": "01_the_reading_room.jpg"
+        }
+      ],
+      "x": 194,
+      "y": 134,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-a5-1",
+      "type": "stairs",
+      "name": "Quiet study stairs",
+      "notes": "Lamp-lit walnut stairs descending to the lower study bay.",
+      "refs": [],
+      "a": {
+        "room": "quiet-porch",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "west-sight-bay",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a5-2",
+      "type": "bridge",
+      "name": "Balcony span",
+      "notes": "High +4 m timber bridge leading east along the clerestory windows.",
+      "refs": [],
+      "a": {
+        "room": "quiet-porch",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "clerestory-balcony",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a5-sec",
+      "type": "corridor",
+      "name": "Curtained map slit",
+      "notes": "Concealed doorway behind curled manuscript charts.",
+      "refs": [],
+      "a": {
+        "room": "clerestory-balcony",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "scroll-vault",
+        "x": 0,
+        "y": 0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a5-3",
+      "type": "stairs",
+      "name": "Window stair",
+      "notes": "Short side stair linking the lower study bay to the balcony.",
+      "refs": [],
+      "a": {
+        "room": "west-sight-bay",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "clerestory-balcony",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a5-4",
+      "type": "stairs",
+      "name": "Fore-pool stairs",
+      "notes": "Timber steps rising across a dark mirror pool to Central candle dais.",
+      "refs": [],
+      "a": {
+        "room": "west-sight-bay",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "lamp-crossing",
+        "x": -0.45,
+        "y": -0.1
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a5-5",
+      "type": "corridor",
+      "name": "Upper lamp gallery",
+      "notes": "Elevated desk gallery hanging above black water.",
+      "refs": [],
+      "a": {
+        "room": "clerestory-balcony",
+        "x": 0.35,
+        "y": 0.45
+      },
+      "b": {
+        "room": "lamp-crossing",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a5-6",
+      "type": "stairs",
+      "name": "Procession nave steps",
+      "notes": "Broad timber-and-stone steps entering the procession lane.",
+      "refs": [],
+      "a": {
+        "room": "lamp-crossing",
+        "x": 0.38,
+        "y": 0.42
+      },
+      "b": {
+        "room": "great-reading-nave",
+        "x": -0.38,
+        "y": -0.4
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a5-7",
+      "type": "bridge",
+      "name": "West desk span",
+      "notes": "Low square bridge skirting the fore-pool to the west rim of the nave.",
+      "refs": [],
+      "a": {
+        "room": "west-sight-bay",
+        "x": 0.35,
+        "y": 0.45
+      },
+      "b": {
+        "room": "great-reading-nave",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a5-8",
+      "type": "stairs",
+      "name": "East clerestory steps",
+      "notes": "High descending stairs feeding into the north-east flank of the nave.",
+      "refs": [],
+      "a": {
+        "room": "clerestory-balcony",
+        "x": 0.45,
+        "y": 0.25
+      },
+      "b": {
+        "room": "great-reading-nave",
+        "x": 0.25,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a5-9",
+      "type": "corridor",
+      "name": "Bindery passage",
+      "notes": "Wide arched gallery opening to High Water.",
+      "refs": [],
+      "a": {
+        "room": "great-reading-nave",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "bindery-arch",
+        "x": -0.42,
+        "y": -0.28
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-a5",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the quiet candlelit east branch of the Archive.",
+      "refs": [],
+      "x": -200,
+      "y": -132,
+      "parent": "quiet-porch"
+    },
+    {
+      "id": "ex-a5",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Leads to High Water.",
+      "refs": [],
+      "x": 202,
+      "y": 140,
+      "parent": "bindery-arch"
+    },
+    {
+      "id": "d-a5-sec",
+      "type": "door",
+      "name": "Hanging folio curtain",
+      "notes": "Hides Curled-scroll closet.",
+      "refs": [],
+      "x": -48,
+      "y": -158.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "clerestory-balcony",
+      "hidden": true
+    },
+    {
+      "id": "tr-a5-sec",
+      "type": "treasure",
+      "name": "Illuminated scroll case",
+      "notes": "Gilded lamps and unread folios.",
+      "refs": [],
+      "x": -48,
+      "y": -208,
+      "parent": "scroll-vault"
+    },
+    {
+      "id": "e-a5-ws1",
+      "type": "enemy",
+      "name": "Sight-Bay Collector",
+      "notes": "",
+      "refs": [],
+      "x": -112,
+      "y": -48,
+      "parent": "west-sight-bay",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a5-ws2",
+      "type": "enemy",
+      "name": "Sight-Bay Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -100,
+      "y": -36,
+      "parent": "west-sight-bay",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a5-ws3",
+      "type": "enemy",
+      "name": "Sight-Bay Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -112,
+      "y": -34,
+      "parent": "west-sight-bay",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a5-cb1",
+      "type": "enemy",
+      "name": "Balcony Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": -54,
+      "y": -142,
+      "parent": "clerestory-balcony",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a5-cb2",
+      "type": "enemy",
+      "name": "Balcony Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -42,
+      "y": -134,
+      "parent": "clerestory-balcony",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a5-lc1",
+      "type": "enemy",
+      "name": "Dais Margin Scribe",
+      "notes": "",
+      "refs": [],
+      "x": 8,
+      "y": -22,
+      "parent": "lamp-crossing",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a5-lc2",
+      "type": "enemy",
+      "name": "Dais Name Collector",
+      "notes": "",
+      "refs": [],
+      "x": 20,
+      "y": -14,
+      "parent": "lamp-crossing",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-a5",
+      "type": "trigger",
+      "name": "Reading Room Procession",
+      "notes": "Intercept the archive procession before it reaches the bindery arch.",
+      "refs": [],
+      "x": 102,
+      "y": 74,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "parent": "great-reading-nave"
+    },
+    {
+      "id": "e-a5-p1",
+      "type": "enemy",
+      "name": "Procession Collectors",
+      "notes": "Procession heralds.",
+      "refs": [],
+      "x": 92,
+      "y": 66,
+      "parent": "great-reading-nave",
+      "enemy": "namecollector",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a5",
+      "wave": 1
+    },
+    {
+      "id": "e-a5-p2",
+      "type": "enemy",
+      "name": "Procession Hounds",
+      "notes": "Procession escorts.",
+      "refs": [],
+      "x": 110,
+      "y": 82,
+      "parent": "great-reading-nave",
+      "enemy": "inkhound",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-a5",
+      "wave": 1
+    },
+    {
+      "id": "e-a5-p3",
+      "type": "enemy",
+      "name": "Procession Palimpsests",
+      "notes": "Escort mimics.",
+      "refs": [],
+      "x": 108,
+      "y": 66,
+      "parent": "great-reading-nave",
+      "enemy": "palimpsest",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a5",
+      "wave": 1
+    },
+    {
+      "id": "z-a5-tbl-n",
+      "type": "zone",
+      "name": "North reading table row",
+      "notes": "Low lamp-lit walnut reading tables stopping strictly short of the procession lane.",
+      "refs": [
+        {
+          "file": "01_the_reading_room.jpg"
+        },
+        {
+          "file": "04_reading_table.png"
+        }
+      ],
+      "x": 112,
+      "y": 50,
+      "angle": 90,
+      "w": 5,
+      "h": 16,
+      "parent": "great-reading-nave",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 5
+    },
+    {
+      "id": "z-a5-tbl-s",
+      "type": "zone",
+      "name": "South reading table row",
+      "notes": "Low lamp-lit walnut reading tables flanking the south rim.",
+      "refs": [
+        {
+          "file": "01_the_reading_room.jpg"
+        },
+        {
+          "file": "04_reading_table.png"
+        }
+      ],
+      "x": 92,
+      "y": 98,
+      "angle": 90,
+      "w": 5,
+      "h": 16,
+      "parent": "great-reading-nave",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 5
+    }
+  ]
+}

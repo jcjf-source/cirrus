@@ -1,0 +1,657 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-last-port",
+  "site": "unsetting.arrival",
+  "name": "The Last Port",
+  "notes": "Realm: The Unsetting, level 1, Landing (unsetting.arrival). No boss. Twist: Falling Candles. Designed by: Antigravity.\nCrowded sky-port of timber cranes, stone jetties, winch-rails, and stacked warehouses (so losing all buildings later at The Last Bell is felt) leading from a 17.7 m landing onto the sun-inlaid round terrace where the 8.5 m small sun ring acts as a gunsight lined up with the great broken ring in the sky (4 bridges, 3 corridors, 3 stairs).\nJob: Clear the landing party on the broken round sun-terrace.",
+  "items": [
+    {
+      "id": "port-quay-w",
+      "type": "room",
+      "name": "Crowded crane quay",
+      "notes": "0 m bustling port pier crowded with wooden derrick cranes, rope coils, and customs shacks beneath eternal golden noon.",
+      "refs": [
+        {
+          "file": "02_the_last_port_mood.jpg"
+        }
+      ],
+      "x": -204,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 40,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "winch-yard",
+      "type": "room",
+      "name": "Winch-rail yard",
+      "notes": "0 m stone dockyard crossed by heavy iron winch-rails and stacked cargo crates. Holds the signature Golden Road pack: 1 Dawn Herald, 1 Vesper Ferryman, 1 Sun Eater, 1 Horizon Cutter.",
+      "refs": [
+        {
+          "file": "03_the_last_port_arena.jpg"
+        }
+      ],
+      "x": -110,
+      "y": 0,
+      "angle": 0,
+      "w": 62,
+      "h": 48,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "north-warehouse",
+      "type": "room",
+      "name": "Customs warehouse deck",
+      "notes": "+4 m elevated harbour rooftop overlooking timber jetties and blazing sky clouds. Guarded by 1 Dawn Herald and 2 Horizon Cutters.",
+      "refs": [
+        {
+          "file": "02_the_last_port_mood.jpg"
+        }
+      ],
+      "x": -18,
+      "y": -96,
+      "angle": 0,
+      "w": 56,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.4286,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.0909
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.4286,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0909
+        }
+      ]
+    },
+    {
+      "id": "south-jetty",
+      "type": "room",
+      "name": "Chain-mooring jetty",
+      "notes": "+4 m crowded timber-and-stone wharf slung with colossal bronze anchor chains. Guarded by 1 Sun Eater and 1 Vesper Ferryman; hides Customs Vault south.",
+      "refs": [
+        {
+          "file": "03_the_last_port_arena.jpg"
+        }
+      ],
+      "x": -18,
+      "y": 96,
+      "angle": 0,
+      "w": 56,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "customs-vault",
+      "type": "room",
+      "name": "Harbourmaster strongroom",
+      "notes": "Secret. Brick customs cellar behind stacked cargo barrels south of Chain-mooring jetty.",
+      "refs": [
+        {
+          "file": "04_the_last_port_props_turnaround.jpg"
+        }
+      ],
+      "x": -18,
+      "y": 162,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "first-fire-hub",
+      "type": "room",
+      "name": "First-fire roundel",
+      "notes": "+4 m circular blazing fire terrace (Explore’s First Fire) lined straight through the small sun ring ahead.",
+      "refs": [
+        {
+          "file": "02_the_last_port_mood.jpg"
+        },
+        {
+          "file": "04_the_last_port_props_turnaround.jpg"
+        }
+      ],
+      "x": 64,
+      "y": 0,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "round",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "last-port-court",
+      "type": "room",
+      "name": "Last Port sun-terrace",
+      "notes": "Climax landing floor from 01_the_last_port.jpg (60 x 58 m at +4 m): broken round stone terrace inlaid with a pale sun, wooden crane jetties behind, and the 8.5 x 8.5 x 3 m small broken sun ring standing north-east as a gunsight framing the colossal broken ring in the orange sky.",
+      "refs": [
+        {
+          "file": "01_the_last_port.jpg"
+        },
+        {
+          "file": "04_the_last_port_props_turnaround.jpg"
+        }
+      ],
+      "x": 158,
+      "y": 0,
+      "angle": 0,
+      "w": 62,
+      "h": 60,
+      "shape": "round",
+      "role": "arena",
+      "clear": 34,
+      "level": 4
+    },
+    {
+      "id": "beam-split-exit",
+      "type": "room",
+      "name": "Solar-beam gate",
+      "notes": "+4 m gate splitting west up the broken crown (Daybreak) and east along the lower chain road (The Golden Road).",
+      "refs": [
+        {
+          "file": "01_the_last_port.jpg"
+        }
+      ],
+      "x": 248,
+      "y": 0,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-u1-1",
+      "type": "bridge",
+      "name": "Timber crane jetty",
+      "notes": "Crowded timber-and-stone dock span over golden clouds.",
+      "refs": [],
+      "a": {
+        "room": "port-quay-w",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "winch-yard",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-u1-2",
+      "type": "stairs",
+      "name": "Warehouse steps",
+      "notes": "Scorched stone stairs climbing 4 m to Customs warehouse deck.",
+      "refs": [],
+      "a": {
+        "room": "winch-yard",
+        "x": 0.3,
+        "y": -0.45
+      },
+      "b": {
+        "room": "north-warehouse",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-u1-3",
+      "type": "stairs",
+      "name": "Mooring wharf steps",
+      "notes": "Chained pier steps ascending to Chain-mooring jetty.",
+      "refs": [],
+      "a": {
+        "room": "winch-yard",
+        "x": 0.3,
+        "y": 0.45
+      },
+      "b": {
+        "room": "south-jetty",
+        "x": -0.35,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-u1-sec",
+      "type": "corridor",
+      "name": "Cargo-crate alley",
+      "notes": "Hidden iron shutter behind harbour crates.",
+      "refs": [],
+      "a": {
+        "room": "south-jetty",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "customs-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u1-4",
+      "type": "corridor",
+      "name": "Upper gantry street",
+      "notes": "Busy warehouse lane leading to First-fire roundel.",
+      "refs": [],
+      "a": {
+        "room": "north-warehouse",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "first-fire-hub",
+        "x": -0.38,
+        "y": -0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u1-5",
+      "type": "bridge",
+      "name": "Anchor-chain bridge",
+      "notes": "Heavy chained stone bridge over abyssal golden mist.",
+      "refs": [],
+      "a": {
+        "room": "south-jetty",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "first-fire-hub",
+        "x": -0.38,
+        "y": 0.4
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u1-6",
+      "type": "stairs",
+      "name": "Central fire stair",
+      "notes": "Direct stairs rising from Winch-rail yard onto First-fire roundel.",
+      "refs": [],
+      "a": {
+        "room": "winch-yard",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "first-fire-hub",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-u1-7",
+      "type": "bridge",
+      "name": "Gunsight span",
+      "notes": "Sun-cracked stone bridge opening straight onto Last Port sun-terrace.",
+      "refs": [],
+      "a": {
+        "room": "first-fire-hub",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "last-port-court",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u1-8",
+      "type": "bridge",
+      "name": "South crane jetty",
+      "notes": "Flanking timber jetty curving into the south-west rim.",
+      "refs": [],
+      "a": {
+        "room": "south-jetty",
+        "x": 0.45,
+        "y": -0.05
+      },
+      "b": {
+        "room": "last-port-court",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u1-9",
+      "type": "corridor",
+      "name": "Port departure arch",
+      "notes": "Last crowded stone arch splitting to Daybreak and The Golden Road.",
+      "refs": [],
+      "a": {
+        "room": "last-port-court",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "beam-split-exit",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "st-u1",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Arriving at the last crowded port before the eternal golden beam.",
+      "refs": [],
+      "x": -212,
+      "y": 0,
+      "parent": "port-quay-w"
+    },
+    {
+      "id": "ex-u1",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens Daybreak (west) and The Golden Road (east).",
+      "refs": [],
+      "x": 256,
+      "y": 0,
+      "parent": "beam-split-exit"
+    },
+    {
+      "id": "d-u1-sec",
+      "type": "door",
+      "name": "Harbour shutter behind crates",
+      "notes": "Conceals Harbourmaster strongroom.",
+      "refs": [],
+      "x": -18,
+      "y": 117.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "south-jetty",
+      "hidden": true
+    },
+    {
+      "id": "tr-u1-sec",
+      "type": "treasure",
+      "name": "Sun-port strongbox",
+      "notes": "Gilded transit seals and bronze winch keys.",
+      "refs": [],
+      "x": -18,
+      "y": 166,
+      "parent": "customs-vault"
+    },
+    {
+      "id": "e-u1-dh",
+      "type": "enemy",
+      "name": "Yard Dawn Herald",
+      "notes": "Unfurls a burning daylight strip.",
+      "refs": [],
+      "x": -116,
+      "y": -10,
+      "parent": "winch-yard",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-u1-vf",
+      "type": "enemy",
+      "name": "Yard Vesper Ferryman",
+      "notes": "Casts a moving escort shadow.",
+      "refs": [],
+      "x": -104,
+      "y": 6,
+      "parent": "winch-yard",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u1-se",
+      "type": "enemy",
+      "name": "Yard Sun Eater",
+      "notes": "Swallows fallen sparks and spits spirals.",
+      "refs": [],
+      "x": -112,
+      "y": 12,
+      "parent": "winch-yard",
+      "enemy": "suneater",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u1-hc",
+      "type": "enemy",
+      "name": "Yard Horizon Cutter",
+      "notes": "Splits bright blade seams.",
+      "refs": [],
+      "x": -96,
+      "y": -8,
+      "parent": "winch-yard",
+      "enemy": "horizoncutter",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-u1-nw1",
+      "type": "enemy",
+      "name": "Warehouse Herald",
+      "notes": "",
+      "refs": [],
+      "x": -24,
+      "y": -100,
+      "parent": "north-warehouse",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-u1-nw2",
+      "type": "enemy",
+      "name": "Warehouse Cutters",
+      "notes": "",
+      "refs": [],
+      "x": -10,
+      "y": -92,
+      "parent": "north-warehouse",
+      "enemy": "horizoncutter",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-u1-sj1",
+      "type": "enemy",
+      "name": "Jetty Sun Eater",
+      "notes": "",
+      "refs": [],
+      "x": -24,
+      "y": 92,
+      "parent": "south-jetty",
+      "enemy": "suneater",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u1-sj2",
+      "type": "enemy",
+      "name": "Jetty Ferryman",
+      "notes": "",
+      "refs": [],
+      "x": -12,
+      "y": 100,
+      "parent": "south-jetty",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "trig-u1",
+      "type": "trigger",
+      "name": "Last Port Landing Party",
+      "notes": "Clear the port garrison around the gunsight sun ring.",
+      "refs": [],
+      "x": 158,
+      "y": 2,
+      "angle": 0,
+      "w": 46,
+      "h": 42,
+      "parent": "last-port-court"
+    },
+    {
+      "id": "e-u1-w1",
+      "type": "enemy",
+      "name": "Port Horizon Cutters",
+      "notes": "Duellist vanguard.",
+      "refs": [],
+      "x": 144,
+      "y": 10,
+      "parent": "last-port-court",
+      "enemy": "horizoncutter",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-u1",
+      "wave": 1
+    },
+    {
+      "id": "e-u1-w2",
+      "type": "enemy",
+      "name": "Port Dawn Heralds",
+      "notes": "Daylight artillery.",
+      "refs": [],
+      "x": 168,
+      "y": -6,
+      "parent": "last-port-court",
+      "enemy": "dawnherald",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-u1",
+      "wave": 1
+    },
+    {
+      "id": "e-u1-w3",
+      "type": "enemy",
+      "name": "Port Sun Eater",
+      "notes": "Spark scavenger.",
+      "refs": [],
+      "x": 168,
+      "y": 12,
+      "parent": "last-port-court",
+      "enemy": "suneater",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-u1",
+      "wave": 1
+    },
+    {
+      "id": "e-u1-w4",
+      "type": "enemy",
+      "name": "Port Vesper Ferryman",
+      "notes": "Shadow escort.",
+      "refs": [],
+      "x": 148,
+      "y": -10,
+      "parent": "last-port-court",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-u1",
+      "wave": 1
+    },
+    {
+      "id": "z-u1-ring",
+      "type": "zone",
+      "name": "Small broken sun ring gunsight (8.5 m)",
+      "notes": "8.5 x 8.5 x 3 m scorched bronze sun ring standing on the north rim, sighting the colossal sky ring.",
+      "refs": [
+        {
+          "file": "01_the_last_port.jpg"
+        },
+        {
+          "file": "04_the_last_port_props_turnaround.jpg"
+        }
+      ],
+      "x": 158,
+      "y": -25,
+      "angle": 90,
+      "w": 4,
+      "h": 10,
+      "parent": "last-port-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 9
+    }
+  ]
+}

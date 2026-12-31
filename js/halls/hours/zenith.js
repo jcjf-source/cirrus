@@ -1,0 +1,68 @@
+// The four courts nearest noon. A separate composition for each chamber
+// lets us see the whole instrument as well as the view from the approach.
+import * as noon from './zenith-meridian.js';
+import * as post from './zenith-courier.js';
+import * as signs from './zenith-witness.js';
+import * as below from './zenith-counterplate.js';
+
+export const zenithRooms={...noon.rooms,...post.rooms,...signs.rooms,...below.rooms};
+export const zenithRoads={...noon.roads,...post.roads,...signs.roads,...below.roads};
+export const zenithBack={
+  'the-citadel':noon.beyond, 'the-warrant':post.beyond,
+  'three-signs':signs.beyond, 'behind-the-veil':below.beyond,
+};
+
+export const zenithEdits={
+  // The plan's three straight curbs run across the stairs. Follow the
+  // exposed arcs of the floor instead and leave each mouth open.
+  'z-merid-southrim':{solid:false}, 'z-warr-southrim':{solid:false},
+  'z-veil6-southrim':{solid:false},
+  // Seat both corners of each skew crossing inside its landing. The
+  // north descent to the witnesses passes just west of the first globe.
+  'p-ecl-merid':{a:{room:'ecliptic-court',x:.22,y:-.33}},
+  'p-wring-merid':{a:{room:'west-ring-landing',x:.31,y:-.24},b:{room:'meridian-dial',x:-.34,y:.17}},
+  'p-min-bag':{a:{room:'minute-station',x:.18,y:.38}},
+  'p-bag-dead':{a:{room:'baggage-terrace',x:.23,y:.38},b:{room:'dead-letter-arc',x:-.23,y:-.38}},
+  'p-dead-hall':{b:{room:'pendulum-sorting-hall',x:-.18,y:.33}},
+  'p-sun-dial':{b:{room:'open-works-dial',x:-.15,y:-.38}},
+  'p-dial-shaft':{b:{room:'thirteenth-shaft',x:-.34,y:-.23}},
+  'p-pin-pit':{a:{room:'pin-gallery',x:.31,y:.35},b:{room:'counterweight-pit',x:-.29,y:-.32}},
+  'p-pit-ledge':{b:{room:'broken-span-ledge',x:-.28,y:.32}},
+  'p-dial-slot':{b:{room:'thirteenth-slot-exit',x:-.37,y:.21}},
+};
+
+export const zenithViews={
+  'zenith-vestibule':     [[-8,0,-83,8,10],    [-61,12,[-154,5,173],32,52]],
+  'equinox-walk':         [[-14,3,-68,8,11],   [-68,15,[-32,8,164],42,54]],
+  'solstice-gallery':     [[-10,7,-50,9,11],   [-34,18,[97,12,90],42,51]],
+  'zenith-vault':         [[-6,0,-87,7,7],     [-74,14,[165,10,92],20,50]],
+  'ecliptic-court':       [[-6,10,-25,6,12],   [-26,12,[-62,12,40],42,54]],
+  'west-ring-landing':    [[0,8,-46,6,10],     [-26,15,[-87,18,-57],37,54]],
+  'meridian-dial':        [[5,14,8,7,15],      [15,20,[16,19,-147],63,51]],
+  'armillary-cradle':     [[-3,8,-6,8,11],     [-14,14,[16,15,-239],33,50]],
+
+  'minute-station':       [[-8,-4,-138,8,10],  [-128,14,[-182,11,-124],30,52]],
+  'baggage-terrace':      [[-11,-8,-111,9,12], [-108,18,[-137,7,-21],42,53]],
+  'dead-letter-arc':      [[-11,-7,-104,8,11], [-105,16,[-72,8,93],39,51]],
+  'lost-post-vault':      [[0,-6,175,8,7],     [168,14,[-72,6,159],19,53]],
+  'pendulum-sorting-hall':[[-10,2,-81,8,11],   [-82,14,[-12,9,-18],35,55]],
+  'pigeonhole-ridge':     [[-9,2,-67,8,11],    [-78,16,[66,8,77],30,55]],
+  'dispatch-ring':        [[-6,13,-12,9,13],   [10,20,[132,4,-35],53,51]],
+  'express-pier':         [[-8,6,-50,7,11],    [-72,14,[204,10,-125],31,54]],
+
+  'observatory-porch':    [[8,0,96,7,10],      [94,13,[174,12,-123],30,52]],
+  'sun-instrument-walk':  [[12,2,63,8,12],     [36,17,[51,8,-128],43,52]],
+  'crescent-arcade':      [[12,2,74,9,11],     [55,17,[-89,8,-83],41,52]],
+  'astrolabe-closet':     [[6,0,87,7,7],       [73,14,[-159,6,-82],19,53]],
+  'bead-terrace':         [[-8,-3,-91,7,11],   [-85,14,[-61,8,61],36,52]],
+  'open-works-dial':      [[-12,9,-24,11,14],  [-13,29,[74,1.5,34],55,52]],
+  'thirteenth-shaft':     [[-9,-4,-110,7,10],  [-112,14,[194,4.8,141],32,54]],
+
+  'shaft-landing':        [[-6,-4,-143,8,11],  [-147,13,[-175,14,-123],32,54]],
+  'pin-gallery':          [[-10,6,-68,8,12],   [-45,18,[-134,8,7],40,53]],
+  'counterweight-pit':    [[-12,-7,-115,7,11], [-141,20,[-24,5,119],41,53]],
+  'forgotten-tick-vault': [[0,-6,170,7,7],     [165,14,[-24,2,185],19,51]],
+  'broken-span-ledge':    [[3,7,27,7,11],      [23,13,[97,10,44],36,53]],
+  'thirteenth-dial':      [[-4,13,-6,7,14],    [-12,16,[64,10,-87],62,53]],
+  'thirteenth-slot-exit': [[-8,6,-56,7,10],    [-28,13,[178,4,-153],30,53]],
+};

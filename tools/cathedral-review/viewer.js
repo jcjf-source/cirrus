@@ -9,20 +9,29 @@ import { sea } from './sea-levels.js';
 import { chart } from './chart.js';
 import { tide } from './tide.js';
 import * as fleet from '../../js/halls/sea.js';
+import { hours } from './hours-levels.js';
+import * as dial from '../../js/halls/hours.js';
+import { paintings } from './paintings.js';
+import { collection } from './source.js';
 
 const V=T.Vector3, clamp=T.MathUtils.clamp, deg=T.MathUtils.degToRad;
 // A packaged copy selects its own catalogue, including in a file URL.
 const query=new URLSearchParams(location.search);
-const pair=document.body.dataset.review??(query.has('sea')?'sea':query.has('finale')?'finale':'inner');
-const maritime=pair==='sea',levels=maritime?sea:pair==='finale'?finale:inner;
+const pair=document.body.dataset.review??(query.has('hours')?'hours':query.has('sea')?'sea':query.has('finale')?'finale':'inner');
+const maritime=!collection&&pair==='sea',clockwork=!!collection||pair==='hours',catalogue=maritime||clockwork;
+const levels=collection?.levels??(clockwork?hours:maritime?sea:pair==='finale'?finale:inner);
 const opened=new Set();
 let water=true;
+let running=clockwork&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time=1.34,frame=0,previous;
 const canvas=$('model'), cache=[], coarse=matchMedia('(pointer: coarse)');
+const stage=canvas.parentElement, aspect=()=>stage.clientWidth/stage.clientHeight;
 let studio3d, model, notes, level=-1,room=0,view,retained;
 let grid=false, surrounds=true, tool='', points=[], dirty=false,settle,timer;
 let down=new Set(), joystick=[0,0],last=0, moving=false, footerId;
-const selectLevel=maritime?chart(levels,go,stop):null;
+const selectLevel=catalogue?chart(levels,go,stop,clockwork,collection):null;
 controls();
+const art=paintings(levels,(i,j)=>go(i,j,view.walk),stop,collection?.title);
 const pressed=(name,on)=>$(name).setAttribute('aria-pressed',!!on);
 function tip(text,time=0) {
   clearTimeout(timer);
@@ -32,7 +41,7 @@ function tip(text,time=0) {
 }
 function project(v) {
   const q=v.clone().project(studio3d.camera);
-  return Math.abs(q.z)>1?null:[(q.x+1)*innerWidth/2,(1-q.y)*innerHeight/2];
+  return Math.abs(q.z)>1?null:[(q.x+1)*stage.clientWidth/2,(1-q.y)*stage.clientHeight/2];
 }
 function measure(){
   const [line,dotA,dotB]=$('measureLine').children;
@@ -56,7 +65,27 @@ function render(){
   dirty=false;
   if(!studio3d||!view)return;
   if(maritime) view.water=water;
+  if(clockwork)view.time=time;
   studio3d.draw(view);measure();notes?.plot(level,studio3d.camera,view);
+}
+// A paused clock has no animation loop. Stop advancing it when the tab
+// is hidden or the reviewer is reading the plan or choosing a new stage.
+function tick(now){
+  frame=0;
+  if(!running||!studio3d||document.hidden||(collection&&!model.work?.motions?.length))return;
+  if(document.querySelector('dialog[open]'))previous=undefined;
+  else if(previous===undefined||now-previous>=1000/25) {
+    if(previous!==undefined)time+=Math.min((now-previous)*.001,.125);
+    previous=now;
+    if(!dirty)render();
+  }
+  frame=requestAnimationFrame(tick);
+}
+function wind(){
+  if(!frame&&running&&studio3d&&!document.hidden&&(!collection||model.work?.motions?.length)){
+    previous=undefined;
+    frame=requestAnimationFrame(tick);
+  }
 }
 function draw(fast=false) {
   if(!studio3d||!view)return;
@@ -81,12 +110,15 @@ function locate() {
     footerId=q.id;
     $('index').textContent=b?(q.way==='main'?'Main route':q.way):'Room '+two(room+1)+' / '+two(L.P.length);
     $('roomName').textContent=q.called;
-    $('dims').textContent=value+(item.clear?'  ·  '+item.clear+' m clear':'');
+    const count=item.clearAt?.length>1?item.clearAt.length+' × ':'';
+    $('dims').textContent=value+(item.clear?'  ·  '+count+item.clear+' m clear':'');
   }
   $('scaleText').textContent=view.overview?'Route overview':view.walk?'1.7 m eye height':view.cut?'Section +3.8 m':'1.8 m figure';
-  const background=maritime?'Ships in view':'Cathedral in view';
+  const background=collection?'Surroundings in view':clockwork?'City in view':maritime?'Ships in view':'Cathedral in view';
   const state=view.surrounds&&!view.cut?background:'Background hidden';
-  $('indicators').textContent=grid?'1 m grid  ·  5 m divisions':maritime?(water?'Water −0.34 m':'Water hidden')+'  ·  '+state:state;
+  const detail=collection?(model.work?.motions?.length?(running?'In motion':'Motion paused'):''):
+    clockwork?(running?'Clock running':'Clock paused'):maritime?(water?'Water −0.34 m':'Water hidden'):'';
+  $('indicators').textContent=grid?'1 m grid  ·  5 m divisions':detail?detail+'  ·  '+state:state;
   $('unseal').hidden=!view.walk||!L.canStrike(view.target);
   $('unseal').textContent=(coarse.matches?'':'E   ·   ')+levels[level].prompt;
 }
@@ -96,6 +128,12 @@ function update(){
     ruler:tool==='ruler',pin:tool==='pin',orbit:!view.walk,walk:view.walk})) pressed(name,choice);
   $('back').disabled=!!view.cut;
   if(maritime)pressed('water',water);
+  if(clockwork){
+    pressed('clock',running);
+    $('clock').dataset.tip=(running?'Pause':'Start')+(collection?' movement':' clockwork')+' · T';
+    $('clock').hidden=!!collection&&!model.work?.motions?.length;
+    wind();
+  }
   document.body.classList.toggle('walking',!!view.walk);
   document.body.classList.toggle('placing',!!tool);
   $('hint').textContent=!studio3d?'Still view · Open in a WebGL 2 browser to walk':
@@ -105,6 +143,7 @@ function update(){
 }
 function chooseTool(name='') {
   tool=name;points=[];
+  if(clockwork&&name)running=false;
   tip(name==='ruler'?'Select a surface to start measuring':name?'Select a surface to pin your note':'');
   update();
 }
@@ -113,28 +152,43 @@ function stop(){
   $('pad').firstElementChild.style.transform='';
 }
 function station() {
-  const v=framed(model.lay.P[room],innerWidth/innerHeight,room===levels[level].start,maritime);
+  const v=framed(model.lay.P[room],aspect(),room===levels[level].start,catalogue);
   return {...v,grid,surrounds,initial:true};
 }
 function eyeAt(marker,yaw) {
   const point=marker.clone();
   const L=model.lay;
+  const p=L.P[room],look=p.look;
+  let pitch=-.085;
+  // A room may offer a view over a ledge. Use it only at the initial
+  // position. Returning to Walk elsewhere preserves the chosen bearing.
+  const start=look&&Math.hypot(point.x-p.x-p.enter[0],point.z-p.z-p.enter[1])<.01;
+  if(start){
+    yaw=p.focus.yaw;
+    point.x-=look.step*Math.sin(yaw);point.z-=look.step*Math.cos(yaw);
+  }
   L.keep(point);
   const floor=L.ground(point.x,point.z);
   point.y=floor+1.7;
-  return {target:point,marker:marker.clone(),yaw,pitch:-.085,radius:1,fov:74,floor,walk:true,grid,surrounds};
+  if(start){
+    const [x,y,z]=look.aim;
+    yaw=Math.atan2(point.x-x,point.z-z);
+    pitch=Math.atan2(point.y-y,Math.hypot(point.x-x,point.z-z));
+  }
+  return {target:point,marker:marker.clone(),yaw,pitch,radius:1,fov:74,floor,walk:true,grid,surrounds};
 }
 function go(i,j=levels[i].start,walk=false) {
   stop();
   if(i!==level) {
-    // Keep only one sea chart and its GPU buffers alive. Revisit an
+    // Keep only one large model and its GPU buffers alive. Revisit an
     // opened passage without retaining all twelve levels in memory.
     const old=model;
     level=i;
-    model=maritime?build(levels[i].doc,!!studio3d,fleet,tide):(cache[i]??=build(levels[i].doc,!!studio3d));
+    model=catalogue?build(levels[i].doc,!!studio3d,collection?.hall??(clockwork?dial:fleet),maritime?tide:undefined)
+      :(cache[i]??=build(levels[i].doc,!!studio3d));
     if(opened.has(i))model.lay.unseal();
     studio3d?.change(model);
-    if(maritime)old?.dispose?.();
+    if(catalogue)old?.dispose?.();
     selectLevel?.(i);
   }
   const count=model.lay.P.length;
@@ -151,8 +205,9 @@ function go(i,j=levels[i].start,walk=false) {
   }
 }
 function roomLink(){
+  art.locate(level,room);
   const title=levels[level].doc.name,label=model.lay.P[room].called;
-  if(maritime){
+  if(catalogue){
     try {history.replaceState(null,'','#'+levels[level].hash+'/'+(room+1));}
     catch { /* A local preview can disallow history changes. */ }
   }
@@ -168,7 +223,10 @@ function orbit(){
 function startWalk(){
   if(view.walk||!studio3d)return;
   const p=model.lay.P[room];
-  const yaw=view.overview||view.cut?p.focus.yaw:view.yaw;
+  // The two dial studies look across the stair from opposite banks.
+  // Start walking towards noon unless the reviewer has turned the view.
+  const dialView=view.initial&&(p.id==='first-dial-court'||p.id==='noon-sightline');
+  const yaw=view.overview||view.cut||dialView?p.focus.yaw:view.yaw;
   const marker=view.marker??station().marker;
   view=eyeAt(marker,p.id==='sunken-porch'?deg(-84.5):p.id==='uncounted-door'?p.focus.yaw:yaw);retained=undefined;
   chooseTool();
@@ -177,7 +235,7 @@ function overview(){
   if(!studio3d)return;
   stop();
   if(view.overview)view=station();
-  else view={...whole(model,innerWidth/innerHeight),grid};
+  else view={...whole(model,aspect()),grid};
   retained=undefined;chooseTool();
 }
 function cut(){
@@ -189,7 +247,7 @@ function cut(){
     const p=model.lay.P[room],q=model.lay.items.get(p.id);
     retained=view.overview?station():view;
     view={...station(),initial:false,target:new V(p.x,p.y,p.z),pitch:deg(72),yaw:deg(-12),cut:true,
-      fov:48,radius:Math.max(25,q.h*1.48,q.w*1.32*innerHeight/innerWidth)};
+      fov:48,radius:Math.max(25,q.h*1.48,q.w*1.32/aspect()),section:true};
   }
   stop();chooseTool();
 }
@@ -199,7 +257,7 @@ function hide() {
 }
 function openDoor(){
   if(!view.walk||!model.lay.canStrike(view.target))return;
-  model.lay.unseal();if(maritime)opened.add(level);studio3d.renderer.shadowMap.needsUpdate=true;
+  model.lay.unseal();if(catalogue)opened.add(level);studio3d.renderer.shadowMap.needsUpdate=true;
   const {P,B}=model.lay, secret=B.find(b=>b.way==='secret');
   locate();tip('Passage to '+P[secret.b].called+' opened',2200);draw();
 }
@@ -255,13 +313,13 @@ function setup(){
     pan(dx,dy){
       if(view.walk||!studio3d)return;
       view.initial=false;
-      const pixels=2*view.radius*Math.tan(deg(view.fov*.5))/innerHeight;
+      const pixels=2*view.radius*Math.tan(deg(view.fov*.5))/stage.clientHeight;
       const basis=studio3d.camera.matrixWorld;
       view.target.addScaledVector(new V().setFromMatrixColumn(basis,0),-dx*pixels)
         .addScaledVector(new V().setFromMatrixColumn(basis,1),dy*pixels);
       draw(true);
     },
-    zoom(factor){if(!view.walk){view.initial=false;view.radius=clamp(view.radius*factor,.9,maritime?2200:750);draw(true);}},
+    zoom(factor){if(!view.walk){view.initial=false;view.section=false;view.radius=clamp(view.radius*factor,.9,catalogue?2200:750);draw(true);}},
     stick(x,y){joystick=[x,y];startMotion();},
     select,
     centre(x,y){
@@ -269,21 +327,22 @@ function setup(){
       const hit=studio3d.pick(x,y);
       if(!hit)return;
       view.initial=false;
-      view.target.copy(hit.point);
+      view.section=false;view.target.copy(hit.point);
       view.radius=clamp(hit.distance*.69,2,view.radius); draw();
     }
   });
   notes=feedback({
-    levels,realm:maritime?'The Silent Sea':'The Thousand Lamps',
-    key:maritime?'cirrus-silent-sea-notes-1':levels===finale?'cirrus-cathedral-finale-notes-1':'cirrus-cathedral-greybox-notes-1',
+    levels,realm:collection?.title??(clockwork?'The Court of Hours':maritime?'The Silent Sea':'The Thousand Lamps'),
+    key:collection?'cirrus-'+collection.id+'-notes-1':clockwork?'cirrus-hours-notes-1':maritime?'cirrus-silent-sea-notes-1':levels===finale?'cirrus-cathedral-finale-notes-1':'cirrus-cathedral-greybox-notes-1',
     redraw:draw,place:()=>chooseTool('pin'),
     snapshot:()=>({
-      level,room,water,label:levels[level].number+' / '+two(room+1)+' · '+model.lay.P[room].called,
+      level,room,water,time:clockwork?time:undefined,label:levels[level].number+' / '+two(room+1)+' · '+model.lay.P[room].called,
       target:view.target.toArray(),yaw:view.yaw,pitch:view.pitch,radius:view.radius,
       fov:view.fov,walk:view.walk,cut:view.cut,grid,surrounds:view.surrounds,overview:view.overview,floor:view.floor
     }),
     restore(n){
       go(n.level,n.room);
+      if(clockwork){time=n.time??1.34;running=false;}
       water=n.water!==false;grid=!!n.grid;surrounds=!!n.surrounds;
       view={...view,...n,initial:false,target:new V(...n.target)};
       update();
@@ -310,6 +369,10 @@ $('back').onclick=()=>{
   update();
 };
 if(maritime)$('water').onclick=()=>{water=!water;update();};
+if(clockwork){
+  $('clock').onclick=()=>{running=!running;chooseTool();};
+  document.addEventListener('visibilitychange',wind);
+}
 $('whole').onclick=overview;
 $('cut').onclick=cut;
 $('ruler').onclick=()=>chooseTool(tool==='ruler'?'':'ruler');
@@ -325,9 +388,9 @@ $('full').onclick=async()=>{
 };
 const keys={KeyV:'whole',KeyG:'grid',KeyB:'back',KeyC:'cut',KeyM:'map',KeyR:'ruler',KeyN:'pin',KeyE:'unseal',
   KeyF:'full',Digit0:'reset',BracketLeft:'prev',BracketRight:'next',Slash:'help'};
-if(maritime)Object.assign(keys,{KeyL:'catalog',KeyT:'water',PageUp:'prevLevel',PageDown:'nextLevel'});
+if(catalogue)Object.assign(keys,{KeyL:'catalog',KeyT:clockwork?'clock':'water',PageUp:'prevLevel',PageDown:'nextLevel'});
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;
+  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)) {
     if(view.walk) {e.preventDefault();down.add(e.code);startMotion();}
     return;
@@ -336,6 +399,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Escape') {
     if($('hud').hidden)hide();
     else if(tool)chooseTool();
+    else if(!$('paintings').hidden)art.close();
     else if(view.walk)orbit();
     else if(view.cut)cut();
     else if(view.overview)overview();
@@ -347,22 +411,35 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>down.delete(e.code));
 addEventListener('blur',stop);
-addEventListener('resize',()=>{
-  studio3d?.resize();
+// The left pane can change size without a window resize. Use the same
+// rectangle for framing, pointer picks, pin projection and measurements.
+new ResizeObserver(()=>{
+  if(!studio3d||!stage.clientWidth||!stage.clientHeight)return;
+  studio3d.resize(stage.clientWidth,stage.clientHeight);
   if(view?.initial)view=station();
-  if(view?.overview)view={...whole(model,innerWidth/innerHeight),grid,surrounds:view.surrounds};
+  if(view?.overview)view={...whole(model,aspect()),grid,surrounds:view.surrounds};
+  if(view?.section){
+    const q=model.lay.items.get(model.lay.P[room].id);
+    view.radius=Math.max(25,q.h*1.48,q.w*1.32/aspect());
+  }
   draw();
-});
+}).observe(stage);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();tip('Graphics interrupted. Waiting for the browser to recover.');});
 canvas.addEventListener('webglcontextrestored',()=>{tip('');studio3d.renderer.shadowMap.needsUpdate=true;draw();});
 try {
   studio3d=studio(canvas);
-  studio3d.resize();setup();
+  // A software renderer can spend seconds on one full-resolution frame.
+  // Keep navigation responsive and let T opt into continuous redraws.
+  if(running) {
+    const gl=studio3d.renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');
+    if(info&&/swiftshader|llvmpipe|software renderer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))running=false;
+  }
+  studio3d.resize(stage.clientWidth,stage.clientHeight);setup();
 } catch(error) {
   console.warn('3D preview unavailable',error);
   studio3d=null;
   $('tools').hidden=true;$('scale').hidden=true;$('walk').disabled=true;$('orbit').disabled=true;
-  if(maritime && window.roomViews){
+  if(catalogue && window.roomViews){
     $('walk').hidden=true;$('orbit').hidden=true;
     const label=document.createElement('span');
     label.textContent='Still view';label.className='still-label';$('modes').prepend(label);

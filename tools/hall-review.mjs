@@ -1,5 +1,5 @@
 // Developer review of the real Explore stage. Requires Playwright and a local Chrome.
-// node tools/hall-review.mjs [--stage=waxworks] [--route | --grid] [--verify] [--wide] [--bench] [--profile] [1 2 3 ...]
+// node tools/hall-review.mjs [--realm=lamps --stage=waxworks] [--route | --grid | --pair] [--verify] [--wide] [--bench] [--profile] [1 2 3 ...]
 import { createRequire } from 'node:module';
 import { once } from 'node:events';
 import { mkdirSync, writeFileSync, createReadStream, statSync } from 'node:fs';
@@ -9,14 +9,18 @@ import { resolve, extname, sep } from 'node:path';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2);
+const realm = args.find(a => a.startsWith('--realm='))?.slice(8) ?? 'lamps';
 const stage = args.find(a => a.startsWith('--stage='))?.slice(8) ?? 'waxworks';
-if (!/^[a-z0-9-]+$/.test(stage)) throw Error('Invalid stage');
+if (![realm,stage].every(v=>/^[a-z0-9-]+$/.test(v))) throw Error('Invalid realm or stage');
 const grid = args.includes('--grid'), route = grid || args.includes('--route'), wide = args.includes('--wide');
+const pair = args.includes('--pair');
+if (pair && route) throw Error('Choose --pair, --route or --grid');
 const verify = args.includes('--verify');
 const width = Number(process.env.CAPTURE_WIDTH) || (route ? 720 : 1280);
 const height = Number(process.env.CAPTURE_HEIGHT) || Math.round(width * 9 / 16);
 const root = fileURLToPath(new URL('../', import.meta.url));
-const dest = resolve(root, process.env.CAPTURE_DIR ?? 'handover/'+stage+(grid ? '/grid' : route ? '/route':''));
+const base = realm==='lamps' ? 'handover/' : 'handover/'+realm+'/';
+const dest = resolve(root, process.env.CAPTURE_DIR ?? base+stage+(grid ? '/grid' : route ? '/route':pair?'/pair':''));
 mkdirSync(dest, { recursive: true });
 
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.woff2': 'font/woff2',
@@ -172,12 +176,14 @@ async function turnaround(page) {
   }
 }
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true,
+const chrome = process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'};
+const browser = await chromium.launch({ ...chrome, headless: true,
   args: ['--enable-unsafe-swiftshader', '--disable-background-timer-throttling'] });
 try {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch:pair });
+  if(pair&&!verify)await page.addInitScript(()=>{window.__hold=true;});
   const errors = [];
   page.setDefaultTimeout(150000);
   page.on('pageerror', e => { console.warn(e.stack?.slice(0, 660)); errors.push(e.message); });
@@ -188,7 +194,7 @@ try {
   });
   page.on('response', r => { if (r.status() >= 400) console.warn(r.status(), r.url().slice(0, 130)); });
   page.on('crash', () => console.warn('renderer crashed'));
-  const query = '?explore=lamps&stage='+stage+(route || verify ? '' : '&look');
+  const query = '?explore='+realm+'&stage='+stage+(route || verify || pair ? '' : '&look');
   await page.goto('http://127.0.0.1:' + server.address().port + '/'+query, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.cirrus?.game?.mode === 'play' && !window.cirrus.game.leaving);
   const state = await page.evaluate(() => {
@@ -198,13 +204,13 @@ try {
     g.world.g.traverse(m=>{if(m.geometry) geometry.add(m.geometry);});
     let bytes=0;
     for(const m of geometry) for(const a of [m.index,...Object.values(m.attributes)]) bytes+=a?.array?.byteLength ?? 0;
-    return { stage: L.planned, rooms: L.P.length, gl: ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
+    return { realm: L.realm, stage: L.planned, rooms: L.P.length, gl: ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
       staticMiB:Math.round(bytes/1048576),
       geom: g.r.info.memory.geometries, vertices: g.world.g.children.reduce((a,b) => a + (b.geometry?.attributes?.position?.count ?? 0), 0),
       heap: Math.round(performance.memory?.usedJSHeapSize / 1048576) };
   });
   console.log(state);
-  if (state.stage !== stage) throw Error('Wrong stage');
+  if (state.realm !== realm || state.stage !== stage) throw Error('Wrong realm or stage');
   if (args.includes('--bench')) await turnaround(page);
   if (args.includes('--profile')) await page.evaluate(()=>{
     const {game:g}=window.cirrus;
@@ -237,6 +243,7 @@ try {
       if (wanted.length && !wanted.includes(i + 1)) continue;
       const [a,b] = p.enter ?? [0, p.boss ? 3.5 : 1.2];
       add(String(i+1).padStart(2, '0') + '-' + p.id, i, p.x+a, p.z+b, !route);
+      if (args.includes('--pair')) add('play-'+p.id,i,p.x+a,p.z+b,false);
     }
     if (grid) {
       // Clip the rectangular grid to the walkable outline. Add a second

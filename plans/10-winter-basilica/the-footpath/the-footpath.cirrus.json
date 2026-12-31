@@ -1,0 +1,664 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-footpath",
+  "site": "winter.west",
+  "name": "The Footpath",
+  "notes": "Realm: The Winter Basilica, level 2, Vanquish (winter.west). No boss. Twist: Dry Wells. Designed by: Antigravity.\nSouth-to-north cliffside burial colonnade stepping down cleanly on stairs from 0 m to -4 m; fights stay level while drops occur strictly on connecting stairways (3 bridges, 4 corridors, 3 stairs).\nJob: Survive two level waves beside the 12 x 12 x 6 m burial shelves (three snow-capped dark tomb recesses, one empty niche framing the next -4 m landing).",
+  "items": [
+    {
+      "id": "rim-colonnade",
+      "type": "room",
+      "name": "Rim colonnade start",
+      "notes": "0 m south snow terrace beside tall blue lancet windows overlooking the long drop.",
+      "refs": [
+        {
+          "file": "02_the_footpath_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 210,
+      "angle": 0,
+      "w": 46,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "west-pew-walk",
+      "type": "room",
+      "name": "Broken-pew gallery",
+      "notes": "0 m snow-and-ice colonnade cluttered along the far edge with broken pews. Guarded by 2 Cathedral Wolves and 1 Ice Penitent.",
+      "refs": [
+        {
+          "file": "03_the_footpath_arena.jpg"
+        }
+      ],
+      "x": -88,
+      "y": 120,
+      "angle": 0,
+      "w": 54,
+      "h": 58,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "niche-shelf-e",
+      "type": "room",
+      "name": "East tomb shelf",
+      "notes": "Lower -4 m ledge cut beneath snow-capped tomb recesses. Guarded by 1 Frostbound Nun and 1 Thaw Bearer; hides Ossuary Vault east.",
+      "refs": [
+        {
+          "file": "02_the_footpath_mood.jpg"
+        }
+      ],
+      "x": 92,
+      "y": 92,
+      "angle": 0,
+      "w": 54,
+      "h": 54,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": -4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3704
+        },
+        {
+          "x": 0.2963,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "ossuary-vault",
+      "type": "room",
+      "name": "Snow-capped tomb vault",
+      "notes": "Secret. Quiet frost-sealed tomb alcove behind an uninscribed burial slab east of East tomb shelf.",
+      "refs": [
+        {
+          "file": "04_burial_shelf.png"
+        }
+      ],
+      "x": 162,
+      "y": 92,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": -4
+    },
+    {
+      "id": "blue-window-deck",
+      "type": "room",
+      "name": "Lancet overlook",
+      "notes": "Level -4 m icy terrace below towering blue stained-glass windows. Guarded by 1 Frostbound Nun, 1 Ice Penitent, and 2 Cathedral Wolves.",
+      "refs": [
+        {
+          "file": "03_the_footpath_arena.jpg"
+        },
+        {
+          "file": "04_burial_shelf.png"
+        }
+      ],
+      "x": -76,
+      "y": -24,
+      "angle": 0,
+      "w": 54,
+      "h": 48,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": -4
+    },
+    {
+      "id": "empty-niche-hub",
+      "type": "room",
+      "name": "Empty-niche landing",
+      "notes": "-4 m colonnade turn where one empty tomb niche frames the deeper drop to Keep It Dark (-8 m).",
+      "refs": [
+        {
+          "file": "02_the_footpath_mood.jpg"
+        }
+      ],
+      "x": 72,
+      "y": -32,
+      "angle": 0,
+      "w": 46,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": -4
+    },
+    {
+      "id": "burial-shelf-court",
+      "type": "room",
+      "name": "Burial-shelf court",
+      "notes": "Climax vanquish terrace from 02_the_footpath.jpg (56 x 52 m at -4 m): level blue-ice court flanked by 12 x 12 x 6 m burial shelves with three dark snow-capped tomb recesses. Two-wave trigger.",
+      "refs": [
+        {
+          "file": "01_the_footpath.jpg"
+        },
+        {
+          "file": "04_burial_shelf.png"
+        }
+      ],
+      "x": 0,
+      "y": -138,
+      "angle": 0,
+      "w": 58,
+      "h": 54,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 34,
+      "level": -4
+    },
+    {
+      "id": "crypt-drop-exit",
+      "type": "room",
+      "name": "Lower burial stairhead",
+      "notes": "North exit arch descending next to Keep It Dark (-8 m).",
+      "refs": [
+        {
+          "file": "01_the_footpath.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -218,
+      "angle": 0,
+      "w": 44,
+      "h": 36,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -4
+    },
+    {
+      "id": "p-w2-1",
+      "type": "corridor",
+      "name": "Broken-pew colonnade",
+      "notes": "0 m snow-drifted arcade along tall blue windows.",
+      "refs": [],
+      "a": {
+        "room": "rim-colonnade",
+        "x": -0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "west-pew-walk",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-w2-2",
+      "type": "stairs",
+      "name": "East burial descent",
+      "notes": "Icy stone stairs stepping down 4 m to East tomb shelf.",
+      "refs": [],
+      "a": {
+        "room": "rim-colonnade",
+        "x": 0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "niche-shelf-e",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-w2-sec",
+      "type": "corridor",
+      "name": "Tomb-slab recess",
+      "notes": "Hidden burial niche behind a cracked marble plaque.",
+      "refs": [],
+      "a": {
+        "room": "niche-shelf-e",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "ossuary-vault",
+        "x": -0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-w2-3",
+      "type": "stairs",
+      "name": "West drop stair",
+      "notes": "Long frost-coated flight descending 4 m to Lancet overlook.",
+      "refs": [],
+      "a": {
+        "room": "west-pew-walk",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "blue-window-deck",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-w2-4",
+      "type": "stairs",
+      "name": "Cross-drop steps",
+      "notes": "Stepped snow bridge descending from 0 m to -4 m.",
+      "refs": [],
+      "a": {
+        "room": "west-pew-walk",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "niche-shelf-e",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-w2-5",
+      "type": "corridor",
+      "name": "Niche gallery",
+      "notes": "Level -4 m stone arcade beneath snow overhangs.",
+      "refs": [],
+      "a": {
+        "room": "niche-shelf-e",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "empty-niche-hub",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-w2-6",
+      "type": "bridge",
+      "name": "Abyssal frost bridge",
+      "notes": "Open pale-stone span crossing icy mist at -4 m.",
+      "refs": [],
+      "a": {
+        "room": "blue-window-deck",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "empty-niche-hub",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 10,
+      "way": "side",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-w2-7",
+      "type": "bridge",
+      "name": "West burial span",
+      "notes": "Level -4 m arched bridge sweeping onto Burial-shelf court.",
+      "refs": [],
+      "a": {
+        "room": "blue-window-deck",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "burial-shelf-court",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-w2-8",
+      "type": "bridge",
+      "name": "Empty-niche bridge",
+      "notes": "Snow-mantled span crossing into the east rim of the court.",
+      "refs": [],
+      "a": {
+        "room": "empty-niche-hub",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "burial-shelf-court",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-w2-9",
+      "type": "corridor",
+      "name": "Lower nave arch",
+      "notes": "North arch continuing down toward Keep It Dark (-8 m).",
+      "refs": [],
+      "a": {
+        "room": "burial-shelf-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "crypt-drop-exit",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "st-w2",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Starting the western descent along the snow-covered burial colonnade.",
+      "refs": [],
+      "x": 0,
+      "y": 218,
+      "parent": "rim-colonnade"
+    },
+    {
+      "id": "ex-w2",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Drops down to Keep It Dark (-8 m).",
+      "refs": [],
+      "x": 0,
+      "y": -224,
+      "parent": "crypt-drop-exit"
+    },
+    {
+      "id": "d-w2-sec",
+      "type": "door",
+      "name": "Uninscribed tomb slab",
+      "notes": "Conceals Snow-capped tomb vault.",
+      "refs": [],
+      "x": 118.5,
+      "y": 92,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "niche-shelf-e",
+      "hidden": true
+    },
+    {
+      "id": "tr-w2-sec",
+      "type": "treasure",
+      "name": "Frosted cantor chest",
+      "notes": "Silver chimes and gilded frost coins.",
+      "refs": [],
+      "x": 166,
+      "y": 92,
+      "parent": "ossuary-vault"
+    },
+    {
+      "id": "e-w2-wp1",
+      "type": "enemy",
+      "name": "Pew-Walk Wolves",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": 124,
+      "parent": "west-pew-walk",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-w2-wp2",
+      "type": "enemy",
+      "name": "Pew-Walk Penitent",
+      "notes": "",
+      "refs": [],
+      "x": -82,
+      "y": 114,
+      "parent": "west-pew-walk",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w2-ns1",
+      "type": "enemy",
+      "name": "Shelf Frostbound Nun",
+      "notes": "",
+      "refs": [],
+      "x": 88,
+      "y": 88,
+      "parent": "niche-shelf-e",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w2-ns2",
+      "type": "enemy",
+      "name": "Shelf Thaw Bearer",
+      "notes": "",
+      "refs": [],
+      "x": 98,
+      "y": 98,
+      "parent": "niche-shelf-e",
+      "enemy": "thawbearer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w2-bw1",
+      "type": "enemy",
+      "name": "Lancet Nun",
+      "notes": "",
+      "refs": [],
+      "x": -82,
+      "y": -28,
+      "parent": "blue-window-deck",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w2-bw2",
+      "type": "enemy",
+      "name": "Lancet Penitent",
+      "notes": "",
+      "refs": [],
+      "x": -70,
+      "y": -18,
+      "parent": "blue-window-deck",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w2-bw3",
+      "type": "enemy",
+      "name": "Lancet Wolves",
+      "notes": "",
+      "refs": [],
+      "x": -76,
+      "y": -30,
+      "parent": "blue-window-deck",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-w2",
+      "type": "trigger",
+      "name": "The Footpath — Two Waves",
+      "notes": "Survive two waves on the level -4 m ice court beside the burial shelves.",
+      "refs": [],
+      "x": 0,
+      "y": -138,
+      "angle": 0,
+      "w": 44,
+      "h": 40,
+      "parent": "burial-shelf-court"
+    },
+    {
+      "id": "e-w2-w1a",
+      "type": "enemy",
+      "name": "Wave 1 Wolves",
+      "notes": "First wave pack.",
+      "refs": [],
+      "x": -14,
+      "y": -144,
+      "parent": "burial-shelf-court",
+      "enemy": "cathedralwolf",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-w2",
+      "wave": 1
+    },
+    {
+      "id": "e-w2-w1b",
+      "type": "enemy",
+      "name": "Wave 1 Frostbound Nuns",
+      "notes": "First wave casters.",
+      "refs": [],
+      "x": 14,
+      "y": -144,
+      "parent": "burial-shelf-court",
+      "enemy": "frostboundnun",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-w2",
+      "wave": 1
+    },
+    {
+      "id": "e-w2-w2a",
+      "type": "enemy",
+      "name": "Wave 2 Ice Penitents",
+      "notes": "Second wave bruisers.",
+      "refs": [],
+      "x": -12,
+      "y": -128,
+      "parent": "burial-shelf-court",
+      "enemy": "icepenitent",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-w2",
+      "wave": 2
+    },
+    {
+      "id": "e-w2-w2b",
+      "type": "enemy",
+      "name": "Wave 2 Thaw Bearers",
+      "notes": "Second wave summoners.",
+      "refs": [],
+      "x": 12,
+      "y": -128,
+      "parent": "burial-shelf-court",
+      "enemy": "thawbearer",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-w2",
+      "wave": 2
+    },
+    {
+      "id": "z-w2-sh-w",
+      "type": "zone",
+      "name": "West burial shelves (12 m)",
+      "notes": "12 x 12 x 6 m snow-capped burial shelves with dark tomb recesses flanking the west rim.",
+      "refs": [
+        {
+          "file": "01_the_footpath.jpg"
+        },
+        {
+          "file": "04_burial_shelf.png"
+        }
+      ],
+      "x": -25,
+      "y": -138,
+      "angle": 0,
+      "w": 6,
+      "h": 12,
+      "parent": "burial-shelf-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 12
+    },
+    {
+      "id": "z-w2-sh-e",
+      "type": "zone",
+      "name": "East burial shelves (12 m)",
+      "notes": "12 x 12 x 6 m snow-capped burial shelves with an empty niche framing the lower -8 m landing.",
+      "refs": [
+        {
+          "file": "01_the_footpath.jpg"
+        },
+        {
+          "file": "04_burial_shelf.png"
+        }
+      ],
+      "x": 25,
+      "y": -138,
+      "angle": 0,
+      "w": 6,
+      "h": 12,
+      "parent": "burial-shelf-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 12
+    }
+  ]
+}

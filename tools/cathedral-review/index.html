@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#141b23">
   <title>Cirrus · The Thousand Lamps · Geometry review</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="paintings.css">
 </head>
 <body>
   <main aria-label="The Thousand Lamps geometry review">
@@ -31,6 +32,7 @@
           <button aria-pressed="false" data-level="1"></button>
         </nav>
         <div id="utilities">
+          <button id="paint" aria-label="Paintings" title="Reference paintings (P)" data-icon="picture" aria-controls="paintings" aria-expanded="false" hidden><span>Paintings</span></button>
           <button class="icon" id="help" data-icon="help" aria-label="Controls and review guide" title="Controls (?)"></button>
           <button class="icon" id="full" data-icon="full" aria-label="Full screen" title="Full screen (F)"></button>
         </div>
@@ -117,6 +119,46 @@
       </form>
     </dialog>
   </main>
+  <div id="splitter" role="separator" aria-label="Resize the painting panel" tabindex="0" aria-controls="paintings" hidden></div>
+  <aside id="paintings" aria-label="Reference paintings" hidden>
+    <div id="artHead">
+      <div><div id="artLevel" class="eyebrow"></div><h2>Paintings</h2></div>
+      <button class="icon" id="artClose" data-icon="close" aria-label="Close paintings" title="Close paintings (P)"></button>
+    </div>
+    <div id="artOptions">
+      <nav id="artScope" aria-label="Painting collection" hidden>
+        <button id="levelArt" aria-pressed="true">Level</button>
+        <button id="realmArt" aria-pressed="false">Court</button>
+      </nav>
+      <button id="artFollow" role="switch" aria-checked="true" title="Change the painting when you enter a room">Follow room<span></span></button>
+    </div>
+    <div id="artSlot">
+      <div id="artBoard">
+        <div id="artFrame" tabindex="0" role="group" aria-label="Painting. Scroll or pinch to zoom, drag to pan.">
+          <span id="artStatus" role="status" hidden></span>
+        </div>
+        <div id="artBar">
+          <div id="artCaption" aria-live="polite" aria-atomic="true"><span class="eyebrow" id="artNumber"></span><strong id="artTitle"></strong></div>
+          <div class="artButtons">
+            <button id="artPrev" data-icon="prev" aria-label="Previous painting" title="Previous painting (,)"></button>
+            <button id="artNext" data-icon="next" aria-label="Next painting" title="Next painting (.)"></button>
+          </div>
+          <div class="artButtons">
+            <button id="artOut" data-icon="minus" aria-label="Zoom painting out" title="Zoom out"></button>
+            <button id="artFit" aria-label="Fit painting" title="Fit painting">1×</button>
+            <button id="artIn" data-icon="plus" aria-label="Zoom painting in" title="Zoom in"></button>
+          </div>
+          <button id="artExpand" data-icon="full" aria-label="Enlarge painting" title="Enlarge painting"></button>
+        </div>
+      </div>
+    </div>
+    <nav id="artStrip" aria-label="Select a painting"></nav>
+    <div id="artMatches">
+      <div class="eyebrow">Rooms using this reference</div>
+      <nav id="artRooms" aria-label="Rooms using this painting"></nav>
+    </div>
+  </aside>
+  <dialog id="artLarge" aria-label="Enlarged painting"></dialog>
   <script type="module" src="viewer.js"></script>
 </body>
 </html>

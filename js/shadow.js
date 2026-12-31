@@ -77,12 +77,17 @@ export class Shade {
       native = S.render;
     S.render = (lights, scene, cam) => {
       if (!S.enabled || !lights.length) return;
-      if (lights[0] === sun) {
+      if (lights.includes(sun)) {
         this.draw(native, scene, cam);
         const { x: w, y: h } = sun.shadow.mapSize, B = this.box;
         const on = this.far.fit(B && { box: B, w, h, top: B.z + SUNWARD, deep: DEEP }, L, this.soft || 0.085);
         FARSHADE.map[0] = on ? this.far.map.depthTexture : sun.shadow.map.texture; // there must always be one to look at
-        return;
+        if (lights.length === 1) return;
+        // The Garden has two simultaneous eclipses. The distant map
+        // is in the first sun's coordinates only. Use the independent
+        // near maps for the pair, with a live second shadow on the hero.
+        lights = lights.filter((l) => l !== sun);
+        S.needsUpdate = true;
       }
       FARSHADE.fit[3] = 0;
       // the lamps of the Gear screen: nothing is kept, but the shader wants the same kind of picture

@@ -39,7 +39,7 @@ export function feedback({levels,key,realm="The Thousand Lamps",redraw,place,sna
       $('noteList').append(b);
       const p=element('button',i+1);
       p.title=n.note;p.setAttribute('aria-label','Review note '+(i+1));
-      p.onclick=()=>show(n,i);
+      p.onclick=()=>{if(Number.isFinite(n.time))restore(n);show(n,i);};
       $('pins').append(p);
     });
     redraw();
