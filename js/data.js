@@ -420,8 +420,8 @@ PALETTES.hall = {
 PALETTES.organ = {
   ...PALETTES.hall,
   billows: true,
-  sky: [0x14142c, 0x776b8e, 0x3a3558],
-  fog: 0x544f68,
+  sky: [0x14142c, 0x6d6286, 0x36314f],
+  fog: 0x4c4760,
   sea: 0x4a4664,
   cloud: [0xdccfe6, 0x7d7698, 0x3a3956],
   hemi: [0xbcbed2, 0x7a736e],

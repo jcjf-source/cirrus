@@ -10,19 +10,19 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add3 = (a, b, k =
 export const vec = { sub, add3, cross, dot, unit };
 const COATS = { carved: 1, wall: 1, chalk: 1, wood: 1, metal: 1, pipe: 1 };
 // what each ink is made of, when nobody says
-const COAT = new Map(Object.entries({ stone: 'wall', dark: 'wall', pale: 'carved', rock: 'carved', silver: 'pipe', dull: 'pipe', brass: 'metal', gold: 'metal', bronze: 'metal', iron: 'metal', steel: 'metal', verdigris: 'metal', oak: 'wood', pine: 'wood', black: 'wood', bark: 'wood', ivory: 'chalk', ebony: 'chalk', page: 'chalk', leather: 'chalk', cloth: 'chalk', wax: 'chalk', soot: 'chalk', leaf: 'chalk', bloom: 'blossom', lilac: 'blossom', ruby: 'lancet', glass: 'metal' }).map(([k, v]) => [INK[k], v]));
+const COAT = new Map(Object.entries({ stone: 'wall', dark: 'wall', pale: 'carved', rock: 'carved', silver: 'pipe', dull: 'pipe', brass: 'metal', gold: 'metal', bronze: 'metal', iron: 'metal', steel: 'metal', verdigris: 'metal', aged: 'metal', oak: 'wood', pine: 'wood', black: 'wood', bark: 'wood', ivory: 'chalk', ebony: 'chalk', page: 'chalk', leather: 'chalk', cloth: 'chalk', wax: 'chalk', soot: 'chalk', leaf: 'chalk', bloom: 'blossom', lilac: 'blossom', ruby: 'lancet', glass: 'metal' }).map(([k, v]) => [INK[k], v]));
 export const coatOf = (ink) => COAT.get(ink) ?? 'carved';
 export const shade = (ink, k) => { const o = ink.map((v) => v * k); COAT.set(o, coatOf(ink)); return o; };
 
 export function bench(c, S, name) {
   const batches = new Map(), R = rng(311 + name.length * 7 + [...name].reduce((a, q) => a + q.charCodeAt(0), 0)), v = new T.Vector3(), n = new T.Vector3(), Nm = new T.Matrix3(); let what = name;
   const batch = (coat) => { if (!batches.has(coat)) batches.set(coat, { P: [], N: [], K: [], U: [], I: [], W: [] }); return batches.get(coat); };
-  const uvOf = (coat, p, m) => { const h = hypot(m[0], m[2]); return abs(m[1]) > 0.75 ? [p[0], p[2]] : [(p[0] * m[2] - p[2] * m[0]) / (h || 1), p[1]]; };
+  const far = /^far/.test(name) ? 0.5 : 1; const uvOf = (coat, p, m) => { const h = hypot(m[0], m[2]); return abs(m[1]) > 0.75 ? [p[0], p[2]] : [(p[0] * m[2] - p[2] * m[0]) / (h || 1), p[1]]; };
   // P, N, U: flat lists in world coordinates. U may be missing. sway: how far the wind takes it
   function push(coat, ink, P, N, I, U, { jit = 0.07, tone, sway } = {}) {
     if (globalThis.CHOIR) globalThis.CHOIR[what] = (globalThis.CHOIR[what] ?? 0) + P.length / 3;
     const b = batch(coat), at = b.P.length / 3, k = 1 + R(-jit, jit), o = [R(3), R(3)], wild = !(coat in COATS);
-    for (let i = 0; i < P.length; i += 3) { const p = [P[i], P[i + 1], P[i + 2]], m = [N[i], N[i + 1], N[i + 2]], t = k * (tone ? tone[i / 3] : 1); b.P.push(...p); b.N.push(...m); b.K.push(ink[0] * t, ink[1] * t, ink[2] * t); if (U) b.U.push(U[(i / 3) * 2] + (wild ? 0 : o[0]), U[(i / 3) * 2 + 1] + (wild ? 0 : o[1])); else { const q = uvOf(coat, p, m); if (coat === 'wall') b.U.push(...q); else b.U.push(q[0] + o[0], q[1] + o[1]); } b.W.push(sway ?? 0); }
+    for (let i = 0; i < P.length; i += 3) { const p = [P[i], P[i + 1], P[i + 2]], m = [N[i], N[i + 1], N[i + 2]], t = k * (tone ? tone[i / 3] : 1); b.P.push(...p); b.N.push(...m); b.K.push(ink[0] * t, ink[1] * t, ink[2] * t); if (U) b.U.push(U[(i / 3) * 2] + (wild ? 0 : o[0]), U[(i / 3) * 2 + 1] + (wild ? 0 : o[1])); else { const q = uvOf(coat, p, m); if (coat === 'wall') b.U.push(q[0] * far, q[1] * far); else b.U.push(q[0] + o[0], q[1] + o[1]); } b.W.push(sway ?? 0); }
     for (const i of I) b.I.push(at + i);
   }
   const tell = (P) => { if (!S.fit || what === null) return; const lo = [0, 1, 2].map((k) => { let a = Infinity; for (let i = k; i < P.length; i += 3) a = min(a, P[i]); return a; }), hi = [0, 1, 2].map((k) => { let a = -Infinity; for (let i = k; i < P.length; i += 3) a = max(a, P[i]); return a; }); S.part(what, (of) => note(S.fit, lo, hi, new T.Matrix4().elements, [0, 0, 0], { what, of })); };
@@ -73,13 +73,15 @@ export function bench(c, S, name) {
     const ring = (p, r, t, ink, { a = [PI / 2, 0, 0], n: k = max(12, round(r * 22)), m = 6, ...more } = {}) => solid(new T.TorusGeometry(r, t, m, min(56, k)), at(p, a), ink, { grain: false, ...more });
     // a line in this frame
     const draw = (path, profile, ink, { face = [0, 0, 1], ...more } = {}) => { const f = typeof face === 'function' ? (t) => way(face(t)) : way(face); sweep(path.map(world), profile, f, ink, more); };
-    const tube = (path, r, ink, { n: k = 8, fat, ...more } = {}) => { const P = path.map(world), g = new Tube(P, r, k, fat); solid(g, new T.Matrix4(), ink, { grain: false, ...more }); };
+    const tube = (path, r, ink, { n: k = 8, fat, ...more } = {}) => { if (S.fit) { for (let i = 1; i < path.length; i++) beam(path[i - 1], path[i], 1.5 * r, 1.5 * r, ink); return; } const P = path.map(world), g = new Tube(P, r, k, fat); solid(g, new T.Matrix4(), ink, { grain: false, ...more }); };
     // a flat thing of any outline, d deep, its front at z
     const plate = (P, z, d, ink, { holes = [], bevel = 0, ...more } = {}) => { const s = new T.Shape(P.map((q) => new T.Vector2(...q))); for (const h of holes) s.holes.push(new T.Path(h.map((q) => new T.Vector2(...q)))); const g = new T.ExtrudeGeometry(s, { depth: d - 2 * bevel, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelOffset: -bevel, bevelSegments: 1, curveSegments: 1 }).translate(0, 0, z - d + bevel); g.deleteAttribute('uv'); solid(g, M, ink, { grain: false, ...more }); };
     // a pane of glass of any outline. uv(x, y): where on the picture
     const pane = (P, z, coat, uv, ink = INK.ruby) => { if (S.fit) return; const V = P.map((q) => new T.Vector2(...q)), I = T.ShapeUtils.triangulateShape(V, []).flat(), W = [], N = [], U = [], f = way([0, 0, 1]); for (const q of P) { W.push(...world([q[0], q[1], z])); N.push(...f); U.push(...uv(q[0], q[1])); } push(coat, ink, W, N, I, U, { jit: 0.02 }); };
+    // a sheet of glass made of many corners. tone(x, y): how bright it is there
+    const mesh = (P, I, z, coat, uv, tone, ink = INK.ruby) => { if (S.fit) return; const W = [], N = [], U = [], f = way([0, 0, 1]); for (const q of P) { W.push(...world([q[0], q[1], z])); N.push(...f); U.push(...uv(q[0], q[1])); } push(coat, ink, W, N, I, U, { jit: 0.02, tone: P.map((q) => tone(q[0], q[1])) }); };
     const child = (p, a = 0) => frame(at(p, a));
-    return { M, world, way, put, box, loft, turn, rod, beam, ring, draw, tube, plate, pane, child, R };
+    return { M, world, way, put, box, loft, turn, rod, beam, ring, draw, tube, plate, pane, mesh, child, R };
   }
 
   function flush() {

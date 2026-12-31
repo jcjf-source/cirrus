@@ -19,16 +19,22 @@ export function outline(w, y, spring, b, o = 0, n = 7) { const P = pointed(w / 2
 const at = (P, z) => P.map(([x, y]) => [x, y, z]);
 
 /* ---------- windows ---------- */
+// where the wheel sits in the head of a window: as large as leaves the arch round it
+export function wheelIn(w, y, h) { const r = min(w * 0.36, h * 0.2), b = h * 0.42, s = y + h * 0.58, room = (c) => { let m = Infinity; for (const [x, v] of pointed(w / 2, b, 0, 24)) m = min(m, hypot(x, s + v - c)); return m; }; let c = s + b * 0.1; while (room(c + 0.05) > r * 1.16 && c < s + b) c += 0.05; return { r, y: c }; }
 export function lancet(F, { w, y, h, rose = false, blind = false, z = 0, plain = false, far = false }) {
   const spring = y + h * 0.58, b = h * 0.42, t = clamp(0.055 * w + 0.09, 0.12, 0.42), n = far ? 4 : 7, lights = w < 1.5 ? 1 : max(2, round(w / 1.25)), lw = w / lights, top = (x) => spring + crownAt(w / 2, b, x), Z = z + 0.14;
   if (blind) F.pane(outline(w, y, spring, b, 0, n), z + 0.02, 'chalk', (x, v) => [x, v], INK.soot);
-  else for (let i = 0; i < lights; i++) { const x0 = -w / 2 + i * lw, x1 = x0 + lw, m = lights === 1 ? 9 : 5; F.pane([[x0, y], [x1, y], ...Array.from({ length: m }, (_, j) => { const x = lerp(x1, x0, j / (m - 1)); return [x, top(x)]; })].filter((p, j, L) => !j || hypot(p[0] - L[j - 1][0], p[1] - L[j - 1][1]) > 1e-3), Z, 'lancet', (x, v) => [(x - x0) / lw, (v - y) / (2 * min(1.6, lw)) + i * 0.37]); }
+  else {
+    // bright where the light behind it stands, and deep red towards its foot and its sides
+    const heart = y + h * 0.5, tone = (x, v) => 0.3 + 1.15 * Math.exp(-(((x / w) * 1.75) ** 2) - ((v - heart) / (h * 0.36)) ** 2), m = far ? 3 : clamp(round(h / 1.6), 4, 12), k = lights === 1 ? 6 : 3;
+    for (let i = 0; i < lights; i++) { const x0 = -w / 2 + i * lw; for (let j = 0; j < k; j++) { const a = x0 + (lw * j) / k, b_ = x0 + (lw * (j + 1)) / k, A = [], n_ = m; for (let q = 0; q <= n_; q++) A.push([a, lerp(y, top(a), q / n_)], [b_, lerp(y, top(b_), q / n_)]); F.mesh(A, Array.from({ length: n_ }, (_, q) => [2 * q, 2 * q + 1, 2 * q + 3, 2 * q, 2 * q + 3, 2 * q + 2]).flat(), Z, 'lancet', (x, v) => [(x - x0) / lw, (v - y) / (2 * min(1.6, lw)) + i * 0.37], tone); } }
+  }
   // orders of stone, one outside the other, and a thread of gold between them
   F.draw(at(outline(w, y - 0.1, spring, b, t * 0.5, n), z + 0.24), PRO.mould(t, 0.46), INK.pale, { joint: far ? 0 : 0.75 });
   if (!plain) { F.draw(at(outline(w, y - 0.1, spring, b, t * 1.45, n), z + 0.36), PRO.mould(t * 1.1, 0.74), INK.stone, { joint: far ? 0 : 0.9 }); F.draw(at(outline(w, y, spring, b, t * 0.98, n), z + 0.5), PRO.bead(0.028 + t * 0.05), INK.gold, { ends: false }); F.draw(at(outline(w, spring - h * 0.04, spring, b, t * 2.3, n), z + 0.42), PRO.mould(t * 0.7, 0.6), INK.pale); }
   F.loft([0, y - 0.46, z + 0.02], w + 0.5 + t, 0.92, [[-0.04, 0], [0.02, 0.1], [0.16, 0.24], [0.18, 0.34], [0.04, 0.46]], INK.pale);
   if (lights > 1 || h > 4) {
-    const s = clamp(lw * 0.09, 0.06, 0.16), R = rose ? w * 0.33 : 0, ry = y + h * 0.66, low = rose ? min(spring, ry - R - lw * 0.55) : spring - lw * 0.1, bar = PRO.mould(s, 0.26), r = lw * 0.62;
+    const s = clamp(lw * 0.09, 0.06, 0.16), W = rose ? wheelIn(w, y, h) : { r: 0, y: 0 }, R = W.r, ry = W.y, low = rose ? min(spring, ry - R - lw * 0.55) : spring - lw * 0.1, bar = PRO.mould(s, 0.26), r = lw * 0.62;
     for (let i = 1; i < lights; i++) { const x = -w / 2 + i * lw; F.draw([[x, y, Z + 0.1], [x, rose ? low + r * 0.2 : top(x), Z + 0.1]], bar, INK.stone); }
     if (lights > 1) for (let i = 0; i < lights; i++) { const x = -w / 2 + (i + 0.5) * lw, P = pointed(lw / 2, r, 0, 4), fits = top(abs(x) + lw * 0.3) > low + r * 0.6; if (!fits) continue; F.draw([...P.map(([u, v]) => [x + u, low + v, Z + 0.1]), ...P.slice(0, -1).reverse().map(([u, v]) => [x - u, low + v, Z + 0.1])], bar, INK.stone, { ends: false }); if (!far) for (const q of SIDES) F.plate([[x + q * lw * 0.46, low + r * 0.1], [x + q * lw * 0.17, low + r * 0.32], [x + q * lw * 0.34, low + r * 0.62]], Z + 0.16, 0.1, INK.stone, { mute: true }); }
     if (!rose && lights > 1) { const cy = low + r + (top(0) - low - r) * 0.42, cr = min(lw * 0.55, (top(0) - low - r) * 0.4); if (cr > 0.2) eye(F, 0, cy, Z + 0.12, cr, s); }
@@ -42,7 +48,7 @@ export const circle = (x, y, z, r, n, a0 = 0) => Array.from({ length: n }, (_, i
 export function roseWindow(F, { y, r, z = 0, glass = true, tint = INK.stone, far = false }) {
   const n = r > 3 ? 16 : r > 1.4 ? 12 : 8, s = clamp(r * 0.055, 0.07, 0.42), d = clamp(r * 0.12, 0.2, 0.9), N = far ? 24 : 40, mid = r * 0.6, hub = r * 0.24;
   if (glass) { F.pane(circle(0, y, 0, r, N), z - 0.02, 'rose', (x, v) => [0.5 + x / (2 * r), 0.5 + (v - y) / (2 * r)]); }
-  F.draw(circle(0, y, z, r + s * 0.9, N), PRO.mould(s * 2.2, d * 1.6), INK.pale, { closed: true, joint: far ? 0 : 0.8 }); F.draw(circle(0, y, z + d * 0.36, r + s * 2.7, N), PRO.mould(s * 1.6, d * 1.3), INK.stone, { closed: true, joint: far ? 0 : 1.1 }); F.draw(circle(0, y, z + d * 0.86, r + s * 1.9, N), PRO.bead(s * 0.26), INK.gold, { closed: true, ends: false });
+  F.draw(circle(0, y, z, r + s * 0.9, N), PRO.mould(s * 2.2, max(d * 1.6, 0.75)), INK.pale, { closed: true, joint: far ? 0 : 0.8 }); F.draw(circle(0, y, z + d * 0.36, r + s * 2.7, N), PRO.mould(s * 1.6, d * 1.3), INK.stone, { closed: true, joint: far ? 0 : 1.1 }); F.draw(circle(0, y, z + d * 0.86, r + s * 1.9, N), PRO.bead(s * 0.26), INK.gold, { closed: true, ends: false });
   const bar = PRO.mould(s, d * 0.6), thin = PRO.mould(s * 0.72, d * 0.5), Z = z + d * 0.22, P = (a, q) => [cos(a) * q, y + sin(a) * q, Z];
   F.draw(circle(0, y, Z, hub, 20), PRO.mould(s * 1.1, d * 0.8), INK.gold, { closed: true });
   for (let i = 0; i < n; i++) {
@@ -84,10 +90,12 @@ export function flyer(B, a, b, w, { far = false } = {}) {
 }
 // A shaft of living rock, wide at the top, with ledges in it
 export function crag(F, r, y, base, seed = 1, foot = 0.24) {
-  const n = 22, m = 16, P = [], N = [], I = [], h = min(y - base, 60), R = (a, b) => { const v = sin(a * 12.9898 + b * 78.233 + seed * 3.71) * 43758.5453; return v - floor(v); }, body = (t) => (t < 0.08 ? 1 : lerp(1, foot, ((t - 0.08) / 0.92) ** 0.62)), pts = [];
-  for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) { const t = j / m, g = floor(j / 2), a = ((i + (R(i, 3) - 0.5) * 0.5) / n) * TAU, k = j ? 0.8 + 0.34 * R(floor(i / 2), g) + 0.16 * R(i, j + 40) + (j % 3 === 0 ? 0.07 : 0) : 1.02; pts.push([cos(a) * r * body(t) * k, y - h * t + (j ? (R(i, j) - 0.5) * (h / m) * 0.7 : (R(i, 5) - 0.5) * 0.16), sin(a) * r * body(t) * k]); }
-  const tri = (a, b, c) => { const p = [a, b, c].map((q) => F.world(pts[q])), u = vec.unit(vec.cross(vec.sub(p[1], p[0]), vec.sub(p[2], p[0]))), i = P.length / 3; for (const q of p) { P.push(...q); N.push(...u); } I.push(i, i + 1, i + 2); };
-  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + ((i + 1) % n), c = a + n, d = b + n; tri(a, b, c); tri(b, d, c); } return [P, N, I];
+  const h = min(y - base, 60), n = clamp(round(r * 3.4), 14, 44), m = clamp(round(h / 1.5), 8, 26), P = [], N = [], I = [], K = [], V = (a, b) => { const v = sin(a * 12.9898 + b * 78.233 + seed * 3.71) * 43758.5453; return v - floor(v); }, soft = (t) => t * t * (3 - 2 * t);
+  // blocks that split along beds: coarse ones first, small ones on them
+  const noise = (u, v, k) => { const U = u * k, i = floor(U), j = floor(v), a = soft(U - i), b = soft(v - j), at = (p, q) => V((((p % k) + k) % k) + k * 17, q); return lerp(lerp(at(i, j), at(i + 1, j), a), lerp(at(i, j + 1), at(i + 1, j + 1), a), b); }, body = (t) => lerp(1, foot, max(0, (t - 0.05) / 0.95) ** 0.66), pts = [];
+  for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) { const t = j / m, bed = j % 3 === 1 ? 0.07 : j % 3 === 2 ? -0.04 : 0, a = ((i + (V(i, j) - 0.5) * 0.4) / n) * TAU, u = i / n, big = noise(u, t * 5, 6), mid = noise(u, t * 11, 13), k = j ? 0.72 + 0.44 * big + 0.24 * mid + bed + (V(i, j + 90) - 0.5) * 0.07 : 1.02, d = r * body(t) * k; pts.push([cos(a) * d, y - h * t + (j ? (V(i, j + 7) - 0.5) * (h / m) * 0.55 : (V(i, 5) - 0.5) * 0.16), sin(a) * d]); }
+  const tri = (a, b, c, t) => { const p = [a, b, c].map((q) => F.world(pts[q])), u = vec.unit(vec.cross(vec.sub(p[1], p[0]), vec.sub(p[2], p[0]))), i = P.length / 3; for (const q of p) { P.push(...q); N.push(...u); K.push((1.12 - 0.5 * t) * (0.8 + 0.5 * max(0, u[1]))); } I.push(i, i + 1, i + 2); };
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + ((i + 1) % n), c = a + n, d = b + n; tri(a, b, c, j / m); tri(b, d, c, j / m); } pts.push([0, y - 0.12 + (h < r * 3 ? r * 0.22 : 0), 0]); for (let i = 0; i < n; i++) tri(pts.length - 1, (i + 1) % n, i, 0); return [P, N, I, K];
 }
 
 /* ---------- pipes ---------- */
@@ -137,7 +145,7 @@ export function lilac(B, F, h, r, { planter = true, seed = 1, dense = 1 } = {}) 
   // three storeys of twigs round the stem, each with its own small head of flowers and air between them
   const heads = [[top, 0.3]]; for (const [m, k, y, z] of [[6, 0.95, 0.56, 0.27], [6, 0.7, 0.78, 0.3], [4, 0.34, 0.94, 0.28]]) for (let i = 0; i < m; i++) heads.push([tip((i / m) * TAU + R(-0.35, 0.35) + y * 3, k * R(0.85, 1.12), y + R(-0.06, 0.06)), z * R(0.85, 1.2)]); for (const [p] of heads.slice(1)) F.tube(line(fork, p), h * 0.013, INK.bark, { n: 5, fat: (t) => 1.2 - 0.8 * t });
   if (B.S.fit) return; const up = new T.Vector3(0, 0, 1), card = new T.PlaneGeometry(1, 1);
-  for (const [p, s] of heads) spray(B, F, p, r * s, round(17 * dense), card, up); for (let i = 0; i < 14; i++) { const q = R(TAU), d = r * sqrt(R(1.6)); petal(B, F.world([cos(q) * d, planter ? 0.03 : 0.3, sin(q) * d])); }
+  for (const [p, s] of heads) spray(B, F, p, r * s, round(17 * dense), card, up); for (let i = 0; i < 38; i++) { const q = R(TAU), d = r * sqrt(R(3.2)); petal(B, F.world([cos(q) * d, planter ? 0.03 : 0.3, sin(q) * d])); }
 }
 const petal = (B, p) => { const s = B.R(0.05, 0.1), a = B.R(TAU); B.push('chalk', INK.bloom, [[-1, -0.6], [1, -0.6], [1, 0.6], [-1, 0.6]].flatMap(([u, v]) => [p[0] + (cos(a) * u - sin(a) * v) * s, p[1], p[2] + (sin(a) * u + cos(a) * v) * s]), [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], [0, 2, 1, 0, 3, 2]); };
 // a cloud of cards that all look out of its middle; those inside and below it are darker

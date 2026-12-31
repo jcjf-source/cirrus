@@ -2,7 +2,7 @@
 import { PRO } from './bench.js';
 import { INK } from './materials.js';
 import { fire } from './dress.js';
-import { baluster, finial, moulding, outline, spray } from './parts.js';
+import { baluster, crag, finial, moulding, outline, spray } from './parts.js';
 
 const { max, min, round, PI, abs, hypot } = Math;
 
@@ -20,8 +20,24 @@ export function balustrade(q, e, { h = 0.95, gone = 0.1, every = 4.3 } = {}) {
     if (lost) for (let j = 0; j < 3; j++) F.box([R(cut, b), lift(cut) + 0.02, v + R(-0.05, 0.4)], [R(0.3, 0.62), R(0.16, 0.24), R(0.24, 0.36)], INK.pale, { a: R(-0.7, 0.7), b: 0.04, coat: 'carved' });
   }
   // lilac that has seeded itself in the joints hangs over the edge
-  if (!B.S.fit && !e.slope && L > 5 && R() < 0.45) { const u = R(-L * 0.35, L * 0.35); for (let i = 0; i < 7; i++) spray(B, F, [u + R(-0.8, 0.8), e.y + 0.15 - i * 0.36, -0.42 - R(0.1)], 0.42 - i * 0.03, 12); }
+  if (!B.S.fit && !e.slope && L > 4 && R() < 0.6) { const u = R(-L * 0.35, L * 0.35); for (let i = 0; i < 7; i++) spray(B, F, [u + R(-0.8, 0.8), e.y + 0.15 - i * 0.36, -0.42 - R(0.1)], 0.42 - i * 0.03, 12); }
   void up; void moulding; void finial;
+}
+
+// The moulded edge of a way, under its balustrade, with a thread of gold in it. It rises with a stair
+export function cornice({ B }, e) {
+  const L = e.L; if (L < 0.6) return; const F = B.at(e.x, 0, e.z, e.yaw + PI), y = (u) => (e.slope ? e.y0 + (e.y1 - e.y0) * (0.5 - u / L) : e.y), line = (d, z) => [-1, 1].map((s) => [(s * L) / 2, y((s * L) / 2) + d, z]); // z looks out over the drop
+  F.draw(line(-0.24, 0.1), PRO.mould(0.36, 0.56), INK.pale, { joint: 1.8 }); F.draw(line(-0.45, 0.24), PRO.bead(0.028), INK.gold, { ends: false }); F.draw(line(-0.66, 0), PRO.mould(0.46, 0.4), INK.stone, { joint: 1.4 });
+}
+
+// What carries a way over the clouds: pointed arches on tall piers, two walls of them with the dark between, and rock where a pier ends
+export function arches({ B }, { at, along, L, half, level, deep, n }) {
+  const F = B.at(at[0], 0, at[1], Math.atan2(-along[1], along[0])), s = (L - 0.8) / n, pw = 2, x0 = -L / 2 + 0.4;
+  for (let i = 0; i <= n; i++) { const x = x0 + i * s, y = level(x), w = 2 * half + 0.1, h = deep + 1.4; F.loft([x, y - 0.5 - h, 0], pw, w, [[0.34, 0], [0.34, h * 0.42], [0.04, h * 0.46], [0.04, h * 0.7], [0.3, h * 0.73], [0.3, h * 0.76], [0, h * 0.79], [0, h]], INK.stone, { coat: 'wall' }); for (const z of [-1, 1]) F.loft([x, y - 0.6 - h * 0.62, z * (half + 0.22)], 0.8, 0.7, [[0.1, 0], [0.1, h * 0.3], [0, h * 0.34], [0, h * 0.5], [-0.3, h * 0.6]], INK.pale, { coat: 'carved' }); if (B.S.fit) continue; const [V, N, I, K] = crag(F.child([x, 0, 0]), half * 0.92, y - h + 0.6, y - h - 7, x * 3 + at[0], 0.16); B.push('carved', INK.rock, V, N, I, undefined, { jit: 0.1, tone: K }); }
+  for (let i = 0; i < n; i++) {
+    const a = x0 + i * s + pw / 2 - 0.05, b = x0 + (i + 1) * s - pw / 2 + 0.05, w = b - a, m = (a + b) / 2, low = min(level(a), level(m), level(b)); if (w < 1.6) continue; const up = min(w * 0.66, deep * 0.6), spring = low - 1.5 - up, O = outline(w, spring, spring, up, 0, 8).slice(1, -1), top = [0, 1, 2, 3, 4].map((j) => { const x = b - (w * j) / 4; return [x, level(x) - 0.35]; });
+    for (const z of [-1, 1]) { F.plate([...O.slice().reverse().map(([x, y]) => [x + m, y]), ...top], z * (half - 0.32) + 0.35, 0.7, INK.stone, { coat: 'wall' }); F.draw(O.map(([x, y]) => [x + m, y - 0.02, z * (half + 0.06)]), PRO.mould(0.46, 0.4), INK.pale, { face: [0, 0, z], joint: 0.8 }); F.draw(O.map(([x, y]) => [x * 1.05 + m, y + 0.26, z * (half + 0.12)]), PRO.bead(0.03), INK.gold, { face: [0, 0, z], ends: false }); }
+  }
 }
 
 // What a floor stands on where the camera sees it: a cornice with a thread of gold, pointed arches between buttresses, and rough wall under them
