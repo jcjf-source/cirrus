@@ -33,6 +33,8 @@ export const make = (key, m, { lift = 1, share = 1, stain = 0.5, cool = 0, rise 
     s.fragmentShader = 'varying vec2 vGone;\n' + s.fragmentShader.replace('if(hideAt(vHp,-vViewPosition,vTall)>fract', 'if((abs(vGone.x)>.5?vGone.y:smoothstep(.22,.66,hideAt(vHp,-vViewPosition,vTall)))>.004+.992*fract');
     // candlelight is softer here than on the Choir Stair: amber on wood, not red
     s.fragmentShader = s.fragmentShader.replace('vec3(2.5,1.25,.46)', 'vec3(1.8,1.29,.8)');
+    // the dark is darker than the lamps leave it: what is nearly black sinks further, the rest stays
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight*=mix(.42,1.,smoothstep(0.,.05,dot(outgoingLight,vec3(.3,.59,.11))));\n#include <opaque_fragment>');
     more?.(s);
   };
   m.customProgramCacheKey = () => 'archive ' + key; m.name = 'Archive ' + key; m.userData.tile = tile; m.userData.made = true;

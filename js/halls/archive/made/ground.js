@@ -20,13 +20,13 @@ function border(k, P, d0, d1, y, c, h = 0.012) { const A = inset(P, d0), B = ins
 // Everything along the edges of a floor stands out from its middle
 const outward = (o, p, q) => { const a = angle(p, q), m = lerp(p, q, 0.5), v = at(m, a, 0, 1); return (v[0] - m[0]) * (m[0] - o[0]) + (v[1] - m[1]) * (m[1] - o[1]) > 0 ? [p, q] : [q, p]; };
 
-const TURNED = [[0.05, 0], [0.028, 0.1], [0.058, 0.27], [0.026, 0.5], [0.042, 0.57], [0.03, 0.66], [0.046, 0.76]];
+const TURNED = [[0.05, 0], [0.028, 0.1], [0.058, 0.28], [0.026, 0.52], [0.046, 0.76]]; // there are thousands of them: five rings are enough
 // A turned balustrade from p to q. y: the height of the floor at a place. The posts stand at both its ends
 export function balustrade(k, p, q, { y = () => 0, h = 1.05, w = 1 } = {}) {
   const S = wood(k), d = len(p, q), a = angle(p, q); if (d < 0.16) return; const n = max(1, round(d / 3.6)), Y = (t) => y(lerp(p, q, t)), w3 = (t, e) => { const s = lerp(p, q, t); return [s[0], k.y + Y(t) + e, s[1]]; };
   const line = (e, W, H, c) => k.bar3(w3(0, e), w3(1, e), W, H, c); line(0.1, 0.2, 0.09, S.cap); line(h - 0.13, 0.13, 0.06, S.cap); line(h - 0.06, 0.22, 0.08, S.trim);
   for (let i = 0; i <= n; i++) { const s = lerp(p, q, min(1 - 0.08 / d, max(0.08 / d, i / n))), e = Y(i / n); k.box(s, 0.3 * w, 0.3 * w, e, h + 0.02, S.post, a); moulded(k, s, 0.3 * w, 0.3 * w, a, e, [[0, 0.05], [0.16, 0.05], [0.2, 0.01]], S.foot); moulded(k, s, 0.3 * w, 0.3 * w, a, e + h, [[0, 0.05], [0.07, 0.06], [0.16, -0.07]], S.cap); }
-  const c = max(1, round((d - 0.3) / 0.44)); for (let i = 0; i < c; i++) { const t = (0.15 + ((i + 0.5) * (d - 0.3)) / c) / d; if (abs(t * n - round(t * n)) * d / n < 0.2) continue; const H = h - 0.3; k.lathe(lerp(p, q, t), Y(t) + 0.14, TURNED.map(([r, e]) => [r * 1.12, (e / 0.76) * H]), S.post, { n: 6 }); }
+  const c = max(1, round((d - 0.3) / 0.44)); for (let i = 0; i < c; i++) { const t = (0.15 + ((i + 0.5) * (d - 0.3)) / c) / d; if (abs(t * n - round(t * n)) * d / n < 0.2) continue; const H = h - 0.3; k.lathe(lerp(p, q, t), Y(t) + 0.14, TURNED.map(([r, e]) => [r * 1.12, (e / 0.76) * H]), S.post, { n: 5 }); }
 }
 // from the edge of the floor down into the ink. tl, tr: how far a moulding runs on at either corner to meet the next
 function wall(k, l, r, o, tl = 0, tr = 0) {

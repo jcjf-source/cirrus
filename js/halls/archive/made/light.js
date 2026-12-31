@@ -7,7 +7,7 @@ import { VEIL, GONE } from './veil.js';
 import { WATER, INK_LOOK } from './ink.js';
 import { NOISE } from '../../../fxkit.js';
 
-const { min, max, sqrt, hypot } = Math;
+const { min, max, abs, sqrt, hypot } = Math;
 // The sky has the colour of the fog: the eye sees 420 m, and where the far wall ends there must be nothing else to see.
 // The dark of the hall: a dim cool light from above, blue-black where it ends. The last level is bleached and cold.
 const DARK = { sky: [0x3b4244, 0x3b4244, 0x3b4244], fog: 0x3b4244, mist: 26, orb: { dir: [0, -1, 0.1], size: 0.01 }, sea: 0x05070a, sun: 0xd6d2c8, hemi: [0xa09d98, 0x625c55], light: { dir: [-14, 30, -9], sun: 4.4, sky: 4.6 }, mote: [0x4a4234, 0x6e6450], cloud: [0x3c4548, 0x3a4346, 0x384144] };
@@ -25,9 +25,12 @@ function leaving(mesh, flames, name) {
 export function lightUp(c) {
   const { w, flames } = c; if (!flames.length) return; const near = flames.filter((f) => f[6] !== 'surrounds'), fires = [], groups = [], round = [];
   for (const [x, y, z, size, weight, floor, layer] of flames) { round.push([x, y + size * 0.3, z, size * (layer === 'surrounds' ? 4 : weight > 0.5 ? 2.5 : 1.6), 0xffab60]); if (weight && layer !== 'surrounds') fires.push([x, y, z, 0.27 * weight * (0.6 + size), 6.5]); }
+  // where many burn close together each gives less, or a small vault with two watchfires is as bright as day
+  const full = fires.map((f) => { let s = 0; for (const g of fires) if (abs(g[0] - f[0]) < 8 && abs(g[2] - f[2]) < 8) s += g[3] * max(0, 1 - hypot(g[0] - f[0], g[2] - f[2]) / 8); return s; }); fires.forEach((f, i) => (f[3] *= min(1, 1.5 / full[i]) ** 0.75));
   for (const f of near) { if (!f[4] || f[7]) continue; // f[7]: down by the ink, no real light
     const g = groups.find((q) => q.floor === f[5] && hypot(q.x / q.k - f[0], q.z / q.k - f[2]) < 3.2); if (g) { g.x += f[0] * f[4]; g.z += f[2] * f[4]; g.y = max(g.y, f[1]); g.k += f[4]; } else groups.push({ x: f[0] * f[4], y: f[1], z: f[2] * f[4], k: f[4], floor: f[5] }); }
-  for (const g of groups) { const s = min(1.5, 0.34 + 0.2 * sqrt(g.k) * 1.3); w.lamps.push([g.x / g.k, g.y + 0.3, g.z / g.k, s, g.floor, 0xffcc9a, 3.2 + 2.6 * s]); }
+  for (const g of groups) g.s = min(1.5, 0.34 + 0.2 * sqrt(g.k) * 1.3);
+  for (const g of groups) { const all = groups.reduce((t, q) => t + (q.floor === g.floor ? q.s * max(0, 1 - hypot(q.x / q.k - g.x / g.k, q.z / q.k - g.z / g.k) / 13) : 0), 0), s = g.s * min(1, 1.7 / all) ** 0.8; w.lamps.push([g.x / g.k, g.y + 0.3, g.z / g.k, s, g.floor, 0xffcc9a, 3.2 + 2.6 * s]); }
   const span = max(...[0, 2].map((i) => max(...fires.map((f) => f[i])) - min(...fires.map((f) => f[i])))) + 16; layGlow(w, { ruby: [], fire: fires, cell: max(0.5, span / 1020) });
   w.g.add(leaving(wicks(flames.map((f) => [f[0], f[1], f[2], f[3]]), w.time, true), flames, 'Archive flames'), leaving(halos(round, w.time, true), flames, 'Archive halos'));
 }

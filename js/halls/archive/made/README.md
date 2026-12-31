@@ -23,6 +23,7 @@ export const stages = { 'admissions': {
   light: { mist: 24 }, tone: { sat: 0.95 }, // changes to the light of this level, only if its painting asks for it
   floors: { 'intake-quay': 'aisle' }, // how a floor is set out, if the choice in ground.js does not suit: see FIELDS there
   openings: { 'ledger-well': [{ p: [x, z], w: 5, d: 4, a: 0 }] }, // holes in a floor, see below
+  decks: { 'p-a1-2': 'iron' }, // 'wood' | 'stone' | 'iron': bays, treads and what holds the bridge up. Unnamed roads get one by where they stand
   plain: ['p-a1-3'], // bridges whose deck you lay yourself: no bays, candles or ropes from the kit
 } };
 ```
