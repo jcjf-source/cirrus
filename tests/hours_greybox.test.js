@@ -267,3 +267,26 @@ instrument('first-dial','first-dial-court',(c,p)=>{
     }
   }
 });
+
+instrument('borrowed-time','bare-works-dial',(c,p,w)=>{
+  const sand=w.fit.stones.filter(s=>s.what==='sand'),groups=new Map();
+  for(const s of sand){
+    const [x,y,z]=s.c;
+    const key=[x,z].join(',');
+    assert.ok(Math.abs(Math.hypot(x-p.x,z-p.z)-24)<.001,'balcony sits on the 24 m arc');
+    if(!groups.has(key))groups.set(key,{a:Math.atan2(x-p.x,p.z-z),top:-Infinity,base:Infinity});
+    const g=groups.get(key);
+    g.top=Math.max(g.top,y+s.h[1]);
+    g.base=Math.min(g.base,y-s.h[1]);
+  }
+  assert.equal(groups.size,3);
+  const glasses=[...groups.values()].sort((a,b)=>a.a-b.a);
+  const waist=p.y+3.22+.18+3.5;
+  for(const [i,g] of glasses.entries()){
+    assert.ok(g.base<waist&&g.top>waist,'sand in both bulbs');
+    if(i){
+      assert.ok(glasses[i-1].top>g.top,'less sand at the next station');
+      assert.ok(Math.abs(g.a-glasses[i-1].a-Math.PI/10)<.001);
+    }
+  }
+});
