@@ -1,13 +1,13 @@
 // One index letter is absent from the gallery. Beyond that opening the
 // walnut, printed cards and bronze line give way to empty linen and stone.
-import {C,E,S,W,sides,at,rad,solid,trim,foot,rod,hoop,candle,lit,
+import {piece,C,E,S,W,sides,at,rad,solid,trim,foot,rod,hoop,candle,lit,
   lamp,desk,watchfire,cabinet} from './craft.js';
 import {pier,threshold,gate,exit,bank,facade,gantry,hanging,letter,
   truss,well,tiles,enclosure,rib,opening} from './hall.js';
 import {rule,corner,passages} from './ways.js';
 import {shot} from './views.js';
 
-function lectern(k,p,a,type,count) {
+const lectern=piece('lectern',function(k,p,a,type,count) {
   const q=(x,z=0)=>at(p,a,x,z);
   solid(k,p,6,5,a);
   k.box(p,6,5,0,.25,C.edge,a);
@@ -51,7 +51,13 @@ function lectern(k,p,a,type,count) {
   }
   // Follow the rising number of lights, starting with the eastern card.
   for(let j=0;j<count;j++)candle(k,q((j-(count-1)/2)*.67,1.81),.71,.81,.155);
-}
+});
+
+const letters=piece('letters',function(k,p,a) {
+  for(const s of sides)
+    letter(k,at(p,a,14.34*s,.76),a,9.81,4.84,s<0?'I':'K',2.11);
+  letter(k,at(p,a,0,.76),a,9.81,4.84,'',2.11);
+});
 
 function gallery(k) {
   const {b,p,a}=threshold(k,'p-a11-9',-7);
@@ -61,24 +67,23 @@ function gallery(k) {
     foot(k,t,16.24,7.06,a);
     pier(k,q,a,16.76);
     cabinet(k,t,a,11.32,16.76,3.84,'books',2);
-    letter(k,at(p,a,14.34*s,.76),a,9.81,4.84,s<0?'I':'K',2.11);
   }
   truss(k,at(p,a,0,.76),a,39.62,16.76);
-  letter(k,at(p,a,0,.76),a,9.81,4.84,'',2.11);
+  letters(k,p,a);
 }
 
-function slots(k,p) {
+const slots=piece('slots',function(k,p) {
   for(const u of [0,45,90,135,180,225,270,315]){
     const a=rad(u),t=at(p,a,0,-18.48);
     trim(k,t,9,1.06,.023,.01,C.iron,a);
     trim(k,t,8.72,.78,.033,.006,C.ink,a);
     for(let i=-5;i<=5;i++)trim(k,at(t,a,i*.79),.12,.84,.039,.008,C.steel,a);
   }
-}
+});
 
 // Double-sided low-poly linen, with a catenary-like sag at the top,
 // hanging off two end rings. Vary the bottom wave independently.
-function veil(k,p,a,w,y,h,sag=.57) {
+const veil=piece('veil',function(k,p,a,w,y,h,sag=.57) {
   const n=18;
   const edge=(i,j)=>{
     const u=i/n,x=(u-.5)*w,t=sag*4*u*(1-u);
@@ -99,9 +104,13 @@ function veil(k,p,a,w,y,h,sag=.57) {
     const q=at(p,a,s*w/2);
     hoop(k,q,y+.14,.23,.09,.16,C.steel,a,0,360,12);
   }
-}
+});
 
-function loom(k,p,a,w,h,n) {
+const beam=piece('beam',function(k,p,w,d,y,h) {
+  k.box(p,w,d,y,h,C.linen);
+});
+
+const loom=piece('loom',function(k,p,a,w,h,n) {
   const span=w/n;
   for(const s of sides)pier(k,at(p,a,s*w/2),a,h,1.68,1.93,0,true);
   k.box(p,w+1.64,.93,h,.54,C.linen,a);
@@ -109,9 +118,9 @@ function loom(k,p,a,w,h,n) {
     const t=at(p,a,span*(i+.5-n/2));
     veil(k,t,a,span*.82,h-.19,h*(i%2?.68:.75));
   }
-}
+});
 
-function chandelier(k,p,a,y) {
+const chandelier=piece('chandelier',function(k,p,a,y) {
   rod(k,p,p,y,y-4.2,.13,C.steel);
   k.drum(p,.46,y-4.67,.56,C.pale,8,.31);
   k.ring(p,2.25,.34,y-4.54,.28,C.pale,0,360,16);
@@ -120,7 +129,46 @@ function chandelier(k,p,a,y) {
     rod(k,t,p,y-4.38,y-4.38,.17,C.pale);
     k.drum(t,.17,y-4.26,.67,C.bleached,7);
   }
-}
+});
+
+// Two pools under a grating in the hub.
+const pool=piece('pool',(k,p,a,w,d)=>well(k,p,a,w,d));
+
+// The red rule of the first landing.
+const thin=piece('thin',(k,id,from,turn)=>corner(k,from,id,turn));
+
+// The same for the dark halls: barrels, bales, books, type or a press.
+const heap=piece('heap',function(k,p,a,w,d,h,kind) {
+  solid(k,p,w,d,a);
+  k.box(p,w,d,0,h*.5,kind==='white'?C.pale:C.oak,a);
+  k.box(p,w*.7,d*.64,h*.5,h*.5,kind==='barrels'?C.bronze:C.wood,a);
+});
+
+// A press as tall as the shelves, on its own footing out in the ink.
+const greatpress=piece('greatpress',function(k,p,a) {
+  foot(k,p,9.6,8,a);
+  solid(k,p,9.6,8,a);
+  k.box(p,9.6,8,0,.6,C.edge,a);
+  for(const s of sides)k.box(at(p,a,s*3.1),1.05,2.5,.6,12.7,C.iron,a);
+  k.box(p,7.6,2.2,11.1,1.7,C.bronze,a);
+  k.box(p,5.2,6.6,2.4,.6,C.wood,a);
+});
+
+// Whatever stands about and is higher than a knee. The heap keeps to
+// the outer three metres of its room, and blocks the way as one box.
+const wreck=piece('wreck',function(k,p,a,w,d,h,kind='books') {
+  solid(k,p,w,d,a);
+  k.box(p,w,d,0,h*.42,kind==='lustre'?C.bronze:C.pale,a);
+  k.box(p,w*.62,d*.6,h*.42,h*.58,kind==='lustre'?C.brass:C.linen,a);
+});
+
+// Cleared shelves of one bay or two, against the rim.
+const empties=piece('empties',function(k,p,a,w,h,d=1.2) {
+  solid(k,p,w,d,a);
+  k.box(p,w,d*.3,0,h,C.pale,a);
+  for(let y=.3;y<h;y+=.95)k.box(p,w,d,y,.07,C.linen,a);
+  for(const s of sides)k.box(at(p,a,s*(w-.14)/2),.14,d,0,h,C.linen,a);
+});
 
 // Follow the court's north rim with the western arch on the meridian.
 // The whole double bay turns as one, clear of the incoming gallery.
@@ -128,8 +176,7 @@ const bayRadius=29, halfBay=4.88;
 const turn=Math.atan2(halfBay,bayRadius);
 const centre=at([-88,74],turn,0,-bayRadius);
 
-function emptyBay(k) {
-  const p=centre,a=turn;
+const emptyBay=piece('portal',function(k,p,a) {
   foot(k,p,22,10,a);
   solid(k,p,22,10,a);
   k.box(p,22,10,0,.56,C.pale,a);
@@ -156,16 +203,22 @@ function emptyBay(k) {
   }
   k.box(p,22,9.31,17.94,.67,C.pale,a);
   k.box(p,22,9.58,18.61,.39,C.bleached,a);
-}
+});
 
 export const rooms={
   'clue-west-quay'(k) {
+    heap(k,[-214.4,-49.4],.3,2.9,2.4,1.6,'barrels');
+    heap(k,[-214.6,-79],-.2,3,2.2,1.6,'bales');
+    heap(k,[-190,-47.4],0,3.4,1.8,1.9,'type');
     facade(k,[-224,-64],W,3,12,23,'drawers');
     for(const s of sides)desk(k,[-202,-64+14*s],s>0?S:0,11.22,3.31,'study');
     gate(k,threshold(k,'p-a11-1',8.6),15.58,16.61,'swing','L');
-    corner(k,[-204,-68],'p-a11-1',-195);
+    thin(k,'p-a11-1',[-204,-68],-195);
   },
   'register-wing'(k) {
+    heap(k,[-119.4,-130.6],.2,3.2,2.2,3.6,'press');
+    heap(k,[-78,-131.4],-.1,3.6,1.9,1.9,'type');
+    heap(k,[-88,-91.4],.1,2.8,2,1.4,'books');
     facade(k,[-98,-141],0,4,12.67,23);
     gantry(k,[-102,-126],0,34,14.61,'struck',4);
     lectern(k,[-101,-131],0,'register',3);
@@ -174,6 +227,9 @@ export const rooms={
     corner(k,'p-a11-1','p-a11-4',-112,true);
   },
   'card-wing'(k) {
+    heap(k,[-73,26.4],0,3.6,1.9,1.9,'type');
+    heap(k,[-83.4,26],.1,3,2.2,1.6,'bales');
+    heap(k,[-67.4,60],1.8,2.8,2.2,1.5,'barrels');
     facade(k,[-126,52],W,2,12,22,'drawers');
     gantry(k,[-111,49],W,24.44,14.64,'blank',3);
     lectern(k,[-112,45],W,'card',1);
@@ -183,35 +239,57 @@ export const rooms={
     tiles(k,[-92,46],0,5,4);
   },
   'blank-book-vault'(k) {
+    heap(k,[-99.5,119.6],.2,2.8,2.1,1.3,'white');
     cabinet(k,[-92,125],S,23.29,9.11,3.34,'holes',3);
     lectern(k,[-86,117],S,'book',2);
     for(const s of sides)loom(k,[-92+s*10.84,111],s*E,14.71,11,2);
   },
   'trident-hub'(k) {
+    heap(k,[-10,15.6],.2,2.8,2.4,1.6,'barrels');
+    heap(k,[6,15.8],-.2,2.8,2,1.3,'books');
+    heap(k,[-22.8,-12.4],E,3.2,2.2,3.6,'press');
     gate(k,threshold(k,'p-a11-6',10.26),15.71,17,'open');
-    for(const x of [-8,7])well(k,[x,-21],0,10.14,4.17);
+    for(const x of [-8,7])pool(k,[x,-21],0,10.14,4.17);
     lectern(k,[16,-12],E,'book',2);
     tiles(k,[-2,-4],0,5,4);
     rule(k,'p-a11-4',[-2,-4],'p-a11-6');
   },
   'lectern-octagon'(k) {
+    heap(k,[138,46],-E,3.2,2.2,3.6,'press');
+    heap(k,[121.6,31.8],-.1,3.6,1.9,1.9,'type');
+    heap(k,[137.6,69.4],-1.8,2.8,2.2,1.5,'barrels');
+    heap(k,[111,84.8],-.1,2.8,2,1.4,'books');
+    heap(k,[98,83.6],.1,3,2.2,1.6,'bales');
     slots(k,[112,58]);
     gallery(k);
+    facade(k,[116,20.4],0,2,10.4,24,'books');
+    facade(k,[70.4,53.4],W,1,12,24,'books');
+    greatpress(k,[93.6,11.6],rad(-22));
     facade(k,[141,28],rad(45),2,12,24,'books');
+    desk(k,[131.2,39.2],rad(45),5.4,2.2,'desk');
+    heap(k,[120,84.4],S,2.4,1.6,1.9,'winder');
+    heap(k,[86.2,64.6],W,2.2,1.5,1.9,'winder');
     facade(k,[153,58],E,2,13,24,'drawers');
     facade(k,[105,93],S,2,12.41,21,'drawers');
     lectern(k,[112,34],0,'register',3);
     lectern(k,[134,58],E,'card',1);
     lectern(k,[90,58],W,'book',2);
     for(const x of [96,126])watchfire(k,[x,40]);
-    corner(k,'p-a11-6',[112,58],112);
+    // It stops where the stone of letters begins.
+    corner(k,'p-a11-6',[112,51.4],112);
   },
   'veil-clue-exit'(k) {
+    heap(k,[175.4,159.6],.6,2.8,2.1,1.2,'white');
+    heap(k,[212.4,128.6],-.8,2.8,2.1,1.3,'white');
     gate(k,exit(k,4),15.72,17.77,'white');
     for(const s of sides)loom(k,[194+s*12,144-s*13],s>0?0:S,13.83,15.32,2);
   },
 
   'unlettered-entry'(k) {
+    empties(k,[142.6,-155.7],0,9.6,5.3);
+    empties(k,[158.4,-155.7],0,9.6,4.4);
+    wreck(k,[169.4,-124.4],W,3.4,1.6,1.05,'table');
+    wreck(k,[131.4,-153.6],.4,2.6,2,1.1,'books');
     facade(k,[178,-138],E,3,12,24,'white');
     loom(k,[151,-153],0,32,14.34,3);
     // The first pair of hanging sheets spans the actual white aisle.
@@ -221,31 +299,54 @@ export const rooms={
     gate(k,threshold(k,'p-a12-2',5.83),15.72,17.22,'white');
   },
   'blank-curtain-hall'(k) {
+    empties(k,[151.4,-24.5],E,9.2,4.8);
+    empties(k,[151.4,-10],E,9.2,5.6);
+    wreck(k,[112,-36],.3,3.2,2.8,1.7,'lustre');
+    wreck(k,[148.6,7.4],2.6,3.2,2.4,1.5,'pots');
+    wreck(k,[97.6,-17],W,3.4,1.6,1.05,'table');
     facade(k,[159,-14],E,4,11,27,'white');
     loom(k,[145,-14],E,41.4,21.83,4);
     loom(k,[125,7],S,41,17,4);
     loom(k,[124,-14],0,36.18,18.41,3);
   },
   'porcelain-west'(k) {
+    wreck(k,[-34.8,-145.6],.5,3.6,3,1.7,'lustre');
+    wreck(k,[10.4,-124.8],-.7,3.4,2.6,1.7,'pots');
+    wreck(k,[-35.4,-127.4],1.3,3.2,2.4,1.5,'pots');
+    wreck(k,[3.4,-152],.2,3.4,2.4,1.6,'pots');
     facade(k,[-45,-137],W,2,12,26,'white');
     for(const s of sides)loom(k,[-12+15*s,-150],0,15.31,16.47,2);
     for(const z of [-137,-122]) {
       const p=[-12,z];
       for(const s of sides)pier(k,at(p,0,s*17),0,15.64,1.74,1.91,0,true);
-      k.box(p,35.67,.81,15.64,.8,C.linen);
+      beam(k,p,35.67,.81,15.64,.8);
       for(const s of sides)chandelier(k,at(p,0,s*7.35),0,15.64);
     }
   },
   'blank-vault'(k) {
+    empties(k,[-19.6,-210.5],0,8.4,5);
+    empties(k,[-4.4,-210.5],0,8.4,5);
+    wreck(k,[-23.4,-186.8],.9,2.4,1.8,1,'books');
+    wreck(k,[-.6,-186.9],-.6,3.2,1.5,1.05,'table');
     loom(k,[-12,-209],0,22.18,13.21,3);
     for(const s of sides)loom(k,[-12+s*10,-196],s*E,18.23,10.52,2);
   },
   'still-water-hub'(k) {
+    wreck(k,[27.5,44.6],2.9,3,2.4,1.5,'pots');
+    wreck(k,[1.6,15],1.2,3.2,2.8,1.6,'lustre');
+    wreck(k,[37.4,31.6],-1.4,2.4,1.8,1,'books');
     for(const s of sides)loom(k,[18,26+s*15.23],s>0?S:0,25.12,15.14,3);
     gate(k,threshold(k,'p-a12-6',7.26),16.38,17.72,'white');
   },
   'unwritten-court'(k) {
-    emptyBay(k);
+    // Along the rim only, well outside the clear circle of the fight.
+    for(const [deg,r,w,d,h,kind] of [[38.5,28.8,3.2,2.8,1.6,'lustre'],
+        [49,29.1,3.4,2.6,1.7,'pots'],[-68,28.8,3.2,2.8,1.6,'lustre'],[-80,28.9,2.8,2.2,1.4,'pots'],
+        [78,28.8,3.2,2.4,1.6,'pots'],[104,29.2,2.6,1.9,1,'books'],[-165,29.2,2.8,2,1.2,'pots']]) {
+      const a=rad(deg);
+      wreck(k,at([-88,74],a,0,-r),a,w,d,h,kind);
+    }
+    emptyBay(k,centre,turn);
     facade(k,[-115,33],0,1,10.93,24,'white');
     // Set the west jamb of the rear arcade on the same meridian.
     const span=10.04;
@@ -261,6 +362,10 @@ export const rooms={
     k.slab(k.part.outline,.008,.01,C.bleached);
   },
   'unwritten-exit-sw'(k) {
+    empties(k,[-187.9,116.4],W,8.4,4.6);
+    wreck(k,[-158.6,144.2],2.9,3.4,2.6,1.6,'pots');
+    wreck(k,[-186.6,143.2],.8,2.8,2,1.1,'books');
+    wreck(k,[-149.4,133],1.8,3.2,2.8,1.6,'lustre');
     gate(k,exit(k,3.12),16.42,18.21,'white');
     for(const s of sides)loom(k,[-168+s*11,128+s*15],s>0?S:0,14.61,13.56,2);
   },
