@@ -26,7 +26,7 @@ export function column(q, x, z, y, w, h, yaw, { tone = LIME, n = 8, mouth, wax =
   const { S, X } = q, R = X.R, r = (w + 0.3) / 3, { solid } = S; S.solid = () => {}; pier(S, x, z, { y, h, r, n, yaw, tone, snapped, capital: !snapped, base: foot }); S.solid = solid; // the plan already keeps the hero out of it
   const dirs = [0, 1, 2, 3].map((i) => [sin(yaw + (i * PI) / 2), cos(yaw + (i * PI) / 2)]).filter((d) => d[1] > -0.5);
   banded(S, x, z, y, h, r, yaw, tone, snapped);
-  if (!snapped) for (const d of dirs) if (R() < wax * 0.72) drip(q, x + d[0] * r * 1.4, y + h + 0.03, z + d[1] * r * 1.4, d, r * 2.3, { drop: R(0.45, 1.5), warm: 0.2, out: 0.07, deep: r * 0.4, crest: true });
+  if (!snapped) for (const d of dirs) if (R() < wax * 0.72 * (q.c.sparse ?? 1)) drip(q, x + d[0] * r * 1.4, y + h + 0.03, z + d[1] * r * 1.4, d, r * 2.3, { drop: R(0.45, 1.5), warm: 0.2, out: 0.07, deep: r * 0.4, crest: true });
   if (snapped && R() < wax) for (let i = 0; i < 3; i++) taper(q, x + R(-0.3, 0.3) * r, y + h * 0.97 + r * 0.2, z + R(-0.3, 0.3) * r, 0.09, R(0.4, 0.8), { halo: !i });
   if (!mouth) return;
   // on the step of its base, and in front of it

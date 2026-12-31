@@ -1,5 +1,5 @@
 import { Blocks, C, lerp, len, angle, at, box2 } from './blocks.js';
-import { arch } from './vault.js';
+import { arch, pier } from './vault.js';
 
 const on = p => [p.x,p.y];
 const round = p => p.map(x=>Math.round(x*100)).join(',');
@@ -142,8 +142,16 @@ export function road(c,b) {
       k.box(mid,len(p,q),1.98,y(b.s0)-.65,5.9,C.base,a,'wall');
     }
   }
+  cloister(k,b);
+  k.flush();
+}
+
+// What stands along a way: whole bays, or what is left of them.
+export function cloister(k,b) {
   // Open bridge, intact cloister or a line of snapped transverse ribs.
   const bay=b.id==='gallery-to-nave'?15:b.id==='drum-to-apse'?20:b.way==='secret'?7.7:11.5;
+  const a=angle(b.A,b.C), r=k.c.lay.floor.roads.find(q=>q.item.id===b.id);
+  const y=t=>r.heightAt({x:at(b.A,a,t)[0],y:at(b.A,a,t)[1]});
   const n=Math.max(1,Math.floor((b.s1-b.s0-5)/bay));
   const open=['threshold-to-nave','nave-to-tower','vestibule-to-east','vestibule-to-west','inner-to-drum',
     'late-to-benches','stage-to-apse','hoist-to-stage','lamps-to-crane','rotunda-to-exit'].includes(b.id);
@@ -162,6 +170,12 @@ export function road(c,b) {
     const pts=[-1,1].map(s=>at(b.A,a,t,s*(b.w+support*.31)));
     const hs=pts.map((p,j)=>{
       const size=open?1.25+((i+j)%3===0?.74:0):clipped && i%2===j?2.05+i%4:spring;
+      if(k.carve) {
+        k.box(p,support*1.15,support*1.15,v-2.5,2.5,C.base,a,'footing');
+        k.c.lay.block(box2(p,support*1.05,support*1.05,a));
+        pier(k,p,size,support,a,{y:v,snapped:size!==spring});
+        return size;
+      }
       k.box(p,support,support,v-2.5,2.57,C.base,a,'footing');
       k.box(p,support,support,v,.52,C.course,a,'pier');
       k.box(p,support*.82,support*.82,v+.47,size-.5,C.stone,a,'pier');
@@ -178,7 +192,6 @@ export function road(c,b) {
     }
     stations.push(pts);
   }
-  k.flush();
 }
 
 export function props(k) {
@@ -217,7 +230,7 @@ export function partition(k,id,insert) {
   const wall=lay.floor.walls[0].source.item;
   for(const e of lay.floor.walls) {
     const u=on(e.a),v=on(e.b);
-    k.bar(u,v,wall.width,0,wall.height,grate?C.iron:C.ash,'wall');
+    k.bar(u,v,wall.width,0,wall.height,grate&&!k.carve?C.iron:C.ash,'wall');
     k.bar(u,v,wall.width+.23,wall.height-.22,.25,C.light);
   }
   k.bar(at(p,a,-2.02),at(p,a,2.02),.85,4.45,wall.height-4.45,C.course,'lintel');

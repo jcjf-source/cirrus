@@ -5,11 +5,17 @@ import { pier, arch, portal, arcade, crossing, web, radialBays, chapel, ruin, ru
 import { partition } from './decks.js';
 import { seal, crane, winch, linen, cable } from './rigging.js';
 
+const own=(k,what,...args)=>k.own?.[what] ? (k.own[what](...args),true) : false;
+
 // Shelf bay, seen from local +Z. Keep the dark recess between stacks:
 // it makes the same bay readable at eye height and three floors up.
 function stack(k,p,a,w,y,h,seed=0,lamps=false,depth=1.65) {
   const pos=(u,v)=>at(p,a,u,v*depth), rows=Math.max(2,Math.round(h/1.78));
   const H=(h-.43)/rows, span=w-.38, n=Math.max(2,Math.floor(span/1.52));
+  if(own(k,'stack',p,a,w,y,h,{seed,lamps,depth})) {
+    if(!y && k.layer!=='panel') k.stop(box2(p,w,depth,a));
+    return;
+  }
   k.box(pos(0,-.37),w,depth*.26,y,h,C.recess,a,'shelves');
   k.box(p,w,depth,y,.33,C.base,a);
   if(!y && k.layer!=='panel') k.stop(box2(p,w,depth,a));
@@ -113,6 +119,7 @@ function aisles(k) {
 }
 
 function lantern(k,p,y,s=1) {
+  if(own(k,'lantern',p,y,s)) return;
   // Eight tapered lights in a bronze cage. One faceted cap reads from
   // both the entrance stair and the open upper gallery.
   const drum=(r,b,h,col,r2=r,n=8)=>k.drum(p,r*s,y+b*s,h*s,col,n,r2*s,rad(22.5));
@@ -171,6 +178,7 @@ function galleries(k,o) {
       const d=bearings[i];
       pier(k,p,5.94,2.34,rad(d),{y,depth:2.68});
       k.box(p,1.96,2.26,y+5.9,5.8,C.ash,rad(d),'pier');
+      if(k.carve && floor<2) k.box(p,3.2,3.5,y+10.9,.78,C.course,rad(d));
       if(!i)continue;
       const q=pts[i-1], a=angle(q,p),mid=lerp(q,p,.5),w=len(q,p);
       const lost=floor===2 && (i===2||i===12);
@@ -188,6 +196,7 @@ function galleries(k,o) {
         k.bar(q,p,4.8,y+11.51,.27,C.light);
         if(floor<2 || !passage) {
           const rail=at(mid,a,0,2.05);
+          if(own(k,'rail',rail,a,w,y+11.74)) continue;
           k.box(rail,w,.31,y+11.74,.23,C.iron,a);
           k.box(rail,w,.42,y+12.72,.21,C.light,a);
           for(let j=0;j<12;j++) k.box(at(rail,a,w*(j/12-.5)),.19,.27,y+11.9,.86,C.stone,a);
@@ -236,7 +245,7 @@ function rotunda(k) {
   // The dais is a walkable 10 cm rise. Its centre sits 23.35 m from
   // the axis, leaving the entire 38 m fighting circle unobstructed.
   const item=k.c.lay.items.get('rotunda-bronze-lantern'), p=[item.x,item.y];
-  for(let i=0;i<4;i++) k.drum(p,4.5-i*.63,i*.025,.025,i%2?C.light:C.course,48);
+  if(!own(k,'dais',p)) for(let i=0;i<4;i++) k.drum(p,4.5-i*.63,i*.025,.025,i%2?C.light:C.course,48);
   lantern(k,p,.1);
   for(const r of [17.83,16.9,13.4,7,5.2]) k.ring(o,r,r===16.9?.3:.15,.01,.012,r===16.9?C.brass:C.course,0,360,96);
   for(let j=0;j<24;j++) {

@@ -464,6 +464,42 @@ PALETTES.processional = {
   reach: [5, 13],
   edge: 2.4,
 };
+// The Unlit Nave: a violet night full of stars over a warm floor
+PALETTES.nave = {
+  ...PALETTES.processional,
+  sky: [0x080a16, 0x3a3549, 0x191826],
+  fog: 0x211f2d,
+  sea: 0x25222f,
+  cloud: [0x8c86a4, 0x4b4560, 0x1c1a28],
+  sun: 0xd2d4f0,
+};
+// The Citadel: inside the tower everything is amber, and the night in its windows is a deep blue
+PALETTES.citadel = {
+  ...PALETTES.processional,
+  sky: [0x060913, 0x2c3242, 0x14171f],
+  fog: 0x22222a,
+  sea: 0x1d212b,
+  hemi: [0xc2a884, 0x86603c],
+};
+// The Shadow Play: a cold blue night outside, and lamplight on linen
+PALETTES.theatre = {
+  ...PALETTES.processional,
+  sky: [0x050912, 0x272f3d, 0x10151e],
+  sea: 0x1a1f29,
+  hemi: [0xb4a894, 0x7c6248],
+};
+PALETTES.library = {
+  ...PALETTES.processional,
+  sky: [0x050a14, 0x2a3546, 0x111823],
+  sea: 0x1a212c,
+  hemi: [0xa4a8b0, 0x6c5c4c],
+};
+PALETTES.warrant = {
+  ...PALETTES.processional,
+  sky: [0x050a14, 0x283346, 0x111823],
+  sea: 0x1a212c,
+  hemi: [0xa8a8ac, 0x745c44],
+};
 export const ISLES = {
   a: ['Halcyon', 'Gentle', 'Blessed', 'Evermorning', 'Golden', 'Merciful', 'Shining', 'Weeping'],
   b: ['Terrace', 'Orchard', 'Cloister', 'Reach', 'Steps', 'Garden', 'Causeway', 'Rest'],

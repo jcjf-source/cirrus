@@ -32,7 +32,7 @@ function pier(k,p,a,h,w,spire) {
 
 // A single intact or breached high wall, seen through successive orders
 // of arches. The lower gallery is wide, the clerestory windows are paired.
-function walk(k,pts,pattern,{scale=1,fly=0,webs=false}={}) {
+export function walk(k,pts,pattern,{scale=1,fly=0,webs=false}={}) {
   const top=42*scale, spring=15*scale, upper=59*scale;
   const w=6.8*scale;
   const bays=Array.from(pattern);
@@ -154,9 +154,14 @@ const library=[
   ['Lost volumes',line([125,69],[49,69],2),'BI',{scale:.8}],
 ];
 
-export function beyond(c) {
+// the walls round the level that is being built
+export function surroundings(c) {
   const has=id=>!!c.lay.at(id);
-  const plan=has('shadow-play')?apse:has('uncounted-rotunda')?library:has('ignace-drum')?citadel:nave;
+  return has('shadow-play')?apse:has('uncounted-rotunda')?library:has('ignace-drum')?citadel:nave;
+}
+
+export function beyond(c) {
+  const plan=surroundings(c);
   if(plan===nave) forecourt(c);
   const section=name=>{
     const k=new Blocks(c,{id:name},0);
