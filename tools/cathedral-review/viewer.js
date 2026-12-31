@@ -187,7 +187,7 @@ function go(i,j=levels[i].start,walk=false) {
     model=catalogue?build(levels[i].doc,!!studio3d,collection?.hall??(clockwork?dial:fleet),maritime?tide:undefined)
       :(cache[i]??=build(levels[i].doc,!!studio3d));
     if(opened.has(i))model.lay.unseal();
-    studio3d?.change(model);
+    studio3d?.change(model)?.then(()=>draw());
     if(catalogue)old?.dispose?.();
     selectLevel?.(i);
   }

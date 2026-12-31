@@ -4,19 +4,23 @@ const round=n=>(n+3)&~3;
 export function glbWriter() {
   const accessors=[],bufferViews=[],chunks=[];
   let size=0;
-  function stream(data,position=false) {
+  function view(data,target) {
+    const id=bufferViews.push({buffer:0,byteOffset:size,byteLength:data.byteLength,target})-1;
+    const raw=Buffer.from(data.buffer,data.byteOffset,data.byteLength);
+    chunks.push(raw,Buffer.alloc(round(raw.length)-raw.length));
+    size+=round(raw.length);
+    return id;
+  }
+  function stream(data,position=false,width=3) {
     const index=!(data instanceof Float32Array);
     const componentType=index?(data.BYTES_PER_ELEMENT===2?5123:5125):5126;
-    const bufferView=bufferViews.push({buffer:0,byteOffset:size,byteLength:data.byteLength,target:index?34963:34962})-1;
-    const def={bufferView,componentType,count:index?data.length:data.length/3,type:index?'SCALAR':'VEC3'};
+    const bufferView=view(data,index?34963:34962);
+    const def={bufferView,componentType,count:index?data.length:data.length/width,type:index?'SCALAR':'VEC'+width};
     if(position) {
       const min=[Infinity,Infinity,Infinity],max=min.map(x=>-x);
       data.forEach((n,i)=>{const j=i%3;min[j]=Math.min(n,min[j]);max[j]=Math.max(n,max[j]);});
       def.min=min;def.max=max;
     }
-    const raw=Buffer.from(data.buffer,data.byteOffset,data.byteLength);
-    chunks.push(raw,Buffer.alloc(round(raw.length)-raw.length));
-    size+=round(raw.length);
     return accessors.push(def)-1;
   }
   function finish(scene) {
@@ -28,5 +32,5 @@ export function glbWriter() {
     bin.writeUInt32LE(size);bin.write('BIN\0',4);
     return Buffer.concat([header,text,bin,...chunks]);
   }
-  return {stream,accessors,finish};
+  return {stream,accessors,finish,view};
 }

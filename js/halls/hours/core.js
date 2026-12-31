@@ -1,9 +1,13 @@
 import { levelFrom } from '../../plan_level.js';
 import { at,angle,rad } from './kit.js';
+import { daylight } from './daylight.js';
 import { courts } from './stages.js';
 import { deck,crossing } from './ground.js';
 import { skyline } from './skyline.js';
-import { Mason,workshop,seal,marks } from '../realms/workshop.js';
+import { fittings,keyhole } from './fittings.js';
+import { crag } from './masonry.js';
+import { seal,marks } from '../realms/workshop.js';
+import { CourtMason as Mason,workshop } from './surfaces.js';
 
 export function layout({rooms,views,edits,roads,back}) {
   function fitPlan(doc) {
@@ -33,20 +37,28 @@ export function layout({rooms,views,edits,roads,back}) {
     const quay=lay.P[0],s=quay.x>0?1:-1;
     const x=s*(Math.max(...quay.outline.map(q=>s*q[0]))+9.5);
     const berth=[x,quay.y+1.2,quay.z+5,0];
-    return {...quay.focus,berth,aperture:1.54,tone:{expo:1,sat:.78,glow:.075}};
+    return {...quay.focus,berth,aperture:1.54,...daylight(lay.hour)};
   }
   function room(c,p) {
     const k=new Mason(c,p);
     deck(k); k.layer='structure';
     rooms[p.id](k);
-    marks(k);
+    if(c.dressed&&!k.crag){
+      k.layer='structure';
+      crag(k,[p.x,p.z],p.outline,-2.2,Math.min(p.bound*.84,28));
+    }
+    if(c.dressed)fittings(k);
+    else marks(k);
     k.flush();
   }
   function road(c,b) {
     const k=new Mason(c,b,0);
     crossing(k,b);k.layer='structure';
     (roads[k.folder+'/'+b.id]??roads[b.id])?.(k,b);
-    if(b.way==='secret') seal(k,b);
+    if(b.way==='secret') {
+      seal(k,b);
+      if(c.dressed)keyhole(k,b);
+    }
     k.flush();
   }
   function beyond(c) {

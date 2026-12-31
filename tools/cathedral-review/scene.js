@@ -1,6 +1,7 @@
 // Static review lighting, with a switchable floor grid. Nothing from the
 // campaign or player save is loaded by this page.
 import * as T from '../../js/three.js';
+import { courtSky } from './court-sky.js';
 import { contacts } from './depth.js';
 import { waves } from './air.js';
 import { light as lighting, atmosphere } from './lighting.js';
@@ -123,14 +124,21 @@ export function studio(canvas, figureColour) {
   }));
   sky.frustumCulled=false; sky.renderOrder=-1; world.add(sky);
   world.fog=new T.FogExp2(0x8799b1,.0048);
-  const rulers={value:0}, ceiling={value:9999};
+  const rulers={value:0}, ceiling={value:9999},time={value:0};
+  const standardSky=sky.material,decorated=new WeakSet();
+  let vault;
   let current,span=-1,air;
   const man=scaleFigure(figureColour);
   world.add(man);
   const change=model=>{
     if(current) world.remove(current.g);
     if(current?.sea) world.remove(current.sea.mesh);
+    model.work.packForDisplay?.();
     const hours=!!model.lay.hour;
+    let ready;
+    model.light=undefined;
+    sky.material=standardSky;
+    if(vault)world.remove(vault.cloudlets);
     sky.material.uniforms.daylight.value=hours;
     sky.material.uniforms.coastal.value=!!model.sea;
     const theme=lighting[model.lay.theme],stars=model.lay.view?.sky;
@@ -167,6 +175,31 @@ export function studio(canvas, figureColour) {
       hemi.groundColor.setHex(0x898173);
       hemi.intensity=below?1.14:1.31;
       sun.intensity=below?2.45:3.32;
+      const pal=model.lay.view.lightFor?.({});
+      if(pal){
+        vault??=courtSky(skyVertex);
+        const dome=vault.change(pal);
+        ready=vault.ready.then(()=>{
+          if(current===model){
+            sky.material=dome;
+            world.add(vault.cloudlets);
+          }
+        }).catch(()=>{});
+        world.fog.color.setHex(pal.fog);
+        model.light=pal.light;
+        sun.color.setHex(pal.sun);
+        sun.intensity=pal.light.sun*.94;
+        hemi.color.setHex(pal.hemi[0]);
+        hemi.groundColor.setHex(pal.hemi[1]);
+        hemi.intensity=pal.light.sky*.86;
+        bounce.intensity=.19;
+        bounce.position.fromArray(pal.light.dir).multiplyScalar(-1);
+        bounce.position.y=16;
+      }else{
+        sun.color.setHex(0xffe8c9);
+        bounce.position.set(42,25,-44);
+        bounce.intensity=.46;
+      }
     }
     if(model.sea) {
       world.add(model.sea.mesh);
@@ -181,7 +214,11 @@ export function studio(canvas, figureColour) {
     for(const m of new Set([model.work.material(),model.work.light,...model.g.children
       .filter(m=>['steam','water','ice','mirror'].includes(m.userData.layer)||
         (m.userData.layer==='deck'&&m.material?.transparent)).map(m=>m.material)].filter(Boolean))){
-      m.onBeforeCompile=s=>{
+      if(decorated.has(m))continue;
+      decorated.add(m);
+      const finish=m.onBeforeCompile;
+      m.onBeforeCompile=(s,renderer)=>{
+        if(m.defines?.COURT_STONE||m.defines?.COURT_GLASS)finish.call(m,s,renderer);
         s.uniforms.uGrid=rulers;
         s.uniforms.uCut=ceiling;
         s.vertexShader='varying vec3 P;\n'+s.vertexShader.replace('#include <worldpos_vertex>',
@@ -198,6 +235,17 @@ export function studio(canvas, figureColour) {
               float close=1.-smoothstep(.11,.52,length(fwidth(P.xz)));
               diffuseColor.rgb*=1.-.19*thin*close-.32*wide;
             }`);
+        // A cloud shadow should travel across masonry and brass together.
+        // Explore supplies its own moving cloud shade in the fog pass.
+        if(m.defines?.COURT_STONE){
+          s.uniforms.uTime=time;
+          s.fragmentShader='uniform float uTime;\n'+s.fragmentShader
+            .replace('#include <opaque_fragment>',`
+              vec2 skyUV=(P.xz+.25*P.y+vec2(.6,.1)*uTime)*.0053;
+              float shade=texture2D(uQuarry,skyUV).b*.81+texture2D(uQuarry,skyUV*2.69).b*.19;
+              outgoingLight*=mix(vec3(1.),vec3(.54,.61,.74),smoothstep(.46,.69,shade));
+              #include <opaque_fragment>`);
+        }
         if(hours)s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`#include <fog_fragment>
           gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.755,.79,.82),smoothstep(12.,57.,-P.y)*.79);`);
       };
@@ -208,12 +256,13 @@ export function studio(canvas, figureColour) {
       model.ice=frozen(ice);
     }
     world.add(model.g);span=-1;
+    return ready;
   };
   function light(target,dist) {
     const next=dist>160?244:dist>80?112:dist>38?76:48;
     if(next===span && sun.target.position.distanceTo(target)<span*.24) return;
     span=next;
-    const bearing=current.lay.view?.sky?.bearing??lighting[current.lay.theme]?.bearing??(current.lay.hour?[-.89,.91,.74]:[-.83,1.28,.67]);
+    const bearing=current.light?.dir??current.lay.view?.sky?.bearing??lighting[current.lay.theme]?.bearing??(current.lay.hour?[-.89,.91,.74]:[-.83,1.28,.67]);
     const v=new V(...bearing).normalize().multiplyScalar(next*2+115);
     sun.position.copy(target).add(v);sun.target.position.copy(target);
     Object.assign(map.camera,{left:-span,right:span,bottom:-span,top:span,near:.3,far:next*4+260});
@@ -243,10 +292,12 @@ export function studio(canvas, figureColour) {
       camera.far=Math.max(1600,radius*1.51);
     }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    if(vault)vault.cloudlets.visible=!cut&&view.surrounds!==false;
     sky.position.copy(camera.position);
-    const density=lighting[current.lay.theme]?.density??(current.lay.hour ? .00375 : current.sea ? .00399 : .00495);
+    const density=lighting[current.lay.theme]?.density??(current.lay.hour ? (current.lay.hour.art?.00312:.00375) : current.sea ? .00399 : .00495);
     world.fog.density=density/(1+Math.max(0,radius-58)*.018);
-    current.work.update?.(view.time??0);
+    time.value=view.time??0;
+    current.work.update?.(time.value);
     if(current.work.motions?.length && !view.fast)renderer.shadowMap.needsUpdate=true;
     if(marker) { man.position.copy(marker);man.rotation.y=yaw; }
     man.visible=!walk && !!marker && radius<152;

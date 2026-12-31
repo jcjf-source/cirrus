@@ -14,7 +14,7 @@ import { destination } from '../tools/cathedral-review/levels.js';
 import { hours } from '../tools/cathedral-review/hours-levels.js';
 import { framed } from '../tools/cathedral-review/scene.js';
 
-test('Court of Hours greyboxes are the twelve named Explore visits',()=>{
+test('Court of Hours studies are the twelve named Explore visits',()=>{
   const {account}=practiceCrew('meridian');
   const stages=stagesFor('hours');
   assert.equal(courts.length,12);
@@ -27,11 +27,46 @@ test('Court of Hours greyboxes are the twelve named Explore visits',()=>{
     assert.deepEqual([v.stage,v.pal,v.walk],[slug,'meridian',true]);
     assert.equal(plannedStage('hours',slug).plan,plan);
     assert.equal(plannedStage('hours',slug,false),undefined);
-    assert.match(labelOf('hours',stages[i]),/ · Greybox$/);
+    assert.match(labelOf('hours',stages[i]),courts[i].art?/ · In progress$/:/ · Greybox$/);
     assert.equal(rooms[start].id,main);
     assert.deepEqual(destination(hours,'#'+slug),[i,start]);
     for(const j of rooms.keys())assert.deepEqual(destination(hours,'#'+slug+'/'+(j+1)),[i,j]);
   }
+});
+
+test('The First Dial shades clockwork in its rest frame and shares one quarry map',async()=>{
+  const hall=await plannedStage('hours','first-dial').hall();
+  const lay=buildPlanned(hours[0].doc,hall,{realm:'hours',stage:'first-dial'});
+  const base={orb:{},light:{}},pal=lay.view.lightFor(base);
+  assert.deepEqual(pal.orb.dir,pal.light.dir);
+  assert.deepEqual(base,{orb:{},light:{}});
+  const w={lay,g:new T.Group()},see=s=>{s.uniforms.hole={value:1};};
+  const c=hall.workshop(w,see);
+  hall.room(c,lay.at(lay.hour.main));
+  const {mesh}=c.motions.find(q=>q.mesh.material===c.material());
+  const {position,uv,finish}=mesh.geometry.attributes;
+  assert.equal(position.count,uv.count);
+  const sample=uv.array.slice();
+  c.update(3);
+  assert.deepEqual(uv.array,sample);
+  assert.ok(finish.array.some((v,i)=>i%4===0&&v>200),'working metal');
+  const floor=w.g.children.find(m=>m.userData.layer==='deck');
+  assert.ok(floor.geometry.attributes.finish.array.some((v,i)=>i%4===0&&v===0),'masonry');
+  const compile=m=>{
+    const shader={...T.ShaderLib.standard,uniforms:{}};
+    m.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.hole.value,1);
+    return shader.uniforms.uQuarry?.value;
+  };
+  const map=compile(mesh.material);
+  assert.ok(map.isDataTexture&&map.generateMipmaps);
+  assert.equal(compile(floor.material),map);
+  assert.equal(compile(c.material('crystal')),undefined);
+  let disposed=0;
+  map.addEventListener('dispose',()=>disposed++);
+  c.dispose();
+  assert.equal(disposed,1);
+  for(const m of w.g.children)m.geometry.dispose();
 });
 
 // Check the scale figure at both ends, including a portrait screen.
@@ -211,7 +246,18 @@ for(const [index,stage] of courts.entries())test('hours/'+stage.slug+' has a con
   assert.deepEqual(errors,[],JSON.stringify(errors.slice(0,5)));
   if(stage.slug==='first-dial')firstDial(w);
   for(const mesh of w.g.children) {
-    for(const attr of Object.values(mesh.geometry.attributes))assert.ok(attr.array.every(Number.isFinite),mesh.name);
+    const attr=mesh.geometry.attributes;
+    for(const value of Object.values(attr))assert.ok(value.array.every(Number.isFinite),mesh.name);
+    if(stage.art){
+      assert.notEqual(mesh.userData.layer,'marks','leave combat markers on the plan');
+      if(mesh.material.defines?.COURT_STONE){
+        for(const key of ['uv','finish','arris'])assert.equal(attr[key].count,attr.position.count,mesh.name);
+        assert.ok(attr.finish.normalized&&attr.arris.normalized);
+        if(attr.position.count>=512){
+          assert.ok(attr.normal.normalized&&attr.color.isFloat16BufferAttribute);
+        }
+      }
+    }
   }
   assert.ok(w.g.children.some(q=>q.userData.layer==='surrounds'));
   const moving=w.g.children.filter(m=>m.name.includes(' / clockwork '));

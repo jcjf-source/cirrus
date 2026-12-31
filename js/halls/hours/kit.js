@@ -14,6 +14,28 @@ export function solid(k,p,w,d,a=0) {
   if(k.layer!=='surrounds') k.stop(box2(p,w,d,a));
 }
 
+// Turn a continuous moulding. Rows give height from y, radius, then the
+// finish running up to the next row. Equal heights make flat shoulders.
+// Open ends let the two sockets share their seats with the stonework.
+export function turn(k,p,y,profile,sides=16,a=0,centreHeight) {
+  const b=k.batch, loop=([h,r])=>Array.from({length:sides},(_,i)=>{
+    const [x,z]=at(p,a+2*Math.PI*i/sides,r);
+    return [x,k.y+y+h,z];
+  });
+  let low=loop(profile[0]);
+  for(let j=1;j<profile.length;j++){
+    const high=loop(profile[j]),[l,r]=profile[j-1],[u,R]=profile[j];
+    const sphere=centreHeight!=null;
+    const centre=sphere?[p[0],k.y+centreHeight,p[1]]:
+      (sides>6&&u!==l?[p[0],0,p[1],(r-R)/(u-l)]:null);
+    for(let i=0;i<sides;i++){
+      const next=(i+1)%sides;
+      b.face([low[i],high[i],high[next],low[next]],profile[j-1][2],1,sphere?'smooth':'band',centre);
+    }
+    low=high;
+  }
+}
+
 export function column(k,p,h=10,r=1,y=0,a=0) {
   const f=Math.min(h*.19,1.52*r);
   k.box(p,2.65*r,2.65*r,y,.35*f,H.stone,a);
@@ -25,6 +47,21 @@ export function column(k,p,h=10,r=1,y=0,a=0) {
     const a=(i+.5)*Math.PI/6, l=y+1.18*f,u=y+h-1.18*f;
     rod(k,at(p,a,.963*r),at(p,a,.838*r),l,u,.055*r,H.pale,r*.162);
   }
+  if(k.c.dressed&&k.layer!=='surrounds'&&r>=.55){
+    // Two scotias above the square foot and an egg-shaped bell below
+    // the abacus. Stay within the existing column and collision square.
+    const collar=(z,rows)=>turn(k,p,z,rows.map(([v,w,c])=>[v*f,w*r,c]),12);
+    collar(y,[[.34,1.22,H.pale],[.42,1.296,H.marble],[.52,1.26,H.white],
+      [.63,1.16,H.stone],[.72,1.115,H.bronze],[.79,1.132,H.brass],[.83,1.1]]);
+    collar(y,[[.99,1.028,H.marble],[1.046,1.083,H.white],[1.115,1.068,H.pale],
+      [1.154,1.021,H.bronze],[1.184,.973]]);
+    collar(y+h,[[-1.22,.84,H.stone],[-1.16,.954,H.brass],[-1.09,.988,H.pale],
+      [-1.036,.93,H.bronze],[-.99,.924]]);
+    collar(y+h,[[-.54,1.09,H.marble],[-.43,1.246,H.pale],[-.4,1.283,H.brass],
+      [-.357,1.29,H.white],[-.28,1.24]]);
+    k.box(p,2.678*r,2.678*r,y+.211*f,.057*f,H.bronze,a);
+    k.box(p,2.68*r,2.68*r,y+h-.21*f,.051*f,H.brass,a);
+  }
   k.drum(p,.99*r,y+h-f,.2*f,H.bronze);
   k.drum(p,.95*r,y+h-.8*f,.52*f,H.white,12,1.27*r);
   k.box(p,2.64*r,2.64*r,y+h-.28*f,.28*f,H.pale,a);
@@ -35,6 +72,23 @@ export function obelisk(k,p,h=10,w=2.2,a=0,y=0) {
   const plinth=Math.min(w*.72,h*.23);
   k.box(p,w*1.25,w*1.25,y,plinth*.38,H.base,a);
   k.box(p,w*1.09,w*1.09,y+plinth*.38,plinth*.62,H.brass,a);
+  if(k.c.dressed&&k.layer!=='surrounds'&&w>=1.24){
+    k.box(p,w*1.17,w*1.17,y+.42*plinth,plinth*.14,H.bronze,a);
+    k.box(p,w*1.11,w*1.11,y+.66*plinth,plinth*.24,H.ink,a);
+    k.box(p,w*1.19,w*1.19,y+.916*plinth,plinth*.084,H.gold,a);
+    for(let i=0;i<4;i++){
+      const face=a+i*Math.PI/2;
+      const notch=(u,v)=>at(p,face,w*u,w*(.5-.245*v+.005));
+      const height=t=>y+plinth+t*(h-2*plinth);
+      for(const u of [-.14,.14])rod(k,notch(u,.07),notch(u*.48,.92),
+        height(.07),height(.92),.018*w,H.bronze,.018*w);
+      for(const t of [.09,.78]){
+        const q=notch(0,t),s=w*(.091-.038*t);
+        hoop(k,q,height(t),s,.022*w,.034*w,H.brass,face,0,360,12);
+        disc(k,q,height(t),s*.54,.024*w,H.ink,face,8);
+      }
+    }
+  }
   const foot=box2(p,w,w,a),tip=box2(p,w*.51,w*.51,a);
   k.slab(foot,y+plinth,h-2*plinth,H.marble,tip);
   k.record(p,w,w,y+plinth,h-2*plinth,a,H.marble,'shaft');
@@ -82,7 +136,7 @@ export function hoop(k,p,y,r,w,d,color=H.brass,a=0,start=0,end=360,n=40,lean=0) 
     const next=edge(rad(start+(end-start)*j/count));
     for(let i=0;i<4;i++){
       const l=(i+1)%4;
-      b.face([prev[i],prev[l],next[l],next[i]],color,i===0?1:.9);
+      b.face([prev[i],prev[l],next[l],next[i]],color,i===0?1:.9,'band');
     }
     prev=next;
   }
@@ -132,6 +186,12 @@ function cog(k,p,y,r,a,teeth,color,flat) {
   rim(r-u,r*.114,d,color);
   rim(r-u-.08*r,r*.041,d*1.18,H.bronze);
   for(let i=0;i<n;i++)beam(i*2*Math.PI/n,r-u*1.18,r,2.85*r/n,d*.94,color);
+  if(k.c.dressed&&r>=1.7&&k.layer!=='surrounds'){
+    // Raised fillets lie inside the depth and tooth radius of the wheel.
+    rim(r-u-.018*r,.016*r,d*1.111,H.brass);
+    rim(.188*r,.027*r,d*1.56,H.gold);
+    if(r>3.5)for(let i=0;i<8;i++)beam(i*Math.PI/4,.192*r,.25*r,.092*r,d*.95,H.bronze);
+  }
   const spokes=n%6===0?6:8;
   for(let i=0;i<spokes;i++)beam(i*2*Math.PI/spokes,.108*r,r-u-.092*r,.083*r,d*.69,color);
   if(flat){
@@ -156,6 +216,14 @@ export function clock(k,p,y,r,a=0,missing=false,hour=305,minute=43) {
     const major=i%3===0;
     spoke(k,p,y,a,rad(i*30),r*(major?.66:.72),r*.871,r*(major?.066:.044),.098*r,H.dark);
   }
+  if(k.c.dressed&&r>=1.62&&k.layer!=='surrounds'){
+    hoop(k,p,y,.88*r,.013*r,.079*r,H.bronze,a,start,end,36);
+    hoop(k,p,y,.958*r,.013*r,.215*r,H.gold,a,start,end,36);
+    for(let i=0;i<60;i++){
+      if(i%5===0||(missing&&(i<3||i>57)))continue;
+      spoke(k,p,y,a,rad(6*i),r*.818,r*.867,r*.013,.074*r,H.bronze);
+    }
+  }
   const c=at(p,a,0,r*.073);
   spoke(k,c,y,a,rad(hour),-.138*r,.57*r,.075*r,r*.034,H.iron);
   spoke(k,c,y,a,rad(minute),-.17*r,.808*r,.041*r,r*.045,H.bronze);
@@ -164,7 +232,8 @@ export function clock(k,p,y,r,a=0,missing=false,hour=305,minute=43) {
 
 export function orb(k,p,y,r,a=0,color=H.gold) {
   k.record(p,2*r,2*r,y-r,2*r,a,color,'globe');
-  const m=r>2?18:12,n=m/2;
+  const m=k.c.dressed&&k.layer!=='surrounds'&&r>1.18?24:r>2?18:12,n=m/2;
+  const centre=[p[0],k.y+y,p[1]];
   const band=j=>{
     const t=j*Math.PI/n, R=r*Math.sin(t);
     return Array.from({length:m},(_,i)=>{
@@ -180,7 +249,7 @@ export function orb(k,p,y,r,a=0,color=H.gold) {
       const face=[top[i],top[l],bot[l],bot[i]];
       if(j===1)face.shift();
       if(j===n)face.pop();
-      k.batch.face(face,color);
+      k.batch.face(face,color,1,'smooth',centre);
     }
     top=bot;
   }
@@ -233,6 +302,18 @@ export function glass(k,p,y,h=7,r=2,fill=.5,a=0) {
       if(Math.abs(v-t)>1e-5)k.drum(p,.98*r*R,mid+s*t*span,Math.abs(v-t)*span,
         H.sand,16,.98*r*V,a,'sand');
     }
+    if(k.c.dressed&&k.layer!=='surrounds'){
+      plate(.023,.034,r*.967,H.brass,r*.984);
+      plate(.034,.049,r*.98,H.dark,r*.956);
+      plate(.068,.075,r*.972,H.gold);
+      if(k.layer==='structure'){
+        const surface=bulb.map(([t,v])=>[s*t*span,v*1.012*r,H.glass]);
+        const old=k.layer;
+        k.layer='crystal';
+        turn(k,p,mid,bottom?surface.reverse():surface,24,a);
+        k.layer=old;
+      }
+    }
     // A few bowed ribs suggest clear glass without concealing the fill.
     for(let j=0;j<6;j++){
       const t=a+rad(j*60);
@@ -248,7 +329,15 @@ export function glass(k,p,y,h=7,r=2,fill=.5,a=0) {
     for(const b of [.078,.252,.722,.896])k.drum(q,r*.093,y+b*h,.026*h,H.brass,8);
   }
   k.drum(p,.116*r,mid-.02*h,.04*h,H.brass);
-  if(fill>0&&fill<1)k.drum(p,r*.026,y+.094*h,span,H.gold,6);
+  if(fill>0&&fill<1){
+    if(k.c.dressed){
+      // A fine stream from the orifice to the actual sand level. The
+      // little fan at its foot sits just inside the wetted profile.
+      const d=cut*span;
+      turn(k,p,mid-d,[[0,Math.min(.075,rim*.68)*r,H.sand],[.033*d,.012*r,0xffe0a1],
+        [.86*d,.016*r,H.sand],[d,.028*r]],8,a);
+    }else k.drum(p,r*.026,y+.094*h,span,H.gold,6);
+  }
 }
 
 export function weight(k,p,y,length=5,r=1,a=0) {
@@ -266,7 +355,17 @@ export function numeral(k,p,value,size=2,a=0,y=.031,color=H.bronze) {
   const width=l=>l==='I'?.18:.57;
   let x=-(Array.from(roman,width).reduce((s,w)=>s+w,0)+(roman.length-1)*.13)/2;
   function stroke(u,v,t,b) {
-    k.bar(at(p,a,(u+x)*size,v*size),at(p,a,(t+x)*size,b*size),size*.106,y,.014,color);
+    if(!k.c.dressed){
+      k.bar(at(p,a,(u+x)*size,v*size),at(p,a,(t+x)*size,b*size),size*.106,y,.014,color);
+      return;
+    }
+    // Cut the inscription with a wide downstroke, thin return and flared
+    // horizontal serifs, all measured in the local frame of the number.
+    const w=u<=t?.052:.029;
+    const point=(m,d)=>at(p,a,(x+u+(t-u)*m+d)*size,(v+(b-v)*m)*size);
+    const band=(l,r,a,b)=>k.slab([point(l,-a),point(l,a),point(r,b),point(r,-b)],
+      y,.014+(u<=t?0:.001),color);
+    band(0,.056,.115,w);band(.056,.944,w,w);band(.944,1,w,.115);
   }
   for(const l of roman) {
     const w=width(l);

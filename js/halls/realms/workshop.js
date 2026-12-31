@@ -209,7 +209,7 @@ export function visit({room,road,beyond,workshop},w,seeThrough,thin) {
     get ocean(){return w.lay.mirror??w.lay.ice;},
     island(p){room(c,p);},
     bridge(b){road(c,b);},
-    horizon(){beyond(c);},
+    horizon(){beyond(c);c.packForDisplay?.();},
     watch(g,dt=0){
       thin.value=g.cine?0:1;
       elapsed+=dt;
