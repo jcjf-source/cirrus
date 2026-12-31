@@ -100,7 +100,7 @@ function locate() {
   const spot=view.walk?L.shapeOf(view.target.x,view.target.z):p;
   const q=spot??p, b=L.B.includes(q), item=L.items.get(q.id);
   const value=b?q.w*2+' m wide  ·  '+(q.s1-q.s0).toFixed(1)+' m span':
-    (item.shape==='round'?item.w+' m diameter':item.w+' × '+item.h+' m')+'  ·  Floor '+height(q.y);
+    (item.shape==='round'&&item.w===item.h?item.w+' m diameter':item.w+' × '+item.h+' m')+'  ·  Floor '+height(q.y);
   if(view.overview) {
     footerId='all';
     $('index').textContent='Entire level';

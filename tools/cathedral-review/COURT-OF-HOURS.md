@@ -19,7 +19,7 @@ The 94 rooms and 113 crossings follow the [Court of Hours plans](../../plans/06-
 | 09 · The Citadel | Follow the [west landing](./index.html?hours&paintings#citadel/6) to [Meridian’s 44 m dial](./index.html?hours&paintings#citadel/7). Look south for the blade at six. Climb to the [cradle](./index.html?hours&paintings#citadel/8) for the reverse view through the globe. | 8 | 10 |
 | 10 · The Warrant | [Three stairs descend to the broken dial](./index.html?hours&paintings#warrant/7). Follow the split in the brass from the empty socket to the fallen blade and winged dispatch post. | 8 | 9 |
 | 11 · Three Signs | [Look through the glass dial](./index.html?hours&paintings#three-signs/6). Follow the sun, crescent and dark bead clockwise around three projecting bays to find the [descent to XIII](./index.html?hours&paintings#three-signs/7). | 7 | 8 |
-| 12 · Behind the Veil | [Yesterday’s Champion](./index.html?hours#behind-the-veil/6) has a 40 m dial beneath the broken counterplate. Walk towards the daylight in the thirteenth slot. | 7 | 8 |
+| 12 · Behind the Veil | Look between the [snapped bridge halves](./index.html?hours&paintings#behind-the-veil/3) for the spring hatch. Cross the [Champion’s 40 m dial](./index.html?hours&paintings#behind-the-veil/6) and walk through the counterplate to the [sunlit terrace](./index.html?hours&paintings#behind-the-veil/7). | 7 | 8 |
 
 ## Inspection
 
@@ -40,7 +40,7 @@ The 94 rooms and 113 crossings follow the [Court of Hours plans](../../plans/06-
 - In the Citadel, the rear gallery extends toward the armillary and rises 4 m. The flat crossing in the drawing becomes three adjoining stairs on one grade, with a 16 m centre stair and two narrower side stairs. The gallery’s north edge and exit stay in place. The moving globe stays at least 26 m north of the dial centre throughout its turn.
 - The Warrant keeps the 40 m interception circle free. The fallen blade rests against a cracked obelisk at its edge. The three flights sit close to the ring, with a flat landing on the low side of each. The post’s six bells swing in front of the feathers. Walk behind the counter to see its paired return wheels.
 - Three Signs keeps the three 6 m spheres at their planned positions. The glass above the running gear train is walkable. Look down through the lens at the spiral, then take the southeast stair into the shaft. Its lower landing and the exit sit 6 m below the dial on the same diagonal. The greybox shows the revealed route throughout the visit.
-- Behind the Veil descends into the mechanism. Breaks in the casing admit daylight and the final terrace returns to open sky. Hide the surroundings to inspect the enclosed route from above.
+- Behind the Veil opens the roof over the duel. The bronze inlays stay still to keep the dash line readable. The counterplate keeps its 24 × 18 × 8 m envelope and stands 24 m north of the centre at its closest point. The fitted exit terrace moves due north. A 4.2 m bridge passes through the open slot between the turning gears. The paired winding balconies beside the plate are scenery. Hide the surroundings to inspect the route from above.
 - The static GLBs use metres and vertex colours. Each file separates Rooms, Connections and Distant city. Moving assemblies have their origins at the bearings. The node extras give the axis, movement, speed, phase and amplitude in radians and seconds. The interactive viewer and Explore play the movements.
 
 ## Game and exports
