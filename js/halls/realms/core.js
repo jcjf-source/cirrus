@@ -45,35 +45,44 @@ export function layout(realm,style) {
     return {...first.focus,berth,aperture:1.54,tone:{expo:1,sat:.8,glow:.075},
       sky,lightFor:sky?base=>daylight(base,sky):undefined};
   }
+  // A realm that is finished for its visitors brings a bench of its own (archive/made)
+  const bench=(c,part,y)=>c.bench?.(part,y)??new Mason(c,part,y);
   function room(c,p){
-    const k=new Mason(c,p),q=c.lay.items.get(p.id);
+    const k=bench(c,p),q=c.lay.items.get(p.id);
     if(q.clear)for(const [x,z] of q.clearAt??[[p.x,p.z]])
       k.fit?.circles.push({what:p.id,x,z,radius:q.clear/2});
     (style.deck??deck)(k);
     k.layer='structure';
     scoped(style.rooms,k.folder,p.id)?.(k,p);
     marks(k);
+    c.stage?.rooms[p.id]?.(k,p);
     k.flush();
   }
   function road(c,b){
-    const k=new Mason(c,b,0);
+    const k=bench(c,b,0);
     (style.crossing??crossing)(k,b);
     k.layer='structure';
     scoped(style.roads,k.folder,b.id)?.(k,b);
+    c.stage?.roads[b.id]?.(k,b);
     if(b.way==='secret')(style.seal??seal)(k,b);
     k.flush();
   }
   function beyond(c){
-    const k=new Mason(c,{id:'Horizon'},0);
+    const k=bench(c,{id:'Horizon'},0);
     k.layer='surrounds';
     style.back?.[k.folder]?.(k);
-    if(realm==='archive'){
+    c.stage?.back?.(k);
+    if(c.water)c.water();
+    else if(realm==='archive'){
       k.layer='water';
       k.slab([[-800,-800],[800,-800],[800,800],[-800,800]],-5.08,.08,0x172026);
     }
     k.flush();
   }
-  const hall={fitPlan,view,workshop:(w,fade)=>workshop(w,fade,palette),room,road,beyond};
+  const hall={fitPlan,view,workshop:(w,fade)=>{
+    const c=workshop(w,fade,palette);
+    return style.finish?.(c,w,fade)??c;
+  },room,road,beyond};
   // A realm that is past its grey blocks is built by its own workshop when somebody walks through it. The review, the exports and the
   // fit tests go on measuring the grey one.
   const done=style.finished&&{workshop:w=>style.finished.workshop(w,palette),room:(c,p)=>style.finished.room(c,p,style),

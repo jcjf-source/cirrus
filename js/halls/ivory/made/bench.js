@@ -23,8 +23,8 @@ const LEVEL = new Set(['chequer', 'grand', 'flags', 'black', 'ring', 'carpet', '
 
 export class Ivory extends Finished {
   constructor(c, part, y = part.y ?? 0) { super(c, part, y); this.folder = c.lay.visit.folder; this.palette = c.palette; }
-  coat(color) { if (Array.isArray(color)) return color; if (!coats.has(color)) coats.set(color, nearest(color)); return coats.get(color); }
-  skin(mat) { return material(mat); }
+  coat = (color) => { if (Array.isArray(color)) return color; if (!coats.has(color)) coats.set(color, nearest(color)); return coats.get(color); };
+  material = material;
   // courses of stone lie level, whichever way a wall runs
   grain(mat, N) { if (mat !== 'wall' && mat !== 'rock') return; if (abs(N[1]) > 0.75) return (p) => [p[0], p[2]]; const l = hypot(N[0], N[2]) || 1, a = -N[2] / l, b = N[0] / l; return (p) => [p[0] * a + p[2] * b, p[1]]; }
   /* ---------- the sunken courts ---------- */

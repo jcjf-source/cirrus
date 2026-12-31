@@ -15,6 +15,19 @@ export const C={
   coal:0xee9448, flame:0xffe3a2, window:0xe3d8b6, gold:0xffcc62,
 };
 
+// A piece with a finished version (made/kit.js, or a level's own in made/arrival.js and its neighbours). For a visitor the grey piece
+// runs unseen, so that what blocks the way is the same in both models, and the finished one is drawn in its place.
+export function piece(name,grey) {
+  return function(k,...args) {
+    const fine=k.muted?null:k.made?.[name];
+    if(!fine)return grey(k,...args);
+    if(fine.after){const kept=grey(k,...args);fine.after(k,...args);return kept;}
+    const kept=k.quiet(()=>grey(k,...args));
+    fine(k,...args);
+    return kept;
+  };
+}
+
 export function lit(k,draw) {
   const saved=k.layer;
   k.layer='light';
@@ -42,12 +55,12 @@ export function plinth(k,p,r,y,h,c,n=12,t=r,phase=S/n) {
     k.record(p,R*2*Math.cos(S/n),R*2*Math.sin(S/n),y,h,phase+step*(j+.5),c,'plinth');
 }
 
-export function foot(k,p,w,d,a=0) {
+export const foot=piece('foot',function(k,p,w,d,a=0) {
   const span=Math.max(1.5,k.y+8);
   k.box(p,w,d,-span,span,C.shale,a,'footing');
   trim(k,p,w+.11,d+.11,-1.37,.42,C.edge,a);
   k.fit?.decks.push({P:box2(p,w,d,a),y:k.y});
-}
+});
 
 export function frame(k,p,a,w,d,y,h,base=C.oak,edge=C.bronze) {
   k.box(p,w,d,y,h,base,a);
@@ -57,7 +70,7 @@ export function frame(k,p,a,w,d,y,h,base=C.oak,edge=C.bronze) {
 
 // Two eyelets on the left, a torn bottom corner on the right. The
 // margins are real cut-outs. The same sheet turns up in every hall.
-export function page(k,p,a,y,w,h,kind='struck') {
+export const page=piece('page',function(k,p,a,y,w,h,kind='struck') {
   const blank=kind==='white'||kind==='blank', marked=kind!=='white';
   const color=kind==='white'?C.bleached:C.paper,d=.07;
   const part=(xy,c=color,depth=d,ctr=p)=>k.section(ctr,a,xy.map(([x,v])=>[(x-.5)*w,y+(1-v)*h]),depth,c);
@@ -100,20 +113,20 @@ export function page(k,p,a,y,w,h,kind='struck') {
     if(seed%2)part([[.18,.49],[.77,.37],[.86,.42],[.24,.55]],C.black,.021,q);
     else if(seed!==2)part([[.18,.34],[.89,.49],[.84,.57],[.21,.41]],C.black,.021,q);
   }
-}
+});
 
 // A taper and its luminous wick. The flame is shaped to stay legible
 // among dark shelves from the high game camera.
-export function candle(k,p,y,h=.68,r=.112) {
+export const candle=piece('candle',function(k,p,y,h=.68,r=.112) {
   k.drum(p,r*1.12,y,h*.09,C.bronze,7);
   k.drum(p,r,y+.085*h,h*.915,C.cream,7,r*.89);
   lit(k,()=>{
     k.drum(p,r*.81,y+h,h*.24,C.coal,6,r*1.02);
     k.drum(p,r,y+1.24*h,h*.32,C.flame,6,.012);
   });
-}
+});
 
-export function lamp(k,p,y,h=2.5,a=0) {
+export const lamp=piece('lamp',function(k,p,y,h=2.5,a=0) {
   const r=.18*h,neck=y+.66*h;
   k.drum(p,r*.86,y,.08*h,C.bronze,8,r*.57);
   k.drum(p,r*.26,y+.08*h,.58*h,C.iron,8);
@@ -123,18 +136,18 @@ export function lamp(k,p,y,h=2.5,a=0) {
     trim(k,at(p,a,s*.48*r,t*.48*r),.09*r,.09*r,neck,.26*h,C.bronze,a);
   k.drum(p,r*.98,y+.91*h,.13*h,C.bronze,8,.13*r);
   k.drum(p,r*.16,y+1.04*h,.053*h,C.brass,8,.08*r);
-}
+});
 
-export function watchfire(k,p,a=0,y=0,r=1.12,white=false) {
+export const watchfire=piece('watchfire',function(k,p,a=0,y=0,r=1.12,white=false) {
   if(!y)ringStop(k,p,r);
   for(const [v,b,h,q,c] of [[1,0,.24,.92,C.edge],[.84,.24,.24,.62,white?C.pale:C.bronze],
       [.62,.48,.74,.45,white?C.bleached:C.iron],[.5,1.22,.35,.94,C.bronze],[1,1.57,.16,.97,C.brass]])
     k.drum(p,v*r,y+b*r,h*r,c,10,q*r);
   for(const [x,z,h] of [[-.52,-.18,.81],[0,-.3,1.18],[.47,-.06,.64],[-.14,.41,.49]])
     candle(k,at(p,a,x*r,z*r),y+1.73*r,h*r,.136*r);
-}
+});
 
-export function book(k,p,a,y,w=1.24,h=.34,c=C.leather,blank=false) {
+export const book=piece('book',function(k,p,a,y,w=1.24,h=.34,c=C.leather,blank=false) {
   const d=w*.75,t=.17*h;
   k.box(p,w,d,y,t,c,a);
   trim(k,p,w*.94,d*.92,y+t,h-2*t,blank?C.bleached:C.cream,a);
@@ -145,9 +158,9 @@ export function book(k,p,a,y,w=1.24,h=.34,c=C.leather,blank=false) {
     trim(k,at(p,a,s*.36*w),.011*w,d*1.026,y,h*1.03,C.brass,a);
   }
   k.record(p,w,d,y,h,a,c,'folio');
-}
+});
 
-export function stack(k,p,a,w=2.3,h=2.8,paper=false,y=0) {
+export const stack=piece('stack',function(k,p,a,w=2.3,h=2.8,paper=false,y=0) {
   const n=Math.ceil(h/.48),d=w*.74;
   if(!y)solid(k,p,w*1.07,d*1.12,a);
   for(let i=0;i<n;i++){
@@ -162,9 +175,9 @@ export function stack(k,p,a,w=2.3,h=2.8,paper=false,y=0) {
       }
     }
   }
-}
+});
 
-export function desk(k,p,a=0,w=7,d=3,kind='desk') {
+export const desk=piece('desk',function(k,p,a=0,w=7,d=3,kind='desk') {
   const h=1.48;
   solid(k,p,w,d,a);
   for(const s of sides) {
@@ -195,13 +208,13 @@ export function desk(k,p,a=0,w=7,d=3,kind='desk') {
     k.drum(seal,.21,h+.03,.1,C.wax,9);
     candle(k,at(p,a,-side*.34*w,.29*d),h,.62);
   }
-}
+});
 
 const spines=[C.wood,C.leather,C.umber,C.oak,C.steel,0x573636,0x735c4a,0x504335];
 
 // A rebate keeps the rows of books behind the uprights. The alternative
 // filing fronts have recessed labels and brass loop pulls.
-export function contents(k,p,a,w,y,h,kind='books',seed=0) {
+export const contents=piece('contents',function(k,p,a,w,y,h,kind='books',seed=0) {
   const files=kind==='drawers'||kind==='holes',rows=Math.max(1,Math.round(h/(files?1.5:1.42)));
   const n=Math.max(1,Math.round(w/(files?1.77:.74))),dx=w/n,dy=h/rows;
   trim(k,p,w,.07,y,h,C.recess,a);
@@ -225,9 +238,9 @@ export function contents(k,p,a,w,y,h,kind='books',seed=0) {
       }
     }
   }
-}
+});
 
-export function cabinet(k,p,a,w,h,d=2.6,kind='books',bays=1,y=0) {
+export const cabinet=piece('cabinet',function(k,p,a,w,h,d=2.6,kind='books',bays=1,y=0) {
   if(!y)solid(k,p,w,d,a);
   k.box(p,w,d, y,.46,C.umber,a);
   k.box(p,w,d,y+h-.39,.39,C.wood,a);
@@ -246,4 +259,4 @@ export function cabinet(k,p,a,w,h,d=2.6,kind='books',bays=1,y=0) {
   }
   for(const z of [.36,h-.43])trim(k,p,w,d+.045,y+z,.095,C.brass,a);
   return bay;
-}
+});

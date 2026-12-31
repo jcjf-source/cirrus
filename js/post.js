@@ -9,7 +9,7 @@ const VS = 'varying vec2 v; void main(){v=position.xy*.5+.5;gl_Position=vec4(pos
 const mat = (fs, u) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
 
 // slate in the shadows, warm ivory in the lights, corners a little darker. A sky may ask for something else
-const GRADE = { low: [0.96, 0.98, 1.04], high: [1.03, 1.0, 0.925], vig: [0.58, 0.58, 0.62], sat: 0.88, expo: 0.88, con: 1.14 };
+const GRADE = { low: [0.96, 0.98, 1.04], high: [1.03, 1.0, 0.925], vig: [0.58, 0.58, 0.62], sat: 0.88, expo: 0.88, con: 1.14, air: 1 }; // air: how much light the darkest dark still holds
 
 export class Post {
   constructor(r) {
@@ -44,7 +44,7 @@ export class Post {
     );
     const w = () => new T.Vector4(0, 0, 0, 0);
     this.fin = mat(
-      `varying vec2 v; uniform sampler2D t,b,oc,dz; uniform vec4 om; uniform vec2 nf; uniform float glow,asp,kick,dark,wash; uniform vec4 w[3]; uniform vec3 low,high,vig; uniform float sat,expo,con;
+      `varying vec2 v; uniform sampler2D t,b,oc,dz; uniform vec4 om; uniform vec2 nf; uniform float glow,asp,kick,dark,wash; uniform vec4 w[3]; uniform vec3 low,high,vig; uniform float sat,expo,con,air;
       // ACES Filmic, Stephen Hill's fit
       vec3 film(vec3 x){ x=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*x*(expo/.6); x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);
         return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*x,0.,1.); }
@@ -60,7 +60,7 @@ export class Post {
         float l=dot(c,vec3(.3,.59,.11)), hue=max(c.r,max(c.g,c.b)); hue=(hue-min(c.r,min(c.g,c.b)))/max(hue,.001);
         // the world is muted; what is painted in one pure colour is a sign of something, and stays as loud as it was
         c=mix(vec3(l),c,mix(sat,1.06,smoothstep(.68,.84,hue)*smoothstep(.25,.5,l+hue*.2)));
-        c=max((c-.42)*con+.42,c*.8); /* the darkest dark is still air */ c+=vec3(.024,.026,.035)*pow(1.-clamp(dot(c,vec3(.3,.59,.11)),0.,1.),5.); l=clamp(dot(c,vec3(.3,.59,.11)),0.,1.); c*=mix(low,high,smoothstep(.08,.72,l));
+        c=max((c-.42)*con+.42,c*.8); /* the darkest dark is still air */ c+=air*vec3(.024,.026,.035)*pow(1.-clamp(dot(c,vec3(.3,.59,.11)),0.,1.),5.); l=clamp(dot(c,vec3(.3,.59,.11)),0.,1.); c*=mix(low,high,smoothstep(.08,.72,l));
         float r=dot(q*vec2(min(asp,1.25),1.),q*vec2(min(asp,1.25),1.)); c*=mix(vec3(1.),vig,smoothstep(.07,.56,r)*(.85+dark*.8)); c=mix(c,vec3(dot(c,vec3(.33))),dark*.55); c=mix(c,vec3(1.,.97,.88),wash);
         gl_FragColor=vec4(c,1.); }`,
       {
@@ -82,6 +82,7 @@ export class Post {
         sat: { value: GRADE.sat },
         expo: { value: GRADE.expo },
         con: { value: GRADE.con },
+        air: { value: GRADE.air },
       },
     );
     // where things meet, less of the sky gets in. The depth is first copied out at half size, so that the wide search reads a small
@@ -156,7 +157,7 @@ export class Post {
   grade(g = {}) {
     const u = this.fin.uniforms;
     for (const k of ['low', 'high', 'vig']) u[k].value.setRGB(...(g[k] || GRADE[k]));
-    for (const k of ['sat', 'expo', 'con']) u[k].value = g[k] ?? GRADE[k];
+    for (const k of ['sat', 'expo', 'con', 'air']) u[k].value = g[k] ?? GRADE[k];
     u.glow.value = g.glow ?? 0.55;
     this.aa.uniforms.clear.value = g.clear ?? 0;
     this.bare = u.expo.value;

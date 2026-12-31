@@ -32,13 +32,11 @@ class Lot {
   geometry() { const g = new T.BufferGeometry(), n = this.n; for (const [key, a, w] of [['position', this.P, 3], ['normal', this.N, 3], ['color', this.C, 3], ['uv', this.U, 2]]) g.setAttribute(key, new T.BufferAttribute(a.slice(0, n * w), w)); g.setIndex(new T.BufferAttribute(n < 65535 ? Uint16Array.from(this.I.subarray(0, this.m)) : this.I.slice(0, this.m), 1)); return g; }
 }
 
+// Another realm can sit at this bench with materials of its own: coat says what a colour is made of, upright which of them are laid in courses
 export class Finished extends Blocks {
-  finished = true; muted = false;
-  // what a grey colour is made of, how that is painted, and how its grain lies on a face. Another realm can have its own answers (ivory/made/bench.js)
-  coat(color) { return coat(color); }
-  skin(mat) { return material(mat); }
-  grain() {}
-  still = false; lots = new Map(); seed = 1;
+  coat = coat; material = material; bevel = BEVEL; worn = WORN; upright = null;
+  finished = true; muted = false; still = false; lots = new Map(); seed = 1;
+  grain() {} // how the grain lies on a face, for a realm that says so itself (ivory/made/bench.js)
   heavy = []; level = false; // level: what is made here stands as it is, and does not follow the rise of the ground
   constructor(c, part, y) { super(c, part, y); this.fit = undefined; this.from = [c.w.lamps?.length ?? 0, c.w.halos?.length ?? 0, c.fires?.length ?? 0]; }
   lot(mat) { const key = this.layer + '|' + mat; let l = this.lots.get(key); if (!l) this.lots.set(key, (l = new Lot())); return l; }
@@ -60,7 +58,7 @@ export class Finished extends Blocks {
   flush() {
     const { c } = this; this.bend();
     for (const [key, lot] of this.lots) {
-      if (!lot.m) continue; const [layer, mat] = key.split('|'), mesh = new T.Mesh(lot.geometry(), this.skin(mat));
+      if (!lot.m) continue; const [layer, mat] = key.split('|'), mesh = new T.Mesh(lot.geometry(), this.material(mat));
       mesh.name = this.part.id + ' / ' + layer + ' / ' + mat; Object.assign(mesh.userData, { part: this.part.id, layer }); mesh.castShadow = layer !== 'surrounds' && !((mat === 'cloth' || (layer === 'deck' && mat !== 'timber' && mat !== 'plank')) && this.part.b !== undefined) && !['ember', 'crust', 'spray', 'froth', 'fall', 'stain', 'wave'].includes(mat); mesh.receiveShadow = layer !== 'surrounds'; c.w.g.add(mesh);
       if (layer === 'panel') c.panel.parts.push(mesh); else if (mat !== 'ember' && mat !== 'spray' && mat !== 'froth' && mat !== 'fall' && mat !== 'stain' && mat !== 'wave') finishMesh(c, mesh);
     }
@@ -96,11 +94,11 @@ export class Finished extends Blocks {
     let long = 0, G = [1, 0, 0], short = Infinity;
     const edge = (p, q) => { const d = sub(q, p), l = hypot(...d); if (l > long) { long = l; G = d; } if (l > 1e-4 && l < short) short = l; };
     for (let i = 0; i < n; i++) { edge(low[i], low[(i + 1) % n]); edge(low[i], high[i]); if (high[i] !== low[i]) edge(high[i], high[(i + 1) % n]); }
-    G = unit(G); const b = min(B ?? BEVEL[mat] ?? 0.02, short * 0.3), off = [pick(low[0][0], long) * 7, pick(low[0][2], long, 3) * 7], worn = WORN[mat] ?? 1.1, flat = mat === 'crust';
+    G = unit(G); const b = min(B ?? this.bevel[mat] ?? 0.02, short * 0.3), off = [pick(low[0][0], long) * 7, pick(low[0][2], long, 3) * 7], worn = this.worn[mat] ?? 1.1, flat = mat === 'crust', courses = this.upright?.has(mat);
     const faces = [low.map((p, i) => [i, p]), high.map((p, i) => [n + i, p]).reverse()]; for (let i = 0; i < n; i++) { const j = (i + 1) % n; faces.push([[i, low[i]], [n + i, high[i]], [n + j, high[j]], [j, low[j]]]); }
     const mid = [0, 0, 0]; for (const p of low) { mid[0] += p[0] / n / 2; mid[1] += p[1] / n / 2; mid[2] += p[2] / n / 2; } for (const p of high) { mid[0] += p[0] / n / 2; mid[1] += p[1] / n / 2; mid[2] += p[2] / n / 2; }
     const normal = (F) => { const s = [0, 0, 0]; for (let i = 0; i < F.length; i++) { const p = F[i], q = F[(i + 1) % F.length]; s[0] += (p[1] - q[1]) * (p[2] + q[2]); s[1] += (p[2] - q[2]) * (p[0] + q[0]); s[2] += (p[0] - q[0]) * (p[1] + q[1]); } return s; };
-    const project = (N) => { const f = this.grain(mat, N, low[0]); if (f) return f; if (flat || uv) return (p) => [p[0], -p[2]]; let u = G; if (abs(dot(N, G)) > 0.8) u = unit(cross(N, abs(N[1]) < 0.8 ? [0, 1, 0] : [1, 0, 0])); else u = unit(add(G, N, -dot(N, G))); const v = cross(N, u); return (p) => [dot(p, u) + off[0], dot(p, v) + off[1]]; };
+    const project = (N) => { const g = this.grain(mat, N, low[0]); if (g) return g; if (courses) { if (abs(N[1]) > 0.75) return (p) => [p[0], -p[2]]; const u = unit([N[2], 0, -N[0]]); return (p) => [dot(p, u), p[1]]; } if (flat || uv) return (p) => [p[0], -p[2]]; let u = G; if (abs(dot(N, G)) > 0.8) u = unit(cross(N, abs(N[1]) < 0.8 ? [0, 1, 0] : [1, 0, 0])); else u = unit(add(G, N, -dot(N, G))); const v = cross(N, u); return (p) => [dot(p, u) + off[0], dot(p, v) + off[1]]; };
     const put = (P, N, k) => { const f = project(N), id = P.map((p) => L.v(p, N, ink, k, ...f(p))); for (let j = 2; j < id.length; j++) L.t(id[0], id[j - 1], id[j]); };
     const smooth = n >= 9, made = faces.map((F) => {
       let N = normal(F.map((q) => q[1])); const s = hypot(...N); if (s < 1e-7) return null; N = [N[0] / s, N[1] / s, N[2] / s]; if (dot(N, sub(F[0][1], mid)) < 0) { N = [-N[0], -N[1], -N[2]]; F.reverse(); }

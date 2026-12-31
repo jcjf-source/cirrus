@@ -6,7 +6,7 @@ import { rel } from './lift.js';
 const COARSE = 0.12; // metres: about as fine as the shadow's own soft edge
 
 // every corner goes to the first one that fell into the same small cube; what has shrunk to nothing is dropped
-function coarse(pos, ix, h, { painted, sparse, reuse } = {}) {
+function coarse(pos, ix, h, { painted, sparse, reuse, facing } = {}) {
   const n = pos.length / 3,
     size = 2 ** Math.ceil(Math.log2(n * 2 + 2)),
     mask = size - 1,
@@ -37,13 +37,16 @@ function coarse(pos, ix, h, { painted, sparse, reuse } = {}) {
   // For distant architecture use only the original buffers. Keep a
   // vertex on its own side of a UV or normal seam when it hasn't moved.
   const corner = (i, j) => pos[i*3] === pos[j*3] && pos[i*3+1] === pos[j*3+1] && pos[i*3+2] === pos[j*3+2] ? i : j;
+  // facing: the normals. A face that would take on the slant of a neighbour's worn edge stays as it is, or it glints
+  const turned = (i, j) => i !== j && facing[i*3]*facing[j*3] + facing[i*3+1]*facing[j*3+1] + facing[i*3+2]*facing[j*3+2] < .9;
   const I = [];
   for (let i = 0; i < ix.length; i += 3) {
     const a = to[ix[i]],
       b = to[ix[i + 1]],
       c = to[ix[i + 2]];
     if (a === b || b === c || c === a) continue;
-    if (reuse) I.push(corner(ix[i],a), corner(ix[i+1],b), corner(ix[i+2],c));
+    if (reuse && facing && (turned(ix[i],a) || turned(ix[i+1],b) || turned(ix[i+2],c))) I.push(ix[i], ix[i+1], ix[i+2]);
+    else if (reuse) I.push(corner(ix[i],a), corner(ix[i+1],b), corner(ix[i+2],c));
     else if (painted) I.push(ix[i], ix[i + 1], ix[i + 2]);
     else I.push(a, b, c);
   }
@@ -65,8 +68,8 @@ function coarse(pos, ix, h, { painted, sparse, reuse } = {}) {
 
 // The buffer of a large building can be tens of megabytes. A second
 // index lets it share all its vertices with the full-detail view.
-export function distantIndex(g, cell) {
-  const { I } = coarse(g.attributes.position.array, g.index.array, cell, { reuse: true });
+export function distantIndex(g, cell, facing) {
+  const { I } = coarse(g.attributes.position.array, g.index.array, cell, { reuse: true, facing });
   if (!I.length || I.length > g.index.count * .69) return null;
   const low = new T.BufferGeometry();
   for (const [key, a] of Object.entries(g.attributes)) low.setAttribute(key, a);
@@ -170,7 +173,7 @@ export function sceneryDetail(group) {
 }
 
 const still = new T.MeshBasicMaterial();
-function shadowGeometry(g, cell) {
+export function shadowGeometry(g, cell) {
   const n = g.attributes.position.count;
   const { P, I } = coarse(g.attributes.position.array, g.index?.array ?? Uint32Array.from({ length: n }, (_, i) => i), cell);
   const out = new T.BufferGeometry();
