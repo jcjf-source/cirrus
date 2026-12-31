@@ -64,6 +64,25 @@ function firstDial(w){
   assert.ok(Math.hypot(foot.x-p.x,foot.z-p.z)>2,'solid marble shoe');
   // Inspect the mesh itself as well as the fitted plan. A blade with
   // walkable space underneath can still obscure the entire gate.
+  const spines=w.fit.stones.filter(s=>s.what==='spine');
+  assert.equal(spines.length,3,'a single Dawn Blade on each rim and the terrace');
+  for(const [side,name] of [[-1,'west'],[1,'east']]){
+    const rim=lay.at(name+'-rim-walk'),x=rim.x-side*15.75;
+    const pin=lay.keep({x,z:rim.z});
+    assert.ok(Math.hypot(pin.x-x,pin.z-rim.z)>2,'solid rim shoe');
+    const line=spines.find(s=>Math.abs(s.c[0]-x)<.01);
+    assert.ok(line&&Math.abs(line.c[2]-rim.z+.46)<.01);
+    const meshes=w.g.children.filter(m=>m.userData.part===rim.id&&m.userData.layer==='structure');
+    const highest=new T.Vector3();
+    for(const mesh of meshes){
+      const attr=mesh.geometry.attributes.position;
+      for(let i=0;i<attr.count;i++){
+        if(Math.abs(attr.getX(i)-x)<1 && attr.getY(i)>highest.y)highest.fromBufferAttribute(attr,i);
+      }
+    }
+    assert.ok(Math.abs(highest.y-rim.y-blade.height)<.01,'same height as the terrace');
+    assert.ok(Math.abs(highest.z-rim.z+9.4)<.01,'both point toward noon');
+  }
   const structure=w.g.children.filter(m=>m.userData.part===p.id&&m.userData.layer==='structure');
   const tip=new T.Vector3(),v=new T.Vector3();
   for(const mesh of structure){
