@@ -2,7 +2,7 @@
 // storeys under a stone vault, the fifth open to the lamps of the Reading Room side. The books stand in a channel of ink, as in the painting.
 // x runs along its front, z out of it: the cases stand at 0.5, their posts at 0.95, the eaves hang out to 2.45, the kerb of the channel is at 2.5.
 import { motion } from '../craft.js';
-import { raw, face, rivets, frameOf, sconce, ours, taper, puddle, pile, links, gear, table, pipe, pick, at, sides, E, m, INK, DARK, TAU } from './arrival-parts.js';
+import { STILL, raw, face, rivets, frameOf, sconce, ours, taper, puddle, pile, links, gear, table, pipe, pick, at, sides, E, m, INK, DARK, TAU } from './arrival-parts.js';
 import { vault, cove, cheek, sweepBand } from './arrival-shapes.js';
 import { cases, post, gallery, balusters, strip, row } from './arrival-shelves.js';
 
@@ -72,7 +72,7 @@ export function rollingShelves(k, p, a, s) {
     { const e = X(5), sg = Math.sign(e); cheek(k, f, EDGE, e - sg * 0.05, sg, S, face); for (const y of [DECK - 0.42, CAP - 0.2]) k.box(q(e - sg * 0.3, -0.7), 0.7, 3.4, y, 0.36, D, a); }
     { const b = { ...frameOf(k, p, a + PI), a: a + PI }; for (let i = 0; i <= 4; i++) { const x = max(-L / 2 + 0.7, min(L / 2 - 0.7, -X(i))); k.box(b.q(x, 2.4), 1.5, 0.5, 0, 1.4, D, b.a); raw(k, b.q(x, 2.38), 1.1, 0.4, 1.4, 11.4, D, b.a); for (const [w, h, y] of [[1.3, 0.2, 12.7], [1.5, 0.24, 12.9], [1.24, 3.4, 13.1]]) k.box(b.q(x, 2.4), w, 0.46 + (w - 1.24) * 0.4, y, h, D, b.a); } for (let i = 0; i < 4; i++) { const c = -(X(i) + X(i + 1)) / 2; sweepBand(k, b, c, CAP + 0.1, 3.02, 0.36, 2.4, 2.62, D, 0); sweepBand(k, b, c, CAP + 0.1, 2.68, 0.16, 2.4, 2.72, PLAIN, 0); k.box(b.q(c, 2.5), BAY - 1.1, 0.24, 7.7, 0.4, D, b.a); k.box(b.q(c, 2.5), BAY - 1.1, 0.24, 0, 0.6, D, b.a); } }
     /* --- the channel in front of it --- */
-    k.box(q(0, 0.5), L, 1.3, 0, 0.36, D, a); k.floor([q(-L / 2 + 0.3, 1.1), q(L / 2 - 0.3, 1.1), q(L / 2 - 0.3, 2.3), q(-L / 2 + 0.3, 2.3)], 0.07, m('ink', 'ink')); k.box(q(0, 2.4), L, 0.34, 0, 0.26, D, a); for (const e of sides) k.box(q(e * (L / 2 - 0.17), 1.7), 0.34, 1.2, 0, 0.26, D, a); balusters(k, q(-L / 2 + 0.12, 2.4), q(L / 2 - 0.12, 2.4), 0.26, 1.0, { step: 0.46, post: BAY / 2 });
+    k.box(q(0, 0.5), L, 1.3, 0, 0.36, D, a); k.floor([q(-L / 2 + 0.3, 1.1), q(L / 2 - 0.3, 1.1), q(L / 2 - 0.3, 2.3), q(-L / 2 + 0.3, 2.3)], 0.07, STILL); k.box(q(0, 2.4), L, 0.34, 0, 0.26, D, a); for (const e of sides) k.box(q(e * (L / 2 - 0.17), 1.7), 0.34, 1.2, 0, 0.26, D, a); balusters(k, q(-L / 2 + 0.12, 2.4), q(L / 2 - 0.12, 2.4), 0.26, 1.0, { step: 0.46, post: BAY / 2 });
     for (let i = 0; i <= N; i++) { const x = max(-L / 2 + 1.2, min(L / 2 - 1.2, X(i) + (i % 2 ? 0.2 : -0.3))); for (let j = 0; j < 5; j++) taper(k, q(x + (j - 2) * 0.3 + 0.1 * pick(j, i), 1.02 - 0.1 * pick(i, j)), 0.36, 0.2 + 0.36 * pick(i, j, s), 0.075 + 0.03 * pick(j, i), j === 2 ? 1 : 0); puddle(k, q(x, 0.98), 0.365, 0.6, i + 3); }
     /* --- the gallery, its rail, its ladders --- */
     gallery(k, f, -L / 2 + 0.04, L / 2 - 0.04, DECK, Z, 2.1, Array.from({ length: N + 1 }, (_, i) => max(-L / 2 + 0.3, min(L / 2 - 0.3, X(i)))), { step: 0.4 }); k.tube([V(-L / 2 + 0.2, DECK - 0.42, 2.2), V(L / 2 - 0.2, DECK - 0.42, 2.2)], 0.05, B, { n: 8 }); for (let x = -L / 2 + 0.6; x < L / 2; x += 2.05) raw(k, q(x, 2.14), 0.08, 0.16, DECK - 0.5, 0.16, F, a);

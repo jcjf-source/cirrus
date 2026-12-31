@@ -130,7 +130,7 @@ export const rooms={
     vigil(k,[[-25.5,-75.5],[-30.5,-75.5]]);
   },
   'stamp-south'(k) {
-    bookwall(k,[-20,70],S,2,11.2,21,'drawers');
+    bookwall(k,[-20,70],0,2,11.2,21,'drawers');
     for(const s of sides){
       desk(k,[-20+17*s,102],s*E,9.6,3.9,'sort');
       pool(k,[-20+19*s,93],0);

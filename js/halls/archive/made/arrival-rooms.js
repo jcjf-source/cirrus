@@ -3,7 +3,7 @@
 import { motion } from '../craft.js';
 import { KIT, inkwell } from './kit.js';
 import { WATER } from './ground.js';
-import { raw, face, frameOf, ours, taper, puddle, pile, heap, scatter, scrolls, open, clerk, brazier, links, gear, pipe, banner, jib, chair, barrel, crate, table, forme, lay, inlay, vigil as candles, tome, rivets, pick, at, angle, len, lerp, box2, sides, E, m, INK, DARK, TAU } from './arrival-parts.js';
+import { STILL, raw, face, frameOf, ours, taper, puddle, pile, heap, scatter, scrolls, open, clerk, brazier, links, gear, pipe, banner, jib, chair, barrel, crate, table, forme, lay, inlay, vigil as candles, tome, rivets, pick, at, angle, len, lerp, box2, sides, E, m, INK, DARK, TAU } from './arrival-parts.js';
 import { winch, lantern } from './arrival-stacks.js';
 import { balusters, row } from './arrival-shelves.js';
 
@@ -13,8 +13,8 @@ const S = PI, I = DARK.strap, J = DARK.steel, B = DARK.brass, F = DARK.fine, D =
 /* ---------- pieces that block ---------- */
 // A square hole down to the ink. In the courts a frame of timber, flush with the floor; elsewhere a kerb with a low rail
 export function pool(k, p, a = 0, w = 5, d = 4) {
-  const { q, V } = frameOf(k, p, a), rails = k.part.id !== 'admissions-court' && k.part.id !== 'stamp-south', K = rails ? D : DARK.post, t = 0.5, h = 0.24;
-  k.floor(box2(p, w - t, d - t, a), 0.035, m('ink', 'ink')); for (const s of sides) { k.box(q(0, s * (d - t) / 2), w, t, 0, h, K, a); k.box(q(s * (w - t) / 2, 0), t, d - 2 * t, 0, h, K, a); }
+  const { q, V } = frameOf(k, p, a), rails = k.part.id !== 'admissions-court' && k.part.id !== 'stamp-south', K = rails ? D : DARK.post, t = 0.5, h = 0.24; ours(k);
+  k.floor(box2(p, w - t, d - t, a), 0.035, STILL); for (const s of sides) { k.box(q(0, s * (d - t) / 2), w, t, 0, h, K, a); k.box(q(s * (w - t) / 2, 0), t, d - 2 * t, 0, h, K, a); }
   // the inside of the frame goes down into the dark
   for (const s of sides) { face(k, [V(-w / 2 + t, 0.036, s * (d / 2 - t - 0.01)), V(w / 2 - t, 0.036, s * (d / 2 - t - 0.01)), V(w / 2 - t, h, s * (d / 2 - t - 0.01)), V(-w / 2 + t, h, s * (d / 2 - t - 0.01))], [sin(a) * s, 0, -cos(a) * s], K, 0.45); }
   if (rails) { const e = 0.16, c = [q(-w / 2 + e, -d / 2 + e), q(w / 2 - e, -d / 2 + e), q(w / 2 - e, d / 2 - e), q(-w / 2 + e, d / 2 - e)]; for (let i = 0; i < 4; i++) balusters(k, c[i], c[(i + 1) % 4], h, 0.82, { step: 0.34, post: 2.4 }); }
@@ -54,30 +54,30 @@ function engine(k, p, a) {
 }
 
 /* ---------- floors ---------- */
-const NIGHT = m('stone', [0.13, 0.125, 0.118]), FLAG = m('flag', [0.33, 0.295, 0.245]), GREY = m('stone', [0.29, 0.272, 0.24]), RUG = m('walnut', [0.3, 0.19, 0.125]);
-const LOOP = [[0, 0.56, 0.004, F], [0, 0.42, 0.008, DARK.deep], [0, 0.17, 0.012, RED]];
+const NIGHT = m('stone', [0.13, 0.125, 0.118]), FLAG = m('flag', [0.33, 0.295, 0.245]), GREY = m('stone', [0.215, 0.2, 0.176]), SLAB = m('flag', [0.29, 0.268, 0.232]), DIM = m('brass', [0.25, 0.172, 0.085]), WARM = m('flag', [0.25, 0.215, 0.168]), RUG = m('plank', [0.235, 0.158, 0.108]);
+const LOOP = [[0, 0.56, 0, F], [0, 0.42, 0.003, DARK.deep], [0, 0.17, 0.006, RED]];
 const rect = (p, a, w, d) => box2(p, w, d, a);
 // a chequer of two stuffs between thin laths. rule: which one lies at i, j
-function chequer(k, p, a, n, l, d, rule) { for (let j = 0; j < l; j++) for (let i = 0; i < n; i++) { const c = rule(i, j); if (c) k.floor(rect(at(p, a, (i - (n - 1) / 2) * d, (j - (l - 1) / 2) * d), a, d - 0.09, d - 0.09), 0.014, c, { tone: 0.82 + 0.3 * pick(i, j, p[0]), turn: (i + j) % 2 === 0 }); } k.floor(rect(p, a, n * d + 0.16, l * d + 0.16), 0.009, m('iron', [0.05, 0.045, 0.04])); inlay(k, rect(p, a, n * d + 0.2, l * d + 0.2), [[0, 0.16, 0.002, F]]); }
+function chequer(k, p, a, n, l, d, rule) { for (let j = 0; j < l; j++) for (let i = 0; i < n; i++) { const c = rule(i, j); if (c) k.floor(rect(at(p, a, (i - (n - 1) / 2) * d, (j - (l - 1) / 2) * d), a, d - 0.09, d - 0.09), 0.019, c, { tone: 0.82 + 0.3 * pick(i, j, p[0]), turn: (i + j) % 2 === 0 }); } k.floor(rect(p, a, n * d + 0.16, l * d + 0.16), 0.0155, m('iron', [0.05, 0.045, 0.04])); inlay(k, rect(p, a, n * d + 0.2, l * d + 0.2), [[0, 0.16, 0, F]]); }
 // strokes of brass let into a field of stone. list: [x0, z0, x1, z1] over a square of 1, z up the letter
-function letterFloor(k, p, a, size, strokes) { for (const [w, y, c] of [[0.2, 0.0, DARK.deep], [0.155, 0.004, B]]) for (const [x0, z0, x1, z1] of strokes) { const A = at(p, a, x0 * size, (0.5 - z0) * size), C = at(p, a, x1 * size, (0.5 - z1) * size); raw(k, lerp(A, C, 0.5), len(A, C) + w * size * 0.62, w * size, -0.02, 0.036 + y, c, angle(A, C), 0.8); } }
+function letterFloor(k, p, a, size, strokes) { for (const [w, y, c] of [[0.2, 0.0, DARK.deep], [0.155, 0.003, DIM]]) for (const [x0, z0, x1, z1] of strokes) { const A = at(p, a, x0 * size, (0.5 - z0) * size), C = at(p, a, x1 * size, (0.5 - z1) * size); raw(k, lerp(A, C, 0.5), len(A, C) + w * size * 0.62, w * size, -0.02, 0.042 + y, c, angle(A, C), 0.8); } }
 const floors = {
-  'intake-quay'(k, p) { k.floor(rect(p, 0, 12.4, 9.4), 0.012, FLAG); inlay(k, rect(p, 0, 12.4, 9.4), [[0, 0.5, 0, DARK.post], [0, 0.12, 0.006, F]]); forme(k, [p[0], p[1]], 0, 3, 2, 3.0, { seed: 4 }); },
-  'ledger-well'(k, p) { chequer(k, p, 0, 6, 6, 2.6, (i, j) => ((i + j) % 2 ? NIGHT : GREY)); },
-  'pigeon-north'(k, p) { chequer(k, p, PI / 4, 6, 6, 1.9, (i, j) => ((i + j) % 2 ? RUG : m('plank', 'plank'))); inlay(k, rect(p, PI / 4, 13.4, 13.4), [[0, 0.1, 0.004, B]]); },
+  'intake-quay'(k, p) { k.floor(rect(p, 0, 12.4, 9.4), 0.017, FLAG); inlay(k, rect(p, 0, 12.4, 9.4), [[0, 0.5, 0, DARK.post], [0, 0.12, 0.004, F]]); forme(k, [p[0], p[1]], 0, 3, 2, 3.0, { seed: 4 }); },
+  'ledger-well'(k, p) { chequer(k, p, 0, 6, 6, 2.6, (i, j) => ((i + j) % 2 ? NIGHT : WARM)); },
+  'pigeon-north'() {}, // laid in a herringbone (see arrival.js)
   'stamp-south'(k, p) { forme(k, p, 0, 6, 5, 1.9, { seed: 21, beam: 0.12 }); },
-  'corner-letter-a'(k, p) { const o = at(p, 0, 1, -0.6); k.floor(rect(p, 0, 16, 14), 0.012, GREY); inlay(k, rect(p, 0, 16, 14), [[0, 0.44, 0, DARK.post], [0, 0.1, 0.006, B]]); letterFloor(k, o, 0, 9.4, [[-0.42, 0, 0, 1], [0.42, 0, 0, 1], [-0.26, 0.34, 0.26, 0.34]]); },
+  'corner-letter-a'(k, p) { const o = at(p, 0, 1, -0.6); k.floor(rect(p, 0, 16, 14), 0.017, SLAB); inlay(k, rect(p, 0, 16, 14), [[0, 0.44, 0, DARK.post], [0, 0.1, 0.004, B]]); letterFloor(k, o, E, 9.4, [[-0.42, 0, 0, 1], [0.42, 0, 0, 1], [-0.26, 0.34, 0.26, 0.34]]); },
   'admissions-court'(k, p) { forme(k, [p[0], p[1] + 1.2], 0, 7, 5, 3.42, { seed: 9 }); for (const s of sides) forme(k, [p[0] + s * 20.6, p[1] + 3], 0, 2, 2, 3.0, { seed: 30 + s }); },
-  'folio-entry'(k, p) { k.floor(rect(p, 0, 10, 17), 0.012, FLAG); inlay(k, rect(p, 0, 10, 17), LOOP); },
-  'west-aisle'(k, p) { for (const s of sides) k.floor(rect(at(p, 0, 0, s * 13), 0, 11, 9), 0.012, FLAG); KIT.tiles(k, p, 0, 3, 6); inlay(k, rect(p, 0, 11.4, 35.4), [[0, 0.3, 0, DARK.post], [0, 0.08, 0.006, F]]); },
-  'sightline-bay'(k, p) { chequer(k, p, 0, 5, 5, 3.0, (i, j) => (i === 2 || j === 2 ? FLAG : (i + j) % 2 ? RUG : GREY)); inlay(k, rect(p, 0, 9, 9), [[0, 0.1, 0.004, B]]); },
-  'upper-catwalk-hall'(k, p) { KIT.tiles(k, p, 0, 7, 2, 2.83); for (const s of sides) { const c = at(p, 0, 0, s * 5.6); k.floor(rect(c, 0, 20, 4.6), 0.012, RUG); inlay(k, rect(c, 0, 20, 4.6), [[0, 0.12, 0.004, F]]); } },
-  'cross-index-deck'(k, p) { k.floor(rect(p, 0, 15, 15), 0.012, m('flag', [0.27, 0.25, 0.225])); inlay(k, rect(p, 0, 15, 15), [[0, 0.44, 0, DARK.post], [0, 0.1, 0.006, B]]); letterFloor(k, [p[0], p[1] - 0.4], 0, 9.4, [[0.36, 0.86, 0.12, 1], [0.12, 1, -0.2, 0.96], [-0.2, 0.96, -0.4, 0.68], [-0.4, 0.68, -0.4, 0.26], [-0.4, 0.26, -0.18, 0.02], [-0.18, 0.02, 0.16, 0], [0.16, 0, 0.38, 0.16], [0.38, 0.16, 0.38, 0.48], [0.38, 0.48, 0.05, 0.48]]); },
+  'folio-entry'() {},
+  'west-aisle'(k, p) { KIT.tiles(k, p, 0, 3, 6); inlay(k, rect(p, 0, 9.3, 17.8), [[0, 0.3, 0, DARK.post]]); }, // and the drains along both sides: the ink is very near
+  'sightline-bay'(k, p) { chequer(k, p, 0, 5, 5, 3.0, (i, j) => (i === 2 || j === 2 ? FLAG : (i + j) % 2 ? RUG : WARM)); inlay(k, rect(p, 0, 9, 9), [[0, 0.1, 0.004, B]]); },
+  'upper-catwalk-hall'(k, p) { KIT.tiles(k, p, 0, 7, 2, 2.83); for (const s of sides) { const c = at(p, 0, 0, s * 5.6); k.floor(rect(c, 0, 20, 4.6), 0.017, RUG); inlay(k, rect(c, 0, 20, 4.6), [[0, 0.12, 0.004, F]]); } },
+  'cross-index-deck'(k, p) { k.floor(rect(p, 0, 15, 15), 0.017, m('flag', [0.27, 0.25, 0.225])); inlay(k, rect(p, 0, 15, 15), [[0, 0.44, 0, DARK.post], [0, 0.1, 0.004, B]]); letterFloor(k, [p[0], p[1] - 0.4], 0, 9.4, [[0.36, 0.86, 0.12, 1], [0.12, 1, -0.2, 0.96], [-0.2, 0.96, -0.4, 0.68], [-0.4, 0.68, -0.4, 0.26], [-0.4, 0.26, -0.18, 0.02], [-0.18, 0.02, 0.16, 0], [0.16, 0, 0.38, 0.16], [0.38, 0.16, 0.38, 0.48], [0.38, 0.48, 0.05, 0.48]]); },
   // painting 03: boards inside a stepped border of brass and red, flags all round, a patch of stone where the fights begin
   'stacks-crossing'(k, p) {
     const x = 17.2, z0 = -157, z1 = -119.4, c = 3.6, e = 3.4, L = [[-x + c, z0], [x - c, z0], [x - c, z0 + e], [x, z0 + e], [x, z1 - e], [x - c, z1 - e], [x - c, z1], [-x + c, z1], [-x + c, z1 - e], [-x, z1 - e], [-x, z0 + e], [-x + c, z0 + e]];
-    k.floor(rect([0, -138], 0, 46.4, 51), 0.011, FLAG, { holes: [L.slice().reverse()] }); k.floor(L, 0.012, m('plank', [0.33, 0.24, 0.17]), { turn: false }); inlay(k, L, LOOP);
-    const n = 15, P = Array.from({ length: n }, (_, i) => at([0, -138], (i / n) * TAU, (3.2 + 1.7 * pick(i, 3)) * (i % 2 ? 1 : 0.8))); k.floor(P, 0.016, GREY); for (const s of sides) for (const z of [-146, -131]) k.box([s * 20.2, z], 6, 0.26, -0.02, 0.036, DARK.cap, 0);
+    k.floor(rect([0, -138], 0, 46.4, 51), 0.0155, FLAG, { holes: [L.slice().reverse()] }); k.floor(L, 0.0155, m('plank', [0.33, 0.24, 0.17]), { turn: false }); inlay(k, L, LOOP);
+for (const [X, Z, w, d] of [[0, -138, 6.4, 4.6], [-3.6, -137.4, 2.4, 2.2], [3.9, -138.8, 2.6, 1.9], [-0.9, -141.1, 3.4, 2.0], [1.2, -134.9, 3.2, 2.2], [-1.5, -133.2, 1.6, 1.4], [2.2, -142.5, 1.7, 1.2]]) k.floor(rect([X, Z], 0, w, d), 0.0205, m('flag', [0.37, 0.335, 0.28])); for (const s of sides) for (const z of [-146, -131]) k.box([s * 20.2, z], 6, 0.26, -0.02, 0.04, DARK.cap, 0);
   },
 };
 export function tiles(k, p, a, n, l, d) { const f = floors[k.part.id]; ours(k); return f ? f(k, p) : KIT.tiles(k, p, a, n, l, d); }
@@ -112,24 +112,34 @@ export const admissions = {
   'ledger-well'(k) { work(k, [-115, 19], S, 8.8, 2.83, { seat: -1 }); fire(k, [-138.6, -18.6], 7.6); fire(k, [-85, 0.4], 8.2); fire(k, [-106, -21.6], 9.2, 0.8); sheet(k, [-145, 9], E, 3.4, 3.4, 5.2, 'struck', 3); sheet(k, [-79.4, -13.4], -E * 0.9, 3.0, 3.6, 5.6, 'struck', 5); wheels(k, [-146.4, 14], E, -0.9, 2.8, 2); pipes(k, [-119, -24.6], 0, 10); },
   'pigeon-north'(k) { work(k, [-20, -79], S, 8.46, 3.61); scatter(k, [-26, -108.6], 2.6, 8, 3); scatter(k, [-12, -108.4], 2, 6, 7); fire(k, [5.4, -101], 7.4, 0.85); sheet(k, [-47.4, -84], E, 2.8, 3.2, 5, 'struck', 2); for (const [x, z] of [[-33, -110.2], [-29.2, -110], [-9.6, -110.1]]) scrolls(k, [x, z], 0.1 * x, 0, 6, 1.2, 0.1); crane(k, [11.4, -112], S * 0.86, 10.8, 7, { w: 2.8, h: 4 }); },
   'stamp-south'(k) { for (const s of sides) work(k, [-20 + 17 * s, 102], s * E, 9.6, 3.9, { seat: -1 }); work(k, [-20, 80], 0, 9.4, 3.1, { lamp: false }); for (const s of sides) fire(k, [-20 + 19 * s, 93], 7, 0.9); scatter(k, [-20, 84], 2.6, 7, 4); wheels(k, [-52.6, 104], E, -1, 2.6, 4); pipes(k, [-20, 73.6], 0, 12); sheet(k, [-20, 72.8], 0, 2.6, 4.2, 6, 'struck', 8); },
-  'slip-vault'(k) { lantern(k, [-20, 160], 5.2, 7.9, 1.6); for (const [x, z, a] of [[-29, 160, 0.2], [-10.6, 161, 0.8]]) pile(k, [x, z], a, 5, 0.9, 0, x); scatter(k, [-20, 157], 5, 14, 6); candles(k, [[-24, 170.2], [-16, 170.2]], -0.7, 2.2, 5); k.floor(rect([-20, 160.6], 0, 8, 6), 0.012, RUG); inlay(k, rect([-20, 160.6], 0, 8, 6), [[0, 0.12, 0.004, F]]); },
+  'slip-vault'(k) { lantern(k, [-20, 160], 5.2, 7.9, 1.6); for (const [x, z, a] of [[-29, 160, 0.2], [-10.6, 161, 0.8]]) pile(k, [x, z], a, 5, 0.9, 0, x); scatter(k, [-20, 157], 5, 14, 6); candles(k, [[-24, 170.2], [-16, 170.2]], -0.7, 2.2, 5); k.floor(rect([-20, 160.6], 0, 8, 6), 0.017, RUG); inlay(k, rect([-20, 160.6], 0, 8, 6), [[0, 0.12, 0.004, F]]); },
   'corner-letter-a'(k) { fire(k, [80, -16.4], 7.2); fire(k, [45, 9.6], 7.8, 0.85); sheet(k, [60, 23.6], 0, -4, 3.2, 4.4, 'struck', 6); crane(k, [91.4, -15], S, 10.8, 7.4, { w: 3 }); wheels(k, [92, 15], E, -1.2, 2.6, 6); scatter(k, [60, -14.4], 2.4, 7, 2); pipes(k, [62, -22.4], 0, 9); },
   'admissions-court'(k) {
     for (const s of sides) work(k, [158 + s * 17.4, 20], S, 7.32, 3.17); fire(k, [142.2, -19.6], 6.6, 1.05); fire(k, [173.8, -19.6], 6.6, 1.05); fire(k, [186.4, 9.6], 7.6, 0.9); crane(k, [121.6, -13.6], 0, 12.2, 9.4, { w: 3.6, h: 5.2 }); crane(k, [194.6, 10.4], S, 11.6, 6.6, { w: 3.2, h: 4.6 }); sheet(k, [146, -30.4], 0, 5.4, 3.4, 5.2, 'struck', 11); sheet(k, [170.4, -30.4], 0, 5.9, 3.2, 4.8, 'struck', 13);
     wheels(k, [121.4, 13.4], E, -1.1, 2.9, 3); wheels(k, [167, 31.6], 0, -1.3, 2.9, 7); pipes(k, [146, 29.8], 0, 9, 0.32, -1); pipes(k, [180, -29.8], 0, 9); for (const [x, z] of [[147.2, -25.6], [168.4, -24.8]]) { barrel(k, [x, z], 0, 0.5); pile(k, [x + 1.1, z + 0.3], 0.4, 4, 0.8, 0, x); } scatter(k, [165, -17.6], 2.2, 6, 5); scatter(k, [150.6, -17.8], 1.8, 5, 2);
   },
   'spiral-split'(k) { // the rule leaves by a square spiral of brass
-    const p = [246, 0], P = []; let d = 7.4; const D4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; for (let i = 0; i < 11; i++) { const [x, z] = D4[i % 4]; P.push([p[0] + x * d, p[1] + z * d * 0.94]); if (i % 2) d -= 1.25; } k.floor(rect(p, 0, 16.6, 15.8), 0.012, GREY); inlay(k, rect(p, 0, 16.6, 15.8), [[0, 0.44, 0, DARK.post], [0, 0.1, 0.006, B]]); inlay(k, P, [[0, 0.42, 0, DARK.deep], [0, 0.2, 0.006, B]], false);
+    const p = [246, 0], P = []; let d = 7.4; const D4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; for (let i = 0; i < 11; i++) { const [x, z] = D4[i % 4]; P.push([p[0] + x * d, p[1] + z * d * 0.94]); if (i % 2) d -= 1.25; } k.floor(rect(p, 0, 16.6, 15.8), 0.017, SLAB); inlay(k, rect(p, 0, 16.6, 15.8), [[0, 0.44, 0, DARK.post], [0, 0.1, 0.004, B]]); inlay(k, P, [[0, 0.42, 0, DARK.deep], [0, 0.2, 0.006, B]], false);
     for (const s of sides) work(k, [246, s * 10], s < 0 ? 0 : S, 8.27, 3.11, { x: 0.02 }); fire(k, [228, 0], 9.4, 0.9); fire(k, [264.6, 0], 9.8, 0.9); lantern(k, [234.4, -11], 4.6, 13, 1.4); lantern(k, [234.4, 11], 4.6, 13, 1.4); scatter(k, [237, -9], 2, 6, 3); crane(k, [221.6, -13.6], 0, 11, 6.4, { w: 2.8, h: 4 }); for (const s of sides) hook(k, [234.4, s * 11], 13); },
 };
 export const stacks = {
   'folio-entry'(k) { fire(k, [-18.4, 199], 7.6, 0.9); fire(k, [18.4, 199], 7.6, 0.9); for (const s of sides) lantern(k, [s * 16.2, 212], 5.4, 7, 1.3); sheet(k, [0, 187], 0, 1.4, 3.8, 5.8, 'struck', 2); pipes(k, [0, 189.4], 0, 10); scatter(k, [4, 200], 2.2, 6, 4); for (const s of sides) pile(k, [s * 16.4, 205.6], s, 6, 0.9, 0, 5 + s); },
   'west-aisle'(k) { for (const z of [101, 132]) work(k, [-102, z], W, 7.84, 3.42); fire(k, [-79, 95], 8.4); fire(k, [-79, 146], 8.8); fire(k, [-112, 146], 9.4, 0.85); lantern(k, [-66, 117.4], 5.4, 9, 1.5); heap(k, [-106.6, 128.6], E, 1.3, 2, 9); sheet(k, [-58.6, 134], E, 2.4, 3.6, 5.6, 'struck', 4); sheet(k, [-104, 87.6], 0, 2.4, 3.6, 5.6, 'struck', 9); crane(k, [-56.4, 104], S, 13, 8, { w: 3.2, h: 4.8 }); },
   'sightline-bay'(k) { for (const s of sides) work(k, [104, 92 + 16 * s], s * E, 7.85, 3); fire(k, [70, 86], 7.2, 0.9); fire(k, [110.6, 92], 8.6, 0.9); sheet(k, [62.6, 78], -E, 2, 3.6, 5.6, 'struck', 3); heap(k, [111.4, 88.6], -E, 1.1, 2, 4); scatter(k, [100, 84.6], 2.2, 6, 3); pipes(k, [101, 63.4], 0, 8); lantern(k, [72.6, 73.8], 5, 9, 1.4); hook(k, [72.6, 73.8], 9); },
-  'ladder-vault'(k) { lantern(k, [160, 92], 5.2, 7.9, 1.6); k.floor(rect([161, 92], 0, 8, 7), 0.012, RUG); inlay(k, rect([161, 92], 0, 8, 7), [[0, 0.12, 0.004, F]]); for (const z of [83.2, 101]) pile(k, [160.4, z + 1.4], 0.3, 7, 0.9, 0, z); scatter(k, [158, 92], 4, 12, 3); heap(k, [171.6, 92 - 3.4], -E, 1, 2, 5); },
+  'ladder-vault'(k) { lantern(k, [160, 92], 5.2, 7.9, 1.6); k.floor(rect([161, 92], 0, 8, 7), 0.017, RUG); inlay(k, rect([161, 92], 0, 8, 7), [[0, 0.12, 0.004, F]]); for (const z of [83.2, 101]) pile(k, [160.4, z + 1.4], 0.3, 7, 0.9, 0, z); scatter(k, [158, 92], 4, 12, 3); heap(k, [171.6, 92 - 3.4], -E, 1, 2, 5); },
   'upper-catwalk-hall'(k) { for (const z of [-34, -12]) fire(k, [-56, z], 7, 0.9); lantern(k, [-95.4, -35], 5.4, 7.8, 1.4); sheet(k, [-46.6, -42], -E, 2.4, 3.6, 5.6, 'struck', 7); heap(k, [-94.6, -12], -E, 1.2, 2, 4); pile(k, [-95.2, -28], 0.2, 6, 0.95, 0, 4); scatter(k, [-90, -16], 2.6, 8, 2); crane(k, [-78, -53.4], 0, 11, 8, { page: false, tail: 5 }); pipes(k, [-80, -49.8], 0, 10); },
   'cross-index-deck'(k) { work(k, [62, -14], S, 8.1, 3); fire(k, [54, -20], 7.4, 0.9); lantern(k, [87.6, -44], 5.2, 6.2, 1.3); sheet(k, [84, -56.6], 0, 2, 3.8, 5.8, 'struck', 5); crane(k, [44.6, -44], 0, 11.4, 6.6, { w: 3, h: 4.4 }); scatter(k, [86, -28], 2.2, 7, 6); pile(k, [88.2, -36], 0.4, 6, 0.9, 0, 2); heap(k, [88, -22.6], -E, 1.1, 2, 7); },
   'stacks-crossing'(k) { for (const s of sides) { fire(k, [s * 11, -160], 7.4, 1.05); scatter(k, [s * 19.4, -152], 1.8, 5, 4 + s); pile(k, [s * 22.4, -148.4], s, 5, 0.9, 0, 7 + s); pile(k, [s * 21.9, -132.4], s + 1, 4, 0.9, 0, 2 + s); lantern(k, [s * 25.4, -116], 5.2, 9, 1.4); hook(k, [s * 25.4, -116], 9); } fire(k, [0, -113.6], 7.8, 0.95); pipes(k, [0, -108.4], 0, 9, 0.3, -1); },
   'catalogue-approach'(k) { const p = [0, -217]; chequer(k, p, PI / 4, 5, 5, 2.2, (i, j) => ((i + j) % 2 ? NIGHT : FLAG)); for (const s of sides) { fire(k, [s * 13.2, -207], 8, 0.9); pile(k, [s * 14.6, -212], s, 6, 0.9, 0, 3 + s); sheet(k, [s * 13, -239], 0, 3, 3.2, 5, 'struck', 6 + s); } scatter(k, [10, -226], 2, 6, 3); scatter(k, [-9, -208], 1.8, 5, 8); },
 };
+// On a bridge, along its rails: what fell off a trolley, a few candles, papers. Only where it is level
+export function road(k, b) {
+  const a = angle(b.A, b.C), L = b.s1 - b.s0, was = k.y, G = (t) => k.c.lay.ground(...at(b.A, a, t)); ours(k);
+  for (let i = 0, n = max(2, round(L / 8.5)); i < n; i++) {
+    const t = b.s0 + (L * (i + 0.3 + 0.4 * pick(i, b.A[0], L))) / n, y = G(t); if (abs(G(t - 1.6) - y) + abs(G(t + 1.6) - y) > 0.01 || t < b.s0 + 2 || t > b.s1 - 2) continue; const s = i % 2 ? 1 : -1, p = at(b.A, a, t, s * (b.w - 0.62)), r = pick(b.A[1], i, 5); k.y = was + y;
+    if (r < 0.42) { for (let j = 0; j < 4; j++) taper(k, at(p, a, (j - 1.5) * 0.3, -s * 0.16 * pick(j, i)), 0, 0.2 + 0.36 * pick(j, L, i), 0.075, j === 1 ? 1 : 0); puddle(k, p, 0.012, 0.5, i); } else if (r < 0.75) { pile(k, p, a + r, 3 + floor(4 * r), 0.74, 0, i); tome(k, at(p, a, 0.95, -s * 0.12), a + 2 * r, 0, 0.62, 0.12, i); } else scrolls(k, p, a, 0, 5, 1.05, 0.085);
+    scatter(k, at(p, a, 1.6, -s * 0.6), 0.8, 2, i);
+  }
+  k.y = was;
+}
 const W = -E; void floor; void max; void TAU;

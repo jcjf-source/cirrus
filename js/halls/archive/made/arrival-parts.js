@@ -7,6 +7,9 @@ import { at, angle, len, lerp, box2, sides, E } from '../craft.js';
 import { INK, laid, make } from './materials.js';
 import { DARK, wood } from './kit.js';
 import { pick } from './bench.js';
+import { INK_LOOK } from './ink.js';
+import { fireField } from '../../choir/light.js';
+import { NOISE } from '../../../fxkit.js';
 
 const { min, max, abs, round, floor, ceil, sin, cos, sqrt, PI, hypot } = Math;
 export const m = (key, ink) => [key, INK[ink] ?? ink];
@@ -20,14 +23,14 @@ function types() {
   const W = 2048, S = W / TYPE, c = paint(W), R = rng(6107), G = 'ABCDEFGHIKLMNOPQRSTVXZÆØÞ&§'.split('');
   c.fillStyle = '#6f6a62'; c.fillRect(0, 0, W, W); c.textAlign = 'center'; c.textBaseline = 'middle';
   const slab = (x, y, w, h, v, r = 5) => { c.fillStyle = 'rgba(8,8,10,.85)'; c.beginPath(); c.roundRect(x - 3, y - 3, w + 6, h + 6, r + 2); c.fill(); c.fillStyle = `rgb(${v},${v * 0.97 | 0},${v * 0.92 | 0})`; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); c.strokeStyle = 'rgba(255,246,226,.28)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x + r, y + h - 1); c.lineTo(x + 1, y + h - r); c.lineTo(x + 1, y + 1); c.lineTo(x + w - r, y + 1); c.stroke(); };
-  const glyph = (t, x, y, s, wide = 1) => { c.save(); c.translate(x, y); c.scale(-wide, 1); c.font = `700 ${s}px Georgia, "Times New Roman", serif`; for (const [d, col] of [[5, 'rgba(6,6,8,.9)'], [3, 'rgba(16,14,14,.9)'], [0, '#b9b1a2'], [-1.2, 'rgba(236,226,204,.55)']]) { c.fillStyle = col; c.fillText(t, -d * 0.6, d); } c.restore(); };
+  const glyph = (t, x, y, s, wide = 1) => { c.save(); c.translate(x, y); c.scale(-wide, 1); c.font = `700 ${s}px Georgia, "Times New Roman", serif`; for (const [d, col] of [[5, 'rgba(6,6,8,.9)'], [3, 'rgba(16,14,14,.9)'], [0, '#a2998a'], [-1.2, 'rgba(214,204,184,.4)']]) { c.fillStyle = col; c.fillText(t, -d * 0.6, d); } c.restore(); };
   for (let n = 0; n < TYPE * TYPE; n++) {
     const X = (n % TYPE) * S, Y = floor(n / TYPE) * S; c.save(); c.beginPath(); c.rect(X, Y, S, S); c.clip();
-    slab(X + 7, Y + 7, S - 14, S - 14, 118, 8); slab(X + 30, Y + 30, S - 60, S - 60, 74, 4);
+    slab(X + 7, Y + 7, S - 14, S - 14, 118, 8); slab(X + 30, Y + 30, S - 60, S - 60, 96, 4);
     const I = S - 80, x0 = X + 40, y0 = Y + 40;
-    if (n % 8 === 6 || n % 8 === 3) { slab(X + 62, Y + 62, S - 124, S - 124, 96); slab(X + 84, Y + 84, S - 168, S - 168, 66); glyph(G[floor(R(G.length))], X + S / 2, Y + S / 2 + 12, S * 0.56); for (const u of [50, S - 50]) for (const v of [50, S - 50]) haze(c, X + u, Y + v, 10, '220,206,176', 0.7); }
-    else if (n % 8 === 5) { const h = I / 7; for (let j = 0; j < 7; j++) { let x = 0; while (x < I - 22) { const w = min(I - x, R(30, 76)); slab(x0 + x + 3, y0 + j * h + 4, w - 6, h - 8, 86, 2); glyph(G[floor(R(G.length))], x0 + x + w / 2, y0 + (j + 0.55) * h, h * 0.82, min(1.3, w / (h * 0.86))); x += w; } } }
-    else { const q = n % 3 === 0 ? 3 : 4, h = I / q; for (let j = 0; j < q; j++) for (let i = 0; i < q; i++) { if (n % 5 === 1 && j === q - 1) { if (i) continue; slab(x0 + 4, y0 + j * h + 6, I - 8, h - 12, 90); for (let e = 0; e < 7; e++) glyph(G[floor(R(G.length))], x0 + ((e + 0.5) * I) / 7, y0 + (j + 0.55) * h, h * 0.6); continue; } slab(x0 + i * h + 5, y0 + j * h + 5, h - 10, h - 10, R(80, 100) | 0, 4); glyph(G[floor(R(G.length))], x0 + (i + 0.5) * h, y0 + (j + 0.54) * h, h * 0.78); } }
+    if (n % 8 === 6 || n % 8 === 3) { slab(X + 62, Y + 62, S - 124, S - 124, 112); slab(X + 84, Y + 84, S - 168, S - 168, 92); glyph(G[floor(R(G.length))], X + S / 2, Y + S / 2 + 12, S * 0.56); for (const u of [50, S - 50]) for (const v of [50, S - 50]) haze(c, X + u, Y + v, 10, '220,206,176', 0.7); }
+    else if (n % 8 === 5) { const h = I / 7; for (let j = 0; j < 7; j++) { let x = 0; while (x < I - 22) { const w = min(I - x, R(30, 76)); slab(x0 + x + 3, y0 + j * h + 4, w - 6, h - 8, 104, 2); glyph(G[floor(R(G.length))], x0 + x + w / 2, y0 + (j + 0.55) * h, h * 0.82, min(1.3, w / (h * 0.86))); x += w; } } }
+    else { const q = n % 3 === 0 ? 3 : 4, h = I / q; for (let j = 0; j < q; j++) for (let i = 0; i < q; i++) { if (n % 5 === 1 && j === q - 1) { if (i) continue; slab(x0 + 4, y0 + j * h + 6, I - 8, h - 12, 106); for (let e = 0; e < 7; e++) glyph(G[floor(R(G.length))], x0 + ((e + 0.5) * I) / 7, y0 + (j + 0.55) * h, h * 0.6); continue; } slab(x0 + i * h + 5, y0 + j * h + 5, h - 10, h - 10, R(98, 120) | 0, 4); glyph(G[floor(R(G.length))], x0 + (i + 0.5) * h, y0 + (j + 0.54) * h, h * 0.78); } }
     c.restore();
   }
   for (let i = 0; i < 420; i++) haze(c, R(W), R(W), R(16, 120), R() < 0.55 ? '20,20,24' : R() < 0.6 ? '150,104,62' : '226,220,204', R(0.05, 0.2));
@@ -66,12 +69,21 @@ const OWN = {
   glass: () => { const g = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.16, metalness: 0, emissive: 0xffffff, envMapIntensity: 1.8 }); return make('glass', g, { stain: 0, share: 1, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor*vColor*1.6;'); } }); },
 };
 const kept = {};
+// The ink in a pool or a channel looks like the sea of it below (light.js): it mirrors the flames, and nothing else
+export const STILL = ['still', [0, 0, 0]];
+const still = (c) => (c.stillInk ??= new T.ShaderMaterial({
+  uniforms: { ...fireField(), t: c.w.time, grain: NOISE, haze: { value: c.w.fog.color }, reach: { value: new T.Vector2(c.w.fog.near, c.w.fog.far) }, dusk: { value: new T.Color(c.w.pal.sky[1]).multiplyScalar(0.5) } },
+  vertexShader: 'varying vec3 P; void main(){ P=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }',
+  fragmentShader: `uniform sampler2D fireGlow, grain; uniform vec4 fireGlowBox; uniform float t; uniform vec3 haze, dusk; uniform vec2 reach; varying vec3 P;\n${INK_LOOK}
+    void main(){ float d=distance(cameraPosition,P); vec3 col=mix(inkLook(P,(P-cameraPosition)/d,d,t*.6),haze,smoothstep(reach.x,reach.y,d)); gl_FragColor=vec4(col,1.);\n#include <colorspace_fragment>\n}`,
+}));
 // The bench only knows the shared materials. What is drawn in one of ours is taken off it just before it packs up a room
 export function ours(k) {
   if (k.closing) return k; k.upright = new Set([...(k.upright ?? []), 'rubble']); k.bevel = { ...k.bevel, rubble: 0.045 }; k.worn = { ...k.worn, rubble: 1.24 };
   k.closing = () => {
     for (const [key, lot] of [...k.lots]) {
-      const [layer, mat, title, yaw] = key.split('|'); if (!OWN[mat]) continue; k.lots.delete(key); if (!lot.m) continue;
+      const [layer, mat, title, yaw] = key.split('|'); if (!OWN[mat] && mat !== 'still') continue; k.lots.delete(key); if (!lot.m) continue;
+      if (mat === 'still') { const mesh = new T.Mesh(lot.geometry(), still(k.c)); mesh.name = k.part.id + ' / ' + layer + ' / still'; Object.assign(mesh.userData, { part: k.part.id, layer }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; k.c.w.g.add(mesh); continue; }
       const { c } = k, motion = c.motions.find((q) => q.id === layer), on = motion?.layer ?? layer, near = on !== 'surrounds', mesh = new T.Mesh(lot.geometry(), (kept[mat] ??= OWN[mat]()));
       mesh.name = k.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw }; mesh.castShadow = near && (mat === 'slip' || mat === 'rubble'); mesh.receiveShadow = near;
       if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = k.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = new T.Vector3(-sin(motion.a), 0, cos(motion.a)); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; }
@@ -208,15 +220,15 @@ export function table(k, p, a, w = 2.6, d = 1.3, { lamp = true, seat = true, boo
 
 /* ---------- floors ---------- */
 // A field of cast type plates between timber sleepers, n across and m deep, each of them d wide
-export function forme(k, p, a, n, l, d, { seed = 0, ink = [0.3, 0.262, 0.2], beam = 0.16, y = 0.016 } = {}) {
+export function forme(k, p, a, n, l, d, { seed = 0, ink = [0.36, 0.3, 0.225], beam = 0.16, y = 0.018 } = {}) {
   if (k.muted) return; ours(k); const w = (n * d) / 2, h = (l * d) / 2, { V, q } = frameOf(k, p, a);
   for (let j = 0; j < l; j++) for (let i = 0; i < n; i++) { const c = floor(pick(i + seed, j, p[0]) * TYPE * TYPE), u = (c % TYPE) / TYPE, v = floor(c / TYPE) / TYPE, x = i * d - w + beam / 2, z = j * d - h + beam / 2, s = d - beam, e = 0.002; k.card([V(x, y, z + s), V(x + s, y, z + s), V(x + s, y, z), V(x, y, z)], [u + e, v + e, u + 1 / TYPE - e, v + 1 / TYPE - e], ['type', ink], 0.8 + 0.3 * pick(i, j, seed + p[1])); }
-  for (let i = 0; i <= n; i++) raw(k, q(i * d - w, 0), beam, 2 * h + beam, -0.02, 0.042, i % n ? DARK.cap : DARK.fine, a); for (let j = 0; j <= l; j++) raw(k, q(0, j * d - h), 2 * w + beam, beam, -0.02, 0.04, j % l ? DARK.cap : DARK.fine, a);
+  for (let i = 0; i <= n; i++) raw(k, q(i * d - w, 0), beam, 2 * h + beam, -0.02, 0.045, i % n ? DARK.cap : DARK.fine, a); for (let j = 0; j <= l; j++) raw(k, q(0, j * d - h), 2 * w + beam, beam, -0.02, 0.043, j % l ? DARK.cap : DARK.fine, a);
 }
 // Another floor laid over part of a room
 export const lay = (k, P, c, o = {}) => k.floor(P, o.y ?? 0.012, c, o);
 // strips along a closed line on plan, mitred by overlapping at the corners
-export function inlay(k, path, rows, closed = true) { for (let i = 0; i < path.length - (closed ? 0 : 1); i++) { const A = path[i], B = path[(i + 1) % path.length], a = angle(A, B), l = len(A, B); for (const [o, w, y, c] of rows) raw(k, at(lerp(A, B, 0.5), a, 0, o), l + w + 2 * abs(o) * 0, w, -0.02, 0.02 + y, c, a); } }
+export function inlay(k, path, rows, closed = true) { for (let i = 0; i < path.length - (closed ? 0 : 1); i++) { const A = path[i], B = path[(i + 1) % path.length], a = angle(A, B), l = len(A, B); for (const [o, w, y, c] of rows) raw(k, at(lerp(A, B, 0.5), a, 0, o), l + w + 2 * abs(o) * 0, w, -0.02, 0.041 + y, c, a); } }
 // The square mouth of a pool in the floor: a kerb of stone, black ink in it, bars across if somebody might step in
 export function pool(k, p, a, w, d, { kerb = 0.42, h = 0.3, bars = 0, timber = false } = {}) {
   const S = wood(k), { q } = frameOf(k, p, a), K = timber ? S.cap : S.foot; k.floor(box2(p, w - kerb, d - kerb, a), 0.03, m('ink', 'ink')); for (const s of sides) { k.box(q(0, s * (d - kerb) / 2), w, kerb, 0, h, K, a); k.box(q(s * (w - kerb) / 2, 0), kerb, d - 2 * kerb, 0, h, K, a); }
