@@ -677,3 +677,52 @@ instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
   }
   assert.equal(y,landing.y);
 });
+
+instrument('behind-the-veil','thirteenth-dial',(c,p,w,hall)=>{
+  const {lay}=w,plate=lay.items.get('z-back-of-noon'),span=lay.road('p-dial-slot');
+  const terrace=lay.at('thirteenth-slot-exit'),exit=lay.items.get('ex-h12');
+  assert.deepEqual([plate.h,plate.height,plate.w],[24,18,8]);
+  assert.equal(p.z-(plate.y+plate.w/2),24);
+  assert.equal(span.w*2,4.2);
+  for(const x of [plate.x,span.A[0],span.C[0],terrace.x,exit.x])assert.equal(x,p.x);
+  assert.ok(plate.y<p.z&&terrace.z<plate.y&&exit.y<terrace.z);
+  hall.road(c,span);
+  hall.room(c,terrace);
+  const gate=w.fit.openings.filter(q=>q.what===span.id);
+  assert.equal(gate.length,2);
+  for(const {left,right} of gate)assert.equal((left[0]+right[0])/2,p.x);
+
+  // The casting blocks the flanks. An actual 4.2 m opening, including
+  // its lowest sill, has to line up with the narrow walking surface.
+  for(const s of [-1,1]){
+    const x=p.x+s*4.4,z=plate.y;
+    const hit=lay.keep({x,z},.5);
+    assert.ok(Math.hypot(hit.x-x,hit.z-z)>1,'solid counterplate');
+    const bank=c.motions.filter(m=>Math.abs(m.centre.z-plate.y)<4&&
+      m.kind==='spin'&&m.centre.y<plate.height&&Math.sign(m.centre.x-p.x)===s);
+    assert.equal(bank.length,4);
+    for(let i=1;i<bank.length;i++){
+      const a=bank[i-1],b=bank[i],n=i%2?26:12,m=38-n;
+      const line=Math.atan2(b.centre.x-a.centre.x,b.centre.y-a.centre.y);
+      assert.ok(Math.abs(a.speed*n+b.speed*m)<1e-6,'matched surface speeds');
+      assert.ok(Math.abs(1+Math.cos((line+a.phase)*n+(line+Math.PI+b.phase)*m))<1e-6,
+        'gear faces a gap on the stepped centreline');
+    }
+  }
+  const clear=(x,y,z,d,L)=>{
+    const ray=new T.Raycaster(new T.Vector3(x,y,z),d,.001,L);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0,'clear at '+[x,y,z]);
+  };
+  for(const t of [0,1.75,4.5]){
+    c.update(t);
+    w.g.updateMatrixWorld();
+    for(const x of [-1.5,0,1.5])for(const h of [.28,1.82,3.4])
+      clear(p.x+x,p.y+h,p.z,new T.Vector3(0,0,-1),p.z-exit.y);
+  }
+  for(let z=p.z;z>=exit.y;z-=.25)free(lay,p.id,p.x,z,1.5);
+  // The bronze hands and inlaid train must stay below a running foot.
+  for(let i=0;i<24;i++){
+    const a=i*Math.PI/12;
+    clear(p.x,p.y+.12,p.z,new T.Vector3(Math.sin(a),0,Math.cos(a)),20);
+  }
+});

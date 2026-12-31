@@ -48,7 +48,15 @@ export const zenithEdits={
   'p-bead-shaft':{end:-6,flightPosition:.84,b:{room:'thirteenth-shaft',x:-.368,y:.212}},
   'p-pin-pit':{a:{room:'pin-gallery',x:.31,y:.35},b:{room:'counterweight-pit',x:-.29,y:-.32}},
   'p-pit-ledge':{b:{room:'broken-span-ledge',x:-.28,y:.32}},
-  'p-dial-slot':{b:{room:'thirteenth-slot-exit',x:-.37,y:.21}},
+  // The plate is north of the arena. Bring the exit in line with the
+  // slit and use the two castings themselves as the solid parts.
+  'p-pin-dial':{flightPosition:.96},
+  'p-ledge-dial':{flightPosition:.94},
+  'z-back-of-noon':{solid:false},
+  'p-dial-slot':{width:4.2,a:{room:'thirteenth-dial',x:0,y:-.29},
+    b:{room:'thirteenth-slot-exit',x:0,y:.39}},
+  'thirteenth-slot-exit':{shape:'octagon',x:64,y:-176},
+  'ex-h12':{x:64,y:-182},
 };
 
 export const zenithViews={
@@ -78,11 +86,11 @@ export const zenithViews={
   'open-works-dial':      [[-12,9,-24,11,14],  [-16,21,[74,3.3,34],62,47]],
   'thirteenth-shaft':     [[-9,-4,-110,7,10],  [-133,16,[192,1.54,152],35,55]],
 
-  'shaft-landing':        [[-6,-4,-143,8,11],  [-147,13,[-175,14,-123],32,54]],
-  'pin-gallery':          [[-10,6,-68,8,12],   [-45,18,[-134,8,7],40,53]],
-  'counterweight-pit':    [[-12,-7,-115,7,11], [-141,20,[-24,5,119],41,53]],
-  'forgotten-tick-vault': [[0,-6,170,7,7],     [165,14,[-24,2,185],19,51]],
-  'broken-span-ledge':    [[3,7,27,7,11],      [23,13,[97,10,44],36,53]],
-  'thirteenth-dial':      [[-4,13,-6,7,14],    [-12,16,[64,10,-87],62,53]],
-  'thirteenth-slot-exit': [[-8,6,-56,7,10],    [-28,13,[178,4,-153],30,53]],
+  'shaft-landing':        [[-6,-4,-143,8,11],  [-159,16,[-175,17,-121.5],38,56]],
+  'pin-gallery':          [[-10,6,-68,8,12],   [28,17,[-134,12,7],50,55]],
+  'counterweight-pit':    [[-12,-7,-115,7,11], [-153,16,[-24,9,119],51,56]],
+  'forgotten-tick-vault': [[0,-6,170,7,7],     [164,12,[-24,3.37,185],18.6,54]],
+  'broken-span-ledge':    [[3,7,27,7,11],      [8,14,[93,13,42],42,55]],
+  'thirteenth-dial':      [[-7,13,-11,8,15],   [-34,26,[64,9,-84],91,48]],
+  'thirteenth-slot-exit': [[-4,7,-14,8,10],    [17,16,[64,4,-176],36,51]],
 };
