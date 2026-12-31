@@ -14,7 +14,7 @@ export const bronze = [0.363, 0.182, 0.084], brass = [0.674, 0.407, 0.172], soot
 export const oak = [0.313, 0.169, 0.091], pine = [0.454, 0.265, 0.142], tar = [0.103, 0.059, 0.035];
 export const ivory = [0.94, 0.767, 0.503], clay = [0.536, 0.398, 0.294], flax = [0.51, 0.392, 0.228];
 export const braid = [0.154, 0.161, 0.183];
-export const woods = new Set([oak, pine, tar, flax]), matte = new Set([ivory, clay, soot]);
+export const woods = new Set([oak, pine, tar, flax]), matte = new Set([ivory, clay, soot]), fibres = new Set([braid]); // what is made of twisted yarn
 const { sin, floor, hypot, min, max } = Math;
 const materials = new Map();
 
@@ -94,7 +94,7 @@ export function forge(c, S, name) {
       return S.part(what ?? name, of =>
         stone(S.fit, min.toArray(), max.toArray(), matrix.elements, matrix.elements.slice(12,15), { what: what ?? name, of }));
     }
-    const key = colour === braid ? 'fibre' : woods.has(colour) ? 'timber' : matte.has(colour) ? 'chalk' : 'metal';
+    const key = fibres.has(colour) ? 'fibre' : woods.has(colour) ? 'timber' : matte.has(colour) ? 'chalk' : 'metal';
     if (!batches.has(key)) batches.set(key, { P: [], N: [], K: [], U: [], I: [] });
     const { P,N,K,U,I } = batches.get(key);
     const { position, normal: normals, tone, uv } = g.attributes, start = P.length / 3;
@@ -110,7 +110,7 @@ export function forge(c, S, name) {
     for (let i=0; i<position.count; i++) {
       point.fromBufferAttribute(position,i);
       normal.fromBufferAttribute(normals,i);
-      if (uv && (!tone || colour === braid)) U.push(ox + uv.getX(i)*2, oy + uv.getY(i));
+      if (uv && (!tone || fibres.has(colour))) U.push(ox + uv.getX(i)*2, oy + uv.getY(i));
       else {
         const ax = Math.abs(normal.x), ay = Math.abs(normal.y), az = Math.abs(normal.z);
         const side=ax>az && ax>ay ? 0 : ay>az ? 1:2;

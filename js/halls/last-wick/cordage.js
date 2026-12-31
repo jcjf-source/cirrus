@@ -2,7 +2,7 @@
 // Twist the profile with the length paid out, including round the drum.
 // The small threads are in the grain map. The silhouette is geometry.
 import { T, TAU } from '../../gfx.js';
-import { flax, tar, iron, steel, braid } from '../waxworks/forge.js';
+import { flax, tar, iron, steel, fibres } from '../waxworks/forge.js';
 
 const { max, min, ceil, hypot, sin, cos }=Math;
 const Y=new T.Vector3(0,1,0);
@@ -42,7 +42,7 @@ function sweep(F,points,r,col,pitch,flutes,sides,capped=true) {
       const width=r*(flutes ? .881+.125*lay+.027*sin(t+turn*.317) : 1);
       dir.copy(normal).multiplyScalar(cos(w)*width).addScaledVector(binormal,sin(w)*width).add(p);
       pos.push(...dir.toArray());
-      if (col===braid) {
+      if (fibres.has(col)) {
         // One repeat around the section, with the deep seams occluded.
         uv.push(dist*.619,j/n);
         wear.push((.927+.647*lay+.187*sin(t*flutes))*(.931+.13*cos(t+turn*.643)));
@@ -83,7 +83,7 @@ export function cord(F,path,r=.099,col=tar,{plain=false,lay=13,density=1}={}) {
   const pitch=plain ? Infinity:max(1.041,r*lay);
   const n=ceil(max(path.length-1,L*(F.fit?.stones ? .988 : plain ? 1.36:12.21/pitch))*density);
   const P=curve.getSpacedPoints(max(2,n)).map(p=>p.toArray());
-  sweep(F,P,r,col,pitch,plain ? 0:3,plain ? 7:col===braid ? 18:12);
+  sweep(F,P,r,col,pitch,plain ? 0:3,plain ? 7:fibres.has(col) ? 18:12);
 }
 
 // A laid coil follows a helix across the whole barrel. Its end is at
