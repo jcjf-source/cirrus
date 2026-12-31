@@ -7,6 +7,7 @@ import { at, box2 } from '../craft.js';
 import { rig, gear, meshing, moving, chain, IRON, STEEL, RUSTY, BRASS, BRONZE } from './press-parts.js';
 import { railing, barrel, pipe, bowl } from './press-machine.js';
 import { mine, flock, TYPE } from './press-stuff.js';
+import { bundle, candles, crate, handpress, strewn } from './press-dress.js';
 
 const { sin, cos, min, max, abs, hypot, round, ceil, PI, sqrt } = Math, RAD = PI / 180, S2 = [-1, 1];
 export const STONE = ['stone', [0.215, 0.192, 0.163]], WALL = ['ashlar', [0.19, 0.172, 0.148]], TRIM = ['stone', [0.27, 0.238, 0.198]], DARK = ['ashlar', [0.045, 0.043, 0.042]];
@@ -24,13 +25,13 @@ export function plateOf(k, p, a, s, y, id, ink, tone = 1) { const [u0, v0, u1, v
 // a flat ring of metal let into the floor, hardly proud of it
 export const inlay = (k, o, r, w, y, c, tone = 1) => { const n = max(24, ceil(r * 7)); k.sheet([r - w / 2, r + w / 2].map((q) => Array.from({ length: n + 1 }, (_, i) => { const p = spoke(o, q, (i / n) * TAU); return [p[0], k.y + y, p[1]]; })), c, { flip: true, along: false, tone: () => tone }); };
 
-const SLAB = ['stone', [0.29, 0.25, 0.202]], WARM = ['stone', [0.255, 0.215, 0.168]], TYPED = [0.225, 0.168, 0.112], DULL = ['brass', [0.24, 0.158, 0.082]];
+const SLAB = ['stone', [0.31, 0.24, 0.17]], WARM = ['stone', [0.27, 0.205, 0.142]], TYPED = [0.36, 0.27, 0.18], DULL = ['brass', [0.24, 0.158, 0.082]];
 export function sealFloor(k) {
-  mine(k); const o = [-16, -68], R = 16.3, y = 0.05, n = 56, H = 18, B = k.y + 0.016;
+  mine(k); const o = [-16, -68], R = 16.3, y = 0.085, n = 56, H = 18, B = k.y + 0.047;
   // the paper: flat where people walk, drawn up a little along its folds, its corners beginning to roll
   k.sheet(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const u = (j / n) * 2 - 1, v = (i / n) * 2 - 1, x = u * H, z = v * H, r = hypot(x, z), e = max(abs(u), abs(v)), out = max(0, r - 21.2) / 4.2, f = min(...[-0.5, 0, 0.5].map((q) => min(abs(u - q), abs(v - q)))) * H; return [o[0] + x * (1 - 0.045 * out * out), B + (r > R ? 0.012 * (1 + sin(x * 0.9 + z * 0.4) * cos(z * 0.7)) + 0.028 * max(0, 1 - f / 0.35) + 0.05 * max(0, e - 0.95) * 20 * (0.4 + 0.6 * pick(round(u * 7), round(v * 7))) : 0) + 0.34 * out * out * out * (u * v > 0 ? 1 : 0.7), o[1] + z * (1 - 0.045 * out * out)]; })), ['page36', INK.paper.map((v) => v * 0.98)], { flip: false, uv: (i, j) => [0.001 + (j / n) * 0.998, 0.001 + (i / n) * 0.998], tone: (i, j) => 0.94 + 0.08 * pick(round(i * 9), round(j * 9)) });
   // the die that was brought down on it
-  k.floor(Array.from({ length: 96 }, (_, i) => spoke(o, R, (i / 96) * TAU)), y - 0.012, ['iron', [0.05, 0.046, 0.043]]); k.ring(o, R + 0.05, 0.3, 0.004, 0.064, DULL, 0, 360, 96);
+  k.floor(Array.from({ length: 96 }, (_, i) => spoke(o, R, (i / 96) * TAU)), y - 0.012, ['iron', [0.05, 0.046, 0.043]]); k.ring(o, R + 0.05, 0.3, 0.004, 0.096, DULL, 0, 360, 96);
   inscribed(k, o, 14.72, 16.0, y, TYPE.scroll, [0.3, 0.215, 0.13]); inlay(k, o, 14.64, 0.1, y + 0.004, DULL, 1.2); inscribed(k, o, 13.72, 14.56, y, TYPE.line, [0.235, 0.18, 0.125]); inlay(k, o, 13.62, 0.12, y + 0.004, DULL);
   const plated = (t) => { const q = ((t / TAU) * 8 + 80) % 1; return q > 0.36 && q < 0.64; }; void plated;
   course(k, o, 10.9, 13.54, 40, y, SLAB, { seed: 1 }); course(k, o, 8.45, 10.9, 32, y, WARM, { seed: 2, turn: 0.07 }); course(k, o, 6.3, 8.45, 24, y, SLAB, { seed: 3, turn: 0.02 });
@@ -40,15 +41,15 @@ export function sealFloor(k) {
     const t = (i + 0.5) * (TAU / 8), a = t + PI / 2 + PI, big = i % 2 === 0; if (big) for (const s of S2) plateOf(k, at(spoke(o, 9.95, t), a, s * 1.42), a, 2.7, y + 0.006, (i + (s > 0 ? 3 : 0)) % 8, TYPED); else plateOf(k, spoke(o, 9.95, t), a, 1.7, y + 0.006, (i * 3 + 2) % 8, TYPED, 0.92);
   }
   // the points of his halo, struck in ink and bronze beyond the rim: four long ones run out to the corners
-  for (let i = 0; i < 24; i++) { const t = (i + 0.5) * (TAU / 24) + 0, d = abs(((((i + 0.5) / 24) * 4) % 1) - 0.5), long = d < 0.05, l = long ? 5.2 : i % 2 ? 1.35 : 0.8, w = long ? 0.62 : 0.34, A = (r, v) => { const q = spoke(o, r, t); return [q[0] - sin(t) * v, q[1] + cos(t) * v]; }; if (min(abs(cos(t)), 1) * (R + l) > 17.6 || abs(sin(t)) * (R + l) > 17.6) { if (!long) continue; } k.slab([A(R - 0.02, -w), A(R + l, 0), A(R - 0.02, w)], 0.03, 0.022, ['iron', [0.075, 0.064, 0.054]]); k.slab([A(R, -w * 0.42), A(R + l * 0.8, 0), A(R, w * 0.42)], 0.05, 0.012, DULL); if (long) { const p = spoke(o, R + 1.75, t); inlay(k, p, 0.95, 0.09, 0.066, DULL); inlay(k, p, 0.72, 0.05, 0.066, ['iron', [0.06, 0.05, 0.044]]); } }
+  for (let i = 0; i < 24; i++) { const t = (i + 0.5) * (TAU / 24) + 0, d = abs(((((i + 0.5) / 24) * 4) % 1) - 0.5), long = d < 0.05, l = long ? 5.2 : i % 2 ? 1.35 : 0.8, w = long ? 0.62 : 0.34, A = (r, v) => { const q = spoke(o, r, t); return [q[0] - sin(t) * v, q[1] + cos(t) * v]; }; if (min(abs(cos(t)), 1) * (R + l) > 17.6 || abs(sin(t)) * (R + l) > 17.6) { if (!long) continue; } k.slab([A(R - 0.02, -w), A(R + l, 0), A(R - 0.02, w)], 0.05, 0.03, ['iron', [0.075, 0.064, 0.054]]); k.slab([A(R, -w * 0.42), A(R + l * 0.8, 0), A(R, w * 0.42)], 0.075, 0.012, DULL); if (long) { const p = spoke(o, R + 1.75, t); inlay(k, p, 0.95, 0.09, 0.09, DULL); inlay(k, p, 0.72, 0.05, 0.09, ['iron', [0.06, 0.05, 0.044]]); } }
   goldPage(k, [-16, -63], PI / 2);
   // plates of type in the boards beyond, one group to each quarter that no road takes
-  for (const t of [20, 72, 152, 200, 262, 338]) { const a = t * RAD - PI / 2, p = spoke(o, 28.6, t * RAD); for (const u of S2) for (const v of S2) plateOf(k, at(p, a, u * 1.42, v * 1.42), a, 2.76, 0.022, floorId(t, u, v), [0.24, 0.175, 0.115], 0.95); for (const s of S2) { k.box(at(p, a, s * 2.9), 0.14, 5.94, -0.02, 0.045, DULL, a); k.box(at(p, a, 0, s * 2.9), 5.94, 0.14, -0.02, 0.045, DULL, a); } k.box(p, 0.08, 5.7, 0, 0.026, DULL, a); k.box(p, 5.7, 0.08, 0, 0.026, DULL, a); }
+  for (const t of [20, 72, 152, 200, 262, 338]) { const a = t * RAD - PI / 2, p = spoke(o, 28.6, t * RAD); for (const u of S2) for (const v of S2) plateOf(k, at(p, a, u * 1.42, v * 1.42), a, 2.76, 0.05, floorId(t, u, v), [0.24, 0.175, 0.115], 0.95); for (const s of S2) { k.box(at(p, a, s * 2.9), 0.14, 5.94, 0, 0.055, DULL, a); k.box(at(p, a, 0, s * 2.9), 5.94, 0.14, 0, 0.055, DULL, a); } k.box(p, 0.08, 5.7, 0, 0.056, DULL, a); k.box(p, 5.7, 0.08, 0, 0.056, DULL, a); }
 }
 const floorId = (t, u, v) => abs(round(t / 10 + u * 1.5 + v * 3 + 6)) % 8;
 // The one thing in the realm that is truly gold. It lies as it fell, two corners off the stone
 export function goldPage(k, t, a) {
-  const n = 16, m = 20, w = 3.62, h = 4.72; k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = j / n, q = i / m, c1 = max(0, s * 0.9 + (1 - q) - 1.28), c2 = max(0, (1 - s) + q * 0.8 - 1.36), [x, z] = at(t, a, (s - 0.5) * w * (1 - 0.1 * c1), (q - 0.5) * h); return [x, k.y + 0.085 + 0.03 * sin(s * 7 + q * 3) * sin(q * 6 + 1) + 0.02 + c1 * c1 * 1.7 + c2 * c2 * 1.5 + 0.03 * max(0, 1 - abs(q - 0.5) * 16), z]; })), ['gilt', [1.0, 0.68, 0.27]], { flip: false, uv: (i, j) => [j / n, i / m] });
+  const n = 16, m = 20, w = 3.62, h = 4.72; k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = j / n, q = i / m, c1 = max(0, s * 0.9 + (1 - q) - 1.28), c2 = max(0, (1 - s) + q * 0.8 - 1.36), [x, z] = at(t, a, (s - 0.5) * w * (1 - 0.1 * c1), (q - 0.5) * h); return [x, k.y + 0.12 + 0.03 * sin(s * 7 + q * 3) * sin(q * 6 + 1) + 0.02 + c1 * c1 * 1.7 + c2 * c2 * 1.5 + 0.03 * max(0, 1 - abs(q - 0.5) * 16), z]; })), ['gilt', [1.0, 0.68, 0.27]], { flip: false, uv: (i, j) => [j / n, i / m] });
   k.c.w.halos?.push([t[0], k.y + 0.7, t[1], 3.4, 0xb8842e]); k.c.w.lamps?.push([t[0], k.y + 1.5, t[1], 0.62, k.y, 0xffc65c, 6]);
 }
 
@@ -68,7 +69,7 @@ export function broadsheet(R, x, z, hook, y, w, h, kind = 'struck', roll = 1) { 
 const PALEGLOW = ['glow', [0.03, 0.04, 0.05]];
 
 // o: the middle, r: to the face of its piers. Angles in degrees from the north, turning to the east. works: where the shelves give way to machinery
-export function rotunda(k, { o, r = 43.4, from = -105, to = 105, step = 15, roads = [], works = null, spring = 21.8, crown = 45, gothic = false }) {
+export function rotunda(k, { o, r = 43.4, from = -105, to = 105, step = 15, roads = [], works = null, spring = 21.8, crown = 45, gothic = false, stock = null }) {
   const w = 2 * r * Math.tan((step / 2) * RAD), n = round((to - from) / step), G = 8.7, F1 = 9.55, U = 18.9, frame = (t, d = 0) => rig(k, [o[0] + (r + d) * sin(t * RAD), o[1] - (r + d) * cos(t * RAD)], t * RAD), piers = [];
   const clear = (t) => { const p = frame(t).p; return roads.every((b) => { const d = [b.C[0] - b.A[0], b.C[1] - b.A[1]], l = hypot(...d), u = (p[0] - b.A[0]) * d[0] / l + (p[1] - b.A[1]) * d[1] / l, v = abs((p[0] - b.A[0]) * d[1] / l - (p[1] - b.A[1]) * d[0] / l); return u < -4 || u > l + 4 || v > b.w + 1.75; }); }, inWorks = (t) => works && t > works[0] + 0.1 && t < works[1] - 0.1;
   for (let i = 0; i <= n; i++) { const t = from + i * step, R = frame(t / 1), end = i === 0 || i === n; piers.push({ t, ground: end || (clear(t) && !inWorks(t)), upper: !inWorks(t), R, end }); }
@@ -83,7 +84,7 @@ export function rotunda(k, { o, r = 43.4, from = -105, to = 105, step = 15, road
     if (!a.upper || !b.upper || (inWorks(t))) { // where the wheels stand: one tall opening, its arch halved between two bays
       const s = a.upper ? -1 : b.upper ? 1 : 0, x0 = s < 0 ? -half + e : -half, x1 = s > 0 ? half - e : half, h = x1 - x0, y0 = 13.2, L = s < 0 ? round_(x1, y0, 1, 10, 180, 90).map(([x, y]) => [x1 + (x - x1) * h, y0 + (y - y0) * 5]) : s > 0 ? round_(x0, y0, 1, 10, 90, 0).map(([x, y]) => [x0 + (x - x0) * h, y0 + (y - y0) * 5]) : [[-half, y0 + 5], [half, y0 + 5]]; over(k, R, L, U + 0.3, 2.8, 0, WALL, 0.8); k.box(R.q(0, -5.6), w + 1.2, 0.5, -5.4, 24.5, DARK, R.a); k.box(R.q(0, -2.8), w + 0.8, 5.0, -5.4, 5.3, WALL, R.a); cornice(k, R, w, U, half); continue; }
     // the ground storey: an arch from pier to pier, or half of a broad one over a road
-    if (!wide) { const y0 = G - 1.25 - (half - e), L = gothic ? pointed(half - e, 4.0, G - 1.0) : round_(0, y0, half - e); over(k, R, [[-half + e, 0], ...L, [half - e, 0]], G, 1.6); k.box(R.q(0, -2.6), w, 5.2, -1.0, 0.98, WALL, R.a); k.slab(box2(R.q(0, -2.6), w, 4.6, R.a), -5.4, 4.5, WALL, box2(R.q(0, -2.6), w, 4.2, R.a)); k.box(R.q(0, -0.1), w - 2, 0.5, -0.24, 0.3, TRIM, R.a); below(k, R, w - 2 * e, G, kind, i); }
+    if (!wide) { const y0 = G - 1.25 - (half - e), L = gothic ? pointed(half - e, 4.0, G - 1.0) : round_(0, y0, half - e); over(k, R, [[-half + e, 0], ...L, [half - e, 0]], G, 1.6); k.box(R.q(0, -2.6), w, 5.2, -1.0, 0.98, WALL, R.a); k.slab(box2(R.q(0, -2.6), w, 4.6, R.a), -5.4, 4.5, WALL, box2(R.q(0, -2.6), w, 4.2, R.a)); k.box(R.q(0, -0.1), w - 2, 0.5, -0.24, 0.3, TRIM, R.a); (stock ?? below)(k, R, w - 2 * e, G, kind, i); }
     else { const s = a.ground ? -1 : 1, span = half * 2 - e, h = 3.1, y0 = G - 1.0 - h, L = (s < 0 ? round_(0, 0, 1, 12, 180, 90) : round_(0, 0, 1, 12, 90, 0)).map(([x, y]) => [s < 0 ? half + x * span : -half + x * span, y0 + y * h]); over(k, R, s < 0 ? [[-half + e, 0], ...L] : [...L, [half - e, 0]], G, 3.0); }
     k.box(R.q(0, -1.0), w + 0.6, 4.9, G, 0.5, STONE, R.a); k.mould(R.q(-half - 0.2, 1.45), R.q(half + 0.2, 1.45), G - 0.25, [[-0.5, 0], [-0.1, 0.1], [0, 0.3], [0.12, 0.42], [0.12, 0.72], [0.22, 0.76], [0.22, 0.86], [-0.4, 0.86]], TRIM, { caps: false }); for (let j = 0; j < 6; j++) k.box(R.q(-half + ((j + 0.5) * w) / 6, 1.05), 0.34, 0.9, G - 0.42, 0.5, STONE, R.a); railing(R, [-half + 0.3, 1.25], [half - 0.3, 1.25], F1 + 0.04);
     // the storey of books
@@ -122,4 +123,25 @@ export function courtWalls(k) {
   for (const [t, kind, h, y, len] of [[-90, 'struck', 8.6, 17.4, 3.4], [-60, 'print', 9.4, 18, 3.6], [-30, 'struck', 8.4, 17.2, 3.4], [0, 'struck', 9.6, 18.2, 3.8], [30, 'print', 8, 17, 3.4], [60, 'struck', 9, 17.8, 3.6]]) { const Q = rig(k, [o[0] + 43.4 * sin(t * RAD), o[1] - 43.4 * cos(t * RAD)], t * RAD); Q.bar([0, 19.2, 0], [0, 19.2, len], 0.3, 0.42, IRON); Q.bar([0, 16.6, 0.3], [0, 19.0, len * 0.75], 0.18, 0.22, IRON); Q.box(0, len, 5.2, 0.24, 19.0, 0.26, IRON); broadsheet(Q, 0, len, 19.0, y, 4.8, h, kind); }
   for (const t of [-75, -45, -15, 15, 45]) { const Q = rig(k, [o[0] + 43.4 * sin(t * RAD), o[1] - 43.4 * cos(t * RAD)], t * RAD); Q.bar([0, 17.2, 0], [0, 17.2, 4.2], 0.24, 0.34, IRON); Q.bar([0, 15.2, 0.3], [0, 17, 3.1], 0.14, 0.18, IRON); chain(Q, [0, 17.0, 4.1], [0, 12.3, 4.1], { s: 0.36 }); bowl(Q, 0, 4.1, 10.9, 1.0); }
   flock(k, [o[0], k.y, o[1]], 64, [23, 41], [5, 27], [0.7, 1.5], 3, 0.16, [PI * 1.04, PI * 1.96]); flock(k, [o[0], k.y, o[1]], 14, [4, 20], [17, 33], [0.8, 1.4], 8, 0.12, [PI, TAU]);
+}
+
+/* ---------- the court of Saint Errata ---------- */
+// Boards with a square border and nothing round on them: the circles that fall here must be the only ones. Stone lies about them
+export function errataFloor(k) {
+  mine(k); const o = [122, -62], H = 16.4, sq = (h) => [[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, z]) => [o[0] + x, o[1] + z]), P = k.part.outline.map(([x, z]) => [o[0] + (x - o[0]) * 0.935, o[1] + (z - o[1]) * 0.935]); k.floor(P, 0.02, ['flag', [0.235, 0.205, 0.17]], { holes: [sq(H).reverse()] });
+  for (let i = 0; i < 4; i++) k.floor([[-H, -H + (i * H) / 2], [H, -H + (i * H) / 2], [H, -H + ((i + 1) * H) / 2], [-H, -H + ((i + 1) * H) / 2]].map(([x, z]) => [o[0] + x, o[1] + z]), 0.02, ['plank', INK.plank.map((v) => v * 1.12)], { tone: 0.97 + 0.05 * (i % 2) });
+  const line = (h, w, y, c) => { for (const s of S2) { k.box([o[0], o[1] + s * h], 2 * h + w, w, 0, y, c); k.box([o[0] + s * h, o[1]], w, 2 * h - w, 0, y, c); } }; line(H, 0.62, 0.032, ['walnut', INK.umber]); line(H + 0.12, 0.17, 0.044, DULL); line(H - 0.2, 0.08, 0.044, DULL); line(H - 0.95, 0.15, 0.032, ['lacquer', [0.27, 0.026, 0.024]]);
+  for (const x of S2) for (const z of S2) { const p = [o[0] + x * (H - 1.02), o[1] + z * (H - 1.02)]; k.box(p, 1.9, 1.9, 0, 0.044, DULL); k.box(p, 1.62, 1.62, 0, 0.054, ['iron', [0.06, 0.055, 0.05]]); plateOf(k, p, PI, 1.5, 0.062, x + z + 3, [0.32, 0.22, 0.13]); }
+}
+const RED = ['wax', INK.seal];
+export function errataWalls(k) {
+  mine(k); const o = [122, -62], roads = k.c.lay.B.filter((b) => [b.a, b.b].some((i) => k.c.lay.P[i] === k.part)).map((b) => ({ A: b.A, C: b.C, w: b.w }));
+  rotunda(k, { o, r: 42.4, roads, gothic: true, spring: 21.6, crown: 43, from: -105, to: 120, stock(k, R, w, G, kind, i) {
+    const y = -0.02; k.box(R.q(0, -4.6), w + 1.6, 0.5, y, G, WALL, R.a); if (kind === 1 || kind === 3) { const q = (x, z) => R.q(x, z); for (let j = 0; j < 4; j++) for (let e = 0; e < 5 - (j >> 1); e++) { const u = pick(i, j, e); if (j === 3 && u < 0.4) continue; crate(k, q((e - (4 - (j >> 1)) / 2) * (w / 5.4), -2.9 + 0.2 * u), R.a + (u - 0.5) * 0.12, w / 5.8, 1.2, 1.12, y + j * 1.2); } }
+    else if (kind === 0) { KIT.contents(k, R.q(0, -4.1), R.a, w - 1, 0.5, 5.4, 'books', i); k.box(R.q(0, -3.9), w - 0.8, 0.9, y, 0.5, ['walnut', INK.umber], R.a); k.box(R.q(0, -3.9), w - 0.8, 0.95, 5.8, 0.35, ['walnut', INK.oak], R.a); KIT.ladder(k, R.q(w * 0.2, -3.2), R.a, 0, 5.6, 1.1); bundle(k, R.q(-w * 0.28, -1.9), R.a + 0.2, 1.4, 1.1, y, 1.9); bundle(k, R.q(-w * 0.05, -1.7), R.a - 0.1, 1.3, 1.0, y, 1.0); }
+    else { handpress(k, R.q(-0.4, -2.3), R.a); bundle(k, R.q(w * 0.32, -2.3), R.a + 0.3, 1.3, 1.1, y, 2.3); bundle(k, R.q(-w * 0.36, -2.3), R.a - 0.3, 1.2, 1.0, y, 1.5); }
+    candles(k, R.q((i % 2 ? 1 : -1) * w * 0.36, -0.5), 5, 1.1); strewn(k, R.q(0, -0.9), 2.2, 6, { seed: i, squash: 0.3, a: R.a }); } });
+  // long struck banners before the piers, and bowls of candles between them
+  for (const [t, y, h] of [[-90, 18.6, 11], [-60, 19, 11.6], [-30, 18.6, 11], [0, 19.2, 12], [30, 18.4, 10.6], [60, 18.8, 11.6], [105, 18.6, 11]]) { const Q = rig(k, [o[0] + 42.4 * sin(t * RAD), o[1] - 42.4 * cos(t * RAD)], t * RAD); for (const s of S2) Q.bar([s * 1.1, 19.9, -0.2], [s * 1.1, 19.9, 1.9], 0.2, 0.24, IRON); broadsheet(Q, 0, 1.8, 19.9, y, 3.1, h, t % 60 ? 'print' : 'struck', 0.25); k.lathe(Q.q(0, 1.95), y - 0.62, [[0, 0], [0.3, 0.02], [0.3, 0.1], [0, 0.14]], RED, { n: 9 }); }
+  for (const t of [-75, -45, -15, 15, 45, 75]) { const Q = rig(k, [o[0] + 42.4 * sin(t * RAD), o[1] - 42.4 * cos(t * RAD)], t * RAD); Q.bar([0, 17.4, 0], [0, 17.4, 4.4], 0.24, 0.34, IRON); Q.bar([0, 15.2, 0.3], [0, 17.2, 3.2], 0.14, 0.18, IRON); chain(Q, [0, 17.2, 4.3], [0, 11.8, 4.3], { s: 0.36 }); bowl(Q, 0, 4.3, 10.4, 1.05); }
 }
