@@ -23,6 +23,24 @@ const SHALLOWS = `
     float way=h*(1.+min(1.6,.5/max(look.y,.2)));
     return pan*exp(-way*vec3(.52,.285,.33))+vec3(.037,.055,.054)*(1.-exp(-way*.7));
   }`;
+// Not water at all: something heavier, a blue that is almost black, with gold carried in it. The gold is drawn out into threads by the slow
+// turning of it, hangs as dust between them, and shows only where it takes the light. w comes back as how much gold there is
+const ICHOR = `
+  vec4 ichor(sampler2D noise,vec2 p,vec3 look,vec2 bend,float h,float t){
+    vec2 q=p-look.xz/max(look.y,.32)*.35+bend*1.1, slow=vec2(.0021,-.0034)*t;
+    vec2 turn=texture2D(noise,q*.013+slow).rg-.5, curl=texture2D(noise,q*.047-slow*1.7+turn*.35).rg-.5;
+    vec2 m=q+turn*15.+curl*4.2;
+    vec4 a=texture2D(noise,m*vec2(.021,.034)+slow), b=texture2D(noise,mat2(.8,.6,-.6,.8)*m*vec2(.038,.061)-slow*1.3), c=texture2D(noise,m*.31), e=texture2D(noise,q*1.9+curl*.3);
+    float body=smoothstep(.2,.85,a.r*.6+b.g*.4), where=smoothstep(.36,.62,texture2D(noise,q*.009+.3+turn*.1).b*.55+a.g*.45);
+    float thread=pow(1.-min(1.,abs(a.r-b.r)*7.),2.)*(.35+.9*c.r), hair=pow(1.-min(1.,abs(a.b-b.b)*13.),2.)*(.3+c.g);
+    float dust=smoothstep(.74,.97,e.r*.6+c.b*.4)*(.25+where);
+    float gold=(thread*.75+hair*.5)*where+dust*.55;
+    vec3 blue=mix(vec3(.002,.005,.018),vec3(.006,.021,.062),body);
+    blue=mix(vec3(.012,.03,.066),blue,smoothstep(.0,.35,h)); // thin at the edge, and a little lighter for it
+    return vec4(blue,clamp(gold*GILT,0.,1.));
+  }`;
+// how gold takes the light: brown where it is turned away
+const LEAF = 'vec3 leaf(float lit){ return mix(vec3(.10,.052,.012),vec3(1.05,.66,.21),lit); }';
 const vertexShader = `
   varying vec3 sea;
   void main(){
@@ -33,6 +51,10 @@ const vertexShader = `
 const fragmentShader = `
   ${AIR}
   ${SHALLOWS}
+  #ifdef GILT
+  ${ICHOR}
+  ${LEAF}
+  #endif
   #ifdef CHOP
     #define STRETCH_A vec2(.071,.079)
     #define STRETCH_B vec2(.163,.187)
@@ -52,11 +74,17 @@ const fragmentShader = `
   varying vec3 sea;
   void main(){
     vec2 p=sea.xz, wind=vec2(0.014,-0.033)*t;
+    #ifdef GILT
+    wind*=.3; // it is slow to move
+    #endif
     vec2 swell=texture2D(detail,p*.022+wind*.28).rg;
     vec4 f=texture2D(detail,p*STRETCH_A-wind*.83+swell*.12);
     vec4 g=texture2D(detail,mat2(.94,-.34,.34,.94)*p*STRETCH_B+wind*.68+f.r*.024);
     vec4 l=texture2D(detail,p*STRETCH_C+wind*1.24+g.rg*.09);
     vec2 bend=(f.rg-.5)*.64+(g.rg-.5)*.49+(l.rg-.5)*.27;
+    #ifdef GILT
+    bend=(swell-.5)*.3+(texture2D(detail,p*.041-wind*.6+swell*.2).rg-.5)*.42+(f.rg-.5)*.1; // long, oily folds and no chop
+    #endif
     vec2 uv=(p-area.xy)*area.zw;
     #ifdef CHOP
     vec3 depth=texture2D(chart,uv+bend*area.zw*vec2(.42,.42)).rgb; // the shade under a pier keeps its edge
@@ -101,12 +129,25 @@ const fragmentShader = `
       #ifdef GALE
       h=h*2.2+.5;
       #endif
+      #ifdef GILT
+      vec4 thick=ichor(detail,p,look,bend,h,t);
+      vec3 below=thick.rgb; light*=vec3(.42,.5,.62);
+      #else
       vec3 below=through(detail,p,look,bend,h,t);
+      #endif
       // each ripple shows the sky on the side turned to it, and the bed on the other
+      #ifdef GILT
+      vec3 face=normalize(vec3(bend.x*1.5,1.,bend.y*1.5));
+      #else
       vec3 face=normalize(vec3(bend.x*1.15+(l.r-.5)*.5,1.,bend.y*1.15+(l.g-.5)*.5));
+      #endif
       float skin=.03+.97*pow(1.-clamp(dot(look,face),0.,1.),4.);
       vec3 col=mix(below,light,clamp(skin*1.15,.03,.9));
       col+=vec3(.5,.56,.55)*pow(clamp(dot(reflect(-look,face),normalize(vec3(-.35,.8,-.5))),0.,1.),42.)*.22;
+      #ifdef GILT
+      float lit=clamp(.16+.9*pow(clamp(dot(reflect(-look,face),normalize(vec3(-.35,.8,-.5))),0.,1.),5.)+.35*(l.g-.4),0.,1.);
+      col=mix(col,leaf(lit),thick.a*(1.-.45*skin));
+      #endif
       col*=1.-.5*shade;
     #else
     vec3 col=mix(bed,light,clamp(.27+fresnel*.67+bend.y*.52,.1,.94));
@@ -114,7 +155,9 @@ const fragmentShader = `
     #endif
     // Long, broken silver streaks under the cloud opening.
     #ifdef CHOP
+    #ifndef GILT
     col=mix(col,vec3(.21,.185,.135),smoothstep(.13,.02,h)*.55); // hardly a film of it over wet salt
+    #endif
     col+=vec3(.9,.92,.88)*(.05*pow(glint,19.)+.4*pow(glint,315.))*(1.-shade);
     #else
     col+=vec3(.95,.91,.78)*(.11*pow(glint,19.)+1.22*pow(glint,315.))*(1.-shade);
@@ -135,7 +178,13 @@ const fragmentShader = `
     #else
     float foam=(line*.65+wash*.6+ripple*.31)*smoothstep(.24,.81,l.r*.44+f.g*.76);
     #endif
+    #ifdef GILT
+    // no foam: the gold is left behind along the edge as it draws back
+    float rim=(1.-smoothstep(.02,.16,abs(crest-.8)))*smoothstep(.42,.66,swell.g*.5+f.b*.5);
+    col=mix(col,leaf(.3+.5*l.g),clamp(rim*(.25+.9*smoothstep(.35,.7,g.g*.6+l.r*.4)),0.,.8)*(1.-.67*shade));
+    #else
     col=mix(col,vec3(.73,.81,.78),min(.89,foam)*(1.-.67*shade));
+    #endif
     col*=1.-.36*shade;
     // A floating lantern casts a longer, more fragmented image than a
     // strip of sunlight. Its width follows the local wave gradient.
@@ -155,8 +204,11 @@ const fragmentShader = `
     #include <colorspace_fragment>
   }`;
 
+// where the sea is tried as that, and how much gold there is in it
+const GILDED = { 'salt-harbour': 1 };
+
 export function ocean(w) {
-  const { P } = w.lay;
+  const { P } = w.lay, gilt = w.pal.water && GILDED[w.lay.port?.slug], strange = gilt ? { GILT: gilt.toFixed(2) } : {};
   const limits = k => [Math.min(...P.map(p => p[k])) - 58, Math.max(...P.map(p => p[k])) + 58];
   const [x0, x1] = limits('x'), [z0, z1] = limits('z');
   const dx = x1 - x0, dz = z1 - z0;
@@ -197,14 +249,14 @@ export function ocean(w) {
       veil: { value: new T.Vector2(...(w.pal.veil ?? [31, 124])) },
     },
     vertexShader, fragmentShader,
-    defines: w.pal.water ? { CHOP: 1, ...(w.lay.port?.slug === 'high-water' && { GALE: 1 }) } : {}, // open water, seen from every side: its waves are as broad as they are long
+    defines: w.pal.water ? { CHOP: 1, ...strange, ...(w.lay.port?.slug === 'high-water' && { GALE: 1 }) } : {}, // open water, seen from every side: its waves are as broad as they are long
   });
   const sea = new T.Mesh(new T.PlaneGeometry(dx + 500, dz + 500), material);
   sea.rotation.x = -Math.PI / 2;
   sea.position.set((x0 + x1) / 2, -0.34, (z0 + z1) / 2);
   w.g.add(sea);
   const shallow = new T.ShaderMaterial({
-    transparent: true, depthWrite: false, defines: w.pal.water ? { CHOP: 1 } : {},
+    transparent: true, depthWrite: false, defines: w.pal.water ? { CHOP: 1, ...strange } : {},
     uniforms: { ...reflection, detail: w.pal.water ? EVEN : NOISE, t: w.time, walker: hero },
     vertexShader: `
       varying vec2 shore;
@@ -223,6 +275,10 @@ export function ocean(w) {
       uniform vec3 walker;
       #ifdef CHOP
       ${SHALLOWS}
+      #endif
+      #ifdef GILT
+      ${ICHOR}
+      ${LEAF}
       #endif
       void main(){
         vec2 p=sea.xz;
@@ -260,8 +316,19 @@ export function ocean(w) {
         vec3 col=mix(vec3(.158,.143,.125),light,deep);
         #ifdef CHOP
         { vec3 look=normalize(cameraPosition-sea); float h=.02+.95*smoothstep(line,.05,d);
-          vec3 below=through(detail,p,look,n*.5,h,t), sky=light; float skin=.04+.96*pow(1.-clamp(dot(look,normalize(vec3(n.x*.6,1.,n.y*.6))),0.,1.),4.);
-          light=mix(below,sky*1.25,clamp(skin*1.2,.04,.85)); } col=mix(vec3(.15,.135,.1),light,deep); // the margin is soaked, and dark for it
+          #ifdef GILT
+          vec4 thick=ichor(detail,p*1.6,look,n*.3,h,t); vec3 below=mix(thick.rgb,leaf(.35+n.y),thick.a), sky=light*vec3(.6,.78,1.05);
+          #else
+          vec3 below=through(detail,p,look,n*.5,h,t), sky=light;
+          #endif
+          float skin=.04+.96*pow(1.-clamp(dot(look,normalize(vec3(n.x*.6,1.,n.y*.6))),0.,1.),4.);
+          light=mix(below,sky*1.25,clamp(skin*1.2,.04,.85)); } 
+        #ifdef GILT
+        col=mix(mix(vec3(.05,.055,.085),leaf(.4+.5*grit.g),smoothstep(.09,.0,abs(d-line-.03))*smoothstep(.35,.7,grit.r)*.8),light,deep);
+        #else
+        col=mix(vec3(.15,.135,.1),light,deep);
+        #endif
+        // the margin is soaked, and dark for it
         #endif
         #ifndef CHOP
         col+=vec3(.43,.45,.443)*(1.-smoothstep(.001,.024,abs(line-d)))*grit.g;
