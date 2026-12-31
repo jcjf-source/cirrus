@@ -55,7 +55,7 @@ export default {
     { const q = piece('timber gallery'), Y = 21; for (let i = 0; i < 6; i++) { const x = -136 + i * 9.4; q.bar([x, Y - 5, 92.8], [x, Y - 0.2, 98.4], 0.5, S.oak).box({ x, y: 98.3 }, 0.36, 0.36, Y, 1.5, S.oak); } q.box({ x: -113, y: 95.6 }, 49, 6, Y - 0.3, 0.5, S.oak).box({ x: -113, y: 98.4 }, 49, 0.2, Y + 1.4, 0.2, S.oak).box({ x: -113, y: 98.4 }, 49, 0.14, Y + 0.7, 0.14, S.dark); }
     o.runner('p-voicing-pipebacks'); k.beside('p-voicing-pipebacks', 7, (p, h) => k.standard(p, h), { from: 5 }); o.petals(at('voicing-room'), 11.5, 4, 6); arcade('voicing-room', 'w', { h: 9, broken: 2 });
     // the great arch that crosses the sky beyond the stair
-    { const q = piece('great arch'), a = { x: -50, y: 66 }, b = { x: -8, y: 62 }; for (const p of [a, b]) q.box(p, 4.4, 4.4, DEEP, 34 - DEEP, C.stone).box(p, 5.4, 5.4, 32, 1.4, C.pale); q.arch(a, b, 34, 2.6, C.stone, 0.32); q.box({ x: -29, y: 64 }, 46, 3.4, 47.4, 1.2, C.pale, -5.4); }
+    { const q = piece('great arch'), a = { x: -50, y: 66 }, b = { x: -8, y: 62 }; for (const p of [a, b]) q.box(p, 4.4, 4.4, DEEP, 34 - DEEP, C.stone).box(p, 5.4, 5.4, 32, 1.4, C.pale); q.arch(a, b, 34, 2.6, C.stone, 0.32); q.box({ x: -29, y: 64 }, 46, 3.4, 47.4, 1.2, C.pale, -5.4); for (const p of [a, b]) { q.box(p, 2.8, 2.8, 33.4, 14.1, C.stone); o.pinnacle(q, p, 1.9, 48.4, 53, -5.4); } }
 
     // Pipe backs: behind the pipes, with the hatch to the small bellows cupboard
     o.case_({ x: -41, y: 70.6 }, 9, 34, 8, { base: DEEP, d: 4 }); g.flank({ x: 15, y: 82 }, 34, 40, 8, 'wpw', { reach: 5 }); o.works({ x: -64, y: 134 }, 9, 9, 26, 4, { angle: 6 }); arcade('pipe-backs', 's', { h: 6, broken: 2 });

@@ -29,7 +29,7 @@ K.fog_fragment = `#ifdef USE_FOG
   // over the storm: pale gold mist rising round the cliffs, slate blue below it
   if(fract(fogFar)>.25&&fract(fogFar)<.85){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,mix(fogColor*.6,fract(fogFar)>.7?vec3(.045,.04,.085):vec3(.055,.06,.08),.75),smoothstep(-9.,-22.,fy)); ff=max(air,smoothstep(-5.,-20.,fy)*.55+smoothstep(-15.,-27.,fy)*.25); }
   // over the Choir Stair whatever goes down ends in white mist before it meets the sheet of cloud
-  if(abs(fract(fogFar)-.8)<.02){ float fy=vFP.y+2.2*sin(vFP.x*.11+fogNear*.17+sin(vFP.z*.09)*1.7), m=smoothstep(-13.,-28.,fy); fc=mix(fogColor,vec3(.15,.135,.235),m); ff=max(air,m); }
+  if(abs(fract(fogFar)-.8)<.02){ float fy=vFP.y+2.2*sin(vFP.x*.11+fogNear*.17+sin(vFP.z*.09)*1.7), m=smoothstep(-7.,-21.,fy); fc=mix(fogColor,vec3(.175,.15,.27),m); ff=max(air,m); }
   // the air is brighter and warmer on the side where the sun stands (orb.dir in data.js: ahead, and to the right)
   { float fs=max(dot(normalize(vFP-cameraPosition),vec3(.36,.2,-.91)),0.); fs*=fs; fc*=1.+vec3(.42,.32,.14)*fs*fs*fs; }
   gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);
