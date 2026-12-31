@@ -12,7 +12,7 @@ import { oak, old, pine, rubbed } from '../vigil/props.js';
 
 const { sin, cos, PI, max, hypot, round } = Math, H = PI / 2;
 // Rope that was dyed red, what is left of it where it has burnt, and undyed yarn
-export const dyed = [0.31, 0.052, 0.036], charred = [0.11, 0.04, 0.034], yarn = [0.55, 0.45, 0.29], hemp = [0.31, 0.2, 0.105];
+export const dyed = [0.31, 0.052, 0.036], charred = [0.11, 0.04, 0.034], yarn = [0.74, 0.62, 0.42], hemp = [0.31, 0.2, 0.105];
 for (const rope of [dyed, charred, yarn, hemp]) fibres.add(rope);
 const verdigris = [0.17, 0.27, 0.215], cast = [0.44, 0.255, 0.105];
 export const HOT = [1.7, 0.3, 0.07], WARM = [0.95, 0.085, 0.03];
@@ -30,6 +30,11 @@ export function wick(q, a, b, r = 0.1, { burn = 0.5, light = 0.6 } = {}) {
     hot = R() < burn;
   }
 }
+
+// Where a wick is led round a corner: a roller between two cheeks, bolted to the flags. The wick runs along x
+export function fairlead(q, x, z, y, yaw) { const F = q.M.child([x, y, z], yaw); F.box([0, 0.04, 0], [0.7, 0.08, 0.95], iron, 0, 0.02); for (const s of SIDES) { F.box([0, 0.24, s * 0.3], [0.34, 0.36, 0.09], iron, 0, 0.03); F.rod([0.22, 0.08, s * 0.38], [0.22, 0.13, s * 0.38], 0.05, steel, 6); F.rod([-0.22, 0.08, s * 0.38], [-0.22, 0.13, s * 0.38], 0.05, steel, 6); } F.rod([0, 0.3, -0.38], [0, 0.3, 0.38], 0.05, bronze, 8); F.rod([0, 0.3, -0.24], [0, 0.3, 0.24], 0.11, steel, 14); }
+// Where a wick ends: a ring in a plate, with two turns of the wick made fast in it
+export function cleat(q, x, z, y, yaw) { const F = q.M.child([x, y, z], yaw); F.box([0.1, 0.045, 0], [0.86, 0.09, 0.62], iron, 0, 0.025); for (const u of [-0.24, 0.44]) for (const s of SIDES) F.rod([u, 0.09, s * 0.22], [u, 0.14, s * 0.22], 0.055, steel, 6); F.ring([0.12, 0.2, 0], 0.17, 0.045, bronze, [0, H, 0], 18, 6); if (!q.S.fit) for (const u of [-0.02, 0.24]) F.ring([u, 0.16, 0], 0.15, 0.06, dyed, [0, H + u, 0], 16, 6); }
 
 /* ---------- castings ---------- */
 const disc = (F, P, colour, x = 0, n = 48) => F.put(turned(P, n), [x, 0, 0], colour, [0, 0, -H]); // turned round the axle
@@ -49,17 +54,17 @@ export function tensionDrum(q, x, z, y, yaw, { h = 6.2, len = 6.2, wide = 5.4, g
   const slab = 0.62; for (const s of SIDES) { masonry(q, ...((p) => [p[0], y, p[1]])(at(s * (len / 2 - 0.55), 0)), 1.1, slab, wide * 0.78, yaw, 0.5, { row: slab, long: 2 }); const [a, b] = at(0, s * wide * 0.33); masonry(q, a, y, b, len - 2.2, slab * 0.72, 0.62, yaw, 0.46, { row: 1, long: 1.05 }); }
   for (const s of SIDES) {
     // the pedestal gets narrower course by course up to the axle
-    const n = 5, H0 = Y - slab - 0.35, dep = (t) => wide * (0.56 - 0.35 * t ** 0.8); for (let i = 0; i < n; i++) { const t0 = i / n, d = dep(t0 + 0.5 / n), [a, b] = at(s * px, 0), w = ped * (1.25 - 0.2 * t0); if (i % 2) S.block(a, y + slab + (i + 0.5) * (H0 / n), b, w, H0 / n - 0.014, d, yaw, 0.52 * S.R(0.9, 1.1), { b: 0.05 }); else for (const v of SIDES) { const [e, g] = at(s * px, (v * d) / 4); S.block(e, y + slab + (i + 0.5) * (H0 / n), g, w, H0 / n - 0.014, d / 2 - 0.012, yaw, 0.52 * S.R(0.88, 1.12), { b: 0.05 }); } }
+    const n = 5, H0 = Y - slab - 0.35, dep = (t) => wide * (0.56 - 0.35 * t ** 0.8); for (let i = 0; i < n; i++) { const t0 = i / n, d = dep(t0 + 0.5 / n), [a, b] = at(s * px, 0), w = ped * (1.25 - 0.2 * t0); if (i % 2) S.block(a, y + slab + (i + 0.5) * (H0 / n), b, w, H0 / n - 0.014, d, yaw, 0.4 * S.R(0.85, 1.12), { b: 0.05 }); else for (const v of SIDES) { const [e, g] = at(s * px, (v * d) / 4); S.block(e, y + slab + (i + 0.5) * (H0 / n), g, w, H0 / n - 0.014, d / 2 - 0.012, yaw, 0.4 * S.R(0.82, 1.14), { b: 0.05 }); } }
     // straps: one up the middle over the bearing, one down each slope, and a shoe at every foot
     const out = s * (px + ped * 0.62), top = Y - 0.35; F.box([out, (slab + top) / 2, 0], [0.1, top - slab, 0.5], iron, 0, 0.03); for (let i = 0; i < 6; i++) for (const v of SIDES) bolt(F, [out + s * 0.06, slab + 0.3 + (i * (top - slab - 0.5)) / 5, v * 0.15], 0.055, steel, [0, 0, -s * H]);
-    for (const v of SIDES) { F.beam([s * px, slab + 0.1, v * wide * 0.275], [s * px, Y - 0.2, v * 0.5], ped * 1.32, 0.09, iron, 0.02); F.box([s * px, slab + 0.09, v * wide * 0.3], [ped * 1.7, 0.18, 0.5], iron, 0, 0.03); for (const u of SIDES) F.rod([s * px + u * ped * 0.55, slab + 0.16, v * wide * 0.33], [s * px + u * ped * 0.55, slab + 0.3, v * wide * 0.33], 0.075, steel, 6); }
+    for (const v of SIDES) { for (const g of SIDES) F.beam([s * px + g * ped * 0.42, slab + 0.1, v * wide * 0.285], [s * px + g * ped * 0.42, Y - 0.2, v * 0.52], ped * 0.24, 0.09, iron, 0.02); F.box([s * px, slab + 0.09, v * wide * 0.3], [ped * 1.7, 0.18, 0.5], iron, 0, 0.03); for (const u of SIDES) F.rod([s * px + u * ped * 0.55, slab + 0.16, v * wide * 0.33], [s * px + u * ped * 0.55, slab + 0.3, v * wide * 0.33], 0.075, steel, 6); }
     A.rod([s * (px - ped * 0.68), 0, 0], [s * (px + ped * 0.68), 0, 0], r * 0.265, iron, 24); for (const [e, k] of [[0.78, 0.2], [0.92, 0.145], [1.08, 0.09]]) A.rod([s * (px + ped * 0.5), 0, 0], [s * (px + ped * e), 0, 0], r * k, e < 0.9 ? bronze : e < 1 ? brass : cast, 20);
   }
   A.rod([-px, 0, 0], [px, 0, 0], r * 0.1, steel, 12);
   const u = px - ped * 0.72 - 0.3, w = 2 * (u - 0.14); for (const s of SIDES) flange(A, s * u, r, 0.13);
   // the rope that is wound on, and the lengths of it that lie loose across the others and burn
-  const rr = r * 0.8; A.rod([-w / 2, 0, 0], [w / 2, 0, 0], rr * 0.93, charred, 30); winding(A, w, rr, max(8, round(w / 0.3)), dyed, true);
-  const turnOf = (u0, u1, a0, a1, lift, tone, thick) => { const n = 20, P = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, a = a0 + (a1 - a0) * t; return A.world([u0 + (u1 - u0) * t, sin(a) * (rr + lift), cos(a) * (rr + lift)]); }); if (S.fit) return; if (tone) ember(q, P, thick, tone, { density: 0.7 }); else cord(M, P, thick, dyed, { density: 0.7 }); };
+  const rr = r * 0.8; A.rod([-w / 2, 0, 0], [w / 2, 0, 0], rr * 0.93, charred, 30); { const n = max(8, round(w / 0.32)), k = (w / n) * 0.52; if (!S.fit) cord(M, Array.from({ length: n * 14 + 1 }, (_, i) => { const a = (i / 14) * TAU; return A.world([(i / (n * 14) - 0.5) * (w - 2 * k), -sin(a) * (rr - k), cos(a) * (rr - k)]); }), k, dyed, { density: 0.62 }); }
+  const turnOf = (u0, u1, a0, a1, lift, tone, thick) => { const n = 20, P = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, a = a0 + (a1 - a0) * t, l = (lift + 0.16) * Math.min(1, sin(PI * t) * 3.5) - 0.16; return A.world([u0 + (u1 - u0) * t, sin(a) * (rr + l), cos(a) * (rr + l)]); } /* both ends go in under other turns */); if (S.fit) return; if (tone) ember(q, P, thick, tone, { density: 0.7 }); else cord(M, P, thick, dyed, { density: 0.7 }); };
   const f = w * 0.42; turnOf(-f, f * 0.1, -0.7, 3.0, 0.07, WARM, 0.13); turnOf(f * 0.15, f * 0.75, -0.9, 2.7, 0.08, HOT, 0.13); turnOf(-f * 0.6, f * 0.55, 0.1, 3.4, 0.2, undefined, 0.13); turnOf(f * 0.8, -f * 0.2, -0.5, 2.6, 0.17, undefined, 0.12);
   { const [a, b] = at(0, r); redLight(q, a, y + Y, b, 1.1, 6, 3.4); }
   if (gear) { const G = A.child([-(u + 0.36), 0, 0], [0, H, 0]); teeth(G, r * 0.8, 26, 0.24, verdigris); }
@@ -111,7 +116,7 @@ export function bobbinRack(q, F, { w = 2.7, h = 3, d = 1.1 } = {}) {
   const R = q.X.R, X0 = w / 2 - 0.1; for (const s of SIDES) { for (const v of SIDES) { F.box([s * X0, h / 2, v * (d / 2 - 0.09)], [0.19, h + (v < 0 ? 0.12 : -0.06), 0.18], oak, 0, 0.03); F.box([s * X0, 0.14, v * (d / 2 - 0.09)], [0.24, 0.26, 0.24], iron, 0, 0.02); } F.box([s * X0, 0.09, 0], [0.24, 0.18, d + 0.36], tar, 0, 0.03); for (let i = 1; i < 5; i++) F.box([s * X0, i * h * 0.21, 0], [0.09, 0.09, d - 0.2], pine, 0, 0.015); }
   const loose = [0.32, 1.0, 1.68, 2.36]; for (const [i, Y] of loose.entries()) {
     for (const v of [-0.28, 0, 0.28]) F.box([0, Y, v * d], [w - 0.06, 0.075, d * 0.26], v ? oak : pine, 0, 0.014); F.box([0, Y + 0.05, d / 2 - 0.05], [w - 0.02, 0.13, 0.05], oak, 0, 0.012);
-    const n = 4; for (let j = 0; j < n; j++) { const u = ((j + 0.5) / n - 0.5) * (w - 0.44); if (R() < 0.1) continue; const t = R() < 0.18 ? dyed : yarn; if (i === 3) { bobbin(F, [u + R(-0.05, 0.05), Y + 0.32, R(-0.15, 0.2)], 0.2, 0.54, R(3), t); if (R() < 0.5) bobbin(F, [u + 0.2, Y + 0.32, -0.34], 0.18, 0.54, 0, t); } else { bobbin(F, [u, Y + 0.25, 0.12 + R(-0.04, 0.04)], 0.2, 0.52, [0, R(-0.1, 0.1), H], t); if (R() < 0.55) bobbin(F, [u + 0.04, Y + 0.25, -0.3], 0.2, 0.52, [0, 0, H], t); } if (R() < 0.3) F.rod([u, Y + 0.1, d / 2 + 0.01], [u + R(-0.05, 0.05), Y - R(0.3, 0.6), d / 2 + 0.02], 0.012, t, 4); }
+    const n = 4; for (let j = 0; j < n; j++) { const u = ((j + 0.5) / n - 0.5) * (w - 0.44); if (R() < 0.1) continue; const t = R() < 0.18 ? dyed : yarn; if (i === 3) { bobbin(F, [u + R(-0.05, 0.05), Y + 0.32, R(-0.15, 0.2)], 0.2, 0.54, R(3), t); if (R() < 0.5) bobbin(F, [u + 0.2, Y + 0.32, -0.34], 0.18, 0.54, 0, t); } else { bobbin(F, [u, Y + 0.25, 0.12 + R(-0.04, 0.04)], 0.2, 0.52, [0, R(-0.1, 0.1), H], t); if (R() < 0.55) bobbin(F, [u + 0.04, Y + 0.25, -0.3], 0.2, 0.52, [0, 0, H], t); } if (R() < 0.45) F.rod([u, Y + 0.1, d / 2 + 0.01], [u + R(-0.05, 0.05), Y - R(0.3, 0.6), d / 2 + 0.02], 0.012, t, 4); }
   }
   F.rod([-X0 - 0.12, 1.9, 0.3], [-X0 - 0.12, 1.55, 0.3], 0.02, yarn, 5); F.lathe([-X0 - 0.13, 1.15, 0.3], [[0.02, 0], [0.1, 0.04], [0.08, 0.28], [0.03, 0.42]], yarn, 8); F.beam([-X0 - 0.14, 1.9, 0.3], [-X0, 1.9, 0.3], 0.05, 0.05, iron, 0);
 }
