@@ -5,6 +5,9 @@ import { paint } from '../../../terrace_parts.js';
 import { finishMesh, pack } from '../../pack.js';
 import { INK, laid, make, material } from './materials.js';
 import { flags, FLAGS } from './pictures.js';
+import { INK_LOOK } from './ink.js';
+import { NOISE } from '../../../fxkit.js';
+import { wind } from '../../../props.js';
 import { sub, add, dot, cross, unit, pick } from './bench.js';
 import { at } from '../craft.js';
 
@@ -107,32 +110,35 @@ function paving() {
   for (let i = 0; i < 2600; i++) { const x = R(W), y = R(W), r = R(1.4, 5); c.fillStyle = `rgba(40,31,25,${R(0.2, 0.6)})`; c.beginPath(); c.ellipse(x, y, r, r * R(0.5, 1), R(PI), 0, TAU); c.fill(); }
   for (let i = 0; i < 13; i++) { let x = R(W), y = R(W), a = R(TAU); const P = [[x, y]]; for (let j = 0; j < 22; j++) { a += R(-0.55, 0.55); P.push([(x += cos(a) * R(10, 34)), (y += sin(a) * R(10, 34))]); } all(0, 0, W, (u, v) => { line(c, P.map((p) => [p[0] + u, p[1] + v]), R(2, 3.4), 'rgba(34,26,21,.72)'); line(c, P.map((p) => [p[0] + u + 3, p[1] + v + 3]), 1.4, 'rgba(236,226,208,.3)'); }); }
   for (let i = 0; i < 90; i++) { const x = R(W), y = R(W), l = R(60, 320), a = R(TAU); line(c, [[x, y], [x + cos(a) * l, y + sin(a) * l]], R(1, 2.2), `rgba(232,224,208,${R(0.12, 0.3)})`); }
-  for (let i = 0; i < 16; i++) { const x = R(W), y = R(W), r = R(24, 110); all(x, y, r * 1.3, (u, v) => puff(c, u, v, r, '44,30,22', 0.34)); } return c;
+  for (let i = 0; i < 16; i++) { const x = R(W), y = R(W), r = R(24, 110); all(x, y, r * 1.3, (u, v) => puff(c, u, v, r, '44,30,22', 0.12)); } return c;
 }
 function slate() { const c = flags(), W = 1024, R = rng(88); c.globalCompositeOperation = 'color'; c.fillStyle = '#7c8083'; c.globalAlpha = 0.72; c.fillRect(0, 0, W, W); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; for (let i = 0; i < 24; i++) puff(c, R(W), R(W), R(40, 150), '96,76,50', R(0.05, 0.16)); c.globalAlpha = 0.34; c.fillStyle = '#63666a'; c.fillRect(0, 0, W, W); c.globalAlpha = 1; return c; }
 
 /* ---------- materials ---------- */
 const GOLD = (s) => { s.fragmentShader = 'float leafed=0.;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec3 g=texture2D(map,vMapUv).rgb; leafed=smoothstep(.26,.5,g.r-g.b); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.29,.095)*(.35+g.r),leafed); }').replace('roughnessFactor=mix(roughnessFactor,.92,rust);', 'metalnessFactor=mix(metalnessFactor,.85,leafed); roughnessFactor=mix(roughnessFactor,.4,leafed);'); };
-const WET = (s) => { s.fragmentShader = 'float wet=0.;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float g=dot(texture2D(map,vMapUv).rgb,vec3(.33)); wet=1.-smoothstep(.015,.17,g); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.007,.01),wet); }').replace('roughnessFactor=mix(roughnessFactor,.92,rust);', 'metalnessFactor*=1.-wet; roughnessFactor=mix(roughnessFactor,.1,wet);'); };
+const WET = (s) => { s.fragmentShader = 'float wet=0.;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float g=dot(texture2D(map,vMapUv).rgb,vec3(.33)); wet=1.-smoothstep(.015,.17,g); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.007,.01),wet); }').replace('roughnessFactor=mix(roughnessFactor,.92,rust);', 'metalnessFactor*=1.-wet; roughnessFactor=mix(roughnessFactor,.2,wet);'); };
 // Damp stone: the hollows hold a film of water, in broad pools that keep off the joints
 const DAMP = (s) => { s.fragmentShader = 'float wet=0.;\n' + s.fragmentShader.replace('roughnessFactor=mix(roughnessFactor,.92,rust);', '{ float a=texture2D(evenN,vPlace.xz*.037).r*.62+texture2D(evenN,vPlace.xz*.15+.3).g*.38; wet=smoothstep(.47,.66,a); roughnessFactor=mix(roughnessFactor,.24,wet*.85); diffuseColor.rgb*=1.-.3*wet; }'); };
 export const CLOCK = { value: 0 }; // how far the paper has run, in metres
 const RUN = (s) => { s.uniforms.ran = CLOCK; s.vertexShader = 'uniform float ran;\n' + s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n vMapUv.y-=ran/${WEB}.; vNormalMapUv.y-=ran/${WEB}.;`); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.055,.05,.044);\n#include <opaque_fragment>'); };
 const THIN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.06,.055,.046);\n#include <opaque_fragment>'); };
+const STILL = (s) => { Object.assign(s.uniforms, { grain: NOISE, clock: wind }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain; uniform float clock; const vec3 dusk=vec3(.02,.026,.03);\n' + INK_LOOK + 'void main() {').replace('#include <opaque_fragment>', '{ vec3 e=normalize(vPlace-cameraPosition); outgoingLight=inkLook(vPlace,e,distance(cameraPosition,vPlace)+30.,clock*.3); outgoingLight=min(outgoingLight*.42,vec3(.2,.13,.07))+vec3(.004,.005,.006); }\n#include <opaque_fragment>'); };
 const MAKE = {
   tome: () => laid('tome', tome(), 0, 1.1, { roughness: 0.66 }, { stain: 0.35, share: 1.15, lift: 1.25, more: GOLD }),
   folio: () => laid('folio', folio(), 0, 0.3, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.12, share: 0.75, more: THIN }),
   leaves: () => laid('leaves', leaves(), 0.9, 1.1, { roughness: 1 }, { stain: 0.3, share: 0.8 }),
   cord: () => laid('cord', cord(), 0.9, 1.5, { roughness: 0.82 }, { stain: 0.35, lift: 1.3 }),
-  inked: () => laid('inked', inked(), 0, 0.5, { roughness: 0.34, metalness: 0.85, envMapIntensity: 1.7 }, { stain: 0.25, share: 1.7, lift: 1.4, more: WET }),
+  inked: () => laid('inked', inked(), 0, 0.5, { roughness: 0.34, metalness: 0.85, envMapIntensity: 2.4 }, { stain: 0.25, share: 1.7, lift: 1.4, more: WET }),
   web: () => laid('web', web(), 0, 0.3, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.1, share: 0.75, more: RUN }),
   slate: () => laid('slate', slate(), FLAGS, 1.35, { roughness: 0.82 }, { stain: 0.55, share: 1.2, more: DAMP }),
-  paving: () => laid('paving', paving(), PAVING, 1.25, { roughness: 0.84 }, { stain: 0.42, share: 1.25, more: DAMP }),
+  paving: () => laid('paving', paving(), PAVING, 0.75, { roughness: 0.84 }, { stain: 0.42, share: 1.25, more: DAMP }),
   twine: () => stuff('cord'), galley: () => material('sheet'), // the same, high overhead: no shadow falls on the fight
+  pool: () => make('pool', pbr({ roughness: 0.3, metalness: 0, envMapIntensity: 0 }, 'soft'), { stain: 0, share: 0.2, more: STILL }), // the same lying still: it mirrors the flames as the sea of it does
   tar: () => make('tar', pbr({ roughness: 0.13, metalness: 0, envMapIntensity: 0.55 }, 'soft'), { stain: 0, share: 1.8 }), // ink as it comes from the drum
 };
-const kept = {}, stuff = (key) => (kept[key] ??= MAKE[key]()), QUIET = new Set(['web', 'folio', 'slate', 'paving', 'twine', 'galley', 'tar']);
+const kept = {}, stuff = (key) => (kept[key] ??= MAKE[key]()), QUIET = new Set(['web', 'folio', 'slate', 'paving', 'twine', 'galley', 'tar', 'pool']);
 export const TAR = m('tar', [0.007, 0.0075, 0.01]);
+export const POOL = m('pool', [0.007, 0.0075, 0.01]);
 // Draw something overhead so that it throws no shadow
 const HIGH = { cord: 'twine', sheet: 'galley', iron: 'lacquer', wax: 'lacquer', brass: 'lacquer', walnut: 'lacquer' };
 export const high = (k) => { const b = Object.create(k); b.lot = (mat) => k.lot(HIGH[mat] ?? mat); return b; };

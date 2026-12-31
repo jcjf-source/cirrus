@@ -1,15 +1,15 @@
 // What makes each room of the Bindery and the Margins its own: the floor, what lies on it, what hangs over it.
-import { INK, CORD, FLAX, HIDE, TAR, TAU, m, frame, cog, meshed, rope, face, pin, pick } from './bindery-stuff.js';
+import { high, INK, CORD, FLAX, HIDE, TAR, POOL, TAU, m, frame, cog, meshed, rope, face, pin, pick } from './bindery-stuff.js';
 import { DARK, KIT, round4, inkwell } from './kit.js';
 import { balustrade, WATER } from './ground.js';
 import { tapers, tome } from './bindery-books.js';
 import { drips, arcade } from './bindery-rollers.js';
-import { IRON, STEEL, BRASS, OLD, OAK, BURL, DEEP, PALE, Y, tower, reel, cords, press, crate, barrel, awl, bench, awls, pipe, basin, washing, chandelier, slabs, rosette, band, bars, within, area, box as extent } from './bindery-tools.js';
+import { IRON, STEEL, BRASS, OLD, OAK, BURL, DEEP, PALE, Y, tower, reel, cords, press, crate, barrel, awl, bench, awls, bend, pipe, basin, washing, chandelier, slabs, rosette, band, bars, within, area, box as extent } from './bindery-tools.js';
 import { hanging } from '../hall.js';
 import { at, angle, box2, sides, lerp, motion } from '../craft.js';
 
 const { sin, cos, min, max, abs, sqrt, floor, round, PI } = Math, S = DARK, E = PI / 2, W = -E, N = PI;
-const DRESSED = m('paving', [0.25, 0.215, 0.172]), LIGHT = m('paving', [0.285, 0.25, 0.2]), SLATE = m('slate', [0.25, 0.262, 0.268]);
+const DRESSED = m('paving', [0.142, 0.119, 0.092]), LIGHT = m('paving', [0.165, 0.143, 0.113]), SLATE = m('slate', [0.25, 0.262, 0.268]);
 
 /* ---------- what stands along the rims ---------- */
 export function prop(k, kind, p, a, w, d, h) {
@@ -27,7 +27,7 @@ export function prop(k, kind, p, a, w, d, h) {
 export const bobbin = (up) => (k, p, r = 2.52, h = 9) => { if (up.includes(k.part.id)) return tower(k, p, r, h); const R = r * 0.74, a = { 'awl-vault': p[0] > 28 ? 2.4 : -2.4 + PI * 2 }[k.part.id] ?? (pick(p[0], p[1]) - 0.5) * 0.5; reel(k, p, a, { R, L: 2 * sqrt((r * 0.94) ** 2 - R * R), ink: pick(p[1], p[0]) > 0.45 ? CORD : FLAX, high: R + 0.55 }); };
 
 /* ---------- small things that lie about ---------- */
-export function spill(k, p, rx, rz, seed, y = 0.0265) { k.floor(Array.from({ length: 22 }, (_, j) => { const t = (-j / 22) * TAU, e = 1 + 0.2 * sin(t * 3 + seed) + 0.14 * sin(t * 5 + seed * 3) + 0.08 * sin(t * 9 + seed); return [p[0] + cos(t) * rx * e, p[1] + sin(t) * rz * e]; }), y, TAR); for (let i = 0; i < 5; i++) { const t = seed * 7 + i * 1.9, r = 0.05 + 0.13 * pick(i, seed), q = [p[0] + cos(t) * rx * (1.3 + 0.5 * pick(seed, i)), p[1] + sin(t) * rz * (1.3 + 0.6 * pick(i, seed))]; k.floor(Array.from({ length: 9 }, (_, j) => at(q, (-j / 9) * TAU, r)).reverse(), y, TAR); } }
+export function spill(k, p, rx, rz, seed, y = 0.0265) { k.floor(Array.from({ length: 22 }, (_, j) => { const t = (-j / 22) * TAU, e = 1 + 0.2 * sin(t * 3 + seed) + 0.14 * sin(t * 5 + seed * 3) + 0.08 * sin(t * 9 + seed); return [p[0] + cos(t) * rx * e, p[1] + sin(t) * rz * e]; }), y, POOL); for (let i = 0; i < 5; i++) { const t = seed * 7 + i * 1.9, r = 0.05 + 0.13 * pick(i, seed), q = [p[0] + cos(t) * rx * (1.3 + 0.5 * pick(seed, i)), p[1] + sin(t) * rz * (1.3 + 0.6 * pick(i, seed))]; k.floor(Array.from({ length: 9 }, (_, j) => at(q, (-j / 9) * TAU, r)).reverse(), y, POOL); } }
 const litter = (k, p, n, r, seed = pick(...p), kind) => { for (let i = 0; i < n; i++) { const t = i * 2.4 + seed * 9, q = at(p, t, r * sqrt((i + 0.4) / n)); k.lying(q, t * 3, 0.03 + i * 0.002, 0.5 + 0.4 * pick(i, seed), kind ?? (pick(seed, i) < 0.7 ? 'struck' : 'blank'), i * 3 + seed * 40); } };
 const heap = (k, p, seed = pick(...p)) => { KIT.stack(k, p, seed * 6, 1.25, 0.5 + 0.6 * pick(seed, 1)); const q = at(p, seed * 9, 1.25); KIT.book(k, q, seed * 20, Y, 1.0, 0.26); };
 // candles against the balustrade of a room
@@ -35,36 +35,37 @@ const rim = (k, list, n = 6, s = 1.05) => { for (const [x, z] of list) tapers(k,
 
 /* ---------- floors ---------- */
 // Gratings over the ink where the way is wet; in the presses' and the cord-makers' rooms only boards, and slate in the court of the rollers
-const DRY = new Set(['trestle-east', 'cord-loft', 'galley-south']);
+const DRY = new Set(['trestle-east', 'cord-loft', 'galley-south', 'spine-landing', 'slit-lookout']);
 export function tiles(k, ...a) { if (k.part.id === 'roller-gauntlet') return gauntlet(k, area(k)); if (!DRY.has(k.part.id)) KIT.tiles(k, ...a); }
 export const fields = { 'the-bindery': { 'bobbin-quay': 'long', 'trestle-east': 'quarters', 'cord-loft': 'chevron', 'awl-vault': 'plain', 'spine-landing': 'stone', 'bookbinder-court': 'plain', 'margins-nw-exit': 'aisle' }, 'the-margins': { 'margin-entry': 'channel', 'brayer-yard': 'aisle', 'galley-south': 'stone', 'ink-vat-vault': 'stone', 'slit-lookout': 'cross', 'roller-gauntlet': 'plain', 'press-room-door': 'stone' } };
 // The Margins, painting 03: wet slate between beams. Painting 01: a paler walk through the middle, with two small gratings and carved slabs
 function gauntlet(k, P) {
   const [x0, x1, z0, z1] = extent(P), cx = 92, w = 4.3; k.floor(within(P, x0, cx - w, z0, z1), Y, SLATE); k.floor(within(P, cx + w, x1, z0, z1), Y, SLATE);
   const L = within(P, cx - w + 0.42, cx + w - 0.42, z0, z1); slabs(k, L, [2.5, 2.9], LIGHT, { tone: 0.9, spread: 0.24 });
-  for (const s of sides) { const x = cx + s * (w - 0.18); k.slab(box2([x, (z0 + z1) / 2], 0.52, z1 - z0, 0), -0.03, 0.062, S.foot); k.slab(box2([cx + s * (w + 0.17), (z0 + z1) / 2], 0.09, z1 - z0, 0), -0.03, 0.056, BRASS); for (const x of [cx + s * 12.2, cx + s * 20.3]) k.slab(box2([x, (z0 + z1) / 2], 0.5, z1 - z0, 0), -0.03, 0.055, S.cap); for (let i = 1; i < 7; i++) { const z = z0 + ((z1 - z0) * i) / 7, a = cx + s * (w + 0.25), b = s > 0 ? x1 : x0; k.slab(box2([(a + b) / 2, z], abs(b - a), 0.42, 0), -0.03, 0.05, S.cap); } }
+  for (const s of sides) { const x = cx + s * (w - 0.18); k.slab(box2([x, (z0 + z1) / 2], 0.52, z1 - z0, 0), -0.03, 0.058, m('stone', [0.15, 0.135, 0.112])); k.slab(box2([cx + s * (w + 0.17), (z0 + z1) / 2], 0.09, z1 - z0, 0), -0.03, 0.056, BRASS); for (const x of [cx + s * 12.2, cx + s * 20.3]) k.slab(box2([x, (z0 + z1) / 2], 0.5, z1 - z0, 0), -0.03, 0.055, S.cap); for (let i = 1; i < 7; i++) { const z = z0 + ((z1 - z0) * i) / 7, a = cx + s * (w + 0.25), b = s > 0 ? x1 : x0; k.slab(box2([(a + b) / 2, z], abs(b - a), 0.42, 0), -0.03, 0.05, S.cap); } }
   for (const z of [z0 + 6.4, z1 - 6.4]) { const q = [cx, z]; k.slab(box2(q, 3.1, 3.1, 0), -0.03, 0.05, S.foot); const V = (x, e) => [q[0] + x, k.y + 0.0265, q[1] + e]; k.card([V(-1.3, 1.3), V(1.3, 1.3), V(1.3, -1.3), V(-1.3, -1.3)], [0, 0, 1, 1], m('grate', 'grate'), 0.9); for (const s of sides) { k.slab(box2([cx + s * 1.36, z], 0.12, 2.84, 0), -0.03, 0.06, OLD); k.slab(box2([cx, z + s * 1.36], 2.84, 0.12, 0), -0.03, 0.06, OLD); } }
-  for (const z of [-84 - 11.5, -84 + 11.5]) carved(k, [cx, z], 2.7); spill(k, [74.2, -78.4], 1.5, 2.1, 1); spill(k, [73.6, -93], 0.9, 1.3, 4); spill(k, [110, -88], 1.4, 1.8, 7); spill(k, [84.2, -106], 1.1, 0.7, 5); litter(k, [103, -111], 5, 2, 0.4); litter(k, [81, -111], 4, 1.8, 0.7);
+  spill(k, [74.2, -78.4], 1.5, 2.1, 1); spill(k, [73.6, -93], 0.9, 1.3, 4); spill(k, [110, -88], 1.4, 1.8, 7); spill(k, [84.2, -106], 1.1, 0.7, 5); litter(k, [103, -111], 5, 2, 0.4); litter(k, [81, -111], 4, 1.8, 0.7);
 }
-// A slab with scrolls cut into it, no deeper than the light needs
-function carved(k, p, w) { k.slab(box2(p, w, w, 0), -0.03, 0.05, S.foot); const c = S.foot, y = k.y + 0.02, r = w * 0.36; k.tube(Array.from({ length: 28 }, (_, i) => { const q = at(p, (i / 28) * TAU, r); return [q[0], y, q[1]]; }), 0.03, c, { n: 5, closed: true, wide: 1.6 }); for (let i = 0; i < 4; i++) for (const s of sides) { const a0 = (i / 4) * TAU; k.tube(Array.from({ length: 12 }, (_, j) => { const t = j / 11, a = a0 + s * (0.1 + 1.0 * t + 0.9 * t * t), R = r * (0.92 - 0.72 * t + 0.25 * sin(t * PI)), q = at(p, a, R); return [q[0], y, q[1]]; }), (t) => 0.034 - 0.016 * t, c, { n: 5 }); } for (const s of sides) for (const e of sides) k.lathe([p[0] + s * w * 0.4, p[1] + e * w * 0.4], 0.018, [[0.13, 0], [0.09, 0.014], [0, 0.016]], c, { n: 10 }); }
-
 /* ---------- pieces of the rooms ---------- */
 export function cordage(k, t) { // from the tower to the middle of the loft and on, and a great many more overhead
   const y = k.y; for (const d of [-0.5, 0, 0.5]) rope(k, [[t[0], y + 8.3 + d, t[1] + d], [(t[0] + 28) / 2, y + 7.9 + d * 1.2, t[1] + d * 0.6], [28, y + 8.4 + d, 111 + d]], 0.1, CORD, { n: 7 }); if (t[0] > 28) return;
   const L = []; for (let i = 0; i < 15; i++) { const a = pick(i, 3), b = pick(i, 7), z = 87 + 40 * pick(i, 11); L.push([[-3 + 2 * a, y + 12 + 6 * a, z], [58, y + 11 + 7 * b, 88 + 38 * b], 1 + 3 * pick(i, 5)]); } cords(k, L, 0.06); for (let i = 0; i < 6; i++) cords(k, [[[6 + i * 9, y + 17, 82], [10 + 7.4 * i, y + 13, 129], 2 + pick(i, 2)]], 0.05, i % 3 ? CORD : FLAX);
 }
+const CAST = m('iron', [0.24, 0.225, 0.2]);
 export function drip(k, s) { // two cast pipes bring the ink up out of the dark and let it fall into the basin
-  for (const x of [-207, -197]) { const south = s > 0, H = south ? 2.2 : 7.43, z = 92 + s * 16.43, F = frame(k, [x, z], 0); KIT.pier(k, [x, z], 0, south ? 1.5 : 6.2, 1.97); const e = -s, L = [[0, south ? 1.5 : 6.1, 0], [0, H - 0.9, 0], [0, H - 0.3, e * 0.25], [0, H, e * 0.85], [0, H, e * 2.2], [0, H - 0.1, e * 3.0], [0, H - 0.5, e * 3.5], [0, H - 1.0, e * 3.62]]; pipe(k, F, L, 0.46, [0.12, 0.62, 1]); F.turned([0, H - 1.5, e * 3.62], [0, H - 0.98, e * 3.62], [[0.6, 0], [0.52, 0.4], [0.46, 1]], STEEL, 18); k.floor(Array.from({ length: 16 }, (_, i) => at(F.q(0, e * 3.62), (i / 16) * TAU, 0.42)).reverse(), H - 1.46, TAR);
+  for (const x of [-207, -197]) { const south = s > 0, H = south ? 2.2 : 7.43, z = 92 + s * 16.43, F = frame(k, [x, z], 0); KIT.pier(k, [x, z], 0, south ? 1.5 : 6.2, 1.97); const e = -s, L = bend([[0, south ? 1.4 : 6.1, 0], [0, H, 0], [0, H, e * 3.62], [0, H - 1.0, e * 3.62]], 0.72); pipe(k, F, L, 0.4, [0.1, 0.5, 1], CAST); F.turned([0, H - 1.5, e * 3.62], [0, H - 0.98, e * 3.62], [[0.6, 0], [0.52, 0.4], [0.46, 1]], STEEL, 18); k.floor(Array.from({ length: 16 }, (_, i) => at(F.q(0, e * 3.62), (i / 16) * TAU, 0.42)).reverse(), H - 1.46, POOL);
     F.tube([[0, H - 1.2, e * 3.62], [0.02, H * 0.6, e * 3.62], [-0.02, H * 0.3, e * 3.62], [0, 0.35, e * 3.62]], (t) => 0.13 - 0.05 * sin(t * 3), TAR, { n: 9 }); for (let i = 0; i < 4; i++) { const a = i * 1.7, l = 0.4 + 0.9 * pick(i, x); drips(k, F, [[cos(a) * 0.52, H - 1.46, e * 3.62 + sin(a) * 0.52, min(l, H - 1.9), 0.035]]); } if (!south) { F.turned([0.5, 6.7, 0], [0.86, 6.7, 0], [[0.1, 0], [0.1, 1], [0, 1]], OLD, 8); k.tube(Array.from({ length: 18 }, (_, i) => F.P(0.86, 6.7 + 0.46 * sin((i / 18) * TAU), 0.46 * cos((i / 18) * TAU))), 0.05, BRASS, { n: 6, closed: true }); } }
 }
+// What hangs over a fight throws no shadow on it
+export const overhead = { truss: (k, ...a) => KIT.truss(high(k), ...a), page: (k, ...a) => KIT.page(high(k), ...a) };
 export const trough = (k, p, a, w, d) => basin(k, p, a, w, d, { grate: 0.42 });
 export function proofs(k) { // strings of small wet pages, bank to bank, over the upper half of the court
   const y = k.y; for (const [z, h, s, n] of [[-88, 13.8, 2.6, 17], [-97, 14.8, 3.1, 18], [-106, 14.2, 2.4, 17]]) washing(k, [67 + 3, y + h, z], [117 - 3, y + h + 0.7, z + 1.5], s, n, 1.25, -z);
 }
+const PLATE = m('iron', [0.31, 0.295, 0.27]);
 export function shutter(k) { // two leaves of riveted plate in an iron frame. They stopped a pace apart
   const p = [-24, -27], F = frame(k, p, 0); for (const s of sides) {
-    for (let i = 0; i < 4; i++) { F.box(s * 4.18, 0, 6.7, 0.5, 0.8 + i * 2.66, 2.62, i % 2 ? STEEL : IRON); for (const f of sides) { F.box(s * 4.18, f * 0.32, 6.84, 0.2, 0.72 + i * 2.66, 0.34, STEEL); for (let j = 0; j < 9; j++) F.rivet([s * (1.0 + j * 0.79), 0.89 + i * 2.66, f * 0.42], [0, 0, f], 0.075, PALE); } }
+    for (let i = 0; i < 4; i++) { F.box(s * 4.18, 0, 6.7, 0.5, 0.8 + i * 2.66, 2.62, i % 2 ? PLATE : m('iron', [0.25, 0.235, 0.215])); for (const f of sides) { F.box(s * 4.18, f * 0.32, 6.84, 0.2, 0.72 + i * 2.66, 0.34, STEEL); for (let j = 0; j < 9; j++) F.rivet([s * (1.0 + j * 0.79), 0.89 + i * 2.66, f * 0.42], [0, 0, f], 0.075, PALE); } }
     for (const x of [1.1, 4.2, 7.3]) for (const f of sides) F.box(s * x, f * 0.36, 0.42, 0.24, 0.7, 10.8, x === 4.2 ? IRON : STEEL); for (const f of sides) { F.bar([s * 1.2, 1.2, f * 0.34], [s * 7.2, 6.0, f * 0.34], 0.26, 0.12, IRON); F.bar([s * 1.2, 11.0, f * 0.34], [s * 7.2, 6.3, f * 0.34], 0.26, 0.12, IRON); }
     F.box(s * 1.0, 0, 0.46, 1.5, 0, 13.2, STEEL); F.box(s * 0.76, 0, 0.1, 1.2, 0.5, 11.2, PALE); F.box(s * 7.6, 0, 1.0, 2.9, 0, 13.2, S.wall); for (const y of [0, 6.2, 12.4]) round4(k, F.q(s * 7.6, 0), 1.0, 2.9, 0, y, [[0, 0], [0.12, 0], [0.12, 0.5], [0, 0.6]], S.foot);
     for (const y of [2.1, 7.4]) { F.turned([s * 1.9, y, 0.5], [s * 1.9, y, 0.95], [[0.1, 0], [0.1, 1], [0, 1]], OLD, 10); k.tube(Array.from({ length: 24 }, (_, i) => F.P(s * 1.9 + 0.62 * cos((i / 24) * TAU), y, 0.92).map((v, e) => (e === 1 ? v + 0.62 * sin((i / 24) * TAU) : v))), 0.06, OLD, { n: 7, closed: true }); for (let i = 0; i < 3; i++) { const t = (i / 3) * PI; F.bar([s * 1.9 - 0.6 * cos(t), y - 0.6 * sin(t), 0.92], [s * 1.9 + 0.6 * cos(t), y + 0.6 * sin(t), 0.92], 0.07, 0.07, IRON); } }
@@ -92,10 +93,9 @@ export const bindery = {
 };
 // The court of the Bookbinder, painting 01: a round floor of wedges, ring in ring
 function court(k) {
-  const c = [-100, -108], y = k.y; rosette(k, c, [2.6, 5.2, 8.8, 12.8, 17.2, 18.7, 22, 25.6], DRESSED, { each: 3.4, tone: 0.98, spread: 0.3 }); for (const [r, w, i] of [[2.6, 0.1, BRASS], [8.8, 0.12, BRASS], [9.15, 0.05, BRASS], [17.2, 0.12, BRASS], [25.6, 0.2, OLD]]) ringline(k, c, r, w, i);
-  for (let i = 0; i < 8; i++) { const t = (i / 8) * TAU + PI / 8, A = at(c, t, 9.4), B = at(c, t, 17); k.bar(A, B, 0.07, -0.01, 0.037, BRASS); }
+  const c = [-100, -108], y = k.y; rosette(k, c, [2.6, 5.2, 8.8, 12.8, 17.2, 18.7, 22, 25.6], DRESSED, { each: 3.4, tone: 0.98, spread: 0.36, tones: [1, 0.82, 1.08, 1, 1.05, 0.62, 1, 0.9] }); for (const [r, w, i] of [[2.6, 0.1, BRASS], [8.8, 0.12, BRASS], [9.15, 0.05, BRASS], [17.2, 0.12, BRASS], [25.6, 0.2, OLD]]) ringline(k, c, r, w, i);
   const q = 16; for (let i = 0; i < q; i++) { const a = (i / q) * TAU, l = i % 4 === 0 ? 2.3 : i % 2 ? 1.0 : 1.6; const A = at(c, a, 0.25), B = at(c, a + PI / q, i % 4 === 0 ? 0.62 : 0.5), D = at(c, a, l), G = at(c, a - PI / q, i % 4 === 0 ? 0.62 : 0.5); k.slab([A, B, D, G], -0.02, 0.05, i % 4 === 0 ? BRASS : OLD); }
-  for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * TAU, p = at(c, a, 17.95); k.lathe(p, 0, [[0.56, 0.012], [0.56, 0.026], [0.46, 0.028], [0.42, 0.022], [0, 0.022]], i % 3 ? S.foot : OLD, { n: 20 }); }
+  for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * TAU, p = at(c, a, 17.95); k.lathe(p, 0, [[0.56, 0.012], [0.56, 0.026], [0.46, 0.028], [0.42, 0.022], [0, 0.022]], i % 3 ? m('stone', [0.11, 0.098, 0.082]) : OLD, { n: 20 }); }
   spill(k, [-88.5, -120.4], 1.3, 0.8, 3); spill(k, [-113, -119], 0.8, 1.2, 6); litter(k, [-96, -128.4], 6, 2.6, 0.2); litter(k, [-108.6, -129.6], 4, 1.8, 0.8); litter(k, [-79, -92], 5, 2, 0.5); litter(k, [-120, -92], 3, 1.4, 0.3);
   for (const [a, r] of [[-2.5, 28.4], [2.55, 28.6], [1.25, 28.8], [-1.2, 28.6], [0.42, 29], [-0.2, 29]]) { const p = at(c, a, r); tapers(k, p, a, 0.012, 7, 1.1, a); } heap(k, at(c, 2.2, 27.4)); heap(k, at(c, -2.02, 27.6));
   // struck leaves between the arches behind the book, as in painting 03, and the red lines that hold the hall together
@@ -106,6 +106,7 @@ function ringline(k, c, r, w, i) { const n = 72, P = (R) => Array.from({ length:
 
 // Ink in glass and stone jars, shelf over shelf
 function jars(k, p, a, w, y0, rows) { const F = frame(k, p, a); F.box(0, 0.05, w, 0.1, y0 - 0.2, rows * 1.55 + 0.5, m('walnut', 'recess')); for (const x of [-w / 2, 0, w / 2]) F.box(x, 0.3, 0.26, 0.6, y0 - 0.3, rows * 1.55 + 0.6, S.cap); for (let j = 0; j <= rows; j++) F.box(0, 0.32, w, 0.62, y0 + j * 1.55 - 0.12, 0.14, OAK); for (let j = 0; j < rows; j++) for (let i = 0, x = -w / 2 + 0.5; x < w / 2 - 0.4; i++) { const u = pick(i, j, w), r = 0.17 + 0.13 * u, h = 0.5 + 0.55 * pick(j, i, 2); if (abs(x) > 0.42 && pick(i, j, 8) > 0.14) { const q = F.q(x, 0.32 + 0.08 * (u - 0.5)); k.lathe(q, y0 + 0.02 + j * 1.55, [[r * 0.9, 0], [r, 0.05], [r, h * 0.62], [r * 0.5, h * 0.8], [r * 0.42, h * 0.93], [r * 0.56, h], [0, h]], u < 0.45 ? TAR : u < 0.75 ? OLD : m('stone', [0.2, 0.17, 0.13]), { n: 9 }); } x += 2 * r + 0.14; } }
+export function behind(k) { const was = k.layer; k.layer = 'structure'; for (const [x, y, z, w] of [[-4.6, 1.6, 5.5, 2.4], [4.6, 1.6, 5.5, 2.4], [-3.4, 7.5, 4.4, 2], [3.4, 7.5, 4.4, 2], [-1.5, 3.4, 7, 1.6], [2.2, 12, 3, 2]]) { const p = [-24 + x, -72 + z]; k.lathe(p, y - 0.16, [[0, 0], [0.34, 0.03], [0.36, 0.09], [0, 0.09]], OLD, { n: 10 }); k.lathe(p, y - 0.08, [[0.13, 0], [0.12, 0.5], [0, 0.5]], m('wax', 'tallow'), { n: 8 }); k.flame(p, y + 0.5, 0.6, w, true); } k.layer = was; }
 export const margins = {
   'margin-entry'(k) { spill(k, [-196, 83.4], 1.4, 0.7, 2); spill(k, [-207.6, 100.8], 1.2, 0.6, 5); litter(k, [-187, 82], 5, 2); heap(k, [-219, 84.6]); rim(k, [[-219.4, 100], [-181, 76], [-181.4, 108]]); hanging(k, [-206.4, 72.2], 0, 20, 4.6, 10.4, 'struck', 1.4); hanging(k, [-193.8, 72.2], 0, 20, 4.6, 9, 'struck', 1.4); lantern(k, [-194, 80], 10.8, 24); },
   'brayer-yard'(k) { litter(k, [-120, 88], 5, 2); heap(k, [-84, 71.4]); rim(k, [[-128, 113], [-88.4, 70.8], [-76, 113.4]]); spill(k, [-99.5, 81.6], 1.0, 0.6, 6); washing(k, [-131, k.y + 9.4, 78], [-117, k.y + 10.4, 69], 1.2, 6, 1.1, 3); washing(k, [-90, k.y + 10.6, 69], [-74, k.y + 9.4, 80], 1.2, 7, 1.1, 8); lantern(k, [-88, 78], 10.6, 24); },
@@ -114,13 +115,13 @@ export const margins = {
     const F = frame(k, [-19.4, 165.3], 0.3); F.turned([-1.4, 0.95, 0], [1.4, 0.95, 0], [[0, 0], [0.9, 0], [0.96, 0.03], [0.9, 0.08], [0.9, 0.92], [0.96, 0.97], [0.9, 1], [0.8, 0.99], [0, 0.96]], OLD, 24); for (const x of [-0.8, 0.8]) for (const s of sides) F.bar([x, 0, s * 0.8], [x, 0.3, s * 0.3], 0.18, 0.18, OAK); // the drum that is said to hide a way
   },
   'ink-vat-vault'(k) {
-    for (const s of sides) jars(k, [-12 + s * 8.3, 213.74], s > 0 ? W : E, 13.6, 1.0, 4);
-    for (const s of sides) { const x = -12 + s * 5.27, F = frame(k, [x, 213], 0); for (const z of [-1.7, 1.7]) { for (const e of sides) { F.bar([e * 1.5, 0.5, z], [e * 1.36, 3.2, z], 0.2, 0.2, IRON); } F.bar([-1.4, 3.0, z], [1.4, 3.0, z], 0.16, 0.22, IRON); } for (const e of sides) F.bar([e * 1.38, 3.1, -1.7], [e * 1.38, 3.1, 1.7], 0.16, 0.2, IRON); const q = F.q(0, 0); k.lathe(q, 1.9, [[0.16, 0], [0.7, 0.1], [1.15, 0.45], [1.34, 1.0], [1.3, 1.6], [1.18, 1.86], [1.3, 1.96], [1.24, 2.0], [1.08, 1.8]], OLD, { n: 28 }); k.floor(Array.from({ length: 20 }, (_, i) => at(q, (i / 20) * TAU, 1.12)).reverse(), 3.72, TAR); k.tube([[q[0], k.y + 1.96, q[1]], [q[0], k.y + 1.2, q[1] + 0.02], [q[0], k.y + 0.36, q[1]]], (t) => 0.09 - 0.02 * t, TAR, { n: 8 }); for (let i = 0; i < 10; i++) { const t = (i / 10) * TAU, v = at(q, t, 1.31); k.rivet([v[0], k.y + 3.4, v[1]], [cos(t), 0, sin(t)], 0.06, BRASS); } for (let i = 0; i < 4; i++) drips(k, frame(k, q, i * 1.5), [[1.2, 3.75, 0, 0.6 + 0.8 * pick(i, x), 0.04]]); }
+    for (const s of sides) jars(k, [-12 + s * 8.3, 213.74], s > 0 ? E : W, 13.6, 1.0, 4);
+    for (const s of sides) { const x = -12 + s * 5.27, F = frame(k, [x, 213], 0); for (const z of [-1.7, 1.7]) { for (const e of sides) { F.bar([e * 1.5, 0.5, z], [e * 1.36, 3.2, z], 0.2, 0.2, IRON); } F.bar([-1.4, 3.0, z], [1.4, 3.0, z], 0.16, 0.22, IRON); } for (const e of sides) F.bar([e * 1.38, 3.1, -1.7], [e * 1.38, 3.1, 1.7], 0.16, 0.2, IRON); const q = F.q(0, 0); k.lathe(q, 1.9, [[0.16, 0], [0.7, 0.1], [1.15, 0.45], [1.34, 1.0], [1.3, 1.6], [1.18, 1.86], [1.3, 1.96], [1.24, 2.0], [1.08, 1.8]], OLD, { n: 28 }); k.floor(Array.from({ length: 20 }, (_, i) => at(q, (i / 20) * TAU, 1.12)).reverse(), 3.72, POOL); k.tube([[q[0], k.y + 1.96, q[1]], [q[0], k.y + 1.2, q[1] + 0.02], [q[0], k.y + 0.36, q[1]]], (t) => 0.09 - 0.02 * t, TAR, { n: 8 }); for (let i = 0; i < 10; i++) { const t = (i / 10) * TAU, v = at(q, t, 1.31); k.rivet([v[0], k.y + 3.4, v[1]], [cos(t), 0, sin(t)], 0.06, BRASS); } for (let i = 0; i < 4; i++) drips(k, frame(k, q, i * 1.5), [[1.2, 3.75, 0, 0.6 + 0.8 * pick(i, x), 0.04]]); }
     barrel(k, [-23, 201.6], 0, 0.64, 1.5, {}); barrel(k, [-21.5, 201], 0, 0.6, 1.4, { ink: false }); barrel(k, [-1.6, 201.4], 0, 0.66, 1.5, {}); for (let i = 0; i < 7; i++) inkwell(k, [-13.6 + i * 0.55, 219.6 + 0.12 * sin(i * 3)], Y, i, 1.9 + pick(i, 2)); spill(k, [-9, 206.4], 1.2, 0.8, 3); litter(k, [-15, 205], 4, 1.5); rim(k, [[-15.4, 218.8], [-8.4, 218.8], [-23.4, 206], [-0.8, 206]], 7);
   },
   'slit-lookout'(k) { litter(k, [-17, -21], 5, 1.9); litter(k, [2, -24], 4, 1.7); spill(k, [2, -0.6], 1.1, 0.6, 2); rim(k, [[-38, 12.4], [-37, -29], [9.4, -28.4]]); washing(k, [-15, k.y + 11, -29], [11, k.y + 9.6, -22], 1.6, 10, 1.1, 5); lantern(k, [-33, -24], 10.6, 24); heap(k, [-12.6, -28.2]); },
   'roller-gauntlet'(k) {
-    arcade(k, [60.4, -86], 0, -9, 10.6, 17.5, 2); arcade(k, [123.6, -82], PI, -11, 11, 17.5, 2); arcade(k, [92, -117.8], E, -17.4, 17.4, 14.6, 3, true);
+    arcade(k, [59.6, -86], 0, -9.4, 12.4, 24.5, 1, false, 10); arcade(k, [124.4, -82], PI, -11, 11, 24.5, 1, false, 10); for (const x of [-17.4, -5.8, 5.8, 17.4]) KIT.sconce(k, [92 + x, -116.8], 0, 5.2, 2); arcade(k, [92, -117.8], E, -17.4, 17.4, 14.6, 3, true);
     for (const x of [-11.6, 11.6]) hanging(k, [92 + x, -118.3], 0, 11.8, 4.4, 8.4, 'struck', 1.2); rim(k, [[70, -112.6], [114, -112.8], [86.8, -112.8], [97.4, -112.8], [64, -112.4]], 8, 1.15); rim(k, [[63.6, -56], [74.6, -55.6], [110, -55.6], [120.6, -56]], 7, 1.1); heap(k, [76.4, -111.8]); heap(k, [120, -99.6]); for (const x of [80, 104]) lantern(k, [x, -108], 12.4, 26);
   },
   'press-room-door'(k) { litter(k, [165, -166], 5, 2); heap(k, [157.6, -143.6]); rim(k, [[157, -143], [194.6, -142], [168, -174]]); washing(k, [155, k.y + 12, -170], [171, k.y + 13.4, -176], 1.4, 6, 1.2, 4); lantern(k, [172, -150], 10.6, 24); },

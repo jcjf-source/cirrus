@@ -47,6 +47,7 @@ export function tapers(k, p, a, y, n = 5, s = 1, seed = 1, weight = 1) {
 }
 
 /* ---------- the open book ---------- */
+const PAGE = INK.paper.map((v, i) => v * [1.16, 1.2, 1.3][i]);
 const TILT = 0.33, HIGH = 12, REST = 3.72, OUT = 0.8, WIDE = 6.1, LEAN = 0.215, FAT = 1.42;
 const board = (u) => max(0, abs(u) - 0.5) * LEAN, thick = (u) => FAT * (1 - exp(-max(0, abs(u) - 0.06) * 1.7));
 export function codex(k) {
@@ -85,9 +86,9 @@ export function codex(k) {
     }
     // the two pages that lie open, and the ones just under them
     const skin = (s, o, e, ink, tone, curl, X = 14, Y = 18) => Array.from({ length: Y + 1 }, (_, i) => Array.from({ length: X + 1 }, (_, j) => { const v = i / Y, w = (j / X) ** 1.25, u = 0.07 + (e - 0.07) * w, lift = o + 0.3 * max(0, w - 0.8) ** 2 * 25 * (0.3 + 0.35 * sin(v * 5 + s)) * 0.5 + 0.035 * sin(v * 9 + w * 6 + s) * w, q = curl ? max(0, w + (1 - v) - 1.7) : 0; return B(s * (u - 2.2 * q * q * 3), HIGH - 0.34 - v * (HIGH - 0.72) - 3 * q * q * 1.6, nAt(u, 1) + lift + 3.4 * q * (1 - 0.9 * q)); }));
-    for (const s of sides) { const e = end(s, L) - 0.06; k.sheet(skin(s, 0.03, e + 0.05, 0, 1, false), m('paper', 'paper'), { flip: s < 0, both: false }); const rows = skin(s, 0.085, e, 0, 1, s > 0); k.sheet(rows, m('folio', INK.paper.map((v) => v * 1.12)), { flip: s < 0, uv: (i, j) => { const w = (j / 14) ** 1.25; return [s < 0 ? 0.499 - w * 0.498 : 0.501 + w * 0.498, 0.001 + (i / 18) * 0.998]; } }); }
+    for (const s of sides) { const e = end(s, L) - 0.06; k.sheet(skin(s, 0.03, e + 0.05, 0, 1, false), m('paper', 'paper'), { flip: s < 0, both: false }); const rows = skin(s, 0.085, e, 0, 1, s > 0); k.sheet(rows, m('folio', PAGE), { flip: s < 0, uv: (i, j) => { const w = (j / 14) ** 1.25; return [s < 0 ? 0.499 - w * 0.498 : 0.501 + w * 0.498, 0.001 + (i / 18) * 0.998]; } }); }
     // one leaf that will not lie down: it lifts and settles, always about the fold
-    const e = end(1, L) - 0.2, hinge = B(0.07, 0, nAt(0.07, 1)), ax = new T.Vector3(...unit(sub(B(0.07, 1, 0), B(0.07, 0, 0)))), O = new T.Vector3(...hinge); moving(k, () => { const rows = skin(1, 0.14, e, 0, 1, true).map((r, i) => r.map((q, j) => add(q, F.dir(0, st, ct), 0.5 * (j / 14) ** 2 * sin((i / 18) * PI * 0.8 + 0.3)))); k.sheet(rows, m('folio', INK.paper.map((v) => v * 1.08)), { flip: false, uv: (i, j) => [0.501 + (j / 14) ** 1.25 * 0.498, 0.001 + (i / 18) * 0.998] }); }, (g, t) => { const q = 0.5 + 0.5 * sin(t * 0.43) * cos(t * 0.17), r = -(0.004 + 0.16 * q * q); g.quaternion.setFromAxisAngle(ax, r); g.position.copy(O).applyQuaternion(g.quaternion).negate().add(O); });
+    const e = end(1, L) - 0.2, hinge = B(0.07, 0, nAt(0.07, 1)), ax = new T.Vector3(...unit(sub(B(0.07, 1, 0), B(0.07, 0, 0)))), O = new T.Vector3(...hinge); moving(k, () => { const rows = skin(1, 0.14, e, 0, 1, true).map((r, i) => r.map((q, j) => add(q, F.dir(0, st, ct), 0.5 * (j / 14) ** 2 * sin((i / 18) * PI * 0.8 + 0.3)))); k.sheet(rows, m('folio', PAGE), { flip: false, uv: (i, j) => [0.501 + (j / 14) ** 1.25 * 0.498, 0.001 + (i / 18) * 0.998] }); }, (g, t) => { const q = 0.5 + 0.5 * sin(t * 0.43) * cos(t * 0.17), r = -(0.004 + 0.16 * q * q); g.quaternion.setFromAxisAngle(ax, r); g.position.copy(O).applyQuaternion(g.quaternion).negate().add(O); });
     /* the cradle */
     const X = [1.42, 3.95]; for (const s of sides) for (const [i, x] of X.entries()) {
       const u = s * x, b = board(x) - 0.36 - 0.24, w = i ? 0.5 : 0.4, f = nAt(x, 1), lip = i ? 0.8 : 0.3, y = REST - 0.36, J = (h, n) => loc(u, h, n);
