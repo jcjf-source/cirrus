@@ -34,10 +34,11 @@ export function workplan(c) {
     };
     return S;
   };
-  const at = (id) => { if (!open.has(id)) { const room = lay.P.find((p) => p.id === id), { S: raw, X } = c.area(id), S = thrift(raw, id, room); open.set(id, { c, id, S, X, M: forge(c, S, id), y: room?.y ?? 0, pools: [] }); } return open.get(id); };
+  const at = (id) => { if (!open.has(id)) { const room = lay.P.find((p) => p.id === id), { S: raw, X } = c.area(id), S = thrift(raw, id, room); const q = { c, id, S, X, M: forge(c, S, id), y: room?.y ?? 0, pools: [] }; plan.touch?.(q); open.set(id, q); } return open.get(id); };
   const later = (p, fn, id = whose(p.x, p.y)) => { if (!jobs.has(id)) jobs.set(id, []); jobs.get(id).push(fn); };
   const work = (id) => { const L = jobs.get(id) ?? []; jobs.delete(id); const q = at(id); for (const f of L) f(q); return q; };
-  return { thrift, whose, later, work, jobs, edges, done(id) { const q = open.get(id); if (!q) return; q.M.flush(); open.delete(id); } };
+  const plan = { thrift, whose, later, work, jobs, edges, done(id) { const q = open.get(id); if (!q) return; q.M.flush(); open.delete(id); } }; // touch(q): what a level changes about each part
+  return plan;
 }
 
 // The functions that greybox/vigil.js calls, each building the real thing

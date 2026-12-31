@@ -12,7 +12,8 @@ import { matte } from '../waxworks/forge.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, acos, round, sqrt, tan, floor } = Math, H = PI / 2;
 // brass laid flush in a floor, worn dull: a mirror would only show the dark over it
-const sunk = [0.9, 0.56, 0.22], worn = [0.66, 0.41, 0.17]; matte.add(sunk); matte.add(worn);
+const sunk = [0.9, 0.56, 0.22], worn = [0.66, 0.41, 0.17];
+export const INLAY = [[0.44, 0.275, 0.115], [0.36, 0.225, 0.095], [0.6, 0.39, 0.17]]; for (const c of [sunk, worn, ...INLAY]) matte.add(c); // the second is for wide pieces
 
 /* ---------- light on a wall ---------- */
 // An iron arm with a dish and a few candles, or a torch. n: out of the wall, [x, z]
@@ -148,7 +149,7 @@ export function courtRings(q, x, z, y, radii) {
 // Wax that runs out of the great vat in two sheets and lies in a channel at its foot
 export function channel(c, q, x, z, y, w, d, vat) {
   const { S } = q; for (const s of SIDES) { const m = round(w / 1.3); for (let i = 0; i < m; i++) S.block(x + ((i + 0.5) / m - 0.5) * w, y + 0.02, z + s * (d / 2 + 0.16), w / m - 0.012, 0.16, 0.34, 0, 0.5, { b: 0.04 }); S.block(x + s * (w / 2 + 0.17), y + 0.02, z, 0.34, 0.16, d + 0.66, 0, 0.5, { b: 0.04 }); }
-  flow(c, [x, y + 0.06, z], d, w, H, 0.5); for (const u of [-0.3, 0.05, 0.33]) { const W = 2.1; waterfall(c, [x + u * w, vat.y, vat.z], W, vat.y - y - 0.05); steam(c, [x + u * w, y + 0.2, z - 0.4], 0.8, 2.6); c.w.halos.push([x + u * w, y + 1, z, 4, 0xff9430]); } for (let i = 0; i < 5; i++) c.w.lamps.push([x + ((i + 0.5) / 5 - 0.5) * w, y + 0.9, z + 0.5, 1.7, y, 0xffa040, 9]);
+  flow(c, [x, y + 0.06, z], d, w, H, 0.5); for (const [u, W] of [[-0.36, 0.9], [-0.27, 0.45], [0.02, 1.3], [0.29, 0.5], [0.37, 1.0]]) { waterfall(c, [x + u * w, vat.y, vat.z], W, vat.y - y - 0.05); steam(c, [x + u * w, y + 0.2, z - 0.4], 0.8, 2.6); c.w.halos.push([x + u * w, y + 1, z, 2.6, 0xffa850]); } for (let i = 0; i < 5; i++) c.w.lamps.push([x + ((i + 0.5) / 5 - 0.5) * w, y + 0.9, z + 0.5, 1.7, y, 0xffa040, 9]);
 }
 
 /* ---------- the court ---------- */

@@ -82,7 +82,7 @@ export function parapet(q, e, { v = 0.16, wax = 0.5, gone = 0.12, posts = 5.4, t
   let run = 0; for (let i = 0; i < n; i++) {
     const u = (i + 0.5) * l - e.L / 2, [x, z] = e.at(u, v); if (R() < gone && i && i < n - 1) { S.block(x, y + 0.2, z, l * R(0.3, 0.7), R(0.15, 0.3), 0.34, e.yaw + R(-0.3, 0.3), tone, { b: 0.05, roll: R(-0.12, 0.12) }); continue; }
     S.add(l === 1.2 ? panel() : panel().clone().scale(l / 1.2, 1, 1), [x, y + 0.1, z], { r: [0, e.yaw, 0], tone: tone * 1.1, jit: 0.08, size: 2.4 }); S.block(x, y + 0.5, z, l - 0.012, 0.13, 0.42, e.yaw, tone * R(1.05, 1.25), { b: 0.035 });
-    if (R() < wax) { run = R() < 0.7 ? wax : 0; const count = 1 + (R(4) | 0); for (let j = 0; j < count; j++) { const [a, b] = e.at(u + ((j + 0.5) / count - 0.5) * l * 0.85, v + R(-0.09, 0.09)); taper(q, a, y + 0.55, b, R(0.045, 0.09), R(0.1, 0.42), { lit: R() < 0.8, halo: !j }); }
+    if (q.group ? sin(e.x * 3 + e.z + i * 0.9) > 0.25 && R() < wax * 1.7 : R() < wax) { run = R() < 0.7 ? wax : 0; const count = 1 + (R(4) | 0) + (q.group ? 1 : 0); for (let j = 0; j < count; j++) { const [a, b] = e.at(u + ((j + 0.5) / count - 0.5) * l * 0.85, v + R(-0.09, 0.09)); taper(q, a, y + 0.55, b, R(0.045, 0.09), R(0.1, 0.42), { lit: R() < 0.8, halo: !j }); }
       if (R() < 0.7) { const s = R() < 0.62 ? -1 : 1, [a, b] = e.at(u, v + s * 0.2); drip(q, a, y + 0.57, b, [e.n[0] * s, e.n[1] * s], l * R(0.6, 0.95), { drop: s < 0 ? 0.52 : R(0.6, 1.5), out: 0.05, deep: 0.3 }); }
       if (R() < 0.34) { const [a, b] = e.at(u, 0); q.pools.push([a - e.n[0] * 0.5, y + 0.9, b - e.n[1] * 0.5]); c.w.lamps.push([a - e.n[0] * 0.2, y + 0.9, b - e.n[1] * 0.2, 0.62, y, 0xffb768, 3.6]); } }
   }

@@ -10,25 +10,29 @@ import { islet, vaulted } from './ruins.js';
 import { plinth } from './waxworks/structure.js';
 import { strongboxes } from './waxworks/workshop.js';
 import { sunken, steps } from './vigil.js';
+import { glow } from './vigil/candles.js';
+import { sun } from './vigil/props.js';
 import { backing, column, masonry, parapet, post } from './vigil/masonry.js';
 import { HAND, clearCircles, sizeOf, survey, workplan } from './vigil/layout.js';
 import { pier } from './gothic.js';
 import { SETS, cabinet, desk } from './processional/furnishings.js';
 import { bell, brazier, chain, crane, millwheel, pan, press, vat, weighbeam } from './processional/engines.js';
-import { NAVE, archTop, buttress, channel, courtRings, galleryBay, greatArch, greatPier, house, instrument, pit, sconce, sunkFloor, vaultAt, vaults, wallShaft } from './processional/building.js';
+import { INLAY, NAVE, archTop, buttress, channel, courtRings, galleryBay, greatArch, greatPier, house, instrument, pit, sconce, sunkFloor, vaultAt, vaults, wallShaft } from './processional/building.js';
 import { C } from '../../greybox/kit.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round } = Math, SIDE = [-1, 1];
 const grey = greybox(spec), WEIGH = 'the-weighbridge', MEASURES = 'hall-of-measures', HOUSE = 'counting-house', COURT = 'bailiff-court';
 export function fitPlan(doc) { // built in stone a few things are a hand wider than their grey masses
-  const plan = grey.fitPlan(doc), size = (i) => (/^nave-pier/.test(i.id) ? { w: 2.9, h: 2.9 } : i.id === 'great-vat' ? { w: 17.2, h: 3.9 } : i.id === 'weigh-beam-n' ? { w: 3.1, h: 22 } : {});
+  const plan = grey.fitPlan(doc), size = (i) => (/^nave-pier/.test(i.id) ? { w: 2.9, h: 2.9 } : i.id === 'great-vat' ? { w: 17.2, h: 3.9 } : i.id === 'weigh-beam-n' ? { w: 3.9, h: 22.6 } : {});
   return { ...plan, items: clearCircles(plan.items.map((i) => ({ ...i, ...size(i) }))) };
 }
 export const look = { 'debtors-landing': 'cool', [WEIGH]: 'cool', [HOUSE]: 'warm', 'mould-cellar': 'dim', [MEASURES]: 'warm', 'bell-gantry': 'pale', 'foot-of-press': 'cool', [COURT]: 'warm', 'bailiff-exit': 'cool' };
 export function view(lay) { return { ...grey.view(lay), tone: { expo: 1.04, sat: 0.96 } }; }
 
 export function workshop(w) {
-  const c = mason(w), lay0 = c.ground; c.plan = workplan(c);
+  const c = mason(w), lay0 = c.ground; c.plan = workplan(c); c.honey = true;
+  // the wax here stands in fewer, larger heaps, and what has set is dimmer than what burns
+  c.plan.touch = (q) => { q.group = 1.6; const { grid } = q.X; q.X = { ...q.X, grid: (n, m, f, ...o) => grid(n, m, (...v) => { const p = f(...v); if (p[3] < 0.36) p[3] *= 0.74; return p; }, ...o) }; };
   c.ground = () => {
     sunken(c, () => sunkFloor(c, lay0, MEASURES, look), WEIGH, spec.pits[WEIGH], look);
     survey(c, spec, c.plan, { kit: (k, over) => kit(c, k, over), hand: HANDS, sets: SETS });
@@ -54,11 +58,11 @@ function kit(c, k, over) {
       if (courtly(m) && w > 1.2) { const whole = sound || w < 1.7 || k.chance(a.x, b.y, 4) > 0.24; later(m, (q) => greatArch(q, a, b, y, top, w, whole, w > 1.7), COURT); return; }
       over.span(a, b, y, top, w, sound);
     },
-    pans: (p, y, angle, s = 1) => { if (housed(p) && nave(p)) inHouse(p, (q) => pan(q, p.x, p.y, y - 2.8, { r: 1.15, drop: 2.5, top: nave(p) })); },
+    pans: (p, y, angle, s = 1) => { if (housed(p) && nave(p)) inHouse(p, (q) => pan(q, p.x, p.y, y - 2.8, { r: 1.25, drop: 2.5, top: nave(p), load: 'none' })); },
     chandelier: (p, y, d, top) => { if (housed(p)) over.chandelier(p, y, d, nave(p) - 0.05); else if (courtly(p)) { const [a, b] = p.x < 100 && p.y > 0 ? [150, 200] : [-32, 5], at = (g) => k.add(k.at(COURT), k.mul(k.dir(g), 32.2)); over.chandelier(p, y, d, archTop(at(a), at(b), 22, 33, 0) + 0.2); } else over.chandelier(p, y, d, top); },
     bell: (p, y, o) => later(p, (q) => { const at = (g) => k.add(k.at(COURT), k.mul(k.dir(g), 31)), a = at(200), b = at(-67), u = hypot(p.x - (a.x + b.x) / 2, p.y - (a.y + b.y) / 2); bell(q, p.x, p.y, y, { h: o.h, top: archTop(a, b, 22, 34, u) + 0.25 }); }, COURT),
     tank: (p, w, d, y, h, { angle = 0, fill = C.wax } = {}) => later(p, (q) => vat(q, p.x, p.y, y, w, d, h, down(angle), { fill: fill === C.molten ? 'molten' : fill === C.dark ? 'water' : p.x < -190 ? 'plate' : 'wax' })),
-    rose: (p, r, y, o) => { if (!(p.x < -110 && p.y > -10)) over.rose(p, r, y, o); }, // the hall of measures has a floor of its own
+    rose: (p, r, y, { points = 12 } = {}) => { if (!(p.x < -110 && p.y > -10)) later(p, (q) => sun(q, p.x, p.y, y, r, points, { inks: INLAY })); }, // the hall of measures has a floor of its own
     bowl: (p, y, o) => later(p, (q) => brazier(q, p.x, p.y, y, o)),
     buttress: (p, n, y, h, reach = 8) => { const o = k.add(p, k.mul(n, reach)); if (k.free(o, 2.4)) later(p, (q) => buttress(q, p, n, y, h, reach), COURT); },
   };
@@ -104,10 +108,10 @@ export function room(c, p) {
 const DRESS = {
   'debtors-landing'(c, p) { c.mark('rose', p.x, p.z, 9); },
   [WEIGH](c, p, q) { steps(c, q.S, p, spec.pits[WEIGH], 3); },
-  [HOUSE](c, p, q) { for (const z of [-126.6, -101.2]) c.mark('ledger', -143, z, 2.1, { yaw: 0.02, y: p.y + 0.01 }); runner(q.S, [-145, -146], [-145, -79], 4.6, p.y + 0.01, { tone: 0.58 }); },
+  [HOUSE](c, p, q) { for (const z of [-140, -127, -101, -88]) glow(q, -159.5, p.y + 2.6, z, 1.5, 5.5); for (const z of [-126.6, -101.2]) c.mark('ledger', -143, z, 2.1, { yaw: 0.02, y: p.y + 0.01 }); runner(q.S, [-145, -146], [-145, -79], 4.6, p.y + 0.01, { tone: 0.58 }); },
   [MEASURES](c, p, q) {
     const y = c.lay.ground(p.x, p.z), inVat = (x, z) => x > -115.7 && x < -100.3 && z < -24.6; pit(c, q, p, inVat); instrument(q, p.x, p.z, y, 19);
-    channel(c, q, -108, -22.8, y, 13.6, 2.2, { y: 2.28, z: -24.86 });
+    channel(c, q, -108, -22.8, y, 13.6, 2.2, { y: 2.3, z: -24.86 });
     for (const s of SIDE) post(q, -108 + s * 7.95, -25.2, y, 3.6, 0.9, 0, { candles: 5, k: 1.2 });
   },
   'bell-gantry'(c, p) { c.mark('rose', p.x, p.z, 10); },
@@ -130,6 +134,7 @@ export function beyond(c) {
   c.base = 0; for (const id of [...c.plan.jobs.keys()]) { c.plan.work(id); c.plan.done(id); closeArea(c, id); }
   for (const [i, [u, v, h, w, H]] of ADRIFT.entries()) { const a = 'adrift ' + i, Q = c.plan.thrift(c.area(a).S, a); islet(c, Q, u, h, v, atan2(-10 - u, -60 - v) * 0.5, { w, h: H, seed: i + 5, tone: 0.42 }); closeArea(c, a); }
   if (c.w.fit) return; const R = c.R;
+  for (const [u, v, h, w] of [[-120, -300, 14, 150], [-40, -310, 26, 170], [40, -300, 12, 150], [130, -270, 22, 160], [-240, -200, 16, 140], [-250, -90, 24, 150], [-250, 20, 14, 140], [250, -120, 20, 150], [260, 20, 14, 140]]) cloud(c, u, h, v, w, 34, 0x8398b8, 0.5);
   for (let i = 0; i < 15; i++) { const v = 110 - i * 28; for (const s of SIDE) cloud(c, -5 + s * R(70, 260), R(-24, -14), v + R(-8, 8), R(110, 180), R(30, 46), i % 2 ? 0x7f93b4 : 0x8ba4c0, 0.62); }
   for (const [u, v, w] of [[-60, -140, 90], [-90, -50, 110], [-10, -40, 110], [-70, 50, 120], [40, 70, 110], [50, -40, 120], [150, -30, 120], [30, -110, 130], [-190, -60, 110], [-190, 20, 120], [190, 90, 120], [90, 90, 120], [-120, -232, 130], [0, -250, 130], [100, -180, 130]]) { cloud(c, u, -15, v, w, 26, 0x93a9c8, 0.7); mist(c, u, -9, v + 4, w * 0.9, 24, 0x6f88ae, 0.28); }
 }

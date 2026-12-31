@@ -10,7 +10,7 @@ import { chain, weight } from './engines.js';
 import { woods } from '../waxworks/forge.js';
 
 const { sin, cos, PI, abs, max, min, round } = Math, H = PI / 2;
-const cherry = [0.2, 0.108, 0.064], walnut = [0.125, 0.072, 0.046], hide = [0.17, 0.062, 0.035], moss = [0.07, 0.085, 0.06], navy = [0.05, 0.06, 0.1], tan = [0.27, 0.16, 0.085], sheet = [0.62, 0.53, 0.39], sack = [0.3, 0.245, 0.175], wax = [0.52, 0.42, 0.28], slab = [0.6, 0.47, 0.28];
+const cherry = [0.145, 0.098, 0.068], walnut = [0.09, 0.064, 0.047], hide = [0.17, 0.062, 0.035], moss = [0.07, 0.085, 0.06], navy = [0.05, 0.06, 0.1], tan = [0.27, 0.16, 0.085], sheet = [0.62, 0.53, 0.39], sack = [0.3, 0.245, 0.175], wax = [0.52, 0.42, 0.28], slab = [0.6, 0.47, 0.28];
 for (const m of [cherry, walnut, hide, moss, navy, tan, sheet, sack, wax, slab]) woods.add(m); // dull: neither metal nor polish
 const COVERS = [hide, tan, moss, hide, walnut, navy, hide];
 
@@ -46,7 +46,7 @@ export function cabinet(q, F, w = 5.6, h = 5.8, d = 1.15, { bays = round(w / 1.9
   for (const [y, e, t, m] of [[h - 0.3, 0.06, 0.12, cherry], [h - 0.19, 0.16, 0.11, walnut], [h - 0.09, 0.28, 0.12, cherry]]) F.box([0, y, e / 4], [w + e, t, d + e * 0.7], m, 0, 0.025); for (const s of SIDES) { F.lathe([s * (w / 2 - 0.06), h - 0.03, front - 0.1], [[0.13, 0], [0.15, 0.06], [0.06, 0.14], [0.13, 0.3], [0.04, 0.44], [0, 0.6]], cherry, 9); for (const y of [0.2, 1.5, h - 0.4]) F.box([s * (w / 2 + 0.005), y, front - 0.08], [0.1, 0.16, 0.24], iron, 0, 0.01); }
   const y0 = F.world([0, h - 0.03, 0])[1], at = (u, v) => { const p = F.world([u, 0, front - 0.02 + v]); return [p[0], p[2]]; };
   if (second) { const G = F.child([0, h - 0.03, -0.14], 0); G.n = F.n; G.yaw = F.yaw; cabinet(q, G, w - 0.7, second, d - 0.28, { bays, ladder: false, ground: false }); } else for (let i = 0; i < 3; i++) if (R() < 0.7) stack(q, F, R(-0.4, 0.4) * w, -0.12, h - 0.03, 2 + (R(3) | 0));
-  shelfOf(q, at, y0, F.n, w - 0.4, { each: 1.35, k: 0.95, drop: 0.85, light: 0.8, wax: 0.8 }); shelfOf(q, (u, v) => { const p = F.world([u, 0, front + 0.06 + v]); return [p[0], p[2]]; }, F.world([0, 1.56, 0])[1], F.n, w - 0.8, { each: 1.9, k: 0.7, drop: 0.55, light: 0.8, wax: 0.75, v: 0 });
+  shelfOf(q, at, y0, F.n, w - 0.4, { each: 1.35, k: 0.95, drop: 0.85, light: 0.8, wax: 0.4 }); shelfOf(q, (u, v) => { const p = F.world([u, 0, front + 0.06 + v]); return [p[0], p[2]]; }, F.world([0, 1.56, 0])[1], F.n, w - 0.8, { each: 1.9, k: 0.7, drop: 0.55, light: 0.8, wax: 0.2, v: 0 });
   if (ladder) { const u = R(-0.3, 0.3) * w, t = min(h + 0.35, 6.2), v0 = front + 1.05; for (const s of SIDES) F.beam([u + s * 0.25, 0, v0], [u + s * 0.21, t, front + 0.16], 0.065, 0.1, pine, 0.012); for (let y = 0.32; y < t - 0.1; y += 0.36) { const k = y / t; F.rod([u - 0.24, y, v0 + (front + 0.16 - v0) * k], [u + 0.24, y, v0 + (front + 0.16 - v0) * k], 0.026, oak, 6); } }
   if (ground) for (const [u, n_] of [[R(-0.45, -0.3) * w, 5], [R(0.3, 0.45) * w, 3]]) stack(q, F, u, front + 0.42, 0, n_, 1.15); if (ground) papers(q, F, [[R(-0.3, 0.3) * w, front + 0.9], [R(-0.4, 0.4) * w, front + 1.3]]);
 }
@@ -77,7 +77,7 @@ const cake = (F, p, w, h, d, yaw, i) => { F.box(p, [w, h, d], i % 3 ? wax : slab
 
 export const SETS = {
   shelves(q, F) { cabinet(q, F, 4.5, 4.7, 1.0, { bays: 2, ladder: q.X.R() < 0.5 }); },
-  books(q, F) { for (const [u, v, n] of [[-0.85, -0.3, 8], [-0.1, -0.35, 6], [0.75, -0.25, 9], [-0.4, 0.35, 3], [0.9, 0.42, 4]]) stack(q, F, u, v, 0, n, 1.2); papers(q, F, [[0.2, 0.5], [-1.1, 0.6], [1.4, 0.2]]); for (let i = 0; i < 3; i++) scroll(F, [0.1 + i * 0.1, 0.05, 0.1], [0.3 + i * 0.12, 0.05, 0.6], 0.05, i); const p = F.world([-0.1, 0.72, -0.35]); },
+  books(q, F) { for (const [u, v, n] of [[-0.85, -0.3, 8], [-0.1, -0.35, 6], [0.75, -0.25, 9], [-0.4, 0.35, 3], [0.9, 0.42, 4]]) stack(q, F, u, v, 0, n, 1.2); papers(q, F, [[0.2, 0.5], [-1.1, 0.6], [1.4, 0.2]]); for (let i = 0; i < 3; i++) scroll(F, [0.1 + i * 0.1, 0.05, 0.1], [0.3 + i * 0.12, 0.05, 0.6], 0.05, i); },
   table(q, F, at, y) {
     for (const u of [-1.35, 1.35]) { for (const v of [-0.42, 0.3]) F.lathe([u, 0, v], [[0.07, 0], [0.09, 0.06], [0.05, 0.14], [0.08, 0.34], [0.05, 0.56], [0.09, 0.66], [0.09, 0.8], [0, 0.8]], oak, 8); F.beam([u, 0.16, -0.42], [u, 0.16, 0.3], 0.07, 0.1, oak); } F.beam([-1.35, 0.16, -0.06], [1.35, 0.16, -0.06], 0.07, 0.1, oak); for (let i = 0; i < 4; i++) F.box([0, 0.86, (i - 1.5) * 0.265 - 0.06], [3.4, 0.1, 0.255], i % 2 ? oak : pine, 0, 0.015);
     F.box([0, 0.44, 0.95], [2.9, 0.08, 0.36], pine, 0, 0.015); for (const u of [-1.15, 1.15]) F.box([u, 0.2, 0.95], [0.09, 0.4, 0.32], oak, 0, 0.012); stack(q, F, -1.2, -0.2, 0.91, 5); stack(q, F, -0.62, -0.3, 0.91, 2); scales(F.child([0.15, 0.91, -0.24], 0), 0.62); papers(q, F, [[-0.4, 0.15, 0.91], [0.62, 0.1, 0.91], [0.5, 1.4], [-1.3, 1.3]]);
