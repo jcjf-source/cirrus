@@ -34,10 +34,11 @@ export function workplan(c) {
     };
     return S;
   };
-  const at = (id) => { if (!open.has(id)) { const room = lay.P.find((p) => p.id === id), { S: raw, X } = c.area(id), S = thrift(raw, id, room); open.set(id, { c, id, S, X, M: forge(c, S, id), y: room?.y ?? 0, pools: [] }); } return open.get(id); };
+  const at = (id) => { if (!open.has(id)) { const room = lay.P.find((p) => p.id === id), { S: raw, X } = c.area(id), S = thrift(raw, id, room); const q = { c, id, S, X, M: forge(c, S, id), y: room?.y ?? 0, pools: [] }; plan.touch?.(q); open.set(id, q); } return open.get(id); };
   const later = (p, fn, id = whose(p.x, p.y)) => { if (!jobs.has(id)) jobs.set(id, []); jobs.get(id).push(fn); };
   const work = (id) => { const L = jobs.get(id) ?? []; jobs.delete(id); const q = at(id); for (const f of L) f(q); return q; };
-  return { thrift, whose, later, work, jobs, edges, done(id) { const q = open.get(id); if (!q) return; q.M.flush(); open.delete(id); } };
+  const plan = { thrift, whose, later, work, jobs, edges, done(id) { const q = open.get(id); if (!q) return; q.M.flush(); open.delete(id); } }; // touch(q): what a level changes about each part
+  return plan;
 }
 
 // The functions that greybox/vigil.js calls, each building the real thing
@@ -47,7 +48,7 @@ export function kit(k, c, plan) {
     pier: (p, y, w, h, angle = 0) => later(p, (q) => {
       const room = c.lay.shapeOf(p.x, p.y), clear = room && c.lay.items.get(room.id)?.clear, d = room ? hypot(p.x - room.x, p.y - room.z) : 0, luck = chance(p.x, p.y, 31);
       const to = room ? [(room.x - p.x) / (d || 1), (room.z - p.y) / (d || 1)] : [0, 1], side = to[1] < -0.3 || (clear && d - w * 1.9 < clear / 2) ? [to[1] < 0 ? -to[1] : to[1], -to[0] * Math.sign(to[1] || 1)] : to;
-      column(q, p.x, p.y, y, w, h, turn(angle), { mouth: luck < 0.8 ? side : undefined, wax: 0.8 });
+      column(q, p.x, p.y, y, w, h, turn(angle), { mouth: luck < 0.8 ? side : undefined, wax: k.crusted ?? 0.8 });
     }),
     span: (a, b, y, top, w = 0.8, sound) => { const l = hypot(a.x - b.x, a.y - b.y) - 6 * min(0.3, w * 0.3); if (sound) crowns.push([k.mix(a, b, 0.5), y + rise(l, steep(l, top - y - 3 * min(0.3, w * 0.3))) + 0.3]); later(k.mix(a, b, 0.5), (q) => { const whole = sound || chance(a.x, b.y, 4) > 0.24, stop = 0.35 + chance(a.y, b.x) * 0.4; between(q, a, b, y, top, w, whole ? { lace: hypot(a.x - b.x, a.y - b.y) > 5 && chance(a.y, b.y, 9) < 0.45 ? 0.2 + chance(a.x, b.x, 8) * 0.3 : 0 } : { whole: [a.x <= b.x ? stop : 0.3, a.x <= b.x ? 0.3 : stop] }); }); },
     arcade: (id, sides, { h = 9, every = 7.5, w = 1.5, broken = 0, hang } = {}) => {
@@ -89,7 +90,7 @@ export function bracket(q, e, p, y, w = 1.6) {
 /* ---------- the masses that greybox/vigil.js draws out of plain boxes ---------- */
 export const sizeOf = (b) => { const [A] = b.ends, u = [A[1][0] - A[0][0], A[1][2] - A[0][2]], v = [A[2][0] - A[1][0], A[2][2] - A[1][2]], w = hypot(...u), d = hypot(...v); return { w, d, yaw: atan2(-u[1], u[0]), x: (b.lo[0] + b.hi[0]) / 2, z: (b.lo[2] + b.hi[2]) / 2, y: b.lo[1], h: b.hi[1] - b.lo[1] }; };
 const looks = (o) => { let { yaw } = o; if (cos(yaw) < -0.01) yaw += PI; return yaw; }; // the side with the carving turns to the south, where the camera is
-const HAND = {
+export const HAND = {
   tomb: (q, p) => { const o = sizeOf(p.boxes[0]), l = sizeOf(p.boxes[1]); tomb(q, o.x, o.z, o.y, o.w, o.d, o.h + l.h, looks(o)); },
   'low wall': (q, p) => { const o = sizeOf(p.boxes[0]), yaw = looks(o); masonry(q, o.x, o.y, o.z, o.w, o.h - 0.05, o.d, yaw, 0.5, { row: 0.36, long: 0.95 }); for (let i = 0, n = round(o.w / 1.5); i < n; i++) { const u = ((i + 0.5) / n - 0.5) * o.w; q.S.block(o.x + cos(yaw) * u, o.y + o.h + 0.03, o.z - sin(yaw) * u, o.w / n - 0.014, 0.16, 0.86, yaw, 0.68, { b: 0.05 }); } for (const s of SIDES) shelfOf(q, (u, v) => [o.x + cos(yaw) * u + sin(yaw) * (v + s * 0.16), o.z - sin(yaw) * u + cos(yaw) * (v + s * 0.16)], o.y + o.h + 0.11, [sin(yaw) * s, cos(yaw) * s], o.w, { v: s * 0.05, each: 1.1, drop: 0.8, light: s > 0 ? 1.1 : 0 }); },
   'broken rib': (q, p) => brokenRib(q, p),

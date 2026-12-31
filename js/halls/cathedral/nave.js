@@ -83,6 +83,9 @@ function aisle(k) {
   const n=arcade(k,[-128,65],[-71,65],3,{spring:11,width:3,depth:3.2,trim:true,breaks:{1:[.24,.52]}});
   const s=arcade(k,[-128,109],[-71,109],3,{spring:11,width:3,depth:3.2,trim:true,heights:[11,11,4.4,11]});
   crossing(k,n,s,11,[[0,[.71,.22]],[1,[.34,.41]],[2,[.22,0]],[3,[1,1]]],{rise:22.5,band:1.7});
+  aisleRuins(k);
+}
+function aisleRuins(k) {
   ruin(k,[-121,59.5],[-93,59.5],[12,11,8,6.3,2.1,1,3.3,5.1,4]);
   ruin(k,[-95,114.3],[-76,114.3],[1.3,2.2,3,7,9,7]);
   rubble(k,[-100.4,64.85],.32,1.26);
@@ -142,8 +145,7 @@ function gallery(k) {
 }
 
 // The earlier forecourt is a distant landmark viewed through the screen.
-export function forecourt(c) {
-  const k=new Blocks(c,{id:'Tithe Door forecourt'},c.lay.at('inner-gallery').y);
+export function forecourt(c,k=new Blocks(c,{id:'Tithe Door forecourt'},c.lay.at('inner-gallery').y)) {
   k.layer='surrounds';
   const p=[-58,-68], h=-13;
   k.drum(p,10,-34,21,C.bed,8,18);
@@ -164,6 +166,14 @@ function threshold(k) {
     const deg=i*45;
     k.bar(polar(o,12.5,deg),polar(o,19.6,deg),.18,.011,.01,C.ash);
   }
+  thresholdRuins(k);
+  for(const [x,z] of [[6,-6],[6,13],[65,-6],[65,13],[21,-18],[50,25]]){
+    k.drum([x,z],.78,0,1,C.base,8,.58);
+    k.drum([x,z],.55,1,.6,C.brass,8,1.16);
+    k.stop(box2([x,z],1.76,1.76));
+  }
+}
+function thresholdRuins(k) {
   // Walls fall to parapet height towards the player. Keep the view of
   // the tower open between the two jambs over the northern bridge.
   portal(k,[44.2,-21.75],0,14,9.25,{cut:[.32,.44],width:3.02});
@@ -176,11 +186,6 @@ function threshold(k) {
     pier(k,[x,z],h,3.25,rad(a));
     rubble(k,[x+(x<36?3.2:-3.2),z],rad(a+32),1.1);
   }
-  for(const [x,z] of [[6,-6],[6,13],[65,-6],[65,13],[21,-18],[50,25]]){
-    k.drum([x,z],.78,0,1,C.base,8,.58);
-    k.drum([x,z],.55,1,.6,C.brass,8,1.16);
-    k.stop(box2([x,z],1.76,1.76));
-  }
 }
 
 function nave(k) {
@@ -190,6 +195,31 @@ function nave(k) {
   screen(k,[g.x,g.y],rad(90),6,g.h);
   const west=arcade(k,[21.5,-140],[21.5,-88],4,{width:2.52,depth:2.62,spring:12.3,trim:true,spandrel:22.7});
   const east=arcade(k,[74.3,-140],[74.3,-75],5,{width:2.74,depth:2.84,spring:12.3,trim:true,spandrel:22.7,breaks:{2:[.53,.23]}});
+  naveRuins(k,{west,east});
+  // Low, traversable candle plinths. Pale teeth measure the run, without
+  // dressing the study with hundreds of individual lights.
+  for(const s of ['w','e']){
+    const row=k.c.lay.items.get('nave-candles-'+s), pos=[row.x,row.y];
+    k.box(pos,1.38,row.h,.024,.055,C.brass);
+    for(let i=0;i<31;i++) {
+      const p=at(pos,0,0,i*2-30);
+      k.box(p,.61,1.82,.079,.062,C.wax);
+      k.drum(p,.172,.14,.14+(i%3)*.047,C.chalk,6);
+    }
+    const lamp=k.c.lay.items.get('nave-lamp-'+s), x=[lamp.x,lamp.y];
+    k.drum(x,1,0,.46,C.iron,8,.72);
+    k.drum(x,.36,.45,2.26,C.course,8,.24);
+    k.drum(x,.34,2.69,.87,C.iron,10,1);
+    k.drum(x,1,3.55,.25,C.brass);
+  }
+  const dish=k.c.lay.items.get('nave-flame-dish'), p=[dish.x,dish.y];
+  k.drum(p,1,0,.7,C.base,10,.64);
+  k.drum(p,.65,.67,.48,C.brass,10,1);
+  k.drum(p,.86,1.14,.16,C.mark,10);
+  k.ring([48,-106],7.2,.19,.022,.01,C.ash,0,360,48);
+}
+
+function naveRuins(k,{west,east}) {
   crossing(k,west,east,12.3,[[0,[.28,.17]],[1,[.36,.41]],[2,[.38,.2]],[3,[.76,.43]],[4,[1,1]]],
     {rise:23,band:1.68,depth:2.35});
   // A high second order over the choir screen. The broken opposite
@@ -217,28 +247,10 @@ function nave(k) {
   for(const i of [0,1,3,4,5]) arch(k,inner[i],east[i],7.3,3.4,{depth:1,band:.65});
   for(const [x,z,a] of [[26,-133,-18],[71,-115,34],[70,-94,-14],[26,-94,28],[63,-138,16]]) rubble(k,[x,z],rad(a),1.14);
   portal(k,[48,-143.15],0,14,10.5,{width:3.2,cut:[.27,.47]});
-  // Low, traversable candle plinths. Pale teeth measure the run, without
-  // dressing the study with hundreds of individual lights.
-  for(const s of ['w','e']){
-    const row=k.c.lay.items.get('nave-candles-'+s), pos=[row.x,row.y];
-    k.box(pos,1.38,row.h,.024,.055,C.brass);
-    for(let i=0;i<31;i++) {
-      const p=at(pos,0,0,i*2-30);
-      k.box(p,.61,1.82,.079,.062,C.wax);
-      k.drum(p,.172,.14,.14+(i%3)*.047,C.chalk,6);
-    }
-    const lamp=k.c.lay.items.get('nave-lamp-'+s), x=[lamp.x,lamp.y];
-    k.drum(x,1,0,.46,C.iron,8,.72);
-    k.drum(x,.36,.45,2.26,C.course,8,.24);
-    k.drum(x,.34,2.69,.87,C.iron,10,1);
-    k.drum(x,1,3.55,.25,C.brass);
-  }
-  const dish=k.c.lay.items.get('nave-flame-dish'), p=[dish.x,dish.y];
-  k.drum(p,1,0,.7,C.base,10,.64);
-  k.drum(p,.65,.67,.48,C.brass,10,1);
-  k.drum(p,.86,1.14,.16,C.mark,10);
-  k.ring([48,-106],7.2,.19,.022,.01,C.ash,0,360,48);
 }
+
+// What stands round the rooms that the finished level furnishes for itself.
+export const ruins = { 'aisle-of-unlit':aisleRuins, 'inner-threshold':thresholdRuins, 'unlit-nave':naveRuins };
 
 export const naveRooms = {
   'sunken-porch':porch, 'aisle-of-unlit':aisle, 'veiled-saint':chantry,

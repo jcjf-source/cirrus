@@ -2277,14 +2277,14 @@ export const Halcyon = (Base) =>
 
     // the glow round candles, and what rises from censers
     haze() {
-      if (this.halos.length) this.g.add(halos(this.halos, this.time, !!this.lay.view?.shot));
+      if (this.halos.length) this.g.add(halos(this.halos, this.time, !!(this.lay.view?.shot || this.hall)));
       if (this.smokes.length) this.g.add(smokes(this.smokes, this.time));
     }
 
     /* ---------- fire ---------- */
     fires() {
-      if (this.flames?.length) this.g.add(flames(this.flames, this.time, !!this.lay.view?.shot));
-      if (this.wicks?.length) this.g.add(wicks(this.wicks, this.time, !!this.lay.view?.shot));
+      if (this.flames?.length) this.g.add(flames(this.flames, this.time, !!(this.lay.view?.shot || this.hall)));
+      if (this.wicks?.length) this.g.add(wicks(this.wicks, this.time, !!(this.lay.view?.shot || this.hall)));
     }
   };
 export { GW };

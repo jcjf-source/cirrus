@@ -1,0 +1,32 @@
+// The pale light that still comes through the screens and windows of the inner cathedral: a haze behind them, shafts, and the shape of the
+// tracery on the floor.
+import { T, rng } from '../../gfx.js';
+
+const canvas = (w, h, draw) => { const q = document.createElement('canvas'); q.width = w; q.height = h; draw(q.getContext('2d'), w, h); const t = new T.CanvasTexture(q); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+let sheets; const paint = () => (sheets ??= {
+  // two lancets and a foil over them, drawn out along the floor; it is lost further from the screen
+  pane: canvas(256, 512, (x, w, h) => {
+    x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.filter = 'blur(5px)'; x.fillStyle = '#fff'; const lancet = (a, b, y0, y1) => { const m = (a + b) / 2; x.beginPath(); x.moveTo(a, y0); x.lineTo(a, y1); x.quadraticCurveTo(a, y1 + (b - a) * 0.8, m, y1 + (b - a) * 1.25); x.quadraticCurveTo(b, y1 + (b - a) * 0.8, b, y1); x.lineTo(b, y0); x.fill(); };
+    for (let i = 0; i < 4; i++) lancet(18 + i * 57, 64 + i * 57, 8, 226); for (const u of [76, 182]) for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; x.beginPath(); x.arc(u + Math.cos(a) * 17, 330 + Math.sin(a) * 20, 14, 0, 7); x.fill(); } for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; x.beginPath(); x.arc(128 + Math.cos(a) * 24, 416 + Math.sin(a) * 28, 20, 0, 7); x.fill(); }
+    x.filter = 'none'; x.globalCompositeOperation = 'multiply'; const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#fff'); g.addColorStop(0.55, '#999'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  }),
+  shaft: canvas(256, 256, (x, w, h) => { const R = rng(41); x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const u = R(20, w - 20), d = R(5, 22), g = x.createLinearGradient(u - d, 0, u + d, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,255,255,${R(0.08, 0.3)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(u - d, 0, d * 2, h); } x.globalCompositeOperation = 'multiply'; const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#fff'); g.addColorStop(0.7, '#666'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
+  haze: canvas(256, 128, (x, w, h) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.setTransform(1, 0, 0, 0.5, 0, 0); const g = x.createRadialGradient(128, 150, 0, 128, 150, 128); g.addColorStop(0, '#fff'); g.addColorStop(0.35, '#a8a8a8'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h * 2); }),
+});
+const made = {}, material = (kind, colour, k) => { const key = [kind, colour, k].join(); return (made[key] ??= Object.assign(new T.MeshBasicMaterial({ map: paint()[kind], color: new T.Color(colour).multiplyScalar(k), transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false }), { userData: { keep: true } })); };
+function sheet(c, kind, P, colour, k, order) { // P: far left, far right, near left, near right; the top of the picture lies at the first two
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P.flat(), 3)); g.setAttribute('uv', new T.Float32BufferAttribute([0, 1, 1, 1, 0, 0, 1, 0], 2)); g.setIndex([0, 2, 1, 1, 2, 3]); const m = new T.Mesh(g, material(kind, colour, k)); m.renderOrder = order; m.name = 'pale light'; c.w.g.add(m);
+}
+// a cone of light from a lens at `a` to a spot at `b`, both [x, y, z], and the spot itself where it falls on a cloth that faces `n`
+export function beam(c, a, b, { r0 = 0.28, r1 = 2.6, colour = 0xffe0a0, k = 1 } = {}) {
+  if (c.w.fit) return; const d = b.map((v, i) => v - a[i]), l = Math.hypot(...d), side = [d[2] / l, 0, -d[0] / l], up = [0, 1, 0]; for (let i = 0; i < 4; i++) { const t = (i / 4) * Math.PI, w = side.map((v, j) => v * Math.cos(t) + up[j] * Math.sin(t)), P = (p, r, s) => p.map((v, j) => v + w[j] * r * s); sheet(c, 'shaft', [P(a, r0, -1), P(a, r0, 1), P(b, r1, -1), P(b, r1, 1)], colour, 0.2 * k, 8); }
+}
+export function spot(c, p, n, w, h, { colour = 0xffd890, k = 1 } = {}) { if (c.w.fit) return; const t = [n[1], -n[0]], P = (u, v) => [p[0] + t[0] * u + n[0] * 0.02, p[1] + v, p[2] + t[1] * u + n[1] * 0.02]; sheet(c, 'haze', [P(-w / 2, h * 0.42), P(w / 2, h * 0.42), P(-w / 2, -h * 0.58), P(w / 2, -h * 0.58)], colour, k, 9); }
+// (x, z): the middle of the foot of the screen; n: where the light goes; count bays over `span` metres, h high
+export function through(c, x, z, y, n, count, span, { h = 9.5, reach = 11, colour = 0xdcd8c8, k = 1, haze = true } = {}) {
+  const t = [n[1], -n[0]], at = (u, v, Y) => [x + t[0] * u + n[0] * v, y + Y, z + t[1] * u + n[1] * v], w = span / count;
+  for (let i = 0; i < count; i++) { const u = (i + 0.5) * w - span / 2; c.w.lamps.push([...at(u, reach * 0.42, 2.4), 1.5 * k, y, 0xc8ccd0, reach]); }
+  if (c.w.fit) return;
+  for (let i = 0; i < count; i++) { const u = (i + 0.5) * w - span / 2, a = w * 0.42; sheet(c, 'pane', [at(u - a, 0.9, 0.075), at(u + a, 0.9, 0.075), at(u - a * 1.12, reach, 0.075), at(u + a * 1.12, reach, 0.075)].map((p) => p), colour, 0.42 * k, 3); for (const d of [0, 1]) sheet(c, 'shaft', [at(u - a * (1 - d * 0.35), 0.5, h - d * 1.8), at(u + a * (1 - d * 0.35), 0.5, h - d * 1.8), at(u - a * 1.1, reach * (0.95 - d * 0.35), 0.1), at(u + a * 1.1, reach * (0.95 - d * 0.35), 0.1)], colour, 0.13 * k, 8); }
+  if (haze) for (const [d, H, s, f] of [[2.5, 15, 1.25, 0.26], [9, 24, 1.7, 0.2]]) sheet(c, 'haze', [at((-span / 2) * s, -d, H), at((span / 2) * s, -d, H), at((-span / 2) * s, -d, -5), at((span / 2) * s, -d, -5)], colour, f * k, 6);
+}

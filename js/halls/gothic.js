@@ -36,7 +36,7 @@ export function jambs(S, e, { u = 0, y = 0, w = 4, spring = 4, orders = 3, t = 0
 export function wall(S, e, { from = -e.L / 2, to = e.L / 2, y = 0, top, hole, h = 0.52, w = 1.15, d = 0.9, v = 0, tone = 0.58, glow, rough = 1 } = {}) {
   const peak = typeof top === 'function' ? top : () => top; let under, course = [];
   // half of a stone lies on the stones below it, or on the arch round an opening
-  const held = (a, b, q) => { if (!under) return true; let n = 0; for (let i = 0; i < 5; i++) { const u = a + ((i + 0.5) / 5) * (b - a); if (under.some((s) => u > s[0] - 0.02 && u < s[1] + 0.02) || hole?.(u, q - h / 2)) n++; } return n >= 3; };
+  const held = (a, b, q) => { if (!under) return true; if (w > 1.9 && b - a < 0.5 && !under.some((s) => s[0] < b - 0.1 && s[1] > a + 0.1)) return false; let n = 0; for (let i = 0; i < 5; i++) { const u = a + ((i + 0.5) / 5) * (b - a); if (under.some((s) => u > s[0] - 0.02 && u < s[1] + 0.02) || hole?.(u, q - h / 2)) n++; } return n >= 3; };
   for (let q = y, i = 0, any = true; any && i < 90; q += h, i++) {
     any = false; under = i ? course : null; course = []; const off = (i % 2) * 0.5 + S.R(-0.14, 0.14);
     for (let j = -1; from + j * w < to; j++) {

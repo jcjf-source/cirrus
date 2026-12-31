@@ -59,9 +59,10 @@ export function bell(S, x, z, y, yaw, k = 1) {
   S.part('bell', () => { S.add(turned(P, 26), [x, y + lift, z], { r: [a, yaw, 0], tone: t, jit: 0.02 }); S.add(turned([[0.84, 0.02], [0.62, 0.3], [0.5, 0.7], [0.44, 1.1], [0.3, 1.32], [0, 1.36]].map(([r, h]) => [r * k * 0.985, h * k]), 26), [x, y + lift, z], { r: [a, yaw, 0], tone: t.map((v) => v * 0.45), jit: 0 }); const at = (r, h, q) => { const v = new T.Vector3(sin(q) * r * k, h * k, cos(q) * r * k).applyEuler(new T.Euler(a, yaw, 0, 'YXZ')); return [x + v.x, y + lift + v.y, z + v.z]; }; for (const h of [0.2, 0.32, 1.12]) S.add(new T.TorusGeometry((h < 0.25 ? 0.77 : h < 0.4 ? 0.71 : 0.54) * k, 0.03 * k, 5, 26).rotateX(H), at(0, h, 0), { r: [a, yaw, 0], tone: t.map((v) => v * 1.15) }); for (let i = 0; i < 6; i++) S.add(new T.BoxGeometry(0.035 * k, 0.17 * k, 0.05 * k), at(0.93 - 0.06 * i, 0.08 + i * 0.13, PI + 0.06 * sin(i * 2)), { r: [a, yaw, 0.3 * sin(i * 2.6)], tone: 0.04, jit: 0 }); });
   S.solid(x + sin(yaw) * 0.6 * k, z + cos(yaw) * 0.6 * k, k * 1.05, k * 1.35, yaw, { y, h: 1.6 * k });
 }
-// The side of a bridge, as arches from one of its piers to the next. piers: how far along the bridge they stand
-export function vaulted(c, S, b, { y0, y1, piers, deep = 8, tone = 0.4 }) {
-  const yaw = atan2(b.d[0], b.d[1]), on = (t, f = 0) => [b.A[0] + b.d[0] * t - b.d[1] * f, b.A[1] + b.d[1] * t + b.d[0] * f], h = (t) => y0 + ((y1 - y0) * (t - b.s0)) / (b.s1 - b.s0);
+// The side of a bridge, as arches from one of its piers to the next. piers: how far along the bridge they stand. level(t): how high it is
+// there, where it does not climb evenly
+export function vaulted(c, S, b, { y0, y1, piers, deep = 8, tone = 0.4, level }) {
+  const yaw = atan2(b.d[0], b.d[1]), on = (t, f = 0) => [b.A[0] + b.d[0] * t - b.d[1] * f, b.A[1] + b.d[1] * t + b.d[0] * f], h = level ?? ((t) => y0 + ((y1 - y0) * (t - b.s0)) / (b.s1 - b.s0));
   for (const t of piers) { const [x, z] = on(t), y = h(t); S.part('pier', () => { S.block(x, y - 1 - deep / 2, z, 2 * b.w + 0.3, deep, 2.3, yaw, tone * 0.8, { b: 0.12 }); S.block(x, y - 1.6 - deep * 0.3, z, 2 * b.w + 0.9, 0.5, 2.8, yaw, tone, { b: 0.1 }); }); boulder(S, [x, y - deep - 2.4, z], [b.w * 0.95, 4.2, 2.6], round(abs(x * 3 + z)) + 7, [0.38, 0.4, 0.43], { detail: 6, r: [0, yaw, 0] }); }
   for (const f of SIDES) for (let i = 0; i < piers.length - 1; i++) {
     const t0 = piers[i], t1 = piers[i + 1], w = t1 - t0 - 1.9, y = min(h(t0), h(t1)), q = 0.6, up = rise(w, q), e = c.edge(on(t0, f * b.w), on(t1, f * b.w), [f * b.d[1], -f * b.d[0]], { y }), foot = y - 1.5 - up - 0.6, o = { u: 0, y: foot, w, spring: 0.6, q }, hole = within(w, 0.6, q, 0.25);
