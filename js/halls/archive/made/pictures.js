@@ -127,7 +127,7 @@ export function ashlar() {
   for (const [j, [top, h]] of rows.entries()) {
     const start = R(0, 160); let x = start;
     while (x < start + W - 1) {
-      let w = R(110, 250); if (start + W - x - w < 90) w = start + W - x; const v = R(112, 186), warm = R() < 0.3 ? R(6, 26) : R(-8, 4);
+      let w = R(110, 250); if (start + W - x - w < 90) w = start + W - x; const v = R(122, 162), warm = R() < 0.3 ? R(4, 14) : R(-6, 4);
       for (const u of [0, -W]) {
         if (x + u > W || x + w + u < 0) continue; const r = rng(j * 97 + round(x)); const path = block(c, r, x + u + 4, top + 4, w - 8, h - 8, [v + warm, v, v - warm * 0.7], 11);
         c.save(); path(2); c.clip();

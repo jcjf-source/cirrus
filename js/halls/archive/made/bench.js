@@ -122,6 +122,9 @@ export class Bound extends Finished {
     const id = all.map(put); for (const [a, b, d] of I) { const [A, B, D] = [all[a], all[b], all[d]], up = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) < 0; if (up) L.t(id[a], id[b], id[d]); else L.t(id[a], id[d], id[b]); }
   }
   // A flat strip let into a floor: a slab that leaves the openings of the floor open
+  // The sea's own tube shows its inside; turned round here, where the sea is not touched. A bench with a tube of its own is left alone
+  tube(P, r, c, o) { this.inside = true; try { super.tube(P, r, c, o); } finally { this.inside = false; } }
+  sheet(rows, c, o = {}) { super.sheet(rows, c, this.inside && !o.both ? { ...o, flip: !o.flip } : o); }
   inlay(Q, y, h, c) { for (const q of this.openings ? less(Q, this.openings) : [Q]) this.slab(q, y, h, c); }
   // A moulding along a line on plan: profile [[how far out, height], ...] from the foot up. It stands out to the front of p -> q.
   // y may be a function of the place, for stairs. caps: close its two ends

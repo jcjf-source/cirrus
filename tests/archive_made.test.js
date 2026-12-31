@@ -38,6 +38,13 @@ test('the bench: own materials, whole things, firm steps, holes in a floor', asy
   const { index, attributes: { position } } = by.plank.geometry; let s = 0; for (let i = 0; i < index.count; i += 3) s += area([0, 1, 2].map((j) => [position.getX(index.getX(i + j)), position.getZ(index.getX(i + j))])); assert.ok(Math.abs(s - 60) < 1e-3, 'floor ' + s);
 });
 
+test('the bench: a tube shows its outside', async () => {
+  const { Bound } = await import('../js/halls/archive/made/bench.js'), c = { w: { g: new T.Group() }, lay: { visit: { folder: 'admissions' } }, motions: [], flames: [], watching: [], panel: { parts: [] } }, k = new Bound(c, { id: 'room', y: 0 }); k.layer = 'structure';
+  k.tube([[-2, 1, 0], [2, 1, 0]], 0.1, ['iron', [1, 1, 1]], { cap: false }); k.flush(); const v = [0, 1, 2].map(() => new T.Vector3()); let seen = 0;
+  c.w.g.traverse((m) => { if (!m.isMesh) return; const { index: I, attributes: { position: P } } = m.geometry; for (let i = 0; i < I.count; i += 3) { v.forEach((q, j) => q.fromBufferAttribute(P, I.getX(i + j)).applyMatrix4(m.matrix)); const n = v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])); if (n.length() < 1e-9) continue; const o = v[0].clone().add(v[1]).add(v[2]).divideScalar(3); assert.ok(n.y * (o.y - 1) + n.z * o.z > 0); seen++; } });
+  assert.equal(seen, 14);
+});
+
 test('the cutaway: whole pieces, and what is fixed to them', async () => {
   const { Veil, boxOf } = await import('../js/halls/archive/made/veil.js'), { hero, hole, thin } = await import('../js/props.js');
   const box = (x, z, w, d, lo, hi, t = 0) => boxOf([[[-1, 1].flatMap((u) => [-1, 1].flatMap((v) => [lo, hi].flatMap((y) => [x + u * w * Math.cos(t) - v * d * Math.sin(t), y, z + u * w * Math.sin(t) + v * d * Math.cos(t)]))), 0, 8]]);

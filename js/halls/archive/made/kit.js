@@ -214,7 +214,12 @@ function island(k, p, a, w, d, h, seed) {
   const S = wood(k), y = -k.y; k.slab(box2(p, w + 1.6, d + 1.6, a), -5.6 + y, 5.2, S.wall, box2(p, w + 0.7, d + 0.7, a)); k.box(p, w - 0.3, d - 0.3, -0.4 + y, h + 0.4, S.deep, a); const levels = max(1, round(h / 11)), H = h / levels;
   for (let i = 0; i < 4; i++) { const f = a + i * E, W = i % 2 ? d : w, D = i % 2 ? w : d, q = at(p, f, 0, D / 2 - 0.12); for (let l = 0; l < levels; l++) farShelves(k, q, f, W - 0.9, y + l * H + 0.8, H - 1.8, seed + i + l * 4); for (const s of sides) k.box(at(p, f, s * (W / 2 - 0.05), D / 2 - 0.05), 0.8, 0.8, y - 0.4, h + 0.7, S.post, f); }
   for (let l = 1; l <= levels; l++) { k.box(p, w + (l < levels ? 2.4 : 0.8), d + (l < levels ? 2.4 : 0.8), y + l * H - 0.5, 0.45, S.cap, a); if (l < levels) for (let i = 0; i < 4; i++) { const f = a + i * E, W = (i % 2 ? d : w) / 2 + 1.1, D = (i % 2 ? w : d) / 2 + 1.1; farRail(k, at(p, f, -W, D), at(p, f, W, D), y + l * H - 0.05); } }
-  for (let i = 0; i < 3; i++) { const f = a + (i % 2 ? 0 : PI), l = i % levels, q = at(p, f, (pick(seed, i) - 0.5) * w * 0.7, d / 2 + 0.45); k.box(q, 0.3, 0.5, y + l * H + 2.6, 0.12, S.fine, f); k.flame(q, y + l * H + 3.1, 0.34, 0); }
+  for (let i = 0; i < 3; i++) { const f = a + (i % 2 ? 0 : PI), l = i % levels, q = at(p, f, (pick(seed, i) - 0.5) * w * 0.7, d / 2 + 0.45); sconceFar(k, q, f, y + l * H + 2.5, 0.8, S); }
+}
+// A candle seen from very far: it needs a body, a dish and a lit patch of wall behind it, or its flame hangs in the air
+function sconceFar(k, p, a, y, s, S) {
+  k.box(at(p, a, 0, -0.55 * s), 0.9 * s, 0.1, y - 0.7 * s, 2.3 * s, S.fine, a); k.box(at(p, a, 0, -0.25 * s), 0.22 * s, 0.7 * s, y - 0.2 * s, 0.16 * s, S.fine, a);
+  k.lathe(p, y - 0.05 * s, [[0.1 * s, 0], [0.42 * s, 0.12 * s], [0.42 * s, 0.2 * s]], S.fine, { n: 6 }); k.lathe(p, y + 0.1 * s, [[0.15 * s, 0], [0.14 * s, 0.95 * s], [0, 0.98 * s]], ['wax', INK.tallow], { n: 6, tone: (t) => 0.8 + 0.8 * t }); k.flame(p, y + 1.12 * s, 0.42 * s, 0);
 }
 // The face of a great arch: wedge stones of many tones, a round moulding inside them and a thin one outside, and a stone at the crown
 function archivolt(k, c, a, y, R, S, seed, fine) {
@@ -236,7 +241,7 @@ function enclosure(k, white = false) {
       for (const [y, H, up] of [[0, 19, 0], [24, 19, 1]]) {
         const hollow = open && (!up || r < 0.25); if (!hollow) { if (near) k.box(at(q, a, 0, -1.4), s, 1.2, y, 24, WALL, a); if (pale) for (let e = -1; e <= 1; e++) k.box(at(q, a, e * W * 0.3, 0.1), W * 0.22, 0.3, y + 2, H - 5, S.cap, a); else farShelves(k, at(q, a, 0, 0.1), a, W, y + 1.3, near ? 9.9 + W / 2 + 0.3 : H - 5.2, j + i * 7 + up * 3 + ring * 31); } // up behind the arch, which cuts them round
         if (!ring || !up) { const R = W / 2, Y = y + 11.2, c = at(q, a, 0, 0.9); spandrel(k, q, a, R + 0.25, Y, R, y + 24, 0.9, WALL, near && close ? 26 : 12); if (!near) k.sweep(c, a, Y, R + 0.35, [[0, -0.5], [0, 0.5], [0.8, 0.5], [0.8, -0.5]], S.foot, { n: 10 }); else archivolt(k, c, a, Y, R, S, j + up * 5, !up && close); }
-        if (!pale && (r * 7) % 1 < 0.6) { const g = at(q, a, (r - 0.5) * W * 0.5, 1.2); k.box(g, 0.4, 0.8, y + 4.6, 0.14, S.fine, a); k.flame(g, y + 5.1, 0.42, 0); }
+        if (!pale && (r * 7) % 1 < 0.6) { const g = at(q, a, (r - 0.5) * W * 0.5, 1.2); sconceFar(k, g, a, y + 4.6, 1, S); }
         if (hollow && !pale) lampAt(at(q, a, (r - 0.3) * 9, -12 - 14 * r), y + 7 + 8 * r, 58);
       }
       if (!ring) { k.box(q, s, 4.6, 0, 1.0, S.foot, a); k.box(q, s, 4.6, 24, 1.0, S.foot, a); farRail(k, at(q, a, -s / 2, 2.4), at(q, a, s / 2, 2.4), 25); }
