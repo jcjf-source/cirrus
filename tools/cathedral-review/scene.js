@@ -218,7 +218,7 @@ export function studio(canvas, figureColour) {
       decorated.add(m);
       const finish=m.onBeforeCompile;
       m.onBeforeCompile=(s,renderer)=>{
-        if(m.defines?.COURT_STONE||m.defines?.COURT_GLASS)finish.call(m,s,renderer);
+        if(m.defines?.COURT_STONE||m.defines?.COURT_GLASS||m.defines?.COURT_FIRE)finish.call(m,s,renderer);
         s.uniforms.uGrid=rulers;
         s.uniforms.uCut=ceiling;
         s.vertexShader='varying vec3 P;\n'+s.vertexShader.replace('#include <worldpos_vertex>',
