@@ -3,6 +3,9 @@ import { pier, arch, web, arcade, portal, radialBays, chapel, ruin, rubble, lowW
 import { partition } from './decks.js';
 import { towerGate } from './nave.js';
 
+// A finished level draws some things in its own way: it hands them over in k.own.
+const own=(k,what,...args)=>k.own?.[what] ? (k.own[what](...args),true) : false;
+
 function portalRoom(k) {
   towerGate(k,[0,132],0);
   for(const s of [-1,1]) {
@@ -21,6 +24,7 @@ function vestibule(k) {
     const mid=lerp(north[i],north[i+1],.5);
     k.box(mid,10,1.34,0,11.98,C.base,0,'wall');
     k.stop(box2(mid,10,1.34));
+    if(own(k,'grille',mid)) continue;
     // The paired grilles end at the back wall and leave both stairs legible.
     k.box(at(mid,0,0,.74),6,.28,0,5.38,C.recess);
     for(let j=-2;j<=2;j++) k.box(at(mid,0,j*1.02,.93),.18,.2,0,5.38,C.iron);
@@ -31,10 +35,13 @@ function vestibule(k) {
   for(const s of [-1,1]) {
     const ends=arcade(k,[s*31,62.5],[s*31,85],2,{spring:11.2,width:2.46,rise:6.9,
       breaks:s===-1?{1:[.32,.14]}:{},trim:true});
+    own(k,'sweep',s);
     for(let i=0;i<9;i++){
       const z=65+i*2.28, x=s*(29.32-(i/8)**2*4.3), h=5.41-.5*i;
-      k.box([x,z],4.85,2.31,0,h,C.course,0,'step');
-      k.box([x,z],5,2.28,h,.12,C.light);
+      if(!k.own?.sweep) {
+        k.box([x,z],4.85,2.31,0,h,C.course,0,'step');
+        k.box([x,z],5,2.28,h,.12,C.light);
+      }
       k.stop(box2([x,z],4.85,2.31));
     }
     rubble(k,[s*25.5,85.5],s*.25,1.45);
@@ -68,6 +75,7 @@ function west(k) {
   // A row of gutters facing the hollow. It stops short of the north flight.
   for(let j=1;j<=4;j++) {
     const p=inner[j];
+    if(own(k,'gutter',p,rays[j])) continue;
     k.box(at(p,rad(rays[j]),0,-.86),.99,1.27,0,5.48,C.wax,rad(rays[j]),'pier');
   }
   rubble(k,[-80.4,14.8],-1.3,.96);
@@ -79,8 +87,9 @@ function furnace(k) {
   const ring=radialBays(k,p,11.16,8,4.54,4.7,{width:1.65,phase:22.5,shade:C.course,spandrel:10.16});
   chapel(k,p,ring,1,10.12,13.1);
   const f=[-170,4];
-  k.box(f,3.6,3.6,0,.96,C.base);
   k.stop(box2(f,3.6,3.6));
+  if(own(k,'furnace',f)) return;
+  k.box(f,3.6,3.6,0,.96,C.base);
   k.drum(f,1.8,.94,.97,C.course,16,1.63);
   k.drum(f,1.71,1.88,.24,C.iron,16);
   k.drum(f,1.39,2.12,.03,C.brass,16);
@@ -89,6 +98,7 @@ function furnace(k) {
 }
 
 function pendant(k,p,y,drop,scale=1) {
+  if(own(k,'pendant',p,y,drop,scale)) return;
   k.drum(p,.072*scale,y-drop,drop+.04,C.iron,6,.072*scale,0,'rod');
   k.drum(p,.45*scale,y-drop-1.05*scale,1.08*scale,C.brass,6,.49*scale,0,'lantern');
   k.drum(p,.56*scale,y-drop-.22*scale,.29*scale,C.iron,6,.18*scale,0,'lantern');
@@ -141,7 +151,7 @@ function drum(k) {
     pier(k,x,8.1,w,a,{depth:rib?3.94:2.7,shade:rib?C.chalk:C.stone});
     k.box(x,w*.83,2.54,8,8.28,rib?C.wax:C.stone,a,'pier');
     k.box(x,w*1.05,3.04,15.74,.64,C.light,a,'pier');
-    if(rib) for(const s of [-1,1]) {
+    if(rib && !own(k,'rib',x,degrees[i])) for(const s of [-1,1]) {
       const q=at(x,a,s*.82,1.16);
       k.drum(q,.55,.38,15.65,C.wax,8,.29,a,'pier');
     }
@@ -191,6 +201,7 @@ function drum(k) {
   const a=points[2],b=points[9],mid=lerp(a,b,.5);
   arch(k,a,b,23.14,18,{band:1.34,depth:1.82,trim:true});
   for(const i of [1,3,4,5,6,8]) arch(k,points[i],p,23.14,12,{band:1,depth:1.6,cut:[.46+(i%3)*.095,0]});
+  if(own(k,'halo',mid,41.29,{points,degrees})) return;
   k.layer='vaults';
   const h=26;
   k.fit?.hung.push({p:[mid[0],k.y+41.29,mid[1]],what:'halo rod',of:'halo-rod'});
@@ -215,8 +226,10 @@ function apse(k){
   ruin(k,[92.4,-139.6],[92.4,-148.6],[2.3,4.2,8.6]);
   pier(k,[97,-151.4],9.6,2.35);
   const banner=[112,-138];
-  k.box(banner,.42,4,0,3.2,C.chalk);
-  for(let i=-1;i<=1;i++) k.drum([111.2,-138+1.15*i],.35,0,.88,C.brass,4,.063,rad(45));
+  if(!own(k,'banner',banner)) {
+    k.box(banner,.42,4,0,3.2,C.chalk);
+    for(let i=-1;i<=1;i++) k.drum([111.2,-138+1.15*i],.35,0,.88,C.brass,4,.063,rad(45));
+  }
   lowWall(k,[104,-132],[108,-132],.68);
 }
 

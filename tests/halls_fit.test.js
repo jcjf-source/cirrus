@@ -28,7 +28,7 @@ export async function build(realm, slug, seed=1321) {
 }
 
 const cathedralStages=['unlit-nave', 'citadel', 'shadow-play', 'behind-the-veil'];
-const stages=['tithe-door', 'last-taper', 'waxworks', 'last-wick', 'vigil', ...cathedralStages];
+const stages=['tithe-door', 'last-taper', 'waxworks', 'last-wick', 'vigil', 'spindle', 'processional', ...cathedralStages];
 for (const slug of stages) test(`lamps/${slug} fits together`, async () => {
   const realm='lamps';
   const { w, lay, workshop } = await build(realm, slug), bad = faults(w.fit, lay), count = {};
@@ -58,7 +58,9 @@ function cathedralWalk(lay,w,workshop) {
   assert.equal(lay.chests.length,3);
   assert.deepEqual(w.fit.circles.map(q=>2*q.radius),diameters);
   assert.equal(lay.P.find(p=>p.boss)?.id,boss);
-  assert.ok(w.g.children.some(m=>m.userData.layer==='surrounds'));
+  // the ruins round about: meshes of their own in a grey level, stones of their own in a finished one
+  if(workshop.surrounds) for(const [name,n] of workshop.surrounds) assert.ok(n>50,name+' was not built');
+  else assert.ok(w.g.children.some(m=>m.userData.layer==='surrounds'));
   for(const p of lay.P) clear(p.id,p.x+p.enter[0],p.z+p.enter[1],1.2);
   for(const q of [...lay.foes,lay.items.get('exit')]) clear(q.id,q.x,q.y,1.2);
   if(lay.planned==='unlit-nave') {

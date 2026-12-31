@@ -72,8 +72,9 @@ export function spool(q, x, z, y, { h = 2.6, len = 2.8 } = {}) {
 }
 
 /* ---------- let into the floor ---------- */
+const INKS = [sunk, worn, old];
 // The sun compass: rings of bronze and rays by turns straight and like flame, over flags laid round it. It is flat, dark and quiet
-export function sun(q, x, z, y, r, n = 16, { bed = r > 8 } = {}) {
+export function sun(q, x, z, y, r, n = 16, { bed = r > 8, inks: [sunk, worn, old] = INKS } = {}) {
   const { S, M } = q, F = M.child([x, y, z], 0), R = S.R, band = (a, w, col = worn, h = 0.05) => F.put(new T.RingGeometry(a - w / 2, a + w / 2, max(40, round(a * 9))).rotateX(-H), [0, h, 0], col);
   const rows = (bed ? [[0.1, 8], [0.24, 12], [0.42, 20], [0.62, 28], [0.82, 36], [1, 44]] : [[0.12, 1], [0.34, 10], [0.62, 18], [0.86, 26], [1, 32]]); let a = 0.01; for (const [j, [f, m]] of rows.entries()) { const b = f * r, t = TAU / m; for (let i = 0; i < m; i++) { const d = m === 1 ? 0 : 0.022 / b, s = (i + (j % 2) * 0.5) * t; S.add(new T.RingGeometry(a + 0.012, b - 0.014, max(2, round(60 / m)), 1, s + d / 2, t - d).rotateX(-H), [x, y + 0.036 + R(-0.003, 0.003), z], { tone: [0.66, 0.8, 0.72, 0.86, 0.7, 0.78][j] * R(0.88, 1.12), size: 11, jit: 0.04 }); } a = b; }
   S.add(new T.CircleGeometry(r, 72).rotateX(-H), [x, y + 0.02, z], { tone: 0.2 });

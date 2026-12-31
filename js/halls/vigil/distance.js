@@ -24,7 +24,7 @@ function candlelitStone() {
   };
   glowing.customProgramCacheKey = () => from.customProgramCacheKey() + ' far tower'; return glowing;
 }
-function model(c, kind, x, y, z, yaw, k, every) {
+export function model(c, kind, x, y, z, yaw, k, every) {
   if (c.w.fit) { c.put(kind, x, z, yaw, k, y); return; }
   const g = prop(kind), turn = (p) => [x + (Math.cos(yaw) * p[0] + sin(yaw) * p[2]) * k, y + p[1] * k, z + (Math.cos(yaw) * p[2] - sin(yaw) * p[0]) * k]; g.position.set(x, y, z); g.rotation.y = yaw; g.scale.setScalar(k); g.traverse((m) => { if (m.isMesh) { m.material = candlelitStone(); m.castShadow = m.receiveShadow = m.frustumCulled = false; } }); c.w.g.add(g);
   (c.w.night.records[kind].sockets ?? []).forEach(({ at, size = 1, unlit, kind: what }, i) => { if (unlit || !/wick|lamp|flame/.test(what)) return; const p = turn(at); (c.w.wicks ??= []).push([...p, 0.15 * k * size]); if (i % every === 0) c.w.halos.push([p[0], p[1] + 0.3, p[2], k * size * 1.5, 0xb8702f]); });

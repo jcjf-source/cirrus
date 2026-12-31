@@ -1,0 +1,88 @@
+// What the archive behind the veil keeps: bays of shelves with books, scrolls, jars and lamps that nobody gave a number, the racks that lamps
+// hang from, and the great lantern of bronze. Sizes are those of its props sheet.
+import { T, TAU } from '../../gfx.js';
+import { arch } from '../gothic.js';
+import { matte, soot, woods } from '../waxworks/forge.js';
+import { blaze } from '../waxworks/molten.js';
+import { cluster, drip, glow, shelfOf, taper } from '../vigil/candles.js';
+import { SIDES, line } from '../vigil/masonry.js';
+import { brass, bronze, iron, old, turned } from '../vigil/props.js';
+import { chain } from '../processional/engines.js';
+
+const { sin, cos, PI, max, min, round, floor } = Math, H = PI / 2;
+const board = [0.115, 0.072, 0.045], dark = [0.05, 0.036, 0.026], sheet = [0.5, 0.41, 0.28], page = [0.36, 0.29, 0.19]; for (const m of [board, dark, sheet, page]) woods.add(m);
+const COVERS = [[0.2, 0.06, 0.032], [0.15, 0.05, 0.03], [0.23, 0.125, 0.06], [0.075, 0.082, 0.056], [0.1, 0.066, 0.046], [0.055, 0.066, 0.1], [0.25, 0.085, 0.045]]; for (const m of COVERS) woods.add(m);
+const JARS = [[0.4, 0.33, 0.22], [0.2, 0.17, 0.13], [0.3, 0.19, 0.11], [0.24, 0.25, 0.21], [0.5, 0.43, 0.32]]; for (const m of JARS) matte.add(m);
+const unit = new T.BoxGeometry(1, 1, 1); let shapes;
+// a box of which only these sides are made: what stands on a shelf shows neither its back nor its foot. 0 right, 1 left, 2 top, 4 front
+const sides = (L) => { const g = unit, o = new T.BufferGeometry(); for (const k of ['position', 'normal', 'uv']) { const a = g.attributes[k], s = a.itemSize; o.setAttribute(k, new T.Float32BufferAttribute(L.flatMap((i) => [...a.array.slice(i * 4 * s, (i * 4 + 4) * s)]), s)); } o.setIndex(L.flatMap((_, j) => [0, 2, 1, 2, 3, 1].map((v) => v + j * 4))); return o; };
+const BOOK = sides([0, 1, 2, 4]), BAND = sides([4]);
+const SHAPES = () => (shapes ??= [
+  turned([[0, 0], [0.3, 0], [0.34, 0.08], [0.34, 0.6], [0.2, 0.74], [0.18, 0.86], [0.24, 0.88], [0.24, 1], [0, 1]], 7),
+  turned([[0, 0], [0.2, 0], [0.4, 0.26], [0.36, 0.5], [0.14, 0.7], [0.12, 0.9], [0.2, 1], [0, 1]], 7),
+  turned([[0, 0], [0.24, 0], [0.24, 0.94], [0.26, 0.95], [0.26, 1], [0, 1]], 7),
+]);
+const LAMP = [[0, 0], [0.3, 0.02], [0.32, 0.1], [0.22, 0.14], [0.25, 0.62], [0.36, 0.66], [0.3, 0.74], [0.12, 0.88], [0.1, 0.96], [0, 1]];
+// a lamp that is out. (0, 0, 0): its foot
+let cold; export function lamp(F, p, h, turn = 0) { F.put((cold ??= turned(LAMP, 6)).clone().scale(h * 0.72, h, h * 0.72), p, bronze, turn); for (let i = 0; i < 6; i++) { const a = turn + ((i + 0.5) / 6) * TAU; F.put(unit.clone().scale(h * 0.15, h * 0.4, 0.01), [p[0] + sin(a) * h * 0.151, p[1] + h * 0.38, p[2] + cos(a) * h * 0.151], soot, a); } F.ring([p[0], p[1] + h * 1.05, p[2]], h * 0.08, h * 0.018, iron, [0, turn, 0], 10, 4); }
+
+// what stands on one board, u0 to u1. big: how large its books are, for what is only seen from afar
+function row(q, F, u0, u1, y, room, deep, kind, big) {
+  const R = q.S.R; let u = u0; const box = (p, w, h, d, m, r = 0, g = BOOK) => F.put(g.clone().scale(w, h, d), p, m, r);
+  while (u < u1 - 0.18) {
+    const t = R(), jar = kind === 'jars' ? 0.62 : kind === 'lamps' ? 0.3 : 0.06, roll = kind === 'jars' ? 0.08 : 0.28;
+    if (t < jar) { const n = 2 + floor(R(4)); for (let i = 0; i < n && u < u1 - 0.3; i++) { const h = room * R(0.36, 0.72), w = min(0.42, h * R(0.5, 0.8)) * big ** 0.5, lit = kind === 'lamps' && R() < 0.5; if (lit) lamp(F, [u + 0.2, y, R(-0.05, 0.08)], min(0.72, room * 0.72), R(1)); else F.put(SHAPES()[floor(R(3))].clone().scale(w, h, w), [u + w * 0.42, y, R(-0.06, 0.08) * deep], JARS[floor(R(5))]); u += (lit ? 0.44 : w * 0.84) + R(0.02, 0.1); } u += R(0.02, 0.16); }
+    else if (t < jar + roll) { const r = R(0.075, 0.1) * big, m = min(4, floor((u1 - u) / (r * 2.08))); for (let j = 0; j < m && y + r * (2 + j * 1.75) < y + room * 0.92; j++) for (let i = 0; i < m - j; i++) { const l = deep * R(0.4, 0.5), X = u + r + (i + j / 2) * r * 2.05, Y = y + r + j * r * 1.75; F.rod([X, Y, -l], [X, Y, l], r * 0.97, sheet, 6); F.put(new T.CircleGeometry(r * 0.6, 6), [X, Y, l + 0.004], page); } u += max(1, m) * r * 2.08 + 0.06; }
+    else if (t < 0.93) { const n = 3 + floor(R(7) / big), c = COVERS[floor(R(7))], tall = room * R(0.56, 0.84); for (let i = 0; i < n && u < u1 - 0.1; i++) { const w = min(R(0.07, 0.15) * big, u1 - u), h = tall * R(0.86, 1.06), lean = i === n - 1 && R() < 0.5 ? -0.17 : 0, d = deep * R(0.7, 0.86), X = u + w / 2 + (lean ? h * 0.08 : 0), m = R() < 0.6 ? c : COVERS[floor(R(7))]; box([X, y + h / 2 - (lean ? 0.004 : 0), 0], w - 0.008, h, d, m, [0, 0, lean]); if (big < 1.3 && w > 0.09) for (const s of [0.2, 0.78]) box([X - lean * (0.5 - s) * h, y + h * s, d / 2 + 0.004], w * 0.96, 0.022, 0.012, old, [0, 0, lean], BAND); u += w; } u += R(0.02, 0.16); }
+    else { let h = y; const w = min(0.62, u1 - u - 0.05); if (w < 0.35) break; for (let i = 0; i < 3 && h < y + room - 0.22; i++) { const s = R(0.09, 0.15); box([u + w / 2, h + s / 2, 0], w * R(0.86, 1), s, deep * 0.78, COVERS[floor(R(7))], [0, R(-0.08, 0.08), 0]); h += s; } u += w + 0.08; }
+  }
+}
+// One bay of shelving, w wide and h high, against a wall or back to back with another. (x, z): the middle of its foot; yaw: the way it faces.
+// Stone outside: a plinth, shafts, a pointed head to every bay, a cornice. Boards of oak in it
+export function shelves(q, x, z, y, yaw, w, h, { depth = 1.65, kind = 'books', plinth = 0.86, far = false, burn = 0.5, tone = 0.5 } = {}) {
+  const { S, M, c } = q, F = M.child([x, y, z], yaw), n = [sin(yaw), cos(yaw)], t = [n[1], -n[0]], at = (u, v) => [x + t[0] * u + n[0] * v, z + t[1] * u + n[1] * v], D = depth, foot = min(plinth, h * 0.2), front = D / 2, B = (u, v, Y, W, hh, dd, k, o) => { const [a, b] = at(u, v); S.block(a, y + Y + hh / 2, b, W, hh, dd, yaw, k * S.R(0.92, 1.08), { b: 0.04, ...o }); };
+  const m = max(1, round(w / (far ? 3.6 : 2.7))), b = w / m, W = b - 0.36, top = h - 0.34, up = min(W * 0.62, 1.35), spring = top - 0.28 - up;
+  S.part('shelves', () => {
+    for (let i = 0, k = max(2, round(w / 1.6)); i < k; i++) { const u = ((i + 0.5) / k - 0.5) * w; B(u, 0, 0, w / k - 0.012, foot * 0.3, D, tone * 0.84); B(u, -0.04, foot * 0.3, w / k - 0.012, foot * 0.56, D - 0.12, tone * 0.76); B(u, 0.02, foot * 0.86, w / k - 0.012, foot * 0.14, D + 0.06, tone * 1.18); B(u, 0.03, top, w / k - 0.012, 0.18, D + 0.06, tone); B(u, 0.07, top + 0.18, w / k - 0.012, 0.16, D + 0.2, tone * 1.22); }
+    for (let i = 0; i <= m; i++) { const u = (i / m - 0.5) * (w - 0.36), hh = top - foot, k = far ? 2 : max(2, round(hh / 1.5)); for (let j = 0; j < k; j++) B(u, 0, foot + (hh * j) / k, 0.34, hh / k - 0.008, D - 0.08, tone * 0.92); if (!far) { const [a, e] = at(u, front - 0.02); S.add(turned([[0.13, 0], [0.13, 0.12], [0.08, 0.2], [0.075, spring - foot - 0.2], [0.12, spring - foot - 0.06], [0.13, spring - foot], [0, spring - foot]], 8), [a, y + foot, e], { tone: tone * 1.1 }); } }
+    for (let i = 0; i < m; i++) { const u = ((i + 0.5) / m - 0.5) * (w - 0.36) , [a, e] = at(u, front - 0.2), A = at(u - b / 2, front - 0.2), C = at(u + b / 2, front - 0.2); void a; void e; arch(S, line(c, { x: A[0], y: A[1] }, { x: C[0], y: C[1] }, { x: n[0], y: n[1] }, y), { u: 0, y: y + foot, w: W, spring: spring - foot, q: 0.72, orders: 1, t: 0.17, back: 0.1, deep: 0.3, tone: tone * 1.12, piece: far ? 0.9 : 0.5, hood: false, v: 0.02 });
+      // the head of the bay is closed with a slab behind the arch
+      B(u, front - 0.42, spring + up * 0.42, W + 0.1, top - spring - up * 0.42, 0.1, tone * 0.5, { b: 0 }); }
+  });
+  F.box([0, (foot + top) / 2, -front + 0.1], [w - 0.2, top - foot, 0.12], dark, 0, 0); const count = max(1, round((top - foot) / (far ? 1.5 : 1.02))), step = (top - foot - 0.12) / count, deep = D - 0.42;
+  for (let j = 0; j < count; j++) for (let i = 0; i < m; i++) { const u = ((i + 0.5) / m - 0.5) * (w - 0.36), Y = foot + j * step + 0.05; F.box([u, Y - 0.025, -0.06], [b - 0.3, 0.07, D - 0.3], board, 0, far ? 0 : 0.012); if (S.R() < (far ? 0.12 : 0.05)) continue; const G = F.child([0, 0, -0.08], 0); row(q, G, u - W / 2 + 0.03, u + W / 2 - 0.02, Y + 0.01, step - (j === count - 1 ? up * 0.62 : 0.1), deep, kind, far ? 1.7 : 1); }
+  if (burn) { shelfOf(q, (u, v) => at(u, front + 0.1 + v), y + h, n, w - 0.8, { v: -0.1, each: far ? 3.4 : 2.7, k: 0.95, drop: 1.5, light: 0.8, wax: burn }); if (!far && foot > 0.5) shelfOf(q, (u, v) => at(u, front + v), y + foot, n, w - 0.8, { v: -0.06, each: 3.6, k: 0.7, drop: 0.8, light: 0.8, wax: burn * 0.6 }); }
+}
+
+/* ---------- lamps ---------- */
+// A frame of iron like a ladder, hung level on four chains, with lamps under it that nobody lit. y: the frame; top: where the chains meet
+export function lampRack(q, x, z, y, yaw, top, { L = 4.4, n = 5, lit = -1 } = {}) {
+  const { M } = q, F = M.child([x, y, z], yaw), R = q.S.R; for (const s of SIDES) { F.beam([-L / 2, 0, s * 0.5], [L / 2, 0, s * 0.5], 0.13, 0.13, iron, 0.02); for (const v of SIDES) chain(q, F.world([v * (L / 2 - 0.35), 0.06, s * 0.5]), [x, min(top - 0.6, y + 3.4), z], 0.13); } for (let i = 0; i <= n; i++) F.beam([(i / n - 0.5) * L, 0, -0.56], [(i / n - 0.5) * L, 0, 0.56], 0.1, 0.09, iron, 0.015); chain(q, [x, min(top - 0.6, y + 3.4) - 0.1, z], [x, top, z], 0.26);
+  for (let i = 0; i <= n; i++) for (const s of SIDES) { const h = R(0.9, 1.15), d = R(0.5, 1.5), u = (i / n - 0.5) * L, G = F.child([u, 0, s * 0.5], 0); chain(q, G.world([0, -d, 0]), G.world([0, -0.04, 0]), 0.08); lamp(G, [0, -d - h * 1.08, 0], h, R(1)); if (i * 2 + (s > 0 ? 1 : 0) === lit) { const p = G.world([0, -d - h * 0.6, 0]); q.c.w.wicks.push([...p, 0.3]); q.c.w.halos.push([...p, 2.4, 0xffb04e]); glow(q, ...p, 1.4, 8); } }
+}
+// a lamp somebody stood on the floor, and it still burns
+export function lampOnFloor(q, x, z, y, h = 1.15) { const F = q.M.child([x, y, z], x), p = [x, y + h * 0.42, z]; lamp(F, [0, 0.02, 0], h, 0); q.S.add(new T.CylinderGeometry(h * 0.185, h * 0.17, h * 0.44, 6, 1, true), [x, y + h * 0.4, z], { r: [0, x + PI / 6, 0], tone: [1.5, 0.8, 0.26], glow: true, jit: 0 }); q.c.w.wicks.push([p[0], p[1] - 0.1, p[2], 0.34]); q.c.w.halos.push([...p, 3.6, 0xffb04e]); glow(q, ...p, 2.6, 8); }
+
+// The great lantern: a house of bronze with eight sides on a carved foot, open arches with candles and a fire in it, and a dome of pierced leaves.
+// s 1: 5.2 m high and 4.2 m wide
+export function greatLantern(q, x, z, y, s = 1, { shutters = false } = {}) {
+  const { S, M, c } = q, N = 8, F = M.child([x, y, z], PI / N), P = (i, r, Y) => { const a = (i / N) * TAU; return [sin(a) * r * s, Y * s, cos(a) * r * s]; }, L = (Y, prof, m, n = N) => F.lathe([0, Y * s, 0], prof.map((v) => v.map((t) => t * s)), m, n, n === N ? PI / N : 0);
+  const base = 1.5, side = 2 * sin(PI / N);
+  L(0, [[2.1, 0], [2.1, 0.16], [1.95, 0.22], [1.95, 0.34], [1.78, 0.42], [1.78, 1.18], [1.9, 1.26], [2.02, 1.32], [2.02, 1.46], [1.84, 1.5], [0, 1.5]], bronze);
+  for (let i = 0; i < N; i++) {
+    const a = ((i + 0.5) / N) * TAU, w = side * 1.72 * s, G = F.child([sin(a) * 1.68 * s, 0, cos(a) * 1.68 * s], a), E = (p, d, m, r = 0, b = 0.012) => G.box(p.map((v) => v * s), d.map((v) => v * s), m, r, b * s), wide = side * 1.68;
+    // a panel in the foot, a post at the corner, a pointed arch with a cusp, and a pierced band above it
+    { E([0, 0.8, 0.0], [wide * 0.86, 0.62, 0.05], brass); E([0, 0.8, 0.03], [wide * 0.66, 0.44, 0.05], bronze); E([0, 0.8, 0.06], [0.26, 0.26, 0.05], old, [0, 0, PI / 4]); for (const v of SIDES) E([v * wide * 0.27, 0.8, 0.06], [0.11, 0.11, 0.04], brass, [0, 0, PI / 4]); E([0, 1.36, 0.22], [wide * 1.1, 0.05, 0.05], brass); }
+    F.lathe(P(i, 1.68, base), [[0, 0], [0.17, 0], [0.17, 0.1], [0.1, 0.18], [0.09, 0.8], [0.13, 0.84], [0.09, 0.88], [0.085, 1.5], [0.17, 1.66], [0.18, 1.74], [0, 1.74]].map((v) => v.map((t) => t * s)), brass, 10);
+    const half = wide / 2 - 0.1, y0 = base + 1.15; for (const v of SIDES) { let was = [v * half, y0, 0.02]; for (let j = 1; j <= 6; j++) { const t = j / 6, b = [v * half * (1 - t ** 1.7), y0 + 0.78 * sin(t * H) ** 0.9, 0.02]; G.beam(was.map((o) => o * s), b.map((o) => o * s), 0.09 * s, 0.14 * s, old, 0.01 * s); was = b; } E([v * half * 0.66, y0 + 0.62, 0], [half * 0.62, 0.3, 0.06], bronze, [0, 0, -v * 0.8]); G.ring([v * half * 0.52 * s, (y0 + 0.22) * s, 0.02 * s], 0.13 * s, 0.03 * s, brass, 0, 12, 5); } E([0, y0 + 0.92, 0], [wide, 0.2, 0.12], bronze); for (let j = 0; j < 4; j++) E([((j + 0.5) / 4 - 0.5) * wide, y0 + 0.92, 0.07], [0.12, 0.12, 0.05], brass, [0, 0, PI / 4]); void w;
+    // ribs and leaves on the dome, and a pinnacle over each post
+    const Y0 = base + 2.36, dome = (t) => [1.72 * cos(t * H * 0.86), Y0 + 1.12 * sin(t * H * 0.86)]; let was = P(i, ...dome(0)); for (let j = 1; j <= 7; j++) { const b = P(i, ...dome(j / 7)); F.beam(was, b, 0.1 * s, 0.09 * s, old, 0.015 * s); was = b; }
+    for (let j = 0; j < 4; j++) { const [r, Yd] = dome((j + 0.7) / 5.2), K = F.child([sin(a) * r * 0.955 * s, Yd * s, cos(a) * r * 0.955 * s], [-(j + 0.7) / 5.2 * H * 0.86, a, 0, 'YXZ']), g = (0.27 - j * 0.045) * s; K.ring([0, 0, 0], g, g * 0.16, brass, 0, 16, 5); K.ring([0, 0, 0], g * 0.5, g * 0.13, old, 0, 12, 5); for (const v of SIDES) K.ring([v * g * 1.45, -g * 0.7, 0], g * 0.4, g * 0.12, old, 0, 10, 4); }
+    F.lathe(P(i, 1.86, base + 2.12), [[0.1, 0], [0.13, 0.05], [0.05, 0.14], [0.09, 0.24], [0.02, 0.5], [0, 0.52]].map((v) => v.map((t) => t * s)), brass, 8);
+  }
+  L(base + 1.7, [[1.66, 0], [1.9, 0.06], [1.94, 0.18], [2.04, 0.24], [2.04, 0.36], [1.86, 0.42], [1.76, 0.6], [1.6, 0.6], [1.6, 0.1]], bronze); { const Y0 = base + 2.32; L(Y0, Array.from({ length: 9 }, (_, i) => [1.68 * cos((i / 8) * H * 0.86), 1.1 * sin((i / 8) * H * 0.86)]), bronze); L(Y0 + 1.0, [[0.4, 0], [0.5, 0.08], [0.42, 0.14], [0.34, 0.16], [0.34, 0.46], [0.48, 0.52], [0.46, 0.6], [0.24, 0.78], [0.1, 0.84], [0.14, 0.94], [0, 1.0]], brass, 16); F.ring([0, (Y0 + 2.12) * s, 0], 0.19 * s, 0.045 * s, old, 0, 18, 6); }
+  if (shutters) for (const v of SIDES) { const G = F.child([v * 1.75 * s, (base + 0.95) * s, 0.5 * s], v * 0.9 + H); G.box([0, 0, 0], [1.05 * s, 1.7 * s, 0.07 * s], bronze, 0, 0.01); for (let j = 0; j < 9; j++) G.box([0, (-0.68 + j * 0.17) * s, 0.05 * s], [0.86 * s, 0.12 * s, 0.04 * s], brass, [0.5, 0, 0], 0); }
+  // what burns in it, and the light that falls out between the posts
+  const Y = y + base * s; cluster(q, x, Y, z, { r: 1.0 * s, n: round(24 * max(0.5, s)), k: 1.5 * max(0.55, s), light: 0, deep: 1 }); if (s > 0.8) { blaze(c, x, Y + 0.7, z, 0.5); for (let i = 0; i < N; i++) { const a = ((i + 1) / N) * TAU, r = 1.9 * s, X = x + sin(a) * r, Z = z + cos(a) * r; drip(q, X, y + 1.5 * s, Z, [sin(a), cos(a)], 1.2, { drop: 0.7, near: true, deep: 0.3 }); for (let j = 0; j < 3; j++) { const b = a + (j - 1) * 0.2; taper(q, x + sin(b) * 1.72 * s, y + 1.5 * s, z + cos(b) * 1.72 * s, 0.07, S.R(0.25, 0.6), { halo: j === 1 }); } } }
+  c.w.halos.push([x, Y + 0.9 * s, z, 9 * s, 0xffa040]); c.w.lamps.push([x, Y + 1.0 * s, z, 3.4 * max(0.5, s), y, 0xffa850, 17 * max(0.55, s)]);
+}

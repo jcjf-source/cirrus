@@ -5,9 +5,13 @@ import { pier, arch, portal, arcade, crossing, web, radialBays, chapel, ruin, ru
 import { partition } from './decks.js';
 import { seal, spool, winch, linen, hoop, cable } from './rigging.js';
 
+// A finished level draws some things in its own way: it hands them over in k.own.
+const own=(k,what,...args)=>k.own?.[what] ? (k.own[what](...args),true) : false;
+
 // In front of the pale screen the silhouette locates the intended image.
 // The same shape on the rack gives a clue to the hidden backdrop.
 function stencil(k,p,a,y,scale,mirror=1) {
+  if(own(k,'tree',p,a,y,scale,mirror)) return;
   const point=([u,v])=>[u*scale*mirror,y+v*scale];
   const limb=(path,w)=>{
     for(let j=1;j<path.length;j++) {
@@ -26,6 +30,7 @@ function stencil(k,p,a,y,scale,mirror=1) {
 
 function projector(k,p,target,y=0) {
   const a=angle(p,target)-Math.PI/2;
+  if(own(k,'projector',p,a,y,target)) return;
   k.box(p,1.54,1.5,y,.19,C.course);
   k.box(p,1.16,1.15,y+.16,.58,C.stone);
   k.box(p,1.47,1.43,y+.71,.19,C.light);
@@ -61,6 +66,7 @@ function benches(k) {
       for(let row=0;row<5;row++) {
         const r=20.45+1.26*row,h=.84+row*.72;
         const broken=row>2 && (s===-74&&!i || s===57&&i===1);
+        if(own(k,'bench',(r,d)=>edge(r,d),a,b,r,row,h,broken)) continue;
         k.slab(sector(r,r+1.28),0,h,broken?C.base:C.ash);
         if(!broken) {
           k.slab(sector(r-.04,r+1.24),h,.19,C.light);
@@ -69,7 +75,7 @@ function benches(k) {
       }
       const P=sector(20.39,26.82);
       k.stop(P);
-      k.bar(P[0],P[3],.27,0,.61,C.base);
+      if(!k.own) k.bar(P[0],P[3],.27,0,.61,C.base);
     }
     for(const [i,p] of pts.entries()) {
       const lost=(s===57 && i===2)||(s===-74 && i===0)||s===112&&i===2;
@@ -106,7 +112,7 @@ function cutting(k) {
     stencil(k,at(p,a,-.76,-.38),a,.08,.71);
   });
   for(const z of [-47,-41,-31,-25]) {
-    k.box([-138.04,z],5.66,.15,0,5.13,C.light,rad(90));
+    if(!own(k,'flat',[-138.04,z])) k.box([-138.04,z],5.66,.15,0,5.13,C.light,rad(90));
     stencil(k,[-137.94,z-.97],rad(90),.08,.84);
   }
   for(const z of [-50,-44,-38.18,-33.82,-28,-22]) k.box([-138.09,z],.48,.39,0,5.55,C.iron);
@@ -121,9 +127,11 @@ function cutting(k) {
     winch(k,at(p,0,2.56,2.6),0);
   }
   const q=[-127,-51.3];
-  k.box(q,8.4,2.15,0,1.31,C.course,.04);
   k.stop(box2(q,8.4,2.15,.04));
+  if(!own(k,'bench table',q)) {
+  k.box(q,8.4,2.15,0,1.31,C.course,.04);
   for(const i of [-1,0,1]) spool(k,at(q,.04,i*2.26),rad(90),1.75,.45,2.16,i?C.chalk:C.iron);
+  }
   rubble(k,[-98,-21],-.62);
 }
 
@@ -131,6 +139,7 @@ function closet(k) {
   const o=[-184,-36], ring=radialBays(k,o,11.18,8,5.4,4.3,{phase:22.5,width:1.3});
   chapel(k,o,ring,1,10.3,15.5);
   const p=[-190,-36];
+  if(own(k,'optics',p)) return;
   k.box(p,2.2,4.2,0,.23,C.base);
   k.box(p,1.76,3.9,.2,.78,C.iron);
   k.box(p,2.2,4.2,.96,.15,C.light);
@@ -212,17 +221,19 @@ function canopy(k) {
 function stage(k) {
   canopy(k);
   const cloth=k.c.lay.items.get('shadow-cloth-screen'), p=[cloth.x,cloth.y];
-  const h=cloth.height;
-  for(let i=0;i<4;i++) k.box(p,15-i,4.45-i*.76,i*.16,.16,i%2?C.light:C.course);
-  k.stop(box2(p,12.07,2.17));
+  const h=cloth.height, wide=k.carve?7.5:5.8;
+  // a finished stage has a wider cloth, on steps that come out into the floor
+  if(k.carve) for(let i=0;i<5;i++) k.box([p[0],p[1]+.5-i*.1],19-i*1.1,6.6-i*1.05,i*.14,.14,i%2?C.light:C.course);
+  else for(let i=0;i<4;i++) k.box(p,15-i,4.45-i*.76,i*.16,.16,i%2?C.light:C.course);
+  k.stop(box2(p,wide*2+.47,2.17));
   for(const s of [-1,1]) {
-    const q=[p[0]+s*5.8,p[1]];
+    const q=[p[0]+s*wide,p[1]];
     k.drum(q,.68,.61,.66,C.iron,8,.48);
     k.drum(q,.23,1.21,h-1,C.brass,10);
     k.drum(q,.42,h+.15,.9,C.brass,8,.05);
   }
-  linen(k,p,0,11.64,.72,h);
-  for(const s of [-1,1]) stencil(k,at(p,0,s*4.42,.125),0,.92,1.02,-s);
+  if(!own(k,'cloth',p,h)) linen(k,p,0,11.64,.72,h);
+  for(const s of [-1,1]) stencil(k,at(p,0,s*(k.carve?5.7:4.42),.125),0,.92,k.carve?1.18:1.02,-s);
   const centre=[34,-84];
   k.ring(centre,12.63,.26,.011,.012,C.course,0,360,72);
   k.ring(centre,11.92,.1,.011,.012,C.brass,0,360,72);
@@ -237,8 +248,9 @@ function stage(k) {
     for(const q of row) k.drum(q,1.04,8.91,2.11,C.stone,6,.23);
     cable(k,row[1],row[2],9.2,9.2,3.45);
     const foot=lerp(row[0],row[1],.45);
-    k.drum(foot,.82,0,1.06,C.course,8);
     k.stop(box2(foot,1.64,1.64));
+    if(own(k,'pedestal',foot)) continue;
+    k.drum(foot,.82,0,1.06,C.course,8);
     k.drum(foot,.9,1.05,.26,C.brass,8);
     for(let j=0;j<5;j++) k.drum(polar(foot,.51,j*72),.13,1.31,.54+j%2*.31,C.chalk,6);
   }
@@ -246,6 +258,7 @@ function stage(k) {
   portal(k,[56,-111],rad(35),10,9.6,{width:2.15,top:true});
   rubble(k,[65,-99],.32,1.24);
   rubble(k,[10,-104],-.55,1.42);
+  if(own(k,'rail',[34,-55.2])) return;
   k.box([34,-55.2],24,1.4,0,.2,C.base);
   k.box([34,-55.2],24,1.4,.49,.16,C.light);
   for(let i=0;i<=32;i++) k.box([22+.75*i,-55.2],i%4?.21:.47,.52,.19,.32,C.ash);
