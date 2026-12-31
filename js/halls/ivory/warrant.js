@@ -1,11 +1,12 @@
 // The judicial wing. Twelve seats in deliberation, a single crimson
 // judgement seat facing the eight-by-eight verdict board.
+import { made } from './made/made.js';
 import { C,at,pi,rad,polar,signs,post,spike,base,brazier,arcade,line,hoop,gate,roadFrame,
   runner,carpetBridge,grate,solid } from './stone.js';
 import { niche,viaduct } from './avenue.js';
 import { curb,spoke } from './standards.js';
 
-function chair(k,p,a,s=1,y=0,red=false,stool=false) {
+const chair=made('chair',function chair(k,p,a,s=1,y=0,red=false,stool=false) {
   const pt=(x,z)=>at(p,a,x*s,z*s);
   const slab=(x,z,b,w,d,h,c)=>k.box(pt(x,z),w*s,d*s,y+b*s,h*s,c,a);
   if(!y)solid(k,p,3.56*s,3.47*s,a);
@@ -24,13 +25,13 @@ function chair(k,p,a,s=1,y=0,red=false,stool=false) {
   const tone=red?C.gold:C.chalk;
   k.section(pt(0,-1.11),a,[[-1.42,3.83],[0,4.65],[1.42,3.83]].map(([x,b])=>[s*x,y+s*b]),.52*s,tone);
   hoop(k,pt(0,-.71),y+3.42*s,.39*s,.091*s,.21*s,tone,a,0,360,12);
-}
+});
 
-function bench(k,p,deg,w,n,y=1.03) {
+const bench=made('warrant bench',function bench(k,p,deg,w,n,y=1.03) {
   const a=rad(deg);
   base(k,p,a,w,5.39,y);
   for(let i=0;i<n;i++)chair(k,at(p,a,w*((i+.5)/n-.5),-.42),a,.89,y);
-}
+});
 
 function landing(k) {
   const b=roadFrame(k.c.lay.road('p-bail-dock'));
@@ -43,7 +44,7 @@ function landing(k) {
 }
 
 // A wax seal and an uneven stack of folded sheets in each stone drawer.
-function sentences(k,p,a,n=2) {
+const sentences=made('sentences',function sentences(k,p,a,n=2) {
   const w=n*2.92;
   base(k,p,a,w,3.61,1.19);
   for(let i=0;i<n;i++){
@@ -56,7 +57,7 @@ function sentences(k,p,a,n=2) {
     }
     k.drum(at(p,a,u,.69),.32,1.17+high*.28,.131,C.red,8);
   }
-}
+});
 
 function gallery(k) {
   arcade(k,line([-161.32,.53],[-161.32,34.74],3),{spring:12,rise:9,lights:true});
@@ -77,7 +78,7 @@ function deliberation(k) {
   grate(k,[-68,-82.19],0,9.62,3.31);
 }
 
-function press(k,p,a,i) {
+const press=made('press',function press(k,p,a,i) {
   if(i===1||i===4)return sentences(k,p,a,2);
   base(k,p,a,4.63,2.62,1.27);
   for(const s of signs) {
@@ -89,7 +90,7 @@ function press(k,p,a,i) {
   k.drum(p,.87,1.86,.36,C.brass,10);
   k.drum(p,1.03,1.26,.21,C.red,10);
   k.box(p,3.18,.32,5.53,.19,C.hide,a);
-}
+});
 
 function overlook(k) {
   const row=line([-24.79,31.71],[.79,31.71],2);
@@ -107,7 +108,7 @@ function summons(k) {
 
 // The board has a true two-metre pitch. The active square is a combat
 // choice and never appears as a permanent tile in this study.
-function board(k,p) {
+const board=made('board',function board(k,p) {
   for(const [r,c] of [[16.42,C.iron],[15.77,C.bronze],[15.53,C.slate],[13.81,C.stone]])
     k.ring(p,r,r===13.81?1.17:.56,.03,.006,c,0,360,64);
   k.drum(p,12.38,.028,.006,C.grey,64);
@@ -116,7 +117,7 @@ function board(k,p) {
     const q=at(p,0,(i-3.5)*2,(j-3.5)*2);
     k.box(q,1.987,1.987,.038,.009,(i+j)%2?C.chalk:C.ink);
   }
-}
+});
 
 function verdict(k) {
   const p=[132,34];

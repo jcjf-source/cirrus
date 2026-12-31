@@ -1,5 +1,6 @@
 // Keep It Dark. The guardable altar is well forward of the painted
 // retable, on the crossing of the nave rather than up against the rail.
+import { made } from './made/made.js';
 import { C,at,angle,len,lerp,pi,signs,post,spike,rail,base,brazier,lancet,arcade,line,curve,
   gate,roadFrame,runner,carpetBridge,grate } from './stone.js';
 import { rank,guard } from './regalia.js';
@@ -8,7 +9,7 @@ import { chapelDoor } from './parade.js';
 
 // Pale daylight between the mullions, stone tracery and a hood over
 // the narrow lights. The case and the arms meet the same impost.
-export function windowWall(k,row,height=19) {
+export const windowWall=made('windowWall',function windowWall(k,row,height=19) {
   const sill=height*.16,spring=height*.637;
   arcade(k,row,{w:2.23,spring,rise:height-spring-.76,fret:true});
   for(let i=1;i<row.length;i++) {
@@ -18,7 +19,7 @@ export function windowWall(k,row,height=19) {
     for(let j=1;j<=3;j++)k.box(lerp(p,q,j/4),.183,.49,sill-.01,spring-sill+.04,C.ash,a);
     for(const f of [.33,.62])k.bar(p,q,.38,sill+(spring-sill)*f,.147,C.stone);
   }
-}
+});
 
 function narthex(k) {
   windowWall(k,line([-198,-126],[-166,-126],4),15.12);
@@ -45,14 +46,14 @@ function west(k) {
   grate(k,[-111.55,-16],pi/2);
 }
 
-function candles(k,p,a,i) {
+const candles=made('candles',function candles(k,p,a,i) {
   base(k,p,a,4.19,2.64,1.19);
   for(let j=-2;j<=2;j++){
     const q=at(p,a,j*.66),h=.84+((i+j+5)%3)*.69;
     k.drum(q,.246,1.17,h,C.bone,8);
     k.drum(q,.139,h+1.16,.32,C.fire,5,.026);
   }
-}
+});
 
 function south(k) {
   const row=line([-41.06,113.12],[1.67,113.12],3);
@@ -74,7 +75,7 @@ function north(k) {
   runner(k,pt(-18),pt(),4.72);
 }
 
-function altar(k,p) {
+const altar=made('altar',function altar(k,p) {
   k.drum(p,1.75,0,.26,C.slate,12);
   k.drum(p,1.66,.26,.24,C.bronze,12,1.34);
   k.drum(p,1.28,.5,.93,C.ash,8,1.16);
@@ -84,7 +85,7 @@ function altar(k,p) {
   k.drum(p,.62,2.19,.055,C.gilt,10);
   k.stop(curve(p,1.75,0,330,11));
   for(const r of [2.59,3.26,11.78])k.ring(p,r,.128,.037,.006,C.bronze,0,360,48);
-}
+});
 
 function chapel(k) {
   const p=[112,12];

@@ -1,5 +1,6 @@
 // High Water. The tilt rail stops short of the combat circle. A
 // burnished strip carries the line of the two lanes through it.
+import { made } from './made/made.js';
 import { C,at,angle,len,loc,lerp,pi,polar,signs,post,rail,base,brazier,banner,lancet,arcade,
   line,gate,roadFrame,runner,carpetBridge,grate,solid,box2,rod,hoop } from './stone.js';
 import { motion } from '../hours/kit.js';
@@ -15,7 +16,7 @@ function weigh(m,time) {
   m.mesh.position.set(delta*x,elevation,delta*z);
 }
 
-export function scales(k,p,a,s=1,rule=true) {
+export const scales=made('scales',function scales(k,p,a,s=1,rule=true) {
   const pt=(x,z=0)=>at(p,a,s*x,s*z);
   const hinge=pt(0,2.68),y=11.32*s,reach=6.93*s;
   base(k,p,a,20*s,6.24*s,.91*s);
@@ -51,9 +52,10 @@ export function scales(k,p,a,s=1,rule=true) {
     Object.assign(k.c.motions.at(-1),{offset:[pin[0]-hinge[0],0,pin[1]-hinge[1]],animate:weigh});
   }
   if(rule)gauge(k,pt(0,1.93),a,s*18.81,1.34*s,.91*s);
-}
+});
 
-export function gauge(k,p,a,w,h=1.68,y=0) {
+export const greyScales=scales.grey;
+export const gauge=made('gauge',function gauge(k,p,a,w,h=1.68,y=0) {
   for(const t of [-1,0,1]) {
     const q=at(p,a,t*w*.433);
     k.box(q,.44,.55,y,h,C.bronze,a);
@@ -66,9 +68,9 @@ export function gauge(k,p,a,w,h=1.68,y=0) {
     k.box(at(p,a,w*(j/n-.5),.273),.074,.048,y+h+.346-d,d,C.iron,a);
   }
   if(!y)solid(k,p,w,1.04,a);
-}
+});
 
-export function barrier(k,l,r) {
+export const barrier=made('barrier',function barrier(k,l,r) {
   const a=angle(l,r),row=line(l,r,Math.max(1,Math.round(len(l,r)/5.16)));
   for(const [i,p] of row.entries()) {
     k.box(p,.84,1.16,0,1.97,C.ash,a);
@@ -84,7 +86,7 @@ export function barrier(k,l,r) {
     }
   }
   solid(k,lerp(l,r,.5),len(l,r)+.87,1.18,a);
-}
+});
 
 // A high reviewing box. The upper gallery sits on a five metre plinth,
 // with each corner standard continuing through to the hipped roof.

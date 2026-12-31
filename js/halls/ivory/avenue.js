@@ -1,5 +1,6 @@
 // The long way in and out. Raised brackets carry the outer arcades so
 // that the whole width of the bridge remains usable beneath them.
+import { made } from './made/made.js';
 import { C,at,angle,box2,len,lerp,pi,signs,line,curve,roadFrame,base,post,lancet,spike,
   arcade,archway,brazier,banner,carpetBridge,gate,runner,grate } from './stone.js';
 import { canopy,throne,guard,rank,greatDoor } from './regalia.js';
@@ -31,7 +32,7 @@ export function viaduct(k,b,{red=true,flags=true,guards=false,spring=11,rise=10,
   }
 }
 
-export function niche(k,p,a=0,{r=10.9,height=9,trophy}={}) {
+export const niche=made('niche',function niche(k,p,a=0,{r=10.9,height=9,trophy}={}) {
   // A shallow apse, with each end of the cap borne by a shaft.
   const row=curve(p,r,a*180/pi-68,a*180/pi+68,4);
   arcade(k,row,{w:1.93,spring:height-4,rise:4});
@@ -46,7 +47,7 @@ export function niche(k,p,a=0,{r=10.9,height=9,trophy}={}) {
       guard(k,v,face,1.06,.78,i===2);
     }
   }
-}
+});
 
 function doors(k) {
   const p=[0,211.6];

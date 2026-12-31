@@ -1,21 +1,22 @@
 // The armoury. A sword hangs point down under its own crosspiece. Even
 // when a whole row is missing, its hooks still stand out against the sky.
+import { made } from './made/made.js';
 import { C,at,angle,len,loc,pi,signs,rail,base,brazier,lancet,arcade,line,gate,roadFrame,
   runner,carpetBridge,grate,solid,box2,rod } from './stone.js';
 import { rank } from './regalia.js';
 import { niche,viaduct } from './avenue.js';
 import { locker } from './parade.js';
 
-export function sword(k,p,a,y,h,w=.6) {
+export const sword=made('sword',function sword(k,p,a,y,h,w=.6) {
   const u=h*.77;
   const face=(s,c)=>k.section(p,a,[[0,y],[s*w*.43,y+h*.193],[s*w*.52,y+u],[0,y+u]],.106,c);
   face(-1,C.silver);face(1,C.ash);
   k.box(p,w*1.63,.243,y+u-.02,h*.043,C.gold,a);
   k.box(p,w*.31,.21,y+u,h*.173,C.hide,a);
   k.drum(p,w*.275,y+h*.93,h*.069,C.gold,6,.09,a);
-}
+});
 
-function screen(k,p,a=0,{w=14,h=15,missing=-1,y=0}={}) {
+const screen=made('screen',function screen(k,p,a=0,{w=14,h=15,missing=-1,y=0}={}) {
   const pt=loc(p,a),rows=2,n=Math.max(3,Math.floor(w/1.52)),bay=(w-2.54)/n;
   if(!y)solid(k,p,w,3.97,a);
   base(k,p,a,w,3.97,.72,y,C.slate,false);
@@ -45,7 +46,7 @@ function screen(k,p,a=0,{w=14,h=15,missing=-1,y=0}={}) {
   const row=line(pt(-w/2+.72),pt(w/2-.72),2);
   arcade(k,row,{spring:3.36,rise:4.28,w:1.38,y:y+h});
   rail(k,row[0],row[2],y+h,1.28);
-}
+});
 
 function portal(k) {
   const b=roadFrame(k.c.lay.road('p-arm-up'));
@@ -75,7 +76,7 @@ function gap(k) {
 
 // The upper walk passes over the route. Its soffit and thin stone
 // handrail run all the way to the two cross-sections of the cage.
-function walk(k,l,r,y) {
+const walk=made('walk',function walk(k,l,r,y) {
   const a=angle(l,r);
   k.bar(l,r,4.62,y-.78,.79,C.stone);
   k.bar(l,r,4.78,y-.34,.16,C.bronze);
@@ -85,7 +86,7 @@ function walk(k,l,r,y) {
     const rise=Math.min(y*.62,len(l,r)*.22);
     lancet(k,u,v,y-rise-.64,rise,.71,.74,y);
   }
-}
+});
 
 function lower(k) {
   const b=roadFrame(k.c.lay.road('p-low-blade'));
@@ -99,7 +100,7 @@ function lower(k) {
 
 // The winding stair is part of a sealed upper service walk, above a
 // gated plinth. Tread corners and handrail posts share one helical grid.
-function spiral(k,p,a=0,height=15,r=5) {
+const spiral=made('spiral',function spiral(k,p,a=0,height=15,r=5) {
   const n=54,twist=2.13*2*pi;
   base(k,p,a,r*2,r*2,1.15);
   k.drum(p,1.31,1.07,height-1.03,C.slate,12,.886,a);
@@ -114,7 +115,7 @@ function spiral(k,p,a=0,height=15,r=5) {
   }
   k.drum(p,1.21,height-.47,.47,C.ash,10);
   spikeCrown(k,p,a,height);
-}
+});
 function spikeCrown(k,p,a,y) {
   k.drum(p,.51,y,.62,C.gold,8);
   k.drum(p,.39,y+.59,1.38,C.ash,8,.018,a);

@@ -1,5 +1,6 @@
 // Audience Court. Both returning wings converge on the same doorway
 // seen behind the player in the first hall. Its leaves now fold out.
+import { made } from './made/made.js';
 import { C,at,lerp,pi,signs,base,brazier,arcade,line,rod,gate,roadFrame,runner,carpetBridge,
   grate } from './stone.js';
 import { guard,rank,greatDoor } from './regalia.js';
@@ -28,7 +29,7 @@ function wing(k) {
   for(const s of signs)grate(k,[x-4*sign,-98+s*12.36],0,5,5);
 }
 
-function clamps(k,p,a) {
+const clamps=made('clamps',function clamps(k,p,a) {
   base(k,p,a,4.81,2.31,1.1);
   for(const s of signs) {
     const q=at(p,a,1.41*s);
@@ -40,7 +41,7 @@ function clamps(k,p,a) {
     rod(k,l,r,1.68,6.03,.75,C.brass,.17);
     for(let j=0;j<5;j++)k.box(lerp(l,r,j/4),.233,.29,1.55+j*1.0875,.24,C.gilt,a);
   }
-}
+});
 
 function nave(k) {
   runner(k,[0,-35],[0,11]);

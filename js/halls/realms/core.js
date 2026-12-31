@@ -74,5 +74,9 @@ export function layout(realm,style) {
     k.flush();
   }
   const hall={fitPlan,view,workshop:(w,fade)=>workshop(w,fade,palette),room,road,beyond};
-  return {...hall,setting:(w,fade,thin)=>visit(hall,w,fade,thin)};
+  // A realm that is past its grey blocks is built by its own workshop when somebody walks through it. The review, the exports and the
+  // fit tests go on measuring the grey one.
+  const done=style.finished&&{workshop:w=>style.finished.workshop(w,palette),room:(c,p)=>style.finished.room(c,p,style),
+    road:(c,b)=>style.finished.road(c,b,style),beyond:c=>style.finished.horizon(c)};
+  return {...hall,setting:(w,fade,thin)=>visit(done&&!w.fit&&fade?done:hall,w,fade,thin)};
 }

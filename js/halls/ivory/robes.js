@@ -1,12 +1,13 @@
 // Behind the throne, the same ivory plates seen in the long avenue
 // are stored upright on oak lasts. No weapon is built into this floor.
+import { made } from './made/made.js';
 import { C,at,angle,len,loc,lerp,pi,polar,signs,base,arcade,line,curve,rod,gate,roadFrame,
   runner,carpetBridge,grate } from './stone.js';
 import { rank,clasp } from './regalia.js';
 import { niche,viaduct } from './avenue.js';
 import { curb } from './standards.js';
 
-function harness(k,p,a,y=0,s=1,cloth=false) {
+const harness=made('harness',function harness(k,p,a,y=0,s=1,cloth=false) {
   const pt=(u,v=0)=>at(p,a,u*s,v*s),Y=b=>y+b*s;
   const bone=cloth?C.red:C.bone;
   const ring=(q,b,h,r,R,c)=>k.drum(q,r*s,Y(b),h*s,c,8,R*s,a);
@@ -30,9 +31,9 @@ function harness(k,p,a,y=0,s=1,cloth=false) {
     ring(p,4.82,.11,.31,.16,C.gold);
     k.box(pt(0,.57),.094*s,.081*s,Y(4.15),.36*s,C.gold,a);
   }
-}
+});
 
-function lining(k,l,r,h,missing=false,cloth=false) {
+const lining=made('lining',function lining(k,l,r,h,missing=false,cloth=false) {
   const q=lerp(l,r,.5),w=len(l,r),a=angle(l,r),pt=loc(q,a);
   base(k,q,a,w,4.2,1.16,0,C.hide);
   k.box(pt(0,-1.77),w+.12,.55,1.12,h-1.21,C.oak,a);
@@ -55,20 +56,20 @@ function lining(k,l,r,h,missing=false,cloth=false) {
     for(const u of signs)k.section(pt(0,-1.298),a,half.map(([x,b])=>[u*x,b]),.074,C.slate);
     clasp(k,q,a,1.16,.91);
   }
-}
+});
 
-function rack(k,pts,h=7.2,missing=-1,cloth=false) {
+const rack=made('robes rack',function rack(k,pts,h=7.2,missing=-1,cloth=false) {
   for(let i=1;i<pts.length;i++)lining(k,pts[i-1],pts[i],h,i-1===missing,cloth);
-}
+});
 
-function bench(k,p,a) {
+const bench=made('robes bench',function bench(k,p,a) {
   base(k,p,a,4.59,2.63,1.4,0,C.oak);
   for(let i=-2;i<=2;i++) {
     const v=at(p,a,i*.787,(i%2)*.21);
     k.drum(v,.32,1.39,i%2?.54:.25,i%2?C.iron:C.bronze,8);
     k.drum(v,.36,i%2?1.87:1.59,.13,C.gold,8);
   }
-}
+});
 
 function vestibule(k) {
   rack(k,line([-193.71,120],[-193.71,136],4),7.49,-1,true);

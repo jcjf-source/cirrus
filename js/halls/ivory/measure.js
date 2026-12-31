@@ -1,5 +1,6 @@
 // The King's Measure. The marks in the black marble are permanent but
 // faint. The cross-line and the lance thrust belong to the encounter.
+import { made } from './made/made.js';
 import { C,at,loc,lerp,pi,polar,rad,signs,base,brazier,arcade,line,gate,roadFrame,runner,
   carpetBridge,grate,rod } from './stone.js';
 import { rank } from './regalia.js';
@@ -18,7 +19,7 @@ function porch(k) {
   }
 }
 
-function plummets(k,l,r,n=3) {
+const plummets=made('plummets',function plummets(k,l,r,n=3) {
   const pts=line(l,r,n);
   arcade(k,pts,{spring:9,rise:6.44,w:2.71});
   for(let j=0;j<n;j++){
@@ -28,7 +29,7 @@ function plummets(k,l,r,n=3) {
     k.drum(q,.25,low-.81,.92,C.brass,8,.98);
     k.drum(q,.98,low+.11,1.02,C.iron,8,.27);
   }
-}
+});
 
 function notches(k) {
   plummets(k,[24,-145],[43,-145],2);
@@ -65,7 +66,7 @@ function east(k) {
 
 // A 32 m square leaves generous room for both tells, with a faint
 // two-metre rule in the stone instead of bright lines underfoot.
-function field(k,p) {
+const field=made('field',function field(k,p) {
   const size=32,r=size/2,pt=loc(p,0);
   k.box(p,size+1.77,size+1.77,.023,.008,C.slate);
   k.box(p,size+.77,size+.77,.031,.004,C.bronze);
@@ -80,7 +81,7 @@ function field(k,p) {
     if(i<2)k.bar(at(p,a,-r,-r),at(p,a,r,r),.082,.046,.002,0x8b785e);
   }
   for(const r of [4,8])k.ring(p,r,.091,.048,.003,0x827062,0,360,48);
-}
+});
 
 function court(k) {
   const p=[-16,86];
