@@ -7,7 +7,7 @@ import { vault as vaulting, cheek as closing, cove as curve } from './arrival-sh
 
 const { min, max, sin, cos, sqrt, PI, round } = Math;
 const WALL = 2.5, FRONT = 3.38, LIP = 5.05, CAP = 8.45, EAVE = 11.75, TOP = 13, X = [-8.4, -3.5, 3.5, 8.4], W = 1.16;
-const I = DARK.strap, J = DARK.steel, B = DARK.brass, F = DARK.fine, S = m('arrival-rubble', [0.175, 0.167, 0.152]), D = m('stone', [0.2, 0.192, 0.176]), IRON = m('iron', [0.2, 0.186, 0.17]);
+const I = DARK.strap, J = DARK.steel, B = m('brass', [0.47, 0.36, 0.2]), F = DARK.fine, S = m('arrival-rubble', [0.175, 0.167, 0.152]), D = m('stone', [0.2, 0.192, 0.176]), IRON = m('iron', [0.2, 0.186, 0.17]);
 
 const SOOT = ['walnut', [0.012, 0.0095, 0.0075]];
 const EDGE = { wall: WALL, lip: LIP, cap: CAP, eave: EAVE }, cove = (t, y0) => curve(EDGE, t, y0), vault = (k, f, x0, x1, r, y0) => vaulting(k, f, EDGE, x0, x1, r, y0, { wall: S, stone: D, iron: IRON }), cheek = (k, f, x, s) => closing(k, f, EDGE, x, s, S, face);

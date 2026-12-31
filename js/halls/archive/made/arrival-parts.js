@@ -9,6 +9,7 @@ import { pick } from './bench.js';
 import { wind } from '../../../props.js';
 import { NOISE } from '../../../fxkit.js';
 import { SEEN } from './ink.js';
+import { WELLS } from './arrival-wells.js';
 
 const { min, max, abs, round, floor, ceil, sin, cos, sqrt, PI, hypot } = Math;
 export const m = (key, ink) => [key, INK[ink] ?? ink];
@@ -118,7 +119,9 @@ export function heap(k, p, a, r = 1.6, n = 3, seed = 1) {
   for (let i = 0; i < n * 2; i++) tome(k, at(p, a, (pick(i, seed, 2) - 0.5) * r * 2.3, (0.35 + 0.6 * pick(seed, i, 4)) * r * 0.8), pick(i, seed) * 6, 0.004, 0.62 + 0.25 * pick(i, 1, seed), 0.09 + 0.08 * pick(i, 6), i);
   scatter(k, at(p, a, 0, r * 0.8), r * 1.1, n + 2, seed);
 }
-export function scatter(k, p, r, n, seed = 1, kinds = ['struck', 'print', 'struck', 'blank']) { for (let i = 0; i < n; i++) { const t = pick(seed, i) * TAU, d = r * sqrt(pick(i, seed, 2)); k.lying(at(p, t, d), pick(i, seed, 8) * 7, 0.014 + i * 0.003, 0.4 + 0.3 * pick(i, seed, 4), kinds[floor(pick(i, seed, 5) * kinds.length)], i * 3 + seed); } }
+// Is there a well at this place? Nothing lies on the air over it
+const sunk = (k, p) => (WELLS[k.part.id] ?? []).some(([x, z, t, w, d]) => { const u = p[0] - x, v = p[1] - z; return abs(u * cos(t) + v * sin(t)) < w / 2 + 0.4 && abs(v * cos(t) - u * sin(t)) < d / 2 + 0.4; });
+export function scatter(k, p, r, n, seed = 1, kinds = ['struck', 'print', 'struck', 'blank']) { for (let i = 0; i < n; i++) { const t = pick(seed, i) * TAU, d = r * sqrt(pick(i, seed, 2)); const o = at(p, t, d); if (sunk(k, o)) continue; k.lying(o, pick(i, seed, 8) * 7, 0.014 + i * 0.003, 0.4 + 0.3 * pick(i, seed, 4), kinds[floor(pick(i, seed, 5) * kinds.length)], i * 3 + seed); } }
 // Scrolls lying together, tied with red tape. L: how long
 export function scroll(k, A, B, r, seed = 0) { k.spindle(A, B, r > 0.07 ? [[0, 0.02], [r * 0.45, 0.02], [r * 0.5, 0], [r, 0.004], [r, 0.996], [r * 0.5, 1], [r * 0.45, 0.98], [0, 0.98]] : [[r * 0.3, 0.02], [r, 0.004], [r, 0.996], [r * 0.3, 0.98]], ['paper', INK.paper.map((v) => v * (0.8 + 0.35 * pick(seed, r)))], { n: r > 0.07 ? 9 : 7 }); if (r > 0.07 || pick(seed, 5) > 0.5) k.spindle(lerp3(A, B, 0.47), lerp3(A, B, 0.53), [[r * 1.05, 0], [r * 1.06, 1]], ['leather', INK.cord ?? INK.red], { n: r > 0.07 ? 9 : 7 }); }
 export const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];

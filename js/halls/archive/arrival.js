@@ -316,9 +316,12 @@ export const rooms={
 // the cutaway must not take it out of the treads it lies on.
 const ruled=(roads)=>Object.fromEntries(Object.entries(roads).map(([id,draw])=>[id,(k,b)=>{
   if(!k.firm)return draw(k,b);
-  const run=k.run;
+  const run=k.run,box=k.box;
   k.run=(...a)=>k.firm(()=>run.apply(k,a));
-  try{draw(k,b);}finally{delete k.run;}
+  // The bronze plinth of a shelf gallery stays when the case on it is cut
+  // away: a bare gold slab three metres wide. In dark wood it is quiet.
+  k.box=(p,w,d,y,h,c,...r)=>box.call(k,p,w,d,y,h,w===3.41&&d===9.22?C.umber:c,...r);
+  try{draw(k,b);}finally{delete k.run;delete k.box;}
 }]));
 export const roads=ruled({...passages(1,'LPBPPCDBV'),...passages(2,'BCLLBLPVV')});
 
