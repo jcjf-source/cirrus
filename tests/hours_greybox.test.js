@@ -554,6 +554,22 @@ instrument('long-swing','hub-dial',(c,p,w)=>{
 });
 
 instrument('noon-gate','noon-forecourt',(c,p,w,hall)=>{
+  // The fire and clockwork must pause and resume together. The
+  // zero-weight vertices at the base stay planted in the same bowl.
+  const flames=w.g.children.filter(q=>q.material===c.light);
+  assert.ok(flames.length);
+  for(const mesh of flames){
+    const attr=mesh.geometry.attributes;
+    assert.equal(attr.lift.count,attr.position.count);
+    assert.ok(attr.lift.normalized);
+    assert.ok(attr.lift.array.includes(0)&&attr.lift.array.includes(255));
+  }
+  const shader={vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>',uniforms:{}};
+  c.light.onBeforeCompile(shader);
+  for(const t of [2.5,5.2,2.5]){
+    c.update(t);
+    assert.equal(shader.uniforms.uDraught.value,t);
+  }
   const span=w.lay.road('p-noon-thresh'),sun=w.lay.items.get('z-noon-tower-e');
   assert.equal(span.w,8);
   assert.equal(span.A[0],p.x);
