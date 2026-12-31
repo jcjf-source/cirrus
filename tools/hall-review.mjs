@@ -374,12 +374,13 @@ try {
         const pixels=read(),green=[];
         for (let j=0;j<pixels.length;j+=4) if (excess(pixels,j)>22) green.push(j);
         if (green.length) {
-          // Lamp shades and bottles are green as well. Take the outline
-          // away: what stays about as green was never the player.
-          g.hero.sil.colorWrite=false;
+          // Lamp shades and bottles are green as well. Turn the outline
+          // violet: what stays about as green was never the player. (The
+          // game switches colorWrite back on in every view.)
+          g.hero.sil.color.setRGB(3,0,3);
           g.view();
           const plain=read();
-          g.hero.sil.colorWrite=true;
+          g.hero.sil.color.setRGB(0,4,0);
           for (const j of green) if (excess(pixels,j)-excess(plain,j)>15) occluded++;
           if (occluded) g.view();
         }

@@ -3,6 +3,7 @@ import { T } from '../../../gfx.js';
 import { wicks } from '../../../firelight.js';
 import { halos } from '../../../gothic.js';
 import { layGlow, fireField } from '../../choir/light.js';
+import { VEIL, GONE } from './veil.js';
 import { WATER, INK_LOOK } from './ink.js';
 import { NOISE } from '../../../fxkit.js';
 
@@ -15,10 +16,11 @@ export const lightOf = (folder, own) => (base) => { const L = { ...(folder === '
 export const toneOf = (folder) => (folder === 'behind-the-veil' ? { expo: 1, sat: 0.82, glow: 0.06, low: [0.95, 0.99, 1.06], high: [1.01, 1.0, 0.97] } : { expo: 1, sat: 0.92, glow: 0.085, low: [0.98, 0.99, 1.02], high: [1.04, 1.0, 0.94], con: 1.08 });
 
 // A flame and its halo go out where the thing they burn on is seen through: on the same narrow fringe as the stone (make in materials.js),
-// and by the middle of a thing that goes away as a whole (k.whole)
+// or with the piece it stands on (veil.js)
 function leaving(mesh, flames, name) {
   const m = mesh.material; mesh.geometry.setAttribute('stand', new T.InstancedBufferAttribute(new Float32Array(flames.flatMap((f) => f[8] ?? f.slice(0, 3))), 3));
-  m.vertexShader = 'attribute vec3 stand;\n' + m.vertexShader.replace('opening(at.xyz)', '(1.-smoothstep(.12,.5,1.-opening(stand)))'); mesh.name = name; return mesh;
+  mesh.geometry.setAttribute('whole', new T.InstancedBufferAttribute(new Float32Array(flames.map((f) => f[9] ?? 0)), 1)); m.uniforms.veil = VEIL;
+  m.vertexShader = 'attribute vec3 stand; attribute float whole;\n' + GONE + m.vertexShader.replace('opening(at.xyz)', '(whole>.5?1.-gone(whole):1.-smoothstep(.12,.5,1.-opening(stand)))'); mesh.name = name; return mesh;
 }
 export function lightUp(c) {
   const { w, flames } = c; if (!flames.length) return; const near = flames.filter((f) => f[6] !== 'surrounds'), fires = [], groups = [], round = [];

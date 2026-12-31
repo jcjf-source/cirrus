@@ -32,10 +32,20 @@ test('the bench: own materials, whole things, firm steps, holes in a floor', asy
   const c = { w: { g: new T.Group() }, lay: { visit: { folder: 'admissions' } }, motions: [], flames: [], watching: [], panel: { parts: [] } }, k = new Bound(c, { id: 'room', y: 0 }), one = [1, 1, 1]; k.layer = 'structure';
   k.whole(() => { k.box([10, 5], 1, 1, 0, 2, ['test-iron', one], 0); k.flame([10, 5], 2); }); k.firm(() => k.box([0, 0], 1, 1, 0, 1, ['walnut', one], 0)); k.overhead(() => k.hero('high-beam', 0.5, () => k.box([0, 0], 1, 1, 9, 1, ['iron', one], 0)));
   k.openings = [square(0, 1)]; k.floor(square(0, 4), 0, ['plank', one]); k.flush();
-  const by = Object.fromEntries(c.w.g.children.map((m) => [m.name.split(' / ')[2], m])), whole = (m) => [...m.geometry.attributes.whole.array.slice(0, 4)];
-  assert.deepEqual(whole(by['test-iron']), [500, 70, 250, 2]); assert.deepEqual(c.flames[0][8], [10, 1.4, 5]); assert.equal(by['test-iron'].castShadow, false); assert.equal(by.walnut.castShadow, true); assert.ok(whole(by.walnut)[1] < -9999);
-  assert.equal(by.iron.castShadow, false); assert.deepEqual(by.iron.userData.turnaround, { title: 'high-beam', yaw: 0.5 });
+  const by = Object.fromEntries(c.w.g.children.map((m) => [m.name.split(' / ')[2], m])), whole = (m) => [...m.geometry.attributes.whole.array.slice(0, 2)];
+  assert.deepEqual(whole(by['test-iron']), [1, 0]); assert.equal(c.flames[0][9], 1); assert.equal(c.veil.pieces[0].box.hi, 2); assert.equal(by['test-iron'].castShadow, false); assert.equal(by.walnut.castShadow, true); assert.deepEqual(whole(by.walnut), [-1, 0]); assert.deepEqual(whole(by.iron), [2, 1]); assert.deepEqual(whole(by.plank), [-1, 0]);
+  assert.deepEqual(by.iron.userData.turnaround, { title: 'high-beam', yaw: 0.5 });
   const { index, attributes: { position } } = by.plank.geometry; let s = 0; for (let i = 0; i < index.count; i += 3) s += area([0, 1, 2].map((j) => [position.getX(index.getX(i + j)), position.getZ(index.getX(i + j))])); assert.ok(Math.abs(s - 60) < 1e-3, 'floor ' + s);
+});
+
+test('the cutaway: whole pieces, and what is fixed to them', async () => {
+  const { Veil, boxOf } = await import('../js/halls/archive/made/veil.js'), { hero, hole, thin } = await import('../js/props.js');
+  const box = (x, z, w, d, lo, hi, t = 0) => boxOf([[[-1, 1].flatMap((u) => [-1, 1].flatMap((v) => [lo, hi].flatMap((y) => [x + u * w * Math.cos(t) - v * d * Math.sin(t), y, z + u * w * Math.sin(t) + v * d * Math.cos(t)]))), 0, 8]]);
+  const b = box(3, 4, 6, 0.5, 0, 9, 0.6); assert.ok(Math.abs(Math.max(b.w, b.d) - 6) < 0.03 && Math.abs(Math.min(b.w, b.d) - 0.5) < 0.03);
+  const v = new Veil(), south = v.add(box(0, 6, 9, 1, 0, 12), 0, { host: true }), post = v.add(box(8, 7.2, 0.5, 0.5, 0, 12), 0), north = v.add(box(0, -6, 9, 1, 0, 12), 0), desk = v.add(box(0, 2, 2, 1, 0, 1.4), 0), lamp = v.add(box(30, 30, 0.3, 0.3, 6, 7), 0); v.join(0); v.open();
+  hero.value.set(0, 0, 0); hole.value.set(1.6, 1, 0); thin.value = 1; v.watch({ position: new T.Vector3(0, 14, 15) }, 0); const gone = (p) => v.data[p.id];
+  assert.deepEqual([south, post, north, desk, lamp].map(gone), [255, 255, 0, 0, 0]); assert.ok(lamp.airy && !south.airy);
+  hero.value.set(0, 0, 30); v.watch({ position: new T.Vector3(0, 14, 45) }, 1); assert.equal(gone(south), 0); thin.value = 0; v.close();
 });
 
 for (const { folder, slug } of registers.archive) test(`archive/${folder} is finished over its own grey model`, async () => {

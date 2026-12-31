@@ -1,6 +1,6 @@
 // What the Archive is made of. A material is a key and an ink, ['walnut', INK.walnut]: the key picks the picture, how it shines and how it
 // takes the light, the ink is linear and multiplies the picture. All twelve levels share the same materials.
-import { T, pbr, relief } from '../../../gfx.js';
+import { T, CASTER, pbr, relief } from '../../../gfx.js';
 import { seeThrough, wind } from '../../../props.js';
 import { EVEN, NOISE } from '../../../fxkit.js';
 import { own } from '../../stone.js';
@@ -8,6 +8,7 @@ import { glowing } from '../../choir/light.js';
 import { C } from '../craft.js';
 import { palettes } from '../../realms/palettes.js';
 import * as P from './pictures.js';
+import { VEIL, GONE } from './veil.js';
 import { SEEN, INK_LOOK, WATER } from './ink.js';
 
 /* ---------- light and wear that every surface shares ---------- */
@@ -26,10 +27,10 @@ export const make = (key, m, { lift = 1, share = 1, stain = 0.5, cool = 0, rise 
       .replace('#include <color_fragment>', `#include <color_fragment>\n${m.map ? SURFACE : ''}${cool ? GREY : ''}${rust ? RUST : ''}`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor*=1.-.9*rust; roughnessFactor=mix(roughnessFactor,.92,rust);')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n { float up=dot(normal,viewMatrix[1].xyz); reflectedLight.indirectDiffuse*=cavity*LIFT*(1.+RISE*(1.-smoothstep(.3,.8,abs(up)))*smoothstep(1.5,8.,vTall)); float level=1.-.2*smoothstep(.7,.97,up); reflectedLight.indirectDiffuse*=level; reflectedLight.directDiffuse*=level; } reflectedLight.indirectSpecular*=cavity*cavity;');
-    // What the camera looks through goes away altogether, with a narrow fringe instead of a field of dots. What was drawn in k.whole() goes
-    // as one thing, by the place in `whole` (fourth number 2); a mesh without that attribute reads 0 0 0 1 there
-    s.vertexShader = 'attribute vec4 whole; varying vec4 vWhole;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n { vec4 h=modelMatrix*vec4(whole.xyz/50.,1.); vWhole=whole.w>1.5?vec4((viewMatrix*h).xyz,h.y-hole.z):vec4(0.,0.,0.,-9999.); }');
-    s.fragmentShader = 'varying vec4 vWhole;\n' + s.fragmentShader.replace('if(hideAt(vHp,-vViewPosition,vTall)>fract', 'if(smoothstep(.22,.66,vWhole.w>-9000.?hideAt(vHp,vWhole.xyz,vWhole.w):hideAt(vHp,-vViewPosition,vTall))>.004+.992*fract');
+    // What the camera looks through goes away altogether, with a narrow fringe instead of a field of dots. A piece goes as one thing
+    // (veil.js), floors and steps never do. A mesh that knows no pieces reads 0 0 there
+    s.uniforms.veil = VEIL; s.vertexShader = 'attribute vec2 whole; varying vec2 vGone;\n' + GONE + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vGone=vec2(whole.x,gone(whole.x));');
+    s.fragmentShader = 'varying vec2 vGone;\n' + s.fragmentShader.replace('if(hideAt(vHp,-vViewPosition,vTall)>fract', 'if((abs(vGone.x)>.5?vGone.y:smoothstep(.22,.66,hideAt(vHp,-vViewPosition,vTall)))>.004+.992*fract');
     // candlelight is softer here than on the Choir Stair: amber on wood, not red
     s.fragmentShader = s.fragmentShader.replace('vec3(2.5,1.25,.46)', 'vec3(1.8,1.29,.8)');
     more?.(s);
@@ -37,6 +38,12 @@ export const make = (key, m, { lift = 1, share = 1, stain = 0.5, cool = 0, rise 
   m.customProgramCacheKey = () => 'archive ' + key; m.name = 'Archive ' + key; m.userData.tile = tile; m.userData.made = true;
   return own(m);
 };
+// What hangs over a floor throws no hard shadow on it: the sun is shown the mesh without those triangles, on a layer of its own
+export function shade(mesh) {
+  const g = mesh.geometry, W = g.attributes.whole?.array, I = g.index?.array; if (!W || !I || !mesh.castShadow) return; const keep = []; for (let i = 0; i < I.length; i += 3) if (!W[I[i] * 2 + 1]) keep.push(I[i], I[i + 1], I[i + 2]); if (keep.length === I.length) return;
+  mesh.castShadow = false; if (!keep.length) return; const q = new T.Mesh(new T.BufferGeometry(), mesh.material); for (const n of ['position', 'uv']) q.geometry.setAttribute(n, g.attributes[n]); q.geometry.setIndex(new T.BufferAttribute(I.constructor.from(keep), 1));
+  q.position.copy(mesh.position); q.quaternion.copy(mesh.quaternion); q.scale.copy(mesh.scale); q.castShadow = true; q.layers.set(CASTER); q.name = mesh.name; q.userData.shadow = true; mesh.parent.add(q);
+}
 const picture = (image, size, flip = false) => {
   const t = new T.Texture(image.canvas ?? image); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.flipY = flip; t.needsUpdate = true;
   if (size) t.repeat.setScalar(1 / size); return own(t);
@@ -48,7 +55,7 @@ export const laid = (key, c, size, bump, set, o = {}) => {
 };
 // Paper and cloth let some of the light behind them through
 const THIN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.055,.05,.044);\n#include <opaque_fragment>'); };
-const VEIL = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.2,.205,.215);\n#include <opaque_fragment>'); };
+const SHEER = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.2,.205,.215);\n#include <opaque_fragment>'); };
 const MELT = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(1.05,.44,.12)*max(0.,vColor.r-.62)*1.6;\n#include <opaque_fragment>'); };
 
 // Boards and flags are damp here and there: darker, and the flames stand in them. Every board has a tone of its own
@@ -97,7 +104,7 @@ const MAKE = {
   lacquer: () => laid('lacquer', P.hide(), 1.4, 0.35, { roughness: 0.86, envMapIntensity: 0.5 }, { stain: 0.35, more: SHINE(0.3) }),
   wax: () => laid('wax', P.tallow(), 0.7, 0.5, { roughness: 0.42 }, { stain: 0, share: 0.9, more: MELT }),
   paper: () => laid('paper', P.fibre(), 1.1, 0.5, { roughness: 1 }, { stain: 0.2, share: 0.75, more: THIN }),
-  linen: () => laid('linen', P.linen(), 1.2, 0.5, { roughness: 1, side: T.DoubleSide }, { stain: 0.1, share: 0.7, more: both(VEIL, HUNG) }),
+  linen: () => laid('linen', P.linen(), 1.2, 0.5, { roughness: 1, side: T.DoubleSide }, { stain: 0.1, share: 0.7, more: both(SHEER, HUNG) }),
   // 0 to 1 over the whole picture: see SHEETS, SPINES and CASE in pictures.js
   sheet: () => laid('sheet', P.sheets(), 0, 0.35, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.12, share: 0.75, more: both(THIN, HUNG) }),
   spines: () => laid('spines', P.spines(), 0, 1.1, { roughness: 0.8 }, { cool: 0.6, lift: 1.8, stain: 0.3, share: 1.15 }),
@@ -136,7 +143,7 @@ export function register(key, factory, { bevel, worn, coursed, shadow = true, ha
 
 /* ---------- inks, linear ---------- */
 export const INK = {
-  walnut: [0.25, 0.146, 0.092], oak: [0.27, 0.165, 0.106], burl: [0.33, 0.2, 0.125], umber: [0.17, 0.103, 0.068], black: [0.035, 0.027, 0.024], recess: [0.045, 0.03, 0.023],
+  walnut: [0.25, 0.146, 0.092], oak: [0.27, 0.165, 0.106], burl: [0.33, 0.2, 0.125], umber: [0.17, 0.103, 0.068], black: [0.035, 0.027, 0.024], recess: [0.045, 0.03, 0.023], soot: [0.012, 0.009, 0.008],
   plank: [0.32, 0.222, 0.155], deck: [0.27, 0.186, 0.13],
   ashlar: [0.235, 0.224, 0.206], stone: [0.255, 0.245, 0.225], pale: [0.36, 0.34, 0.305], flag: [0.33, 0.295, 0.245], dark: [0.1, 0.1, 0.104],
   iron: [0.15, 0.14, 0.13], steel: [0.27, 0.255, 0.235], brass: [0.66, 0.42, 0.16], bronze: [0.32, 0.195, 0.092], gilt: [0.86, 0.6, 0.27],

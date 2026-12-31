@@ -58,9 +58,11 @@ which turn to limestone by themselves behind the veil.
 - From `kit.js`: `candle`, `cluster` (candles run together), `lamp`, `inkwell`, `strap` (iron round a post), `moulded`, `chamfer`,
   `spandrel`, `CORNICE`, `SKIRT` and all of `KIT`. Absolute points need `k.y` added, heights over the floor do not.
 
-- `k.whole(() => { … })`: one thing, which goes away before the camera as a whole, flames and all, and leaves no stump. The kit does it for
-  lamps, watchfires and stacks; do it for barrels, braziers, crates. `k.firm(() => { … })`: never cut away, for steps that are walked on.
-- `k.overhead(() => { … })`: beams and sheets high over a floor, which throw no shadow on it. Each material in it is one more draw.
+- **What stands before the camera goes away in whole pieces** (`veil.js`), flames and halos too. Posts, arches, beams, cases, sheets, lamps and
+  candles of the kit are pieces by themselves, and so are your own versions of them; what you draw by hand is put together by what touches,
+  up to 14 m. Say `k.whole(() => { … })` where that guesses wrong: one machine, one crate. `{ host: true }`: a long case that takes along
+  what is fixed to it. Floors, treads and everything flat on a floor never open; for steps of your own say `k.firm(() => { … })`.
+- What hangs more than 2.2 m over a floor throws no shadow, except arches and beams. `k.overhead(() => { … })` does it for those too.
 
 ## Floors, ink and distance
 
@@ -91,7 +93,8 @@ the bench, with the cutaway, motion and heroes, and bridges share it. Begin the 
 
 ## Looking at it
 
-`--times=0,.4,.8` photographs each view again after so many seconds, to see what moves. `--grid` finds where the player is hidden.
+`--times=0,.4,.8` photographs each view again after so many seconds, to see what moves. `--grid` finds where the player is hidden: a handful of positions with
+under ten pixels are candles in front, more than that is a case that does not go away.
 
 ## Budgets
 

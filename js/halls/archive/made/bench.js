@@ -8,6 +8,7 @@ import { distantIndex } from '../../../thrift.js';
 import { C, at, angle, len, lerp } from '../craft.js';
 import { INK, coat, material, BEVEL, WORN, COURSED, NO_SHADOW, HANGS, ORDER, PLAIN, SPANS } from './materials.js';
 import { SHEETS } from './pictures.js';
+import { Veil, settle, boxOf, FIRM } from './veil.js';
 
 export { pick, sub, add, dot, cross, unit, TAU };
 const { hypot, abs, max, min, sin, cos, round, ceil, PI } = Math;
@@ -16,13 +17,13 @@ export function hearts(g, lot, linen) {
   const P = g.attributes.position.array, H = P.slice(); for (const [from, to] of lot.hung ?? []) { const m = [0, 0, 0]; for (let i = from; i < to; i++) for (let e = 0; e < 3; e++) m[e] += P[i * 3 + e] / (to - from); for (let i = from; i < to; i++) for (let e = 0; e < 3; e++) if (!linen || e === 1) H[i * 3 + e] = m[e]; }
   g.setAttribute('heart', new T.BufferAttribute(H, 3)); return g;
 }
-// The same for things drawn in k.whole(): the place each of them goes by, in fiftieths of a metre, and 2 behind it
-function wholes(g, lot) {
-  const W = new Int16Array(lot.n * 4); for (let i = 3; i < W.length; i += 4) W[i] = 1; for (const [from, to, o] of lot.whole) for (let i = from; i < to; i++) { for (let e = 0; e < 3; e++) W[i * 4 + e] = round(max(-655, min(655, o[e])) * 50); W[i * 4 + 3] = 2; }
-  g.setAttribute('whole', new T.BufferAttribute(W, 4)); return g;
+// Which piece every point belongs to (see veil.js), and 1 behind it if it hangs and throws no shadow. A batch carries this with it, whoever
+// makes the mesh
+function marked() {
+  const g = Object.getPrototypeOf(this).geometry.call(this), W = new Int16Array(this.n * 2); if (!this.whole && !this.airy) return g;
+  for (const [from, to, p] of this.whole ?? []) for (let i = from; i < to; i++) { W[i * 2] = p.id; if (p.airy) W[i * 2 + 1] = 1; } for (const [from, to] of this.airy ?? []) for (let i = from; i < to; i++) W[i * 2 + 1] = 1;
+  g.setAttribute('whole', new T.BufferAttribute(W, 2)); return g;
 }
-// a batch carries those places with it, whoever makes the mesh
-function marked() { const g = Object.getPrototypeOf(this).geometry.call(this); return this.whole ? wholes(g, this) : g; }
 // What is left of the outline P (convex) outside the outline O (convex too), in convex pieces that keep the sense of P
 const half = (P, a, b, s) => { const D = P.map((p) => ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) * s), Q = []; P.forEach((p, i) => { const j = (i + 1) % P.length; if (D[i] >= 0) Q.push(p); if (D[i] > 0 !== D[j] > 0 && D[i] !== D[j]) Q.push(lerp(p, P[j], D[i] / (D[i] - D[j]))); }); return Q.filter((p, i) => len(p, Q[(i + 1) % Q.length]) > 1e-4); };
 export function without(P, O) {
@@ -37,7 +38,7 @@ export class Bound extends Finished {
   coat = coat; material = material; bevel = BEVEL; worn = WORN; upright = COURSED;
   run = Mason.prototype.run;
   constructor(c, part, y = part.y) {
-    super(c, part, y); this.folder = c.lay.visit.folder; this.palette = c.palette; this.white = this.folder === 'behind-the-veil'; this.made = c.made;
+    super(c, part, y); this.folder = c.lay.visit.folder; this.palette = c.palette; this.white = this.folder === 'behind-the-veil'; this.made = c.made; c.veil ??= new Veil(); this.began = c.veil.pieces.length; this.lit0 = c.flames?.length ?? 0;
     if (this.white) this.coat = (hex) => (hex === C.shale ? PALE_FOOT : coat(hex)); // no dark brick under white piers
   }
   // The grey model draws, nothing shows, and what it blocks stays blocked
@@ -46,20 +47,22 @@ export class Bound extends Finished {
   loud(draw) { const was = this.muted; this.muted = false; try { return draw(); } finally { this.muted = was; } }
   lot(mat) {
     const was = this.layer; if (was === 'deck' || was === 'marks') this.layer = 'structure'; // the floor and what stands on it share their draws
-    try { const l = super.lot((was === 'light' ? 'glow' : mat) + (this.title ? '|' + this.title : this.aloft ? '||' : '') + (this.aloft ? '|aloft' : '')); if (!Object.hasOwn(l, 'geometry')) l.geometry = marked; return l; } finally { this.layer = was; }
+    try { const l = super.lot((was === 'light' ? 'glow' : mat) + (this.title ? '|' + this.title : '')); if (!Object.hasOwn(l, 'geometry')) { l.geometry = marked; l.runs = []; } if (l.runs.at(-1) !== l.n) l.runs.push(l.n); return l; } finally { this.layer = was; }
   }
   // The bench itself, also from one that warp() or a module has laid over it
   get root() { let r = this; while (!Object.hasOwn(r, 'lots')) r = Object.getPrototypeOf(r); return r; }
-  // What is drawn in here hangs high over a floor and throws no shadow on it. Each material in it is one more draw for the room
-  overhead(draw) { const r = this.root, was = r.aloft; r.aloft = true; try { return draw(); } finally { r.aloft = was; } }
+  // what draw() adds to each batch: f(batch, from, to)
+  added(draw, f) { const { lots } = this.root, had = new Map([...lots].map(([key, l]) => [key, l.n])), out = draw(); if (!this.muted) for (const [key, l] of lots) { const n = had.get(key) ?? 0; if (l.n > n) f(l, n, l.n); } return out; }
+  // What is drawn in here hangs high over a floor and throws no shadow on it
+  overhead(draw) { return this.added(draw, (l, a, b) => (l.airy ??= []).push([a, b])); }
   // What is drawn in here is one thing: before the camera it goes away as a whole, with its flames, and leaves no stump
-  whole(draw) {
-    const r = this.root; if (r.one || this.muted) return draw(); const had = new Map([...r.lots].map(([key, l]) => [key, l.n])), f = r.c.flames.length, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], put = []; r.one = true; try { draw(); } finally { r.one = false; }
-    for (const [key, l] of r.lots) { const n = had.get(key) ?? 0; if (l.n <= n) continue; put.push([l, n]); for (let i = n; i < l.n; i++) for (let e = 0; e < 3; e++) { const v = l.P[i * 3 + e]; if (v < lo[e]) lo[e] = v; if (v > hi[e]) hi[e] = v; } }
-    if (!put.length) return; const o = [(lo[0] + hi[0]) / 2, lo[1] + 0.7 * (hi[1] - lo[1]), (lo[2] + hi[2]) / 2]; for (const [l, n] of put) (l.whole ??= []).push([n, l.n, o]); for (const q of r.c.flames.slice(f)) q[8] = o;
+  // host: a long case, which takes what is fixed to it along
+  whole(draw, o) {
+    const r = this.root; if (r.one || this.muted || this.layer === 'surrounds') return draw(); const f = r.c.flames.length, put = []; let out; r.one = true; try { out = this.added(draw, (...q) => put.push(q)); } finally { r.one = false; }
+    if (!put.length) return out; const box = boxOf(put.map(([l, a, b]) => [l.P, a, b])), p = r.c.veil.add(box, r.y, o); for (const [l, a, b] of put) (l.whole ??= []).push([a, b, p]); for (const q of r.c.flames.slice(f)) { q[8] = [box.x, box.lo + 0.7 * (box.hi - box.lo), box.z]; q[9] = p.id; } return out;
   }
   // The other way round: a way that is walked on stays, also where it climbs towards the camera
-  firm(draw) { const r = this.root, had = new Map([...r.lots].map(([key, l]) => [key, l.n])); draw(); if (!this.muted) for (const [key, l] of r.lots) { const n = had.get(key) ?? 0; if (l.n > n) (l.whole ??= []).push([n, l.n, [0, -600, 0]]); } }
+  firm(draw) { return this.added(draw, (l, a, b) => (l.whole ??= []).push([a, b, FIRM])); }
   // What is drawn in here is one asset: hall-review --bench photographs it by itself from all sides. yaw: where its front looks, in radians: the -a of the piece
   hero(title, yaw, draw) { const was = this.title; this.title = title + '|' + yaw; try { return draw(); } finally { this.title = was; } }
   // some of the kit writes its faces straight into the batch
@@ -80,14 +83,14 @@ export class Bound extends Finished {
     try { super.ring(p, r, w, y, h, color, start, end, n); } finally { if (w > 0.5) delete this.sheet; }
   }
   flush() {
-    const { c } = this; this.closing?.();
+    const { c } = this; settle(this, this.lots); this.closing?.();
     for (const [key, lot] of this.lots) {
-      if (!lot.m) continue; const [layer, mat, title, yaw, aloft] = key.split('|'), motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer;
+      if (!lot.m) continue; const [layer, mat, title, yaw] = key.split('|'), motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer;
       const g = lot.geometry(); if (HANGS[mat]) hearts(g, lot, HANGS[mat] === 'cloth');
-      if (this.part.A && SPANS.has(mat) && on === 'structure' && !motion && !title) { (c.spans ??= []).push({ g, mat, aloft, b: this.part }); continue; } // see joinSpans
+      if (this.part.A && SPANS.has(mat) && on === 'structure' && !motion && !title) { (c.spans ??= []).push({ g, mat, b: this.part }); continue; } // see joinSpans
       const mesh = new T.Mesh(g, material(mat)); mesh.name = this.part.id + ' / ' + on + ' / ' + mat; if (ORDER[mat]) mesh.renderOrder = ORDER[mat];
       Object.assign(mesh.userData, { part: this.part.id, layer: on }); const near = on !== 'surrounds'; if (title) mesh.userData.turnaround = { title, yaw: +yaw };
-      mesh.castShadow = near && !aloft && !NO_SHADOW.has(mat); mesh.receiveShadow = near;
+      mesh.castShadow = near && !NO_SHADOW.has(mat); mesh.receiveShadow = near;
       if (motion) {
         if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = this.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = motion.kind === 'turn' || motion.kind === 'slide' ? new T.Vector3(0, 1, 0) : new T.Vector3(-sin(motion.a), 0, cos(motion.a)); c.w.g.add(motion.mesh); }
         if (!PLAIN.has(mat)) pack(mesh.geometry); motion.mesh.add(mesh); continue;
@@ -102,7 +105,7 @@ export class Bound extends Finished {
   // low: it stands down by the ink, and lights nothing on the floor
   flame(p, y, size = 0.3, weight = 1, low = false) { const [x, Y, z] = this.moved?.(this.v(p, y)) ?? this.v(p, y); this.c.flames.push([x, Y, z, size, weight, this.y, this.layer, low]); }
   // What draw() makes of paper or linen is one hanging sheet: before the camera it goes away as a whole
-  hung(mat, draw) { const L = this.lot(mat), n = L.n; draw(); if (n !== undefined && L.n > n) (L.hung ??= []).push([n, L.n]); }
+  hung(mat, draw) { const L = this.lot(mat), n = L.n; this.whole(draw); if (n !== undefined && L.n > n) (L.hung ??= []).push([n, L.n]); }
 
   /* ---------- tools ---------- */
   // One flat face with a picture on it. P: four corners from the lower left, against the clock as you look at it. uv: [u0, v0, u1, v1], v downwards
@@ -158,14 +161,14 @@ export class Bound extends Finished {
 // level and those of the other. 'pave' stays out in the dark levels: a module may give it another material after it is laid down.
 export function joinSpans(c) {
   const all = c.spans ?? []; if (!all.length) return; const mid = (b) => lerp(b.A, b.C, 0.5), B = [...new Set(all.map((q) => q.b))], range = (e) => max(...B.map((b) => mid(b)[e])) - min(...B.map((b) => mid(b)[e])), e = range(0) > range(1) ? 0 : 1, who = new Map(), made = [], shown = new Map(B.map((b) => [b, 2])), order = B.sort((a, b) => mid(a)[e] - mid(b)[e]), lots = new Map();
-  for (const q of all) { const key = [order.indexOf(q.b) < order.length / 2 ? 'near' : 'far', q.mat, q.aloft ?? ''].join('|'); if (!lots.has(key)) { lots.set(key, []); who.set(key, []); } lots.get(key).push(q.g); who.get(key).push(q.b); }
+  for (const q of all) { const key = [order.indexOf(q.b) < order.length / 2 ? 'near' : 'far', q.mat].join('|'); if (!lots.has(key)) { lots.set(key, []); who.set(key, []); } lots.get(key).push(q.g); who.get(key).push(q.b); }
   for (const [key, list] of lots) {
-    const [side, mat, aloft] = key.split('|'), n = list.reduce((s, g) => s + g.attributes.position.count, 0), names = new Set(list.flatMap((g) => Object.keys(g.attributes))), g = new T.BufferGeometry(), I = new (n < 65535 ? Uint16Array : Uint32Array)(list.reduce((s, q) => s + q.index.count, 0));
-    for (const name of names) { const a = list.find((q) => q.attributes[name]).attributes[name], A = new a.array.constructor(n * a.itemSize); let o = 0; for (const q of list) { const s = q.attributes[name]; if (s) A.set(s.array, o); else if (name === 'whole') for (let i = 0; i < q.attributes.position.count; i++) A[o + i * 4 + 3] = 1; o += q.attributes.position.count * a.itemSize; } g.setAttribute(name, new T.BufferAttribute(A, a.itemSize)); }
+    const [side, mat] = key.split('|'), n = list.reduce((s, g) => s + g.attributes.position.count, 0), names = new Set(list.flatMap((g) => Object.keys(g.attributes))), g = new T.BufferGeometry(), I = new (n < 65535 ? Uint16Array : Uint32Array)(list.reduce((s, q) => s + q.index.count, 0));
+    for (const name of names) { const a = list.find((q) => q.attributes[name]).attributes[name], A = new a.array.constructor(n * a.itemSize); let o = 0; for (const q of list) { const s = q.attributes[name]; if (s) A.set(s.array, o); o += q.attributes.position.count * a.itemSize; } g.setAttribute(name, new T.BufferAttribute(A, a.itemSize)); }
     // every bridge keeps an index of its own, near and far; which of them are drawn is put together as the camera moves
     let v = 0; const runs = list.map((q, i) => { const low = q.index.count < 1500 ? null : distantIndex(q, 0.156), move = (a) => { const o = new I.constructor(a.length); for (let k = 0; k < a.length; k++) o[k] = a[k] + v; return o; }, r = { b: who.get(key)[i], full: move(q.index.array), low: low && move(low.index.array) }; v += q.attributes.position.count; q.dispose(); return r; });
     let o = 0; for (const r of runs) { I.set(r.full, o); o += r.full.length; } g.setIndex(new T.BufferAttribute(I, 1)); g.computeBoundingBox(); g.computeBoundingSphere();
-    const mesh = new T.Mesh(g, material(mat)); mesh.name = 'Bridges ' + side + ' / structure / ' + mat; Object.assign(mesh.userData, { part: 'Bridges', layer: 'structure' }); mesh.castShadow = !aloft && !NO_SHADOW.has(mat); mesh.receiveShadow = true; pack(g); c.w.g.add(mesh);
+    const mesh = new T.Mesh(g, material(mat)); mesh.name = 'Bridges ' + side + ' / structure / ' + mat; Object.assign(mesh.userData, { part: 'Bridges', layer: 'structure' }); mesh.castShadow = !NO_SHADOW.has(mat); mesh.receiveShadow = true; pack(g); c.w.g.add(mesh);
     made.push(() => { let n = 0; for (const { b, full, low } of runs) { const s = shown.get(b), a = s === 2 ? full : s && (low ?? full); if (a) { I.set(a, n); n += a.length; } } g.index.needsUpdate = true; g.setDrawRange(0, n); mesh.visible = n > 0; });
   }
   // Beyond the haze and well out of the picture a bridge is not drawn at all; the margin is for the shadows it throws into it

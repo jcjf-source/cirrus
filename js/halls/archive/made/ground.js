@@ -111,7 +111,8 @@ export function lining(k, O, { depth = k.y - WATER, rim = 0.24, c = wood(k).wall
 
 export function deck(k) {
   const S = wood(k), p = k.part, lay = k.c.lay, P = p.outline, o = [p.x, p.z], R = min(...P.map((q, i) => { const r = P[(i + 1) % P.length], a = angle(q, r); return abs((o[0] - q[0]) * -sin(a) + (o[1] - q[1]) * cos(a)); }));
-  k.layer = 'deck'; [FLAG, BOARD, RED, GRATE] = k.white ? PALE_STUFF : DARK_STUFF; const chosen = k.c.stage?.floors?.[p.id], open = (k.c.stage?.openings?.[p.id] ?? []).map((q) => (Array.isArray(q) ? { O: q } : { ...q, O: box2(q.p, q.w, q.d, q.a ?? 0) }));
+  k.layer = 'deck'; k.firm(() => { // what is walked on never opens
+  [FLAG, BOARD, RED, GRATE] = k.white ? PALE_STUFF : DARK_STUFF; const chosen = k.c.stage?.floors?.[p.id], open = (k.c.stage?.openings?.[p.id] ?? []).map((q) => (Array.isArray(q) ? { O: q } : { ...q, O: box2(q.p, q.w, q.d, q.a ?? 0) }));
   if (open.length) { k.openings = open.map((q) => q.O); for (const { O, depth, rim } of open) lining(k, O, { depth, rim }); } const small = p.kind === 'vault', K = 0.72, w = small ? 2.1 : min(5.2, max(2.4, R * 0.19));
   if (k.white && !chosen) { k.floor(P, 0, ['pave', INK.lime]); border(k, P, 2, 2.1, -0.006, S.brass); }
   else {
@@ -126,6 +127,7 @@ export function deck(k) {
   if (P.length > 20) border(k, P, 0.02, K, -0.05, S.foot, 0.062);
   else { const Q = inset(P, 0.02), J = inset(P, K); for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length, n = max(1, round(len(P[i], P[j]) / 2.7)); for (let b = 0; b < n; b++) { const [s, t] = [b / n, (b + 1) / n].map((v, e) => v + (e ? (b === n - 1 ? 0 : -0.012 / len(P[i], P[j])) : 0)); k.slab([lerp(Q[i], Q[j], s), lerp(Q[i], Q[j], t), lerp(J[i], J[j], t), lerp(J[i], J[j], s)], -0.05, 0.062, [S.foot[0], S.foot[1].map((v) => v * (0.82 + 0.36 * pick(b, i, p.x)))]); } } }
   const N = P.length, bend = (i) => { const a = P[(i + N - 1) % N], b = P[i % N], c = P[(i + 1) % N], t = angle(b, c) - angle(a, b); return Math.tan(abs(Math.atan2(sin(t), cos(t))) / 2); }; for (let i = 0; i < N; i++) wall(k, P[i], P[(i + 1) % N], o, bend(i), bend(i + 1));
+  });
   for (const e of lay.edges) if (e.source.item.id === p.id) balustrade(k, point(e.a), point(e.b), { h: p.boss ? 0.82 : 1.05 });
   if (k.white) return; // leaves that came down and were never picked up lie along the edges
   const n = min(34, round(p.bound * 0.8)); for (let i = 0; i < n; i++) { const e = floor(pick(i, p.x) * P.length), q = lerp(P[e], P[(e + 1) % P.length], pick(p.z, i)), s = lerp(q, o, (0.9 + 2.6 * pick(i, 3, p.x) ** 2) / (len(q, o) || 1)); k.lying(s, pick(i, 9) * 7, 0.016, 0.36 + 0.3 * pick(i, 4), pick(i, 8) < 0.7 ? 'struck' : 'blank', i * 7 + p.x); }
@@ -172,18 +174,20 @@ function rims(k, pos, a, f, g, y, w, s, seed) {
 }
 export function crossing(k, b) {
   const S = wood(k), lay = k.c.lay, r = lay.floor.roads.find((q) => q.item.id === b.id), a = angle(b.A, b.C), pos = (t, v = 0) => at(b.A, a, t, v), w = b.w; k.layer = 'deck'; const board = k.white ? ['lime', INK.lime] : ['plank', INK.deck];
+  const left = []; k.firm(() => {
   for (const [i, [t0, t1, y, h]] of b.parts.entries()) {
     const l = i === 0 ? 0 : t0, u = i === b.parts.length - 1 ? b.L : t1, slope = abs(y - h) > 0.01;
-    k.firm(() => { k.rake(pos(l), pos(u), 2 * w - 0.1, y - 0.62, h - 0.62, 0.3, k.white ? S.wall : S.deep); for (const s of sides) k.rake(pos(l, s * (w - 0.02)), pos(u, s * (w - 0.02)), 0.26, y - 0.46, h - 0.46, 0.44, S.cap); });
+    k.rake(pos(l), pos(u), 2 * w - 0.1, y - 0.62, h - 0.62, 0.3, k.white ? S.wall : S.deep); for (const s of sides) k.rake(pos(l, s * (w - 0.02)), pos(u, s * (w - 0.02)), 0.26, y - 0.46, h - 0.46, 0.44, S.cap);
     if (!slope) {
       const f = max(l, b.s0 - 0.2), g = min(u, b.s1 + 0.2), across = abs(cos(a)) > 0.7; if (k.c.stage?.plain?.includes(b.id) || g - f < 5) k.floor([pos(l, -w), pos(u, -w), pos(u, w), pos(l, w)], y - 0.012, board, { turn: across }); // boards laid across the way
-      else { for (const [s, e] of [[l, f], [g, u]]) if (e - s > 0.02) k.floor([pos(s, -w), pos(e, -w), pos(e, w), pos(s, w)], y - 0.012, board, { turn: across }); bays(k, pos, a, f, g, y, w, pick(b.A[0], b.A[1], i)); if (!k.white) sides.forEach((s) => rims(k, pos, a, f, g, y, w, s, pick(b.A[1], i, s))); }
+      else { for (const [s, e] of [[l, f], [g, u]]) if (e - s > 0.02) k.floor([pos(s, -w), pos(e, -w), pos(e, w), pos(s, w)], y - 0.012, board, { turn: across }); bays(k, pos, a, f, g, y, w, pick(b.A[0], b.A[1], i)); if (!k.white) sides.forEach((s) => left.push(() => rims(k, pos, a, f, g, y, w, s, pick(b.A[1], i, s)))); }
       if (!k.white && g - f > 0.3) for (const s of sides) { k.floor([pos(f, s * w), pos(g, s * w), pos(g, s * (w - 0.55)), pos(f, s * (w - 0.55))], y - 0.004, ['flag', INK.flag]); k.bar(pos(f, s * (w - 0.6)), pos(g, s * (w - 0.6)), 0.1, y - 0.03, 0.034, S.brass); }
       if (u - l > 5) vault(k, pos, a, l, u, y, w); continue;
     }
-    const n = b.steps; k.firm(() => { for (let j = 0; j < n; j++) { const s = l + ((u - l) * j) / n, e = l + ((u - l) * (j + 1)) / n, top = y + ((h - y) * (j + 0.5)) / n; k.bar(pos(s - 0.03), pos(e + 0.03), 2 * w - 0.2, top - 0.3, 0.3, k.white ? S.cap : j % 2 ? ['walnut', INK.oak] : ['walnut', INK.burl]); const t = y < h ? s + 0.03 : e - 0.03; k.bar(pos(t, -w + 0.12), pos(t, w - 0.12), 0.07, top - 0.03, 0.042, S.brass); } });
+    const n = b.steps; for (let j = 0; j < n; j++) { const s = l + ((u - l) * j) / n, e = l + ((u - l) * (j + 1)) / n, top = y + ((h - y) * (j + 0.5)) / n; k.bar(pos(s - 0.03), pos(e + 0.03), 2 * w - 0.2, top - 0.3, 0.3, k.white ? S.cap : j % 2 ? ['walnut', INK.oak] : ['walnut', INK.burl]); const t = y < h ? s + 0.03 : e - 0.03; k.bar(pos(t, -w + 0.12), pos(t, w - 0.12), 0.07, top - 0.03, 0.042, S.brass); }
     const d = u - l, m = max(1, round(d / 6)); for (let j = 0; j <= m; j++) { const t = l + (d * j) / m, e = y + ((h - y) * j) / m - 0.6; k.box(pos(t), 1.3, 2 * w * 0.8, WATER - 0.4, e - WATER + 0.4, S.wall, a); }
   }
+  }); for (const f of left) f();
   const Y = (p) => r.heightAt({ x: p[0], y: p[1] }), t = (p) => (p[0] - b.A[0]) * b.d[0] + (p[1] - b.A[1]) * b.d[1];
   for (const e of lay.edges) { if (e.source !== r) continue; const l = point(e.a), q = point(e.b), d = t(q) - t(l); if (abs(d) < 0.01) continue; const stops = [0, ...b.parts.slice(1).map(([u]) => (u - t(l)) / d).filter((s) => s > 0 && s < 1), 1].sort((x, z) => x - z); for (let i = 1; i < stops.length; i++) balustrade(k, lerp(l, q, stops[i - 1]), lerp(l, q, stops[i]), { y: Y, w: 0.9 }); }
 }
