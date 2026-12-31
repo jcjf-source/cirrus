@@ -1,0 +1,614 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "three-signs",
+  "site": "winter.clue",
+  "name": "Three Signs",
+  "notes": "Realm: The Winter Basilica, level 11, Riddle (winter.clue). No boss. Twist: Dry Wells. Designed by: Antigravity.\nWest-to-south-east trident cloister descending from -16 m to -20 m into a ruined chapel lit by three blue windows and three carved handprint braziers (thumb, open palm, dragged print — order 2, 1, 3 clockwise from far side) plus a small fourth palm print under the rail pointing to the apse (2 bridges, 3 corridors, 5 stairs).\nJob: Clear the wardens and follow the three melted handprint signs in order 2, 1, 3.",
+  "items": [
+    {
+      "id": "clue-west-w",
+      "type": "room",
+      "name": "Aurora cloister start",
+      "notes": "-16 m quiet frozen cloister where faint warm handprints begin appearing in the frost.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": -196,
+      "y": -64,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": -16
+    },
+    {
+      "id": "thumb-wing",
+      "type": "room",
+      "name": "Thumb-print chapel",
+      "notes": "-16 m north wing around a warm melted thumb-print stone stand. Guarded by 1 Frostbound Nun and 2 Cathedral Wolves.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": -98,
+      "y": -112,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": -16
+    },
+    {
+      "id": "palm-wing",
+      "type": "room",
+      "name": "Open-palm gallery",
+      "notes": "-16 m south-west arcade beside a glowing bronze bowl. Guarded by 1 Ice Penitent and 1 Thaw Bearer; hides Palm Vault south.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": -92,
+      "y": 46,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": -16,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3478
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "palm-vault",
+      "type": "room",
+      "name": "Fourth-print alcove",
+      "notes": "Secret. Warm stone recess behind a melted handrail print south of Open-palm gallery.",
+      "refs": [
+        {
+          "file": "04_handprint_brazier.png"
+        }
+      ],
+      "x": -92,
+      "y": 114,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": -16
+    },
+    {
+      "id": "trident-w-hub",
+      "type": "room",
+      "name": "Three-window landing",
+      "notes": "-16 m terrace overlooking the three tall blue lancet windows of the riddle chapel below.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        },
+        {
+          "file": "04_handprint_brazier.png"
+        }
+      ],
+      "x": -2,
+      "y": -4,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": -16
+    },
+    {
+      "id": "brazier-chapel",
+      "type": "room",
+      "name": "Handprint-brazier chapel",
+      "notes": "Climax riddle chapel from 11_three_signs_winter.jpg (54 x 56 m at -20 m): ruined chapel with three blue windows and three carved fire braziers (thumb, open palm, dragged print — sequence 2, 1, 3 clockwise from far side); fourth small palm print under the rail points toward the apse.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_handprint_brazier.png"
+        }
+      ],
+      "x": 112,
+      "y": 58,
+      "angle": 0,
+      "w": 58,
+      "h": 58,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 34,
+      "level": -20
+    },
+    {
+      "id": "apse-clue-exit",
+      "type": "room",
+      "name": "Melted-rail arch",
+      "notes": "South-east -20 m exit leading beneath the apse to The Warm Stranger.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        }
+      ],
+      "x": 194,
+      "y": 144,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -20
+    },
+    {
+      "id": "p-w11-1",
+      "type": "corridor",
+      "name": "North print aisle",
+      "notes": "Level -16 m snow-dusted gallery heading north-east.",
+      "refs": [],
+      "a": {
+        "room": "clue-west-w",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "thumb-wing",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w11-2",
+      "type": "corridor",
+      "name": "South print aisle",
+      "notes": "Level -16 m frosted arcade turning south-east.",
+      "refs": [],
+      "a": {
+        "room": "clue-west-w",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "palm-wing",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w11-sec",
+      "type": "corridor",
+      "name": "Melted-rail slot",
+      "notes": "Concealed recess behind a warm palm-melted baluster.",
+      "refs": [],
+      "a": {
+        "room": "palm-wing",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "palm-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w11-3",
+      "type": "bridge",
+      "name": "Frost-well span",
+      "notes": "Open -16 m bridge linking north and south wings.",
+      "refs": [],
+      "a": {
+        "room": "thumb-wing",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "palm-wing",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w11-4",
+      "type": "bridge",
+      "name": "North landing span",
+      "notes": "Level -16 m pale-stone bridge to Three-window landing.",
+      "refs": [],
+      "a": {
+        "room": "thumb-wing",
+        "x": 0.32,
+        "y": 0.42
+      },
+      "b": {
+        "room": "trident-w-hub",
+        "x": -0.35,
+        "y": -0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w11-5",
+      "type": "stairs",
+      "name": "Chapel drop steps",
+      "notes": "Broad icy stairs descending 4 m into Handprint-brazier chapel.",
+      "refs": [],
+      "a": {
+        "room": "trident-w-hub",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "brazier-chapel",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 12,
+      "way": "main",
+      "level": -16,
+      "end": -20
+    },
+    {
+      "id": "p-w11-6",
+      "type": "stairs",
+      "name": "North window descent",
+      "notes": "Arcing exterior stairs descending cleanly north-east into the chapel.",
+      "refs": [],
+      "a": {
+        "room": "thumb-wing",
+        "x": 0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "brazier-chapel",
+        "x": 0.15,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": -16,
+      "end": -20
+    },
+    {
+      "id": "p-w11-7",
+      "type": "stairs",
+      "name": "South brazier stairs",
+      "notes": "Descending snow steps entering the west rim of the chapel.",
+      "refs": [],
+      "a": {
+        "room": "palm-wing",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "brazier-chapel",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": -16,
+      "end": -20
+    },
+    {
+      "id": "p-w11-8",
+      "type": "bridge",
+      "name": "South palm catwalk",
+      "notes": "Level -16 m bridge to Three-window landing.",
+      "refs": [],
+      "a": {
+        "room": "palm-wing",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "trident-w-hub",
+        "x": -0.4,
+        "y": 0.32
+      },
+      "width": 10,
+      "way": "side",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w11-9",
+      "type": "corridor",
+      "name": "Apse descent passage",
+      "notes": "Warm-edged corridor opening toward Behind the Veil.",
+      "refs": [],
+      "a": {
+        "room": "brazier-chapel",
+        "x": 0.38,
+        "y": 0.4
+      },
+      "b": {
+        "room": "apse-clue-exit",
+        "x": -0.38,
+        "y": -0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": -20,
+      "end": -20
+    },
+    {
+      "id": "st-w11",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Following melted handprints in the stone toward the ruined chapel.",
+      "refs": [],
+      "x": -204,
+      "y": -68,
+      "parent": "clue-west-w"
+    },
+    {
+      "id": "ex-w11",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens Behind the Veil (The Warm Stranger, -20 m).",
+      "refs": [],
+      "x": 202,
+      "y": 150,
+      "parent": "apse-clue-exit"
+    },
+    {
+      "id": "d-w11-sec",
+      "type": "door",
+      "name": "Melted handrail stone",
+      "notes": "Conceals Fourth-print alcove.",
+      "refs": [],
+      "x": -92,
+      "y": 68.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "palm-wing",
+      "hidden": true
+    },
+    {
+      "id": "tr-w11-sec",
+      "type": "treasure",
+      "name": "Warm ember casket",
+      "notes": "Glowing hearth coals and gilded seals.",
+      "refs": [],
+      "x": -92,
+      "y": 118,
+      "parent": "palm-vault"
+    },
+    {
+      "id": "e-w11-tw1",
+      "type": "enemy",
+      "name": "Thumb-Wing Nun",
+      "notes": "",
+      "refs": [],
+      "x": -104,
+      "y": -116,
+      "parent": "thumb-wing",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w11-tw2",
+      "type": "enemy",
+      "name": "Thumb-Wing Wolves",
+      "notes": "",
+      "refs": [],
+      "x": -90,
+      "y": -108,
+      "parent": "thumb-wing",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-w11-pw1",
+      "type": "enemy",
+      "name": "Palm-Wing Penitent",
+      "notes": "",
+      "refs": [],
+      "x": -98,
+      "y": 42,
+      "parent": "palm-wing",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w11-pw2",
+      "type": "enemy",
+      "name": "Palm-Wing Bearer",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": 52,
+      "parent": "palm-wing",
+      "enemy": "thawbearer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-w11",
+      "type": "trigger",
+      "name": "Three Signs Wardens",
+      "notes": "Clear the wardens, then activate the three handprint braziers in order 2, 1, 3 clockwise from the far side.",
+      "refs": [],
+      "x": 112,
+      "y": 58,
+      "angle": 0,
+      "w": 44,
+      "h": 42,
+      "parent": "brazier-chapel"
+    },
+    {
+      "id": "e-w11-w1",
+      "type": "enemy",
+      "name": "Chapel Penitents",
+      "notes": "Riddle wardens.",
+      "refs": [],
+      "x": 102,
+      "y": 50,
+      "parent": "brazier-chapel",
+      "enemy": "icepenitent",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-w11",
+      "wave": 1
+    },
+    {
+      "id": "e-w11-w2",
+      "type": "enemy",
+      "name": "Chapel Nuns",
+      "notes": "Riddle shield casters.",
+      "refs": [],
+      "x": 124,
+      "y": 66,
+      "parent": "brazier-chapel",
+      "enemy": "frostboundnun",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-w11",
+      "wave": 1
+    },
+    {
+      "id": "e-w11-w3",
+      "type": "enemy",
+      "name": "Chapel Thaw Bearer",
+      "notes": "Summoner.",
+      "refs": [],
+      "x": 112,
+      "y": 68,
+      "parent": "brazier-chapel",
+      "enemy": "thawbearer",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-w11",
+      "wave": 1
+    },
+    {
+      "id": "z-w11-b1",
+      "type": "zone",
+      "name": "Brazier 1 — Thumb print (2nd)",
+      "notes": "Far-side carved brazier with melted thumb print (order: 2nd in sequence 2, 1, 3).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_handprint_brazier.png"
+        }
+      ],
+      "x": 112,
+      "y": 34,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "brazier-chapel",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 5
+    },
+    {
+      "id": "z-w11-b2",
+      "type": "zone",
+      "name": "Brazier 2 — Open palm print (1st)",
+      "notes": "East carved brazier with melted open palm print (order: 1st in sequence 2, 1, 3).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_handprint_brazier.png"
+        }
+      ],
+      "x": 134,
+      "y": 58,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "brazier-chapel",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 5
+    },
+    {
+      "id": "z-w11-b3",
+      "type": "zone",
+      "name": "Brazier 3 — Dragged print (3rd)",
+      "notes": "West carved brazier with melted dragged palm print (order: 3rd in sequence 2, 1, 3).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_handprint_brazier.png"
+        }
+      ],
+      "x": 90,
+      "y": 58,
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "parent": "brazier-chapel",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 5
+    }
+  ]
+}

@@ -1,0 +1,620 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "high-water",
+  "site": "garden.tide",
+  "name": "High Water",
+  "notes": "Realm: The Garden of Eclipses, level 6, The Tide (garden.tide). No boss. Twist: Shrapnel Saints. Designed by: Antigravity.\nNorth-to-south curved water-bed garden stepping down from +4 m to 0 m with roots and spilled water kept strictly off the clean fighting floor (3 bridges, 3 corridors, 4 stairs).\nJob: Hold the water-ringed round court before the 18 x 6 x 8 m twin stone basins (pale plant + violet plant joined by a fresh white cutting) until the Tide recedes.",
+  "items": [
+    {
+      "id": "basin-entry-n",
+      "type": "room",
+      "name": "Stepped-bed landing",
+      "notes": "+4 m north terrace overlooking curved root-filled stone water beds stepping down toward a broken glass dome.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -206,
+      "angle": 0,
+      "w": 46,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "pale-bed-w",
+      "type": "room",
+      "name": "West pale-plant terrace",
+      "notes": "+4 m warm amber-lit bed flanking white lilies. Guarded by 3 Sunblind Moths and 1 Prism Lily.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        }
+      ],
+      "x": -92,
+      "y": -102,
+      "angle": 0,
+      "w": 56,
+      "h": 52,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3462
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "violet-bed-e",
+      "type": "room",
+      "name": "East violet-plant terrace",
+      "notes": "0 m cool lilac-lit water bed. Guarded by 1 Shade Grazer and 1 Sundial Mantis; hides Graft-Basin Vault east.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -88,
+      "angle": 0,
+      "w": 56,
+      "h": 52,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "basin-vault",
+      "type": "room",
+      "name": "White-cutting sluice room",
+      "notes": "Secret. Flooded stone sluice behind a curved lily basin east of East violet-plant terrace.",
+      "refs": [
+        {
+          "file": "04_high_water_props_turnaround.jpg"
+        }
+      ],
+      "x": 164,
+      "y": -88,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "graft-pool-hub",
+      "type": "room",
+      "name": "Confluence terrace",
+      "notes": "0 m dry stone island ringed by black root channels. Guarded by 1 Prism Lily, 1 Shade Grazer, 3 Sunblind Moths.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        },
+        {
+          "file": "04_high_water_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "w": 52,
+      "h": 46,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "twin-basin-court",
+      "type": "room",
+      "name": "Twin-basin Tide court",
+      "notes": "Climax Tide arena from 06_grafting_beds.jpg (56 x 62 m at 0 m): clean dry round fighting floor (roots & spilled water kept strictly outside) flanked by curved stepped beds and backed by the 18 x 6 x 8 m twin stone basins (pale & violet plants joined by a fresh white cutting). Tide hold trigger.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_high_water_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 118,
+      "angle": 0,
+      "w": 60,
+      "h": 62,
+      "shape": "round",
+      "role": "arena",
+      "clear": 36,
+      "level": 0
+    },
+    {
+      "id": "grafter-exit-s",
+      "type": "room",
+      "name": "Shears-bed arch",
+      "notes": "0 m south glass arch leading directly into Grafting Beds (The Grafter).",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 206,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-g6-1",
+      "type": "corridor",
+      "name": "Amber bed gallery",
+      "notes": "Level +4 m stone terrace skirting pale water troughs.",
+      "refs": [],
+      "a": {
+        "room": "basin-entry-n",
+        "x": -0.4,
+        "y": 0.4
+      },
+      "b": {
+        "room": "pale-bed-w",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-g6-2",
+      "type": "stairs",
+      "name": "Violet terrace steps",
+      "notes": "Curved garden steps stepping down 4 m to water level.",
+      "refs": [],
+      "a": {
+        "room": "basin-entry-n",
+        "x": 0.4,
+        "y": 0.4
+      },
+      "b": {
+        "room": "violet-bed-e",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-g6-sec",
+      "type": "corridor",
+      "name": "Basin sluice gap",
+      "notes": "Concealed bronze grate behind root-choked lily basins.",
+      "refs": [],
+      "a": {
+        "room": "violet-bed-e",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "basin-vault",
+        "x": -0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-g6-3",
+      "type": "stairs",
+      "name": "Cross-bed stairs",
+      "notes": "Stepped garden descent from +4 m amber bed to 0 m violet bed.",
+      "refs": [],
+      "a": {
+        "room": "pale-bed-w",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "violet-bed-e",
+        "x": -0.45,
+        "y": -0.05
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-g6-4",
+      "type": "stairs",
+      "name": "West confluence steps",
+      "notes": "Broad carved stairs dropping onto Confluence terrace.",
+      "refs": [],
+      "a": {
+        "room": "pale-bed-w",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "graft-pool-hub",
+        "x": -0.4,
+        "y": -0.38
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-g6-5",
+      "type": "bridge",
+      "name": "East lilac bridge",
+      "notes": "Level 0 m stone span crossing black root pools.",
+      "refs": [],
+      "a": {
+        "room": "violet-bed-e",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "graft-pool-hub",
+        "x": 0.4,
+        "y": -0.38
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-g6-6",
+      "type": "stairs",
+      "name": "West basin stairs",
+      "notes": "Curving stepped descent into the west rim of the Tide court.",
+      "refs": [],
+      "a": {
+        "room": "pale-bed-w",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "twin-basin-court",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-g6-7",
+      "type": "corridor",
+      "name": "East dome gallery",
+      "notes": "Water-level arched gallery framing the broken glass dome.",
+      "refs": [],
+      "a": {
+        "room": "violet-bed-e",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "twin-basin-court",
+        "x": 0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-g6-8",
+      "type": "bridge",
+      "name": "Tide pool bridge",
+      "notes": "Clean dry marble bridge entering Twin-basin Tide court.",
+      "refs": [],
+      "a": {
+        "room": "graft-pool-hub",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "twin-basin-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-g6-9",
+      "type": "bridge",
+      "name": "Grafting-bed span",
+      "notes": "Level 0 m bridge leading south to Grafting Beds.",
+      "refs": [],
+      "a": {
+        "room": "twin-basin-court",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "grafter-exit-s",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-g6",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping down through the curved root beds toward the broken glass dome.",
+      "refs": [],
+      "x": 0,
+      "y": -214,
+      "parent": "basin-entry-n"
+    },
+    {
+      "id": "ex-g6",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Leads south to Grafting Beds (The Grafter, 0 m).",
+      "refs": [],
+      "x": 0,
+      "y": 214,
+      "parent": "grafter-exit-s"
+    },
+    {
+      "id": "d-g6-sec",
+      "type": "door",
+      "name": "Curved lily sluice",
+      "notes": "Conceals White-cutting sluice room.",
+      "refs": [],
+      "x": 119.5,
+      "y": -88,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "violet-bed-e",
+      "hidden": true
+    },
+    {
+      "id": "tr-g6-sec",
+      "type": "treasure",
+      "name": "Joined-bloom casket",
+      "notes": "White graft shoots and silver shears.",
+      "refs": [],
+      "x": 168,
+      "y": -88,
+      "parent": "basin-vault"
+    },
+    {
+      "id": "e-g6-pb1",
+      "type": "enemy",
+      "name": "Pale-Bed Moths",
+      "notes": "",
+      "refs": [],
+      "x": -98,
+      "y": -106,
+      "parent": "pale-bed-w",
+      "enemy": "sunblindmoth",
+      "count": 3,
+      "radius": 5
+    },
+    {
+      "id": "e-g6-pb2",
+      "type": "enemy",
+      "name": "Pale-Bed Lily",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": -96,
+      "parent": "pale-bed-w",
+      "enemy": "prismlily",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g6-vb1",
+      "type": "enemy",
+      "name": "Violet-Bed Grazer",
+      "notes": "",
+      "refs": [],
+      "x": 86,
+      "y": -92,
+      "parent": "violet-bed-e",
+      "enemy": "shadegrazer",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-g6-vb2",
+      "type": "enemy",
+      "name": "Violet-Bed Mantis",
+      "notes": "",
+      "refs": [],
+      "x": 98,
+      "y": -84,
+      "parent": "violet-bed-e",
+      "enemy": "sundialmantis",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g6-gp1",
+      "type": "enemy",
+      "name": "Confluence Lily",
+      "notes": "",
+      "refs": [],
+      "x": -8,
+      "y": -4,
+      "parent": "graft-pool-hub",
+      "enemy": "prismlily",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g6-gp2",
+      "type": "enemy",
+      "name": "Confluence Grazer",
+      "notes": "",
+      "refs": [],
+      "x": 8,
+      "y": -4,
+      "parent": "graft-pool-hub",
+      "enemy": "shadegrazer",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-g6-gp3",
+      "type": "enemy",
+      "name": "Confluence Moths",
+      "notes": "",
+      "refs": [],
+      "x": 0,
+      "y": 10,
+      "parent": "graft-pool-hub",
+      "enemy": "sunblindmoth",
+      "count": 3,
+      "radius": 5
+    },
+    {
+      "id": "trig-g6",
+      "type": "trigger",
+      "name": "Garden High Water — The Tide",
+      "notes": "Hold the dry round court until the Tide recedes.",
+      "refs": [],
+      "x": 0,
+      "y": 118,
+      "angle": 0,
+      "w": 46,
+      "h": 44,
+      "parent": "twin-basin-court"
+    },
+    {
+      "id": "e-g6-t1",
+      "type": "enemy",
+      "name": "Tide Pilgrims",
+      "notes": "First Tide surge.",
+      "refs": [],
+      "x": -12,
+      "y": 108,
+      "parent": "twin-basin-court",
+      "enemy": "pilgrim",
+      "count": 6,
+      "radius": 7,
+      "trigger": "trig-g6",
+      "wave": 1
+    },
+    {
+      "id": "e-g6-t2",
+      "type": "enemy",
+      "name": "Tide Sunblind Moths",
+      "notes": "Fast garden swarm.",
+      "refs": [],
+      "x": 14,
+      "y": 112,
+      "parent": "twin-basin-court",
+      "enemy": "sunblindmoth",
+      "count": 4,
+      "radius": 5,
+      "trigger": "trig-g6",
+      "wave": 1
+    },
+    {
+      "id": "e-g6-t3",
+      "type": "enemy",
+      "name": "Tide Hounds",
+      "notes": "Second Tide wave.",
+      "refs": [],
+      "x": -10,
+      "y": 128,
+      "parent": "twin-basin-court",
+      "enemy": "hound",
+      "count": 4,
+      "radius": 5,
+      "trigger": "trig-g6",
+      "wave": 2
+    },
+    {
+      "id": "e-g6-t4",
+      "type": "enemy",
+      "name": "Tide Shade Grazers",
+      "notes": "Shadow eaters joining the Tide.",
+      "refs": [],
+      "x": 12,
+      "y": 128,
+      "parent": "twin-basin-court",
+      "enemy": "shadegrazer",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-g6",
+      "wave": 2
+    },
+    {
+      "id": "z-g6-basins",
+      "type": "zone",
+      "name": "Twin pale & violet basins with white cutting (6 m)",
+      "notes": "18 x 6 x 8 m pair of round stone basins (pale plant & violet plant) joined cleanly by a fresh white cutting on the west rim.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_high_water_props_turnaround.jpg"
+        }
+      ],
+      "x": -25,
+      "y": 118,
+      "angle": 0,
+      "w": 8,
+      "h": 18,
+      "parent": "twin-basin-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 6
+    }
+  ]
+}

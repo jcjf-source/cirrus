@@ -1,0 +1,538 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-warrant",
+  "site": "archive.hunt",
+  "name": "The Warrant",
+  "notes": "Realm: The Archive of Names, level 10, Bounty (archive.hunt). Boss: Saint Errata. Twists: Thin Shadows, Second Verse. Designed by: Antigravity.\nSouth-to-east bent side gallery of rejected proofs piled with loose paper beside curved pools (3 bridges, 3 corridors, 3 stairs).\nBoss fight (Saint Errata): 42 m clear circular hall with NO circles painted on the floor so the 4 m shelter circle and subsequent 5 m and 6 m crimson correction circles read unmistakably; 16 x 17 x 8 m Crossed Red Quills over Ink Well tower at the north rim, exit leaves east.",
+  "items": [
+    {
+      "id": "errata-quay",
+      "type": "room",
+      "name": "Rejection slip quay",
+      "notes": "South-west landing ankle-deep in red-wax-stamped rejected proof sheets.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -168,
+      "y": 148,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "proof-pile-hall",
+      "type": "room",
+      "name": "Rejected proof hall",
+      "notes": "East-running Z-leg gallery stacked with red-inked galley sheets beside curved dark pools. Guarded by 1 Name Collector, 2 Ink Hounds, 1 Margin Scribe.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -26,
+      "y": 152,
+      "angle": 0,
+      "w": 58,
+      "h": 52,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "red-wax-loft",
+      "type": "room",
+      "name": "Wax-seal balcony",
+      "notes": "Raised +4 m western switchback balcony dripping crimson seal-wax down onto black water. Guarded by 1 Palimpsest and 1 Margin Scribe; hides Errata Vault west.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -106,
+      "y": 8,
+      "angle": 0,
+      "w": 54,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3478
+        },
+        {
+          "x": 0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "errata-vault",
+      "type": "room",
+      "name": "Red-wax seal closet",
+      "notes": "Secret. Wax-sealed proof cupboard hidden behind stacked rejection crates west of Wax-seal balcony.",
+      "refs": [
+        {
+          "file": "04_correction_well.png"
+        }
+      ],
+      "x": -176,
+      "y": 8,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "nib-bridge-hub",
+      "type": "room",
+      "name": "Crimson-nib landing",
+      "notes": "North-west square corner platform overlooking curved black pools and the small side press ahead.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        },
+        {
+          "file": "04_correction_well.png"
+        }
+      ],
+      "x": -10,
+      "y": -82,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "errata-court",
+      "type": "room",
+      "name": "Court of Saint Errata",
+      "notes": "Bounty arena from 10_saint_errata_court.jpg (54 x 60 m): circular hall ringed by curved pools and loose paper with strictly NO circles painted on the floor (42 m clear) so 4 m safe / 5 m & 6 m correction strikes read cleanly. 16 x 17 x 8 m Crossed Red Quills over Ink Well rise on the north rim.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_correction_well.png"
+        }
+      ],
+      "x": 122,
+      "y": -62,
+      "angle": 0,
+      "w": 62,
+      "h": 64,
+      "shape": "round",
+      "role": "boss",
+      "clear": 42,
+      "level": 0
+    },
+    {
+      "id": "warrant-exit-e",
+      "type": "room",
+      "name": "East proof exit",
+      "notes": "North exit returning from the rejected proof gallery.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -172,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-a10-1",
+      "type": "corridor",
+      "name": "Proof-stack lane",
+      "notes": "Shelved alley stacked high with red-marked corrections.",
+      "refs": [],
+      "a": {
+        "room": "errata-quay",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "proof-pile-hall",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a10-2",
+      "type": "stairs",
+      "name": "Wax switchback steps",
+      "notes": "Z-turn oak stairs ascending north-west to +4 m Wax-seal balcony.",
+      "refs": [],
+      "a": {
+        "room": "proof-pile-hall",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "red-wax-loft",
+        "x": 0.35,
+        "y": 0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a10-sec",
+      "type": "corridor",
+      "name": "Crate recess",
+      "notes": "Concealed opening behind wax-sealed rejection crates.",
+      "refs": [],
+      "a": {
+        "room": "red-wax-loft",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "errata-vault",
+        "x": 0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a10-3",
+      "type": "stairs",
+      "name": "West shortcut stair",
+      "notes": "Direct stairs climbing north from the landing to Wax-seal balcony.",
+      "refs": [],
+      "a": {
+        "room": "errata-quay",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "red-wax-loft",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a10-4",
+      "type": "bridge",
+      "name": "Seal-wax catwalk",
+      "notes": "Elevated span turning east over hanging wax-sealed warrants.",
+      "refs": [],
+      "a": {
+        "room": "red-wax-loft",
+        "x": 0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "nib-bridge-hub",
+        "x": -0.4,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a10-5",
+      "type": "stairs",
+      "name": "Central proof stair",
+      "notes": "Steep vertical shortcut rising straight to Crimson-nib landing.",
+      "refs": [],
+      "a": {
+        "room": "proof-pile-hall",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "nib-bridge-hub",
+        "x": -0.05,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a10-6",
+      "type": "stairs",
+      "name": "Errata court steps",
+      "notes": "Wide stepped descent onto the clean uncircled floor of Saint Errata.",
+      "refs": [],
+      "a": {
+        "room": "nib-bridge-hub",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "errata-court",
+        "x": -0.42,
+        "y": -0.1
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a10-7",
+      "type": "bridge",
+      "name": "South correction bridge",
+      "notes": "Long black-water span curving into the south rim of Errata Court.",
+      "refs": [],
+      "a": {
+        "room": "proof-pile-hall",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "errata-court",
+        "x": -0.2,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a10-8",
+      "type": "corridor",
+      "name": "North return arch",
+      "notes": "North exit arch leaving the bounty hall.",
+      "refs": [],
+      "a": {
+        "room": "errata-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "warrant-exit-e",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-a10",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the Z-shaped side gallery of rejected proofs and crimson wax.",
+      "refs": [],
+      "x": -176,
+      "y": 148,
+      "parent": "errata-quay"
+    },
+    {
+      "id": "ex-a10",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Bounty complete.",
+      "refs": [],
+      "x": 122,
+      "y": -180,
+      "parent": "warrant-exit-e"
+    },
+    {
+      "id": "d-a10-sec",
+      "type": "door",
+      "name": "Wax-sealed proof crates",
+      "notes": "Conceals Red-wax seal closet.",
+      "refs": [],
+      "x": -132.5,
+      "y": 8,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "red-wax-loft",
+      "hidden": true
+    },
+    {
+      "id": "tr-a10-sec",
+      "type": "treasure",
+      "name": "Crimson signet box",
+      "notes": "Ruby wax bars and brass correction stamps.",
+      "refs": [],
+      "x": -180,
+      "y": 8,
+      "parent": "errata-vault"
+    },
+    {
+      "id": "e-a10-pp1",
+      "type": "enemy",
+      "name": "Proof Collector",
+      "notes": "",
+      "refs": [],
+      "x": -32,
+      "y": 146,
+      "parent": "proof-pile-hall",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a10-pp2",
+      "type": "enemy",
+      "name": "Proof Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -18,
+      "y": 158,
+      "parent": "proof-pile-hall",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a10-pp3",
+      "type": "enemy",
+      "name": "Proof Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -30,
+      "y": 160,
+      "parent": "proof-pile-hall",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a10-rw1",
+      "type": "enemy",
+      "name": "Wax Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": -112,
+      "y": 4,
+      "parent": "red-wax-loft",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a10-rw2",
+      "type": "enemy",
+      "name": "Wax Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -100,
+      "y": 12,
+      "parent": "red-wax-loft",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-errata",
+      "type": "boss",
+      "name": "Saint Errata",
+      "notes": "Winged inquisitor pinned with red-wax errata slips wielding a dripping crimson quill-halberd. Shelter inside 4 m circle, then evacuate before 5 m and 6 m corrections strike the exact same spot; floor has NO painted circles.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_correction_well.png"
+        }
+      ],
+      "x": 122,
+      "y": -62,
+      "parent": "errata-court"
+    },
+    {
+      "id": "z-a10-quills",
+      "type": "zone",
+      "name": "Crossed red quills over ink well (17 m)",
+      "notes": "16 x 17 x 8 m monument of two crossed giant red quills towering over a dark ink well on the east rim.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_correction_well.png"
+        }
+      ],
+      "x": 148,
+      "y": -62,
+      "angle": 0,
+      "w": 8,
+      "h": 16,
+      "parent": "errata-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 17
+    },
+    {
+      "id": "z-a10-curb",
+      "type": "zone",
+      "name": "Low south proof curb",
+      "notes": "Low 0.55 m rim preserving clear top-down readability of the 4 m / 5 m / 6 m correction circles.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -31,
+      "angle": 90,
+      "w": 1.5,
+      "h": 20,
+      "parent": "errata-court",
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

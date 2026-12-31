@@ -1,0 +1,677 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "daybreak",
+  "site": "unsetting.west",
+  "name": "Daybreak",
+  "notes": "Realm: The Unsetting, level 2, Vanquish (unsetting.west). No boss. Twist: Second Verse. Designed by: Antigravity.\nSouth-to-north climbing black-stone causeway cracked with fire rising along the broken western crown (0 m → +4 m → +8 m → +12 m), flanked by obelisk rails and tall golden sun-disc towers (3 bridges, 3 corridors, 4 stairs).\nJob: Survive two waves at the blazing crown arch.",
+  "items": [
+    {
+      "id": "crown-base-s",
+      "type": "room",
+      "name": "Western chain base",
+      "notes": "0 m scorched black-stone bridgehead anchored by colossal bronze links.",
+      "refs": [
+        {
+          "file": "02_daybreak_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 210,
+      "angle": 0,
+      "w": 46,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "obelisk-span-w",
+      "type": "room",
+      "name": "Obelisk-rail deck",
+      "notes": "+4 m rising fire-cracked black terrace bordered by slender stone obelisks. Guarded by 1 Dawn Herald, 1 Vesper Ferryman, 1 Sun Eater.",
+      "refs": [
+        {
+          "file": "03_daybreak_arena.jpg"
+        }
+      ],
+      "x": -88,
+      "y": 120,
+      "angle": 0,
+      "w": 54,
+      "h": 58,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "disc-tower-e",
+      "type": "room",
+      "name": "East sun-disc ledge",
+      "notes": "+4 m side buttress beneath a towering golden disc column. Guarded by 2 Horizon Cutters and 1 Dawn Herald; hides Disc Vault east.",
+      "refs": [
+        {
+          "file": "02_daybreak_mood.jpg"
+        }
+      ],
+      "x": 92,
+      "y": 92,
+      "angle": 0,
+      "w": 54,
+      "h": 54,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3704
+        },
+        {
+          "x": 0.2963,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "disc-vault",
+      "type": "room",
+      "name": "Sun-disc turret vault",
+      "notes": "Secret. Scorched bronze chamber inside the base of an obelisk turret east of East sun-disc ledge.",
+      "refs": [
+        {
+          "file": "04_daybreak_props_turnaround.jpg"
+        }
+      ],
+      "x": 162,
+      "y": 92,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "upper-crack-w",
+      "type": "room",
+      "name": "Fire-crack ascent",
+      "notes": "+8 m elevated black-stone deck glowing orange along deep floor fissures. Guarded by 1 Sun Eater, 1 Vesper Ferryman, 2 Horizon Cutters.",
+      "refs": [
+        {
+          "file": "03_daybreak_arena.jpg"
+        },
+        {
+          "file": "04_daybreak_props_turnaround.jpg"
+        }
+      ],
+      "x": -76,
+      "y": -24,
+      "angle": 0,
+      "w": 54,
+      "h": 48,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 8
+    },
+    {
+      "id": "crown-buttress-e",
+      "type": "room",
+      "name": "Broken-crown bastion",
+      "notes": "+8 m sunlit parapet overlooking the blinding beam on the right.",
+      "refs": [
+        {
+          "file": "02_daybreak_mood.jpg"
+        }
+      ],
+      "x": 72,
+      "y": -32,
+      "angle": 0,
+      "w": 46,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
+      "id": "daybreak-court",
+      "type": "room",
+      "name": "Daybreak sun-arch court",
+      "notes": "Climax vanquish terrace from 02_daybreak.jpg (58 x 56 m at +8 m): black stone cracked with molten light, flanked by twin tall golden sun-disc towers and obelisk rails facing the great crown arch. Two-wave trigger.",
+      "refs": [
+        {
+          "file": "01_daybreak.jpg"
+        },
+        {
+          "file": "04_daybreak_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -138,
+      "angle": 0,
+      "w": 60,
+      "h": 56,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 34,
+      "level": 8
+    },
+    {
+      "id": "crown-exit-n",
+      "type": "room",
+      "name": "Upper crown stairhead",
+      "notes": "+12 m high arch climbing onward to Keep It Dark.",
+      "refs": [
+        {
+          "file": "01_daybreak.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -218,
+      "angle": 0,
+      "w": 44,
+      "h": 36,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 12
+    },
+    {
+      "id": "p-u2-1",
+      "type": "stairs",
+      "name": "West crown steps",
+      "notes": "Black fire-cracked stairs rising 4 m to Obelisk-rail deck.",
+      "refs": [],
+      "a": {
+        "room": "crown-base-s",
+        "x": -0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "obelisk-span-w",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-u2-2",
+      "type": "stairs",
+      "name": "East turret climb",
+      "notes": "Chained stone steps ascending to East sun-disc ledge.",
+      "refs": [],
+      "a": {
+        "room": "crown-base-s",
+        "x": 0.35,
+        "y": -0.45
+      },
+      "b": {
+        "room": "disc-tower-e",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-u2-sec",
+      "type": "corridor",
+      "name": "Obelisk base slot",
+      "notes": "Concealed bronze seam at the foot of a sun-disc tower.",
+      "refs": [],
+      "a": {
+        "room": "disc-tower-e",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "disc-vault",
+        "x": -0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u2-3",
+      "type": "stairs",
+      "name": "Upper crack steps",
+      "notes": "Stepped black-stone flight climbing to +8 m Fire-crack ascent.",
+      "refs": [],
+      "a": {
+        "room": "obelisk-span-w",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "upper-crack-w",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-u2-4",
+      "type": "bridge",
+      "name": "Lower beam bridge",
+      "notes": "Level +4 m obelisk-lined sky bridge.",
+      "refs": [],
+      "a": {
+        "room": "obelisk-span-w",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "disc-tower-e",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u2-5",
+      "type": "stairs",
+      "name": "East crown steps",
+      "notes": "Broad steps ascending to +8 m Broken-crown bastion.",
+      "refs": [],
+      "a": {
+        "room": "disc-tower-e",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "crown-buttress-e",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-u2-6",
+      "type": "bridge",
+      "name": "High disc span",
+      "notes": "Level +8 m scorching bridge between twin sun towers.",
+      "refs": [],
+      "a": {
+        "room": "upper-crack-w",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "crown-buttress-e",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 10,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-u2-7",
+      "type": "corridor",
+      "name": "West obelisk walk",
+      "notes": "Straight black-stone causeway cracked with glowing light.",
+      "refs": [],
+      "a": {
+        "room": "upper-crack-w",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "daybreak-court",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-u2-8",
+      "type": "bridge",
+      "name": "East crown bridge",
+      "notes": "Open sun-baked bridge entering the east rim.",
+      "refs": [],
+      "a": {
+        "room": "crown-buttress-e",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "daybreak-court",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-u2-9",
+      "type": "stairs",
+      "name": "Crown-arch ascent",
+      "notes": "Monumental stepped arch climbing to +12 m Keep It Dark.",
+      "refs": [],
+      "a": {
+        "room": "daybreak-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "crown-exit-n",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "st-u2",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Climbing the fire-cracked black bridge along the left edge of the solar beam.",
+      "refs": [],
+      "x": 0,
+      "y": 218,
+      "parent": "crown-base-s"
+    },
+    {
+      "id": "ex-u2",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Climbs onward to Keep It Dark (+12 m).",
+      "refs": [],
+      "x": 0,
+      "y": -224,
+      "parent": "crown-exit-n"
+    },
+    {
+      "id": "d-u2-sec",
+      "type": "door",
+      "name": "Bronze tower seam",
+      "notes": "Conceals Sun-disc turret vault.",
+      "refs": [],
+      "x": 118.5,
+      "y": 92,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "disc-tower-e",
+      "hidden": true
+    },
+    {
+      "id": "tr-u2-sec",
+      "type": "treasure",
+      "name": "Daybreak obelisk chest",
+      "notes": "Scorched gold discs and chain links.",
+      "refs": [],
+      "x": 166,
+      "y": 92,
+      "parent": "disc-vault"
+    },
+    {
+      "id": "e-u2-os1",
+      "type": "enemy",
+      "name": "Obelisk Herald",
+      "notes": "",
+      "refs": [],
+      "x": -92,
+      "y": 124,
+      "parent": "obelisk-span-w",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-u2-os2",
+      "type": "enemy",
+      "name": "Obelisk Ferryman",
+      "notes": "",
+      "refs": [],
+      "x": -82,
+      "y": 114,
+      "parent": "obelisk-span-w",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u2-os3",
+      "type": "enemy",
+      "name": "Obelisk Sun Eater",
+      "notes": "",
+      "refs": [],
+      "x": -88,
+      "y": 128,
+      "parent": "obelisk-span-w",
+      "enemy": "suneater",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u2-dt1",
+      "type": "enemy",
+      "name": "Tower Cutters",
+      "notes": "",
+      "refs": [],
+      "x": 88,
+      "y": 88,
+      "parent": "disc-tower-e",
+      "enemy": "horizoncutter",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-u2-dt2",
+      "type": "enemy",
+      "name": "Tower Herald",
+      "notes": "",
+      "refs": [],
+      "x": 98,
+      "y": 98,
+      "parent": "disc-tower-e",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-u2-uc1",
+      "type": "enemy",
+      "name": "Ascent Sun Eater",
+      "notes": "",
+      "refs": [],
+      "x": -82,
+      "y": -28,
+      "parent": "upper-crack-w",
+      "enemy": "suneater",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u2-uc2",
+      "type": "enemy",
+      "name": "Ascent Ferryman",
+      "notes": "",
+      "refs": [],
+      "x": -70,
+      "y": -18,
+      "parent": "upper-crack-w",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u2-uc3",
+      "type": "enemy",
+      "name": "Ascent Cutters",
+      "notes": "",
+      "refs": [],
+      "x": -76,
+      "y": -30,
+      "parent": "upper-crack-w",
+      "enemy": "horizoncutter",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-u2",
+      "type": "trigger",
+      "name": "Daybreak — Two Waves",
+      "notes": "Survive two waves between the golden sun-disc towers.",
+      "refs": [],
+      "x": 0,
+      "y": -138,
+      "angle": 0,
+      "w": 44,
+      "h": 42,
+      "parent": "daybreak-court"
+    },
+    {
+      "id": "e-u2-w1a",
+      "type": "enemy",
+      "name": "Wave 1 Horizon Cutters",
+      "notes": "First wave duellists.",
+      "refs": [],
+      "x": -14,
+      "y": -144,
+      "parent": "daybreak-court",
+      "enemy": "horizoncutter",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-u2",
+      "wave": 1
+    },
+    {
+      "id": "e-u2-w1b",
+      "type": "enemy",
+      "name": "Wave 1 Dawn Heralds",
+      "notes": "First wave artillery.",
+      "refs": [],
+      "x": 14,
+      "y": -144,
+      "parent": "daybreak-court",
+      "enemy": "dawnherald",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-u2",
+      "wave": 1
+    },
+    {
+      "id": "e-u2-w2a",
+      "type": "enemy",
+      "name": "Wave 2 Sun Eaters",
+      "notes": "Second wave scavengers.",
+      "refs": [],
+      "x": -12,
+      "y": -128,
+      "parent": "daybreak-court",
+      "enemy": "suneater",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-u2",
+      "wave": 2
+    },
+    {
+      "id": "e-u2-w2b",
+      "type": "enemy",
+      "name": "Wave 2 Vesper Ferrymen",
+      "notes": "Second wave escorts.",
+      "refs": [],
+      "x": 12,
+      "y": -128,
+      "parent": "daybreak-court",
+      "enemy": "vesperferryman",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-u2",
+      "wave": 2
+    },
+    {
+      "id": "z-u2-disc-w",
+      "type": "zone",
+      "name": "West golden sun-disc tower (20 m)",
+      "notes": "Tall scorched stone tower crowned by a gleaming golden sun disc on the west flank.",
+      "refs": [
+        {
+          "file": "01_daybreak.jpg"
+        },
+        {
+          "file": "04_daybreak_props_turnaround.jpg"
+        }
+      ],
+      "x": -26,
+      "y": -138,
+      "angle": 0,
+      "w": 7,
+      "h": 14,
+      "parent": "daybreak-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 20
+    },
+    {
+      "id": "z-u2-disc-e",
+      "type": "zone",
+      "name": "East golden sun-disc tower (20 m)",
+      "notes": "Matching sun-disc tower framing the opposite flank of the fire-cracked causeway.",
+      "refs": [
+        {
+          "file": "01_daybreak.jpg"
+        },
+        {
+          "file": "04_daybreak_props_turnaround.jpg"
+        }
+      ],
+      "x": 26,
+      "y": -138,
+      "angle": 0,
+      "w": 7,
+      "h": 14,
+      "parent": "daybreak-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 20
+    }
+  ]
+}

@@ -1,0 +1,593 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-last-aisle",
+  "site": "winter.gate",
+  "name": "The Last Aisle",
+  "notes": "Realm: The Winter Basilica, level 8, Honour Guard (winter.gate). No boss. Twist: Dry Wells. Designed by: Antigravity.\nWest-to-north-east hooked under-nave descent from -12 m to -16 m (exiting down to -20 m), running directly beneath the 24 x 20 x 8 m frozen slab of the old cathedral floor held 9 m overhead with frozen congregation faces reflected in the icy aisle below (3 bridges, 3 corridors, 3 stairs).\nJob: Defeat the two honour-guard champions beneath the frozen congregation.",
+  "items": [
+    {
+      "id": "under-entry-w",
+      "type": "room",
+      "name": "Sub-nave entry",
+      "notes": "-12 m south-west entry where the underside of the shattered cathedral floor hangs overhead.",
+      "refs": [
+        {
+          "file": "02_the_last_aisle_mood.jpg"
+        }
+      ],
+      "x": -200,
+      "y": 92,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": -12
+    },
+    {
+      "id": "broken-pier-yard",
+      "type": "room",
+      "name": "Pier-foot court",
+      "notes": "-12 m hall of monumental split piers and frozen puddles. Holds the signature Last Aisle pack: 1 Frostbound Nun, 1 Ice Penitent, 2 Cathedral Wolves.",
+      "refs": [
+        {
+          "file": "03_the_last_aisle_arena.jpg"
+        }
+      ],
+      "x": -102,
+      "y": 92,
+      "angle": 0,
+      "w": 58,
+      "h": 48,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": -12
+    },
+    {
+      "id": "congregation-south",
+      "type": "room",
+      "name": "Reflected-face annex",
+      "notes": "-16 m mirror-ice chamber where silhouettes of the frozen choir show faintly above and below. Guarded by 1 Thaw Bearer and 1 Ice Penitent; hides Choir Vault south.",
+      "refs": [
+        {
+          "file": "02_the_last_aisle_mood.jpg"
+        }
+      ],
+      "x": -12,
+      "y": 146,
+      "angle": 0,
+      "w": 54,
+      "h": 44,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": -16,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3636
+        },
+        {
+          "x": 0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "choir-vault",
+      "type": "room",
+      "name": "Sub-floor pew vault",
+      "notes": "Secret. Low crypt recess behind a jammed pew beam south of Reflected-face annex.",
+      "refs": [
+        {
+          "file": "04_under_nave.png"
+        }
+      ],
+      "x": -12,
+      "y": 212,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": -16
+    },
+    {
+      "id": "aisle-turn",
+      "type": "room",
+      "name": "Under-floor corner",
+      "notes": "-16 m arched arcade turning north-east straight into the roofless icy last aisle. Guarded by 1 Frostbound Nun and 2 Cathedral Wolves.",
+      "refs": [
+        {
+          "file": "03_the_last_aisle_arena.jpg"
+        },
+        {
+          "file": "04_under_nave.png"
+        }
+      ],
+      "x": -14,
+      "y": -8,
+      "angle": 0,
+      "w": 52,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": -16
+    },
+    {
+      "id": "last-aisle-court",
+      "type": "room",
+      "name": "The Last Aisle nave",
+      "notes": "Climax honour-guard hall from 08_the_last_aisle.jpg (56 x 60 m at -16 m): long icy aisle between ruined arcades beneath the 24 x 20 x 8 m overhead old-floor slab (frozen singers & broken bench reflected below; camera-side slabs open). Two champions guard the tall blue window arch.",
+      "refs": [
+        {
+          "file": "01_the_last_aisle.jpg"
+        },
+        {
+          "file": "04_under_nave.png"
+        }
+      ],
+      "x": 92,
+      "y": -84,
+      "angle": 0,
+      "w": 60,
+      "h": 62,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 34,
+      "level": -16
+    },
+    {
+      "id": "yselle-drop-ne",
+      "type": "room",
+      "name": "Last-thaw descent",
+      "notes": "-20 m lowest basilica floor opening directly onto Yselle, the Last Thaw.",
+      "refs": [
+        {
+          "file": "01_the_last_aisle.jpg"
+        }
+      ],
+      "x": 176,
+      "y": -158,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -20
+    },
+    {
+      "id": "p-w8-1",
+      "type": "bridge",
+      "name": "Sub-nave span",
+      "notes": "Level -12 m frosted bridge beneath cracked vaulting.",
+      "refs": [],
+      "a": {
+        "room": "under-entry-w",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "broken-pier-yard",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": -12,
+      "end": -12
+    },
+    {
+      "id": "p-w8-2",
+      "type": "stairs",
+      "name": "Congregation drop",
+      "notes": "Broad stone stairs descending 4 m to -16 m Reflected-face annex.",
+      "refs": [],
+      "a": {
+        "room": "broken-pier-yard",
+        "x": 0.38,
+        "y": 0.4
+      },
+      "b": {
+        "room": "congregation-south",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": -12,
+      "end": -16
+    },
+    {
+      "id": "p-w8-sec",
+      "type": "corridor",
+      "name": "Pew-beam gap",
+      "notes": "Concealed sub-floor crawl behind a splintered pew.",
+      "refs": [],
+      "a": {
+        "room": "congregation-south",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "choir-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w8-3",
+      "type": "stairs",
+      "name": "North pier drop",
+      "notes": "Icy steps dropping down to Under-floor corner.",
+      "refs": [],
+      "a": {
+        "room": "broken-pier-yard",
+        "x": 0.38,
+        "y": -0.4
+      },
+      "b": {
+        "room": "aisle-turn",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": -12,
+      "end": -16
+    },
+    {
+      "id": "p-w8-4",
+      "type": "bridge",
+      "name": "Mirror-ice span",
+      "notes": "Level -16 m bridge reflecting frozen faces overhead.",
+      "refs": [],
+      "a": {
+        "room": "congregation-south",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "aisle-turn",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "main",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w8-5",
+      "type": "corridor",
+      "name": "Last-aisle arcade",
+      "notes": "Ruined arcade opening straight down the icy nave.",
+      "refs": [],
+      "a": {
+        "room": "aisle-turn",
+        "x": 0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "last-aisle-court",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w8-6",
+      "type": "bridge",
+      "name": "East under-nave bridge",
+      "notes": "Flanking bridge entering the south-east rim of The Last Aisle.",
+      "refs": [],
+      "a": {
+        "room": "congregation-south",
+        "x": 0.45,
+        "y": -0.3
+      },
+      "b": {
+        "room": "last-aisle-court",
+        "x": 0.2,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w8-7",
+      "type": "corridor",
+      "name": "North side-aisle",
+      "notes": "Narrow frosted arcade flanking the north piers.",
+      "refs": [],
+      "a": {
+        "room": "aisle-turn",
+        "x": 0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "last-aisle-court",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 10,
+      "way": "side",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w8-8",
+      "type": "stairs",
+      "name": "Thaw-floor descent",
+      "notes": "Final icy cathedral stairs dropping to -20 m.",
+      "refs": [],
+      "a": {
+        "room": "last-aisle-court",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "yselle-drop-ne",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": -16,
+      "end": -20
+    },
+    {
+      "id": "st-w8",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Walking beneath the frozen congregation suspended overhead.",
+      "refs": [],
+      "x": -208,
+      "y": 92,
+      "parent": "under-entry-w"
+    },
+    {
+      "id": "ex-w8",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens The Citadel (Yselle, the Last Thaw, -20 m).",
+      "refs": [],
+      "x": 184,
+      "y": -164,
+      "parent": "yselle-drop-ne"
+    },
+    {
+      "id": "d-w8-sec",
+      "type": "door",
+      "name": "Splintered pew beam",
+      "notes": "Conceals Sub-floor pew vault.",
+      "refs": [],
+      "x": -12,
+      "y": 167.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "congregation-south",
+      "hidden": true
+    },
+    {
+      "id": "tr-w8-sec",
+      "type": "treasure",
+      "name": "Frozen hymnal chest",
+      "notes": "Gilded choir pins and thaw embers.",
+      "refs": [],
+      "x": -12,
+      "y": 216,
+      "parent": "choir-vault"
+    },
+    {
+      "id": "e-w8-bp1",
+      "type": "enemy",
+      "name": "Pier-Foot Nun",
+      "notes": "",
+      "refs": [],
+      "x": -108,
+      "y": 86,
+      "parent": "broken-pier-yard",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w8-bp2",
+      "type": "enemy",
+      "name": "Pier-Foot Penitent",
+      "notes": "",
+      "refs": [],
+      "x": -94,
+      "y": 96,
+      "parent": "broken-pier-yard",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w8-bp3",
+      "type": "enemy",
+      "name": "Pier-Foot Wolves",
+      "notes": "",
+      "refs": [],
+      "x": -106,
+      "y": 100,
+      "parent": "broken-pier-yard",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-w8-cs1",
+      "type": "enemy",
+      "name": "Annex Thaw Bearer",
+      "notes": "",
+      "refs": [],
+      "x": -18,
+      "y": 142,
+      "parent": "congregation-south",
+      "enemy": "thawbearer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w8-cs2",
+      "type": "enemy",
+      "name": "Annex Penitent",
+      "notes": "",
+      "refs": [],
+      "x": -6,
+      "y": 150,
+      "parent": "congregation-south",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w8-at1",
+      "type": "enemy",
+      "name": "Corner Nun",
+      "notes": "",
+      "refs": [],
+      "x": -20,
+      "y": -12,
+      "parent": "aisle-turn",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w8-at2",
+      "type": "enemy",
+      "name": "Corner Wolves",
+      "notes": "",
+      "refs": [],
+      "x": -8,
+      "y": -4,
+      "parent": "aisle-turn",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-w8",
+      "type": "trigger",
+      "name": "Last Aisle Honour Guard",
+      "notes": "Defeat the two basilica champions beneath the frozen congregation.",
+      "refs": [],
+      "x": 92,
+      "y": -84,
+      "angle": 0,
+      "w": 46,
+      "h": 46,
+      "parent": "last-aisle-court"
+    },
+    {
+      "id": "e-w8-c1",
+      "type": "enemy",
+      "name": "Aisle Champion West",
+      "notes": "First honour-guard champion.",
+      "refs": [],
+      "x": 78,
+      "y": -90,
+      "parent": "last-aisle-court",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-w8",
+      "wave": 1
+    },
+    {
+      "id": "e-w8-c2",
+      "type": "enemy",
+      "name": "Aisle Champion East",
+      "notes": "Second honour-guard champion.",
+      "refs": [],
+      "x": 106,
+      "y": -78,
+      "parent": "last-aisle-court",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-w8",
+      "wave": 1
+    },
+    {
+      "id": "z-w8-slab-w",
+      "type": "zone",
+      "name": "Overhead floor slab pier west (20 m)",
+      "notes": "West pier holding the 24 x 20 x 8 m frozen congregation slab 9 m overhead.",
+      "refs": [
+        {
+          "file": "01_the_last_aisle.jpg"
+        },
+        {
+          "file": "04_under_nave.png"
+        }
+      ],
+      "x": 68,
+      "y": -92,
+      "angle": 0,
+      "w": 8,
+      "h": 22,
+      "parent": "last-aisle-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 20
+    },
+    {
+      "id": "z-w8-slab-e",
+      "type": "zone",
+      "name": "Overhead floor slab pier east (20 m)",
+      "notes": "East pier holding the overhead slab with frozen singers reflected in the icy aisle.",
+      "refs": [
+        {
+          "file": "01_the_last_aisle.jpg"
+        },
+        {
+          "file": "04_under_nave.png"
+        }
+      ],
+      "x": 116,
+      "y": -76,
+      "angle": 0,
+      "w": 8,
+      "h": 22,
+      "parent": "last-aisle-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 20
+    }
+  ]
+}

@@ -32,6 +32,10 @@ export function sightDistance(p, screens, radius, yaw, pitch) {
   return radius - (radius - result) * f * f * (3 - 2 * f);
 }
 const lift = pitch => (1 - Math.sin(pitch)) ** 1.5 * .347;
+// The same lift is used when checking a planned room's opening view.
+export function orbitHeight(pitch,distance,extra=0) {
+  return Math.min(.408 * distance, 1.23 + lift(pitch) * distance + extra);
+}
 
 // The view a stage was painted from, moved along with the hero. `home` is where he stands when nothing is
 // moved. A level camera with a shifted lens. mix: 1 the painting, 0 whatever the camera was before.
@@ -216,7 +220,7 @@ export function lookout(g, ui, button, hint, changed, hole) {
       else distance += (target - distance) * (1 - Math.exp(-(target < distance ? 23 : 7) * (t - last)));
       const passed = Math.min(.1, Math.max(0, t - (last ?? t))); // nothing has passed before the first frame
       last = t;
-      const y = Math.min(.408 * distance, 1.23 + lift(pitch) * distance + above());
+      const y = orbitHeight(pitch,distance,above());
       const d = distance * Math.cos(pitch);
       camera.fov = 55 + Math.max(0, 1 - camera.aspect) * 18;
       camera.position.set(x + d * Math.sin(yaw), rise + y + distance * Math.sin(pitch), z + d * Math.cos(yaw));

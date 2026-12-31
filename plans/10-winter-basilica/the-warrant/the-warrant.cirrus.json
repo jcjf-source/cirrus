@@ -1,0 +1,538 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-warrant",
+  "site": "winter.hunt",
+  "name": "The Warrant",
+  "notes": "Realm: The Winter Basilica, level 10, Bounty (winter.hunt). Boss: The Skater. Twists: Short of Breath, Dry Wells. Designed by: Antigravity.\nSouth-west to north exposed crag Z-zigzag dropping from -8 m onto a wind-scoured -12 m outer ice shelf with buildings stripped away (3 bridges, 2 corridors, 4 stairs).\nBoss fight (The Skater): 42 m unobstructed glassy outer ice shelf (62 x 60 m) with ZERO rail, gap, or ridge anywhere in the middle so her 30 m x 3 m sweeping blade passes read cleanly; 14 x 7 x 6 m three deep blue-ice teeth grip the exposed east cliff lip, exit leaves north.",
+  "items": [
+    {
+      "id": "crag-entry-sw",
+      "type": "room",
+      "name": "Wind-scoured ledge",
+      "notes": "-8 m outer crag approach where all cathedral walls fall away into open grey sky.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -168,
+      "y": 148,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": -8
+    },
+    {
+      "id": "outer-ridge-se",
+      "type": "room",
+      "name": "Exposed frost ridge",
+      "notes": "-8 m bare ice causeway whipped by green aurora wind. Guarded by 1 Frostbound Nun, 1 Ice Penitent, 2 Cathedral Wolves.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -26,
+      "y": 152,
+      "angle": 0,
+      "w": 58,
+      "h": 50,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": -8
+    },
+    {
+      "id": "skate-switchback",
+      "type": "room",
+      "name": "Scored-ice shelf",
+      "notes": "-12 m switchback sheet crisscrossed by silver skate marks. Guarded by 1 Thaw Bearer and 2 Cathedral Wolves; hides Blade Vault west.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -106,
+      "y": 8,
+      "angle": 0,
+      "w": 54,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": -12,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3478
+        },
+        {
+          "x": 0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "blade-vault",
+      "type": "room",
+      "name": "Crag-tooth hollow",
+      "notes": "Secret. Ice-carved crag pocket hidden behind a frosted spire west of Scored-ice shelf.",
+      "refs": [
+        {
+          "file": "04_skate_lip.png"
+        }
+      ],
+      "x": -176,
+      "y": 8,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": -12
+    },
+    {
+      "id": "lip-landing",
+      "type": "room",
+      "name": "Bare crag lip",
+      "notes": "-12 m completely unrailed ice shelf jutting out toward The Skater’s circular crag.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        },
+        {
+          "file": "04_skate_lip.png"
+        }
+      ],
+      "x": -10,
+      "y": -82,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": -12
+    },
+    {
+      "id": "skater-court",
+      "type": "room",
+      "name": "Court of The Skater",
+      "notes": "Bounty arena from 10_skater_court.jpg (60 x 58 m at -12 m, 42 m clear): exposed outer crag ice disc with ZERO rail, gap, or ridge in the middle for the 30 m x 3 m sweeping charge. 14 x 7 x 6 m three deep blue-ice teeth jut below the east lip.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_skate_lip.png"
+        }
+      ],
+      "x": 122,
+      "y": -62,
+      "angle": 0,
+      "w": 64,
+      "h": 62,
+      "shape": "round",
+      "role": "boss",
+      "clear": 42,
+      "level": -12
+    },
+    {
+      "id": "warrant-exit-n",
+      "type": "room",
+      "name": "North crag return",
+      "notes": "North exit returning off the exposed outer ice shelf.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -172,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -12
+    },
+    {
+      "id": "p-w10-1",
+      "type": "bridge",
+      "name": "Exposed wind span",
+      "notes": "Bare -8 m unrailed ice bridge heading east.",
+      "refs": [],
+      "a": {
+        "room": "crag-entry-sw",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "outer-ridge-se",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-w10-2",
+      "type": "stairs",
+      "name": "Switchback ice steps",
+      "notes": "Z-turn carved ice stairs descending 4 m to -12 m Scored-ice shelf.",
+      "refs": [],
+      "a": {
+        "room": "outer-ridge-se",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "skate-switchback",
+        "x": 0.35,
+        "y": 0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": -8,
+      "end": -12
+    },
+    {
+      "id": "p-w10-sec",
+      "type": "corridor",
+      "name": "Frost-spire crack",
+      "notes": "Hidden fissure in the western ice cliff.",
+      "refs": [],
+      "a": {
+        "room": "skate-switchback",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "blade-vault",
+        "x": 0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": -12,
+      "end": -12
+    },
+    {
+      "id": "p-w10-3",
+      "type": "stairs",
+      "name": "West crag descent",
+      "notes": "Direct carved steps dropping straight north onto Scored-ice shelf.",
+      "refs": [],
+      "a": {
+        "room": "crag-entry-sw",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "skate-switchback",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": -8,
+      "end": -12
+    },
+    {
+      "id": "p-w10-4",
+      "type": "bridge",
+      "name": "Unrailed lip span",
+      "notes": "Exposed bare-ice bridge turning east toward the crag lip.",
+      "refs": [],
+      "a": {
+        "room": "skate-switchback",
+        "x": 0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "lip-landing",
+        "x": -0.4,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "main",
+      "level": -12,
+      "end": -12
+    },
+    {
+      "id": "p-w10-5",
+      "type": "stairs",
+      "name": "Central ridge steps",
+      "notes": "Steep frost-cut steps linking Exposed frost ridge to Bare crag lip.",
+      "refs": [],
+      "a": {
+        "room": "outer-ridge-se",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "lip-landing",
+        "x": -0.05,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": -8,
+      "end": -12
+    },
+    {
+      "id": "p-w10-6",
+      "type": "bridge",
+      "name": "Skater shelf causeway",
+      "notes": "Wide bare-ice approach with no railings opening onto Court of The Skater.",
+      "refs": [],
+      "a": {
+        "room": "lip-landing",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "skater-court",
+        "x": -0.42,
+        "y": -0.1
+      },
+      "width": 13,
+      "way": "main",
+      "level": -12,
+      "end": -12
+    },
+    {
+      "id": "p-w10-7",
+      "type": "stairs",
+      "name": "South crag stair",
+      "notes": "Flanking icy descent entering the south rim of Skater Court.",
+      "refs": [],
+      "a": {
+        "room": "outer-ridge-se",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "skater-court",
+        "x": -0.2,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": -8,
+      "end": -12
+    },
+    {
+      "id": "p-w10-8",
+      "type": "corridor",
+      "name": "North crag arch",
+      "notes": "Ruined arch leaving the exposed bounty crag.",
+      "refs": [],
+      "a": {
+        "room": "skater-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "warrant-exit-n",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": -12,
+      "end": -12
+    },
+    {
+      "id": "st-w10",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping out onto the wind-scoured outer ice shelf.",
+      "refs": [],
+      "x": -176,
+      "y": 148,
+      "parent": "crag-entry-sw"
+    },
+    {
+      "id": "ex-w10",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Bounty complete.",
+      "refs": [],
+      "x": 122,
+      "y": -180,
+      "parent": "warrant-exit-n"
+    },
+    {
+      "id": "d-w10-sec",
+      "type": "door",
+      "name": "Frosted crag spire",
+      "notes": "Conceals Crag-tooth hollow.",
+      "refs": [],
+      "x": -132.5,
+      "y": 8,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "skate-switchback",
+      "hidden": true
+    },
+    {
+      "id": "tr-w10-sec",
+      "type": "treasure",
+      "name": "Gilded skate-blade chest",
+      "notes": "Polished gold runners and clear frost shards.",
+      "refs": [],
+      "x": -180,
+      "y": 8,
+      "parent": "blade-vault"
+    },
+    {
+      "id": "e-w10-or1",
+      "type": "enemy",
+      "name": "Ridge Nun",
+      "notes": "",
+      "refs": [],
+      "x": -32,
+      "y": 146,
+      "parent": "outer-ridge-se",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w10-or2",
+      "type": "enemy",
+      "name": "Ridge Penitent",
+      "notes": "",
+      "refs": [],
+      "x": -18,
+      "y": 158,
+      "parent": "outer-ridge-se",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w10-or3",
+      "type": "enemy",
+      "name": "Ridge Wolves",
+      "notes": "",
+      "refs": [],
+      "x": -30,
+      "y": 160,
+      "parent": "outer-ridge-se",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-w10-ss1",
+      "type": "enemy",
+      "name": "Shelf Thaw Bearer",
+      "notes": "",
+      "refs": [],
+      "x": -112,
+      "y": 4,
+      "parent": "skate-switchback",
+      "enemy": "thawbearer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w10-ss2",
+      "type": "enemy",
+      "name": "Shelf Wolves",
+      "notes": "",
+      "refs": [],
+      "x": -100,
+      "y": 12,
+      "parent": "skate-switchback",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "b-skater",
+      "type": "boss",
+      "name": "The Skater",
+      "notes": "Golden-bladed porcelain duellist with twin ice rapiers. Sweeps 30 m x 3 m straight across the smooth unrailed crag ice and returns on a second pass; zero obstacles in centre.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_skate_lip.png"
+        }
+      ],
+      "x": 122,
+      "y": -62,
+      "parent": "skater-court"
+    },
+    {
+      "id": "z-w10-teeth",
+      "type": "zone",
+      "name": "Three deep blue-ice teeth (7 m lip)",
+      "notes": "14 x 7 x 6 m thin outer ice shelf anchored by three deep teeth of blue ice along the east drop.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_skate_lip.png"
+        }
+      ],
+      "x": 150,
+      "y": -62,
+      "angle": 0,
+      "w": 6,
+      "h": 14,
+      "parent": "skater-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 7
+    },
+    {
+      "id": "z-w10-curb",
+      "type": "zone",
+      "name": "Unrailed south ice edge",
+      "notes": "Minimal 0.35 m bevelled ice lip keeping the sweeping 30 m pass cleanly visible.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -32,
+      "angle": 90,
+      "w": 1,
+      "h": 20,
+      "parent": "skater-court",
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.35
+    }
+  ]
+}

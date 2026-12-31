@@ -2,11 +2,11 @@
 // says what no mason would have left: see docs/BUILDING_LEVELS.md for the rules. The game itself never records anything.
 import { contains, polygon } from '../editor/geometry.js';
 
-const { abs, max, hypot, floor, round } = Math;
+const { abs, max, min, hypot, floor, round } = Math;
 const TOUCH = 0.07; // stones this near to each other touch: joints are a centimetre or two
 const CELL = 3;
 
-export const record = () => ({ stones: [], feet: [], hung: [], rests: [], ends: [], decks: [], stands: [], seams: [], circles: [], approaches: [] });
+export const record = () => ({ stones: [], feet: [], hung: [], rests: [], ends: [], decks: [], stands: [], seams: [], circles: [], approaches: [], openings: [] });
 
 // A stone is a box: its middle c, its three axes A (unit, in rows) and half its size along each. more: what it is, and whose
 const axis = (m, i) => [m[i * 4], m[i * 4 + 1], m[i * 4 + 2]];
@@ -106,6 +106,22 @@ export function faults(fit, lay) {
       const {x,z} = lay.keep({ x: p.x + dx, z: p.z + dz }, 0.5);
       if (contains(outline, { x, y: z }, 0.5)) say('unsafe arrival', p.id, [x,lay.ground(x,z),z], q.id);
     }
+  }
+  // Check the built jambs against the approach, independently of
+  // collision. A gate beside a path can leave that path perfectly clear.
+  for (const { what, a, b, left, right } of fit.openings ?? []) {
+    const dx=b[0]-a[0], dz=b[1]-a[1], length=hypot(dx,dz);
+    const ux=right[0]-left[0], uz=right[1]-left[1];
+    const x=left[0]+ux/2, z=left[1]+uz/2;
+    if (![...a,...b,...left,...right].every(Number.isFinite) || length<TOUCH || hypot(ux,uz)<TOUCH) {
+      say('invalid opening',what,[0,0,0],'check the route and both jamb positions');
+      continue;
+    }
+    const t=max(0,min(1,((x-a[0])*dx+(z-a[1])*dz)/(length*length)));
+    const offset=hypot(x-a[0]-t*dx,z-a[1]-t*dz);
+    const skew=abs(ux*dx+uz*dz)/length;
+    if (offset>TOUCH) say('off route',what,[x,lay.ground(x,z),z],offset.toFixed(2)+' m from the approach');
+    if (skew>TOUCH) say('skew opening',what,[x,lay.ground(x,z),z],skew.toFixed(2)+' m stagger between jambs');
   }
   // A reachable doorway can have a prop in the track leading to it.
   // Follow the promised route onto the landing in both directions.

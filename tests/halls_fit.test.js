@@ -257,6 +257,16 @@ test('a prop beside the walking line can narrow an otherwise reachable landing',
   assert.deepEqual(rules(route,wall(1.94)),[]);
 });
 
+test('a gate spans the actual approach, including on diagonal landings', () => {
+  const gate=(left,right)=>rules(f=>f.openings.push({what:'gate',a:[-6,-8],b:[6,8],left,right}));
+  assert.deepEqual(gate([-4,3],[4,-3]),[]);
+  assert.deepEqual(gate([4,-3],[-4,3]),[]);
+  assert.deepEqual(gate([-3,3],[5,-3]),['off route']);
+  assert.deepEqual(gate([5,15],[13,9]),['off route']); // on the line beyond the landing
+  assert.deepEqual(gate([-4,1],[4,-1]),['skew opening']);
+  assert.deepEqual(gate([1,1],[1,1]),['invalid opening']);
+});
+
 test('a chest in the middle or at the rim of a fighting circle narrows the floor', () => {
   const circle = f => f.circles.push({ what:'yard', x:0, z:0, radius:7 });
   const at = x => ({ ...floor, keep:p=>Math.hypot(p.x-x,p.z)<1 ? {x:x+1,z:p.z}:p });

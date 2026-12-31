@@ -1,0 +1,89 @@
+// From six to nine on the outer track. The shell, floor markings and
+// clocks use the same layout in Explore, the viewer and exported models.
+import * as dawn from './west-dial.js';
+import * as sand from './west-sand.js';
+import * as ledger from './west-ledger.js';
+import * as loan from './west-loan.js';
+
+export const westRooms={...dawn.rooms,...sand.rooms,...ledger.rooms,...loan.rooms};
+export const westRoads={...dawn.roads,...sand.roads,...ledger.roads,...loan.roads};
+export const westBack={
+  'the-first-dial':dawn.beyond,
+  'borrowed-time':sand.beyond,
+  'keep-it-dark':ledger.beyond,
+  'the-loan-office':loan.beyond,
+};
+export const westEdits={
+  // The painted dial stands at the centre. Widen the two wings of
+  // the octagon to keep a 36 m landing on each side of the shoe.
+  // 84 × .34 preserves the two bridge ends at their original ±28.56 m.
+  'first-dial-court':{w:84,clearAt:[[-22,-93],[22,-93]]},
+  'p-west-dial':{b:{room:'first-dial-court',x:-.34,y:.3}},
+  'p-east-dial':{b:{room:'first-dial-court',x:.34,y:.3}},
+  'z-dawn-blade':{y:-96,angle:0,h:18,height:16.5,solid:false},
+  'z-shadow-line':{y:-110.5,h:29},
+  // Extend both hidden ends along the original bearing. The drawn
+  // stair stops only half a metre into each oblique gallery landing.
+  'p-apron-west':{b:{room:'west-rim-walk',x:.319,y:.3794}},
+  'p-apron-east':{b:{room:'east-rim-walk',x:-.319,y:.3794}},
+  // Trim each skew landing to the inside of its room. Some points
+  // outside the circular court resolved to the altar at its centre.
+  'p-second-gear':{b:{room:'inner-gear-walk',x:-.3854,y:.21561}},
+  // Both landings, the gate and the exit follow the line between dials.
+  // The shorter route from the third glass joins before the threshold.
+  'pendulum-gate-exit':doc=>({angle:sand.axis(doc).a*180/Math.PI}),
+  'p-dial-gate':{a:{room:'bare-works-dial',x:0,y:0},b:{room:'pendulum-gate-exit',x:0,y:0}},
+  'p-third-gate':{b:{room:'pendulum-gate-exit',x:-.4,y:.25}},
+  'ex-h2':doc=>sand.axis(doc).exit,
+  'p-third-dial':{a:{room:'third-glass-bend',x:.32,y:-.357},
+    b:{room:'bare-works-dial',x:-.185,y:.39}},
+  'p-assay-loft':{b:{room:'weight-bridge-head',x:-.1624,y:.38023}},
+  'p-loft-balance':{b:{room:'balance-court',x:.2588,y:.37996}},
+  'p-mezz-balance':{a:{room:'ledger-mezzanine',x:.31843,y:-.36528},b:{room:'balance-court',x:-.28706,y:.36075}},
+  'p-balance-audit':{a:{room:'balance-court',x:.40492,y:-.22191},b:{room:'audit-balcony',x:-.40557,y:.21803}},
+  'p-debt-rotunda':{b:{room:'borrower-rotunda',x:.3451,y:.25928}},
+  // Bodies stop at the three curved plinths
+  // and either end of the low parapet beside the south stair.
+  'z-sand-arcade':{solid:false},
+  'z-loan-southrim':{solid:false},
+};
+
+// Explore starts at a human viewpoint. The review also shows how
+// the openings and silhouettes relate to the neighbouring crossings.
+export const westViews={
+  'six-landing':       [[0,6,0,8,10],        [-22,14,[0,3,177],30,52]],
+  'gnomon-apron':      [[1,12,5,9,11],       [-18,23,[0,2.6,103],42,53]],
+  'west-rim-walk':     [[8,1,75,9,11],       [62,13,[-100,8.9,24],35,52]],
+  'escapement-niche':  [[6,1,79,8,7],        [67,12,[-165,6.9,24],19,55]],
+  'east-rim-walk':     [[-10,5,-74,8,10],    [-74,12,[98,7.9,23],35,54]],
+  'obelisk-span':      [[0,8,0,7,9],         [10,10,[0,9,13],32,55]],
+  'first-dial-court':  [[17,4,50,3,15],      [51,19,[2,8.5,-100],77,43]],
+  'noon-sightline':    [[3.7,6,4,7,11],      [-117,36,[0,8,-144],106,59]],
+
+  'seven-porch':       [[8,0,66,8,10],       [58,12,[135,3.6,147],29,53]],
+  'first-glass-bay':   [[9,-4,135,8,9],      [131,16,[25,3,161],35,54]],
+  'sand-chute-vault':  [[1,-6,165,9,7],      [173,11,[26,2.6,221],17.8,55]],
+  'second-glass-arc':  [[10,1,86,10,11],     [71,16,[-103,8.6,97],33,54]],
+  'inner-gear-walk':   [[-7,4,-65,11,10],    [-33,36,[14,3.9,32],43,56]],
+  'third-glass-bend':  [[4,9,32,8,11],       [40,15,[-144,8.3,-31],33,53]],
+  'bare-works-dial':   [[14,4,72,6,13],     [81,23,[-30,13,-112],65,46]],
+  'pendulum-gate-exit':[[7.73,8.96,47,4,11],[28,21,[-126,18,-182],52,48]],
+
+  'teller-vestibule':  [[-8,0,-82,8,9],      [-73,8,[-179,3.34,111],22,56]],
+  'drawer-aisle':      [[-11,3,-72,8,11],    [-87,9,[-88,5,118],32,54]],
+  'unclaimed-vault':   [[0,-5,171,9,7],      [180,10,[-86,2.9,185],17,55]],
+  'assay-gallery':     [[-11,5,-64,7,11],    [8,15,[28,8.2,104],32,53]],
+  'ledger-mezzanine':  [[-3,8,-27,7,10],     [-43,12,[-58,8,1],30,56]],
+  'weight-bridge-head':[[3,8,28,8,10],       [-67,11,[119,8.76,8],29,54]],
+  'balance-court':     [[-6,9,-10,8,12],     [-10,13,[32,13.2,-117],48,52]],
+  'audit-balcony':     [[-9,5,-49,8,11],     [-39,11,[145,11.2,-164],29,54]],
+
+  'pawn-threshold':    [[-8,0,-78,8,9],      [-74,8,[-174,3.1,127],22,54]],
+  'collateral-hall':   [[-13,3,-67,9,11],    [-61,14,[-70,3.4,133],37,55]],
+  'interest-arcade':   [[-7,-5,-146,9,11],   [-132,18,[58,7.3,125],37,53]],
+  'pledge-vault':      [[0,-6,-165,9,7],     [-152,11,[55,6.9,189],19,56]],
+  'foreclosure-walk':  [[-3,8,-17,8,10],     [-25,13,[-20,8.1,16],30,53]],
+  'debt-antechamber':  [[3,6,29,9,11],       [15,11,[94,11.2,10],29,53]],
+  'borrower-rotunda':  [[-5,11,-8,8,12],     [-8,21,[16,16,-102],61,54]],
+  'forfeit-terrace':   [[-9,4,-64,9,11],     [-34,10,[125,12.2,-166],26,55]],
+};

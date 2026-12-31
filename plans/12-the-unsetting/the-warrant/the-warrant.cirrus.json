@@ -1,0 +1,538 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-warrant",
+  "site": "unsetting.hunt",
+  "name": "The Warrant",
+  "notes": "Realm: The Unsetting, level 10, Bounty (unsetting.hunt). Boss: The Golden Minute. Twists: Long Candles, Procession. Designed by: Antigravity.\nSouth-west to north eastern dial-terrace Z-zigzag climbing from 0 m to +4 m past Explore’s 24 m circular Golden Minute dial terrace into Minute’s Court beneath a tilted shedding golden sun ring (3 bridges, 2 corridors, 4 stairs).\nBoss fight (The Golden Minute): 42 m unobstructed black-and-white dial floor (64 x 64 m) giving clean direct sprint lines to the 6 m freeze-dial within 2 seconds before four accelerating rounds of nine omnidirectional shots fire.",
+  "items": [
+    {
+      "id": "minute-entry-sw",
+      "type": "room",
+      "name": "Eastern dial entry",
+      "notes": "0 m south-west approach humming with stopped noon clockwork and falling gold flecks.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -168,
+      "y": 148,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "dial-terrace-se",
+      "type": "room",
+      "name": "Twenty-four-metre dial",
+      "notes": "0 m circular clock-inlaid terrace (echoing Explore’s 24 m Golden Minute terrace) glowing with amber fractures. Guarded by 1 Dawn Herald, 1 Vesper Ferryman, 1 Sun Eater.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        }
+      ],
+      "x": -26,
+      "y": 152,
+      "angle": 0,
+      "w": 58,
+      "h": 50,
+      "shape": "round",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "sand-switchback",
+      "type": "room",
+      "name": "Hourglass-wing bastion",
+      "notes": "+4 m switchback terrace showered in glittering golden dust falling from the tilted ring. Guarded by 2 Horizon Cutters and 1 Dawn Herald; hides Minute Vault west.",
+      "refs": [
+        {
+          "file": "02_the_warrant_mood.jpg"
+        }
+      ],
+      "x": -106,
+      "y": 8,
+      "angle": 0,
+      "w": 54,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3478
+        },
+        {
+          "x": 0.2593,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "minute-vault",
+      "type": "room",
+      "name": "Frozen-second niche",
+      "notes": "Secret. Quiet brass-geared alcove hidden behind a stopped sun-pendulum west of Hourglass-wing bastion.",
+      "refs": [
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": -176,
+      "y": 8,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "tilt-ante",
+      "type": "room",
+      "name": "Tilted-ring landing",
+      "notes": "+4 m sunlit terrace looking directly up at the huge tilted golden ring shedding glowing fragments.",
+      "refs": [
+        {
+          "file": "03_the_warrant_arena.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": -10,
+      "y": -82,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "minute-court",
+      "type": "room",
+      "name": "Court of The Golden Minute",
+      "notes": "Bounty arena from 10_golden_minute_court.jpg (64 x 64 m at +4 m, 42 m clear): clean unobstructed sun-dial court allowing rapid <2 s sprints to the 6 m freeze-dial; tilted golden ring shedding glowing pieces hangs above the east back steps.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -62,
+      "angle": 0,
+      "w": 66,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 42,
+      "level": 4
+    },
+    {
+      "id": "minute-exit-n",
+      "type": "room",
+      "name": "North dial return",
+      "notes": "+4 m north exit leaving the eastern dial bounty court.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -172,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "p-u10-1",
+      "type": "bridge",
+      "name": "Clock-dial bridge",
+      "notes": "Level 0 m stone span leading onto the 24 m dial terrace.",
+      "refs": [],
+      "a": {
+        "room": "minute-entry-sw",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "dial-terrace-se",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-u10-2",
+      "type": "stairs",
+      "name": "Switchback dial steps",
+      "notes": "Z-turn carved steps climbing 4 m to +4 m Hourglass-wing bastion.",
+      "refs": [],
+      "a": {
+        "room": "dial-terrace-se",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "sand-switchback",
+        "x": 0.35,
+        "y": 0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-u10-sec",
+      "type": "corridor",
+      "name": "Pendulum-slot door",
+      "notes": "Concealed bronze plate behind a frozen pendulum.",
+      "refs": [],
+      "a": {
+        "room": "sand-switchback",
+        "x": -0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "minute-vault",
+        "x": 0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u10-3",
+      "type": "stairs",
+      "name": "West dial climb",
+      "notes": "Direct steps ascending north onto Hourglass-wing bastion.",
+      "refs": [],
+      "a": {
+        "room": "minute-entry-sw",
+        "x": 0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "sand-switchback",
+        "x": -0.15,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-u10-4",
+      "type": "bridge",
+      "name": "Shedding-gold span",
+      "notes": "Level +4 m stone span turning east under falling gold sparks.",
+      "refs": [],
+      "a": {
+        "room": "sand-switchback",
+        "x": 0.4,
+        "y": -0.35
+      },
+      "b": {
+        "room": "tilt-ante",
+        "x": -0.4,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u10-5",
+      "type": "stairs",
+      "name": "Central minute stair",
+      "notes": "Steep vertical shortcut rising to Tilted-ring landing.",
+      "refs": [],
+      "a": {
+        "room": "dial-terrace-se",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "tilt-ante",
+        "x": -0.05,
+        "y": 0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-u10-6",
+      "type": "bridge",
+      "name": "Minute court causeway",
+      "notes": "Wide clean bridge opening onto Court of The Golden Minute.",
+      "refs": [],
+      "a": {
+        "room": "tilt-ante",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "minute-court",
+        "x": -0.42,
+        "y": -0.1
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u10-7",
+      "type": "stairs",
+      "name": "South dial stair",
+      "notes": "Flanking stone stairs entering the south rim of Minute Court.",
+      "refs": [],
+      "a": {
+        "room": "dial-terrace-se",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "minute-court",
+        "x": -0.2,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-u10-8",
+      "type": "corridor",
+      "name": "North dial arch",
+      "notes": "Scorched arch leaving the bounty court.",
+      "refs": [],
+      "a": {
+        "room": "minute-court",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "minute-exit-n",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "st-u10",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Approaching the eastern dial terrace beneath the tilted shedding ring.",
+      "refs": [],
+      "x": -176,
+      "y": 148,
+      "parent": "minute-entry-sw"
+    },
+    {
+      "id": "ex-u10",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Bounty complete.",
+      "refs": [],
+      "x": 122,
+      "y": -180,
+      "parent": "minute-exit-n"
+    },
+    {
+      "id": "d-u10-sec",
+      "type": "door",
+      "name": "Stopped sun-pendulum",
+      "notes": "Conceals Frozen-second niche.",
+      "refs": [],
+      "x": -132.5,
+      "y": 8,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "sand-switchback",
+      "hidden": true
+    },
+    {
+      "id": "tr-u10-sec",
+      "type": "treasure",
+      "name": "Hourglass-wing coffer",
+      "notes": "Lightning-gold glass sand and brass clock hands.",
+      "refs": [],
+      "x": -180,
+      "y": 8,
+      "parent": "minute-vault"
+    },
+    {
+      "id": "e-u10-dt1",
+      "type": "enemy",
+      "name": "Dial Herald",
+      "notes": "",
+      "refs": [],
+      "x": -32,
+      "y": 146,
+      "parent": "dial-terrace-se",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-u10-dt2",
+      "type": "enemy",
+      "name": "Dial Ferryman",
+      "notes": "",
+      "refs": [],
+      "x": -18,
+      "y": 158,
+      "parent": "dial-terrace-se",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u10-dt3",
+      "type": "enemy",
+      "name": "Dial Sun Eater",
+      "notes": "",
+      "refs": [],
+      "x": -30,
+      "y": 160,
+      "parent": "dial-terrace-se",
+      "enemy": "suneater",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u10-sw1",
+      "type": "enemy",
+      "name": "Bastion Cutters",
+      "notes": "",
+      "refs": [],
+      "x": -112,
+      "y": 4,
+      "parent": "sand-switchback",
+      "enemy": "horizoncutter",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-u10-sw2",
+      "type": "enemy",
+      "name": "Bastion Herald",
+      "notes": "",
+      "refs": [],
+      "x": -100,
+      "y": 12,
+      "parent": "sand-switchback",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-minute",
+      "type": "boss",
+      "name": "The Golden Minute",
+      "notes": "Six-armed porcelain clockwork seraph with twin hourglass wings and six lightning-gold rapiers. Reach the 6 m freeze-dial in under 2 seconds to freeze the next barrage before four accelerating rounds of nine shots erupt.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -62,
+      "parent": "minute-court"
+    },
+    {
+      "id": "z-u10-ring",
+      "type": "zone",
+      "name": "Tilted shedding golden sun-ring (22 m)",
+      "notes": "Great tilted golden ring hovering above the back steps shedding glowing shards on the east rim.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        },
+        {
+          "file": "04_the_warrant_props_turnaround.jpg"
+        }
+      ],
+      "x": 150,
+      "y": -62,
+      "angle": 0,
+      "w": 8,
+      "h": 20,
+      "parent": "minute-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 22
+    },
+    {
+      "id": "z-u10-curb",
+      "type": "zone",
+      "name": "Low south dial rim",
+      "notes": "Low 0.55 m rim leaving unobstructed 360-degree sprints to the 6 m freeze-dial.",
+      "refs": [
+        {
+          "file": "01_the_warrant.jpg"
+        }
+      ],
+      "x": 122,
+      "y": -30,
+      "angle": 90,
+      "w": 1.5,
+      "h": 22,
+      "parent": "minute-court",
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}
