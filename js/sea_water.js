@@ -61,7 +61,11 @@ const fragmentShader = `
       vec2 at=q.xy/q.w+bend*vec2(.033,.074);
       float edge=smoothstep(.0,.045,min(min(at.x,at.y),min(1.-at.x,1.-at.y)));
       vec3 reflected=min(textureLod(uMirror,at,.3+l.r).rgb,vec3(2.));
+      #ifdef CHOP
+      light=mix(light,reflected,smoothstep(.0,.16,min(min(at.x,at.y),min(1.-at.x,1.-at.y)))*.62);
+      #else
       light=mix(light,reflected,edge*.84);
+      #endif
     }
     light*=dull;
     vec3 col=mix(bed,light,clamp(.27+fresnel*.67+bend.y*.52,.1,.94));
@@ -73,12 +77,20 @@ const fragmentShader = `
     float line=1.-smoothstep(.005,.061,abs(crest-.71));
     float wash=smoothstep(.41,.9,crest)*smoothstep(.36,.84,l.b+f.r*.36);
     float ripple=1.-smoothstep(.002,.026,abs(crest-.49));
+    #ifdef CHOP
+    // open water leaves its foam in patches along a bank, never as a line all the way round it
+    float foam=(line*.4+wash*.42)*smoothstep(.46,.72,f.g*.5+swell.r*.5)*smoothstep(.3,.7,l.r);
+    #else
     float foam=(line*.65+wash*.6+ripple*.31)*smoothstep(.24,.81,l.r*.44+f.g*.76);
+    #endif
     col=mix(col,vec3(.73,.81,.78),min(.89,foam)*(1.-.67*shade));
     col*=1.-.36*shade;
     // A floating lantern casts a longer, more fragmented image than a
     // strip of sunlight. Its width follows the local wave gradient.
     col+=vec3(1.42,.67,.136)*depth.b*(.13+1.94*smoothstep(.43,.71,l.g*.55+g.g*.45));
+    #ifdef CHOP
+    col+=vec3(1.7,.72,.13)*depth.b*smoothstep(.45,.62,l.g*.55+g.g*.45)*1.6;
+    #endif
     vec2 ray=p-sweep.xy;
     float run=abs(dot(ray,sweep.zw));
     float across=abs(dot(ray,vec2(-sweep.w,sweep.z))+.97*bend.x);
@@ -140,7 +152,7 @@ export function ocean(w) {
   sea.position.set((x0 + x1) / 2, -0.34, (z0 + z1) / 2);
   w.g.add(sea);
   const shallow = new T.ShaderMaterial({
-    transparent: true, depthWrite: false,
+    transparent: true, depthWrite: false, defines: w.pal.water ? { CHOP: 1 } : {},
     uniforms: { ...reflection, detail: NOISE, t: w.time, walker: hero },
     vertexShader: `
       varying vec2 shore;
@@ -177,9 +189,16 @@ export function ocean(w) {
         }
         vec3 brine=mix(vec3(.029,.102,.11),vec3(.226,.27,.232),smoothstep(.06,.68,d));
         light=mix(brine,light,clamp(.321+n.x*.48+.18*grit.g,.13,.84));
+        #ifdef CHOP
+        light=mix(light,light*vec3(.8,1.02,.86),.8);
+        light+=vec3(.26,.32,.33)*max(0.,wake)*.21;
+        #else
         light+=vec3(.26,.32,.33)*(smoothstep(.24,.46,n.y)+max(0.,wake)*.21);
+        #endif
         vec3 col=mix(vec3(.158,.143,.125),light,deep);
+        #ifndef CHOP
         col+=vec3(.43,.45,.443)*(1.-smoothstep(.001,.024,abs(line-d)))*grit.g;
+        #endif
         float alpha=(1.-smoothstep(line-.01,.98,d))*(.69+.27*bed.r);
         gl_FragColor=vec4(col,alpha);
         #include <colorspace_fragment>

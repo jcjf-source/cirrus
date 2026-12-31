@@ -16,7 +16,7 @@ const speck = (c, R, W, n, dark, light, k = 1) => { for (let i = 0; i < n; i++) 
 const cut = (P, u, v, t) => { const Q = []; let a = P.at(-1), A = a[0] * u + a[1] * v - t; for (const b of P) { const B = b[0] * u + b[1] * v - t; if ((A > 0) !== (B > 0)) { const k = A / (A - B); Q.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); } if (B <= 0) Q.push(b); a = b; A = B; } return Q; };
 
 /* ---------- the salt pan ---------- */
-export const PAN = 17; // metres of crust in one picture
+export const PAN = 24; // metres of crust in one picture
 // A pan dries in plates, and the brine that comes up between them leaves a white rim. The plates are not of one size, and most are cracked again inside
 function crust() {
   const W = 2048, n = 9, c = paint(W), R = rng(9127), D = W / n, site = (i, j) => { const r = rng((((i % n) + n) % n) * 131 + (((j % n) + n) % n) * 17 + 5); return [(i + 0.1 + 0.8 * r()) * D, (j + 0.1 + 0.8 * r()) * D, r()]; };
@@ -64,15 +64,15 @@ function rusted() {
 /* ---------- stone: dressed, but long in the sea ---------- */
 function seaStone() {
   const W = 1024, c = paint(W), R = rng(5519); c.fillStyle = '#b9bcbb'; c.fillRect(0, 0, W, W);
-  for (let i = 0; i < 260; i++) { const x = R(W), y = R(W), r = R(16, 150), t = R(), col = t < 0.45 ? '62,70,72' : t < 0.58 ? '96,92,72' : '244,244,238', a = R(0.05, 0.2); wrap(c, W, x, y, r, () => haze(c, x, y, r, col, a)); }
+  for (let i = 0; i < 260; i++) { const x = R(W), y = R(W), r = R(16, 150), t = R(), col = t < 0.45 ? '62,70,72' : t < 0.58 ? '96,92,72' : '244,244,238', a = R(0.03, 0.12); wrap(c, W, x, y, r, () => haze(c, x, y, r, col, a)); }
   for (let i = 0; i < 60; i++) { let x = R(W), y = R(W), a = R(TAU); c.strokeStyle = `rgba(34,38,40,${R(0.2, 0.6)})`; c.lineWidth = R(0.8, 2.4); c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 14; j++) { a += R(-0.7, 0.7); c.lineTo((x += cos(a) * 16), (y += sin(a) * 16)); } c.stroke(); }
-  for (let i = 0; i < 1800; i++) { const x = R(W), y = R(W), r = R(1, 5); haze(c, x, y, r * 1.6, '28,32,34', R(0.3, 0.7)); }
-  for (let i = 0; i < 130; i++) { const x = R(W), y = R(W), r = R(6, 34), a = R(0.1, 0.4); wrap(c, W, x, y, r, () => haze(c, x, y, r, '250,250,244', a)); }
+  for (let i = 0; i < 1800; i++) { const x = R(W), y = R(W), r = R(1, 5); haze(c, x, y, r * 1.6, '28,32,34', R(0.1, 0.34)); }
+  for (let i = 0; i < 130; i++) { const x = R(W), y = R(W), r = R(6, 34), a = R(0.05, 0.18); wrap(c, W, x, y, r, () => haze(c, x, y, r, '250,250,244', a)); }
   speck(c, R, W, 60000, '34,38,40', '252,252,246'); return c;
 }
 function hide() { const W = 512, c = paint(W), R = rng(421); c.fillStyle = '#d6d4d0'; c.fillRect(0, 0, W, W); for (let i = 0; i < 180; i++) { const x = R(W), y = R(W), r = R(8, 80), a = R(0.06, 0.3), t = R(), col = t < 0.35 ? '58,92,82' : t < 0.7 ? '66,50,34' : '255,250,236'; wrap(c, W, x, y, r, () => haze(c, x, y, r, col, a)); } for (let i = 0; i < 1300; i++) { c.fillStyle = `rgba(30,24,18,${R(0.15, 0.5)})`; c.beginPath(); c.arc(R(W), R(W), R(0.5, 2.6), 0, TAU); c.fill(); } speck(c, R, W, 9000, '40,30,20', '255,250,236'); return c; }
 // growth lines of a shell across v, faint ribs along it
-function shellSkin() { const W = 512, c = paint(W), R = rng(77); c.fillStyle = '#e6e2de'; c.fillRect(0, 0, W, W); for (let i = 0; i < 90; i++) { const y = R(W), w = R(1, 9), a = R(0.05, 0.3), p = R(TAU); for (const v of [-W, 0, W]) { c.strokeStyle = R() < 0.5 ? `rgba(150,128,124,${a})` : `rgba(255,255,255,${a})`; c.lineWidth = w; c.beginPath(); for (let x = 0; x <= W; x += 16) c.lineTo(x, y + v + sin((x / W) * TAU + p) * 7); c.stroke(); } } for (let i = 0; i < 60; i++) { const x = R(W), y = R(W), r = R(20, 90), a = R(0.05, 0.2); wrap(c, W, x, y, r, () => haze(c, x, y, r, R() < 0.5 ? '176,150,142' : '255,255,252', a)); } speck(c, R, W, 8000, '120,100,96', '255,255,255'); return c; }
+function shellSkin() { const W = 512, c = paint(W), R = rng(77); c.fillStyle = '#e8e4e0'; c.fillRect(0, 0, W, W); for (let i = 0; i < 90; i++) { const x = R(W), y = R(W), r = R(30, 130), a = R(0.05, 0.2); wrap(c, W, x, y, r, () => haze(c, x, y, r, R() < 0.5 ? '176,152,146' : '255,255,252', a)); } for (let i = 0; i < 26; i++) { const y = R(W), p = R(TAU); for (const v of [-W, 0, W]) { c.strokeStyle = 'rgba(140,122,116,.13)'; c.lineWidth = R(1, 3); c.beginPath(); for (let x = 0; x <= W; x += 16) c.lineTo(x, y + v + sin((x / W) * TAU + p) * 16); c.stroke(); } } speck(c, R, W, 9000, '120,100,96', '255,255,255'); return c; }
 function twist() { const W = 128, c = paint(W); c.fillStyle = '#6d675f'; c.fillRect(0, 0, W, W); for (let i = -4; i < 8; i++) { const x = (i * W) / 4; c.lineWidth = 23; c.strokeStyle = '#d8d2c6'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + W, W); c.stroke(); for (const d of [-7, -2, 4, 8]) { c.lineWidth = 1.6; c.strokeStyle = 'rgba(60,52,44,.5)'; c.beginPath(); c.moveTo(x + d, 0); c.lineTo(x + W + d, W); c.stroke(); } } return c; }
 // three and a half metres of sail: seams between the cloths, mildew, and holes that let the sky through
 function canvas() {
@@ -96,7 +96,7 @@ const open = (m, key, { share = 1, tide = 0, salt = 0, dust = 0, more } = {}) =>
     before.call(m, s, r); seeThrough(s); glowing(s, share);
     s.uniforms.tideN = NOISE;
     s.vertexShader = 'varying vec3 vSea, vSeaN;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vSea=(modelMatrix*vec4(transformed,1.)).xyz; vSeaN=normalize(mat3(modelMatrix)*objectNormal);');
-    s.fragmentShader = `varying vec3 vSea, vSeaN; uniform sampler2D tideN;\n#define TIDAL ${tide.toFixed(2)}\n#define SALTY ${salt.toFixed(2)}\n#define DUST ${dust.toFixed(3)}\nfloat slick=0.;\n` + s.fragmentShader
+    s.fragmentShader = `varying vec3 vSea, vSeaN; uniform sampler2D tideN;\n#define TIDAL ${tide.toFixed(2)}\n#define SALTY ${salt.toFixed(2)}\n#define DUST ${dust.toFixed(3)}\nfloat slick=0., still=0.;\n` + s.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (tide ? TIDE : ''))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.26,slick*.75);');
     more?.(s);
@@ -107,15 +107,19 @@ const painted = (c, size, bump, kind) => { const m = stone(c, bump); for (const 
 // The crust is seen forty metres at a time. A second copy of it, larger and turned, comes and goes so that no plate is met twice
 const PLATES = (s) => {
   s.fragmentShader = s.fragmentShader
-    .replace('#include <map_fragment>', `{ vec4 a=texture2D(map,vMapUv), b=texture2D(map,mat2(.8,.6,-.6,.8)*vMapUv*.71+.37); float n=texture2D(tideN,vSea.xz*.021).r*.65+texture2D(tideN,vSea.xz*.067+.4).g*.35; float k=smoothstep(.44,.56,n); diffuseColor*=mix(a,b,k);
+    .replace('#include <map_fragment>', `{ vec4 a=texture2D(map,vMapUv), b=texture2D(map,mat2(.8,.6,-.6,.8)*vMapUv*.71+.37); float n=texture2D(tideN,vSea.xz*.021).r*.65+texture2D(tideN,vSea.xz*.067+.4).g*.35; float k=smoothstep(.44,.56,n);
+      // over most of the pan fresh salt has drifted into the cracks; they show where the wind has cleaned it
+      vec4 soft=mix(textureLod(map,vMapUv,6.),textureLod(map,mat2(.8,.6,-.6,.8)*vMapUv*.71+.37,6.),k); float bare=texture2D(tideN,vSea.xz*.028+.61).g*.6+texture2D(tideN,vSea.xz*.09+.15).b*.4; still=smoothstep(.58,.46,bare)*.86; vec4 plate=mix(a,b,k); plate.rgb=mix(plate.rgb,soft.rgb*(1.+.35*(max(plate.r,soft.r*.8)-soft.r)),still); diffuseColor*=plate;
+      float sandy=smoothstep(.47,.68,texture2D(tideN,vSea.xz*.017+.83).r*.6+texture2D(tideN,vSea.xz*.061+.3).g*.4); diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.76,.61),sandy*.62);
       float damp=smoothstep(.5,.7,texture2D(tideN,vSea.xz*.037+.21).b*.6+texture2D(tideN,vSea.xz*.12).r*.4)*(1.-smoothstep(.5,.95,dot(diffuseColor.rgb,vec3(.33)))*.55); diffuseColor.rgb*=mix(vec3(1.),vec3(.6,.53,.44),damp*.75); slick=damp*.5; }`)
+    .replace('#include <normal_fragment_maps>', 'vec3 flatN=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(normal,flatN,still*.72));')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.32,slick);');
 };
 const SHEEN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 E=normalize(vViewPosition); float f=dot(normal,E); vec3 hue=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+f*1.35+vSea.y*.09+vSea.x*.045+.35*texture2D(tideN,vSea.xz*.08+vSea.y*.06).r)); vec3 shell=mix(vec3(1.),vec3(1.22,.86,.98)*(1.-hue.g*.35)+vec3(0.,.34,.26)*hue.g,.62); outgoingLight*=shell; outgoingLight+=hue*vec3(.09,.1,.09)*pow(1.-clamp(f,0.,1.),1.6)*vColor.r; }\n#include <opaque_fragment>`); };
 // Flagstones the sea still comes over: nearly black, with water lying on them and a lace of foam left behind
 const LACE = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-  { float a=texture2D(tideN,vSea.xz*.031+.13).r*.62+texture2D(tideN,vSea.xz*.093+.5).g*.38, b=texture2D(tideN,mat2(.8,.6,-.6,.8)*vSea.xz*.23+a*.7).r, e=texture2D(tideN,vSea.zx*.71+b*.5).g, web=1.-smoothstep(.0,.055,abs(b*.6+e*.4-.5)), here=smoothstep(.55,.74,a), pool=smoothstep(.47,.36,a)*smoothstep(.6,.95,vSeaN.y); float foam=here*(web*.75+.3*smoothstep(.5,.75,e));
-    diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.62,pool),vec3(.42,.44,.43),min(.38,foam*.6)); roughnessFactor=mix(mix(.34,.1,pool),.8,min(1.,foam*1.3)); }`); };
+  { float a=texture2D(tideN,vSea.xz*.031+.13).r*.62+texture2D(tideN,vSea.xz*.093+.5).g*.38, b=texture2D(tideN,mat2(.8,.6,-.6,.8)*vSea.xz*.23+a*.7).r, e=texture2D(tideN,vSea.zx*.71+b*.5).g, web=smoothstep(.42,.62,b*.55+e*.45), here=smoothstep(.55,.74,a), pool=smoothstep(.5,.42,a)*smoothstep(.6,.95,vSeaN.y); float foam=here*web;
+    diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.5,pool),vec3(.42,.44,.43),min(.38,foam*.6)); roughnessFactor=mix(mix(.36,.06,pool),.8,min(1.,foam*1.3)); }`); };
 const MAKE = {
   slate: () => { const m = painted(seaStone(), 3.4, 1.1, 'inlay'); m.roughness = 0.4; m.envMapIntensity = 1.5; return open(m, 'slate', { share: 1.7, more: LACE }); },
   dusted: () => { const m = painted(seaStone(), 3.4, 1.0, 'inlay'); m.roughness = 0.75; return open(m, 'dusted', { share: 1.4, tide: 0.5, salt: 1.25, dust: 0.1 }); },

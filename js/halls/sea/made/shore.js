@@ -79,15 +79,23 @@ WORKS.roadBed = (k, b, pos, l, t, y, h, isPan) => {
 };
 
 /* ---------- planks and flags ---------- */
-export const plankInk = (s, t) => { const k = 0.76 + 0.34 * s, base = t < 0.16 ? INK.timber : t > 0.9 ? [0.44, 0.4, 0.35] : INK.oak; return ['wood', base.map((v, i) => v * k * (i === 2 ? 0.94 + 0.12 * t : 1))]; };
+export const plankInk = (s, t) => { const k = 0.68 + 0.17 * s, base = t < 0.1 ? [0.35, 0.28, 0.215] : t > 0.95 ? [0.44, 0.39, 0.33] : [0.42, 0.33, 0.25]; return ['wood', base.map((v, i) => v * k * (i === 2 ? 0.94 + 0.12 * t : 1))]; };
 // floors that are not what the plan of the level is drawn in: a pan of salt, black flags the sea comes over, stone under blown salt, a wheel of pale slabs
 // where the last of the water went down: salt left in long turning ridges, damp in the hollows between them
 WORKS.whirl = (k, p, R) => {
-  const n = 144, m = 60, form = (r, t) => { const f = r / R, s = 4 * (t - 2.5 * Math.log(0.25 + f)) + 0.5 * sin(3 * t + r * 0.3), edge = min(1, (1 - f) * 2.6) * min(1, 0.3 + f * 5); return [0.5 + 0.5 * cos(s + 0.55 * sin(s)), edge * (0.72 + 0.28 * sin(2 * t + r * 0.21))]; };
-  k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, r = R * (0.02 + 0.98 * (i / m)), [h, e] = form(r, t); return [p[0] + cos(t) * r, k.y + 0.006 + 0.03 * h * e, p[1] + sin(t) * r]; })), ['crust', INK.salt], { around: true, flip: true, uv: (i, j, q) => [q[0], -q[2]], tone: (u, v, q) => { const x = q[0] - p[0], z = q[2] - p[1], [h, e] = form(Math.hypot(x, z), Math.atan2(z, x)); return 1 + e * (0.12 - 0.72 * (1 - h) ** 1.3); } });
+  const n = 144, m = 60, form = (r, t) => { const f = r / R, s = 3 * (t - 1.9 * Math.log(0.16 + f)) + 0.5 * sin(3 * t + r * 0.3), edge = min(1, (1 - f) * 2.6) * min(1, 0.3 + f * 5); return [0.5 + 0.5 * cos(s + 0.55 * sin(s)), edge * (0.72 + 0.28 * sin(2 * t + r * 0.21))]; };
+  k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, r = R * (0.02 + 0.98 * (i / m)), [h, e] = form(r, t); return [p[0] + cos(t) * r, k.y + 0.006 + 0.03 * h * e, p[1] + sin(t) * r]; })), ['crust', INK.salt], { around: true, flip: true, tint: (u, v, q) => pan(q[0], q[2]), uv: (i, j, q) => [q[0], -q[2]], tone: (u, v, q) => { const x = q[0] - p[0], z = q[2] - p[1], [h, e] = form(Math.hypot(x, z), Math.atan2(z, x)); return 1 + e * (0.12 - 0.72 * (1 - h) ** 1.3); } });
 };
-const WET_STONE = new Set(['high-water', 'behind-the-veil']), FLOOR = { 'capstan-court': 'salt', 'foundation-raft': 'slate', 'lantern-foot': 'rings', 'warping-ground': 'dusted' };
+// a wind rose let into the paving: sixteen points, every one half pale and half dark, inside its rings
+WORKS.rose = (k, p, R) => {
+  const pale = ['chalk', [0.62, 0.57, 0.47]], dark = ['stone', [0.25, 0.24, 0.21]], line = ['stone', [0.1, 0.098, 0.09]], q = (r, t) => at(p, t, r);
+  for (const [r, w, c] of [[R * 1.02, 0.34, line], [R * 0.93, 0.12, line], [R * 0.66, 0.16, line], [R * 0.42, 0.2, line], [R * 0.4, 0.07, pale]]) k.ring(p, r, w, 0.012, 0.006, c, 0, 360, 128);
+  for (let i = 0; i < 64; i++) { const t = (i / 64) * TAU; k.slab([q(R * 0.935, t - 0.006), q(R * (i % 4 ? 0.975 : 1.01), t - 0.006), q(R * (i % 4 ? 0.975 : 1.01), t + 0.006), q(R * 0.935, t + 0.006)], 0.012, 0.006, line); }
+  for (const [m, off, L, half, y] of [[8, 0.5, 0.64, 0.19, 0.004], [4, 0.5, 0.8, 0.3, 0.009], [4, 0, 0.92, 0.34, 0.014]]) for (let i = 0; i < m; i++) { const t = ((i + off) / m) * TAU, i0 = R * (m === 8 ? 0.2 : 0.17), tip = q(R * L, t); for (const e of [-1, 1]) { const s = q(i0, t + e * half), o = q(R * L * 1.03, t), u = q(i0 * 1.12, t + e * half * 1.16); k.slab([p, o, u], y, 0.003, line); k.slab([q(0.1, t), tip, s], y + 0.004, 0.004, e > 0 ? pale : dark); } }
+};
+const WET_STONE = new Set(['high-water', 'behind-the-veil']), FLOOR = { 'capstan-court': 'salt', 'foundation-raft': 'slate', 'lantern-foot': 'rings', 'sighting-table': 'rings', 'warping-ground': 'dusted' };
 export const floorOf = (k) => FLOOR[k.part.id] ?? (k.masonry && WET_STONE.has(k.c.lay.port?.slug) ? 'slate' : k.part.surface);
+WORKS.floorOf = floorOf;
 const inside = (Q, P, A) => { for (let i = 0; i < P.length && Q.length > 2; i++) { const a = P[i], b = P[(i + 1) % P.length], u = (b[1] - a[1]) * A, v = -(b[0] - a[0]) * A; Q = clip(Q, u, v, a[0] * u + a[1] * v); } return Q; };
 WORKS.paving = (k, P, wood) => {
   const kind = floorOf(k), A0 = P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1;

@@ -238,7 +238,7 @@ function fan(k) {
       dir*[0,1.58,3.45][n],1.24,true,.53);
     const q=pos(i*2.85,-2.14);
     k.box(pos(i*2.85,0),.43,4.96,.35,.31,S.oak);
-    k.rake(q,pos(i*2.85,-1),.43,.46,3.84-.43*n,.45,S.timber);
+    k.rake(q,pos(i*2.85,-1),.43,.46,(k.finished?1.9:3.84)-.43*n,.45,S.timber);
     k.box(q,.63,.69,.46,.32,S.tar);
     if(n===2) {
       const e=pos(dir*7.18,-.35);

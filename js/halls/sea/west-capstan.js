@@ -220,11 +220,12 @@ function teeth(k) {
   for(const [x,z,t,s] of [[84,-5.81,-119,.97],[104.32,-5.79,-53,1.12],
     [121.2,15,18,1.2],[106.5,37.68,88,1.13],[66,30.42,156,1.08]]) pawl(k,[x,z],t,s);
   const p=[92,16];
+  const cog=k.finished?['iron',[.3,.17,.11]]:S.shoal, up=k.finished?.075:.017;
   for(const [from,to] of [[117,223],[259,280],[309,344]]) {
-    k.ring(p,17.42,.45,.002,.017,S.shoal,from,to,20);
+    k.ring(p,17.42,.45,.002,up,cog,from,to,20);
     for(let j=from;j<=to-5;j+=8) {
       k.slab([polar(p,17.2,j),polar(p,19.14,j),polar(p,19.14,j+2.5),polar(p,17.12,j+4.4)],
-        .002,.017,S.shoal);
+        .002,up,cog);
     }
   }
   bollard(k,[112.62,24.96],.13,1.6);
