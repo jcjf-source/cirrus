@@ -96,3 +96,14 @@ PROPS.line = function (k, p, a, w, d) {
   k.tube(Array.from({ length: 13 }, (_, i) => { const x = (i / 12 - 0.5) * (w - 0.4); return V(x, dip(x), 0); }), 0.022, ROPE, { n: 5 });
   for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 2 + 0.24 * (pick(i, 1) - 0.5), W = 1.32 + 0.2 * pick(i, 2), L = 1.6 + 0.65 * pick(i, 3), Y = dip(x), lean = 0.1 * (pick(i, 4) - 0.5); k.leaf((s, t) => V(x + (s - 0.5) * W + lean * t, Y - t * L + 0.02, 0.05 + 0.1 * sin(t * 3 + i) * t + 0.05 * sin(s * 6 + i * 2) * t), i === 2 ? 'print' : 'blank', { n: 6, m: 8, seed: i + 3 }); for (const s of sides) k.bar3(V(x + s * W * 0.38, Y - 0.12, 0.03), V(x + s * W * 0.38, Y + 0.12, 0.02), 0.035, 0.05, EDGE); }
 };
+const coil = (k, p, seed) => { for (let j = 0; j < 4; j++) k.tube(Array.from({ length: 16 }, (_, i) => { const t = (i / 16) * TAU, r = 0.36 - 0.02 * j + 0.02 * sin(t * 3 + seed + j), q = at(p, t, r); return [q[0], k.y + 0.04 + 0.055 * j, q[1]]; }), 0.034, ROPE, { n: 5, closed: true }); };
+const bucket = (k, p) => { k.lathe(p, 0, [[0.2, 0], [0.27, 0.42], [0.29, 0.44], [0.25, 0.44], [0.22, 0.34], [0, 0.33]], OAK, { n: 12 }); for (const y of [0.08, 0.32]) k.lathe(p, y, [[0.212 + 0.16 * y, 0], [0.236 + 0.16 * y, 0.005], [0.24 + 0.16 * y, 0.05], [0.22 + 0.16 * y, 0.055]], STEEL, { n: 12 }); };
+// Along a bridge, close to its rails, never on steps: what was put down on the way and never taken up again
+export function wayside(k, b, wet) {
+  const a = Math.atan2(b.C[1] - b.A[1], b.C[0] - b.A[0]), was = k.y, seed = b.A[0] + b.C[1]; let n = 0;
+  try {
+    for (const [lo, hi, y, z] of b.parts) if (abs(y - z) < 0.06 * (hi - lo)) for (let s = lo + 5; s < hi - 4; s += 8.5 + 3 * pick(seed, s)) {
+      k.y = y + ((z - y) * (s - lo)) / (hi - lo); const e = n % 2 ? 1 : -1, q = (u, v) => at(b.A, a, s + u, e * (b.w - 0.85 - v)), kind = n++ % 4; if (kind === 0 || kind === 3) candles(k, q(0, 0), seed + n, 3, 0.95); if (kind === 1) { if (wet) coil(k, q(0, 0), n); else litter(k, q(0.6, 0.2), 0.7, 3, n + 7); } if (kind === 2 && wet) bucket(k, q(0.9, 0.1)); if (kind) litter(k, q(kind === 3 ? 1.6 : -0.9, 0.7), 1, 3, n + 1, wet ? ['blank', 'print'] : undefined);
+    }
+  } finally { k.y = was; }
+}

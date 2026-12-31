@@ -26,7 +26,7 @@ function shoe(k, B, seed) {
 }
 // The trough let into the floor: a hollow of dark boards in a brass frame
 function trough(k, s, V, B) {
-  const z = s * 2.03, w = 0.26, n = 8; k.sheet(Array.from({ length: n + 1 }, (_, i) => { const f = PI * (i / n); return [-3.2, 3.2].map((x) => V(x, SHOE - 0.02 - 0.17 * sin(f), z - cos(f) * w)); }), PIT, { flip: true, tone: (t) => 1.1 + 1.6 * sin(PI * t) });
+  const z = s * 2.03, w = 0.26, n = 8; k.sheet(Array.from({ length: n + 1 }, (_, i) => { const f = PI * (i / n); return [-3.2, 3.2].map((x) => V(x, SHOE - 0.02 - 0.17 * sin(f), z - cos(f) * w)); }), PIT, { tone: (t) => 1.1 + 1.6 * sin(PI * t) });
   for (const e of sides) { B(0, z + e * (w + 0.015), 6.56, 0.075, SHOE - 0.03, 0.055, BRASS); B(e * 3.24, z, 0.075, 2 * w + 0.1, SHOE - 0.03, 0.055, BRASS); }
   for (const x of [-3.24, -1.62, 0, 1.62, 3.24]) for (const e of sides) k.rivet(V(x, SHOE + 0.024, z + e * (w + 0.015)), [0, 1, 0], 0.02, OLD);
 }

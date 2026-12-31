@@ -1,4 +1,4 @@
-// The floors of the two reading levels. They lie a finger over the common deck and under the red rule, and they stay quiet: a fight has to be
+// The floors of the two reading levels. They lie over the common deck and its inlay (.012) and under the red rule (.029), and they stay quiet: a fight has to be
 // read on them. The pictures at the top are painted for these two levels alone.
 import { T, TAU, rng } from '../../../gfx.js';
 import { paint } from '../../../terrace_parts.js';
@@ -54,7 +54,7 @@ export function windows(k, p, a, n, span, h, glow = 0.62) {
 }
 
 /* ---------- laying ---------- */
-const Y = 0.013, rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+const Y = 0.018, rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const line = (k, P, Q, w, c, y = Y - 0.02, h = 0.028) => k.bar(P, Q, w, y, h, c);
 const plate = (k, p, s, a = 0) => { k.box(p, s, s, Y - 0.01, 0.026, STEEL, a); for (const x of sides) for (const z of sides) { const q = at(p, a, x * s * 0.34, z * s * 0.34); k.rivet([q[0], k.y + Y + 0.014, q[1]], [0, 1, 0], 0.028, IRON); } };
 // fields of boards between sleepers, iron at the crossings. xs, zs: where the sleepers lie. skip: fields that are something else
@@ -65,7 +65,7 @@ function fields(k, xs, zs, skip = () => false, tone = 1) {
   for (let i = 1; i < xs.length - 1; i++) for (let j = 1; j < zs.length - 1; j++) if (!skip(i, j) && !skip(i + 1, j + 1) && !skip(i + 1, j) && !skip(i, j + 1)) plate(k, [xs[i], zs[j]], 0.44);
 }
 // every carpet of a room in one mesh. list: [x, z, across, deep, tone]
-export const rugs = (k, list) => apart(k, 'carpet', () => { for (const [x, z, w, d, tone = 1] of list) { const V = (u, v) => [x + u, k.y + 0.03, z + v]; k.card([V(-w / 2, d / 2), V(w / 2, d / 2), V(w / 2, -d / 2), V(-w / 2, -d / 2)], [0, 0, w >= d ? 1 : d / w, 1], ['linen', [0.62, 0.56, 0.5]], tone); } }, { shadow: false, use: { linen: CARPET() } });
+export const rugs = (k, list) => apart(k, 'carpet', () => { for (const [x, z, w, d, tone = 1] of list) { const V = (u, v) => [x + u, k.y + 0.024, z + v]; k.card([V(-w / 2, d / 2), V(w / 2, d / 2), V(w / 2, -d / 2), V(-w / 2, -d / 2)], [0, 0, w >= d ? 1 : d / w, 1], ['linen', [0.82, 0.72, 0.62]], tone); } }, { shadow: false, use: { linen: CARPET() } });
 const plates = (k, list, s) => apart(k, 'type', () => { for (const [i, [x, z]] of list.entries()) { const u = (i % 2) / 2, v = (floor(i / 2) % 2) / 2, h = s / 2, V = (a, b) => [x + a * h, k.y + Y + 0.004, z + b * h]; k.card([V(-1, 1), V(1, 1), V(1, -1), V(-1, -1)], [u + 0.004, v + 0.004, u + 0.496, v + 0.496], ['iron', [0.44, 0.36, 0.26]], 0.86 + 0.24 * pick(i, x)); } }, { shadow: false, use: { iron: TYPE() } });
 
 // The nave of painting 03: boards everywhere, one road of stone for the procession, and where it is stopped a square of stone in brass
@@ -95,9 +95,8 @@ export const middle = {
   'clerestory-balcony'(k, p) { rugs(k, [[p[0], p[1] + 0.6, 15, 9.4, 0.9]]); },
   // stone round a small grate: here the ink stands right under the boards
   'lamp-crossing'(k, p) { k.floor(rect(p[0] - 6.8, p[0] + 6.8, p[1] - 6.8, p[1] + 6.8), Y, ['flag', INK.flag], { holes: [rect(p[0] - 3.6, p[0] + 3.6, p[1] - 3.6, p[1] + 3.6).reverse()], tone: 0.96 }); grates(k, p[0] - 3.6, p[1] - 3.6, 3, 3); for (const s of sides) { line(k, [p[0] - 6.8, p[1] + s * 6.8], [p[0] + 6.8, p[1] + s * 6.8], 0.24, m('stone', 'pale')); line(k, [p[0] + s * 6.8, p[1] - 6.8], [p[0] + s * 6.8, p[1] + 6.8], 0.24, m('stone', 'pale')); } },
-  'thread-west'(k, p) { const [x, z] = p; fields(k, [-117.9, -110.6, -103.3, -96, -88.6, -81.2, -73.8, -66.1], [-125.9, -117.6, -109.3, -101, -92.7, -84.4]); for (const s of sides) grates(k, x - 7.2, z + s * 8.4 - 1.2, 6, 1); },
   // the terrace at the level of the ink is stone from edge to edge, with boards laid over it for dry feet
-  'glue-east'(k) { k.floor(rect(66.1, 117.9, -111.9, -64.1), Y, ['flag', INK.flag], { holes: [rect(66.1, 117.9, -90.2, -85.8).reverse()], tone: 0.86, turn: true }); k.floor(rect(66.1, 117.9, -90.2, -85.8), Y, ['plank', INK.plank], { tone: 0.9 }); for (const z of [-90.2, -85.8]) line(k, [66.1, z], [117.9, z], 0.18, m('walnut', 'oak', 0.8)); for (const z of [-98.6, -79.8]) grates(k, 84.8, z, 6, 1); },
+  'glue-east'(k) { k.floor(rect(66.1, 117.9, -90.2, -85.8), Y, ['plank', INK.plank], { tone: 0.9 }); for (const z of [-90.2, -85.8]) line(k, [66.1, z], [117.9, z], 0.18, m('walnut', 'oak', 0.8)); for (const z of [-98.6, -79.8]) grates(k, 84.8, z, 6, 1); },
   'signature-hub'(k, p) { const s = 3.5, L = []; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) L.push([p[0] + i * s, p[1] + j * s]); k.floor(rect(p[0] - 7.4, p[0] + 7.4, p[1] - 7.4, p[1] + 7.4), Y, ['flag', INK.flag], { holes: [rect(p[0] - 5.25, p[0] + 5.25, p[1] - 5.25, p[1] + 5.25).reverse()] }); plates(k, L, s); for (const i of [-1.5, -0.5, 0.5, 1.5]) { line(k, [p[0] + i * s, p[1] - 5.25], [p[0] + i * s, p[1] + 5.25], 0.13, OLD); line(k, [p[0] - 5.25, p[1] + i * s], [p[0] + 5.25, p[1] + i * s], 0.13, OLD); } for (const e of sides) { line(k, [p[0] - 7.4, p[1] + e * 7.4], [p[0] + 7.4, p[1] + e * 7.4], 0.2, m('stone', 'pale')); line(k, [p[0] + e * 7.4, p[1] - 7.4], [p[0] + e * 7.4, p[1] + 7.4], 0.2, m('stone', 'pale')); } },
   'sewing-frame-court': court,
 };
@@ -107,7 +106,5 @@ export const ground = {
   'quiet-porch'(k) { rugs(k, [[-194.5, -119.5, 17, 6.4, 0.95]]); },
   'scroll-vault'(k) { rugs(k, [[-48, -201, 10, 8.4, 0.85]]); },
   'bindery-arch'(k) { const c = [194, 134]; k.floor(rect(c[0] - 9, c[0] + 9, c[1] - 9, c[1] + 9), Y, ['flag', INK.flag], { holes: [Array.from({ length: 8 }, (_, i) => at(c, -((i + 0.5) / 8) * TAU, 4.4))], tone: 0.95, turn: true }); inlay(k, c, 4.4, 8, m('walnut', [0.2, 0.135, 0.095]), Y); for (let i = 0; i < 8; i++) line(k, at(c, ((i + 0.5) / 8) * TAU, 4.4), at(c, ((i + 1.5) / 8) * TAU, 4.4), 0.18, OLD); for (const s of sides) { line(k, [c[0] - 9, c[1] + s * 9], [c[0] + 9, c[1] + s * 9], 0.24, m('stone', 'pale')); line(k, [c[0] + s * 9, c[1] - 9], [c[0] + s * 9, c[1] + 9], 0.24, m('stone', 'pale')); } },
-  'folio-pier'(k) { fields(k, [-22.8, -15.2, -7.6, 0, 7.6, 15.2, 22.8], [-224.8, -217.3, -209.7, -202, -194.4, -187.2]); },
-  'thread-vault'(k) { k.floor(rect(150.1, 177.9, -101.9, -74.1), Y, ['flag', INK.flag], { tone: 0.8 }); },
   'bindery-court-exit'(k) { plates(k, [-9.6, -5.9, 5.9, 9.6].flatMap((x) => [198, 201.7, 205.4, 209.1].map((z) => [x, z])), 3.5); for (const s of sides) for (const x of [3.9, 11.6]) line(k, [s * x, 196], [s * x, 211.1], 0.18, OLD); for (const s of sides) for (const z of [196, 211.1]) line(k, [s * 3.8, z], [s * 11.7, z], 0.18, OLD); },
 };
