@@ -167,11 +167,45 @@ const shutter=piece('shutter',function(k) {
   k.box(p,15.62,3.51,0,.8,C.bronze);
 });
 
+// Whatever a visitor finds in use along the rims: presses, benches,
+// crates. The grey box holds the ground the finished thing stands on.
+const prop=piece('prop',function(k,kind,p,a,w,d,h) {
+  solid(k,p,w,d,a);
+  k.box(p,w,d,0,h,C.wood,a);
+});
+
+const trough=piece('trough',well);
+
+const cords=piece('cords',function(k,t) {
+  for(const d of [-.44,0,.44])rod(k,at(t,0,0,d),[28,111+d],8.34+d,8.34+d,.161,C.red);
+});
+
+const drip=piece('drip',function(k,s) {
+  for(const x of [-207,-197]){
+    pier(k,[x,92+s*16.43],0,8.19,1.97);
+    const t=[x,92+s*12.81];
+    rod(k,[x,92+s*16.43],t,7.43,7.43,.92,C.iron);
+    k.drum(t,.67,4.12,3.78,C.iron);
+    k.drum(t,.76,4.12,.31,C.bronze);
+    k.drum(t,.13,.26,3.86,C.ink);
+  }
+});
+
+const proofs=piece('proofs',function(k) {
+  for(const s of sides){
+    hanging(k,[92+s*14.61,-84],0,15.89,8.68,8.46,'struck',1.28);
+    hanging(k,[92+s*8,-84],0,15.89,3.89,5.24,'blank',1.11);
+  }
+});
+
 export const rooms={
   'bobbin-quay'(k) {
     facade(k,[206,152],E,3,12,22,'books');
     for(const z of [141,161])bobbin(k,[195,z],2.81,10.42);
     for(const x of [166,181])stack(k,[x,167],S,3.82,3.37);
+    prop(k,'awls',[191,135.2],0,8,1.6,5.8);
+    prop(k,'leather',[158.9,164],-E,6.6,2.4,1.5);
+    prop(k,'crates',[197.6,151],0,3,3.4,2);
     gate(k,threshold(k,'p-a7-1',7.4),16.47,17.31,'swing','K');
     corner(k,[186,158],'p-a7-1',152,true);
   },
@@ -179,6 +213,9 @@ export const rooms={
     facade(k,[182,28],E,4,12.7,25);
     for(const z of [14,28,42])volumes(k,[171,z],E,[9,11,15,14],2.82,5.72);
     for(const x of [136,154])bobbin(k,[x,5]);
+    prop(k,'press',[145,4.7],0,4.9,3.8,7.7);
+    prop(k,'leather',[122.3,27],-E,6.6,2.4,1.5);
+    prop(k,'crates',[173.2,52.2],0,3.2,2.6,1.6);
     gantry(k,[145,23],0,37.8,16.14,'blank',3);
     tiles(k,[148,28],0,5,4);
     corner(k,'p-a7-1','p-a7-4',28,true);
@@ -189,8 +226,10 @@ export const rooms={
       volumes(k,[28+12.72*s,126],S);
       const t=[28+s*19.72,111];
       bobbin(k,t,2.36,9.42);
-      for(const d of [-.44,0,.44])rod(k,at(t,0,0,d),[28,111+d],8.34+d,8.34+d,.161,C.red);
+      cords(k,t);
     }
+    prop(k,'sewing',[2.2,119],-E,5.4,2.3,1.5);
+    prop(k,'crates',[53.3,105.5],0,2.9,3.4,1.9);
     tiles(k,[28,108],0,4,4);
   },
   'awl-vault'(k) {
@@ -201,6 +240,8 @@ export const rooms={
     facade(k,[24,-54],0,3,12,26);
     bank(k,[44,-32],E,21.27,14.35,2,'books',3,1);
     for(const x of [11,27])volumes(k,[x,-43],0,[10,13,12]);
+    prop(k,'press-low',[1.2,-20.5],-E,3.2,2.6,4.6);
+    prop(k,'spools',[9.5,-6.6],0,4.6,2.2,1.5);
     tiles(k,[22,-26],0,4,4);
     corner(k,'p-a7-4','p-a7-6',22);
   },
@@ -214,6 +255,8 @@ export const rooms={
       volumes(k,at([-100,-108],a,0,-26.88),a,[12,16,13,14],2.74,5.61);
       watchfire(k,[-100+s*13,-127]);
     }
+    prop(k,'reel-low',[-88.8,-82.4],rad(20),3.4,2.2,1.9);
+    prop(k,'sewing-low',[-117.6,-84],rad(-34),5,2.1,1.5);
     volumes(k,[-73,-110],E,[11,13,12]);
     volumes(k,[-124,-98],rad(-112.5),[11,14,12]);
   },
@@ -229,15 +272,8 @@ export const rooms={
   'margin-entry'(k) {
     facade(k,[-200,67],0,3,12.17,23,'barred');
     for(const s of sides){
-      well(k,[-202,92+s*13],0,14.76,4.21);
-      for(const x of [-207,-197]){
-        pier(k,[x,92+s*16.43],0,8.19,1.97);
-        const t=[x,92+s*12.81];
-        rod(k,[x,92+s*16.43],t,7.43,7.43,.92,C.iron);
-        k.drum(t,.67,4.12,3.78,C.iron);
-        k.drum(t,.76,4.12,.31,C.bronze);
-        k.drum(t,.13,.26,3.86,C.ink);
-      }
+      trough(k,[-202,92+s*13],0,14.76,4.21);
+      drip(k,s);
     }
     gate(k,threshold(k,'p-a8-1',7),15.89,16.77,'swing','I');
     rule(k,[-208,92],'p-a8-1');
@@ -246,6 +282,8 @@ export const rooms={
     facade(k,[-106,122],S,3,12.55,23,'barred');
     rollers(k,[-104,73.05],E,2);
     for(const s of sides)stack(k,[-104+12*s,109],S,3.19,2.94,true);
+    prop(k,'barrels',[-126.6,72.4],0,4.2,3,2.4);
+    prop(k,'ink',[-75.6,91],E,6.4,2.3,1.5);
     tiles(k,[-102,92],0,4,4);
     corner(k,'p-a8-1','p-a8-2',-94);
   },
@@ -253,20 +291,24 @@ export const rooms={
     facade(k,[-45,150],W,2,11,21,'books');
     gantry(k,[-12,155],S,40,17.13,'struck',5);
     for(const s of sides){
-      well(k,[-12+18*s,144],0,6.82,4.63);
+      trough(k,[-12+18*s,144],0,6.82,4.63);
       stack(k,[-12+16*s,161],S,2.67,3.14,true);
     }
+    prop(k,'ink',[-36.2,151],-E,6,2.3,1.5);
+    prop(k,'barrels',[12.4,147],0,3.2,3.2,2.4);
     tiles(k,[-12,146],0,4,4);
     corner(k,'p-a8-2','p-a8-4',146,true);
   },
   'ink-vat-vault'(k) {
     cupboard(k,[-12,223],S,'holes');
-    for(const s of sides)well(k,[-12+s*5.27,213],0,4.34,6.48);
+    for(const s of sides)trough(k,[-12+s*5.27,213],0,4.34,6.48);
   },
   'slit-lookout'(k) {
     shutter(k);
     bank(k,[-36,-13],W,18.47,12.52,2);
-    well(k,[6,4],0,6.41,5.62);
+    trough(k,[6,4],0,6.41,5.62);
+    prop(k,'barrels-low',[-31,12],0,4.2,3,1.6);
+    prop(k,'bales',[9.2,-13],E,4,2.6,2.6);
     tiles(k,[-14,-8],0,4,4);
     corner(k,'p-a8-4','p-a8-5',-8,true);
   },
@@ -277,10 +319,9 @@ export const rooms={
     // far arch jamb clear of the east foot.
     for(const s of sides){
       rollers(k,[92+s*25,-84+s*2],0);
-      const t=[92+s*14.61,-84];
-      hanging(k,t,0,15.89,8.68,8.46,'struck',1.28);
-      hanging(k,[92+s*8,-84],0,15.89,3.89,5.24,'blank',1.11);
     }
+    proofs(k);
+    for(const s of sides)watchfire(k,[92+s*15,-103.2]);
     facade(k,[92,-122],0,3,11.24,24,'barred');
     gate(k,threshold(k,'p-a8-8',12.1),15.38,17.42,'white');
     tiles(k,[92,-84],0,7,8,4.14);
@@ -290,6 +331,8 @@ export const rooms={
     facade(k,[182,-183],0,2,12,24,'window');
     gate(k,exit(k,4.21),17,19,'white');
     for(const s of sides)watchfire(k,[176+9*s,-158+13*s]);
+    prop(k,'bales',[161,-174.6],0,6,2.8,2.6);
+    prop(k,'gears',[193.4,-148],E,5,2.6,3.6);
     corner(k,'p-a8-8',[184,-164],-158,true);
   },
 };

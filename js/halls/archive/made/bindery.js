@@ -2,9 +2,11 @@
 import { ready } from './bindery-stuff.js';
 import { codex, volumes } from './bindery-books.js';
 import { rollers } from './bindery-rollers.js';
+import { prop, bobbin, cordage, drip, trough, proofs, shutter, tiles, bindery, margins, bindingWays, printingWays } from './bindery-rooms.js';
 
+// every way in lets the bench know the materials of these two levels
 const own = (list) => Object.fromEntries(Object.entries(list).map(([key, f]) => [key, (k, ...a) => { ready(k); return f(k, ...a); }]));
 export const stages = {
-  'the-bindery': { pieces: own({ codex, volumes }), rooms: {}, roads: {}, back: null },
-  'the-margins': { pieces: own({ rollers }), rooms: {}, roads: {}, back: null },
+  'the-bindery': { pieces: own({ codex, volumes, prop, tiles, cords: cordage, bobbin: bobbin(['bobbin-quay', 'cord-loft']) }), rooms: own(bindery), roads: own(bindingWays), back: null },
+  'the-margins': { pieces: own({ rollers, prop, tiles, trough, drip, proofs, shutter }), rooms: own(margins), roads: own(printingWays), back: null },
 };
