@@ -9,7 +9,7 @@ import { vault, roof } from './reading-vault.js';
 import { gallery } from './reading-gallery.js';
 import { terrace } from './reading-water.js';
 import { well, bars, gap, OPEN } from './reading-pools.js';
-import { aloft, plain, beyond } from './reading-tools.js';
+import { aloft, plain } from './reading-tools.js';
 
 const here = (k, room) => k.part?.id === room;
 // the nave draws its beams with its roof
@@ -47,7 +47,7 @@ export const stages = {
       'clerestory-balcony'(k) { dusk(k, 1); for (const s of sides) KIT.sconce(k, [-48 + s * 14.91, -143], 0, 3, 1.3); wax(k, [[-68, -156.6], [-27.4, -156.6], [-73.5, -119.6], [-22.6, -119.6]]); paper(k, [[-63, -148.6], [-30, -134, 2, 6]]); books(k, [[-30, -156.8, 5], [-22.4, -136, 3]]); },
       'scroll-vault'(k) { ground['scroll-vault'](k); wax(k, [[-59.8, -192.4], [-36.2, -192.4], [-48, -209.6, 4]]); paper(k, [[-54, -203.4, 1.5, 6], [-42, -202, 1.4, 5]]); },
       'lamp-crossing'(k) { dusk(k, 0.4); wax(k, [[-9.8, -16.6], [-9.6, -29.6], [37.4, -3], [20, -39, 4]]); paper(k, [[3, -30], [27, -12, 2, 6]]); books(k, [[33.4, -34.6, 3]]); },
-      'great-reading-nave'(k) { beyond(k, [64, 38, 139, 109]); dusk(k, 0.75); nave(k); roof(k, [85, 96, 107]); gallery(k, ENCLOSED); for (const s of sides) for (const x of [85, 96, 107]) KIT.sconce(k, [x, 74 + s * 25.58], s > 0 ? S : 0, 3.1, 1.3); rugs(k, sides.flatMap((s) => [90.5, 101.5, 112.5].map((x) => [x, 74 + s * 19.38, 10, 4.6, 0.8]))); wax(k, [[85.4, 53.4], [96, 53.6, 4], [107, 53.6], [96, 94.4, 4], [107, 94.4], [85.4, 94.4], [131, 101], [118.4, 96.2]]); paper(k, [[89, 58.4], [110, 89, 1.7, 6], [122, 56], [78, 80, 1.4, 4]]); books(k, [[118.2, 49.6, 4], [96, 51.4, 3], [107, 51, 5], [96, 97, 5], [107, 97.4, 3]]); },
+      'great-reading-nave'(k) { dusk(k, 0.75); nave(k); roof(k, [85, 96, 107]); gallery(k, ENCLOSED); for (const s of sides) for (const x of [85, 96, 107]) KIT.sconce(k, [x, 74 + s * 25.58], s > 0 ? S : 0, 3.1, 1.3); rugs(k, sides.flatMap((s) => [90.5, 101.5, 112.5].map((x) => [x, 74 + s * 19.38, 10, 4.6, 0.8]))); wax(k, [[85.4, 53.4], [96, 53.6, 4], [107, 53.6], [96, 94.4, 4], [107, 94.4], [85.4, 94.4], [131, 101], [118.4, 96.2]]); paper(k, [[89, 58.4], [110, 89, 1.7, 6], [122, 56], [78, 80, 1.4, 4]]); books(k, [[118.2, 49.6, 4], [96, 51.4, 3], [107, 51, 5], [96, 97, 5], [107, 97.4, 3]]); },
       'bindery-arch'(k) { dusk(k); ground['bindery-arch'](k); wax(k, [[174.4, 142.4], [194.4, 150.6], [213.6, 118], [193.6, 117.8, 4]]); paper(k, [[184, 128, 1.8, 6], [204, 140]]); books(k, [[176.6, 136.4, 3]]); },
     },
     roads: roads(5, false), back: null, ...gloom(5.4, 4.1),

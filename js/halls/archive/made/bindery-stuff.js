@@ -172,13 +172,6 @@ export const aloft = (k, draw) => k.overhead(() => k.whole(draw));
 // Ink that was spilt, with a rim that thins out. y: a hair over what it lies on
 export function blot(k, p, rx, rz, y = 0.031, a = 0) { const n = 26, ring = (q) => Array.from({ length: n + 1 }, (_, j) => { const t = (j / n) * TAU, [x, z] = at(p, a, cos(t) * rx * q * 1.45, sin(t) * rz * q * 1.45); return [x, k.y + y, z]; }), R = [0.001, 0.3, 0.55, 0.78, 1]; k.sheet(R.map(ring), m('blot', [1, 1, 1]), { flip: true, tone: (t) => 1 - R[round(t * 4)] }); }
 
-// What stands wholly in the mist has its colour, and need not be drawn. The far walls stay
-export function horizon(k) {
-  const { c } = k; let list; c.watching.push(({ cam }) => {
-    if (!list) { list = []; const seen = new Set(['surrounds', 'panel']), box = new T.Box3(); for (const g of c.w.g.children) { const m = g.isMesh ? g : g.isGroup && c.motions.some((q) => q.mesh === g) ? g : null; if (!m || m.userData.part === 'Bridges' || m.isInstancedMesh || (g.isMesh && (!m.userData.part || seen.has(m.userData.layer)))) continue; box.setFromObject(m); if (!box.isEmpty()) list.push([m, box.getBoundingSphere(new T.Sphere()), true]); } }
-    const end = (c.w.fog?.far ?? 1e4) + 6; for (const q of list) { const on = q[1].distanceToPoint(cam.position) < end; if (on !== q[2]) { q[2] = on; q[0].traverse((o) => (on ? o.layers.enable(0) : o.layers.disable(0))); } }
-  });
-}
 // Something that moves in a way of its own: move(group, seconds)
 export function moving(k, draw, move) { const layer = k.layer, id = 'clockwork ' + (k.c.motions.length + 1); k.c.motions.push({ id, layer, pivot: [0, 0, 0], a: 0, kind: 'free', speed: 0, phase: 0, amplitude: 0, animate: (q, t) => move(q.mesh, t) }); k.layer = id; try { draw(); } finally { k.layer = layer; } }
 
