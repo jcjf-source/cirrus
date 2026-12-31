@@ -12,10 +12,10 @@ The 94 rooms and 113 crossings follow the [Court of Hours plans](../../plans/06-
 | 02 · Borrowed Time | [Follow the three sand balconies](./index.html?hours&paintings#borrowed-time/7) out to [Nine o’clock gate](./index.html?hours&paintings#borrowed-time/8). Both pendulums cross the same bridge axis. The third stair joins before the second arch. Watch the paired wheels run on both faces. | 8 | 10 |
 | 03 · Keep It Dark | Walk through the counting house, then [circle the altar](./index.html?hours&paintings#keep-it-dark/7) beneath the pans of the high balance. | 8 | 10 |
 | 04 · The Loan Office | Follow the [vaulted gallery](./index.html?hours&paintings#loan-office/2) to [the Borrower’s rotunda](./index.html?hours&paintings#loan-office/7). Ten hourglasses surround the 40 m fighting floor. Look up through the broken dome. | 8 | 9 |
-| 05 · Clock Street | [Sight down the avenue](./index.html?hours#clock-street/1) between the makers’ galleries and suspended weights. | 8 | 9 |
-| 06 · High Water | [Cross the fixed 13.8 m hand](./index.html?hours#high-water/5) over the gear train. Orbit below it to see the counterweight. | 8 | 10 |
-| 07 · The Long Swing | [The Pendulum Twins](./index.html?hours#long-swing/6) share a beam on the far side of a quartered 40 m dial. | 8 | 10 |
-| 08 · Noon Gate | [Follow the sun stair](./index.html?hours#noon-gate/7) between the towers and out through the missing hour. | 8 | 10 |
+| 05 · Clock Street | [Sight down the avenue](./index.html?hours&paintings#clock-street/1) between the makers’ galleries. Pass [under the pendulums](./index.html?hours&paintings#clock-street/5) and look for the globe at the far end. | 8 | 9 |
+| 06 · High Water | [Cross the fixed 13.8 m hand](./index.html?hours&paintings#high-water/5) over the gear train. Orbit below it to see the counterweight, then compare [the cliff chapel](./index.html?hours&paintings#high-water/6) with the painting. | 8 | 10 |
+| 07 · The Long Swing | Compare the [north](./index.html?hours&paintings#long-swing/2) and [south](./index.html?hours&paintings#long-swing/3) galleries. [The Pendulum Twins](./index.html?hours&paintings#long-swing/6) share a beam beyond the quartered 40 m dial. | 8 | 10 |
+| 08 · Noon Gate | [Climb the sun stair](./index.html?hours&paintings#noon-gate/5) and look through the missing hour [above the gate](./index.html?hours&paintings#noon-gate/7). The [threshold](./index.html?hours&paintings#noon-gate/8) looks back at the braces under the sun. | 8 | 10 |
 | 09 · The Citadel | [Meridian](./index.html?hours#citadel/7) overlooks three approaches to a 44 m dial. Look south for the blade at six. | 8 | 10 |
 | 10 · The Warrant | [The Late Courier](./index.html?hours#warrant/7) has a 40 m dispatch ring beyond the baggage terraces and sorting hall. | 8 | 9 |
 | 11 · Three Signs | [Trace three lines of light](./index.html?hours#three-signs/6) from the sun, crescent and dark bead to the centre. | 7 | 8 |
