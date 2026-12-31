@@ -1,3 +1,4 @@
+import { edge } from './castle.js';
 // The floors of the throne: a court let down into the middle of a hall by a few steps, polished squares or worn flags, a balustrade along every
 // open side, and under it all walls and piers that go down into the mist.
 import { C, solid } from '../stone.js';
@@ -22,7 +23,7 @@ export function court(k) {
   let best = null; const most = land.reach ?? (p.boss ? 17 : 11.5), reach = land.at ? 0 : min(9, p.bound * 0.3); for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const [x, z] = land.at ? [p.x + land.at[0], p.z + land.at[1]] : [p.x + (i / 4) * reach, p.z + (j / 4) * reach], r = min(most, room(x, z)), v = r - 0.35 * hypot(x - p.x, z - p.z); if (!best || v > best.v) best = { v, r, o: [x, z] }; }
   if (best0) best = best0; if (!best || best.r < 4.2) return null;
   const n = land.steps ?? (p.boss ? 5 : best.r > 8 ? 4 : 3), D = land.sink ?? n * 0.17, luck = pick(p.x, p.z, 3), round_ = land.round ?? (p.outline.length > 12 || (!land.at && luck < 0.36)), square = land.square ?? (!round_ && !land.at && luck > 0.76), N = square ? 4 : round_ ? 40 : 8, a = rad(item.angle || 0), R = round_ || best0 ? best.r : best.r * (square ? 0.8 : 0.96); void clear;
-  const q = { o: best.o, R, N, n, D, tread: 0.42, a, sides: Array.from({ length: N }, (_, i) => { const t = a + ((i + (N <= 8 ? 0 : 0.5)) * TAU) / N; return [cos(t), sin(t), R]; }), part: p, round: round_, points: 6 + 2 * floor(pick(p.z, p.x) * 3) }; q.plain = !best0 && R > 5.4 && pick(p.x, 3, p.z) < 0.75 && !k.flats.some(([s, d]) => len(s, q.o) < d + R) && !k.carpets.some(([u, v, w]) => { const g = len(u, v) || 1, t = max(0, min(1, ((q.o[0] - u[0]) * (v[0] - u[0]) + (q.o[1] - u[1]) * (v[1] - u[1])) / (g * g))); return len(lerp(u, v, t), q.o) < w / 2 + R; });
+  const q = { o: best.o, R, N, n, D, tread: 0.42, a, sides: Array.from({ length: N }, (_, i) => { const t = a + ((i + (N <= 8 ? 0 : 0.5)) * TAU) / N; return [cos(t), sin(t), R]; }), part: p, round: round_, points: 6 + 2 * floor(pick(p.z, p.x) * 3) }; q.medal = land.medal; q.plain = !!land.medal || !best0 && R > 5.4 && pick(p.x, 3, p.z) < 0.75 && !k.flats.some(([s, d]) => len(s, q.o) < d + R) && !k.carpets.some(([u, v, w]) => { const g = len(u, v) || 1, t = max(0, min(1, ((q.o[0] - u[0]) * (v[0] - u[0]) + (q.o[1] - u[1]) * (v[1] - u[1])) / (g * g))); return len(lerp(u, v, t), q.o) < w / 2 + R; });
   q.loop = (r) => Array.from({ length: N }, (_, i) => { const t = a + ((i + (N <= 8 ? 0.5 : 1)) * TAU) / N, e = r / cos(PI / N); return [q.o[0] + cos(t) * e, q.o[1] + sin(t) * e]; }); return q;
 }
 export const stepAt = (q, x, z) => { const m = inside(q, x, z); return m <= 0 ? 0 : -(min(q.n, floor(m / q.tread) + 1) / q.n) * q.D; };
@@ -41,7 +42,7 @@ function field(k, P, mat, { hole, y = 0, a = 0, o, only, shade = () => 0, snow =
     let rest = Q; for (const [u, v, r] of hole.sides) { const d = r + hole.o[0] * u + hole.o[1] * v; put(cutBy(rest, u, v, d, false)); rest = cutBy(rest, u, v, d, true); if (rest.length < 3) break; } }
 }
 export const windOf = (k) => { const s = LAND[k.folder]?.snow ?? 0.14; return ([x, z]) => { const e = toEdge(k.part.outline ?? [[1e4, 1e4], [1e4, 1e5]], x, z); return max(0, min(1, s * (smooth(7.5, 0.5, e) * 0.95 + 0.35 * smooth(0.62, 0.9, value(x / 9, z / 9, 5))))); }; };
-export function floorOf(k) { const p = k.part, land = LAND[k.folder]?.[p.id]; return land?.floor ?? (chequered(k.folder, p) ? 'chequer' : p.outline.length > 12 ? 'ring' : 'flags'); }
+export function floorOf(k) { const p = k.part, land = LAND[k.folder]?.[p.id]; return land?.floor ?? (chequered(k.folder, p) ? 'chequer' : p.outline.length > 12 ? 'ring' : pick(p.x, p.z, 21) < 0.45 ? 'chequer' : 'flags'); }
 
 export function deck(k) {
   const p = k.part, { lay } = k.c, item = lay.items.get(p.id), o = [p.x, p.z], P = p.outline, q = k.c.courts.get(p.id), a = rad(item.angle || 0), kind = floorOf(k), wind = windOf(k); k.layer = 'deck'; p.surface = 'marble';
@@ -58,7 +59,7 @@ export function deck(k) {
     if (q.R > 7) { const r = q.R - steps * q.tread - 0.7; strips(k, q.loop(r), 0.07, -q.D + 0.01, GOLD); strips(k, q.loop(r - 0.35), 0.03, -q.D + 0.01, GOLD); }
   }
   foundation(k);
-  if (!LAND[k.folder]?.[p.id]?.open) for (const e of lay.edges) if (e.source.item?.id === p.id) { const l = [e.a.x, e.a.y], r = [e.b.x, e.b.y]; if (!lay.B.some((b) => b.way === 'secret' && 0)) balustrade(k, l, r, () => k.y, { gone: 0.13 }); }
+  if (!LAND[k.folder]?.[p.id]?.open) for (const e of lay.edges) if (e.source.item?.id === p.id) { const l = [e.a.x, e.a.y], r = [e.b.x, e.b.y]; if (!lay.B.some((b) => b.way === 'secret' && 0)) { k.fine = LAND[k.folder]?.[p.id]?.fine ?? (p.boss || pick(p.x, p.z, 31) < 0.3); edge(k, l, r, () => k.y, { gone: 0.13 }); }; }
 }
 const strip = (k, u, v, w, y, coat) => { const a = angle(u, v), P = [[u, -1], [u, 1], [v, 1], [v, -1]].map(([q, s]) => { const e = at(q, a, 0, (s * w) / 2); return [e[0], k.y + y, e[1]]; }); k.fan(P, coat); };
 const strips = (k, L, w, y, coat) => L.forEach((u, i) => strip(k, u, L[(i + 1) % L.length], w, y, coat));
@@ -79,7 +80,9 @@ function cliff(k, l, r, out, y0, y1, seed) {
   }
   for (let i = 0; i <= n; i++) { const u = (i / n - 0.5) * L, q = at(lerp(A, B, 0.5), face, u, 0.3), o = (g) => at(lerp(A, B, 0.5), face, u, g); k.box(q, 0.9, 1.1, y0 - 4.4, 3.2, C.stone, face); k.box(o(0.34), 1.02, 1.24, y0 - 1.34, 0.18, C.ash, face); k.box(o(0.5), 1.04, 1.7, y1 + 6, y0 - 10.6 - y1, C.stone, face); k.section(o(0.5), face + PI / 2, [[-0.85, y0 - 4.6], [0.85, y0 - 4.6], [-0.3, y0 - 3.5], [-0.85, y0 - 3.5]].map(([e, h]) => [e, h]), 1.1, C.ash); }
 }
-function foundation(k) { const p = k.part, P = p.outline, o = [p.x, p.z]; for (let i = 0; i < P.length; i++) { const l = P[i], r = P[(i + 1) % P.length], m = lerp(l, r, 0.5); if (len(l, r) < 0.4) continue; const a = angle(l, r); let n = [-sin(a), cos(a)]; if (n[0] * (m[0] - o[0]) + n[1] * (m[1] - o[1]) < 0) n = [-n[0], -n[1]]; cliff(k, l, r, n, -0.004, DEPTH - k.y, i + p.x); } }
+function foundation(k) { const p = k.part, P = p.outline, o = [p.x, p.z]; for (let i = 0; i < P.length; i++) { const l = P[i], r = P[(i + 1) % P.length], m = lerp(l, r, 0.5); if (len(l, r) < 0.4) continue; const a = angle(l, r); let n = [-sin(a), cos(a)]; if (n[0] * (m[0] - o[0]) + n[1] * (m[1] - o[1]) < 0) n = [-n[0], -n[1]]; cliff(k, l, r, n, -0.004, DEPTH - k.y, i + p.x); }
+  // round bastions where the wall turns a corner
+  if (P.length <= 12) for (let i = 0; i < P.length; i++) { const l = P[(i + P.length - 1) % P.length], q = P[i], r = P[(i + 1) % P.length]; if (Math.min(len(l, q), len(q, r)) < 6) continue; const u = angle(l, q), v = angle(q, r); if (abs(sin(v - u)) < 0.35 || k.c.lay.B.some((b) => (k.c.lay.P[b.a] === p || k.c.lay.P[b.b] === p) && min(len(q, at(b.A, angle(b.A, b.C), b.s0)), len(q, at(b.A, angle(b.A, b.C), b.s1))) < b.w + 2.4)) continue; k.lathe(q, DEPTH - k.y, [[2.3, 0], [1.95, 9], [1.8, -DEPTH + k.y - 1.7], [2.1, -DEPTH + k.y - 1.1], [2.1, -DEPTH + k.y - 0.42], [1.7, -DEPTH + k.y - 0.4]], WALL, { n: 20 }); } }
 
 /* ---------- ways across ---------- */
 export function crossing(k, b) {
@@ -92,7 +95,7 @@ export function crossing(k, b) {
   }
   under(k, b, pos, a);
   const Y = (p) => k.y + r.heightAt({ x: p[0], y: p[1] }), T = (p) => (p[0] - b.A[0]) * b.d[0] + (p[1] - b.A[1]) * b.d[1];
-  for (const e of lay.edges) { if (e.source !== r) continue; const l = [e.a.x, e.a.y], q = [e.b.x, e.b.y], d = T(q) - T(l); if (abs(d) < 0.01) continue; const stops = [0, ...b.parts.slice(1).map(([u]) => (u - T(l)) / d).filter((s) => s > 0.01 && s < 0.99), 1].sort((x, z) => x - z); for (let i = 1; i < stops.length; i++) balustrade(k, lerp(l, q, stops[i - 1]), lerp(l, q, stops[i]), Y, { gone: 0.12 }); }
+  for (const e of lay.edges) { if (e.source !== r) continue; const l = [e.a.x, e.a.y], q = [e.b.x, e.b.y], d = T(q) - T(l); if (abs(d) < 0.01) continue; const stops = [0, ...b.parts.slice(1).map(([u]) => (u - T(l)) / d).filter((s) => s > 0.01 && s < 0.99), 1].sort((x, z) => x - z); for (let i = 1; i < stops.length; i++) { k.fine = pick(b.A[0], b.C[1], 5) < 0.4; edge(k, lerp(l, q, stops[i - 1]), lerp(l, q, stops[i]), Y, { gone: 0.12 }); }; }
 }
 // pointed arches that spring from pier to pier
 function under(k, b, pos, a) {

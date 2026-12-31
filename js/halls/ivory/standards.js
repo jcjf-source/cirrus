@@ -91,14 +91,14 @@ function escort(k) {
   brazier(k,[19.36,129.87],1.21);
 }
 
-function folded(k,p,a,i) {
+const folded=made('folded',function folded(k,p,a,i) {
   base(k,p,a,4.96,2.56,.85);
   for(const s of signs){
     const foot=at(p,a,-s*1.41,s*.16),head=at(p,a,s*1.41,s*.16);
     rod(k,foot,head,.81,6.79,.21,C.bronze);
     if(i%2===+(s>0))rod(k,lerp(foot,head,.43),lerp(foot,head,.917),3.38,6.31,.73,C.velvet);
   }
-}
+});
 
 function west(k) {
   const {pt}=roadFrame(k.c.lay.road('p-wcap-court'));

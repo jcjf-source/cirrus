@@ -193,10 +193,10 @@ export const arcade=made('arcade',function arcade(k,pts,opts={}) {
   if(balcony)arcade(k,pts,{y:top+.31,spring:6,rise:rise*.82,w:w*.8,peaks,fret:true});
 });
 
-export function archway(k,what,l,r,a,b,opts={}) {
+export const archway=made('archway',function archway(k,what,l,r,a,b,opts={}) {
   arcade(k,[l,r],opts);
   k.fit?.openings.push({what,a,b,left:l,right:r});
-}
+});
 export function gate(k,id,atEnd=false,back=4,opts={}) {
   const b=k.c.lay.road(id),{a,pt,L}=roadFrame(b);
   const t=atEnd?L+back:-back,half=opts.span?opts.span/2:b.w+2.4;

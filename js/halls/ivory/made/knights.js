@@ -74,7 +74,7 @@ export const MAN = { hung, shield: kneel(1), plain: kneel(0), sword: kneel(2), n
 export function knight(k, kind, p, y, a, s = 1) { const w = pick(p[0], p[1], y), lit = 0.86 + 0.24 * w; k.low(p, () => stamp(k, 'knight ' + kind, MAN[kind], [p[0], k.y + y, p[1]], a + (w - 0.5) * 0.1, s, { tint: (m) => (m === 'cloth' || m === 'wood' ? 0.8 + 0.4 * pick(p[1], p[0]) : lit) })); }
 
 /* ---------- the ranks ---------- */
-const usual = (p) => { const t = pick(p[0], p[1]); return t < 0.42 ? 'shield' : t < 0.7 ? 'plain' : 'sword'; };
+const usual = (p) => { const t = pick(p[0], p[1]); return t < 0.16 ? 'shield' : t < 0.24 ? 'plain' : 'sword'; };
 WORKS.guard = (k, p, a, y = 0, s = 1, nick = false) => knight(k, nick ? 'nicked' : usual(p), at(p, a, 0, -0.12 * s), y, a, 1.86 * s);
 // Low plinths of slate with a pale moulded rim and little arches along their sides. Where the plan has one giant there are four men
 WORKS.rank = (k, p, a, n, o = {}) => {

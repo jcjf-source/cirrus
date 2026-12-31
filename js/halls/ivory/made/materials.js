@@ -13,7 +13,7 @@ const { abs, floor, max, min, sin, cos, hypot, pow } = Math;
 /* ---------- colours, linear, as they multiply a picture that is nearly white ---------- */
 export const INK = {
   wall: [0.4, 0.36, 0.305], pale: [0.58, 0.525, 0.44], carved: [0.46, 0.415, 0.35], worn: [0.34, 0.31, 0.265], slate: [0.16, 0.155, 0.15], deep: [0.05, 0.052, 0.06], marble: [0.8, 0.74, 0.63], ivory: [0.8, 0.71, 0.55],
-  plate: [0.6, 0.515, 0.385], steel: [0.5, 0.52, 0.55], iron: [0.085, 0.083, 0.085], bronze: [0.32, 0.2, 0.1], brass: [0.6, 0.41, 0.18], gold: [0.86, 0.6, 0.25], oak: [0.15, 0.085, 0.048], hide: [0.075, 0.05, 0.036],
+  plate: [0.66, 0.585, 0.46], steel: [0.6, 0.62, 0.65], iron: [0.085, 0.083, 0.085], bronze: [0.32, 0.2, 0.1], brass: [0.6, 0.41, 0.18], gold: [0.86, 0.6, 0.25], oak: [0.2, 0.115, 0.066], hide: [0.1, 0.066, 0.046],
   velvet: [0.36, 0.024, 0.028], cape: [0.36, 0.31, 0.24], blood: [0.24, 0.016, 0.024], snow: [0.7, 0.74, 0.8], rock: [0.16, 0.165, 0.175], ember: [3.2, 1.15, 0.24], pane: [0.82, 0.92, 1.05], soot: [0.03, 0.028, 0.03], wax: [0.85, 0.76, 0.58],
 };
 
@@ -56,7 +56,7 @@ function flags() {
   const W = 2048, S = 8, big = cloud(W, 4, 163, 4), fine = cloud(W, 40, 167, 4, 0.65), warp = cloud(W, 12, 173, 3), web = cloud(W, 6, 179, 4), slab = courses(W, S, [0.95, 0.7, 1.15, 0.8, 1.05, 0.75, 0.9, 1.1, 0.7], [0.6, 1.7], 77), q = {};
   return bake(W, S, (x, y, o, i) => {
     slab(x + (warp[i] - 0.5) * 34, y + (warp[(i + 700) % warp.length] - 0.5) * 34, q); let e = q.edge; if (q.a < 0.36) { const t = q.b * 3.1, l = (q.u - q.w * (0.3 + 0.4 * q.b)) * cos(t) + (q.v - q.h / 2) * sin(t) + (web[i] - 0.5) * 0.5 + (warp[i] - 0.5) * 0.12; e = min(e, abs(l) * 0.8 + 0.008); } // broken across
-    const joint = step(0.016, 0.004, e), round = step(0, 0.07, e), k0 = 0.66 + 0.15 * (q.b - 0.5) + 0.42 * (big[i] - 0.5) + 0.32 * (fine[i] - 0.5), k = mix(k0, 0.27, joint * 0.8) - 0.08 * (1 - round), warm = 0.045 * (q.a - 0.35) + 0.07 * (big[i] - 0.5);
+    const joint = step(0.016, 0.004, e), round = step(0, 0.07, e), k0 = 0.66 + 0.15 * (q.b - 0.5) + 0.26 * (big[i] - 0.5) + 0.3 * (fine[i] - 0.5), k = mix(k0, 0.27, joint * 0.8) - 0.08 * (1 - round), warm = 0.045 * (q.a - 0.35) + 0.07 * (big[i] - 0.5);
     o[0] = k * (1.03 + warm); o[1] = k; o[2] = k * (0.94 - warm); o[3] = 0.62 + 0.3 * (fine[i] - 0.3) + 0.2 * joint; o[4] = 0.02 * round + 0.012 * (q.b - 0.5) * round - 0.012 * joint + 0.012 * (fine[i] - 0.5);
   });
 }
@@ -112,38 +112,40 @@ export const MAKE = {
   snow: () => open(std(pic('snow', snowfield)), 'snow', { packed: true, light: 'outgoingLight+=diffuseColor.rgb*vec3(.05,.07,.1);' }),
   rock: () => open(std(pic('rock', crags)), 'rock', { colour: '{ float n=nz(vAt.xz*.02)*.6+nz(vAt.xz*.09+vAt.y*.02)*.4, s=smoothstep(.42,.72,vUp.y+(n-.5)*.9+(packedR-.9)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.51,.58)*(.7+.5*n),s*.85); drift=s; }' }),
   // the floors. vColor.r: how much of a border's shade lies on it, vColor.g: how much snow the wind has left here
-  chequer: () => paved('chequer', pic('chequer', chequer), TILE * TILES, { much: 0.85, base: 0.075, picked: true }),
-  grand: () => paved('grand', pic('chequer', chequer), TILE * TILES * 2, { much: 0.7, base: 0.05, picked: true, tint: [0.95, 0.9, 0.82] }),
-  flags: () => paved('flags', pic('flags', flags), 12.5, { much: 0.3, base: 0.014, tint: [0.5, 0.465, 0.41], share: 1.35 }),
-  black: () => paved('black', pic('black', () => blackMarble()), 6, { much: 0.7, base: 0.03, tint: [1, 1, 1] }),
-  ring: () => paved('ring', pic('flags', flags), 8, { much: 0.2, base: 0.01, tint: [0.5, 0.45, 0.385], share: 1.2 }),
+  chequer: () => paved('chequer', pic('chequer', chequer), 0.8, { much: 0.85, base: 0.075, picked: true, tint: [0.76, 0.72, 0.655] }),
+  grand: () => paved('grand', pic('chequer', chequer), 0.5, { much: 0.75, base: 0.06, picked: true, tint: [0.76, 0.72, 0.655] }),
+  flags: () => paved('flags', pic('flags', flags), 0.62, { much: 0.4, base: 0.02, tint: [0.45, 0.43, 0.395], share: 1.35 }),
+  black: () => paved('black', pic('black', () => blackMarble()), 1, { much: 0.7, base: 0.03, tint: [1, 1, 1] }),
+  ring: () => paved('ring', pic('flags', flags), 0.75, { much: 0.2, base: 0.01, tint: [0.5, 0.45, 0.385], share: 1.2 }),
   // u across the cloth, 0 to 1, v along it in metres. vColor: r tone, g its width in metres, b how torn
   carpet: () => woven('carpet', CARPET), banner: () => woven('banner', BANNER),
   // glass in lead, with the pale day behind it: u, v in metres
   pane: () => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, side: T.DoubleSide }); m.defines.USE_UV = ''; return open(m, 'pane', { packed: false, share: 0.3, colour: PANE, light: 'outgoingLight=paneLight*.62+outgoingLight*.3;', head: 'vec3 paneLight=vec3(0.);\n' }); },
-  ember: () => { const m = new T.MeshBasicMaterial({ vertexColors: true }); m.name = 'Ivory ember'; return own(m); },
+  ember: () => { const m = new T.MeshBasicMaterial({ vertexColors: true }); m.name = 'Ivory ember'; m.onBeforeCompile = (s) => { seeThrough(s); s.vertexShader = 'varying vec3 vViewPosition;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vViewPosition=-mvPosition.xyz;'); s.fragmentShader = 'varying vec3 vViewPosition;\n' + s.fragmentShader; }; m.customProgramCacheKey = () => 'ivory ember'; return own(m); },
   // a line of gold let into a floor
   inlaid: () => open(std(pic('metal', metal), 'soft', { metalness: 0.72, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'inlaid', { floor: true, light: 'outgoingLight+=diffuseColor.rgb*.07;' }),
   // stone let into a floor
   inset: () => open(std(pic('marble', marble), 'soft', { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'inset', { floor: true, damp: 0.5, light: POLISH(0.3, 0.02) }),
 };
 function blackMarble() { const W = 1024, a = cloud(W, 3, 293, 5), b = cloud(W, 5, 307, 5), fine = cloud(W, 40, 311, 3), slab = courses(W, 6, [2, 2, 2], [2, 2], 9), q = {}; return bake(W, 6, (x, y, o, i) => { slab(x, y, q); const X = x + q.a * 900, Y = y + q.b * 700, w = (at(a, W, X, Y) - 0.5) * 300, v = 0.5 * vein(at(a, W, X + w * 0.5, Y + w * 0.4), 0.012) + 0.22 * vein(at(b, W, X + w * 0.3, Y), 0.01), joint = step(0.012, 0.004, q.edge), k = 0.12 + 0.05 * (q.a - 0.5) + 0.07 * (a[i] - 0.5) + 0.4 * v; o[0] = mix(k, 0.05, joint); o[1] = mix(k * 0.99, 0.05, joint); o[2] = mix(k * 1.04, 0.05, joint); o[3] = 0.17 + 0.2 * fine[i] * (a[i] + 0.2) + 0.5 * joint; o[4] = -0.003 * joint + 0.0004 * fine[i]; }); }
-function paved(key, p, size, { much, base, tint = [1, 1, 1], share = 1, picked = false }) {
+function paved(key, p, scale, { much, base, tint = [1, 1, 1], share = 1, picked = false }) {
   const m = std(p, 'soft'), from = T.ShaderChunk.normal_fragment_maps; m.color.setRGB(...tint);
-  return open(m, key, { floor: true, share, head: picked ? PICKED : '',
+  open(m, key, { floor: true, share, head: picked ? PICKED : '',
     colour: `{ ${picked ? 'pickTile(vMapUv); vec4 pk=textureGrad(map,tuv,tdx,tdy); packedR=pk.a; diffuseColor.rgb=diffuse*pk.rgb; vec2 id=floor(vMapUv*' + TILES + '.); diffuseColor.rgb*=.86+.28*fract(sin(dot(id,vec2(41.3,17.7)))*4375.5);' : 'diffuseColor.rgb=diffuse*pic.rgb;'}
       // stains wider than a man is tall, a path walked bright along the middle, dust and snow where the wind drops it
-      float n=nz(vAt.xz*.021+.13)*.62+nz(vAt.xz*.083+.5)*.38, e=nz(vAt.xz*.33)*.6+nz(vAt.zx*.91)*.4; diffuseColor.rgb*=mix(1.12,.6,smoothstep(.38,.68,n)*.85); packedR=mix(packedR,min(1.,packedR+.42),smoothstep(.5,.66,n*.6+e*.4)); diffuseColor.rgb*=1.-.55*vColor.r;
-      float s=smoothstep(.98,.6,n*.35+e*.35+(1.-vColor.g)*.62); drift=s*step(.02,vColor.g); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.86)*(.86+.24*e),drift*.94); }`,
+      float n=nz(vAt.xz*.021+.13)*.62+nz(vAt.xz*.083+.5)*.38, e=nz(vAt.xz*.33)*.6+nz(vAt.zx*.91)*.4; diffuseColor.rgb*=mix(1.08,.68,smoothstep(.36,.7,n)*.85); packedR=mix(packedR,min(1.,packedR+.42),smoothstep(.5,.66,n*.6+e*.4)); diffuseColor.rgb*=1.-.55*vColor.r;
+      float s=smoothstep(.98,.6,n*.35+e*.35+(1.-vColor.g)*.62); drift=s*smoothstep(.02,.2,vColor.g); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.86)*(.86+.24*e),drift*.94); }`,
     normal: (picked ? from.replace('texture2D(normalMap,vNormalMapUv)', 'textureGrad(normalMap,tuv,tdx,tdy)') : from) + '\n normal=normalize(mix(normal,nonPerturbedNormal,drift*.8));', light: POLISH(much, base) });
+  // the same picture, cut into larger stones
+  const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n vMapUv*=${scale.toFixed(3)}; vNormalMapUv*=${scale.toFixed(3)};`); }; return m;
 }
 // lines of thread, laid on by distance: gold along both sides, a running scroll, and a sun every few metres
 const THREAD = `float line_(float d,float w){ return smoothstep(w,w*.45,abs(d)); }
 float suns(vec2 p,float r){ float l=length(p), a=atan(p.y,p.x), ray=r*(.72+.28*cos(a*8.))*.98; return max(max(line_(l-r*.34,r*.05),line_(l-r*.22,r*.03)),smoothstep(.02,0.,l-ray)*smoothstep(r*.38,r*.44,l)*step(.35,abs(sin(a*8.)))); }\n`;
-const CARPET = `float W=vColor.g*10., x=(vUv.x-.5)*W, side=W*.5-abs(x), y=vUv.y, torn=vColor.b, n=nz(vec2(x,y)*.13+vAt.xz*.02)*.55+nz(vec2(x,y)*.47)*.3+nz(vec2(x,y)*1.7)*.15, rag=side-torn*max(0.,(n-.42))*2.1-.03; if(rag<0.) discard;
-  float hole=smoothstep(.2,.185,nz(vec2(x,y)*.21+.37)*.7+nz(vec2(x,y)*1.1)*.3); if(hole*torn>.5) discard;
-  float per=floor(y/7.), motif=suns(vec2(x,y-per*7.-3.5),.95), s=y*2.6, scroll=line_(side-.46-.1*sin(s*2.),.035)+line_(side-.46+.1*sin(s*2.),.035), gold=max(max(line_(side-.17,.045),line_(side-.24,.02)),max(line_(side-.72,.035),max(scroll*.8,motif))); gold*=smoothstep(.3,.6,n+.12)*(.55+.6*nz(vec2(x,y)*2.3));
-  diffuseColor.rgb=vec3(.27,.016,.022)*pic.rgb*vColor.r*(.62+.85*n); float wear=smoothstep(.5,.68,nz(vec2(x*.12,y*.05)+.71)*.6+n*.4); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.05,.045)*pic.rgb,wear*.55); diffuseColor.rgb*=1.-.45*smoothstep(.09,0.,rag); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.3,.1)*pic.rgb,gold*.8); packedR=mix(.95,.6,gold*.7);`;
+const CARPET = `float W=vColor.g*10., x=(vUv.x-.5)*W, side=W*.5-abs(x), y=vUv.y, torn=vColor.b, n=nz(vec2(x,y)*.13+vAt.xz*.02)*.55+nz(vec2(x,y)*.47)*.3+nz(vec2(x,y)*1.7)*.15, rag=side-torn*(max(0.,n-.4)*1.5+1.9*smoothstep(.6,.78,nz(vec2(y*.09+.3,sign(x)*.37+.2))*.75+n*.25))-.03; if(rag<0.) discard;
+  float hole=smoothstep(.215,.2,nz(vec2(x,y)*.16+.37)*.8+nz(vec2(x,y)*1.1)*.2); if(hole*torn>.5) discard;
+  float per=floor(y/16.), motif=suns(vec2(x,y-per*16.-8.),1.05), s=y*2.6, scroll=line_(side-.46-.1*sin(s*2.),.035)+line_(side-.46+.1*sin(s*2.),.035), gold=max(max(line_(side-.17,.045),line_(side-.24,.02)),max(line_(side-.72,.035),max(scroll*.8,motif))); gold*=smoothstep(.3,.6,n+.12)*(.55+.6*nz(vec2(x,y)*2.3));
+  diffuseColor.rgb=vec3(.225,.027,.026)*pic.rgb*vColor.r*(.6+.8*n); float wear=smoothstep(.5,.68,nz(vec2(x*.12,y*.05)+.71)*.6+n*.4); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.05,.045)*pic.rgb,wear*.55); diffuseColor.rgb*=1.-.45*smoothstep(.09,0.,rag); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.3,.1)*pic.rgb,gold*.8); packedR=mix(.95,.6,gold*.7);`;
 // u across, v down from the bar, in metres; the longer it has hung the more is gone from its foot
 const BANNER = `float W=vColor.g*10., x=(vUv.x-.5)*W, side=W*.5-abs(x), y=vUv.y, H=vColor.b*20., n=nz(vec2(x,y)*.17+vAt.xz*.31)*.6+nz(vec2(x,y)*.8)*.4, tail=H-y-abs(x)*.35/W-H*.42*max(0.,nz(vec2(x*.38/W+vAt.x*.07,.5+vAt.z*.05))-.25)-.5*n; if(tail<0.||side<.16*(n-.3)*step(H*.3,y)) discard; if(nz(vec2(x,y)*.33+vAt.zx*.11)<.27&&y>H*.35) discard;
   float gold=max(max(line_(side-.13,.05),line_(side-.24,.02)),max(suns(vec2(x,y-H*.36),W*.33),line_(y-.18,.04))); gold*=smoothstep(.24,.5,n+.1);
