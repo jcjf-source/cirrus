@@ -9,6 +9,7 @@ tools/*.sil
 /concept-art/
 # A level's folder in plans/ can hold its concept art too. Only plans, notes and drawn maps there are tracked
 /plans/[0-9]*/**
+!/plans/[0-9]*/*.md
 !/plans/[0-9]*/*/
 !/plans/[0-9]*/*/*.cirrus.json
 !/plans/[0-9]*/*/*.map.jpg
