@@ -144,6 +144,16 @@ const heap=piece('heap',function(k,p,a,w,d,h,kind) {
   k.box(p,w*.7,d*.64,h*.5,h*.5,kind==='barrels'?C.bronze:C.wood,a);
 });
 
+// A press as tall as the shelves, on its own footing out in the ink.
+const greatpress=piece('greatpress',function(k,p,a) {
+  foot(k,p,9.6,8,a);
+  solid(k,p,9.6,8,a);
+  k.box(p,9.6,8,0,.6,C.edge,a);
+  for(const s of sides)k.box(at(p,a,s*3.1),1.05,2.5,.6,12.7,C.iron,a);
+  k.box(p,7.6,2.2,11.1,1.7,C.bronze,a);
+  k.box(p,5.2,6.6,2.4,.6,C.wood,a);
+});
+
 // Whatever stands about and is higher than a knee. The heap keeps to
 // the outer three metres of its room, and blocks the way as one box.
 const wreck=piece('wreck',function(k,p,a,w,d,h,kind='books') {
@@ -252,14 +262,21 @@ export const rooms={
     heap(k,[98,83.6],.1,3,2.2,1.6,'bales');
     slots(k,[112,58]);
     gallery(k);
+    facade(k,[116,20.4],0,2,10.4,24,'books');
+    facade(k,[70.4,53.4],W,1,12,24,'books');
+    greatpress(k,[93.6,11.6],rad(-22));
     facade(k,[141,28],rad(45),2,12,24,'books');
+    desk(k,[131.2,39.2],rad(45),5.4,2.2,'desk');
+    heap(k,[120,84.4],S,2.4,1.6,1.9,'winder');
+    heap(k,[86.2,64.6],W,2.2,1.5,1.9,'winder');
     facade(k,[153,58],E,2,13,24,'drawers');
     facade(k,[105,93],S,2,12.41,21,'drawers');
     lectern(k,[112,34],0,'register',3);
     lectern(k,[134,58],E,'card',1);
     lectern(k,[90,58],W,'book',2);
     for(const x of [96,126])watchfire(k,[x,40]);
-    corner(k,'p-a11-6',[112,58],112);
+    // It stops where the stone of letters begins.
+    corner(k,'p-a11-6',[112,51.4],112);
   },
   'veil-clue-exit'(k) {
     heap(k,[175.4,159.6],.6,2.8,2.1,1.2,'white');
@@ -323,7 +340,7 @@ export const rooms={
   },
   'unwritten-court'(k) {
     // Along the rim only, well outside the clear circle of the fight.
-    for(const [deg,r,w,d,h,kind] of [[33,28.6,3.4,2.6,1.7,'pots'],[25.5,28.8,3.2,2.8,1.6,'lustre'],
+    for(const [deg,r,w,d,h,kind] of [[38.5,28.8,3.2,2.8,1.6,'lustre'],
         [49,29.1,3.4,2.6,1.7,'pots'],[-68,28.8,3.2,2.8,1.6,'lustre'],[-80,28.9,2.8,2.2,1.4,'pots'],
         [78,28.8,3.2,2.4,1.6,'pots'],[104,29.2,2.6,1.9,1,'books'],[-165,29.2,2.8,2,1.2,'pots']]) {
       const a=rad(deg);

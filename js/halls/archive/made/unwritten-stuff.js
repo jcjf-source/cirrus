@@ -89,6 +89,16 @@ export function types() {
     for (let a = 0; a < n; a++) for (let b = 0; b < m; b++) { const cx = x + 26 + (b + 0.5) * w, cy = y + 26 + (a + 0.5) * h, u = v * R(1.0, 1.3); c.fillStyle = `rgb(${v * 0.62 | 0},${v * 0.55 | 0},${v * 0.47 | 0})`; c.fillRect(cx - w / 2 + 4, cy - h / 2 + 4, w - 8, h - 8); c.save(); c.translate(cx, cy); c.scale(-1, 1); c.font = `bold ${h * 0.92 | 0}px Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const ch = set[floor(R(set.length))]; c.fillStyle = 'rgba(8,6,6,.9)'; c.fillText(ch, 5, h * 0.05 + 6); c.fillStyle = `rgb(${u * 1.25 | 0},${u * 1.12 | 0},${u * 0.92 | 0})`; c.fillText(ch, 0, h * 0.05); c.restore(); } }
   for (let i = 0; i < 90; i++) haze(c, R(W), R(W), R(40, 220), R() < 0.6 ? '16,12,10' : '190,160,120', R(0.06, 0.26)); return q;
 }
+// The round stone in the middle of the court of three signs: an octagon cut in rings, two of them of letters, worn by feet
+export function rosette() {
+  const W = 2048, q = document.createElement('canvas'); q.width = q.height = W; const c = q.getContext('2d', { willReadFrequently: true }), R = rng(4127), o = W / 2, oct = (r) => { c.beginPath(); for (let i = 0; i < 8; i++) { const t = ((i + 0.5) * PI) / 4; c.lineTo(o + (r / cos(PI / 8)) * sin(t), o - (r / cos(PI / 8)) * cos(t)); } c.closePath(); };
+  c.fillStyle = '#8d867a'; c.fillRect(0, 0, W, W); const cut = (draw, w = 5) => { c.save(); c.lineJoin = 'round'; c.translate(2, 3); c.strokeStyle = 'rgba(236,226,204,.4)'; c.lineWidth = w; draw(); c.stroke(); c.translate(-3, -4); c.strokeStyle = 'rgba(22,18,16,.62)'; c.lineWidth = w; draw(); c.stroke(); c.restore(); };
+  const RINGS = [1010, 800, 590, 400, 210]; for (let g = 0; g < 4; g++) for (let i = 0; i < 8; i++) { const r0 = RINGS[g + 1], r1 = RINGS[g], n = [3, 4, 2, 1][g]; for (let j = 0; j < n; j++) { const at2 = (r, f) => { const a = ((i - 0.5) * PI) / 4, b = ((i + 0.5) * PI) / 4, K = r / cos(PI / 8); return [o + K * (sin(a) * (1 - f) + sin(b) * f), o - K * (cos(a) * (1 - f) + cos(b) * f)]; }, v = R(118, 158), P = [at2(r0, j / n), at2(r1, j / n), at2(r1, (j + 1) / n), at2(r0, (j + 1) / n)], path = () => { c.beginPath(); for (const p of P) c.lineTo(...p); c.closePath(); }; c.save(); path(); c.fillStyle = `rgb(${v},${v * 0.955 | 0},${v * 0.875 | 0})`; c.fill(); c.clip(); for (let e = 0; e < 5; e++) { const x = P[0][0] + R(-160, 160), y = P[0][1] + R(-160, 160); haze(c, x, y, R(40, 150), R() < 0.5 ? '60,50,40' : '226,214,190', R(0.05, 0.16)); } c.restore(); cut(path, 6); } }
+  const word = (text, r, h, per) => { c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `bold ${h}px Georgia, serif`; [...text].forEach((ch, i) => { const side = floor(i / per), f = (i % per + 0.5) / per - 0.5, t = (side * PI) / 4, x = f * 2 * r * Math.tan(PI / 8) * 0.93; c.save(); c.translate(o, o); c.rotate(t); c.fillStyle = 'rgba(240,230,206,.35)'; c.fillText(ch, x + 2, -r + 3); c.fillStyle = `rgba(26,20,17,${R(0.45, 0.72)})`; c.fillText(ch, x, -r); c.restore(); }); c.restore(); };
+  word('ABCDEFGHI KLMNOPQRSTVXYZÆABCDEFGHI KLMNOPQRSTVXYZÆ&ABCDEFGHI KL', 905, 118, 8); word('REGISTERINDEXBLANKTHENNONE', 695, 78, 5); word('HI KLMNO', 305, 120, 1); for (const r of [800, 590, 400]) cut(() => oct(r), 11);
+  c.save(); c.translate(o, o); for (let i = 0; i < 8; i++) { c.rotate(PI / 4); c.fillStyle = i % 2 ? 'rgba(40,33,28,.5)' : 'rgba(224,212,188,.35)'; c.beginPath(); c.moveTo(0, -190); c.lineTo(26, -52); c.lineTo(0, 0); c.lineTo(-26, -52); c.fill(); } c.restore();
+  for (let i = 0; i < 70; i++) haze(c, R(W), R(W), R(60, 300), R() < 0.55 ? '34,27,22' : '214,200,176', R(0.05, 0.18)); for (let i = 0; i < 16; i++) hair(c, R, W, R(W), R(W), R(TAU), 11, 26, 3.4, 0.55); grit(c, R, W, 26000, 1.2); return q;
+}
 // What the three lecterns hold, on one picture of 2 by 2: a page of the register, its torn fellow, an index card, the board of a blank book
 export const SIGNS = { page: [0, 0, 0.5, 0.5], torn: [0.5, 0, 1, 0.5], card: [0, 0.5, 0.5, 1], cover: [0.5, 0.5, 1, 1] };
 export function signs() {
@@ -121,7 +131,7 @@ export function skin() {
 /* ---------- materials ---------- */
 const thin = (k) => (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight+=diffuseColor.rgb*vec3(${k});\n#include <opaque_fragment>`); };
 // Limewash creeping over a floor: the colour of a corner says how much of it there is, from 0 to 1, in its first channel
-const CREEP = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `diffuseColor.rgb=mix(vec3(.68,.665,.62),diffuseColor.rgb*2.7,.42); { float n=texture2D(evenN,vPlace.xz*.11).r*.55+texture2D(evenN,vPlace.xz*.47+.3).g*.3+texture2D(evenN,vPlace.xz*1.7).r*.15; float d=smoothstep(.0,.16,vColor.r-n*.98); if(d<.03) discard; diffuseColor.a*=d*.94; }`); };
+const CREEP = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `diffuseColor.rgb=mix(vec3(.68,.665,.62),diffuseColor.rgb*2.7,.42); { /* laid on with a broad brush along the boards: strokes that run out dry, each with its bristles */ vec2 q=vPlace.xz; float lane=floor(q.y/.42+.35*texture2D(evenN,q*.05).r), end=texture2D(evenN,vec2(q.x*.045+lane*.37,lane*.613)).r, hairs=texture2D(evenN,vec2(q.x*.07+lane*.19,q.y*2.9)).g, fine=texture2D(evenN,vec2(q.x*.3,q.y*6.1)).r; float n=end*.62+hairs*.26+fine*.12; float d=smoothstep(.0,.12,vColor.r-n*.98); if(d<.03) discard; diffuseColor.a*=d*.94; }`); };
 // linen before the camera goes away as a whole sheet, as the shared linen does (HUNG in materials.js)
 const HUNG = (s) => {
   s.vertexShader = 'attribute vec3 heart; varying vec3 vHung; varying float vHigh;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n { vec4 h=modelMatrix*vec4(heart,1.); vHigh=h.y-hole.z; vHung=(viewMatrix*h).xyz; }');
@@ -134,12 +144,14 @@ const MAKE = {
   glaze: () => laid('unwritten glaze', glaze(), 1.6, 0.25, { roughness: 0.24, envMapIntensity: 1.3 }, { stain: 0.05, share: 0.8, more: thin('.045,.047,.052') }),
   tile: () => laid('unwritten tile', tiles(), 4.5, 0.5, { roughness: 0.42, envMapIntensity: 1.1 }, { stain: 0.12, share: 0.6, more: thin('.03,.031,.034') }),
   types: () => laid('unwritten types', types(), TYPES, 1.3, { roughness: 0.74, metalness: 0.15 }, { stain: 0.5, share: 1.1, lift: 1.25 }),
+  rosette: () => laid('unwritten rosette', rosette(), 0, 1.5, { roughness: 0.88 }, { stain: 0.3, share: 1.1, lift: 1.2 }),
   parquet: () => laid('unwritten parquet', parquet(), PARQUET, 0.9, { roughness: 0.82 }, { stain: 0.5, share: 1.1 }),
   signs: () => laid('unwritten signs', signs(), 0, 0.35, { roughness: 0.92, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0, share: 0.8, more: thin('.075,.068,.056') }),
   skin: () => laid('unwritten skin', skin(), 0, 0.3, { roughness: 0.16, envMapIntensity: 1.5 }, { stain: 0, share: 1 }),
   lawn: () => laid('unwritten lawn', weave(), 0.9, 0.3, { roughness: 1, side: T.DoubleSide }, { stain: 0.02, share: 0.7, more: (s) => { HUNG(s); thin('.15,.156,.168')(s); } }),
   limed: () => laid('unwritten limed', limed(), LIMED, 0.7, { roughness: 0.9 }, { stain: 0.1, lift: 1.15, share: 0.6 }),
   dull: () => laid('unwritten dull', P.brass(), 1.3, 0.5, { roughness: 0.5, metalness: 0.38, envMapIntensity: 1.4 }, { stain: 0.35, share: 1 }),
+  hungdull: () => laid('unwritten hung dull', P.brass(), 1.3, 0.5, { roughness: 0.5, metalness: 0.38, envMapIntensity: 1.4 }, { stain: 0.35, share: 1 }), // the same metal where it hangs high: its shadow on a white floor looked like a row of holes
   // the same stone where it hangs high over a floor: its shadow would lie there as a hard black bar
   aloft: () => mine('chalk'),
   creep: () => { const m = laid('unwritten creep', P.planks(), P.PLANK, 1, { roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, { stain: 0.2, share: 0.7, more: CREEP }); return m; },
@@ -148,7 +160,7 @@ const MAKE = {
     fragmentShader: 'varying vec2 U; varying vec3 K; void main(){ float d=1.-min(1.,length(U)); gl_FragColor=vec4(.02,.025,.034,K.r*d*d*(3.-2.*d));\n#include <colorspace_fragment>\n }' }); m.name = 'Archive unwritten shade'; m.userData.keep = true; return m; },
   slot: () => slotGlass(),
 };
-const SILENT = new Set(['aloft', 'creep', 'shade', 'slot', 'lawn', 'skin']);
+const SILENT = new Set(['aloft', 'hungdull', 'creep', 'shade', 'slot', 'lawn', 'skin']);
 const kept = {};
 const mine = (key) => (kept[key] ??= MAKE[key]());
 // Narrow channels cut in a floor. The face is flat: behind it the eye is followed down four walls to the ink. uv: -1 to 1 over the slot.
@@ -195,7 +207,7 @@ export function claim(k) {
 /* ---------- small tools ---------- */
 export const W = { lime: ['chalk', [0.84, 0.825, 0.78]], cap: ['chalk', [0.91, 0.9, 0.865]], deep: ['chalk', [0.46, 0.47, 0.48]], high: ['aloft', [0.88, 0.87, 0.83]], glaze: ['glaze', [0.93, 0.94, 0.95]], lawn: ['lawn', [0.95, 0.945, 0.92]], oak: ['limed', [0.84, 0.81, 0.74]], ash: ['limed', [0.56, 0.54, 0.5]], dull: ['dull', [0.62, 0.46, 0.24]], dark: ['iron', [0.2, 0.2, 0.2]], book: ['paper', [1.12, 1.12, 1.1]], leaf: ['paper', [0.95, 0.95, 0.93]], ink: ['ink', INK.ink] };
 // The hollows of white cloth and white stone are not grey but cool
-export const cool = (ink, v) => [ink[0] * (0.42 + 0.6 * v), ink[1] * (0.5 + 0.52 * v), ink[2] * (0.6 + 0.44 * v)];
+export const cool = (ink, v) => [ink[0] * (0.46 + 0.56 * v), ink[1] * (0.49 + 0.53 * v), ink[2] * (0.53 + 0.5 * v)];
 // a place in a frame: across, up, out
 export const frame = (k, p, a) => (x, y, z = 0) => { const q = at(p, a, x, z); return [q[0], k.y + y, q[1]]; };
 // The soft dark where a thing meets the floor. w, d: its foot, m: how far the shade reaches
@@ -210,10 +222,12 @@ export function slot(k, p, a, l, w, depth = 1.2, y = 0.02) {
 // Limewash over a floor. rows of points [x, z, how much]
 export function creep(k, rows, y = 0.03) { if (k.muted) return; const L = k.lot('creep'), id = rows.map((r) => r.map(([x, z, v]) => L.v([x, k.y + y, z], [0, 1, 0], [v, v, v], 1, x, z))); for (let i = 1; i < rows.length; i++) for (let j = 1; j < rows[i].length; j++) { const [a, b, c, d] = [id[i - 1][j - 1], id[i - 1][j], id[i][j], id[i][j - 1]], A = rows[i - 1][j - 1], B = rows[i - 1][j], D = rows[i][j - 1], up = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) < 0; if (up) { L.t(a, b, c); L.t(a, c, d); } else { L.t(a, c, b); L.t(a, d, c); } } }
 // A crack that ink has filled, drawn on any flat face: from o, in the plane of u and v (unit vectors), n out of it
-export function inkCrack(k, o, u, v, n, seed, { l = 3, w = 0.016, t = 0, forks = 2, off = 0.012 } = {}) {
-  if (k.muted) return; const R = rng(floor(abs(seed) * 977) + 7), L = k.lot('ink'), N = n, put = (x, y) => [0, 1, 2].map((e) => o[e] + u[e] * x + v[e] * y + n[e] * off);
-  const go = (x, y, t, m, w0, deep) => { let was = null; const s = 0.17; for (let i = 0; i <= m; i++) { const W = w0 * (1 - i / (m + 0.4)) + 0.002, c = [cos(t + PI / 2) * W, sin(t + PI / 2) * W], id = [put(x + c[0], y + c[1]), put(x - c[0], y - c[1])].map((p) => L.v(p, N, [0.022, 0.024, 0.032], 1 + (2.2 * i) / max(1, m), 0, 0)); if (was) { L.t(was[0], was[1], id[1]); L.t(was[0], id[1], id[0]); L.t(was[0], id[1], was[1]); L.t(was[0], id[0], id[1]); } was = id; if (deep && i > 1 && R() < (forks * 1.4) / m) go(x, y, t + R(0.5, 1.1) * (R() < 0.5 ? 1 : -1), floor((m - i) * 0.6), W, deep - 1); t += R(-0.5, 0.5); x += cos(t) * s; y += sin(t) * s; } };
-  go(0, 0, t, max(3, round(l / 0.17)), w, 2);
+export function inkCrack(k, o, u, v, n, seed, { l = 3, w = 0.012, t = 0, forks = 2, off = 0.007 } = {}) {
+  if (k.muted) return; const R = rng(floor(abs(seed) * 977) + 7), L = k.lot('aloft'), put = (x, y, h) => [0, 1, 2].map((e) => o[e] + u[e] * x + v[e] * y + n[e] * (off + h));
+  // a hair of ink with a broken lip of stone along it, pale on one side, in shade on the other: so it lies in the wall and not on it. It jumps, as stone breaks
+  const go = (x, y, t0, m, w0, deep) => { const P = [[x, y]]; let s = 0; for (let i = 0; i < m; i++) { const q = t0 + s + (R() < 0.3 ? R(-1.0, 1.0) : R(-0.28, 0.28)); s = max(-0.7, min(0.7, s + R(-0.2, 0.2))); const d = R(0.05, 0.2); x += cos(q) * d; y += sin(q) * d; P.push([x, y]); if (deep && i > 2 && R() < forks / m) go(x, y, q + R(0.5, 1.0) * (R() < 0.5 ? 1 : -1), max(1, floor((m - i) * 0.5)), w0 * 0.6, deep - 1); }
+    for (const [side, wide, ink, h] of [[1, 2.6, [0.93, 0.92, 0.89], 0], [-1, 2.4, [0.5, 0.5, 0.5], 0.001], [0, 1, [0.17, 0.172, 0.185], 0.003]]) { let was = null; for (let i = 0; i <= m; i++) { const A = P[max(0, i - 1)], B = P[min(m, i + 1)], a = Math.atan2(B[1] - A[1], B[0] - A[0]) + PI / 2, W0 = w0 * (1 - (0.8 * i) / m) * (0.7 + 0.6 * R()), c = [cos(a), sin(a)], e0 = side ? (side > 0 ? 0 : -wide * W0) : -W0, e1 = side ? (side > 0 ? wide * W0 : 0) : W0, id = [e1, e0].map((e) => L.v(put(P[i][0] + c[0] * e, P[i][1] + c[1] * e, h), n, ink, 1, 0, 0)); if (was) { L.t(was[0], was[1], id[1]); L.t(was[0], id[1], id[0]); L.t(was[0], id[1], was[1]); L.t(was[0], id[0], id[1]); } was = id; } } };
+  go(0, 0, t, max(4, round(l / 0.125)), w, 2);
 }
 
 /* ---------- the still pool ---------- */

@@ -2,7 +2,7 @@
 // the slots in the floor. After plans/09-archive-of-names/three-signs, sheet 04.
 import { INK } from './materials.js';
 import { pick } from './bench.js';
-import { KIT, chamfer } from './kit.js';
+import { KIT, chamfer, cluster } from './kit.js';
 import { at, motion, sides, E } from '../craft.js';
 import { SIGNS, frame, shade, slot } from './unwritten-stuff.js';
 
@@ -49,7 +49,7 @@ export function lectern(k, p, a, type, count) {
     for (const s of sides) { const b0 = B(s * 2.24, h, -0.08), c = [b0[0], b0[2]], y = b0[1] - k.y; k.bar3(b0, [b0[0], b0[1] + 0.12, b0[2]], 0.12, 0.12, IRON); const q = at(c, a, 0, -0.12); k.lathe(q, y + 0.1, [[0, 0], [0.07, 0], [0.2, 0.06], [0.22, 0.12], [0.17, 0.1], [0, 0.08]], BRASS, { n: 14 }); KIT.candle(k, q, y + 0.18, 0.42 + 0.14 * pick(s, a, 2), 0.075); }
   };
   if (k.part.id === 'lectern-octagon') k.hero('sign-lectern-' + type, -a, body); else body();
-  for (let j = 0; j < count; j++) KIT.candle(k, at(p, a, (j - (count - 1) / 2) * 0.72 + 0.05 * sin(j * 7), 2.22), 0.27, 0.62 + 0.24 * pick(j, count), 0.13); if (count > 1) KIT.candle(k, at(p, a, 2.42, 1.86), 0.27, 0.34, 0.11);
+  for (let j = 0; j < count; j++) KIT.candle(k, at(p, a, (j - (count - 1) / 2) * 0.72 + 0.05 * sin(j * 7), 2.22), 0.27, 0.62 + 0.24 * pick(j, count), 0.13);
   if (type !== 'book') for (let i = 0; i < 5; i++) k.lying(at(p, a, 3.2 * (pick(i, a) - 0.5) * 1.9, 2.8 + 1.0 * pick(a, i)), pick(i, 4) * 6, 0.05, 0.5, type === 'card' ? 'blank' : 'struck', i); shade(k, p, a, 5.96, 4.96, 0.7, 0.6, 0.046);
 }
 const dirOf = (B) => { const o = B(0, 0, 0), q = B(0, 0, 1); return [0, 1, 2].map((i) => q[i] - o[i]); };
@@ -108,6 +108,24 @@ export function pool(k, p, a, w, d) {
   for (const s of sides) for (const [x, h, r] of [[-0.42, 0.5, 0.12], [-0.38, 0.28, 0.1], [0.05, 0.7, 0.13], [0.36, 0.42, 0.11]]) if (pick(x, s, p[0]) > 0.25) KIT.candle(k, at(p, a, x * w * s, s * (d - c) / 2), 0.43, h, r); shade(k, p, a, w, d, 0.5, 0.5, 0.046);
 }
 
+// The great press of the hall, on a pier of its own out in the ink: two cheeks as thick as a door is wide, a crown, the screw, wheels at its side
+export function greatpress(k, p, a) {
+  const F = frame(k, p, a), H = 14.5, B = ['iron', [0.19, 0.18, 0.165]], G = ['brass', INK.bronze]; k.made.foot(k, p, 9.6, 8, a); k.box(p, 9.8, 8.2, -0.4, 0.5, STEP, a); k.box(p, 8.6, 6.4, 0.1, 0.6, EDGE, a);
+  for (const s of sides) { const q = at(p, a, s * 3.1); k.box(q, 1.05, 2.5, 0.6, H - 1.8, B, a); k.box(at(q, a, s * 0.56), 0.16, 1.5, 1.6, H - 4.4, EDGE, a); for (const y of [0.7, 3.6, 7.4, H - 1.9]) k.box(q, 1.24, 2.7, y, 0.42, G, a); for (const y of [1.6, 5.2, 9.2]) for (const z of sides) k.rivet(F(s * 3.1, y, z * 1.26), [-sin(a) * z, 0, cos(a) * z], 0.14, BRASS); k.lathe(q, H - 1.2, [[0.7, 0], [0.86, 0.2], [0.86, 0.5], [0.5, 0.75], [0.56, 1.1], [0.3, 1.5], [0, 1.6]], G, { n: 16 });
+    k.tube([F(s * 3.5, 4.2, 1.2), F(s * 4.3, 2.4, 1.9), F(s * 4.5, 0.6, 2.4)], 0.2, B, { n: 8, cap: true }); }
+  k.box(p, 7.6, 2.2, H - 3.4, 1.7, B, a); k.box(p, 7.9, 2.4, H - 3.5, 0.24, G, a); k.box(p, 7.9, 2.4, H - 1.8, 0.24, G, a); k.lathe(p, H - 1.7, [[1.1, 0], [1.2, 0.16], [1.0, 0.5], [0.6, 0.7], [0.5, 1.3], [0, 1.34]], G, { n: 20 });
+  k.lathe(p, 5.3, Array.from({ length: 41 }, (_, i) => [i % 2 ? 0.52 : 0.42, (i * (H - 8.8)) / 40]), ['iron', INK.steel], { n: 18 }); k.box(p, 4.9, 3.2, 4.3, 0.62, B, a); k.box(p, 5.1, 3.4, 4.3, 0.16, G, a); k.lathe(p, 4.9, [[1.0, 0], [0.9, 0.3], [0.62, 0.5]], G, { n: 18 }); k.box(p, 5.2, 6.6, 2.4, 0.5, WOOD, a); k.box(p, 4.5, 6.2, 2.9, 0.1, ['iron', INK.steel], a); for (const x of sides) for (const z of sides) k.box(at(p, a, x * 2.1, z * 2.8), 0.5, 0.5, 0.6, 1.85, EDGE, a);
+  // the last sheet it struck runs out over the front of the bed
+  k.sheet(Array.from({ length: 15 }, (_, i) => { const t = i / 14, z = 0.6 + min(1, t / 0.6) * 2.8 + 0.1 * sin(t * 9), y = t < 0.6 ? 3.03 : 3.03 - ((t - 0.6) / 0.4) ** 1.4 * 2.1; return Array.from({ length: 9 }, (_, j) => F((j / 8 - 0.5) * 3.4, y + 0.02 * sin(j * 2 + i), z)); }), PAGE, { flip: false, uv: (i, j) => uvOf(SIGNS.page)(j / 8, i / 14) });
+  const wheel = (x, y, z, r, n) => { const at2 = (t, q, u = 0) => F(x + u, y + sin(t) * q, z + cos(t) * q); for (const [q, w] of [[r, 0.2], [r * 0.86, 0.1]]) k.tube(Array.from({ length: 33 }, (_, i) => at2((i / 32) * Math.PI * 2, q)), w * 0.8, B, { n: 6 }); for (let i = 0; i < 6; i++) k.bar3(at2((i / 6) * Math.PI * 2, 0.2), at2((i / 6) * Math.PI * 2, r * 0.9), 0.2, 0.2, B); for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; k.bar3(at2(t, r + 0.05), at2(t, r + 0.32), 0.3, 0.2, G); } k.spindle(F(x - 0.5, y, z), F(x + 0.5, y, z), [[0, 0], [0.34, 0], [0.34, 1], [0, 1]], G, { n: 14 }); };
+  wheel(4.35, 6.2, 0, 2.5, 26); wheel(4.35, 2.55, 0.9, 1.15, 13); wheel(-4.35, 7.4, 0, 1.7, 18); k.bar3(F(-4.4, 7.4, 0), F(4.4, 7.4, 0), 0.24, 0.24, B);
+  for (const s of sides) { for (const y of [2.3, H - 4.6]) KIT.sconce(k, at(p, a, s * 3.1, 1.36), a, y + 1, 1.5); cluster(k, at(p, a, s * 3.9, 3.1), a, 0.1, [[0, 0, 1.0, 0.14], [0.36, 0.1, 0.6, 0.12], [-0.2, 0.3, 0.4, 0.11]]); }
+}
+// a brass frame with its wheels, waist high, for winding cord: it stands about at the edge of the court
+function winder(k, p, a, w, d, h) {
+  const F = frame(k, p, a), G = ['brass', [0.5, 0.33, 0.14]]; for (const z of sides) { const Z = z * d * 0.36; for (const s of sides) k.bar3(F(s * w * 0.42, 0, Z), F(s * w * 0.12, h * 0.94, Z), 0.13, 0.13, WOOD); k.bar3(F(-w * 0.33, h * 0.28, Z), F(w * 0.33, h * 0.28, Z), 0.1, 0.12, EDGE); k.bar3(F(-w * 0.2, h * 0.94, Z), F(w * 0.2, h * 0.94, Z), 0.14, 0.12, G); } k.spindle(F(0, h * 0.62, -d * 0.5), F(0, h * 0.62, d * 0.5), [[0, 0], [0.06, 0], [0.06, 1], [0, 1]], G, { n: 8 }); k.spindle(F(0, h * 0.62, -d * 0.24), F(0, h * 0.62, d * 0.24), [[0.3, 0], [0.3, 0.06], [0.2, 0.1], [0.24, 0.5], [0.2, 0.9], [0.3, 0.94], [0.3, 1]], ['lacquer', INK.cord], { n: 14 });
+  const Z = d * 0.46, r = h * 0.34, q = (t, l) => F(cos(t) * l, h * 0.62 + sin(t) * l, Z); k.tube(Array.from({ length: 25 }, (_, i) => q((i / 24) * Math.PI * 2, r)), 0.05, G, { n: 6 }); for (let i = 0; i < 6; i++) k.bar3(q(i * 1.047, 0.05), q(i * 1.047, r), 0.05, 0.05, G); for (let i = 0; i < 18; i++) k.bar3(q(i * 0.349, r), q(i * 0.349, r + 0.09), 0.07, 0.06, G); for (const z of sides) k.box(at(p, a, 0, z * d * 0.36), w * 0.94, 0.16, 0, 0.12, EDGE, a);
+}
 /* ---------- papers that hang ---------- */
 // The page of the shared kit, in the hall of registers and the hall of cards: a torn vellum in an iron clip, a punched card on a wire that turns
 const FLOORED = new Set(['trident-hub', 'register-wing', 'lectern-octagon']);
@@ -125,6 +143,7 @@ export function heap(k, p, a, w, d, h, kind) {
   if (kind === 'barrels') { const s = min(w, d) / 2.05; barrel(k, P(-0.27, -0.2), a, s * 1.15); barrel(k, P(0.26, -0.22), a, s * 1.05); barrel(k, P(0.02, 0.26), a, s * 0.92); KIT.candle(k, P(0.26, -0.22), 1.24 * s * 1.05, 0.4, 0.1); for (const [x, z, r] of [[0.3, 0.42, 0.5], [0.2, 0.5, 0.3]]) k.lathe(P(x, z), 0.044, [[0, 0.004], [r * 0.9, 0.003], [r, 0]], ['ink', INK.ink], { n: 18 }); return; }
   if (kind === 'bales') { for (const [x, z, y, s] of [[-0.24, 0, 0, 1], [0.25, 0.02, 0, 0.94], [-0.02, -0.04, 1, 0.9]]) { const H = h * 0.46; KIT.stack(k, P(x, z), a + 0.12 * (pick(x, z) - 0.5), w * 0.46 * s, H * s, true, y * H + 0.01); } return; }
   if (kind === 'books' || kind === 'white') { const n = kind === 'white'; for (const [x, z, s, e] of [[-0.28, -0.12, 0.36, 0.95], [0.18, -0.2, 0.4, 0.62], [0.02, 0.26, 0.34, 0.34], [0.38, 0.2, 0.26, 0.5]]) { if (!n) KIT.stack(k, P(x, z), a + (x + z) * 1.2, w * s, h * e); else for (let i = 0, y = 0; y < h * e - 0.1; i++) { const t = 0.16 + 0.14 * pick(i, x); KIT.book(k, at(P(x, z), a, 0.06 * sin(i * 3), 0), a + x + 0.3 * (pick(i, z) - 0.5), y, w * s, t, undefined, true); y += t; } } return; }
+  if (kind === 'winder') return winder(k, p, a, w, d, h);
   if (kind === 'type') { // a printer's case: shallow drawers of type, one pulled out, two sloping cases on top
     const T = h * 0.62; k.box(p, w, d, 0.1, T - 0.1, EDGE, a); k.box(p, w + 0.1, d + 0.1, 0, 0.14, EDGE, a); k.box(p, w + 0.14, d + 0.14, T, 0.09, WOOD, a); const m = 7; for (const x of sides) for (let i = 0; i < m; i++) { const Y = 0.24 + (i * (T - 0.34)) / m, out = i === 4 && x > 0 ? 0.6 : 0.05; k.box(at(p, a, x * w * 0.245, d / 2 - 0.2 + out / 2), w * 0.46, 0.4 + out, Y, (T - 0.34) / m - 0.03, i % 2 ? WOOD : TIMBER, a); k.box(at(p, a, x * w * 0.245, d / 2 + out + 0.02), 0.3, 0.05, Y + 0.08, 0.05, BRASS, a); }
     for (const x of sides) { const S = (u, v, n) => F(x * w * 0.25 + u, T + 0.5 + v * 0.5 + n * 0.86, -v * 0.86 + n * 0.5); block(k, S, [-w * 0.23, -d * 0.42, -0.08], [w * 0.23, d * 0.42, 0], TIMBER); for (let i = 0; i < 7; i++) block(k, S, [-w * 0.22 + i * w * 0.0733 - 0.015, -d * 0.42, 0], [-w * 0.22 + i * w * 0.0733 + 0.015, d * 0.42, 0.09], WOOD, { b: 0.006 }); for (let i = 0; i < 5; i++) block(k, S, [-w * 0.23, -d * 0.42 + i * d * 0.2, 0], [w * 0.23, -d * 0.42 + i * d * 0.2 + 0.03, 0.09], WOOD, { b: 0.006 }); for (let i = 0; i < 24; i++) { const u = (floor(pick(i, x) * 6) - 2.5) * w * 0.0733, v = (floor(pick(x, i) * 4) - 1.5) * d * 0.2; block(k, S, [u - 0.06, v - 0.05, 0], [u + 0.05, v + 0.05, 0.05 + 0.03 * pick(i)], ['iron', INK.steel], { b: 0.01 }); } k.bar3(F(x * w * 0.25, T, -d * 0.36), S(0, d * 0.4, -0.04), 0.1, 0.1, EDGE); } KIT.candle(k, P(0, -0.32), T + 0.09, 0.5, 0.09); return; }
