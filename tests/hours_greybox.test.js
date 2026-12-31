@@ -424,3 +424,41 @@ instrument('high-water','swing-wheel-court',(c,p,w,hall)=>{
     assert.equal(ray.intersectObjects(w.g.children,false).length,0,'full 13.8 m on the hand');
   }
 });
+
+instrument('long-swing','hub-dial',(c,p,w)=>{
+  const beam=w.lay.items.get('z-twin-beam');
+  const bobs=c.motions.filter(m=>m.kind==='swing');
+  assert.equal(bobs.length,2);
+  assert.equal(beam.x,p.x);
+  assert.equal(bobs[0].speed,bobs[1].speed);
+  assert.notEqual(bobs[0].phase,bobs[1].phase);
+  for(const [i,m] of bobs.entries()){
+    assert.equal(m.centre.x,beam.x+(i?8:-8),'pendulum warning line');
+    for(let j=-4;j<=4;j++){
+      c.update((j*Math.PI/8-m.phase+2*Math.PI)/m.speed);
+      w.g.updateMatrixWorld();
+      const box=new T.Box3().setFromObject(m.mesh,true);
+      assert.ok(box.max.z<=p.z-24,'whole swing beyond the fighting floor');
+      assert.ok(box.min.y>=p.y+2.4,'walk below the point of the bob');
+      assert.ok(Math.max(Math.abs(box.min.x-p.x),Math.abs(box.max.x-p.x))<12,
+        'clear of the two tower cases');
+    }
+  }
+  // A common pitch line crosses all five pinions from west to east.
+  const teeth=[20,-12,28,-12,20];
+  const gears=c.motions.filter(m=>m.kind==='spin'&&m.centre.z<beam.y+1)
+    .sort((a,b)=>a.centre.x-b.centre.x);
+  assert.equal(gears.length,5);
+  for(const [i,m] of gears.entries()){
+    assert.equal(m.centre.y,bobs[0].centre.y);
+    assert.ok(Math.abs(m.speed*teeth[i]-5.6)<.001);
+    if(!i)continue;
+    const distance=(Math.abs(teeth[i-1])+Math.abs(teeth[i]))*8/72;
+    assert.ok(Math.abs(gears[i-1].centre.distanceTo(m.centre)-distance)<.001);
+  }
+  // Keep the view across the dial clear at the low six o'clock curb.
+  for(const x of [-10,0,10]){
+    const ray=new T.Raycaster(new T.Vector3(p.x+x,p.y+.66,p.z+35),new T.Vector3(0,0,-1),0,55);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0);
+  }
+});
