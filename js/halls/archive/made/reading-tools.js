@@ -1,5 +1,6 @@
 // Small tools shared by the two reading levels: a local frame, paper that follows a path, books that lie open, pens.
 import { at } from '../craft.js';
+import { T } from '../../../gfx.js';
 import { INK } from './materials.js';
 import { pick, TAU } from './bench.js';
 
@@ -17,8 +18,19 @@ export const side = (k, p, a) => (x, w, P, c) => k.section(at(p, a, x, 0), a + P
 export const aloft = (k, draw) => k.overhead(draw);
 // and what is too small for its shadow to be missed: papers, pens and candles on a table that throws one itself
 export const trifles = aloft;
-// The same bench for what is only ever seen from far off: its edges are left sharp, its curves have fewer corners. A fifth of the triangles
-export function plain(k) { const b = Object.create(k); b.prism = (l, h, c, o) => k.prism(l, h, c, { ...o, b: 0 }); b.sweep = (p, a, y, r, cut, c, o = {}) => k.sweep(p, a, y, r, cut, c, { ...o, n: o.n > 4 ? Math.min(o.n, 12) : 1 }); return b; }
+// The same bench for what is only ever seen from far off: its edges are left sharp, its curves have fewer corners, its rivets are left out. A fifth of the triangles
+export function plain(k) { const b = Object.create(k); b.prism = (l, h, c, o) => k.prism(l, h, c, { ...o, b: 0 }); b.rivet = () => {}; b.sweep = (p, a, y, r, cut, c, o = {}) => k.sweep(p, a, y, r, cut, c, { ...o, n: o.n > 4 ? Math.min(o.n, 12) : 1 }); return b; }
+// From one end of the level to the other the air takes nine tenths of everything: past 300 m a room is not drawn, and past 170 m only what
+// it is built of, no wax, paper or brass. From inside `walls` one looks
+// out through gates only, there it ends sooner. Asked once per level, of the depth in the picture, by which the haze goes as well
+const BUILT = new Set(['walnut', 'stone', 'ashlar', 'masonry', 'iron', 'spines', 'plank', 'pave']);
+export function beyond(k, walls) {
+  const { c } = k.root, box = new T.Box3(), look = new T.Vector3(), q = new T.Vector3(); let all;
+  c.watching.push(({ cam }) => {
+    all ??= c.w.g.children.filter((o) => o.isMesh && o.userData.layer === 'structure' && o.userData.part !== 'Bridges').map((o) => { o.geometry.computeBoundingBox(); return [o, o.geometry.boundingBox.clone(), BUILT.has(o.name.split(' / ')[2])]; });
+    cam.getWorldDirection(look); const [x0, z0, x1, z1] = walls, { x, z } = cam.position, far = x > x0 && x < x1 && z > z0 && z < z1 ? 225 : 300; for (const [o, b, built] of all) { const deep = q.set(look.x > 0 ? b.min.x : b.max.x, look.y > 0 ? b.min.y : b.max.y, look.z > 0 ? b.min.z : b.max.z).sub(cam.position).dot(look); o.visible = deep < (built ? far : 170); }
+  });
+}
 // runs a grey builder once more for its finished pieces only: what it blocks has been blocked already
 export function again(k, draw) { const was = k.still; k.still = true; try { return draw(); } finally { k.still = was; } }
 

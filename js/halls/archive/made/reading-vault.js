@@ -2,13 +2,13 @@
 import { at, sides, E } from '../craft.js';
 import { hanging } from '../hall.js';
 import { KIT } from './kit.js';
-import { aloft, m, PALE, STEEL } from './reading-tools.js';
+import { aloft, plain, m, PALE, STEEL } from './reading-tools.js';
 import { shell } from './reading-gallery.js';
 
 const { sin, cos, PI, sqrt, abs } = Math, Z = 74, SPAN = 26.46, SPRING = 12.3, RISE = 16.48, DIM = m('stone', 'dark');
 const arch = (t, r) => [(SPAN + r) * sin(t), SPRING + (RISE + r) * cos(t)];
 export function vault(k, x) {
-  for (const s of sides) KIT.pier(k, at([x, Z], E, s * SPAN), E, SPRING, 2.29, 2.11);
+  for (const s of sides) KIT.pier(plain(k), at([x, Z], E, s * SPAN), E, SPRING, 2.29, 2.11);
   aloft(k, () => { for (const s of sides) hanging(k, at([x, Z], E, s * 19.55), E, SPRING + 4.9, 3.4, 7.6, 'struck', 0.9); });
 }
 function arched(k, p) {
@@ -19,8 +19,8 @@ function arched(k, p) {
 }
 // the arches, the purlins that make one roof of them and the beams between their piers, in one set of meshes
 export function roof(k, X) {
-  aloft(k, () => {
-    for (const x of X) arched(k, [x, Z]); KIT.truss(k, [96, Z - SPAN], 0, 23.81, 12.3); /* the one in the south would lie across the picture of the play camera */
-    shell(k, arch, Z, [66, 75, ...X, 118, 128.5, 138]);
+  const far = plain(k); aloft(far, () => {
+    for (const x of X) arched(far, [x, Z]); KIT.truss(far, [96, Z - SPAN], 0, 23.81, 12.3); /* the one in the south would lie across the picture of the play camera */
+    shell(far, arch, Z, [66, 75, ...X, 118, 128.5, 138]);
   });
 }
