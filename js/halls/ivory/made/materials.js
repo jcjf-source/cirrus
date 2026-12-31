@@ -112,8 +112,8 @@ export const MAKE = {
   snow: () => open(std(pic('snow', snowfield)), 'snow', { packed: true, light: 'outgoingLight+=diffuseColor.rgb*vec3(.05,.07,.1);' }),
   rock: () => open(std(pic('rock', crags)), 'rock', { colour: '{ float n=nz(vAt.xz*.02)*.6+nz(vAt.xz*.09+vAt.y*.02)*.4, s=smoothstep(.42,.72,vUp.y+(n-.5)*.9+(packedR-.9)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.51,.58)*(.7+.5*n),s*.85); drift=s; }' }),
   // the floors. vColor.r: how much of a border's shade lies on it, vColor.g: how much snow the wind has left here
-  chequer: () => paved('chequer', pic('chequer', chequer), 0.8, { much: 0.85, base: 0.075, picked: true, tint: [0.76, 0.72, 0.655] }),
-  grand: () => paved('grand', pic('chequer', chequer), 0.5, { much: 0.75, base: 0.06, picked: true, tint: [0.76, 0.72, 0.655] }),
+  chequer: () => paved('chequer', pic('chequer', chequer), 0.8, { much: 0.95, base: 0.08, picked: true, tint: [0.66, 0.615, 0.55] }),
+  grand: () => paved('grand', pic('chequer', chequer), 0.5, { much: 0.85, base: 0.07, picked: true, tint: [0.66, 0.615, 0.55] }),
   flags: () => paved('flags', pic('flags', flags), 0.62, { much: 0.4, base: 0.02, tint: [0.45, 0.43, 0.395], share: 1.35 }),
   black: () => paved('black', pic('black', () => blackMarble()), 1, { much: 0.7, base: 0.03, tint: [1, 1, 1] }),
   ring: () => paved('ring', pic('flags', flags), 0.75, { much: 0.2, base: 0.01, tint: [0.5, 0.45, 0.385], share: 1.2 }),
@@ -145,7 +145,7 @@ float suns(vec2 p,float r){ float l=length(p), a=atan(p.y,p.x), ray=r*(.72+.28*c
 const CARPET = `float W=vColor.g*10., x=(vUv.x-.5)*W, side=W*.5-abs(x), y=vUv.y, torn=vColor.b, n=nz(vec2(x,y)*.13+vAt.xz*.02)*.55+nz(vec2(x,y)*.47)*.3+nz(vec2(x,y)*1.7)*.15, rag=side-torn*(max(0.,n-.45)*.7+2.1*smoothstep(.6,.78,nz(vec2(y*.09+.3,sign(x)*.37+.2))*.75+n*.25))-.03; if(rag<0.) discard;
   float hole=smoothstep(.215,.2,nz(vec2(x,y)*.16+.37)*.8+nz(vec2(x,y)*1.1)*.2); if(hole*torn>.5) discard;
   float per=floor(y/16.), motif=suns(vec2(x,y-per*16.-8.),1.05), s=y*2.6, scroll=line_(side-.46-.1*sin(s*2.),.035)+line_(side-.46+.1*sin(s*2.),.035), gold=max(max(line_(side-.17,.045),line_(side-.24,.02)),max(line_(side-.72,.035),max(scroll*.8,motif))); gold*=smoothstep(.3,.6,n+.12)*(.55+.6*nz(vec2(x,y)*2.3));
-  diffuseColor.rgb=vec3(.225,.027,.026)*pic.rgb*vColor.r*(.6+.8*n); float wear=smoothstep(.5,.68,nz(vec2(x*.12,y*.05)+.71)*.6+n*.4); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.05,.045)*pic.rgb,wear*.55); diffuseColor.rgb*=1.-.45*smoothstep(.09,0.,rag); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.3,.1)*pic.rgb,gold*.8); packedR=mix(.95,.6,gold*.7);`;
+  pic.rgb=mix(vec3(.72),pic.rgb,.4); float fade=smoothstep(.42,.7,nz(vAt.xz*.05+.3)*.7+n*.3); diffuseColor.rgb=mix(vec3(.225,.027,.026),vec3(.2,.062,.05),fade*.7)*pic.rgb*vColor.r*(.6+.8*n); float wear=smoothstep(.5,.68,nz(vec2(x*.12,y*.05)+.71)*.6+n*.4); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.05,.045)*pic.rgb,wear*.55); diffuseColor.rgb*=1.-.45*smoothstep(.09,0.,rag); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.3,.1)*pic.rgb,gold*.8); packedR=mix(.95,.6,gold*.7);`;
 // u across, v down from the bar, in metres; the longer it has hung the more is gone from its foot
 const BANNER = `float W=vColor.g*10., x=(vUv.x-.5)*W, side=W*.5-abs(x), y=vUv.y, H=vColor.b*20., n=nz(vec2(x,y)*.17+vAt.xz*.31)*.6+nz(vec2(x,y)*.8)*.4, tail=H-y-abs(x)*.35/W-H*.42*max(0.,nz(vec2(x*.38/W+vAt.x*.07,.5+vAt.z*.05))-.25)-.5*n; if(tail<0.||side<.16*(n-.3)*step(H*.3,y)) discard; if(nz(vec2(x,y)*.33+vAt.zx*.11)<.27&&y>H*.35) discard;
   float gold=max(max(line_(side-.13,.05),line_(side-.24,.02)),max(suns(vec2(x,y-H*.36),W*.33),line_(y-.18,.04))); gold*=smoothstep(.24,.5,n+.1);

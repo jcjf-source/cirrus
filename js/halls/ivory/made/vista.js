@@ -1,7 +1,7 @@
 // What lies beyond the throne: a sea of cloud, crags that come up through it, the towers of the rest of the keep, and range after range of mountains.
 import { T } from '../../../gfx.js';
 import { cloudSea } from '../../../sky.js';
-import { cloud, mist } from '../../air.js';
+import { cloud } from '../../air.js';
 import { C } from '../stone.js';
 import { chief, LAND } from './plan.js';
 import { curtain, drumTower, keep } from './castle.js';
@@ -50,7 +50,6 @@ export function beyond(k) {
   for (const [i, [p, h]] of drums.entries()) for (const [q, g] of drums.slice(i + 1)) { const d = len(p, q); if (d < 12 || d > 58) continue; let ok = true; for (let t = 0; t <= 1 && ok; t += 0.05) if (!clear(lerp(p, q, t), 3.4)) ok = false; if (ok) curtain(k, p, q, -44, min(h, g) - 5, { d: 2.4 }); }
   // cloud below and mist between
   const sea = cloudSea(w.pal, w.time, P, w.rich); w.g.add(sea); const air = Object.assign(w.g, {}); void air; const holder = { base: 0, add: (m) => w.g.add(m) }; const tint = land.air ?? 0x8b99a8;
-  for (const [i, p] of P.entries()) for (let j = 0; j < 4; j++) { const s = pick(i, j, 11), q = [p.x + (pick(j, i, 12) - 0.5) * p.bound * 3, p.z - p.bound - 12 - 46 * s]; if (!clear(q, 10)) continue; mist(holder, q[0], p.y - 12 + 9 * pick(i, j, 13), q[1], 60 + 50 * s, 17 + 10 * s, tint, 0.3 + 0.2 * pick(j, i)); }
   for (let j = 0; j < 26; j++) { const t = (j / 26) * TAU + 0.1 * pick(j, 1), d = R + 40 + 120 * pick(j, 3, seed), q = [o[0] + cos(t) * d, o[1] + sin(t) * d]; if (clear(q, 30)) cloud(holder, q[0], -20 + 12 * pick(j, 4), q[1], 130 + 60 * pick(j, 6), 40 + 14 * pick(j, 7), tint, 0.62, 420); } void n;
 }
 void T; void round; void floor; void add; void lerp;

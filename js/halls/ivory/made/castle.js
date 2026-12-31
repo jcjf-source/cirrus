@@ -46,7 +46,7 @@ export function portcullis(k, l, r, y, rise) {
   for (let i = 0; i <= n; i++) { const u = (i / n - 0.5) * 2 * H, t = top(u) + 0.2; if (t < foot + 0.4) continue; k.trace(m, a, [[u, foot], [u, t]], 0.16, 0.16, IRON); k.drum(at(m, a, u), 0.02, foot - 0.5, 0.52, C.iron, 4, 0.14); } for (let y1 = foot + 0.35; y1 < y + rise; y1 += 0.95) { let u = H; while (u > 0.3 && top(u) < y1) u -= 0.15; if (u > 0.4) k.trace(m, a, [[-u, y1], [u, y1]], 0.14, 0.24, IRON); }
 }
 // a gate in the way of the castle: the arch as it was, and its iron teeth
-WORKS.archway = (k, what, l, r, a, b, opts = {}) => { archway.grey(k, what, l, r, a, b, opts); const { spring = 12, rise = 8, y = 0 } = opts; if (!far(k) && len(l, r) > 6 && pick(l[0], r[1], 4) < 0.7) portcullis(k, l, r, y + spring, rise); };
+WORKS.archway = (k, what, l, r, a, b, opts = {}) => { k.gateway = 1; archway.grey(k, what, l, r, a, b, opts); k.gateway = 0; const { spring = 12, rise = 8, y = 0 } = opts; if (!far(k) && len(l, r) > 6 && pick(l[0], r[1], 4) < 0.7) portcullis(k, l, r, y + spring, rise); };
 // The great keep, far off: a square house of stone with a round tower at each corner, windows in rows, a lower ward, and banners
 export function keep(k, p, a, s = 1) {
   const w = 24 * s, h = 34 * s, b = -44; k.box(p, w, w, b, h - b, C.stone, a); for (const y of [h * 0.28, h * 0.62]) k.box(p, w * 1.02, w * 1.02, y, 0.5, C.ash, a);

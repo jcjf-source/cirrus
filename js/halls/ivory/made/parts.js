@@ -66,18 +66,19 @@ export function quad(k, Q, coat, tone = 1) { const N = unit(cross(sub(Q[1], Q[0]
 WORKS.tracery = (k, l, r, y, rise, w = 0.48, foot) => {
   const m = lerp(l, r, 0.5), a = angle(l, r), half = len(l, r) / 2, d = max(0.24, w * 0.8), sub_ = half * 0.42, pt = arcs(half, rise, y, w * 2), top = pt(1, 1, 0)[1], y0 = y + rise * 0.06, R = min(half * 0.33, rise * 0.24), hub = y + rise * 0.66;
   if (foot !== undefined) { k.drum(m, w * 0.36, foot, y0 - foot, C.ash, 10); k.drum(m, w * 0.62, foot, 0.4, C.ash, 8, w * 0.5); k.drum(m, w * 0.4, y0 - 0.45, 0.42, C.ash, 8, w * 0.62); }
-  else for (const s of S) k.trace(m, a, [pt(s, 0.02, w * 0.8), [s * half * 0.72, y + rise * 0.3], [s * half * 0.42, y + rise * 0.34], [s * R * 0.55, hub - R * 0.86]], w * 0.6, d, STONE); // nothing stands in a way through: cusps that hang from the arch
+  // nothing stands in a way through: the wheel hangs in the arch on four short arms
+  else for (const s of S) for (const v of [-0.5, 0.28]) { let q = pt(s, 0, w * 1.2); for (let i = 0; i <= 40; i++) { const e = pt(s, i / 40, w * 1.2); if (e[1] <= hub + v * R * 1.5) q = e; } k.trace(m, a, [[s * R * Math.sqrt(1 - v * v) * 0.98, hub + v * R], q], w * 0.6, d, STONE); }
   if (foot !== undefined) for (const s of S) { const q = arcs(half * 0.5, rise * 0.42, y0, w * 0.6), cx = s * half * 0.5; for (const z of S) k.trace(m, a, Array.from({ length: 7 }, (_, i) => { const [u, h] = q(z, i / 6, 0); return [cx + u, h]; }), w * 0.42, d, STONE); }
   const circle = (cx, cy, rr, n, tw) => k.tube(Array.from({ length: n }, (_, i) => k.up(m, a, cx + rr * cos((i / n) * TAU), cy + rr * sin((i / n) * TAU))), tw, STONE, { n: 5, closed: true });
   circle(0, hub, R, 20, w * 0.4); if (!quiet(k)) for (let i = 0; i < 4; i++) { const t = (i / 4) * TAU + PI / 4; circle(cos(t) * R * 0.46, hub + sin(t) * R * 0.46, R * 0.4, 9, w * 0.2); }
-  k.trace(m, a, [[0, hub + R], [0, top + 0.3]], w * 0.6, d, STONE); for (const s of S) k.trace(m, a, [[s * R * 0.9, hub - R * 0.3], [s * half * 0.62, hub - R * 0.75], pt(s, 0.42, w * 0.8)], w * 0.55, d, STONE);
+  k.trace(m, a, [[0, hub + R], [0, top + 0.3]], w * 0.6, d, STONE); if (foot !== undefined) for (const s of S) k.trace(m, a, [[s * R * 0.9, hub - R * 0.3], [s * half * 0.62, hub - R * 0.75], pt(s, 0.42, w * 0.8)], w * 0.55, d, STONE);
 };
 
 /* ---------- walls over arches ---------- */
 // Above a run of arches stands their wall, a cornice on brackets, and a parapet that the weather has bitten
 WORKS.arcade = (k, pts, o = {}) => {
   const was = k.walled; k.walled = true; greyArcade.grey(k, pts, o); k.walled = was; const { spring = 12, rise = 8, w = 3, y = 0, d = w * 0.72, balcony = false } = o; if (balcony || w < 1.2 || quiet(k)) return;
-  const top = y + spring + rise + w * 0.62; for (let i = 1; i < pts.length; i++) crest(k, pts[i - 1], pts[i], { y: y + spring, rise, w: w * 0.37, d: d * 0.86, top, half: w * 0.5 });
+  const top = y + spring + rise + w * 0.62; for (let i = 1; i < pts.length; i++) crest(k, pts[i - 1], pts[i], { y: y + spring, rise, w: w * 0.37, d: d * 0.86, top, half: w * 0.5, whole: k.gateway });
 };
 // the wall between two arches and what is left of the parapet over it
 export function crest(k, l, r, { y, rise, w, d, top, half, whole = 0 }) {
@@ -143,8 +144,8 @@ WORKS.banner = (k, p, a, y, h = 7, w = 2.7, tone = C.velvet) => {
   for (let i = 0; i <= 5; i++) k.tube(Array.from({ length: 7 }, (_, j) => { const t = (j / 7) * TAU; return k.up(p, a, (i / 5 - 0.5) * w * 0.94, y + 0.09 * sin(t), 0.12 + 0.09 * cos(t)); }), 0.018, BRASS, { n: 3, closed: true });
 };
 // a carpet that stops part of the way down into a court is cut at the top of the steps
-const shorten = (k, p, q) => { const L = len(p, q), top = max(k.floor(...p), k.floor(...q), k.floor(...lerp(p, q, 0.5))); if (L < 9) return p; for (let d = 0; d < min(4.2, L * 0.45); d += 0.15) { const e = lerp(p, q, d / L); if (k.floor(...e) > top - 0.01) return d ? lerp(p, q, (d + 0.5) / L) : p; } return p; };
-WORKS.runner = (k, p, q, width = 6) => { [p, q] = [shorten(k, p, q), shorten(k, q, p)]; const was = [k.y, k.sunk]; k.y -= k.sunk ? k.c.sink(...p) : 0; k.sunk = false; k.lay(p, q, width); [k.y, k.sunk] = was; };
+const shorten = (k, p, q) => { const L = len(p, q), top = max(k.floor(...p), k.floor(...q), k.floor(...lerp(p, q, 0.5))); if (L < 3) return p; for (let d = 0; d < min(4.2, L * 0.7); d += 0.15) { const e = lerp(p, q, d / L); if (k.floor(...e) > top - 0.01) return d ? lerp(p, q, (d + 0.5) / L) : p; } return p; };
+WORKS.runner = (k, p, q, width = 6) => { const was = [k.y, k.sunk]; k.y -= k.sunk ? k.c.sink(...p) : 0; k.sunk = false; [p, q] = [shorten(k, p, q), shorten(k, q, p)]; k.lay(p, q, width); [k.y, k.sunk] = was; };
 WORKS.carpetBridge = (k, b) => k.run(b, 0, 6, C.red);
 
 // an iron grate over a drain: a stone kerb, a dark shaft, bars that cast a shadow into it
