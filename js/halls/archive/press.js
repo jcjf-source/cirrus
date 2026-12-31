@@ -271,7 +271,7 @@ export const rooms={
     for(const u of [-41,-23,128,143,176,235]){
       // Low on the side of the camera: nothing there may hide a warning.
       const near=u>90;
-      heap(k,polar(p,near?27.4:26,u),rad(u),near?1.35:3.1+Math.abs(u%4)*.4);
+      heap(k,polar(p,near?27.4:26,u),rad(u),near?.66:3.1+Math.abs(u%4)*.4);
       if(!near)watchfire(k,polar(p,27,u+7));
     }
     furnish(k,[['crates',95.8,-54.6,W+rad(-14)],['table',148.6,-75,E+rad(-26)],

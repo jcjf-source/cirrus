@@ -13,7 +13,7 @@ export const drift = (x, z, s = 0) => val(x, z, s) * 0.62 + val(x * 2.3 + 7, z *
 const blend = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /* ---------- salt ---------- */
-const DAMP = [0.47, 0.41, 0.33], WET = [0.2, 0.185, 0.155], BED = [0.13, 0.165, 0.15];
+const DAMP = [0.47, 0.41, 0.33], WET = [0.2, 0.185, 0.155], BED = [0.085, 0.105, 0.17];
 const pan = (x, z) => { const a = drift(x * 0.085, z * 0.085, 3), b = drift(x * 0.3, z * 0.3, 9), k = 0.86 + 0.24 * drift(x * 0.05, z * 0.05, 21); return blend(INK.salt, DAMP, 0.7 * step(0.55, 0.8, a) + 0.2 * step(0.55, 0.8, b)).map((v) => v * k); };
 const clip = (P, u, v, t) => { const Q = []; if (P.length < 3) return Q; let a = P.at(-1), A = a[0] * u + a[1] * v - t; for (const b of P) { const B = b[0] * u + b[1] * v - t; if ((A > 0) !== (B > 0)) Q.push(lerp(a, b, A / (A - B))); if (B <= 0) Q.push(b); a = b; A = B; } return Q.filter((p, i) => len(p, Q[(i + 1) % Q.length]) > 1e-4); };
 const range = (P, d) => [min(...P.map((p) => p[d])), max(...P.map((p) => p[d]))];
@@ -38,7 +38,7 @@ function shore(k, line, closed, { cliff = 'chalk', rocky = 0 } = {}) {
     ink.push([pan(x, z), a]); const w = out + 0.55; wet.push([x + nx * w, z + nz * w]);
   }
   if (closed) { rows.push(rows[0]); ink.push(ink[0]); if (faces.length) faces.push(faces[0]); }
-  // each point has a colour of its own: white on the rim, brown where the tide has been, green under it
+  // each point has a colour of its own: white on the rim, brown where the tide has been, blue under it
   const L = k.lot('crust'), m = rows[0].length, ids = rows.map((r, i) => r.map((p, j) => { const q = rows[max(0, i - 1)][j], s = rows[min(rows.length - 1, i + 1)][j], u = [s[0] - q[0], s[1] - q[1], s[2] - q[2]], c = r[max(0, j - 1)], d = r[min(m - 1, j + 1)], v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]]; let N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = hypot(...N) || 1, f = N[1] < 0 ? -1 : 1; N = N.map((e) => (e / l) * f); if (l < 1e-9) N = [0, 1, 0]; const t = faces.length ? 0 : step(water + 0.32, water + 0.02, p[1]), deep = step(water, water - 0.9, p[1]), col = blend(blend(j < 4 && j > 0 ? INK.chalk : ink[i][0], WET, t), BED, deep); return L.v(p, N, col, 1, p[0], -p[2]); }));
   for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < m - 1; j++) { const a = ids[i][j], b = ids[i][j + 1], c = ids[i + 1][j + 1], d = ids[i + 1][j], A = rows[i][j], B = rows[i][j + 1], C = rows[i + 1][j + 1], y = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]); if (y > 0) { L.t(a, b, c); L.t(a, c, d); } else { L.t(a, c, b); L.t(a, d, c); } }
   if (faces.length) { const col = rocky ? INK.wall : INK.pale, up = (q) => q[0] ; const d = faces[0], e = faces[1], A = d[1], B = d[3], C = e[1], nx = (B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), nz = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]), way = nx * line[0][2] + nz * line[0][3]; k.sheet(faces, [cliff, col], { flip: way > 0, tone: (u, v, p) => 0.55 + 0.5 * step(0, 1, (p[1] - water) / max(1, k.y)) + 0.35 * (drift(p[0] * 0.6 + p[1], p[2] * 0.6, 4) - 0.5), uv: (i, j, p) => [p[0] + p[2] * 0.6, p[1] * 1.3] }); void up; }

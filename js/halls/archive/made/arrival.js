@@ -18,5 +18,5 @@ export const stages = {
     floors: { 'pigeon-north': 'chevron', 'stamp-south': 'hearth', 'admissions-court': 'stone' }, rooms: admissions, roads: { ...crossing(1, 9), 'p-a1-7': gallery }, back: null, openings, decks: { 'p-a1-1': 'stone' },
   },
   'the-stacks': { light: AIR, pieces: { ...both, rollingShelves, truss(k, ...a) { if (k.part.id === 'stacks-crossing') k.overhead(() => KIT.truss(k, ...a)); else KIT.truss(k, ...a); } }, // no bar of shade across the fight
-    floors: { 'stacks-crossing': 'plain', 'catalogue-approach': 'aisle', 'folio-entry': 'aisle', 'ladder-vault': 'chevron' }, rooms: stacks, roads: { ...crossing(2, 9), 'p-a2-4': span, 'p-a2-6': span }, back: null, openings, decks: { 'p-a2-4': 'iron', 'p-a2-6': 'iron' } },
+    floors: { 'stacks-crossing': 'plain', 'catalogue-approach': 'aisle', 'folio-entry': 'aisle', 'ladder-vault': 'chevron' }, rooms: stacks, roads: { ...crossing(2, 9), 'p-a2-4': span, 'p-a2-6': span }, back: null, openings, decks: { 'p-a2-4': 'iron', 'p-a2-6': 'iron' }, bare: ['p-a2-4', 'p-a2-6'] },
 };

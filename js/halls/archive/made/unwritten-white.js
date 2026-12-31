@@ -76,6 +76,5 @@ export const white = {
   rooms: Object.fromEntries(Object.entries(dress).map(([id, draw]) => [id, (k) => { claim(k); draw(k); }])),
   roads: Object.fromEntries(['1', '2', '3', '4', '5', '6', '7', '8', 'sec'].map((i) => ['p-a12-' + i, (k, b) => { claim(k); if (i !== 'sec') posts(k, b); }])),
   back(k) { claim(k); k.after = () => stillWater(k.c); },
-  decks: { 'p-a12-8': 'iron' }, plain: ['p-a12-8'], // this one goes down four metres: vault() in ground.js leaves its piers at the height of the upper end, and one lay across the way
   light: { sky: [0x616b72, 0x616b72, 0x616b72], fog: 0x616b72, mist: 26, hemi: [0xdbe3ec, 0xb0aca4], sun: 0xf6f7f8, light: { dir: [-9, 30, -8], sun: 2.3, sky: 2.3 } }, tone: { sat: 0.8, glow: 0.04 },
 };
