@@ -9,7 +9,7 @@ import { Finished } from './made/bench.js';
 import { around, dress } from './made/dress.js';
 import { ABOARD, aboard } from './made/crossings.js';
 import { Relief } from './made/relief.js';
-import { ledges } from './made/debris.js';
+import { brink, ledges } from './made/debris.js';
 import { floorOf } from './made/shore.js';
 
 export function layout({rooms,views,edits,back,skyline}) {
@@ -64,7 +64,7 @@ export function layout({rooms,views,edits,back,skyline}) {
     if(c.finished) {
       dress(k);
       // Decks have hogged, paving has sunk a little, and the salt has drifted.
-      const kind=floorOf(k),high=kind==='rings'?0:kind==='slate'?.45:p.surface==='wood'?.6:kind==='salt'?(k.masonry?1.8:2.5):k.masonry?.4:2.5;
+      const kind=floorOf(k),high=kind==='rings'?0:kind==='slate'?.45:p.surface==='wood'?.6:kind==='salt'?(k.masonry?2.4:3.7):k.masonry?.4:3.7;
       const pools=c.laid;
       if(high) c.relief.shape(p,{high,heavy:[...k.heavy,...pools],clear:(c.lay.items.get(p.id).clear??0)/2});
       if(high>1.5) ledges(k);
@@ -75,6 +75,7 @@ export function layout({rooms,views,edits,back,skyline}) {
     const k=bench(c,b,0);
     crossing(k,b);
     if(b.way==='secret') shutter(k,b);
+    if(k.finished) brink(k,b);
     k.flush();
     if(k.finished&&ABOARD[b.id]) { const ship=bench(c,b,0); ship.level=true; aboard(ship,b); ship.flush(); }
   }

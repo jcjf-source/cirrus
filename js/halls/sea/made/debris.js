@@ -81,9 +81,16 @@ const inside = (P, [x, z]) => { let on = false; for (let i = 0, j = P.length - 1
 const mouth = (lay, q, r) => lay.B.some((b) => { const u = q[0] - b.A[0], v = q[1] - b.A[1], t = u * b.d[0] + v * b.d[1]; return Math.abs(u * b.d[1] - v * b.d[0]) < b.w + r && t > b.s0 - 7 && t < b.s1 + 7; });
 // Where the ground steps, the crust has broken along the lip: a line of plates, each a little out of true
 export function ledges(k) {
-  const R = k.c.relief?.of(k.part), p = k.part; if (!R) return; const put = []; let i = 0;
-  for (let x = p.x - p.bound; x < p.x + p.bound; x += 0.7) for (let z = p.z - p.bound; z < p.z + p.bound; z += 0.7) { const gx = R(x + 0.5, z) - R(x - 0.5, z), gz = R(x, z + 0.5) - R(x, z - 0.5), g = hypot(gx, gz); if (g < 0.34 || !inside(p.outline, [x, z]) || put.some((o) => hypot(o[0] - x, o[1] - z) < 0.7 + 1.1 * pick(put.length, 9))) continue; i++; put.push([x, z]); if (pick(i, 5) < 0.16) continue;
+  const R = k.c.relief?.of(k.part), p = k.part; if (!R) return; const put = [], on = [[p.x, p.z, 4.4], ...marksOf(k)]; let i = 0;
+  for (let x = p.x - p.bound; x < p.x + p.bound; x += 0.7) for (let z = p.z - p.bound; z < p.z + p.bound; z += 0.7) { const gx = R(x + 0.5, z) - R(x - 0.5, z), gz = R(x, z + 0.5) - R(x, z - 0.5), g = hypot(gx, gz); if (g < 0.34 || !inside(p.outline, [x, z]) || on.some(([u, v, m]) => hypot(u - x, v - z) < m) || put.some((o) => hypot(o[0] - x, o[1] - z) < 0.7 + 1.1 * pick(put.length, 9))) continue; i++; put.push([x, z]); if (pick(i, 5) < 0.16) continue;
     const q = [x + (gx / g) * 0.45, z + (gz / g) * 0.45], a = Math.atan2(gx, -gz), r = 0.4 + 0.8 * pick(i, 2) ** 1.6, m = 5 + (i % 4), h = 0.1 + 0.1 * pick(i, 3), t = 0.16 * (pick(i, 4) - 0.3), O = Array.from({ length: m }, (_, e) => { const w = (-e / m) * TAU + a + 0.3 * pick(i, 6), c = r * (0.62 + 0.55 * pick(i, e, 7)); return [cos(w) * c * 1.35, sin(w) * c]; }), Y = (u, v) => k.y + 0.02 + ((u * gx + v * gz) / g) * t, foot = k.stand?.(q);
     k.prism(O.map(([u, v]) => [q[0] + u * 0.9, Y(u, v) - 0.3, q[1] + v * 0.9]), O.map(([u, v]) => [q[0] + u, Y(u, v) + h, q[1] + v]), crusted(0.72 + 0.32 * pick(i, 8)), { b: 0.035 }); foot?.(); }
+}
+// The sides of a way across the salt have broken off in slabs, some still on it and some gone over
+export function brink(k, b) {
+  if (b.surface !== 'stone' || b.rise || b.way === 'secret' || b.parts[0][2] !== 0) return; let i = 0;
+  for (const e of [-1, 1]) for (let t = b.s0 + 1; t < b.s1 - 1; t += 0.7 + 1.5 * pick(i, b.L, 2)) { i++; if (pick(i, b.L, 3) < 0.12) continue;
+    const r = 0.5 + 0.95 * pick(i, b.L, 4) ** 1.5, d = b.w + 0.1 + 0.45 * pick(i, 5), q = [b.A[0] + b.d[0] * t - b.d[1] * d * e, b.A[1] + b.d[1] * t + b.d[0] * d * e], m = 5 + (i % 3), tip = 0.06 + 0.22 * pick(i, 6), h = 0.08 + 0.1 * pick(i, 7), a = pick(i, 8) * TAU, ox = -b.d[1] * e, oz = b.d[0] * e, O = Array.from({ length: m }, (_, j) => { const w = (-j / m) * TAU + a, c = r * (0.65 + 0.5 * pick(i, j, 9)); return [cos(w) * c, sin(w) * c]; }), Y = (u, v) => 0.02 - (u * ox + v * oz) * tip, foot = k.stand?.(q);
+    k.prism(O.map(([u, v]) => [q[0] + u * 0.88, Y(u, v) - 0.45, q[1] + v * 0.88]), O.map(([u, v]) => [q[0] + u, Y(u, v) + h, q[1] + v]), crusted(0.7 + 0.32 * pick(i, 10)), { b: 0.035 }); foot?.(); }
 }
 void Ch;

@@ -4,7 +4,7 @@
 import { pick } from './bench.js';
 import { berthOf } from './crossings.js';
 
-const { min, max, hypot, floor, ceil, sin, abs, PI, round } = Math, CELL = 0.6, TIER = 0.72; // the pan has settled in shelves, one a shallow stair above the next
+const { min, max, hypot, floor, ceil, sin, abs, PI, round } = Math, CELL = 0.6, TIER = 0.8; // the pan has settled in shelves, one a shallow stair above the next
 const step = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const val = (x, z, s) => { const i = floor(x), j = floor(z), u = x - i, v = z - j, e = u * u * (3 - 2 * u), f = v * v * (3 - 2 * v), h = (a, b) => pick(a, b, s); return (h(i, j) * (1 - e) + h(i + 1, j) * e) * (1 - f) + (h(i, j + 1) * (1 - e) + h(i + 1, j + 1) * e) * f; };
 const within = (P, x, z) => { let on = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) on = !on; } return on; };
@@ -27,7 +27,7 @@ export class Relief {
   // heavy: [x, z, radius] of what has to stand level
   shape(part, { high, heavy, clear = 0 }) {
     const P = part.outline, x0 = min(...P.map((p) => p[0])), z0 = min(...P.map((p) => p[1])), nx = ceil((max(...P.map((p) => p[0])) - x0) / CELL) + 2, nz = ceil((max(...P.map((p) => p[1])) - z0) / CELL) + 2, H = new Float32Array(nx * nz), s = pick(part.x, part.z) * 90;
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * CELL, z = z0 + j * CELL; if (!within(P, x, z)) continue; const e = toEdge(P, x, z); if (e < 1) continue; let h = high * step(0.8, 9, e) * (0.12 + step(0.3, 0.84, val(x / 19, z / 19, s)) * (0.8 + 0.4 * val(x / 8, z / 8, s + 3))); if (clear) h *= 0.55 + 0.45 * step(clear * 0.55, clear * 1.15, hypot(x - part.x, z - part.z)); for (const [a, b, r] of heavy) { const d = hypot(x - a, z - b); if (d < r + 5) h *= step(r + 0.4, r + 5, d); } if (high > 1.5) { const n = h / TIER, u = n - floor(n); h = TIER * (floor(n) + 0.35 * u + 0.65 * step(0.62, 0.95, u)); } H[j * nx + i] = h; }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * CELL, z = z0 + j * CELL; if (!within(P, x, z)) continue; const e = toEdge(P, x, z); if (e < 1) continue; let h = high * step(0.8, 9, e) * (0.12 + step(0.3, 0.84, val(x / 19, z / 19, s)) * (0.8 + 0.4 * val(x / 8, z / 8, s + 3))); if (clear) h *= 0.7 + 0.3 * step(clear * 0.55, clear * 1.15, hypot(x - part.x, z - part.z)); for (const [a, b, r] of heavy) { const d = hypot(x - a, z - b); if (d < r + 5) h *= step(r + 0.4, r + 5, d); } if (high > 1.5) { const n = h / TIER, u = n - floor(n); h = TIER * (floor(n) + 0.35 * u + 0.65 * step(0.62, 0.95, u)); } H[j * nx + i] = h; }
     this.rooms.set(part.id, { P, x0, z0, nx, nz, H });
   }
   inRoom({ x0, z0, nx, nz, H }, x, z) { const u = (x - x0) / CELL, v = (z - z0) / CELL, i = floor(u), j = floor(v); if (i < 0 || j < 0 || i >= nx - 1 || j >= nz - 1) return 0; const e = u - i, f = v - j, q = j * nx + i; return (H[q] * (1 - e) + H[q + 1] * e) * (1 - f) + (H[q + nx] * (1 - e) + H[q + nx + 1] * e) * f; }
