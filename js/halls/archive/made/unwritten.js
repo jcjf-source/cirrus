@@ -1,10 +1,8 @@
-// Three Signs and Behind the Veil, finished. One builder owns this file and ../unwritten.js. How it works: README.md.
+// Three Signs and Behind the Veil, finished. One builder owns this file, its neighbours unwritten-*.js and ../unwritten.js.
+import { dark } from './unwritten-dark.js';
+import { white } from './unwritten-white.js';
+
 export const stages = {
-  'three-signs': {
-    pieces: {}, // name: (k, ...the arguments of the grey piece) => draw. Stands in for piece('name', ...) of ../unwritten.js in this level only
-    rooms: {}, // 'room-id': (k, p) => dressing, drawn after the room. It never blocks the way
-    roads: {}, // 'road-id': (k, b) => dressing on a bridge
-    back: null, // (k) => what stands far off, in the layer 'surrounds'
-  },
-  'behind-the-veil': { pieces: {}, rooms: {}, roads: {}, back: null },
+  'three-signs': dark,
+  'behind-the-veil': white,
 };
