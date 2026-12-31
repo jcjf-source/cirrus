@@ -84,7 +84,7 @@ export function planks() {
         fibres(c, r, x, y, w, h, 150, '44,32,24', '246,232,212', 1.1);
         for (let q = 0; q < 5; q++) { const l = r(60, 340), a = x + r(w - l), b = y + r(8, h - 8); c.strokeStyle = `rgba(18,13,10,${r(0.4, 0.8)})`; c.lineWidth = r(1.2, 3.2); c.beginPath(); for (let k = 0; k <= 8; k++) c.lineTo(a + l * k / 8, b + r(-2, 2)); c.stroke(); }
         if (r() < 0.45) knot(c, r, x + r(60, w - 60), y + r(24, h - 24), r(6, 13));
-        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(20,14,10,.3)'); g.addColorStop(0.25, 'rgba(255,244,226,.09)'); g.addColorStop(0.75, 'rgba(255,244,226,.06)'); g.addColorStop(1, 'rgba(20,14,10,.34)'); c.fillStyle = g; c.fillRect(x, y, w, h);
+        const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(20,14,10,.2)'); g.addColorStop(0.25, 'rgba(255,244,226,.05)'); g.addColorStop(0.75, 'rgba(255,244,226,.03)'); g.addColorStop(1, 'rgba(20,14,10,.24)'); c.fillStyle = g; c.fillRect(x, y, w, h);
         c.restore(); c.save(); c.translate(u, 0);
         for (const e of [x + 20, x + w - 20]) for (const f of [0.22, 0.78]) { const q = y + h * f; haze(c, e, q, 11, '14,10,8', 0.34); c.fillStyle = '#4a413a'; c.beginPath(); c.arc(e, q, 5.4, 0, TAU); c.fill(); c.fillStyle = 'rgba(214,200,184,.5)'; c.beginPath(); c.arc(e - 1.4, q - 1.6, 2, 0, TAU); c.fill(); }
         c.restore();
@@ -113,10 +113,10 @@ export function walnut() {
 }
 
 /* ---------- stone ---------- */
-const pitted = (c, R, W, k = 1) => {
+const pitted = (c, R, W, k = 1, cracks = 34 * k) => {
   stains(c, R, W, 150 * k | 0, [16, 130], ['40,44,48', '40,44,48', '120,100,72', '238,232,220'], [0.05, 0.2]);
   for (let i = 0; i < 1500 * k; i++) { const x = R(W), y = R(W), r = R(1, 5); haze(c, x, y, r * 1.5, '20,20,22', R(0.12, 0.42)); }
-  for (let i = 0; i < 34 * k; i++) crack(c, R, W, R(W), R(W), round(R(5, 14)), R(8, 18), R(0.8, 2.2), R(0.3, 0.7));
+  for (let i = 0; i < cracks; i++) crack(c, R, W, R(W), R(W), round(R(5, 14)), R(8, 18), R(0.8, 2.2), R(0.3, 0.7));
   speck(c, R, W, 42000 * k | 0, '26,26,28', '252,246,232');
 };
 export const ASHLAR = 4.2;
@@ -142,7 +142,7 @@ export function ashlar() {
 export const FLAGS = 4.4;
 // Flagstones of every size, fitted together by cutting a square again and again, hollowed where people walked
 export function flags(clean = false) {
-  const W = 1024, c = paint(W), R = rng(clean ? 911 : 6121); c.fillStyle = clean ? '#a09a8e' : '#262523'; c.fillRect(0, 0, W, W);
+  const W = 1024, c = paint(W), R = rng(clean ? 911 : 6121); c.fillStyle = clean ? '#a09a8e' : '#34322f'; c.fillRect(0, 0, W, W);
   const n = 4, G = W / n, taken = new Set(), at = (i, j) => (i % n) + n * (j % n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     if (taken.has(at(i, j))) continue; let a = 1, b = 1; const t = R();
@@ -150,11 +150,11 @@ export function flags(clean = false) {
     for (let u = 0; u < a; u++) for (let v = 0; v < b; v++) taken.add(at(i + u, j + v));
     const cells = a * b === 1 && R() < 0.4 ? [[0, 0, 1, R(0.4, 0.6)]] : [[0, 0, 1, 1]]; if (cells[0][3] < 1) cells.push([0, cells[0][3], 1, 1 - cells[0][3]]);
     for (const [cx, cy, cw, ch] of cells) {
-      const x = (i + cx * a) * G, y = (j + cy * b) * G, w = cw * a * G, h = ch * b * G, v = clean ? R(196, 226) : R(104, 174), warm = clean ? R(4, 14) : R(-8, 18), s = floor(R() * 1e6);
+      const x = (i + cx * a) * G, y = (j + cy * b) * G, w = cw * a * G, h = ch * b * G, v = clean ? R(196, 226) : R(106, 146), warm = clean ? R(4, 14) : R(-8, 18), s = floor(R() * 1e6);
       for (const u of [0, -W]) for (const q of [0, -W]) { if (x + u + w < 0 || y + q + h < 0) continue; const r = rng(s), g = clean ? 3 : 5, path = block(c, r, x + u + g, y + q + g, w - 2 * g, h - 2 * g, [v + warm, v, v - warm], clean ? 5 : 13); c.save(); path(3); c.clip(); for (let k = 0; k < 4; k++) haze(c, x + u + r(w), y + q + r(h), r(40, 130), r() < 0.5 ? '34,34,38' : '250,240,220', r(0.06, clean ? 0.1 : 0.24)); c.restore(); }
     }
   }
-  pitted(c, R, W, clean ? 0.3 : 0.8); return c;
+  pitted(c, R, W, clean ? 0.3 : 0.8, 5); return c;
 }
 // Dressed stone without joints, for caps, rims, steps and mouldings
 export function dressed() { const W = 1024, c = paint(W), R = rng(5519); c.fillStyle = '#b4b1ab'; c.fillRect(0, 0, W, W); pitted(c, R, W, 1.1); stains(c, R, W, 60, [6, 34], ['250,246,236'], [0.06, 0.2]); return c; }
@@ -214,10 +214,10 @@ export function holes() {
   fibres(c, R, 0, 0, W, W, 420, '40,24,16', '240,208,170', 0.9);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = i * S + 9, y = j * S + 9, s = S - 18; c.fillStyle = '#0b0908'; c.fillRect(x, y, s, s); const g = c.createLinearGradient(0, y, 0, y + s); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(62,42,30,.75)'); c.fillStyle = g; c.fillRect(x, y, s, s);
-    const roll = (cx, cy, r) => { const v = R(150, 208); c.fillStyle = `rgb(${v},${v * 0.87 | 0},${v * 0.66 | 0})`; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fill(); for (let q = r - 3; q > 2; q -= 4) { c.strokeStyle = 'rgba(56,38,22,.75)'; c.lineWidth = 1.4; c.beginPath(); c.arc(cx + 0.6, cy + 0.6, q, 0, TAU); c.stroke(); } c.fillStyle = '#140e0a'; c.beginPath(); c.arc(cx, cy, r * 0.22, 0, TAU); c.fill(); };
+    const roll = (cx, cy, r) => { const v = R(74, 132); c.fillStyle = `rgb(${v},${v * 0.84 | 0},${v * 0.64 | 0})`; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fill(); for (let q = r - 3; q > 2; q -= 4) { c.strokeStyle = 'rgba(56,38,22,.75)'; c.lineWidth = 1.4; c.beginPath(); c.arc(cx + 0.6, cy + 0.6, q, 0, TAU); c.stroke(); } c.fillStyle = '#140e0a'; c.beginPath(); c.arc(cx, cy, r * 0.22, 0, TAU); c.fill(); };
     const kind = R(); if (kind < 0.2) continue; c.save(); c.beginPath(); c.rect(x, y, s, s); c.clip();
     if (kind < 0.72) { const r = R(22, 32), m = 1 + floor(R(4)); for (let q = 0; q < m; q++) roll(x + r + 4 + (q % 3) * r * 2.05 + (q > 2 ? r : 0), y + s - r - (q > 2 ? r * 1.75 : 0), r * R(0.88, 1)); }
-    else { let b = y + s; for (let q = 0; q < 2 + R(5); q++) { const h = R(10, 24), l = R(0.6, 0.94) * s, v = R(90, 200); b -= h; c.fillStyle = `rgb(${v},${v * 0.8 | 0},${v * 0.58 | 0})`; c.fillRect(x + R(s - l), b, l, h - 2); c.fillStyle = 'rgba(20,12,8,.5)'; c.fillRect(x, b + h - 3, s, 3); } }
+    else { let b = y + s; for (let q = 0; q < 2 + R(5); q++) { const h = R(10, 24), l = R(0.6, 0.94) * s, v = R(56, 118); b -= h; c.fillStyle = `rgb(${v},${v * 0.8 | 0},${v * 0.58 | 0})`; c.fillRect(x + R(s - l), b, l, h - 2); c.fillStyle = 'rgba(20,12,8,.5)'; c.fillRect(x, b + h - 3, s, 3); } }
     c.restore();
   }
   speck(c, R, W, 14000, '16,10,8', '255,236,206', 0.8); return c;
@@ -225,10 +225,10 @@ export function holes() {
 export function drawers() {
   const W = 1024, nx = 3, ny = 4, c = paint(W), R = rng(515), w = W / nx, h = W / ny; c.fillStyle = '#1c1310'; c.fillRect(0, 0, W, W);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const x = i * w + 9, y = j * h + 9, a = w - 18, b = h - 18, v = R(96, 138); c.save(); c.beginPath(); c.roundRect(x, y, a, b, 5); c.fillStyle = `rgb(${v},${v * 0.72 | 0},${v * 0.55 | 0})`; c.fill(); c.clip(); fibres(c, R, x, y, a, b, 90, '34,20,14', '236,200,160', 1);
+    const x = i * w + 9, y = j * h + 9, a = w - 18, b = h - 18, v = R(78, 112); c.save(); c.beginPath(); c.roundRect(x, y, a, b, 5); c.fillStyle = `rgb(${v},${v * 0.72 | 0},${v * 0.55 | 0})`; c.fill(); c.clip(); fibres(c, R, x, y, a, b, 90, '34,20,14', '236,200,160', 1);
     c.strokeStyle = 'rgba(16,10,8,.75)'; c.lineWidth = 4; c.strokeRect(x + 17, y + 17, a - 34, b - 34); c.strokeStyle = 'rgba(240,204,160,.35)'; c.lineWidth = 2.5; c.strokeRect(x + 20, y + 21, a - 34, b - 34); c.restore();
-    const lx = x + a * 0.27, ly = y + b * 0.24, lw = a * 0.46, lh = b * 0.26; c.fillStyle = '#c09450'; c.fillRect(lx - 7, ly - 7, lw + 14, lh + 14); c.fillStyle = '#e2d2ac'; c.fillRect(lx, ly, lw, lh); c.fillStyle = 'rgba(52,36,28,.8)'; for (let q = 0; q < 2; q++) c.fillRect(lx + 9, ly + lh * (0.28 + 0.34 * q), lw * R(0.4, 0.8), 3.4);
-    const cx = x + a / 2, cy = y + b * 0.72; haze(c, cx, cy + 6, 32, '10,6,4', 0.7); c.strokeStyle = '#cfa25a'; c.lineWidth = 7; c.beginPath(); c.arc(cx, cy, 17, 0.15, PI - 0.15); c.stroke(); for (const s of [-17, 17]) { c.fillStyle = '#e0b870'; c.beginPath(); c.arc(cx + s, cy, 6, 0, TAU); c.fill(); }
+    const lx = x + a * 0.32, ly = y + b * 0.27, lw = a * 0.36, lh = b * 0.2; c.fillStyle = '#6a4e2e'; c.fillRect(lx - 5, ly - 5, lw + 10, lh + 10); const card = R() < 0.72 ? R(96, 134) : 34; c.fillStyle = `rgb(${card},${card * 0.86 | 0},${card * 0.66 | 0})`; c.fillRect(lx, ly, lw, lh); c.fillStyle = 'rgba(40,27,20,.8)'; for (let q = 0; q < 2; q++) c.fillRect(lx + 7, ly + lh * (0.28 + 0.34 * q), lw * R(0.4, 0.8), 3);
+    const cx = x + a / 2, cy = y + b * 0.72; haze(c, cx, cy + 6, 32, '10,6,4', 0.7); c.strokeStyle = '#86653a'; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, 17, 0.15, PI - 0.15); c.stroke(); for (const s of [-17, 17]) { c.fillStyle = '#9a7646'; c.beginPath(); c.arc(cx + s, cy, 6, 0, TAU); c.fill(); }
   }
   speck(c, R, W, 14000, '16,10,8', '255,236,206', 0.8); return c;
 }
