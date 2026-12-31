@@ -76,8 +76,10 @@ export function drum(k) {
     /* candles where the watch sits, wax down the brass under them */
     for (const [i, y, n] of [[7.5, 7.14, 5], [6.5, 7.14, 4], [0.5, 7.14, 5], [1.5, 7.14, 3], [7.5, 12.14, 4], [5.5, 12.14, 3], [0.5, 12.14, 4]]) { const q = at(p, face(i), 0, OUT / COS - 0.52); M.candles(k, q, n, i * 9 + y, y); }
     // lights on its crown and all along the south galleries: from the overlook, a hundred and forty metres off, they are what one sees of it
+    const lit = k.c.flames.length;
     for (let i = 0; i < 8; i++) M.candles(k, at(p, face(i + 0.5), 0, 2.84 / COS), 3 + (i % 3), i * 5 + 2, 20.0);
     for (const [i, y] of [[6, 7.14], [5.5, 7.14], [6, 12.14], [6.5, 12.14], [5, 12.14]]) M.candles(k, at(p, face(i), 0, i % 1 ? OUT / COS - 0.52 : OUT - 0.5), 4, i * 7 + y, y);
+    for (const f of k.c.flames.slice(lit)) f[4] = 0; // seen from afar, they take no real light from the front
     /* it was used today */
     M.litter(k, at(p, face(0) + 0.32, 0, 5.5), 4, 0.5, 12, 1.215); M.litter(k, at(p, face(7) + 0.1, 0, 5.4), 3, 0.5, 31, 1.215); k.lying(at(p, face(0) - 0.2, 0.3, 6.3), 0.5, 0.82, 0.5, 'struck', 5);
   });
