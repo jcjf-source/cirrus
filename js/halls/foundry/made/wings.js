@@ -48,7 +48,7 @@ function cope(k, p, a) {
     const J = ring(0.92, 2), C = k.up(o, a, 0, Y + 9.4, -1.4); for (const i of [0, 3, 4, 7]) run(k, J[i], C, 0.3); k.tube(loop(16, (t) => [C[0] + cos(t) * 0.8 * cos(a), C[1] + sin(t) * 0.8, C[2] + cos(t) * 0.8 * sin(a)]), 0.2, BRASS, { n: 7, closed: true }); WORKS.chain(k, [C[0], C[2]], Y + 24, Y + 10, 0.36, a);
   }, 0, 1.6);
   k.c.fires.push([...P3(k, at(p, a, 0, 5), 5), 2.4, 14]); k.c.steams.push([...P3(k, at(p, a, 5, 0), 2), 1.6, 9, 1], [...P3(k, at(p, a, -5, 0), 2), 1.6, 9, 1]);
-  k.box(at(p, a, 0, -6.4), 13, 0.9, -0.2, 10.6, RIVET, a); for (const s of [-1, 0, 1]) { const f = at(p, a, s * 4, -5.9); k.box(f, 2.5, 0.1, 1.4, 6.4, ['glow', [1.1, 0.3, 0.05]], a); for (let j = -2; j <= 2; j++) k.box(at(f, a, j * 0.5, 0.12), 0.12, 0.14, 1.2, 6.8, BLACK, a); k.box(at(f, a, 0, 0.1), 3, 0.3, 7.8, 0.4, F.bronze, a); }
+  k.box(at(p, a, 0, -6.4), 13, 0.9, -0.2, 10.6, RIVET, a); for (const s of [-1, 0, 1]) { const f = at(p, a, s * 4, -5.9); k.box(f, 2.5, 0.1, 1.4, 6.4, ['glow', [0.42, 0.1, 0.018]], a); for (let j = -2; j <= 2; j++) k.box(at(f, a, j * 0.5, 0.12), 0.12, 0.14, 1.2, 6.8, BLACK, a); k.box(at(f, a, 0, 0.1), 3, 0.3, 7.8, 0.4, F.bronze, a); }
   // the dais: plates let into the floor about it, with the fire showing in a ring
   for (const [g, w, coat] of [[1.34, 0.6, BLACK], [1.22, 0.34, ['glow', [1.3, 0.34, 0.05]]], [1.1, 0.5, BLACK]]) { const R = loop(8, (t) => at(p, a, cos(t + PI / 8) * 8.4 * g, sin(t + PI / 8) * 6.4 * g)); for (let i = 0; i < 8; i++) { const u = R[i], v = R[(i + 1) % 8]; k.beam([u, v].map((e) => [e[0], k.floor(...e) + 0.02, e[1]]), w, 0.05, coat, { plain: true }); } }
 }
