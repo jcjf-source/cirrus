@@ -1,6 +1,6 @@
 // Admissions and The Stacks. The punched sheet emerges in front of
 // the barred panel, then travels overhead through the book canyon.
-import {piece,C,E,W,S,sides,at,solid,trim,rod,desk,stack,
+import {piece,C,E,W,S,sides,at,angle,lerp,len,solid,trim,rod,desk,stack,
   cabinet,watchfire,page,foot,lamp,frame} from './craft.js';
 import {pier,threshold,gate,exit,bank,facade,gantry,hanging,ladder,
   rail,rib,truss,well,tiles,cupboard,enclosure} from './hall.js';
@@ -8,6 +8,26 @@ import {rule,corner,passages} from './ways.js';
 
 // Shelves across the water. For a visitor they are drawn anew.
 const bookwall=piece('bookwall',(k,...a)=>facade(k,...a));
+const pool=piece('pool',(k,...a)=>well(k,...a));
+
+// What stands about at the edge of a floor: a table, a heap of books,
+// crates, tubs of scrolls, a trolley, a small press, a winding engine.
+const SIZE={table:[2.9,2.5,1.2],heap:[3.2,2.1,.9],crates:[3,2,1.2],tubs:[2.5,1.7,1.1],cart:[2.5,1.1,1.3],press:[2.3,1.7,2.4],engine:[4.6,2.3,6]};
+const prop=piece('prop',function(k,p,a,kind) {
+  const [w,d,h]=SIZE[kind];
+  solid(k,p,w,d,a);
+  k.box(p,w,d,0,h,C.oak,a);
+});
+// Candles left along a railing. The path runs clockwise round the room,
+// so that the bed lies to its right, on the floor.
+const vigil=piece('vigil',function(k,path,w=1.25) {
+  for(let i=1;i<path.length;i++){
+    const p=path[i-1],q=path[i],a=angle(p,q),l=len(p,q);
+    const c=at(lerp(p,q,.5),a,0,w/2);
+    solid(k,c,l,w,a);
+    k.box(c,l,w,0,.3,C.cream,a);
+  }
+});
 
 // Three arched recesses, 18 × 13 × 7 in total. A black grille is all
 // that can be seen of the machinery behind the central brass slot.
@@ -73,17 +93,26 @@ export const rooms={
     for(const x of [-219,-207,-196])watchfire(k,[x,16],S);
     tiles(k,p,0,4,3);
     rule(k,[-206,-11],[-206,0],'p-a1-1');
+    vigil(k,[[-190,-18.6],[-182.5,-18.6],[-182.5,-8.5]]);
+    prop(k,[-185,15.4],.1,'crates');
+    prop(k,[-223,16.4],-.2,'heap');
+    prop(k,[-213.6,-14.6],0,'tubs');
   },
   'ledger-well'(k) {
     bookwall(k,[-120,-27],0,3,11,23,'drawers');
     gantry(k,[-114,-19],0,32,15.22,'struck',3);
     for(const x of [-134,-90]) {
       const z=x<-112?13:9;
-      for(const s of sides)well(k,[x,z*s],0,6.47,4.71);
+      for(const s of sides)pool(k,[x,z*s],0,6.47,4.71);
     }
     desk(k,[-115,19],S,8.8,2.83,'sort');
     tiles(k,[-112,0],0,5,5,3.12);
     corner(k,'p-a1-1','p-a1-2',-100);
+    vigil(k,[[-142.5,-8.5],[-142.5,-22.5],[-132.5,-22.5]]);
+    vigil(k,[[-81.5,-19],[-81.5,-5]]);
+    prop(k,[-83.4,1.6],E,'table');
+    prop(k,[-139.8,20.8],.15,'heap');
+    prop(k,[-126.4,-20.6],0,'crates');
   },
   'pigeon-north'(k) {
     facade(k,[-22,-121],0,4,12.1,24,'barred');
@@ -94,27 +123,43 @@ export const rooms={
     watchfire(k,[-7,-79]);
     tiles(k,[-20,-96],0,4,3);
     corner(k,'p-a1-2','p-a1-4',-96,true);
+    prop(k,[-41.6,-86.4],.4,'tubs');
+    prop(k,[4.4,-107],E+.2,'table');
+    prop(k,[-42.6,-113.6],.2,'heap');
+    vigil(k,[[-9.5,-75.5],[-14.5,-75.5]]);
+    vigil(k,[[-25.5,-75.5],[-30.5,-75.5]]);
   },
   'stamp-south'(k) {
     bookwall(k,[-20,70],S,2,11.2,21,'drawers');
     for(const s of sides){
       desk(k,[-20+17*s,102],s*E,9.6,3.9,'sort');
-      well(k,[-20+19*s,93],0);
+      pool(k,[-20+19*s,93],0);
       cabinet(k,[-20+s*15,114],S,19.11,8.31,3,'holes',2);
     }
     desk(k,[-20,80],0,9.4,3.1,'sort');
     tiles(k,[-20,96],0,4,3);
+    prop(k,[-10.4,81],0,'press');
+    vigil(k,[[-33,75.5],[-26,75.5]]);
+    vigil(k,[[-14,75.5],[0,75.5]]);
+    prop(k,[-45.4,86.4],E,'tubs');
   },
   'slip-vault'(k) {
     cupboard(k,[-20,173],S,'holes');
     for(const s of sides)stack(k,[-20+6*s,164],S,1.86,2.57,true);
+    prop(k,[-30.6,151.6],-.2,'table');
+    prop(k,[-9.6,151.4],.3,'heap');
   },
   'corner-letter-a'(k) {
     gate(k,threshold(k,'p-a1-6',7),16,18,'swing','A');
     bank(k,[64,-17],0,18,10.84,2,'drawers');
-    well(k,[64,16],0,8,4.36);
+    pool(k,[64,16],0,8,4.36);
     tiles(k,[64,0],0,4,4);
     corner(k,'p-a1-4','p-a1-6',57);
+    vigil(k,[[76,-20.5],[86.5,-20.5],[86.5,-10.5]]);
+    vigil(k,[[86.5,10.5],[86.5,20.5],[76,20.5]]);
+    prop(k,[43.2,0],-E,'table');
+    prop(k,[52.6,-19],.1,'crates');
+    prop(k,[56.4,18.6],.1,'heap');
   },
   'admissions-court'(k) {
     bookwall(k,[158,-34],0,4,12.35,27,'drawers');
@@ -125,12 +170,20 @@ export const rooms={
     gate(k,threshold(k,'p-a1-9',5.5),16,17.54);
     for(const s of sides){
       desk(k,[158+s*17.4,20],S,7.32,3.17,'sort');
-      well(k,[158+15.78*s,-19.6],0,5.2);
+      pool(k,[158+15.78*s,-19.6],0,5.2);
     }
     gantry(k,[182,17.53],E,12.32,16.2,'struck',2);
     tiles(k,[158,0],0,7,5,3.42);
     rule(k,'p-a1-6',[158,0],[158,-20]);
     rule(k,[158,0],'p-a1-9');
+    vigil(k,[[170,-27.5],[188.5,-27.5],[188.5,-11]],1.4);
+    vigil(k,[[188.5,13],[188.5,27.5],[171,27.5]],1.4);
+    vigil(k,[[127.5,-8],[127.5,-20]],1.4);
+    vigil(k,[[151,27.5],[142,27.5]]);
+    prop(k,[129.6,12],-E,'table');
+    prop(k,[185.4,-12.6],E,'tubs');
+    prop(k,[131.4,17.2],-E,'heap');
+    prop(k,[158,26.2],S,'crates');
   },
   'spiral-split'(k) {
     gate(k,exit(k,6),14,15,'open');
@@ -140,6 +193,10 @@ export const rooms={
       desk(k,[246,s*10],a,8.27,3.11,'study');
     }
     rule(k,'p-a1-9',[260,0]);
+    vigil(k,[[267.5,-17.5],[267.5,-9]]);
+    vigil(k,[[267.5,9],[267.5,17.5]]);
+    prop(k,[226.4,-15.8],.3,'heap');
+    prop(k,[226.4,16],-.2,'crates');
   },
 
   'folio-entry'(k) {
@@ -149,6 +206,11 @@ export const rooms={
     gantry(k,p,S,18,15,'blank');
     tiles(k,[0,210],0,3,4);
     corner(k,[0,220],'p-a2-1',198,true);
+    vigil(k,[[21.5,228.5],[11,228.5]]);
+    vigil(k,[[-11,228.5],[-21.5,228.5]]);
+    prop(k,[-7,193],0,'heap');
+    prop(k,[6.6,192.6],0,'tubs');
+    prop(k,[12.4,222.6],E+.2,'table');
   },
   'west-aisle'(k) {
     bookwall(k,[-120,120],W,4,13.2,32);
@@ -157,6 +219,11 @@ export const rooms={
     for(const z of [101,132])desk(k,[-102,z],W,7.84,3.42);
     tiles(k,[-88,120],0,3,6);
     corner(k,'p-a2-1','p-a2-3',120,true);
+    vigil(k,[[-94,148.5],[-114.5,148.5],[-114.5,143]]);
+    prop(k,[-106.4,111.6],E,'cart');
+    prop(k,[-112.4,94.4],.1,'heap');
+    prop(k,[-63.4,144.6],-E,'crates');
+    prop(k,[-73,92.8],0,'tubs');
   },
   'sightline-bay'(k) {
     // Two open bays, on the same chord as the Reading Room beyond.
@@ -167,25 +234,39 @@ export const rooms={
     }
     bank(k,[72,70],0,11,15,1);
     tiles(k,[92,92],0,4,4);
+    vigil(k,[[101,65.5],[118.5,65.5]]);
+    prop(k,[67.2,79],E,'heap');
+    prop(k,[106.6,116.6],.1,'crates');
+    prop(k,[95.6,67.2],0,'cart');
   },
   'ladder-vault'(k) {
     cupboard(k,[173,92],E,'books');
     ladder(k,[170.93,85],E,0,9.3);
     ladder(k,[170.93,99],E,0,9.3);
+    prop(k,[151.6,81.6],-.2,'table');
+    prop(k,[151.6,102.4],.3,'heap');
   },
   'upper-catwalk-hall'(k) {
     bookwall(k,[-108,-24],W,3,13,24);
     bank(k,[-99,-24],W,39,16.7,4,'books',3.4,1);
     gantry(k,[-78,-39],0,24,17,'struck',2);
-    for(const z of [-34,-12])well(k,[-56,z],E);
+    for(const z of [-34,-12])pool(k,[-56,z],E);
     tiles(k,[-76,-24],0,5,3);
     corner(k,'p-a2-3','p-a2-7',-24,true);
+    vigil(k,[[-49.5,-46],[-49.5,-31]]);
+    prop(k,[-96,-45.8],.1,'heap');
+    prop(k,[-66,-2.2],S,'table');
+    prop(k,[-92,-3],.1,'cart');
   },
   'cross-index-deck'(k) {
     gate(k,threshold(k,'p-a2-8',10),15.9,16.71,'open','G');
     bank(k,[91,-32],E,32,13,3,'drawers');
     desk(k,[62,-14],S,8.1);
     tiles(k,[72,-32],0,4,4);
+    vigil(k,[[70,-53.5],[94.5,-53.5]]);
+    prop(k,[90.8,-12.6],E,'table');
+    prop(k,[51.4,-12.6],.2,'heap');
+    prop(k,[84.6,-50],.1,'cart');
   },
   'stacks-crossing'(k) {
     for(const s of sides){
@@ -199,6 +280,14 @@ export const rooms={
     gate(k,threshold(k,'p-a2-9',4.5),16,16.88,'open');
     tiles(k,[0,-138],0,4,4);
     corner(k,'p-a2-7','p-a2-9',-138,true);
+    for(const s of sides){
+      prop(k,[27*s,-162],s*E*.5,'engine');
+      pool(k,[14.6*s,-161.6],0,5.4,4.4);
+      prop(k,[26.6*s,-114.6],s*.2,s>0?'table':'heap');
+    }
+    pool(k,[0,-113.6],0,8,4);
+    vigil(k,[[18.6,-165.5],[24,-165.5]]);
+    vigil(k,[[-24,-165.5],[-18.6,-165.5]]);
   },
   'catalogue-approach'(k) {
     gate(k,exit(k,6),14.42,15.26,'open');
@@ -207,6 +296,10 @@ export const rooms={
       lamp(k,[17*s,-218],10,3.18);
     }
     rule(k,'p-a2-9',[0,-230]);
+    vigil(k,[[12,-235.5],[21.5,-235.5],[21.5,-232]]);
+    vigil(k,[[-21.5,-232],[-21.5,-235.5],[-12,-235.5]]);
+    prop(k,[13,-202.4],0,'cart');
+    prop(k,[-13.4,-202.6],.2,'heap');
   },
 };
 
