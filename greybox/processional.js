@@ -22,7 +22,7 @@ export default {
     { id: 'court-vat-w', parent: 'bailiff-court', x: 91.2, y: -4.6, w: 5.2, h: 1.6, angle: -29.5, height: 1.4 },
     { id: 'court-vat-e', parent: 'bailiff-court', x: 116.8, y: -4.6, w: 5.2, h: 1.6, angle: 29.5, height: 1.4 },
   ],
-  pits: { 'the-weighbridge': { inner: 19, outer: 20.2, deep: 0.51 }, 'hall-of-measures': { half: [30, 22.05], cut: 12, deep: 1.87, stairs: [{ side: 7, w: 8 }, { side: 2, w: 8, at: 2 }, { side: 5, w: 8 }] } },
+  pits: { 'the-weighbridge': { inner: 19, outer: 20.2, deep: 0.51 }, 'hall-of-measures': { half: [30, 22.6], cut: 12, deep: 1.87, stairs: [{ side: 7, w: 8 }, { side: 2, w: 8, at: 2 }, { side: 5, w: 8 }] } },
   // the clerks' and casters' things. The Bailiff's court stays empty inside its rim: his charge runs that far
   sets: {
     'debtors-landing': ['books', 'scales', 'table', 'sacks', 'cage', 'strongboxes'],

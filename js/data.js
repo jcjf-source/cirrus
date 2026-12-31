@@ -450,6 +450,20 @@ PALETTES.vigil = {
   reach: [6, 15],
   edge: 3.2, // the hero's outline, which no moon draws here
 };
+// The Processional: a blue night with a low moon, and candles whose light carries to the middle of its wide floors
+PALETTES.processional = {
+  ...PALETTES.hall,
+  sky: [0x060b18, 0x2a3850, 0x10192a],
+  fog: 0x1a2233,
+  sea: 0x1a2130,
+  cloud: [0x71809a, 0x3a465c, 0x161e2e],
+  sun: 0xc9d4ee, // the moon
+  hemi: [0xb9a48e, 0x7d5c40],
+  light: { dir: [-11, 20, 19], sun: 0.75, sky: 1.75 },
+  candles: [0.95, 1.5],
+  reach: [5, 13],
+  edge: 2.4,
+};
 export const ISLES = {
   a: ['Halcyon', 'Gentle', 'Blessed', 'Evermorning', 'Golden', 'Merciful', 'Shining', 'Weeping'],
   b: ['Terrace', 'Orchard', 'Cloister', 'Reach', 'Steps', 'Garden', 'Causeway', 'Rest'],

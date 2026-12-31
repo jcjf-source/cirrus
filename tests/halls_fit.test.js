@@ -28,7 +28,7 @@ export async function build(realm, slug, seed=1321) {
 }
 
 const cathedralStages=['unlit-nave', 'citadel', 'shadow-play', 'behind-the-veil'];
-const stages=['tithe-door', 'last-taper', 'waxworks', 'last-wick', 'vigil', ...cathedralStages];
+const stages=['tithe-door', 'last-taper', 'waxworks', 'last-wick', 'vigil', 'processional', ...cathedralStages];
 for (const slug of stages) test(`lamps/${slug} fits together`, async () => {
   const realm='lamps';
   const { w, lay, workshop } = await build(realm, slug), bad = faults(w.fit, lay), count = {};
