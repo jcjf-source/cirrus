@@ -4,29 +4,41 @@ import { T, TAU } from '../../../gfx.js';
 import { Finished, pick, sub, add, dot, cross, unit } from '../../sea/made/bench.js';
 import { Mason } from '../../realms/workshop.js';
 import { finishMesh, pack } from '../../pack.js';
-import { at, angle, len, lerp } from '../craft.js';
-import { INK, coat, material } from './materials.js';
+import { distantIndex } from '../../../thrift.js';
+import { C, at, angle, len, lerp } from '../craft.js';
+import { INK, coat, material, BEVEL, WORN, COURSED, NO_SHADOW, HANGS, ORDER, PLAIN, SPANS } from './materials.js';
 import { SHEETS } from './pictures.js';
 
 export { pick, sub, add, dot, cross, unit, TAU };
 const { hypot, abs, max, min, sin, cos, round, ceil, PI } = Math;
-const BEVEL = { walnut: 0.022, ashlar: 0.045, stone: 0.045, lime: 0.05, iron: 0.016, brass: 0.014, leather: 0.02, paper: 0.012, plank: 0.012, lacquer: 0.004, ink: 0.002, flag: 0.02, pave: 0.03 };
-const WORN = { walnut: 1.32, plank: 1.2, ashlar: 1.24, stone: 1.25, lime: 1.1, iron: 1.7, brass: 1.45, leather: 1.4, paper: 1.05, lacquer: 1.1, ink: 1, glow: 1 };
-const COURSED = new Set(['ashlar', 'lime', 'flag']);
-// what is too thin, or gives light, throws no shadow
-const NO_SHADOW = new Set(['glow', 'ink', 'lacquer']);
-const HUNG = new Set(['sheet', 'linen']);
 // Where the sheet hangs that each point belongs to. Paper goes by the middle of its leaf, linen by the height of its middle
-function hearts(g, lot, linen) {
+export function hearts(g, lot, linen) {
   const P = g.attributes.position.array, H = P.slice(); for (const [from, to] of lot.hung ?? []) { const m = [0, 0, 0]; for (let i = from; i < to; i++) for (let e = 0; e < 3; e++) m[e] += P[i * 3 + e] / (to - from); for (let i = from; i < to; i++) for (let e = 0; e < 3; e++) if (!linen || e === 1) H[i * 3 + e] = m[e]; }
   g.setAttribute('heart', new T.BufferAttribute(H, 3)); return g;
 }
+// The same for things drawn in k.whole(): the place each of them goes by, in fiftieths of a metre, and 2 behind it
+function wholes(g, lot) {
+  const W = new Int16Array(lot.n * 4); for (let i = 3; i < W.length; i += 4) W[i] = 1; for (const [from, to, o] of lot.whole) for (let i = from; i < to; i++) { for (let e = 0; e < 3; e++) W[i * 4 + e] = round(max(-655, min(655, o[e])) * 50); W[i * 4 + 3] = 2; }
+  g.setAttribute('whole', new T.BufferAttribute(W, 4)); return g;
+}
+// a batch carries those places with it, whoever makes the mesh
+function marked() { const g = Object.getPrototypeOf(this).geometry.call(this); return this.whole ? wholes(g, this) : g; }
+// What is left of the outline P (convex) outside the outline O (convex too), in convex pieces that keep the sense of P
+const half = (P, a, b, s) => { const D = P.map((p) => ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) * s), Q = []; P.forEach((p, i) => { const j = (i + 1) % P.length; if (D[i] >= 0) Q.push(p); if (D[i] > 0 !== D[j] > 0 && D[i] !== D[j]) Q.push(lerp(p, P[j], D[i] / (D[i] - D[j]))); }); return Q.filter((p, i) => len(p, Q[(i + 1) % Q.length]) > 1e-4); };
+export function without(P, O) {
+  let area = 0; O.forEach((p, i) => { const q = O[(i + 1) % O.length]; area += p[0] * q[1] - q[0] * p[1]; }); const s = area > 0 ? 1 : -1, out = []; let rest = P;
+  for (let i = 0; i < O.length; i++) { const [a, b] = [O[i], O[(i + 1) % O.length]], o = half(rest, a, b, -s); rest = half(rest, a, b, s); if (o.length > 2) out.push(o); if (rest.length < 3) return [P]; }
+  return out;
+}
+const less = (P, cuts) => cuts.reduce((L, O) => L.flatMap((q) => without(q, O)), [P]);
 
+const PALE_FOOT = ['lime', INK.bone];
 export class Bound extends Finished {
   coat = coat; material = material; bevel = BEVEL; worn = WORN; upright = COURSED;
   run = Mason.prototype.run;
   constructor(c, part, y = part.y) {
     super(c, part, y); this.folder = c.lay.visit.folder; this.palette = c.palette; this.white = this.folder === 'behind-the-veil'; this.made = c.made;
+    if (this.white) this.coat = (hex) => (hex === C.shale ? PALE_FOOT : coat(hex)); // no dark brick under white piers
   }
   // The grey model draws, nothing shows, and what it blocks stays blocked
   quiet(draw) { const was = this.muted; this.muted = true; try { return draw(); } finally { this.muted = was; } }
@@ -34,9 +46,21 @@ export class Bound extends Finished {
   loud(draw) { const was = this.muted; this.muted = false; try { return draw(); } finally { this.muted = was; } }
   lot(mat) {
     const was = this.layer; if (was === 'deck' || was === 'marks') this.layer = 'structure'; // the floor and what stands on it share their draws
-    try { return super.lot((was === 'light' ? 'glow' : mat) + (this.title ? '|' + this.title : '')); } finally { this.layer = was; }
+    try { const l = super.lot((was === 'light' ? 'glow' : mat) + (this.title ? '|' + this.title : this.aloft ? '||' : '') + (this.aloft ? '|aloft' : '')); if (!Object.hasOwn(l, 'geometry')) l.geometry = marked; return l; } finally { this.layer = was; }
   }
-  // What is drawn in here is one asset: hall-review --bench photographs it by itself from all sides. yaw: where its front looks, in degrees
+  // The bench itself, also from one that warp() or a module has laid over it
+  get root() { let r = this; while (!Object.hasOwn(r, 'lots')) r = Object.getPrototypeOf(r); return r; }
+  // What is drawn in here hangs high over a floor and throws no shadow on it. Each material in it is one more draw for the room
+  overhead(draw) { const r = this.root, was = r.aloft; r.aloft = true; try { return draw(); } finally { r.aloft = was; } }
+  // What is drawn in here is one thing: before the camera it goes away as a whole, with its flames, and leaves no stump
+  whole(draw) {
+    const r = this.root; if (r.one || this.muted) return draw(); const had = new Map([...r.lots].map(([key, l]) => [key, l.n])), f = r.c.flames.length, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], put = []; r.one = true; try { draw(); } finally { r.one = false; }
+    for (const [key, l] of r.lots) { const n = had.get(key) ?? 0; if (l.n <= n) continue; put.push([l, n]); for (let i = n; i < l.n; i++) for (let e = 0; e < 3; e++) { const v = l.P[i * 3 + e]; if (v < lo[e]) lo[e] = v; if (v > hi[e]) hi[e] = v; } }
+    if (!put.length) return; const o = [(lo[0] + hi[0]) / 2, lo[1] + 0.7 * (hi[1] - lo[1]), (lo[2] + hi[2]) / 2]; for (const [l, n] of put) (l.whole ??= []).push([n, l.n, o]); for (const q of r.c.flames.slice(f)) q[8] = o;
+  }
+  // The other way round: a way that is walked on stays, also where it climbs towards the camera
+  firm(draw) { const r = this.root, had = new Map([...r.lots].map(([key, l]) => [key, l.n])); draw(); if (!this.muted) for (const [key, l] of r.lots) { const n = had.get(key) ?? 0; if (l.n > n) (l.whole ??= []).push([n, l.n, [0, -600, 0]]); } }
+  // What is drawn in here is one asset: hall-review --bench photographs it by itself from all sides. yaw: where its front looks, in radians: the -a of the piece
   hero(title, yaw, draw) { const was = this.title; this.title = title + '|' + yaw; try { return draw(); } finally { this.title = was; } }
   // some of the kit writes its faces straight into the batch
   get batch() {
@@ -58,15 +82,17 @@ export class Bound extends Finished {
   flush() {
     const { c } = this; this.closing?.();
     for (const [key, lot] of this.lots) {
-      if (!lot.m) continue; const [layer, mat, title, yaw] = key.split('|'), motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer;
-      const g = lot.geometry(), mesh = new T.Mesh(HUNG.has(mat) ? hearts(g, lot, mat === 'linen') : g, material(mat)); mesh.name = this.part.id + ' / ' + on + ' / ' + mat;
+      if (!lot.m) continue; const [layer, mat, title, yaw, aloft] = key.split('|'), motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer;
+      const g = lot.geometry(); if (HANGS[mat]) hearts(g, lot, HANGS[mat] === 'cloth');
+      if (this.part.A && SPANS.has(mat) && on === 'structure' && !motion && !title) { (c.spans ??= []).push({ g, mat, aloft, b: this.part }); continue; } // see joinSpans
+      const mesh = new T.Mesh(g, material(mat)); mesh.name = this.part.id + ' / ' + on + ' / ' + mat; if (ORDER[mat]) mesh.renderOrder = ORDER[mat];
       Object.assign(mesh.userData, { part: this.part.id, layer: on }); const near = on !== 'surrounds'; if (title) mesh.userData.turnaround = { title, yaw: +yaw };
-      mesh.castShadow = near && !NO_SHADOW.has(mat); mesh.receiveShadow = near;
+      mesh.castShadow = near && !aloft && !NO_SHADOW.has(mat); mesh.receiveShadow = near;
       if (motion) {
         if (!motion.mesh) { motion.mesh = new T.Group(); motion.mesh.name = this.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = motion.kind === 'turn' || motion.kind === 'slide' ? new T.Vector3(0, 1, 0) : new T.Vector3(-sin(motion.a), 0, cos(motion.a)); c.w.g.add(motion.mesh); }
-        pack(mesh.geometry); motion.mesh.add(mesh); continue;
+        if (!PLAIN.has(mat)) pack(mesh.geometry); motion.mesh.add(mesh); continue;
       }
-      c.w.g.add(mesh); if (on === 'panel') c.panel.parts.push(mesh); else if (near) finishMesh(c, mesh); else pack(mesh.geometry);
+      c.w.g.add(mesh); if (on === 'panel') c.panel.parts.push(mesh); else if (PLAIN.has(mat)) continue; else if (near) finishMesh(c, mesh); else pack(mesh.geometry);
     }
     this.lots.clear();
   }
@@ -88,8 +114,12 @@ export class Bound extends Finished {
   // at an angle in radians. Boards are drawn out to twice their length
   floor(P, y, c, { holes = [], turn = false, tone = 1 } = {}) {
     if (this.muted) return; const V = (q) => q.map(([x, z]) => new T.Vector2(x, z)), I = T.ShapeUtils.triangulateShape(V(P), holes.map(V)), all = [...P, ...holes.flat()], L = this.lot(c[0]), t = turn === true ? PI / 2 : +turn, [cs, sn] = [cos(t), sin(t)], long = c[0] === 'plank' ? 0.55 : 1;
-    const id = all.map(([x, z]) => L.v([x, this.y + y, z], [0, 1, 0], c[1], tone, (x * cs - z * sn) * long, x * sn + z * cs)); for (const [a, b, d] of I) { const [A, B, D] = [all[a], all[b], all[d]], up = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) < 0; if (up) L.t(id[a], id[b], id[d]); else L.t(id[a], id[d], id[b]); }
+    const put = ([x, z]) => L.v([x, this.y + y, z], [0, 1, 0], c[1], tone, (x * cs - z * sn) * long, x * sn + z * cs), cuts = abs(y) < 0.12 && Object.hasOwn(this, 'lots') ? this.openings : null;
+    if (cuts) { for (const t of I) for (const Q of less(t.map((i) => all[i]), cuts)) { const q = Q.map(put); for (let j = 2; j < q.length; j++) { const [A, B, D] = [Q[0], Q[j - 1], Q[j]]; if ((B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) < 0) L.t(q[0], q[j - 1], q[j]); else L.t(q[0], q[j], q[j - 1]); } } return; }
+    const id = all.map(put); for (const [a, b, d] of I) { const [A, B, D] = [all[a], all[b], all[d]], up = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) < 0; if (up) L.t(id[a], id[b], id[d]); else L.t(id[a], id[d], id[b]); }
   }
+  // A flat strip let into a floor: a slab that leaves the openings of the floor open
+  inlay(Q, y, h, c) { for (const q of this.openings ? less(Q, this.openings) : [Q]) this.slab(q, y, h, c); }
   // A moulding along a line on plan: profile [[how far out, height], ...] from the foot up. It stands out to the front of p -> q.
   // y may be a function of the place, for stairs. caps: close its two ends
   mould(p, q, y, profile, c, { caps = true, tone = 1, cut = [0, 0] } = {}) {
@@ -123,5 +153,28 @@ export class Bound extends Finished {
   }
   // A sheet that lies about on a floor or a table, one corner lifted
   lying(p, a, y, w = 0.62, kind = 'struck', seed = pick(...p) * 99, h = w * 1.5) { const u = pick(seed, 1), v = pick(seed, 2); this.leaf((s, t) => { const [x, z] = at(p, a, (s - 0.5) * w, (t - 0.5) * h), k = max(0, u > 0.5 ? s + t * v - 1.05 : 0.8 * t - s * v - 0.45), b = 0.012 * sin(s * 5 + u * 9) * sin(t * 6 + v * 9); return [x, this.y + y + 0.012 + b + k * k * w * 1.1, z]; }, kind, { n: 4, m: 5, seed }); }
+}
+// Bridges are seen from every room, each a dozen draws. All that is the same stuff on them is laid together, the bridges of one side of the
+// level and those of the other. 'pave' stays out in the dark levels: a module may give it another material after it is laid down.
+export function joinSpans(c) {
+  const all = c.spans ?? []; if (!all.length) return; const mid = (b) => lerp(b.A, b.C, 0.5), B = [...new Set(all.map((q) => q.b))], range = (e) => max(...B.map((b) => mid(b)[e])) - min(...B.map((b) => mid(b)[e])), e = range(0) > range(1) ? 0 : 1, who = new Map(), made = [], shown = new Map(B.map((b) => [b, 2])), order = B.sort((a, b) => mid(a)[e] - mid(b)[e]), lots = new Map();
+  for (const q of all) { const key = [order.indexOf(q.b) < order.length / 2 ? 'near' : 'far', q.mat, q.aloft ?? ''].join('|'); if (!lots.has(key)) { lots.set(key, []); who.set(key, []); } lots.get(key).push(q.g); who.get(key).push(q.b); }
+  for (const [key, list] of lots) {
+    const [side, mat, aloft] = key.split('|'), n = list.reduce((s, g) => s + g.attributes.position.count, 0), names = new Set(list.flatMap((g) => Object.keys(g.attributes))), g = new T.BufferGeometry(), I = new (n < 65535 ? Uint16Array : Uint32Array)(list.reduce((s, q) => s + q.index.count, 0));
+    for (const name of names) { const a = list.find((q) => q.attributes[name]).attributes[name], A = new a.array.constructor(n * a.itemSize); let o = 0; for (const q of list) { const s = q.attributes[name]; if (s) A.set(s.array, o); else if (name === 'whole') for (let i = 0; i < q.attributes.position.count; i++) A[o + i * 4 + 3] = 1; o += q.attributes.position.count * a.itemSize; } g.setAttribute(name, new T.BufferAttribute(A, a.itemSize)); }
+    // every bridge keeps an index of its own, near and far; which of them are drawn is put together as the camera moves
+    let v = 0; const runs = list.map((q, i) => { const low = q.index.count < 1500 ? null : distantIndex(q, 0.156), move = (a) => { const o = new I.constructor(a.length); for (let k = 0; k < a.length; k++) o[k] = a[k] + v; return o; }, r = { b: who.get(key)[i], full: move(q.index.array), low: low && move(low.index.array) }; v += q.attributes.position.count; q.dispose(); return r; });
+    let o = 0; for (const r of runs) { I.set(r.full, o); o += r.full.length; } g.setIndex(new T.BufferAttribute(I, 1)); g.computeBoundingBox(); g.computeBoundingSphere();
+    const mesh = new T.Mesh(g, material(mat)); mesh.name = 'Bridges ' + side + ' / structure / ' + mat; Object.assign(mesh.userData, { part: 'Bridges', layer: 'structure' }); mesh.castShadow = !aloft && !NO_SHADOW.has(mat); mesh.receiveShadow = true; pack(g); c.w.g.add(mesh);
+    made.push(() => { let n = 0; for (const { b, full, low } of runs) { const s = shown.get(b), a = s === 2 ? full : s && (low ?? full); if (a) { I.set(a, n); n += a.length; } } g.index.needsUpdate = true; g.setDrawRange(0, n); mesh.visible = n > 0; });
+  }
+  // Beyond the haze and well out of the picture a bridge is not drawn at all; the margin is for the shadows it throws into it
+  const boxes = new Map(B.map((b) => { const y = b.parts.flatMap((q) => [q[2], q[3]]), box = new T.Box3(new T.Vector3(min(b.A[0], b.C[0]) - b.w - 2, -6, min(b.A[1], b.C[1]) - b.w - 2), new T.Vector3(max(b.A[0], b.C[0]) + b.w + 2, max(...y) + 16, max(b.A[1], b.C[1]) + b.w + 2)); return [b, box]; })), view = new T.Frustum(), M = new T.Matrix4(), wide = new T.Box3();
+  c.watching.push(({ cam }) => {
+    view.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const reach = 42 / Math.tan((cam.fov * PI) / 360), end = (c.w.fog?.far ?? 1e4) + 8; let turned = false;
+    for (const [b, box] of boxes) { const d = box.distanceToPoint(cam.position), was = shown.get(b), s = d > end || !view.intersectsBox(wide.copy(box).expandByScalar(24)) ? 0 : d > reach + (was === 2 ? 3 : -3) ? 1 : 2; if (s !== was) { shown.set(b, s); turned = true; } }
+    if (turned) for (const f of made) f();
+  });
+  c.spans = [];
 }
 export { angle, len, lerp, at };

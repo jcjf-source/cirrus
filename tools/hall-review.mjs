@@ -1,5 +1,6 @@
 // Developer review of the real Explore stage. Requires Playwright and a local Chrome.
-// node tools/hall-review.mjs [--realm=lamps --stage=waxworks] [--route | --grid | --pair] [--verify] [--wide] [--bench] [--profile] [1 2 3 ...]
+// node tools/hall-review.mjs [--realm=lamps --stage=waxworks] [--route | --grid | --pair] [--verify] [--wide] [--bench] [--profile] [--times=0,.4,.8] [1 2 3 ...]
+// --times: each view is photographed again after so many seconds, to see what moves. The pictures end in -t0, -t0.4 …
 import { createRequire } from 'node:module';
 import { once } from 'node:events';
 import { mkdirSync, writeFileSync, createReadStream, statSync } from 'node:fs';
@@ -15,6 +16,9 @@ if (![realm,stage].every(v=>/^[a-z0-9-]+$/.test(v))) throw Error('Invalid realm 
 const grid = args.includes('--grid'), route = grid || args.includes('--route'), wide = args.includes('--wide');
 const pair = args.includes('--pair');
 if (pair && route) throw Error('Choose --pair, --route or --grid');
+const times = args.find(a => a.startsWith('--times='))?.slice(8).split(',').map(Number) ?? [];
+if (times.some((t,i)=>!(t>=0 && t<=60) || i && t<=times[i-1])) throw Error('--times wants rising seconds, up to 60');
+if (times.length && grid) throw Error('Choose --times or --grid');
 const verify = args.includes('--verify');
 const width = Number(process.env.CAPTURE_WIDTH) || (route ? 720 : 1280);
 const height = Number(process.env.CAPTURE_HEIGHT) || Math.round(width * 9 / 16);
@@ -363,13 +367,21 @@ try {
       if (grid) {
         if (!g.hero.sil.colorWrite) throw Error('Hero silhouette disabled');
         const gl=g.r.getContext(), w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
-        const pixels=new Uint8Array(w*h*4);
-        gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
-        for (let j=0;j<pixels.length;j+=4) {
-          const r=pixels[j],green=pixels[j+1],b=pixels[j+2];
-          // In bright wax the bloom desaturates the silhouette. Keep a
-          // margin over the surrounding stone, including a lit shoulder.
-          if (green>r+22 && green>b+22) occluded++;
+        const read=()=>{const p=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);return p;};
+        // In bright wax the bloom desaturates the silhouette. Keep a
+        // margin over the surrounding stone, including a lit shoulder.
+        const excess=(p,j)=>p[j+1]-Math.max(p[j],p[j+2]);
+        const pixels=read(),green=[];
+        for (let j=0;j<pixels.length;j+=4) if (excess(pixels,j)>22) green.push(j);
+        if (green.length) {
+          // Lamp shades and bottles are green as well. Take the outline
+          // away: what stays about as green was never the player.
+          g.hero.sil.colorWrite=false;
+          g.view();
+          const plain=read();
+          g.hero.sil.colorWrite=true;
+          for (const j of green) if (excess(pixels,j)-excess(plain,j)>15) occluded++;
+          if (occluded) g.view();
         }
       }
       return { occluded, cost:window.cost, data: (!grid || occluded) && g.r.domElement.toDataURL('image/jpeg', .92).split(',')[1],
@@ -387,6 +399,22 @@ try {
     if (!out.data) throw Error('Could not capture ' + q.name);
     if (!/^[\w.-]+$/.test(q.name)) throw Error('Invalid shot name');
     writeFileSync(resolve(dest,q.name+'.jpg'), Buffer.from(out.data,'base64'));
+    // The same view a little later: the clock runs on, the hero stays
+    let now=0;
+    for (const t of times) {
+      const data=await page.evaluate(({dt,x,z})=>{
+        const {game:g,ui}=window.cirrus;
+        for(let left=dt;left>1e-6;left-=1/60) {
+          Object.assign(g.p,{x,z,vx:0,vz:0,mx:0,mz:0,moving:0});
+          g.step(Math.min(left,1/60));
+          ui.walk.update();
+        }
+        g.view();
+        return g.r.domElement.toDataURL('image/jpeg',.92).split(',')[1];
+      },{dt:t-now,x:q.x,z:q.z});
+      now=t;
+      writeFileSync(resolve(dest,q.name+'-t'+t+'.jpg'),Buffer.from(data,'base64'));
+    }
     console.log(q.name, out.camera, grid ? out.occluded+' occluded pixels' : [out.render.calls, out.render.triangles]);
   }
   if (grid) console.log('Outline detected at',suspect,'of',stops.length,'positions');

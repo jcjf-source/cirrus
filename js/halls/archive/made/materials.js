@@ -15,22 +15,26 @@ import { SEEN, INK_LOOK, WATER } from './ink.js';
 const SURFACE = `{ float deep=dot(texture2D(map,vMapUv).rgb,vec3(.33)); cavity=mix(1.,smoothstep(.04,.52,deep),.62);
   vec2 q=vPlace.xz*.043+vPlace.y*vec2(.031,.053); float a=texture2D(evenN,q).r*.6+texture2D(evenN,q*3.1+.4).g*.4;
   diffuseColor.rgb*=mix(1.,.62+.76*a,STAIN); }`;
+// The candles are amber, the wood is not: brown is drawn towards grey before the light falls on it
+const GREY = `{ float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(1.09,1.,.86),COOL); }`;
 const RUST = `{ float r=texture2D(map,vMapUv).r-texture2D(map,vMapUv).b, d=texture2D(evenN,vPlace.xz*.31+vPlace.y*.37).r; rust=smoothstep(.1,.34,r+.16*(d-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.047,.02)*(.6+.9*d),rust*.8); }`;
-export const make = (key, m, { lift = 1, share = 1, stain = 0.5, tile, rust = false, more } = {}) => {
+export const make = (key, m, { lift = 1, share = 1, stain = 0.5, cool = 0, rise = 2.1, tile, rust = false, more } = {}) => {
   m.onBeforeCompile = (s) => {
     seeThrough(s); glowing(s, share); s.uniforms.evenN = EVEN;
     s.vertexShader = 'varying vec3 vPlace;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vPlace=(modelMatrix*vec4(transformed,1.)).xyz;');
-    s.fragmentShader = `varying vec3 vPlace; uniform sampler2D evenN; float cavity=1., rust=0.;\n#define STAIN ${stain.toFixed(2)}\n#define LIFT ${lift.toFixed(2)}\n` + s.fragmentShader
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${m.map ? SURFACE : ''}${rust ? RUST : ''}`)
+    s.fragmentShader = `varying vec3 vPlace; uniform sampler2D evenN; float cavity=1., rust=0.;\n#define STAIN ${stain.toFixed(2)}\n#define LIFT ${lift.toFixed(2)}\n#define COOL ${cool.toFixed(2)}\n#define RISE ${rise.toFixed(2)}\n` + s.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${m.map ? SURFACE : ''}${cool ? GREY : ''}${rust ? RUST : ''}`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor*=1.-.9*rust; roughnessFactor=mix(roughnessFactor,.92,rust);')
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=cavity*LIFT; reflectedLight.indirectSpecular*=cavity*cavity;');
-    // what the camera looks through goes away altogether, with a narrow fringe instead of a field of dots
-    s.fragmentShader = s.fragmentShader.replace('if(hideAt(vHp,-vViewPosition,vTall)>fract', 'if(smoothstep(.22,.66,hideAt(vHp,-vViewPosition,vTall))>.004+.992*fract');
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n { float up=dot(normal,viewMatrix[1].xyz); reflectedLight.indirectDiffuse*=cavity*LIFT*(1.+RISE*(1.-smoothstep(.3,.8,abs(up)))*smoothstep(1.5,8.,vTall)); float level=1.-.2*smoothstep(.7,.97,up); reflectedLight.indirectDiffuse*=level; reflectedLight.directDiffuse*=level; } reflectedLight.indirectSpecular*=cavity*cavity;');
+    // What the camera looks through goes away altogether, with a narrow fringe instead of a field of dots. What was drawn in k.whole() goes
+    // as one thing, by the place in `whole` (fourth number 2); a mesh without that attribute reads 0 0 0 1 there
+    s.vertexShader = 'attribute vec4 whole; varying vec4 vWhole;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n { vec4 h=modelMatrix*vec4(whole.xyz/50.,1.); vWhole=whole.w>1.5?vec4((viewMatrix*h).xyz,h.y-hole.z):vec4(0.,0.,0.,-9999.); }');
+    s.fragmentShader = 'varying vec4 vWhole;\n' + s.fragmentShader.replace('if(hideAt(vHp,-vViewPosition,vTall)>fract', 'if(smoothstep(.22,.66,vWhole.w>-9000.?hideAt(vHp,vWhole.xyz,vWhole.w):hideAt(vHp,-vViewPosition,vTall))>.004+.992*fract');
     // candlelight is softer here than on the Choir Stair: amber on wood, not red
-    s.fragmentShader = s.fragmentShader.replace('vec3(2.5,1.25,.46)', 'vec3(1.95,1.3,.74)');
+    s.fragmentShader = s.fragmentShader.replace('vec3(2.5,1.25,.46)', 'vec3(1.8,1.29,.8)');
     more?.(s);
   };
-  m.customProgramCacheKey = () => 'archive ' + key; m.name = 'Archive ' + key; m.userData.tile = tile;
+  m.customProgramCacheKey = () => 'archive ' + key; m.name = 'Archive ' + key; m.userData.tile = tile; m.userData.made = true;
   return own(m);
 };
 const picture = (image, size, flip = false) => {
@@ -49,6 +53,8 @@ const MELT = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opa
 
 // Boards and flags are damp here and there: darker, and the flames stand in them. Every board has a tone of its own
 const last = (s, code) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', code + '\n#include <opaque_fragment>'); };
+// no more shine than this, or a strip in the floor flares white where the light glances off it
+const SHINE = (much) => (s) => { s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>\n reflectedLight.directSpecular=min(reflectedLight.directSpecular,diffuseColor.rgb*${much.toFixed(2)}); reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular,diffuseColor.rgb*${much.toFixed(2)});`); };
 const DAMP = (much) => (s) => {
   s.fragmentShader = s.fragmentShader.replace('void main() {', SEEN + 'void main() {');
   last(s, `{ float damp=smoothstep(.52,.74,texture2D(evenN,vPlace.xz*.031+.3).r+.3*(texture2D(evenN,vPlace.zx*.21).g-.5))*${much.toFixed(2)};
@@ -58,47 +64,75 @@ const DAMP = (much) => (s) => {
 };
 const BOARDS = (s) => { DAMP(0.8)(s); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float row=floor(vMapUv.y*14.), run=texture2D(evenN,vec2(row*.137+.05,vMapUv.x*.17+row*.31)).r; diffuseColor.rgb*=.82+.38*run; }'); };
 // a front of drawers or pigeonholes: no two of one tone, whole cases darker than others. n: how many across and up the picture
-const CELLS = (x, y) => (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n { vec2 cell=floor(vMapUv*vec2(${x}.,${y}.))+.5; float a=texture2D(evenN,cell*vec2(.173,.119)).r, b=texture2D(evenN,vPlace.xz*.06+vPlace.y*.05).g; diffuseColor.rgb*=(.74+.56*a)*(.8+.5*b); }`); };
+export const CELLS = (x, y) => (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n { vec2 cell=floor(vMapUv*vec2(${x}.,${y}.))+.5; float a=texture2D(evenN,cell*vec2(.173,.119)).r, b=texture2D(evenN,vPlace.xz*.06+vPlace.y*.05).g; diffuseColor.rgb*=(.74+.56*a)*(.8+.5*b); }`); };
+// Ink that lies still in a trough or a sunken pool: it mirrors the flames as the sea of it does, only calmer
+const STILL = (s) => {
+  Object.assign(s.uniforms, { grain: NOISE, clock: wind }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain; uniform float clock; const vec3 dusk=vec3(.02,.026,.03);\n' + INK_LOOK + 'void main() {');
+  last(s, '{ vec3 e=normalize(vPlace-cameraPosition), look=inkLook(vPlace,e,distance(cameraPosition,vPlace)+12.,clock*.45); outgoingLight=look*.7/(1.+.9*look.r)+vec3(.003,.004,.005); }');
+};
 // between the bars of a grating stands the ink, five metres down or more
 const GRATED = (s) => {
   Object.assign(s.uniforms, { grain: NOISE, clock: wind }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain; uniform float clock; const vec3 dusk=vec3(.026,.033,.036);\n' + INK_LOOK + 'void main() {');
   last(s, `{ float gap=1.-smoothstep(.012,.05,dot(texture2D(map,vMapUv).rgb,vec3(.33))); vec3 e=normalize(vPlace-cameraPosition); float down=(vPlace.y-(${WATER.toFixed(1)}))/max(.12,-e.y); vec3 P=vPlace+e*down; outgoingLight=mix(outgoingLight,inkLook(P,e,distance(cameraPosition,P),clock)*1.5+vec3(.002,.003,.0035),gap); }`);
 };
 // Paper and linen that hang before the camera go away as a whole sheet: hung is the middle of the sheet a point belongs to (see flush in bench.js)
-const HUNG = (s) => {
+export const HUNG = (s) => {
   s.vertexShader = 'attribute vec3 heart; varying vec3 vHung; varying float vHigh;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n { vec4 h=modelMatrix*vec4(heart,1.); vHigh=h.y-hole.z; vHung=(viewMatrix*h).xyz; }');
   s.fragmentShader = 'varying vec3 vHung; varying float vHigh;\n' + s.fragmentShader.replace('hideAt(vHp,-vViewPosition,vTall)', 'hideAt(vHp,vHung,vHigh)');
 };
 const both = (...f) => (s) => { for (const g of f) g(s); };
 
 const MAKE = {
-  plank: () => laid('plank', P.planks(), P.PLANK, 1.2, { roughness: 0.92 }, { stain: 0.62, share: 1.1, more: BOARDS }),
-  walnut: () => laid('walnut', P.walnut(), P.GRAIN, 1, { roughness: 0.78 }, { lift: 1.6, stain: 0.35, share: 1.15 }),
+  plank: () => laid('plank', P.planks(), P.PLANK, 1.2, { roughness: 0.92 }, { cool: 0.5, stain: 0.62, share: 1.1, more: BOARDS }),
+  walnut: () => laid('walnut', P.walnut(), P.GRAIN, 1, { roughness: 0.78 }, { cool: 0.72, lift: 1.6, stain: 0.35, share: 1.15 }),
   ashlar: () => laid('ashlar', P.ashlar(), P.ASHLAR, 1.5, { roughness: 1 }, { lift: 1.5, stain: 0.6, share: 1.1 }),
   flag: () => laid('flag', P.flags(), P.FLAGS, 1.35, { roughness: 0.9 }, { stain: 0.7, share: 1.1, more: DAMP(1) }),
   stone: () => laid('stone', P.dressed(), 2.4, 1.1, { roughness: 0.98 }, { stain: 0.45, share: 1.1 }),
-  lime: () => laid('lime', P.flags(true), P.FLAGS, 0.8, { roughness: 0.92 }, { stain: 0.22, share: 0.8 }),
-  pave: () => laid('pave', P.flags(true), 2.5, 0.7, { roughness: 0.92 }, { stain: 0.2, share: 0.8 }),
+  lime: () => laid('lime', P.flags(true), P.FLAGS, 0.8, { roughness: 0.92 }, { rise: 0, stain: 0.22, share: 0.8 }),
+  pave: () => laid('pave', P.flags(true), 2.5, 0.7, { roughness: 0.92 }, { rise: 0, stain: 0.2, share: 0.8 }),
   iron: () => laid('iron', P.iron(), 2, 1, { roughness: 0.62, metalness: 0.5, envMapIntensity: 1.5 }, { stain: 0.3, rust: true, share: 1.4 }),
   grate: () => laid('grate', P.grate(), 0, 1.3, { roughness: 0.66, metalness: 0.42 }, { stain: 0.3, rust: true, share: 1.2, more: GRATED }),
-  brass: () => laid('brass', P.brass(), 1.3, 0.6, { roughness: 0.44, metalness: 0.92, envMapIntensity: 1.5 }, { stain: 0.4, share: 1.5 }),
+  brass: () => laid('brass', P.brass(), 1.3, 0.6, { roughness: 0.6, metalness: 0.9, envMapIntensity: 1.35 }, { stain: 0.4, share: 1.5, more: SHINE(1.1) }),
   leather: () => laid('leather', P.hide(), 0.9, 0.9, { roughness: 0.72 }, { stain: 0.3 }),
-  lacquer: () => laid('lacquer', P.hide(), 1.4, 0.35, { roughness: 0.5 }, { stain: 0.35 }),
+  lacquer: () => laid('lacquer', P.hide(), 1.4, 0.35, { roughness: 0.86, envMapIntensity: 0.5 }, { stain: 0.35, more: SHINE(0.3) }),
   wax: () => laid('wax', P.tallow(), 0.7, 0.5, { roughness: 0.42 }, { stain: 0, share: 0.9, more: MELT }),
   paper: () => laid('paper', P.fibre(), 1.1, 0.5, { roughness: 1 }, { stain: 0.2, share: 0.75, more: THIN }),
   linen: () => laid('linen', P.linen(), 1.2, 0.5, { roughness: 1, side: T.DoubleSide }, { stain: 0.1, share: 0.7, more: both(VEIL, HUNG) }),
   // 0 to 1 over the whole picture: see SHEETS, SPINES and CASE in pictures.js
   sheet: () => laid('sheet', P.sheets(), 0, 0.35, { roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0.12, share: 0.75, more: both(THIN, HUNG) }),
-  spines: () => laid('spines', P.spines(), 0, 1.1, { roughness: 0.8 }, { lift: 1.8, stain: 0.3, share: 1.15 }),
-  holes: () => laid('holes', P.holes(), 0, 1.2, { roughness: 0.9 }, { lift: 2.1, stain: 0.45, share: 1.15, more: CELLS(5, 5) }),
-  drawers: () => laid('drawers', P.drawers(), 0, 1.2, { roughness: 0.75 }, { lift: 2.2, stain: 0.45, share: 1.15, more: CELLS(3, 4) }),
+  spines: () => laid('spines', P.spines(), 0, 1.1, { roughness: 0.8 }, { cool: 0.6, lift: 1.8, stain: 0.3, share: 1.15 }),
+  holes: () => laid('holes', P.holes(), 0, 1.2, { roughness: 0.9 }, { cool: 0.55, lift: 2.1, stain: 0.45, share: 1.15, more: CELLS(5, 5) }),
+  drawers: () => laid('drawers', P.drawers(), 0, 1.2, { roughness: 0.75 }, { cool: 0.55, lift: 2.2, stain: 0.45, share: 1.15, more: CELLS(3, 4) }),
   ink: () => { const m = pbr({ roughness: 0.09, metalness: 0, envMapIntensity: 1.6 }, 'soft'); return make('ink', m, { stain: 0, share: 1.2 }); },
+  still: () => make('still', pbr({ roughness: 0.3, metalness: 0, envMapIntensity: 0 }, 'soft'), { stain: 0, share: 0.2, more: STILL }),
   // whatever gives light of its own: the ink is the light, 1 is white paper by day
   glow: () => { const m = new T.MeshStandardMaterial({ color: 0x080706, emissive: 0xffffff, vertexColors: true, roughness: 0.4 }); return make('glow', m, { share: 0, stain: 0, more: (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor;'); } }); },
 };
 const kept = {};
-export const material = (key) => (kept[key] ??= MAKE[key]());
+export const material = (key) => { if (!MAKE[key]) throw Error('No such material: ' + key); return (kept[key] ??= MAKE[key]()); };
 export const KEYS = Object.keys(MAKE);
+
+/* ---------- how the bench cuts and lays each of them ---------- */
+export const BEVEL = { walnut: 0.022, ashlar: 0.045, stone: 0.045, lime: 0.05, iron: 0.016, brass: 0.014, leather: 0.02, paper: 0.012, plank: 0.012, lacquer: 0.004, ink: 0.002, flag: 0.02, pave: 0.03 };
+export const WORN = { walnut: 1.32, plank: 1.2, ashlar: 1.24, stone: 1.25, lime: 1.1, iron: 1.7, brass: 1.45, leather: 1.4, paper: 1.05, lacquer: 1.1, ink: 1, glow: 1 };
+export const COURSED = new Set(['ashlar', 'lime', 'flag']);
+// what is too thin, or gives light, or is a floor, throws no shadow
+export const NO_SHADOW = new Set(['glow', 'ink', 'still', 'lacquer', 'flag', 'grate']);
+// what hangs: 'leaf' goes away before the camera by the middle of its sheet, 'cloth' by the height of its middle
+export const HANGS = { sheet: 'leaf', linen: 'cloth' };
+// drawn after the rest in this order; laid down as it is, neither packed nor thinned out for the distance
+export const ORDER = {}, PLAIN = new Set();
+// what the bridges of a level share, see joinSpans in bench.js
+export const SPANS = new Set(['walnut', 'plank', 'ashlar', 'stone', 'flag', 'lime', 'iron', 'brass', 'lacquer', 'wax', 'paper', 'sheet', 'linen', 'leather', 'grate', 'spines', 'drawers', 'holes']);
+// A material of a module's own, by a name nobody else has: register('press-type', () => laid('press-type', picture(), 0, 1.5, {…}, {…})).
+// From then on ['press-type', ink] works everywhere on the bench. It is made when it is first used, and kept like the shared ones.
+export function register(key, factory, { bevel, worn, coursed, shadow = true, hangs, order, plain } = {}) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(key)) throw Error('Not a name for a material: ' + key);
+  if (MAKE[key]) throw Error('There is a material of that name already: ' + key);
+  MAKE[key] = () => { const m = factory(); return m.userData.made || m.isShaderMaterial ? own(m) : make(key, m, { stain: 0 }); };
+  if (bevel) BEVEL[key] = bevel; if (worn) WORN[key] = worn; if (coursed) COURSED.add(key); if (!shadow) NO_SHADOW.add(key); if (hangs) HANGS[key] = hangs; if (order) ORDER[key] = order; if (plain) PLAIN.add(key); else if (!order) SPANS.add(key);
+  return key;
+}
 
 /* ---------- inks, linear ---------- */
 export const INK = {

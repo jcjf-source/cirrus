@@ -24,6 +24,20 @@ async function build(slug, finished) {
   return { w, c, lay, blocked };
 }
 
+test('the bench: own materials, whole things, firm steps, holes in a floor', async () => {
+  const { Bound, without } = await import('../js/halls/archive/made/bench.js'), { register, material } = await import('../js/halls/archive/made/materials.js');
+  const square = (x, w) => [[x - w, -w], [x + w, -w], [x + w, w], [x - w, w]], area = (P) => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2), left = (O) => without(square(0, 4), O).reduce((s, q) => s + area(q), 0);
+  assert.deepEqual([square(0, 1), square(0, 1).reverse(), square(4, 1), square(9, 1), square(0, 9)].map(left), [60, 60, 62, 64, 0]);
+  register('test-iron', () => new T.MeshStandardMaterial(), { shadow: false }); assert.equal(material('test-iron'), material('test-iron')); assert.ok(material('test-iron').userData.keep); assert.throws(() => register('brass', () => 0));
+  const c = { w: { g: new T.Group() }, lay: { visit: { folder: 'admissions' } }, motions: [], flames: [], watching: [], panel: { parts: [] } }, k = new Bound(c, { id: 'room', y: 0 }), one = [1, 1, 1]; k.layer = 'structure';
+  k.whole(() => { k.box([10, 5], 1, 1, 0, 2, ['test-iron', one], 0); k.flame([10, 5], 2); }); k.firm(() => k.box([0, 0], 1, 1, 0, 1, ['walnut', one], 0)); k.overhead(() => k.hero('high-beam', 0.5, () => k.box([0, 0], 1, 1, 9, 1, ['iron', one], 0)));
+  k.openings = [square(0, 1)]; k.floor(square(0, 4), 0, ['plank', one]); k.flush();
+  const by = Object.fromEntries(c.w.g.children.map((m) => [m.name.split(' / ')[2], m])), whole = (m) => [...m.geometry.attributes.whole.array.slice(0, 4)];
+  assert.deepEqual(whole(by['test-iron']), [500, 70, 250, 2]); assert.deepEqual(c.flames[0][8], [10, 1.4, 5]); assert.equal(by['test-iron'].castShadow, false); assert.equal(by.walnut.castShadow, true); assert.ok(whole(by.walnut)[1] < -9999);
+  assert.equal(by.iron.castShadow, false); assert.deepEqual(by.iron.userData.turnaround, { title: 'high-beam', yaw: 0.5 });
+  const { index, attributes: { position } } = by.plank.geometry; let s = 0; for (let i = 0; i < index.count; i += 3) s += area([0, 1, 2].map((j) => [position.getX(index.getX(i + j)), position.getZ(index.getX(i + j))])); assert.ok(Math.abs(s - 60) < 1e-3, 'floor ' + s);
+});
+
 for (const { folder, slug } of registers.archive) test(`archive/${folder} is finished over its own grey model`, async () => {
   const grey = await build(slug, false), fine = await build(slug, true);
   assert.deepEqual(fine.blocked, grey.blocked, 'something blocks the way in one model and not in the other');
