@@ -86,11 +86,11 @@ function altar(k) {
     k.rake(polar(p,1.24,a),polar(p,1,a),.23,.38,1.49,.22,S.wall);
     k.drum(polar(p,1.29,a),.12,1.74,.42,S.brass,6,.075);
   }
-  k.ring(p,5.57,.32,.004,.018,S.sand,0,360,48);
+  k.ring(p,5.57,.32,.004,.018,S.sand,0,360,96);
   for(let j=0;j<12;j++){
     const a=j*30-3.44;
     k.ring(p,5.17,3.46,.003,.017,j%2?S.pale:S.chalk,a+.62,a+29.38,6);
-    k.ring(p,7.78,.22,.004,.018,S.sand,a+2,a+28,5);
+    if(!k.finished) k.ring(p,7.78,.22,.004,.018,S.sand,a+2,a+28,5);
   }
   // Four massive anchors, all beyond the outermost wave. The chains
   // follow the rim above the arrivals, never across the altar.
@@ -109,8 +109,8 @@ function altar(k) {
   }
   // A clear arc opposite the yoke provides the long altar view.
   for(const [a,b] of [[-159,-119],[-65,-40],[46,72],[129,163]]) {
-    k.ring(p,28.8,.34,.003,.024,S.wall,a,b,14);
-    k.ring(p,27.82,.48,.003,.023,S.sand,a,b,14);
+    if(!k.finished) k.ring(p,28.8,.34,.003,.024,S.wall,a,b,14);
+    if(!k.finished) k.ring(p,27.82,.48,.003,.023,S.sand,a,b,14);
   }
 }
 

@@ -22,7 +22,7 @@ const LIE = {
 // Along the open edges of a pan of salt stand lengths of fence and fallen wall. Between them one looks out over the water
 // Water stands on a deck or a paved floor near its edges, where the boards have sunk
 function puddles(k) { // an edge's n looks in over the floor
-  const p = k.part, { lay, sea } = k.c; const kind = floorOf(k), pan = kind !== 'slate' && p.surface !== 'wood' && !k.masonry; if (!sea?.pool || kind === 'salt' || kind === 'rings' || (pan && k.y > 0.6)) return; const most = pan ? 4 : kind === 'slate' ? 7 : 4;
+  const p = k.part, { lay, sea } = k.c; const kind = floorOf(k), pan = kind !== 'slate' && p.surface !== 'wood' && !k.masonry; if (!sea?.pool || !pan || kind === 'salt' || kind === 'rings' || (pan && k.y > 0.6)) return; const most = pan ? 4 : kind === 'slate' ? 7 : 4;
   const E = lay.edges.filter((e) => e.source.item?.id === p.id); let n = 0; const pools = [];
   for (let i = 0; i < 22 && n < most && E.length; i++) { const e = E[Math.floor(pick(p.x, i, p.z) * E.length)], d = (pan ? 3.4 : 4) + (kind === 'slate' ? 9 : 5) * pick(i, p.x), x = (e.a.x + e.b.x) / 2 + e.n.x * d, z = (e.a.y + e.b.y) / 2 + e.n.y * d, r = (pan ? 1.7 : 1.2) + (kind === 'slate' ? 2.1 : 1.6) * pick(p.z, i); if (pools.some((q) => len(q, [x, z]) < q[2] + r + 1.5)) continue; if (E.some((q) => len([(q.a.x + q.b.x) / 2, (q.a.y + q.b.y) / 2], [x, z]) < r + 1.8)) continue; sea.pool(x, z, r * 1.5, r * 0.85, pick(i, 5) * 3, k.y + 0.05); pools.push([x, z, r * 1.5]); n++; }
 }

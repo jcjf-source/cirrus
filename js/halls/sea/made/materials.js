@@ -3,7 +3,7 @@
 import { T, TAU, rng, pbr } from '../../../gfx.js';
 import { paint, stone } from '../../../terrace_parts.js';
 import { seeThrough } from '../../../props.js';
-import { NOISE } from '../../../fxkit.js';
+import { EVEN } from '../../../fxkit.js';
 import { own } from '../../stone.js';
 import { glowing } from '../../choir/light.js';
 import { S } from '../kit.js';
@@ -87,13 +87,13 @@ function canvas() {
 const TIDE = `{ float ty=vSea.y+.3*(texture2D(tideN,vSea.xz*.13+vSea.y*.05).r-.5), wet=smoothstep(.62,.05,ty), up=clamp(vSeaN.y,0.,1.), hold=TIDAL*(1.-.8*up);
   diffuseColor.rgb*=mix(vec3(1.),vec3(.34,.38,.34),wet*hold); diffuseColor.rgb+=vec3(.012,.03,.018)*wet*smoothstep(-.3,.35,ty)*hold;
   float dry=smoothstep(.35,.85,ty)*smoothstep(1.7,.95,ty); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.49,.45),dry*hold*.26*smoothstep(.3,.75,texture2D(tideN,vSea.xz*.9+vSea.y*vec2(1.3,.9)).g));
-  float lum=dot(diffuseColor.rgb,vec3(.33))/max(.02,dot(vColor,vec3(.33))), blown=smoothstep(.47,DUST>.0?.6:.72,texture2D(tideN,vSea.xz*.037+.17).r*.55+texture2D(tideN,vSea.xz*.17+.3).g*.3+(lum-.7)*.32+.07+DUST)*smoothstep(.55,.9,vSeaN.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.615,.585)*(.62+.45*lum),min(1.,blown*SALTY));
+  float lum=dot(diffuseColor.rgb,vec3(.33))/max(.02,dot(vColor,vec3(.33))), blown=(DUST>.0?smoothstep(.34,.6,texture2D(tideN,vSea.xz*.029+.17).r*.72+texture2D(tideN,vSea.xz*.09+.3).g*.2+texture2D(tideN,vSea.xz*.71).r*.09+(lum-.7)*.5+DUST*.45):smoothstep(.47,.72,texture2D(tideN,vSea.xz*.037+.17).r*.55+texture2D(tideN,vSea.xz*.17+.3).g*.3+(lum-.7)*.32+.07))*smoothstep(.55,.9,vSeaN.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.615,.585)*(.62+.45*lum),min(1.,blown*SALTY));
   slick=wet*hold; }`;
 const open = (m, key, { share = 1, tide = 0, salt = 0, dust = 0, more } = {}) => {
   const before = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     before.call(m, s, r); seeThrough(s); glowing(s, share);
-    s.uniforms.tideN = NOISE;
+    s.uniforms.tideN = EVEN;
     s.vertexShader = 'varying vec3 vSea, vSeaN;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vSea=(modelMatrix*vec4(transformed,1.)).xyz; vSeaN=normalize(mat3(modelMatrix)*objectNormal);');
     s.fragmentShader = `varying vec3 vSea, vSeaN; uniform sampler2D tideN;\n#define TIDAL ${tide.toFixed(2)}\n#define SALTY ${salt.toFixed(2)}\n#define DUST ${dust.toFixed(3)}\nfloat slick=0., still=0.;\n` + s.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (tide ? TIDE : ''))
@@ -109,16 +109,16 @@ const PLATES = (s) => {
     .replace('#include <map_fragment>', `{ vec4 a=texture2D(map,vMapUv), b=texture2D(map,mat2(.8,.6,-.6,.8)*vMapUv*.71+.37); float n=texture2D(tideN,vSea.xz*.021).r*.65+texture2D(tideN,vSea.xz*.067+.4).g*.35; float k=smoothstep(.44,.56,n);
       // over most of the pan fresh salt has drifted into the cracks; they show where the wind has cleaned it
       vec4 soft=mix(textureLod(map,vMapUv,6.),textureLod(map,mat2(.8,.6,-.6,.8)*vMapUv*.71+.37,6.),k); float bare=texture2D(tideN,vSea.xz*.028+.61).g*.6+texture2D(tideN,vSea.xz*.09+.15).b*.4; still=smoothstep(.58,.46,bare)*.74; vec4 plate=mix(a,b,k); plate.rgb=mix(plate.rgb,soft.rgb*(1.+.35*(max(plate.r,soft.r*.8)-soft.r)),still); diffuseColor*=plate;
-      float sandy=smoothstep(.47,.68,texture2D(tideN,vSea.xz*.017+.83).r*.6+texture2D(tideN,vSea.xz*.061+.3).g*.4); diffuseColor.rgb*=mix(vec3(1.),vec3(.9,.84,.73),sandy*.5);
-      float damp=smoothstep(.5,.7,texture2D(tideN,vSea.xz*.037+.21).b*.6+texture2D(tideN,vSea.xz*.12).r*.4)*(1.-smoothstep(.5,.95,dot(diffuseColor.rgb,vec3(.33)))*.55); diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.64,.56),damp*.6); slick=damp*.5; }`)
+      float sandy=smoothstep(.47,.68,texture2D(tideN,vSea.xz*.017+.83).r*.6+texture2D(tideN,vSea.xz*.061+.3).g*.4); diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.78,.64),sandy*.62);
+      float damp=smoothstep(.5,.7,texture2D(tideN,vSea.xz*.037+.21).b*.6+texture2D(tideN,vSea.xz*.12).r*.4)*(1.-smoothstep(.5,.95,dot(diffuseColor.rgb,vec3(.33)))*.55); diffuseColor.rgb*=mix(vec3(1.),vec3(.6,.59,.52),damp*.72); slick=damp*.5; }`)
     .replace('#include <normal_fragment_maps>', 'vec3 flatN=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(normal,flatN,still*.72));')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.32,slick);');
 };
 const SHEEN = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 E=normalize(vViewPosition); float f=dot(normal,E); vec3 hue=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+f*1.35+vSea.y*.09+vSea.x*.045+.35*texture2D(tideN,vSea.xz*.08+vSea.y*.06).r)); vec3 shell=mix(vec3(1.),vec3(1.22,.86,.98)*(1.-hue.g*.35)+vec3(0.,.34,.26)*hue.g,.62); outgoingLight*=shell; outgoingLight+=hue*vec3(.09,.1,.09)*pow(1.-clamp(f,0.,1.),1.6)*vColor.r; }\n#include <opaque_fragment>`); };
 // Flagstones the sea still comes over: nearly black, with water lying on them and a lace of foam left behind
 const LACE = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-  { float a=texture2D(tideN,vSea.xz*.031+.13).r*.62+texture2D(tideN,vSea.xz*.093+.5).g*.38, b=texture2D(tideN,mat2(.8,.6,-.6,.8)*vSea.xz*.23+a*.7).r, e=texture2D(tideN,vSea.zx*.71+b*.5).g, web=smoothstep(.42,.62,b*.55+e*.45), here=smoothstep(.55,.74,a), pool=smoothstep(.5,.42,a)*smoothstep(.6,.95,vSeaN.y); float foam=here*web;
-    diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.5,pool),vec3(.42,.44,.43),min(.16,foam*.25)); roughnessFactor=mix(mix(.36,.06,pool),.8,min(1.,foam*1.3)); }`); };
+  { float a=texture2D(tideN,vSea.xz*.031+.13).r*.62+texture2D(tideN,vSea.xz*.093+.5).g*.38, b=texture2D(tideN,mat2(.8,.6,-.6,.8)*vSea.xz*.23+a*.7).r, e=texture2D(tideN,vSea.zx*.71+b*.5).g, web=smoothstep(.42,.62,b*.55+e*.45), here=smoothstep(.55,.74,a), w=a+.02*(texture2D(tideN,vSea.xz*.6).r-.5)+.05*(texture2D(tideN,vSea.xz*.27).b-.5), wetm=smoothstep(.45,.37,w)*smoothstep(.6,.95,vSeaN.y), pool=smoothstep(.362,.348,w)*smoothstep(.6,.95,vSeaN.y); still=pool; float foam=here*web;
+    diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.62,wetm)*mix(vec3(1.),vec3(.34,.44,.42),pool),vec3(.42,.44,.43),min(.09,foam*.2)); roughnessFactor=mix(mix(mix(.42,.24,wetm),.05,pool),.8,min(1.,foam*1.3)); }`).replace('#include <normal_fragment_maps>', 'vec3 flatN=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(normal,flatN,still*.97));').replace('#include <opaque_fragment>', 'outgoingLight+=still*vec3(.1,.128,.132)*(.25+pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.)*1.4);\n#include <opaque_fragment>'); };
 const MAKE = {
   slate: () => { const m = painted(seaStone(), 3.4, 1.1, 'inlay'); m.roughness = 0.4; m.envMapIntensity = 1.5; return open(m, 'slate', { share: 1.7, more: LACE }); },
   dusted: () => { const m = painted(seaStone(), 3.4, 1.0, 'inlay'); m.roughness = 0.75; return open(m, 'dusted', { share: 1.4, tide: 0.5, salt: 1.25, dust: 0.15 }); },

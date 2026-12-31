@@ -220,7 +220,7 @@ function teeth(k) {
   for(const [x,z,t,s] of [[84,-5.81,-119,.97],[104.32,-5.79,-53,1.12],
     [121.2,15,18,1.2],[106.5,37.68,88,1.13],[66,30.42,156,1.08]]) pawl(k,[x,z],t,s);
   const p=[92,16];
-  const cog=k.finished?['iron',[.3,.17,.11]]:S.shoal, up=k.finished?.075:.017;
+  const cog=k.finished?['iron',[.3,.17,.11]]:S.shoal, up=k.finished?.19:.017;
   for(const [from,to] of [[117,223],[259,280],[309,344]]) {
     k.ring(p,17.42,.45,.002,up,cog,from,to,20);
     for(let j=from;j<=to-5;j+=8) {
@@ -325,7 +325,7 @@ function court(k) {
   }
   // Scar left by the iron in the salt, interrupted where the players
   // enter the court. The clear circle itself is drawn by the deck.
-  for(const [a,b] of [[-162,-97],[-74,-32],[4,61],[83,124],[151,174]]) {
+  if(!k.finished) for(const [a,b] of [[-162,-97],[-74,-32],[4,61],[83,124],[151,174]]) {
     k.ring(p,23.99,.24,.014,.012,S.shoal,a,b,22);
     for(let j=a;j<b;j+=4) k.box(polar(p,23.36,j),.32,.78,0,.022,S.sand,rad(j));
   }

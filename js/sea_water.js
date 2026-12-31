@@ -2,7 +2,7 @@
 // depth, nearby hulls and lamplight. Even without the second reflection
 // pass, breakers follow every bend and piling and the lights move with it.
 import { T } from './gfx.js';
-import { NOISE } from './fxkit.js';
+import { EVEN, NOISE } from './fxkit.js';
 import { reflection } from './polish.js';
 import { AIR, horizonLight } from './sky.js';
 import { hero } from './props.js';
@@ -59,13 +59,14 @@ const fragmentShader = `
     if(uMirrorOn>.5){
       vec4 q=uMirrorM*vec4(sea,1.);
       #ifdef CHOP
-      vec2 at=q.xy/q.w+bend*vec2(.05,.03);
+      vec2 at=q.xy/q.w+bend*vec2(.016,.022);
       #else
       vec2 at=q.xy/q.w+bend*vec2(.033,.074);
       #endif
       float edge=smoothstep(.0,.045,min(min(at.x,at.y),min(1.-at.x,1.-at.y)));
       vec3 reflected=min(textureLod(uMirror,at,.3+l.r).rgb,vec3(2.));
       #ifdef CHOP
+      reflected=max(reflected,light*.42); // a pier's underside is dark, not a hole
       light=mix(light,reflected,smoothstep(.0,.16,min(min(at.x,at.y),min(1.-at.x,1.-at.y)))*.62);
       #else
       light=mix(light,reflected,edge*.84);
@@ -142,7 +143,7 @@ export function ocean(w) {
   let lens;
   const material = new T.ShaderMaterial({
     uniforms: {
-      ...reflection, ...horizonLight(w.dome), detail: NOISE, chart: { value: chart }, t: w.time,
+      ...reflection, ...horizonLight(w.dome), detail: w.pal.water ? EVEN : NOISE, chart: { value: chart }, t: w.time,
       area: { value: new T.Vector4(x0, z0, 1 / dx, 1 / dz) },
       sweep: { value: sweep },
       mist: { value: w.fog.color },
@@ -160,7 +161,7 @@ export function ocean(w) {
   w.g.add(sea);
   const shallow = new T.ShaderMaterial({
     transparent: true, depthWrite: false, defines: w.pal.water ? { CHOP: 1 } : {},
-    uniforms: { ...reflection, detail: NOISE, t: w.time, walker: hero },
+    uniforms: { ...reflection, detail: w.pal.water ? EVEN : NOISE, t: w.time, walker: hero },
     vertexShader: `
       varying vec2 shore;
       varying vec3 sea;
@@ -181,6 +182,9 @@ export function ocean(w) {
         vec4 bed=texture2D(detail,p*.069);
         vec4 grit=texture2D(detail,p*.304);
         float d=length(shore)+.51*(bed.r-.5)+.19*(bed.b-.5)+.096*(grit.r-.5);
+        #ifdef CHOP
+        d+=.34*(texture2D(detail,p*.11+.4).r-.5)-.13*(grit.r-.5)+.1;
+        #endif
         if(d>.98) discard;
         float line=.68+.014*sin(t*1.2+p.x*.9+bed.g);
         float deep=1.-smoothstep(line-.08,line,d);
@@ -204,14 +208,14 @@ export function ocean(w) {
         #endif
         vec3 col=mix(vec3(.158,.143,.125),light,deep);
         #ifdef CHOP
-        col=mix(vec3(.25,.25,.215),light,deep);
+        light*=mix(1.12,.62,1.-smoothstep(.0,.5,d)); col=mix(vec3(.075,.078,.066),light,deep); // the margin is soaked, and dark for it
         #endif
         #ifndef CHOP
         col+=vec3(.43,.45,.443)*(1.-smoothstep(.001,.024,abs(line-d)))*grit.g;
         #endif
         float alpha=(1.-smoothstep(line-.01,.98,d))*(.69+.27*bed.r);
         #ifdef CHOP
-        alpha*=mix(.6,1.,deep); // damp ground round it, and no hard line where that ends
+        alpha=mix((1.-smoothstep(line,line+.13,d))*.6,.95,deep); // damp ground round it, and no hard line where that ends
         #endif
         gl_FragColor=vec4(col,alpha);
         #include <colorspace_fragment>
