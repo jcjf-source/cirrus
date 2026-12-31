@@ -11,7 +11,7 @@ import { candles, strewn, bundle, puddle, loose } from './press-dress.js';
 const { sin, cos, max, min, abs, sqrt, PI, hypot } = Math, S2 = [-1, 1], LACQUER = ['lacquer', [0.33, 0.022, 0.026]], MIRROR = ['press-well', [0.004, 0.004, 0.005]];
 
 // They stand out to the rim of the cauldron and cross half way up, in the middle of their vanes, which makes an X of them and not a V
-const FOOT = 2.8, SLOPE = [4.4, 14.5], PLACE = (s, y) => [s * (((y - 2.5) * SLOPE[0]) / SLOPE[1] - FOOT), y, 0.5 + s * 0.45 - ((y - 2.5) * 1.1) / 14.5]; // where a pen is at a height
+const FOOT = 2.8, SLOPE = [3.95, 14.5], PLACE = (s, y) => [s * (((y - 2.5) * SLOPE[0]) / SLOPE[1] - FOOT), y, 0.5 + s * 0.45 - ((y - 2.5) * 1.1) / 14.5]; // where a pen is at a height
 const L = 21, IVORY = [0.8, 0.745, 0.66], FEED = ['press-cast', [0.035, 0.032, 0.034]];
 
 function quill(R, s) {
@@ -38,7 +38,7 @@ function quill(R, s) {
   // Barbs. Each is a strip that leaves the shaft at a slant and curls to the tip. Where a few have parted, the gap runs in to the shaft
   const n = 184; for (const e of S2) { const parts = (e * s > 0 ? [0.2, 0.38, 0.61, 0.84] : [0.29, 0.52, 0.74]).map((v, i) => v + 0.09 * (pick(i, e, s) - 0.5)); for (let i = 0; i < n; i++) {
     const u = i / (n - 1), l = from + (to - from) * u, r0 = (j) => pick(i, e, s, j), g = parts.findLastIndex((v) => v <= u), from0 = g < 0 ? 0 : parts[g], to0 = parts[g + 1] ?? 1, w0 = (u - from0) / (to0 - from0), lean = (0.17 * w0 ** 5 - 0.1 * (1 - w0) ** 4) * (0.3 + 1.1 * pick(g, e, s, 9));
-    const swell = max(0, sin(PI * min(1, 0.1 + 0.9 * u ** 0.8))) ** 0.5, down = max(0, 1 - u / 0.12), reach = (e > 0 ? 1.95 : 1.6) * swell * (0.95 + 0.07 * r0(4)) * (1 - 0.05 * max(0, 1 - w0 * 7)) * (1 - 0.42 * down) + 0.16, a0 = 0.98 - 0.36 * u + lean * 0.8 + down * 0.4 * (r0(5) - 0.2), m = 7, wd = ((to - from) / n) * 1.95 * (down > 0 ? 0.7 : 1), cl = (t) => l + reach * (cos(a0) * t + (0.34 + 0.2 * u) * t * t), cw = (t) => e * (shaftR(l) * 0.8 + reach * sin(a0) * t * (1 - 0.13 * t * t)), up = (t) => 0.2 * sin(t * 1.7) * swell - 0.3 * t * t + 0.02 * (i % 3) + down * 0.34 * sin(i * 2.1) * t + 0.12 * lean * t;
+    const swell = max(0, sin(PI * min(1, 0.1 + 0.9 * u ** 0.8))) ** 0.5, down = max(0, 1 - u / 0.12), reach = (e > 0 ? 1.62 : 1.34) * swell * (0.95 + 0.07 * r0(4)) * (1 - 0.05 * max(0, 1 - w0 * 7)) * (1 - 0.42 * down) + 0.16, a0 = 0.98 - 0.36 * u + lean * 0.8 + down * 0.4 * (r0(5) - 0.2), m = 7, wd = ((to - from) / n) * 1.95 * (down > 0 ? 0.7 : 1), cl = (t) => l + reach * (cos(a0) * t + (0.34 + 0.2 * u) * t * t), cw = (t) => e * (shaftR(l) * 0.8 + reach * sin(a0) * t * (1 - 0.13 * t * t)), up = (t) => 0.2 * sin(t * 1.7) * swell - 0.3 * t * t + 0.02 * (i % 3) + down * 0.34 * sin(i * 2.1) * t + 0.12 * lean * t;
     const q0 = 0.9 + 0.16 * r0(8); k.sheet(Array.from({ length: m + 1 }, (_, j) => { const t = j / m, q = wd * (0.62 + 0.5 * sin(PI * min(1, t * 1.05))) * 0.5; return [-1, 1].map((h) => V(cl(t) + h * q * sin(a0), cw(t) - h * q * cos(a0) * e, up(t))); }), ['press-feather', IVORY], { flip: e > 0, uv: (j, h) => [j / m, h], tone: (t) => q0 * (0.72 + 0.34 * t), tint: (t) => { const h = u + 0.1 * t + 0.09 * (r0(6) - 0.5), mix = min(1, max(0, (h - 0.6) / 0.16)), dk = min(1, max(0, (h - 0.82) / 0.24)) * 0.8 + 0.12 * r0(7); return IVORY.map((v, c) => { const q = v + (red[c] - v) * mix ** 0.8; return q + (deep[c] - q) * dk * mix; }); } });
   } }
 }
