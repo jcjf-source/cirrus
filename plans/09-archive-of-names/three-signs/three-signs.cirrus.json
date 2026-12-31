@@ -1,0 +1,614 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "three-signs",
+  "site": "archive.clue",
+  "name": "Three Signs",
+  "notes": "Realm: The Archive of Names, level 11, Riddle (archive.clue). No boss. Twist: Second Verse. Designed by: Antigravity.\nWest-to-south-east trident cloister converging onto an octagonal slotted floor with three lit lecterns (torn register, index card, closed blank book — order 2, 3, 1 clockwise from far side) and a missing hanging letter in the outer shelves behind them (3 bridges, 4 corridors, 3 stairs).\nJob: Clear the wardens and read the three signs in sequence 2, 3, 1 to expose the blank bay.",
+  "items": [
+    {
+      "id": "clue-west-quay",
+      "type": "room",
+      "name": "Post-press cloister",
+      "notes": "Quiet outer-shelf landing west of the great press; the red ink line begins to thin.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": -196,
+      "y": -64,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "register-wing",
+      "type": "room",
+      "name": "Torn-register hall",
+      "notes": "Raised +4 m north study wing displaying torn vellum registers in iron clips. Guarded by 1 Name Collector and 2 Ink Hounds.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": -98,
+      "y": -112,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 4
+    },
+    {
+      "id": "card-wing",
+      "type": "room",
+      "name": "Index-card gallery",
+      "notes": "Raised +4 m south-west wing with fluttering perforated index cards. Guarded by 1 Margin Scribe and 1 Palimpsest; hides Blank-Book Vault south.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": -92,
+      "y": 46,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3478
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "blank-book-vault",
+      "type": "room",
+      "name": "Unlettered shelf vault",
+      "notes": "Secret. Hidden alcove behind a shelf bay with bare letter brackets south of Index-card gallery.",
+      "refs": [
+        {
+          "file": "04_sign_lectern.png"
+        }
+      ],
+      "x": -92,
+      "y": 114,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "trident-hub",
+      "type": "room",
+      "name": "Three-aisle landing",
+      "notes": "Elevated +4 m square terrace aligning all three sign approaches above narrow slotted dark pools.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        },
+        {
+          "file": "04_sign_lectern.png"
+        }
+      ],
+      "x": -2,
+      "y": -4,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "lectern-octagon",
+      "type": "room",
+      "name": "Octagonal lectern court",
+      "notes": "Climax riddle octagon from 11_three_signs_archive.jpg (54 x 56 m): slotted octagonal floor with three lit lecterns (torn register, index card, closed blank book — sequence 2, 3, 1 clockwise from far side) and a row of shelves behind missing one hanging letter.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_sign_lectern.png"
+        }
+      ],
+      "x": 112,
+      "y": 58,
+      "angle": 0,
+      "w": 60,
+      "h": 58,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 34,
+      "level": 0
+    },
+    {
+      "id": "veil-clue-exit",
+      "type": "room",
+      "name": "Missing-letter arch",
+      "notes": "South-east exit opening through the unlettered outer shelf gap into Behind the Veil.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        }
+      ],
+      "x": 194,
+      "y": 144,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-a11-1",
+      "type": "stairs",
+      "name": "Register steps",
+      "notes": "Shelved stairs climbing north-east to +4 m Torn-register hall.",
+      "refs": [],
+      "a": {
+        "room": "clue-west-quay",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "register-wing",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a11-2",
+      "type": "stairs",
+      "name": "Card-wing climb",
+      "notes": "Walnut library stairs climbing onto +4 m Index-card gallery.",
+      "refs": [],
+      "a": {
+        "room": "clue-west-quay",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "card-wing",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a11-sec",
+      "type": "corridor",
+      "name": "Bare-bracket slit",
+      "notes": "Hidden opening behind bare brass letter fixings.",
+      "refs": [],
+      "a": {
+        "room": "card-wing",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "blank-book-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a11-3",
+      "type": "bridge",
+      "name": "Pool-slot span",
+      "notes": "Elevated iron bridge crossing black water between +4 m wings.",
+      "refs": [],
+      "a": {
+        "room": "register-wing",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "card-wing",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a11-4",
+      "type": "corridor",
+      "name": "North trident gallery",
+      "notes": "Level walnut aisle leading to Three-aisle landing.",
+      "refs": [],
+      "a": {
+        "room": "register-wing",
+        "x": 0.32,
+        "y": 0.42
+      },
+      "b": {
+        "room": "trident-hub",
+        "x": -0.35,
+        "y": -0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a11-5",
+      "type": "bridge",
+      "name": "South card catwalk",
+      "notes": "Open elevated span crossing candle pools.",
+      "refs": [],
+      "a": {
+        "room": "card-wing",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "trident-hub",
+        "x": -0.4,
+        "y": 0.32
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a11-6",
+      "type": "stairs",
+      "name": "Lectern octagon descent",
+      "notes": "Broad timber-and-stone steps onto Octagonal lectern court.",
+      "refs": [],
+      "a": {
+        "room": "trident-hub",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "lectern-octagon",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a11-7",
+      "type": "stairs",
+      "name": "North shelf descent",
+      "notes": "Stepped library descent arcing cleanly north-east around Three-aisle landing to the octagon.",
+      "refs": [],
+      "a": {
+        "room": "register-wing",
+        "x": 0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "lectern-octagon",
+        "x": 0.15,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a11-8",
+      "type": "stairs",
+      "name": "South slot stairs",
+      "notes": "Descending steps entering the west flank of the octagon.",
+      "refs": [],
+      "a": {
+        "room": "card-wing",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "lectern-octagon",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a11-9",
+      "type": "corridor",
+      "name": "Unlettered shelf gap",
+      "notes": "Unmarked gap in the outer shelves leading to Behind the Veil.",
+      "refs": [],
+      "a": {
+        "room": "lectern-octagon",
+        "x": 0.38,
+        "y": 0.4
+      },
+      "b": {
+        "room": "veil-clue-exit",
+        "x": -0.38,
+        "y": -0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-a11",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Entering the quiet outer cloister where three lecterns wait.",
+      "refs": [],
+      "x": -204,
+      "y": -68,
+      "parent": "clue-west-quay"
+    },
+    {
+      "id": "ex-a11",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens Behind the Veil (The Unwritten Child).",
+      "refs": [],
+      "x": 202,
+      "y": 150,
+      "parent": "veil-clue-exit"
+    },
+    {
+      "id": "d-a11-sec",
+      "type": "door",
+      "name": "Bare letter-fixing panel",
+      "notes": "Conceals Unlettered shelf vault.",
+      "refs": [],
+      "x": -92,
+      "y": 68.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "card-wing",
+      "hidden": true
+    },
+    {
+      "id": "tr-a11-sec",
+      "type": "treasure",
+      "name": "Unprinted folio chest",
+      "notes": "Blank watermarked sheets and silver clasps.",
+      "refs": [],
+      "x": -92,
+      "y": 118,
+      "parent": "blank-book-vault"
+    },
+    {
+      "id": "e-a11-rw1",
+      "type": "enemy",
+      "name": "Register Collector",
+      "notes": "",
+      "refs": [],
+      "x": -104,
+      "y": -116,
+      "parent": "register-wing",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a11-rw2",
+      "type": "enemy",
+      "name": "Register Hounds",
+      "notes": "",
+      "refs": [],
+      "x": -90,
+      "y": -108,
+      "parent": "register-wing",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a11-cw1",
+      "type": "enemy",
+      "name": "Card-Wing Scribe",
+      "notes": "",
+      "refs": [],
+      "x": -98,
+      "y": 42,
+      "parent": "card-wing",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a11-cw2",
+      "type": "enemy",
+      "name": "Card-Wing Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": 52,
+      "parent": "card-wing",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "trig-a11",
+      "type": "trigger",
+      "name": "Three Signs Wardens",
+      "notes": "Clear the wardens, then activate the three lecterns in order 2, 3, 1 clockwise from the far side.",
+      "refs": [],
+      "x": 112,
+      "y": 58,
+      "angle": 0,
+      "w": 44,
+      "h": 42,
+      "parent": "lectern-octagon"
+    },
+    {
+      "id": "e-a11-w1",
+      "type": "enemy",
+      "name": "Octagon Palimpsests",
+      "notes": "Riddle wardens.",
+      "refs": [],
+      "x": 102,
+      "y": 50,
+      "parent": "lectern-octagon",
+      "enemy": "palimpsest",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a11",
+      "wave": 1
+    },
+    {
+      "id": "e-a11-w2",
+      "type": "enemy",
+      "name": "Octagon Margin Scribes",
+      "notes": "Riddle border casters.",
+      "refs": [],
+      "x": 124,
+      "y": 66,
+      "parent": "lectern-octagon",
+      "enemy": "marginscribe",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-a11",
+      "wave": 1
+    },
+    {
+      "id": "e-a11-w3",
+      "type": "enemy",
+      "name": "Octagon Name Collector",
+      "notes": "Label marker.",
+      "refs": [],
+      "x": 112,
+      "y": 68,
+      "parent": "lectern-octagon",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3,
+      "trigger": "trig-a11",
+      "wave": 1
+    },
+    {
+      "id": "z-a11-l1",
+      "type": "zone",
+      "name": "Lectern 1 — Torn register (3rd)",
+      "notes": "Far-side lectern displaying a torn register (order: 3rd in sequence 2, 3, 1).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_sign_lectern.png"
+        }
+      ],
+      "x": 112,
+      "y": 34,
+      "angle": 0,
+      "w": 5,
+      "h": 6,
+      "parent": "lectern-octagon",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4
+    },
+    {
+      "id": "z-a11-l2",
+      "type": "zone",
+      "name": "Lectern 2 — Index card (1st)",
+      "notes": "East lectern displaying a punched index card (order: 1st in sequence 2, 3, 1).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_sign_lectern.png"
+        }
+      ],
+      "x": 134,
+      "y": 58,
+      "angle": 0,
+      "w": 5,
+      "h": 6,
+      "parent": "lectern-octagon",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4
+    },
+    {
+      "id": "z-a11-l3",
+      "type": "zone",
+      "name": "Lectern 3 — Closed blank book (2nd)",
+      "notes": "West lectern holding a closed blank book (order: 2nd in sequence 2, 3, 1).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_sign_lectern.png"
+        }
+      ],
+      "x": 90,
+      "y": 58,
+      "angle": 0,
+      "w": 5,
+      "h": 6,
+      "parent": "lectern-octagon",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4
+    }
+  ]
+}

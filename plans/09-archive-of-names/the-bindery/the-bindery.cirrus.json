@@ -1,0 +1,538 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-bindery",
+  "site": "archive.b",
+  "name": "The Bindery",
+  "notes": "Realm: The Archive of Names, level 7, Second Duel (archive.b). Boss: The Bookbinder. Twist: Falling Candles. Designed by: Antigravity.\nSouth-east to north-west tight stitch-fold ascending over wooden bobbin trestles and leather-press walkways into Bookbinder’s Court (3 bridges, 3 corridors, 3 stairs).\nBoss fight (The Bookbinder): 40 m unobstructed floor so the two spine-linked guards standing 4 m from The Bookbinder remain unmistakably legible; the 18 x 17 x 7 m Open Book on Iron Stand with thick red cord bookmark towers at the north rim while the exit leaves west.",
+  "items": [
+    {
+      "id": "bobbin-quay",
+      "type": "room",
+      "name": "Bobbin landing",
+      "notes": "South-east entry surrounded by towering wooden thread bobbins and iron awls.",
+      "refs": [
+        {
+          "file": "02_the_bindery_mood.jpg"
+        }
+      ],
+      "x": 178,
+      "y": 152,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "trestle-east",
+      "type": "room",
+      "name": "Leather-press hall",
+      "notes": "Dark oak bindery floor flanked by giant standing closed books. Guarded by 1 Name Collector, 2 Ink Hounds, 1 Margin Scribe.",
+      "refs": [
+        {
+          "file": "03_the_bindery_arena.jpg"
+        }
+      ],
+      "x": 148,
+      "y": 28,
+      "angle": 0,
+      "w": 56,
+      "h": 54,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "cord-loft",
+      "type": "room",
+      "name": "Crimson-cord loft",
+      "notes": "Raised +4 m wooden trestle strung with glowing red binding thread. Guarded by 1 Palimpsest and 1 Margin Scribe; hides Awl Vault south.",
+      "refs": [
+        {
+          "file": "02_the_bindery_mood.jpg"
+        }
+      ],
+      "x": 28,
+      "y": 108,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3478
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "awl-vault",
+      "type": "room",
+      "name": "Gilded-awl strongbox",
+      "notes": "Secret. Tool cabinet hidden behind two giant leather folio spines south of Crimson-cord loft.",
+      "refs": [
+        {
+          "file": "04_spine_support.png"
+        }
+      ],
+      "x": 28,
+      "y": 176,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "spine-landing",
+      "type": "room",
+      "name": "Spine-stitch landing",
+      "notes": "Square corner platform turning the bronze guide strip north-west toward the open colossal book.",
+      "refs": [
+        {
+          "file": "03_the_bindery_arena.jpg"
+        },
+        {
+          "file": "04_spine_support.png"
+        }
+      ],
+      "x": 22,
+      "y": -26,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "bookbinder-court",
+      "type": "room",
+      "name": "Court of The Bookbinder",
+      "notes": "Boss arena from 07_bookbinder_court.jpg (54 x 58 m): wide circular dark floor (40 m clear) ringed by giant standing closed books; the 18 x 17 x 7 m Open Book on Iron Stand with thick red cord bookmark rises cleanly on the north rim, keeping both spine-linked guards (4 m from boss) clearly visible.",
+      "refs": [
+        {
+          "file": "01_the_bindery.jpg"
+        },
+        {
+          "file": "04_spine_support.png"
+        }
+      ],
+      "x": -100,
+      "y": -108,
+      "angle": 0,
+      "w": 62,
+      "h": 62,
+      "shape": "round",
+      "role": "boss",
+      "clear": 40,
+      "level": 0
+    },
+    {
+      "id": "margins-nw-exit",
+      "type": "room",
+      "name": "North-west stitch gate",
+      "notes": "West exit arch opening toward The Margins and The Warrant.",
+      "refs": [
+        {
+          "file": "01_the_bindery.jpg"
+        }
+      ],
+      "x": -196,
+      "y": -124,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-a7-1",
+      "type": "corridor",
+      "name": "Leather-board aisle",
+      "notes": "Shelved passage lined with brass-clasped book covers.",
+      "refs": [],
+      "a": {
+        "room": "bobbin-quay",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "trestle-east",
+        "x": 0.15,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a7-2",
+      "type": "stairs",
+      "name": "Bobbin steps",
+      "notes": "Timber steps climbing onto +4 m Crimson-cord loft.",
+      "refs": [],
+      "a": {
+        "room": "bobbin-quay",
+        "x": -0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "cord-loft",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a7-sec",
+      "type": "corridor",
+      "name": "Folio-spine gap",
+      "notes": "Hidden latch between two towering leather spines.",
+      "refs": [],
+      "a": {
+        "room": "cord-loft",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "awl-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a7-3",
+      "type": "bridge",
+      "name": "Thread-trough span",
+      "notes": "Stepped iron bridge crossing black ink troughs.",
+      "refs": [],
+      "a": {
+        "room": "trestle-east",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "cord-loft",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a7-4",
+      "type": "stairs",
+      "name": "East spine steps",
+      "notes": "Stairs climbing up to Spine-stitch landing.",
+      "refs": [],
+      "a": {
+        "room": "trestle-east",
+        "x": -0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "spine-landing",
+        "x": 0.4,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a7-5",
+      "type": "bridge",
+      "name": "Corded catwalk",
+      "notes": "Open wooden span strung with taut red binding lines.",
+      "refs": [],
+      "a": {
+        "room": "cord-loft",
+        "x": 0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "spine-landing",
+        "x": 0,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a7-6",
+      "type": "stairs",
+      "name": "Bindery court steps",
+      "notes": "Broad stairs descending onto Court of The Bookbinder.",
+      "refs": [],
+      "a": {
+        "room": "spine-landing",
+        "x": -0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "bookbinder-court",
+        "x": 0.4,
+        "y": 0.3
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a7-7",
+      "type": "bridge",
+      "name": "West folio bridge",
+      "notes": "Flanking square bridge entering the south rim of Bookbinder’s Court.",
+      "refs": [],
+      "a": {
+        "room": "cord-loft",
+        "x": -0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "bookbinder-court",
+        "x": -0.1,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a7-8",
+      "type": "corridor",
+      "name": "West margins arch",
+      "notes": "Arch opening west toward The Margins and The Warrant.",
+      "refs": [],
+      "a": {
+        "room": "bookbinder-court",
+        "x": -0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "margins-nw-exit",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-a7",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Ascending from the flooded sewing terraces into The Bindery.",
+      "refs": [],
+      "x": 186,
+      "y": 158,
+      "parent": "bobbin-quay"
+    },
+    {
+      "id": "ex-a7",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens The Margins and The Warrant.",
+      "refs": [],
+      "x": -204,
+      "y": -126,
+      "parent": "margins-nw-exit"
+    },
+    {
+      "id": "d-a7-sec",
+      "type": "door",
+      "name": "Giant folio clasp",
+      "notes": "Conceals Gilded-awl strongbox.",
+      "refs": [],
+      "x": 28,
+      "y": 130.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "cord-loft",
+      "hidden": true
+    },
+    {
+      "id": "tr-a7-sec",
+      "type": "treasure",
+      "name": "Bookbinder tool chest",
+      "notes": "Brass bodkins and crimson linen spools.",
+      "refs": [],
+      "x": 28,
+      "y": 180,
+      "parent": "awl-vault"
+    },
+    {
+      "id": "e-a7-te1",
+      "type": "enemy",
+      "name": "Press Collector",
+      "notes": "",
+      "refs": [],
+      "x": 142,
+      "y": 22,
+      "parent": "trestle-east",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a7-te2",
+      "type": "enemy",
+      "name": "Press Hounds",
+      "notes": "",
+      "refs": [],
+      "x": 156,
+      "y": 34,
+      "parent": "trestle-east",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a7-te3",
+      "type": "enemy",
+      "name": "Press Scribe",
+      "notes": "",
+      "refs": [],
+      "x": 144,
+      "y": 36,
+      "parent": "trestle-east",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a7-cl1",
+      "type": "enemy",
+      "name": "Loft Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": 22,
+      "y": 104,
+      "parent": "cord-loft",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a7-cl2",
+      "type": "enemy",
+      "name": "Loft Margin Scribe",
+      "notes": "",
+      "refs": [],
+      "x": 34,
+      "y": 112,
+      "parent": "cord-loft",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-bookbinder",
+      "type": "boss",
+      "name": "The Bookbinder",
+      "notes": "Porcelain-masked leather-armoured binder wielding a giant golden awl and glowing crimson threads; two clearly visible guards stand 4 m away lending borrowed strength until their binding spine is severed.",
+      "refs": [
+        {
+          "file": "01_the_bindery.jpg"
+        },
+        {
+          "file": "04_spine_support.png"
+        }
+      ],
+      "x": -100,
+      "y": -108,
+      "parent": "bookbinder-court"
+    },
+    {
+      "id": "z-a7-book",
+      "type": "zone",
+      "name": "Open book on iron stand (17 m)",
+      "notes": "18 x 17 x 7 m open colossal folio on an iron cradle with one thick red cord hanging as a bookmark.",
+      "refs": [
+        {
+          "file": "01_the_bindery.jpg"
+        },
+        {
+          "file": "04_spine_support.png"
+        }
+      ],
+      "x": -100,
+      "y": -135,
+      "angle": 90,
+      "w": 7,
+      "h": 18,
+      "parent": "bookbinder-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 17
+    },
+    {
+      "id": "z-a7-curb",
+      "type": "zone",
+      "name": "Low south bindery rim",
+      "notes": "Low 0.55 m rim keeping full unobstructed sightlines to The Bookbinder and both spine-linked guards.",
+      "refs": [
+        {
+          "file": "01_the_bindery.jpg"
+        }
+      ],
+      "x": -100,
+      "y": -78,
+      "angle": 90,
+      "w": 1.5,
+      "h": 20,
+      "parent": "bookbinder-court",
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

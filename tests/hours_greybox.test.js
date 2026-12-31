@@ -1,0 +1,232 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import * as T from '../js/three.js';
+import { decode } from '../js/editor/storage.js';
+import { covers,onPath } from '../js/editor/floor.js';
+import { footing } from '../js/footsteps.js';
+import { courts } from '../js/halls/hours/stages.js';
+import { faults,record } from '../js/halls/fit.js';
+import { buildPlanned,plannedStage } from '../js/plan_stages.js';
+import { practiceCrew } from '../js/practice.js';
+import { labelOf,stageVoyage,stagesFor } from '../js/realm_stages.js';
+import { destination } from '../tools/cathedral-review/levels.js';
+import { hours } from '../tools/cathedral-review/hours-levels.js';
+import { framed } from '../tools/cathedral-review/scene.js';
+
+test('Court of Hours greyboxes are the twelve named Explore visits',()=>{
+  const {account}=practiceCrew('meridian');
+  const stages=stagesFor('hours');
+  assert.equal(courts.length,12);
+  assert.deepEqual(courts.map(q=>q.slug),stages.map(q=>q.slug));
+  assert.deepEqual(hours.flatMap(q=>q.rooms).length,94);
+  assert.equal(plannedStage('hours',''),undefined);
+  assert.notEqual(plannedStage('hours','citadel'),plannedStage('lamps','citadel'));
+  for(const [i,{slug,plan,main}] of courts.entries()) {
+    const v=stageVoyage(account,'hours',slug),{rooms,start}=hours[i];
+    assert.deepEqual([v.stage,v.pal,v.walk],[slug,'meridian',true]);
+    assert.equal(plannedStage('hours',slug).plan,plan);
+    assert.equal(plannedStage('hours',slug,false),undefined);
+    assert.match(labelOf('hours',stages[i]),/ · Greybox$/);
+    assert.equal(rooms[start].id,main);
+    assert.deepEqual(destination(hours,'#'+slug),[i,start]);
+    for(const j of rooms.keys())assert.deepEqual(destination(hours,'#'+slug+'/'+(j+1)),[i,j]);
+  }
+});
+
+// Check the scale figure at both ends, including a portrait screen.
+function inFrame(p,opening){
+  for(const aspect of [16/9,1,9/16,.45]){
+    const {marker,target,radius,pitch,yaw,fov}=framed(p,aspect,opening,true);
+    const camera=new T.PerspectiveCamera(fov,aspect,.12,1600),d=radius*Math.cos(pitch);
+    camera.position.set(d*Math.sin(yaw),radius*Math.sin(pitch),d*Math.cos(yaw)).add(target);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    for(const height of [0,1.8]){
+      const v=marker.clone().add(new T.Vector3(0,height,0)).project(camera);
+      assert.ok(Math.abs(v.x)<.96&&Math.abs(v.y)<.96&&Math.abs(v.z)<1,p.id+' cropped at '+aspect);
+    }
+  }
+}
+
+function free(lay,id,x,z,r=1){
+  const q=lay.keep({x,z},r);
+  assert.ok(lay.shapeOf(x,z)&&Math.hypot(q.x-x,q.z-z)<.008,id+' blocked at '+[x,z]);
+}
+
+function firstDial(w){
+  const {lay}=w,p=lay.at('first-dial-court'),stair=lay.road('p-dial-sight');
+  const blade=lay.items.get('z-dawn-blade'),landing=w.fit.circles.filter(q=>q.what===p.id);
+  assert.deepEqual([blade.x,blade.y,blade.angle],[p.x,p.z,0]);
+  assert.equal(landing.length,2);
+  assert.ok(landing[0].x+18<p.x&&landing[1].x-18>p.x);
+  const foot=lay.keep({x:p.x,z:p.z});
+  assert.ok(Math.hypot(foot.x-p.x,foot.z-p.z)>2,'solid marble shoe');
+  // Inspect the mesh itself as well as the fitted plan. A blade with
+  // walkable space underneath can still obscure the entire gate.
+  const structure=w.g.children.filter(m=>m.userData.part===p.id&&m.userData.layer==='structure');
+  const tip=new T.Vector3(),v=new T.Vector3();
+  for(const mesh of structure){
+    const attr=mesh.geometry.attributes.position;
+    for(let i=0;i<attr.count;i++){
+      v.fromBufferAttribute(attr,i);
+      if(Math.abs(v.x-p.x)<4.1&&Math.abs(v.z-p.z)<11&&v.y>tip.y)tip.copy(v);
+    }
+  }
+  assert.ok(Math.abs(tip.y-p.y-blade.height)<.01&&blade.height>=16);
+  assert.ok(tip.z<p.z-8&&tip.z>stair.A[1]+16,'point towards XII, clear of the gear arch');
+  assert.equal(stair.w*2,12);
+  for(let x=-5;x<=5;x++){
+    for(let z=p.z-11;z>=stair.C[1];z-=.5)free(lay,stair.id,x,z,.5);
+    for(const h of [1,1.8,4.5]){
+      const through=new T.Raycaster(new T.Vector3(x,p.y+h,p.z-11),new T.Vector3(0,0,-1),0,26);
+      assert.equal(through.intersectObjects(structure,false).length,0,'open gate at '+[x,h]);
+    }
+  }
+}
+
+test('Both Borrowed Time arches share the bridge, clear the route and run on real bearings',async()=>{
+  const hall=await plannedStage('hours','borrowed-time').hall();
+  const lay=buildPlanned(hours[1].doc,hall,{realm:'hours',stage:'borrowed-time'});
+  const w={lay,g:new T.Group(),fit:record()},c=hall.workshop(w);
+  const dial=lay.at('bare-works-dial'),gate=lay.at('pendulum-gate-exit');
+  const bridge=lay.road('p-dial-gate'),side=lay.road('p-third-gate');
+  const {A,C,d,L}=bridge;
+  const exit=lay.plan.items.find(q=>q.type==='exit');
+  const along=([x,z])=>(x-A[0])*d[0]+(z-A[1])*d[1];
+  const across=([x,z])=>(x-A[0])*d[1]-(z-A[1])*d[0];
+  const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,a+' should equal '+b);
+  close(across([exit.x,exit.y]),0);
+  assert.ok(along(side.C)<L-6&&along([exit.x,exit.y])>L+6);
+  assert.deepEqual(C,[gate.x,gate.z]);
+  for(const p of [dial,gate])hall.room(c,p);
+  hall.road(c,bridge);
+  assert.equal(w.fit.openings.length,2);
+  for(const opening of w.fit.openings){
+    const {left,right}=opening;
+    close(across(left)+across(right),0);
+    close(along(left),along(right));
+    assert.ok(Math.abs(across(left))>bridge.w+2);
+  }
+  const train=c.motions.filter(m=>m.mesh.userData.part===gate.id);
+  const wheels=train.filter(m=>m.kind==='spin'),bob=train.find(m=>m.kind==='swing');
+  assert.equal(wheels.length,6);
+  close(across([bob.pivot[0],bob.pivot[2]]),0);
+  close(along([bob.pivot[0],bob.pivot[2]]),L);
+  const direction=new T.Vector3(d[0],0,d[1]);
+  for(const m of train)close(Math.abs(m.axis.dot(direction)),1);
+  const large=wheels.filter(m=>Math.abs(m.speed)<.4);
+  assert.equal(large.length,2);
+  for(const m of large){
+    const pair=wheels.filter(q=>Math.abs(q.centre.distanceTo(m.centre)-6)<1e-5);
+    assert.equal(pair.length,2);
+    for(const q of pair){
+      close(m.speed*24+q.speed*16,0);
+      close(m.phase*24+q.phase*16,Math.PI);
+    }
+  }
+  // Follow the full usable width at head height and above a jump.
+  // Include both extremes of the swing and its lowest crossing.
+  for(const u of [-1,0,1]){
+    c.update((2*Math.PI+u*Math.PI/2-bob.phase)/bob.speed);
+    w.g.updateMatrixWorld();
+    for(const wheel of train)
+      assert.ok(wheel.centre.clone().applyMatrix4(wheel.mesh.matrixWorld).distanceTo(wheel.centre)<1e-5);
+    for(let x=-5;x<=5;x+=1)for(const h of [1.8,3.5]){
+      const start=new T.Vector3(A[0]-d[1]*x,dial.y+h,A[1]+d[0]*x);
+      const ray=new T.Raycaster(start,direction,0,L+10);
+      assert.equal(ray.intersectObjects(w.g.children,false).length,0,'clear lane '+[u,x,h]);
+    }
+  }
+  for(const mesh of w.g.children)mesh.geometry.dispose();
+  c.dispose();
+});
+
+function secret(lay,w,scene,dodge){
+  const road=lay.B.find(q=>q.way==='secret');
+  const door=lay.plan.items.find(q=>q.type==='door'),panel=w.g.children.find(m=>m.userData.layer==='panel');
+  assert.equal(lay.chests.length,1);
+  assert.equal(lay.P[road.b].id,lay.chests[0].parent);
+  assert.equal(door.w,4);
+  const {x,y:z}=door,stopped=lay.keep({x,z});
+  assert.ok(Math.hypot(stopped.x-x,stopped.z-z)>.43);
+  const visit=(d,act)=>scene.watch({p:{x:x-d*road.d[0],z:z-d*road.d[1],act}},1/60);
+  visit(6,{id:'attack',t:.23});
+  visit(2,null);
+  assert.equal(lay.doors().length,1);
+  assert.ok(panel.visible);
+  visit(2,{id:dodge?'dodge':'attack',t:.24});
+  assert.equal(lay.doors().length,0);
+  assert.equal(panel.visible,false);
+  free(lay,door.id,x,z,1.5);
+}
+
+// Crossing count, individual spawn marks, and reserved diameters in metres.
+const expected=[
+  [10,17,[26,24,24,36,36]], [10,20,[26,24,38]], [10,19,[26,26]], [9,7,[26,24,40]],
+  [9,17,[26,24,36]], [10,41,[26,24,38]], [10,6,[24,24,40]], [10,14,[24,24,30,38]],
+  [10,12,[28,26,28,44]], [9,8,[26,26,40]], [8,14,[26,26]], [8,8,[26,26,40]],
+];
+
+for(const [index,stage] of courts.entries())test('hours/'+stage.slug+' has a continuous floor and clear approaches',async()=>{
+  const hall=await plannedStage('hours',stage.slug).hall();
+  const doc=decode(JSON.parse(readFileSync(new URL('../'+stage.plan,import.meta.url))));
+  const before=JSON.stringify(doc),[roads,foes,diameters]=expected[index];
+  const lay=buildPlanned(doc,hall,{realm:'hours',stage:stage.slug,seed:2300+index});
+  const w={lay,g:new T.Group(),fit:record()},thin={value:0};
+  const scene=hall.setting(w,null,thin);
+  for(const p of lay.P)scene.island(p);
+  for(const b of lay.B)scene.bridge(b);
+  scene.horizon();
+  assert.equal(lay.hour,stage);
+  assert.equal(lay.P[0].id,stage.first);
+  const spawn=lay.plan.items.find(q=>q.type==='start'),entrance=lay.P[0];
+  assert.deepEqual(entrance.enter,[spawn.x-entrance.x,spawn.y-entrance.z]);
+  assert.deepEqual(lay.P.map(q=>q.id),hours[index].rooms.map(q=>q.id));
+  assert.equal(lay.P.find(q=>q.boss)?.id,doc.items.find(q=>q.type==='boss')?.parent);
+  assert.equal(lay.B.length,roads);
+  assert.equal(w.fit.approaches.length,(roads-1)*2);
+  assert.deepEqual(w.fit.circles.map(q=>q.radius*2),diameters);
+  assert.equal(lay.foes.reduce((n,q)=>n+q.count,0),foes);
+  const errors=faults(w.fit,lay);
+  assert.deepEqual(errors,[],JSON.stringify(errors.slice(0,5)));
+  if(stage.slug==='first-dial')firstDial(w);
+  for(const mesh of w.g.children) {
+    for(const attr of Object.values(mesh.geometry.attributes))assert.ok(attr.array.every(Number.isFinite),mesh.name);
+  }
+  assert.ok(w.g.children.some(q=>q.userData.layer==='surrounds'));
+  const moving=w.g.children.filter(m=>m.name.includes(' / clockwork '));
+  const rest=moving.map(m=>m.quaternion.clone());
+  scene.watch({p:{x:spawn.x,z:spawn.y}},.74);
+  assert.ok(moving.some((m,i)=>m.quaternion.angleTo(rest[i])>.0001));
+  for(const [i,p] of lay.P.entries()){
+    inFrame(p,i===hours[index].start);
+    free(lay,p.id,p.x+p.enter[0],p.z+p.enter[1],1.2);
+    assert.equal(footing(w,p),'marble');
+  }
+  for(const q of lay.plan.items){
+    if(['start','exit','enemy','boss'].includes(q.type))free(lay,q.id,q.x,q.y);
+    if(q.type==='enemy'&&q.count>1)for(let i=0;i<q.count;i++){
+      const a=2*Math.PI*i/q.count;
+      free(lay,q.id,q.x+q.radius*Math.cos(a),q.y+q.radius*Math.sin(a));
+    }
+  }
+  secret(lay,w,scene,index%2);
+  for(const r of lay.floor.roads){
+    const b=lay.road(r.item.id),{x,y:z}=onPath(r,(b.s0+b.s1)/2);
+    assert.equal(footing(w,{x,z}),b.surface);
+    // Both corners of the path must meet stone.
+    for(const [room,t] of [[r.start,0],[r.end,b.L]])for(const side of [-b.w,b.w])
+      assert.ok(covers(room,onPath(r,t,side)),b.id+' short of '+room.item.id);
+    const n=Math.ceil(b.L/.1);
+    for(let i=0;i<=n;i++){
+      const p=onPath(r,i*b.L/n);
+      free(lay,b.id,p.x,p.y,1.5);
+    }
+  }
+  if(stage.slug==='high-water')assert.equal(lay.road('p-pivot-dial').w*2,13.8);
+  scene.dispose();
+  assert.equal(thin.value,0);
+  for(const mesh of w.g.children)mesh.geometry.dispose();
+  assert.equal(before,JSON.stringify(doc));
+});

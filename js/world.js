@@ -1,11 +1,13 @@
 // The sky, the floating islands, and where feet may go.
 import { T, glowMat, pbr, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } from './gfx.js';
 import { PALETTES } from './data.js';
+import { reflection } from './polish.js';
 import { clampToLand, floorAt, reachAt, rim } from './footprint.js';
 import { exitDirection } from './promenade.js';
 import { thrift, sceneryDetail } from './thrift.js';
 import { parcels, lots, fix } from './parcel.js';
-import { propMat, hero } from './props.js';
+import { propMat, hero, seeThrough, thin } from './props.js';
+import { hallOf } from './plan_stages.js';
 import { Land, TURF, PLAIN, GLOW, cliff, hangings, paving, landMat, plantMat, tuftGeo, flowerGeo, wind, smooth } from './land.js';
 import { skyDome, cloudSea, collar, cumulus, storm, shafts, SEA, GAIN } from './sky.js';
 import { Scenery, chestMesh, pagoda } from './scenery.js';
@@ -82,7 +84,8 @@ class Ground {
     this.rich = rich;
     this.scene = scene;
     this.lay = lay;
-    this.pal = PALETTES[palName];
+    this.pal = lay.view?.lightFor?.(PALETTES[palName]) ?? PALETTES[palName];
+    if (lay.visit) this.reflection = reflection;
     this.g = new T.Group();
     this.solids = [];
     this.anim = [];
@@ -110,8 +113,12 @@ class Ground {
     const stage = (next) => progress?.(done++, P.length + 7, next);
     stage('Painting the sky');
     this.sky();
-    const set = this.setting = settings.get(this.pal.style)?.(this);
-    if (!set?.ocean) this.clouds();
+    // A plan with its own built setting replaces the scenery generator
+    // only for this Explore visit. The campaign keeps the original set.
+    const set = this.setting = this.lay.planned && this.lay.visit
+      ? hallOf(this.lay).setting(this, seeThrough, thin)
+      : settings.get(this.pal.style)?.(this);
+    if (!set?.ocean && !this.lay.visit) this.clouds();
     yield;
     for (let i = 0; i < P.length; i++) {
       stage('Raising island ' + (i + 1) + ' of ' + P.length);
@@ -127,7 +134,7 @@ class Ground {
     }
     this.night?.flush();
     yield;
-    if (!set?.ocean) this.g.add(collar(this.pal, this.time, rng(this.lay.seed + 31), P, this.rich));
+    if (!set?.ocean && !this.lay.visit) this.g.add(collar(this.pal, this.time, rng(this.lay.seed + 31), P, this.rich));
     stage('Drawing the horizon');
     if (set) set.horizon();
     else this.distant();

@@ -9,35 +9,60 @@ import { build } from './scene.js';
 import { sea } from './sea-levels.js';
 import * as fleet from '../../js/halls/sea.js';
 import { WATER } from '../../js/halls/sea/kit.js';
+import { hours } from './hours-levels.js';
+import * as dial from '../../js/halls/hours.js';
+import { selected, requestedLevels } from './selection.mjs';
+import { halls } from '../../js/halls/realms/stages.js';
 
-const maritime=process.argv.includes('--sea');
-const levels=maritime?sea:process.argv.includes('--finale')?finale:inner;
-const out=resolve(process.argv.slice(2).find(a=>!a.startsWith('--'))??(maritime?'handover/silent-sea':'handover/greyboxes'));
+const maritime=process.argv.includes('--sea'),clockwork=process.argv.includes('--hours');
+const chosen=selected();
+const levels=chosen?.levels??(clockwork?hours:maritime?sea:process.argv.includes('--finale')?finale:inner);
+const hall=chosen?await halls[chosen.id]():clockwork?dial:maritime?fleet:undefined;
+const out=resolve(process.argv.slice(2).find(a=>!a.startsWith('--'))??(chosen?'handover/'+chosen.id:clockwork?'handover/court-of-hours':maritime?'handover/silent-sea':'handover/greyboxes'));
 mkdirSync(out,{recursive:true});
-function binary({g,lay}){
+function binary({g,lay,work}){
   const {stream,accessors,finish}=glbWriter();
   const nodes=[],meshes=[];
   const node=n=>nodes.push(n)-1;
   const parts=new Map();
-  const categories=['Rooms','Connections',maritime?'Distant fleet':'Distant cathedral'].map(name=>node({name,children:[]}));
+  const categories=['Rooms','Connections',chosen?'Surroundings':clockwork?'Distant city':maritime?'Distant fleet':'Distant cathedral'].map(name=>node({name,children:[]}));
+  const materials=[{name:'Greybox',pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.96}}];
+  const materialFor=m=>{
+    if(!chosen||!m.material.transparent)return 0;
+    const old=materials.findIndex(q=>q.name===m.material.name);
+    if(old>=0)return old;
+    return materials.push({name:m.material.name,alphaMode:'BLEND',doubleSided:true,
+      pbrMetallicRoughness:{baseColorFactor:[1,1,1,m.material.opacity],metallicFactor:0,roughnessFactor:1}})-1;
+  };
   const add=(name,kind,label,origin,extras={})=>{
     const id=node({name:label,translation:origin,children:[],extras:{...extras,part:name}});
     parts.set(name,id);nodes[categories[kind]].children.push(id);
     return id;
   };
   for(const [i,p] of lay.P.entries())add(p.id,0,String(i+1).padStart(2,'0')+'  '+p.called,[p.x,p.y,p.z],
-    {clearDiameter:lay.items.get(p.id).clear,walkIn:p.enter});
+    {clearDiameter:lay.items.get(p.id).clear,walkIn:p.enter,
+      clearCentres:lay.items.get(p.id).clearAt?.map(([x,z])=>[x-p.x,z-p.z])});
   for(const b of lay.B)add(b.id,1,b.called,[(b.A[0]+b.C[0])/2,b.parts[0][2],(b.A[1]+b.C[1])/2],{route:b.way,width:2*b.w});
 
   let triangles=0;
   for(const m of g.children) {
     const {layer,part}=m.userData,geo=m.geometry,attr=geo.attributes;
     const root=parts.get(part)??add(part,2,part,[0,0,0]);
-    const origin=nodes[root].translation,local=attr.position.array.map((n,i)=>n-origin[i%3]);
+    // Keep the correct pivot for each pendulum, gear and sphere when a
+    // static greybox is opened in a modeller. The axis is in world space.
+    const motion=work.motions?.find(q=>q.mesh===m);
+    const base=nodes[root].translation,origin=motion?.pivot??base;
+    const local=attr.position.array.map((n,i)=>n-origin[i%3]);
     const attributes={POSITION:stream(local,true),NORMAL:stream(attr.normal.array), COLOR_0:stream(attr.color.array)};
     const indices=stream(geo.index.array);
-    const mesh=meshes.push({name:m.name,primitives:[{attributes,indices,material:0}]})-1;
-    nodes[root].children.push(node({mesh,name:m.name,extras:{layer,part}}));
+    const mesh=meshes.push({name:m.name,primitives:[{attributes,indices,material:materialFor(m)}]})-1;
+    const child={mesh,name:m.name,extras:{layer,part}};
+    if(motion) {
+      const {kind,axis,speed,phase,amplitude}=motion;
+      child.translation=origin.map((n,i)=>n-base[i]);
+      child.extras.motion={kind,axis:axis.toArray(),speed,phase,amplitude,offset:motion.offset};
+    }
+    nodes[root].children.push(node(child));
     triangles+=geo.index.count/3;
   }
   if(maritime) {
@@ -54,16 +79,15 @@ function binary({g,lay}){
     categories.push(node({name:'Water',mesh,translation:[0,WATER,0],extras:{layer:'water',height:WATER}}));
     triangles+=2;
   }
-  const generator='Cirrus · '+(maritime?'Silent Sea':'Thousand Lamps')+' geometry review';
+  const generator='Cirrus · '+(chosen?.title??(clockwork?'Court of Hours':maritime?'Silent Sea':'Thousand Lamps'))+' geometry review';
   const gltf={asset:{version:'2.0',generator},
-    scene:0,scenes:[{name:lay.name,nodes:categories}],materials:[{name:'Greybox',
-      pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.96}}],nodes,meshes,accessors};
+    scene:0,scenes:[{name:lay.name,nodes:categories}],materials,nodes,meshes,accessors};
   console.log(lay.name,meshes.length,'mesh layers,',triangles,'triangles');
   return finish(gltf);
 }
-for(const {doc,number} of levels){
+for(const {doc,number} of levels.filter(requestedLevels(levels))){
   const file=number+'-'+doc.name.replaceAll(' ','-')+'.glb';
-  const model=build(doc,true,maritime?fleet:undefined);
+  const model=build(doc,true,hall);
   writeFileSync(resolve(out,file),binary(model));
   model.dispose();
 }

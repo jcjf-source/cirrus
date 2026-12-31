@@ -1,0 +1,538 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-citadel",
+  "site": "winter.ruler",
+  "name": "The Citadel",
+  "notes": "Realm: The Winter Basilica, level 9, Ruler (winter.ruler). Boss: Yselle, the Last Thaw. Twist: Second Verse. Designed by: Antigravity.\nInward spiral descent from -16 m to the -20 m bottom of the fractured cathedral, opening onto standing meltwater and ice reflecting the broken rose window from Fresh Snow (3 bridges, 3 corridors, 3 stairs).\nBoss fight (Yselle, the Last Thaw): 42 m clear ice-and-water floor with NO fixed bright floor strips so the single thawing 5 m aisle and two waking guardians (5 m out) read cleanly; 24 x 21 x 8 m six-spoked ice crystal in a 12 m niche towers on the east rim, exit leaves north-west.",
+  "items": [
+    {
+      "id": "spiral-sw-w",
+      "type": "room",
+      "name": "Deep-nave landing",
+      "notes": "-16 m south-west spiral entry where meltwater drips from shattered gilded arches.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": -172,
+      "y": 152,
+      "angle": 0,
+      "w": 46,
+      "h": 40,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": -16
+    },
+    {
+      "id": "melt-run-se",
+      "type": "room",
+      "name": "Standing-water hall",
+      "notes": "-16 m broken nave flooded in shallow clear meltwater over dark stone. Guarded by 1 Frostbound Nun, 1 Ice Penitent, 2 Cathedral Wolves.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        }
+      ],
+      "x": 22,
+      "y": 152,
+      "angle": 0,
+      "w": 60,
+      "h": 48,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": -16
+    },
+    {
+      "id": "crack-pier-ne",
+      "type": "room",
+      "name": "Spoke-crack gallery",
+      "notes": "-20 m lowest gallery where the continuous bronze-barred crack from Fresh Snow’s 2 o’clock spoke finally terminates. Guarded by 1 Thaw Bearer and 1 Ice Penitent; hides Thaw Vault east.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": 148,
+      "y": 42,
+      "angle": 0,
+      "w": 56,
+      "h": 52,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": -20,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3462
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "thaw-vault",
+      "type": "room",
+      "name": "Last-thaw sacristy",
+      "notes": "Secret. Meltwater-warmed chapel behind the trapped bronze crack-bar east of Spoke-crack gallery.",
+      "refs": [
+        {
+          "file": "04_thaw_rose.png"
+        }
+      ],
+      "x": 220,
+      "y": 42,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": -20
+    },
+    {
+      "id": "niche-ante-n",
+      "type": "room",
+      "name": "Crystal-niche vestibule",
+      "notes": "-20 m quiet stone terrace looking directly across the standing water toward Yselle’s rose niche.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        },
+        {
+          "file": "04_thaw_rose.png"
+        }
+      ],
+      "x": 112,
+      "y": -118,
+      "angle": 0,
+      "w": 52,
+      "h": 46,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": -20
+    },
+    {
+      "id": "yselle-court",
+      "type": "room",
+      "name": "Court of Yselle, the Last Thaw",
+      "notes": "Ruler arena from 09_yselle_court.jpg (56 x 60 m at -20 m, 42 m clear): wide ice and standing meltwater floor with strictly NO fixed bright floor strips so the single thawing 5 m aisle and two waking guardians (5 m out) read cleanly. 24 x 21 x 8 m six-spoked ice crystal in 12 m niche rises on the east rim.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        },
+        {
+          "file": "04_thaw_rose.png"
+        }
+      ],
+      "x": -16,
+      "y": -68,
+      "angle": 0,
+      "w": 66,
+      "h": 68,
+      "shape": "round",
+      "role": "boss",
+      "clear": 42,
+      "level": -20
+    },
+    {
+      "id": "thaw-exit-nw",
+      "type": "room",
+      "name": "Aurora sanctuary arch",
+      "notes": "North-west -20 m arch opening onward to Three Signs.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        }
+      ],
+      "x": -142,
+      "y": -138,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -20
+    },
+    {
+      "id": "p-w9-1",
+      "type": "bridge",
+      "name": "Meltwater span",
+      "notes": "Level -16 m pale-stone bridge over glacial mist.",
+      "refs": [],
+      "a": {
+        "room": "spiral-sw-w",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "melt-run-se",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w9-2",
+      "type": "stairs",
+      "name": "Bottom-floor descent",
+      "notes": "Final descent stairs dropping 4 m to -20 m Spoke-crack gallery.",
+      "refs": [],
+      "a": {
+        "room": "melt-run-se",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "crack-pier-ne",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": -16,
+      "end": -20
+    },
+    {
+      "id": "p-w9-sec",
+      "type": "corridor",
+      "name": "Bronze-crack fissure",
+      "notes": "Concealed chapel behind the trapped bronze rose-window bar.",
+      "refs": [],
+      "a": {
+        "room": "crack-pier-ne",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "thaw-vault",
+        "x": -0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": -20,
+      "end": -20
+    },
+    {
+      "id": "p-w9-3",
+      "type": "corridor",
+      "name": "Lower pier gallery",
+      "notes": "Level -20 m ruined arcade skirting tall broken piers.",
+      "refs": [],
+      "a": {
+        "room": "crack-pier-ne",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "niche-ante-n",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": -20,
+      "end": -20
+    },
+    {
+      "id": "p-w9-4",
+      "type": "stairs",
+      "name": "South water steps",
+      "notes": "Broad wet stone steps descending straight into the south rim of Yselle’s Court.",
+      "refs": [],
+      "a": {
+        "room": "melt-run-se",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "yselle-court",
+        "x": 0.1,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": -16,
+      "end": -20
+    },
+    {
+      "id": "p-w9-5",
+      "type": "bridge",
+      "name": "East thaw bridge",
+      "notes": "Level -20 m mirror-water causeway entering from the east.",
+      "refs": [],
+      "a": {
+        "room": "crack-pier-ne",
+        "x": -0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "yselle-court",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": -20,
+      "end": -20
+    },
+    {
+      "id": "p-w9-6",
+      "type": "bridge",
+      "name": "Crystal-niche span",
+      "notes": "Wide reflective ice span opening onto Court of Yselle.",
+      "refs": [],
+      "a": {
+        "room": "niche-ante-n",
+        "x": -0.45,
+        "y": 0.25
+      },
+      "b": {
+        "room": "yselle-court",
+        "x": 0.35,
+        "y": -0.38
+      },
+      "width": 13,
+      "way": "main",
+      "level": -20,
+      "end": -20
+    },
+    {
+      "id": "p-w9-7",
+      "type": "stairs",
+      "name": "West counter descent",
+      "notes": "Flanking snowy stairs dropping to the south-west rim.",
+      "refs": [],
+      "a": {
+        "room": "spiral-sw-w",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "yselle-court",
+        "x": -0.38,
+        "y": 0.35
+      },
+      "width": 10,
+      "way": "side",
+      "level": -16,
+      "end": -20
+    },
+    {
+      "id": "p-w9-8",
+      "type": "corridor",
+      "name": "Three-signs gallery",
+      "notes": "Level -20 m corridor leaving north-west toward Three Signs.",
+      "refs": [],
+      "a": {
+        "room": "yselle-court",
+        "x": -0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "thaw-exit-nw",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": -20,
+      "end": -20
+    },
+    {
+      "id": "st-w9",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Spiralling down to the lowest -20 m floor of the Winter Basilica.",
+      "refs": [],
+      "x": -180,
+      "y": 152,
+      "parent": "spiral-sw-w"
+    },
+    {
+      "id": "ex-w9",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens Three Signs (-20 m).",
+      "refs": [],
+      "x": -150,
+      "y": -144,
+      "parent": "thaw-exit-nw"
+    },
+    {
+      "id": "d-w9-sec",
+      "type": "door",
+      "name": "Trapped bronze crack-bar",
+      "notes": "Conceals Last-thaw sacristy.",
+      "refs": [],
+      "x": 175.5,
+      "y": 42,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "crack-pier-ne",
+      "hidden": true
+    },
+    {
+      "id": "tr-w9-sec",
+      "type": "treasure",
+      "name": "Thaw-rose reliquary",
+      "notes": "Crystal shards and warm sacred oil.",
+      "refs": [],
+      "x": 224,
+      "y": 42,
+      "parent": "thaw-vault"
+    },
+    {
+      "id": "e-w9-mr1",
+      "type": "enemy",
+      "name": "Meltwater Nun",
+      "notes": "",
+      "refs": [],
+      "x": 16,
+      "y": 146,
+      "parent": "melt-run-se",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w9-mr2",
+      "type": "enemy",
+      "name": "Meltwater Penitent",
+      "notes": "",
+      "refs": [],
+      "x": 28,
+      "y": 158,
+      "parent": "melt-run-se",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w9-mr3",
+      "type": "enemy",
+      "name": "Meltwater Wolves",
+      "notes": "",
+      "refs": [],
+      "x": 16,
+      "y": 158,
+      "parent": "melt-run-se",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-w9-cp1",
+      "type": "enemy",
+      "name": "Crack Thaw Bearer",
+      "notes": "",
+      "refs": [],
+      "x": 142,
+      "y": 38,
+      "parent": "crack-pier-ne",
+      "enemy": "thawbearer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w9-cp2",
+      "type": "enemy",
+      "name": "Crack Penitent",
+      "notes": "",
+      "refs": [],
+      "x": 154,
+      "y": 48,
+      "parent": "crack-pier-ne",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "b-yselle",
+      "type": "boss",
+      "name": "Yselle, the Last Thaw",
+      "notes": "Four-winged cracked-porcelain seraph draped in icicles wielding a thaw sceptre. One clear 5 m thawing aisle opens through her attack as two guardians wake 5 m out; no fixed bright strips on the floor.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        },
+        {
+          "file": "04_thaw_rose.png"
+        }
+      ],
+      "x": -16,
+      "y": -68,
+      "parent": "yselle-court"
+    },
+    {
+      "id": "z-w9-rose",
+      "type": "zone",
+      "name": "Six-spoked ice crystal in 12 m niche (21 m)",
+      "notes": "24 x 21 x 8 m monumental six-spoked ice crystal framing the altar niche on the east rim, reflected with Fresh Snow’s broken rose.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        },
+        {
+          "file": "04_thaw_rose.png"
+        }
+      ],
+      "x": 13,
+      "y": -68,
+      "angle": 0,
+      "w": 8,
+      "h": 24,
+      "parent": "yselle-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 21
+    },
+    {
+      "id": "z-w9-curb",
+      "type": "zone",
+      "name": "Low south thaw curb",
+      "notes": "Low 0.55 m rim keeping the single 5 m thawing aisle unmistakably legible.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        }
+      ],
+      "x": -16,
+      "y": -35,
+      "angle": 90,
+      "w": 1.5,
+      "h": 22,
+      "parent": "yselle-court",
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}

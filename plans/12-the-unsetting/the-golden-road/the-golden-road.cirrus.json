@@ -1,0 +1,629 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-golden-road",
+  "site": "unsetting.east",
+  "name": "The Golden Road",
+  "notes": "Realm: The Unsetting, level 5, Procession (unsetting.east). No boss. Twist: Procession. Designed by: Antigravity.\nNorth-west to south-east lower chain of gold-inlaid black stone slabs stepping down from 0 m to -4 m between giant robed staff-bearing statues, fire bowls on rails, and chained columns (3 bridges, 3 corridors, 4 stairs).\nJob: Intercept the Golden Road procession before any bearer escapes.",
+  "items": [
+    {
+      "id": "road-head-nw",
+      "type": "room",
+      "name": "Eastern chain gate",
+      "notes": "0 m north-west entrance descending onto the wide gold-inlaid black-stone road caught in the ring.",
+      "refs": [
+        {
+          "file": "02_the_golden_road_mood.jpg"
+        }
+      ],
+      "x": -192,
+      "y": -126,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "statue-colonnade-w",
+      "type": "room",
+      "name": "Staff-statue avenue",
+      "notes": "-4 m broad black-and-gold roadway between towering robed stone figures holding bronze staffs. Holds the signature Golden Road pack: 1 Dawn Herald, 1 Vesper Ferryman, 1 Sun Eater.",
+      "refs": [
+        {
+          "file": "03_the_golden_road_arena.jpg"
+        }
+      ],
+      "x": -106,
+      "y": -42,
+      "angle": 0,
+      "w": 56,
+      "h": 52,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": -4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.3214,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2692
+        }
+      ]
+    },
+    {
+      "id": "brazier-spur-n",
+      "type": "room",
+      "name": "Fire-bowl overlook",
+      "notes": "0 m upper chained stone spur lined with roaring bronze fire bowls. Guarded by 2 Horizon Cutters and 1 Dawn Herald; hides Chain Vault north.",
+      "refs": [
+        {
+          "file": "02_the_golden_road_mood.jpg"
+        }
+      ],
+      "x": -48,
+      "y": -138,
+      "angle": 0,
+      "w": 56,
+      "h": 42,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "chain-vault",
+      "type": "room",
+      "name": "Staff-bearer vault",
+      "notes": "Secret. Recessed gold-inlaid chamber beneath a giant robed statue plinth north of Fire-bowl overlook.",
+      "refs": [
+        {
+          "file": "04_the_golden_road_props_turnaround.jpg"
+        }
+      ],
+      "x": -48,
+      "y": -204,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "ferry-landing",
+      "type": "room",
+      "name": "Shadow-crossing deck",
+      "notes": "-4 m wide inlaid causeway where moving ferryman shadows sweep across scorched gold paving. Guarded by 1 Sun Eater and 1 Vesper Ferryman.",
+      "refs": [
+        {
+          "file": "03_the_golden_road_arena.jpg"
+        },
+        {
+          "file": "04_the_golden_road_props_turnaround.jpg"
+        }
+      ],
+      "x": -6,
+      "y": -4,
+      "angle": 0,
+      "w": 52,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": -4
+    },
+    {
+      "id": "golden-road-court",
+      "type": "room",
+      "name": "Great Golden Road plaza",
+      "notes": "Climax procession avenue from 05_the_golden_road.jpg (60 x 56 m at -4 m): wide straight gold-inlaid black stone road flanked by giant robed staff statues, rail fire bowls, and chained columns. Procession intercept trigger.",
+      "refs": [
+        {
+          "file": "01_the_golden_road.jpg"
+        },
+        {
+          "file": "04_the_golden_road_props_turnaround.jpg"
+        }
+      ],
+      "x": 102,
+      "y": 74,
+      "angle": 0,
+      "w": 64,
+      "h": 58,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 36,
+      "level": -4
+    },
+    {
+      "id": "banquet-exit-se",
+      "type": "room",
+      "name": "Banquet hall arch",
+      "notes": "-4 m south-east exit leading onward into the roofless banquet hall of High Water.",
+      "refs": [
+        {
+          "file": "01_the_golden_road.jpg"
+        }
+      ],
+      "x": 194,
+      "y": 134,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -4
+    },
+    {
+      "id": "p-u5-1",
+      "type": "stairs",
+      "name": "Eastern chain descent",
+      "notes": "Broad black-and-gold stairs descending 4 m to Staff-statue avenue.",
+      "refs": [],
+      "a": {
+        "room": "road-head-nw",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "statue-colonnade-w",
+        "x": -0.4,
+        "y": -0.35
+      },
+      "width": 12,
+      "way": "side",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-u5-2",
+      "type": "bridge",
+      "name": "Upper brazier span",
+      "notes": "Level 0 m stone span bordered by roaring fire bowls.",
+      "refs": [],
+      "a": {
+        "room": "road-head-nw",
+        "x": 0.45,
+        "y": -0.1
+      },
+      "b": {
+        "room": "brazier-spur-n",
+        "x": -0.45,
+        "y": 0.1
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-u5-sec",
+      "type": "corridor",
+      "name": "Statue plinth slot",
+      "notes": "Concealed seam inside a colossal statue pedestal.",
+      "refs": [],
+      "a": {
+        "room": "brazier-spur-n",
+        "x": 0,
+        "y": -0.42
+      },
+      "b": {
+        "room": "chain-vault",
+        "x": 0,
+        "y": 0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-u5-3",
+      "type": "stairs",
+      "name": "Spur drop steps",
+      "notes": "Steps dropping from Fire-bowl overlook to -4 m.",
+      "refs": [],
+      "a": {
+        "room": "brazier-spur-n",
+        "x": -0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "statue-colonnade-w",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-u5-4",
+      "type": "bridge",
+      "name": "Chained-stone span",
+      "notes": "Level -4 m wide road span slung with bronze chains.",
+      "refs": [],
+      "a": {
+        "room": "statue-colonnade-w",
+        "x": 0.45,
+        "y": 0.1
+      },
+      "b": {
+        "room": "ferry-landing",
+        "x": -0.45,
+        "y": -0.1
+      },
+      "width": 11,
+      "way": "side",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-u5-5",
+      "type": "stairs",
+      "name": "Brazier descent stair",
+      "notes": "Grand gold-inlaid flight descending onto Shadow-crossing deck.",
+      "refs": [],
+      "a": {
+        "room": "brazier-spur-n",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "b": {
+        "room": "ferry-landing",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-u5-6",
+      "type": "corridor",
+      "name": "Inlaid golden avenue",
+      "notes": "Wide straight procession avenue between robed colossi.",
+      "refs": [],
+      "a": {
+        "room": "ferry-landing",
+        "x": 0.38,
+        "y": 0.42
+      },
+      "b": {
+        "room": "golden-road-court",
+        "x": -0.38,
+        "y": -0.4
+      },
+      "width": 13,
+      "way": "main",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-u5-7",
+      "type": "bridge",
+      "name": "South chain bridge",
+      "notes": "Flanking chained span curving into the west rim.",
+      "refs": [],
+      "a": {
+        "room": "statue-colonnade-w",
+        "x": 0.35,
+        "y": 0.45
+      },
+      "b": {
+        "room": "golden-road-court",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-u5-8",
+      "type": "stairs",
+      "name": "East statue descent",
+      "notes": "Arcing stairs descending cleanly north-east into the plaza.",
+      "refs": [],
+      "a": {
+        "room": "brazier-spur-n",
+        "x": 0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "golden-road-court",
+        "x": 0.25,
+        "y": -0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-u5-9",
+      "type": "corridor",
+      "name": "Banquet arch passage",
+      "notes": "Wide banner-hung arch opening toward High Water (-4 m).",
+      "refs": [],
+      "a": {
+        "room": "golden-road-court",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "banquet-exit-se",
+        "x": -0.42,
+        "y": -0.28
+      },
+      "width": 12,
+      "way": "main",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "st-u5",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Stepping down onto the lower chain of stones inlaid with burning gold.",
+      "refs": [],
+      "x": -200,
+      "y": -132,
+      "parent": "road-head-nw"
+    },
+    {
+      "id": "ex-u5",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Leads to High Water (-4 m).",
+      "refs": [],
+      "x": 202,
+      "y": 140,
+      "parent": "banquet-exit-se"
+    },
+    {
+      "id": "d-u5-sec",
+      "type": "door",
+      "name": "Robed statue plinth door",
+      "notes": "Conceals Staff-bearer vault.",
+      "refs": [],
+      "x": -48,
+      "y": -158.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "brazier-spur-n",
+      "hidden": true
+    },
+    {
+      "id": "tr-u5-sec",
+      "type": "treasure",
+      "name": "Golden-inlay strongbox",
+      "notes": "Gilded staff finials and ember coins.",
+      "refs": [],
+      "x": -48,
+      "y": -208,
+      "parent": "chain-vault"
+    },
+    {
+      "id": "e-u5-sc1",
+      "type": "enemy",
+      "name": "Avenue Dawn Herald",
+      "notes": "",
+      "refs": [],
+      "x": -112,
+      "y": -48,
+      "parent": "statue-colonnade-w",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-u5-sc2",
+      "type": "enemy",
+      "name": "Avenue Ferryman",
+      "notes": "",
+      "refs": [],
+      "x": -100,
+      "y": -36,
+      "parent": "statue-colonnade-w",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u5-sc3",
+      "type": "enemy",
+      "name": "Avenue Sun Eater",
+      "notes": "",
+      "refs": [],
+      "x": -112,
+      "y": -34,
+      "parent": "statue-colonnade-w",
+      "enemy": "suneater",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u5-bs1",
+      "type": "enemy",
+      "name": "Spur Cutters",
+      "notes": "",
+      "refs": [],
+      "x": -54,
+      "y": -142,
+      "parent": "brazier-spur-n",
+      "enemy": "horizoncutter",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-u5-bs2",
+      "type": "enemy",
+      "name": "Spur Herald",
+      "notes": "",
+      "refs": [],
+      "x": -42,
+      "y": -134,
+      "parent": "brazier-spur-n",
+      "enemy": "dawnherald",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-u5-fl1",
+      "type": "enemy",
+      "name": "Crossing Sun Eater",
+      "notes": "",
+      "refs": [],
+      "x": -14,
+      "y": -8,
+      "parent": "ferry-landing",
+      "enemy": "suneater",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-u5-fl2",
+      "type": "enemy",
+      "name": "Crossing Ferryman",
+      "notes": "",
+      "refs": [],
+      "x": 2,
+      "y": 2,
+      "parent": "ferry-landing",
+      "enemy": "vesperferryman",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "trig-u5",
+      "type": "trigger",
+      "name": "Golden Road Procession",
+      "notes": "Intercept the sun-bound procession between the robed staff statues.",
+      "refs": [],
+      "x": 102,
+      "y": 74,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "parent": "golden-road-court"
+    },
+    {
+      "id": "e-u5-p1",
+      "type": "enemy",
+      "name": "Procession Ferrymen",
+      "notes": "Escort shade carriers.",
+      "refs": [],
+      "x": 92,
+      "y": 66,
+      "parent": "golden-road-court",
+      "enemy": "vesperferryman",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-u5",
+      "wave": 1
+    },
+    {
+      "id": "e-u5-p2",
+      "type": "enemy",
+      "name": "Procession Heralds",
+      "notes": "Daylight artillery.",
+      "refs": [],
+      "x": 110,
+      "y": 82,
+      "parent": "golden-road-court",
+      "enemy": "dawnherald",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-u5",
+      "wave": 1
+    },
+    {
+      "id": "e-u5-p3",
+      "type": "enemy",
+      "name": "Procession Cutters",
+      "notes": "Champion vanguard.",
+      "refs": [],
+      "x": 108,
+      "y": 66,
+      "parent": "golden-road-court",
+      "enemy": "horizoncutter",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-u5",
+      "wave": 1
+    },
+    {
+      "id": "z-u5-stat-n",
+      "type": "zone",
+      "name": "North giant robed staff statues (18 m)",
+      "notes": "Row of colossal robed stone figures holding bronze staffs framing the north edge of the Golden Road.",
+      "refs": [
+        {
+          "file": "01_the_golden_road.jpg"
+        },
+        {
+          "file": "04_the_golden_road_props_turnaround.jpg"
+        }
+      ],
+      "x": 112,
+      "y": 49,
+      "angle": 90,
+      "w": 6,
+      "h": 22,
+      "parent": "golden-road-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 18
+    },
+    {
+      "id": "z-u5-stat-s",
+      "type": "zone",
+      "name": "South giant robed staff statues (18 m)",
+      "notes": "Matching giant robed statues and rail fire bowls flanking the south edge.",
+      "refs": [
+        {
+          "file": "01_the_golden_road.jpg"
+        },
+        {
+          "file": "04_the_golden_road_props_turnaround.jpg"
+        }
+      ],
+      "x": 92,
+      "y": 99,
+      "angle": 90,
+      "w": 6,
+      "h": 22,
+      "parent": "golden-road-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 18
+    }
+  ]
+}

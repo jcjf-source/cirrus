@@ -74,6 +74,8 @@ For a plan outside the realms, **Saved** means stored in this browser on this si
 ### Modelling coordinates
 
 The rules for turning a plan into a 3D level are in [Building a level in 3D](BUILDING_LEVELS.md).
+Before dressing a greybox, [align the routes and landmarks](BUILDING_LEVELS.md#align-the-greybox-before-dressing-it)
+and inspect both sides of every crossing in the game.
 
 - A `cirrus-plan` version 1 document has a name, notes and an `items` array. Each item has its own ID, name, notes and references.
 - Plan `x` is east and `y` is south. In the game these correspond to X and Z. The inspector shows north as negative plan `y`. Elevation is world Y. Units are metres. Positive rotation is clockwise in the plan.

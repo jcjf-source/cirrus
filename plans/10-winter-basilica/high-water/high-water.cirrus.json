@@ -1,0 +1,644 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "high-water",
+  "site": "winter.tide",
+  "name": "High Water",
+  "notes": "Realm: The Winter Basilica, level 6, The Tide (winter.tide). No boss. Twist: Thick Gilding. Designed by: Antigravity.\nNorth-to-south stepped descent from -4 m down into the -8 m vaulted cold-store hall with sunken blue ice (faint stone visible underfoot), huge overhead icicles, and 30 m tall frosted window bays (3 bridges, 3 corridors, 4 stairs).\nJob: Hold the sunken blue-ice floor until the Tide recedes.",
+  "items": [
+    {
+      "id": "cold-landing-n",
+      "type": "room",
+      "name": "Upper frost vestibule",
+      "notes": "-4 m north balcony looking down into the cavernous icicle-hung cold store.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -206,
+      "angle": 0,
+      "w": 46,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": -4
+    },
+    {
+      "id": "window-bay-w",
+      "type": "room",
+      "name": "West frosted bay",
+      "notes": "-4 m upper gallery against 30 m ice-creeping lancet windows. Guarded by 2 Cathedral Wolves and 1 Frostbound Nun.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        }
+      ],
+      "x": -92,
+      "y": -102,
+      "angle": 0,
+      "w": 56,
+      "h": 52,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": -4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3462
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "glacier-ledge-e",
+      "type": "room",
+      "name": "East icicle ledge",
+      "notes": "-8 m lower shelf beneath hanging stalactites of clear blue ice. Guarded by 1 Ice Penitent and 1 Thaw Bearer; hides Frost Vault east.",
+      "refs": [
+        {
+          "file": "02_high_water_mood.jpg"
+        }
+      ],
+      "x": 92,
+      "y": -88,
+      "angle": 0,
+      "w": 56,
+      "h": 52,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": -8
+    },
+    {
+      "id": "frost-vault",
+      "type": "room",
+      "name": "Cold-store cellar",
+      "notes": "Secret. Frozen reliquary cellar tucked behind a curtain of icicles east of East icicle ledge.",
+      "refs": [
+        {
+          "file": "04_ice_house_bay.png"
+        }
+      ],
+      "x": 164,
+      "y": -88,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": -8
+    },
+    {
+      "id": "sunken-ante",
+      "type": "room",
+      "name": "Blue-ice antechamber",
+      "notes": "-8 m transparent blue-ice platform where submerged carved stonework glimmers beneath your boots. Guarded by 1 Frostbound Nun, 1 Ice Penitent, 2 Cathedral Wolves.",
+      "refs": [
+        {
+          "file": "03_high_water_arena.jpg"
+        },
+        {
+          "file": "04_ice_house_bay.png"
+        }
+      ],
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "w": 52,
+      "h": 46,
+      "shape": "octagon",
+      "role": "arena",
+      "clear": 24,
+      "level": -8
+    },
+    {
+      "id": "icicle-rotunda",
+      "type": "room",
+      "name": "Sunken icicle rotunda",
+      "notes": "Climax Tide arena from 06_the_ice_house.jpg (56 x 58 m at -8 m): vaulted round hall with sunken blue ice showing faint stone beneath, flanked by 30 m tall frosted window bays and descending side stairs. Tide hold trigger.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_ice_house_bay.png"
+        }
+      ],
+      "x": 0,
+      "y": 118,
+      "angle": 0,
+      "w": 60,
+      "h": 60,
+      "shape": "round",
+      "role": "arena",
+      "clear": 36,
+      "level": -8
+    },
+    {
+      "id": "bear-approach-s",
+      "type": "room",
+      "name": "Glacier choir gate",
+      "notes": "South gate descending next to The Ice House (-12 m) and The Reliquary Bear.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 206,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": -8
+    },
+    {
+      "id": "p-w6-1",
+      "type": "corridor",
+      "name": "Upper frosted gallery",
+      "notes": "Level -4 m snow gallery skirting tall blue windows.",
+      "refs": [],
+      "a": {
+        "room": "cold-landing-n",
+        "x": -0.4,
+        "y": 0.4
+      },
+      "b": {
+        "room": "window-bay-w",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-w6-2",
+      "type": "stairs",
+      "name": "East icicle descent",
+      "notes": "Steep icy stairs dropping 4 m into East icicle ledge.",
+      "refs": [],
+      "a": {
+        "room": "cold-landing-n",
+        "x": 0.4,
+        "y": 0.4
+      },
+      "b": {
+        "room": "glacier-ledge-e",
+        "x": -0.25,
+        "y": -0.45
+      },
+      "width": 11,
+      "way": "side",
+      "level": -4,
+      "end": -8
+    },
+    {
+      "id": "p-w6-sec",
+      "type": "corridor",
+      "name": "Icicle-curtain gap",
+      "notes": "Concealed doorway behind frozen curtain pillars.",
+      "refs": [],
+      "a": {
+        "room": "glacier-ledge-e",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "frost-vault",
+        "x": -0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-w6-3",
+      "type": "stairs",
+      "name": "Mid-hall drop stair",
+      "notes": "Descending stepped ice span between west and east ledges.",
+      "refs": [],
+      "a": {
+        "room": "window-bay-w",
+        "x": 0.45,
+        "y": 0.05
+      },
+      "b": {
+        "room": "glacier-ledge-e",
+        "x": -0.45,
+        "y": -0.05
+      },
+      "width": 10,
+      "way": "side",
+      "level": -4,
+      "end": -8
+    },
+    {
+      "id": "p-w6-4",
+      "type": "stairs",
+      "name": "West ante steps",
+      "notes": "Broad stone stairs descending onto Blue-ice antechamber.",
+      "refs": [],
+      "a": {
+        "room": "window-bay-w",
+        "x": 0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "sunken-ante",
+        "x": -0.4,
+        "y": -0.38
+      },
+      "width": 11,
+      "way": "main",
+      "level": -4,
+      "end": -8
+    },
+    {
+      "id": "p-w6-5",
+      "type": "bridge",
+      "name": "East glacier span",
+      "notes": "Level -8 m arched bridge crossing frozen mist.",
+      "refs": [],
+      "a": {
+        "room": "glacier-ledge-e",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "b": {
+        "room": "sunken-ante",
+        "x": 0.4,
+        "y": -0.38
+      },
+      "width": 11,
+      "way": "side",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-w6-6",
+      "type": "stairs",
+      "name": "West rotunda descent",
+      "notes": "Long side stairway coming down into the sunken rotunda.",
+      "refs": [],
+      "a": {
+        "room": "window-bay-w",
+        "x": -0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "icicle-rotunda",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": -4,
+      "end": -8
+    },
+    {
+      "id": "p-w6-7",
+      "type": "corridor",
+      "name": "East window gallery",
+      "notes": "Tall frosted window gallery feeding into the east rim.",
+      "refs": [],
+      "a": {
+        "room": "glacier-ledge-e",
+        "x": 0.1,
+        "y": 0.45
+      },
+      "b": {
+        "room": "icicle-rotunda",
+        "x": 0.42,
+        "y": -0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-w6-8",
+      "type": "bridge",
+      "name": "Sunken blue-ice span",
+      "notes": "Translucent blue-ice bridge entering Sunken icicle rotunda.",
+      "refs": [],
+      "a": {
+        "room": "sunken-ante",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "icicle-rotunda",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-w6-9",
+      "type": "bridge",
+      "name": "Choir ice span",
+      "notes": "Level -8 m bridge leading south to The Ice House (-12 m).",
+      "refs": [],
+      "a": {
+        "room": "icicle-rotunda",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "bear-approach-s",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 12,
+      "way": "main",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "st-w6",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Looking down beneath the giant icicles of the sunken cold store.",
+      "refs": [],
+      "x": 0,
+      "y": -214,
+      "parent": "cold-landing-n"
+    },
+    {
+      "id": "ex-w6",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Descends to The Ice House (The Reliquary Bear, -12 m).",
+      "refs": [],
+      "x": 0,
+      "y": 214,
+      "parent": "bear-approach-s"
+    },
+    {
+      "id": "d-w6-sec",
+      "type": "door",
+      "name": "Icicle curtain arch",
+      "notes": "Conceals Cold-store cellar.",
+      "refs": [],
+      "x": 119.5,
+      "y": -88,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "glacier-ledge-e",
+      "hidden": true
+    },
+    {
+      "id": "tr-w6-sec",
+      "type": "treasure",
+      "name": "Sunken brass reliquary",
+      "notes": "Frosted silver vials and ember salts.",
+      "refs": [],
+      "x": 168,
+      "y": -88,
+      "parent": "frost-vault"
+    },
+    {
+      "id": "e-w6-wb1",
+      "type": "enemy",
+      "name": "Bay Wolves",
+      "notes": "",
+      "refs": [],
+      "x": -98,
+      "y": -106,
+      "parent": "window-bay-w",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-w6-wb2",
+      "type": "enemy",
+      "name": "Bay Nun",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": -96,
+      "parent": "window-bay-w",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w6-gl1",
+      "type": "enemy",
+      "name": "Ledge Penitent",
+      "notes": "",
+      "refs": [],
+      "x": 86,
+      "y": -92,
+      "parent": "glacier-ledge-e",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w6-gl2",
+      "type": "enemy",
+      "name": "Ledge Thaw Bearer",
+      "notes": "",
+      "refs": [],
+      "x": 98,
+      "y": -84,
+      "parent": "glacier-ledge-e",
+      "enemy": "thawbearer",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w6-sa1",
+      "type": "enemy",
+      "name": "Ante Nun",
+      "notes": "",
+      "refs": [],
+      "x": -8,
+      "y": -4,
+      "parent": "sunken-ante",
+      "enemy": "frostboundnun",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-w6-sa2",
+      "type": "enemy",
+      "name": "Ante Penitent",
+      "notes": "",
+      "refs": [],
+      "x": 8,
+      "y": -4,
+      "parent": "sunken-ante",
+      "enemy": "icepenitent",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "e-w6-sa3",
+      "type": "enemy",
+      "name": "Ante Wolves",
+      "notes": "",
+      "refs": [],
+      "x": 0,
+      "y": 10,
+      "parent": "sunken-ante",
+      "enemy": "cathedralwolf",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "trig-w6",
+      "type": "trigger",
+      "name": "Winter High Water — The Tide",
+      "notes": "Hold the sunken blue-ice floor until the Tide recedes.",
+      "refs": [],
+      "x": 0,
+      "y": 118,
+      "angle": 0,
+      "w": 46,
+      "h": 44,
+      "parent": "icicle-rotunda"
+    },
+    {
+      "id": "e-w6-t1",
+      "type": "enemy",
+      "name": "Tide Pilgrims",
+      "notes": "First Tide surge.",
+      "refs": [],
+      "x": -12,
+      "y": 108,
+      "parent": "icicle-rotunda",
+      "enemy": "pilgrim",
+      "count": 6,
+      "radius": 7,
+      "trigger": "trig-w6",
+      "wave": 1
+    },
+    {
+      "id": "e-w6-t2",
+      "type": "enemy",
+      "name": "Tide Cathedral Wolves",
+      "notes": "Fast winter flankers.",
+      "refs": [],
+      "x": 14,
+      "y": 112,
+      "parent": "icicle-rotunda",
+      "enemy": "cathedralwolf",
+      "count": 3,
+      "radius": 5,
+      "trigger": "trig-w6",
+      "wave": 1
+    },
+    {
+      "id": "e-w6-t3",
+      "type": "enemy",
+      "name": "Tide Hounds",
+      "notes": "Second Tide wave.",
+      "refs": [],
+      "x": -10,
+      "y": 128,
+      "parent": "icicle-rotunda",
+      "enemy": "hound",
+      "count": 4,
+      "radius": 5,
+      "trigger": "trig-w6",
+      "wave": 2
+    },
+    {
+      "id": "e-w6-t4",
+      "type": "enemy",
+      "name": "Tide Ice Penitents",
+      "notes": "Heavy bruisers joining the Tide.",
+      "refs": [],
+      "x": 12,
+      "y": 128,
+      "parent": "icicle-rotunda",
+      "enemy": "icepenitent",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-w6",
+      "wave": 2
+    },
+    {
+      "id": "z-w6-win-w",
+      "type": "zone",
+      "name": "West 30 m frosted window bay",
+      "notes": "30 m tall frosted Gothic lancet window bay framing the sunken ice floor.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_ice_house_bay.png"
+        }
+      ],
+      "x": -26,
+      "y": 118,
+      "angle": 0,
+      "w": 7,
+      "h": 14,
+      "parent": "icicle-rotunda",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 30
+    },
+    {
+      "id": "z-w6-win-e",
+      "type": "zone",
+      "name": "East 30 m frosted window bay",
+      "notes": "30 m tall frosted Gothic lancet window bay opposite the west bay.",
+      "refs": [
+        {
+          "file": "01_high_water.jpg"
+        },
+        {
+          "file": "04_ice_house_bay.png"
+        }
+      ],
+      "x": 26,
+      "y": 118,
+      "angle": 0,
+      "w": 7,
+      "h": 14,
+      "parent": "icicle-rotunda",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 30
+    }
+  ]
+}

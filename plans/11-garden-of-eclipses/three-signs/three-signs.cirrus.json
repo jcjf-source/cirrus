@@ -1,0 +1,614 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "three-signs",
+  "site": "garden.clue",
+  "name": "Three Signs",
+  "notes": "Realm: The Garden of Eclipses, level 11, Riddle (garden.clue). No boss. Twist: Glare. Designed by: Antigravity.\nWest-to-south-east trident glass-lantern cloister stepping down from +10 m to +6 m into a round garden framed by three 10 m tall glass cases (sprout, bound graft, flower — sequence 3, 2, 1 clockwise from far side), with a pale root piercing straight down through the floor inside the rear case to expose the secret descent (3 bridges, 4 corridors, 3 stairs).\nJob: Clear the wardens and follow the three glass-case signs in order 3, 2, 1.",
+  "items": [
+    {
+      "id": "lantern-west-g",
+      "type": "room",
+      "name": "Post-iris walk",
+      "notes": "+10 m quiet conservatory terrace overlooking glowing glass specimen lanterns.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": -196,
+      "y": -64,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 10
+    },
+    {
+      "id": "sprout-wing",
+      "type": "room",
+      "name": "Sprout-case wing",
+      "notes": "+10 m north conservatory bay lined with sprouting seed bells. Guarded by 1 Prism Lily and 3 Sunblind Moths.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        }
+      ],
+      "x": -98,
+      "y": -112,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 10
+    },
+    {
+      "id": "graft-wing",
+      "type": "room",
+      "name": "Bound-graft gallery",
+      "notes": "+10 m south-west glass arcade displaying bound white cuttings. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Root-Shaft Vault south.",
+      "refs": [
+        {
+          "file": "02_three_signs_mood.jpg"
+        }
+      ],
+      "x": -92,
+      "y": 46,
+      "angle": 0,
+      "w": 56,
+      "h": 46,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 10,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3478
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "shaft-vault",
+      "type": "room",
+      "name": "Specimen-case vault",
+      "notes": "Secret. Glass botanical storeroom hidden behind a tall bronze specimen cabinet south of Bound-graft gallery.",
+      "refs": [
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": -92,
+      "y": 114,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 10
+    },
+    {
+      "id": "trident-g-hub",
+      "type": "room",
+      "name": "Three-lantern terrace",
+      "notes": "+10 m landing looking directly down onto the three glowing 10 m glass cases below.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": -2,
+      "y": -4,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 10
+    },
+    {
+      "id": "lantern-riddle-court",
+      "type": "room",
+      "name": "Three-case lantern court",
+      "notes": "Climax riddle court from 11_three_signs_garden.jpg (54 x 56 m at +6 m): round terrace ringed by three 10 m glass lantern cases holding a sprout, a bound graft, and a full flower (sequence 3, 2, 1 clockwise from far side); a thick white root plunges straight through the floor inside the rear case.",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 112,
+      "y": 58,
+      "angle": 0,
+      "w": 58,
+      "h": 58,
+      "shape": "round",
+      "role": "arena",
+      "clear": 34,
+      "level": 6
+    },
+    {
+      "id": "root-drop-exit",
+      "type": "room",
+      "name": "Sub-iris root shaft",
+      "notes": "+6 m exit opening down 24 m beneath The Two Gardeners’ floor to The Root Above (-18 m).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        }
+      ],
+      "x": 194,
+      "y": 144,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 6
+    },
+    {
+      "id": "p-g11-1",
+      "type": "corridor",
+      "name": "Sprout aisle",
+      "notes": "Level +10 m glazed gallery heading north-east.",
+      "refs": [],
+      "a": {
+        "room": "lantern-west-g",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "sprout-wing",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "main",
+      "level": 10,
+      "end": 10
+    },
+    {
+      "id": "p-g11-2",
+      "type": "corridor",
+      "name": "Bound-graft aisle",
+      "notes": "Level +10 m trellis arcade heading south-east.",
+      "refs": [],
+      "a": {
+        "room": "lantern-west-g",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "graft-wing",
+        "x": -0.42,
+        "y": -0.3
+      },
+      "width": 11,
+      "way": "side",
+      "level": 10,
+      "end": 10
+    },
+    {
+      "id": "p-g11-sec",
+      "type": "corridor",
+      "name": "Specimen-case door",
+      "notes": "Concealed bronze latch behind a glass bell.",
+      "refs": [],
+      "a": {
+        "room": "graft-wing",
+        "x": 0,
+        "y": 0.42
+      },
+      "b": {
+        "room": "shaft-vault",
+        "x": 0,
+        "y": -0.38
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 10,
+      "end": 10
+    },
+    {
+      "id": "p-g11-3",
+      "type": "bridge",
+      "name": "Pool-lantern span",
+      "notes": "Open +10 m bridge crossing black pools between wings.",
+      "refs": [],
+      "a": {
+        "room": "sprout-wing",
+        "x": 0,
+        "y": 0.45
+      },
+      "b": {
+        "room": "graft-wing",
+        "x": 0,
+        "y": -0.45
+      },
+      "width": 10,
+      "way": "side",
+      "level": 10,
+      "end": 10
+    },
+    {
+      "id": "p-g11-4",
+      "type": "bridge",
+      "name": "North terrace span",
+      "notes": "Level +10 m stone span to Three-lantern terrace.",
+      "refs": [],
+      "a": {
+        "room": "sprout-wing",
+        "x": 0.32,
+        "y": 0.42
+      },
+      "b": {
+        "room": "trident-g-hub",
+        "x": -0.35,
+        "y": -0.4
+      },
+      "width": 11,
+      "way": "main",
+      "level": 10,
+      "end": 10
+    },
+    {
+      "id": "p-g11-5",
+      "type": "stairs",
+      "name": "Lantern court steps",
+      "notes": "Broad steps descending 4 m into Three-case lantern court.",
+      "refs": [],
+      "a": {
+        "room": "trident-g-hub",
+        "x": 0.42,
+        "y": 0.35
+      },
+      "b": {
+        "room": "lantern-riddle-court",
+        "x": -0.42,
+        "y": -0.25
+      },
+      "width": 12,
+      "way": "main",
+      "level": 10,
+      "end": 6
+    },
+    {
+      "id": "p-g11-6",
+      "type": "stairs",
+      "name": "North case descent",
+      "notes": "Arcing stairs descending cleanly north-east into the court.",
+      "refs": [],
+      "a": {
+        "room": "sprout-wing",
+        "x": 0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "lantern-riddle-court",
+        "x": 0.15,
+        "y": -0.42
+      },
+      "width": 10,
+      "way": "side",
+      "level": 10,
+      "end": 6
+    },
+    {
+      "id": "p-g11-7",
+      "type": "stairs",
+      "name": "South graft stairs",
+      "notes": "Descending steps entering the west rim of the court.",
+      "refs": [],
+      "a": {
+        "room": "graft-wing",
+        "x": 0.45,
+        "y": 0.15
+      },
+      "b": {
+        "room": "lantern-riddle-court",
+        "x": -0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 10,
+      "end": 6
+    },
+    {
+      "id": "p-g11-8",
+      "type": "bridge",
+      "name": "South lantern catwalk",
+      "notes": "Level +10 m catwalk linking to Three-lantern terrace.",
+      "refs": [],
+      "a": {
+        "room": "graft-wing",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "b": {
+        "room": "trident-g-hub",
+        "x": -0.4,
+        "y": 0.32
+      },
+      "width": 10,
+      "way": "side",
+      "level": 10,
+      "end": 10
+    },
+    {
+      "id": "p-g11-9",
+      "type": "corridor",
+      "name": "Root-shaft descent",
+      "notes": "Root-wrapped arch opening toward Behind the Veil (-18 m).",
+      "refs": [],
+      "a": {
+        "room": "lantern-riddle-court",
+        "x": 0.38,
+        "y": 0.4
+      },
+      "b": {
+        "room": "root-drop-exit",
+        "x": -0.38,
+        "y": -0.38
+      },
+      "width": 12,
+      "way": "main",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "st-g11",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Following the glowing specimen lanterns to find the root descending beneath the iris.",
+      "refs": [],
+      "x": -204,
+      "y": -68,
+      "parent": "lantern-west-g"
+    },
+    {
+      "id": "ex-g11",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Drops 24 m to Behind the Veil (The Root Above, -18 m).",
+      "refs": [],
+      "x": 202,
+      "y": 150,
+      "parent": "root-drop-exit"
+    },
+    {
+      "id": "d-g11-sec",
+      "type": "door",
+      "name": "Bronze specimen cabinet",
+      "notes": "Conceals Specimen-case vault.",
+      "refs": [],
+      "x": -92,
+      "y": 68.5,
+      "angle": 0,
+      "w": 4,
+      "h": 1.2,
+      "parent": "graft-wing",
+      "hidden": true
+    },
+    {
+      "id": "tr-g11-sec",
+      "type": "treasure",
+      "name": "Pressed-bloom reliquary",
+      "notes": "Glow-glass vials and gilded root keys.",
+      "refs": [],
+      "x": -92,
+      "y": 118,
+      "parent": "shaft-vault"
+    },
+    {
+      "id": "e-g11-sw1",
+      "type": "enemy",
+      "name": "Sprout Prism Lily",
+      "notes": "",
+      "refs": [],
+      "x": -104,
+      "y": -116,
+      "parent": "sprout-wing",
+      "enemy": "prismlily",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g11-sw2",
+      "type": "enemy",
+      "name": "Sprout Moths",
+      "notes": "",
+      "refs": [],
+      "x": -90,
+      "y": -108,
+      "parent": "sprout-wing",
+      "enemy": "sunblindmoth",
+      "count": 3,
+      "radius": 5
+    },
+    {
+      "id": "e-g11-gw1",
+      "type": "enemy",
+      "name": "Graft Mantis",
+      "notes": "",
+      "refs": [],
+      "x": -98,
+      "y": 42,
+      "parent": "graft-wing",
+      "enemy": "sundialmantis",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-g11-gw2",
+      "type": "enemy",
+      "name": "Graft Grazer",
+      "notes": "",
+      "refs": [],
+      "x": -86,
+      "y": 52,
+      "parent": "graft-wing",
+      "enemy": "shadegrazer",
+      "count": 1,
+      "radius": 4
+    },
+    {
+      "id": "trig-g11",
+      "type": "trigger",
+      "name": "Three Signs Wardens",
+      "notes": "Clear the wardens, then activate the three 10 m glass cases in order 3, 2, 1 clockwise from the far side.",
+      "refs": [],
+      "x": 112,
+      "y": 58,
+      "angle": 0,
+      "w": 44,
+      "h": 42,
+      "parent": "lantern-riddle-court"
+    },
+    {
+      "id": "e-g11-w1",
+      "type": "enemy",
+      "name": "Lantern Mantises",
+      "notes": "Riddle wardens.",
+      "refs": [],
+      "x": 102,
+      "y": 50,
+      "parent": "lantern-riddle-court",
+      "enemy": "sundialmantis",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-g11",
+      "wave": 1
+    },
+    {
+      "id": "e-g11-w2",
+      "type": "enemy",
+      "name": "Lantern Lilies",
+      "notes": "Beam casters.",
+      "refs": [],
+      "x": 124,
+      "y": 66,
+      "parent": "lantern-riddle-court",
+      "enemy": "prismlily",
+      "count": 2,
+      "radius": 5,
+      "trigger": "trig-g11",
+      "wave": 1
+    },
+    {
+      "id": "e-g11-w3",
+      "type": "enemy",
+      "name": "Lantern Shade Grazer",
+      "notes": "Shadow eater.",
+      "refs": [],
+      "x": 112,
+      "y": 68,
+      "parent": "lantern-riddle-court",
+      "enemy": "shadegrazer",
+      "count": 1,
+      "radius": 4,
+      "trigger": "trig-g11",
+      "wave": 1
+    },
+    {
+      "id": "z-g11-c1",
+      "type": "zone",
+      "name": "Case 1 — Sprout & descending root (3rd)",
+      "notes": "Far-side 10 m glass case holding a sprout whose root pierces down through the floor (order: 3rd in sequence 3, 2, 1).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 112,
+      "y": 34,
+      "angle": 0,
+      "w": 6,
+      "h": 6,
+      "parent": "lantern-riddle-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 10
+    },
+    {
+      "id": "z-g11-c2",
+      "type": "zone",
+      "name": "Case 2 — Bound graft (2nd)",
+      "notes": "East 10 m glass case holding a bound graft (order: 2nd in sequence 3, 2, 1).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 134,
+      "y": 58,
+      "angle": 0,
+      "w": 6,
+      "h": 6,
+      "parent": "lantern-riddle-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 10
+    },
+    {
+      "id": "z-g11-c3",
+      "type": "zone",
+      "name": "Case 3 — Blooming flower (1st)",
+      "notes": "West 10 m glass case holding a blooming flower (order: 1st in sequence 3, 2, 1).",
+      "refs": [
+        {
+          "file": "01_three_signs.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 90,
+      "y": 58,
+      "angle": 0,
+      "w": 6,
+      "h": 6,
+      "parent": "lantern-riddle-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 10
+    }
+  ]
+}

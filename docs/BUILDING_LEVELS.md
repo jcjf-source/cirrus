@@ -4,9 +4,46 @@ Rules for whoever models a level from its plan, person or AI. How a plan is draw
 this is about what comes after it. Most of the rules under "It has to fit together" are checked by a test:
 
     node --test tests/halls_fit.test.js
+    node --test tests/*greybox*.test.js tests/silent_sea.test.js
 
 It builds every level that is made from a plan, writes down each stone, and lists what is wrong with its place in metres. A level is not
 ready while it lists anything. The checks are in `js/halls/fit.js`.
+
+## Align the greybox before dressing it
+
+Apply this to every realm from the first blockout. Every major piece needs a reason for its position, angle and scale.
+
+- **Lay out the route first.** Follow the centreline from each bridge, street or stair, through its opening and onto the next landing.
+  Centre the gate on that line and set the line between its jambs square to it. Carry the same line through the threshold, floor inlay,
+  moving leaves and exit. At a junction, give the paths a landing to meet on and a clear way through the gate.
+- **Build from the same measurements.** Use the actual endpoints of a crossing, the centre and radius of a curve, or the bay lines
+  of a hall. Set a curved arcade's posts on the curve and its lintels between the posts. A dial, hub and hand share a pivot.
+  Keep paired supports on one cross-section of the route. Turn their bases, caps, trim and collision with them.
+- **Check the full width from end to end.** The two outside corners of each crossing must land on the receiving floor.
+  Walk both shoulders for the full span and continue into each room. Check oblique walls and neighbouring platforms
+  for corners projecting across the route, both in the model and in collision. Where a gate or parapet deliberately
+  narrows the road, centre it, record the clear width and check the transition back to the full deck.
+- **Look from the player's position.** Cast a line from the player to the starting camera and back before any automatic
+  cutaway. Check the low camera as well. Keep pillars, shelves and machinery out of the view and leave room to turn.
+- **Check the landmark against its painting.** Compare it with a person and the room around it. Keep the gate visible from the approach
+  and the landing visible on the way back. If the plan and the painting disagree, preserve the route and the required fighting space,
+  then record the fitted change and the reason in the level review.
+- **Give machinery a working connection.** A shaft runs through its bearings. Meshing wheels share a pitch, turn in opposite directions
+  and keep the speed ratio of their tooth counts. Hang a pendulum from a supported pivot. Check moving parts at both limits and
+  through the middle of travel for collisions with stone, other parts and the player. Show how an intentional hazard works.
+- **Make an exception legible.** A bend, a diagonal approach, a ship on a reef or a collapsed arch can set its own angle. Show what
+  caused it and what holds it up. Avoid arbitrary offsets, especially where a view from one side hides a bad joint.
+
+Register each route opening in `fit.openings` with `what`, the endpoints `a` and `b` of the approach through the landing, and the
+actual jamb centres `left` and `right`. All four points are `[x,z]` in metres. For a turn use the last straight approach or the local
+tangent through the opening. Measure the route independently of the jambs. The fit test allows the same 7 cm joint as for stones.
+Use `fit.approaches` as well to check walking width. Passing either check alone can miss a gate standing beside a perfectly clear path.
+
+Run `node --test tests/realm_greyboxes.test.js` for the [six later realms](../tools/cathedral-review/REALMS.md).
+It walks the fitted floor between room entrances, exits, spawns and landings, including turns around obstacles.
+It intersects the visible triangles with the free space above each crossing, including sloping flights. The test allows
+45 cm along the outside edges for coping and checks from 34 cm above the walking surface to 2.15 m. It also checks
+room cameras, secret door states and the position of the scale figure on landscape and portrait screens. Include equivalent checks when adding a new realm.
 
 ## It has to fit together
 
@@ -26,6 +63,7 @@ Broken is fine. Badly joined is not. Ask of every piece: what holds it up?
 | From the start the player can get to every room, chest and exit, also after the room is dressed. Leave 3 m clear in front of stairs and doors. | `cut off` |
 | A player jumping to a room in Explore must land clear of hazards. Leave the full 0.5 m player radius outside the edge of a hot channel. | `unsafe arrival` |
 | Record the walking lines leading onto a landing in `fit.approaches`. Keep the stated width clear right into the room, including beyond the end of the bridge. | `narrow approach` |
+| The midpoint between the jambs falls on the approach segment. Both jambs stand the same distance along it. Give the route and the opening real, finite spans. | `off route`, `skew opening`, `invalid opening` |
 | Record each promised fighting circle in `fit.circles` with its centre and radius. A player of radius 0.5 m can move anywhere on the disc, including its rim, after the props and chests go in. | `blocked circle` |
 | Every colour, place and size is a number. A tone may be one number or three, so scale it with `mul`, or the stone turns pure black. | `not a number` |
 
@@ -180,8 +218,9 @@ Every surface has physically based (PBR) materials, made with `pbr()` in `js/gfx
 ## How to work
 
 1. Read the plan and the note of every room, and look at the pictures in its folder.
-2. Lay the bay lines and the big shapes, and run the test before adding any detail.
-3. Take pictures from the game camera along the whole route. List what is wrong, worst first, with places.
+2. Lay the routes, bay lines and big shapes. [Check alignment](#align-the-greybox-before-dressing-it) from overhead, then run the fit tests.
+3. Walk every approach in both directions. Compare the player view with the painting, watch a full cycle of each mechanism and check
+   clearance at the narrowest point. Capture the gate, landmark and exit from both sides. Fix the geometry before adding detail.
 4. Let somebody who did not build it do the same. Fix, take the same pictures again, and compare.
 5. When something looks wrong that the test did not find, add a check for it to `js/halls/fit.js`, and a line here.
 

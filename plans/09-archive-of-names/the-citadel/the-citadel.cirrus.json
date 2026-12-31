@@ -1,0 +1,562 @@
+{
+  "format": "cirrus-plan",
+  "version": 1,
+  "id": "the-citadel",
+  "site": "archive.ruler",
+  "name": "The Citadel",
+  "notes": "Realm: The Archive of Names, level 9, Ruler (archive.ruler). Boss: The Redactor. Twist: Shrapnel Saints. Designed by: Antigravity.\nTrue shortening inward square spiral turning crisp right angles (south-west → south-east → north-east → central seal rotunda) as the press roar intensifies (3 bridges, 3 corridors, 3 stairs).\nBoss fight (The Redactor): 44 m clear circular seal floor stamped over a 36 m pale square sheet flat beneath; the 24 x 20 x 14 m Great Working Press stands strictly outside the seal on the east rim, gold skill-recovery page zone 5 m from centre, exit leaves north-west.",
+  "items": [
+    {
+      "id": "outer-turn-sw",
+      "type": "room",
+      "name": "Outer spiral landing",
+      "notes": "South-west spiral entry where the red ink line and bronze strip pulse with the rhythm of the press.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": -172,
+      "y": 152,
+      "angle": 0,
+      "w": 46,
+      "h": 40,
+      "shape": "rect",
+      "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "turn-se",
+      "type": "room",
+      "name": "Second turn — Type deck",
+      "notes": "Long south leg turning crisp 90° north under a giant hanging iron letter R. Guarded by 1 Name Collector, 2 Ink Hounds, 1 Margin Scribe.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        }
+      ],
+      "x": 22,
+      "y": 152,
+      "angle": 0,
+      "w": 60,
+      "h": 48,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 26,
+      "level": 0
+    },
+    {
+      "id": "turn-ne",
+      "type": "room",
+      "name": "Third turn — Proof loft",
+      "notes": "Raised +4 m east leg growing noticeably shorter and louder; flying loose sheets drift overhead. Guarded by 1 Palimpsest and 1 Margin Scribe; hides Gold-Leaf Vault east.",
+      "refs": [
+        {
+          "file": "02_the_citadel_mood.jpg"
+        }
+      ],
+      "x": 148,
+      "y": 42,
+      "angle": 0,
+      "w": 56,
+      "h": 52,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": 4,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.3462
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "gold-leaf-vault",
+      "type": "room",
+      "name": "Gold-type vault",
+      "notes": "Secret. Locked type-foundry cabinet behind a brass proofing shutter east of Third turn — Proof loft.",
+      "refs": [
+        {
+          "file": "04_seal_press.png"
+        }
+      ],
+      "x": 220,
+      "y": 42,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "inner-turn-n",
+      "type": "room",
+      "name": "Final turn — Platen gallery",
+      "notes": "Shortest, loudest +4 m corner directly facing the arched press hall; the punched blank sheet flies straight into the press ahead.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        },
+        {
+          "file": "04_seal_press.png"
+        }
+      ],
+      "x": 112,
+      "y": -118,
+      "angle": 0,
+      "w": 52,
+      "h": 46,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "redactor-court",
+      "type": "room",
+      "name": "Court of The Redactor",
+      "notes": "Ruler arena from 09_redactor_court.jpg (58 x 70 m): round seal floor (44 m clear) stamped atop a flat 36 m pale paper square; the colossal 24 x 20 x 14 m Great Working Press sits outside the seal on the east-north-east rim, leaving the centre open for the 5 m gold skill-recovery page and 3.4 m strike circle.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        },
+        {
+          "file": "04_seal_press.png"
+        }
+      ],
+      "x": -16,
+      "y": -68,
+      "angle": 0,
+      "w": 72,
+      "h": 72,
+      "shape": "round",
+      "role": "boss",
+      "clear": 44,
+      "level": 0
+    },
+    {
+      "id": "citadel-exit-nw",
+      "type": "room",
+      "name": "Unstruck name arch",
+      "notes": "North-west exit opening onward to Three Signs.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        }
+      ],
+      "x": -142,
+      "y": -138,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "p-a9-1",
+      "type": "bridge",
+      "name": "First spiral span",
+      "notes": "Long square timber-and-iron span over dark water.",
+      "refs": [],
+      "a": {
+        "room": "outer-turn-sw",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "turn-se",
+        "x": -0.45,
+        "y": 0
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a9-2",
+      "type": "stairs",
+      "name": "East spiral rise",
+      "notes": "Right-angle stairs climbing to +4 m Third turn — Proof loft.",
+      "refs": [],
+      "a": {
+        "room": "turn-se",
+        "x": 0.42,
+        "y": -0.35
+      },
+      "b": {
+        "room": "turn-ne",
+        "x": -0.35,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "main",
+      "level": 0,
+      "end": 4
+    },
+    {
+      "id": "p-a9-sec",
+      "type": "corridor",
+      "name": "Proof shutter slot",
+      "notes": "Concealed brass type-cabinet door.",
+      "refs": [],
+      "a": {
+        "room": "turn-ne",
+        "x": 0.45,
+        "y": 0
+      },
+      "b": {
+        "room": "gold-leaf-vault",
+        "x": -0.38,
+        "y": 0
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a9-3",
+      "type": "corridor",
+      "name": "Upper proof leg",
+      "notes": "Shortening loud walnut gallery lined with trembling shelves.",
+      "refs": [],
+      "a": {
+        "room": "turn-ne",
+        "x": -0.1,
+        "y": -0.45
+      },
+      "b": {
+        "room": "inner-turn-n",
+        "x": 0.25,
+        "y": 0.45
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-a9-4",
+      "type": "bridge",
+      "name": "Inner shortcut span",
+      "notes": "Direct black-water span entering the south rim of The Redactor’s seal.",
+      "refs": [],
+      "a": {
+        "room": "turn-se",
+        "x": -0.15,
+        "y": -0.45
+      },
+      "b": {
+        "room": "redactor-court",
+        "x": 0.1,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a9-5",
+      "type": "stairs",
+      "name": "East galley stair",
+      "notes": "Descending side stairs framing the outer gears of the great press.",
+      "refs": [],
+      "a": {
+        "room": "turn-ne",
+        "x": -0.45,
+        "y": -0.2
+      },
+      "b": {
+        "room": "redactor-court",
+        "x": 0.42,
+        "y": 0.25
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a9-6",
+      "type": "stairs",
+      "name": "Seal court descent",
+      "notes": "Broad stepped approach dropping onto the pale paper seal of The Redactor.",
+      "refs": [],
+      "a": {
+        "room": "inner-turn-n",
+        "x": -0.45,
+        "y": 0.25
+      },
+      "b": {
+        "room": "redactor-court",
+        "x": 0.35,
+        "y": -0.38
+      },
+      "width": 13,
+      "way": "main",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-a9-7",
+      "type": "bridge",
+      "name": "West counter span",
+      "notes": "Flanking square bridge looping from Outer spiral landing to the south-west rim.",
+      "refs": [],
+      "a": {
+        "room": "outer-turn-sw",
+        "x": 0.25,
+        "y": -0.45
+      },
+      "b": {
+        "room": "redactor-court",
+        "x": -0.38,
+        "y": 0.35
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-a9-8",
+      "type": "corridor",
+      "name": "Three-signs gallery",
+      "notes": "Arched corridor leaving north-west toward Three Signs.",
+      "refs": [],
+      "a": {
+        "room": "redactor-court",
+        "x": -0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "citadel-exit-nw",
+        "x": 0.42,
+        "y": 0.3
+      },
+      "width": 12,
+      "way": "main",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "st-a9",
+      "type": "start",
+      "name": "Player start",
+      "notes": "Beginning the final tightening square spiral toward the great press.",
+      "refs": [],
+      "x": -180,
+      "y": 152,
+      "parent": "outer-turn-sw"
+    },
+    {
+      "id": "ex-a9",
+      "type": "exit",
+      "name": "Exit",
+      "notes": "Opens Three Signs.",
+      "refs": [],
+      "x": -150,
+      "y": -144,
+      "parent": "citadel-exit-nw"
+    },
+    {
+      "id": "d-a9-sec",
+      "type": "door",
+      "name": "Brass proofing shutter",
+      "notes": "Conceals Gold-type vault.",
+      "refs": [],
+      "x": 175.5,
+      "y": 42,
+      "angle": 90,
+      "w": 4,
+      "h": 1.2,
+      "parent": "turn-ne",
+      "hidden": true
+    },
+    {
+      "id": "tr-a9-sec",
+      "type": "treasure",
+      "name": "Gilded punch-matrix chest",
+      "notes": "Bright gold punches reserved for true names.",
+      "refs": [],
+      "x": 224,
+      "y": 42,
+      "parent": "gold-leaf-vault"
+    },
+    {
+      "id": "e-a9-se1",
+      "type": "enemy",
+      "name": "Type-Deck Collector",
+      "notes": "",
+      "refs": [],
+      "x": 16,
+      "y": 146,
+      "parent": "turn-se",
+      "enemy": "namecollector",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a9-se2",
+      "type": "enemy",
+      "name": "Type-Deck Hounds",
+      "notes": "",
+      "refs": [],
+      "x": 28,
+      "y": 158,
+      "parent": "turn-se",
+      "enemy": "inkhound",
+      "count": 2,
+      "radius": 5
+    },
+    {
+      "id": "e-a9-se3",
+      "type": "enemy",
+      "name": "Type-Deck Scribe",
+      "notes": "",
+      "refs": [],
+      "x": 16,
+      "y": 158,
+      "parent": "turn-se",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a9-ne1",
+      "type": "enemy",
+      "name": "Proof-Loft Palimpsest",
+      "notes": "",
+      "refs": [],
+      "x": 142,
+      "y": 38,
+      "parent": "turn-ne",
+      "enemy": "palimpsest",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "e-a9-ne2",
+      "type": "enemy",
+      "name": "Proof-Loft Scribe",
+      "notes": "",
+      "refs": [],
+      "x": 154,
+      "y": 48,
+      "parent": "turn-ne",
+      "enemy": "marginscribe",
+      "count": 1,
+      "radius": 3
+    },
+    {
+      "id": "b-redactor",
+      "type": "boss",
+      "name": "The Redactor",
+      "notes": "Porcelain-armoured juggernaut wielding a massive ink-dripping bronze brayer-roller hammer. Seals one player skill; a bright gold loose page appears 5 m from centre to restore it while a 3.4 m redaction circle drops.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        },
+        {
+          "file": "04_seal_press.png"
+        }
+      ],
+      "x": -16,
+      "y": -68,
+      "parent": "redactor-court"
+    },
+    {
+      "id": "z-a9-sheet",
+      "type": "zone",
+      "name": "36 m pale paper seal sheet",
+      "notes": "Flat 36 m square pale paper sheet laid cleanly under the circular seal floor.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        },
+        {
+          "file": "04_seal_press.png"
+        }
+      ],
+      "x": -16,
+      "y": -68,
+      "angle": 0,
+      "w": 36,
+      "h": 36,
+      "parent": "redactor-court",
+      "solid": false,
+      "kind": "guide",
+      "shape": "rect",
+      "height": 0.1
+    },
+    {
+      "id": "z-a9-press",
+      "type": "zone",
+      "name": "Great working press (20 m tall)",
+      "notes": "24 x 20 x 14 m colossal working iron printing press standing strictly outside the seal on the east rim.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        },
+        {
+          "file": "04_seal_press.png"
+        }
+      ],
+      "x": 16,
+      "y": -72,
+      "angle": 0,
+      "w": 14,
+      "h": 24,
+      "parent": "redactor-court",
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 20
+    },
+    {
+      "id": "z-a9-curb",
+      "type": "zone",
+      "name": "Low south seal curb",
+      "notes": "Low 0.55 m rim keeping the gold page and 3.4 m strike circle cleanly readable.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        }
+      ],
+      "x": -16,
+      "y": -34,
+      "angle": 90,
+      "w": 1.5,
+      "h": 22,
+      "parent": "redactor-court",
+      "solid": false,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 0.55
+    }
+  ]
+}
