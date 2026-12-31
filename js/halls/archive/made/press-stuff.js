@@ -1,12 +1,10 @@
 // Pictures and materials that only The Citadel and The Warrant need: cast type, the great sheet, the gilded page, feathers, loose
-// leaves in the air and steam. mine(k) lets a bench use them like those of materials.js.
+// leaves in the air and steam.
 import { T, TAU, pbr, rng } from '../../../gfx.js';
-import { finishMesh, pack } from '../../pack.js';
 import { NOISE } from '../../../fxkit.js';
 import { INK_LOOK } from './ink.js';
 import { own } from '../../stone.js';
-import { make, laid, material, INK } from './materials.js';
-import { add, sub, dot, cross, unit } from './bench.js';
+import { make, laid, material, register, INK } from './materials.js';
 
 const { abs, sin, cos, min, max, floor, round, hypot, PI } = Math;
 const canvas = (w, h = w) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q.getContext('2d', { willReadFrequently: true }); };
@@ -101,46 +99,24 @@ const HEAD = (s) => { s.uniforms.firesOn = fires.on; s.fragmentShader = 'uniform
 #include <opaque_fragment>`); };
 export const drifting = { t: { value: 0 } };
 // how far the sheet in the press has been drawn out, as a part of its length
-export const feeding = { value: 0, at: null };
+export const feeding = { value: 0 };
 const DRIFT = (s) => { // leaves that ride on the warm air: orbit = [radius, height, where it swings about, speed], about = the middle
   s.uniforms.wind = drifting.t; s.vertexShader = 'attribute vec4 orbit; attribute vec3 about; uniform float wind;\nvec3 fly(vec3 p,float n){ float a=orbit.z+.55*sin(orbit.w*wind+orbit.x), e=orbit.z*7.; vec3 r=vec3(.35*sin(wind*.9+e),-a+e,.45*sin(wind*.63+e*1.7)); float c=cos(r.x),d=sin(r.x); p.yz=mat2(c,d,-d,c)*p.yz; c=cos(r.z);d=sin(r.z); p.xy=mat2(c,d,-d,c)*p.xy; c=cos(r.y);d=sin(r.y); p.xz=mat2(c,-d,d,c)*p.xz; return p+n*(about+vec3(cos(a)*orbit.x*(1.+.12*sin(wind*.31+e)),orbit.y+1.4*sin(wind*.37+e)+.4*sin(wind*1.1+e*2.),sin(a)*orbit.x*(1.+.12*sin(wind*.31+e)))); }\n' + s.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal=fly(normal,0.);').replace('#include <begin_vertex>', 'vec3 transformed=fly(position,1.);');
 };
 const thin = (key, pic, bump, set, o) => laid(key, pic, 0, bump, { alphaTest: 0.5, side: T.DoubleSide, ...set }, o);
-const MIRRORED = (much, rings) => (s) => { Object.assign(s.uniforms, { grain: NOISE, clock: drifting.t }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain; uniform float clock; const vec3 dusk=vec3(.02,.021,.022);\n' + INK_LOOK + 'void main() {').replace('#include <opaque_fragment>', `{ outgoingLight=mix(min(outgoingLight,diffuseColor.rgb*1.6+.006),outgoingLight,.12); outgoingLight=dot(outgoingLight,vec3(.33))*vec3(1.08,1.,.92); float wet=1.-smoothstep(.012,.05,diffuseColor.r); vec2 ring=vec2(0.); ${rings} vec3 e=normalize(vPlace-cameraPosition); vec3 P=vPlace+vec3(ring.x,0.,ring.y)*2.; vec3 q=normalize(e+vec3(ring.x,0.,ring.y)); outgoingLight+=max(inkLook(P,q,distance(cameraPosition,vPlace)*.4,clock)-vec3(.02,.021,.022)*.4-.006,0.)*vec3(1.,.96,.9)*wet*${much}+vec3(.5,.36,.22)*dot(ring,ring)*wet; }\n#include <opaque_fragment>`); };
-const MADE = {
-  // Ink on a floor and in the well: smooth, black, and a mirror for the flames alone. Wax on a floor is the same thing without the mirror
-  spill: () => make('spill', pbr({ roughness: 0.34, metalness: 0, envMapIntensity: 0.12 }, 'soft'), { stain: 0, share: 1.1, more: MIRRORED('.5', '') }),
-  well: () => make('well', pbr({ roughness: 0.2, metalness: 0, envMapIntensity: 0.1 }, 'soft'), { stain: 0, share: 0.5, more: MIRRORED('.36', 'for(int i=0;i<2;i++){ vec2 c=i==0?vec2(146.95,-64.56):vec2(147.85,-59.44); float d0=length(vPlace.xz-c), t0=fract(clock*.35+(i==0?.72:.22)); ring+=normalize(vPlace.xz-c+.001)*sin(d0*9.-t0*26.)*exp(-pow(d0-t0*2.9,2.)*2.)*(1.-t0)*.3; }') }),
-  cast: () => laid('cast', cast(), 2.2, 0.8, { roughness: 0.6, metalness: 0.5, envMapIntensity: 1.7 }, { stain: 0.42, share: 1.45, lift: 1.25, more: HEAD }),
-  type: () => laid('type', type(), 0, 1.5, { roughness: 0.58, metalness: 0.55, envMapIntensity: 1.3 }, { stain: 0.34, share: 1.2 }),
-  page36: () => thin('page36', page36(), 0.5, { roughness: 0.96 }, { stain: 0.3, share: 0.8, more: FINE }),
-  marked: () => thin('marked', marked(), 0.4, { roughness: 0.94 }, { stain: 0.08, share: 0.8, more: (s) => { THIN('.09,.082,.07')(s); s.uniforms.feed = feeding; s.vertexShader = 'uniform float feed; varying float vRun;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vRun=vMapUv.y-feed; vMapUv.y=vRun;\n#ifdef USE_NORMALMAP\n vNormalMapUv.y-=feed;\n#endif'); s.fragmentShader = 'varying float vRun;\n' + s.fragmentShader.replace('#include <map_fragment>', ' if(vRun<.002||vRun>.998) discard;\n#include <map_fragment>'); } }),
-  gilt: () => thin('gilt', gilt(), 1.1, { roughness: 0.34, metalness: 0.86, envMapIntensity: 2.2, emissive: new T.Color(0.62, 0.36, 0.09), emissiveIntensity: 0.12 }, { stain: 0, share: 1.4 }),
-  feather: () => thin('feather', barb(), 0.8, { roughness: 0.72 }, { stain: 0.12, share: 0.9, more: THIN('.1,.085,.075') }),
-  drift: () => { const q = material('sheet'), m = pbr({ map: q.map, normalMap: q.normalMap, roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, 'soft'); return make('drift', m, { stain: 0, share: 0.6, more: (s) => { THIN('.12,.108,.09')(s); DRIFT(s); } }); },
-};
-const kept = {};
-export const stuff = (key) => (kept[key] ??= MADE[key]());
+const RINGED = (s) => { Object.assign(s.uniforms, { grain: NOISE, clock: drifting.t }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D grain; uniform float clock; const vec3 dusk=vec3(.02,.021,.022);\n' + INK_LOOK + 'void main() {').replace('#include <opaque_fragment>', `{ outgoingLight=mix(min(outgoingLight,diffuseColor.rgb*1.6+.006),outgoingLight,.12); outgoingLight=dot(outgoingLight,vec3(.33))*vec3(1.08,1.,.92); float wet=1.-smoothstep(.012,.05,diffuseColor.r); vec2 ring=vec2(0.); for(int i=0;i<2;i++){ vec2 c=i==0?vec2(147.07,-64.7):vec2(147.97,-59.3); float d0=length(vPlace.xz-c), t0=fract(clock*.35+(i==0?.72:.22)); ring+=normalize(vPlace.xz-c+.001)*sin(d0*9.-t0*26.)*exp(-pow(d0-t0*2.9,2.)*2.)*(1.-t0)*.3; } vec3 e=normalize(vPlace-cameraPosition); vec3 P=vPlace+vec3(ring.x,0.,ring.y)*2.; vec3 q=normalize(e+vec3(ring.x,0.,ring.y)); outgoingLight+=max(inkLook(P,q,distance(cameraPosition,vPlace)*.4,clock)-vec3(.02,.021,.022)*.4-.006,0.)*vec3(1.,.96,.9)*wet*.36+vec3(.5,.36,.22)*dot(ring,ring)*wet; }\n#include <opaque_fragment>`); };
+// The ink in the well: the shared still ink, with the rings that the drops from the two pens send across it
+register('press-well', () => make('press-well', pbr({ roughness: 0.2, metalness: 0, envMapIntensity: 0.1 }, 'soft'), { stain: 0, share: 0.5, more: RINGED }), { shadow: false, bevel: 0.002 });
+register('press-cast', () => laid('press-cast', cast(), 2.2, 0.8, { roughness: 0.6, metalness: 0.5, envMapIntensity: 1.7 }, { stain: 0.42, share: 1.45, lift: 1.25, more: HEAD }), { bevel: 0.018, worn: 1.8 });
+register('press-type', () => laid('press-type', type(), 0, 1.5, { roughness: 0.58, metalness: 0.55, envMapIntensity: 1.3 }, { stain: 0.34, share: 1.2 }), { bevel: 0.012, worn: 1.3, shadow: false });
+register('press-page36', () => thin('press-page36', page36(), 0.5, { roughness: 0.96 }, { stain: 0.3, share: 0.8, more: FINE }), { shadow: false });
+register('press-marked', () => thin('press-marked', marked(), 0.4, { roughness: 0.94 }, { stain: 0.08, share: 0.8, more: (s) => { THIN('.09,.082,.07')(s); s.uniforms.feed = feeding; s.vertexShader = 'uniform float feed; varying float vRun;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vRun=vMapUv.y-feed; vMapUv.y=vRun;\n#ifdef USE_NORMALMAP\n vNormalMapUv.y-=feed;\n#endif'); s.fragmentShader = 'varying float vRun;\n' + s.fragmentShader.replace('#include <map_fragment>', ' if(vRun<.002||vRun>.998) discard;\n#include <map_fragment>'); } }));
+register('press-gilt', () => thin('press-gilt', gilt(), 1.1, { roughness: 0.34, metalness: 0.86, envMapIntensity: 2.2, emissive: new T.Color(0.62, 0.36, 0.09), emissiveIntensity: 0.12 }, { stain: 0, share: 1.4 }));
+register('press-feather', () => thin('press-feather', barb(), 0.8, { roughness: 0.72 }, { stain: 0.12, share: 0.9, more: THIN('.1,.085,.075') }));
+let leaves; const drift = () => (leaves ??= (() => { const q = material('sheet'), m = pbr({ map: q.map, normalMap: q.normalMap, roughness: 1, alphaTest: 0.5, side: T.DoubleSide }, 'soft'); return make('press-drift', m, { stain: 0, share: 0.6, more: (s) => { THIN('.12,.108,.09')(s); DRIFT(s); } }); })());
 
-// The tube of the shared bench has the faces of its wall turned inwards. This is the same tube the right way out
-function tube(P, r, c, { n = 7, closed = false, wide = 1, up, face, cap = true, tone } = {}) {
-  if (this.muted) return; const m = P.length, R = typeof r === 'function' ? r : () => r, rows = []; let side;
-  for (let i = 0; i < m; i++) { const p = P[i], q = closed ? P[(i + 1) % m] : P[min(m - 1, i + 1)], o = closed ? P[(i + m - 1) % m] : P[max(0, i - 1)], d = unit(sub(q, o)); if (face) side = face; else if (up) side = unit(cross(up, d)); else { side ??= abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; side = unit(add(side, d, -dot(side, d))); } const w = cross(d, side), k = R(i / (m - 1 || 1)); rows.push(Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, a = cos(t) * k * wide, b = sin(t) * k; return [0, 1, 2].map((e) => p[e] + side[e] * a + w[e] * b); })); }
-  if (closed) rows.push(rows[0]); this.sheet(rows, c, { around: true, along: true, tone, flip: true }); if (cap && !closed) { if (R(0) > 0.012) this.polygon(rows[0].slice().reverse(), c); if (R(1) > 0.012) this.polygon(rows.at(-1), c); }
-}
 // What turns is not drawn from another end of the level, where the haze has taken it
-const afar = (c, m, p) => c.watching?.push(({ cam }) => { m.visible = hypot(cam.position.x - p[0], cam.position.z - p[2]) < 185; });
-// Lets a bench draw with the materials above: when a room is closed, their meshes are made here
-export function mine(k) {
-  let r = k; while (!Object.hasOwn(r, 'lots')) r = Object.getPrototypeOf(r); if (r.closing) return k; r.worn = { ...r.worn, cast: 1.8, type: 1.3 }; r.bevel = { ...r.bevel, cast: 0.018, type: 0.012 };
-  r.tube = tube; r.closing = () => {
-    const { c } = r; for (const [key, lot] of [...r.lots]) {
-      const [layer, mat, title, yaw] = key.split('|'); if (!MADE[mat]) continue; r.lots.delete(key); if (!lot.m) continue; const motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer, near = on !== 'surrounds', mesh = new T.Mesh(lot.geometry(), stuff(mat)); mesh.name = r.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: r.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw };
-      mesh.castShadow = near && mat !== 'type' && mat !== 'page36' && mat !== 'spill' && mat !== 'well'; mesh.receiveShadow = near; if (motion) { if (!motion.mesh) { motion.mesh = new T.Group(); afar(c, motion.mesh, motion.pivot); motion.mesh.name = r.part.id + ' / ' + layer; motion.centre = new T.Vector3(...motion.pivot); motion.axis = new T.Vector3(0, 1, 0); c.w.g.add(motion.mesh); } pack(mesh.geometry); motion.mesh.add(mesh); continue; } c.w.g.add(mesh); if (near) finishMesh(c, mesh); else pack(mesh.geometry); if (mat === 'marked') { const go = feeding.at; mesh.onBeforeRender = () => { feeding.value = go?.(c.w.time?.value ?? 0) ?? 0; }; }
-    }
-  };
-  return k;
-}
+export const afar = (c, m, p) => c.watching?.push(({ cam }) => { m.visible = hypot(cam.position.x - p[0], cam.position.z - p[2]) < 185; });
 
 /* ---------- in the air ---------- */
 const uv = (id) => [(id % 4) / 4, id > 3 ? 0.5 : 0];
@@ -148,7 +124,7 @@ const uv = (id) => [(id % 4) / 4, id > 3 ? 0.5 : 0];
 export function flock(k, o, n, r, y, size, seed = 1, speed = 0.09, span = [0, TAU]) {
   if (k.muted) return; const R = rng(seed * 577 + 11), M = 4, V = (M + 1) * (M + 1), g = new T.BufferGeometry(), A = { position: [3], normal: [3], color: [3], uv: [2], orbit: [4], about: [3] }, I = []; for (const q of Object.values(A)) q.push(new Float32Array(V * n * q[0]));
   for (let i = 0; i < n; i++) { const w = R(...size), h = w * 1.45, id = floor(R(7)), [U, W] = uv(id), a = R(...span), rad = r[0] + (r[1] - r[0]) * Math.sqrt(R()), hi = R(...y), sp = speed * R(0.6, 1.5), b = R(0.6, 1.5), t = R(0.8, 1.1); for (let j = 0; j < V; j++) { const s = (j % (M + 1)) / M, e = floor(j / (M + 1)) / M, x = i * V + j, put = (key, v) => A[key][1].set(v, x * A[key][0]), f = 0.32 * w * b, dx = (s - 0.5) * 2; put('position', [(s - 0.5) * w, f * (dx * dx * 0.7 + 0.5 * sin(e * 4 + a)), (e - 0.5) * h]); const N = [-1.4 * f * dx * 2 / w, 1, -0.5 * f * cos(e * 4 + a) * 4 / h], l = hypot(...N); put('normal', N.map((v) => v / l)); put('color', INK.paper.map((v) => v * 1.18 * t)); put('uv', [U + (0.002 + s * 0.996) / 4, W + (0.002 + e * 0.996) / 2]); put('orbit', [rad, hi, a, sp]); put('about', o); } for (let q = 0; q < M; q++) for (let s = 0; s < M; s++) { const v = i * V + q * (M + 1) + s; I.push(v, v + M + 1, v + 1, v + 1, v + M + 1, v + M + 2); } }
-  for (const [key, [w, a]] of Object.entries(A)) g.setAttribute(key, new T.BufferAttribute(a, w)); g.setIndex(I); g.boundingSphere = new T.Sphere(new T.Vector3(o[0], (o[1] + (y[0] + y[1])) / 2, o[2]), r[1] * 1.3 + (y[1] - y[0])); const m = new T.Mesh(g, stuff('drift')); m.name = 'Loose leaves'; m.userData.layer = 'surrounds'; m.onBeforeRender = () => { drifting.t.value = k.c.w.time?.value ?? 0; }; k.c.w.g.add(m); afar(k.c, m, o);
+  for (const [key, [w, a]] of Object.entries(A)) g.setAttribute(key, new T.BufferAttribute(a, w)); g.setIndex(I); g.boundingSphere = new T.Sphere(new T.Vector3(o[0], (o[1] + (y[0] + y[1])) / 2, o[2]), r[1] * 1.3 + (y[1] - y[0])); const m = new T.Mesh(g, drift()); m.name = 'Loose leaves'; m.userData.layer = 'surrounds'; m.onBeforeRender = () => { drifting.t.value = k.c.w.time?.value ?? 0; }; k.c.w.g.add(m); afar(k.c, m, o);
 }
 // Breaths of steam. list: [x, y, z, size, start]; beat: how many seconds from one breath to the next, 0 for a steady plume
 let vapour; const steamy = () => (vapour ??= own(new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: drifting.t, grain: NOISE },

@@ -21,7 +21,7 @@ export function pressLight(k) {
   const g = new T.PlaneGeometry(44, 72); g.rotateX(-PI / 2); const m = new T.Mesh(g, shine()); m.position.set(0, k.y + 0.0565, -68); m.name = 'Light of the press'; m.userData.layer = 'light'; m.renderOrder = -2; m.onBeforeRender = () => { const t = k.c.w.time?.value ?? 0; U.gap.value = rise(t) * SIZE; U.turn.value = turned(t); }; k.c.w.g.add(m);
 }
 // Rails let into the floor. They leave the foot of the press for the seal and, on a wide curve, for the roads that come in on both sides
-const IRONWAY = ['cast', [0.3, 0.27, 0.235]], TIE = ['walnut', INK.umber.map((v) => v * 1.1)];
+const IRONWAY = ['press-cast', [0.3, 0.27, 0.235]], TIE = ['walnut', INK.umber.map((v) => v * 1.1)];
 export function rails(k) {
   const o = [-16, -68], r0 = 24.2, g = 0.62, arcs = [[27, 166]];
   for (const [a, b] of arcs) { const A = (a - 90) * PI / 180, B = (b - 90) * PI / 180; for (const s of S2) { sector(k, o, r0 + s * g - 0.1, r0 + s * g + 0.1, A, B, 0.05, IRONWAY, 0.9); sector(k, o, r0 + s * g - 0.2, r0 + s * g + 0.2, A, B, 0.036, ['iron', [0.05, 0.046, 0.043]]); } const n = round(((B - A) * r0) / 1.15); for (let i = 0; i < n; i++) { const t = A + ((i + 0.5) / n) * (B - A); k.box(spoke(o, r0, t), 2.0, 0.34, 0, 0.034, TIE, t); } }

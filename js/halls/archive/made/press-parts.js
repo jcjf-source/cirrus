@@ -6,7 +6,7 @@ import { INK } from './materials.js';
 import { pick, sub, dot, cross, unit } from './bench.js';
 
 const { min, max, abs, sin, cos, hypot, round, ceil, PI } = Math;
-export const IRON = ['cast', [0.135, 0.128, 0.122]], STEEL = ['cast', [0.24, 0.228, 0.212]], BRIGHT = ['cast', [0.46, 0.44, 0.4]], RUSTY = ['cast', [0.21, 0.112, 0.07]], BLACK = ['cast', [0.05, 0.048, 0.048]], BRASS = ['brass', INK.brass], BRONZE = ['brass', INK.bronze], GILT = ['brass', INK.gilt], WET = ['ink', INK.ink], TALLOW = ['wax', INK.tallow], SEAL = ['wax', INK.seal];
+export const IRON = ['press-cast', [0.135, 0.128, 0.122]], STEEL = ['press-cast', [0.24, 0.228, 0.212]], BRIGHT = ['press-cast', [0.46, 0.44, 0.4]], RUSTY = ['press-cast', [0.21, 0.112, 0.07]], BLACK = ['press-cast', [0.05, 0.048, 0.048]], BRASS = ['brass', INK.brass], BRONZE = ['brass', INK.bronze], GILT = ['brass', INK.gilt], WET = ['ink', INK.ink], TALLOW = ['wax', INK.tallow], SEAL = ['wax', INK.seal];
 
 // m: its scale, y0: where its zero stands over the floor of the room
 export function rig(k, p, a, m = 1, y0 = 0) {
@@ -82,7 +82,7 @@ export function link(R, A, B, r, w, c = STEEL, eye = BRASS) {
 // a chain between two points that sags
 export function chain(R, A, B, { sag = 0, s = 0.34, thick = 0.03, c = STEEL } = {}) {
   const k = R.k; if (k.muted) return; const l = hypot(...sub(B, A)) + sag * sag * 0.6, n = max(2, round(l / (s * 0.74))), P = (t) => R.V(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t - sag * 4 * t * (1 - t), A[2] + (B[2] - A[2]) * t);
-  for (let i = 0; i < n; i++) { const a = P(i / n), b = P((i + 1) / n), d = unit(sub(b, a)), o = [0, 1, 2].map((e) => (a[e] + b[e]) / 2), h = unit(cross(d, abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), f = i % 2 ? h : cross(d, h), L = hypot(...sub(b, a)) * 0.66; k.tube(Array.from({ length: 8 }, (_, j) => { const t = (j / 8) * TAU; return [0, 1, 2].map((e) => o[e] + d[e] * sin(t) * L + f[e] * cos(t) * s * 0.21 * R.m); }), thick * R.m, c, { n: 4, closed: true }); }
+  for (let i = 0; i < n; i++) { const a = P(i / n), b = P((i + 1) / n), d = unit(sub(b, a)), o = [0, 1, 2].map((e) => (a[e] + b[e]) / 2), h = unit(cross(d, abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), f = i % 2 ? h : cross(d, h), L = hypot(...sub(b, a)) * 0.66; k.tube(Array.from({ length: 6 }, (_, j) => { const t = (j / 6) * TAU; return [0, 1, 2].map((e) => o[e] + d[e] * sin(t) * L + f[e] * cos(t) * s * 0.21 * R.m); }), thick * R.m, c, { n: 4, closed: true }); }
 }
 // lattice girder in a plane: two chords that may run together, with struts between and plates at the joints
 export function lattice(R, A0, A1, B0, B1, n, z, d, c = IRON) { const P = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; for (const [a, b] of [[A0, B0], [A1, B1]]) R.bar([a[0], a[1], z], [b[0], b[1], z], d, 0.24, c); for (let i = 0; i < n; i++) { const a = P(A0, B0, i / n), b = P(A1, B1, i / n), e = P(i % 2 ? A0 : A1, i % 2 ? B0 : B1, (i + 1) / n), f = i % 2 ? b : a; R.bar([f[0], f[1], z], [e[0], e[1], z], d * 0.5, 0.13, RUSTY); if (i) R.bar([a[0], a[1], z], [b[0], b[1], z], d * 0.4, 0.1, c); for (const q of [f, e]) for (const s of [1, -1]) R.rivet([q[0], q[1], z + (s * d) / 2], [0, 0, s], 0.055); } }
@@ -92,5 +92,6 @@ const Q = new T.Quaternion(), O = new T.Vector3(), axisOf = new T.Vector3();
 // Turn about a point and an axis and slide along a direction. angle and shift are functions of the time
 export function moving(R, pivot, axis, { angle = () => 0, slide = [0, 1, 0], shift = () => 0 }, draw) {
   const k = R.k, list = k.c.motions, n = list.length, o = R.V(...pivot), d = R.D(...axis), e = R.D(...slide); motion(k, [o[0], o[2]], 0, 0, 'spin', 0, draw);
+  const M = list[n]; if (M) k.c.watching?.push(({ cam }) => { if (M.mesh) M.mesh.visible = hypot(cam.position.x - o[0], cam.position.z - o[2]) < 185; }); // from another end of the level the haze has taken it
   if (list[n]) list[n].animate = (m, t) => { Q.setFromAxisAngle(axisOf.set(...d), angle(t)); m.mesh.quaternion.copy(Q); O.set(...o).applyQuaternion(Q); const s = shift(t) * R.m; m.mesh.position.set(o[0] - O.x + e[0] * s, o[1] - O.y + e[1] * s, o[2] - O.z + e[2] * s); };
 }

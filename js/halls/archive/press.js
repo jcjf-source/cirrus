@@ -127,6 +127,9 @@ function proofs(k,p,a,w,h,kind,count=1) {
 }
 const furnish=(k,list)=>{for(const [kind,x,z,a] of list)props(k,[x,z],a,kind);};
 
+// Finished in made/press-rooms.js, as a pool let down into the floor.
+const basin=piece('basin',well);
+
 const errataFloor=piece('errataFloor',function() {});
 const errataWalls=piece('errataWalls',function(k) {
   facade(k,[160,-62],E,4,12.14,26,'drawers');
@@ -149,7 +152,7 @@ export const rooms={
     facade(k,[22,182],S,4,12.48,25);
     bank(k,[22,172],S,43.21,13.72,4,'books',3.41,1);
     gate(k,threshold(k,'p-a9-2',11.3),16.21,19.83,'swing','R');
-    for(const x of [4,38])well(k,[x,165],0,7.22,4.72);
+    for(const x of [4,38])basin(k,[x,165],0,7.22,4.72);
     tiles(k,[22,152],0,5,5);
     corner(k,'p-a9-1','p-a9-2',22);
     furnish(k,[['typecase',28,130.2,0],['typecase',-5.8,135,W],['table',-5.8,165,W],
@@ -159,7 +162,7 @@ export const rooms={
     facade(k,[148,74],S,3,11.81,24,'barred');
     proofs(k,[148,49],0,38,14.61,'struck',5);
     for(const x of [130,159])stack(k,[x,25],0,2.94,3.26,true);
-    well(k,[147,62],0,13.87,4.28);
+    basin(k,[147,62],0,13.87,4.28);
     tiles(k,[148,42],0,5,4);
     corner(k,'p-a9-2','p-a9-3',42,true);
     furnish(k,[['table',153,18.4,0],['typecase',166.5,18.2,0],['handpress',173,26,E],
@@ -172,7 +175,7 @@ export const rooms={
   'inner-turn-n'(k) {
     facade(k,[112,-147],0,4,11.81,25,'drawers');
     bank(k,[112,-137],0,41.34,13.11,4,'holes');
-    for(const x of [102,118])well(k,[x,-130],0,8.91,4.18);
+    for(const x of [102,118])basin(k,[x,-130],0,8.91,4.18);
     proofs(k,[99,-117],W,26.27,16.24,'blank');
     tiles(k,[112,-118],0,5,4);
     corner(k,'p-a9-3','p-a9-6',112);
@@ -218,7 +221,7 @@ export const rooms={
       heap(k,[x,171],S,2+(i*3%5));
       if(i%2===0)heap(k,[x,167.46],S);
     }
-    for(const x of [-1,-51])well(k,[x,161],E,6.31,4.25);
+    for(const x of [-1,-51])basin(k,[x,161],E,6.31,4.25);
     // Where the fight can see them: one on either hand of the far wall.
     for(const s of sides)heap(k,[-26+s*12.6,137.6],0,s>0?3.4:1.8);
     tiles(k,[-26,152],0,5,5);
