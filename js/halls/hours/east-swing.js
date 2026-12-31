@@ -2,36 +2,54 @@
 // hanging note, a half gallery, and a sight of the other pendulum.
 import {
   H,rad,at,polar,angle,rod,hoop,wheel,clock,armillary,obelisk,solid,orb,
-  motion,weight,
+  motion,len,column,lerp,turn,
 } from './kit.js';
 import {
-  both,axes,course,pier,archTop,arcade,row,dome,pinnacle,regulator,arc,
+  both,axes,course,pier,archTop,row,dome,pinnacle,regulator,arc,
   girder,planet,hours,viaduct,threshold,opening,
 } from './east-frame.js';
+import { resonator, fork, westCase } from './east-bells.js';
+import { doubleRod } from './east-spindle.js';
 import { twinBeam } from './east-twins.js';
-import { rail, seal, rose } from './west-arcades.js';
+import { rail, rose } from './west-arcades.js';
 import { hangingBay, outcrop, pendant } from './metalwork.js';
 
-function doubleRod(k,p,h,l,r,a,phase,amp=.245) {
-  motion(k,p,h,a,'swing',.99,()=>{
-    weight(k,p,h,l,r,a);
-    // Bronze tie bars either side of the central rod and a short
-    // tapered end below the bob, as seen in the side elevation.
-    for(const s of both) {
-      const q=at(p,a,.246*r*s);
-      rod(k,q,q,h-.55*r,h-l+.57*r,.11*r,H.brass);
+// Round fluted shafts between square terminal piers. The plinths
+// still take the full depth of the curved bay, and each capital is
+// centred on the bisector of the two adjoining chords.
+function colonnade(k,pts,h,w,d=1.95){
+  const n=pts.length-1;
+  for(const [i,p] of pts.entries()){
+    const a=angle(pts[Math.max(0,i-1)],pts[Math.min(i+1,n)]);
+    const top=h-.98-.407*len(p,pts[i<n?i+1:i-1]);
+    if(i===0||i===n){
+      pier(k,p,a,top,w,d);
+      for(const s of both){
+        const side=at(p,a,0,s*.398*d);
+        k.box(side,.342*w,.134,.644*w,top-1.37*w,H.stone,a);
+        k.box(side,.297*w,.161,.701*w,top-1.49*w,H.marble,a);
+        k.box(side,.091*w,.203,w,top-2*w,H.pale,a);
+      }
+      k.box(p,w*.947,d*.953,top-.611*w,.107*w,H.brass,a);
+    }else{
+      k.box(p,w,d,0,.393,H.stone,a,'pier');
+      solid(k,p,w,d,a);
+      column(k,p,top-.388,w/2.68,.388,a);
+      const crown=top-w*.134;
+      k.box(p,w,d,crown,.283*w,H.marble,a);
+      k.box(p,w*1.047,d*1.031,crown,.069*w,H.brass,a);
     }
-    for(const y of [h-.6*r,h-l*.49,h-l+1.27*r]) {
-      k.box(p,.82*r,.34*r,y,.148*r,H.bronze,a);
-      k.box(p,.79*r,.39*r,y+.06*r,.052*r,H.gold,a);
-    }
+    if(!i)continue;
+    const q=pts[i-1],mid=lerp(q,p,.5),u=angle(q,p),span=len(q,p);
+    archTop(k,mid,u,span,h-.46,d*.78,span*.407,w);
+    course(k,mid,u,h-.47,span+.19,d+.11,.47);
+    // Corner stones in the spandrels, set back from the keystone.
     for(const s of both){
-      const centre=at(p,a,0,r*.82*s);
-      hoop(k,centre,h-l,.63*r,.092*r,.19*r,H.bronze,a,0,360,24);
-      hoop(k,centre,h-l,.716*r,.031*r,.08*r,H.gold,a,0,360,24);
+      const seat=at(mid,u,span*.343*s);
+      k.section(seat,u,[[-.329,h-.938],[0,h-1.307],[.329,h-.938],[0,h-.587]],.83*d,H.stone);
+      k.section(seat,u,[[-.189,h-.938],[0,h-1.177],[.189,h-.938],[0,h-.697]],.871*d,H.brass);
     }
-    k.drum(p,.037*r,h-l-r*1.45,.51*r,H.gold,6,.21*r,a);
-  },phase,amp);
+  }
 }
 
 function spindle(k,p,a,phase) {
@@ -51,7 +69,19 @@ function vestibule(k) {
     regulator(k,posts[i],a,.94,{works:true});
     spindle(k,t(-6.61*s),a,s>0?0:1.09);
     const road=k.c.lay.road(s>0?'p-hub-south':'p-hub-north');
-    planet(k,at(road.A,angle(road.A,road.C),15.3),2.56);
+    const u=angle(road.A,road.C),q=at(road.A,u,15.3);
+    planet(k,q,2.56);
+    for(let j=0;j<12;j++){
+      const r=u+j*Math.PI/6;
+      k.box(at(q,r,1.873),.401,.113,.033,.011,H.bronze,r);
+    }
+    // Each small register lies on a stair bearing. The taper ending
+    // at its rim runs back to the corresponding side of the threshold.
+    const m=[194,0],b=angle(m,q);
+    for(const v of both){
+      k.bar(at(m,b,6.17,v*.834),at(q,b,-2.499,v*.577),.169,.024,.007,H.brass);
+      k.bar(at(m,b,6.22,v*.568),at(q,b,-2.476,v*.359),.136,.027,.007,H.bronze);
+    }
     obelisk(k,[203,s*14.67],6.16,1.83);
   }
   girder(k,p,a,10.77,28.38,1.62,1.65,14);
@@ -65,6 +95,13 @@ function vestibule(k) {
   rod(k,p,hub,11.42,11.42,.83,H.iron);
   hoop(k,hub,11.42,2.73,.31,1.11,H.bronze,a);
   armillary(k,hub,11.42,2.52,a);
+  for(const s of both){
+    const heel=t(5.098*s,1.648);
+    rod(k,t(2.54*s,3.38),heel,11.391,12.88,.191,H.brass);
+    rod(k,t(5.098*s),heel,11.968,12.88,.239,H.bronze);
+    rod(k,t(2.54*s,3.38),t(6.61*s,.726),11.401,11.311,.274,H.bronze);
+    orb(k,heel,12.874,.277,0,H.gold);
+  }
   for(const v of both){
     const q=t(v*12,-12.6);
     k.bar(t(0,-4),q,.41,.022,.004,H.brass);
@@ -79,7 +116,7 @@ function counterArc(k) {
   const a=s<0?0:Math.PI;
   for(const v of both){
     const pts=[16,34,54,73].map(u=>atA(v*u));
-    arcade(k,pts,12.85,1.94,2.31);
+    colonnade(k,pts,12.85,1.94,2.31);
     for(let i=1;i<pts.length;i++){
       const p=pts[i-1],q=pts[i],a=angle(p,q);
       rail(k,p,q,12.85,1.14);
@@ -89,6 +126,13 @@ function counterArc(k) {
     }
     // The second pier carries the pivot perpendicular to its own
     // chord. Its neighbour on the other arc is an exact reflection.
+    const suspended=lerp(pts[0],pts[1],.5);
+    const pivot=angle(pts[0],pts[1]);
+    rod(k,suspended,suspended,8.011,12.316,.094,H.bronze);
+    orb(k,suspended,7.678,.493,0,H.brass);
+    hoop(k,suspended,7.678,.753,.097,.149,H.bronze,pivot,0,360,20);
+    hoop(k,suspended,7.678,.811,.092,.108,H.brass,pivot,0,360,20,.992*s);
+    for(const v of both)k.drum(suspended,.172,7.579+v*.746,.213,H.bronze,8,.124);
     const p=pts[1], face=a+angle(pts[0],pts[2])+(v<0?Math.PI:0);
     const pin=at(p,face,0,2.55);
     rod(k,p,pin,11.19,11.19,.52,H.bronze);
@@ -135,47 +179,6 @@ function counterArc(k) {
   outcrop(k,[x,z],k.part.outline,-2.2,18);
 }
 
-function resonator(k) {
-  // Tuned chime tubes are cut in steps; each bank hangs from a single
-  // pin across two supports. A third, shorter, set protects the cache.
-  for(const s of both){
-    const x=86+s*8.8;
-    for(const z of [145.64,158.3])pier(k,[x,z],Math.PI/2,8.15,1.62,1.81);
-    girder(k,[x,152],Math.PI/2,7.73,14.12,1.17,1.34,9);
-    for(let j=0;j<7;j++){
-      const p=[x,147.06+1.64*j],h=1.95+(s>0?j:6-j)*.41;
-      k.drum(p,.153,7.13,.96,H.iron,8);
-      k.drum(p,.43,7.37-h,h,H.brass,10);
-      k.drum(p,.57,7.18-h,.26,H.bronze,10);
-      k.drum(p,.31,7.17-h,.08,H.dark,10);
-    }
-    const p=[86+3.28*s,160.47];
-    pier(k,p,0,6.23,1.53);
-    const bearing=at(p,Math.PI,0,1.37);
-    rod(k,p,bearing,5.83,5.83,.61,H.iron);
-    motion(k,bearing,5.83,Math.PI,'spin',.29*s,()=>wheel(k,bearing,5.83,2.31,Math.PI,18));
-  }
-  girder(k,[86,160.47],0,5.76,7.81,1.29,1.47,6);
-  pendant(k,[86,160.47],5.85,2.41,.74);
-  // The pairs of tuned tubes return to a common sounding board.
-  const p=[86,158.3];
-  archTop(k,p,Math.PI,17.6,11.19,1.71,3.61,1.64);
-  course(k,p,0,11.13,19.58,1.87);
-  for(const s of both) {
-    const r=8.51;
-    for(let i=1;i<=6;i++){
-      const q=[86+s*(i-.5)*1.22,157.33],h=5.53+i*.43;
-      const y=6.86+3.62*Math.sqrt(1-((86-q[0])/r)**2);
-      k.drum(q,.18,h+.82,y-h-.37,H.iron,8);
-      k.drum(q,.39,h,1.08,H.brass,10,.26);
-      k.drum(q,.47,h-.08,.21,H.bronze,12);
-    }
-  }
-  for(const r of [5.04,10.71])k.ring([86,152],r,.21,.02,.005,H.brass,0,360,48);
-  seal(k,[86,152],4.88);
-  planet(k,[86,152],4.21);
-}
-
 function pivotGallery(k) {
   // Each transverse girder lands on the second pair of arcade piers,
   // with the polar bearing held between the two girders.
@@ -183,7 +186,7 @@ function pivotGallery(k) {
   for(const s of both){
     const u=x+half*s;
     const pts=row([u,z-2*bay],[u,z+2*bay],4);
-    arcade(k,pts,12.49,1.97,2.21);
+    colonnade(k,pts,12.49,1.97,2.21);
     rail(k,pts[0],pts[4],12.48,1.24);
     for(const i of [0,4])pinnacle(k,pts[i],12.49,.87);
   }
@@ -207,6 +210,15 @@ function pivotGallery(k) {
       const q=at(side,0,0,i*5.93);
       k.box(q,8.58,5.72,13.28,.12,H.bronze);
       k.box(q,8.21,5.36,13.4,.11,H.marble);
+      // Six phases, read from one side of the roof to the other.
+      k.drum(q,1.843,13.493,.045,H.shade,24);
+      k.drum(q,1.314,13.538,.042,H.brass,24,1.259);
+      const shadow=at(q,0,.439*s+.266*i);
+      k.drum(shadow,.939,13.569,.03,H.shade,24);
+      for(let j=0;j<8;j++){
+        const a=45*j;
+        k.box(polar(q,2.184,a),.163,.481,13.501,.063,H.brass,rad(a));
+      }
       k.ring(q,1.91,.18,13.51,.16,H.brass,0,360,28);
       for(const u of both){
         const pin=at(q,0,u*3.72);
@@ -231,7 +243,18 @@ function pivotGallery(k) {
     const d=j=>6.62/Math.max(Math.abs(Math.cos(j*Math.PI/16)),Math.abs(Math.sin(j*Math.PI/16)));
     k.slab([edge(i,6.11),edge(i,d(i)+.69),edge(i+1,d(i+1)+.69),edge(i+1,6.11)],12.74,.49,H.pale);
   }
+  // Fit a turned soffit against the square roof's inner curb.
+  turn(k,p,12.512,[
+    [1.044,6.787,H.brass],[.875,6.427,H.marble],[.611,6.119,H.bronze],
+    [.416,6.048,H.gold],[.218,6.114,H.brass],[.112,6.433,H.bronze],
+    [.116,6.869,H.brass],[.281,7.157],
+  ],48);
   hoop(k,p,13.435,7.18,.56,.41,H.bronze,0,0,360,64,Math.PI/2);
+  hoop(k,p,13.391,6.719,.485,.144,H.shade,0,0,360,48,Math.PI/2);
+  for(let i=0;i<48;i++){
+    const a=i*7.5;
+    k.box(polar(p,6.419,a),i%4?.113:.243,i%4?.352:.532,13.36,.169,i%4?H.brass:H.bronze,rad(a));
+  }
   for(let i=0;i<16;i++){
     const a=22.5*i;
     k.box(polar(p,6.92,a),.32,.71,13.61,.31,H.brass,rad(a));
@@ -241,6 +264,49 @@ function pivotGallery(k) {
   rose(k,p,3.63);
   hoop(k,p,12.21,5.6,.32,.71,H.bronze,Math.PI/2);
   motion(k,p,12.21,0,'turn',.21,()=>armillary(k,p,12.21,5.15));
+}
+
+// Shallow relief below the flush tracks. Filing the tip and root on
+// a common pitch lets every pair of teeth meet over the dark ground.
+function inlaidGear(k,p,pitch,n,phase){
+  const r=pitch*n,large=n>8,w=large?.681:.493;
+  const point=(angle,R,y)=>{
+    const [x,z]=at(p,angle,0,-R);
+    return [x,k.y+y,z];
+  };
+  const face=[[0,.019],[.052,.033],[null,.033]];
+  for(let j=0;j<n;j++){
+    let prev;
+    for(const [t,h] of [[-.5,-.171],[-.258,-.171],[-.146,.131],[.146,.131],[.258,-.171],[.5,-.171]]){
+      const a=phase+(j+t)*2*Math.PI/n;
+      const row=face.map(([d,y])=>point(a,d===null?w*r:r+h-d,y));
+      if(prev)for(let i=0;i<2;i++)
+        k.batch.face([prev[i],prev[i+1],row[i+1],row[i]],i?H.brass:H.bronze,1,'band');
+      prev=row;
+    }
+  }
+  const count=large?6:4;
+  for(let j=0;j<count;j++){
+    const a=phase+j*Math.PI*2/count;
+    k.box(at(p,a,0,-r*.413),.086*r,.634*r,.021,.01,H.bronze,a);
+    if(large){
+      k.box(at(p,a,0,-r*.441),.029*r,.521*r,.03,.005,H.gold,a);
+      k.drum(at(p,a,0,-r*.773),.127,.032,.006,H.bronze,8,.102,a);
+    }
+  }
+  k.drum(p,r*.237,.019,.015,H.bronze,16,r*.195);
+  k.drum(p,r*.154,.033,.005,H.brass,12,r*.126);
+  k.box(p,.169*r,.038*r,.037,.004,H.iron,phase);
+}
+
+function register(k,p,a){
+  const main=polar(p,8.57,a),phase=rad(a);
+  const next=polar(p,8.81,a+32),pitch=len(main,next)/32;
+  inlaidGear(k,main,pitch,24,phase);
+  for(const s of both){
+    const q=polar(p,8.81,a+32*s),t=angle(main,q)+Math.PI/2;
+    inlaidGear(k,q,pitch,8,t+Math.PI+(24*(t-phase)-Math.PI)/8);
+  }
 }
 
 // Set the two recessed tracks across the same axis as the bearings.
@@ -261,9 +327,8 @@ function face(k,p){
   hours(k,p,17.22,2.64,15);
   k.drum(p,12.71,.014,.004,H.shade,80);
   for(let i=0;i<4;i++){
-    const a=i*90+45,q=polar(p,8.57,a),end=polar(p,24,a);
-    seal(k,q,3.84,18);
-    for(const v of both)seal(k,polar(p,8.81,a+32*v),1.21,10);
+    const a=i*90+45,end=polar(p,24,a);
+    register(k,p,a);
     k.bar(polar(p,24.3,a),polar(p,30.35,a),.28,.025,.005,H.brass);
     k.ring(end,3.3,.27,.031,.005,H.bronze,0,360,40);
     rose(k,end,2.71,8,a);
@@ -282,6 +347,13 @@ function face(k,p){
   k.drum(p,2.8,.089,.009,H.brass,36);
   k.drum(p,2.28,.098,.01,H.marble,36);
   k.drum(p,.97,.108,.02,H.bronze,16);
+  for(let j=0;j<16;j++){
+    const t=j*22.5;
+    const pt=(d,r)=>polar(p,r,t+d);
+    k.slab([pt(-9,.948),pt(0,j%2?1.523:2.169),pt(9,.948)],.107,.016,j%2?H.brass:H.bronze);
+  }
+  k.drum(p,.768,.127,.037,H.brass,20,.651);
+  k.drum(p,.384,.164,.021,H.bronze,8,.341);
 }
 
 function hubDial(k) {
@@ -294,7 +366,7 @@ function hubDial(k) {
   for(const s of both) {
     const angles=s===1?[73,83.8,94.6,105.4]:[66,76.8,87.6,98.4];
     const pts=angles.map(a=>polar(p,32.76,a*s));
-    arcade(k,pts,9.7,1.61,1.84);
+    colonnade(k,pts,9.7,1.61,1.84);
     for(const [i,q] of pts.entries()){
       if(i)rail(k,pts[i-1],q,9.69,1.12);
       if(i===0||i===pts.length-1){
@@ -328,7 +400,7 @@ function tower(k) {
   arc(k,t(0,3.64),0,7.14,3.36,3.49,.46,.31,H.brass,-90,90,24);
   const axle=t(0,2.34);
   rod(k,p,axle,8.74,8.74,.84,H.bronze);
-  motion(k,axle,8.74,0,'swing',1.16,()=>weight(k,axle,8.74,5.56,1.24),.81,.19);
+  doubleRod(k,axle,8.74,5.56,1.24,0,.81,.19,1.16);
   for(const s of both) {
     const jamb=t(s*4.01,1.98);
     pier(k,jamb,0,11.26,2.27,3.72);
@@ -359,8 +431,9 @@ function tower(k) {
   // The rectangular core under both slopes carries the small rose.
   k.record(p,4,7.26,20.94,3.19,0,H.pale,'gable');
   hoop(k,t(0,3.66),22.63,1.29,.27,.32,H.bronze);
+  westCase(k,t);
   pinnacle(k,p,26.11,1.26);
-  arcade(k,row([-162.43,-77.8],[-162.43,-57.33],3),10.4,1.65);
+  colonnade(k,row([-162.43,-77.8],[-162.43,-57.33],3),10.4,1.65);
   rail(k,[-162.43,-77.8],[-162.43,-57.33],10.39,1.2);
   planet(k,[-144,-64],6.94,.029,true);
   k.ring([-144,-64],8.02,.3,.024,.006,H.brass,0,360,48);
@@ -379,6 +452,13 @@ function escapement(k) {
     rod(k,q,r,8.4,8.4,.74,H.bronze);
     wheel(k,r,8.4,2.02,a,20);
     k.box(q,3.28,2.79,4.31,.36,H.brass,a);
+    fork(k,q,a,.997,1.341,2.951,1.204);
+    for(const v of both){
+      const leg=f(10.61*s+v*.957,.872);
+      k.drum(leg,.279,1.183,2.947,H.marble,12,.217,a);
+      k.drum(leg,.347,4.113,.226,H.pale,12,.398,a);
+      k.drum(leg,.221,4.655,3.388,H.marble,12,.193,a);
+    }
   }
   arc(k,p,a,9.72,11.58,10.01,1.95,2.26,H.marble,-90,45,21);
   arc(k,p,a,9.72,10.03,8.45,.27,2.44,H.brass,-90,45,21);
