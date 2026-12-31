@@ -9,7 +9,9 @@ import { H } from './kit.js';
 import { balustrade,archivolt,keel,ashlar } from './masonry.js';
 import { quarry } from './quarry.js';
 
-// Albedo, metalness, roughness, susceptibility to patina.
+// Albedo, metalness, roughness and susceptibility to patina.
+// The final byte is a tile tint from 0 to 253. The last two values
+// distinguish timber and paper without an extra vertex attribute.
 const cuts=new Map([
   [H.white, [0xfff4de,0,.34,.20]],
   [H.marble,[0xe8dcc3,0,.41,.42]],
@@ -28,6 +30,9 @@ const cuts=new Map([
   [H.brass, [0xdba558,.968,.34,.52]],
   [H.gold,  [0xffcf69,1,.27,.18]],
   [H.glass, [0x72b4bf,.32,.19,.15]],
+  [H.wood,  [0x86553a,0,.47,.29,254]],
+  [H.heartwood,[0x4d2b1e,0,.47,.36,254]],
+  [H.paper, [0xffe7b3,0,.81,.12,255]],
   [H.sand,  [0xf3b967,0,.62,.18]],
 ]);
 const chalk=[0,0,.65,.47];
@@ -50,7 +55,7 @@ class Dressed extends Batch {
     const edge=new Uint16Array(4*n).fill(65535);
     const normals=g.attributes.normal;
     for(let j=0,i=0;j<this.faces.length;j+=4){
-      const count=this.faces[j], [,metal,rough,stain]=this.faces[j+1];
+      const count=this.faces[j], [,metal,rough,stain,fibre]=this.faces[j+1];
       a.fromArray(xyz,3*i);
       b.fromArray(xyz,3*i+3).sub(a);
       normal.fromArray(xyz,3*i+6).sub(a).crossVectors(b,normal).normalize();
@@ -58,8 +63,8 @@ class Dressed extends Batch {
       // Offset and turn successive flags as a stonecutter would. Small
       // metalwork keeps a continuous grain across the planes of a wheel.
       const shape=this.faces[j+2],centre=this.faces[j+3];
-      const flag=level&&!metal&&normal.y>0&&shape==='cut';
-      const seed=flag?(a.x*19.41+a.z*31.37+a.y*2.1):0;
+      const flag=level&&!metal&&!fibre&&normal.y>0&&shape==='cut';
+      const seed=flag||fibre?(a.x*19.41+a.z*31.37+a.y*2.1):0;
       const shift=seed-Math.floor(seed);
       const u=shift>.5?1:-1,scale=metal?.19:.083;
       for(let l=i;l<i+count;l++){
@@ -75,12 +80,13 @@ class Dressed extends Batch {
         }
         const s=centre?v.x+.61*v.z:level?v.x:v.x*normal.z-v.z*normal.x;
         const t=centre?v.y+.32*v.z:level?v.z:v.y;
-        uv[l*2]=s*u*scale+shift;
-        uv[l*2+1]=t*scale+shift*2;
+        // Stretch the quarry along the direction of the drawer front.
+        uv[l*2]=s*u*(fibre===254?.126:scale)+shift;
+        uv[l*2+1]=t*(fibre===254?1.23:scale)+shift*2;
         finish[l*4]=255*metal;
         finish[l*4+1]=255*rough;
         finish[l*4+2]=255*stain;
-        finish[l*4+3]=flag?255*shift:128;
+        finish[l*4+3]=fibre??(flag?253*shift:128);
       }
       if(count<=4&&shape!=='smooth'){
         for(let l=0;l<count;l++){
@@ -131,11 +137,15 @@ const albedo=`
   float stone=1.+(quarry.r-.69)*1.028+(grain.g-.5)*.267+(vFinish.a-.5)*.12;
   vec3 mineral=mix(vec3(1.),vec3(.87,.74,.61),quarry.a);
   vec3 metal=vec3(.86+(grain.b-.5)*.48+(quarry.g-.5)*.58);
-  diffuseColor.rgb*=mix(mineral*stone,metal,alloy);
+  float fibre=step(253.5/255.,vFinish.a);
+  float paper=step(254.5/255.,vFinish.a);
+  vec3 timber=vec3(1.+(quarry.r-.69)*.86+(grain.g-.5)*.32);
+  vec3 surface=mix(mineral*stone,metal,alloy);
+  diffuseColor.rgb*=mix(surface,mix(timber,vec3(.992+.08*(grain.b-.5)),paper),fibre);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.052,.143,.127),.84*oxide);
   diffuseColor.rgb*=1.-.34*stain;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.85,.57),bevel*alloy*.49);
-  float relief=(quarry.g+.32*grain.g-.27*quarry.a)*mix(.012,.0027,alloy)
+  float relief=(quarry.g+.32*grain.g-.27*quarry.a)*mix(.012,.0027,max(fibre,alloy))
     -bevel*bevel*bevelSize*.52;
 `;
 // Gradient perturbation in the actual view plane avoids a tangent buffer,

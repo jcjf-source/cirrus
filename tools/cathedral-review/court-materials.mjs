@@ -52,18 +52,19 @@ export function courtMaterials(writer,materials){
   }));
   const textures=images.map((_,source)=>({source}));
   const kinds=new Map();
-  function find(m,r){
-    const key=m*256+r;
+  function find(m,r,tag){
+    const fibre=tag>253?tag:0;
+    const key=(fibre*256+m)*256+r;
     if(kinds.has(key))return kinds.get(key);
     const metal=m>160;
-    const name=metal?(r<81?'Gilding':r<100?'Brass':r<130?'Bronze':'Iron'):
+    const name=fibre===254?'Mahogany':fibre===255?'Paper':metal?(r<81?'Gilding':r<100?'Brass':r<130?'Bronze':'Iron'):
       m>0?'Enamel':r<114?'Polished marble':r<176?'Flagstone':'Limestone';
     const id=materials.push({
       name,pbrMetallicRoughness:{
-        baseColorTexture:{index:0},metallicRoughnessTexture:{index:2},
+        ...fibre===255?{}:{baseColorTexture:{index:0},metallicRoughnessTexture:{index:2}},
         metallicFactor:m/255,roughnessFactor:Math.min(1,r/204)
       },
-      normalTexture:{index:1,scale:metal?.23:.39},occlusionTexture:{index:2}
+      normalTexture:{index:1,scale:fibre?.035:metal?.23:.39},occlusionTexture:{index:2}
     })-1;
     kinds.set(key,id);
     return id;
@@ -72,7 +73,7 @@ export function courtMaterials(writer,materials){
     const f=geo.attributes.finish.array,indices=geo.index.array,sets=new Map();
     attributes.TEXCOORD_0=writer.stream(geo.attributes.uv.array,false,2);
     for(let i=0;i<indices.length;i+=3){
-      const j=indices[i]*4,material=find(f[j],f[j+1]);
+      const j=indices[i]*4,material=find(f[j],f[j+1],f[j+3]);
       if(!sets.has(material))sets.set(material,[]);
       sets.get(material).push(indices[i],indices[i+1],indices[i+2]);
     }

@@ -12,6 +12,8 @@ import { practiceCrew } from '../js/practice.js';
 import { labelOf,stageVoyage,stagesFor } from '../js/realm_stages.js';
 import { destination } from '../tools/cathedral-review/levels.js';
 import { hours } from '../tools/cathedral-review/hours-levels.js';
+import { courtMaterials } from '../tools/cathedral-review/court-materials.mjs';
+import { glbWriter } from '../tools/cathedral-review/glb.mjs';
 import { framed } from '../tools/cathedral-review/scene.js';
 
 test('Court of Hours studies are the twelve named Explore visits',()=>{
@@ -354,6 +356,28 @@ instrument('borrowed-time','bare-works-dial',(c,p,w)=>{
       assert.ok(Math.abs(g.a-glasses[i-1].a-Math.PI/10)<.001);
     }
   }
+});
+
+instrument('keep-it-dark','teller-vestibule',(c,p,w)=>{
+  const materials=[],writer=glbWriter();
+  const {groups}=courtMaterials(writer,materials);
+  const inspect=layer=>{
+    const g=w.g.children.find(m=>m.userData.layer===layer).geometry;
+    const parts=groups({},g);
+    assert.equal(parts.reduce((n,o)=>n+writer.accessors[o.indices].count,0),g.index.count);
+    for(const part of parts)assert.equal(writer.accessors[part.attributes.TEXCOORD_0].count,g.attributes.position.count);
+    return new Set(parts.map(o=>materials[o.material].name));
+  };
+  const floor=inspect('deck'),desks=inspect('structure');
+  for(const name of ['Mahogany','Paper']){
+    assert.ok(desks.has(name));
+    assert.ok(!floor.has(name),'the lightest marble must still be stone');
+  }
+  for(const name of ['Bronze','Brass'])assert.ok(desks.has(name));
+  const pbr=name=>materials.find(m=>m.name===name).pbrMetallicRoughness;
+  assert.ok(pbr('Paper').roughnessFactor>pbr('Mahogany').roughnessFactor);
+  assert.equal(pbr('Paper').metallicFactor,0);
+  assert.ok(pbr('Brass').metallicFactor>.9);
 });
 
 instrument('keep-it-dark','balance-court',(c,p,w)=>{
