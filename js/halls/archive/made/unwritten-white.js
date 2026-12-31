@@ -1,5 +1,5 @@
 // Behind the Veil, room by room. Everything is white, cleared and silent over a black pool. The floors differ, the cold does not.
-import { at, angle, len, sides, E, C } from '../craft.js';
+import { at, angle, len, sides, E } from '../craft.js';
 import { claim, stillWater, frame, shade, inkCrack, W } from './unwritten-stuff.js';
 import { portal } from './unwritten-portal.js';
 import { inset } from './ground.js';
@@ -7,30 +7,30 @@ import { pick, TAU } from './bench.js';
 import * as L from './unwritten-linen.js';
 
 const { sin, cos, max, min, abs, round, floor, PI } = Math, S = PI, UP = [0, 1, 0];
-const BOARD = ['limed', [0.84, 0.82, 0.77]], TILE = ['tile', [0.8, 0.815, 0.83]], SETT = ['setts', [0.87, 0.865, 0.84]], FLAG = ['chalk', [0.82, 0.805, 0.77]], CAP = W.cap;
+const BOARD = ['limed', [0.74, 0.715, 0.66]], TILE = ['tile', [0.68, 0.7, 0.725]], SETT = ['setts', [0.7, 0.69, 0.66]], FLAG = ['chalk', [0.69, 0.675, 0.64]], CAP = W.cap;
 const ring = (k, P, d0, d1, y, c, h = 0.012) => { const A = inset(P, d0), B = inset(P, d1); for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length; k.slab([A[i], A[j], B[j], B[i]], y, h, c); } };
 // the floor of the room proper, over the one the shared kit has laid: a coping round it, then its own field
-function field(k, c, { rim = FLAG, w = 1.5, turn } = {}) { const P = k.part.outline; k.floor(P, 0.012, rim); if (w) { k.floor(inset(P, w), 0.016, c, { turn }); ring(k, P, w - 0.05, w + 0.05, 0.006, W.deep, 0.014); } else k.floor(P, 0.016, c); }
+function field(k, c, { rim = FLAG, w = 1.5, turn } = {}) { const P = k.part.outline; k.floor(P, 0.016, rim); if (w) { k.floor(inset(P, w), 0.021, c, { turn }); ring(k, P, w - 0.05, w + 0.05, 0.01, W.deep, 0.015); } else k.floor(P, 0.02, c); }
 // Clean leaves against the edges and shards where something broke; cracks run in from the rim, never into the middle
 function scatter(k, { leaves = 18, drifts = 5, cracks = 6, seed = 1 } = {}) {
   const p = k.part, P = p.outline, o = [p.x, p.z], N = P.length, along = (i, e) => { const j = floor(pick(i, seed, e) * N), t = 0.1 + 0.8 * pick(e, i, seed), q = [0, 1].map((v) => P[j][v] + (P[(j + 1) % N][v] - P[j][v]) * t), l = len(q, o); return { q, d: [(o[0] - q[0]) / l, (o[1] - q[1]) / l], a: angle(P[j], P[(j + 1) % N]) }; };
-  for (let i = 0; i < leaves; i++) { const { q, d } = along(i, 1), r = 0.7 + 5.2 * pick(i, 4, seed) ** 2; k.lying([q[0] + d[0] * r, q[1] + d[1] * r], pick(i, 9) * 7, 0.022, 0.42 + 0.3 * pick(i, 5), 'white', i * 7); }
-  for (let i = 0; i < drifts; i++) { const { q, d } = along(i, 2), a = Math.atan2(-d[0], d[1]); L.drift(k, [q[0] + d[0] * 0.45, q[1] + d[1] * 0.45], a, 2.6 + 2.4 * pick(i, seed), 1.3, 14 + round(14 * pick(seed, i)), { y: 0.016, rise: 0.3 }); }
-  for (let i = 0; i < cracks; i++) { const { q, d } = along(i, 3); inkCrack(k, [q[0] + d[0] * 0.35, p.y + 0.026, q[1] + d[1] * 0.35], [1, 0, 0], [0, 0, 1], UP, i * 3.7 + seed, { l: 3 + 4 * pick(i, seed, 6), t: Math.atan2(d[1], d[0]) + 0.7 * (pick(i, 2, seed) - 0.5), w: 0.013, forks: 2 }); }
+  for (let i = 0; i < leaves; i++) { const { q, d } = along(i, 1), r = 0.7 + 5.2 * pick(i, 4, seed) ** 2; k.lying([q[0] + d[0] * r, q[1] + d[1] * r], pick(i, 9) * 7, 0.026, 0.42 + 0.3 * pick(i, 5), 'white', i * 7); }
+  for (let i = 0; i < drifts; i++) { const { q, d } = along(i, 2), a = Math.atan2(-d[0], d[1]); L.drift(k, [q[0] + d[0] * 0.45, q[1] + d[1] * 0.45], a, 2.6 + 2.4 * pick(i, seed), 1.3, 14 + round(14 * pick(seed, i)), { y: 0.024, rise: 0.3 }); }
+  for (let i = 0; i < cracks; i++) { const { q, d } = along(i, 3); inkCrack(k, [q[0] + d[0] * 0.35, p.y + 0.03, q[1] + d[1] * 0.35], [1, 0, 0], [0, 0, 1], UP, i * 3.7 + seed, { l: 3 + 4 * pick(i, seed, 6), t: Math.atan2(d[1], d[0]) + 0.7 * (pick(i, 2, seed) - 0.5), w: 0.022, forks: 2 }); }
 }
 const chandelier = (k, p, a, y) => L.chandelier(k, p, a, y - 4.5, { s: 1.5, chain: 0.2 });
 
 const dress = {
   'unlettered-entry'(k) { // boards somebody limewashed, bare shelves, the first blank book
-    field(k, BOARD, { w: 1.7 }); for (let i = -2; i <= 2; i++) k.bar([k.part.x + i * 7.4, -155], [k.part.x + i * 7.4, -121], 0.22, 0.008, 0.014, ['limed', [0.66, 0.64, 0.6]]); scatter(k, { leaves: 26, drifts: 7, seed: 3 });
+    field(k, BOARD, { w: 1.7 }); for (let i = -2; i <= 2; i++) k.bar([k.part.x + i * 7.4, -155], [k.part.x + i * 7.4, -121], 0.22, 0.012, 0.014, ['limed', [0.66, 0.64, 0.6]]); scatter(k, { leaves: 26, drifts: 7, seed: 3 });
     L.shards(k, [160, -126], 10, 2.2); L.strip(k, [150.6, -154.9], 0, 1.7, 9.4, 9.3, { roll: 0.36, out: 1.2 }); L.drift(k, [142, -154.6], 0, 7, 1.6, 34, { y: 0.02, rise: 0.36 }); L.openBook(k, [153.4, -152.2], 0.5, 0.02, 1.2);
   },
   'blank-curtain-hall'(k) { // great flags, a square of porcelain let into them, linen from the roof
-    field(k, FLAG, { rim: SETT, w: 2 }); const c = [124, -14], q = (r) => [[-r, -r], [r, -r], [r, r], [-r, r]].map(([x, z]) => at(c, E / 2, x, z)); k.floor(q(12.2), 0.02, TILE, { turn: false }); ring(k, q(12.6), 0, 0.34, 0.01, CAP, 0.016); ring(k, q(12.9), 0, 0.05, 0.01, W.deep, 0.014);
+    field(k, FLAG, { rim: SETT, w: 2 }); const c = [124, -14], q = (r) => [[-r, -r], [r, -r], [r, r], [-r, r]].map(([x, z]) => at(c, E / 2, x, z)); k.floor(q(12.2), 0.026, TILE, { turn: false }); ring(k, q(12.6), 0, 0.34, 0.014, CAP, 0.018); ring(k, q(12.9), 0, 0.05, 0.014, W.deep, 0.014);
     scatter(k, { leaves: 30, drifts: 7, cracks: 8, seed: 5 }); L.shards(k, [145, 5], 16, 3.4); L.strip(k, [150.6, -2.6], E, 1.8, 13, 12.9, { roll: 0.42 }); L.pot(k, [150.9, -31.6], 0.4, { s: 1.15, kind: 2, y: 0.02 });
   },
   'porcelain-west'(k) { // a deck of glazed tiles, broken, under dead chandeliers
-    field(k, TILE, { rim: FLAG, w: 1.9 }); for (let i = 0; i < 26; i++) { const t = pick(i, 3) * TAU, r = 12.5 + 12 * pick(i, 5), x = floor((-12 + cos(t) * r) / 0.9) * 0.9, z = floor((-132 + sin(t) * r * 0.8) / 0.9) * 0.9; if (x < -36 || x > 12 || z < -152.6 || z > -112) continue; k.floor([[x + 0.02, z + 0.02], [x + 0.88, z + 0.02], [x + 0.88, z + 0.88], [x + 0.02, z + 0.88]], 0.021, W.deep, { tone: 1.1 + 0.3 * pick(i, 8) }); if (i % 3 === 0) k.slab([[0.1, 0.12], [0.8, 0.2], [0.66, 0.8], [0.2, 0.62]].map(([u, v]) => [x + u, z + v]), 0.022, 0.03, TILE); }
+    field(k, TILE, { rim: FLAG, w: 1.9 }); for (let i = 0; i < 26; i++) { const t = pick(i, 3) * TAU, r = 12.5 + 12 * pick(i, 5), x = floor((-12 + cos(t) * r) / 0.9) * 0.9, z = floor((-132 + sin(t) * r * 0.8) / 0.9) * 0.9; if (x < -36 || x > 12 || z < -152.6 || z > -112) continue; k.floor([[x + 0.02, z + 0.02], [x + 0.88, z + 0.02], [x + 0.88, z + 0.88], [x + 0.02, z + 0.88]], 0.026, W.deep, { tone: 1.1 + 0.3 * pick(i, 8) }); if (i % 3 === 0) k.slab([[0.1, 0.12], [0.8, 0.2], [0.66, 0.8], [0.2, 0.62]].map(([u, v]) => [x + u, z + v]), 0.026, 0.03, TILE); }
     scatter(k, { leaves: 12, drifts: 3, cracks: 9, seed: 8 }); for (const [x, z, n, r] of [[-30, -141, 26, 4], [6, -128, 30, 4.5], [-33, -131, 24, 3.6], [0, -149, 26, 3.6], [-22, -151, 14, 3], [-14, -114, 12, 3]]) L.shards(k, [x, z], n, r, x + z, 1.25);
     L.pot(k, [-25.4, -152.6], 0.4, { s: 1.35, kind: 0, y: 0.02 }); L.pot(k, [-27.4, -152.9], 1.4, { s: 1.0, kind: 1, y: 0.02, broken: 0.6 }); L.pot(k, [12.7, -147.5], 1.4, { s: 1.3, kind: 2, y: 0.02 });
   },
@@ -39,11 +39,11 @@ const dress = {
     scatter(k, { leaves: 34, drifts: 5, cracks: 3, seed: 11 }); for (const [x, z, a, n] of [[-24.6, -209, 0.7, 60], [0.8, -209.2, -0.7, 60], [-25, -197, -E, 26], [1, -196, E, 26]]) L.drift(k, [x, z], a, 4.4, 2.2, n, { y: 0.02, rise: 0.8 }); L.books(k, [-9.6, -203.2], 0.4, 0.02, 3); L.openBook(k, [-14.6, -200.6], -0.4, 0.05, 1.2);
   },
   'still-water-hub'(k) { // an octagon of flags in rings; the glaze in its middle has cracked and the ink is coming up
-    const P = k.part.outline; k.floor(P, 0.012, FLAG); k.floor(inset(P, 3.2), 0.016, SETT); k.floor(inset(P, 10), 0.02, TILE); for (const d of [3.2, 10]) { ring(k, P, d - 0.2, d + 0.2, 0.012, CAP, 0.016); for (const e of [-0.24, 0.24]) ring(k, P, d + e - 0.035, d + e + 0.035, 0.012, W.dull, 0.02); }
-    for (let i = 0; i < 8; i++) { const t = (i / 8) * TAU + 0.2 * sin(i * 3); inkCrack(k, [18, 0.036, 26], [1, 0, 0], [0, 0, 1], UP, i * 5.1, { l: 3.4 + 2.4 * pick(i, 3), t, w: 0.012, forks: 2 }); } scatter(k, { leaves: 20, drifts: 5, cracks: 5, seed: 14 }); L.shards(k, [26, 41.4], 14, 2.8);
+    const P = k.part.outline; k.floor(P, 0.016, FLAG); k.floor(inset(P, 3.2), 0.021, SETT); k.floor(inset(P, 10), 0.026, TILE); for (const d of [3.2, 10]) { ring(k, P, d - 0.2, d + 0.2, 0.016, CAP, 0.018); for (const e of [-0.24, 0.24]) ring(k, P, d + e - 0.035, d + e + 0.035, 0.016, W.dull, 0.022); }
+    for (let i = 0; i < 8; i++) { const t = (i / 8) * TAU + 0.2 * sin(i * 3); inkCrack(k, [18, k.part.y + 0.036, 26], [1, 0, 0], [0, 0, 1], UP, i * 5.1, { l: 3.4 + 2.4 * pick(i, 3), t, w: 0.024, forks: 2 }); } scatter(k, { leaves: 20, drifts: 5, cracks: 5, seed: 14 }); L.shards(k, [26, 41.4], 14, 2.8);
   },
   'unwritten-court'(k) { // immaculate setts inside a rim of worn copings
-    const p = k.part, c = [p.x, p.z], P = p.outline; k.floor(P, 0.012, SETT); const n = 72, r0 = p.bound; void r0; for (let i = 0; i < P.length; i++) { const q = P[i], r = P[(i + 1) % P.length], m = max(1, round(len(q, r) / 1.9)); for (let j = 0; j < m; j++) { const at2 = (t, d) => { const s = [0, 1].map((v) => q[v] + (r[v] - q[v]) * t), l = len(s, c); return [0, 1].map((v) => s[v] + ((c[v] - s[v]) / l) * d); }, g = 0.012 / (len(q, r) || 1), t0 = j / m + g, t1 = (j + 1) / m - g; k.slab([at2(t0, 0.3), at2(t1, 0.3), at2(t1, 1.35), at2(t0, 1.35)], 0, 0.045 + 0.012 * pick(i, j), CAP); } } void n;
+    const p = k.part, c = [p.x, p.z], P = p.outline; k.floor(P, 0.022, SETT); for (let i = 0; i < P.length; i++) { const q = P[i], r = P[(i + 1) % P.length], m = max(1, round(len(q, r) / 1.9)); for (let j = 0; j < m; j++) { const at2 = (t, d) => { const s = [0, 1].map((v) => q[v] + (r[v] - q[v]) * t), l = len(s, c); return [0, 1].map((v) => s[v] + ((c[v] - s[v]) / l) * d); }, g = 0.012 / (len(q, r) || 1), t0 = j / m + g, t1 = (j + 1) / m - g; k.slab([at2(t0, 0.3), at2(t1, 0.3), at2(t1, 1.35), at2(t0, 1.35)], 0, 0.045 + 0.012 * pick(i, j), CAP); } }
     scatter(k, { leaves: 26, drifts: 7, cracks: 7, seed: 17 }); for (const [d, r, m, R] of [[35, 26.6, 22, 3.2], [27, 27, 12, 2.6], [49, 27, 22, 3], [-79, 26.8, 18, 3], [78, 26.8, 18, 3], [-137, 27.2, 14, 2.6]]) L.shards(k, at(c, (d * PI) / 180, 0, -r), m, R, d, 1.15);
     // towers of brass pipe standing in the pool, hung with linen: rank behind rank all round the north, the east and the west
     const hung = (deg, r, h, turn, o = {}) => { const a = (deg * PI) / 180 + turn, q = at(c, (deg * PI) / 180, 0, -r), F = frame(k, q, a), s0 = pick(deg, r) * 20; L.scaffold(k, q, a, h, { arm: o.arm ?? 0, w: 2.8, d: 2.2 }); const w = o.w ?? 3.6; L.curtain(k, at(q, a, 0, 1.24), a, w, h - 0.3, h * (o.fall ?? 0.86), { seed: s0, sag: 0.35, hem: 0.5 }); if (o.arm) L.curtain(k, at(q, a, Math.sign(o.arm) * (1.4 + abs(o.arm) * 0.52), 1.16), a, abs(o.arm) * 0.86, h - 0.55, h * 0.62, { seed: s0 + 3, sag: 0.5, hem: 0.7 }); return F; };
@@ -69,4 +69,3 @@ export const white = {
   back(k) { claim(k); k.after = () => stillWater(k.c); },
   light: { sky: [0x616b72, 0x616b72, 0x616b72], fog: 0x616b72, mist: 26, hemi: [0xdbe3ec, 0xb0aca4], sun: 0xf6f7f8, light: { dir: [-9, 30, -8], sun: 2.3, sky: 2.3 } }, tone: { sat: 0.8, glow: 0.04 },
 };
-void C;

@@ -62,7 +62,7 @@ export function limed() {
   for (let j = 0; j < n; j++) { const cut = R(0, W), v = R(218, 240), w = R(2, 7); for (const [x, l, d] of [[0, cut - 1.5, 0], [cut + 1.5, W - cut, R(-9, 9)]]) { const t = v + d; c.save(); c.beginPath(); c.rect(x, j * H + 1.4, l, H - 2.8); c.clip(); c.fillStyle = `rgb(${t + w * 0.5 | 0},${t | 0},${t - w | 0})`; c.fillRect(x, j * H, l, H); for (let i = 0; i < 46; i++) { const y = j * H + R(H), a = R(3), p = R(TAU); c.strokeStyle = R() < 0.62 ? `rgba(128,116,98,${R(0.05, 0.26)})` : `rgba(255,255,255,${R(0.1, 0.4)})`; c.lineWidth = R(0.8, 2.6); c.beginPath(); for (let u = 0; u <= W; u += 32) c.lineTo(u, y + sin((u / W) * TAU + p) * a); c.stroke(); } for (let i = 0; i < 3; i++) { const y = j * H + R(H), u = x + R(l), e = R(40, 190); c.strokeStyle = `rgba(74,66,56,${R(0.25, 0.6)})`; c.lineWidth = R(1, 2.2); c.beginPath(); c.moveTo(u, y); c.lineTo(u + e, y + R(-3, 3)); c.stroke(); } c.restore(); for (const e of [x + 12, x + l - 12]) for (const f of [0.26, 0.74]) { c.fillStyle = 'rgba(96,88,78,.55)'; c.beginPath(); c.arc(e, (j + f) * H, 2.6, 0, TAU); c.fill(); } } }
   clouds(c, R, W, 36, ['255,255,253', '196,184,160', '190,194,198'], [40, 200], [0.06, 0.24]); grit(c, R, W, 14000, 0.7); return c;
 }
-export function weave() { const W = 512, c = paint(W), R = rng(208); c.fillStyle = '#eeede9'; c.fillRect(0, 0, W, W); for (let i = 0; i < W; i += 2) { c.fillStyle = `rgba(128,126,122,${R(0.03, 0.2)})`; c.fillRect(0, i, W, 1); c.fillStyle = `rgba(128,126,122,${R(0.03, 0.2)})`; c.fillRect(i, 0, 1, W); } for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(150,146,140,${R(0.1, 0.24)})`; if (i % 2) c.fillRect(R(W), R(W), R(30, 160), 1.4); else c.fillRect(R(W), R(W), 1.4, R(30, 160)); } return c; }
+export function weave() { const W = 512, c = paint(W), R = rng(208); c.fillStyle = '#eeede9'; c.fillRect(0, 0, W, W); for (let i = 0; i < W; i += 2) { c.fillStyle = `rgba(128,126,122,${R(0.03, 0.2)})`; c.fillRect(0, i, W, 1); c.fillStyle = `rgba(128,126,122,${R(0.03, 0.2)})`; c.fillRect(i, 0, 1, W); } for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(170,166,160,${R(0.06, 0.14)})`; if (i % 2) c.fillRect(R(W), R(W), R(30, 160), 1.4); else c.fillRect(R(W), R(W), 1.4, R(30, 160)); } return c; }
 // Marquetry in panels of 2.1 m: a square on its corner inside a square, four to the picture
 export const PARQUET = 4.2;
 export function parquet() {
@@ -122,6 +122,12 @@ export function skin() {
 const thin = (k) => (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight+=diffuseColor.rgb*vec3(${k});\n#include <opaque_fragment>`); };
 // Limewash creeping over a floor: the colour of a corner says how much of it there is, from 0 to 1, in its first channel
 const CREEP = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `diffuseColor.rgb=mix(vec3(.68,.665,.62),diffuseColor.rgb*2.7,.42); { float n=texture2D(evenN,vPlace.xz*.11).r*.55+texture2D(evenN,vPlace.xz*.47+.3).g*.3+texture2D(evenN,vPlace.xz*1.7).r*.15; float d=smoothstep(.0,.16,vColor.r-n*.98); if(d<.03) discard; diffuseColor.a*=d*.94; }`); };
+// linen before the camera goes away as a whole sheet, as the shared linen does (HUNG in materials.js)
+const HUNG = (s) => {
+  s.vertexShader = 'attribute vec3 heart; varying vec3 vHung; varying float vHigh;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n { vec4 h=modelMatrix*vec4(heart,1.); vHigh=h.y-hole.z; vHung=(viewMatrix*h).xyz; }');
+  s.fragmentShader = 'varying vec3 vHung; varying float vHigh;\n' + s.fragmentShader.replace('hideAt(vHp,-vViewPosition,vTall)', 'hideAt(vHp,vHung,vHigh)');
+};
+const heart = (g, lot) => { const P = g.attributes.position.array, H = P.slice(); for (const [from, to] of lot.hung ?? []) { let m = 0; for (let i = from; i < to; i++) m += P[i * 3 + 1] / (to - from); for (let i = from; i < to; i++) H[i * 3 + 1] = m; } g.setAttribute('heart', new T.BufferAttribute(H, 3)); };
 const MAKE = {
   setts: () => laid('unwritten setts', setts(), 3.1, 0.6, { roughness: 0.86 }, { stain: 0.1, share: 0.55, more: thin('.05,.052,.056') }),
   chalk: () => laid('unwritten chalk', chalk(), 4.4, 0.7, { roughness: 0.94 }, { stain: 0.16, lift: 1.15, share: 0.6 }),
@@ -131,7 +137,7 @@ const MAKE = {
   parquet: () => laid('unwritten parquet', parquet(), PARQUET, 0.9, { roughness: 0.82 }, { stain: 0.5, share: 1.1 }),
   signs: () => laid('unwritten signs', signs(), 0, 0.35, { roughness: 0.92, alphaTest: 0.5, side: T.DoubleSide }, { stain: 0, share: 0.8, more: thin('.075,.068,.056') }),
   skin: () => laid('unwritten skin', skin(), 0, 0.3, { roughness: 0.16, envMapIntensity: 1.5 }, { stain: 0, share: 1 }),
-  lawn: () => laid('unwritten lawn', weave(), 0.9, 0.3, { roughness: 1, side: T.DoubleSide }, { stain: 0.02, share: 0.7, more: thin('.15,.156,.168') }),
+  lawn: () => laid('unwritten lawn', weave(), 0.9, 0.3, { roughness: 1, side: T.DoubleSide }, { stain: 0.02, share: 0.7, more: (s) => { HUNG(s); thin('.15,.156,.168')(s); } }),
   limed: () => laid('unwritten limed', limed(), LIMED, 0.7, { roughness: 0.9 }, { stain: 0.1, lift: 1.15, share: 0.6 }),
   dull: () => laid('unwritten dull', P.brass(), 1.3, 0.5, { roughness: 0.5, metalness: 0.38, envMapIntensity: 1.4 }, { stain: 0.35, share: 1 }),
   // the same stone where it hangs high over a floor: its shadow would lie there as a hard black bar
@@ -154,7 +160,7 @@ function slotGlass() {
       void main(){ vec3 e=normalize(W-cameraPosition), l=normalize(L); vec2 X=l.xz, Y=vec2(-l.z,l.x), p=U*K.xy, d=vec2(dot(e.xz,X),dot(e.xz,Y))/max(.05,-e.y);
         vec2 far=(sign(d)*K.xy-p)/(abs(d)+1e-4)*sign(d); float t=min(min(far.x,far.y),K.z); bool wall=t<K.z-.001; vec2 h=p+d*t; vec2 w=W.xz+vec2(dot(d*t,vec2(X.x,Y.x)),dot(d*t,vec2(X.y,Y.y)));
         vec4 f=texture2D(fireGlow,(w-fireGlowBox.xy)*fireGlowBox.zw); float glow=f.z/(1.+.5*f.z); vec3 col;
-        if(wall){ float along=far.x<far.y?h.y:h.x; float n=texture2D(grain,vec2(along*.35,t*.5)).r, row=smoothstep(.0,.05,abs(fract(t/.34+.5)-.5)*.34); col=vec3(.105,.098,.088)*(.5+.9*n)*(.45+.55*row)*exp(-t*1.15)*(.62+vec3(3.2,1.7,.7)*glow); }
+        if(wall){ float along=far.x<far.y?h.y:h.x; float n=texture2D(grain,vec2(along*.35,t*.5)).r, row=smoothstep(.0,.05,abs(fract(t/.34+.5)-.5)*.34); float up=smoothstep(.0,.05,abs(fract(along/.8+floor(t/.34)*.5)-.5)*.8); col=vec3(.088,.086,.082)*(.5+.9*n)*(.4+.6*row*up)*exp(-t*2.1)*(.6+vec3(1.5,.95,.5)*glow); }
         else { vec2 a=texture2D(grain,w*.12+clock*vec2(.011,.007)).rg-.5, b=texture2D(grain,w*.5-clock*vec2(.02,.014)).gr-.5; float edge=min(K.x-abs(h.x),K.y-abs(h.y)); vec2 q=w+(a+b*.6)*1.6+e.xz*2.; vec4 g=texture2D(fireGlow,(q-fireGlowBox.xy)*fireGlowBox.zw); float s=smoothstep(.05,.5,g.z);
           col=vec3(.004,.006,.009)+vec3(.05,.062,.075)*smoothstep(.12,.42,a.x+b.y*.7)*.7+vec3(1.,.46,.14)*s*s*.42*smoothstep(-.05,.3,b.x+a.y*.8); col*=smoothstep(0.,.22,edge)*.7+.3; }
         gl_FragColor=vec4(col,1.);
@@ -174,6 +180,7 @@ export function claim(k) {
     for (const [key, lot] of [...k.lots]) {
       const [layer, had, title, yaw] = key.split('|'), mat = (white && BLEACHED[had]) || had; if (!MAKE[mat]) continue; k.lots.delete(key); if (!lot.m) continue; if (white && had === 'stone') for (let i = 0; i < lot.n * 3; i++) lot.C[i] = min(1, lot.C[i] * 2.3);
       const motion = c.motions.find((m) => m.id === layer), on = motion?.layer ?? layer, near = on !== 'surrounds', g = lot.geometry(), mesh = new T.Mesh(g, mine(mat));
+      if (mat === 'lawn') heart(g, lot);
       if (mat === 'lawn' && !motion) { const u = g.attributes.uv.array, n = u.length / 2, s = new Float32Array(n); for (let i = 0; i < n; i++) s[i] = min(0.24, max(0, u[2 * i + 1] - 0.6) * 0.02); g.setAttribute('sway', new T.BufferAttribute(s, 1)); }
       mesh.name = k.part.id + ' / ' + on + ' / ' + mat; Object.assign(mesh.userData, { part: k.part.id, layer: on }); if (title) mesh.userData.turnaround = { title, yaw: +yaw };
       mesh.castShadow = near && !SILENT.has(mat); mesh.receiveShadow = near; if (mat === 'shade' || mat === 'creep') mesh.renderOrder = mat === 'shade' ? 2 : 1;

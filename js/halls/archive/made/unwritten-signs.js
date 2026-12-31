@@ -7,7 +7,7 @@ import { at, motion, sides, E } from '../craft.js';
 import { SIGNS, frame, shade, slot } from './unwritten-stuff.js';
 
 const { sin, cos, max, min, abs, round, floor, PI } = Math;
-const WOOD = ['walnut', [0.36, 0.215, 0.135]], EDGE = ['walnut', [0.27, 0.158, 0.1]], IRON = ['iron', [0.17, 0.165, 0.16]], BRASS = ['brass', [0.74, 0.5, 0.2]], STEP = ['stone', [0.4, 0.38, 0.345]], RED = ['lacquer', INK.red], PAGE = ['signs', [0.82, 0.78, 0.7]], CARD = ['signs', [0.98, 0.95, 0.86]], WHITE = ['signs', [1.2, 1.2, 1.19]];
+const WOOD = ['walnut', [0.36, 0.215, 0.135]], EDGE = ['walnut', [0.27, 0.158, 0.1]], IRON = ['iron', [0.17, 0.165, 0.16]], BRASS = ['brass', [0.95, 0.65, 0.27]], STEP = ['stone', [0.4, 0.38, 0.345]], RED = ['lacquer', INK.red], PAGE = ['signs', [0.82, 0.78, 0.7]], CARD = ['signs', [0.98, 0.95, 0.86]], WHITE = ['signs', [1.2, 1.2, 1.19]];
 
 // A block in any frame M(u, v, n) with its outer edges cut: lo and hi are its corners. b: how much is cut off round its face
 export function block(k, M, [u0, v0, n0], [u1, v1, n1], c, { b = 0.02, tone = 1, back = true } = {}) {
@@ -79,7 +79,7 @@ const SIGN = {
 // straight strokes [x0, y0, x1, y1], each a bar with a slab foot where it ends free
 const CUT = { H: [[-0.32, 0, -0.32, 1], [0.32, 0, 0.32, 1], [-0.32, 0.5, 0.32, 0.5]], I: [[0, 0, 0, 1]], K: [[-0.28, 0, -0.28, 1], [-0.28, 0.4, 0.3, 1], [-0.1, 0.56, 0.34, 0]], L: [[-0.26, 0, -0.26, 1], [-0.26, 0.06, 0.32, 0.06]] }, FEET = { H: [[-0.32, 0], [-0.32, 1], [0.32, 0], [0.32, 1]], I: [[0, 0], [0, 1]], K: [[-0.28, 0], [-0.28, 1], [0.32, 1], [0.36, 0]], L: [[-0.26, 0], [-0.26, 1]] };
 export function castLetter(k, p, a, y, s, ch, hook) {
-  const F = frame(k, p, a), M = (u, v, n) => F(u * s, y + v * s, n), body = ['iron', [0.2, 0.185, 0.165]], face = ['brass', [1.05, 0.7, 0.28]];
+  const F = frame(k, p, a), M = (u, v, n) => F(u * s, y + v * s, n), body = ['iron', [0.2, 0.185, 0.165]], face = ['brass', [1.5, 1.04, 0.46]];
   if (ch) {
     for (const [x0, y0, x1, y1] of CUT[ch]) { const l = Math.hypot(x1 - x0, y1 - y0), d = [(x1 - x0) / l, (y1 - y0) / l], G = (u, v, n) => M(x0 + d[0] * v + d[1] * u, y0 + d[1] * v - d[0] * u, n), thin = abs(d[1]) < 0.2 ? 0.055 : 0.085; block(k, G, [-thin, 0, -0.26], [thin, l, 0.26], body, { b: 0.05 }); block(k, G, [-thin + 0.026, 0.02, 0.24], [thin - 0.026, l - 0.02, 0.32], face, { b: 0.03, back: false }); }
     for (const [x, v] of FEET[ch]) { const q = v ? [0.93, 1] : [0, 0.07]; block(k, M, [x - 0.19, q[0], -0.27], [x + 0.19, q[1], 0.28], body, { b: 0.05 }); block(k, M, [x - 0.165, q[0] + 0.016, 0.26], [x + 0.165, q[1] - 0.016, 0.335], face, { b: 0.02, back: false }); }
@@ -88,29 +88,33 @@ export function castLetter(k, p, a, y, s, ch, hook) {
     k.tube(Array.from({ length: 13 }, (_, i) => { const t = -0.4 + (i / 12) * 4.5, r = 0.2; return F(x + sin(t) * r * e, low + 0.14 + cos(t) * r, 0); }), (t) => 0.05 * (1 - 0.6 * t), IRON, { n: 7, cap: true }); k.box(at(p, a, x), 0.3, 0.4, hook - 0.14, 0.3, IRON, a); if (ch) k.ring(q, 0.13, 0.05, low - 0.05, 0.08, IRON, 0, 360, 10); }
 }
 export function letters(k, p, a) { // H, I, a gap, K, L
-  for (const [i, ch] of ['H', 'I', '', 'K', 'L'].entries()) castLetter(k, at(p, a, (i - 2) * 7.17, 1.42), a, 10.5 + (i % 2 ? 0.25 : 0) - (ch ? 0 : 0.2), 4.1, ch, 16.8);
-  for (const s of sides) KIT.lamp(k, at(p, a, s * 7.17, 1.75), 9.3, 0.01, a);
+  // each hangs before a tall dark board in an iron frame. The middle one has only its hooks
+  const F = frame(k, p, a); for (let i = 0; i < 5; i++) { const q = at(p, a, (i - 2) * 7.17, 1.12), w = 4.5; k.box(q, w, 0.1, 9.7, 6.2, ['walnut', INK.recess], a); for (const s of sides) { k.box(at(q, a, s * w / 2, 0.02), 0.26, 0.26, 9.6, 6.4, EDGE, a); k.box(at(q, a, 0, 0.02), w + 0.2, 0.26, s < 0 ? 9.55 : 15.8, 0.26, EDGE, a); for (const y of [9.6, 15.82]) k.box(at(q, a, s * w / 2, 0.05), 0.36, 0.3, y, 0.22, BRASS, a); }
+    if (i === 2) for (const [x, y] of [[-0.8, 11.2], [0.5, 10.7]]) k.tube([F(x, y + 2.6, 1.19), F(x + 0.1, y + 1.2, 1.19), F(x, y, 1.19)], 0.02, ['paper', INK.cream.map((v) => v * 0.5)], { n: 4 }); KIT.candle(k, at(q, a, -1.7, 0.42), 9.82, 0.5, 0.1); KIT.candle(k, at(q, a, 1.7, 0.42), 9.82, 0.66, 0.1); k.box(at(q, a, 0, 0.36), w, 0.6, 9.66, 0.14, EDGE, a); }
+  for (const [i, ch] of ['H', 'I', '', 'K', 'L'].entries()) castLetter(k, at(p, a, (i - 2) * 7.17, 1.62), a, 10.75 + (i % 2 ? 0.25 : 0) - (ch ? 0 : 0.2), 4.1, ch, 16.8);
 }
 
 /* ---------- slots ---------- */
 // one channel cut in a floor: a curb of worn stone flush with the boards, ink a long way down, flat iron laid across to step on
 export function channel(k, p, a, l, w, { depth = 1.3, bars = 0.79, y = 0.02 } = {}) {
-  slot(k, p, a, l, w, depth, y + 0.004); const c = 0.4; for (const s of sides) { const n = round(l / 1.15); for (let i = 0; i < n; i++) { const t = 0.8 + 0.34 * pick(i, s, p[0]); k.slab(chamfer(at(p, a, ((i + 0.5) / n - 0.5) * l, s * (w / 2 + c / 2)), l / n - 0.014, c, a, 0.03), y - 0.01, 0.035 + 0.008 * pick(i, p[1]), [STEP[0], STEP[1].map((v) => v * t)]); } k.slab(chamfer(at(p, a, s * (l / 2 + c / 2)), c - 0.01, w + 2 * c, a, 0.03), y - 0.01, 0.038, STEP); }
+  slot(k, p, a, l, w, depth, y + 0.004); const c = 0.4, STEP = ['stone', [0.21, 0.2, 0.182]]; for (const s of sides) { const n = round(l / 1.15); for (let i = 0; i < n; i++) { const t = 0.8 + 0.34 * pick(i, s, p[0]); k.slab(chamfer(at(p, a, ((i + 0.5) / n - 0.5) * l, s * (w / 2 + c / 2)), l / n - 0.014, c, a, 0.03), y - 0.01, 0.035 + 0.008 * pick(i, p[1]), [STEP[0], STEP[1].map((v) => v * t)]); } k.slab(chamfer(at(p, a, s * (l / 2 + c / 2)), c - 0.01, w + 2 * c, a, 0.03), y - 0.01, 0.038, STEP); }
   if (bars) for (let n = floor(l / 2 / bars), i = -n; i <= n; i++) { const q = at(p, a, i * bars); k.box(q, 0.12, w + 0.24, y + 0.012, 0.024, IRON, a); for (const s of sides) k.box(at(q, a, 0, s * (w / 2 + 0.1)), 0.2, 0.18, y + 0.02, 0.024, ['brass', INK.bronze], a); }
 }
 export function slots(k, p) { for (let i = 0; i < 8; i++) { const a = (i * PI) / 4; channel(k, at(p, a, 0, -18.48), a, 9, 1.06); } }
 // the pools of the hub: a low curb with candles that have been let burn down on it, a grating over deep ink
 export function pool(k, p, a, w, d) {
-  slot(k, p, a, w - 0.9, d - 0.9, 1.6, 0.3); const c = 0.62; for (const s of sides) { const n = round(w / 1.3); for (let i = 0; i < n; i++) k.slab(chamfer(at(p, a, ((i + 0.5) / n - 0.5) * w, s * (d - c) / 2), w / n - 0.016, c, a, 0.04), 0, 0.42 + 0.02 * pick(i, s, p[0]), [STEP[0], STEP[1].map((v) => v * (0.82 + 0.3 * pick(s, i)))]); const m = round((d - 2 * c) / 1.2); for (let i = 0; i < m; i++) k.slab(chamfer(at(p, a, s * (w - c) / 2, ((i + 0.5) / m - 0.5) * (d - 2 * c)), c, (d - 2 * c) / m - 0.016, a, 0.04), 0, 0.42 + 0.02 * pick(i, s), STEP); }
+  slot(k, p, a, w - 0.9, d - 0.9, 1.6, 0.3); const c = 0.62, STEP = ['stone', [0.27, 0.256, 0.232]]; for (const s of sides) { const n = round(w / 1.3); for (let i = 0; i < n; i++) k.slab(chamfer(at(p, a, ((i + 0.5) / n - 0.5) * w, s * (d - c) / 2), w / n - 0.016, c, a, 0.04), 0, 0.42 + 0.02 * pick(i, s, p[0]), [STEP[0], STEP[1].map((v) => v * (0.82 + 0.3 * pick(s, i)))]); const m = round((d - 2 * c) / 1.2); for (let i = 0; i < m; i++) k.slab(chamfer(at(p, a, s * (w - c) / 2, ((i + 0.5) / m - 0.5) * (d - 2 * c)), c, (d - 2 * c) / m - 0.016, a, 0.04), 0, 0.42 + 0.02 * pick(i, s), STEP); }
   for (let i = 1; i < 12; i++) k.box(at(p, a, w * (i / 12 - 0.5)), 0.07, d - 0.9, 0.31, 0.06, IRON, a); for (const e of [-0.24, 0.24]) k.box(at(p, a, 0, e * d), w - 0.9, 0.09, 0.3, 0.06, IRON, a);
   for (const s of sides) for (const [x, h, r] of [[-0.42, 0.5, 0.12], [-0.38, 0.28, 0.1], [0.05, 0.7, 0.13], [0.36, 0.42, 0.11]]) if (pick(x, s, p[0]) > 0.25) KIT.candle(k, at(p, a, x * w * s, s * (d - c) / 2), 0.43, h, r); shade(k, p, a, w, d, 0.5, 0.5, 0.046);
 }
 
 /* ---------- papers that hang ---------- */
 // The page of the shared kit, in the hall of registers and the hall of cards: a torn vellum in an iron clip, a punched card on a wire that turns
+const FLOORED = new Set(['trident-hub', 'register-wing', 'lectern-octagon']);
+export const tiles = (k, ...o) => { if (!FLOORED.has(k.part.id)) KIT.tiles(k, ...o); };
 export function page(k, p, a, y, w, h, kind = 'struck') {
   const id = k.part.id, reg = id === 'register-wing' && kind === 'struck', card = id === 'card-wing' && kind === 'blank'; if (!reg && !card) return KIT.page(k, p, a, y, w, h, kind);
-  const s0 = pick(...p), box = card ? SIGNS.card : s0 > 0.45 ? SIGNS.torn : SIGNS.page, U = uvOf(box), n = 10; const draw = () => { k.sheet(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = j / n, t = i / n, q = max(0, t - 0.7 + 0.3 * s), z = 0.05 * w * sin(PI * t + s0 * 4) + 0.03 * w * sin(s * 5 + s0 * 9) * t + 0.5 * w * q * q, r = at(p, a, (s - 0.5) * w, z); return [r[0], k.y + y + (1 - t) * h + 0.3 * h * q * q, r[1]]; })), card ? CARD : PAGE, { flip: false, uv: (i, j) => U(j / n, i / n) }); const m = card ? BRASS : IRON; for (const x of card ? [0] : [-0.34, 0, 0.34]) { const c = at(p, a, x * w); k.box(c, card ? w * 0.42 : 0.42, 0.16, y + h - 0.42, 0.6, m, a); k.box(at(c, a, 0, 0.1), card ? w * 0.36 : 0.3, 0.07, y + h - 0.52, 0.16, ['brass', INK.bronze], a); k.rivet(frame(k, c, a)(0, y + h - 0.12, 0.08), [-sin(a), 0, cos(a)], 0.07, BRASS); } };
+  const s0 = pick(...p), box = card ? SIGNS.card : s0 > 0.45 ? SIGNS.torn : SIGNS.page, U = uvOf(box), n = 10; const draw = () => { k.hung('signs', () => k.sheet(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const s = j / n, t = i / n, q = max(0, t - 0.7 + 0.3 * s), z = 0.05 * w * sin(PI * t + s0 * 4) + 0.03 * w * sin(s * 5 + s0 * 9) * t + 0.5 * w * q * q, r = at(p, a, (s - 0.5) * w, z); return [r[0], k.y + y + (1 - t) * h + 0.3 * h * q * q, r[1]]; })), card ? CARD : PAGE, { flip: false, uv: (i, j) => U(j / n, i / n) })); const m = card ? BRASS : IRON; for (const x of card ? [0] : [-0.34, 0, 0.34]) { const c = at(p, a, x * w); k.box(c, card ? w * 0.42 : 0.42, 0.16, y + h - 0.42, 0.6, m, a); k.box(at(c, a, 0, 0.1), card ? w * 0.36 : 0.3, 0.07, y + h - 0.52, 0.16, ['brass', INK.bronze], a); k.rivet(frame(k, c, a)(0, y + h - 0.12, 0.08), [-sin(a), 0, cos(a)], 0.07, BRASS); } };
   if (card) motion(k, p, y + h + 0.6, a, 'swing', 0.6 + 0.3 * s0, draw, s0 * 6, 0.09); else draw();
 }
 
