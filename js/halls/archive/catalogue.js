@@ -1,6 +1,6 @@
 // A common scale for the catalogue furniture, from individual brass
 // drawer pulls to the full-height index of a closing gallery.
-import {C,E,S,W,sides,at,polar,rad,solid,trim,foot,ringStop,plinth,frame,
+import {piece,C,E,S,W,sides,at,polar,rad,solid,trim,foot,ringStop,plinth,frame,
   rod,hoop,candle,lamp,desk,stack,watchfire,cabinet} from './craft.js';
 import {pier,threshold,gate,exit,bank,facade,gantry,hanging,
   rail,truss,well,tiles,cupboard,enclosure,letter} from './hall.js';
@@ -25,7 +25,7 @@ function drawer(k,p,a,y,open) {
 
 // Twelve flat drawer faces fit each of the three gallery storeys.
 // The single extended drawer faces the altar.
-function drum(k) {
+const drum=piece('drum',function(k) {
   const p=[142,-34],n=12,phase=S/n;
   const body=(r,y,h,c,t=r)=>k.drum(p,r,y,h,c,n,t,phase);
   ringStop(k,p,6.97,n,phase);
@@ -60,9 +60,9 @@ function drum(k) {
   body(3.59,18.67,.72,C.iron);
   body(4.04,19.39,.34,C.brass);
   body(3.73,19.73,.27,C.steel);
-}
+});
 
-function altar(k) {
+const altar=piece('altar',function(k) {
   const p=[120,-34];
   solid(k,p,5,5);
   for(const [w,y,h,c] of [[5,0,.26,C.edge],[4.51,.26,.19,C.brass],[3.74,.45,.86,C.bronze],
@@ -76,9 +76,9 @@ function altar(k) {
   trim(k,p,2.42,2.15,1.63,.042,C.paper);
   k.drum(p,.54,1.672,.12,C.wax,12);
   k.ring(p,4.42,.21,.026,.012,C.brass);
-}
+});
 
-function gallery(k) {
+const gallery=piece('gallery',function(k) {
   const p=[-112,-46];
   foot(k,p,38,14);
   solid(k,p,38,14);
@@ -105,11 +105,11 @@ function gallery(k) {
     letter(k,q,0,6.64,6.25,text,2.7);
     for(const s of sides)lamp(k,at(q,0,s*3.36),.62,3.49);
   }
-}
+});
 
 // The rail lies outside the floor or disappears below it. The only
 // clear lane will be cast in light during the duel.
-function rails(k,p,r,start,end) {
+const rails=piece('rails',function(k,p,r,start,end) {
   const n=Math.ceil((end-start)*r/160);
   k.ring(p,r+2.27,4.54,-6.2,3.99,C.shale,start,end,n);
   for(let i=0;i<n;i++){
@@ -121,7 +121,17 @@ function rails(k,p,r,start,end) {
     k.ring(p,r+s*1.32+.14,.28,-1.95,.31,C.iron,start,end,n);
     k.ring(p,r+s*1.32+.17,.34,-1.64,.11,C.brass,start,end,n);
   }
-}
+});
+
+// Furniture a clerk or a porter left out. A plain box carries the
+// contact; the finished form is chosen by its kind.
+const prop=piece('prop',function(k,p,a,w,d,h,kind) {
+  solid(k,p,w,d,a);
+  k.box(p,w,d,0,h,C.oak,a);
+});
+
+// The same well, with a rail round it once it is finished.
+const pool=piece('pool',function(k,p,a,w,d) {well(k,p,a,w,d);});
 
 export const rooms={
   'drawer-entry'(k) {
@@ -134,7 +144,7 @@ export const rooms={
   'slip-sorting-hall'(k) {
     facade(k,[-189,16],W,4,12.67,23,'drawers');
     for(const z of [-3,16,35])desk(k,[-175,z],W,8.83,3.44,'sort');
-    for(const x of [-162,-149])well(k,[x,38],0,8,4.36);
+    for(const x of [-162,-149])pool(k,[x,38],0,8,4.36);
     bank(k,[-132,25],E,11.4,11.34,1,'drawers');
     gantry(k,[-147,1],0,28.4,14.82,'struck',3);
     tiles(k,[-154,16],0,5,5);
@@ -143,7 +153,7 @@ export const rooms={
   'card-bridge-deck'(k) {
     facade(k,[-38,105],0,1,12,19,'barred');
     for(const s of sides){
-      well(k,[-42+s*15.4,151],0,9.64,5.72);
+      pool(k,[-42+s*15.4,151],0,9.64,5.72);
       bank(k,[-42+s*13.5,146],S,10.24,9.46,1,'drawers');
     }
     gantry(k,[-42,139],0,37,13.7,'blank',4);
@@ -165,12 +175,18 @@ export const rooms={
   'altar-rotunda'(k) {
     facade(k,[156,-34],E,5,12.64,30,'drawers');
     for(const s of sides){
-      facade(k,[139,-34+s*39],s>0?S:0,1,13.5,27,'barred');
+      facade(k,[139,-34+s*39],s>0?S:0,1,13.5,27,'books');
       for(const t of sides)watchfire(k,[120+s*13,-34+t*23]);
     }
-    for(const z of [-51,-17])well(k,[139,z],E,7.26,5.58);
+    for(const z of [-51,-17])pool(k,[139,z],E,7.26,5.58);
     drum(k);
     altar(k);
+    prop(k,[101.5,-54.5],-.62,3.2,3.5,4.2,'press');
+    prop(k,[145.3,-47.6],E,2.2,2,2.5,'winch');
+    prop(k,[97.4,-37.4],E,.9,.9,2,'candelabrum');
+    prop(k,[111.2,-62.4],0,.9,.9,2,'candelabrum');
+    prop(k,[128.8,-62.4],0,.9,.9,2,'candelabrum');
+    prop(k,[146,-23.4],.4,1.9,1.3,1.1,'crate');
     gate(k,threshold(k,'p-a3-8',5.6),16,17,'open');
     rule(k,'p-a3-6',[120,-23],[120,-32]);
     rule(k,[120,-36],'p-a3-8');
