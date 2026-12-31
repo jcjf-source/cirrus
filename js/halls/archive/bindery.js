@@ -1,6 +1,6 @@
 // Binding and printing meet at the last corner. A high, open folio
 // becomes a marked proof caught between two sets of geared rollers.
-import {C,E,S,W,sides,at,rad,solid,trim,foot,ringStop,plinth,
+import {C,E,S,W,sides,at,rad,piece,solid,trim,foot,ringStop,plinth,
   motion,wheel,rod,page,stack,watchfire,cabinet} from './craft.js';
 import {pier,threshold,gate,exit,bank,facade,gantry,hanging,
   truss,well,tiles,cupboard,enclosure} from './hall.js';
@@ -18,7 +18,7 @@ function shaft(k,p,a,y,r,d,c,n=20) {
   k.record(p,r*2,d,y-r,r*2,a,c,'roller');
 }
 
-function bobbin(k,p,r=2.52,h=9) {
+const bobbin=piece('bobbin',function(k,p,r=2.52,h=9) {
   ringStop(k,p,r,16);
   plinth(k,p,r,0,.86,C.wood,16,r,0);
   k.drum(p,r*.68,.86,h-1.72,C.cord,16);
@@ -28,11 +28,11 @@ function bobbin(k,p,r=2.52,h=9) {
   k.drum(p,r,h-.86,.56,C.wood,16);
   k.drum(p,r*.89,h-.3,.3,C.brass,16);
   k.drum(p,r*.24,h,.87,C.iron,10);
-}
+});
 
 // Turn the spine toward the centre of each shelf. The fore-edge and
 // all raised bands wrap around the book's front, back and spine.
-function volumes(k,p,a,heights=[10,13,11],w=2.6,d=4.9) {
+const volumes=piece('volumes',function(k,p,a,heights=[10,13,11],w=2.6,d=4.9) {
   const width=w*heights.length;
   solid(k,p,width,d,a);
   k.box(p,width,d,0,.46,C.edge,a);
@@ -51,9 +51,9 @@ function volumes(k,p,a,heights=[10,13,11],w=2.6,d=4.9) {
     trim(k,plate,w*.71,.13,h*.68,h*.137,C.bronze,a);
     trim(k,at(plate,a,0,.066),w*.59,.09,h*.7,h*.091,C.oak,a);
   });
-}
+});
 
-function codex(k) {
+const codex=piece('codex',function(k) {
   const p=[-100,-135],spine=at(p,0,0,-.31);
   foot(k,p,18,7);
   solid(k,p,18,7);
@@ -105,9 +105,9 @@ function codex(k) {
   trim(k,lip,.74,.31,1.67,.19,C.brass);
   k.section(lip,0,[[-.36,1.49],[0,1.49],[-.36,1.08]],.31,C.red);
   k.section(lip,0,[[.36,1.49],[0,1.49],[.36,1.08]],.31,C.red);
-}
+});
 
-function rollers(k,p,a,n=3) {
+const rollers=piece('rollers',function(k,p,a,n=3) {
   const q=(x,z=0)=>at(p,a,x,z);
   const d=22,w=10,spacing=4.37,h=3.43+(n-1)*spacing+3.83;
   const teeth=20,r=spacing/(2-2.68/teeth);
@@ -151,11 +151,11 @@ function rollers(k,p,a,n=3) {
       }
     },i%2?S/teeth:0);
   }
-}
+});
 
 // No passage here. Only a thin line of sight between shutter leaves,
 // across deep water to a flywheel and a ram in the adjoining hall.
-function shutter(k) {
+const shutter=piece('shutter',function(k) {
   const p=[-24,-27];
   for(const s of sides){
     const q=at(p,0,s*4.21);
@@ -165,7 +165,7 @@ function shutter(k) {
   solid(k,p,15.4,3.13);
   k.box(p,15.62,3.51,11.37,1.91,C.iron);
   k.box(p,15.62,3.51,0,.8,C.bronze);
-}
+});
 
 export const rooms={
   'bobbin-quay'(k) {

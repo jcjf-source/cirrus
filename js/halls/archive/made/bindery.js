@@ -1,10 +1,10 @@
-// The Bindery and The Margins, finished. One builder owns this file and ../bindery.js. How it works: README.md.
+// The Bindery and The Margins, finished. One builder owns this file, ../bindery.js and the files bindery-*.js. How it works: README.md.
+import { ready } from './bindery-stuff.js';
+import { codex, volumes } from './bindery-books.js';
+import { rollers } from './bindery-rollers.js';
+
+const own = (list) => Object.fromEntries(Object.entries(list).map(([key, f]) => [key, (k, ...a) => { ready(k); return f(k, ...a); }]));
 export const stages = {
-  'the-bindery': {
-    pieces: {}, // name: (k, ...the arguments of the grey piece) => draw. Stands in for piece('name', ...) of ../bindery.js in this level only
-    rooms: {}, // 'room-id': (k, p) => dressing, drawn after the room. It never blocks the way
-    roads: {}, // 'road-id': (k, b) => dressing on a bridge
-    back: null, // (k) => what stands far off, in the layer 'surrounds'
-  },
-  'the-margins': { pieces: {}, rooms: {}, roads: {}, back: null },
+  'the-bindery': { pieces: own({ codex, volumes }), rooms: {}, roads: {}, back: null },
+  'the-margins': { pieces: own({ rollers }), rooms: {}, roads: {}, back: null },
 };
