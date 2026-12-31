@@ -83,8 +83,8 @@ export const plankInk = (s, t) => { const k = 0.68 + 0.17 * s, base = t < 0.1 ? 
 // floors that are not what the plan of the level is drawn in: a pan of salt, black flags the sea comes over, stone under blown salt, a wheel of pale slabs
 // where the last of the water went down: salt left in long turning ridges, damp in the hollows between them
 WORKS.whirl = (k, p, R) => {
-  const n = 144, m = 60, form = (r, t) => { const f = r / R, s = 3 * (t - 1.9 * Math.log(0.16 + f)) + 0.5 * sin(3 * t + r * 0.3), edge = min(1, (1 - f) * 2.6) * min(1, 0.3 + f * 5); return [0.5 + 0.5 * cos(s + 0.55 * sin(s)), edge * (0.72 + 0.28 * sin(2 * t + r * 0.21))]; };
-  k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, r = R * (0.02 + 0.98 * (i / m)), [h, e] = form(r, t); return [p[0] + cos(t) * r, k.y + 0.006 + 0.03 * h * e, p[1] + sin(t) * r]; })), ['crust', INK.salt], { around: true, flip: true, tint: (u, v, q) => pan(q[0], q[2]), uv: (i, j, q) => [q[0], -q[2]], tone: (u, v, q) => { const x = q[0] - p[0], z = q[2] - p[1], [h, e] = form(Math.hypot(x, z), Math.atan2(z, x)); return 1 + e * (0.12 - 0.72 * (1 - h) ** 1.3); } });
+  const n = 240, m = 60, form = (r, t) => { const f = r / R, s = 4 * (t - 1.7 * Math.log(0.12 + f)) + 0.5 * sin(3 * t + r * 0.3), edge = min(1, (1 - f) * 3.6) * min(1, 0.3 + f * 5); return [0.5 + 0.5 * cos(s + 0.55 * sin(s)), edge * (0.84 + 0.16 * sin(2 * t + r * 0.21))]; };
+  k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, r = R * (0.02 + 0.98 * (i / m)), [h, e] = form(r, t); return [p[0] + cos(t) * r, k.y + 0.022 + 0.03 * h * e, p[1] + sin(t) * r]; })), ['crust', INK.salt], { around: true, flip: true, tint: (u, v, q) => pan(q[0], q[2]), uv: (i, j, q) => [q[0], -q[2]], tone: (u, v, q) => { const x = q[0] - p[0], z = q[2] - p[1], [h, e] = form(Math.hypot(x, z), Math.atan2(z, x)); return 1 + e * (0.08 - 0.48 * min(1, max(0, (0.5 - h) * 3.2))); } });
 };
 // a wind rose let into the paving: sixteen points, every one half pale and half dark, inside its rings
 WORKS.rose = (k, p, R) => {
