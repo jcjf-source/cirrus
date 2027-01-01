@@ -12,6 +12,7 @@ import { balustrade, undercroft } from './edges.js';
 import * as P from './parts.js';
 import * as ruins from './ruins.js';
 import * as carry from './carriers.js';
+import { clustered } from './foundry.js';
 
 const { sin, cos, PI, abs, max, min, round, hypot, atan2, floor, sqrt } = Math, H = PI / 2, TAU = 2 * PI, SIDES = [-1, 1], clamp = (v, a, b) => max(a, min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const LOW = -30; // nothing is seen through the clouds below this
@@ -97,7 +98,7 @@ function crafts(c, k) {
     pendulum: (a, b, y, h, { w = 4, lean = 7, low = 2.7, bob = 3.2 } = {}) => { const m = k.mix(a, b), L = k.dist(a, b); plan.later(m, (Q) => Q.B.as('pendulum arch', () => {
       const F = Q.B.at(m.x, 0, m.y, atan2(-(b.y - a.y), b.x - a.x)), Y = carry.greatArch(F, L, y, h, w, (G, ...o) => pierOf(G, ...o, INK.stone)), e = (lean * PI) / 180, l = Y - (y + low + bob); Q.B.as('pendulum', () => carry.pendulum(Q.B, F.world([0, Y, 0]), F.world([sin(e) * l, Y - cos(e) * l, 0]), F.way([cos(e), sin(e), 0]), bob)); })); return true; },
     belfry: (p, y, r, h, { size = h * 0.36, cracked = true, tint = G.verdigris } = {}) => { own.rock(p, r * 1.5, y - 1.5); k.piece('aisle').drum(p, r * 1.2, LOW, y - 1.5 - LOW, C.stone, 12, r * 1.3).drum(p, r * 1.34, y - 1.6, 1.6, C.stone, 12);
-      plan.later(p, (Q) => Q.B.as('great belfry', () => carry.belfry(Q.B, Q.B.at(p.x, 0, p.y), y, r, h, { size, cracked, ink: tint === G.verdigris ? INK.aged : inkOf(tint), pier: (F, ...o) => pierOf(F, ...o, INK.stone) })));
+      plan.later(p, (Q) => Q.B.as('great belfry', () => carry.belfry(Q.B, Q.B.at(p.x, 0, p.y), y, r, h, { size, cracked, ink: tint === G.verdigris ? INK.aged : inkOf(tint), pier: clustered })));
       for (const s of SIDES) { const A = k.add(p, k.mul(k.dir(s < 0 ? 200 : -20), r + 9)), x = p.x + s * (r * 0.87 + r * 0.16), z = p.y - r * 0.5; if (!k.free(A, 1.6)) continue; const g = k.piece('great buttress'); own.pinnacle(g, A, 3.2, LOW, y + h * 0.5); own.flyer(g, [A.x, y + h * 0.24, A.y], [x, y + h * 0.44, z], 1.5); own.flyer(g, [A.x, y + h * 0.42, A.y], [x - s * r * 0.1, y + h * 0.64, z], 1.5); } return true; },
     bellRow: (L, top, size, { w = 2.6 } = {}) => { const m = k.mix(L[0], L.at(-1)); plan.later(m, (Q) => Q.B.as('bell viaduct', () => { for (const p of L) sunk(Q.B, p.x, p.y, w, w, LOW, 0); carry.bellRow(Q.B, (F, ...o) => pierOf(F, ...o, INK.stone), L, top, size, w, LOW, (a, b) => atan2(-(b.y - a.y), b.x - a.x)); })); return true; },
     wheelwork: (p, y, r, { angle = 0, base = y - 6, small = true, tint = C.metal } = {}) => place('gear work', p, angle, (F, Q) => { const b = max(LOW, base); sunk(Q.B, p.x, p.y, r, 2, b, turn(angle)); carry.wheelwork(F, y, r, { base: b, small, ink: inkOf(tint) }); }),
