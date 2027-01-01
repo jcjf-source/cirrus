@@ -12,7 +12,7 @@ import { sheetOf } from './ironwork.js';
 import { crane, winch } from './tackle.js';
 import { Blocks, C, angle, at, box2, len, lerp, polar } from './blocks.js';
 
-const { sin, cos, PI, abs, max, min, hypot, atan2, round } = Math, H = PI / 2, TAU = PI * 2;
+const { sin, cos, PI, abs, max, min, hypot, atan2, round, sqrt } = Math, H = PI / 2, TAU = PI * 2;
 const TONE = new Map([[C.bed, 0.3], [C.base, 0.42], [C.course, 0.54], [C.ash, 0.47], [C.stone, 0.58], [C.light, 0.68], [C.chalk, 0.74], [C.floor, 0.6], [C.path, 0.64], [C.seam, 0.4], [C.recess, 0.3]]);
 const METAL = new Map([[C.iron, iron], [C.brass, brass], [C.mark, bronze]]);
 
@@ -71,6 +71,31 @@ export class Carver extends Blocks {
   tip(p, q, spring, rise, opt, s, f) { const [e, o] = this.bow(p, q, spring, rise, opt), r = o.w * o.q, cx = r - o.w / 2, a = f * Math.acos(cx / r), d = SIDES.map((k) => hypot(...e.at((k * o.w) / 2).map((v, i) => v - [p, q][s][i]))), k = d[0] < d[1] ? -1 : 1, [x, z] = e.at(k * (r * cos(a) - cx)); return [x, o.y + r * sin(a), z]; }
   web(l, r, i, spring, rise, side, breach) { const B = [l[i], l[i + 1], r[i + 1], r[i]]; vaultBay(this.S, B, this.y + spring, rise, { K: side / rise, tone: 0.5, w: 0.5, coursed: true, outer: [false, false, false, false], gone: breach ? (u, v) => u < 0.6 - abs(v - 0.5) + 0.12 * sin(v * 19) : undefined }); }
   lowWall(p, q) { const n = this.inward(lerp(p, q, 0.5)); parapet(this.q, line(this.c, { x: p[0], y: p[1] }, { x: q[0], y: q[1] }, { x: n[0], y: n[1] }, this.y), { v: 0, wax: 0.5, gone: 0.1 }); }
+
+  // A gateway that fills the bay from a to b up to the ledge above it: a pointed arch of three orders, w wide, in a wall of its
+  // own. It stands `out` behind the piers, past the edge of the floor and to either side of the bridge
+  gate(a, b, w, top, out = 2.72) {
+    const { S, y } = this, n = this.inward(lerp(a, b, 0.5)), [u, v] = [a, b].map((p) => [p[0] - n[0] * out, p[1] - n[1] * out]), e = line(this.c, { x: u[0], y: u[1] }, { x: v[0], y: v[1] }, { x: -n[0], y: -n[1] }, y), W = e.L - 0.9, t = 0.3, q = 0.6, o = { y, w, spring: top - 0.95 - w * sqrt(q * q - (q - 0.5) ** 2), q, orders: 3, t, deep: 1.25, back: 0.15, tone: 0.66, piece: 0.8 }, gap = within(w, y + o.spring, q, 3 * t - 0.06);
+    for (const s of SIDES) this.footing(e.at((s * (w / 2 + W / 2)) / 2), W / 2 - w / 2, 1.5, 1.4, angle(a, b)); arch(S, e, o); jambs(S, e, o);
+    S.part('wall', () => wall(S, e, { from: -W / 2, to: W / 2, y: y - 0.02, top: y + top, d: 0.9, w: 1.3, h: 0.64, tone: 0.46, hole: (u, Y) => gap(u, Y) }));
+  }
+  // The wall behind a bay of shelves, up to the head of its arch, with a window over them. high: where the shelves end
+  closed(a, b, high, spring, rise) {
+    const { S, y } = this, m = lerp(a, b, 0.5), n = this.inward(m), e = line(this.c, { x: a[0], y: a[1] }, { x: b[0], y: b[1] }, { x: -n[0], y: -n[1] }, y), L = e.L, q = (rise / L) ** 2 + 0.25, w = min(3.4, L * 0.38), head = within(L - 0.7, y + spring, q, 0.1), o = { y: y + high + 0.5, w, spring: spring + rise * 0.24 - high, q: 0.86, orders: 2, t: 0.24, deep: 0.95, back: 0.14, v: 0.95, tone: 0.62 }, pane = within(w, o.y + o.spring, 0.86, 0.4);
+    this.footing([m[0] - n[0] * 0.95, m[1] - n[1] * 0.95], L, 1, 1.25, angle(a, b)); S.part('wall', () => wall(S, e, { y: y - 0.02, top: y + spring + rise, d: 0.7, v: 0.95, w: 1.25, h: 0.62, tone: 0.44, hole: (u, Y) => !head(u, Y) || (Y > o.y && pane(u, Y)) }));
+    arch(S, e, o); jambs(S, e, o); tracery(S, e, { ...o, bar: 0.17, gone: 0.05, tone: 0.66 }); S.along(e, 0.72, o.y - 0.24, 0.24, 1.15, { L: w + 1.4, tone: 0.64, piece: 1.2 });
+  }
+
+  // A wall inside a room: a foot, a blind arcade on both its faces, a balustrade on its coping, and a pier with a cap where it ends. door: the
+  // place of the hidden way, which stays as plain as it was
+  dressed(p, q, d, h, door) {
+    const { S, y } = this, L = len(p, q), n = this.inward(lerp(p, q, 0.5)), e = line(this.c, { x: p[0], y: p[1] }, { x: q[0], y: q[1] }, { x: n[0], y: n[1] }, y), m = max(1, round((L - 1.4) / 3.3)), w = (L - 1.4) / m, free = (x, z, r) => hypot(x - door[0], z - door[1]) > r, t = 0.3, span = w - 2 * t - 0.14, tall = max(1.4, h - 1.15 - span * 0.84);
+    for (const s of SIDES) S.along(e, s * (d / 2 + 0.06), y, 0.5, 0.24, { L: L - 0.3, tone: 0.5, piece: 1.5 });
+    if (L > 3.4) for (let i = 0; i < m; i++) { const u = ((i + 0.5) / m - 0.5) * (L - 1.4), [x, z] = e.at(u); if (!free(x, z, 2.5 + w / 2)) continue;
+      for (const s of SIDES) { const f = s < 0 ? e : { ...e, yaw: e.yaw + PI, t: e.t.map((v) => -v), n: e.n.map((v) => -v), at: (a, b = 0) => e.at(-a, -b) }, o = { u: s < 0 ? u : -u, y, w: span, spring: tall, q: 0.8, orders: 1, t, deep: 0.42, v: -d / 2 - 0.05, tone: 0.62, piece: 0.55, hood: false }; arch(S, f, o); jambs(S, f, o); const [a, b] = e.at(u, s * (d / 2 + 0.02)); for (const [Y, H2, W] of [[0.3, tall - 0.3, 1], [tall, span * 0.3, 0.94], [tall + span * 0.3, span * 0.26, 0.74], [tall + span * 0.56, span * 0.2, 0.44]]) S.block(a, y + Y + H2 / 2, b, span * W + 0.1, H2, 0.06, e.yaw, 0.26, { b: 0 }); } }
+    parapet(this.q, line(this.c, { x: p[0], y: p[1] }, { x: q[0], y: q[1] }, { x: n[0], y: n[1] }, y + h), { y: y + h + 0.02, v: 0, wax: 0.7, gone: 0.1, tone: 0.58 });
+    for (const s of SIDES) { const [x, z] = e.at(s * (L / 2 - 0.5)); if (!free(x, z, 3.2)) continue; const W = d + 0.5; for (const [Y, H2, k, v] of [[0, 0.6, 1.16, 0.5], [h * 0.52, 0.22, 1.08, 0.66], [h - 0.1, 0.34, 1.2, 0.7]]) S.block(x, y + Y + H2 / 2, z, W * k, H2, W * k, e.yaw, v, { b: 0.06 }); masonry(this.q, x, y + 0.5, z, W, h - 0.5, W, e.yaw, 0.56, { row: 0.62, long: 0.9 }); S.block(x, y + h + 0.8, z, W * 0.78, 1.2, W * 0.78, e.yaw, 0.6, { b: 0.06 }); S.part('pier', () => { S.block(x, y + h + 1.46, z, W, 0.2, W, e.yaw, 0.7, { b: 0.05 }); S.add(new T.CylinderGeometry(0.06, W * 0.56, 1.25, 4), [x, y + h + 2.16, z], { r: [0, e.yaw + PI / 4, 0], tone: 0.6 }); }); }
+  }
 
   // a stretch of the outer wall: what is left of its windows, its foot, and what burns along it
   ruin(p, q, heights, depth = 2.2) {

@@ -109,6 +109,7 @@ function aisles(k) {
   crossing(k,west,east,12.1,[[0],[1,[.21,.38]],[2,[.3,.22]],[3]],{rise:22.2,depth:1.49,band:1.21});
   const north=arcade(k,[-3,-5],[34,-2],4,{spring:9.7,width:1.95,trim:true});
   for(const i of [0,1,3]) stack(k,lerp(north[i],north[i+1],.5),angle(north[0],north[4]),8.36,0,9.45,i);
+  if(k.carve) for(const i of [0,1,3]) k.closed(north[i],north[i+1],9.45,9.7,len(north[i],north[i+1])*.66);
   // Two reading runs leave the diagonal to the high bridge open.
   for(const [x,z,a] of [[-5,20,rad(-22)],[23,6,rad(19)]]) {
     const p=[x,z];
@@ -179,6 +180,8 @@ function galleries(k,o) {
       pier(k,p,5.94,2.34,rad(d),{y,depth:2.68});
       k.box(p,1.96,2.26,y+5.9,5.8,C.ash,rad(d),'pier');
       if(k.carve && floor<2) k.box(p,3.2,3.5,y+10.9,.78,C.course,rad(d));
+      // Nothing shows between a pier and the shelves on either side of it.
+      if(k.carve) k.box(polar(o,30.5,d),!floor && [5,6,12,13].includes(i)?2.5:3.5,1.3,y-(floor?.05:0),floor<2?11.7:10.2,C.base,rad(d),'wall');
       if(!i)continue;
       const q=pts[i-1], a=angle(q,p),mid=lerp(q,p,.5),w=len(q,p);
       const lost=floor===2 && (i===2||i===12);
@@ -188,7 +191,9 @@ function galleries(k,o) {
         stack(k,bay,a,w-1.17,y,9.74,3*floor+i);
         k.box(bay,w-.89,1.59,y+9.7,1.47,C.recess,a);
       }
-      arch(k,q,p,y+5.94,4.91,{
+      // A finished way out is a gateway: it fills its bay under the ledge.
+      if(k.carve && passage && !floor) k.gate(q,p,w>15.5?11.5:10.5,11.5);
+      else arch(k,q,p,y+5.94,4.91,{
         band:.79,depth:1.77,trim:true,cut:lost?[.38,.21]:undefined,spandrel:y+11.25
       });
       if(!lost) {
