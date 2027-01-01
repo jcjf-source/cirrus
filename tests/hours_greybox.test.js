@@ -725,6 +725,27 @@ instrument('long-swing','hub-dial',(c,p,w)=>{
         'clear of the two tower cases');
     }
   }
+  const train=c.motions.filter(m=>m.kind==='turn'&&m.centre.y<p.y);
+  assert.equal(train.length,9);
+  const [sun]=train;
+  assert.equal(sun.centre.x,p.x);
+  assert.equal(sun.centre.z,p.z);
+  const mesh=(u,n,v,m)=>{
+    const d=v.centre.clone().sub(u.centre),a=Math.atan2(d.x,-d.z);
+    assert.ok(Math.abs(d.length()-(n+m)*.123)<.001,'common pitch');
+    assert.ok(Math.abs(n*u.speed+m*v.speed)<1e-6,'equal tooth rate');
+    assert.ok(Math.abs(Math.cos((n+m)*a+n*u.phase+m*v.phase)+1)<1e-6,'gear teeth interleave');
+  };
+  for(let j=1;j<9;j+=2){
+    const drive=train[j],follower=train[j+1];
+    mesh(sun,28,drive,32);
+    mesh(drive,32,follower,14);
+    const d=drive.centre;
+    const ray=new T.Raycaster(new T.Vector3(d.x,p.y+1,d.z),new T.Vector3(0,-1,0),0,2.6);
+    const hits=ray.intersectObjects(w.g.children,false);
+    assert.equal(hits[0].object.material,c.material('crystal'),'clear quarter over the moving train');
+    assert.ok(Math.abs(w.lay.ground(d.x,d.z)-p.y)<.001,'level walking surface');
+  }
   // A common pitch line crosses all five pinions from west to east.
   const teeth=[20,-12,28,-12,20];
   const gears=c.motions.filter(m=>m.kind==='spin'&&m.centre.z<beam.y+1)
@@ -736,6 +757,29 @@ instrument('long-swing','hub-dial',(c,p,w)=>{
     if(!i)continue;
     const distance=(Math.abs(teeth[i-1])+Math.abs(teeth[i]))*8/72;
     assert.ok(Math.abs(gears[i-1].centre.distanceTo(m.centre)-distance)<.001);
+  }
+  const keys=w.fit.stones.filter(q=>q.what==='bridge key');
+  assert.equal(keys.length,2);
+  const tips=w.fit.stones.filter(q=>q.what==='dial direction');
+  assert.equal(tips.length,8);
+  for(const id of ['p-north-dial','p-south-dial','p-dial-tower','p-dial-exit']){
+    const b=w.lay.road(id),[dx,dz]=b.d;
+    const side=q=>(q.c[0]-b.A[0])*dz-(q.c[2]-b.A[1])*dx;
+    const along=q=>(q.c[0]-p.x)*dx+(q.c[2]-p.z)*dz;
+    const onRoad=q=>Math.abs(side(q))<.6&&along(q)*(b.a===5?1:-1)>0;
+    const pair=tips.filter(onRoad);
+    assert.equal(pair.length,2,id+' has a pointer');
+    assert.ok(Math.abs(side(pair[0])+side(pair[1]))<.001,id+' aligned with pointer');
+    if(id==='p-north-dial'||id==='p-dial-tower'){
+      const key=keys.find(onRoad);
+      assert.ok(key&&Math.abs(side(key))<.001,'bridge arch centred on '+id);
+      for(const v of [-b.w,0,b.w]){
+        const x=key.c[0]+dz*v,z=key.c[2]-dx*v;
+        const ray=new T.Raycaster(new T.Vector3(x,p.y+3.5,z),new T.Vector3(0,1,0),0,9);
+        const hits=ray.intersectObjects(w.g.children,false);
+        assert.ok(hits.length&&hits[0].distance>1,'headroom across '+id);
+      }
+    }
   }
   // Sample across the low six o'clock curb, including the newel caps.
   for(let x=-12;x<=12;x+=.25){
