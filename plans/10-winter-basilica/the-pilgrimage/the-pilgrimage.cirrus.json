@@ -4,25 +4,65 @@
   "id": "the-pilgrimage",
   "site": "winter.east",
   "name": "The Pilgrimage",
-  "notes": "Realm: The Winter Basilica, level 5, Procession (winter.east). No boss. Twist: Dry Wells. Designed by: Antigravity.\nNorth-west to south-east glacial gallery descending from 0 m to -4 m across two 18 m fallen roof arches lying on their backs (12 m wide deck) carrying the path past frozen wall statues toward a glacier-foot chapel (3 bridges, 3 corridors, 4 stairs).\nJob: Intercept the procession before it reaches the glacier chapel.",
+  "notes": "Realm: The Winter Basilica, level 5, Procession (winter.east). No boss. Twist: Dry Wells. Designed by: Claude.\nThe path is one enormous fallen arch, lying on its side and walked from one foot, over the crown and down to the other. A straight tie-beam across the bottom is the short way, and the harder fight.\nJob: Intercept the procession before it reaches the glacier chapel.",
   "items": [
     {
       "id": "arch-entry-nw",
       "type": "room",
-      "name": "Fallen-rib threshold",
-      "notes": "0 m north-west landing stepping out onto the upturned spines of collapsed cathedral roof arches.",
+      "name": "Pilgrims’ threshold",
+      "notes": "0 m landing where the procession set out, and where its first walkers still stand in the ice.",
       "refs": [
         {
           "file": "02_the_pilgrimage_mood.jpg"
         }
       ],
-      "x": -192,
-      "y": -126,
+      "x": -186,
+      "y": 150,
       "angle": 0,
       "w": 44,
       "h": 38,
       "shape": "rect",
       "role": "quay",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "upper-rib-n",
+      "type": "room",
+      "name": "Upturned roof crest",
+      "notes": "0 m raised road overlooking the frozen glacier valley. Guarded by 1 Thaw Bearer and 2 Cathedral Wolves; hides Reliquary Nook.",
+      "refs": [
+        {
+          "file": "02_the_pilgrimage_mood.jpg"
+        }
+      ],
+      "x": -148,
+      "y": 42,
+      "angle": 14,
+      "w": 46,
+      "h": 92,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 0
+    },
+    {
+      "id": "rib-nook-vault",
+      "type": "room",
+      "name": "Glacier-statue alcove",
+      "notes": "Secret. Ice-carved niche hidden behind three frozen angel statues off Upturned roof crest.",
+      "refs": [
+        {
+          "file": "04_fallen_rib.png"
+        }
+      ],
+      "x": -222,
+      "y": 18,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
       "clear": 0,
       "level": 0
     },
@@ -36,14 +76,60 @@
           "file": "03_the_pilgrimage_arena.jpg"
         }
       ],
-      "x": -106,
-      "y": -42,
-      "angle": 0,
-      "w": 54,
-      "h": 52,
-      "shape": "polygon",
+      "x": -42,
+      "y": -70,
+      "angle": -16,
+      "w": 112,
+      "h": 44,
+      "shape": "rect",
       "role": "arena",
       "clear": 24,
+      "level": -4
+    },
+    {
+      "id": "arch-deck-mid",
+      "type": "room",
+      "name": "Pilgrims’ saddle",
+      "notes": "-4 m platform between giant hooded mourners of stone. Guarded by 1 Ice Penitent and 1 Frostbound Nun.",
+      "refs": [
+        {
+          "file": "03_the_pilgrimage_arena.jpg"
+        },
+        {
+          "file": "04_fallen_rib.png"
+        }
+      ],
+      "x": 86,
+      "y": -32,
+      "angle": -38,
+      "w": 52,
+      "h": 70,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": -4
+    },
+    {
+      "id": "glacier-chapel",
+      "type": "room",
+      "name": "Glacier-foot chapel",
+      "notes": "Climax procession hall from 05_the_pilgrimage.jpg (56 x 56 m at -4 m): labyrinth of stone and ice, with the pilgrims standing round it on their way to a timber stave chapel. Procession intercept trigger.",
+      "refs": [
+        {
+          "file": "01_the_pilgrimage.jpg"
+        },
+        {
+          "file": "04_fallen_rib.png"
+        }
+      ],
+      "x": 128,
+      "y": 76,
+      "angle": 0,
+      "w": 64,
+      "h": 62,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 34,
       "level": -4,
       "points": [
         {
@@ -56,116 +142,50 @@
         },
         {
           "x": 0.5,
+          "y": 0.25
+        },
+        {
+          "x": 0.2,
           "y": 0.5
         },
         {
-          "x": -0.3333,
+          "x": -0.2,
           "y": 0.5
         },
         {
           "x": -0.5,
-          "y": 0.2692
+          "y": 0.25
         }
       ]
     },
     {
-      "id": "upper-rib-n",
+      "id": "tie-beam",
       "type": "room",
-      "name": "Upturned roof crest",
-      "notes": "0 m elevated broken vault rib overlooking the frozen glacier valley. Guarded by 1 Thaw Bearer and 2 Cathedral Wolves; hides Reliquary Nook north.",
-      "refs": [
-        {
-          "file": "02_the_pilgrimage_mood.jpg"
-        }
-      ],
-      "x": -48,
-      "y": -138,
-      "angle": 0,
-      "w": 56,
-      "h": 42,
+      "name": "Tie-beam",
+      "notes": "-4 m. The timber that once held the arch together, 26 m wide and frozen solid. Open on both sides, with nowhere to stand back.",
+      "refs": [],
+      "w": 120,
+      "h": 26,
       "shape": "rect",
-      "role": "arena",
-      "clear": 24,
-      "level": 0
-    },
-    {
-      "id": "rib-nook-vault",
-      "type": "room",
-      "name": "Glacier-statue alcove",
-      "notes": "Secret. Ice-carved niche hidden behind three frozen angel statues north of Upturned roof crest.",
-      "refs": [
-        {
-          "file": "04_fallen_rib.png"
-        }
-      ],
-      "x": -48,
-      "y": -204,
-      "angle": 0,
-      "w": 28,
-      "h": 28,
-      "shape": "rect",
-      "role": "vault",
+      "role": "gallery",
       "clear": 0,
-      "level": 0
-    },
-    {
-      "id": "arch-deck-mid",
-      "type": "room",
-      "name": "Fallen-arch saddle",
-      "notes": "-4 m platform wedged between giant fallen stone ribs. Guarded by 1 Ice Penitent and 1 Frostbound Nun.",
-      "refs": [
-        {
-          "file": "03_the_pilgrimage_arena.jpg"
-        },
-        {
-          "file": "04_fallen_rib.png"
-        }
-      ],
-      "x": -6,
-      "y": -4,
-      "angle": 0,
-      "w": 52,
-      "h": 46,
-      "shape": "rect",
-      "role": "arena",
-      "clear": 24,
-      "level": -4
-    },
-    {
-      "id": "glacier-chapel",
-      "type": "room",
-      "name": "Glacier-foot chapel",
-      "notes": "Climax procession hall from 05_the_pilgrimage.jpg (56 x 56 m at -4 m): frozen-statue ice terrace framed by the 18 x 14 x 6 m fallen roof arches on their backs carrying the way into the chapel. Procession intercept trigger.",
-      "refs": [
-        {
-          "file": "01_the_pilgrimage.jpg"
-        },
-        {
-          "file": "04_fallen_rib.png"
-        }
-      ],
-      "x": 102,
-      "y": 74,
-      "angle": 0,
-      "w": 60,
-      "h": 58,
-      "shape": "rect",
-      "role": "arena",
-      "clear": 34,
-      "level": -4
+      "level": -4,
+      "x": -26,
+      "y": 96,
+      "angle": 0
     },
     {
       "id": "icehouse-exit-se",
       "type": "room",
       "name": "Ice-store descent",
-      "notes": "South-east exit descending next to the sunken icicle hall of High Water (-8 m).",
+      "notes": "Exit descending next to the sunken icicle hall of High Water (-8 m).",
       "refs": [
         {
           "file": "01_the_pilgrimage.jpg"
         }
       ],
-      "x": 194,
-      "y": 134,
+      "x": 150,
+      "y": 180,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -176,42 +196,21 @@
     },
     {
       "id": "p-w5-1",
-      "type": "stairs",
-      "name": "West rib descent",
-      "notes": "Fallen roof arch sloping 4 m downward onto Frozen-statue gallery.",
+      "type": "corridor",
+      "name": "Springing stone",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "arch-entry-nw",
-        "x": 0.42,
-        "y": 0.3
-      },
-      "b": {
-        "room": "statue-wall-w",
-        "x": -0.4,
-        "y": -0.35
-      },
-      "width": 12,
-      "way": "side",
-      "level": 0,
-      "end": -4
-    },
-    {
-      "id": "p-w5-2",
-      "type": "bridge",
-      "name": "Upper vault bridge",
-      "notes": "0 m upturned roof-rib bridge heading east over icy clouds.",
-      "refs": [],
-      "a": {
-        "room": "arch-entry-nw",
-        "x": 0.45,
-        "y": -0.1
+        "x": 0.1226,
+        "y": -0.4034
       },
       "b": {
         "room": "upper-rib-n",
-        "x": -0.45,
-        "y": 0.1
+        "x": -0.0898,
+        "y": 0.4762
       },
-      "width": 12,
+      "width": 13,
       "way": "main",
       "level": 0,
       "end": 0
@@ -219,18 +218,18 @@
     {
       "id": "p-w5-sec",
       "type": "corridor",
-      "name": "Frozen-angel fissure",
-      "notes": "Concealed ice crack behind entombed statues.",
+      "name": "Behind the three angels",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "upper-rib-n",
-        "x": 0,
-        "y": -0.42
+        "x": -0.4608,
+        "y": -0.016
       },
       "b": {
         "room": "rib-nook-vault",
-        "x": 0,
-        "y": 0.38
+        "x": 0.3992,
+        "y": 0.1295
       },
       "width": 7,
       "way": "secret",
@@ -238,20 +237,83 @@
       "end": 0
     },
     {
-      "id": "p-w5-3",
+      "id": "p-w5-2",
       "type": "stairs",
-      "name": "Statue drop stair",
-      "notes": "Icy steps linking the upper crest down to -4 m.",
+      "name": "Haunch of the arch",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "upper-rib-n",
-        "x": -0.25,
-        "y": 0.45
+        "x": -0.0067,
+        "y": -0.4504
       },
       "b": {
         "room": "statue-wall-w",
-        "x": 0.25,
-        "y": -0.45
+        "x": -0.4553,
+        "y": 0.105
+      },
+      "width": 13,
+      "way": "main",
+      "level": 0,
+      "end": -4
+    },
+    {
+      "id": "p-w5-3",
+      "type": "bridge",
+      "name": "Crown of the arch",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "statue-wall-w",
+        "x": 0.4504,
+        "y": 0.2063
+      },
+      "b": {
+        "room": "arch-deck-mid",
+        "x": -0.1266,
+        "y": -0.4331
+      },
+      "width": 13,
+      "way": "main",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-w5-4",
+      "type": "corridor",
+      "name": "Far haunch",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "arch-deck-mid",
+        "x": -0.0754,
+        "y": 0.4485
+      },
+      "b": {
+        "room": "glacier-chapel",
+        "x": -0.0975,
+        "y": -0.4379
+      },
+      "width": 13,
+      "way": "main",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-w5-5",
+      "type": "stairs",
+      "name": "Down to the beam",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "arch-entry-nw",
+        "x": 0.4197,
+        "y": -0.2187
+      },
+      "b": {
+        "room": "tie-beam",
+        "x": -0.4701,
+        "y": 0.2841
       },
       "width": 10,
       "way": "side",
@@ -259,125 +321,41 @@
       "end": -4
     },
     {
-      "id": "p-w5-4",
-      "type": "bridge",
-      "name": "Ice-wall span",
-      "notes": "Level -4 m frozen bridge spanning a glacier fissure.",
-      "refs": [],
-      "a": {
-        "room": "statue-wall-w",
-        "x": 0.45,
-        "y": 0.1
-      },
-      "b": {
-        "room": "arch-deck-mid",
-        "x": -0.45,
-        "y": -0.1
-      },
-      "width": 11,
-      "way": "side",
-      "level": -4,
-      "end": -4
-    },
-    {
-      "id": "p-w5-5",
-      "type": "stairs",
-      "name": "Fallen-arch ramp stair",
-      "notes": "18 m upturned roof arch falling 4 m down onto Fallen-arch saddle.",
-      "refs": [],
-      "a": {
-        "room": "upper-rib-n",
-        "x": 0.25,
-        "y": 0.45
-      },
-      "b": {
-        "room": "arch-deck-mid",
-        "x": -0.15,
-        "y": -0.45
-      },
-      "width": 12,
-      "way": "main",
-      "level": 0,
-      "end": -4
-    },
-    {
       "id": "p-w5-6",
-      "type": "corridor",
-      "name": "Pilgrim aisle",
-      "notes": "Level -4 m statue-walled gallery opening into Glacier-foot chapel.",
+      "type": "bridge",
+      "name": "End of the beam",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "arch-deck-mid",
-        "x": 0.38,
-        "y": 0.42
+        "room": "tie-beam",
+        "x": 0.479,
+        "y": -0.118
       },
       "b": {
         "room": "glacier-chapel",
-        "x": -0.38,
-        "y": -0.4
+        "x": -0.4617,
+        "y": 0.0836
       },
-      "width": 12,
-      "way": "main",
+      "width": 10,
+      "way": "side",
       "level": -4,
       "end": -4
     },
     {
       "id": "p-w5-7",
-      "type": "bridge",
-      "name": "West glacier span",
-      "notes": "Flanking ice bridge entering the west rim of the chapel.",
-      "refs": [],
-      "a": {
-        "room": "statue-wall-w",
-        "x": 0.35,
-        "y": 0.45
-      },
-      "b": {
-        "room": "glacier-chapel",
-        "x": -0.42,
-        "y": 0.25
-      },
-      "width": 11,
-      "way": "side",
-      "level": -4,
-      "end": -4
-    },
-    {
-      "id": "p-w5-8",
-      "type": "stairs",
-      "name": "East crest drop",
-      "notes": "Steep snow-packed stairs arcing cleanly north-east from 0 m onto the chapel rim.",
-      "refs": [],
-      "a": {
-        "room": "upper-rib-n",
-        "x": 0.45,
-        "y": -0.2
-      },
-      "b": {
-        "room": "glacier-chapel",
-        "x": 0.25,
-        "y": -0.42
-      },
-      "width": 11,
-      "way": "side",
-      "level": 0,
-      "end": -4
-    },
-    {
-      "id": "p-w5-9",
       "type": "corridor",
-      "name": "High-water tunnel",
-      "notes": "Frost-framed arch descending onward to High Water (-8 m).",
+      "name": "Ice-store descent",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "glacier-chapel",
-        "x": 0.42,
-        "y": 0.3
+        "x": 0.093,
+        "y": 0.4537
       },
       "b": {
         "room": "icehouse-exit-se",
-        "x": -0.42,
-        "y": -0.28
+        "x": -0.0776,
+        "y": -0.4248
       },
       "width": 12,
       "way": "main",
@@ -388,10 +366,10 @@
       "id": "st-w5",
       "type": "start",
       "name": "Player start",
-      "notes": "Stepping out across the upturned fallen roof arches of the east nave.",
+      "notes": "Stepping out behind the first of the pilgrims.",
       "refs": [],
-      "x": -200,
-      "y": -132,
+      "x": -194,
+      "y": 144,
       "parent": "arch-entry-nw"
     },
     {
@@ -400,8 +378,8 @@
       "name": "Exit",
       "notes": "Descends to High Water (-8 m).",
       "refs": [],
-      "x": 202,
-      "y": 140,
+      "x": 158,
+      "y": 186,
       "parent": "icehouse-exit-se"
     },
     {
@@ -410,9 +388,9 @@
       "name": "Frozen angel statues",
       "notes": "Conceals Glacier-statue alcove.",
       "refs": [],
-      "x": -48,
-      "y": -158.5,
-      "angle": 0,
+      "x": -169.93,
+      "y": 34.89,
+      "angle": 107.97,
       "w": 4,
       "h": 1.2,
       "parent": "upper-rib-n",
@@ -424,8 +402,8 @@
       "name": "Pilgrim reliquary box",
       "notes": "Gilded pilgrim badges and warm tallow.",
       "refs": [],
-      "x": -48,
-      "y": -208,
+      "x": -222,
+      "y": 14,
       "parent": "rib-nook-vault"
     },
     {
@@ -434,8 +412,8 @@
       "name": "Gallery Nun",
       "notes": "",
       "refs": [],
-      "x": -112,
-      "y": -48,
+      "x": -49.42,
+      "y": -74.11,
       "parent": "statue-wall-w",
       "enemy": "frostboundnun",
       "count": 1,
@@ -447,8 +425,8 @@
       "name": "Gallery Penitent",
       "notes": "",
       "refs": [],
-      "x": -100,
-      "y": -36,
+      "x": -34.58,
+      "y": -65.89,
       "parent": "statue-wall-w",
       "enemy": "icepenitent",
       "count": 1,
@@ -460,8 +438,8 @@
       "name": "Gallery Wolves",
       "notes": "",
       "refs": [],
-      "x": -112,
-      "y": -34,
+      "x": -45.56,
+      "y": -60.66,
       "parent": "statue-wall-w",
       "enemy": "cathedralwolf",
       "count": 2,
@@ -473,8 +451,8 @@
       "name": "Crest Thaw Bearer",
       "notes": "",
       "refs": [],
-      "x": -54,
-      "y": -142,
+      "x": -152.85,
+      "y": 36.67,
       "parent": "upper-rib-n",
       "enemy": "thawbearer",
       "count": 1,
@@ -486,8 +464,8 @@
       "name": "Crest Wolves",
       "notes": "",
       "refs": [],
-      "x": -42,
-      "y": -134,
+      "x": -143.15,
+      "y": 47.33,
       "parent": "upper-rib-n",
       "enemy": "cathedralwolf",
       "count": 2,
@@ -499,8 +477,8 @@
       "name": "Saddle Penitent",
       "notes": "",
       "refs": [],
-      "x": -14,
-      "y": -8,
+      "x": 77.23,
+      "y": -30.23,
       "parent": "arch-deck-mid",
       "enemy": "icepenitent",
       "count": 1,
@@ -512,8 +490,8 @@
       "name": "Saddle Nun",
       "notes": "",
       "refs": [],
-      "x": 2,
-      "y": 2,
+      "x": 96,
+      "y": -32.2,
       "parent": "arch-deck-mid",
       "enemy": "frostboundnun",
       "count": 1,
@@ -525,8 +503,8 @@
       "name": "Pilgrimage Procession",
       "notes": "Intercept the frozen pilgrimage before any bearer reaches the ice-store descent.",
       "refs": [],
-      "x": 102,
-      "y": 74,
+      "x": 128,
+      "y": 76,
       "angle": 0,
       "w": 46,
       "h": 42,
@@ -538,8 +516,8 @@
       "name": "Procession Bearers",
       "notes": "Procession heralds.",
       "refs": [],
-      "x": 92,
-      "y": 66,
+      "x": 118,
+      "y": 68,
       "parent": "glacier-chapel",
       "enemy": "thawbearer",
       "count": 2,
@@ -553,8 +531,8 @@
       "name": "Procession Wolves",
       "notes": "Procession pack.",
       "refs": [],
-      "x": 110,
-      "y": 82,
+      "x": 136,
+      "y": 84,
       "parent": "glacier-chapel",
       "enemy": "cathedralwolf",
       "count": 3,
@@ -568,8 +546,8 @@
       "name": "Procession Penitents",
       "notes": "Procession escorts.",
       "refs": [],
-      "x": 108,
-      "y": 66,
+      "x": 134,
+      "y": 68,
       "parent": "glacier-chapel",
       "enemy": "icepenitent",
       "count": 2,
@@ -580,8 +558,8 @@
     {
       "id": "z-w5-arch-n",
       "type": "zone",
-      "name": "Fallen roof arch rib (18 m)",
-      "notes": "18 x 14 x 6 m fallen Gothic roof arch resting upside-down along the north rim of the chapel.",
+      "name": "Stave chapel (13 m)",
+      "notes": "Timber stave chapel with a light in it, at the rim of the labyrinth.",
       "refs": [
         {
           "file": "01_the_pilgrimage.jpg"
@@ -590,8 +568,8 @@
           "file": "04_fallen_rib.png"
         }
       ],
-      "x": 112,
-      "y": 49,
+      "x": 138,
+      "y": 51,
       "angle": 90,
       "w": 6,
       "h": 18,
