@@ -11,11 +11,12 @@ import { greatLantern, lamp, lampOnFloor as floorLamp, lampRack, shelves } from 
 import { beam, spot } from './cathedral/light.js';
 import { surroundings, walk } from './cathedral/precinct.js';
 import { runner } from './ground.js';
-import { cluster, drip, shelfOf } from './vigil/candles.js';
+import { cluster, fall, shelfOf } from './vigil/candles.js';
 import { SIDES, line, masonry, parapet } from './vigil/masonry.js';
 import { woods } from './waxworks/forge.js';
 import { chandelier, crate, oak, pine, saintIn, standard, sun } from './vigil/props.js';
 import { lampFloor } from './roundel.js';
+import { arch, pier } from './cathedral/vault.js';
 import { cast, rings as bands, shades, warmths } from './trodden.js';
 import { INLAY, courtRings, instrument, rings } from './processional/building.js';
 import { brazier } from './processional/engines.js';
@@ -28,14 +29,14 @@ const stands = (k, list) => { for (const [x, z] of list) { k.stop(box2([x, z], 0
 // the shelves of the grey level, with something on them. kind: by turns, what each one keeps
 const filled = (k, kinds, opt = {}) => ({ stack(p, a, w, y, h, { seed, lamps, depth }) {
   const kind = lamps ? kinds[1] ?? kinds[0] : kinds[0], far = y > 14;
-  if (k.layer === 'panel') { k.doorwork = (q) => shelves(q, p[0], p[1], q.y + y, -a, w, h, { depth, kind, burn: 0, plinth: 0.5 }); return; }
-  shelves(k.q, p[0], p[1], k.y + y, -a, w, h, { depth, kind: seed % 3 === 1 && !lamps ? 'jars' : kind, far, plinth: y ? 0.4 : 0.86, burn: far ? 0.25 : 0.5, bare: seed % 4 === 2 ? 0.55 : undefined, ...opt });
+  const dim = opt.dim?.(p, y); if (k.layer === 'panel') { k.doorwork = (q) => shelves(q, p[0], p[1], q.y + y, -a, w, h, { depth, kind, burn: 0, plinth: 0.5 }); return; }
+  shelves(k.q, p[0], p[1], k.y + y, -a, w, h, { depth, kind: seed % 3 === 1 && !lamps ? 'jars' : kind, far, plinth: y ? 0.4 : 0.86, burn: far ? 0.25 : 0.5, bare: seed % 4 === 2 && !dim ? 0.55 : undefined, full: true, ...(dim && { dim, tone: 0.2, burn: 0 }) });
   if (!y && (lamps ? seed % 4 === 2 : seed % 3 === 0) && w > 5) ladder(k, p, a, depth, min(h - 0.5, 6.4), (seed % 2 ? 1 : -1) * w * 0.24);
 } });
 // a ladder that leans on the shelves, and the books somebody took down and never put back
 function ladder(k, p, a, depth, h, u) {
   const { q, y } = k, F = q.M.child([p[0], y, p[1]], -a), z0 = depth / 2 + 0.52, z1 = depth / 2 + 0.06; for (const s of SIDES) F.beam([u + s * 0.27, 0, z0], [u + s * 0.24, h, z1], 0.075, 0.1, oak, 0.012); for (let i = 1, n = round(h / 0.36); i < n; i++) { const t = i / n, z = z0 + (z1 - z0) * t; F.beam([u - 0.26, h * t, z], [u + 0.26, h * t, z], 0.05, 0.05, pine, 0.008); }
-  books(q, F, u + 0.85, depth / 2 + 0.3, 0, 7, 1.1); books(q, F, u + 1.5, depth / 2 + 0.26, 0, 3, 1.1); books(q, F, u - 0.95, depth / 2 + 0.28, 0, 4, 1.15);
+  books(q, F, u + 0.85, depth / 2 + 0.3, 0, 5, 1.1); books(q, F, u + 1.5, depth / 2 + 0.26, 0, 3, 1.1); books(q, F, u - 0.95, depth / 2 + 0.28, 0, 4, 1.15);
 }
 // A shelf has come down here: a slope of books and scrolls with broken stone in it, highest against the wall behind. It faces yaw
 function fallen(k, x, z, yaw, { w = 4.4, d = 2, h = 1.1 } = {}) {
@@ -64,6 +65,8 @@ function store(k, q, c, p) {
   for (const [a, b] of [[[36.4, 115.2], [35.4, 99.4]], [[56.6, 127], [82.4, 127]], [[29.4, 127], [3.6, 127]]]) runner(S, a, b, 4.4, y, { tone: 0.54 });
   shades(c.w, y, [[62, 138, 22, 17, 0.9], [22, 117, 18, 15, 0.8], [26, 142, 24, 15, 0.85], [70, 117, 14, 18, 0.75], [46, 105.5, 16, 8, 0.7, 0]], 0x40434e);
   warmths(c.w, y, [[24, 112, 27, 22, 1.9], [62, 112, 27, 22, 1.9], [24, 143, 17, 15, 1.5], [63, 143.4, 17, 15, 1.5], [49, 106.5, 13, 9, 1.3], [76, 138, 12, 14, 1]]);
+  // the moon stands in the broken bays of the south wall, and lies over the instrument from there
+  cast(c.w, 'moon', 46.5, y, 131, 13.5, 54, { yaw: PI + 0.95, colour: 0x9fb4d8, power: 2.3 });
   cast(c.w, 'lattice', 52.8, y, 104.4, 25, 25, { yaw: 0.3, colour: 0xffb45a, power: 1.5 });
   fallen(k, 56.6, 101.9, 0, { w: 5, d: 2 }); fallen(k, 9.2, 107.8, 0.82, { w: 4.6 }); fallen(k, 77.4, 148.4, -2.35, { w: 5 }); fallen(k, 80.2, 117.6, -H, { w: 4.4 }); fallen(k, 29.6, 101.7, 0, { w: 3.4, d: 1.7, h: 0.8 });
 }
@@ -72,6 +75,8 @@ function aisles(k, q, c, p) {
   for (const [i, s, f] of [[0, 0, 0.5], [0, 1, 0.42], [1, 1, 0.3], [2, 0, 0.24], [3, 0, 0.42], [3, 1, 0.5]]) { const [x, Y, z] = k.tip(mix(W, i / 3), mix(E, i / 3), 12.1, 22.2, opt, s, f); lampRack(q, x, z, p.y + 9.4 + (i % 2) * 1.2, 1.2 + i * 0.13, Y + 0.3, { lit: i === 2 ? 5 : -1 }); }
   // the light somebody left on the floor, and the long way through
   lampOnFloor(k, 30.4, 3.6, 1.3); lampOnFloor(k, -8.4, 24.8, 1.1); runner(q.S, [14, -1], [6, 29], 3.4, p.y + 0.012, { tone: 0.5 }); const F = q.M.child([0, p.y, 0], 0); papers(q, F, [[28.6, 5.4], [29.6, 2.6], [12, 8], [3, 14], [-3, 27], [21, 22]]); books(q, F, 32.2, 4.6, 0, 4, 1.2); books(q, F, -9.4, 22.8, 0, 3, 1.2); stands(k, [[2.6, -5.6]]); c.mark('dust', 10, 14, 10);
+  // behind the row of shelves in the north goes an aisle with an outer wall of its own, half of it fallen. It stands past the edge of the floor
+  { const P = [[-3, -5], [6.25, -4.25], [15.5, -3.5], [24.75, -2.75], [34, -2]], z = -10.1; k.ruin([-10, z], [37, z], [4, 8.6, 11.5, 12.6, 11.6, 9.6, 7.2, 4.8, 8.2, 11.8, 12.4, 7], 2.4); P.forEach(([x, n], i) => { pier(k, [x, z + 0.5], 9.7, 1.5); arch(k, [x, n], [x, z + 0.5], 9.7, 3.4, { band: 0.6, depth: 1.1, trim: true, spandrel: i === 3 ? undefined : 13.6, cut: i === 3 ? [0.5, 0.36] : undefined }); }); }
   for (const [x, z, a] of [[-5, 20, rad(-22)], [23, 6, rad(19)]]) { // the two runs in the middle: an end with a blind window in it, a cornice, and what was left lying on top
     const G = q.M.child([x, p.y, z], -a), B = (u, h0, v, w, h, d, t) => { const [X, Z] = over([x, z], a, u, v); q.S.block(X, p.y + h0 + h / 2, Z, w, h, d, -a, t, { b: 0.04 }); };
     for (const s of SIDES) { B(s * 4.98, 0, 0, 0.5, 0.5, 3.06, 0.46); B(s * 4.96, 0.5, 0, 0.36, 3.3, 2.94, 0.5); for (const v of [-1.34, 0, 1.34]) B(s * 5.16, 0.5, v, 0.16, 3.2, 0.22, 0.64); for (const v of [-0.67, 0.67]) { B(s * 5.15, 2.7, v, 0.1, 0.16, 1.3, 0.64); for (const t of SIDES) { const [X, Z] = over([x, z], a, s * 5.16, v + t * 0.3); q.S.block(X, p.y + 3.1, Z, 0.12, 0.86, 0.14, -a, 0.64, { pitch: -t * 0.72, b: 0.02 }); } B(s * 5.15, 0.62, v, 0.06, 0.2, 1.2, 0.6); } for (const v of [-1.5, 1.5]) { B(s * 5.1, 4.24, v, 0.5, 0.5, 0.5, 0.62); const [X, Z] = over([x, z], a, s * 5.1, v); q.S.add(new T.ConeGeometry(0.34, 0.8, 4).rotateY(PI / 4), [X, p.y + 5.12, Z], { r: [0, -a, 0], tone: 0.66 }); } }
@@ -82,7 +87,8 @@ function aisles(k, q, c, p) {
 }
 function rotunda(k, q, c, p) {
   const bearings = [-146, -124, -103, -82, -62, -43, -13, 8, 30, 51, 72, 92, 110, 143];
-  const kept = filled(k, ['jars']); k.own = {
+  const lamp = c.lay.items.get('rotunda-bronze-lantern'), kept = filled(k, ['jars'], { dim: (p, y) => y < 14 && hypot(p[0] - lamp.x, p[1] - lamp.y) < 13 }); // what stands behind the lantern stays dark, so that it is seen against it
+  k.own = {
     // some of the bays keep no shelves: a saint stands there in the dark
     stack(p, a, w, y, h, o) {
       const floor = y < 5 ? 0 : y < 14 ? 1 : 2, i = o.seed - 3 * floor; if (k.layer === 'panel' || ![[1, 4, 9], [2, 5, 8, 11], [3, 7, 10]][floor].includes(i)) return kept.stack(p, a, w, y, h, o);
@@ -90,12 +96,14 @@ function rotunda(k, q, c, p) {
     },
     rail([x, z], a, w, y) { const u = [cos(a), sin(a)], n = [-sin(a), cos(a)], e = line(c, { x: x - (u[0] * w) / 2, y: z - (u[1] * w) / 2 }, { x: x + (u[0] * w) / 2, y: z + (u[1] * w) / 2 }, { x: n[0], y: n[1] }, k.y + y), high = y > 20, turn = round(a * 9 + y) % 3; parapet(q, e, { v: 0, wax: high ? 0.1 : turn ? 0.3 : 0.8, gone: 0.08, tone: 0.56 });
       // the wax of a whole bay has run together into one great fall, or there is hardly any: never the same fringe all the way round
-      const f = e.y + 0.05, lay = (from, L, o) => shelfOf(q, (i, v) => e.at(from + i, 0.3 + v), f, n, L, { v: 0, light: 1, ...o }); if (high) lay(0, w - 1.6, { each: 5.4, k: 1.25, drop: 3, wax: 0.6 });
-      else if (!turn) { const at = (round(x * 3) % 2 ? 1 : -1) * w * 0.16; lay(at, 3.6, { each: 0.62, k: 1.9, drop: 2.4, wax: 1 }); drip(q, ...(([X, Z]) => [X, f, Z])(e.at(at, 0.52)), n, 3.5, { drop: 7, warm: 0.19, deep: 0.5, out: 0.16 }); drip(q, ...(([X, Z]) => [X, f, Z])(e.at(at + 1.9, 0.5)), n, 1.7, { drop: 3.4, warm: 0.15, deep: 0.4 }); } else if (turn === 1 || turn === -1) lay(w * 0.2, w * 0.4, { each: 3.4, k: 1.1, drop: 1.6, wax: 0.4 }); else lay(0, w - 1.6, { each: 4.6, k: 1.3, drop: 2.6, wax: 0.7 }); },
-    dais([x, z]) { for (let i = 0; i < 4; i++) rings(q, x, z, k.y + i * 0.025 - 0.02, 4.5 - i * 0.63, i < 3 ? [[0.8, 1], [1, 34 - i * 6]] : [[0.3, 1], [0.62, 12], [1, 20]], { tone: 0.66 + i * 0.05 }); },
+      const f = e.y + 0.05, lay = (from, L, o) => shelfOf(q, (i, v) => e.at(from + i, 0.3 + v), f, n, L, { v: 0, light: 1, full: true, ...o }), down = (u, L, drop) => { const [X, Z] = e.at(u, 0.52); fall(q, X, f, Z, n, L, { drop, out: 0.14, deep: 0.5, each: 0.95 }); }; if (high) lay(0, w - 1.6, { each: 5.4, k: 1.25, drop: 2.4, wax: 0.5 });
+      else if (!turn) { const at = (round(x * 3) % 2 ? 1 : -1) * w * 0.16; lay(at, 3.6, { each: 0.62, k: 1.9, wax: 0 }); down(at, 4.3, 4.6); } else if (turn === 1 || turn === -1) lay(w * 0.2, w * 0.4, { each: 3.4, k: 1.1, drop: 1.6, wax: 0.3 }); else lay(0, w - 1.6, { each: 4.6, k: 1.3, drop: 2.4, wax: 0.5 }); },
+    // three broad steps, so low that one walks over them: each has a pale worn nose, and a dark line lies at its foot
+    dais([x, z]) { const flat = (r0, r1, y, tone) => q.S.add(new T.RingGeometry(r0, r1, 72).rotateX(-H), [x, y, z], { tone, jit: 0.04, size: 9 });
+      [4.6, 4.0, 3.4].forEach((r, i) => { const y = k.y + 0.06 + i * 0.04; flat(r - 0.1, r + 0.2, y - 0.028, 0.1); rings(q, x, z, y - 0.03, r, [[0.8, 1], [1, 26 - i * 4]], { tone: 0.56 }); flat(r - 0.13, r, y + 0.008, 1.15); }); },
     lantern([x, z], y, s) { // it stands on three steps of its own, so that it is seen over every head
       k.stop(box2([x, z], 5.2, 5.2)); let Y = k.y + y; for (const [r, h, t] of [[3.12, 0.34, 0.5], [2.96, 0.34, 0.58], [2.8, 0.34, 0.66], [2.66, 0.5, 0.6], [2.8, 0.5, 0.78]]) { q.S.add(new T.CylinderGeometry(r, r + 0.04, h, 8).rotateY(PI / 8), [x, Y + h / 2, z], { tone: t }); q.S.add(new T.CylinderGeometry(r + 0.05, r + 0.05, 0.1, 8).rotateY(PI / 8), [x, Y + h - 0.06, z], { tone: t * 1.25 }); Y += h; }
-      greatLantern(q, x, z, Y, s * 1.55); for (let i = 0; i < 8; i++) { const [u, v] = polar([x, z], 3.34, i * 45 + 22.5); cluster(q, u, k.y + y + 0.0, v, { r: 0.3, n: 5, k: 0.9, light: 0.6 }); } },
+      greatLantern(q, x, z, Y, s * 1.55); for (let i = 0; i < 8; i++) { const [u, v] = polar([x, z], 3.34, i * 45 + 22.5); cluster(q, u, k.y + 0.14, v, { r: 0.3, n: 5, k: 0.9, light: 0.6 }); } },
   }; archiveRooms['uncounted-rotunda'](k); k.own = undefined; courtRings(q, ...O, p.y, [16.6, 13.2, 7, 3.4]); lampFloor(c, O[0], p.y + 0.03, O[1], 12.3, 'index', 1.5);
   // outside the ring of the fight the floor is laid in long stones and worn in patches, and over all of it lies what the great lantern throws through its eight sides
   const L = c.lay.items.get('rotunda-bronze-lantern'), y = p.y + 0.01; bands(q.S, ...[O[0], O[1]], y, [[19.0, 0.3, 0.3, 2], [20.6, 1.6, 0.64, 2.3], [20.9, 0.3, 0.3, 2], [24.9, 1.0, 0.54, 1.7]], { gone: 0.08, keep: (x, z) => c.lay.shapeOf(x, z)?.id === p.id && hypot(x - L.x, z - L.y) > 5 });
