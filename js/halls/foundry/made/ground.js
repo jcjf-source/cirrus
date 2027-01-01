@@ -102,7 +102,7 @@ function vein(k, u, v, w, bare) {
 // a slot in the floor, black with soot, and what runs along the bottom of it
 export function slot(k, u, v, w, hot, deep = 0.5) {
   const a = angle(u, v), L = len(u, v), Q = box(lerp(u, v, 0.5), a, L, w); for (let i = 0; i < 4; i++) { const l = Q[i], r = Q[(i + 1) % 4]; k.sheet([-deep, -deep * 0.5, 0].map((y) => [P3(k, l, y), P3(k, r, y)]), c('slate', 'soot', hot ? 1.5 : 1.2), { both: true }); }
-  const m = max(1, ceil(L / 2)); k.sheet(Array.from({ length: m + 1 }, (_, i) => S.map((s) => { const e = at(u, a, (L * i) / m, (s * w) / 2); return Object.assign(P3(k, e, -deep * (hot ? 0.7 : 0.45)), { uv: [s * w * 0.5 + u[0] * 0.3, (L * i) / m + u[1] * 0.2] }); })), hot ? ['molten', [1.2, 0.6, 0.8]] : c('water', 'water', 2), { both: true, uv: (i, j, e) => e.uv });
+  const m = max(1, ceil(L / 2)); k.sheet(Array.from({ length: m + 1 }, (_, i) => S.map((s) => { const e = at(u, a, (L * i) / m, (s * w) / 2); return Object.assign(P3(k, e, -deep * (hot ? 0.36 : 0.45)), { uv: [s * w * 0.5 + u[0] * 0.3, (L * i) / m + u[1] * 0.2] }); })), hot ? ['molten', [1.2, 0.6, 0.8]] : c('water', 'water', 2), { both: true, uv: (i, j, e) => e.uv });
 }
 const insideOf = (P, e) => P.every((p, i) => { const q = P[(i + 1) % P.length]; return (q[0] - p[0]) * (e[1] - p[1]) - (q[1] - p[1]) * (e[0] - p[0]) >= -1e-6; });
 // where the floor drains over the cliff: iron pipes down the wall, and here and there the slag still runs
