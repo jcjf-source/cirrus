@@ -4,20 +4,20 @@
   "id": "the-ice-house",
   "site": "winter.b",
   "name": "The Ice House",
-  "notes": "Realm: The Winter Basilica, level 7, Second Duel (winter.b). Boss: The Reliquary Bear. Twist: Shrapnel Saints. Designed by: Claude.\nThe glacier has split the building along one line and pushed the halves past each other. Two long halls lie side by side but no longer meet, and the only way over the crack is a narrow landing in the middle.\nBoss fight (The Reliquary Bear): 44 m clear circular ice court (66 x 76 m) giving generous room to bait its 4.7 m paw strike and crack the glowing stained-glass cathedral shrine on its back; colossal 44 x 27 x 16 m Glacier pushing behind three darker fixed shrines dominates the rim.",
+  "notes": "Realm: The Winter Basilica, level 7, Second Duel (winter.b). Boss: The Reliquary Bear. Twist: Shrapnel Saints. Designed by: Antigravity.\nSouth-east to north-west descent from -8 m to -12 m into the LARGEST final room in the Winter Basilica (3 bridges, 3 corridors, 3 stairs).\nBoss fight (The Reliquary Bear): 44 m clear circular ice court (66 x 76 m) giving generous room to bait its 4.7 m paw strike and crack the glowing stained-glass cathedral shrine on its back; colossal 44 x 27 x 16 m Glacier pushing behind three darker fixed shrines dominates the north rim, exit leaves west.",
   "items": [
     {
       "id": "choir-entry-se",
       "type": "room",
       "name": "Glacier-choir entry",
-      "notes": "-8 m landing echoing with cracking glacial ice and distant church bells.",
+      "notes": "-8 m south-east landing echoing with cracking glacial ice and distant church bells.",
       "refs": [
         {
           "file": "02_the_ice_house_mood.jpg"
         }
       ],
-      "x": 132,
-      "y": 190,
+      "x": 178,
+      "y": 152,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -36,103 +36,31 @@
           "file": "03_the_ice_house_arena.jpg"
         }
       ],
-      "x": 118,
-      "y": 74,
+      "x": 148,
+      "y": 28,
       "angle": 0,
-      "w": 50,
-      "h": 138,
+      "w": 56,
+      "h": 54,
       "shape": "rect",
       "role": "arena",
       "clear": 26,
       "level": -8
     },
     {
-      "id": "brazier-turn",
-      "type": "room",
-      "name": "Fire-bowl terrace",
-      "notes": "-12 m warm-lit landing ringed by four golden fire bowls overlooking the vast glacier choir.",
-      "refs": [
-        {
-          "file": "03_the_ice_house_arena.jpg"
-        },
-        {
-          "file": "04_glacier_choir.png"
-        }
-      ],
-      "x": 44,
-      "y": -22,
-      "angle": 0,
-      "w": 54,
-      "h": 46,
-      "shape": "rect",
-      "role": "gallery",
-      "clear": 0,
-      "level": -12
-    },
-    {
-      "id": "bear-court",
-      "type": "room",
-      "name": "Court of The Reliquary Bear",
-      "notes": "Largest boss arena in the realm from 07_reliquary_bear_court.jpg (62 x 74 m at -12 m, 44 m clear): wide ice floor ringed by golden fire bowls and three darker fixed shrines backed by the colossal 44 x 27 x 16 m pushing Glacier on the far rim.",
-      "refs": [
-        {
-          "file": "01_the_ice_house.jpg"
-        },
-        {
-          "file": "04_glacier_choir.png"
-        }
-      ],
-      "x": -66,
-      "y": -62,
-      "angle": 0,
-      "w": 82,
-      "h": 80,
-      "shape": "polygon",
-      "role": "boss",
-      "clear": 44,
-      "level": -12,
-      "points": [
-        {
-          "x": -0.5,
-          "y": -0.3
-        },
-        {
-          "x": -0.25,
-          "y": -0.5
-        },
-        {
-          "x": 0.5,
-          "y": -0.5
-        },
-        {
-          "x": 0.5,
-          "y": 0.2
-        },
-        {
-          "x": 0.3,
-          "y": 0.5
-        },
-        {
-          "x": -0.5,
-          "y": 0.5
-        }
-      ]
-    },
-    {
       "id": "glacier-spur-s",
       "type": "room",
       "name": "Blue-ice spur",
-      "notes": "-12 m terrace wedged against a sheer blue glacier wall. Guarded by 1 Thaw Bearer and 1 Ice Penitent; hides Reliquary Vault.",
+      "notes": "-12 m terrace wedged against a sheer blue glacier wall. Guarded by 1 Thaw Bearer and 1 Ice Penitent; hides Reliquary Vault south.",
       "refs": [
         {
           "file": "02_the_ice_house_mood.jpg"
         }
       ],
-      "x": -62,
-      "y": 92,
+      "x": 28,
+      "y": 108,
       "angle": 0,
-      "w": 48,
-      "h": 112,
+      "w": 56,
+      "h": 46,
       "shape": "polygon",
       "role": "arena",
       "clear": 24,
@@ -148,15 +76,15 @@
         },
         {
           "x": 0.5,
-          "y": 0.5
+          "y": 0.3478
         },
         {
-          "x": 0,
+          "x": 0.25,
           "y": 0.5
         },
         {
           "x": -0.5,
-          "y": 0.2
+          "y": 0.5
         }
       ]
     },
@@ -164,14 +92,14 @@
       "id": "bear-vault",
       "type": "room",
       "name": "Stained-glass reliquary nook",
-      "notes": "Secret. Frost-crusted sacristy hidden behind a dark bronze shrine off Blue-ice spur.",
+      "notes": "Secret. Frost-crusted sacristy hidden behind a dark bronze shrine south of Blue-ice spur.",
       "refs": [
         {
           "file": "04_glacier_choir.png"
         }
       ],
-      "x": -132,
-      "y": 80,
+      "x": 28,
+      "y": 176,
       "angle": 0,
       "w": 28,
       "h": 28,
@@ -181,17 +109,63 @@
       "level": -12
     },
     {
+      "id": "brazier-turn",
+      "type": "room",
+      "name": "Fire-bowl terrace",
+      "notes": "-12 m warm-lit landing ringed by four golden fire bowls overlooking the vast glacier choir.",
+      "refs": [
+        {
+          "file": "03_the_ice_house_arena.jpg"
+        },
+        {
+          "file": "04_glacier_choir.png"
+        }
+      ],
+      "x": 22,
+      "y": -26,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": -12
+    },
+    {
+      "id": "bear-court",
+      "type": "room",
+      "name": "Court of The Reliquary Bear",
+      "notes": "Largest boss arena in the realm from 07_reliquary_bear_court.jpg (62 x 74 m at -12 m, 44 m clear): wide ice floor ringed by golden fire bowls and three darker fixed shrines backed by the colossal 44 x 27 x 16 m pushing Glacier on the north rim.",
+      "refs": [
+        {
+          "file": "01_the_ice_house.jpg"
+        },
+        {
+          "file": "04_glacier_choir.png"
+        }
+      ],
+      "x": -100,
+      "y": -108,
+      "angle": 0,
+      "w": 68,
+      "h": 76,
+      "shape": "round",
+      "role": "boss",
+      "clear": 44,
+      "level": -12
+    },
+    {
       "id": "aisle-nw-exit",
       "type": "room",
       "name": "Under-nave gate",
-      "notes": "Exit arch opening toward The Last Aisle (-16 m) and The Warrant.",
+      "notes": "West exit arch opening toward The Last Aisle (-16 m) and The Warrant.",
       "refs": [
         {
           "file": "01_the_ice_house.jpg"
         }
       ],
-      "x": -178,
-      "y": -96,
+      "x": -204,
+      "y": -124,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -203,20 +177,20 @@
     {
       "id": "p-w7-1",
       "type": "corridor",
-      "name": "Glacier-choir door",
-      "notes": "",
+      "name": "Dark-shrine aisle",
+      "notes": "Level -8 m colonnade past muted frosted shrines.",
       "refs": [],
       "a": {
         "room": "choir-entry-se",
-        "x": -0.0456,
-        "y": -0.4376
+        "x": -0.15,
+        "y": -0.45
       },
       "b": {
         "room": "shrine-row-e",
-        "x": 0.1612,
-        "y": 0.4838
+        "x": 0.15,
+        "y": 0.45
       },
-      "width": 12,
+      "width": 11,
       "way": "main",
       "level": -8,
       "end": -8
@@ -224,62 +198,20 @@
     {
       "id": "p-w7-2",
       "type": "stairs",
-      "name": "Over the crack",
-      "notes": "",
+      "name": "Glacier spur steps",
+      "notes": "Icy stone stairs dropping 4 m to -12 m Blue-ice spur.",
       "refs": [],
       "a": {
-        "room": "shrine-row-e",
-        "x": -0.405,
-        "y": -0.4557
-      },
-      "b": {
-        "room": "brazier-turn",
-        "x": 0.4137,
-        "y": 0.2854
-      },
-      "width": 12,
-      "way": "main",
-      "level": -8,
-      "end": -12
-    },
-    {
-      "id": "p-w7-3",
-      "type": "bridge",
-      "name": "Fire-bowl bridge",
-      "notes": "",
-      "refs": [],
-      "a": {
-        "room": "brazier-turn",
-        "x": -0.4346,
-        "y": -0.153
-      },
-      "b": {
-        "room": "bear-court",
-        "x": 0.4344,
-        "y": 0.2211
-      },
-      "width": 13,
-      "way": "main",
-      "level": -12,
-      "end": -12
-    },
-    {
-      "id": "p-w7-4",
-      "type": "stairs",
-      "name": "Ice jammed in the crack",
-      "notes": "",
-      "refs": [],
-      "a": {
-        "room": "shrine-row-e",
-        "x": -0.4645,
-        "y": 0.2249
+        "room": "choir-entry-se",
+        "x": -0.45,
+        "y": -0.2
       },
       "b": {
         "room": "glacier-spur-s",
-        "x": 0.4631,
-        "y": 0.1698
+        "x": 0.42,
+        "y": 0.25
       },
-      "width": 10,
+      "width": 11,
       "way": "side",
       "level": -8,
       "end": -12
@@ -287,18 +219,18 @@
     {
       "id": "p-w7-sec",
       "type": "corridor",
-      "name": "Behind the bronze shrine",
-      "notes": "",
+      "name": "Shrine-base recess",
+      "notes": "Concealed doorway beneath a dark fixed shrine.",
       "refs": [],
       "a": {
         "room": "glacier-spur-s",
-        "x": -0.4517,
-        "y": -0.0332
+        "x": 0,
+        "y": 0.42
       },
       "b": {
         "room": "bear-vault",
-        "x": 0.4224,
-        "y": 0.0724
+        "x": 0,
+        "y": -0.38
       },
       "width": 7,
       "way": "secret",
@@ -306,41 +238,125 @@
       "end": -12
     },
     {
+      "id": "p-w7-3",
+      "type": "stairs",
+      "name": "East ice descent",
+      "notes": "Stepped frozen stair descending to -12 m.",
+      "refs": [],
+      "a": {
+        "room": "shrine-row-e",
+        "x": -0.42,
+        "y": 0.3
+      },
+      "b": {
+        "room": "glacier-spur-s",
+        "x": 0.42,
+        "y": -0.3
+      },
+      "width": 10,
+      "way": "side",
+      "level": -8,
+      "end": -12
+    },
+    {
+      "id": "p-w7-4",
+      "type": "stairs",
+      "name": "Fire-bowl steps",
+      "notes": "Broad stairs dropping onto Fire-bowl terrace.",
+      "refs": [],
+      "a": {
+        "room": "shrine-row-e",
+        "x": -0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "brazier-turn",
+        "x": 0.4,
+        "y": 0.3
+      },
+      "width": 11,
+      "way": "main",
+      "level": -8,
+      "end": -12
+    },
+    {
       "id": "p-w7-5",
       "type": "bridge",
-      "name": "Under the glacier",
-      "notes": "",
+      "name": "Frost-chasm span",
+      "notes": "Level -12 m bridge crossing a deep crevasse.",
       "refs": [],
       "a": {
         "room": "glacier-spur-s",
-        "x": 0.0328,
-        "y": -0.4843
+        "x": 0,
+        "y": -0.45
       },
       "b": {
-        "room": "bear-court",
-        "x": 0.0548,
-        "y": 0.4781
+        "room": "brazier-turn",
+        "x": 0,
+        "y": 0.45
       },
-      "width": 12,
+      "width": 11,
       "way": "side",
       "level": -12,
       "end": -12
     },
     {
       "id": "p-w7-6",
+      "type": "bridge",
+      "name": "Glacier choir span",
+      "notes": "Wide -12 m stone bridge opening directly onto Court of The Reliquary Bear.",
+      "refs": [],
+      "a": {
+        "room": "brazier-turn",
+        "x": -0.42,
+        "y": -0.32
+      },
+      "b": {
+        "room": "bear-court",
+        "x": 0.4,
+        "y": 0.3
+      },
+      "width": 13,
+      "way": "main",
+      "level": -12,
+      "end": -12
+    },
+    {
+      "id": "p-w7-7",
+      "type": "bridge",
+      "name": "South brazier span",
+      "notes": "Flanking bridge entering the south rim of Bear Court.",
+      "refs": [],
+      "a": {
+        "room": "glacier-spur-s",
+        "x": -0.45,
+        "y": -0.25
+      },
+      "b": {
+        "room": "bear-court",
+        "x": -0.1,
+        "y": 0.42
+      },
+      "width": 11,
+      "way": "side",
+      "level": -12,
+      "end": -12
+    },
+    {
+      "id": "p-w7-8",
       "type": "corridor",
-      "name": "Under-nave gate",
-      "notes": "",
+      "name": "West under-nave arch",
+      "notes": "Arch opening west toward The Last Aisle and The Warrant.",
       "refs": [],
       "a": {
         "room": "bear-court",
-        "x": -0.4539,
-        "y": -0.0745
+        "x": -0.45,
+        "y": -0.1
       },
       "b": {
         "room": "aisle-nw-exit",
-        "x": 0.415,
-        "y": 0.1802
+        "x": 0.45,
+        "y": 0.1
       },
       "width": 12,
       "way": "main",
@@ -353,8 +369,8 @@
       "name": "Player start",
       "notes": "Descending toward the glacier choir of The Reliquary Bear.",
       "refs": [],
-      "x": 140,
-      "y": 196,
+      "x": 186,
+      "y": 158,
       "parent": "choir-entry-se"
     },
     {
@@ -363,8 +379,8 @@
       "name": "Exit",
       "notes": "Opens The Last Aisle (-16 m) and The Warrant.",
       "refs": [],
-      "x": -186,
-      "y": -98,
+      "x": -212,
+      "y": -126,
       "parent": "aisle-nw-exit"
     },
     {
@@ -373,9 +389,9 @@
       "name": "Dark bronze shrine base",
       "notes": "Conceals Stained-glass reliquary nook.",
       "refs": [],
-      "x": -86,
-      "y": 87.89,
-      "angle": 99.73,
+      "x": 28,
+      "y": 130.5,
+      "angle": 0,
       "w": 4,
       "h": 1.2,
       "parent": "glacier-spur-s",
@@ -387,8 +403,8 @@
       "name": "Cathedral glass chest",
       "notes": "Gilded leaded glass and frost-etched chains.",
       "refs": [],
-      "x": -132,
-      "y": 84,
+      "x": 28,
+      "y": 180,
       "parent": "bear-vault"
     },
     {
@@ -397,8 +413,8 @@
       "name": "Arcade Nun",
       "notes": "",
       "refs": [],
-      "x": 112,
-      "y": 68,
+      "x": 142,
+      "y": 22,
       "parent": "shrine-row-e",
       "enemy": "frostboundnun",
       "count": 1,
@@ -410,8 +426,8 @@
       "name": "Arcade Penitent",
       "notes": "",
       "refs": [],
-      "x": 126,
-      "y": 80,
+      "x": 156,
+      "y": 34,
       "parent": "shrine-row-e",
       "enemy": "icepenitent",
       "count": 1,
@@ -423,8 +439,8 @@
       "name": "Arcade Wolves",
       "notes": "",
       "refs": [],
-      "x": 114,
-      "y": 82,
+      "x": 144,
+      "y": 36,
       "parent": "shrine-row-e",
       "enemy": "cathedralwolf",
       "count": 2,
@@ -436,8 +452,8 @@
       "name": "Spur Thaw Bearer",
       "notes": "",
       "refs": [],
-      "x": -68,
-      "y": 88,
+      "x": 22,
+      "y": 104,
       "parent": "glacier-spur-s",
       "enemy": "thawbearer",
       "count": 1,
@@ -449,8 +465,8 @@
       "name": "Spur Penitent",
       "notes": "",
       "refs": [],
-      "x": -56,
-      "y": 96,
+      "x": 34,
+      "y": 112,
       "parent": "glacier-spur-s",
       "enemy": "icepenitent",
       "count": 1,
@@ -469,15 +485,15 @@
           "file": "04_glacier_choir.png"
         }
       ],
-      "x": -66,
-      "y": -62,
+      "x": -100,
+      "y": -108,
       "parent": "bear-court"
     },
     {
       "id": "z-w7-glacier",
       "type": "zone",
       "name": "Glacier & three dark fixed shrines (27 m)",
-      "notes": "44 x 27 x 16 m pushing blue glacier towering behind three muted dark shrines along the rim.",
+      "notes": "44 x 27 x 16 m pushing blue glacier towering behind three muted dark shrines along the north rim.",
       "refs": [
         {
           "file": "01_the_ice_house.jpg"
@@ -486,8 +502,8 @@
           "file": "04_glacier_choir.png"
         }
       ],
-      "x": -66,
-      "y": -94,
+      "x": -100,
+      "y": -140,
       "angle": 90,
       "w": 14,
       "h": 42,
@@ -500,15 +516,15 @@
     {
       "id": "z-w7-curb",
       "type": "zone",
-      "name": "Low ice-house rim",
+      "name": "Low south ice-house rim",
       "notes": "Low 0.55 m rim leaving clear dodge space around the 4.7 m paw slam.",
       "refs": [
         {
           "file": "01_the_ice_house.jpg"
         }
       ],
-      "x": -66,
-      "y": -26,
+      "x": -100,
+      "y": -72,
       "angle": 90,
       "w": 1.5,
       "h": 24,
