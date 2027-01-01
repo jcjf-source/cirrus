@@ -2,11 +2,13 @@
 // heights. Its bronze axle stays above the walk through to the cradle.
 import {
   H, at, rad, angle, polar, lerp, len, box2, arch, column, obelisk, hoop, motion,
-  orb, armillary, wheel, glass, weight, clock, rod, solid,
+  orb, armillary, wheel, glass, weight, clock, rod, solid, turn,
 } from './kit.js';
 import { arcade, pier, mount, compass, crown, station, stanchion, threshold, terminal, gateway, opening } from './zenith-instruments.js';
 
-import { meridianDial } from './zenith-dial.js';
+import { greatArmillary, brooch, archFittings, divisions, objective } from './zenith-armillary.js';
+import { keeper } from './zenith-wardens.js';
+import { meridianDial, sights, phases } from './zenith-dial.js';
 import { both, axes, course, archTop, arc, pinnacle } from './east-frame.js';
 import { outcrop, pendant, hangingBay } from './metalwork.js';
 import { rail, seal, rose } from './west-arcades.js';
@@ -21,9 +23,13 @@ function instrument(k,p,r,a=0) {
   // rotating equatorial ring and the tips of the inclined bands.
   hoop(k,p,y,1.19*r,.083*r,.16*r,H.bronze,a);
   hoop(k,p,y,1.16*r,.027*r,.18*r,H.gold,a);
+  divisions(k,p,a,y,1.182*r,.076*r,.192*r,60);
+  turn(k,p,0,[[.24*r,.568*r,H.iron],[.26*r,.611*r,H.brass],
+    [.291*r,.586*r,H.bronze],[.311*r,.499*r]],16,a);
   rod(k,p,p,y+r,y+r*1.14,.14*r,H.brass);
   for(const s of both){
     orb(k,at(p,a,1.14*r*s),y,.108*r,a,H.gold);
+    brooch(k,at(p,a,1.14*r*s,.081*r),y,.093*r,a,8);
     rod(k,p,at(p,a,.82*s*r),y-r*1.38,y-.79*r,.068*r,H.brass);
   }
   k.ring(p,r*1.27,.12,.029,.009,H.brass,0,360,32);
@@ -47,6 +53,12 @@ function fork(k,gate,span,h) {
     rod(k,at(p,a,s*2.8),q,y-1.32,y-4.83,.26,H.brass);
   }
   hoop(k,p,y,3.25,.21,.72,H.gold,a);
+  divisions(k,p,a,y,2.93,.36,1.083,40);
+  const radius=(span+1.91)*.5;
+  const cy=h-radius;
+  hoop(k,p,cy,radius-.57,.6,2.14,H.bronze,a,-90,90,48);
+  divisions(k,p,a,cy,radius-.6,.54,2.213,40,-90,90);
+  for(const s of both)brooch(k,at(p,a,s*span*.5,1.06),cy+.448,.59,a,12);
 }
 
 function shade(k,p,a,r,y=12-r,n=30,phase=0,speed=-.085) {
@@ -64,7 +76,19 @@ function shade(k,p,a,r,y=12-r,n=30,phase=0,speed=-.085) {
     k.box(at(p,a,side*2.02),1.1,1.12,0,1.4,H.stone,a);
   }
   solid(k,p,5.2,1.16,a);
-  motion(k,hub,y,a,'spin',speed,()=>wheel(k,hub,y,r,a,n),phase);
+  const collar=at(hub,a,0,.105*r);
+  motion(k,hub,y,a,'spin',speed,()=>{
+    wheel(k,hub,y,r,a,n);
+    brooch(k,collar,y,.202*r,a,12);
+    const count=n%6===0?6:8;
+    for(let i=0;i<count;i++) {
+      const t=2*Math.PI*i/count;
+      const v=(u,w)=>[(u*Math.sin(t)+w*Math.cos(t))*r,y+(u*Math.cos(t)-w*Math.sin(t))*r];
+      for(const s of both)
+        k.section(hub,a,[v(.548,0),v(.819,0),v(.797,s*.104)],.091*r,H.brass);
+      k.section(hub,a,[v(.455,0),v(.367,.048),v(.279,0),v(.367,-.048)],.085*r,H.bronze);
+    }
+  },phase);
 }
 
 // A sight tube on a trunnion. The open, graduated circles line up on the
@@ -82,6 +106,7 @@ function observatory(k) {
     const q=at(p,a,0,z);
     hoop(k,q,y,r,.22,d,H.brass,a);
     hoop(k,q,y,r-.19,.11,d*.72,H.glass,a);
+    if(z===4.4||z===-1.9)objective(k,q,a,y,r,d*.5,z===4.4?.177:-.381);
     for(const s of [-1,1])rod(k,p,at(q,a,s*r),y,y,.13,H.bronze);
   }
   // All four lenses are on the same optical axis. The graduations
@@ -97,7 +122,17 @@ function observatory(k) {
     const t=at(mouth,a,side*3.19),end=at(p,a,.8*side,4.4);
     rod(k,t,end,y,y,.12,H.brass);
   }
+  // A sliding brass focus sleeve travels along four guide rails.
+  const nose=at(p,a,0,3.84);
+  hoop(k,nose,y,1.112,.157,1.21,H.bronze,a,0,360,32);
+  for(const t of [-.41,0,.47])hoop(k,at(nose,a,0,t),y,1.155,.138,.112,H.brass,a,0,360,32);
+  for(let j=0;j<4;j++){
+    const t=rad(j*90+45),end=(z,r)=>[at(p,a,r*Math.sin(t),z),y+r*Math.cos(t)];
+    const [q,h]=end(2.6,1.74),[u,b]=end(3.61,1.1);
+    rod(k,q,u,h,b,.124,H.brass);
+  }
   hoop(k,p,y,3.45,.15,.62,H.gold,a+1.14);
+  divisions(k,p,a+1.14,y,3.45,.168,.693,60);
   orb(k,p,y,.91,a,H.glass);
   const centre=[164,92];
   const points=[0,1,3,4,5,6,8,9].map(i=>polar(centre,12.55,18+i*36));
@@ -118,6 +153,45 @@ function observatory(k) {
   k.ring(centre,4.12,.59,15.41,.51,H.bronze,0,360,36);
   k.ring(centre,3.87,.43,15.88,.19,H.gold,0,360,36);
   compass(k,[164,92],7.63,12);
+  sights(k,centre,7.63,12,15);
+}
+
+// The fine upper and lower scales are concentric about the actual
+// pendulum pivot. The pointer below the bob reads out the excursion.
+function scale(k,p,y) {
+  for(const [r,w] of [[10.55,.59],[6.07,.36]]){
+    const half=r>7?9.69:16;
+    hoop(k,p,y,r,w,.149,H.bronze,0,180-half,180+half,18);
+    hoop(k,p,y,r,.066,.18,H.brass,0,180-half,180+half,18);
+    const pt=(a,u)=>[Math.sin(rad(a))*u,y-Math.cos(rad(a))*u];
+    for(let j=-8;j<=8;j++){
+      const a=half*j/9,t=j%2?.122:.25,lo=r-w*.96,hi=r-w*(j%2?.53:.19);
+      k.section(p,0,[pt(a-t,lo),pt(a+t,lo),pt(a+t,hi),pt(a-t,hi)],.189,H.brass);
+    }
+  }
+  const c=y-2.91;
+  hoop(k,p,c,1.655,.235,.17,H.bronze);
+  hoop(k,p,c,1.48,.077,.21,H.brass);
+  for(let i=0;i<8;i++){
+    const v=(w,r)=>[Math.sin(rad(45*i+w))*r,c+Math.cos(rad(45*i+w))*r];
+    k.section(p,0,[v(-5,1.51),v(0,.41),v(5,1.51)],.16,H.brass);
+  }
+  brooch(k,at(p,0,0,.067),c,.56);
+}
+
+function regulator(k,p,y,length,r,a=0) {
+  weight(k,p,y,length,r,a);
+  const c=y-length;
+  for(const s of both)
+    rod(k,at(p,a,s*.176*r),at(p,a,s*.314*r),y-.35*r,c+.93*r,.059*r,H.brass);
+  for(const v of [.088,.353,.603,.775]){
+    const t=y-length*v;
+    k.box(p,r*(.49+.52*v),.22*r,t,.135*r,H.bronze,a);
+    k.box(p,r*(.57+.52*v),.243*r,t+.039*r,.053*r,H.brass,a);
+  }
+  brooch(k,at(p,a,0,r*.877),c,r*.64,a,12);
+  turn(k,p,c,[[-1.329*r,.016*r,H.brass],[-1.086*r,.146*r,H.bronze],
+    [-1.05*r,.221*r,H.brass],[-.967*r,.24*r]],12);
 }
 
 function solarWall(k,s) {
@@ -146,7 +220,23 @@ function solarWall(k,s) {
   k.box(p,6.89,9.56,14.96,.19,H.brass);
   const pivot=[q[0],-167.89];
   rod(k,[q[0],-169.76],pivot,14.52,14.52,.33,H.bronze);
-  motion(k,pivot,14.52,0,'swing',.82,()=>weight(k,pivot,14.52,8.52,1.44),s===1?0:2,.108);
+  motion(k,pivot,14.52,0,'swing',.82,()=>regulator(k,pivot,14.52,8.52,1.44),s===1?0:2,.108);
+  scale(k,[p[0],-169.49],14.52);
+  keeper(k,[p[0],-176.67],4.37,Math.PI,1.99,s);
+  // Two deep rebates flank each sand glass. The capitals take the
+  // same bay lines as the shafts below.
+  for(const side of both){
+    const edge=at(p,0,side*2.49);
+    const rear=at(edge,0,0,-4.69);
+    k.box(rear,.78,.42,3.82,10.37,H.pale);
+    k.box(rear,.43,.58,4.19,9.44,H.marble);
+    for(const [b,h] of [[12.01,1.91],[20.28,2.41]]){
+      const crest=at(edge,0,0,4.06);
+      k.box(at(crest,0,0,-.241),.81,.91,b,h,H.marble);
+      brooch(k,at(crest,0,0,.216),b+h*.59,.353);
+      k.section(crest,0,[[-.125,b+h*.58],[.125,b+h*.58],[0,b+.11]],.46,H.brass);
+    }
+  }
   for(const [base,h] of [[2.25,12.32],[15.98,6.87]]){
     archTop(k,[q[0],-168.91],0,4.71,base+h,.74,2.26,.58);
     for(const side of both)course(k,[q[0]+2.5*side,-169.13],0,base+h-2.98,1.92,1.87,.41);
@@ -169,6 +259,7 @@ function solarWall(k,s) {
       }
       // Leave the broken ends asymmetric. The cornice and the facing
       // stone stop on different radial joints.
+      archFittings(k,[16,-176],15.6,a,b,s);
       const end=s>0?a:b;
       mark(end-s*1.07,r-1.52,r+.18,1.11);
       mark(end-s*2.43,r-1.05,r-.12,.88);
@@ -177,6 +268,7 @@ function solarWall(k,s) {
   const pl=[16+35.5*s,-173];
   k.footing(pl,5.1,7.1,13);
   pier(k,pl,0,5.1,7.1,15.4);
+  keeper(k,at(pl,0,0,2.8),1.55,0,1.192,-s);
   k.box([16+29*s,-173],13.3,5.9,-3.9,3.9,H.base);
   const archway=[16+29*s,-173];
   hoop(k,archway,9.2,6.24,1.51,3.8,H.marble,0,-90,90,20);
@@ -184,6 +276,18 @@ function solarWall(k,s) {
   k.box(archway,12.91,4.45,15.25,.72,H.pale);
   k.box(archway,12.96,4.52,15.97,.21,H.brass);
   k.box(archway,13.45,4.86,16.18,.56,H.marble);
+  // Recessed blocks and a toothed bed under the high balcony.
+  for(const side of both) {
+    const atWall=at(archway,0,0,side*2.38);
+    k.box(atWall,12.77,.17,16.24,.39,H.bronze);
+    for(let j=-7;j<=7;j++){
+      const u=at(atWall,0,.791*j);
+      k.box(u,.63,.238,16.292,.275,H.brass);
+      k.box(u,.45,.87,15.04,.311,H.marble);
+    }
+  }
+  k.section(archway,0,[[-.51,15.5],[.51,15.5],[.278,13.78],[-.278,13.78]],4.69,H.pale);
+  brooch(k,at(archway,0,0,2.315),14.89,.388);
   course(k,pl,0,8.3,5.46,7.44);
   course(k,pl,0,16.69,5.51,7.88);
   k.box(pl,3.65,5.08,17.35,1.26,H.marble);
@@ -204,7 +308,11 @@ function solarWall(k,s) {
       rod(k,axle,seat,h,Math.max(-4,Math.min(h,22)),.71,H.bronze);
       rod(k,centre,axle,h,h,.48,H.iron);
       motion(k,centre,h,0,'spin',(i?-s:s)*.43/R,
-        ()=>wheel(k,centre,h,R,0,teeth),phase+i*Math.PI/n);
+        ()=>{
+          wheel(k,centre,h,R,0,teeth);
+          brooch(k,at(centre,0,0,-.099*R),h,.153*R,Math.PI,12);
+          hoop(k,centre,h,.774*R,.019*R,.152*R,H.brass,0,0,360,teeth);
+        },phase+i*Math.PI/n);
     }
   }
 }
@@ -252,38 +360,7 @@ function meridian(k) {
   opening(k,k.c.lay.road('p-merid-cradle'),[16,-172],0,44);
   // The trunnions stop outside the turning globe. Carry the inner
   // assembly on a polar pivot from the fixed crown instead.
-  for(const s of both){
-    rod(k,at(p,0,s*22),at(p,0,s*9.68),y,y,.74,H.bronze,1.04);
-    orb(k,at(p,0,s*10.21),y,.76,0,H.gold);
-  }
-  rod(k,p,p,y+7.93,y+13.38,.59,H.bronze);
-  for(const h of [8.32,9.85,11.42])k.drum(p,.65,y+h-.22,.44,H.brass);
-  for(const [r,w,d,c] of [[14,.92,1.18,H.bronze],[13.81,.3,1.33,H.brass],
-    [13.21,.37,1.38,H.gold],[12.78,.88,.83,H.brass],[11.95,.26,.93,H.bronze],
-    [10.58,.32,.63,H.brass],[10.27,.19,.68,H.gold]])
-    hoop(k,p,y,r,w,d,c,0,-145,145,70);
-  for(const s of [-1,1]){
-    const q=[16+s*14,-176];
-    orb(k,q,y,.95,0,H.brass);
-    hoop(k,q,y,.8,.24,1.99,H.gold);
-    k.section(q,0,[[-.16,y-.87],[.16,y-.87],[0,y-3.96]],.32,H.gold);
-  }
-  for(let i=-9;i<=9;i++){
-    const a=rad(i*6.5),h=i===0?5.4:i%2?2.63:3.86;
-    const v=(r,w)=>[r*Math.sin(a)+w*Math.cos(a),y+r*Math.cos(a)-w*Math.sin(a)];
-    for(const s of [-1,1])k.section(p,0,[v(13.93,0),v(13.93,s*.49),v(13.93+h,0)],.43,s<0?H.gold:H.brass);
-  }
-  for(let i=-19;i<=19;i++){
-    const a=rad(i*7.5),q=at(p,0,12.34*Math.sin(a));
-    orb(k,q,y+12.34*Math.cos(a),i%2?.13:.27,0,H.bronze);
-  }
-  hoop(k,p,y,10.36,.62,.6,H.brass,0,0,360,60,rad(47));
-  hoop(k,p,y,10.37,.14,.76,H.gold,0,0,360,60,rad(47));
-  motion(k,p,y,0,'turn',.12,()=>{
-    armillary(k,p,y,8,rad(-25),null);
-    orb(k,p,y,2.48,0,H.gold);
-    hoop(k,p,y,2.54,.1,.2,H.brass,0,0,360,32,rad(90));
-  });
+  greatArmillary(k,p,y);
 
   const c=[k.part.x,k.part.z];
   meridianDial(k,c);
@@ -300,7 +377,8 @@ export const rooms={
     const p=[-156,174],face=[-156,158.53];
     arc(k,face,0,14.86,4.1,4.1,.46,.62,H.gold,-126,126,24);
     for(const s of both){
-      const q=at(face,0,s*3.31);
+      // Seat the returns behind the enamel, clear of the hands.
+      const q=at(face,0,s*3.31,-1.36);
       k.box(q,1.4,2.73,13.46,2.08,H.pale);
       pinnacle(k,q,15.54,.92);
       obelisk(k,[-156+15*s,190],7.4,1.91);
@@ -308,6 +386,7 @@ export const rooms={
     const south=arcade(k,[-156,191.31],Math.PI,3,8.3,9.36);
     for(const q of south)pendant(k,q,7.91,3.81,.87);
     rose(k,p,11.83,12);
+    sights(k,p,11.83,12,15);
     k.ring(p,12.53,.33,.02,.008,H.brass,0,360,60);
     for(const i of [-1,1])
       k.bar(at(p,0,-20,13.09*i),at(p,0,20,13.09*i),.18,.021,.005,H.brass);
@@ -330,7 +409,8 @@ export const rooms={
     for(const x of [-49,-16]) {
       arcade(k,[x,185],Math.PI,2,10,10.83);
       const q=[x,183.8];
-      k.box([x,184.2],6.48,3.5,10.82,1.41,H.stone);
+      k.box([x,184.93],6.48,2.182,10.82,1.41,H.stone);
+      k.box([x,184.93],6.89,2.397,11.03,.238,H.pale);
       clock(k,q,12.14,2.7,Math.PI);
       for(const s of both){
         const t=[x+s*3.64,184.87];
@@ -388,7 +468,7 @@ export const rooms={
     const bays=arcade(k,[-94,42],-east,3,6.86,14.84);
     for(const [i,q] of bays.entries()){
       const L=i===1?7.24:5.34;
-      motion(k,q,13.41,-east,'swing',.72,()=>weight(k,q,13.41,L,1.21,-east),i*1.38,.21);
+      motion(k,q,13.41,-east,'swing',.72,()=>regulator(k,q,13.41,L,1.21,-east),i*1.38,.21);
     }
     // The back colonnade follows the diagonal edge of this octagon.
     // Its return stops at the step up to the west stair.
@@ -406,6 +486,7 @@ export const rooms={
     const floor=[-64,42];
     for(const r of [15.14,16.32,18.33])k.ring(floor,r,.18,.022,.006,H.bronze,0,360,64);
     rose(k,floor,12.35,16);
+    phases(k,floor,17.362);
     for(const s of both)seal(k,[-64+s*22.46,42],4.77);
     obelisk(k,[-44,57],6.8,1.96);
   },
@@ -413,14 +494,23 @@ export const rooms={
   'west-ring-landing'(k) {
     const p=[-99,-68];
     arch(k,p,14,19,2.6,0,0,2.47);
-    motion(k,p,17.5,0,'swing',.77,()=>weight(k,p,17.5,10.84,2.42),.5,.32);
+    motion(k,p,17.5,0,'swing',.77,()=>regulator(k,p,17.5,10.84,2.42),.5,.32);
     for(const s of both){
       const q=at(p,0,s*7);
       course(k,q,0,10.61,3.26,3.44);
       pinnacle(k,q,10.61+.66,1.44);
     }
     for(const z of [-55,-42])obelisk(k,[-106,z],10,2.45);
-    clock(k,at(p,0,0,1.45),19,3.2);
+    // The wedge at the crown stands proud of the arch. Mount the
+    // clock case on that wedge, leaving both hands unobstructed.
+    const casework=at(p,0,0,1.87);
+    hoop(k,at(p,0,0,1.536),19,3.32,.474,.714,H.bronze);
+    clock(k,casework,19,3.2);
+    for(const s of both){
+      const tab=at(casework,0,s*3.18,-.29);
+      rod(k,at(tab,0,0,-1.1),tab,17.71,18.84,.35,H.bronze);
+      brooch(k,at(tab,0,0,.4),18.89,.395);
+    }
     const stair=k.c.lay.road('p-ecl-wring');
     const a=angle(stair.A,stair.C)+east;
     const q=at(stair.C,a,0,-2.12);
@@ -431,6 +521,8 @@ export const rooms={
       hangingBay(k,at(q,a,s*10,4.08),a,13.4,1.62);
     }
     rose(k,[-86,-54],12.74);
+    sights(k,[-86,-54],12.74,8,22.5);
+    for(const s of both)brooch(k,at(p,0,s*7,1.287),11.83,1.01,0,16);
     for(const r of [13.24,14.11])k.ring([-86,-54],r,.23,.021,.006,H.brass,0,360,64);
   },
 
@@ -457,6 +549,14 @@ export const rooms={
       k.drum(pierFoot,1.52,10.14,.58,H.bronze,10);
       k.drum(pierFoot,1.31,10.72,.88,H.marble,10,.79);
       orb(k,pierFoot,12.42,1.08,0,H.brass);
+      for(const side of both){
+        const dial=at(pierFoot,0,0,2.064*side),face=side>0?0:Math.PI;
+        hoop(k,dial,6.88,1.061,.082,.15,H.brass);
+        brooch(k,at(dial,face,0,.048),6.88,.61,face,16);
+        k.section(at(dial,face,0,.037),face,[[-.296,5.986],[.296,5.986],[0,1.644]],.205,H.brass);
+      }
+      hoop(k,pierFoot,12.42,1.118,.112,.089,H.bronze,0,0,360,20,east);
+      hoop(k,pierFoot,12.42,1.129,.11,.078,H.brass,0,0,360,20,s*.681);
       for(const x of [8.45,12.45])
         k.bar([16+s*x,-189],[16+s*x,-194.37],x<10?.8:.23,.019,.007,H.brass);
       for(const z of [-244,-232]) {
@@ -467,6 +567,7 @@ export const rooms={
     }
     compass(k,[16,-237],12.69);
     rose(k,[16,-206],11.34,12);
+    sights(k,[16,-206],11.34,12,15);
     for(const z of [-206,-237])
       k.ring([16,z],13.71,.2,.023,.008,H.bronze,0,360,60);
     for(const s of both){
