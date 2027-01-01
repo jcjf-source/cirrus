@@ -1,9 +1,10 @@
+import { made } from './made/made.js';
 import { F,at,axis,hoop,light,plinth,rod,sides } from './works.js';
 import { plume } from './forge.js';
 
 // Cylinders, two common headers and a handwheel. Register the foot
 // of the entire rack so the pipes cannot be walked through.
-export function manifold(k,p,a,{steam=true,n=3,hot=false}={}){
+export const manifold=made('manifold',function manifold(k,p,a,{steam=true,n=3,hot=false}={}){
   const t=axis(p,a),width=3.02*n,half=width*.5-.81;
   plinth(k,p,a,width,3.47,.78);
   for(const y of [2.21,8.66]){
@@ -26,9 +27,9 @@ export function manifold(k,p,a,{steam=true,n=3,hot=false}={}){
     if(hot)light(k,()=>k.drum(q,.45,10.42,.08,F.fire));
     if(steam&&j%2===0)plume(k,q,10.42,1.19,4.04);
   }
-}
+});
 
-export function keg(k,p,a,lit=true){
+export const keg=made('keg',function keg(k,p,a,lit=true){
   plinth(k,p,a,3.64,3.64,.61);
   k.drum(p,1.43,.6,2.17,F.rust,12,1.66,a);
   k.drum(p,1.66,2.77,1.11,F.iron,12,1.45,a);
@@ -41,12 +42,12 @@ export function keg(k,p,a,lit=true){
     const head=()=>k.drum(q,.321,h,.167,lit?F.fire:F.steel,8,.287,a);
     if(lit)light(k,head);else head();
   }
-}
+});
 
 
 // The curved shoulder of a steam hood is lofted through five rectangular
 // sections. Bronze ribs and a rolled hem follow the exact same sections.
-export function hood(k,p,a,s=1){
+export const hood=made('hood',function hood(k,p,a,s=1){
   const t=(x,z=0)=>at(p,a,x*s,z*s);
   plinth(k,p,a,12*s,8*s,1.23*s,F.iron);
   k.box(p,9.8*s,6.21*s,1.22*s,3.58*s,F.black,a);
@@ -73,4 +74,4 @@ export function hood(k,p,a,s=1){
     light(k,()=>k.box(t(.81*j,3.16),.66*s,.19*s,1.23*s,h*s,j%2?F.fire:F.hot,a));
   }
   plume(k,p,14*s,3.67*s,10.71*s);
-}
+});

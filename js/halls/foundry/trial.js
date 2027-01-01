@@ -1,5 +1,6 @@
 // 10. The damaged launch assembly. The playable part is still flush
 // to the east edge and the torn lengths turn away only beyond the lip.
+import {made} from './made/made.js';
 import {
   F,apron,at,frame,hoop,plinth,
   rod,routeGate,sides,solid,truss,
@@ -21,7 +22,7 @@ function ballast(k,p,a,layers=3){
   hoop(k,p,.84+1.02*layers,.83,.33,.47,F.steel,a,-90,90,12);
 }
 
-function tornRail(k,p,s){
+const tornRail=made('tornRail',function tornRail(k,p,s){
   // Two channels buckle in opposite directions after the last tie.
   // Build every flange between the same cross-sections, including
   // its twist, so there is no daylight at the joints of the web.
@@ -59,7 +60,7 @@ function tornRail(k,p,s){
     rod(k,q.slice(0,2),u.slice(0,2),q[2],u[2],.137,F.copper);
     q=u;
   }
-}
+});
 
 function prototype(k) {
   const p=[132,-62];

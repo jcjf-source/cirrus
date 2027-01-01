@@ -1,4 +1,5 @@
 // 01. The rail, the empty casting and the return line under the floor.
+import { made } from './made/made.js';
 import {
   F,axis,chain,frame,hoop,lamp,light,
   pier,rod,routeGate,sides,truss,
@@ -42,7 +43,7 @@ function crane(k){
   stock(k,[45,0],0,4.9,'scrap');
 }
 
-function scales(k){
+const scales=made('scales',function scales(k){
   const p=[158,-28],t=axis(p);
   // A single masonry T with two curved brackets, like the turnaround.
   // The return pan sits lower and biases the balance toward the dry line.
@@ -62,7 +63,7 @@ function scales(k){
     k.box(q,.92,2.7,y-.46,1.01,F.bronze);
     pan(k,q,0,y,3.78+s*.55,s<0?'scrap':null,3.06);
   }
-}
+});
 
 export const receiving={
   folder:'iron-apron',

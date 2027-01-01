@@ -1,6 +1,7 @@
 // The same casting is recognisable all along the line. Its third primary
 // has a V cut into the edge. It is stapled shut after riveting and the
 // discarded casting below the line has split down to the quill.
+import { made } from './made/made.js';
 import {Matrix4,Quaternion,Vector3} from '../../three.js';
 import { F,at,axis,angle,rod,plinth,light,chain,sides,motion,orb } from './works.js';
 
@@ -23,7 +24,7 @@ function blade(draw,start,end,width,z,tone,ridge,state,depth) {
   }
 }
 
-export function wing(k,p,a,y,w,{side=1,state='cut',flat=false,metal=F.brass,
+export const wing=made('wing',function wing(k,p,a,y,w,{side=1,state='cut',flat=false,metal=F.brass,
   edge=F.gold,dark=F.bronze,open=false,blank=false,glow=false}={}){
   const pt=axis(p,a),d=w*.028;
   function draw(points,offset,depth,c) {
@@ -52,20 +53,20 @@ export function wing(k,p,a,y,w,{side=1,state='cut',flat=false,metal=F.brass,
     draw([[-.04,-.058],[.11,-.052],[.179,.19],[.028,.169]],0,d*2.7,dark);
   };
   if(glow)light(k,shape);else shape();
-}
+});
 
-export function feather(k,p,a,y,L,state='cut',flat=false,tone=F.brass){
+export const feather=made('feather',function feather(k,p,a,y,L,state='cut',flat=false,tone=F.brass){
   const t=axis(p,a);
   const shape=(P,z,d,c)=>{
     if(flat) k.slab(P.map(([x,v])=>t(x,v)),y+z,d,c);
     else k.section(t(0,z),a,P.map(([x,v])=>[x,y+v]),d,c);
   };
   blade(shape,[-L*.5,0],[L*.5,0],L*.146,0,tone,F.copper,state,L*.036);
-}
+});
 
 // A pair of shackles through the root casting. A moving frame flaps
 // about the two roots. The pulley block and the ropes stay fixed.
-export function suspended(k,p,a,h,w,opts={}){
+export const suspended=made('suspended',function suspended(k,p,a,h,w,opts={}){
   const t=axis(p,a),lift=h-w*(opts.flap?.732:.65);
   for(const s of sides){
     const q=t(s*w*.057);
@@ -76,11 +77,26 @@ export function suspended(k,p,a,h,w,opts={}){
     else draw();
   }
   rod(k,t(-w*.143),t(w*.143),lift,lift,w*.058,F.copper,w*.136);
-}
+});
+
+// The print of the wing on the underside of the open lid.
+const pressed=made('pressed',function pressed(k,p,a,size,front,pin,open){
+  const pt=axis(p,a),t=(x,z=0)=>pt(x*size,z*size),sn=Math.sin(open),cs=Math.cos(open);
+  // Flatten the stamp against the underside so its low point stays
+  // above the hot casting even when the two lips meet.
+  const v=k.batch.positions,first=v.length;
+  wing(k,t(-4.43,1.46),a,0,9.02*size,{flat:true,metal:F.ember,edge:F.fire,dark:F.rust});
+  for(let j=first;j<v.length;j+=3){
+    const x=v[j]-front[0],z=v[j+2]-front[1];
+    const d=z*Math.cos(a)-x*Math.sin(a),h=-.51*size+.24*(v[j+1]-k.y);
+    const dz=(cs-1)*d-sn*h;
+    v[j]-=Math.sin(a)*dz;v[j+2]+=Math.cos(a)*dz;v[j+1]=k.y+pin+sn*d+cs*h;
+  }
+});
 
 // A deep iron match plate with locator pins, the feather recess and
 // a broad hinged cope. The raised lid has two load-bearing chain stays.
-export function mould(k,p,a,size=1,{lit=false,raised=false}={}){
+export const mould=made('mould',function mould(k,p,a,size=1,{lit=false,raised=false}={}){
   const pt=axis(p,a),t=(x,z=0)=>pt(x*size,z*size);
   plinth(k,p,a,12*size,8*size,1.13*size,F.rust);
   k.box(p,11.48*size,7.63*size,1.13*size,.22*size,F.black,a);
@@ -137,16 +153,7 @@ export function mould(k,p,a,size=1,{lit=false,raised=false}={}){
   },lid);
 
   if(lit)light(k,()=>move(front,pin,'hinge',()=>{
-    // Flatten the stamp against the underside so its low point stays
-    // above the hot casting even when the two lips meet.
-    const v=k.batch.positions,first=v.length;
-    wing(k,t(-4.43,1.46),a,0,9.02*size,{flat:true,metal:F.ember,edge:F.fire,dark:F.rust});
-    for(let j=first;j<v.length;j+=3){
-      const x=v[j]-front[0],z=v[j+2]-front[1];
-      const d=z*Math.cos(a)-x*Math.sin(a),h=-.51*size+.24*(v[j+1]-k.y);
-      const dz=(cs-1)*d-sn*h;
-      v[j]-=Math.sin(a)*dz;v[j+2]+=Math.cos(a)*dz;v[j+1]=k.y+pin+sn*d+cs*h;
-    }
+    pressed(k,p,a,size,front,pin,open);
   },lid));
 
   for(const s of sides){
@@ -155,7 +162,7 @@ export function mould(k,p,a,size=1,{lit=false,raised=false}={}){
     const cable=reach(k,top,y,front,pin,eye(s),eyeY,lower);
     move(top,y,'hoist',()=>rod(k,top,eye(s),y,eyeY,.16*size,F.black),cable);
   }
-}
+});
 
 // Scale along the hoist line only. Its top stays on the drum while
 // its lower end follows a circular path on the moving lid.

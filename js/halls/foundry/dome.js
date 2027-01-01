@@ -1,4 +1,5 @@
 // The ruler's furnace and the surviving shell of its glazed dome.
+import {made} from './made/made.js';
 import {
   F,apron,arcade,arch,at,axis,frame,hoop,lamp,lerp,
   light,opening,polar,rad,rod,sides,
@@ -15,7 +16,7 @@ function shoe(k,p,w,d,a=0){
   k.y=y;
 }
 
-function threeFalls(k) {
+export const threeFalls=made('threeFalls',function threeFalls(k) {
   // Fire is taken over the arch, then out through the three mouths.
   // The centre bay below stays dark and entirely open to the last road.
   const p=[16,-196],t=axis(p);
@@ -50,7 +51,7 @@ function threeFalls(k) {
   k.box(t(0,6.23),21,3.36,15.2,.36,F.black);
   light(k,()=>k.box(t(0,6.23),20.61,2.72,15.53,.235,F.fire));
   k.box(t(0,7.94),21,.4,15.27,.59,F.bronze);
-}
+});
 
 function brokenDome(k) {
   // The south transept is gone. The remaining pier lines flank the

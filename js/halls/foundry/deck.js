@@ -1,11 +1,12 @@
 // Flush running gear, broad tram rails and the removable iron covers
 // over the scrap line. The voids themselves are cut before the liners go in.
+import { made } from './made/made.js';
 import { F,at,angle,axis,centre,len,lerp,light,polar,rad,sides,solid,rail } from './works.js';
 
 // Subtract a rectangular pocket from the top of the shared floor batch.
 // Keep triangles outside the cut unchanged. Its lining and bottom are
 // added by the room so the edge always has a return of the right depth.
-export function pocket(k,p,a,w,d,depth) {
+export const pocket=made('pocket',function pocket(k,p,a,w,d,depth) {
   const deck=k.batches.get('deck');
   if(!deck)return;
   const {indices:I,positions:V,colors:C}=deck, out=[],c=Math.cos(a),s=Math.sin(a);
@@ -56,9 +57,9 @@ export function pocket(k,p,a,w,d,depth) {
     k.box(t(w*.5*side),.24,d+.14,-depth,depth,F.black,a);
     k.box(t(0,d*.5*side),w+.14,.24,-depth,depth,F.black,a);
   }
-}
+});
 
-export function rails(k,p,q,gauge=3.9) {
+export const rails=made('rails',function rails(k,p,q,gauge=3.9) {
   const a=angle(p,q),L=len(p,q),n=Math.ceil(L/2.46);
   if(L<.3)return;
   for(let j=0;j<n;j++){
@@ -71,13 +72,13 @@ export function rails(k,p,q,gauge=3.9) {
     k.bar(...ends,.45,.035,.005,F.black);
     k.bar(...ends,.208,.04,.006,F.steel);
   }
-}
-export function tram(k,b) {
+});
+export const tram=made('tram',function tram(k,b) {
   for(const s of sides) {
     k.run(b,s*1.95,.49,F.black,.024);
     k.run(b,s*1.95,.245,F.steel,.033);
   }
-}
+});
 
 export function run(k,id,inset,end=false,gauge=3.9){
   const b=k.c.lay.road(id),a=angle(b.A,b.C);
@@ -87,7 +88,7 @@ export function run(k,id,inset,end=false,gauge=3.9){
 
 // Vertical wells are lined in black steel. A shut one has a load-bearing
 // grate. The grilled cover over the level-one conveyor is also walkable.
-export function grille(k,p,a,w,d,heat=false,open=false){
+export const grille=made('grille',function grille(k,p,a,w,d,heat=false,open=false){
   const t=axis(p,a),n=Math.ceil(w/.42);
   if(!open){
     const floor=()=>k.box(p,w,d,.024,.004,heat?F.ember:F.coal,a);
@@ -99,9 +100,9 @@ export function grille(k,p,a,w,d,heat=false,open=false){
     k.box(t(0,d*.5*s),w,.27,.035,.011,F.steel,a);
     k.box(t(0,d*.247*s),w,.14,open?-.29:.033,open?.33:.007,F.slate,a);
   }
-}
+});
 
-export function channel(k,p,q,w=1.26,hot=true){
+export const channel=made('channel',function channel(k,p,q,w=1.26,hot=true){
   const a=angle(p,q);
   k.bar(p,q,w+.63,.025,.005,F.black);
   const draw=()=>{
@@ -111,9 +112,9 @@ export function channel(k,p,q,w=1.26,hot=true){
   };
   if(hot)light(k,draw);else draw();
   for(const s of sides)k.bar(at(p,a,0,s*(w*.5+.14)),at(q,a,0,s*(w*.5+.14)),.16,.034,.009,F.steel);
-}
+});
 
-export function pit(k,p,a,w,d,water=false,depth=2.8,lip=.47,inset=0) {
+export const pit=made('pit',function pit(k,p,a,w,d,water=false,depth=2.8,lip=.47,inset=0) {
   const t=axis(p,a);
   pocket(k,p,a,w,d,depth);
   const surface=water?-.68:-depth+.13;
@@ -131,11 +132,11 @@ export function pit(k,p,a,w,d,water=false,depth=2.8,lip=.47,inset=0) {
     k.box(t(0,s*d*.24),w,.13,surface-.04,.084,water?F.oxide:F.ember,a);
   }
   solid(k,p,w+.7,d+.7,a);
-}
+});
 
 // Pattern plates are quieter than the live warning positions. Leave
 // dark fasteners around their circumference even on the Riveter's deck.
-export function turntable(k,p,r,{sectors=16,heated=false,core=true,steel=false}={}){
+export const turntable=made('turntable',function turntable(k,p,r,{sectors=16,heated=false,core=true,steel=false}={}){
   const ring=(R,w,c,y=.032)=>k.ring(p,R*r,w*r,y,.005,c,0,360,sectors*3);
   for(let i=0;i<sectors;i++){
     const a=360*i/sectors,b=360*(i+1)/sectors;
@@ -157,5 +158,5 @@ export function turntable(k,p,r,{sectors=16,heated=false,core=true,steel=false}=
   ring(.283,.028,F.steel);
   k.drum(p,r*.24,.031,.008,F.lead,16);
   k.drum(p,r*.186,.039,.006,F.bronze,12);
-}
+});
 export function hub(k,r,opts) {turntable(k,centre(k),r,opts);}

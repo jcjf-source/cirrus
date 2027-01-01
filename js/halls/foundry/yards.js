@@ -1,5 +1,6 @@
 // The backs of the casting shops face the galleries. Smaller raised
 // galleries, cradles and cranes share the same sections as the big halls.
+import { made } from './made/made.js';
 import {
   F,angle,apron,arcade,at,axis,chain,course,frame,hoop,len,
   lerp,light,line,opening,pier,pinnacle,rod,sides,truss,
@@ -8,7 +9,7 @@ import {fall,furnace,stack,stock} from './forge.js';
 
 // A common bay spacing lets a return gallery pick up the end of the
 // preceding one. Finish the end posts in stone pinnacles.
-export function gallery(k,p,a,bays=3,w=12,h=15,iron=false) {
+export const gallery=made('gallery',function gallery(k,p,a,bays=3,w=12,h=15,iron=false) {
   const t=axis(p,a),posts=line(t(-w*bays/2),t(w*bays/2),bays),d=h>19?3.51:2.61;
   arcade(k,posts,h,d,iron);
   for(const [i,q] of posts.entries()){
@@ -16,11 +17,11 @@ export function gallery(k,p,a,bays=3,w=12,h=15,iron=false) {
     if(!i||i===bays)pinnacle(k,q,a,h+1.67,d*.75,h*.33);
     else k.drum(q,d*.38,h+1.67,.59,F.bronze,8);
   }
-}
+});
 
 // One bay deep, on its own masonry raft with a tapering keel.
 // All service masses beyond the coping also have a landing surface.
-export function works(k,p,a,{bays=3,w=18,h=29,y=-5,kind='forge',stacks=0}={}){
+export const works=made('works',function works(k,p,a,{bays=3,w=18,h=29,y=-5,kind='forge',stacks=0}={}){
   const old=k.y,t=axis(p,a),W=bays*w+7;
   k.y=y;
   apron(k,p,a,W,24,19);
@@ -57,13 +58,13 @@ export function works(k,p,a,{bays=3,w=18,h=29,y=-5,kind='forge',stacks=0}={}){
     truss(k,lerp(q,b,.5),angle(q,b),len(q,b),h*.75,2.56,1.5);
   }
   k.y=old;
-}
+});
 
-export function hook(k,p,a,top,bottom){
+export const hook=made('hook',function hook(k,p,a,top,bottom){
   chain(k,p,top,bottom+1,.11,a);
   k.box(p,.85,.89,bottom+.77,.89,F.bronze,a);
   hoop(k,p,bottom,.81,.254,.33,F.iron,a,0,261,19);
-}
+});
 
 export function reserve(k,p,a,load='ingots') {
   const t=axis(p,a);
@@ -108,18 +109,18 @@ export function trestle(k,b,f=.5,h=11,pendant=false){
   k.y=old;
 }
 
-export function slotted(k,b){
+export const slotted=made('slotted',function slotted(k,b){
   for(const s of sides){
     const o=s*(b.w-1.32);
     k.run(b,o,.76,F.black,.023);
     light(k,()=>k.run(b,o,.36,F.fire,.034));
   }
-}
+});
 
-export function walkway(k,b){
+export const walkway=made('walkway',function walkway(k,b){
   for(const s of sides){
     const o=s*(b.w-1.43);
     k.run(b,o,.66,F.black,.024);
     k.run(b,o,.23,F.bronze,.031);
   }
-}
+});
