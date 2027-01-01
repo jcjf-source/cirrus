@@ -17,6 +17,7 @@ say(H, [['brass', 'metal', 'brass'], ['bronze', 'metal', 'bronze'], ['iron', 'ir
 say(C, [['bone', 'figure', 'marble'], ['chalk', 'carved', 'pale'], ['white', 'marble'], ['ash', 'carved'], ['stone', 'wall'], ['grey', 'wall', 'worn'], ['slate', 'slate'], ['depth', 'slate', 'deep'], ['ink', 'iron', 'black'], ['iron', 'iron'], ['steel', 'metal', 'steel'], ['silver', 'metal', 'steel'], ['oak', 'wood', 'oak'], ['hide', 'wood', 'hide'], ['gilt', 'metal', 'gold'], ['gold', 'metal', 'brass'], ['bronze', 'metal', 'bronze'], ['brass', 'metal', 'brass']]);
 say(W, [['snow', 'snow'], ['quartz', 'carved', 'pale'], ['ash', 'carved'], ['granite', 'wall'], ['slate', 'wall', 'worn'], ['night', 'slate', 'deep', 1.5], ['bronze', 'metal', 'bronze'], ['gold', 'metal', 'gold'], ['pale', 'metal', 'gold', 1.3], ['blue', 'ice'], ['deep', 'ice', 'abyss'], ['frost', 'ice', 'frost'], ['clear', 'ice', 'frost', 1.1], ['timber', 'wood', 'oak'], ['coal', 'wood', 'hide'], ['orange', 'ember'], ['fire', 'ember', 'fire'], ['flame', 'ember', 'flame']]);
 coats.set(0x273241, c('iron')); // the sexton's iron
+for (const t of [0x779dad, 0x7198b0, 0x688795, 0x82aac2, 0x75a1b7, 0x90afbf, 0x658da8]) coats.set(t, c('ice')); coats.set(0x96bccb, c('ice', 'frost'));
 const nearest = (tone) => { const n = new T.Color(tone), o = new T.Color(); let best = c('carved'), d = 9; for (const [t, v] of coats) { o.set(t); const e = hypot(o.r - n.r, o.g - n.g, o.b - n.b); if (e < d) { d = e; best = v; } } return best; };
 const FLAT = new Set(['flags', 'path', 'lake', 'shelf', 'pool', 'inlaid', 'inset', 'rime', 'glow', 'ember', 'pane', 'clear']), thin = { iron: 'inlaid', metal: 'inlaid', carved: 'inset', wall: 'inset', slate: 'inset', marble: 'inset', snow: 'inset', ice: 'rime' };
 
@@ -29,6 +30,7 @@ export class Winter extends Ivory {
   let_(tone) { const [m, ink] = this.coat(tone); return [thin[m] ?? m, ink]; }
   inlay(p, w, d, y, tone, a) { super.inlay(p, w, d, y, this.let_(tone), a); }
   slab(P, y, h, tone, top) { super.slab(P, y, h, !this.muted && !top && y >= 0 && y + h < 0.09 ? this.let_(tone) : tone, top); }
+  bar(l, r, w, y, h, tone, ...o) { super.bar(l, r, w, y, h, !this.muted && y >= 0 && y + h < 0.09 ? this.let_(tone) : tone, ...o); }
   ring(p, r, w, y, h, tone, ...o) { super.ring(p, r, w, y, h, !this.muted && y + h < 0.09 ? this.let_(tone) : tone, ...o); }
   floor(x, z) { return this.y + (this.sunk ? 0 : this.c.sink(x, z)); }
   slope(x, z) { let s = 0; for (const q of this.c.all) if (hypot(x - q.o[0], z - q.o[1]) < q.R * 1.45) s = min(s, max(stepAt(q, x, z), rampAt(q, x, z))); return s; }

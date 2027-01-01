@@ -4,6 +4,7 @@ import {W,sides,at,point,angle,lerp,solid,span,row,arc,plinth,pier,finial,
   rib,windowBay,fang,arcade,bowl,pew,rod} from './stone.js';
 import {fracture,shard,drift} from './ice.js';
 import {shrine,singer,censer} from './relics.js';
+import {made} from './made/made.js';
 const side=Math.PI/2;
 
 function lights(k,l,r,count,h,y=0){
@@ -105,8 +106,7 @@ function shrineArch(k,p){
   fracture(k,[q(0,2),q(0,4),q(-.71,6.04),q(1.18,9.6),q(0,13),q(0,20)],.141);
 }
 
-function altar(k){
-  const p=[120,-34];
+const emberAltar=made('emberAltar',function emberAltar(k,p){
   for(const [r,w,c] of [[2.7,.61,W.slate],[3,.107,W.bronze],[8.42,.21,W.granite],[8.76,.075,W.gold],[15,.163,W.slate]])
     k.ring(p,r,w,.023,.006,c,0,360,64);
   plinth(k,p,5,5,0,.32);
@@ -115,6 +115,10 @@ function altar(k){
   k.drum(p,1.52,1.64,.23,W.gold,12,1.98);
   k.drum(p,2,1.87,.24,W.snow,12,1.97);
   k.drum(p,.96,2.1,.1,W.bronze,12,.93);
+});
+function altar(k){
+  const p=[120,-34];
+  emberAltar(k,p);
   shrineArch(k,[143,-34]);
   for(const pts of [arc(p,27.55,20,60,2),arc(p,27.55,121,152,1),arc(p,27.55,314,335,1)]){
     const l=pts[0],r=pts.at(-1);

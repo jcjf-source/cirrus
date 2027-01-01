@@ -44,9 +44,9 @@ function peaks(k, o, r, w, high, seed, n = 380, m = 17) { k.sheet(Array.from({ l
 // the inside of a glacier: blue walls that lean in and close overhead, fluted by water, with great icicles where they meet
 function hollow(k, seed) {
   const n = 150, m = 22, at3 = (v, t) => { const x = cos(t), z = sin(t), flute = ridge(x * 5 + v * 0.7, z * 5, seed) - 0.5, arch = v < 0.5 ? 1 + 0.06 * sin(v * 9) : cos((v - 0.5) * PI * 0.93) ** 0.8, R = 205 * arch + 46 * flute * (1 - v * 0.5), y = -50 + 215 * min(1, v * 1.28) ** 0.9 + 22 * flute * v; return [x * R, y, z * R]; };
-  k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n }, (_, j) => at3(i / m, (j / n) * TAU))), c('fang', 'abyss', 1.5), { around: true, both: true, uv: (i, j, p) => [(p[0] + p[2]) * 0.05, p[1] * 0.05] });
+  k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n }, (_, j) => at3(i / m, (j / n) * TAU))), c('fang', 'abyss', 1.5), { around: true, both: true, uv: (i, j, p) => [(p[0] + p[2]) * 0.11, p[1] * 0.11] });
   for (let i = 0; i < 90; i++) { const t = pick(i, seed) * TAU, v = 0.55 + 0.4 * pick(seed, i), o = at3(v, t); k.drip([o[0], o[1] + 4, o[2]], 3 + 4 * pick(i, 3), 24 + 60 * pick(i, 7) ** 2, [0, 0], 6); }
-  for (let i = 0; i < 40; i++) { const t = (i / 40) * TAU, o = at3(0.04, t); k.spar([o[0] * 0.93, -48, o[2] * 0.93], [-cos(t) * 0.25, 1, -sin(t) * 0.25], 9 + 9 * pick(i, 4), 40 + 75 * pick(i, 5), c('ice', 'abyss', 1.6), i, 0.3); }
+  for (let i = 0; i < 40; i++) { const t = (i / 40) * TAU, o = at3(0.04, t); k.spar([o[0] * 0.93, -48, o[2] * 0.93], [-cos(t) * 0.25, 1, -sin(t) * 0.25], 15 + 14 * pick(i, 4), 40 + 85 * pick(i, 5), c('ice', 'abyss', 1.6), i, 0.3); }
 }
 export function ranges(k) { const seed = Number(k.c.lay.visit.number) * 3.7 + 23, o = [0, 0]; k.layer = 'surrounds'; if (k.c.land.cave) return hollow(k, seed); peaks(k, o, 250, 74, 34, seed + 4); peaks(k, o, 304, 76, 66, seed); peaks(k, o, 352, 56, 92, seed + 9); }
 
@@ -61,6 +61,6 @@ export function beyond(k) {
     if (kind === 'crag') { k.y = low; crag(k, q, r, y - low + 9 + 15 * pick(j, i), i * 7 + j); } else { islet(k, q, r, r * (1.2 + 0.9 * s), i * 7 + j, 1.15, s * 6); if (kind === 'belfry') stamp(k, 'winter belfry', BELFRY, P3(k, q, 0.3), angle(q, [p.x, p.z]) - PI / 2, 0.75 + 0.3 * s); else if (kind === 'ruin') stamp(k, 'winter ruin', RUIN, P3(k, q, 0.3), angle(q, [p.x, p.z]) - PI / 2, 0.9 + 0.2 * s); else if (r > 5) for (let g = 0; g < 4; g++) k.spar(P3(k, polar(q, r * 0.4, g * 90), 0), [0.2 * (pick(g, i) - 0.5), 1, 0.1], r * 0.13, r * (0.3 + 0.5 * pick(g, j)), g % 2 ? FROST : ICE, g, 0.3); } k.y = was; }
   // small stones that hang in the air
   for (let i = 0; i < 90; i++) { const p = P[i % P.length], q = polar([p.x, p.z], p.bound * (0.95 + 0.6 * pick(i, seed)) + 5, 360 * pick(seed, i)); if (!clear(q, 1.6)) continue; const s = 0.35 + 1.1 * pick(i, 4) ** 2; k.lump([q[0], p.y - 9 + 11 * pick(i, 6), q[1]], [s, s * 0.85, s], i, c('rock'), { detail: 2, base: -2, flat: 0.5 }); }
-  const sea = cloudSea(w.pal, w.time, P, w.rich); sea.position.y += low; w.g.add(sea); const holder = { base: 0, add: (m) => w.g.add(m) }, tint = land.cave ? 0x3f5a6b : 0x93a1ad; for (let j = 0; j < 34; j++) { const t = (j / 34) * TAU + 0.1 * pick(j, 1), d = R * 0.8 + 30 + 120 * pick(j, 3, seed), q = [o[0] + cos(t) * d, o[1] + sin(t) * d]; if (clear(q, 30)) cloud(holder, q[0], low - 16 + 14 * pick(j, 4), q[1], 130 + 60 * pick(j, 6), 40 + 14 * pick(j, 7), tint, 0.6, 420); }
+  const sea = cloudSea(w.pal, w.time, P, w.rich); sea.position.y += low; w.g.add(sea); const holder = { base: 0, add: (m) => w.g.add(m) }, tint = w.pal.cloud[0]; for (let j = 0; j < 46; j++) { const t = (j / 46) * TAU + 0.1 * pick(j, 1), d = R * 0.8 + 30 + 120 * pick(j, 3, seed), q = [o[0] + cos(t) * d, o[1] + sin(t) * d]; if (clear(q, 30)) cloud(holder, q[0], low - 16 + 14 * pick(j, 4), q[1], 130 + 60 * pick(j, 6), 40 + 14 * pick(j, 7), tint, 0.66, 420); }
 }
 void sqrt; void ROCKS;

@@ -30,11 +30,39 @@ export function field(k, P, mat, { holes = [], y = 0, shade = () => 0, snow = ()
 export const windOf = (k) => { const P = k.part.outline, H = k.heavy; return ([x, z]) => { let near = 99; for (const [a, b, r] of H) near = min(near, hypot(x - a, z - b) - r); const e = toEdge(P, x, z); return max(0, min(1, smooth(6.5, 0.6, e) * (0.55 + 0.6 * value(x / 5, z / 5, 9)) + 0.75 * smooth(3.4, 0.2, near) + 0.42 * smooth(0.6, 0.88, value(x / 8, z / 8, 5)))); }; };
 // a compass of gilt lines let into the floor
 export function compass(k, p, r, { n = 8, a = 0, coat = GOLD, thin = THIN, rich = true } = {}) {
+  const own = r >= 1.6 && MOTIFS[k.c.land.motif]; if (own) return own(k, p, r, a, rich);
   for (const [f, w, m] of [[1, 0.1, coat], [0.93, 0.05, thin], [0.62, 0.07, coat], [0.3, 0.06, coat]]) k.ring(p, r * f, w, 0.016, 0.004, m); const P = (d, t) => { const q = polar(p, d * r, t); return [q[0], k.floor(...q) + 0.02, q[1]]; };
   const line = (A, B, w, m = thin) => k.beam([A, B], w, 0.012, m, { plain: true }); if (r < 1.2) return;
   for (let i = 0; i < n; i++) { const t = a + (i * 360) / n, d = 180 / n; for (const s of S) { line(P(0.3, t + s * d * 0.5), P(0.93, t), 0.05, coat); if (rich) line(P(0.62, t + s * d), P(0.3, t + s * d * 0.5), 0.035); } if (rich) { line(P(0.62, t + d), P(1, t + d), 0.04); const e = polar(p, r * 0.78, t + d); k.ring(e, r * 0.07, 0.04, 0.016, 0.004, coat); } }
   if (r > 4) for (let i = 0; i < 48; i++) line(P(0.94, i * 7.5), P(i % 4 ? 0.965 : 0.99, i * 7.5), 0.05); k.ring(p, r * 0.1, r * 0.06, 0.016, 0.004, coat);
 }
+// every level has a figure of its own that its floors are marked with. r: how far it reaches, rich: the chief one of its room
+const pen = (k, p, r) => { const P = (d, t, o = p) => { const q = polar(o, d * r, t); return [q[0], k.floor(...q) + 0.02, q[1]]; }, line = (A, B, w = 0.05, m = GOLD) => k.beam([A, B], w, 0.012, m, { plain: true }); return { P, line, ring: (d, w = 0.07, m = GOLD, o = p) => k.ring(o, r * d, w, 0.016, 0.004, m), off: (d, t) => polar(p, d * r, t), loop: (n, f, w = 0.05, m = GOLD) => { for (let i = 0; i < n; i++) line(f(i), f((i + 1) % n), w, m); } }; };
+const ICY = c('rime', 'lit', 1), EMBER = c('ember', 'ember', 0.6);
+const MOTIFS = {
+  // the lost wheel: twelve petals
+  rose: (k, p, r, a, rich) => { const e = pen(k, p, r), n = rich ? 12 : 8; for (const [d, w] of [[1, 0.1], [0.94, 0.04], [0.34, 0.08], [0.2, 0.05]]) e.ring(d, w); for (let i = 0; i < n; i++) { const t = a + (i * 360) / n; e.line(e.P(0.34, t), e.P(0.72, t), 0.05); const o = e.off(0.72, t + 180 / n); k.ring(o, r * 0.72 * sin(PI / n), 0.06, 0.016, 0.004, GOLD); if (rich) k.ring(o, r * 0.3 * sin(PI / n), 0.035, 0.016, 0.004, THIN); } },
+  // four lights of one window
+  quatrefoil: (k, p, r, a, rich) => { const e = pen(k, p, r); e.ring(1, 0.1); for (let i = 0; i < 4; i++) { const o = e.off(0.44, a + i * 90); e.ring(0.44, 0.07, GOLD, o); if (rich) { e.ring(0.3, 0.035, THIN, o); for (let j = 0; j < 4; j++) { const q = polar(o, r * 0.3, j * 90 + 45), u = polar(o, r * 0.3, j * 90 + 225); if (j < 2) e.line([q[0], k.floor(...q) + 0.02, q[1]], [u[0], k.floor(...u) + 0.02, u[1]], 0.035, THIN); } } } for (const d of [0.94, 0.66]) e.loop(4, (i) => e.P(d, a + 45 + i * 90), d > 0.9 ? 0.07 : 0.045); },
+  // a ring that still glows
+  ember: (k, p, r, a, rich) => { const e = pen(k, p, r); e.ring(1, 0.12, KERB); e.ring(0.92, 0.05, EMBER); e.ring(0.5, 0.05, THIN); for (let i = 0; i < 16; i++) { const t = a + i * 22.5; e.line(e.P(i % 2 ? 0.7 : 0.56, t), e.P(0.88, t), i % 2 ? 0.05 : 0.11, i % 4 ? GOLD : EMBER); } if (rich) e.loop(8, (i) => e.P(i % 2 ? 0.36 : 0.5, a + i * 45), 0.05); },
+  // the round of the year on a grave: circles, and the moon in them
+  moons: (k, p, r, a, rich) => { const e = pen(k, p, r); for (const [d, w, m] of [[1, 0.12, GOLD], [0.8, 0.05, THIN], [0.45, 0.06, GOLD], [0.41, 0.03, THIN]]) e.ring(d, w, m); const n = rich ? 12 : 8; for (let i = 0; i < n; i++) { const o = e.off(0.9, a + (i * 360) / n), f = abs(((i / n) * 2 - 1)); k.ring(o, r * 0.065, 0.04, 0.016, 0.004, GOLD); k.drum([o[0] + (f - 0.5) * r * 0.03, o[1]], r * 0.055 * (0.35 + 0.6 * f), 0.014, 0.004, KERB, 12); } for (let i = 0; i < 4; i++) { e.line(e.P(0.06, a + i * 90), e.P(0.41, a + i * 90), 0.1); e.line(e.P(0.3, a + i * 90 - 9), e.P(0.3, a + i * 90 + 9), 0.06); } },
+  // three rings that hold one another
+  trefoil: (k, p, r, a, rich) => { const e = pen(k, p, r); e.ring(1, 0.1); e.ring(0.95, 0.04, THIN); for (let i = 0; i < 3; i++) { const o = e.off(0.4, a + i * 120 - 90); e.ring(0.53, 0.08, GOLD, o); if (rich) e.ring(0.47, 0.035, THIN, o); } e.loop(3, (i) => e.P(0.93, a + i * 120 + 90), 0.06); if (rich) e.loop(3, (i) => e.P(0.93, a + i * 120 - 90), 0.06); },
+  // seven shrines, and the line that is walked between them
+  seven: (k, p, r, a) => { const e = pen(k, p, r); e.ring(1, 0.1); e.ring(0.64, 0.05, THIN); for (let i = 0; i < 7; i++) { const t = a + (i * 360) / 7 - 90; e.line(e.P(0.8, t), e.P(0.8, t + (3 * 360) / 7), 0.05); const o = e.off(0.8, t); k.ring(o, r * 0.14, 0.07, 0.016, 0.004, GOLD); k.drum(o, r * 0.05, 0.014, 0.004, KERB, 12); } },
+  // squares within squares, as a nave is paved
+  lozenge: (k, p, r, a, rich) => { const e = pen(k, p, r); for (let j = 0; j < (rich ? 4 : 2); j++) { const d = 0.98 * 0.707 ** j; e.loop(4, (i) => e.P(d, a + 45 * (j % 2) + i * 90), j ? 0.06 : 0.1); } for (let i = 0; i < 4; i++) { const o = e.off(0.84, a + 45 + i * 90); k.ring(o, r * 0.12, 0.05, 0.016, 0.004, GOLD); e.line(e.P(0.1, a + i * 90), e.P(0.34, a + i * 90), 0.05); } e.ring(0.1, 0.1); },
+  // the crystal: six arms with their barbs
+  flake: (k, p, r, a, rich) => { const e = pen(k, p, r); e.ring(1, 0.07, THIN); for (let i = 0; i < 6; i++) { const t = a + i * 60 + 30; e.line(e.P(0.08, t), e.P(0.96, t), 0.12, ICY); e.line(e.P(0.08, t), e.P(0.96, t), 0.045); for (const d of rich ? [0.32, 0.52, 0.72] : [0.5]) for (const s of S) { const g = 0.24 * (1.1 - d), q = (t * PI) / 180, A = [d * cos(q), d * sin(q)], z = q + s * 0.9, o = [p[0] + r * (A[0] + cos(z) * g), p[1] + r * (A[1] + sin(z) * g)]; e.line(e.P(d, t), [o[0], k.floor(...o) + 0.02, o[1]], 0.06); } } e.loop(6, (i) => e.P(0.22, a + i * 60 + 30), 0.06); },
+  // no gold out here: a star scratched in the ice
+  etched: (k, p, r, a, rich) => { const e = pen(k, p, r); for (const [d, w] of [[1, 0.16], [0.95, 0.07], [0.5, 0.1]]) e.ring(d, w, ICY); const n = rich ? 12 : 8; for (let i = 0; i < n; i++) e.line(e.P(0.95, a + (i * 360) / n), e.P(0.95, a + ((i + (rich ? 5 : 3)) * 360) / n), 0.085, ICY); },
+  // thumb, palm, drag: three whorls that turn about one middle
+  whorl: (k, p, r, a, rich) => { const e = pen(k, p, r); e.ring(1, 0.1); e.ring(0.12, 0.08); for (let i = 0; i < 3; i++) for (let g = 0; g < (rich ? 3 : 2); g++) { let was = null; for (let j = 0; j <= 14; j++) { const v = j / 14, now = e.P(0.14 + 0.8 * v, a + i * 120 + g * 16 + 150 * v ** 0.8); if (was) e.line(was, now, g ? 0.045 : 0.1, g ? THIN : GOLD); was = now; } } for (let i = 0; i < 3; i++) { const o = e.off(0.6, a + i * 120 + 170); k.ring(o, r * 0.11, 0.05, 0.016, 0.004, GOLD); } },
+  // the sun that the rose was turned into: eighteen rays
+  sun: (k, p, r, a, rich) => { const e = pen(k, p, r), n = rich ? 18 : 12; e.ring(0.34, 0.14); e.ring(0.27, 0.04, THIN); e.ring(0.18, 0.1); for (let i = 0; i < n; i++) { const t = a + (i * 360) / n, d = i % 2 ? 0.78 : 1, w = 170 / n; e.line(e.P(0.36, t - w * 0.5), e.P(d, t), 0.07); e.line(e.P(0.36, t + w * 0.5), e.P(d, t), 0.07); if (rich && i % 2 === 0) e.line(e.P(0.4, t), e.P(0.8, t), 0.035, THIN); } },
+};
 // one sheet of ice let in between kerbs
 function panel(k, P, wind) { const I = inset(P, 0.34), A = P.map((p) => [p[0], k.y, p[1]]); if (area(I) < 5) return; field(k, I, 'pool', { y: 0.012, shade: (p) => 0.5 * smooth(1.1, 0, toEdge(I, ...p)), snow: (p) => max(wind(p), 0.62 * smooth(1.2, 0.1, toEdge(I, ...p)) * value(p[0] / 2.2, p[1] / 2.2, 3)) }); for (let i = 0; i < P.length; i++) { const u = A[i], v = A[(i + 1) % P.length], n = max(1, round(hypot(u[0] - v[0], u[2] - v[2]) / 1.5)); for (let j = 0; j < n; j++) { const e = (t) => [u[0] + (v[0] - u[0]) * t, k.y + 0.01, u[2] + (v[2] - u[2]) * t]; k.beam([e((j + 0.02) / n), e((j + 0.98) / n)], 0.36, 0.11, c('carved', 'worn', 0.8 + 0.3 * pick(i, j, P[0][0]))); } } strips(k, inset(P, 0.42), 0.06, 0.02, GOLD); }
 
@@ -52,7 +80,7 @@ export function deck(k) {
     const r = q.R - steps * q.tread - 0.6; strips(k, q.loop(r), 0.08, -q.D + 0.014, GOLD); strips(k, q.loop(r - 0.4), 0.04, -q.D + 0.014, THIN); const rich = !how.dim, R = min(r - 1.2, how.main || p.boss ? r * 0.56 : r * 0.72); if (!k.flats.some(([s, d]) => len(s, q.o) < d) && R > 2) { compass(k, q.o, R, { n: p.boss ? 12 : 8, rich, a: q.a * 57.3 }); if (r > 9 && !how.single) for (let i = 0; i < 6; i++) { const e = polar(q.o, (R + r) / 2, i * 60 + 30), g = (r - R) * 0.36; if (inside(q, ...e) > g + steps * q.tread && k.flats.every(([s, d]) => len(s, e) > d + g)) compass(k, e, g, { n: 6, rich: false, a: i * 60 }); } }
     if (!k.c.lay.ice && (p.boss || how.main)) k.c.lay.ice = { level: p.y - q.D + 0.001 };
   } else if (!shelf) { if (how.floor !== 'flags') crossOf(k, I, q, wind, slit); else naveOf(k, I, wind);  } else if (!k.c.lay.ice && p.boss) k.c.lay.ice = { level: p.y + 0.001 };
-  if (q) corners(k, I, q, wind);
+  if (q) corners(k, I, q, wind); if (shelf && !q && !k.flats.some(([s, d]) => len(s, o) < d + 3)) compass(k, o, min(11, toEdge(P, ...o) * 0.62), { rich: true });
   shelf ? floe(k) : keel(k);
   if (!shelf && !how.open) for (const e of lay.edges) if (e.source.item?.id === p.id) balustrade(k, [e.a.x, e.a.y], [e.b.x, e.b.y], () => k.y, { gone: p.boss ? 0.05 : 0.15 });
   if (!shelf) posts(k); void item;

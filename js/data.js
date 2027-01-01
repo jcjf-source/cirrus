@@ -491,10 +491,10 @@ PALETTES.frostbound = {
 };
 // The same country at other hours. The sun low and yellow behind the church; weather coming; the north lit green after dark; a white noon over bare ice; the inside of a glacier
 const frost = (o) => ({ ...PALETTES.frostbound, ...o, light: { ...PALETTES.frostbound.light, ...o.light }, grade: { ...PALETTES.frostbound.grade, ...o.grade } });
-PALETTES['frostbound-dawn'] = frost({ sky: [0x3b4859, 0xc9b9a2, 0x74787c], fog: 0x7f8489, sea: 0x7f8489, cloud: [0xcabfb0, 0x7d8288, 0x434d5a], sun: 0xffdcae, light: { sun: 2.6 }, grade: { high: [1.05, 1, 0.94] } });
+PALETTES['frostbound-dawn'] = frost({ sky: [0x33435a, 0xc4b49f, 0x6a7480], fog: 0x6f7b88, sea: 0x66727f, cloud: [0xcabfb0, 0x7d8288, 0x434d5a], sun: 0xffdcae, light: { sun: 2.6 }, grade: { high: [1.05, 1, 0.94] } });
 PALETTES['frostbound-storm'] = frost({ sky: [0x1d2733, 0x62707d, 0x36434f], fog: 0x414f5c, sea: 0x414f5c, cloud: [0x76838f, 0x414d5a, 0x202a35], sun: 0xdfe6f0, light: { sun: 1.7, sky: 0.88 } });
 PALETTES['frostbound-night'] = frost({ sky: [0x101d30, 0x3a5a6c, 0x1d3344], fog: 0x294252, sea: 0x294252, cloud: [0x587582, 0x294352, 0x12222f], sun: 0xbcd8ec, hemi: [0x86aacb, 0x4d5964], light: { sun: 1.6, sky: 0.95 }, grade: { low: [0.92, 1, 1.07] } });
-PALETTES['frostbound-noon'] = frost({ sky: [0x4f6b82, 0xc4d2da, 0x86a0af], fog: 0x8ea5b2, sea: 0x8ea5b2, cloud: [0xd0dbe1, 0x8ca0ad, 0x566a79], sun: 0xfff6e6, light: { sun: 2.5, sky: 1.05 } });
+PALETTES['frostbound-noon'] = frost({ sky: [0x4f6b82, 0xc4d2da, 0x86a0af], fog: 0x71899a, sea: 0x5f7889, cloud: [0xb9c8d1, 0x6f8795, 0x3f5565], sun: 0xfff6e6, light: { sun: 2.5, sky: 1.05 } });
 PALETTES['frostbound-cave'] = frost({ sky: [0x0c2431, 0x2b6070, 0x153d4b], fog: 0x1f4a5a, sea: 0x1f4a5a, cloud: [0x467a88, 0x1f4a58, 0x0d2530], sun: 0xc8e8f2, hemi: [0x86bccb, 0x4a5f66], light: { sun: 1.5, sky: 1.0 }, grade: { low: [0.9, 1.01, 1.06] } });
 // The Tithe Door: deep night. The stone is nearly dark but for the moon along its edges, and a candle lights no more than what stands beside it
 PALETTES.tithe = {

@@ -2,6 +2,7 @@
 import {W,point,span,portal,plinth,pier,rib,finial,frost,sides} from './stone.js';
 import {shard,drift} from './ice.js';
 import {singer} from './relics.js';
+import {made} from './made/made.js';
 
 export const half=Math.PI/2;
 
@@ -19,7 +20,7 @@ export function entry(k,id,inset,h=16,w=2.48,broken=false) {
 
 // A recess cut into blue ice. The robe and book stand just behind
 // a faceted face, with darker ice behind and the shoulders unburied.
-export function niche(k,p,a,h=12,w=10,y=0,wings=false) {
+export const niche=made('niche',function niche(k,p,a,h=12,w=10,y=0,wings=false) {
   const q=point(p,a),foot=.108*h,statue=.615*h;
   const pl=.91*w,shaft=.175*w,span=(w-shaft)/2,r=span-.315*shaft;
   plinth(k,p,pl,4.74,a,foot,y);
@@ -39,7 +40,7 @@ export function niche(k,p,a,h=12,w=10,y=0,wings=false) {
   k.box(p,w+.1,4.75,y+h+.31,.21,W.snow,a);
   frost(k,q(-.35*w,2.13),q(.35*w,2.13),y+h-.14,1.7);
   drift(k,q(-.16*w,1.52),a,w*.51,2.72,.47,y+foot);
-}
+});
 
 // The projecting shoulders of a tall, inclined serac are solid too.
 // The printed base is hexagonal. Extend its body beneath the overhang.

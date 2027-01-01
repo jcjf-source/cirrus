@@ -4,7 +4,7 @@ import { WORKS } from './made.js';
 import { add, angle, at, c, len, lerp, pick, polar } from './bench.js';
 import { FROST, ICE, P3, quiet } from './parts.js';
 
-const { sin, cos, PI, max, min, round, ceil, hypot, abs } = Math, TAU = 2 * PI, S = [-1, 1];
+const h0 = 0, { sin, cos, PI, max, min, round, ceil, hypot, abs, floor } = Math, TAU = 2 * PI, S = [-1, 1];
 const ABYSS = c('ice', 'abyss', 1.6);
 // A serac: a few great crystals that lean the same way out of one foot, smaller ones thrown up round them
 WORKS.shard = (k, p, a, w, d, h, y = 0, rake = 0, tone = W.blue, snow = true) => {
@@ -19,8 +19,11 @@ WORKS.drift = (k, p, a, w, d, h = 0.45, y = 0) => k.mound(p, a, w * 1.05, d * 1.
 // a crack in the floor: it never runs straight, it has a white rim, and it throws out branches
 WORKS.fracture = (k, pts, w = 0.22, y = 0.022) => {
   const ribbon = (P, wide, y, coat) => { const Q = []; for (let i = 1; i < P.length; i++) { const n = max(1, k.c.uneven(P[i], 1.5) ? ceil(len(P[i - 1], P[i]) / 0.3) : 1); for (let j = i > 1 ? 1 : 0; j <= n; j++) Q.push([lerp(P[i - 1], P[i], j / n), i - 1 + j / n]); } k.sheet(Q.map(([q, t], i) => { const a = angle(Q[max(0, i - 1)][0], Q[min(Q.length - 1, i + 1)][0]), g = wide(t / (P.length - 1)); return S.map((s) => { const e = at(q, a, 0, (s * g) / 2); return [e[0], k.y + (k.sunk ? 0 : k.slope(...e)) + y, e[1]]; }); }), coat, { flip: true, uv: (i, j, e) => [e[0], e[2]] }); };
-  const line = (P, W0, W1, deep) => { ribbon(P, (t) => (W0 + (W1 - W0) * t) * 3.4 + 0.12, 0.012, c('rime', 'lit', 0.85)); if (deep) ribbon(P, (t) => (W0 + (W1 - W0) * t) * 0.8, 0.02, c('inset', 'deep', 0.7)); };
-  const P = []; for (let j = 1; j < pts.length; j++) { const l = pts[j - 1], q = pts[j], a = angle(l, q), L = len(l, q), n = max(2, round(L / 0.9)); for (let i = j > 1 ? 1 : 0; i <= n; i++) P.push(at(lerp(l, q, i / n), a, 0, i % n ? 0.5 * (pick(i, l[0], q[1]) - 0.5) : 0)); }
-  line(P, w, w * 0.3, true); for (let i = 2; i < P.length - 1; i += 2) { const a = angle(P[i - 1], P[i]) + (pick(i, P[i][0]) < 0.5 ? 1 : -1) * (0.6 + 0.5 * pick(i, 8)), B = [P[i]]; for (let j = 1; j < 4; j++) B.push(at(B[j - 1], a + 0.5 * (pick(j, i) - 0.5), 0.5 + 0.8 * pick(i, j, 2))); if (B.every((q) => k.c.lay.shapeOf(...q))) line(B, w * 0.3, 0.02, false); } void y;
+  // it opens and closes along its length, and it stops where a stair goes down into a court
+  const P = []; for (let j = 1; j < pts.length; j++) { const l = pts[j - 1], q = pts[j], a = angle(l, q), L = len(l, q), n = max(2, round(L / 0.62)); for (let i = j > 1 ? 1 : 0; i <= n; i++) P.push(at(lerp(l, q, i / n), a, 0, i % n ? 0.62 * (pick(i, l[0], q[1]) - 0.5) : 0)); }
+  const runs = [[]]; for (const q of P) { if (k.c.uneven(q, 0.45) || !k.c.lay.shapeOf(...q)) { if (runs.at(-1).length) runs.push([]); } else runs.at(-1).push(q); }
+  for (const R of runs) { if (R.length < 4) continue; const gap = (t) => 0.3 + 0.7 * abs(sin(t * 9.1 + R[0][0])) * (0.55 + 0.45 * sin(t * 31 + R[0][1])), taper = (t) => min(1, t * 6, (1 - t) * 3 + 0.04);
+    ribbon(R, (t) => w * (1.5 + 1.5 * gap(t)) * taper(t) + 0.03, 0.012, c('rime', 'lit', 0.62)); ribbon(R, (t) => w * 0.62 * gap(t) * taper(t) + 0.012, 0.02, c('inset', 'deep', 0.55));
+    for (let i = 2; i < R.length - 2; i += 3) { const a = angle(R[i - 1], R[i]) + (pick(i, R[i][0]) < 0.5 ? 1 : -1) * (0.55 + 0.55 * pick(i, 8)), B = [R[i]], m = 3 + floor(4 * pick(i, 5)); for (let j = 1; j < m; j++) B.push(at(B[j - 1], a + 0.9 * (pick(j, i) - 0.5), 0.34 + 0.5 * pick(i, j, 2))); if (B.every((q) => k.c.lay.shapeOf(...q) && !k.c.uneven(q, 0.3))) ribbon(B, (t) => w * 0.3 * (1 - t) + 0.014, 0.014, c('rime', 'lit', 0.8)); } } void y; void h0;
 };
 void P3; void add; void TAU; void S; void ceil; void hypot; void abs;
