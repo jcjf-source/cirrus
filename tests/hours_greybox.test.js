@@ -496,6 +496,24 @@ instrument('loan-office','borrower-rotunda',(c,p,w)=>{
     left.fromBufferAttribute(normal,0);
     assert.ok(left.dot(right.fromBufferAttribute(normal,2))<.99999);
   }
+  // Each leap of sand starts on a different lip. Confirm the three
+  // drops survived packing and the material clock drives the stream.
+  const drops=new Set();
+  for(const m of w.g.children){
+    const {finish,arris}=m.geometry.attributes;
+    if(!finish)continue;
+    for(let j=0;j<finish.count;j++)if(finish.array[4*j+3]===253&&finish.array[4*j+2]>=128){
+      const dy=arris.array[4*j+1]/8192-4;
+      assert.ok(dy<-.02&&dy>-4);
+      drops.add(dy);
+    }
+  }
+  assert.equal(drops.size,3);
+  const shader={...T.ShaderLib.standard,uniforms:{}};
+  c.material().onBeforeCompile(shader);
+  assert.ok(c.material().defines.BURST_GLASS);
+  c.update(1.24);
+  assert.equal(shader.uniforms.uFlowTime.value,1.24);
   const standards=w.fit.stones.filter(s=>s.what==='sand');
   const sockets=new Set(standards.map(s=>[s.c[0],s.c[2]].join(',')));
   assert.equal(sockets.size,10);

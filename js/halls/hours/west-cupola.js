@@ -1,11 +1,12 @@
-// The canopy is an ellipsoid cut back to its meridian ribs. Each
-// surviving panel uses the same section, including the ragged ends.
+// Hourglasses take the thrust of an elliptical vault. Meridian ribs,
+// coffered vault and exposed cramp irons share its exact section.
 import { H, at, polar, rad, rod, turn, hoop, motion, wheel, armillary, glass, gear } from './kit.js';
 import { sides, plinth, seal } from './west-arcades.js';
 import { chain, pendant, outcrop } from './metalwork.js';
 
 export const spring=16.48, radius=30.84;
-const height=t=>spring+17.41*Math.cos(rad(t));
+const rise=17.41;
+const height=t=>spring+rise*Math.cos(rad(t));
 const site=(o,deg,t)=>polar(o,radius*Math.sin(rad(t)),deg);
 
 // The four stays are laid out on a square inside the circular plates.
@@ -95,7 +96,7 @@ export function rib(k,p,deg,stop,works) {
       rod(k,at(q,a,s*.55),eye,height(stop),height(end),.28,H.iron);
       if(s<0)chain(k,eye,height(end)-.076,height(end)-2.518,a,.252);
     }
-    const slope=17.41*Math.tan(rad(stop))/radius;
+    const slope=rise*Math.tan(rad(stop))/radius;
     for(const [i,l] of [1.22,.75,1.651].entries()){
       const p=at(q,a,.572*(i-1));
       const tip=(u,h)=>[u,height(stop)+u*slope+h];
@@ -114,43 +115,154 @@ export function rib(k,p,deg,stop,works) {
   }
 }
 
-// Narrow coffered remnants over the fan. Cut the bays off at different
-// latitudes but key the end of each stone into both adjacent ribs.
-export function coffers(k,p,l,r,cut){
-  function point(a,t,h) {
-    const [x,z]=site(p,a,t);
-    return [x,k.y+height(t)+h,z];
+// Offsets through the vault follow its normal. At the spring this
+// gives the masonry its full radial thickness instead of a knife edge.
+function stonePoint(k,p,deg,t,d) {
+  const sn=Math.sin(rad(t)),cs=Math.cos(rad(t));
+  const h=d/Math.hypot(rise*sn,radius*cs);
+  const [x,z]=polar(p,(radius+h*rise)*sn,deg);
+  return [x,k.y+height(t)+h*radius*cs,z];
+}
+
+// In the intrados the slab steps back behind two stone mouldings.
+// Form the entire underside in one piece so no flat face covers the
+// rebate. The ovolo on the outer face stands proud of the tiling.
+function coffer(k,pt,seed){
+  const loop=(w,d)=>[pt(w,w,d),pt(w,1-w,d),pt(1-w,1-w,d),pt(1-w,w,d)];
+  const outer=loop(0,1.08),inner=loop(0,-.28);
+  const shade=.98+.045*Math.cos(seed);
+  const join=(rim,next,col,light=1)=>{
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      k.batch.face([rim[i],rim[j],next[j],next[i]],col,light*shade,'band');
+    }
+  };
+  join(inner,outer,H.stone);
+  let prev=inner;
+  for(const [w,d,c] of [[.054,-.53,H.marble],[.102,-.53,H.white],
+      [.136,-.42,H.pale],[.153,-.42,H.stone],[.186,-.22,H.pale],
+      [.209,-.18,H.base]]){
+    const next=loop(w,d);
+    join(prev,next,c);
+    prev=next;
   }
-  function block(l,r,t,u,b,w,c){
-    const layer=h=>[point(l,t,h),point(l,u,h),point(r,u,h),point(r,t,h)];
-    k.shell(layer(b),layer(b+w),c);
+  k.batch.face(prev,H.marble,shade*.86);
+  const top=loop(.035,1.17);
+  join(top,outer,H.marble);
+  k.batch.face(top.reverse(),H.pale,shade);
+}
+
+// Broken voussoirs still bed onto the full stone beneath. Split the
+// exposed face into irregular wedges and leave the ends of the ties.
+function fracture(k,pt,seed) {
+  const edge=[0,.254,.63,1];
+  const line=edge.map((x,i)=>.12+.28*Math.sin(seed+i*5.18)+.1*Math.sin(seed+i));
+  for(let j=1;j<edge.length;j++){
+    const band=d=>{
+      const a=edge[j-1],b=edge[j];
+      const corner=i=>line[i]+.096*d*Math.sin(seed+.713*i);
+      return [pt(a,corner(j-1),d),pt(a,1,d),pt(b,1,d),pt(b,corner(j),d)];
+    };
+    k.shell(band(-.32),band(1.04),j===2?H.pale:H.marble);
   }
-  const n=Math.ceil((r-l)/6),delta=(r-l)/n;
-  for(let i=0;i<n;i++){
-    const a=l+delta*i;
-    for(let t=14;t<cut;t+=8){
-      const c=i%2?H.stone:H.pale;
-      block(a,a+delta,t,t+8,-.12,.46,c);
-      // Mitred returns around a recessed panel on the underside.
-      const panel=(w,d)=>[point(a+w,t+w,d),point(a+w,t+8-w,d),
-        point(a+delta-w,t+8-w,d),point(a+delta-w,t+w,d)];
-      let prev=panel(.144,-.091);
-      for(const [w,d,c] of [[.329,-.289,H.marble],[.633,-.318,H.white],[.895,-.171,H.stone]]){
-        const next=panel(w,d);
-        for(let j=0;j<4;j++){
-          const v=(j+1)%4;
-          k.batch.face([prev[j],prev[v],next[v],next[j]],c);
-        }
-        prev=next;
+  if(Math.sin(seed)<.05)return;
+  const tie=(u,v)=>{const [x,y,z]=pt(u,v,.381);return [[x,z],y-k.y];};
+  const [a,h]=tie(.306,1.124),[b,y]=tie(.316,-.538),[c,z]=tie(.355,-.772);
+  rod(k,a,b,h,y,.131,H.iron);
+  rod(k,b,c,y,z,.126,H.bronze);
+}
+
+// Lay the courses up from the two surviving spring arches. Each column
+// ends at its own break. The gaps beside a moving rib clear the outside
+// face of the wheels even where the meridians converge at the oculus.
+export function coffers(k,p,l,r,ends,leftWorks=false,rightWorks=false,remnants=[]){
+  const levels=[90,78,67,57,48,39,30,22,14];
+  const point=(i,t,d)=>{
+    const edge=width=>Math.asin(width/((radius-.56)*Math.sin(rad(t))))*180/Math.PI;
+    const a=l+edge(leftWorks?2.18:.68),b=r-edge(rightWorks?2.18:.68);
+    return stonePoint(k,p,a+(b-a)*i/ends.length,t,d);
+  };
+  for(const [i,n] of ends.entries()){
+    const seed=l+7.9*i;
+    const last=levels.length-1,top=last-(remnants[i]??0);
+    for(let j=0;j<last;j++){
+      if(j>=n&&j<top)continue;
+      const lo=levels[j],hi=levels[j+1];
+      const pt=(u,v,d)=>point(i+u,hi+v*(lo-hi),d);
+      coffer(k,pt,seed+j*11);
+      if(k.fit){
+        const [x,y,z]=pt(.5,0,.34),[X,Y,Z]=pt(.5,1,.34);
+        const [a,,b]=pt(0,.5,.34),[c,,d]=pt(1,.5,.34);
+        k.record([(x+X)/2,(z+Z)/2],Math.hypot(X-x,Y-y,Z-z),Math.hypot(c-a,d-b),
+          (y+Y)/2-k.y-.79,1.58,Math.atan2(Z-z,X-x),H.marble,'coffer',
+          Math.atan2(Y-y,Math.hypot(X-x,Z-z)));
       }
-      k.batch.face(prev,H.pale);
-      block(a+.75,a+delta-.75,t+.99,t+7.01,.339,.085,H.marble);
+    }
+    // The crown carries the other side of the western breach.
+    if(top<last)fracture(k,(u,v,d)=>point(i+1-u,levels[top]+5.84*(1-v),d),seed+.95);
+    if(n===levels.length-1)continue;
+    const t=levels[n],size=4.55+1.83*Math.cos(seed*4.16);
+    fracture(k,(u,v,d)=>point(i+u,t-size*(1-v),d),seed);
+  }
+}
+
+// A dentilled cornice frames the sky between the hourglasses. The
+// stone facings stop on the same capitals as the broken metal ring.
+export function cornice(k,p,l,r){
+  const n=Math.ceil((r-l)/4);
+  for(const [R,w,h,d,c] of [[32.11,2.46,.34,.92,H.marble],[32.26,2.79,1.22,.27,H.pale],
+      [32.38,3.08,1.46,.36,H.white],[32.19,2.67,1.81,.14,H.brass]]){
+    k.ring(p,R,w,spring+h,d,c,l,r,n);
+  }
+  if(k.fit)for(let j=0;j<n;j++){
+    const t=l+(j+.5)*(r-l)/n;
+    k.record(polar(p,radius,t),2*radius*Math.sin(rad((r-l)/(2*n))),2.94,
+      spring+.34,1.61,rad(t),H.marble,'cornice');
+  }
+  for(let j=0;j<n*2;j++){
+    const t=l+(j+.5)*(r-l)/(n*2);
+    k.box(polar(p,29.64,t),.458,.427,spring+.906,.386,H.white,rad(t));
+  }
+}
+
+// Fragments of the old stone oculus around the brass orrery. Through
+// the break, its complete inner race still carries the turning globe.
+function oculus(k,p,y){
+  for(const [l,r] of [[-139,3],[33,111]]){
+    const n=Math.ceil((r-l)/8);
+    k.ring(p,9.28,2.16,y+.97,.41,H.marble,l,r,n);
+    k.ring(p,8.94,1.59,y+1.37,.76,H.pale,l,r,n);
+    k.ring(p,9.14,1.99,y+2.12,.19,H.white,l,r,n);
+    // Mortises and torn returns of the parapet above the working race.
+    // Leave a larger breach facing the ruined pair of southern shoes.
+    const start=l+7,end=r-11;
+    k.ring(p,8.99,1.653,y+2.29,.67,H.marble,start,end,n);
+    k.ring(p,9.15,1.952,y+2.95,.16,H.pale,start,end,n);
+    for(const s of sides){
+      const a=s>0?end:start;
+      fracture(k,(u,v,d)=>{
+        const [x,z]=polar(p,7.453+1.459*(s>0?u:1-u),a+s*(1-v)*8.78);
+        return [x,k.y+y+2.499+.586*d,z];
+      },a+7.14);
+    }
+    if(k.fit)for(let i=0;i<n;i++){
+      const t=l+(i+.5)*(r-l)/n;
+      k.record(polar(p,8.2,t),16.4*Math.sin(rad((r-l)/(2*n))),1.88,
+        y+.97,2.14,rad(t),H.marble,'oculus');
+    }
+    for(const s of sides){
+      const t=s<0?l:r;
+      fracture(k,(u,v,d)=>{
+        const [x,z]=polar(p,7.39+1.56*(s>0?u:1-u),t+s*(1-v)*7.81);
+        return [x,k.y+y+1.362+.694*d,z];
+      },t);
     }
   }
 }
 
 export function orrery(k,p){
   const y=spring+16.41;
+  oculus(k,p,y);
   for(const [r,w,d,h,col] of [[8.37,1.69,0,.8,H.bronze],[8.64,1.76,.79,.24,H.brass],
     [7.26,.42,-.19,.19,H.brass]])k.ring(p,r,w,y+d,h,col,0,360,56);
   for(let i=0;i<36;i++){
@@ -173,6 +285,22 @@ export function orrery(k,p){
   });
   k.drum(p,.61,y-.41,2.23,H.iron,12);
   motion(k,p,y+1.12,0,'turn',-.096,()=>gear(k,p,y+1.12,6.47,42,H.bronze));
+}
+
+// Flakes of the broken fascia lie at the foot of its surviving bays.
+// Keep them on the outer curb, well below the lip of the balustrade.
+function chips(k,p,t){
+  for(let i=0;i<16;i++){
+    const a=rad(t+4.26*Math.sin(i*4.74+t)),r=31.38-.79*Math.cos(i*3.02+t);
+    const size=(i%4?.202:.491)*(.94+.29*Math.cos(i+t));
+    const q=at(p,a,0,-r),dir=a+.82*Math.sin(t*.71+i);
+    const shape=[[-1,-.34],[-.61,-.73],[.38,-.62],[1,.18],[.541,.585],[-.684,.596]];
+    const rim=(s,b)=>shape.map(([x,z],j)=>{
+      const [X,Z]=at(q,dir,x*s*size,z*s*size);
+      return [X,k.y+b+.069*size*Math.cos(j+i),Z];
+    });
+    k.shell(rim(1,-.042),rim(.66,size*.465),i%3?H.pale:H.marble);
+  }
 }
 
 // Quiet stone engraving inside the fight. The deeper tiles, dark
@@ -211,6 +339,7 @@ export function hours(k,p) {
         pt(1.51*s+.081,20.777),pt(1.51*s-.09,20.777)],H.brass,1,'smooth');
     }
   }
+  for(const t of [-89,-57,-34,89])chips(k,p,t);
   outcrop(k,p,k.part.outline,-2.31,25.43);
   for(const d of [-121,-74,20,92]){
     const p2=polar(p,33.2,d),q=polar(p,37,d);

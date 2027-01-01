@@ -3,7 +3,7 @@
 import { H, at, rad, turn, column, hoop, rod, wheel } from './kit.js';
 import { sides, plinth } from './west-arcades.js';
 import { chain } from './metalwork.js';
-import { drift } from './west-sand.js';
+import { spill, tread } from './west-spill.js';
 
 // A forged ridge from root to point. Each station gives radius along
 // the hand, signed offset, half-width, then depth of the centre ridge.
@@ -192,43 +192,7 @@ function bulb(k,p,y,h,r,a,upper) {
   crack(H.iron,.009,[[3,-2],[3,-3],[4,-4]]);
 }
 
-// A stream escapes through the lower crack. Each row measures forward
-// travel, level, sideways displacement and half-width from the glass.
-function pour(k,p,a,rows) {
-  let last;
-  // Use monotone cubics between stations so the stream rounds each
-  // nosing but never passes through the steps or back into the plinth.
-  const slope=(l,r)=>l*r>0?2*l*r/(l+r):0;
-  const n=rows.length-1;
-  for(let i=0;i<=n*3;i++){
-    const l=Math.min(n-1,Math.floor(i/3)),t=i/3-l;
-    const [z,h,x,w]=rows[l].map((b,j)=>{
-      const c=rows[l+1][j],d=c-b;
-      const m=l?slope(b-rows[l-1][j],d):d;
-      const u=l<n-1?slope(d,rows[l+2][j]-c):d;
-      return b+t*t*(3-2*t)*d+t*(1-t)*(m*(1-t)-u*t);
-    });
-    const edge=Array.from({length:9},(_,j)=>{
-      const t=j*.25-1,c=1-t*t;
-      const u=x+w*t*(1+.054*Math.sin(i*.491+j*.31));
-      const [X,Z]=at(p,a,u,z+.061*c+.006*Math.sin(3*j)-.006);
-      return [X,k.y+h+.108*w*c-.012*t*t,Z];
-    });
-    // Roll the outer edges under the flow, including the portions
-    // suspended between the rim, plinth and first tread.
-    for(const j of [.714,0,-.714]){
-      const [X,Z]=at(p,a,x+j*w,z-.286*w*(1-j*j));
-      edge.push([X,k.y+h-.364*w*(1-j*j),Z]);
-    }
-    if(last)for(let j=0;j<edge.length;j++){
-      const u=(j+1)%edge.length;
-      k.batch.face([last[j],edge[j],edge[u],last[u]],H.sand,.976+.034*Math.sin(j*1.3));
-    }
-    last=edge;
-  }
-}
-
-export function burst(k,p,y=0,h=7,r=2,a=0,crown=false) {
+export function burst(k,p,y,h,r,a,base,crown=false) {
   const Y=t=>y+t*h;
   for(const upper of [false,true]){
     const low=upper?.9:0;
@@ -263,37 +227,20 @@ export function burst(k,p,y=0,h=7,r=2,a=0,crown=false) {
   fill([[.099,.679],[.173,.738],[.231,.724],[.278,.489],[.362,.038]]);
   fill([[.497,.062],[.545,.162],[.617,.391],[.709,.676],[.797,.727]]);
   k.drum(p,.028*r,Y(.348),.171*h,H.sand,8);
-  const rows=[[1.276, .224,.183,.129],[1.567,.16,.214,.196],[1.887,.106,.296,.19],
-    [2.03,.073,.342,.122],[2.074,.028,.345,.136],[2.367,.01,.357,.166]]
-    .map(([z,t,x,w])=>[z*r*.5,Y(t),x*r,w*r]);
-  if(crown){
-    rows.push([2.465,2.189,.695,.334],[2.505,2.008,.706,.224],
-      [2.584,1.574,.75,.163],[2.615,1.081,.769,.217],[2.661,.963,.768,.333]);
-    for(let i=2;i>=0;i--){
-      const d=3.674-i*.48,b=.454+.165*(i+1),x=.885-.059*i,w=.693-.141*i;
-      rows.push([d,b,x,w],[d+.07,b-.16,x+.023,w*.98]);
-    }
-    rows.push([3.828,.44,.911,.742],[3.93,.16,.935,.704],
-      [4.077,.014,.96,.847],[4.49,-.114,.891,1.174]);
-  }else{
-    rows.push([1.267*r,y*.82,.37*r,.121*r],[1.308*r,.064,.359*r,.202*r],
-      [1.681*r,-.061,.39*r,.325*r]);
-  }
-  pour(k,p,a,rows);
+  spill(k,p,a,y,h,r,base,crown);
 }
 
 // Set the axis of each tread on the original half-metre course. The
 // curved ends sweep back into the cheeks, beneath the wheel bearings.
 function stair(k,i) {
-  const w=6.38-i*.195,z=-121.005-i*.48,h=.165*(i+1),n=16;
-  const arc=1-.168*i;
-  const pt=(j,v)=>[16+w*j,z-arc*j*j-v];
+  const {w,z,h,arc}=tread(i),n=16;
+  const pt=(j,v)=>[16+w*j,-124.68+z-arc*j*j-v];
   for(let j=0;j<n;j++) {
     const l=2*j/n-1,t=2*(j+1)/n-1;
     k.slab([pt(l,.509),pt(t,.509),pt(t,0),pt(l,0)],.43,h,H.pale);
     k.slab([pt(l,.135),pt(t,.135),pt(t,-.021),pt(l,-.021)],.43+h-.096,.117,H.white);
   }
-  k.record([16,z-.242-.5*arc],w*2,.531+arc,.43,h,0,H.pale,'stair');
+  k.record([16,-124.68+z-.242-.5*arc],w*2,.531+arc,.43,h,0,H.pale,'stair');
 }
 
 // The tips of the two outer wheels run in channels cut through the
@@ -340,7 +287,5 @@ export function fan(k) {
     k.box(at(q,0,0,.959),1.024,.409,2.433,.246,H.white);
   }
   plinth(k,v,2.42,.82,12,1.36);
-  burst(k,v,2.18,7.29,1.92,0,true);
-  drift(k,[16,-120.91],1.52,2.04,1.05);
-  drift(k,[16.551,-120.89],.891,2.031,1.24);
+  burst(k,v,2.18,7.29,1.92,0,2.42,true);
 }
