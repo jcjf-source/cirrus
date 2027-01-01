@@ -63,8 +63,8 @@ import { Penance } from './penance.js';
 import { BellView } from './bell_view.js';
 import { ArrowView } from './arrow_view.js';
 import { swingTargets, strikeScenery } from './partitions.js';
-import { walkSite, walkVoyage } from './explore.js';
-import { stageNow, stageVoyage } from './realm_stages.js';
+import { walkSite } from './explore.js';
+import { arrivalStage, stageNow, stageVoyage } from './realm_stages.js';
 import { fetchPlanned, plannedLayout, plannedStage } from './plan_stages.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
@@ -171,7 +171,8 @@ class Core {
       if (walk) {
         this.practice = { ...practiceCrew(walk.boss, new URLSearchParams({ class: params.get('class') || '' })), safe: true, wide: params.has('wide') };
         const { account } = this.practice;
-        Object.assign(account.heroes[account.active], stageVoyage(account, walk.realm, params.get('stage')) ?? walkVoyage(account, walk));
+        const arrival = arrivalStage(walk.realm, params.get('court')).slug;
+        Object.assign(account.heroes[account.active], stageVoyage(account, walk.realm, params.get('stage')) ?? stageVoyage(account, walk.realm, arrival));
       } else if (this.dev) this.practice = { ...practiceCrew(params.get('dev'), params), wide: params.has('wide') };
       if (this.practice) this.account = this.practice.account;
       else {
