@@ -1,6 +1,10 @@
 // The two glass paths share the same cut stone, root sections and lilies.
 // Local botanical sections are [along, height, across, radius], in metres.
 import { at,angle,len,lerp,polar,rad,solid,rod } from '../hours/kit.js';
+import { leaf as blade } from './made/leaves.js';
+import { lily as waterlily, cutting, basin } from './made/blooms.js';
+import { sprays as wisteria } from './made/plants.js';
+import { root as bough, tree as orchard } from './made/trees.js';
 
 export const S=[-1,1];
 export const C={
@@ -24,6 +28,12 @@ export const vec=(p,y)=>[p[0],y,p[1]];
 // from below. Avoids coplanar pairs of solid glass boxes.
 export function sheet(k,Q,col) {
   const P=Q.map(([x,y,z])=>[x,k.y+y,z]);
+  if(k.finished) {
+    const coat=k.coat(col);
+    k.polygon(P,coat);
+    if(!['glass','glazing','bloom','leaf','cloth','glow'].includes(coat[0])) k.polygon(P.reverse(),coat);
+    return;
+  }
   k.batch.face(P,col);
   k.batch.face(P.reverse(),col);
 }
@@ -36,6 +46,7 @@ const norm=v=>{const L=Math.hypot(...v);return v.map(t=>t/L);};
 // Transport the section from one bend to the next. No caps at internal
 // joints, even on the interwoven taproots.
 export function root(k,p,a,points,col=C.bark,n=7) {
+  if(k.finished)return bough(k,p,a,points,col,n);
   const path=points.map(([x,y,z])=>vec(at(p,a,x,z),y+k.y));
   let previous,u;
   for(let j=0;j<path.length;j++){
@@ -66,6 +77,7 @@ export function root(k,p,a,points,col=C.bark,n=7) {
 }
 
 export function plinth(k,p,w,d,h,a=0,c=C.lime,y=0) {
+  if(k.finished)return k.made.base(k,p,w,d,h,a,c,y);
   k.box(p,w,d,y,.23*h,C.base,a);
   k.box(p,w*.93,d*.93,y+.23*h,.62*h,c,a);
   k.box(p,w*.967,d*.967,y+.85*h,.055*h,C.bronze,a);
@@ -75,6 +87,7 @@ export function plinth(k,p,w,d,h,a=0,c=C.lime,y=0) {
 
 // A folded blade with a midrib. The two faces take light independently.
 export function leaf(k,p,a,y,l,w,h,c,c2=c) {
+  if(k.finished)return blade(k,p,a,y,l,w,h,c,c2,c===C.gold?'metal':'leaf');
   const pt=(u,t,v=0)=>vec(at(p,a,u*l,v*w),y+t*h);
   const foot=pt(0,0),tip=pt(1,1),ridge=pt(.56,.58);
   for(const s of S) {
@@ -85,6 +98,7 @@ export function leaf(k,p,a,y,l,w,h,c,c2=c) {
   }
 }
 export function lily(k,p,y,r,c=C.pearl,n=7,phase=0) {
+  if(k.finished)return waterlily(k,p,y,r,c,n,phase);
   const b=c===C.lilac?C.violet:c===C.gold?C.copper:c===C.honey?C.brass:C.lilac;
   for(let j=0;j<n;j++) {
     const a=j*2*Math.PI/n+phase;
@@ -94,6 +108,7 @@ export function lily(k,p,y,r,c=C.pearl,n=7,phase=0) {
   glow(k,()=>k.drum(p,r*.197,y,r*.39,C.amber,7,r*.142));
 }
 export function cut(k,p,y,r,c=C.pearl,a=0) {
+  if(k.finished)return cutting(k,p,y,r,c,a);
   for(let j=0;j<7;j++){
     const t=a+j*2*Math.PI/7;
     leaf(k,p,t,y,.91*r,.54*r,r*(j%2?.65:1.06),j%2?C.sage:C.leaf,C.jade);
@@ -107,6 +122,7 @@ export function cut(k,p,y,r,c=C.pearl,a=0) {
 // square foot. Only the pads float.
 export function bowl(k,p,r,c=C.pearl,h=1.23,a=0,y=0) {
   plinth(k,p,r*2,r*2,.33*h,a,C.stone,y);
+  if(k.finished)return basin(k,p,r,c,h,a,y);
   k.drum(p,.75*r,y+.33*h,.47*h,C.lime,16,.96*r,a);
   k.drum(p,.97*r,y+.80*h,.1*h,C.bronze,16,.99*r,a);
   k.drum(p,r,y+.90*h,.073*h,C.chalk,16,r,a);
@@ -121,6 +137,7 @@ export function bowl(k,p,r,c=C.pearl,h=1.23,a=0,y=0) {
 }
 
 export function sprays(k,p,y,l,a=0,c=C.lilac) {
+  if(k.finished)return wisteria(k,p,y,l,a,c,c===C.leaf);
   for(let i=-2;i<=2;i++) {
     const r=l*(.78+.19*Math.cos(i*2.12)),q=at(p,a,l*.176*i),u=at(q,a+.37,l*.075);
     rod(k,p,q,y,y-l*.12,l*.061,C.jade);
@@ -135,6 +152,7 @@ export function sprays(k,p,y,l,a=0,c=C.lilac) {
 export function tree(k,p,h=18,a=0,w=7,season=C.lilac,y=0) {
   const h0=w*.146;
   plinth(k,p,w,w,h0,a,C.base,y);
+  if(k.finished)return orchard(k,p,h,a,w,season,y);
   const trunk=pts=>pts.map(([x,t,z,r])=>[x*w,y+h0+(h-h0)*t,z*w,r*w]);
   root(k,p,a,trunk([[0,0,0,.31],[-.056,.19,.026,.24],[.107,.33,-.03,.22],
     [.06,.48,-.085,.182],[-.088,.58,0,.164],[.05,.73,.098,.121],[.4,.91,.116,.066],[.16,1,.187,.021]]),C.bark,9);
@@ -167,6 +185,7 @@ export function tree(k,p,h=18,a=0,w=7,season=C.lilac,y=0) {
 }
 
 export function roundel(k,p,r,degs=0,petals=12) {
+  if(k.finished)return k.made.roundel(k,p,r,degs,petals);
   const d=360/petals;
   for(const [s,w,c] of [[1,.025,C.bronze],[.923,.009,C.copper],[.514,.018,C.bronze],[.385,.009,C.base]])
     k.ring(p,s*r,w*r,.025,.006,c,0,360,48);
@@ -178,6 +197,7 @@ export function roundel(k,p,r,degs=0,petals=12) {
 }
 
 export function lantern(k,p,y,h,c,a=0) {
+  if(k.finished)return k.made.lantern(k,p,y,h,c,a);
   const r=h*.31;
   k.drum(p,r,y,h*.13,C.iron,6,r,a);
   glow(k,()=>k.drum(p,r*.74,y+h*.13,h*.56,c,6,r*.96,a));

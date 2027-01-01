@@ -77,7 +77,11 @@ export class Shade {
       native = S.render;
     S.render = (lights, scene, cam) => {
       if (!S.enabled || !lights.length) return;
+      let update = S.autoUpdate || S.needsUpdate;
       if (lights.includes(sun)) {
+        // The mirror and the main view share a frame. Aim both near
+        // shadows once, even when the reflection draws the scene first.
+        update = this.due || !sun.shadow.map;
         this.draw(native, scene, cam);
         const { x: w, y: h } = sun.shadow.mapSize, B = this.box;
         const on = this.far.fit(B && { box: B, w, h, top: B.z + SUNWARD, deep: DEEP }, L, this.soft || 0.085);
@@ -87,7 +91,10 @@ export class Shade {
         // is in the first sun's coordinates only. Use the independent
         // near maps for the pair, with a live second shadow on the hero.
         lights = lights.filter((l) => l !== sun);
-        S.needsUpdate = true;
+        // Thrift moves the silhouettes of larger meshes onto the
+        // shadow-only layer. Both suns need to see those casters.
+        this.eye.layers.mask = cam.layers.mask | (1 << CASTER);
+        cam = this.eye;
       }
       FARSHADE.fit[3] = 0;
       // the lamps of the Gear screen: nothing is kept, but the shader wants the same kind of picture
@@ -99,7 +106,7 @@ export class Shade {
         q.map = null;
       }
       FARSHADE.map[0] = lights[0].shadow.plate.depthTexture;
-      if (!S.autoUpdate && !S.needsUpdate && lights.every((l) => l.shadow.map)) return;
+      if (!update && lights.every((l) => l.shadow.map)) return;
       S.needsUpdate = true;
       for (const l of lights) l.shadow.map = l.shadow.plate;
       native.call(S, lights, scene, cam);

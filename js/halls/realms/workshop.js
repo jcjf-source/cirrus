@@ -151,7 +151,13 @@ export function seal(k,b) {
   k.box(p,2*b.w+.79,1.59,y+4.1,.34,H.bronze,a);
   k.box(p,2*b.w+1.06,1.8,y+4.44,.41,H.marble,a);
   hoop(k,p,y+4.8,1.27,.28,.46,H.brass,a,-90,90,16);
+  lay.canStrike=({x,z})=>lay.doors().length>0 && Math.hypot(x-d.x,z-d.y)<4;
+  lay.unseal=()=>{lay.open(d.id);k.c.panel.visible=false;};
+  k.c.watching.push(({p})=>{
+    if(lay.canStrike(p) && (p.act?.id==='attack'&&p.act.t>.12||p.act?.id==='dodge'))lay.unseal();
+  });
   k.layer='panel';
+  if(k.made?.door)return k.made.door(k,b,p,a,y,d.w);
   k.box(p,d.w,.79,y,4.13,H.shade,a,'door');
   const grille=['d-sand-chute','d-pledge','d-oil-pan'].includes(d.id);
   const count=grille?11:2;
@@ -165,11 +171,6 @@ export function seal(k,b) {
     hoop(k,p,y+2,1.07,.137,1.06,H.brass,a,0,360,24);
     k.box(p,.12,1.085,y+.44,3.12,H.bronze,a);
   }
-  lay.canStrike=({x,z})=>lay.doors().length>0 && Math.hypot(x-d.x,z-d.y)<4;
-  lay.unseal=()=>{lay.open(d.id);k.c.panel.visible=false;};
-  k.c.watching.push(({p})=>{
-    if(lay.canStrike(p) && (p.act?.id==='attack'&&p.act.t>.12||p.act?.id==='dodge'))lay.unseal();
-  });
 }
 
 function skyForVisit(w){
@@ -180,9 +181,10 @@ function skyForVisit(w){
     climate:{value:climate},towardSun:{value:new T.Vector3(...bearing)},
     towardMoon:{value:new T.Vector3(...(second??bearing))},
   });
-  mat.fragmentShader=skyBodies+mat.fragmentShader.replace('gl_FragColor=vec4(c,1.);','gl_FragColor=vec4(bodies(d,c),1.);');
+  mat.fragmentShader=(sky.bodies??skyBodies)+mat.fragmentShader.replace('gl_FragColor=vec4(c,1.);','gl_FragColor=vec4(bodies(d,c),1.);');
   if(!second)return;
   const lamp=new T.DirectionalLight(...gardenSuns.pearlLight);
+  lamp.intensity=sky.pearl??lamp.intensity;
   lamp.name='Pearl eclipse';
   lamp.castShadow=true;
   const map=lamp.shadow;

@@ -5,9 +5,14 @@ import { C,S,origin,plinth,root,leaf,roundel,bowl,sprays } from './flora.js';
 import { pier,arch,departure,screen,lath } from './glass.js';
 import { bench } from './cuttings.js';
 import { race } from './tide.js';
+import { secateurs, yoke } from './made/propagation.js';
+import { roof } from './made/ironhouse.js';
+import { graftRoots } from './made/trees.js';
+import { pruning, sundial } from './made/stockyard.js';
 
 export function shears(k,p,a=0,m=1) {
   plinth(k,p,5.63*m,4.29*m,1.58*m,a);
+  if(k.finished)return secateurs(k,p,a,m);
   for(const s of S) {
     const y=2.92*m,q=at(p,a,1.42*s*m);
     hoop(k,q,y,1.36*m,.36*m,.47*m,C.copper,a,0,360,21);
@@ -25,6 +30,7 @@ function splice(k,p) {
   for(const s of S){
     const q=at(p,0,s*12.49);
     plinth(k,q,8.19,8.13,1.28);
+    if(k.finished)graftRoots(k,q,s);
     root(k,p,0,[[12.49*s,1.21,0,2.81],[11.23*s,5.19,-.86,2.17],[7.08*s,8.32,.086,1.89],
       [s*5.37,11.31,s*.14,1.44],[s*4.83,13.1,-s*.09,1.39],[s*2.12,16.63,s*.91,1.1],
       [-s*1.96,18.81,s*1.62,.81],[-s*5.72,22,s*.33,.2]],C.white,10);
@@ -45,6 +51,7 @@ function splice(k,p) {
   }
   k.box(p,19.69,1.25,11.76,1.17,C.iron);
   k.box(at(p,0,0,1.66),10.61,.53,11.76,1.17,C.iron);
+  if(k.finished)yoke(k,p);
 }
 
 // A tree trained flat on a frame, tier over tier, until it has forgotten how
@@ -52,7 +59,19 @@ function splice(k,p) {
 function espalier(k,p,s,r=17) {
   const h=r*.98;
   for(const z of [-2,2])pier(k,at(p,0,0,z),h*.62,1.92);
-  root(k,p,0,[[0,1.2,0,.62],[s*.3,h*.3,.2,.5],[-s*.2,h*.62,-.1,.4],[0,h*.98,0,.16]],C.white);
+  const foot=k.finished?[-s*.53,1.26,2,.366]:[0,1.2,0,.62];
+  const elbow=k.finished?[[-.61*s,2.56,1.68,.32]]:[];
+  root(k,p,0,[foot,...elbow,[s*.3,h*.3,.2,.5],[-s*.2,h*.62,-.1,.4],[0,h*.98,0,.16]],C.white);
+  if(k.finished) {
+    root(k,p,0,[[-s*.56,1.34,-2,.364],[-s*.62,2.68,-1.91,.326],
+      [-s*.34,h*.278,-.64,.382],[s*.23,h*.36,.08,.29]],C.bark);
+    // Above the stone posts a pair of bent copper wires train the crown.
+    for(const e of S) {
+      const base=at(p,0,0,1.94*e),fork=at(p,0,0,3.74*e);
+      rod(k,base,fork,h*.61,h*.775,.163,C.copper);
+      rod(k,fork,p,h*.775,h*.94,.142,C.bronze);
+    }
+  }
   for(let i=0;i<5;i++) {
     const y=h*(.3+.16*i),l=2.9+r*.16*(1-Math.abs(i-1.6)*.24);
     k.box(at(p,0,0),.3,2*l,y-.12,.24,C.bronze);
@@ -85,6 +104,7 @@ export const rooms={
     race(k,p,21,219,326,5.82,1.26,C.lilac);
     bench(k,at(p,0,15,-13),0,C.cream);
     shears(k,at(p,0,9,14),Math.PI,.83);
+    if(k.finished)pruning(k,p);
   },
   'shears-vault'(k) {
     const p=origin(k);
@@ -98,6 +118,16 @@ export const rooms={
   'arch-vest-mid'(k) {
     const p=origin(k);
     for(const s of S)espalier(k,at(p,0,s*18,7),s,13);
+    if(k.finished) {
+      // The four espalier posts are also the springing of the last
+      // intact bay. The player sees the clamp through it on the way in.
+      const u=at(p,0,0,5),v=at(p,0,0,9),b=13*.98*.62;
+      roof(k,u,v,0,18,b,1.92,C.ice,0);
+      for(const q of [u,v]) {
+        hoop(k,q,b,18.38,.67,.87,C.iron,0,-90,90,46);
+        hoop(k,q,b,17.87,.142,.95,C.brass,0,-90,90,46);
+      }
+    }
     roundel(k,p,12);
   },
   'grafter-court'(k) {
@@ -113,14 +143,15 @@ export const rooms={
     const p=origin(k);
     departure(k,4,25,19,2.6,C.lilac);
     for(const s of S)bowl(k,at(p,0,3,12*s),4.66,s<0?C.cream:C.lilac);
+    if(k.finished)sundial(k,p);
   }
 };
 export const views={
   'shears-entry-se':[[0,0,35,8,10],[27,19,[178,8,152],42,54]],
   'graft-row-e':[[-6,13,13,7,9],[17,13,[148,10,28],44,58]],
-  'pruning-spur-s':[[5,-8,122,8,8],[114,28,[28,3,108],53,53]],
+  'pruning-spur-s':[[5,-8,111,1,10],[114,28,[28,3,108],53,53]],
   'shears-vault':[[0,-7,180,9,7],[180,14,[28,3,176],29,54]],
   'arch-vest-mid':[[4,9,46,7,10],[16,17,[22,6,-26],47,57]],
-  'grafter-court':[[0,13,0,5,10],[0,7,[-100,9,-119],51,56]],
+  'grafter-court':[[0,11,0,-3,10],[0,7,[-100,9,-119],51,56]],
   'sundial-nw-exit':[[7,0,90,7,9],[88,12,[-206,5,-124],32,58]],
 };
