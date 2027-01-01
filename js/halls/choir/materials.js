@@ -12,7 +12,7 @@ const { sin, cos, PI, abs, max, min, round, hypot, floor } = Math;
 /* ---------- colours, linear, as they multiply a texture that is nearly white ---------- */
 export const INK = {
   stone: [0.262, 0.262, 0.29], dark: [0.15, 0.153, 0.178], pale: [0.37, 0.36, 0.372], rock: [0.15, 0.165, 0.21],
-  silver: [0.44, 0.47, 0.54], dull: [0.27, 0.295, 0.36], brass: [0.62, 0.38, 0.135], gold: [0.86, 0.55, 0.19], bronze: [0.3, 0.19, 0.095], iron: [0.1, 0.1, 0.115], steel: [0.42, 0.46, 0.54], verdigris: [0.2, 0.36, 0.31], aged: [0.46, 0.33, 0.16],
+  silver: [0.44, 0.47, 0.54], dull: [0.27, 0.295, 0.36], brass: [0.5, 0.315, 0.14], gold: [0.7, 0.455, 0.185], bell: [0.245, 0.17, 0.085], bronze: [0.3, 0.19, 0.095], iron: [0.1, 0.1, 0.115], steel: [0.42, 0.46, 0.54], verdigris: [0.2, 0.36, 0.31], aged: [0.46, 0.33, 0.16],
   oak: [0.2, 0.105, 0.062], pine: [0.31, 0.175, 0.105], black: [0.05, 0.036, 0.034], bark: [0.11, 0.075, 0.075],
   ivory: [0.78, 0.7, 0.55], ebony: [0.022, 0.021, 0.026], page: [0.95, 0.82, 0.58], leather: [0.05, 0.062, 0.105], cloth: [0.16, 0.06, 0.09], wax: [0.75, 0.62, 0.42], soot: [0.012, 0.012, 0.016],
   bloom: [0.94, 0.72, 0.9], lilac: [0.76, 0.6, 0.88], ruby: [1, 1, 1], glass: [0.32, 0.42, 0.58], blue: [0.4, 0.55, 1.1], leaf: [0.1, 0.13, 0.08],
@@ -65,11 +65,36 @@ function lancetGlass() {
   }
   return q;
 }
+// glass without a colour of its own, leaded in slanting leaves: the feathers of the wings give it theirs
+function plumeGlass() {
+  const W = 512, q = document.createElement('canvas'); q.width = q.height = W; const c = q.getContext('2d', { willReadFrequently: true }), R = rng(3107); c.fillStyle = '#0c0a10'; c.fillRect(0, 0, W, W); c.strokeStyle = '#0b090f'; c.lineWidth = 7; c.lineJoin = 'round';
+  for (const s of [0, 1]) for (let j = -2; j < 11; j++) for (let i = 0; i < 2; i++) { const x = (v) => s ? W / 2 + v * W / 2 : W / 2 - v * W / 2, u = i * 0.5, y = j * W / 10, k = W / 7, v = 120 + R(125); const P = [[x(u), y + u * -k], [x(u + 0.5), y - (u + 0.5) * k], [x(u + 0.5), y - (u + 0.5) * k + W / 10], [x(u), y - u * k + W / 10]]; c.beginPath(); P.forEach((p, n) => (n ? c.lineTo(...p) : c.moveTo(...p))); c.closePath(); c.fillStyle = `rgb(${v},${v},${v})`; c.fill(); c.save(); c.clip(); haze(c, P[0][0], P[0][1] + 20, 50, '255,255,255', R(0.1, 0.6)); haze(c, P[2][0], P[2][1] - 10, 60, '0,0,0', R(0.1, 0.5)); c.restore(); c.stroke(); }
+  return q;
+}
+// old silvered glass: the sky of this place in it, paler to the top, with a few slanting gleams, spots where the silver has gone, and a crack
+function mirrorGlass() {
+  const W = 512, H = 1024, q = document.createElement('canvas'); q.width = W; q.height = H; const c = q.getContext('2d', { willReadFrequently: true }), R = rng(2213), g = c.createLinearGradient(0, 0, 0, H); for (const [t, k] of [[0, '#8fa6d8'], [0.28, '#7282c0'], [0.52, '#a694cc'], [0.62, '#c9a6c8'], [0.7, '#5c5a92'], [1, '#232846']]) g.addColorStop(t, k); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 46; i++) { const y = H * R(0.44, 0.74); haze(c, R(W), y, R(30, 130), R() < 0.6 ? '226,206,238' : '60,60,116', R(0.1, 0.3)); } // clouds far away in it
+  c.save(); c.globalCompositeOperation = 'screen'; for (const [x, w, a] of [[40, 70, 0.3], [150, 22, 0.2], [330, 110, 0.24], [470, 18, 0.2]]) { c.fillStyle = `rgba(200,222,255,${a})`; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + w, 0); c.lineTo(x + w - 210, H); c.lineTo(x - 210, H); c.fill(); } c.restore();
+  for (let i = 0; i < 70; i++) { const e = R() < 0.5; haze(c, e ? (R() < 0.5 ? R(40) : W - R(40)) : R(W), e ? R(H) : R() < 0.5 ? R(50) : H - R(70), R(10, 60), '14,14,26', R(0.2, 0.65)); }
+  for (let k = 0; k < 3; k++) { let x = R(W), y = R(H), a = R(TAU); for (const [w, col] of [[3.4, 'rgba(10,12,26,.7)'], [1.2, 'rgba(236,244,255,.8)']]) { const r = rng(40 + k); let u = x, v = y, b = a; c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(u, v); for (let i = 0; i < 16; i++) { b += (r() - 0.5) * 0.7; u += cos(b) * 34; v += sin(b) * 34; c.lineTo(u, v); } c.stroke(); } }
+  return q;
+}
 // a rose: rings of petals round a heart that burns nearly white
 function roseGlass() {
   const S = 1024, C = S / 2, c = paint(S), R = rng(313); c.fillStyle = '#120406'; c.fillRect(0, 0, S, S); c.strokeStyle = '#140507'; c.lineWidth = 7; c.lineJoin = 'round'; const P = (r, a) => [C + cos(a) * r, C + sin(a) * r];
   for (const [r0, r1, n, cols] of [[424, 512, 48, ['#98061c', '#f23844']], [300, 424, 32, ['#d00e24', '#ff3038', '#a80a24']], [196, 300, 24, ['#ff443e', '#c00c22']], [100, 196, 16, ['#ff6a54', '#e01a2c']], [44, 100, 8, ['#ff9c84', '#ff4a44']]]) for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU, m = (a + b) / 2; shard(c, R, [P(r0, a), P(r1 * 0.97, a), P(r1, m), P(r1 * 0.97, b), P(r0, b)], cols[i % cols.length]); }
   shard(c, R, Array.from({ length: 16 }, (_, i) => P(42, (i / 16) * TAU)), '#ffd9a0'); return c.canvas;
+}
+// the one great rose: sixteen petals round eight, red in their hearts and violet at their edges, with night blue between them
+function wheelGlass() {
+  const S = 2048, C = S / 2, c = paint(S), R = rng(919), P = (r, a) => [C + cos(a) * r * C, C + sin(a) * r * C], pick = (L) => L[(R(L.length)) | 0]; c.fillStyle = '#0d0610'; c.fillRect(0, 0, S, S); c.strokeStyle = '#0e0610'; c.lineWidth = 8; c.lineJoin = 'round';
+  const BLUE = ['#1c2c9c', '#2a46c8', '#3a2a98', '#16206c', '#4a63dc'], VIOLET = ['#6a1c86', '#8c2690', '#54187c', '#a8327e'], RED = ['#f0182c', '#c80a20', '#ff4434', '#a8081e', '#ff6a48'], HOT = ['#ff9a5c', '#ffb878', '#ff7448'];
+  for (const [r0, r1, n] of [[0.9, 1, 72], [0.78, 0.9, 64], [0.64, 0.78, 48], [0.5, 0.64, 48], [0.34, 0.5, 32], [0.18, 0.34, 24]]) for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU; shard(c, R, [P(r0, a), P(r1, a), P(r1, (a + b) / 2), P(r1, b), P(r0, b)], r0 > 0.88 && i % 3 === 0 ? pick(RED) : pick(BLUE)); }
+  for (const [m, off, r0, r1] of [[16, 0.5, 0.5, 0.93], [8, 0, 0.2, 0.52]]) for (let i = 0; i < m; i++) { const a = ((i + off) / m) * TAU, h = (PI / m) * 0.92, w = (t) => h * (t < 0.62 ? 0.35 + 0.65 * sin((t / 0.62) * PI / 2) : cos(((t - 0.62) / 0.38) * PI / 2)), at = (t, s) => P(r0 + (r1 - r0) * t, a + w(t) * s), n = m === 16 ? 6 : 4;
+    for (let j = 0; j < n; j++) for (const [s0, s1, cols] of [[-1, -0.6, VIOLET], [-0.6, 0, RED], [0, 0.6, RED], [0.6, 1, VIOLET]]) { const t0 = j / n, t1 = (j + 1) / n, e = (s0 + s1) / 2; shard(c, R, [at(t0, s0), at((t0 + t1) / 2, s0), at(t1, s0), at(t1, s1), at((t0 + t1) / 2, s1), at(t0, s1)], abs(e) < 0.5 && j > 0 && j < n - 1 && R() < 0.5 ? pick(HOT) : pick(cols)); }
+    const [x, y] = P(r0 + (r1 - r0) * 0.62, a), q = (r1 - r0) * 0.15 * C; for (let k = 0; k < 6; k++) { const g = (k / 6) * TAU, z = ((k + 1) / 6) * TAU; shard(c, R, [[x, y], [x + cos(g) * q, y + sin(g) * q], [x + cos((g + z) / 2) * q * 1.12, y + sin((g + z) / 2) * q * 1.12], [x + cos(z) * q, y + sin(z) * q]], k % 2 ? '#ffd09a' : '#ff8c5a'); } }
+  return c.canvas;
 }
 function blossoms() { // a spray of blossom, with nothing round it
   const S = 256, q = document.createElement('canvas'); q.width = q.height = S; const c = q.getContext('2d', { willReadFrequently: true }), R = rng(77); for (let i = 0; i < 34; i++) { const a = R(TAU), d = 98 * Math.sqrt(R()), x = S / 2 + cos(a) * d, y = S / 2 + sin(a) * d, r = R(13, 23), v = R(0.72, 1) * (0.7 + 0.3 * (i / 34)), s = R(TAU); for (let j = 0; j < 5; j++) { const b = s + (j / 5) * TAU; c.fillStyle = `rgb(${255 * v},${236 * v},${248 * v})`; c.beginPath(); c.ellipse(x + cos(b) * r * 0.5, y + sin(b) * r * 0.5, r * 0.52, r * 0.36, b, 0, TAU); c.fill(); c.strokeStyle = `rgba(120,60,110,.35)`; c.lineWidth = 1; c.stroke(); } c.fillStyle = `rgba(150,40,90,.75)`; c.beginPath(); c.arc(x, y, r * 0.14, 0, TAU); c.fill(); }
@@ -106,12 +131,12 @@ function runner() {
 /* ---------- the materials ---------- */
 const made = {};
 const texture = (image, repeat, srgb = true) => { const t = new T.Texture(image); t.needsUpdate = true; if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.repeat.setScalar(1 / repeat); return own(t); };
-// whatever goes down into the cloud frays and is gone before it could end in an edge
+// whatever goes down into the cloud takes on its colour, and is gone before it could end in an edge
 const SINK = `#ifdef USE_FOG
-  if(vFP.y<-15.){ float e=smoothstep(-16.,-28.5,vFP.y+2.4*sin(vFP.x*.31+sin(vFP.z*.23)*1.9)+1.3*sin(vFP.z*.53+vFP.x*.17)); if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<e) discard; }
+  if(vFP.y<-13.){ float e=smoothstep(-14.,-27.,vFP.y+2.4*sin(vFP.x*.31+sin(vFP.z*.23)*1.9)+1.3*sin(vFP.z*.53+vFP.x*.17)); if(e>.995) discard; outSink=e; }
 #endif
 `;
-const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); glowing(s, share, pool); more?.(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', SINK + '#include <fog_fragment>'); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; return own(m); };
+const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); glowing(s, share, pool); more?.(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float outSink=0.;\n' + SINK + '#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*vec3(1.7,1.55,1.75),outSink);\n#endif\n'); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; return own(m); };
 const painted = (c, size, bump, kind) => { const m = stone(c, bump); for (const t of [m.map, m.normalMap]) t.repeat.setScalar(1 / size); own(m.map); own(m.normalMap); if (kind) { const n = pbr({ map: m.map, normalMap: m.normalMap }, kind); m.dispose(); return n; } return m; };
 const MAKE = {
   wall: () => { const m = painted(ashlar(), 12.5, 1.1); m.roughness = 0.8; return open(m, 'wall', 1); },
@@ -124,7 +149,8 @@ const MAKE = {
   // brass let into a floor: walked bright, so it shows from above under any sky
   inlaid: () => { const m = painted(metalSkin(), 1.7, 0.3, 'soft'); m.metalness = 0.55; m.roughness = 0.4; return open(m, 'inlaid', 0.8, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.1;\n#include <opaque_fragment>'); }); },
   ember: () => open(new T.MeshStandardMaterial({ color: 0x100804, emissive: 0xffffff, vertexColors: true, roughness: 0.8 }), 'ember', 0, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor;'); }),
-  lancet: () => glazing('lancet', lancetGlass()), rose: () => glazing('rose', roseGlass()),
+  plume: () => glazing('plume', plumeGlass()), mirror: () => { const m = glazing('mirror', mirrorGlass()); m.color.set(0x223); m.roughness = 0.16; m.metalness = 0.3; m.envMapIntensity = 1; return m; },
+  lancet: () => glazing('lancet', lancetGlass()), rose: () => glazing('rose', roseGlass()), wheel: () => glazing('wheel', wheelGlass()),
   // what a window throws on the floor in front of it
   thrown: () => { const q = lancetGlass(), soft = document.createElement('canvas'); soft.width = 256; soft.height = 512; const x = soft.getContext('2d'); x.filter = 'blur(2.2px)'; x.drawImage(q, 0, 0, 256, 512); const m = glazing('thrown', soft); m.color.set(0); m.blending = T.AdditiveBlending; m.transparent = true; m.depthWrite = false; m.fog = false; m.roughness = 1; m.envMapIntensity = 0; m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; return m; },
   blossom: () => { const m = pbr({ map: texture(blossoms(), 1), alphaTest: 0.42, side: T.DoubleSide, roughness: 0.9 }, 'soft'); return open(m, 'blossom', 0.7, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace(/float faceDirection = [^;]+;/, 'float faceDirection = 1.;')).replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.2,.17,.24);\n#include <opaque_fragment>'); }); },
@@ -135,5 +161,7 @@ export const material = (key) => (made[key] ??= MAKE[key]());
 // The flags of the floor and the stones laid by the quarry are those of the lamps, in the blue of this place
 let flags, laid;
 export function flagstones() { if (flags) return flags; flags = painted(slate(), 1, 1.3, 'inlay'); for (const t of [flags.map, flags.normalMap]) t.repeat.setScalar(TILE / SPREAD); flags.roughness = 0.5; flags.color.setRGB(0.122, 0.124, 0.136); return open(flags, 'flags', 2.3, undefined, true); }
+// a floor painted for one hall alone (roundel.js). It takes the light as the flags round it do
+export const floorCoat = (m) => { m.roughness = 0.52; m.color.setRGB(0.37, 0.37, 0.38); const o = open(m, 'medallion', 1.9, undefined, true); delete o.userData.keep; return o; };
 export function quarried(o) { if (laid) return laid; laid = pbr({ map: o.map, normalMap: o.normalMap, roughness: 0.86 }, 'inlay'); laid.color.setRGB(0.62, 0.67, 0.8); return open(laid, 'quarried', 1); }
 void abs; void floor; void PI;

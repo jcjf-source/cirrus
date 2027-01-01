@@ -69,8 +69,8 @@ export function drip(q, x, y, z, n, w, { drop = 1.2, warm = 0.14, near = false, 
 export function puddle(q, x, y, z, r, yaw = 0) {
   const { X, c } = q, R = X.R; if (c.lay.shapeOf(x, z)) while (r > 0.3 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => !c.lay.shapeOf(x + cos((i / 8) * TAU) * r, z + sin((i / 8) * TAU) * r))) r *= 0.8;
   for (let k = 0; k < 2; k++) {
-    const s = R(TAU), f = r * (k ? 0.6 : 1), dx = k * R(-0.2, 0.2) * r, dz = k * R(-0.2, 0.2) * r, edge = (a) => f * (0.6 + 0.16 * sin(a * 2 + s) + 0.13 * sin(a * 3 + s * 2) + 0.24 * max(0, sin(a * 5 + s * 3)) ** 3 + 0.05 * sin(a * 9 + s));
-    X.grid(4, 40, (_, u, i) => { const a = u * TAU, [t, h] = [[0, 0.012], [0.6, 0.012], [0.88, 0.022], [0.97, 0.017], [1, -0.01]][i], e = edge(a) * t, A = cos(a) * e + dx, B = sin(a) * e * 0.8 + dz; return [x + cos(yaw) * A + sin(yaw) * B, y + 0.012 + h * (1 + k * 0.8), z - sin(yaw) * A + cos(yaw) * B, 0.12 + 0.03 * k - (i > 2 ? 0.03 : 0)]; });
+    const s = R(TAU), f = r * (k ? 0.6 : 1), dx = k * R(-0.2, 0.2) * r, dz = k * R(-0.2, 0.2) * r, edge = (a) => f * (0.68 + 0.15 * sin(a * 2 + s) + 0.11 * sin(a * 3 + s * 2) + 0.07 * sin(a * 5 + s * 3));
+    X.grid(4, 40, (_, u, i) => { const a = u * TAU, [t, h] = [[0, 0.03], [0.6, 0.032], [0.88, 0.046], [0.97, 0.034], [1, -0.01]][i], e = edge(a) * t, A = cos(a) * e + dx, B = sin(a) * e * 0.8 + dz; return [x + cos(yaw) * A + sin(yaw) * B, y + 0.012 + h * (1 + k * 0.8), z - sin(yaw) * A + cos(yaw) * B, 0.12 + 0.03 * k - (i > 2 ? 0.03 : 0)]; });
   }
 }
 

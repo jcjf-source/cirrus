@@ -20,15 +20,15 @@ export default {
   sets: {
     bindery: [['table', -7, -3, 90], ['table', 7, -3, -90], ['books', -7, 3.5, 90], ['books', 7, 3.5, -90], 'shelves', 'table', 'books', 'lilac', 'books', 'cart', 'crates', 'shelves', 'table', 'books', 'bush', 'chest'],
     gutter: ['lectern', 'books', 'lilac', 'pews', 'music', 'bush', 'pew', 'shelves', 'music', 'bush', 'books', 'pews', 'lectern', 'votive'],
-    'left-leaf': [['lilac', 7, -19, 0], 'lectern', 'pews', 'books', 'bush', 'music', 'bush', 'pew', 'effigy', 'votive', 'bush'],
-    'right-leaf': [['lilac', -7, -19, 0], 'music', 'effigy', 'console', 'bush', 'books', 'pews', 'bush', 'shrine', 'votive', 'pew'],
-    'spine-overlook': [['lectern', 7, 6, 160], ['books', -8, 6, 20], 'lilac', 'lilac', 'pew', 'votive', 'music', 'pew', 'bush'],
+    'left-leaf': [['lilac', 7, -19, 0], 'lectern', 'votive', 'books', 'bush', 'music', 'bush', 'bush', 'effigy', 'votive', 'bush'],
+    'right-leaf': [['lilac', -7, -19, 0], 'music', 'effigy', 'console', 'bush', 'books', 'votive', 'bush', 'shrine', 'votive', 'bush'],
+    'spine-overlook': [['lectern', 7, 6, 160], ['books', -8, 6, 20], 'lilac', 'lilac', 'bush', 'votive', 'music', 'pew', 'bush'],
     'bookmark-alcove': ['shelves', 'books', 'table', 'books', 'votive'],
-    'reading-floor': [['lilac', -14, 27, 0], ['lilac', 14, 27, 0], ['lilac', -26, 25, 0], ['lilac', 26, 25, 0], 'pews', 'lectern', 'lilac', 'votive', 'handbells', 'pews', 'music', 'lilac', 'bush', 'pew', 'books', 'bush', 'pew', 'bush', 'music', 'effigy', 'lilac', 'votive'],
-    'last-page': ['shelves', 'lectern', 'books', 'lilac', 'table', 'books', 'pew', 'bush', 'console', 'lilac', 'shelves'],
+    'reading-floor': [['lilac', -14, 27, 0], ['lilac', 14, 27, 0], ['lilac', -26, 25, 0], ['lilac', 26, 25, 0], 'votive', 'lectern', 'lilac', 'votive', 'handbells', 'votive', 'music', 'lilac', 'bush', 'bush', 'books', 'bush', 'pew', 'bush', 'music', 'effigy', 'lilac', 'votive'],
+    'last-page': ['shelves', 'lectern', 'books', 'lilac', 'table', 'books', 'bush', 'bush', 'console', 'lilac', 'shelves'],
   },
-  fill: { bindery: ['shelves', 'stones', 'books', 'table', 'chest', 'books', 'music'], gutter: ['pew', 'books', 'music', 'chest'], 'left-leaf': ['pews', 'stalls', 'music', 'pew', 'books', 'oldbell', 'table'], 'right-leaf': ['pews', 'effigy', 'music', 'pew', 'books', 'handbells', 'bier'], 'spine-overlook': ['bier', 'books', 'music', 'chest'], 'bookmark-alcove': ['chest', 'lectern'], 'reading-floor': ['pews', 'stalls', 'effigy', 'pews', 'shelves', 'table', 'music', 'pew', 'books', 'bier', 'chest', 'pew', 'handbells'], 'last-page': ['table', 'effigy', 'pews', 'books', 'pew', 'music', 'chest'] },
-  ways: ['bush', 'books', 'pew', 'music', 'chest', 'votive', 'stones'],
+  fill: { bindery: ['shelves', 'stones', 'books', 'table', 'chest', 'books', 'music'], gutter: ['books', 'music', 'chest'], 'left-leaf': ['stalls', 'music', 'books', 'oldbell', 'table'], 'right-leaf': ['effigy', 'music', 'books', 'handbells', 'bier'], 'spine-overlook': ['bier', 'books', 'music', 'chest'], 'bookmark-alcove': ['chest', 'lectern'], 'reading-floor': ['stalls', 'effigy', 'shelves', 'table', 'music', 'books', 'bier', 'chest', 'handbells'], 'last-page': ['table', 'effigy', 'books', 'music', 'chest'] },
+  ways: ['bush', 'books', 'music', 'chest', 'votive', 'stones'],
   aisles: { bindery: ['wes', 4.4, ['shelves', 'books', 'crates', 'table']], 'reading-floor': ['we', 5, ['pews', 'bush', 'effigy']], 'last-page': ['we', 4.8, ['books', 'shelves', 'pew']], gutter: ['s', 4.4, ['pew', 'books']] },
   notes: {
     differ: [

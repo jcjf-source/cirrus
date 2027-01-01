@@ -49,7 +49,19 @@ const fragment = noise + `
     float pearl = smoothstep(.954,.987,eddy(p*16.));
     vec3 gold = mix(vec3(.566,.098,.014), vec3(2.91,1.05,.18), hot);
     gold += vec3(1.,.78,.26) * (ribbon*.62+pearl+.14*eddy(p*35.));
-    return gold * vec3(.53,.31,.19) * (1.-.79*smoothstep(.69,1.,d)) + vec3(.104,.016,0.);
+    if (roundPool || flow.y < flow.x*1.2 || abs(flow.z) > 2.) return gold * vec3(.53,.31,.19) * (1.-.79*smoothstep(.69,1.,d)) + vec3(.104,.016,0.);
+    // a channel in the floor: wax that runs bright in the middle, rafts of skin that drift on it and thicken to a crust
+    // at its sides, and the cut stone of the channel above that, lit from below
+    vec2 q = vec2((uv.x-.5)*flow.x, (uv.y-.5)*flow.y - flow.z*t*.6), w = vec2(eddy(q*.9), eddy(q*.9+7.3));
+    float skin = eddy(vec2(q.x*1.5,q.y*.8)+w*1.6)*.6 + eddy(q*2.7+w*2.)*.28 + eddy(q*8.)*.12;
+    float crust = smoothstep(.44,.62, skin + .5*smoothstep(.22,.8,d) - .1);
+    float seam = smoothstep(.3,.5,crust)*(1.-smoothstep(.5,.78,crust));
+    vec3 molten = mix(vec3(1.05,.4,.07), vec3(1.25,.62,.16), smoothstep(.3,.6,eddy(q*3.1+w))) * (1.-.45*d);
+    vec3 raft = mix(vec3(.19,.065,.018), vec3(.075,.027,.011), smoothstep(.3,.8,eddy(q*5.+3.))) * (1.1-.5*d);
+    vec3 wax = mix(molten, raft, crust) + vec3(.5,.2,.03)*seam*(1.-d*.6);
+    float along = (uv.y-.5)*flow.y, joint = smoothstep(.0,.05,abs(fract(along/1.3+.5*step(.5,uv.x))-.5)-.47), side = (d-.9)/.1;
+    vec3 wall = vec3(.36,.13,.03)*(1.-smoothstep(0.,.4,side)), lip = (vec3(.05,.04,.033)*(.7+.6*grain(vec2(floor(along/1.3),step(.5,uv.x)*3.)))*(.8+.4*eddy(q*9.)) + vec3(.16,.06,.016)*(1.-smoothstep(.35,.75,side))) * (1.-.7*joint);
+    return mix(wax, mix(wall, lip, smoothstep(.3,.38,side)), smoothstep(.89,.92,d));
   }
 `;
 

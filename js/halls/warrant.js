@@ -16,7 +16,8 @@ import { backing, column, parapet, post, steep } from './vigil/masonry.js';
 import { saintIn, standard, sun } from './vigil/props.js';
 import { clearCircles, sizeOf, survey, workplan } from './vigil/layout.js';
 import { plinth } from './waxworks/structure.js';
-import { INLAY, buttress, rings } from './processional/building.js';
+import { INLAY, buttress } from './processional/building.js';
+import { lampFloor } from './roundel.js';
 import { brazier, chain } from './processional/engines.js';
 import { SETS as OLD } from './processional/furnishings.js';
 import { SETS, colossus, courtBay, courtPier, crane, girder, hands, lastArcade, lastFire, snufferBell, windowBay } from './warrant/engines.js';
@@ -89,13 +90,12 @@ export function room(c, p) {
   age(c, p, { each: 85, S, keep: item.clear ? [[p.x, p.z, id === COURT ? 19 : item.clear * 0.5]] : [] }); strongboxes(c, p); DRESS[id]?.(c, p, q);
   c.plan.done(id); closeArea(c, id); closeArea(c, 'foot ' + id);
 }
-const FLAGS = [[0.08, 1], [0.15, 8], [0.22, 13], [0.29, 18], [0.32, 40], [0.4, 26], [0.48, 32], [0.55, 36], [0.585, 64], [0.67, 44], [0.76, 50], [0.84, 56], [0.94, 62], [1, 84]];
 const DRESS = {
   'dead-lanterns'(c, p, q) { sun(q, p.x, p.z, p.y, 6, 16, { bed: true, inks: INLAY }); },
   'silent-passage'(c, p) { c.mark('rose', p.x + 6, p.z - 6, 12); c.mark('crack', p.x + 4, p.z + 18, 8); },
-  [STORE](c, p, q) { rings(q, p.x, p.z, p.y, 19.2, FLAGS, { tone: 0.62 }); },
+  [STORE](c, p) { lampFloor(c, p.x, p.y, p.z, 19.2, 'store', 1.35); },
   'brass-hands-niche'(c, p, q) { sun(q, p.x, p.z, p.y, 5, 12, { bed: true, inks: INLAY }); },
-  [COURT](c, p, q) { rings(q, p.x, p.z, p.y, 19, FLAGS, { tone: 0.72 }); for (const [a, r] of [[118, 24], [62, 24], [206, 24]]) { const x = p.x + cos((a * PI) / 180) * r, z = p.z + sin((a * PI) / 180) * r; if (c.lay.shapeOf(x, z)?.id === p.id) cluster(q, x, p.y, z, { r: 0.7, n: 11, k: 1.2, light: 1.4, spill: 1.6 }); } },
+  [COURT](c, p, q) { lampFloor(c, p.x, p.y, p.z, 19, 'snuffed', 1.35); for (const [a, r] of [[118, 24], [62, 24], [206, 24]]) { const x = p.x + cos((a * PI) / 180) * r, z = p.z + sin((a * PI) / 180) * r; if (c.lay.shapeOf(x, z)?.id === p.id) cluster(q, x, p.y, z, { r: 0.7, n: 11, k: 1.2, light: 1.4, spill: 1.6 }); } },
 };
 
 export function road(c, b) {

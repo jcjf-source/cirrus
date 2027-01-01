@@ -1,6 +1,7 @@
 import { T, TAU } from '../../gfx.js';
 import { links } from '../wax.js';
 import { H, sides, iron, steel, brass, bronze, copper, soot } from './forge.js';
+import { lampFloor } from '../roundel.js';
 import { flow, pour, waterfall, warm } from './molten.js';
 
 const { sin, cos, PI, round, max } = Math;
@@ -17,6 +18,7 @@ export function studs(F, r, y, count, size = 0.064, colour = brass, offset = 0) 
 
 export function medallion(c, p, S, M, q) {
   const { x, y: z } = q, r = q.w/2, y = p.y, sluice = p.id === 'sluice-crossing';
+  if (!c.w.fit) { lampFloor(c,x,y+0.03,z,r*1.02,'tallow',1.15); return; }
   const F = M.child([x,y,z]), metal = sluice ? brass : bronze;
   // The stones are voussoirs, with the joint between successive rings offset.
   S.add(new T.CylinderGeometry(r,r,0.07,80),[x,y+0.018,z],{ tone: 0.28 });

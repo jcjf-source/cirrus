@@ -1,5 +1,6 @@
 // The Last Taper, built on its plan (plans/03-thousand-lamps/the-last-taper): the choir that went out, two ways round it, the cold transept, and
 // the round choir at the edge of the drop where one candle still burns. Places are metres in the world, from the plan.
+import { lampFloor } from './roundel.js';
 import { CASTER, T, TAU } from '../gfx.js';
 import { arch, broken, jambs, pier, rib, tracery, wall, within } from './gothic.js';
 import { H, SIDES } from './mason.js';
@@ -197,8 +198,7 @@ function transept(c, p, B) {
   for (const id of ['transept-brazier-nw', 'transept-brazier-ne']) { const b = zone(c, id); brazier(c, B, b.x, b.y, y, { yaw: b.x * 0.1 }); }
   ashes(c, X, [[8.6, -210.6, 8, 1.2, 1], [15.4, -210.2, 7, 1.1], [35.8, -199.6, 7, 1.1, 1], [37.6, -186.4, 6, 1.1], [37.4, -181, 6, 1, 0.9], [-13.6, -186.4, 7, 1.2], [-13.4, -200.8, 5], [24.4, -168.6, 6, 1.1], [2.6, -168.4, 6, 1.1, 0.9], [9.6, -168.6, 6], [31.6, -174.4, 5], [-6.6, -170.4, 4]], y); embers(c, X, [[5.2, -210.2, 4, 0.9], [18.8, -210.2, 4, 0.9], [-0.4, -209.6, 3, 0.9], [24.4, -209.6, 3, 0.9]], y);
   // the floor of the fight: rings and circles that cross, let into the flags
-  const C = [12, -188.6]; S.part('paving', () => { course(S, C[0], y - 0.095, C[1], 10.0, 10.9, 0.11, 46, { tone: 0.56, nose: 0.008, wear: 0.002, seed: 30 }); course(S, C[0], y - 0.095, C[1], 0.1, 1.1, 0.11, 8, { tone: 0.6, nose: 0.008, wear: 0.002, seed: 31 }); });
-  { const arcs = Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * TAU + PI / 6, r = 5.2, d = 9.7, half = Math.acos((d * d + r * r - 9.7 * 9.7) / (2 * d * r)); return [0, 0.36].map((k) => ring(C[0] + sin(a) * d, C[1] + cos(a) * d, r - k, a + PI - half * (1 - k * 0.12), a + PI + half * (1 - k * 0.12))); }).flat(); inlay(B, y, [ring(...C, 9.9), ring(...C, 11.0), ring(...C, 9.45), ring(...C, 5.9), ring(...C, 5.5), ring(...C, 1.3), ...arcs], { w: 0.13 }); inlay(B, y, Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * TAU; return [[C[0] + sin(a) * 1.35, C[1] + cos(a) * 1.35], [C[0] + sin(a) * 5.5, C[1] + cos(a) * 5.5]]; }), { w: 0.07 }); inlay(B, y, [[10.2, -166.9, -177.8], [13.8, -166.9, -177.8], [10.2, -199.4, -210], [13.8, -199.4, -210]].map(([x, a, b]) => [[x, a], [x, b]]), { w: 0.1 }); }
+  lampFloor(c, 12, y, -188.6, 11, 'vaults'); inlay(B, y, [[10.2, -166.9, -177.4], [13.8, -166.9, -177.4], [10.2, -199.8, -210], [13.8, -199.8, -210]].map(([x, a, b]) => [[x, a], [x, b]]), { w: 0.1 });
   graves(c, y, [[-4, -172.6, 0.6], [30.4, -205.6, 0.7, 1], [-4.8, -207.6, -0.7, 2], [32, -194.8, 0, 0], [32, -189, 0, 1]]); hole(c, S, 28.6, -202, 1.4, y); rubble(S, 33.4, -205, 2.6, 2, 0.9, y, { n: 8, tone: 0.56 }); rubble(S, 26.6, -169, 3, 1.8, 0.8, y, { n: 8, tone: 0.56 }); column(c, S, 33.8, -184.4, 2.7, y, { n: 3, r: 0.8, tone: 0.56 }); column(c, S, 1.6, -173.6, 0.5, y, { n: 3, r: 0.75, tone: 0.56 }); rubble(S, 24, -174.4, 3, 1.6, 0.9, y, { n: 9, tone: 0.56 }); ashes(c, X, [[4.4, -172.2, 6, 1.1, 0.8], [21.6, -172.4, 7, 1.1], [26.6, -175.6, 4]], y); embers(c, X, [[22.8, -173.2, 3, 0.9]], y);
   age(c, p, { each: 85, keep: [[12, -188.6, 5]] }); c.rock(S, 12, -190, 24, y - 6, 101, 0.9); c.rock(S, -4, -190, 13, y - 6, 102, 1.2); c.rock(S, 29, -190, 13, y - 6, 103, 1.2); islet(c, S, 66, -2, -200, -1.0, { w: 12, h: 13, seed: 25 }); islet(c, S, -42, -3, -196, 1.0, { w: 12, h: 11, seed: 28 });
 }

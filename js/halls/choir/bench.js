@@ -10,7 +10,7 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add3 = (a, b, k =
 export const vec = { sub, add3, cross, dot, unit };
 const COATS = { carved: 1, wall: 1, chalk: 1, wood: 1, metal: 1, pipe: 1 };
 // what each ink is made of, when nobody says
-const COAT = new Map(Object.entries({ stone: 'wall', dark: 'wall', pale: 'carved', rock: 'carved', silver: 'pipe', dull: 'pipe', brass: 'metal', gold: 'metal', bronze: 'metal', iron: 'metal', steel: 'metal', verdigris: 'metal', aged: 'metal', oak: 'wood', pine: 'wood', black: 'wood', bark: 'wood', ivory: 'chalk', ebony: 'chalk', page: 'chalk', leather: 'chalk', cloth: 'chalk', wax: 'chalk', soot: 'chalk', leaf: 'chalk', bloom: 'blossom', lilac: 'blossom', ruby: 'lancet', glass: 'metal' }).map(([k, v]) => [INK[k], v]));
+const COAT = new Map(Object.entries({ stone: 'wall', dark: 'wall', pale: 'carved', rock: 'carved', silver: 'pipe', dull: 'pipe', brass: 'metal', gold: 'metal', bronze: 'metal', bell: 'metal', iron: 'metal', steel: 'metal', verdigris: 'metal', aged: 'metal', oak: 'wood', pine: 'wood', black: 'wood', bark: 'wood', ivory: 'chalk', ebony: 'chalk', page: 'chalk', leather: 'chalk', cloth: 'chalk', wax: 'chalk', soot: 'chalk', leaf: 'chalk', bloom: 'blossom', lilac: 'blossom', ruby: 'lancet', glass: 'metal' }).map(([k, v]) => [INK[k], v]));
 export const coatOf = (ink) => COAT.get(ink) ?? 'carved';
 export const shade = (ink, k) => { const o = ink.map((v) => v * k); COAT.set(o, coatOf(ink)); return o; };
 
@@ -79,8 +79,10 @@ export function bench(c, S, name) {
     const pane = (P, z, coat, uv, ink = INK.ruby) => { if (S.fit) return; const V = P.map((q) => new T.Vector2(...q)), I = T.ShapeUtils.triangulateShape(V, []).flat(), W = [], N = [], U = [], f = way([0, 0, 1]); for (const q of P) { W.push(...world([q[0], q[1], z])); N.push(...f); U.push(...uv(q[0], q[1])); } push(coat, ink, W, N, I, U, { jit: 0.02 }); };
     // a sheet of glass made of many corners. tone(x, y): how bright it is there
     const mesh = (P, I, z, coat, uv, tone, ink = INK.ruby) => { if (S.fit) return; const W = [], N = [], U = [], f = way([0, 0, 1]); for (const q of P) { W.push(...world([q[0], q[1], z])); N.push(...f); U.push(...uv(q[0], q[1])); } push(coat, ink, W, N, I, U, { jit: 0.02, tone: P.map((q) => tone(q[0], q[1])) }); };
+    // corners and sides of one's own making, in this frame
+    const raw = (coat, ink, P, N, I, more) => { if (S.fit) return; const V = [], W = []; for (let i = 0; i < P.length; i += 3) { V.push(...world([P[i], P[i + 1], P[i + 2]])); W.push(...way([N[i], N[i + 1], N[i + 2]])); } push(coat, ink, V, W, I, undefined, more); };
     const child = (p, a = 0) => frame(at(p, a));
-    return { M, world, way, put, box, loft, turn, rod, beam, ring, draw, tube, plate, pane, mesh, child, R };
+    return { fit: S.fit, raw, M, world, way, put, box, loft, turn, rod, beam, ring, draw, tube, plate, pane, mesh, child, R };
   }
 
   function flush() {

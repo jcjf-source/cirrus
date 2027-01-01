@@ -16,17 +16,17 @@ export default {
   },
   sets: {
     'glazing-shop': ['panes', 'table', 'kiln', 'panes', 'lilac', 'crates', 'frame', 'panes', 'bush', 'cart', 'shelves'],
-    'annealing-bench': ['kiln', 'panes', 'lilac', 'kiln', 'frame', 'lilac', 'pews', 'panes', 'lilac', 'table', 'pew', 'panes', 'bush'],
+    'annealing-bench': ['kiln', 'panes', 'lilac', 'kiln', 'frame', 'lilac', 'votive', 'panes', 'lilac', 'table', 'bush', 'panes', 'bush'],
     'outer-cut': ['panes', 'lilac', 'frame', 'pew', 'bush', 'panes', 'votive', 'lilac', 'pews', 'frame', 'bush', 'crates'],
     'silvering-closet': ['frame', 'table', 'panes', 'barrels', 'frame'],
-    'inner-cut': ['frame', 'lilac', 'frame', 'pews', 'panes', 'bush', 'frame', 'votive', 'pew', 'lilac'],
-    'lead-seam': ['panes', 'lilac', 'pews', 'frame', 'votive', 'bush', 'pew', 'coil', 'lilac', 'effigy', 'panes', 'bush'],
-    'glass-wing': ['lilac', 'votive', 'bush', 'pew', 'lilac', 'panes', 'bush', 'votive', 'effigy', 'lilac', 'pews', 'bush', 'pew', 'panes'],
-    'wing-tip': ['frame', 'lilac', 'votive', 'bush', 'pew', 'panes', 'lilac', 'frame'],
+    'inner-cut': ['frame', 'lilac', 'frame', 'votive', 'panes', 'bush', 'frame', 'votive', 'bush', 'lilac'],
+    'lead-seam': ['panes', 'lilac', 'votive', 'frame', 'votive', 'bush', 'bush', 'coil', 'lilac', 'effigy', 'panes', 'bush'],
+    'glass-wing': ['lilac', 'votive', 'bush', 'bush', 'lilac', 'panes', 'bush', 'votive', 'effigy', 'lilac', 'votive', 'bush', 'pew', 'panes'],
+    'wing-tip': ['frame', 'lilac', 'votive', 'bush', 'bush', 'panes', 'lilac', 'frame'],
   },
   heart: { 'glazing-shop': ['panes', 'table', 'crates'], 'inner-cut': ['pews', 'panes', 'pew'], 'lead-seam': ['pews', 'panes', 'stones'], 'wing-tip': ['frame', 'pew', 'panes'] },
-  fill: { 'glazing-shop': ['frame', 'panes', 'barrels', 'chest', 'stones'], 'annealing-bench': ['panes', 'pew', 'frame', 'chest'], 'outer-cut': ['panes', 'pew', 'stones', 'frame'], 'silvering-closet': ['chest'], 'inner-cut': ['frame', 'stones', 'books', 'pew', 'bush'], 'lead-seam': ['bier', 'pew', 'frame', 'bush', 'crates', 'chest'], 'glass-wing': ['pews', 'effigy', 'stones', 'pew', 'bier', 'bush', 'pews', 'pew'], 'wing-tip': ['stones', 'bush', 'chest'] },
-  ways: ['bush', 'pew', 'panes', 'votive', 'chest', 'books', 'stones'],
+  fill: { 'glazing-shop': ['frame', 'panes', 'barrels', 'chest', 'stones'], 'annealing-bench': ['panes', 'frame', 'chest'], 'outer-cut': ['panes', 'pew', 'stones', 'frame'], 'silvering-closet': ['chest'], 'inner-cut': ['frame', 'stones', 'books', 'bush'], 'lead-seam': ['bier', 'frame', 'bush', 'crates', 'chest'], 'glass-wing': ['effigy', 'stones', 'bier', 'bush'], 'wing-tip': ['stones', 'bush', 'chest'] },
+  ways: ['bush', 'panes', 'votive', 'chest', 'books', 'stones'],
   aisles: { 'glazing-shop': ['wn', 4.6, ['panes', 'shelves', 'crates']], 'annealing-bench': ['s', 4.6, ['pew', 'bush']], 'outer-cut': ['w', 4.6, ['panes', 'frame']], 'lead-seam': ['s', 4.6, ['pew', 'bush', 'pews']], 'glass-wing': ['s', 4.4, ['bush', 'pew']] },
   notes: {
     differ: [
@@ -63,7 +63,7 @@ export default {
     for (const id of ['p-bench-outer', 'p-bench-inner', 'p-inner-seam']) { o.runner(id); k.beside(id, 11, (p, h) => k.standard(p, h), { from: 7 }); } for (const [id, t] of [['p-bench-outer', 0.2], ['p-bench-inner', 0.14], ['p-bench-inner', 0.86], ['p-inner-seam', 0.16]]) o.arch(id, along(id, t), { h: 9, w: 1.6 });
 
     // The outer cut and its closet of mirrors
-    o.petals(at('outer-cut'), 12, 8, 8); broken({ x: -118, y: 90 }, 12, 26, 8, -90, 7); arcade('outer-cut', 's', { h: 6, broken: 2 }); g.mirror({ x: -61, y: 60.6 }, 8, 9); k.vault('p-outer-closet', { h: 6 }); for (let a = 0; a < 360; a += 45) { const p = add(at('silvering-closet'), mul(dir(a + 22), 16.4)); if (!k.free(p, 1.3)) continue; k.ledge('silvering-closet', p); if (a > 160 && a < 330) g.mirror(p, 7.98, 9, { angle: a + 22 + 90 }); else piece('lead post').box(p, 1, 1, 3, 6.6, C.metal, a); }
+    o.petals(at('outer-cut'), 12, 8, 8); broken({ x: -118, y: 90 }, 12, 26, 8, -90, 7); arcade('outer-cut', 's', { h: 6, broken: 2 }); { const c = at('outer-cut'), e = k.edge('outer-cut', { x: -61, y: 60.6 }), p = add(e, mul(k.unit(k.sub(e, c)), 1.6)); if (k.free(p, 1.3)) { k.ledge('outer-cut', p); g.mirror(p, 7.98, 9); } } k.vault('p-outer-closet', { h: 6 }); for (let a = 0; a < 360; a += 45) { const p = add(at('silvering-closet'), mul(dir(a + 22), 16.4)); if (!k.free(p, 1.3)) continue; k.ledge('silvering-closet', p); if (a > 160 && a < 330) g.mirror(p, 7.98, 9, { angle: a + 22 + 90 }); else piece('lead post').box(p, 1, 1, 3, 6.6, C.metal, a); }
     for (const t of [0.14, 0.38, 0.62, 0.86]) o.arch('p-outer-inner', along('p-outer-inner', t), { h: 8.4, broken: t > 0.5 }); k.beside('p-outer-inner', 10, (p, h) => piece('post').box(p, 0.8, 0.8, h - 1.6, 2.8, S.brass));
     // the inner cut: a half ring of mirrors, with the chapels in the distance
     for (let a = 200; a <= 340; a += 28) { const p = add(at('inner-cut'), { x: Math.cos((a * Math.PI) / 180) * 27.5, y: Math.sin((a * Math.PI) / 180) * 21.4 }); if (!k.free(p, 1.5)) continue; k.ledge('inner-cut', p); g.mirror(p, 7.98, 11, { angle: a + 90, empty: k.chance(a, 5) < 0.3 }); } g.flank({ x: -20, y: -58 }, 46, 50, 8, 'wpwpw', { reach: 5 }); k.rose(at('inner-cut'), 11, 8, { points: 12 });

@@ -10,6 +10,7 @@ import { beam, spot } from './cathedral/light.js';
 import { surroundings, walk } from './cathedral/precinct.js';
 import { rope, scaffold, sheave } from './cathedral/tackle.js';
 import { runner } from './ground.js';
+import { lampFloor } from './roundel.js';
 import { matte } from './waxworks/forge.js';
 import { cluster, drip, glow, shelfOf, taper } from './vigil/candles.js';
 import { model } from './vigil/distance.js';
@@ -65,7 +66,7 @@ function benches(k, q, c, p) {
         if (!lost && S.R() < 0.17) { const s = [P[0] - N[0] * 0.24, P[1] - N[1] * 0.24]; cluster(q, s[0], p.y + h + 0.19, s[1], { r: 0.3, n: 5, k: 0.7, deep: 0.7, yaw, light: 1 }); drip(q, P[0] - N[0] * 0.74, p.y + h + 0.19, P[1] - N[1] * 0.74, [-N[0], -N[1]], 0.95, { drop: 0.95, near: true, deep: 0.5 }); }
       }
     },
-  }; theatreRooms['empty-benches'](k); sun(q, ...O, p.y, 7.75, 16, { inks: INLAY });
+  }; theatreRooms['empty-benches'](k); lampFloor(c, O[0], p.y, O[1], 13, 'stage');
   // a low wall between the benches and the floor, with candles along it
   for (const [s, e] of [[-109, -78], [-74, -48], [-17, 16], [21, 53], [57, 77], [112, 139]]) { const n = 2; for (let i = 0; i < n; i++) { const a = oval(20.0, s + ((e - s) * i) / n), b = oval(20.0, s + ((e - s) * (i + 1)) / n), m = [(a[0] + b[0]) / 2 - O[0], (a[1] + b[1]) / 2 - O[1]], l = hypot(...m), E = line(c, { x: a[0], y: a[1] }, { x: b[0], y: b[1] }, { x: m[0] / l, y: m[1] / l }, p.y); shelfOf(q, (u, v) => { const [x, z] = E.at(u, 0.9 - v); return [x, z]; }, p.y + 1.03, [-m[0] / l, -m[1] / l], E.L - 1, { v: 0, each: 2.6, k: 1.1, drop: 0.9, light: 1.1, wax: 0.9 }); }
     for (const d of [s, e]) { const w = oval(19.2, d); if (c.lay.shapeOf(...w)?.id === p.id && hypot(w[0] - O[0], w[1] - O[1]) > 20.7) stands(k, [w]); } }

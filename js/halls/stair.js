@@ -15,16 +15,19 @@ import { boulder, choirplan, crag, survey } from './choir/dress.js';
 import { arches, balustrade, cornice, undercroft } from './choir/edges.js';
 import { SETS } from './choir/furnishings.js';
 import { WORKS } from './choir/workshops.js';
-import { INK, flagstones, material, quarried } from './choir/materials.js';
+import { INK, flagstones, floorCoat, material, quarried } from './choir/materials.js';
 import { goldwork } from './choir/patterns.js';
 import { layGlow } from './choir/light.js';
+import { reach, roundel } from './roundel.js';
 
 const { abs, max, min, round, hypot } = Math;
 
 // the hall that the level's opening picture shows: the one that stands in warm light
 const first = (c, spec) => { const [x, z] = spec.views[0].stand, far = (p) => Math.hypot(p.x - x, p.z - z) / p.bound; return c.lay.P.reduce((a, b) => (far(b) < far(a) ? b : a)); };
 
-// more: { tone, craft, kit, hand, sets, dress: { room id: (c, p, q) => }, clouds, calm }
+// how large the round floor of the main hall is: as far as the lines of gold that run in to it
+const round_ = (c, p) => { const { clear } = c.lay.items.get(p.id); return min((clear ? min(clear / 2, p.bound * 0.62) : p.bound * 0.55) + 0.5, reach(p, 99) - 2.7); };
+// more: { floor: which of the round floors (roundel.js) its main hall has, tone, craft, kit, hand, sets, dress: { room id: (c, p, q) => }, clouds, calm }
 export function stairHall(spec, more = {}) {
   const grey = greybox(spec), solids = more.solids ?? [], dress = more.dress ?? {};
   const fitPlan = (doc) => { const plan = grey.fitPlan(doc); // the wall that a secret door stands in closes the rest of its way
@@ -35,8 +38,8 @@ export function stairHall(spec, more = {}) {
   const view = (lay) => { const v = grey.view(lay); safe(lay); return { ...v, tone: { expo: 1.04, sat: 0.92, con: 1.09, high: [1.01, 1, 0.97], ...more.tone } }; };
   function workshop(w) {
     const c = mason(w), floors = c.ground, finish = c.finish; c.plan = choirplan(c);
-    c.ground = () => { floors(); c.inlay = survey(c, spec, { ...more, sets: { ...SETS, ...WORKS, ...more.sets } }).flats; };
-    c.finish = () => { finish(); for (const m of w.g.children) if (m.name === 'flags') m.material = flagstones(); if (w.fit) return; inlay(c); layGlow(w, { ruby: c.ruby, fire: c.fires, pool: c.lay.P.map((p) => [p.x, p.y + 12, p.z, p === first(c, spec) ? 2.6 : c.lay.items.get(p.id).clear ? 0.34 : 0.44, p.bound * 0.95]) }); thrown(c); heroLight(c); };
+    c.ground = () => { floors(); if (more.floor && !w.fit) c.seconds = []; c.inlay = survey(c, spec, { ...more, sets: { ...SETS, ...WORKS, ...more.sets } }).flats; };
+    c.finish = () => { finish(); for (const m of w.g.children) if (m.name === 'flags') m.material = flagstones(); if (w.fit) return; const p = first(c, spec), laid = more.floor ? [{ x: p.x, y: p.y, z: p.z, r: round_(c, p) }] : []; if (laid.length) { for (const o of [...c.seconds, ...c.lay.P.filter((o) => c.lay.items.get(o.id).clear).map((o) => ({ x: o.x, y: o.y, z: o.z, r: min(round_(c, o), 14) }))]) if (o.r > 5 && laid.every((q) => hypot(q.x - o.x, q.z - o.z) > 2)) laid.push(o); laid.forEach((o, i) => roundel(w, o, o.r, more.floor + (i ? '2' : ''), { coat: floorCoat })); } inlay(c, laid); layGlow(w, { ruby: c.ruby, fire: c.fires, pool: c.lay.P.map((p) => [p.x, p.y + 12, p.z, p === first(c, spec) ? 0.56 : c.lay.items.get(p.id).clear ? 0.34 : 0.44, p.bound * 0.95]).concat([[p.x, p.y + 12, p.z, 0.5, p.bound * 0.5]]) }); thrown(c); heroLight(c); };
     return c;
   }
   const close = (c, id) => { c.plan.done(id); closeArea(c, id); for (const m of c.made[id] ?? []) if (/^cut stone/.test(m.name)) m.material = quarried(m.material); };
@@ -89,22 +92,25 @@ function heaps(c) {
 
 // Brass, ivory and ebony let into the floors: what the grey level drew there in flat colours. Its treads and risers are laid in stone
 const LAID = [[C.inlay, 'brass'], [O.brass, 'brass'], [O.gold, 'gold'], [0xe8d6a8, 'brass'], [0xb8904a, 'gold'], [G.ivory, 'ivory'], [G.ebony, 'ebony'], [O.ruby, 'cloth'], [O.lilac, 'lilac'], [O.page, 'page'], [O.cover, 'leather']].map(([t, k]) => [new T.Color(t), k]);
-function inlay(c) {
+// laid: the round floors. What the grey level drew where they lie is left out
+function inlay(c, laid) {
   const { positions: P, colours: K } = c.inlay, out = { inlaid: [[], [], []], runner: [[], [], []], chalk: [[], [], []] };
   for (let i = 0; i < P.length; i += 9) {
-    const hit = LAID.find(([t]) => { const r = [K[i] / t.r, K[i + 1] / t.g, K[i + 2] / t.b], m = (r[0] + r[1] + r[2]) / 3; return m > 0.45 && m < 1.06 && r.every((v) => abs(v - m) < 0.035 * m); }); if (!hit) continue;
+    const hit = LAID.find(([t]) => { const r = [K[i] / t.r, K[i + 1] / t.g, K[i + 2] / t.b], m = (r[0] + r[1] + r[2]) / 3; return m > 0.45 && m < 1.06 && r.every((v) => abs(v - m) < 0.035 * m); }); if (!hit) continue; if (laid.some((o) => abs(P[i + 1] - o.y) < 0.3 && hypot((P[i] + P[i + 3] + P[i + 6]) / 3 - o.x, (P[i + 2] + P[i + 5] + P[i + 8]) / 3 - o.z) < o.r + 0.1)) continue;
     const u = [P[i + 3] - P[i], P[i + 4] - P[i + 1], P[i + 5] - P[i + 2]], v = [P[i + 6] - P[i], P[i + 7] - P[i + 1], P[i + 8] - P[i + 2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = hypot(...n); if (l < 1e-9) continue; for (let k = 0; k < 3; k++) n[k] /= l; const turn = n[1] < -0.5; if (turn) for (let k = 0; k < 3; k++) n[k] *= -1;
-    const edge = max(hypot(...u), hypot(...v), hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2])), [p, m, col] = out[/brass|gold/.test(hit[1]) ? (l / edge > 0.24 && edge > 1.8 ? 'runner' : 'inlaid') : 'chalk'], flat = n[1] > 0.5; for (const j of turn ? [0, 2, 1] : [0, 1, 2]) { p.push(P[i + j * 3], P[i + j * 3 + 1] - (flat ? 0.022 : 0), P[i + j * 3 + 2]); m.push(...n); col.push(...INK[hit[1]].map((q) => q * (flat ? 1.15 : 0.8))); }
+    const edge = max(hypot(...u), hypot(...v), hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2])), [p, m, col] = out[/brass|gold/.test(hit[1]) ? (l / edge > 0.24 && edge > 1.8 ? 'runner' : 'inlaid') : 'chalk'], flat = n[1] > 0.5; for (const j of turn ? [0, 2, 1] : [0, 1, 2]) { p.push(P[i + j * 3], P[i + j * 3 + 1] - (flat ? 0.022 : 0), P[i + j * 3 + 2]); m.push(...n); col.push(...INK[hit[1]].map((q) => q * (/ivory/.test(hit[1]) ? (flat ? 0.72 : 0.5) : flat ? 1.15 : 0.8))); }
   }
   for (const [coat, [p, n, k]] of Object.entries(out)) { if (!p.length) continue; const g = new T.BufferGeometry(), uv = new Float32Array((p.length / 3) * 2); for (let i = 0; i < uv.length / 2; i++) { uv[2 * i] = p[3 * i]; uv[2 * i + 1] = p[3 * i + 2] - p[3 * i + 1]; } for (const [id, L, s] of [['position', p, 3], ['normal', n, 3], ['color', k, 3], ['uv', uv, 2]]) g.setAttribute(id, new T.Float32BufferAttribute(L, s)); const m = new T.Mesh(g, material(coat)); m.name = 'inlay'; m.receiveShadow = true; c.w.g.add(m); }
 }
 // The picture of a window, thrown on whatever floor lies in front of it, and fading as it goes
 function thrown(c) {
   const P = [], K = [], U = [], I = [], N = [], { lay } = c, nx = 10, nz = 14;
-  for (const { F, w, y, h } of c.panes) {
+  const main = new Map(); for (const q of c.panes) for (const p of lay.P) { const [x, , z] = q.F.world([0, 0, 6]); if (hypot(p.x - x, p.z - z) < p.bound + 4 && q.w * q.h > (main.get(p)?.[1] ?? 0)) main.set(p, [q, q.w * q.h]); } const great = new Map([...main].map(([p, [q]]) => [q, p.bound]));
+  for (const q of c.panes) { const { F, w, y, h } = q;
     const floor = (x, z) => { const [X, , Z] = F.world([x, 0, z]); return lay.P.some((p) => hypot(p.x - X, p.z - Z) < p.bound) && lay.shapeOf(X, Z) ? lay.ground(X, Z) : null; }; let z0 = 0.4; while (z0 < 16 && !((floor(0, z0) ?? 1e9) < y + h * 0.4)) z0 += 0.4; if (z0 >= 16) continue;
-    const L = min(17, 3 + h * 0.75), W = min(w, 9) * 1.15, lights = max(2, min(5, round(W / 1.5))), at = P.length / 3, on = [];
-    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const t = j / nz, s = i / nx - 0.5, x = s * W * (1 + 0.35 * t), z = z0 + 0.3 + t * L, g = floor(x, z), [X, , Z] = F.world([x, 0, z]), far = max(0, t - 0.62) / 0.38, arch = 1 - far * far, edge = max(0, min(1, (arch - abs(s) * 2) * 6)), k = 0.3 * edge * (1 - t * 0.55) * min(1, t * 6); on.push(g); P.push(X, (g ?? 0) + 0.035, Z); N.push(0, 1, 0); U.push(((s + 0.5) * lights) / 2, (t * L * lights) / (4 * W)); K.push(k, k, k); }
+    const far_ = great.get(q), L = far_ ? min(far_ * 1.15, 5 + h * 1.1) : min(17, 3 + h * 0.75), W = min(w, far_ ? 15 : 9) * 1.15, // the largest window of a hall reaches into the middle of its floor
+      lights = max(2, min(5, round(W / 1.5))), at = P.length / 3, on = [];
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const t = j / nz, s = i / nx - 0.5, x = s * W * (1 + 0.35 * t), z = z0 + 0.3 + t * L, g = floor(x, z), [X, , Z] = F.world([x, 0, z]), far = max(0, t - 0.62) / 0.38, arch = 1 - far * far, edge = max(0, min(1, (arch - abs(s) * 2) * (great.has(q) ? 2.4 : 6))), k = 0.3 * edge * (1 - t * 0.55) * min(1, t * 6); on.push(g); P.push(X, (g ?? 0) + 0.035, Z); N.push(0, 1, 0); U.push(((s + 0.5) * lights) / 2, (t * L * lights) / (4 * W)); K.push(k, k, k); }
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, q = [a, a + 1, a + nx + 1, a + nx + 2].map((v) => on[v]); if (q.some((v) => v === null) || max(...q) - min(...q) > 0.9) continue; I.push(at + a, at + a + nx + 1, at + a + 1, at + a + 1, at + a + nx + 1, at + a + nx + 2); }
   }
   if (!I.length) return; const g = new T.BufferGeometry(); for (const [id, L, s] of [['position', P, 3], ['normal', N, 3], ['color', K, 3], ['uv', U, 2]]) g.setAttribute(id, new T.Float32BufferAttribute(L, s)); g.setIndex(I); const m = new T.Mesh(g, material('thrown')); m.name = 'window light'; m.renderOrder = 1; c.w.g.add(m);

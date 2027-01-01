@@ -1,5 +1,6 @@
 // The way to The Tithe Door: the landing, the broken porch, the wall of names, the fallen nave, the long wait and the ledges round it.
 // Everything stands on the edges of the plan's floor, or past them. What stands on the floor itself is on the plan too.
+import { lampFloor } from './roundel.js';
 import { CASTER, T, TAU, cyl } from '../gfx.js';
 import { paint, stone } from '../terrace_parts.js';
 import { lit } from './floor.js';
@@ -293,7 +294,7 @@ export function nave(c, p) {
     border(S, e, { y, tone: 0.66 }); if (e.L < 1.2) { S.under(e, { y: y - 0.1, v: 0, down: 4, tone: 0.42, h: 0.86, w: 1.6 }); continue; }
     parapet(c, S, X, e, { tone: FRONT, down: 6, wax: e.L < 6 ? null : { every: 6.4, big: 1.05 } });
   }
-  brass(S, [0, -195.2], [0, -252.2], y, 0.86); for (const s of SIDES) for (let z = -196; z > -251; z -= 1.9) S.block(s * 3.6, 0.0, z, 0.5, 0.04, 1.86, 0, 0.62 * R(0.9, 1.1), { b: 0.01 });
+  lampFloor(c, 0, y, -222, 12, 'names'); brass(S, [0, -195.2], [0, -209.9], y, 0.86); brass(S, [0, -234.1], [0, -252.2], y, 0.86); for (const s of SIDES) for (let z = -196; z > -251; z -= 1.9) if (abs(z + 222) > 12.6) S.block(s * 3.6, 0.0, z, 0.5, 0.04, 1.86, 0, 0.62 * R(0.9, 1.1), { b: 0.01 });
   // the boss of the vault: a face with its eyes shut, sunk into the floor that it broke
   const K = zone(c, 'keystone'), a = PI * 0.3; if (!c.w.fit) fallenFace(c, K.x, K.y, 0.62, y); c.mark('pit', K.x + 0.4, K.y + 0.8, 9, { y }); c.mark('crack', K.x + 1, K.y + 1, 13, { y, n: 0 }); c.mark('crack', K.x + 3, K.y + 3, 10, { y, n: 2 });
   rubble(S, K.x - 1.7, K.y - 1.9, 4.6, 2.4, 2.2, y, { yaw: a, n: 14, tone: 0.66 }); rubble(S, K.x + 1.7, K.y + 1.5, 6.4, 1.8, 0.8, y, { yaw: a, n: 14, tone: 0.7 }); c.w.lamps.push([K.x + 4.4, y + 2.4, K.y + 3.2, 1.2, y, 0xffd6a8, 9]); rubble(S, K.x + 3.4, K.y - 1.6, 2, 4, 0.5, y, { n: 5, tone: 0.62 }); for (let i = 0; i < 12; i++) { const q = (i / 12) * TAU, d = R(3.1, 4.4); S.block(K.x + sin(q) * d, y + 0.1, K.y + cos(q) * d, R(0.8, 1.5), 0.24, R(0.7, 1.2), q, 0.66, { pitch: R(-0.32, -0.1), b: 0.05 }); }
@@ -301,7 +302,7 @@ export function nave(c, p) {
   graves(c, y, [[8, -201.6], [11.4, -201.6, 0, 2], [-8.6, -240], [-12, -240, 0, 1], [25.6, -219.4, H], [25.6, -231.6, H, 0], [9.4, -246.4, 0, 1], [12.8, -246.4]]);
   hole(c, S, 16.4, -240.4, 1.9, y); hole(c, S, -7.4, -245.4, 1.6, y); hole(c, S, 20.6, -205.6, 1.4, y);
   for (const [x, z, k, n] of [[12, -213, 9, 0], [-9, -229, 9, 1], [20, -224, 10, 2], [7, -234, 8, 3], [24, -214, 8, 1], [-6, -207, 7, 2], [6, -222, 9, 1], [-14, -227, 7, 3], [15, -200, 8, 0]]) c.mark('crack', x, z, k, { y, n });
-  for (const [x, z, r] of [[8, -208, 2.6], [15, -231, 3.2], [-8, -234, 2.4], [20.6, -217, 2.4], [8.4, -242.6, 2.6], [23, -236, 2.2], [-9.4, -222, 2.2], [12, -221, 2]]) sunken(c, S, x, z, r, y);
+  for (const [x, z, r] of [[8, -208, 2.6], [15, -231, 3.2], [-8, -234, 2.4], [20.6, -217, 2.4], [8.4, -242.6, 2.6], [23, -236, 2.2]]) sunken(c, S, x, z, r, y);
   // the last of the light behind the clouds, far out in the north-east. It is gone once one has come nearer
   if (!c.w.fit) mist(c, 118, 10, -430, 190, 46, 0xb8703a, 0.34, 5, -322);
   // what came down: a pier of the arcade, lengths of its ribs, and heaps in the corners

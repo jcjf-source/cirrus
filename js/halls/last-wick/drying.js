@@ -108,7 +108,7 @@ export function curtain(c,p,S,M) {
       if(!j) continue;
       const a=side*posts[j-1], sag=1.482+.619*cos(j*3.791+side);
       ease(F,[a,h-.446,front],[b,h-.466,front],sag,.046,flax);
-      ease(F,[a,h-.416,front],[b,h-.423,front],sag*.637,.038,tar);
+      ease(F,[a,h-.416,front],[b,h-.423,front],sag*.637,.038,flax);
       for(const t of [.098,.153,.275,.316,.354,.711,.738,.761,.811,.856]) {
         const X=a+t*(b-a), Y=h-.446-.02*t-sag*4*t*(1-t);
         const r=.038+.011*cos(X*13);
