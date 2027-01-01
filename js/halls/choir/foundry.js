@@ -15,6 +15,8 @@ const CLAY = [0.27, 0.15, 0.1], BRICK = [0.2, 0.085, 0.058];
 export const bellLight = (L, D, W, H_) => {
   const g = L.createLinearGradient(0, 0, 0, H_); g.addColorStop(0, '#a79cae'); g.addColorStop(0.55, '#9a90a8'); g.addColorStop(1, '#4c4660'); L.fillStyle = g; L.beginPath(); L.rect(W * 0.06, 0, W * 0.88, H_ * 0.5); L.ellipse(W / 2, H_ * 0.5, W * 0.44, H_ * 0.47, 0, 0, PI); L.fill();
   const m = W / 2, h = H_ * 0.66, w = W * 0.64, y = H_ * 0.84; blot(L, D, (c) => bellPath(c, m, y, -h, w), 1); bar(L, D, [0, H_ * 0.13], [W, H_ * 0.13], H_ * 0.05); bar(L, D, [W * 0.26, H_ * 0.085], [W * 0.74, H_ * 0.085], H_ * 0.04); for (const s of [-0.11, -0.04, 0.04, 0.11]) bar(L, D, [m + s * W, H_ * 0.1], [m + s * W, H_ * 0.28], W * 0.022); for (const s of SIDES) bar(L, D, [m + s * W * 0.43, 0], [m + s * W * 0.43, H_ * 0.62], W * 0.05);
+  // the light has no hard side: it dies away into the floor
+  for (const s of SIDES) { const x = s < 0 ? 0 : W, e = L.createLinearGradient(x, 0, x - s * W * 0.34, 0); e.addColorStop(0, '#000'); e.addColorStop(0.2, '#000'); e.addColorStop(0.6, 'rgba(0,0,0,.45)'); e.addColorStop(1, 'rgba(0,0,0,0)'); L.fillStyle = e; L.fillRect(s < 0 ? 0 : W * 0.66, 0, W * 0.34, H_); }
   // where a piece has gone from its lip
   L.fillStyle = '#9a90a8'; D.fillStyle = '#000'; for (const c of [L, D]) { c.beginPath(); [[-0.16, 0.02], [0.02, 0.02], [-0.005, -0.07], [0.02, -0.12], [-0.03, -0.19], [-0.02, -0.26], [-0.055, -0.2], [-0.05, -0.13], [-0.1, -0.08]].forEach(([u, v], i) => c[i ? 'lineTo' : 'moveTo'](m + u * W, y + v * h)); c.fill(); }
 };

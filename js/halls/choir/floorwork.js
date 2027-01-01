@@ -3,7 +3,7 @@
 import { T, TAU, rng } from '../../gfx.js';
 import { own } from '../stone.js';
 
-const { sin, cos, max, min, abs, PI } = Math, pictures = new Map();
+const { sin, cos, min, abs, PI } = Math, pictures = new Map();
 const sheet = (W, H, ground) => { const q = document.createElement('canvas'); q.width = W; q.height = H; const c = q.getContext('2d', { willReadFrequently: true }); c.fillStyle = ground; c.fillRect(0, 0, W, H); return c; };
 const soft = (c, r) => { const o = sheet(c.canvas.width, c.canvas.height, '#000'); o.filter = `blur(${r}px)`; o.drawImage(c.canvas, 0, 0); return o; };
 // the light and the dark of a picture in one: what it adds to the floor, and how much of the floor it takes away. Its first row is where it enters the floor
@@ -28,11 +28,8 @@ export function cast(c, key, paint, { at, to, w, l, wider = 0.2, light = 0.3, da
 // fill the same outline in both: nothing of the light is left there, and the floor is darker
 export const shade = (light, dark, trace, k = 1) => { for (const [c, f] of [[light, '#000'], [dark, `rgba(255,255,255,${k})`]]) { c.fillStyle = f; c.beginPath(); trace(c); c.fill('evenodd'); } };
 export const bar = (light, dark, a, b, w) => { for (const [c, f] of [[light, '#000'], [dark, '#fff']]) { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } };
-// the opening of a pointed window or arch: x its middle, w how wide, from y0 to the point at y1
-export const lancetPath = (c, x, w, y0, y1) => { const s = y0 + (y1 - y0) * 0.55; c.moveTo(x - w / 2, y0); c.lineTo(x - w / 2, s); c.quadraticCurveTo(x - w / 2, s + (y1 - s) * 0.66, x, y1); c.quadraticCurveTo(x + w / 2, s + (y1 - s) * 0.66, x + w / 2, s); c.lineTo(x + w / 2, y0); c.closePath(); };
 // a bell with its mouth at y and its crown at y + h; h may be less than nothing
 const SIDE = [[0.96, 0], [1, 0.03], [0.93, 0.12], [0.8, 0.25], [0.74, 0.36], [0.67, 0.55], [0.62, 0.68], [0.5, 0.79], [0.3, 0.85], [0.14, 0.88], [0.12, 1]];
 export const bellPath = (c, x, y, h, w = h * 0.96) => { const L = [...SIDE.map(([r, v]) => [x - (r * w) / 2, y + v * h]), ...SIDE.slice().reverse().map(([r, v]) => [x + (r * w) / 2, y + v * h])]; L.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.closePath(); };
 // a wheel with n teeth, and holes between its spokes
 export const wheelPath = (c, x, y, r, n, spokes = 6, turn = 0) => { for (let i = 0; i < n * 4; i++) { const a = turn + ((i + 0.5) / (n * 4)) * TAU, q = i % 4 < 2 ? r : r * 0.88; c.lineTo(x + cos(a) * q, y + sin(a) * q); } c.closePath(); for (let i = 0; i < spokes; i++) { const a = turn + (i / spokes) * TAU, e = PI / spokes, k = 0.18; c.moveTo(x + cos(a + k) * r * 0.72, y + sin(a + k) * r * 0.72); c.arc(x, y, r * 0.72, a + k, a + 2 * e - k); c.arc(x, y, r * 0.24, a + 2 * e - k * 2, a + k * 2, true); c.closePath(); } };
-void max; void sin;
