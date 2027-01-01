@@ -157,11 +157,11 @@ export function girder(k,p,a,y,w,h,d,n) {
   }
 }
 
-export function planet(k,p,r,y=.03,withHours=false) {
+export function planet(k,p,r,y=.03,withHours=false,hand=62) {
   for(const [R,w,c] of [[1,.064,H.bronze],[.9,.025,H.brass],[.595,.047,H.stone]])
     hoop(k,p,y+.0045,r*R,r*w,.009,c,0,0,360,r<4?20:28,Math.PI/2);
   if(withHours)for(let i=1;i<=12;i++)numeral(k,polar(p,r*.745,i*30),i,r*.176,rad(i*30),y+.002,H.bronze);
-  const v=polar(p,r*.89,62),u=polar(p,r*.41,242);
+  const v=polar(p,r*.89,hand),u=polar(p,r*.41,hand+180);
   k.bar(u,v,r*.06,y+.008,.007,H.brass);
   k.drum(p,r*.132,y,.017,H.bronze,12);
 }

@@ -10,20 +10,20 @@ import { both, course } from './east-frame.js';
 // the unanimated model. The furnace bed pins every flame at its root.
 class Flames extends Batch {
   lift=[];
-  tongue(p,a,y,r,h,seed,n=5){
-    const count=n>5?7:5;
+  tongue(p,a,y,r,h,seed,n=7){
+    const count=n>7?11:8;
     for(let j=0;j<=count;j++){
-      const t=j/count,swirl=seed+5.41*t;
-      const lean=t*(.077*h+.237*Math.sin(swirl));
+      const t=j/count,swirl=seed+7.82*t;
+      const lean=t*(.113*h+.191*Math.sin(swirl));
       const q=at(p,a,lean,.147*t*Math.sin(swirl*1.7));
-      const w=r*(1-.98*t)**.76*(1+.183*Math.sin(swirl));
+      const w=r*(1-.99*t)**.87*(1+.197*Math.sin(swirl));
       const first=this.positions.length/3;
       for(let l=0;l<n;l++){
         const theta=l*Math.PI*2/n;
         const [x,z]=at(q,theta+.619*t+a,w*(1+.131*Math.sin(3*theta+seed)));
         const glare=.82+.18*Math.cos(theta+swirl);
         this.positions.push(x,y+h*t,z);
-        this.colors.push(1,.059+glare*.836*(1-t),.005+glare*.32*(1-t)**3);
+        this.colors.push(1,.034+glare*.769*(1-t)**1.49,.005+glare*.52*(1-t)**3);
         this.lift.push(Math.round(250*t));
         if(j){
           const m=first+l,b=first+(l+1)%n;
@@ -53,15 +53,15 @@ class Flames extends Batch {
 // One time uniform for this level's light batches. Bending the tips
 // in the vertex shader keeps the room batches and clock motions intact.
 function draught(c){
-  const {light,update}=c;
+  const {light}=c;
   if(light.defines?.COURT_FIRE)return;
-  const compile=light.onBeforeCompile,time={value:0};
+  const compile=light.onBeforeCompile;
   light.defines={...light.defines,COURT_FIRE:1};
   light.transparent=true;
   light.depthWrite=false;
   light.onBeforeCompile=(shader,renderer)=>{
     compile.call(light,shader,renderer);
-    shader.uniforms.uDraught=time;
+    shader.uniforms.uDraught=c.draught;
     const common='uniform float uDraught; varying vec4 vFlame; varying float vHeat;\n';
     shader.vertexShader=common+'attribute float lift;\n'+shader.vertexShader
       .replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -83,10 +83,26 @@ function draught(c){
         diffuseColor.rgb*=mix(vec3(1.,.56,.42),vec3(1.72,1.48,1.2),core*rise);
         diffuseColor.a*=vFlame.w>.997?.97:mix(.16,.994,core)*(.27+.73*rise);`);
   };
-  c.update=t=>{time.value=t;update(t);};
+}
+
+// Evaluate the spill just once on the receiving plinth, metal and
+// coals. Keep its reach local, even on a bridge with eight flames.
+function firelight(batch,start,[x,z],y,s){
+  const xyz=batch.positions,heat=new Uint8Array(xyz.length/3-start);
+  for(let i=0;i<heat.length;i++){
+    const j=3*(start+i),dx=(xyz[j]-x)/s,dz=(xyz[j+2]-z)/s,h=(xyz[j+1]-y)/s;
+    const d=Math.sqrt(dx*dx+dz*dz+(h-3.36)**2);
+    const spill=Math.max(0,1-d/3.63);
+    // The lip shadows the belly of the bowl. Most of the cast light
+    // strikes the rolled metal above it and the pale capstone below.
+    const exposed=h>2.41?Math.min(1,.22+2.07*(h-2.41)):h>1.81?.22:.79;
+    heat[i]=Math.round(255*exposed*spill**1.56);
+  }
+  (batch.hearths??=[]).push([start,heat]);
 }
 
 export function bowl(k,p,s=1,y=0,a=0) {
+  const start=k.batch.positions.length/3;
   const t=(x,z=0)=>at(p,a,s*x,s*z);
   k.box(p,2.31*s,2.31*s,y,.39*s,H.stone,a);
   k.box(p,1.91*s,1.91*s,y+.37*s,.99*s,H.pale,a);
@@ -117,16 +133,17 @@ export function bowl(k,p,s=1,y=0,a=0) {
     const q=at(p,u,s*(.894+.062*Math.sin(seed+i)));
     k.drum(q,.234*s,y+2.691*s,s*(.112+.076*Math.cos(seed+i*4.29)),i%3?H.iron:H.copper,6,.171*s,u);
   }
+  firelight(k.batch,start,p,k.y+y,s);
   if(!k.batches.has('light')){
     draught(k.c);
     k.batches.set('light',new Flames());
   }
   const batch=k.batches.get('light'),base=k.y+y+2.649*s;
-  batch.tongue(p,a,base,.629*s,s*(1.948+.233*Math.sin(seed)),seed,7);
-  for(let j=0;j<5;j++){
-    const u=a+seed+j*Math.PI*.4;
-    const q=at(p,u,.561*s),h=s*(1.213+.407*Math.sin(seed+j*3.41));
-    batch.tongue(q,u+Math.PI,base,.349*s,h,seed+1.71*j);
+  batch.tongue(p,a,base,.629*s,s*(1.948+.233*Math.sin(seed)),seed,10);
+  for(let j=0;j<7;j++){
+    const u=a+seed+j*Math.PI*2/7;
+    const q=at(p,u,.639*s),h=s*(1.119+.552*Math.sin(seed+j*3.41));
+    batch.tongue(q,u+Math.PI,base,.286*s,h,seed+1.71*j);
     if(j%2)batch.spark(q,base+h+.57*s,.029*s);
   }
 }

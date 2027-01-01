@@ -160,6 +160,11 @@ class Dressed extends Batch {
       }
     }
     g.setAttribute('uv',new T.BufferAttribute(uv,2));
+    if(material.defines.NOON_FIRE){
+      const heat=new Uint8Array(n);
+      for(const [start,glow] of this.hearths??[])heat.set(glow,start);
+      g.setAttribute('heat',new T.BufferAttribute(heat,1,true));
+    }
     g.setAttribute('finish',new T.BufferAttribute(finish,4,true));
     g.setAttribute('arris',new T.BufferAttribute(edge,4,true));
     return mesh;
@@ -285,19 +290,26 @@ export function workshop(w,seeThrough){
   };
   const spill=w.lay.hour?.slug==='loan-office';
   const flow=spill||w.lay.hour?.slug==='borrowed-time';
+  const fire=w.lay.hour?.slug==='noon-gate';
   const time={value:0};
-  if(flow){
+  if(fire||flow){
     const update=c.update;
     c.update=t=>{time.value=t;update(t);};
+  }
+  if(fire){
+    c.draught=time;
+    stone.defines.NOON_FIRE=1;
+  }
+  if(flow){
     stone.defines.SAND_CHUTE=1;
     if(spill)stone.defines.BURST_GLASS=1;
   }
   let map;
   stone.name='Court of Hours · veined marble and chased brass';
   stone.defines.COURT_STONE=1;
-  // Keep the clock legible at the far end of the hand bridge without
+  // Keep the dials legible across the longer approaches without
   // changing nearby materials, the cloud banks or the haze below deck.
-  if(w.lay.hour?.slug==='high-water')stone.defines.DISTANT_DIAL=1;
+  if(['high-water','noon-gate'].includes(w.lay.hour?.slug))stone.defines.DISTANT_DIAL=1;
   if(spill||w.lay.hour?.slug==='clock-street')stone.defines.DISTANT_DIAL=2;
   stone.onBeforeCompile=s=>{
     seeThrough?.(s);
@@ -333,6 +345,18 @@ export function workshop(w,seeThrough){
           }
         #endif`);
     s.fragmentShader=vary+'uniform sampler2D uQuarry;\n'+s.fragmentShader;
+    if(fire){
+      s.uniforms.uDraught=time;
+      s.vertexShader='attribute float heat; varying float vGlow; uniform float uDraught;\n'+s.vertexShader
+        .replace('#include <begin_vertex>',`#include <begin_vertex>
+          vGlow=heat*mix(.14,1.,smoothstep(-.48,.56,normal.y));
+          if(heat>0.)vGlow*=1.+.096*sin(5.9*uDraught+position.z*.6)
+            +.084*cos(9.1*uDraught+position.x*.8);`);
+      s.fragmentShader='varying float vGlow;\n'+s.fragmentShader
+        .replace('#include <opaque_fragment>',`
+          outgoingLight+=vGlow*vec3(1.33,.37,.064)*(.56+.92*diffuseColor.rgb);
+          #include <opaque_fragment>`);
+    }
     for(const [chunk,code] of [
       ['color_fragment',albedo],
       ['roughnessmap_fragment','roughnessFactor=clamp(vFinish.g+stain*.22+.16*(grain.g-.5)-.12*bevel,.16,.95);'],

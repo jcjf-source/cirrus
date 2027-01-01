@@ -805,6 +805,17 @@ instrument('noon-gate','noon-forecourt',(c,p,w,hall)=>{
     c.update(t);
     assert.equal(shader.uniforms.uDraught.value,t);
   }
+  const stone={...T.ShaderLib.standard,uniforms:{}};
+  c.material().onBeforeCompile(stone);
+  assert.equal(stone.uniforms.uDraught,shader.uniforms.uDraught);
+  const warm=w.g.children.filter(q=>q.geometry.attributes.heat?.array.some(t=>t>0));
+  assert.ok(warm.length,'firelight reaches the bowl and its capstone');
+  for(const m of warm){
+    const {heat,position}=m.geometry.attributes;
+    assert.equal(heat.count,position.count);
+    assert.ok(heat.normalized);
+    assert.ok(heat.array.includes(0),'unlit masonry outside the brazier');
+  }
   const span=w.lay.road('p-noon-thresh'),sun=w.lay.items.get('z-noon-tower-e');
   assert.equal(span.w,8);
   assert.equal(span.A[0],p.x);
@@ -827,15 +838,45 @@ instrument('noon-gate','noon-forecourt',(c,p,w,hall)=>{
   }
   // Real daylight right through the upper sector, from the bearing
   // to the rim. Both adjacent sections must still be in the model.
-  for(const h of [17.3,18.93,20.03]){
+  const centre=18.33;
+  for(const h of [21.3,22.93,24.03]){
     for(const x of [-.52,0,.52])assert.equal(through(x,h).length,0,'missing noon');
-    const x=(h-14.33)*Math.tan(Math.PI/6);
+    const x=(h-centre)*Math.tan(Math.PI/6);
     for(const v of [-x,x])assert.ok(through(v,h).length,'sun on each side of the cut');
   }
+  // The missing wedge must stay open through the new outer crown.
+  const vanes=w.fit.stones.filter(s=>s.what==='sun ray');
+  assert.equal(vanes.length,18);
+  for(const h of [25,27.9,31,33.8]){
+    assert.equal(through(0,h).length,0,'clear noon above the wheel');
+    const x=(h-centre)*Math.tan(17.65*Math.PI/180);
+    if(h>29)for(const u of [-x,x])assert.ok(through(u,h).length,'tall rays frame the gap');
+  }
+  for(let h=4;h<=11;h++)assert.equal(through(0,h).length,0,'high centre of the gate');
   const bobs=c.motions.filter(m=>m.kind==='swing');
   assert.equal(bobs.length,2);
   assert.ok(Math.abs(bobs[0].centre.x+bobs[1].centre.x-2*p.x)<.001);
   assert.equal(bobs[0].centre.z,bobs[1].centre.z);
+});
+
+instrument('noon-gate','sun-stair-landing',(c,p,w,hall)=>{
+  const stair=w.lay.road('p-apron-noon');
+  hall.road(c,stair);
+  const [,end,,top]=stair.parts.find(([,,a,b])=>b>a);
+  const bobs=c.motions.filter(m=>m.mesh.userData.part===stair.id&&m.kind==='swing');
+  assert.equal(bobs.length,2);
+  assert.ok(Math.abs(bobs[0].centre.x+bobs[1].centre.x-2*p.x)<.001);
+  for(const {centre} of bobs){
+    assert.ok(Math.abs(centre.z-(stair.A[1]-end-1.52))<.001,'towers flank the top step');
+    assert.ok(centre.y>top+9&&Math.abs(centre.x-p.x)>stair.w+6);
+  }
+  // Keep the sightline through the flight open as far as the forecourt.
+  w.g.updateMatrixWorld();
+  for(const dx of [-6,0,6]){
+    const from=new T.Vector3(p.x+dx,top+1.6,stair.A[1]);
+    const ray=new T.Raycaster(from,new T.Vector3(0,0,-1),0,stair.s1);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0);
+  }
 });
 
 instrument('citadel','meridian-dial',(c,p,w,hall)=>{
