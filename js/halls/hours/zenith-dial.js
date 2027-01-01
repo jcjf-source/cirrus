@@ -1,7 +1,9 @@
-// Meridian's floor. Keep the moving hands and teeth flush with the
-// marble so the ruler can replay all eight strikes across one surface.
-import { H, at, polar, rad, motion, numeral } from './kit.js';
+// Meridian's floor. The hands slide over the glazing. The wheel train
+// below it leaves all eight strike lines open across the marble.
+import { H, at, angle, polar, rad, motion, numeral } from './kit.js';
 import { both } from './east-frame.js';
+import { framedWell, pinion } from './escapement.js';
+import { race } from './zenith-works.js';
 
 // The coloured metal is let into the face below. Draw only its polished
 // side so dozens of thin concentric annuli don't leave hidden end walls.
@@ -67,32 +69,40 @@ function petals(k,p) {
   }
 }
 
-function cog(k,p,teeth,pitch,phase) {
-  const r=pitch*teeth,step=360/teeth;
-  motion(k,p,.048,0,'turn',1.92/teeth*(teeth===42?1:-1),()=>{
-    k.ring(p,r-.77*pitch,.12*r,.034,.007,H.bronze,0,360,teeth*2);
-    band(k,p,.86*r,.044*r,.048,H.brass,teeth*2);
-    band(k,p,.961*r,.016*r,.046,H.brass,teeth*2);
-    for(let j=0;j<teeth;j++){
-      const v=step*j,point=(f,h)=>polar(p,r+f*pitch,v+step*h);
-      k.slab([point(-.92,-.21),point(.83,-.17),point(.83,.17),point(-.92,.21)],
-        .034,.011,H.brass);
-    }
-    for(let i=0;i<6;i++){
-      const a=i*60;
-      k.bar(p,polar(p,.841*r,a),.093*r,.031,.009,H.bronze);
-      k.bar(polar(p,.16*r,a),polar(p,.78*r,a),.039*r,.041,.006,H.brass);
-      const pt=(u,v)=>at(p,rad(a),r*u,-r*v);
-      for(const s of both) {
-        inlay(k,[pt(0,.49),pt(0,.114),pt(.19*s,.182)],.043,H.bronze);
-        inlay(k,[pt(0,.58),pt(0,.83),pt(.14*s,.83)],.044,H.brass);
-      }
-      band(k,pt(0,.49),r*.064,r*.028,.052,H.bronze,10);
-    }
-    k.drum(p,.251*r,.044,.012,H.bronze,16);
-    k.drum(p,.163*r,.056,.008,H.iron,16);
-    k.drum(p,.09*r,.064,.004,H.gold,12);
-  },phase);
+// Eight bronze bearing blocks share one circular bedplate. The deep
+// braces run out under the fixed indices, between successive followers.
+export function meridianBed(k) {
+  const p=[k.part.x,k.part.z],r=14.63,pitch=.177,rate=1.92,y=-1.17;
+  framedWell(k,p,r);
+  race(k,p,11.11,.98,-3.63,.7,H.iron);
+  for(const u of [10.31,11.11]) race(k,p,u,.083,-2.93,.106,H.bronze);
+  k.drum(p,2.85,-6.82,3.96,H.dark,32,2.38);
+  k.drum(p,2.43,-2.86,.29,H.bronze,32,2.17);
+  k.drum(p,1.98,-2.57,.45,H.iron,32);
+  for(let i=0;i<8;i++){
+    const a=22.5+45*i,q=polar(p,60*pitch,a);
+    const f=(x,d)=>at(p,rad(a-22.5),x,-d);
+    k.bar(f(0,1.91),f(0,r-.17),.86,-4.33,1.04,H.dark);
+    k.box(f(0,r-1.3),1.08,2.21,-3.29,1.84,H.iron,rad(a-22.5));
+    k.box(f(0,r-1.3),1.17,2.29,-1.45,.14,H.bronze,rad(a-22.5));
+    k.bar(q,polar(p,r-.24,a),.81,-3.62,.63,H.iron);
+    k.drum(q,1.04,-3.36,.57,H.bronze,16,.98);
+    k.drum(q,.77,-2.79,.69,H.iron,16,.71);
+    for(const s of both)k.drum(at(q,rad(a),s*.858),.083,-2.811,.123,H.brass,8);
+  }
+
+  // Half a tooth out at each contact. Positive and negative rates
+  // measure the same number of teeth per second on both pitch circles.
+  pinion(k,p,y,42,pitch,rate);
+  for(let i=0;i<8;i++){
+    const a=22.5+45*i,theta=rad(a);
+    const phase=(Math.PI-42*theta)/18-theta-Math.PI;
+    pinion(k,polar(p,60*pitch,a),y,18,pitch,-rate,phase,6);
+  }
+  // The hand arbor rises through a separate collet in the crystal.
+  k.drum(p,.717,y+.171,1.082,H.bronze,24);
+  k.drum(p,1.31,-.279,.286,H.iron,24,.986);
+  k.drum(p,.72,.007,.158,H.brass,24);
 }
 
 function hand(k,p,speed,a,len,tail,y) {
@@ -123,20 +133,8 @@ function hand(k,p,speed,a,len,tail,y) {
 }
 
 export function meridianDial(k,p){
-  // The dark recess is divided into eight equal paths. A half-pitch
-  // offset on every follower puts a tooth opposite a gap at time zero.
-  const pitch=.177;
-  k.drum(p,14.22,.012,.007,0x423a35,96);
-  k.ring(p,13.96,6.2,.02,.006,H.ink,0,360,96);
-  cog(k,p,42,pitch,0);
-  for(let i=0;i<8;i++){
-    const a=22.5+45*i,theta=rad(a);
-    const phase=(Math.PI-42*theta)/18-theta-Math.PI;
-    cog(k,polar(p,60*pitch,a),18,pitch,phase);
-  }
   // Leave a bright, continuous eight-point compass visible over the
   // teeth even when the hand happens to line up with a spoke.
-  k.ring(p,14.49,.73,.068,.006,H.bronze,0,360,96);
   for(let i=0;i<8;i++){
     const a=i*45;
     for(const s of both){
@@ -207,28 +205,167 @@ export function sights(k,p,r,n,offset=0) {
   }
 }
 
-// The ecliptic frieze moves through a lunation, waxing on the east
-// side and waning in reverse on the west. All discs sit between rails.
+// Both sets of moon inlays are cut with the same elliptical limb.
+// The dark enamel is continuous underneath the bright stone.
+function phase(k,p,a,r,facing,cut) {
+  inlay(k,Array.from({length:32},(_,j)=>polar(p,r,11.25*j)),.036,H.ink);
+  if(cut===1)return;
+  const limb=(j,d)=>{
+    const b=rad(j*11.25-90);
+    return at(p,a,facing*d*.884*r*Math.cos(b),.884*r*Math.sin(b));
+  };
+  for(let j=0;j<16;j++){
+    const strip=[limb(j,cut),limb(j+1,cut)];
+    if(j!==15)strip.push(limb(j+1,1));
+    if(j!==0)strip.push(limb(j,1));
+    inlay(k,strip,.041,H.white);
+  }
+}
+
+// The ecliptic frieze moves through a lunation. Keep the discs halfway
+// between the axes so none disappears under the north lantern.
 export function phases(k,p,r) {
   for(let i=0;i<12;i++){
-    const a=rad(i*30),q=polar(p,r,i*30);
+    const a=i*30+15,q=polar(p,r,a);
     band(k,q,.849,.092,.037,H.brass,24);
-    inlay(k,Array.from({length:24},(_,j)=>polar(q,.776,j*15)),.036,H.slate);
-    const limb=(j,d)=>{
-      const b=rad(j*15-90);
-      return at(q,a,(i>6?-1:1)*d*.681*Math.cos(b),.681*Math.sin(b));
-    };
-    if(i)for(let j=0;j<12;j++){
-      const phase=Math.cos(a);
-      const strip=[limb(j,phase),limb(j+1,phase)];
-      if(j!==11)strip.push(limb(j+1,1));
-      if(j!==0)strip.push(limb(j,1));
-      inlay(k,strip,.039,H.pale);
-    }
+    phase(k,q,rad(a),.776,i<6?-1:1,-Math.cos(rad(i*30)));
     for(let j=1;j<10;j++){
-      const t=i*30+j*3;
+      const t=a+j*3;
       const w=j===5?.24:.109;
       inlay(k,[polar(p,r-w,t),polar(p,r,t+.22),polar(p,r+w,t),polar(p,r,t-.22)],.035,H.bronze);
     }
   }
+}
+
+// A pair of brass sight lines leaves the foot of each side lantern
+// and meets the rim of its moon. Leave daylight between the rings.
+export function lunarStation(k,p,foot,side) {
+  const a=angle(p,foot);
+  for(const s of both){
+    k.bar(at(p,a,4.28,.37*s),at(foot,a,0,.37*s),.107,.02,.008,H.brass);
+  }
+  band(k,p,4.54,.19,.032,H.bronze,48);
+  band(k,p,4.12,.087,.036,H.brass,48);
+  band(k,p,2.88,.42,.035,H.bronze,48);
+  band(k,p,2.71,.154,.038,H.brass,48);
+  phase(k,p,0,2.503,side,.226);
+  for(let i=0;i<24;i++){
+    const q=(u,r)=>polar(p,r,90+15*i+a*180/Math.PI+u);
+    const w=i%3?1.37:3.29;
+    inlay(k,[q(0,2.87),q(w,3.28),q(0,i%3?3.61:4.26),q(-w,3.28)],.04,H.brass);
+  }
+}
+
+// Approaches are cut into the marble. Take the bearing from the
+// fitted lip of the route so that even a skew span has a true pointer.
+function bearing(k,p,id,end=false){
+  const b=k.c.lay.road(id),a=angle(b.A,b.C);
+  return angle(p,at(b.A,a,end?b.s1:b.s0));
+}
+
+function point(k,p,a,r,w,colour){
+  const t=(d,x=0)=>at(p,a,d,x);
+  for(const s of both){
+    inlay(k,[t(1.54),t(.52*r,s*w),t(r)],.055,s<0?colour:H.bronze);
+    inlay(k,[t(.33*r,s*w*.21),t(.52*r,s*w*.77),t(r*.874)],.06,s<0?H.gold:colour);
+  }
+}
+
+// The sun leads to the boss, the small iris to the optical vault.
+// Equinox has a bisected disc and Ecliptic has a cut enamel moon.
+export function solstice(k,p){
+  for(const [r,w,c] of [[14.11,.23,H.brass],[12.63,.61,H.bronze],[11.84,.13,H.brass],
+    [6.46,.27,H.slate],[3.21,.21,H.gold]])band(k,p,r,w,.031,c,64);
+  for(let i=0;i<60;i++){
+    const a=6*i;
+    inlay(k,[polar(p,12.33,a-.69),polar(p,i%5?12.94:13.81,a),polar(p,12.33,a+.69)],.039,H.gold);
+  }
+  const ways=['p-sol-merid','p-sol-vault','p-eq-sol','p-sol-ecl'];
+  ways.forEach((id,i)=>{
+    const a=bearing(k,p,id,i===2),q=at(p,a,10.93);
+    const t=(r,x=0)=>at(p,a,r,x),tone=[H.gold,H.copper,H.stone,H.blue][i];
+    point(k,p,a,i?8.76:9.07,i?.91:1.63,tone);
+    k.drum(q,1.87,.041,.024,H.ink,32,1.87,0,'route disc '+id);
+    band(k,q,1.91,.15,.068,H.brass,32);
+    if(i===0){
+      k.drum(q,.85,.066,.016,H.gold,20);
+      for(let j=0;j<12;j++){
+        const b=j*30;
+        inlay(k,[polar(q,.87,b-10),polar(q,1.67,b),polar(q,.87,b+10)],.076,H.gold);
+      }
+      for(const s of both)
+        inlay(k,[t(13.68),t(14.66,s*1.13),t(18.77)],.052,s<0?H.brass:H.gold);
+    }else if(i===1){
+      for(let j=0;j<6;j++){
+        const b=j*60;
+        inlay(k,[polar(q,.71,b),polar(q,1.52,b+26),polar(q,1.52,b+81),
+          polar(q,.71,b+54)],.078,j%2?H.brass:H.copper);
+      }
+      k.drum(q,.523,.066,.017,H.blue,20);
+      k.drum(at(q,0,-.14,-.15),.17,.083,.012,H.white,12);
+    }else{
+      for(let j=0;j<24;j++){
+        const limb=(n,d)=>at(q,a,1.48*d*Math.cos(rad(n*7.5-90)),1.48*Math.sin(rad(n*7.5-90)));
+        const cut=i===2?0:.264;
+        const path=[limb(j,1),limb(j+1,1)];
+        if(j<23)path.push(limb(j+1,cut));
+        if(j)path.push(limb(j,cut));
+        inlay(k,path,.078,i===2?H.brass:H.white);
+      }
+    }
+  });
+  k.drum(p,2.33,.056,.013,H.bronze,32);
+  band(k,p,1.96,.17,.071,H.gold,32);
+  k.drum(p,.97,.066,.021,H.brass,32);
+}
+
+// A miniature of the armillary at the far end of the journey. The
+// route leaves the horizon circle exactly at the equinoctial line.
+export function orbits(k,p){
+  const a=bearing(k,p,'p-zen-eq');
+  band(k,p,11.73,2.11,.034,H.blue);
+  for(const r of [9.68,11.86,8.66])band(k,p,r,.16,.04,H.brass);
+  for(let i=0;i<72;i++){
+    const t=a+i*Math.PI/36,atR=(r,x=0)=>at(p,t,r,x);
+    const w=i%6?.069:.197,r=i%6?10.93:9.84;
+    inlay(k,[atR(11.47,-w),atR(r),atR(11.47,w)],.047,i%6?H.marble:H.gold);
+  }
+  for(let j=0;j<3;j++){
+    const b=a+Math.PI*j/3;
+    const rim=(i,t)=>at(p,b,(8.15-t)*Math.cos(rad(5*i)),(3.14-t)*Math.sin(rad(5*i)));
+    for(let i=0;i<72;i++)
+      inlay(k,[rim(i,0),rim(i+1,0),rim(i+1,.44),rim(i,.44)],.038+j*.004,j===0?H.brass:H.bronze);
+    for(const s of both)k.drum(at(p,b,s*7.93),.52,.052,.01,H.gold,16);
+  }
+  point(k,p,a,16.84,1.17,H.brass);
+  k.drum(p,2.63,.056,.011,H.ink,36);
+  k.drum(p,2.31,.067,.014,H.gold,36);
+  band(k,p,1.81,.14,.084,H.copper,36);
+}
+
+// Set a sweep under the western pendulum. Its limits point toward
+// the two landings. The long leaf is the approach to Meridian.
+export function beat(k,p){
+  const left=bearing(k,p,'p-ecl-wring',true),right=bearing(k,p,'p-wring-merid');
+  const extent=right<left?right+Math.PI*2-left:right-left;
+  for(const r of [8.92,12.25]){
+    const width=r<10?.29:1.61;
+    for(let i=0;i<72;i++){
+      const t=(j,d)=>at(p,left+j*extent/72,d);
+      inlay(k,[t(i,r),t(i+1,r),t(i+1,r-width),t(i,r-width)],.034,H.bronze);
+      if(i%2===0){
+        const w=i%6?.33:1;
+        inlay(k,[t(i-.28,r-.21),t(i,r-.17-2.29*w),t(i+.28,r-.21)],.041,H.gold);
+      }
+    }
+  }
+  point(k,p,left,12.78,1.13,H.blue);
+  point(k,p,right,15.92,1.6,H.gold);
+  const arm=left+.47*extent,q=at(p,arm,7.42);
+  k.bar(p,q,.59,.038,.015,H.iron);
+  band(k,q,2.64,.62,.058,H.gold,36);
+  k.drum(q,1.93,.056,.019,H.blue,32);
+  k.drum(q,.93,.075,.011,H.gold,24);
+  for(const [r,h,c] of [[2.84,.056,H.slate],[2.43,.07,H.brass],[1.19,.084,H.bronze]])
+    k.drum(p,r,h,.014,c,32);
 }

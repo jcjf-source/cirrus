@@ -24,7 +24,7 @@ const details={
   'swing-wheel-court': ['Chapel keepers', 0, 2, [-86,12,-104], 18, 52],
   'hub-dial': ['Pendulum beam', 0, 4, [-58,16,-28], 27, 46],
   'noon-forecourt': ['Noon bastion', 24, 9, [23.85,26.45,-121.78], 41, 52],
-  'meridian-dial': ['Meridian', 0, 4, [16,27.6,-176], 52, 46],
+  'meridian-dial': ['Meridian', 0, 4, [16,32.4,-176], 52, 46],
   'dispatch-ring': ['Broken obelisk', -58, 15, [132,9.5,-43], 41, 44],
   'open-works-dial': ['Witness lever', 69, 8, [97,4.2,46], 13, 39],
   'thirteenth-dial': ['Gilded gimbal', -31, 17, [64,21,-84], 40, 41],

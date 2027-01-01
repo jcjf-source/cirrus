@@ -99,7 +99,7 @@ function chapter(k,point) {
 function sun(k,p,y) {
   // The core is made in two shells with a rolled join. Three oblique
   // great circles meet it, all turning with the inner polar spindle.
-  const r=2.48,profile=[];
+  const r=3.31,profile=[];
   for(let j=-11;j<=11;j++) {
     const t=j*Math.PI/24;
     profile.push([r*Math.sin(t),r*Math.cos(t),H.gold]);
@@ -107,12 +107,21 @@ function sun(k,p,y) {
   turn(k,p,y,profile,48,0,y);
   k.record(p,r*2,r*2,y-r,r*2,0,H.gold,'globe');
   for(const s of both){
-    k.drum(p,.37,y+s*2.51-.112,.224,H.bronze,20);
-    k.drum(p,.29,y+s*2.68-.085,.17,H.brass,20);
+    k.drum(p,.53,y+s*(r+.028)-.151,.302,H.bronze,20);
+    k.drum(p,.43,y+s*(r+.231)-.115,.23,H.brass,20);
   }
-  for(const a of [-27,33,93])hoop(k,p,y,2.502,.076,.065,H.brass,rad(a),0,360,48,rad(26));
-  hoop(k,p,y,2.553,.12,.147,H.bronze,0,0,360,48,Math.PI/2);
-  hoop(k,p,y,2.575,.051,.074,H.gold,0,0,360,48,Math.PI/2);
+  for(const a of [-27,33,93]){
+    hoop(k,p,y,r+.067,.114,.126,H.bronze,rad(a),0,360,48,rad(26));
+    hoop(k,p,y,r+.078,.053,.066,H.brass,rad(a),0,360,48,rad(26));
+  }
+  // A broad equatorial seam picks out the axis against the inclined
+  // circles, with one long index for each compass point.
+  hoop(k,p,y,r+.134,.16,.282,H.bronze,0,0,360,64,Math.PI/2);
+  hoop(k,p,y,r+.152,.061,.136,H.gold,0,0,360,64,Math.PI/2);
+  for(let i=0;i<24;i++){
+    const a=rad(i*15),q=at(p,a,r+.127),half=i%3?.132:.312;
+    k.section(q,a,[[0,y+half],[-.081,y],[0,y-half],[.081,y]],.158,H.brass);
+  }
 }
 
 function engravedRing(k,p,y,a,tilt,ro,ri,d,n) {
@@ -154,8 +163,8 @@ export function greatArmillary(k,p,y) {
   k.box(at(p,0,0,.564),1.25,.421,y+10.126,.864,H.brass);
   chapter(k,point);
   for(let i=-9;i<=9;i++){
-    const h=i===0?5.4:i%2?2.63:3.86;
-    ray(k,point,rad(i*6.5),13.87,13.93+h,i%2?.362:.505,i%2?.29:.45);
+    const h=i===0?7.12:i%2?3.17:5.16;
+    ray(k,point,rad(i*6.5),13.87,13.93+h,i%2?.484:.637,i%2?.32:.53);
   }
   for(const s of both) {
     brooch(k,at(p,0,0,s*.597),y+12.9,1.21,s>0?0:Math.PI,16);

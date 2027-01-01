@@ -253,7 +253,7 @@ export function workshop(w,seeThrough){
   glass.defines.COURT_GLASS=1;
   // A low reflection on the inspection plate leaves the pointers
   // legible when the player looks across the dial at a shallow angle.
-  if(['high-water','long-swing'].includes(w.lay.hour?.slug))glass.defines.SIGHT_GLASS=1;
+  if(['high-water','long-swing','citadel'].includes(w.lay.hour?.slug))glass.defines.SIGHT_GLASS=1;
   if(w.lay.hour?.slug==='long-swing')glass.defines.DIAL_COVER=1;
   glass.roughness=.15;
   glass.onBeforeCompile=s=>{
@@ -311,6 +311,7 @@ export function workshop(w,seeThrough){
   // changing nearby materials, the cloud banks or the haze below deck.
   if(['high-water','noon-gate'].includes(w.lay.hour?.slug))stone.defines.DISTANT_DIAL=1;
   if(spill||w.lay.hour?.slug==='clock-street')stone.defines.DISTANT_DIAL=2;
+  if(w.lay.hour?.slug==='citadel')stone.defines.DISTANT_DIAL=3;
   stone.onBeforeCompile=s=>{
     seeThrough?.(s);
     s.uniforms.uQuarry={value:map??=quarry()};
@@ -318,7 +319,11 @@ export function workshop(w,seeThrough){
     s.vertexShader=vary+'attribute vec4 finish, arris; uniform float uFlowTime;\n'+s.vertexShader
       .replace('#include <fog_vertex>',`#include <fog_vertex>
         #if defined(USE_FOG) && defined(DISTANT_DIAL)
-          #if DISTANT_DIAL == 2
+          #if DISTANT_DIAL == 3
+            // The two main sightlines span the long bridges. Bring
+            // the far instruments forward in the sunward haze.
+            vFogDepth-=.77*clamp(vFogDepth-49.,0.,240.);
+          #elif DISTANT_DIAL == 2
             vFogDepth-=.61*clamp(vFogDepth-55.,0.,200.);
           #else
             vFogDepth-=.57*clamp(vFogDepth-55.,0.,145.);
