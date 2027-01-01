@@ -87,9 +87,9 @@ export function quarry(c) {
   const part = (what, build) => { const was = { ...q }; q.what = what; q.of = ++parts; try { return build(q.of); } finally { Object.assign(q, was); } };
   const hot = { pos: [], nor: [], uv: [], col: [] }, cold = { pos, nor, uv, col };
   // A tone that is one number is the colour of the stone: warm near the great fire, grey away from it (c.cool)
-  const add = (g, p, { r = [0, 0, 0], tone = 0.8, jit = 0.09, size = 4, fade, glow } = {}) => {
+  const add = (g, p, { r = [0, 0, 0], tone = 0.8, jit = 0.09, size = 4, fade, glow, dice = R } = {}) => { // dice: of its own, for what must not move the stones that come after it
     const { pos, nor, uv, col } = glow ? hot : cold;
-    if (g.index) g = g.toNonIndexed(); const A = g.attributes.position, B = g.attributes.normal, K = g.attributes.tone, a = R(4), b = R(4), k = 1 + R(-jit, jit), C = typeof tone === 'number' ? (c.cool ? [tone * 0.94, tone * 0.97, tone] : [tone, tone * 0.955, tone * 0.89]) : tone; M.makeRotationFromEuler(E.set(r[0], r[1], r[2], 'YXZ')); if (fit) { g.computeBoundingBox(); const { min: a, max: b } = g.boundingBox; note(fit, [a.x, a.y, a.z], [b.x, b.y, b.z], M.elements, p, { what: q.what, of: q.of, tone }); return; }
+    if (g.index) g = g.toNonIndexed(); const A = g.attributes.position, B = g.attributes.normal, K = g.attributes.tone, a = dice(4), b = dice(4), k = 1 + dice(-jit, jit), C = typeof tone === 'number' ? (c.cool ? [tone * 0.94, tone * 0.97, tone] : [tone, tone * 0.955, tone * 0.89]) : tone; M.makeRotationFromEuler(E.set(r[0], r[1], r[2], 'YXZ')); if (fit) { g.computeBoundingBox(); const { min: a, max: b } = g.boundingBox; note(fit, [a.x, a.y, a.z], [b.x, b.y, b.z], M.elements, p, { what: q.what, of: q.of, tone }); return; }
     for (let i = 0; i < A.count; i += 3) { const n = [0, 1, 2].map((q) => abs(B.getComponent(i, q) + B.getComponent(i + 1, q) + B.getComponent(i + 2, q))), ax = n[1] > n[0] && n[1] > n[2] ? 1 : n[0] > n[2] ? 0 : 2;
       for (let j = i; j < i + 3; j++) { v.fromBufferAttribute(A, j); uv.push((ax === 0 ? v.z : v.x) / size + a, (ax === 1 ? v.z : v.y) / size + b); v.applyMatrix4(M); pos.push(v.x + p[0], v.y + p[1], v.z + p[2]); const f = k * (K ? K.getX(j) : 1) * (fade ? fade(v.y + p[1]) : 1); col.push(C[0] * f, C[1] * f, C[2] * f); v.fromBufferAttribute(B, j).applyMatrix4(M); nor.push(v.x, v.y, v.z); } }
   };

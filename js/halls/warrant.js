@@ -21,6 +21,7 @@ import { lampFloor } from './roundel.js';
 import { brazier, chain } from './processional/engines.js';
 import { SETS as OLD } from './processional/furnishings.js';
 import { ruinPlan, ruined } from './warrant/ruin.js';
+import { cast, yard } from './yard.js';
 import { SETS, colossus, courtBay, courtEnd, courtPier, crane, girder, hands, lastArcade, lastFire, snufferBell, windowBay } from './warrant/engines.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round } = Math, COURT = 'snuffer-court', STORE = 'dead-candle-store', Y = 5;
@@ -101,9 +102,21 @@ export function room(c, p) {
 const DRESS = {
   'dead-lanterns'(c, p, q) { sun(q, p.x, p.z, p.y, 6, 16, { bed: true, inks: INLAY }); },
   'silent-passage'(c, p) { c.mark('rose', p.x + 6, p.z - 6, 12); c.mark('crack', p.x + 4, p.z + 18, 8); },
-  [STORE](c, p) { lampFloor(c, p.x, p.y, p.z, 19.2, 'store', 1.35); },
+  [STORE](c, p, q) {
+    lampFloor(c, p.x, p.y, p.z, 19.2, 'store', 1.1); const fields = [[34, 58, 17.6, 24.5], [128, 147, 18.4, 24.5], [212, 236, 17, 24.5], [306, 324, 18.6, 24.5], [84, 103, 14.6, 20], [172, 190, 15, 20], [262, 276, 15, 19.4]];
+    // the square of pale stone is broken all round: its corners are gone, and setts were laid where its edge had sunk
+    yard(c, q, p, { r0: 20, tone: 0.6, lift: 0.06, fields }); yard(c, q, p, { r0: 22.4, r1: 40, seed: 2, bands: [[90, 2], [270, 2], [135, 1.8], [225, 1.8], [45, 1.8], [315, 1.8]], fields: [[62, 82, 22, 33, 1.3, 1.5], [98, 118, 22, 33, 1.3, 1.5], [240, 262, 22, 33, 1.3, 1.5], [280, 300, 22, 33, 1.3, 1.5]] });
+    for (const [u, v, s, k] of [[-16, -6, 9, 'soot'], [16.5, 7, 8, 'soot'], [5, 16, 8, 'soot'], [-7, -17, 8, 'soot'], [15, -14, 6, 'crack'], [-16, 9, 6, 'crack'], [9, -16, 5, 'crack'], [-17, 1, 3.2, 'pit'], [11, 17, 2.8, 'pit'], [17, -4, 2.6, 'pit']]) c.mark(k, p.x + u, p.z + v, s, { y: p.y + 0.085 });
+    // the light of the candles along the walls comes a good way in
+    for (const [u, v, w, l] of [[2, -20, 44, 24], [27, -11, 28, 30], [-30, 2, 26, 38], [31, 10, 24, 30]]) cast(c, 'pool', p.x + u, p.y, p.z + v, w, l, { colour: 0xb88048 });
+    for (const [u, v, k] of [[2, -23, 2.4], [26, -16, 2], [-32, 2, 2]]) c.w.lamps.push([p.x + u, p.y + 2.6, p.z + v + 1.5, k, p.y, 0xffa850, 11]);
+  },
   'brass-hands-niche'(c, p, q) { sun(q, p.x, p.z, p.y, 5, 12, { bed: true, inks: INLAY }); },
-  [COURT](c, p, q) { lampFloor(c, p.x, p.y, p.z, 19, 'snuffed', 1.35); for (const [a, r] of [[118, 24], [62, 24], [206, 24]]) { const x = p.x + cos((a * PI) / 180) * r, z = p.z + sin((a * PI) / 180) * r; if (c.lay.shapeOf(x, z)?.id === p.id) cluster(q, x, p.y, z, { r: 0.7, n: 11, k: 1.2, light: 1.4, spill: 1.6 }); } },
+  [COURT](c, p, q) {
+    lampFloor(c, p.x, p.y, p.z, 19, 'snuffed', 1.35);
+    yard(c, q, p, { r0: 21.4, bands: [45, 90, 135, 225, 270, 315].map((a) => [a, 2]), fields: [[50, 86, 20.6, 28], [94, 130, 20.6, 28], [230, 266, 20.6, 28], [274, 310, 20.6, 28]] });
+    // the bell hangs over the head of the picture that the player sees: its shadow lies on the floor before the fire, in the red light that goes round it
+    cast(c, 'pool', p.x, p.y, p.z - 13, 44, 30, { colour: 0x9c6230 }); cast(c, 'bell', p.x, p.y, p.z - 11.6, 18, 20, { dark: 0.74, blur: 7 }); for (const [a, r] of [[118, 24], [62, 24], [206, 24]]) { const x = p.x + cos((a * PI) / 180) * r, z = p.z + sin((a * PI) / 180) * r; if (c.lay.shapeOf(x, z)?.id === p.id) cluster(q, x, p.y, z, { r: 0.7, n: 11, k: 1.2, light: 1.4, spill: 1.6 }); } },
 };
 
 export function road(c, b) {

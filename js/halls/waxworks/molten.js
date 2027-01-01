@@ -117,7 +117,7 @@ export function steam(c,[x,y,z],r,h,chimney=false) {
   c.w.g.add(o);
 }
 
-// c.honey: paler, thicker and less fierce, like wax that is about to set. Its edges have turned to cream
+// c.honey: paler, thicker and less fierce, like wax that is about to set. Its edges have turned to cream. Or the words of a level's own wax
 const honey = 'vec3 hot = beeswax(localWax); float rimmed = smoothstep(.72,1.,abs(localWax.x-.5)*2.); totalEmissiveRadiance = mix(vec3(.36,.13,.02) + min(hot, vec3(1.1))*vec3(.5,.42,.3), vec3(.34,.19,.07), rimmed*.75);';
 function liquid(c, geometry, at, d, rotation, ends = [0.6, 0.6]) {
   if (c.w.fit) return;
@@ -127,9 +127,9 @@ function liquid(c, geometry, at, d, rotation, ends = [0.6, 0.6]) {
     s.uniforms.flow = { value: new T.Vector3(...d) };
     s.uniforms.ends = { value: new T.Vector2(...ends) };
     s.vertexShader = 'varying vec2 localWax; varying vec3 waxAt, waxEye;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n localWax = uv; waxAt = position; waxEye = (inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;');
-    s.fragmentShader = fragment + s.fragmentShader.replace('#include <emissivemap_fragment>', c.honey ? honey : 'totalEmissiveRadiance = beeswax(localWax);');
+    s.fragmentShader = fragment + s.fragmentShader.replace('#include <emissivemap_fragment>', c.honey ? (c.honey.length ? c.honey : honey) : 'totalEmissiveRadiance = beeswax(localWax);');
   };
-  m.customProgramCacheKey = () => 'honeyed wax' + !!c.honey;
+  m.customProgramCacheKey = () => 'honeyed wax' + (c.honey?.length ?? !!c.honey);
   const mesh = new T.Mesh(geometry, opens(m));
   mesh.name = 'flowing wax';
   mesh.position.set(...at);
