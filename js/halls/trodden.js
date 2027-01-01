@@ -13,7 +13,7 @@ const PICTURES = {
   gate: () => sheet(512, 1024, (x, w, h) => {
     x.filter = 'blur(4px)'; x.fillStyle = '#fff'; x.beginPath(); lancet(x, 70, 442, 0, 640); x.fill(); for (const [a, b] of [[8, 52], [460, 504]]) { x.beginPath(); lancet(x, a, b, 0, 560); x.fill(); }
     x.strokeStyle = '#000'; x.lineWidth = 19; x.beginPath(); for (let i = 1; i < 6; i++) { const u = 70 + (372 * i) / 6; x.moveTo(u, 0); x.lineTo(u, 610); } x.stroke(); x.lineWidth = 24; x.beginPath(); for (const y of [150, 420, 610]) { x.moveTo(60, y); x.lineTo(452, y); } x.moveTo(256, 0); x.lineTo(256, 640); x.stroke();
-    x.lineWidth = 15; x.beginPath(); x.arc(256, 738, 92, 0, TAU); x.stroke(); x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; x.moveTo(256 + cos(a) * 24, 738 + sin(a) * 24); x.lineTo(256 + cos(a) * 92, 738 + sin(a) * 92); } x.stroke(); fade(x, w, h, [[0, 1], [0.5, 0.8], [0.84, 0.55], [1, 0.2]]);
+    x.lineWidth = 15; x.beginPath(); x.arc(256, 738, 92, 0, TAU); x.stroke(); x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; x.moveTo(256 + cos(a) * 24, 738 + sin(a) * 24); x.lineTo(256 + cos(a) * 92, 738 + sin(a) * 92); } x.stroke(); fade(x, w, h, [[0, 1], [0.34, 0.8], [0.6, 0.3], [0.78, 0.07], [0.9, 0], [1, 0]]); fade(x, w, h, [[0, 0], [0.22, 0.75], [0.5, 1], [0.78, 0.75], [1, 0]], true);
   }),
   // what a lantern with eight open sides throws round it: a wedge for every side, with the head of its arch far out, and the posts between them
   lattice: () => sheet(1024, 1024, (x, w) => {
@@ -23,6 +23,13 @@ const PICTURES = {
   // the wheel of a fallen window, drawn out along the floor. The top of the picture lies at its foot
   wheel: () => sheet(512, 1024, (x, w, h) => {
     x.filter = 'blur(6px)'; x.fillStyle = '#fff'; for (let i = 0; i < 12; i++) { x.save(); x.translate(256, 420); x.scale(1, 1.75); x.rotate(((i + 0.5) / 12) * TAU); x.beginPath(); x.moveTo(74, 0); x.lineTo(160, -33); x.quadraticCurveTo(226, -24, 226, 0); x.quadraticCurveTo(226, 24, 160, 33); x.closePath(); x.fill(); x.restore(); } x.beginPath(); x.ellipse(256, 420, 46, 80, 0, 0, TAU); x.fill(); fade(x, w, h, [[0, 1], [0.35, 0.8], [0.75, 0.3], [0.9, 0]]);
+  }),
+  // the moon through a broken bay: one broad shaft with the shadows of two thin shafts of stone in it
+  moon: () => sheet(512, 1024, (x, w, h) => { x.filter = 'blur(8px)'; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(104, -40); x.lineTo(408, -40); x.lineTo(462, h + 40); x.lineTo(50, h + 40); x.fill(); x.filter = 'blur(7px)'; x.strokeStyle = '#3a3a3a'; for (const s of SIDES) { x.lineWidth = 15; x.beginPath(); x.moveTo(256 + s * 50, -40); x.lineTo(256 + s * 72, h + 40); x.stroke(); } fade(x, w, h, [[0, 0], [0.12, 0.7], [0.4, 1], [0.7, 0.75], [1, 0]]); }),
+  // one bay of a traceried window: two lights and a foil over them, lost in the distance
+  window: () => sheet(512, 1024, (x, w, h) => {
+    x.filter = 'blur(8px)'; for (const [a, b, v] of [[70, 236, 255], [276, 442, 205]]) { x.fillStyle = `rgb(${v},${v},${v})`; x.beginPath(); lancet(x, a, b, 40, 470); x.fill(); } x.fillStyle = '#ddd'; for (let i = 0; i < 4; i++) { x.beginPath(); x.ellipse(256 + cos(i * H) * 48, 770 + sin(i * H) * 66, 40, 54, 0, 0, TAU); x.fill(); }
+    x.strokeStyle = '#000'; x.lineWidth = 15; x.filter = 'blur(4px)'; x.beginPath(); for (const u of [153, 359]) { x.moveTo(u, 0); x.lineTo(u, 560); } for (const v of [170, 320]) { x.moveTo(50, v); x.lineTo(462, v); } x.stroke(); fade(x, w, h, [[0, 0.5], [0.1, 1], [0.45, 0.62], [0.85, 0.22], [1, 0]]);
   }),
   // a way of light, soft on both sides
   way: () => sheet(256, 512, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); fade(x, w, h, [[0, 0], [0.22, 0.35], [0.5, 1], [0.78, 0.35], [1, 0]], true); fade(x, w, h, [[0, 1], [0.4, 0.6], [1, 0]]); }),
