@@ -506,6 +506,10 @@ float hideAt(vec3 H,vec3 p,float h) {
     // higher than wide: where a pier is gone, the arch that sprang from it is gone as well
     float sides=(1.-smoothstep(6.7,6.8,length(away*vec2(.74,.3))))*(1.-smoothstep(.905,.915,f));
     k=max(k,max(1.-smoothstep(.56,.57,f),sides)*smoothstep(4.05,4.15,h)*thin);
+    #ifdef WHOLE_BEYOND
+    // what stands beyond the hero is nearer than the hero to a steep camera only because it is tall: it hides nothing, and stays whole
+    vec3 up=viewMatrix[1].xyz; k*=smoothstep(-.7,-.2,dz-dot(p-H,up)*up.z);
+    #endif
     k=smoothstep(.485,.515,k); // gone or whole: as little as can be stands as a screen of dots between the two
   }
   return k;

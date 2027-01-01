@@ -13,7 +13,7 @@ const centre = (p) => sizeOf(p.boxes[0]);
 export const more = (plan) => ({
   sets: MACHINES,
   hand: {
-    'bobbin rack': (q, p) => { const X = p.boxes.map(sizeOf), x = (X[0].x + X[1].x) / 2, z = (X[0].z + X[1].z) / 2, F = q.M.child([x, X[0].y, z], H); F.yaw = H; bobbinRack(q, F, { w: 2.85, d: 1.3 }); },
+    'bobbin rack': (q, p) => { const X = p.boxes.map(sizeOf), x = (X[0].x + X[1].x) / 2, z = (X[0].z + X[1].z) / 2, F = q.M.child([x, X[0].y, z], H); F.yaw = H; bobbinRack(q, F, { w: 2.95, d: 1.3, h: 4.6 }); },
     'reel plinth': (q, p) => { const o = centre(p); shuttleReel(q, o.x, o.z, o.y, 0, { w: 2, d: 1.7 }); },
     altar: (q, p) => { const o = centre(p); altar(q, o.x, o.z, o.y, 4, 1.8); canopy(q, o.x, o.z, o.y, 6.2, 4.2); }, candle() {},
     'scale post': (q, p) => { const o = centre(p); debtScale(q, o.x, o.z, o.y, turn(30)); },
@@ -27,7 +27,7 @@ export const more = (plan) => ({
     // a chain is made fast to the face of a tower, not to the middle of it
     const face = (a, b) => { let o = keeps.find((t) => hypot(t.x - a[0], t.y - a[2]) < t.w * 0.6); if (!o) { o = gates.filter((t) => hypot(t.x - a[0], t.y - a[2]) < 22).sort((s, t) => hypot(s.x - b[0], s.y - b[2]) - hypot(t.x - b[0], t.y - b[2]))[0]; if (!o) return [a]; a = [o.x, o.top, o.y]; } const d = [b[0] - a[0], b[2] - a[2]], c = cos(o.yaw), s = sin(o.yaw), u = d[0] * c - d[1] * s, v = d[0] * s + d[1] * c, onU = abs(u) > abs(v), r = o.w / 2 + 0.7, U = onU ? sign(u) * r : (u / abs(v)) * r, V = onU ? (v / abs(u)) * r : sign(v) * r; return [[o.x + c * U + s * V, a[1], o.y - s * U + c * V], o.yaw]; };
     return {
-      keep: (p, w, top, { angle = 0 } = {}) => { keeps.push({ ...p, w, yaw: turn(angle) }); later(p, (q) => { const to = Math.hypot(p.x, p.y); if (to < 62 && top > 0) for (const s of [-0.3, 0.3]) { const a = Math.atan2(-p.x, -p.y) + s, d = w * 0.5 + 3; q.c.w.lamps.push([p.x + Math.sin(a) * d, 4.5, p.y + Math.cos(a) * d, 3.4, 0, 0xffa850, 15]); } farTower(q, p.x, p.y, down(top), top, w, turn(angle), round(abs(p.x + p.y)), !(w <= 20 && top > 0)); if (w <= 20 && top > 0) dressed(q, p.x, p.y, w, turn(angle), top, down(top)); }, far(p)); },
+      keep: (p, w, top, { angle = 0 } = {}) => { keeps.push({ ...p, w, yaw: turn(angle) }); later(p, (q) => { const to = Math.hypot(p.x, p.y); if (to < 62 && top > 0) for (const s of [-0.3, 0.3]) { const a = Math.atan2(-p.x, -p.y) + s, d = w * 0.5 + 3; q.c.w.lamps.push([p.x + Math.sin(a) * d, 4.5, p.y + Math.cos(a) * d, 3.4, 0, 0xffa850, 15]); } farTower(q, p.x, p.y, down(top), top, w, turn(angle), round(abs(p.x + p.y)), !(w <= 20 && top > 0)); if (w <= 20 && top > 0) dressed(q, p.x, p.y, w, turn(angle), top, down(top), { portal: w > 18 }); }, far(p)); },
       nave: (p, w, L, top, { angle = 0 } = {}) => later(p, (q) => farNave(q, p.x, p.y, top < 0 ? -38 : -20, top, w, L, turn(angle), seed(p)), far(p)),
       facade: (p, w, h, y, angle = 0) => later(p, (q) => ruinFront(q, p.x, p.y, y, w, h - (h > 30 ? 0.8 : 0), angle ? H : 0, k.chance(p.x, p.y) < 0.5 ? -1 : 1), far(p)),
       mill: (p, y, r, angle = 0) => later(p, (q) => greatWheel(q, p.x, p.y, y, r, turn(angle)), 'wheel ' + far(p)),

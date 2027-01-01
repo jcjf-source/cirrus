@@ -55,7 +55,7 @@ function rotunda(k, q, c, p) {
     // some of the bays keep no shelves: a saint stands there in the dark
     stack(p, a, w, y, h, o) {
       const floor = y < 5 ? 0 : y < 14 ? 1 : 2, i = o.seed - 3 * floor; if (k.layer === 'panel' || ![[1, 4, 9], [2, 5, 8, 11], [3, 7, 10]][floor].includes(i)) return kept.stack(p, a, w, y, h, o);
-      const n = [sin(-a), cos(-a)]; masonry(q, p[0] - n[0] * 0.5, k.y + y, p[1] - n[1] * 0.5, w, h, 0.5, -a, 0.2, { row: 0.72, long: 1.5 }); saintIn(q, p[0] + n[0] * 0.2, p[1] + n[1] * 0.2, k.y + y, -a, { seed: i * 2.3 + floor });
+      const n = [sin(-a), cos(-a)]; masonry(q, p[0] - n[0] * 0.5, k.y + y, p[1] - n[1] * 0.5, w + 0.9, h, 0.5, -a, 0.2, { row: 0.72, long: 1.5 }); saintIn(q, p[0] + n[0] * 0.2, p[1] + n[1] * 0.2, k.y + y, -a, { seed: i * 2.3 + floor });
     },
     rail([x, z], a, w, y) { const u = [cos(a), sin(a)], n = [-sin(a), cos(a)], e = line(c, { x: x - (u[0] * w) / 2, y: z - (u[1] * w) / 2 }, { x: x + (u[0] * w) / 2, y: z + (u[1] * w) / 2 }, { x: n[0], y: n[1] }, k.y + y), high = y > 20; parapet(q, e, { v: 0, wax: high ? 0.2 : 0.6, gone: 0.08, tone: 0.56 }); shelfOf(q, (i, v) => e.at(i, 0.3 + v), e.y + 0.05, n, w - 1.6, { v: 0, each: high ? 5.4 : 3.1, k: 1.25, drop: 3, light: 1, wax: 0.9 }); },
     dais([x, z]) { for (let i = 0; i < 4; i++) rings(q, x, z, k.y + i * 0.025 - 0.02, 4.5 - i * 0.63, i < 3 ? [[0.8, 1], [1, 34 - i * 6]] : [[0.3, 1], [0.62, 12], [1, 20]], { tone: 0.66 + i * 0.05 }); },

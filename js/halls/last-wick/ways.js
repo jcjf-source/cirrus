@@ -18,7 +18,7 @@ const east='tower-to-court', west='winder-to-court';
 // The outer face of each canopy is visible from at least one other
 // island. Lay staggered slates along the curvature of the vault, cut
 // flush to the transverse ribs. The stepped eave carries the first row.
-function roof(S,b,f,span,h) {
+export function roof(S,b,f,span,h,lift=0) {
   const yaw=atan2(b.d[0],b.d[1]), count=22, n=max(3,round(span/1.764));
   for(let i=0;i<count;i++) {
     const t=j=>.5-.5*cos(PI*j/count), a=f(t(i)), d=f(t(i+1));
@@ -29,7 +29,7 @@ function roof(S,b,f,span,h) {
       if(end-start<.01) continue;
       const u=(start+end)/2, v=(u-1)*span;
       const x=(a[0]+d[0])/2+v*b.d[0],z=(a[2]+d[2])/2+v*b.d[1];
-      const y=(a[1]+d[1])/2+.663+.425*sin(u*PI);
+      const y=(a[1]+d[1])/2+lift+.663+.425*sin(u*PI);
       S.block(x,y,z,width-.008,.248,(end-start)*span-.018,yaw,.398,{roll,b:.025,jit:.18});
     }
   }

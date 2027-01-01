@@ -14,7 +14,7 @@ import { cluster, moved, parapet, waxed } from './tithe-court.js';
 import { arches, chests, crumble, put, rubble, shelf, storeys } from './tithe-rooms.js';
 import { craft } from './craft.js';
 import { saint } from './saint.js';
-import { altar, climb, course, drift, pour, stream } from './taper.js';
+import { altar, candle, climb, course, drift, pour, stream } from './taper.js';
 import { apronOf, braced, brazier, chord, coil, compass, dead, drier, flyer, inlay, jar, minster, niche, nicheHole, oilLamp, prop, rack, ring, spire, stall, vat, vaultBay, web, windlass } from './choir-kit.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round, sqrt } = Math;
@@ -197,7 +197,9 @@ function transept(c, p, B) {
     const [x, z] = at(4.4, 0.4); drift(B, x - 0.8, y, z, 2.4, 1.2, { seed: 7, yaw: 1.2 }); stream(B, [[x, z + 0.6], [x + 2, z + 2], [x + 4.4, z + 2.2], [x + 7, z + 1]], y, { wide: 0.45, seed: 5 }); stream(B, [[x - 0.6, z + 1.6], [x + 0.2, z + 4], [x - 1.4, z + 6]], y, { wide: 0.45, seed: 6 }); }
   // candles that somebody stood in the cold wax, and the light they still give
   for (const [x, z, n, k] of [[20.9, -188.9, 6, 1], [25.6, -183.2, 8, 1.15], [30, -180, 5, 0.9], [22, -182, 4, 0.8], [32.6, -175.6, 9, 1.2], [-9.5, -199, 9, 1.2], [-8, -182, 7, 1], [34, -201, 7, 1.1]]) if (c.lay.shapeOf(x, z)) { cluster(c, X, x, z, y, { n, size: k, pool: k, tall: 1.15 }); spill(c.w, x, y, z, 5.5 * k, { power: 0.8 }); }
-  stream(B, [[17.4, -193.6], [20.4, -189.4], [24, -186.6], [25.8, -182.2], [30.4, -179.6], [33.2, -174.6]], y, { wide: 0.62, seed: 8 }); stream(B, [[24, -186.6], [21.6, -184], [21.4, -181.6]], y, { wide: 0.36, seed: 13 }); stream(B, [[25.8, -182.2], [29, -183.6], [31.6, -183]], y, { wide: 0.36, seed: 14 }); drift(B, 32.8, y, -175.8, 2, 1.1, { seed: 9, yaw: 0.7 }); drift(B, 12, y, -169, 3.6, 1.6, { seed: 10 }); drift(B, 36.4, y, -187.6, 1.9, 3.6, { seed: 11 }); drift(B, 12, y, -210.4, 4.6, 1.5, { seed: 12 });
+  // the river of cold wax comes from a great candle that broke over a fallen column. It went round by the wall, into the circle, and set there
+  for (const [x, z, r, h, seed] of [[35.8, -187.8, 0.47, 1.9, 12], [36.3, -189.1, 0.42, 0.84, 15], [35, -186.6, 0.36, 0.6, 16]]) candle(B, x, y + 0.05, z, { r, h, seed, runs: 13, foot: 0.1, cool: 0.5, reach: 1, hot: 0.07, deep: 1.6 }); drift(B, 35.4, y, -186.8, 1.5, 2.4, { seed: 11, thick: 0.34 });
+  stream(B, [[35, -185.8], [32.8, -183.2], [29.6, -180.5], [25.8, -182.2], [24, -186.6], [20.6, -189.4], [18, -192.6]], y, { wide: 0.72, seed: 8 }); stream(B, [[24.4, -185.4], [21.8, -184], [20.8, -181.8]], y, { wide: 0.42, seed: 13 }); stream(B, [[30.2, -180.8], [32.2, -178.4], [32.8, -176.2]], y, { wide: 0.5, seed: 14 }); drift(B, 32.8, y, -175.4, 2, 1.1, { seed: 9, yaw: 0.7 }); drift(B, 12, y, -169, 3.6, 1.6, { seed: 10 }); drift(B, 12, y, -210.4, 4.6, 1.5, { seed: 12 });
   for (const id of ['transept-brazier-nw', 'transept-brazier-ne']) { const b = zone(c, id); brazier(c, B, b.x, b.y, y, { yaw: b.x * 0.1 }); }
   ashes(c, X, [[8.6, -210.6, 8, 1.2, 1], [15.4, -210.2, 7, 1.1], [35.8, -199.6, 7, 1.1, 1], [37.6, -186.4, 6, 1.1], [37.4, -181, 6, 1, 0.9], [-13.6, -186.4, 7, 1.2], [-13.4, -200.8, 5], [24.4, -168.6, 6, 1.1], [2.6, -168.4, 6, 1.1, 0.9], [9.6, -168.6, 6], [31.6, -174.4, 5], [-6.6, -170.4, 4]], y); embers(c, X, [[5.2, -210.2, 4, 0.9], [18.8, -210.2, 4, 0.9], [-0.4, -209.6, 3, 0.9], [24.4, -209.6, 3, 0.9]], y);
   // the floor of the fight: rings and circles that cross, let into the flags

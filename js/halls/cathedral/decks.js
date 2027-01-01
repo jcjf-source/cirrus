@@ -232,6 +232,7 @@ export function partition(k,id,insert) {
     const u=on(e.a),v=on(e.b);
     k.bar(u,v,wall.width,0,wall.height,grate&&!k.carve?C.iron:C.ash,'wall');
     k.bar(u,v,wall.width+.23,wall.height-.22,.25,C.light);
+    if(k.carve) k.dressed(u,v,wall.width,wall.height,p);
   }
   k.bar(at(p,a,-2.02),at(p,a,2.02),.85,4.45,wall.height-4.45,C.course,'lintel');
   k.layer='panel';
