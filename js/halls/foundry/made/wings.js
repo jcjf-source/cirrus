@@ -52,7 +52,7 @@ function cope(k, p, a) {
   // the dais: plates let into the floor about it, with the fire showing in a ring
   for (const [g, w, coat] of [[1.34, 0.6, BLACK], [1.22, 0.34, ['glow', [1.3, 0.34, 0.05]]], [1.1, 0.5, BLACK]]) { const R = loop(8, (t) => at(p, a, cos(t + PI / 8) * 8.4 * g, sin(t + PI / 8) * 6.4 * g)); for (let i = 0; i < 8; i++) { const u = R[i], v = R[(i + 1) % 8]; k.beam([u, v].map((e) => [e[0], k.floor(...e) + 0.02, e[1]]), w, 0.05, coat, { plain: true }); } }
 }
-const lerp3 = (A, B, t) => A.map((v, i) => v + (B[i] - v) * t);
+export const lerp3 = (A, B, t) => A.map((v, i) => v + (B[i] - v) * t);
 // the print of the wing on the underside of the lid
 WORKS.pressed = (k, p, a, size, front, pin, open) => { const sn = sin(open), cs = cos(open), t = (x, z) => at(p, a, x * size, z * size), o = t(-4.43, 1.46), w = 9.02 * size; WORKS.wing(k, p, a, 0, w, { glow: 0.42, state: 'cut', map: (u, v, z) => { const q = at(o, a, u * w, -v * w), dx = q[0] - front[0], dz = q[1] - front[1], d = dz * cos(a) - dx * sin(a), h = -0.51 * size - z * w * 0.8, e = (cs - 1) * d - sn * h; return [q[0] - sin(a) * e, k.y + pin + sn * d + cs * h, q[1] + cos(a) * e]; } }); };
 void angle; void BLACK; void BRONZE; void GOLD; void IRON; void RIVET; void loop; void max; void round;
