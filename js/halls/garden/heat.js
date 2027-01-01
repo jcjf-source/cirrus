@@ -2,8 +2,7 @@
 // ten-by-five metre leaves without putting their hinges in the exit.
 import { at,rad,rod,box2,solid } from '../hours/kit.js';
 import { C,S,origin,layer,vec,pane,root,plinth,roundel,bowl,tree,cut } from './flora.js';
-import { pier,departure,barrel,screen,track,passage,lamps,veil } from './glass.js';
-import { orangery,orchard,pads } from './horizon.js';
+import { pier,departure,barrel,screen } from './glass.js';
 import { junction } from './junction.js';
 
 export function vent(k,p,a,y,w=10,d=5,pitch=62) {
@@ -59,7 +58,6 @@ function truss(k,p) {
   }
 }
 
-export const edits={'z-g2-root':{y:210,w:24,h:8}};
 export const rooms={
   'roof-entry-s'(k){junction(k,true);},
   'amber-ridge-w'(k){
@@ -72,7 +70,7 @@ export const rooms={
   'white-tree-e'(k){
     const p=origin(k),q=at(p,0,16,-16);
     tree(k,q,32,rad(15),12.46,C.cream);
-    screen(k,at(p,0,13,-23),0,19,14,3,C.ice,true);
+    screen(k,at(p,0,13,-23),0,19,14,3,C.ice);
     for(const x of [18,24]) {
       const u=at(p,0,x,-5);
       root(k,u,Math.PI/2,[[0,0,0,.48],[-2,5,.35,.81],[-7.8,8,x-15,.58]],C.bark);
@@ -105,7 +103,7 @@ export const rooms={
   },
   'hothouse-court'(k) {
     const p=origin(k);
-    barrel(k,at(p,0,0,-8),0,50,34,38,4,C.honey,0,0,2.35,true);
+    barrel(k,at(p,0,0,-8),0,50,34,38,4,C.honey,0,2.35,true);
     truss(k,at(p,0,0,-24));
     for(const s of S) {
       louver(k,at(p,0,s*20,-21),s*Math.PI/2);
@@ -120,27 +118,6 @@ export const rooms={
       louver(k,at(p,0,16*s,3),s*Math.PI/2);
       k.bar(at(p,0,6*s,-17),at(p,0,6*s,17),.31,.026,.012,C.bronze);
     }
-  }
-};
-export const roads={
-  'p-g2-1':(k,b)=>passage(k,b,C.honey,{crack:3}),
-  'p-g2-2':(k,b)=>track(k,b,C.honey),
-  'p-g2-sec':(k,b)=>veil(k,b,C.cream),
-  'p-g2-3':(k,b)=>track(k,b,C.honey),
-  'p-g2-4':(k,b)=>track(k,b,C.glass),
-  'p-g2-5':(k,b)=>passage(k,b,C.honey,{flowers:true}),
-  'p-g2-6':(k,b)=>lamps(k,b,C.amber,4),
-  'p-g2-9':(k,b)=>passage(k,b,C.glass,{count:2,h:14}),
-};
-export const back={
-  'the-hothouse'(k) {
-    k.y=12;
-    orchard(k,[-39,-141],9.63,35,C.cream);
-    orchard(k,[62,-163],11,30,C.cream);
-    orangery(k,[-109,-142],rad(-43),14,35,35,false,C.honey);
-    orangery(k,[134,-34],rad(35),17,36,31,true,C.honey);
-    pads(k,[32,-138],9);
-    pads(k,[-28,-96],10);
   }
 };
 export const views={

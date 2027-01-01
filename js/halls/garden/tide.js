@@ -2,8 +2,8 @@
 // white graft between the two bowls stays outside the fighting circle.
 import { at,polar,rod,hoop } from '../hours/kit.js';
 import { C,S,origin,layer,root,plinth,roundel,bowl,lily,leaf,tree } from './flora.js';
-import { departure,dome,passage,track,lamps,veil } from './glass.js';
-import { orangery,orchard,pads,waterline } from './horizon.js';
+import { departure } from './glass.js';
+import { waterline } from './horizon.js';
 
 // The wet bed and both of its curved retaining walls follow the same
 // segments. Join the collision to those walls, including the two ends.
@@ -97,33 +97,6 @@ export const rooms={
     const p=origin(k);
     departure(k,3,21,16.35,2.61,C.pearl);
     for(const s of S)bowl(k,at(p,0,14*s,-4),5.34,s<0?C.pearl:C.lilac);
-  }
-};
-export const roads={
-  'p-g6-1':(k,b)=>lamps(k,b,C.cream,3),
-  'p-g6-2':(k,b)=>track(k,b,C.lilac),
-  'p-g6-sec':(k,b)=>veil(k,b,C.jade),
-  'p-g6-3':(k,b)=>track(k,b,C.glass),
-  'p-g6-4':(k,b)=>track(k,b,C.honey),
-  'p-g6-5':(k,b)=>lamps(k,b,C.lilac,3),
-  'p-g6-6':(k,b)=>track(k,b,C.copper),
-  'p-g6-7':(k,b)=>passage(k,b,C.ice,{count:8,h:15,crack:5}),
-  'p-g6-8':(k,b)=>lamps(k,b,C.cream),
-};
-export const back={
-  'high-water'(k){
-    const p=[0,118];
-    for(let i=0;i<3;i++) {
-      race(k,p,35.51+6.31*i,85,151,6.12,2.44+i*1.47,i%2?C.pearl:C.lilac);
-      race(k,p,35.51+6.31*i,211,275,6.12,1.21+i*1.21,i%2?C.lilac:C.pearl);
-    }
-    const q=[-69,136];
-    k.footing(q,39,39,8);
-    dome(k,q,17,15,12,C.ice,{crack:[0,2,3,4,9]});
-    orchard(k,[-55,91],9,31,C.cream);
-    orchard(k,[49,164],9,29,C.lilac);
-    orangery(k,[-6,-145],0,13,34,33,true,C.lilac);
-    pads(k,[29,114],8);
   }
 };
 export const views={

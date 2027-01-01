@@ -1,9 +1,8 @@
-// 10 · The Warrant. The broken bell contains the stock, not the crown.
+// 10 · The Warrant. The bell glass contains the stock, not the crown.
 // No shelter shapes or rays are drawn on the fighting floor.
 import { at,rad,rod } from '../hours/kit.js';
 import { C,S,origin,vec,sheet,plinth,root,leaf,bowl } from './flora.js';
-import { departure,screen,dome,track,passage,lamps,veil } from './glass.js';
-import { orangery,orchard,pads } from './horizon.js';
+import { departure,screen,dome } from './glass.js';
 
 // Each petal bends up to a crest and folds back down over the opening.
 // Split it down the midrib so the face and rolled edge catch both suns.
@@ -36,7 +35,7 @@ function corolla(k,p,y,r,phase=0) {
   }
 }
 
-function stock(k,p,h,r,a=0) {
+export function stock(k,p,h,r,a=0) {
   const w=r*.82;
   plinth(k,p,w,w,1.23,a);
   const y=h-r*.58;
@@ -50,15 +49,15 @@ function stock(k,p,h,r,a=0) {
   corolla(k,p,y,r,a);
 }
 
-function cloche(k,p,r,broken=[]) {
-  dome(k,p,r,r*1.53,10,C.ice,{crack:broken,w:r*.212,tall:1.11,eye:.21});
+export function cloche(k,p,r) {
+  dome(k,p,r,r*1.53,10,C.ice,{w:r*.212,tall:1.11,eye:.21});
 }
 
 export const rooms={
   'bell-entry-sw'(k) {
     const p=origin(k);
-    for(const s of S)cloche(k,at(p,0,10*s,11),5.73,s<0?[0,2,3,5,7]:[2,3,4,5]);
-    screen(k,at(p,0,-6,-14),0,18,11,3,C.ice,true);
+    for(const s of S)cloche(k,at(p,0,10*s,11),5.73);
+    screen(k,at(p,0,-6,-14),0,18,11,3,C.ice);
   },
   'petal-ridge-se'(k) {
     const p=origin(k);
@@ -72,14 +71,14 @@ export const rooms={
     stock(k,at(p,0,0,-17.91),21,9,.27);
     for(const s of S) {
       const q=at(p,0,s*13,-15);
-      cloche(k,q,4.99,s<0?[2,4,5,8]:[0,2,4,5]);
+      cloche(k,q,4.99);
     }
   },
   'cloche-vault'(k) {
     const p=origin(k);
     for(const s of S) {
       const q=at(p,0,-4,s*8);
-      cloche(k,q,4.44,[0,1,2,5,7]);
+      cloche(k,q,4.44);
       bowl(k,q,2.57,C.pearl);
     }
   },
@@ -90,38 +89,16 @@ export const rooms={
   },
   'umbel-court'(k) {
     const p=at(origin(k),0,28.9);
-    cloche(k,p,5.39,[0,1,3,5,7,8]);
+    cloche(k,p,5.39);
     stock(k,p,26,10);
   },
   'umbel-exit-n'(k) {
     const p=origin(k);
     departure(k,5,23,17.55,2.27);
     for(const s of S){
-      cloche(k,at(p,0,14*s,5),5.65,[0,3,4,5]);
+      cloche(k,at(p,0,14*s,5),5.65);
       bowl(k,at(p,0,14*s,5),3.43,C.pearl);
     }
-  }
-};
-export const roads={
-  'p-g10-1':(k,b)=>lamps(k,b,C.pearl,4),
-  'p-g10-2':(k,b)=>track(k,b,C.ice),
-  'p-g10-sec':(k,b)=>veil(k,b,C.pearl),
-  'p-g10-3':(k,b)=>track(k,b,C.ice),
-  'p-g10-4':(k,b)=>lamps(k,b,C.honey),
-  'p-g10-5':(k,b)=>track(k,b,C.bronze),
-  'p-g10-6':(k,b)=>track(k,b,C.copper),
-  'p-g10-7':(k,b)=>track(k,b,C.ice),
-  'p-g10-8':(k,b)=>passage(k,b,C.ice,{crack:2}),
-};
-export const back={
-  'the-warrant'(k) {
-    k.y=12;
-    for(const s of S) {
-      orangery(k,[160,-62+s*55],Math.PI/2+s*.46,14,36,32,true,C.ice);
-      orchard(k,[202,-62+s*37],10,38,C.pearl);
-      pads(k,[142,-62+s*33],12,C.pearl);
-    }
-    orchard(k,[-43,53],11,28,C.pearl);
   }
 };
 export const views={

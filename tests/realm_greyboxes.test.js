@@ -52,7 +52,7 @@ test('Explore, the painting index and the map agree on every stop from the Ivory
       assert.equal(boss,[4,7,9,10,12].includes(i+1),s.plan);
     }
   }
-  assert.equal(rooms,532);
+  assert.equal(rooms,583);
   assert.equal(paths.size,306);
 });
 

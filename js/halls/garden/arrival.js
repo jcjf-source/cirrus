@@ -2,8 +2,7 @@
 // the approach. The divided gate stands on the north lip of the court.
 import { at,rad,hoop } from '../hours/kit.js';
 import { C,S,origin,plinth,root,roundel,sprays,lantern,tree,bowl } from './flora.js';
-import { pier,arch,opening,screen,barrel,passage,track,lamps,veil } from './glass.js';
-import { orangery,orchard,pads } from './horizon.js';
+import { pier,arch,opening,screen,barrel,lath } from './glass.js';
 import { twin,dialFlower } from './flowers.js';
 
 function divided(k,p) {
@@ -17,7 +16,7 @@ function divided(k,p) {
     k.box(q,9.82,3.87,9.82,.65,C.chalk);
     for(const j of S){
       const b=at(q,0,0,j*1.84);
-      screen(k,b,0,6.22,7.99,2,s<0?C.honey:C.lilac,false,1.57);
+      screen(k,b,0,6.22,7.99,2,s<0?C.honey:C.lilac,1.57);
       hoop(k,b,9.61,3.62,.43,.53,C.bronze,0,-90,90,10);
     }
     k.section(q,0,[[-4.62,10.47],[4.62,10.47],[0,14.52]],3.85,C.lime);
@@ -40,10 +39,6 @@ function divided(k,p) {
   dialFlower(k,at(p,0,0,1.46),15.57,0,3.16);
   twin(k,p);
 }
-
-export const edits={
-  'p-g1-2':{b:{room:'whole-glass-n',x:-10.5/56,y:18/44}},
-};
 
 export const rooms={
   'eclipse-quay'(k) {
@@ -71,13 +66,13 @@ export const rooms={
   },
   'whole-glass-n'(k) {
     const p=origin(k);
-    barrel(k,p,Math.PI/2,36,42,31,2,C.honey,0,0,2.24,true);
+    barrel(k,p,Math.PI/2,36,42,31,2,C.honey,0,2.24,true);
     for(const x of [-10,10])bowl(k,at(p,0,x,-16),3.32,C.honey);
     roundel(k,p,13);
   },
   'broken-glass-s'(k) {
     const p=origin(k);
-    barrel(k,at(p,0,0,-3),0,32,30,27,3,C.lilac,1,0,2.23,true);
+    lath(k,at(p,0,0,-3),0,32,30,23,3,C.lilac,2.23);
     tree(k,at(p,0,-22,14),18,rad(27),7.42);
     roundel(k,p,13,15);
   },
@@ -118,37 +113,7 @@ export const rooms={
   }
 };
 
-export const roads={
-  'p-g1-1':(k,b)=>lamps(k,b,C.amber,3),
-  'p-g1-2':(k,b)=>track(k,b,C.honey),
-  'p-g1-3':(k,b)=>track(k,b,C.lilac),
-  'p-g1-sec':veil,
-  'p-g1-4':(k,b)=>passage(k,b,C.honey,{flowers:true}),
-  'p-g1-5':(k,b)=>lamps(k,b,C.lilac,4),
-  'p-g1-6':(k,b)=>track(k,b,C.sage),
-  'p-g1-7':(k,b)=>lamps(k,b,C.cream),
-  'p-g1-8':(k,b)=>lamps(k,b,C.lilac,5),
-  'p-g1-9':(k,b)=>passage(k,b,C.ice,{count:2}),
-};
 
-export const back={
-  'two-shadows'(k) {
-    k.y=6;
-    for(const s of S){
-      orangery(k,[158+41*s,-37],rad(s*23),14,32,34,s===1,s===1?C.lilac:C.honey);
-      const axis=rad(s*23),facade=at([158+41*s,-37],axis,0,7);
-      screen(k,facade,axis,25,18.24,3,s<0?C.honey:C.lilac,s===1);
-      for(const dx of [-8,5])sprays(k,at(facade,axis,dx),18.43,8,axis,s<0?C.cream:C.lilac);
-      pads(k,[158+s*31,-14],10,s<0?C.cream:C.lilac);
-      orchard(k,[158+s*68,-52],11,31,s<0?C.cream:C.lilac);
-    }
-    orchard(k,[-147,-49],11,31,C.cream);
-    orchard(k,[-144,53],12,32);
-    orangery(k,[302,-29],Math.PI/2,11,32,26,false,C.amber);
-    k.y=0;
-    orchard(k,[300,31],9,27);
-  }
-};
 export const views={
   'eclipse-quay':[[0,0,-90,9,10],[-77,17,[-205,6,0],42,53]],
   'lily-parterre':[[-13,0,-90,9,10],[-113,29,[-109,4,0],60,52]],

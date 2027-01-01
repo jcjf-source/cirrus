@@ -4,7 +4,7 @@
   "id": "behind-the-veil",
   "site": "garden.secret",
   "name": "Behind the Veil",
-  "notes": "Realm: The Garden of Eclipses, level 12, Secret (garden.secret). Boss: The Root Above. Twists: Shrapnel Saints, Full Choir. Designed by: Antigravity.\nNorth-east to south-west subterranean water-chamber descent (-14 m → -18 m → -22 m), directly 24 m beneath The Two Gardeners’ iris floor where hanging white roots, porcelain masks, and brass lanterns trail into black mirror water (2 bridges, 3 corridors, 4 stairs).\nBoss fight (The Root Above): 42 m clear dark mirror-water court (60 x 68 m) so the canopy reflection cleanly telegraphs the 7 strikes (2.5 m radius) walking inward from 14 m out to centre; 30 x 25 x 12 m underside of the Gardeners’ iris (with the same broken hinge pin overhead!) looms above the north rim.",
+  "notes": "Realm: The Garden of Eclipses, level 12, Secret (garden.secret). Boss: The Root Above. Twists: Shrapnel Saints, Full Choir. Designed by: Claude.\nA honeycomb under the garden. Wet stone cells fit together with only a doorway between them, each with its own dark pool, and the widest lies exactly below the Gardeners’ iris.\nBoss fight (The Root Above): 42 m clear dark mirror-water court (60 x 68 m) so the canopy reflection cleanly telegraphs the 7 strikes (2.5 m radius) walking inward from 14 m out to centre; 30 x 25 x 12 m underside of the Gardeners’ iris (with the same broken hinge pin overhead!) looms above the rim.",
   "items": [
     {
       "id": "sub-iris-ne",
@@ -16,8 +16,8 @@
           "file": "02_behind_the_veil_mood.jpg"
         }
       ],
-      "x": 150,
-      "y": -138,
+      "x": 178,
+      "y": -128,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -36,8 +36,8 @@
           "file": "03_behind_the_veil_arena.jpg"
         }
       ],
-      "x": 124,
-      "y": -14,
+      "x": 98,
+      "y": -112,
       "angle": 0,
       "w": 58,
       "h": 50,
@@ -50,14 +50,14 @@
       "id": "mirror-vest-n",
       "type": "room",
       "name": "Inverted-canopy ledge",
-      "notes": "-18 m black mirror-water ledge reflecting the glowing underside of the Gardeners’ glass dome far above. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Mask Vault north.",
+      "notes": "-18 m black mirror-water ledge reflecting the glowing underside of the Gardeners’ glass dome far above. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Mask Vault.",
       "refs": [
         {
           "file": "02_behind_the_veil_mood.jpg"
         }
       ],
-      "x": -12,
-      "y": -132,
+      "x": 8,
+      "y": -120,
       "angle": 0,
       "w": 54,
       "h": 46,
@@ -92,14 +92,14 @@
       "id": "mask-vault",
       "type": "room",
       "name": "Chandelier-root alcove",
-      "notes": "Secret. Dark arched reliquary behind tangled white roots north of Inverted-canopy ledge.",
+      "notes": "Secret. Dark arched reliquary behind tangled white roots off Inverted-canopy ledge.",
       "refs": [
         {
           "file": "04_behind_the_veil_props_turnaround.jpg"
         }
       ],
       "x": -12,
-      "y": -198,
+      "y": -192,
       "angle": 0,
       "w": 28,
       "h": 28,
@@ -107,6 +107,48 @@
       "role": "vault",
       "clear": 0,
       "level": -18
+    },
+    {
+      "id": "drip-cell",
+      "type": "room",
+      "name": "Dripping cell",
+      "notes": "-14 m. Six walls, and water falling from the middle of the roof into a hole in the middle of the floor.",
+      "refs": [],
+      "w": 46,
+      "h": 42,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": -14,
+      "x": 54,
+      "y": -176,
+      "angle": 0,
+      "points": [
+        {
+          "x": 0.25,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0
+        },
+        {
+          "x": -0.25,
+          "y": -0.5
+        }
+      ]
     },
     {
       "id": "sub-water-mid",
@@ -121,8 +163,8 @@
           "file": "04_behind_the_veil_props_turnaround.jpg"
         }
       ],
-      "x": 18,
-      "y": 26,
+      "x": 84,
+      "y": -26,
       "angle": 0,
       "w": 48,
       "h": 44,
@@ -144,8 +186,8 @@
           "file": "04_behind_the_veil_props_turnaround.jpg"
         }
       ],
-      "x": -88,
-      "y": 74,
+      "x": -14,
+      "y": -14,
       "angle": 0,
       "w": 62,
       "h": 68,
@@ -155,17 +197,101 @@
       "level": -18
     },
     {
+      "id": "still-cell",
+      "type": "room",
+      "name": "Still cell",
+      "notes": "-18 m. No drip, no echo. The pool is so flat that the roof seems to be below.",
+      "refs": [],
+      "w": 48,
+      "h": 44,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": -18,
+      "x": -100,
+      "y": -88,
+      "angle": 0,
+      "points": [
+        {
+          "x": 0.25,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0
+        },
+        {
+          "x": -0.25,
+          "y": -0.5
+        }
+      ]
+    },
+    {
+      "id": "root-cell",
+      "type": "room",
+      "name": "Cell of hanging roots",
+      "notes": "-18 m. Fine roots hang to shoulder height. They move after the player has gone past.",
+      "refs": [],
+      "w": 50,
+      "h": 46,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": -18,
+      "x": 52,
+      "y": 66,
+      "angle": 0,
+      "points": [
+        {
+          "x": 0.25,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0
+        },
+        {
+          "x": -0.25,
+          "y": -0.5
+        }
+      ]
+    },
+    {
       "id": "sub-exit-sw",
       "type": "room",
       "name": "Under-garden return",
-      "notes": "-22 m south-west exit leaving the sunken root sanctuary.",
+      "notes": "-22 m exit leaving the sunken root sanctuary.",
       "refs": [
         {
           "file": "01_behind_the_veil.jpg"
         }
       ],
-      "x": -168,
-      "y": 128,
+      "x": -112,
+      "y": 68,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -177,39 +303,60 @@
     {
       "id": "p-g12-1",
       "type": "corridor",
-      "name": "Dark-arch vault",
-      "notes": "Level -14 m dark arched gallery heading south.",
+      "name": "First doorway",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "sub-iris-ne",
-        "x": -0.1,
-        "y": 0.45
+        "x": -0.4398,
+        "y": 0.1019
       },
       "b": {
         "room": "mask-gallery-e",
-        "x": 0.1,
-        "y": -0.45
+        "x": 0.4544,
+        "y": -0.1054
       },
       "width": 11,
-      "way": "side",
+      "way": "main",
       "level": -14,
       "end": -14
     },
     {
       "id": "p-g12-2",
-      "type": "stairs",
-      "name": "Mirror-water steps",
-      "notes": "Wet stone stairs descending 4 m westward to -18 m.",
+      "type": "corridor",
+      "name": "Wet doorway",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "sub-iris-ne",
-        "x": -0.45,
-        "y": 0.05
+        "room": "mask-gallery-e",
+        "x": -0.2455,
+        "y": -0.4143
+      },
+      "b": {
+        "room": "drip-cell",
+        "x": 0.2266,
+        "y": 0.361
+      },
+      "width": 10,
+      "way": "side",
+      "level": -14,
+      "end": -14
+    },
+    {
+      "id": "p-g12-3",
+      "type": "stairs",
+      "name": "Down one cell",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "mask-gallery-e",
+        "x": -0.4622,
+        "y": -0.0477
       },
       "b": {
         "room": "mirror-vest-n",
-        "x": 0.42,
-        "y": -0.05
+        "x": 0.4594,
+        "y": 0.0479
       },
       "width": 11,
       "way": "main",
@@ -219,18 +366,18 @@
     {
       "id": "p-g12-sec",
       "type": "corridor",
-      "name": "Root-curtain gap",
-      "notes": "Concealed doorway woven in pale roots.",
+      "name": "Seventh mask",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "mirror-vest-n",
-        "x": 0,
-        "y": -0.42
+        "x": -0.1049,
+        "y": -0.4434
       },
       "b": {
         "room": "mask-vault",
-        "x": 0,
-        "y": 0.38
+        "x": 0.1131,
+        "y": 0.4071
       },
       "width": 7,
       "way": "secret",
@@ -238,41 +385,20 @@
       "end": -18
     },
     {
-      "id": "p-g12-3",
-      "type": "stairs",
-      "name": "East root drop",
-      "notes": "Stepped damp stone stairs dropping to Inverted-canopy ledge.",
-      "refs": [],
-      "a": {
-        "room": "mask-gallery-e",
-        "x": -0.4,
-        "y": -0.35
-      },
-      "b": {
-        "room": "mirror-vest-n",
-        "x": 0.38,
-        "y": 0.35
-      },
-      "width": 10,
-      "way": "side",
-      "level": -14,
-      "end": -18
-    },
-    {
       "id": "p-g12-4",
       "type": "stairs",
-      "name": "Reflection stair",
-      "notes": "Broad dark steps descending onto Reflection octagon.",
+      "name": "Under the gallery",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "mask-gallery-e",
-        "x": -0.42,
-        "y": 0.3
+        "x": -0.0641,
+        "y": 0.4566
       },
       "b": {
         "room": "sub-water-mid",
-        "x": 0.4,
-        "y": -0.2
+        "x": 0.0672,
+        "y": -0.4506
       },
       "width": 11,
       "way": "side",
@@ -282,20 +408,20 @@
     {
       "id": "p-g12-5",
       "type": "bridge",
-      "name": "Black-water bridge",
-      "notes": "Level -18 m dark stone bridge turning south-east.",
+      "name": "Silent doorway",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "mirror-vest-n",
-        "x": 0.15,
-        "y": 0.45
+        "x": -0.4432,
+        "y": 0.1542
       },
       "b": {
-        "room": "sub-water-mid",
-        "x": -0.15,
-        "y": -0.45
+        "room": "still-cell",
+        "x": 0.3765,
+        "y": -0.1217
       },
-      "width": 11,
+      "width": 10,
       "way": "main",
       "level": -18,
       "end": -18
@@ -303,20 +429,20 @@
     {
       "id": "p-g12-6",
       "type": "bridge",
-      "name": "Root-court span",
-      "notes": "Wide dark-mirror causeway opening onto Court of The Root Above.",
+      "name": "Below the iris",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "sub-water-mid",
-        "x": -0.42,
-        "y": 0.3
+        "room": "still-cell",
+        "x": 0.3041,
+        "y": 0.2657
       },
       "b": {
         "room": "root-above-court",
-        "x": 0.4,
-        "y": -0.25
+        "x": -0.3364,
+        "y": -0.321
       },
-      "width": 13,
+      "width": 11,
       "way": "main",
       "level": -18,
       "end": -18
@@ -324,18 +450,39 @@
     {
       "id": "p-g12-7",
       "type": "corridor",
-      "name": "West sub-arch",
-      "notes": "Shadowed vault corridor entering the north-west rim.",
+      "name": "Pool doorway",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "mirror-vest-n",
-        "x": -0.42,
-        "y": 0.3
+        "room": "sub-water-mid",
+        "x": -0.4545,
+        "y": -0.0309
       },
       "b": {
         "room": "root-above-court",
-        "x": -0.2,
-        "y": -0.42
+        "x": 0.4502,
+        "y": -0.1095
+      },
+      "width": 11,
+      "way": "side",
+      "level": -18,
+      "end": -18
+    },
+    {
+      "id": "p-g12-8",
+      "type": "bridge",
+      "name": "Root doorway",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "sub-water-mid",
+        "x": -0.1375,
+        "y": 0.4313
+      },
+      "b": {
+        "room": "root-cell",
+        "x": 0.139,
+        "y": -0.4343
       },
       "width": 10,
       "way": "side",
@@ -343,20 +490,20 @@
       "end": -18
     },
     {
-      "id": "p-g12-8",
+      "id": "p-g12-9",
       "type": "stairs",
-      "name": "Under-garden steps",
-      "notes": "Wet steps descending to -22 m Under-garden return.",
+      "name": "Lowest stair",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "root-above-court",
-        "x": -0.42,
-        "y": 0.3
+        "x": -0.3635,
+        "y": 0.2773
       },
       "b": {
         "room": "sub-exit-sw",
-        "x": 0.42,
-        "y": -0.28
+        "x": 0.3571,
+        "y": -0.3459
       },
       "width": 12,
       "way": "main",
@@ -369,8 +516,8 @@
       "name": "Player start",
       "notes": "Entering the dark water chamber 24 m beneath The Two Gardeners’ iris floor.",
       "refs": [],
-      "x": 158,
-      "y": -142,
+      "x": 186,
+      "y": -132,
       "parent": "sub-iris-ne"
     },
     {
@@ -379,8 +526,8 @@
       "name": "Exit",
       "notes": "Secret sanctuary complete.",
       "refs": [],
-      "x": -176,
-      "y": 134,
+      "x": -120,
+      "y": 74,
       "parent": "sub-exit-sw"
     },
     {
@@ -389,9 +536,9 @@
       "name": "Woven pale root curtain",
       "notes": "Conceals Chandelier-root alcove.",
       "refs": [],
-      "x": -12,
-      "y": -154.5,
-      "angle": 0,
+      "x": 1.61,
+      "y": -143,
+      "angle": 164.48,
       "w": 4,
       "h": 1.2,
       "parent": "mirror-vest-n",
@@ -404,7 +551,7 @@
       "notes": "Gilded chandelier chains and hanging lanterns.",
       "refs": [],
       "x": -12,
-      "y": -202,
+      "y": -196,
       "parent": "mask-vault"
     },
     {
@@ -413,8 +560,8 @@
       "name": "Vault Prism Lily",
       "notes": "",
       "refs": [],
-      "x": 118,
-      "y": -20,
+      "x": 92,
+      "y": -118,
       "parent": "mask-gallery-e",
       "enemy": "prismlily",
       "count": 1,
@@ -426,8 +573,8 @@
       "name": "Vault Moths",
       "notes": "",
       "refs": [],
-      "x": 132,
-      "y": -8,
+      "x": 106,
+      "y": -106,
       "parent": "mask-gallery-e",
       "enemy": "sunblindmoth",
       "count": 3,
@@ -439,8 +586,8 @@
       "name": "Vault Grazer",
       "notes": "",
       "refs": [],
-      "x": 118,
-      "y": -6,
+      "x": 92,
+      "y": -104,
       "parent": "mask-gallery-e",
       "enemy": "shadegrazer",
       "count": 1,
@@ -452,8 +599,8 @@
       "name": "Canopy Mantis",
       "notes": "",
       "refs": [],
-      "x": -18,
-      "y": -136,
+      "x": 2,
+      "y": -124,
       "parent": "mirror-vest-n",
       "enemy": "sundialmantis",
       "count": 1,
@@ -465,8 +612,8 @@
       "name": "Canopy Grazer",
       "notes": "",
       "refs": [],
-      "x": -6,
-      "y": -128,
+      "x": 14,
+      "y": -116,
       "parent": "mirror-vest-n",
       "enemy": "shadegrazer",
       "count": 1,
@@ -485,8 +632,8 @@
           "file": "04_behind_the_veil_props_turnaround.jpg"
         }
       ],
-      "x": -88,
-      "y": 74,
+      "x": -14,
+      "y": -14,
       "parent": "root-above-court"
     },
     {
@@ -502,8 +649,8 @@
           "file": "04_behind_the_veil_props_turnaround.jpg"
         }
       ],
-      "x": -88,
-      "y": 44,
+      "x": -14,
+      "y": -44,
       "angle": 90,
       "w": 12,
       "h": 30,
@@ -516,15 +663,15 @@
     {
       "id": "z-g12-curb",
       "type": "zone",
-      "name": "Low south mirror-water rim",
+      "name": "Low mirror-water rim",
       "notes": "Low 0.55 m dark stone rim keeping the reflected canopy strikes crisp.",
       "refs": [
         {
           "file": "01_behind_the_veil.jpg"
         }
       ],
-      "x": -88,
-      "y": 106,
+      "x": -14,
+      "y": 18,
       "angle": 90,
       "w": 1.5,
       "h": 22,

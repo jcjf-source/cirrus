@@ -1,8 +1,8 @@
-// The causeways funnel into the altar from all sides. Beyond it the
-// colonnade opens up completely and becomes a pair of broken horns.
-import {C,E,W,S,sides,at,angle,polar,lerp,len,solid,motion,rod,hoop,lit,
-  point,chain,plinth,column,spear,cauldron} from './sun.js';
-import {shot,gate,threshold,exit,rib,stars,crack,passages,rock,great,ruin} from './ways.js';
+// The causeways funnel into the altar from all sides. Uprights and lintels
+// stand round it in pairs, and at the horizon they turn into two open fans.
+import {C,E,S,sides,at,angle,polar,lerp,len,solid,motion,lit,chain,plinth,column,spear,
+  cauldron} from './sun.js';
+import {shot,gate,threshold,exit,lintel,stars,crack} from './ways.js';
 
 function bolt(k,p,w=3.5) {
   plinth(k,p,w,w,w*.57,0,0,C.iron);
@@ -10,29 +10,29 @@ function bolt(k,p,w=3.5) {
   k.drum(p,w*.39,w*.96,.11*w,C.brass,12);
   k.drum(p,w*.29,w*1.07,.12*w,C.iron,12,.19*w);
 }
-function drape(k,l,r,h=11,breakRight=false,w=3.42) {
+function drape(k,l,r,h=11,w=3.42) {
   const a=angle(l,r);
   column(k,l,h,w,a);
-  column(k,r,h,w,a,breakRight);
+  column(k,r,h,w,a);
   chain(k,l,r,h-1.56,h-1.56,Math.min(.16*len(l,r),h*.34),1.13);
 }
 function fragment(k,p,u,v,h=8,r=26.2) {
   const A=polar(p,r,u),B=polar(p,r,v),a=angle(A,B);
   const span=len(A,B);
   for(const q of [A,B])column(k,q,h,3.41,a);
-  rib(k,lerp(A,B,.5),a,h,span,2.42,21);
+  lintel(k,lerp(A,B,.5),a,h,span,2.42);
 }
 function altar(k) {
   const p=[120,-34];
-  // Two narrow fan-shaped openings flank the eastern arch, which
-  // remains intact. The remaining arrivals pass between snapped bays.
+  // Every bay is two uprights and one stone across them. The roads come in
+  // through the gaps between the bays.
   const q=[146,-34];
   for(const z of [-5.42,5.42])column(k,at(q,E,z),7.53,3.17,E);
-  rib(k,q,E,7.53,10.84,2.1);
+  lintel(k,q,E,7.53,10.84,2.1);
   fragment(k,p,34,62,8.12);
   fragment(k,p,119,147,6.41);
-  gate(k,threshold(k,'p-u3-8',6.03),17.1,15.14,2.22,24);
-  gate(k,threshold(k,'p-u3-6',6.03),17.1,15.14,2.22,31);
+  gate(k,threshold(k,'p-u3-8',6.03),17.1,15.14,2.22,true);
+  gate(k,threshold(k,'p-u3-6',6.03),17.1,15.14,2.22,true);
   for(const t of [214,246,279,318])column(k,polar(p,26,t),t===279?7.54:4.84,3.16,t*S/180,true);
   for(const t of [43,137,239,319])cauldron(k,polar(p,21.21,t),t*S/180);
   stars(k,p,19.65,16,C.white);
@@ -56,30 +56,17 @@ function altar(k) {
   });
 }
 
-function horn(k,p,a,s) {
-  const foot=at(p,a,20*s),y=9.56;
+// Half a sunrise on each side: five blades opening outwards like a fan, the
+// tallest next to the gap where the sun comes up.
+function rise(k,p,a,s) {
+  const foot=at(p,a,20*s);
   k.footing(foot,9.34,11.5,17,a);
   plinth(k,foot,8,10,3.87,a,0,C.ash);
-  for(const u of [-2.31,2.31])k.box(at(foot,a,u),2.82,8.56,3.87,1.91,C.coal,a);
-  const sweep=(r,w,d,c,l,u)=>hoop(k,p,y,r,w,d,c,a,s<0?-u:l,s<0?-l:u,Math.ceil((u-l)/5));
-  // All tracks share the same centre. Different lengths expose the
-  // ribs of the missing crown at each tip.
-  for(const [r,w,d,c,t] of [[23.41,5.6,5.53,C.bronze,38],[23.52,.57,6.11,C.cream,36],
-    [22.54,2.3,5.93,C.brass,39],[21.87,.87,6.08,C.rock,42],
-    [18.78,1.01,6.21,C.gold,36],[15.7,.79,2.68,C.brass,45]])
-    sweep(r,w,d,c,t,110);
-  for(const t of [48,73,98]) {
-    sweep(18.49,3.37,2.31,C.bronze,t-3,t+3);
-    sweep(23.61,5.95,6.34,C.ash,t-2,t+2);
-    point(k,p,y,a,s*t,23.52,t===73?30.16:27.4,3.16,3.04,C.brass);
-    point(k,p,y,a,s*t,23.56,t===73?30:27.26,.81,3.27,C.gold);
-  }
-  // Broken end plates and the bent rail caught between them.
-  for(const t of [36,44])point(k,p,y,a,s*t,20.36,t===36?25.61:25.74,2.11,2.15,C.gold);
-  const eye=at(p,a,s*23.43);
-  for(const u of sides){
-    const q=at(foot,a,0,u*3.83);
-    rod(k,q,at(eye,a,0,u*2.31),3.87,8.84,.55,C.iron);
+  for(const [i,h] of [29,25,20.4,15.2,10].entries()) {
+    const x=s*(-3.2+i*1.5),t=s*(-3.6+i*4.3),w=1.5-.1*i;
+    for(const [d,v,c] of [[5.4-.5*i,1,C.bronze],[6-.5*i,.5,C.gold]])
+      k.section(foot,a,[[x-w*v,3.7],[x+w*v,3.7],[t,h-(1-v)*.8]],d,c);
+    k.record(at(foot,a,(x+t)/2),Math.hypot(t-x,h-3.7),5,(h+3.7)/2-.5,1,a,C.bronze,'blade',Math.atan2(h-3.7,t-x));
   }
 }
 
@@ -117,7 +104,7 @@ function fallen(k,p,a,l) {
 export const rooms={
   'crown-rim-nw'(k) {
     drape(k,[-177,-150],[-177,-125],10.4);
-    drape(k,[-164,-152],[-143,-152],6.6,true);
+    drape(k,[-164,-152],[-143,-152],6.6);
     cauldron(k,[-149,-127]);
     stars(k,[-160,-138],9.1);
     crack(k,[-160,-138],16,3,.47);
@@ -133,7 +120,7 @@ export const rooms={
     crack(k,[-154,16],22.4,5,.42);
   },
   'arch-turn-s'(k) {
-    gate(k,threshold(k,'p-u3-3',6.88),16.72,16,2.43,21);
+    gate(k,threshold(k,'p-u3-3',6.88),16.72,16,2.43,true);
     for(const x of [-64,-51,-33])bolt(k,[x,152]);
     chain(k,[-64,152],[-51,152],3.38,3.38,.91,.94);
     cauldron(k,[-44,117],0,1.4);
@@ -149,8 +136,8 @@ export const rooms={
     stars(k,[-42,204],5.34,8);
   },
   'ring-overlook-se'(k) {
-    gate(k,threshold(k,'p-u3-6',5.78),16.6,17.9,2.64,27);
-    drape(k,[132,105],[132,129],9.18,true);
+    gate(k,threshold(k,'p-u3-6',5.78),16.6,17.9,2.64,true);
+    drape(k,[132,105],[132,129],9.18);
     fallen(k,[104,128],0,11.43);
     cauldron(k,[93,101]);
     stars(k,[112,112],10.72);
@@ -160,7 +147,7 @@ export const rooms={
   'skyline-exit-n'(k) {
     gate(k,exit(k,5),17.1,18,2.61);
     for(const s of sides){
-      drape(k,[120+17*s,-170],[120+17*s,-144],11.26,s<0);
+      drape(k,[120+17*s,-170],[120+17*s,-144],11.26);
       cauldron(k,[120+8.55*s,-150]);
     }
     stars(k,[120,-158],10.4);
@@ -196,11 +183,11 @@ export const rooms={
       column(k,[x,-138],8.76,3.23);
       cauldron(k,[x,-125]);
     }
-    rib(k,[92,-138],0,8.76,16,2.25,24);
+    lintel(k,[92,-138],0,8.76,16,2.25);
     stars(k,[92,-134],6.74,8);
   },
   'seam-ante'(k) {
-    gate(k,threshold(k,'p-u4-6',7.11),18,18,2.62,27);
+    gate(k,threshold(k,'p-u4-6',7.11),18,18,2.62,true);
     for(const x of [2,14])column(k,[x,35],x===2?7.83:4.36,3.13,0,true);
     cauldron(k,[5,1],0,1.21);
     stars(k,[6,18],11.42,8);
@@ -208,7 +195,7 @@ export const rooms={
   'horizon-court'(k) {
     const p=[-112,-16];
     for(const s of sides) {
-      horn(k,[-112,-45],0,s);
+      rise(k,[-112,-45],0,s);
       fragment(k,p,s<0?208:121,s<0?239:152,7.81,29.48);
       for(const t of [25,109])cauldron(k,polar(p,27.2,t*s));
     }
@@ -217,38 +204,11 @@ export const rooms={
   'bell-west-exit'(k) {
     gate(k,exit(k,5.38),17,18.1,2.71);
     for(const s of sides) {
-      drape(k,[-230,-16+s*14.5],[-204,-16+s*14.5],10.14,true);
+      drape(k,[-230,-16+s*14.5],[-204,-16+s*14.5],10.14);
       cauldron(k,[-217,-16+s*10]);
     }
     stars(k,[-218,-16],9.43,8);
   },
-};
-export const roads={...passages(3,'sfoopscs'),...passages(4,'pcfofspc')};
-export const back={
-  'keep-it-dark'(k) {
-    great(k,[112,-264],55,54);
-    for(const [x,z,t,h] of [[39,-139,0,29],[183,-103,0,38],[205,67,E,31],
-      [23,61,W,32],[-54,-132,0,41],[-102,170,0,24]])ruin(k,[x,z],t,h,31,-4,23);
-    for(const x of [174,191]) {
-      const p=[x,-34];
-      rock(k,p,12,2);
-      column(k,p,32,9,0,x===191,2);
-    }
-    chain(k,[174,-34],[191,-34],28,28,4,1.7);
-  },
-  'the-skyline'(k) {
-    great(k,[30,-149],44.62,45.22);
-    for(const [x,z,t,h] of [[-198,-87,0,38],[-20,-96,E,27],[-62,57,0,48],
-      [-141,57,0,38],[163,-112,0,32],[178,133,0,35]])ruin(k,[x,z],t,h,26,-6,29);
-  },
-};
-export const edits={
-  // The sketch clipped the altar's west shoulder, and the south road
-  // grazed one half of its arch. Keep the gate and the causeway axial.
-  'p-u3-5':{b:{room:'fire-ring-court',x:-.21,y:.21}},
-  'p-u3-6':{a:{room:'ring-overlook-se',x:8/52,y:-.4},b:{room:'fire-ring-court',x:0,y:.4}},
-  // Bring the flank in just south of the east horn's full-width shoe.
-  'p-u4-7':{b:{room:'horizon-court',x:.25,y:-.18}},
 };
 export const views={
   'crown-rim-nw':shot(0,-8,169,153,18,25,4),

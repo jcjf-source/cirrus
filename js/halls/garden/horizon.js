@@ -1,9 +1,12 @@
-// Beyond the paths the two gardens continue in silhouette. The horizon
-// stays outside the plan bounds. The closer pools are chosen by hand.
-import { at,polar,rad,box2,rod,hoop } from '../hours/kit.js';
-import { C,S,layer,root,lily,tree } from './flora.js';
+// Beyond the paths the gardens go on. Every level has one kind of giant of its
+// own on the skyline, so each of the twelve can be told from a distance. They
+// keep clear of every road, whatever the plan does.
+import { at,polar,rad,box2,rod,hoop,armillary } from '../hours/kit.js';
+import { C,S,layer,root,lily,tree,bowl,plinth,lantern,pane,vec,glow } from './flora.js';
 import { dist,nearest } from '../../editor/geometry.js';
-import { barrel } from './glass.js';
+import { skirts,beyond } from '../realms/siting.js';
+import { barrel,dome,pier } from './glass.js';
+import { dialFlower,petal } from './flowers.js';
 
 export const waterline=k=>k.folder==='behind-the-veil'?-22.34:-.34;
 
@@ -25,34 +28,9 @@ export function orchard(k,p,r,h=28,season=C.lilac,a=0) {
   }
 }
 
-export function orangery(k,p,a,r,d,h,broken=false,c=C.ice) {
+export function orangery(k,p,a,r,d,h,c=C.ice) {
   island(k,p,r*2+5,d+4,a);
-  barrel(k,p,a,r*2,d,h,4,c,broken?2:0,0,2.55);
-  for(const s of S) {
-    const q=at(p,a,s*r,d/2);
-    root(k,q,a,[[0,h-r,0,1.28],[s*1.6,(h-r)*.73,-.56,.95],[0,3,1.17,.76],
-      [s*2.91,.61,1.93,.55],[s*3.35,-1.4,2.35,.41],[s*5,waterline(k)-k.y-.23,4,.19]],C.bark);
-  }
-}
-
-function far(k,p,a,r,h,broken) {
-  island(k,p,r*2.46,r*2.46,a);
-  k.ring(p,r+.98,2.1,h-1.21,1.31,C.stone,0,360,8);
-  k.ring(p,.21*r+1.1,2.2,h+1.1*r-.52,1.07,C.bronze,0,360,8);
-  for(let i=0;i<8;i++) {
-    const t=rad(45*i),q=at(p,t,r);
-    k.drum(q,.073*r,0,h,C.stone,6,.057*r);
-    const beak=broken&&i%3;
-    const rib=[[r,h,0,.049*r],[r*.88,h+r*.56,0,.044*r],[r*.59,h+r*.92,0,.048*r],[r*.21,h+1.1*r,0,.041*r]];
-    root(k,p,t,rib.slice(0,beak?2:4),C.iron,4);
-  }
-  for(const s of S){
-    const q=at(p,a,s*r*1.075,r*1.074);
-    const f=at(q,a,s*r*.37,r*.24);
-    rod(k,q,f,.02,waterline(k)-k.y-.4,r*.113,C.shadow);
-    k.drum(q,r*.1,0,h*.67,C.base,7,r*.079);
-    k.drum(q,r*.125,h*.67,r*.65,C.bronze,7,.05);
-  }
+  barrel(k,p,a,r*2,d,h,4,c,0,2.55);
 }
 
 export function pads(k,p,r=8,c=C.pearl) {
@@ -78,31 +56,199 @@ export function pads(k,p,r=8,c=C.pearl) {
   }
 }
 
+// The giants. Each stands on an island about 30 m across, faces along a and
+// reaches 40 to 75 m. h is its height.
+const giants={
+  // A pair of suns on one mast, one warm and one pale
+  suns(k,p,a,h) {
+    island(k,p,26,26,a);
+    k.drum(p,4.4,0,h*.12,C.stone,8,3.2);
+    k.drum(p,2,h*.12,h*.62,C.lime,8,1.1);
+    k.box(at(p,a,0),h*.56,1.6,h*.72,1.5,C.bronze,a);
+    for(const s of S) {
+      const q=at(p,a,s*h*.28),r=h*(s<0?.17:.13);
+      for(const [v,w,d,c] of [[1,.1,2.2,C.copper],[.86,.05,2.8,C.brass]])hoop(k,q,h*.72+.7+(s<0?r*.2:-r*.3),r*v,r*w,d,c,a,0,360,28);
+      glow(k,()=>hoop(k,q,h*.72+.7+(s<0?r*.2:-r*.3),r*.62,r*.62,1.2,s<0?C.honey:C.lilac,a,0,360,24));
+    }
+  },
+  // Boiler stacks with a ladder of hot pipes between them
+  stacks(k,p,a,h) {
+    island(k,p,34,20,a);
+    for(const [x,f,r] of [[-10,.74,3.2],[0,1,4.1],[10,.58,2.7]]) {
+      const q=at(p,a,x);
+      plinth(k,q,r*2.7,r*2.7,3.4,a);
+      k.drum(q,r,3.4,h*f-3.4,C.iron,14,r*.72);
+      for(const v of [.22,.5,.8])k.drum(q,r*1.06-r*.28*v,h*f*v,.9,C.copper,14);
+      k.drum(q,r*.74,h*f,1.9,C.brass,14,r*1.05);
+      layer(k,'steam',()=>{for(let i=0;i<4;i++)k.slab(box2(at(q,a,i*1.5),r,r,i),h*f+2+i*5,7,C.cream,box2(at(q,a,2+i*2),r*1.8+i,r*2+i,i+.5));});
+    }
+    for(const v of [.2,.3,.4,.5])k.bar(at(p,a,-10),at(p,a,10),1.1,h*v,1.1,C.copper);
+  },
+  // A metal flower taller than the glass it feeds
+  flower(k,p,a,h) {
+    island(k,p,28,28,a);
+    root(k,p,a,[[0,0,0,2.6],[2.4,h*.25,.4,2],[-1.6,h*.5,0,1.7],[0,h*.74,0,1.3]],C.jade);
+    for(const s of S)petal(k,p,h*.08,a,s*.95,h*.36,h*.13,C.copper);
+    dialFlower(k,p,h*.74,a,h*.27,C.gold);
+  },
+  // A lens in a fork, big enough to burn a hole in the sea
+  lens(k,p,a,h) {
+    const r=h*.37,y=h-r;
+    island(k,p,r*2.3,22,a);
+    for(const s of S) {
+      pier(k,at(p,a,s*(r+1.6)),y+2,4.2,a);
+      hoop(k,at(p,a,s*(r+1.6)),y,1.9,1.9,5,C.brass,a,0,360,20);
+    }
+    for(const [v,w,d,c] of [[1,.07,3.6,C.iron],[.94,.035,4.4,C.brass]])
+      hoop(k,p,y,r*v,r*w,d,c,a,0,360,40);
+    for(let i=0;i<16;i++) {
+      const t=i*Math.PI/8,u=t+Math.PI/8,e=v=>vec(at(p,a,r*.92*Math.sin(v)),y+r*.92*Math.cos(v));
+      pane(k,[vec(p,y),e(t),e(u)],i%2?C.honey:C.ice);
+      rod(k,p,at(p,a,r*.96*Math.sin(t)),y,y+r*.96*Math.cos(t),.34,C.bronze);
+    }
+  },
+  // Basins that overflow into each other, one below the next
+  falls(k,p,a,h) {
+    const base=waterline(k)-k.y;
+    for(let i=0;i<4;i++) {
+      const q=at(p,a,(i%2?1:-1)*4,i*9-12),top=h*(1-.24*i),w=30-i*2;
+      k.slab(box2(q,w,11,a),base-3,top-base+3,i%2?C.slate:C.base,box2(q,w*.84,8.6,a));
+      k.box(q,w*.88,9.4,top,1.1,C.lime,a);
+      k.fit?.decks.push({P:box2(q,w*.88,9.4,a),y:k.y+top});
+      layer(k,'water',()=>{
+        k.box(q,w*.7,6.4,top+1.12,.12,C.pool,a);
+        k.slab(box2(at(q,a,0,5.4),w*.5,.5,a),i<3?h*(.76-.24*i)+1:base,h*.24+(i<3?0:h*.28-base-h*.24+1),C.ice,box2(at(q,a,0,4.8),w*.46,.5,a));
+      });
+    }
+  },
+  // A water tower in the shape of a stemmed cup
+  cup(k,p,a,h) {
+    island(k,p,27,27,a);
+    plinth(k,p,15,15,4,a);
+    k.drum(p,3.6,4,h*.52,C.lime,12,2.3);
+    k.drum(p,2.6,h*.52+4,h*.3,C.jade,20,15);
+    k.drum(p,15.4,h*.82+4,1.7,C.bronze,20);
+    layer(k,'water',()=>k.drum(p,14,h*.82+5.74,.1,C.pool,24));
+    for(let i=0;i<8;i++) {
+      const t=i*Math.PI/4,q=at(p,t,12.4);
+      rod(k,at(p,t,3.1),q,h*.4,h*.8,.9,C.copper);
+      if(i%3===0)layer(k,'water',()=>rod(k,at(p,t,15.6),at(p,t,17),h*.82+4,waterline(k)-k.y,1,C.glass));
+    }
+  },
+  // Two trees bound at the neck
+  graft(k,p,a,h) {
+    for(const s of S) {
+      orchard(k,at(p,a,s*12),10,h*(s<0?1:.84),s<0?C.cream:C.lilac,a);
+      root(k,at(p,a,s*12),a,[[0,h*.3,0,1.5],[-s*6,h*.44,0,1.2],[-s*12,h*.47,0,1]],C.white);
+    }
+    for(const v of [-1,0,1])k.drum(p,1.6,h*.47+v*1.5-.5,.9,C.copper,12);
+  },
+  // A gnomon. Its back edge is the only straight line in the garden.
+  gnomon(k,p,a,h) {
+    island(k,p,h*.7,20,a);
+    k.box(p,h*.62,8,0,3,C.stone,a);
+    k.section(p,a,[[-h*.29,3],[h*.29,3],[h*.2,h]],3.4,C.copper);
+    k.section(p,a,[[-h*.305,3],[-h*.25,3],[h*.215,h+1.4],[h*.18,h+1.4]],4.4,C.brass);
+    k.section(p,a,[[h*.02,3.1],[h*.21,3.1],[h*.18,h*.55]],3.6,C.bronze);
+    hoop(k,at(p,a,-h*.04),2.8,h*.2,1,6,C.iron,a,-90,90,20);
+  },
+  // Rings inside rings, and a gold seed in the middle
+  orrery(k,p,a,h) {
+    const r=h*.34;
+    island(k,p,26,26,a);
+    plinth(k,p,16,16,4,a);
+    k.drum(p,4,4,h-2*r-4,C.stone,10,2.2);
+    armillary(k,p,h-r,r,a,C.honey);
+    hoop(k,p,h-r,r*1.16,r*.07,2.4,C.iron,a,0,360,40);
+    hoop(k,p,h-r,r*1.02,r*.05,1.6,C.copper,a+Math.PI/2,0,360,40);
+  },
+  // A bell glass over one flower, whole
+  bell(k,p,a,h) {
+    const r=h*.3;
+    island(k,p,r*2+8,r*2+8,a);
+    dome(k,p,r,h*.5,10,C.ice,{w:r*.15,tall:1.3,eye:.2});
+    root(k,p,a,[[0,0,0,1.4],[1.4,h*.2,0,1.1],[0,h*.44,0,.8]],C.jade);
+    for(let i=0;i<6;i++)petal(k,p,h*.42,i*Math.PI/3,.5,h*.2,h*.1,C.pearl);
+    k.drum(p,r*.2,h*.5+r*1.27,r*.5,C.brass,10,.2);
+  },
+  // Stacked glass cases, each a third smaller, lit from inside
+  cases(k,p,a,h) {
+    island(k,p,24,24,a);
+    let y=0,w=19;
+    for(const c of [C.sage,C.honey,C.lilac]) {
+      const d=h*.3*w/19+h*.06;
+      plinth(k,p,w,w,2,a,C.stone,y);
+      for(const u of S)for(const v of S)k.box(at(p,a,u*w*.42,v*w*.42),1.1,1.1,y+2,d-2,C.iron,a);
+      for(let i=0;i<4;i++) {
+        const t=a+i*Math.PI/2,l=at(p,t,-w*.4,w*.4),q=at(p,t,w*.4,w*.4);
+        pane(k,[vec(l,y+2),vec(q,y+2),vec(q,y+d),vec(l,y+d)],c);
+        k.box(at(p,t,0,w*.41),.7,.7,y+2,d-2,C.bronze,t);
+      }
+      k.drum(p,w*.1,y+2,d*.34-2,C.copper,8);
+      glow(k,()=>k.drum(p,w*.12,y+d*.34,d*.4,c,8,w*.05));
+      k.box(p,w*.96,w*.96,y+d,.9,C.lime,a);
+      y+=d+.9;w*=.68;
+    }
+    k.box(p,w*1.3,w*1.3,y,1.2,C.copper,a);
+    k.drum(p,w*.5,y+1.2,h*.12,C.brass,4,.1,a+Math.PI/4);
+  },
+  // The underside of the garden. Trunks come down from a roof out of sight.
+  roots(k,p,a,h) {
+    const base=waterline(k)-k.y-1;
+    k.drum(p,13,base-4,4.6,C.slate,9,11);
+    k.fit?.decks.push({P:box2(p,22,22,a),y:k.y+base+.6});
+    for(let i=0;i<5;i++) {
+      const t=i*2.4,q=at(p,a,5*Math.cos(t),5*Math.sin(t));
+      root(k,q,a+t,[[3,h+14,0,1.5],[-1,h*.7,1,1.9],[1.5,h*.34,0,1.5],[-1,h*.1,.5,1.9],[5,base,2,.8]],i%2?C.shadow:C.bark);
+    }
+    for(const s of S){const q=at(p,a,s*7);k.drum(q,.7,base,h*.28-base,C.iron,6);lantern(k,q,h*.28,4,C.amber,a);}
+  },
+};
+
+// What stands on each skyline: the giant behind the main court, the ones
+// around the edge and what fills the gaps between them.
+const sky={
+  'two-shadows':['suns','two-shadows-court',56],
+  'the-hothouse':['stacks','hothouse-court',58],
+  'keep-it-dark':['flower','gold-flower-court',68],
+  'the-sun-trap':['lens','heliotrope-court',62],
+  'the-cuttings':['falls','cuttings-court',40],
+  'high-water':['cup','twin-basin-court',50],
+  'grafting-beds':['graft','grafter-court',52],
+  'the-sundial':['gnomon','sundial-court',66],
+  'the-citadel':['orrery','gardeners-court',64],
+  'the-warrant':['bell','umbel-court',60],
+  'three-signs':['cases','lantern-riddle-court',60],
+  'behind-the-veil':['roots','root-above-court',44],
+};
+
 export function horizon(k) {
-  const y=waterline(k);
+  const y=waterline(k),base=k.y,{lay}=k.c;
   layer(k,'water',()=>k.slab(box2([0,0],1400,1400),y-.19,.19,0x192f3f));
-  const {P}=k.c.lay,deep=y<-10;
-  const x=P.map(p=>p.x),z=P.map(p=>p.z),cx=(Math.min(...x)+Math.max(...x))*.5,cz=(Math.min(...z)+Math.max(...z))*.5;
-  const rx=Math.max(...x)-cx+116,rz=Math.max(...z)-cz+112;
-  const base=k.y;
-  for(let j=0;j<12;j++) {
-    const a=rad(30*j),p=[cx+rx*Math.sin(a),cz-rz*Math.cos(a)];
-    k.y=y+6+((j*11)%5)*5;
-    if(j%3===1&& !deep)orchard(k,p,13,42,a<Math.PI?C.lilac:C.cream,a);
-    else far(k,p,a,13+(j%3)*3,21+(j%4)*6,deep||j%2===1);
-    if(!deep&&j%3===1)continue;
-    const q=at(p,a,47,-17);
-    island(k,q,38,15,a);
-    for(const s of S)k.box(at(q,a,13*s),4,4,0,16,C.stone,a);
-    hoop(k,q,16,14,2.6,3.74,C.lime,a,-90,90,9);
-    k.bar(p,q,5,-2.41,2.38,C.base);
+  const [kind,court,h]=sky[k.folder],giant=giants[kind];
+  k.y=y+5;
+  const {p,a}=beyond(lay,court,118,30);
+  giant(k,p,a,h);
+  // Three smaller ones stand close. The rest of the ring is trees, glass
+  // and water, further out and never two alike side by side.
+  const taken=[p],apart=(q,d)=>taken.every(v=>Math.hypot(v[0]-q[0],v[1]-q[1])>d)&&taken.push(q);
+  for(const {p:q,a,i} of skirts(lay,{count:7,clear:27,turn:20})) {
+    if(!apart(q,52))continue;
+    k.y=y+3+(i*5)%9;
+    if(i%2===0)giant(k,q,a,h*(.52+.07*(i%3)));
+    else if(i%4===1)orchard(k,q,11,30+i,i%3?C.lilac:C.cream,a);
+    else orangery(k,q,a+Math.PI/2,12,34,30,i%3?C.ice:C.honey);
   }
-  k.y=base;
-  for(const p of P.filter((v,j)=>j%2)) {
-    const r=p.bound+8;
-    for(let i=0;i<2;i++) {
-      const q=polar([p.x,p.z],r,i*147+p.x*3);
-      if(!k.c.lay.shapeOf(...q))pads(k,q,6,i===0?C.lilac:C.pearl);
+  for(const {p:q,a,i} of skirts(lay,{count:9,clear:74,turn:4})) {
+    if(!apart(q,58))continue;
+    k.y=y+8+(i*7)%15;
+    if(i%3===0)giant(k,q,a,h*.86);
+    else if(i%3===1)orchard(k,q,13,42,i%2?C.cream:C.lilac,a);
+    else {
+      island(k,q,38,38,a);
+      dome(k,q,15,22+i,8,C.ice,{w:2.4});
     }
   }
+  k.y=base;
+  for(const {p:q,i} of skirts(lay,{count:10,clear:12,turn:31}))pads(k,q,9,i%2?C.lilac:C.pearl);
 }

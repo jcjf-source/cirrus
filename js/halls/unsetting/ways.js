@@ -20,25 +20,33 @@ export function jambs(k,{p,a,b},span) {
   k.fit?.openings.push({what:b.id,a:at(b.A,d,-24),b:at(b.C,d,24),left,right});
   return [left,right];
 }
-export function rib(k,p,a,y,span,w,broken=0,c=C.pale) {
-  const r=(span+w)/2;
-  const arcs=broken?[[-90,-broken],[broken,90]]:[[-90,90]];
-  for(const [l,u] of arcs) {
-    const n=Math.ceil((u-l)/7.5);
-    for(const [v,t,d,m] of [[0,1,1.13,c],[.04,.133,1.25,C.brass],[.72,.21,1.22,C.cream]])
-      hoop(k,p,y,r-v*w,w*t,w*d,m,a,l,u,n);
-    const key=broken?[l<0?u-3:l+3]:[-78,-45,0,45,78];
-    for(const t of key)hoop(k,p,y,r+.096*w,1.25*w,w*1.35,C.bronze,a,t-3,t+3,3);
-  }
+// A lintel. The sun people never built an arch: everything that spans a gap
+// here is one flat stone with a gold edge, resting on what stands below it.
+export function lintel(k,p,a,y,span,w,c=C.pale) {
+  const L=span+w*1.5;
+  for(const [v,h,d,m,l] of [[0,.16,1.22,C.brass,L*.985],[.16,.62,1.1,c,L],[.78,.14,1.3,C.bronze,L*1.01],[.92,.24,1.44,C.cream,L*1.03]])
+    k.box(p,l,w*d,y+v*w,h*w,m,a,'lintel');
+  const n=Math.max(2,Math.round(span/(w*2.1)));
+  for(let i=0;i<n;i++)k.box(at(p,a,span*((i+.5)/n-.5)),w*.34,w*1.18,y+.24*w,.44*w,i%2?C.brass:C.bronze,a);
 }
-export function gate(k,bay,span=15,height=16,w=2.51,breakAt=0,c=C.pale) {
-  const {p,a}=bay,post=height-(span+w)/2;
-  for(const q of jambs(k,bay,span)) {
-    column(k,q,post,1.39*w,a,false,0,c);
-    spear(k,q,w*1.98,1.05*w,a,post,c===C.pale?C.coal:C.ash);
+// Two leaning pylons. Most carry a lintel with the sun on it. An open gate has
+// no lintel at all: each pylon ends in a disc of its own and a chain hangs across.
+export function gate(k,bay,span=15,height=16,w=2.51,open=false,c=C.pale) {
+  const {p,a}=bay,feet=jambs(k,bay,span),post=height-w*1.2;
+  for(const [i,q] of feet.entries()) {
+    const top=open?height*(i?.84:1):post;
+    plinth(k,q,1.39*w,1.39*w,.5*w,a,0,C.stone);
+    k.slab(box2(q,1.16*w,1.2*w,a),.5*w,top-.5*w,c,box2(q,.8*w,.86*w,a));
+    k.record(q,w,w,.5*w,top-.5*w,a,c,'pylon');
+    for(const v of [.3,.62])k.box(q,1.19*w-v*.34*w,1.24*w-v*.34*w,.5*w+(top-.5*w)*v,.2*w,C.brass,a);
+    k.box(q,.3*w,1.25*w,.5*w,(top-.5*w)*.82,c===C.pale?C.bronze:C.iron,a);
+    if(open)aureole(k,q,top+w*.74,w*.84,a,0,.9*w,true);
   }
-  rib(k,p,a,post,span,w,breakAt,c);
-  if(!breakAt)aureole(k,p,height-w*.46,w*.93,a,0,1.69*w,true);
+  if(open)chain(k,feet[0],feet[1],height*.86,height*.72,w*.9,w*.42);
+  else {
+    lintel(k,p,a,post,span,w,c);
+    aureole(k,p,post+w*2.02,w*.93,a,0,1.2*w,true);
+  }
   const s=span/2-w;
   for(const dz of [-.76,.76])k.bar(at(p,a,-s,dz),at(p,a,s,dz),.18,.021,.011,C.brass);
 }
@@ -105,22 +113,24 @@ function pair(k,b,f,kind) {
     if(kind==='p')column(k,q,3.46,2.29,a,true,y);
     if(kind==='c')plinth(k,q,2.36,2.36,4.85,a,y,C.iron);
   }
-  if(kind==='s')rib(k,p,a,y+8.6,span,1.81);
+  if(kind==='s')lintel(k,p,a,y+8.6,span,1.81);
   if(kind==='c')for(const s of sides) {
     const u=at(p,a,s*span/2),q=at(u,a,s*13.71);
     chain(k,u,q,y+3.49,y-8,4.84,1.19);
     k.box(q,2.52,2.52,y-11,3.76,C.ash,a,'adrift');
   }
 }
-export function passages(n,profile,plain=false) {
-  return Object.fromEntries(Array.from(profile,(type,i)=>['p-u'+n+'-'+(i+1),(k,b)=>{
-    const d=b.s1-b.s0,steps=Math.max(1,Math.round(d/26));
-    for(const s of sides)k.run(b,s*(b.w-1.64),plain?.105:.238,plain?C.ash:C.bronze,.039);
-    if(b.way==='main')k.run(b,0,.24,plain?C.cream:C.gold,.041);
-    for(let j=0;j<steps;j++){
-      if(type!=='-')pair(k,b,(j+.5)/steps,j%2&&steps>2?'f':type);
-    }
-  }]));
+// Each road is marked by what it is. Level ways get columns or chains, stairs
+// get fire, and a level may ask for its own pair instead.
+export function dress(k,b) {
+  const plain=['last-bell','behind-the-veil'].some(v=>k.folder.endsWith(v));
+  const own={'the-last-port':'c','the-skyline':'p','the-golden-road':'f','the-feast':'f','three-signs':'o','the-warrant':'p'}[k.folder];
+  const q=k.c.lay.items.get(b.id),i=Number(b.id.match(/\d+$/)?.[0]??0);
+  const kind=b.way==='secret'||plain?'-':i%3===0&&own||{corridor:'s',stairs:'f',bridge:i%2?'c':'o'}[q.type];
+  const d=b.s1-b.s0,steps=Math.max(1,Math.round(d/26));
+  for(const s of sides)k.run(b,s*(b.w-1.64),plain?.105:.238,plain?C.ash:C.bronze,.039);
+  if(b.way==='main')k.run(b,0,.24,plain?C.cream:C.gold,.041);
+  if(kind!=='-')for(let j=0;j<steps;j++)pair(k,b,(j+.5)/steps,j%2&&steps>2?'f':kind);
 }
 
 export function rock(k,p,w,y,a=0) {
@@ -129,16 +139,6 @@ export function rock(k,p,w,y,a=0) {
   k.box(p,1.06*w,1.06*w,y-.151*w,.107*w,C.stone,a);
   k.box(p,1.095*w,1.095*w,y-.044*w,.044*w,C.cream,a);
   k.fit?.decks.push({P:box2(p,w,w,a),y});
-}
-export function ruin(k,p,a,h=35,span=26,y=0,broken=24) {
-  const w=.28*span;
-  for(const s of sides){
-    const q=at(p,a,s*span/2);
-    rock(k,q,w*1.35,y,a);
-    column(k,q,h,w,a,false,y);
-    spear(k,q,w*2.17,w*.72,a,y+h);
-  }
-  rib(k,p,a,h+y,span,w*.67,broken);
 }
 // Outer sky ring. Two shoulder sockets take the weight of the inner
 // track. The bottom sector sits in a bronze saddle on a distant rock.

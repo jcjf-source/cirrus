@@ -4,7 +4,7 @@
   "id": "two-shadows",
   "site": "garden.arrival",
   "name": "Two Shadows",
-  "notes": "Realm: The Garden of Eclipses, level 1, Landing (garden.arrival). No boss. Twist: Full Choir. Designed by: Antigravity.\nMiddle pale-stone botanical terrace climbing from +2 m to +6 m above black reflecting pools beneath twin fixed eclipsed suns (amber left, pearl-lilac right); one shadow points onto glass (+12 m Hothouse) and the other into water (0 m Cuttings) (3 bridges, 3 corridors, 4 stairs).\nJob: Clear the landing party below the 36 x 20 x 8 m divided gate (12 m gap, forked white branch across it, twin-sun flower beneath).",
+  "notes": "Realm: The Garden of Eclipses, level 1, Landing (garden.arrival). No boss. Twist: Full Choir. Designed by: Claude.\nA figure of eight. Two round walks cross at one landing, one under each sun, and the player’s two shadows change sides every time the path does.\nThe lower walk is at +2 m and the upper one at +6 m. The garden divides at the far end of the second.\nJob: Clear the landing party below the 36 x 20 x 8 m divided gate (12 m gap, forked white branch across it, twin-sun flower beneath).",
   "items": [
     {
       "id": "eclipse-quay",
@@ -16,8 +16,8 @@
           "file": "02_two_shadows_mood.jpg"
         }
       ],
-      "x": -204,
-      "y": 0,
+      "x": -206,
+      "y": 66,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -36,8 +36,8 @@
           "file": "03_two_shadows_arena.jpg"
         }
       ],
-      "x": -110,
-      "y": 0,
+      "x": -118,
+      "y": 44,
       "angle": 0,
       "w": 62,
       "h": 46,
@@ -45,6 +45,159 @@
       "role": "arena",
       "clear": 26,
       "level": 2
+    },
+    {
+      "id": "wet-walk",
+      "type": "room",
+      "name": "Wet walk",
+      "notes": "+2 m. A low curved path between two lily troughs. Each footprint shows twice on the wet stone.",
+      "refs": [],
+      "w": 97.45,
+      "h": 40.54,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 2,
+      "x": -46.72,
+      "y": 137.67,
+      "angle": 0,
+      "points": [
+        {
+          "x": 0.5,
+          "y": 0.1974
+        },
+        {
+          "x": 0.3816,
+          "y": 0.3362
+        },
+        {
+          "x": 0.2563,
+          "y": 0.434
+        },
+        {
+          "x": 0.1266,
+          "y": 0.489
+        },
+        {
+          "x": -0.005,
+          "y": 0.5
+        },
+        {
+          "x": -0.136,
+          "y": 0.4669
+        },
+        {
+          "x": -0.2638,
+          "y": 0.3903
+        },
+        {
+          "x": -0.3859,
+          "y": 0.2717
+        },
+        {
+          "x": -0.5,
+          "y": 0.1134
+        },
+        {
+          "x": -0.3278,
+          "y": -0.5
+        },
+        {
+          "x": -0.251,
+          "y": -0.3933
+        },
+        {
+          "x": -0.1687,
+          "y": -0.3134
+        },
+        {
+          "x": -0.0825,
+          "y": -0.2618
+        },
+        {
+          "x": 0.0057,
+          "y": -0.2395
+        },
+        {
+          "x": 0.0944,
+          "y": -0.2469
+        },
+        {
+          "x": 0.1819,
+          "y": -0.284
+        },
+        {
+          "x": 0.2663,
+          "y": -0.3499
+        },
+        {
+          "x": 0.3461,
+          "y": -0.4434
+        }
+      ]
+    },
+    {
+      "id": "broken-glass-s",
+      "type": "room",
+      "name": "Lilac ruin terrace",
+      "notes": "+6 m shattered bronze-ribbed glasshouse bathed in cool pearl-lilac light. Guarded by 1 Prism Lily and 1 Shade Grazer; hides Seed Vault.",
+      "refs": [
+        {
+          "file": "03_two_shadows_arena.jpg"
+        }
+      ],
+      "x": 34,
+      "y": 126,
+      "angle": -180,
+      "w": 56,
+      "h": 44,
+      "shape": "rect",
+      "role": "arena",
+      "clear": 24,
+      "level": 6
+    },
+    {
+      "id": "seed-vault",
+      "type": "room",
+      "name": "Twin-bulb conservatory",
+      "notes": "Secret. Glass-walled botanical closet tucked behind trailing wisteria off Lilac ruin terrace.",
+      "refs": [
+        {
+          "file": "04_two_shadows_props_turnaround.jpg"
+        }
+      ],
+      "x": 104,
+      "y": 150,
+      "angle": -90,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 6
+    },
+    {
+      "id": "forked-landing",
+      "type": "room",
+      "name": "Forked-branch deck",
+      "notes": "+6 m octagonal pool terrace where amber and lilac shadows cross before the divided gate.",
+      "refs": [
+        {
+          "file": "02_two_shadows_mood.jpg"
+        },
+        {
+          "file": "04_two_shadows_props_turnaround.jpg"
+        }
+      ],
+      "x": -16,
+      "y": 20,
+      "angle": 0,
+      "w": 48,
+      "h": 42,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 6
     },
     {
       "id": "whole-glass-n",
@@ -56,8 +209,8 @@
           "file": "02_two_shadows_mood.jpg"
         }
       ],
-      "x": -18,
-      "y": -96,
+      "x": -6,
+      "y": -82,
       "angle": 0,
       "w": 56,
       "h": 44,
@@ -93,73 +246,10 @@
       ]
     },
     {
-      "id": "broken-glass-s",
-      "type": "room",
-      "name": "Lilac ruin terrace",
-      "notes": "+6 m shattered bronze-ribbed glasshouse bathed in cool pearl-lilac light. Guarded by 1 Prism Lily and 1 Shade Grazer; hides Seed Vault south.",
-      "refs": [
-        {
-          "file": "03_two_shadows_arena.jpg"
-        }
-      ],
-      "x": -18,
-      "y": 96,
-      "angle": 0,
-      "w": 56,
-      "h": 44,
-      "shape": "rect",
-      "role": "arena",
-      "clear": 24,
-      "level": 6
-    },
-    {
-      "id": "seed-vault",
-      "type": "room",
-      "name": "Twin-bulb conservatory",
-      "notes": "Secret. Glass-walled botanical closet tucked behind trailing wisteria south of Lilac ruin terrace.",
-      "refs": [
-        {
-          "file": "04_two_shadows_props_turnaround.jpg"
-        }
-      ],
-      "x": -18,
-      "y": 162,
-      "angle": 0,
-      "w": 28,
-      "h": 28,
-      "shape": "rect",
-      "role": "vault",
-      "clear": 0,
-      "level": 6
-    },
-    {
-      "id": "forked-landing",
-      "type": "room",
-      "name": "Forked-branch deck",
-      "notes": "+6 m octagonal pool terrace where amber and lilac shadows cross before the divided gate.",
-      "refs": [
-        {
-          "file": "02_two_shadows_mood.jpg"
-        },
-        {
-          "file": "04_two_shadows_props_turnaround.jpg"
-        }
-      ],
-      "x": 64,
-      "y": 0,
-      "angle": 0,
-      "w": 48,
-      "h": 42,
-      "shape": "octagon",
-      "role": "gallery",
-      "clear": 0,
-      "level": 6
-    },
-    {
       "id": "two-shadows-court",
       "type": "room",
       "name": "Two Shadows terrace",
-      "notes": "Climax landing floor from 01_two_shadows.jpg (60 x 58 m at +6 m): round pale stone court over black water between intact left glasshouse and shattered right glasshouse, framed north by the 36 x 20 x 8 m divided gate (12 m gap, forked white branch, twin-sun flower).",
+      "notes": "Climax landing floor from 01_two_shadows.jpg (60 x 58 m at +6 m): round pale stone court over black water between intact left glasshouse and shattered right glasshouse, framed by the 36 x 20 x 8 m divided gate (12 m gap, forked white branch, twin-sun flower).",
       "refs": [
         {
           "file": "01_two_shadows.jpg"
@@ -168,15 +258,97 @@
           "file": "04_two_shadows_props_turnaround.jpg"
         }
       ],
-      "x": 158,
-      "y": 0,
-      "angle": 0,
+      "x": 104,
+      "y": -98,
+      "angle": -90,
       "w": 62,
       "h": 60,
       "shape": "round",
       "role": "arena",
       "clear": 34,
       "level": 6
+    },
+    {
+      "id": "sun-walk",
+      "type": "room",
+      "name": "Bright walk",
+      "notes": "+6 m. The outer wall is low here, so both suns reach the floor. Warm on one side of every stone and pale on the other.",
+      "refs": [],
+      "w": 48.47,
+      "h": 82.51,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 6,
+      "x": 119.72,
+      "y": -14.37,
+      "angle": 0,
+      "points": [
+        {
+          "x": 0.4726,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.3432
+        },
+        {
+          "x": 0.4886,
+          "y": -0.1858
+        },
+        {
+          "x": 0.4388,
+          "y": -0.0309
+        },
+        {
+          "x": 0.3514,
+          "y": 0.1181
+        },
+        {
+          "x": 0.2284,
+          "y": 0.2582
+        },
+        {
+          "x": 0.0724,
+          "y": 0.3864
+        },
+        {
+          "x": -0.1135,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2478
+        },
+        {
+          "x": -0.372,
+          "y": 0.1695
+        },
+        {
+          "x": -0.2645,
+          "y": 0.0812
+        },
+        {
+          "x": -0.1797,
+          "y": -0.0153
+        },
+        {
+          "x": -0.1196,
+          "y": -0.1179
+        },
+        {
+          "x": -0.0852,
+          "y": -0.2246
+        },
+        {
+          "x": -0.0774,
+          "y": -0.3331
+        },
+        {
+          "x": -0.0962,
+          "y": -0.4411
+        }
+      ]
     },
     {
       "id": "garden-split",
@@ -188,8 +360,8 @@
           "file": "01_two_shadows.jpg"
         }
       ],
-      "x": 248,
-      "y": 0,
+      "x": 200,
+      "y": -104,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -201,18 +373,18 @@
     {
       "id": "p-g1-1",
       "type": "bridge",
-      "name": "Pool-lily span",
-      "notes": "Pale carved stone bridge spanning black mirror water.",
+      "name": "Landing bridge",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "eclipse-quay",
-        "x": 0.45,
-        "y": 0
+        "x": 0.4294,
+        "y": -0.1243
       },
       "b": {
         "room": "lily-parterre",
-        "x": -0.45,
-        "y": 0
+        "x": -0.4499,
+        "y": 0.1516
       },
       "width": 12,
       "way": "main",
@@ -221,40 +393,40 @@
     },
     {
       "id": "p-g1-2",
-      "type": "stairs",
-      "name": "Amber glass steps",
-      "notes": "Stepped marble climb rising 4 m to +6 m Amber conservatory walk.",
+      "type": "corridor",
+      "name": "Trough path",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "lily-parterre",
-        "x": 0.3,
-        "y": -0.45
+        "x": 0.2888,
+        "y": 0.3989
       },
       "b": {
-        "room": "whole-glass-n",
-        "x": -0.35,
-        "y": 0.42
+        "room": "wet-walk",
+        "x": -0.037,
+        "y": -0.1255
       },
       "width": 11,
-      "way": "main",
+      "way": "side",
       "level": 2,
-      "end": 6
+      "end": 2
     },
     {
       "id": "p-g1-3",
       "type": "stairs",
-      "name": "Lilac ruin steps",
-      "notes": "Broken stone stairs climbing to Lilac ruin terrace.",
+      "name": "Broken-pane steps",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "lily-parterre",
-        "x": 0.3,
-        "y": 0.45
+        "room": "wet-walk",
+        "x": 0.3801,
+        "y": -0.1321
       },
       "b": {
         "room": "broken-glass-s",
-        "x": -0.35,
-        "y": -0.42
+        "x": 0.4611,
+        "y": -0.0848
       },
       "width": 11,
       "way": "side",
@@ -264,18 +436,18 @@
     {
       "id": "p-g1-sec",
       "type": "corridor",
-      "name": "Wisteria trellis gap",
-      "notes": "Hidden bronze-ribbed glass door behind wisteria vines.",
+      "name": "Behind the seed drawers",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "broken-glass-s",
-        "x": 0,
-        "y": 0.42
+        "x": -0.447,
+        "y": -0.2301
       },
       "b": {
         "room": "seed-vault",
-        "x": 0,
-        "y": -0.38
+        "x": 0.0055,
+        "y": -0.3941
       },
       "width": 7,
       "way": "secret",
@@ -284,19 +456,61 @@
     },
     {
       "id": "p-g1-4",
-      "type": "corridor",
-      "name": "Amber trellis aisle",
-      "notes": "Level +6 m vaulted glasshouse passage.",
+      "type": "bridge",
+      "name": "Back to the crossing",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "whole-glass-n",
-        "x": 0.42,
-        "y": 0.35
+        "room": "broken-glass-s",
+        "x": 0.143,
+        "y": 0.4228
       },
       "b": {
         "room": "forked-landing",
-        "x": -0.38,
-        "y": -0.4
+        "x": 0.233,
+        "y": 0.3777
+      },
+      "width": 11,
+      "way": "side",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "p-g1-5",
+      "type": "stairs",
+      "name": "Middle stair",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "lily-parterre",
+        "x": 0.4576,
+        "y": -0.1451
+      },
+      "b": {
+        "room": "forked-landing",
+        "x": -0.4351,
+        "y": 0.117
+      },
+      "width": 12,
+      "way": "main",
+      "level": 2,
+      "end": 6
+    },
+    {
+      "id": "p-g1-6",
+      "type": "corridor",
+      "name": "Under whole glass",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "forked-landing",
+        "x": 0.2113,
+        "y": -0.3584
+      },
+      "b": {
+        "room": "whole-glass-n",
+        "x": 0.1674,
+        "y": 0.4505
       },
       "width": 11,
       "way": "main",
@@ -304,62 +518,20 @@
       "end": 6
     },
     {
-      "id": "p-g1-5",
-      "type": "bridge",
-      "name": "Lilac water bridge",
-      "notes": "Open carved bridge casting twin shadows on black water.",
-      "refs": [],
-      "a": {
-        "room": "broken-glass-s",
-        "x": 0.42,
-        "y": -0.35
-      },
-      "b": {
-        "room": "forked-landing",
-        "x": -0.38,
-        "y": 0.4
-      },
-      "width": 10,
-      "way": "side",
-      "level": 6,
-      "end": 6
-    },
-    {
-      "id": "p-g1-6",
-      "type": "stairs",
-      "name": "Central pool climb",
-      "notes": "Direct central steps rising from +2 m to +6 m.",
-      "refs": [],
-      "a": {
-        "room": "lily-parterre",
-        "x": 0.45,
-        "y": 0
-      },
-      "b": {
-        "room": "forked-landing",
-        "x": -0.45,
-        "y": 0
-      },
-      "width": 10,
-      "way": "side",
-      "level": 2,
-      "end": 6
-    },
-    {
       "id": "p-g1-7",
       "type": "bridge",
-      "name": "Forked-branch bridge",
-      "notes": "Broad stone span entering Two Shadows terrace.",
+      "name": "Amber bridge",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "forked-landing",
-        "x": 0.45,
-        "y": 0
+        "room": "whole-glass-n",
+        "x": 0.4608,
+        "y": -0.0853
       },
       "b": {
         "room": "two-shadows-court",
-        "x": -0.45,
-        "y": 0
+        "x": -0.0645,
+        "y": -0.4582
       },
       "width": 12,
       "way": "main",
@@ -369,20 +541,20 @@
     {
       "id": "p-g1-8",
       "type": "bridge",
-      "name": "South lilac span",
-      "notes": "Flanking stone bridge curving into the south-west rim.",
+      "name": "Pearl bridge",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "broken-glass-s",
-        "x": 0.45,
-        "y": -0.05
+        "room": "forked-landing",
+        "x": 0.4354,
+        "y": -0.126
       },
       "b": {
-        "room": "two-shadows-court",
-        "x": -0.35,
-        "y": 0.42
+        "room": "sun-walk",
+        "x": -0.0982,
+        "y": 0.0146
       },
-      "width": 10,
+      "width": 11,
       "way": "side",
       "level": 6,
       "end": 6
@@ -390,18 +562,39 @@
     {
       "id": "p-g1-9",
       "type": "corridor",
-      "name": "Divided gate arch",
-      "notes": "Open glasshouse portal splitting to roof and water paths.",
+      "name": "Last of the bright walk",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "sun-walk",
+        "x": 0.0194,
+        "y": -0.1619
+      },
+      "b": {
+        "room": "two-shadows-court",
+        "x": -0.4496,
+        "y": 0.1101
+      },
+      "width": 11,
+      "way": "side",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "p-g1-10",
+      "type": "corridor",
+      "name": "Where the garden divides",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "two-shadows-court",
-        "x": 0.45,
-        "y": 0
+        "x": 0.0279,
+        "y": 0.461
       },
       "b": {
         "room": "garden-split",
-        "x": -0.45,
-        "y": 0
+        "x": -0.4501,
+        "y": 0.0326
       },
       "width": 12,
       "way": "main",
@@ -414,8 +607,8 @@
       "name": "Player start",
       "notes": "Arriving under two fixed eclipsed suns above black lily pools.",
       "refs": [],
-      "x": -212,
-      "y": 0,
+      "x": -214,
+      "y": 66,
       "parent": "eclipse-quay"
     },
     {
@@ -424,8 +617,8 @@
       "name": "Exit",
       "notes": "Opens The Hothouse (+12 m) and The Cuttings (0 m).",
       "refs": [],
-      "x": 256,
-      "y": 0,
+      "x": 208,
+      "y": -104,
       "parent": "garden-split"
     },
     {
@@ -434,9 +627,9 @@
       "name": "Wisteria bronze trellis",
       "notes": "Conceals Twin-bulb conservatory.",
       "refs": [],
-      "x": -18,
-      "y": 117.5,
-      "angle": 0,
+      "x": 62,
+      "y": 137.32,
+      "angle": 112.02,
       "w": 4,
       "h": 1.2,
       "parent": "broken-glass-s",
@@ -448,8 +641,8 @@
       "name": "Eclipsed seed casket",
       "notes": "Amber glass lenses and pale lily bulbs.",
       "refs": [],
-      "x": -18,
-      "y": 166,
+      "x": 108,
+      "y": 150,
       "parent": "seed-vault"
     },
     {
@@ -458,8 +651,8 @@
       "name": "Parterre Prism Lily",
       "notes": "Turns a narrow beam through three petals.",
       "refs": [],
-      "x": -116,
-      "y": -10,
+      "x": -124,
+      "y": 34,
       "parent": "lily-parterre",
       "enemy": "prismlily",
       "count": 1,
@@ -471,8 +664,8 @@
       "name": "Parterre Sunblind Moths",
       "notes": "Rush toward bright patches.",
       "refs": [],
-      "x": -104,
-      "y": 8,
+      "x": -112,
+      "y": 52,
       "parent": "lily-parterre",
       "enemy": "sunblindmoth",
       "count": 3,
@@ -484,8 +677,8 @@
       "name": "Parterre Shade Grazer",
       "notes": "Swallows patches of shadow.",
       "refs": [],
-      "x": -112,
-      "y": 10,
+      "x": -120,
+      "y": 54,
       "parent": "lily-parterre",
       "enemy": "shadegrazer",
       "count": 1,
@@ -497,8 +690,8 @@
       "name": "Conservatory Mantis",
       "notes": "",
       "refs": [],
-      "x": -24,
-      "y": -100,
+      "x": -12,
+      "y": -86,
       "parent": "whole-glass-n",
       "enemy": "sundialmantis",
       "count": 1,
@@ -510,8 +703,8 @@
       "name": "Conservatory Moths",
       "notes": "",
       "refs": [],
-      "x": -10,
-      "y": -92,
+      "x": 2,
+      "y": -78,
       "parent": "whole-glass-n",
       "enemy": "sunblindmoth",
       "count": 3,
@@ -523,8 +716,8 @@
       "name": "Ruin Prism Lily",
       "notes": "",
       "refs": [],
-      "x": -24,
-      "y": 92,
+      "x": 40,
+      "y": 130,
       "parent": "broken-glass-s",
       "enemy": "prismlily",
       "count": 1,
@@ -536,8 +729,8 @@
       "name": "Ruin Shade Grazer",
       "notes": "",
       "refs": [],
-      "x": -12,
-      "y": 100,
+      "x": 28,
+      "y": 122,
       "parent": "broken-glass-s",
       "enemy": "shadegrazer",
       "count": 1,
@@ -549,9 +742,9 @@
       "name": "Two Shadows Landing Party",
       "notes": "Clear the garden landing party beneath the forked white branch.",
       "refs": [],
-      "x": 158,
-      "y": 2,
-      "angle": 0,
+      "x": 106,
+      "y": -98,
+      "angle": -90,
       "w": 46,
       "h": 42,
       "parent": "two-shadows-court"
@@ -562,8 +755,8 @@
       "name": "Terrace Moths",
       "notes": "Swarm fliers.",
       "refs": [],
-      "x": 144,
-      "y": 10,
+      "x": 114,
+      "y": -84,
       "parent": "two-shadows-court",
       "enemy": "sunblindmoth",
       "count": 4,
@@ -577,8 +770,8 @@
       "name": "Terrace Prism Lilies",
       "notes": "Beam casters.",
       "refs": [],
-      "x": 168,
-      "y": -6,
+      "x": 98,
+      "y": -108,
       "parent": "two-shadows-court",
       "enemy": "prismlily",
       "count": 2,
@@ -592,8 +785,8 @@
       "name": "Terrace Shade Grazer",
       "notes": "Shadow eater.",
       "refs": [],
-      "x": 168,
-      "y": 12,
+      "x": 116,
+      "y": -108,
       "parent": "two-shadows-court",
       "enemy": "shadegrazer",
       "count": 1,
@@ -607,8 +800,8 @@
       "name": "Terrace Sundial Mantis",
       "notes": "Shadow cutter.",
       "refs": [],
-      "x": 148,
-      "y": -10,
+      "x": 94,
+      "y": -88,
       "parent": "two-shadows-court",
       "enemy": "sundialmantis",
       "count": 1,
@@ -629,9 +822,9 @@
           "file": "04_two_shadows_props_turnaround.jpg"
         }
       ],
-      "x": 158,
-      "y": -25,
-      "angle": 90,
+      "x": 79,
+      "y": -98,
+      "angle": 0,
       "w": 8,
       "h": 34,
       "parent": "two-shadows-court",

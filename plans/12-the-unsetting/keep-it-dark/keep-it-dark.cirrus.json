@@ -4,7 +4,7 @@
   "id": "keep-it-dark",
   "site": "unsetting.watch",
   "name": "Keep It Dark",
-  "notes": "Realm: The Unsetting, level 3, Altar (unsetting.watch). No boss. Twist: Shrapnel Saints. Designed by: Antigravity.\nNorth-west to north broken-crown U-horseshoe climbing from +8 m to +12 m — giving a completely distinct elevated approach into the ring-of-arches round arena (3 bridges, 3 corridors, 3 stairs).\nJob: Wake the central altar (clear: 0, taking the place of the pool of light) and defend for 28 seconds; broken outer ring arches stay spaced wide apart so foes enter from all sides and players can circle freely.",
+  "notes": "Realm: The Unsetting, level 3, Altar (unsetting.watch). No boss. Twist: Shrapnel Saints. Designed by: Claude.\nA ring within a ring. Every room stands on one great circle with the altar in the middle, so the fire is always on the same side of the player and always the same distance away.\nJob: Wake the central altar (clear: 0, taking the place of the pool of light) and defend for 28 seconds; broken outer ring arches stay spaced wide apart so foes enter from all sides and players can circle freely.",
   "items": [
     {
       "id": "crown-rim-nw",
@@ -16,8 +16,8 @@
           "file": "02_keep_it_dark_mood.jpg"
         }
       ],
-      "x": -160,
-      "y": -138,
+      "x": -201.5,
+      "y": -42.83,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -36,9 +36,9 @@
           "file": "03_keep_it_dark_arena.jpg"
         }
       ],
-      "x": -154,
-      "y": 16,
-      "angle": 0,
+      "x": -124.77,
+      "y": 17.54,
+      "angle": -180,
       "w": 58,
       "h": 54,
       "shape": "rect",
@@ -47,18 +47,100 @@
       "level": 8
     },
     {
+      "id": "soot-arc",
+      "type": "room",
+      "name": "Soot walk",
+      "notes": "+12 m. A curved walk, black on the inner side and clean on the outer.",
+      "refs": [],
+      "w": 85.61,
+      "h": 64.73,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12,
+      "x": -61.21,
+      "y": 97.63,
+      "angle": 0,
+      "points": [
+        {
+          "x": 0.4473,
+          "y": 0.5
+        },
+        {
+          "x": 0.29,
+          "y": 0.452
+        },
+        {
+          "x": 0.1374,
+          "y": 0.3825
+        },
+        {
+          "x": -0.0089,
+          "y": 0.2923
+        },
+        {
+          "x": -0.1472,
+          "y": 0.1824
+        },
+        {
+          "x": -0.2761,
+          "y": 0.0539
+        },
+        {
+          "x": -0.3941,
+          "y": -0.0916
+        },
+        {
+          "x": -0.5,
+          "y": -0.2527
+        },
+        {
+          "x": -0.2607,
+          "y": -0.5
+        },
+        {
+          "x": -0.1757,
+          "y": -0.3706
+        },
+        {
+          "x": -0.0809,
+          "y": -0.2538
+        },
+        {
+          "x": 0.0226,
+          "y": -0.1506
+        },
+        {
+          "x": 0.1337,
+          "y": -0.0623
+        },
+        {
+          "x": 0.2512,
+          "y": 0.0101
+        },
+        {
+          "x": 0.3737,
+          "y": 0.0659
+        },
+        {
+          "x": 0.5,
+          "y": 0.1045
+        }
+      ]
+    },
+    {
       "id": "arch-turn-s",
       "type": "room",
-      "name": "South crown landing",
-      "notes": "+12 m blazing horseshoe bend high along the left edge of the solar beam. Guarded by 2 Horizon Cutters and 1 Sun Eater; hides Arch Vault south.",
+      "name": "Crown landing",
+      "notes": "+12 m blazing horseshoe bend high along the left edge of the solar beam. Guarded by 2 Horizon Cutters and 1 Sun Eater; hides Arch Vault.",
       "refs": [
         {
           "file": "02_keep_it_dark_mood.jpg"
         }
       ],
-      "x": -42,
-      "y": 134,
-      "angle": 0,
+      "x": 42.41,
+      "y": 116.52,
+      "angle": 90,
       "w": 56,
       "h": 46,
       "shape": "polygon",
@@ -92,15 +174,15 @@
       "id": "arch-vault",
       "type": "room",
       "name": "Chain-anchor chamber",
-      "notes": "Secret. Scorched chain-winch cellar behind a gold-banded column south of South crown landing.",
+      "notes": "Secret. Scorched chain-winch cellar behind a gold-banded column off crown landing.",
       "refs": [
         {
           "file": "04_keep_it_dark_props_turnaround.jpg"
         }
       ],
-      "x": -42,
-      "y": 200,
-      "angle": 0,
+      "x": 53.47,
+      "y": 186.48,
+      "angle": -180,
       "w": 28,
       "h": 28,
       "shape": "rect",
@@ -112,7 +194,7 @@
       "id": "ring-overlook-se",
       "type": "room",
       "name": "Broken-arch overlook",
-      "notes": "+12 m south-east terrace framing the concentric ring of broken arches directly north. Guarded by 1 Dawn Herald and 1 Vesper Ferryman.",
+      "notes": "+12 m terrace framing the concentric ring of broken arches directly north. Guarded by 1 Dawn Herald and 1 Vesper Ferryman.",
       "refs": [
         {
           "file": "03_keep_it_dark_arena.jpg"
@@ -121,15 +203,179 @@
           "file": "04_keep_it_dark_props_turnaround.jpg"
         }
       ],
-      "x": 112,
-      "y": 112,
-      "angle": 0,
+      "x": 114.97,
+      "y": 46.45,
+      "angle": -90,
       "w": 52,
       "h": 46,
       "shape": "rect",
       "role": "arena",
       "clear": 22,
       "level": 12
+    },
+    {
+      "id": "ember-arc",
+      "type": "room",
+      "name": "Ember walk",
+      "notes": "+12 m. Small fires still burn in the joints of the floor. They give no heat.",
+      "refs": [],
+      "w": 60.35,
+      "h": 87.02,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12,
+      "x": 101.1,
+      "y": -54.59,
+      "angle": 0,
+      "points": [
+        {
+          "x": -0.2117,
+          "y": -0.5
+        },
+        {
+          "x": -0.0498,
+          "y": -0.3877
+        },
+        {
+          "x": 0.0942,
+          "y": -0.2643
+        },
+        {
+          "x": 0.2189,
+          "y": -0.1312
+        },
+        {
+          "x": 0.3229,
+          "y": 0.0103
+        },
+        {
+          "x": 0.4049,
+          "y": 0.1586
+        },
+        {
+          "x": 0.4642,
+          "y": 0.3119
+        },
+        {
+          "x": 0.5,
+          "y": 0.4688
+        },
+        {
+          "x": 0.0715,
+          "y": 0.5
+        },
+        {
+          "x": 0.0428,
+          "y": 0.3741
+        },
+        {
+          "x": -0.0048,
+          "y": 0.2509
+        },
+        {
+          "x": -0.0707,
+          "y": 0.1319
+        },
+        {
+          "x": -0.1542,
+          "y": 0.0182
+        },
+        {
+          "x": -0.2543,
+          "y": -0.0887
+        },
+        {
+          "x": -0.37,
+          "y": -0.1878
+        },
+        {
+          "x": -0.5,
+          "y": -0.2779
+        }
+      ]
+    },
+    {
+      "id": "shade-arc",
+      "type": "room",
+      "name": "Shade walk",
+      "notes": "+8 m. Lower than the rest of the ring. The altar light passes overhead, and this is the only dark place here.",
+      "refs": [],
+      "w": 86.3,
+      "h": 71.91,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8,
+      "x": -68.79,
+      "y": -92.13,
+      "angle": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.3084
+        },
+        {
+          "x": -0.4035,
+          "y": 0.1438
+        },
+        {
+          "x": -0.2925,
+          "y": -0.0071
+        },
+        {
+          "x": -0.1684,
+          "y": -0.1426
+        },
+        {
+          "x": -0.0327,
+          "y": -0.2609
+        },
+        {
+          "x": 0.113,
+          "y": -0.3606
+        },
+        {
+          "x": 0.2668,
+          "y": -0.4407
+        },
+        {
+          "x": 0.4271,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.1492
+        },
+        {
+          "x": 0.3713,
+          "y": -0.1015
+        },
+        {
+          "x": 0.2477,
+          "y": -0.0373
+        },
+        {
+          "x": 0.1307,
+          "y": 0.0429
+        },
+        {
+          "x": 0.0218,
+          "y": 0.1379
+        },
+        {
+          "x": -0.0779,
+          "y": 0.2466
+        },
+        {
+          "x": -0.167,
+          "y": 0.3678
+        },
+        {
+          "x": -0.2445,
+          "y": 0.5
+        }
+      ]
     },
     {
       "id": "fire-ring-court",
@@ -144,9 +390,9 @@
           "file": "04_keep_it_dark_props_turnaround.jpg"
         }
       ],
-      "x": 120,
-      "y": -34,
-      "angle": 0,
+      "x": 0,
+      "y": 0,
+      "angle": -156,
       "w": 62,
       "h": 64,
       "shape": "round",
@@ -158,14 +404,14 @@
       "id": "skyline-exit-n",
       "type": "room",
       "name": "Skyline crown arch",
-      "notes": "+12 m north arch opening straight into The Skyline (The Horizon).",
+      "notes": "+12 m arch opening straight into The Skyline (The Horizon).",
       "refs": [
         {
           "file": "01_keep_it_dark.jpg"
         }
       ],
-      "x": 120,
-      "y": -158,
+      "x": 19.44,
+      "y": -184.98,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -177,18 +423,18 @@
     {
       "id": "p-u3-1",
       "type": "corridor",
-      "name": "Gold-column walk",
-      "notes": "Level +8 m scorched colonnade heading south.",
+      "name": "Onto the ring",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "crown-rim-nw",
-        "x": 0,
-        "y": 0.45
+        "x": 0.3893,
+        "y": 0.3546
       },
       "b": {
         "room": "chain-arcade-w",
-        "x": -0.05,
-        "y": -0.45
+        "x": 0.416,
+        "y": 0.3515
       },
       "width": 11,
       "way": "main",
@@ -198,18 +444,18 @@
     {
       "id": "p-u3-2",
       "type": "stairs",
-      "name": "Horseshoe crown steps",
-      "notes": "Broad sun-cracked stairs rising 4 m to +12 m South crown landing.",
+      "name": "Up to the soot walk",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "chain-arcade-w",
-        "x": 0.35,
-        "y": 0.42
+        "x": -0.0228,
+        "y": -0.4143
       },
       "b": {
-        "room": "arch-turn-s",
-        "x": -0.42,
-        "y": -0.25
+        "room": "soot-arc",
+        "x": -0.4079,
+        "y": -0.3048
       },
       "width": 11,
       "way": "main",
@@ -217,20 +463,41 @@
       "end": 12
     },
     {
+      "id": "p-u3-4",
+      "type": "bridge",
+      "name": "Black bridge",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "soot-arc",
+        "x": 0.3434,
+        "y": 0.1495
+      },
+      "b": {
+        "room": "arch-turn-s",
+        "x": 0.0075,
+        "y": 0.4422
+      },
+      "width": 11,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
       "id": "p-u3-sec",
       "type": "corridor",
-      "name": "Anchor-pit hatch",
-      "notes": "Concealed bronze plate beneath mooring chains.",
+      "name": "Anchor shaft",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "arch-turn-s",
-        "x": 0,
-        "y": 0.42
+        "x": 0.4612,
+        "y": -0.0888
       },
       "b": {
         "room": "arch-vault",
-        "x": 0,
-        "y": -0.38
+        "x": 0.0668,
+        "y": 0.4224
       },
       "width": 7,
       "way": "secret",
@@ -240,18 +507,18 @@
     {
       "id": "p-u3-3",
       "type": "bridge",
-      "name": "South noon bridge",
-      "notes": "Level +12 m open stone span above orange clouds.",
+      "name": "Off the fire",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "arch-turn-s",
-        "x": 0.45,
-        "y": -0.05
+        "x": -0.2867,
+        "y": -0.3913
       },
       "b": {
         "room": "ring-overlook-se",
-        "x": -0.45,
-        "y": 0.1
+        "x": -0.3989,
+        "y": -0.3751
       },
       "width": 11,
       "way": "main",
@@ -259,62 +526,20 @@
       "end": 12
     },
     {
-      "id": "p-u3-4",
-      "type": "stairs",
-      "name": "North crown shortcut",
-      "notes": "Direct steps rising from +8 m onto the west rim.",
-      "refs": [],
-      "a": {
-        "room": "crown-rim-nw",
-        "x": 0.45,
-        "y": 0.15
-      },
-      "b": {
-        "room": "fire-ring-court",
-        "x": -0.42,
-        "y": -0.2
-      },
-      "width": 10,
-      "way": "side",
-      "level": 8,
-      "end": 12
-    },
-    {
-      "id": "p-u3-5",
-      "type": "bridge",
-      "name": "South-west arch span",
-      "notes": "Flanking bridge entering through a wide arch gap.",
-      "refs": [],
-      "a": {
-        "room": "arch-turn-s",
-        "x": 0.25,
-        "y": -0.45
-      },
-      "b": {
-        "room": "fire-ring-court",
-        "x": -0.35,
-        "y": 0.38
-      },
-      "width": 11,
-      "way": "side",
-      "level": 12,
-      "end": 12
-    },
-    {
       "id": "p-u3-6",
       "type": "bridge",
-      "name": "Fire-ring approach",
-      "notes": "Wide sun-cracked bridge entering Ring-of-arches altar court.",
+      "name": "Into the ring",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "ring-overlook-se",
-        "x": 0.05,
-        "y": -0.45
+        "x": -0.1734,
+        "y": -0.4165
       },
       "b": {
         "room": "fire-ring-court",
-        "x": 0.05,
-        "y": 0.45
+        "x": -0.3866,
+        "y": -0.1864
       },
       "width": 12,
       "way": "main",
@@ -322,22 +547,85 @@
       "end": 12
     },
     {
-      "id": "p-u3-7",
-      "type": "stairs",
-      "name": "Mid-arcade stair",
-      "notes": "Stepped flank climbing onto the west rim.",
+      "id": "p-u3-5",
+      "type": "corridor",
+      "name": "Warm bridge",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "chain-arcade-w",
-        "x": 0.45,
-        "y": -0.1
+        "room": "ring-overlook-se",
+        "x": 0.4579,
+        "y": 0.0345
+      },
+      "b": {
+        "room": "ember-arc",
+        "x": 0.194,
+        "y": 0.4657
+      },
+      "width": 11,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-u3-7",
+      "type": "bridge",
+      "name": "Straight at the altar",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "ember-arc",
+        "x": -0.018,
+        "y": 0.1567
       },
       "b": {
         "room": "fire-ring-court",
-        "x": -0.45,
-        "y": 0.1
+        "x": -0.352,
+        "y": 0.29
       },
-      "width": 10,
+      "width": 11,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-u3-9",
+      "type": "bridge",
+      "name": "Under the light",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "chain-arcade-w",
+        "x": -0.1538,
+        "y": 0.4359
+      },
+      "b": {
+        "room": "shade-arc",
+        "x": -0.2985,
+        "y": 0.4161
+      },
+      "width": 11,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-u3-10",
+      "type": "stairs",
+      "name": "Up into the noon",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "shade-arc",
+        "x": 0.0878,
+        "y": 0.0425
+      },
+      "b": {
+        "room": "fire-ring-court",
+        "x": 0.3296,
+        "y": 0.305
+      },
+      "width": 11,
       "way": "side",
       "level": 8,
       "end": 12
@@ -345,18 +633,18 @@
     {
       "id": "p-u3-8",
       "type": "corridor",
-      "name": "Horizon passage",
-      "notes": "Scorched archway opening north to The Skyline.",
+      "name": "Out through the crown",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "fire-ring-court",
-        "x": 0,
-        "y": -0.45
+        "x": 0.0128,
+        "y": 0.4426
       },
       "b": {
         "room": "skyline-exit-n",
-        "x": 0,
-        "y": 0.45
+        "x": 0.1427,
+        "y": 0.4424
       },
       "width": 12,
       "way": "main",
@@ -369,8 +657,8 @@
       "name": "Player start",
       "notes": "Climbing along the broken crown toward the ring of arches.",
       "refs": [],
-      "x": -160,
-      "y": -146,
+      "x": -201.5,
+      "y": -50.83,
       "parent": "crown-rim-nw"
     },
     {
@@ -379,8 +667,8 @@
       "name": "Exit",
       "notes": "Opens The Skyline (The Horizon, +12 m).",
       "refs": [],
-      "x": 120,
-      "y": -166,
+      "x": 19.44,
+      "y": -192.98,
       "parent": "skyline-exit-n"
     },
     {
@@ -389,9 +677,9 @@
       "name": "Mooring chain hatch",
       "notes": "Conceals Chain-anchor chamber.",
       "refs": [],
-      "x": -42,
-      "y": 156.5,
-      "angle": 0,
+      "x": 46.84,
+      "y": 144.52,
+      "angle": 171.01,
       "w": 4,
       "h": 1.2,
       "parent": "arch-turn-s",
@@ -403,8 +691,8 @@
       "name": "Scorched-fire reliquary",
       "notes": "Gilded braziers and sun-etched chain medallions.",
       "refs": [],
-      "x": -42,
-      "y": 204,
+      "x": 53.47,
+      "y": 182.48,
       "parent": "arch-vault"
     },
     {
@@ -413,8 +701,8 @@
       "name": "Colonnade Herald",
       "notes": "",
       "refs": [],
-      "x": -160,
-      "y": 8,
+      "x": -118.77,
+      "y": 25.54,
       "parent": "chain-arcade-w",
       "enemy": "dawnherald",
       "count": 1,
@@ -426,8 +714,8 @@
       "name": "Colonnade Ferryman",
       "notes": "",
       "refs": [],
-      "x": -146,
-      "y": 20,
+      "x": -132.77,
+      "y": 13.54,
       "parent": "chain-arcade-w",
       "enemy": "vesperferryman",
       "count": 1,
@@ -439,8 +727,8 @@
       "name": "Colonnade Sun Eater",
       "notes": "",
       "refs": [],
-      "x": -158,
-      "y": 26,
+      "x": -120.77,
+      "y": 7.54,
       "parent": "chain-arcade-w",
       "enemy": "suneater",
       "count": 1,
@@ -449,11 +737,11 @@
     {
       "id": "e-u3-at1",
       "type": "enemy",
-      "name": "South Cutters",
+      "name": "Cutters",
       "notes": "",
       "refs": [],
-      "x": -48,
-      "y": 130,
+      "x": 46.41,
+      "y": 110.52,
       "parent": "arch-turn-s",
       "enemy": "horizoncutter",
       "count": 2,
@@ -462,11 +750,11 @@
     {
       "id": "e-u3-at2",
       "type": "enemy",
-      "name": "South Sun Eater",
+      "name": "Sun Eater",
       "notes": "",
       "refs": [],
-      "x": -34,
-      "y": 138,
+      "x": 38.41,
+      "y": 124.52,
       "parent": "arch-turn-s",
       "enemy": "suneater",
       "count": 1,
@@ -478,8 +766,8 @@
       "name": "Overlook Herald",
       "notes": "",
       "refs": [],
-      "x": 106,
-      "y": 108,
+      "x": 110.97,
+      "y": 52.45,
       "parent": "ring-overlook-se",
       "enemy": "dawnherald",
       "count": 1,
@@ -491,8 +779,8 @@
       "name": "Overlook Ferryman",
       "notes": "",
       "refs": [],
-      "x": 118,
-      "y": 116,
+      "x": 118.97,
+      "y": 40.45,
       "parent": "ring-overlook-se",
       "enemy": "vesperferryman",
       "count": 1,
@@ -504,9 +792,9 @@
       "name": "Unsetting Watch Altar (28 s)",
       "notes": "Wake the central altar and defend it for 28 seconds.",
       "refs": [],
-      "x": 120,
-      "y": -34,
-      "angle": 0,
+      "x": 0,
+      "y": 0,
+      "angle": -156,
       "w": 46,
       "h": 46,
       "parent": "fire-ring-court"
@@ -517,8 +805,8 @@
       "name": "Altar Wave 1 Cutters",
       "notes": "First wave vanguard.",
       "refs": [],
-      "x": 106,
-      "y": -22,
+      "x": 17.67,
+      "y": -5.27,
       "parent": "fire-ring-court",
       "enemy": "horizoncutter",
       "count": 3,
@@ -532,8 +820,8 @@
       "name": "Altar Wave 1 Heralds",
       "notes": "First wave artillery.",
       "refs": [],
-      "x": 134,
-      "y": -22,
+      "x": -7.91,
+      "y": -16.66,
       "parent": "fire-ring-court",
       "enemy": "dawnherald",
       "count": 2,
@@ -547,8 +835,8 @@
       "name": "Altar Wave 2 Sun Eaters",
       "notes": "Second wave scavengers.",
       "refs": [],
-      "x": 108,
-      "y": -46,
+      "x": 6.08,
+      "y": 15.84,
       "parent": "fire-ring-court",
       "enemy": "suneater",
       "count": 2,
@@ -562,8 +850,8 @@
       "name": "Altar Wave 2 Ferrymen",
       "notes": "Second wave escorts.",
       "refs": [],
-      "x": 132,
-      "y": -46,
+      "x": -15.84,
+      "y": 6.08,
       "parent": "fire-ring-court",
       "enemy": "vesperferryman",
       "count": 2,
@@ -581,9 +869,9 @@
           "file": "01_keep_it_dark.jpg"
         }
       ],
-      "x": 120,
-      "y": -34,
-      "angle": 0,
+      "x": 0,
+      "y": 0,
+      "angle": -156,
       "w": 5,
       "h": 5,
       "parent": "fire-ring-court",
@@ -596,7 +884,7 @@
       "id": "z-u3-arch-e",
       "type": "zone",
       "name": "Broken inner arch pier east (14 m)",
-      "notes": "Wide-spaced broken marble arch segment kept cleanly back on the east rim so circling stays unobstructed.",
+      "notes": "Wide-spaced broken marble arch segment kept cleanly back on the far rim so circling stays unobstructed.",
       "refs": [
         {
           "file": "01_keep_it_dark.jpg"
@@ -605,9 +893,9 @@
           "file": "04_keep_it_dark_props_turnaround.jpg"
         }
       ],
-      "x": 146,
-      "y": -34,
-      "angle": 0,
+      "x": -23.75,
+      "y": -10.58,
+      "angle": -156,
       "w": 5,
       "h": 14,
       "parent": "fire-ring-court",

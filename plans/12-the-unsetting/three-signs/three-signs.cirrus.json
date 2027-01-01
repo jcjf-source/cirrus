@@ -4,7 +4,7 @@
   "id": "three-signs",
   "site": "unsetting.clue",
   "name": "Three Signs",
-  "notes": "Realm: The Unsetting, level 11, Riddle (unsetting.clue). No boss. Twist: Procession. Designed by: Antigravity.\nWest-to-south-east trident approach descending from +4 m to 0 m where the eternal golden noon finally starts lengthening into amber-dusk shadows, converging on the round arena backed by three dark obelisks (order 1, 2, 3 clockwise from the far side; shadow of the tallest cuts across the middle) (3 bridges, 4 corridors, 3 stairs).\nJob: Clear the wardens and follow the three obelisk shadow signs in order 1, 2, 3.",
+  "notes": "Realm: The Unsetting, level 11, Riddle (unsetting.clue). No boss. Twist: Procession. Designed by: Claude.\nThree leaves on one stalk. Three long shadows are laid on the floor from the dais in the middle, and each one points at its own round terrace. Only one of the shadows points the right way.\nJob: Clear the wardens and follow the three obelisk shadow signs in order 1, 2, 3.",
   "items": [
     {
       "id": "dusk-turn-w",
@@ -16,8 +16,8 @@
           "file": "02_three_signs_mood.jpg"
         }
       ],
-      "x": -196,
-      "y": -64,
+      "x": -190.44,
+      "y": -7,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -27,17 +27,142 @@
       "level": 4
     },
     {
+      "id": "trident-u-hub",
+      "type": "room",
+      "name": "Three-shadow dais",
+      "notes": "+4 m octagonal overlook lining up the three towering dark obelisks ahead.",
+      "refs": [
+        {
+          "file": "03_three_signs_arena.jpg"
+        },
+        {
+          "file": "04_three_signs_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "angle": -180,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4
+    },
+    {
+      "id": "first-shadow",
+      "type": "room",
+      "name": "First shadow",
+      "notes": "+4 m. A dark wedge of stone, widest at the dais. Short: the sun was still high.",
+      "refs": [],
+      "w": 30,
+      "h": 58,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "x": -60.62,
+      "y": -35,
+      "angle": 300,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.3,
+          "y": -0.5
+        },
+        {
+          "x": 0.3,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "second-shadow",
+      "type": "room",
+      "name": "Second shadow",
+      "notes": "+4 m. The same wedge. The gold edge on it is duller.",
+      "refs": [],
+      "w": 30,
+      "h": 58,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "x": 0,
+      "y": 70,
+      "angle": 180,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.3,
+          "y": -0.5
+        },
+        {
+          "x": 0.3,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "id": "third-shadow",
+      "type": "room",
+      "name": "Third shadow",
+      "notes": "+4 m. The longest of the three to look at, though it measures the same.",
+      "refs": [],
+      "w": 30,
+      "h": 58,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "x": 60.62,
+      "y": -35,
+      "angle": 60,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.3,
+          "y": -0.5
+        },
+        {
+          "x": 0.3,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
       "id": "first-ob-wing",
       "type": "room",
-      "name": "West shadow wing",
-      "notes": "+4 m north colonnade crossed by a crisp dark obelisk shadow. Guarded by 1 Dawn Herald and 2 Horizon Cutters.",
+      "name": "Shadow wing",
+      "notes": "+4 m colonnade crossed by a crisp dark obelisk shadow. Guarded by 1 Dawn Herald and 2 Horizon Cutters.",
       "refs": [
         {
           "file": "03_three_signs_arena.jpg"
         }
       ],
-      "x": -98,
-      "y": -112,
+      "x": -126.44,
+      "y": -73,
       "angle": 0,
       "w": 56,
       "h": 46,
@@ -50,14 +175,14 @@
       "id": "second-ob-wing",
       "type": "room",
       "name": "Copper-dusk gallery",
-      "notes": "+4 m south-west terrace cooling toward evening copper. Guarded by 1 Sun Eater and 1 Vesper Ferryman; hides Obelisk Vault south.",
+      "notes": "+4 m terrace cooling toward evening copper. Guarded by 1 Sun Eater and 1 Vesper Ferryman; hides Obelisk Vault.",
       "refs": [
         {
           "file": "02_three_signs_mood.jpg"
         }
       ],
-      "x": -92,
-      "y": 46,
+      "x": 0,
+      "y": 144,
       "angle": 0,
       "w": 56,
       "h": 46,
@@ -92,42 +217,19 @@
       "id": "obelisk-vault",
       "type": "room",
       "name": "Longest-shadow niche",
-      "notes": "Secret. Cool dusk-shaded vault behind a dark basalt obelisk slab south of Copper-dusk gallery.",
+      "notes": "Secret. Cool dusk-shaded vault behind a dark basalt obelisk slab off Copper-dusk gallery.",
       "refs": [
         {
           "file": "04_three_signs_props_turnaround.jpg"
         }
       ],
-      "x": -92,
-      "y": 114,
-      "angle": 0,
+      "x": -70,
+      "y": 158,
+      "angle": 90,
       "w": 28,
       "h": 28,
       "shape": "rect",
       "role": "vault",
-      "clear": 0,
-      "level": 4
-    },
-    {
-      "id": "trident-u-hub",
-      "type": "room",
-      "name": "Three-shadow dais",
-      "notes": "+4 m octagonal overlook lining up the three towering dark obelisks ahead.",
-      "refs": [
-        {
-          "file": "03_three_signs_arena.jpg"
-        },
-        {
-          "file": "04_three_signs_props_turnaround.jpg"
-        }
-      ],
-      "x": -2,
-      "y": -4,
-      "angle": 0,
-      "w": 48,
-      "h": 44,
-      "shape": "rect",
-      "role": "gallery",
       "clear": 0,
       "level": 4
     },
@@ -144,8 +246,8 @@
           "file": "04_three_signs_props_turnaround.jpg"
         }
       ],
-      "x": 112,
-      "y": 58,
+      "x": 136.83,
+      "y": -79,
       "angle": 0,
       "w": 60,
       "h": 60,
@@ -158,15 +260,15 @@
       "id": "twilight-clue-exit",
       "type": "room",
       "name": "First-evening arch",
-      "notes": "0 m south-east exit opening into the first patch of starry violet evening in Behind the Veil.",
+      "notes": "0 m exit opening into the first patch of starry violet evening in Behind the Veil.",
       "refs": [
         {
           "file": "01_three_signs.jpg"
         }
       ],
-      "x": 194,
-      "y": 144,
-      "angle": 0,
+      "x": 198.83,
+      "y": -3,
+      "angle": 90,
       "w": 44,
       "h": 38,
       "shape": "rect",
@@ -175,20 +277,102 @@
       "level": 0
     },
     {
+      "id": "dusk-walk",
+      "type": "room",
+      "name": "Dusk walk",
+      "notes": "+4 m. A curved edge between two leaves. The light is going, and the lamps have not been lit.",
+      "refs": [],
+      "w": 78.5,
+      "h": 85.89,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "x": 107.25,
+      "y": 93.89,
+      "angle": 0,
+      "points": [
+        {
+          "x": 0.5,
+          "y": -0.404
+        },
+        {
+          "x": 0.4203,
+          "y": -0.2458
+        },
+        {
+          "x": 0.3246,
+          "y": -0.0951
+        },
+        {
+          "x": 0.2137,
+          "y": 0.0466
+        },
+        {
+          "x": 0.0886,
+          "y": 0.1781
+        },
+        {
+          "x": -0.0495,
+          "y": 0.2982
+        },
+        {
+          "x": -0.1995,
+          "y": 0.4058
+        },
+        {
+          "x": -0.3599,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2782
+        },
+        {
+          "x": -0.3619,
+          "y": 0.1971
+        },
+        {
+          "x": -0.2329,
+          "y": 0.1045
+        },
+        {
+          "x": -0.114,
+          "y": 0.0011
+        },
+        {
+          "x": -0.0063,
+          "y": -0.1121
+        },
+        {
+          "x": 0.0891,
+          "y": -0.2341
+        },
+        {
+          "x": 0.1715,
+          "y": -0.3638
+        },
+        {
+          "x": 0.2401,
+          "y": -0.5
+        }
+      ]
+    },
+    {
       "id": "p-u11-1",
       "type": "corridor",
-      "name": "North shadow aisle",
-      "notes": "Level +4 m darkening colonnade heading north-east.",
+      "name": "Stalk of the first leaf",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "dusk-turn-w",
-        "x": 0.42,
-        "y": -0.3
+        "x": 0.2826,
+        "y": -0.3682
       },
       "b": {
         "room": "first-ob-wing",
-        "x": -0.42,
-        "y": 0.25
+        "x": -0.381,
+        "y": 0.3911
       },
       "width": 11,
       "way": "main",
@@ -198,18 +382,81 @@
     {
       "id": "p-u11-2",
       "type": "corridor",
-      "name": "South copper aisle",
-      "notes": "Level +4 m amber-dusk arcade heading south-east.",
+      "name": "Point of the first shadow",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "dusk-turn-w",
-        "x": 0.42,
-        "y": 0.35
+        "room": "first-ob-wing",
+        "x": 0.4273,
+        "y": 0.3003
+      },
+      "b": {
+        "room": "first-shadow",
+        "x": 0.0,
+        "y": -0.4621
+      },
+      "width": 11,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u11-3",
+      "type": "bridge",
+      "name": "Foot of the first shadow",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "first-shadow",
+        "x": -0.0511,
+        "y": 0.4621
+      },
+      "b": {
+        "room": "trident-u-hub",
+        "x": 0.4007,
+        "y": 0.1783
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u11-4",
+      "type": "bridge",
+      "name": "Foot of the second shadow",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "trident-u-hub",
+        "x": 0.0,
+        "y": -0.45
+      },
+      "b": {
+        "room": "second-shadow",
+        "x": 0.0,
+        "y": 0.4621
+      },
+      "width": 12,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u11-5",
+      "type": "corridor",
+      "name": "Point of the second shadow",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "second-shadow",
+        "x": 0.0,
+        "y": -0.4621
       },
       "b": {
         "room": "second-ob-wing",
-        "x": -0.42,
-        "y": -0.3
+        "x": 0.0,
+        "y": -0.4522
       },
       "width": 11,
       "way": "side",
@@ -219,18 +466,18 @@
     {
       "id": "p-u11-sec",
       "type": "corridor",
-      "name": "Basalt-slab slit",
-      "notes": "Concealed seam behind a dark basalt obelisk base.",
+      "name": "Longest-shadow niche",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "second-ob-wing",
-        "x": 0,
-        "y": 0.42
+        "x": -0.4615,
+        "y": 0.1124
       },
       "b": {
         "room": "obelisk-vault",
-        "x": 0,
-        "y": -0.38
+        "x": -0.0846,
+        "y": -0.423
       },
       "width": 7,
       "way": "secret",
@@ -238,62 +485,41 @@
       "end": 4
     },
     {
-      "id": "p-u11-3",
+      "id": "p-u11-6",
       "type": "bridge",
-      "name": "Dusk-air span",
-      "notes": "Open +4 m stone span linking the two dusk wings.",
+      "name": "Foot of the third shadow",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "first-ob-wing",
-        "x": 0,
-        "y": 0.45
-      },
-      "b": {
-        "room": "second-ob-wing",
-        "x": 0,
-        "y": -0.45
-      },
-      "width": 10,
-      "way": "side",
-      "level": 4,
-      "end": 4
-    },
-    {
-      "id": "p-u11-4",
-      "type": "bridge",
-      "name": "North dais bridge",
-      "notes": "Level +4 m bridge to Three-shadow dais.",
-      "refs": [],
-      "a": {
-        "room": "first-ob-wing",
-        "x": 0.32,
-        "y": 0.42
-      },
-      "b": {
         "room": "trident-u-hub",
-        "x": -0.35,
-        "y": -0.4
+        "x": -0.4007,
+        "y": 0.1783
       },
-      "width": 11,
+      "b": {
+        "room": "third-shadow",
+        "x": 0.0511,
+        "y": 0.4621
+      },
+      "width": 12,
       "way": "main",
       "level": 4,
       "end": 4
     },
     {
-      "id": "p-u11-5",
+      "id": "p-u11-7",
       "type": "stairs",
-      "name": "Obelisk court descent",
-      "notes": "Broad steps descending 4 m into Three-obelisk riddle court.",
+      "name": "Point of the third shadow",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "trident-u-hub",
-        "x": 0.42,
-        "y": 0.35
+        "room": "third-shadow",
+        "x": 0.0,
+        "y": -0.4621
       },
       "b": {
         "room": "obelisk-riddle-court",
-        "x": -0.42,
-        "y": -0.25
+        "x": -0.4001,
+        "y": 0.231
       },
       "width": 12,
       "way": "main",
@@ -301,41 +527,41 @@
       "end": 0
     },
     {
-      "id": "p-u11-6",
-      "type": "stairs",
-      "name": "North obelisk stairs",
-      "notes": "Arcing stairs descending cleanly north-east into the court.",
-      "refs": [],
-      "a": {
-        "room": "first-ob-wing",
-        "x": 0.45,
-        "y": -0.25
-      },
-      "b": {
-        "room": "obelisk-riddle-court",
-        "x": 0.15,
-        "y": -0.42
-      },
-      "width": 10,
-      "way": "side",
-      "level": 4,
-      "end": 0
-    },
-    {
-      "id": "p-u11-7",
-      "type": "stairs",
-      "name": "South dusk stairs",
-      "notes": "Descending steps entering the west rim of the court.",
+      "id": "p-u11-8",
+      "type": "bridge",
+      "name": "Edge of the leaf",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "second-ob-wing",
-        "x": 0.45,
-        "y": 0.15
+        "x": 0.4455,
+        "y": -0.1701
+      },
+      "b": {
+        "room": "dusk-walk",
+        "x": -0.4124,
+        "y": 0.31
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u11-9",
+      "type": "stairs",
+      "name": "Round to the answer",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "dusk-walk",
+        "x": 0.3119,
+        "y": -0.4298
       },
       "b": {
         "room": "obelisk-riddle-court",
-        "x": -0.42,
-        "y": 0.25
+        "x": -0.0173,
+        "y": 0.4619
       },
       "width": 11,
       "way": "side",
@@ -343,41 +569,20 @@
       "end": 0
     },
     {
-      "id": "p-u11-8",
-      "type": "bridge",
-      "name": "South dais catwalk",
-      "notes": "Level +4 m bridge to Three-shadow dais.",
-      "refs": [],
-      "a": {
-        "room": "second-ob-wing",
-        "x": 0.42,
-        "y": -0.3
-      },
-      "b": {
-        "room": "trident-u-hub",
-        "x": -0.4,
-        "y": 0.32
-      },
-      "width": 10,
-      "way": "side",
-      "level": 4,
-      "end": 4
-    },
-    {
-      "id": "p-u11-9",
+      "id": "p-u11-10",
       "type": "corridor",
-      "name": "Twilight veil passage",
-      "notes": "Cool dusk corridor opening toward Behind the Veil.",
+      "name": "First evening",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "obelisk-riddle-court",
-        "x": 0.38,
-        "y": 0.4
+        "x": 0.292,
+        "y": 0.3579
       },
       "b": {
         "room": "twilight-clue-exit",
-        "x": -0.38,
-        "y": -0.38
+        "x": -0.3644,
+        "y": 0.3442
       },
       "width": 12,
       "way": "main",
@@ -390,8 +595,8 @@
       "name": "Player start",
       "notes": "Stepping into the first lengthening shadows after Haemuri’s fall.",
       "refs": [],
-      "x": -204,
-      "y": -68,
+      "x": -198.44,
+      "y": -11,
       "parent": "dusk-turn-w"
     },
     {
@@ -400,8 +605,8 @@
       "name": "Exit",
       "notes": "Opens Behind the Veil (Evening, At Last).",
       "refs": [],
-      "x": 202,
-      "y": 150,
+      "x": 192.83,
+      "y": 5,
       "parent": "twilight-clue-exit"
     },
     {
@@ -410,9 +615,9 @@
       "name": "Dark basalt obelisk base",
       "notes": "Conceals Longest-shadow niche.",
       "refs": [],
-      "x": -92,
-      "y": 68.5,
-      "angle": 0,
+      "x": -28,
+      "y": 149.6,
+      "angle": 78.69,
       "w": 4,
       "h": 1.2,
       "parent": "second-ob-wing",
@@ -424,8 +629,8 @@
       "name": "First-dusk coffer",
       "notes": "Indigo twilight cloth and brass sun-dials.",
       "refs": [],
-      "x": -92,
-      "y": 118,
+      "x": -74,
+      "y": 158,
       "parent": "obelisk-vault"
     },
     {
@@ -434,8 +639,8 @@
       "name": "Shadow Herald",
       "notes": "",
       "refs": [],
-      "x": -104,
-      "y": -116,
+      "x": -132.44,
+      "y": -77,
       "parent": "first-ob-wing",
       "enemy": "dawnherald",
       "count": 1,
@@ -447,8 +652,8 @@
       "name": "Shadow Cutters",
       "notes": "",
       "refs": [],
-      "x": -90,
-      "y": -108,
+      "x": -118.44,
+      "y": -69,
       "parent": "first-ob-wing",
       "enemy": "horizoncutter",
       "count": 2,
@@ -460,8 +665,8 @@
       "name": "Dusk Sun Eater",
       "notes": "",
       "refs": [],
-      "x": -98,
-      "y": 42,
+      "x": -6,
+      "y": 140,
       "parent": "second-ob-wing",
       "enemy": "suneater",
       "count": 1,
@@ -473,8 +678,8 @@
       "name": "Dusk Ferryman",
       "notes": "",
       "refs": [],
-      "x": -86,
-      "y": 52,
+      "x": 6,
+      "y": 150,
       "parent": "second-ob-wing",
       "enemy": "vesperferryman",
       "count": 1,
@@ -486,8 +691,8 @@
       "name": "Three Signs Wardens",
       "notes": "Clear the wardens, then activate the three dark obelisks in order 1, 2, 3 clockwise from the far side.",
       "refs": [],
-      "x": 112,
-      "y": 58,
+      "x": 136.83,
+      "y": -79,
       "angle": 0,
       "w": 44,
       "h": 42,
@@ -499,8 +704,8 @@
       "name": "Obelisk Cutters",
       "notes": "Riddle wardens.",
       "refs": [],
-      "x": 102,
-      "y": 50,
+      "x": 126.83,
+      "y": -87,
       "parent": "obelisk-riddle-court",
       "enemy": "horizoncutter",
       "count": 2,
@@ -514,8 +719,8 @@
       "name": "Obelisk Heralds",
       "notes": "Daylight casters.",
       "refs": [],
-      "x": 124,
-      "y": 66,
+      "x": 148.83,
+      "y": -71,
       "parent": "obelisk-riddle-court",
       "enemy": "dawnherald",
       "count": 2,
@@ -529,8 +734,8 @@
       "name": "Obelisk Ferryman",
       "notes": "Shadow warden.",
       "refs": [],
-      "x": 112,
-      "y": 68,
+      "x": 136.83,
+      "y": -69,
       "parent": "obelisk-riddle-court",
       "enemy": "vesperferryman",
       "count": 1,
@@ -551,8 +756,8 @@
           "file": "04_three_signs_props_turnaround.jpg"
         }
       ],
-      "x": 112,
-      "y": 33,
+      "x": 136.83,
+      "y": -104,
       "angle": 0,
       "w": 5,
       "h": 5,
@@ -565,8 +770,8 @@
     {
       "id": "z-u11-o2",
       "type": "zone",
-      "name": "Obelisk 2 — East dusk spire (2nd)",
-      "notes": "East dark basalt obelisk (order: 2nd in sequence 1, 2, 3).",
+      "name": "Obelisk 2 — dusk spire (2nd)",
+      "notes": "Dark basalt obelisk (order: 2nd in sequence 1, 2, 3).",
       "refs": [
         {
           "file": "01_three_signs.jpg"
@@ -575,8 +780,8 @@
           "file": "04_three_signs_props_turnaround.jpg"
         }
       ],
-      "x": 135,
-      "y": 58,
+      "x": 159.83,
+      "y": -79,
       "angle": 0,
       "w": 5,
       "h": 5,
@@ -589,8 +794,8 @@
     {
       "id": "z-u11-o3",
       "type": "zone",
-      "name": "Obelisk 3 — West dusk spire (3rd)",
-      "notes": "West dark basalt obelisk (order: 3rd in sequence 1, 2, 3).",
+      "name": "Obelisk 3 — dusk spire (3rd)",
+      "notes": "Dark basalt obelisk (order: 3rd in sequence 1, 2, 3).",
       "refs": [
         {
           "file": "01_three_signs.jpg"
@@ -599,8 +804,8 @@
           "file": "04_three_signs_props_turnaround.jpg"
         }
       ],
-      "x": 89,
-      "y": 58,
+      "x": 113.83,
+      "y": -79,
       "angle": 0,
       "w": 5,
       "h": 5,

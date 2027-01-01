@@ -1,6 +1,6 @@
-import {C,E,W,S,sides,at,rod,solid,round,hoop,motion,plinth,column,spear,
-  cauldron,chain,aureole,tower} from './sun.js';
-import {shot,gate,threshold,exit,stars,crack,passages,rock,great,ruin} from './ways.js';
+import {C,E,S,sides,at,rod,solid,round,hoop,motion,plinth,column,spear,cauldron,chain,aureole,
+  tower} from './sun.js';
+import {shot,gate,threshold,exit,stars,crack} from './ways.js';
 
 function cargo(k,p,a=0,y=0,w=2.34) {
   if(!y)solid(k,p,w,w,a);
@@ -166,7 +166,7 @@ export const rooms={
       cauldron(k,[158+s*8.77,-21.42],0,1.31);
     }
     crane(k,[175,17],E);
-    gate(k,threshold(k,'p-u1-9',6.27),16,17.83,2.62,21);
+    gate(k,threshold(k,'p-u1-9',6.27),16,17.83,2.62,true);
     stars(k,[158,0],17.12,16,C.white);
     crack(k,[158,0],24.8,6,.56,3);
   },
@@ -226,7 +226,7 @@ export const rooms={
     crack(k,[-76,-24],22.4,9,.094);
   },
   'crown-buttress-e'(k) {
-    gate(k,threshold(k,'p-u2-8',10),15,17.29,2.32,29);
+    gate(k,threshold(k,'p-u2-8',10),15,17.29,2.32,true);
     tower(k,[88,-33],0,16.59,5.81);
     cauldron(k,[58,-17]);
     stars(k,[72,-32],10.32);
@@ -251,40 +251,6 @@ export const rooms={
     stars(k,[0,-218],9.1,12);
     crack(k,[0,-218],15.32,4,.53);
   },
-};
-export const roads={...passages(1,'cfcpccpss'),...passages(2,'fcsoopfso')};
-export const back={
-  'the-last-port'(k) {
-    // From the sun's centre at eye height 1.60, the two circles share
-    // a sight line. Room floor = 4, small ring height = 4.72.
-    great(k,[158,-224],5.6+224*(4.72-1.6)/25,41.26);
-    for(const [x,z,a,y] of [[108,-48,0,4],[207,-38,S,3],[117,62,E,6],[195,49,W,1],
-      [-185,48,W,0],[-159,-59,E,11],[41,-103,S,4],[89,136,W,8]]){
-      rock(k,[x,z],16,y,a);
-      crane(k,[x,z],a,y);
-    }
-    shed(k,[234,-64],W,11,20);
-    shed(k,[-153,77],0,6,15.35);
-    ruin(k,[51,-168],0,26);
-    ruin(k,[293,18],E,41,31,-8);
-  },
-  'daybreak'(k) {
-    great(k,[0,-314],58.23,60.89);
-    for(const s of sides) {
-      ruin(k,[s*67,-217],0,54,37,-13,s<0?16:38);
-      ruin(k,[s*156,38],s*E,35,31,-11,s<0?28:16);
-      const p=[s*71,-134];
-      rock(k,p,18,-9);
-      tower(k,p,0,s<0?49:43,14,-9);
-      chain(k,p,[s*26,-138],11.64,17,14.82,2.1);
-    }
-  },
-};
-export const edits={
-  // Match the two causeways to the open southern bays between the
-  // obelisk rail and the eastern and western sun-disc terraces.
-  'p-u2-7':{b:{room:'daybreak-court',x:-.19,y:.3}},
-  'p-u2-8':{b:{room:'daybreak-court',x:.19,y:.3}},
 };
 export const views={
   'port-quay-w':shot(-8,0,-88,-60,17,28,4),
