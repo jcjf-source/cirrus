@@ -563,8 +563,30 @@ instrument('high-water','swing-wheel-court',(c,p,w,hall)=>{
     if(i>0)assert.ok(Math.abs(train[i-1].centre.distanceTo(m.centre)-length/4)<.001);
     assert.ok(Math.abs(m.speed*[28,-18,28][i]-5.4)<.001,'equal tooth rate');
   }
-  const swings=c.motions.filter(m=>m.kind==='swing');
+  const swings=c.motions.filter(m=>m.kind==='swing'&&!m.vertical);
   assert.equal(swings.length,3);
+  const needles=c.motions.filter(m=>m.kind==='swing'&&m.vertical);
+  assert.equal(needles.length,2);
+  for(const m of needles){
+    const bob=swings.find(q=>q.phase===m.phase&&q.speed===m.speed);
+    assert.equal(bob.mesh.userData.part,p.id);
+    assert.equal(m.axis.y,1);
+    assert.equal(m.centre.x,p.x);
+    assert.equal(m.centre.z,p.z);
+    const s=Math.sign(bob.centre.z-p.z);
+    for(const v of [-1,-.5,0,.5,1]){
+      c.update((Math.asin(v)-bob.phase+2*Math.PI)/bob.speed);
+      w.g.updateMatrixWorld();
+      const q=new T.Vector3(0,0,s).applyQuaternion(m.mesh.quaternion);
+      const x=new T.Vector3(0,-1,0).applyQuaternion(bob.mesh.quaternion).x;
+      assert.ok(Math.abs(q.x-Math.sin(4*Math.asin(x)))<1e-6,'floor hand tracks weight');
+      const box=new T.Box3().setFromObject(m.mesh,true);
+      assert.ok(box.max.y<p.y-.12&&box.min.y>p.y-1,'both pointers below glass');
+    }
+  }
+  const hands=c.motions.filter(m=>m.kind==='spin'&&m.centre.x===p.x&&m.centre.z<p.z-20);
+  assert.equal(hands.length,2);
+  assert.ok(Math.abs(hands[0].speed*12-hands[1].speed)<1e-8,'chapel clock gear ratio');
   const ends=[];
   for(const m of swings){
     const sweep=new T.Box3();
@@ -581,6 +603,22 @@ instrument('high-water','swing-wheel-court',(c,p,w,hall)=>{
   }
   assert.equal(ends.length,2);
   assert.equal(ends[0].intersectsBox(ends[1]),false,'separate planes of swing');
+  const arch=c.motions.filter(m=>m.kind==='spin'&&m.centre.y>p.y+32);
+  assert.equal(arch.length,3);
+  for(const pinion of arch.slice(1)){
+    assert.ok(Math.abs(pinion.speed*30+arch[0].speed*36)<1e-6,'equal crown pitch');
+    assert.ok(Math.abs(arch[0].centre.distanceTo(pinion.centre)-6.62*66/36.6)<.001);
+  }
+  for(const m of swings.filter(q=>q.mesh.userData.part===p.id)){
+    const side=Math.sign(m.centre.x-p.x);
+    for(let j=0;j<=24;j++) {
+      c.update((j*Math.PI/12-m.phase+2*Math.PI)/m.speed);
+      w.g.updateMatrixWorld();
+      const box=new T.Box3().setFromObject(m.mesh,true);
+      assert.ok((side===1?box.min.x-p.x:p.x-box.max.x)>1.95,'clock centre stays open');
+      assert.ok(box.min.x>p.x-24&&box.max.x<p.x+24,'pendulums clear both piers');
+    }
+  }
   const [x,z]=b.d;
   for(const d of [-6.9,0,6.9])for(const h of [.4,1.4,3.5]){
     const from=new T.Vector3(b.A[0]+b.s0*x-d*z,p.y+h,b.A[1]+b.s0*z+d*x);

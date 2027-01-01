@@ -425,7 +425,9 @@ export function numeral(k,p,value,size=2,a=0,y=.031,color=H.bronze) {
 export function motion(k,p,y,a,kind,speed,draw,phase=0,amplitude=.32) {
   const layer=k.layer;
   const id='clockwork '+(k.c.motions.length+1);
-  k.c.motions.push({id,layer,pivot:[p[0],k.y+y,p[1]],a,kind,speed,phase,amplitude});
+  const part={id,layer,pivot:[p[0],k.y+y,p[1]],a,kind,speed,phase,amplitude};
+  k.c.motions.push(part);
   k.layer=id;
   try { draw(); } finally { k.layer=layer; }
+  return part;
 }

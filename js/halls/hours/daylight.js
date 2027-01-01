@@ -27,7 +27,7 @@ const watches={
   'keep-it-dark':    [gallery,[-19,18, 23],3.25, .88,1.09],
   'loan-office':     [gallery,[-25,22, 13],3.33,1.01,1.11],
   'clock-street':    [gallery,[  9,22,-29],3.56,1.01,1.09],
-  'high-water':      [open,   [ 21,27,-18],3.39,1.05,1.06],
+  'high-water':      [open,   [ 21,27, 16],3.39,1.05,1.06],
   'long-swing':      [gallery,[ 24,24, -9],3.42, .95,1.13],
   'noon-gate':       [crown,  [-15,29, 16],3.19,1.06,1.06],
   'citadel':         [crown,  [-12,32, 13],3.12,1.11,1.09],

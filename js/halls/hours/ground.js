@@ -1,4 +1,5 @@
 import { H,rad,polar } from './kit.js';
+import { weightBed } from './east-indicators.js';
 import { gearBed, sandBed } from './escapement.js';
 import { clockBed } from './zenith-works.js';
 import { deck as foundation, crossing as bridge } from '../realms/ground.js';
@@ -7,6 +8,7 @@ const beds={
   'open-works-dial':clockBed,
   'inner-gear-walk':gearBed,
   'bare-works-dial':sandBed,
+  'swing-wheel-court':weightBed,
 };
 
 // A bridge may use the middle of a room as its alignment datum. A
