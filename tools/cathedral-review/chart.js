@@ -4,7 +4,12 @@ import { $ } from './controls.js';
 export function chart(levels,visit,stop,hours=false,collection){
   const title=collection?.title??(hours?'The Court of Hours':'The Silent Sea');
   document.body.dataset.review=hours?'hours':'sea';
-  document.querySelector('main').setAttribute('aria-label',title+' geometry review');
+  const environment=hours&&!collection;
+  if(environment){
+    document.querySelector('.identity .eyebrow').textContent='Cirrus · Environment review';
+    $('comment').setAttribute('aria-label','Environment feedback');
+  }
+  document.querySelector('main').setAttribute('aria-label',title+(environment?' environment review':' geometry review'));
   $('model').setAttribute('aria-label',title+'. Drag to orbit and scroll to zoom. Press M for the floor plan.');
   $('status').textContent=hours?'Assembling the dial…':'Charting the shore…';
   document.querySelector('.identity strong').textContent=title;
@@ -45,7 +50,15 @@ export function chart(levels,visit,stop,hours=false,collection){
     '<dt>Clockwork</dt><dd>T pauses or restarts the moving parts. Measuring and placing a note stop the clock.</dd>':
     '<dt>Water</dt><dd>T reveals the keel and footings. Water is 0.34 m below the salt flats. Walk follows the dry route.</dd>');
   $('inspectGuide').textContent='V shows the whole route. G shows the 1 m grid. C cuts 3.8 m above this floor. B hides '+(hours?'the distant galleries and towers.':'distant shores and ships.');
-  if(window.roomGallery){
+  if(environment){
+    // Keep both actions available in the chooser on a narrow phone.
+    // Only a linked review with matching stills has the comparison slider.
+    const actions=id=>'<button id="'+id+'Detail" type="button">Close-up</button>'+
+      (window.roomComparison?'<a id="'+id+'Compare" href="compare/index.html" title="Compare this room with the greybox">Compare</a>':'');
+    $('atlasTitle').parentNode.insertAdjacentHTML('afterend','<div id="reviewActions">'+actions('review')+'</div>');
+    $('artClose').insertAdjacentHTML('beforebegin',actions('art'));
+  }
+  if(window.roomGallery&&!window.roomComparison){
     $('atlasTitle').parentNode.insertAdjacentHTML('afterend','<a class="still-gallery" href="Views/">Room gallery</a>');
   }
   if(collection){

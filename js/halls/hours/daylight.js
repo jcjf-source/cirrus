@@ -36,7 +36,6 @@ const watches={
   'behind-the-veil': [under,  [-18,27, 13],2.72, .91,1.14],
 };
 export function daylight(hour){
-  if(!hour.art)return {tone:{expo:1,sat:.78,glow:.075}};
   const [palette,dir,sun,sky,expo]=watches[hour.slug];
   const lightFor=base=>({
     ...base,...palette,bright:palette===open||palette===crown,clear:true,

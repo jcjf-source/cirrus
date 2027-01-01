@@ -29,7 +29,7 @@ test('Court of Hours studies are the twelve named Explore visits',()=>{
     assert.deepEqual([v.stage,v.pal,v.walk],[slug,'meridian',true]);
     assert.equal(plannedStage('hours',slug).plan,plan);
     assert.equal(plannedStage('hours',slug,false),undefined);
-    assert.match(labelOf('hours',stages[i]),courts[i].art?/ · In progress$/:/ · Greybox$/);
+    assert.match(labelOf('hours',stages[i]),/ · In progress$/);
     assert.equal(rooms[start].id,main);
     assert.deepEqual(destination(hours,'#'+slug),[i,start]);
     for(const j of rooms.keys())assert.deepEqual(destination(hours,'#'+slug+'/'+(j+1)),[i,j]);
@@ -250,14 +250,12 @@ for(const [index,stage] of courts.entries())test('hours/'+stage.slug+' has a con
   for(const mesh of w.g.children) {
     const attr=mesh.geometry.attributes;
     for(const value of Object.values(attr))assert.ok(value.array.every(Number.isFinite),mesh.name);
-    if(stage.art){
-      assert.notEqual(mesh.userData.layer,'marks','leave combat markers on the plan');
-      if(mesh.material.defines?.COURT_STONE){
-        for(const key of ['uv','finish','arris'])assert.equal(attr[key].count,attr.position.count,mesh.name);
-        assert.ok(attr.finish.normalized&&attr.arris.normalized);
-        if(attr.position.count>=512){
-          assert.ok(attr.normal.normalized&&attr.color.isFloat16BufferAttribute);
-        }
+    assert.notEqual(mesh.userData.layer,'marks','leave combat markers on the plan');
+    if(mesh.material.defines?.COURT_STONE){
+      for(const key of ['uv','finish','arris'])assert.equal(attr[key].count,attr.position.count,mesh.name);
+      assert.ok(attr.finish.normalized&&attr.arris.normalized);
+      if(attr.position.count>=512){
+        assert.ok(attr.normal.normalized&&attr.color.isFloat16BufferAttribute);
       }
     }
   }
@@ -856,6 +854,23 @@ instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
     y=next;
   }
   assert.equal(y,landing.y);
+});
+
+instrument('behind-the-veil','shaft-landing',(c,p,w,hall)=>{
+  hall.beyond(c);
+  w.g.updateMatrixWorld();
+  const casing=w.g.children.filter(o=>o.userData.part==='Outer galleries');
+  assert.ok(casing.length);
+  // The roof sits above the player. Below that, the bridge and the
+  // drop on both sides must be clear of the distant machinery and rock.
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),.01,92);
+  for(const {id,w:half,d:[dx,dz],s0,s1,A} of w.lay.B){
+    for(const t of [.02,.25,.5,.75,.98])for(const u of [-half-5,-half,0,half,half+5]){
+      const s=s0+(s1-s0)*t;
+      ray.ray.origin.set(A[0]+s*dx-u*dz,20,A[1]+s*dz+u*dx);
+      assert.equal(ray.intersectObjects(casing,false).length,0,id+' at '+[t,u]);
+    }
+  }
 });
 
 instrument('behind-the-veil','thirteenth-dial',(c,p,w,hall)=>{
