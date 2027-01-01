@@ -149,7 +149,7 @@ const DRESS = {
   [COURT](c, p, q) {
     yard(c, q, p, { r0: 20.5, bands: [45, 90, 135, 225, 270, 315].map((a) => [a, 2]), fields: [[139, 170, 20.9, 29], [190, 221, 20.9, 29], [49, 86, 20.9, 29], [274, 311, 20.9, 29]] });
     // press and bell are over the head of the picture that the player sees: the fire behind them throws them on the floor
-    cast(c, 'pool', p.x, p.y, -2, 40, 24, { colour: 0xa85a20 }); cast(c, 'press', p.x, p.y, 5.4, 15, 21, { dark: 0.8 }); cast(c, 'bell', 90.6, p.y, 9.4, 10.5, 12, { yaw: 0.5, dark: 0.8 });
+    cast(c, 'pool', p.x, p.y, -2, 40, 24, { colour: 0x9c6230 }); cast(c, 'press', p.x, p.y, 5.4, 15, 21, { dark: 0.66 }); cast(c, 'bell', 90.6, p.y, 9.4, 9.5, 11, { yaw: 0.12, dark: 0.58, blur: 7 });
     for (const [u, h, v, k] of [[-5.6, 6.4, 2.6, 2], [5.6, 6.4, 2.6, 2], [0, 11, 6.5, 1.3], [0, 4, -4, 2.4]]) c.w.lamps.push([p.x + u, p.y + h, -5.3 + v, k, p.y, 0xff9c48, 11]);
     for (const [u, h, v, k, col] of [[-3, 10, -13, 24, 0x6a3210], [5, 7, -11, 17, 0x6a3a16], [0, 5, -4, 11, 0x8a4c1c]]) c.w.halos.push([p.x + u, p.y + h, -5.3 + v, k, col]);
     // the rope of the bell comes down to the vat beside the press
