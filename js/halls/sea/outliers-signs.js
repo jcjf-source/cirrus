@@ -49,7 +49,7 @@ function disc(k,p,a,y,r,d,c,n=16) {
   k.record(p,2*r,d,y-r,2*r,a,c,'survey drum');
 }
 
-function signal(k,id) {
+function signal(k,id,order) {
   const zone=k.c.lay.items.get('z-lamp-'+id), p=[zone.x,zone.y], o=[-92,-32];
   const a=angle(p,o)-rad(90);
   const q=(u,v=0)=>at(p,a,u,v);
@@ -72,11 +72,14 @@ function signal(k,id) {
     disc(k,q(0,s*.68),a,2.29,.51,.05,S.amber,20);
     emblem(id,P=>k.section(q(0,s*.712),a,P.map(([x,y])=>[x*.51,2.29+y*.51]),.026,S.tar));
   }
+  if(k.finished) WORKS.surveyLamp(k,p,a,order);
+  return {a,distance:len(p,o)};
 }
 
-function projection(k,id,d,order) {
-  const a=rad(d), o=[-92,-32], p=polar(o,6,d);
-  for(const side of [-1,1]) k.bar(at(p,a,side*.18,-2.11),at(p,a,side*.18,-16.92),.1,.022,.004,S.brass);
+function projection(k,id,{a,distance},order) {
+  const o=[-92,-32], p=at(o,a,0,-6);
+  const end=distance-6-1.18;
+  for(const side of [-1,1]) k.bar(at(p,a,side*.18,-2.11),at(p,a,side*.18,-end),.1,.022,.004,S.brass);
   k.drum(p,2.13,.017,.01,S.iron,32);
   k.drum(p,2.01,.026,.003,S.brass,32);
   k.drum(p,1.77,.028,.003,S.chalk,32);
@@ -107,9 +110,9 @@ function table(k) {
   k.drum(o,1.48,.019,.003,S.iron,32);
   k.drum(o,1.24,.021,.003,S.sand,32);
   k.ring(o,.9,.17,.023,.003,S.brass,0,360,32);
-  for(const [id,d,order] of [['fluke',0,2],['shell',119.745,1],['ray',240.255,3]]){
-    signal(k,id);
-    projection(k,id,d,order);
+  for(const [id,order] of [['fluke',2],['shell',1],['ray',3]]){
+    const sight=signal(k,id,order);
+    projection(k,id,sight,order);
   }
   // Courses stop on either side of the two walks and the rising stair.
   for(const [lo,hi] of [[-27,59],[96,134],[176,293]]) {

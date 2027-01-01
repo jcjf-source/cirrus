@@ -209,6 +209,7 @@ function hangingHulk(k) {
       k.box(p,.97,.84,h-.13,.43,S.iron);
     }
   }
+  if(k.finished) WORKS.hulkStays(k,[x,z]);
   for(const [i,[u,v,h,tip]] of stations.entries()) {
     k.box(pos(u),.49,2*v,h,.47,S.tar);
     for(const s of [-1,1]){
@@ -335,7 +336,7 @@ export const hunt={
 export function spiral(k) {
   const fleet=[
     [-117,-110,18,1.6],[-8,-93,42,1.83],[45,-52,78,1.57],[49,24,116,1.48],
-    [18,79,148,1.19],[-72,98,184,1.48],[-134,64,231,1.25],[-133,6,290,1.08],
+    [18,79,148,1.19],[-72,98,184,1.48],[-137,59,231,1.25],[-133,6,290,1.08],
     [-93,-19,332,.87],
   ];
   for(const [i,[x,z,d,s]] of fleet.entries()){

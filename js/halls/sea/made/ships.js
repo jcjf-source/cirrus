@@ -16,21 +16,55 @@ WORKS.loft = (k, p, a, s, hero, L, open = false) => {
   const P = place(k, p, a), seed = pick(p[0], p[1]), far = !hero && s < 0.75, n = hero ? 54 : far ? 26 : 36, strakes = hero ? 17 : far ? 11 : 14;
   // how a frame of the ship is bent: [how far aft of its station, how wide, how high]
   const frame = curve([[0.67, 0.1, -5.1], [0.8, 0.5, -3.4], [0.9, 0.82, -1.2], [0.97, 1.0, 1.4], [1, 1.03, 4], [1, 1, 8]], 10), on = (x, q, side, out = 0) => { const [w, g] = smooth(L, x), h = L.floor === undefined ? g : max(g, L.floor), f = q * (frame.length - 1), i = min(frame.length - 2, floor(f)), [u, v, y] = mix3(frame[i], frame[i + 1], f - i), Y = y < 0 ? y : h < 0 ? h : (y / 8) * h; return P(x * u * s, Y * s, (w * v + out) * side * s); };
-  const x0 = L[0][0], x1 = L.at(-1)[0], X = (i) => x0 + ((x1 - x0) * i) / n, torn = (x, q, side) => { if (L.gap && q > 0.84 && x > L.gap[0] && x < L.gap[1]) return true; if (open) return q < 0.5 + 0.16 * sin(x * 0.13 + side) + 0.16 * (pick(floor(x / 4 + q * 9), floor(q * strakes), side) - 0.5) && x > x0 + 7; if (q < 0.3) return false; if (!hero && drift(x * 0.13 + seed * 9, q * 5 + side, 17) > 0.7) return true; const c = [x0 + (x1 - x0) * (0.3 + 0.4 * seed), 0.62], r = hypot((x - c[0]) / (hero ? 9 : 15), (q - c[1]) / 0.24); return side === (seed < 0.5 ? 1 : -1) && r + 0.5 * (pick(floor(x / 3), floor(q * strakes)) - 0.5) < 1; };
+  const x0 = L[0][0], x1 = L.at(-1)[0], X = (i) => x0 + ((x1 - x0) * i) / n, torn = (x, q, side) => { if (L.gap && q > 0.84 && x > L.gap[0] && x < L.gap[1]) return true; if (open) {
+      // Keep the aftercastle intact. From the break forward only
+      // two to five strakes hang together below the rail.
+      const jag = pick(floor(x / 5 + q * 1.7), floor(q * strakes), side);
+      return q < .73 + .054 * sin(.2 * x + side) + .15 * (jag - .5) && x < 37 + 4 * jag && x > x0 + 5;
+    } if (q < 0.3) return false; if (!hero && drift(x * 0.13 + seed * 9, q * 5 + side, 17) > 0.7) return true; const c = [x0 + (x1 - x0) * (0.3 + 0.4 * seed), 0.62], r = hypot((x - c[0]) / (hero ? 9 : 15), (q - c[1]) / 0.24); return side === (seed < 0.5 ? 1 : -1) && r + 0.5 * (pick(floor(x / 3), floor(q * strakes)) - 0.5) < 1; };
   for (const side of [1, -1]) {
     // the dark inside
-    k.sheet(Array.from({ length: 9 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => on(X(i), (open ? 0.62 : 0.1) + (open ? 0.38 : 0.9) * (j / 8), side, -0.9))), W('tar'), { both: true, tone: () => 0.5 });
+    k.sheet(Array.from({ length: 9 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => on(X(i), (open ? 0.77 : 0.1) + (open ? 0.23 : 0.9) * (j / 8), side, -0.9))), W('tar'), { both: true, tone: () => 0.5 });
     for (let j = 0; j < strakes; j++) { const q0 = j / strakes, q1 = (j + 1) / strakes, band = q1 > 0.74 && q0 < 0.86, wale = j === round(strakes * 0.62) || j === round(strakes * 0.9), out = wale ? 0.34 : 0.05 * pick(j, seed), ink = shade(q0 < 0.52 ? W('tar') : band ? W('timber') : W('tar'), (q0 < 0.52 ? 1.5 : band ? 1.05 : 1.9) * (0.78 + 0.4 * pick(j, side, seed)));
       let run = []; const lay = () => { if (run.length > 1) { const rows = run.map((i) => [on(X(i), q0 + 0.0015, side, out - 0.12), on(X(i), q0 + 0.004, side, out), on(X(i), q1 - 0.004, side, out + 0.02), on(X(i), q1 - 0.0015, side, out - 0.12)]); k.sheet(rows, ink, { along: true, flip: side < 0 }); } run = []; };
       for (let i = 0; i <= n; i++) { if (torn(X(i), q0, side)) { lay(); continue; } run.push(i); } lay(); }
-    for (let i = 0; i < n * 1.5; i++) { const x = x0 + ((x1 - x0) * (i + 0.5)) / (n * 1.5); if (!torn(x, 0.62, side) || (L.gap && x > L.gap[0] && x < L.gap[1])) continue; k.beam(Array.from({ length: 9 }, (_, j) => on(x, 0.36 + 0.64 * (j / 8), side, -0.35)), 0.55 * s, 0.5 * s, shade(W('bone'), 0.62), { up: [cos(a), 0, sin(a)] }); }
-    if (open) { for (let i = 0; i < 44; i++) { const x = x0 + 5 + ((x1 - x0 - 7) * i) / 43, r = pick(i, side, 9), low = r < 0.2 ? 0.3 : r < 0.5 ? 0.12 : 0.02; k.beam(Array.from({ length: 12 }, (_, j) => on(x, low + (0.98 - low) * (j / 11), side, -0.4)), 0.8, 0.95, shade(W('bone'), 0.45 + 0.3 * r), { up: [cos(a), 0, sin(a)] }); } for (const q of [0.3, 0.47]) k.beam(Array.from({ length: n + 1 }, (_, i) => on(X(i), q, side, -1)), 0.7, 0.35, shade(W('timber'), 0.8)); }
+    if (!open) for (let i = 0; i < n * 1.5; i++) { const x = x0 + ((x1 - x0) * (i + 0.5)) / (n * 1.5); if (!torn(x, 0.62, side) || (L.gap && x > L.gap[0] && x < L.gap[1])) continue; k.beam(Array.from({ length: 9 }, (_, j) => on(x, 0.36 + 0.64 * (j / 8), side, -0.35)), 0.55 * s, 0.5 * s, shade(W('bone'), 0.62), { up: [cos(a), 0, sin(a)] }); }
+    if (open) {
+      // One frame every four metres. Keep daylight between the
+      // futtocks, even when the ship is seen end-on from the basin.
+      const up=[cos(a),0,sin(a)];
+      for (let x = -48; x <= 52; x += 4) {
+        const r=pick(x,side,9), intact=x>=36 || x < -44 || r<.44;
+        const low=intact ? .004 : .13+.32*pick(x,side,11);
+        const rib=(v)=>on(x,v,side,-.33);
+        k.beam(Array.from({length:17},(_,j)=>rib(low+(.98-low)*j/16)),1.02,.97,
+          shade(W('bone'),.55+.38*r),{up});
+        if (intact) {
+          const keel=mix3(on(x,0,1),on(x,0,-1),.5);
+          k.beam([keel,rib(.006),rib(.039)],1.03,.91,shade(W('oak'),.78),{up});
+        } else {
+          // Torn fibres at the lost end of this rib.
+          k.beam([rib(low+.016),rib(low-.025-.048*r)],.43,.56,shade(W('oak'),.78),{up});
+        }
+        if (x%8===0) k.beam([rib(.693),rib(.721)],1.16,1.18,F('rust'),{up});
+      }
+      // Stringers survive at the stern and around the prow. The span
+      // in the middle has been torn through to the keel.
+      for (const [from,to,q] of [[-51,-28,.48],[-52,-36,.31],[16,54,.49],[32,55,.29]]) {
+        const m=ceil((to-from)/2);
+        k.beam(Array.from({length:m+1},(_,j)=>on(from+(to-from)*j/m,q,side,-.72)),.6,.44,W('tar'));
+      }
+    }
     // rail and its posts
     // (L.gap: where her side is broken down for a road to pass over the deck)
     const rail = Array.from({ length: n + 1 }, (_, i) => { const o = on(X(i), 1, side); return [o[0], o[1] + 1.5 * s, o[2]]; }), whole = L.gap ? [rail.filter((_, i) => X(i) < L.gap[0]), rail.filter((_, i) => X(i) > L.gap[1])] : [rail]; for (const r of whole) if (r.length > 1) k.beam(r, 0.42 * s, 0.24 * s, shade(W('timber'), 0.9)); for (let i = 0; i <= n; i += far ? 2 : 1) { if (L.gap && X(i) >= L.gap[0] && X(i) <= L.gap[1]) continue; const o = on(X(i), 1, side); k.beam([o, [o[0], o[1] + 1.45 * s, o[2]]], 0.26 * s, 0.26 * s, W('tar'), { up: [cos(a), 0, sin(a)] }); }
     if ((!hero || L.gap) && s > 0.5) for (const q of L.gap ? [0.79] : [0.66, 0.8]) for (let x = -34; x < 40; x += 6.4) if ((!L.gap || x < L.gap[0] - 3 || x > L.gap[1] + 3) && !torn(x, q, side) && !torn(x + 2, q, side)) port(k, on(x, q, side, 0.1), a, side, (L.gap ? 0.95 : 0.8) * s, pick(x, q, seed) < 0.3);
   }
-  if (open) { k.beam(Array.from({ length: n + 1 }, (_, i) => mix3(on(X(i), 0, 1), on(X(i), 0, -1), 0.5)), 1.5, 1.6, shade(W('timber'), 0.8)); for (let i = 0; i < 15; i++) { const x = x0 + 8 + i * 6.4; if (x < x1 - 3) k.beam([on(x, 0.6, 1, -0.6), on(x, 0.6, -1, -0.6)], 0.9, 0.9, shade(W('timber'), 0.7)); } }
+  if (open) {
+    k.beam(Array.from({ length: n + 1 }, (_, i) => mix3(on(X(i), 0, 1), on(X(i), 0, -1), 0.5)), 1.5, 1.6, shade(W('timber'), 0.8));
+    // The beam ends sit in pairs of actual standing frames.
+    for (let x = -48; x <= 52; x += 8) k.beam([on(x,.71,1,-.6),on(x,.71,-1,-.6)],.96,.95,shade(W('timber'),.75));
+  }
   // decks, plank by plank across their width
   const m = hero ? 40 : far ? 14 : 24, xs = Array.from({ length: n + 1 }, (_, i) => X(i)), across = (x, d = 0) => { const l = on(x, 1, 1), r = on(x, 1, -1); return Array.from({ length: m + 1 }, (_, j) => { const o = mix3(r, l, j / m); return [o[0], o[1] - d * s, o[2]]; }); }, planks = (xs, dark, d) => xs.length > 1 && k.sheet(xs.map((x) => across(x, d)), shade(W('oak'), 0.62 * dark), { along: true, tone: (u, v) => 0.72 + 0.5 * pick(round(v * m), seed), flip: true });
   // where a road goes over her the deck is gone, and one looks down into the hold
@@ -38,6 +72,7 @@ WORKS.loft = (k, p, a, s, hero, L, open = false) => {
   // stem and transom
   const stem = Array.from({ length: 14 }, (_, i) => { const f = on(x0, i / 13, 1), g = on(x0, i / 13, -1); return mix3(f, g, 0.5); }), fore = [-cos(a), 0, -sin(a)]; k.beam(stem.map((o, i) => add(o, fore, (0.5 + 2.2 * (i / 13) ** 2) * s)), 0.9 * s, 1.5 * s, W('tar'), { up: fore }); k.sheet(Array.from({ length: 14 }, (_, i) => { const l = on(x0, i / 13, 1), r = on(x0, i / 13, -1); return [l, add(mix3(l, r, 0.5), fore, (0.6 + 1.6 * (i / 13)) * s), r]; }), shade(W('tar'), 1.6), { both: true });
   k.sheet(Array.from({ length: 14 }, (_, i) => { const l = on(x1, i / 13, 1), r = on(x1, i / 13, -1); return Array.from({ length: 7 }, (_, j) => mix3(l, r, j / 6)); }), shade(W('timber'), 0.8), { both: true });
+  return on; // fittings can follow a particular station, even after the hull has rolled
 };
 // a gunport with its lid triced up, and a muzzle in it
 function port(k, o, a, side, s, lit) { const P = (u, y, v) => { const [x, z] = at([o[0], o[2]], a, u, v * side); return [x, o[1] + y, z]; }, c = W('tar'); k.polygon([P(-0.8 * s, -0.7 * s, 0.12), P(0.8 * s, -0.7 * s, 0.12), P(0.8 * s, 0.7 * s, 0.12), P(-0.8 * s, 0.7 * s, 0.12)][side > 0 ? 'slice' : 'reverse'](), lit ? ['ember', [0.075, 0.027, 0.007]] : shade(c, 0.25)); for (const [u, y, w, h] of [[-0.9, 0, 0.16, 1.7], [0.9, 0, 0.16, 1.7], [0, -0.82, 1.9, 0.16], [0, 0.82, 1.9, 0.16]]) k.prism([P((u - w / 2) * (u ? s : s), (y - h / 2) * s, 0), P((u + w / 2) * s, (y - h / 2) * s, 0), P((u + w / 2) * s, (y - h / 2) * s, 0.13), P((u - w / 2) * s, (y - h / 2) * s, 0.13)], [P((u - w / 2) * s, (y + h / 2) * s, 0), P((u + w / 2) * s, (y + h / 2) * s, 0), P((u + w / 2) * s, (y + h / 2) * s, 0.13), P((u - w / 2) * s, (y + h / 2) * s, 0.13)], shade(F('rust'), 0.4), { b: 0.02 }); k.beam([P(0, 0.86 * s, 0.1), P(0, 1.2 * s, 1.35 * s)], 1.7 * s, 0.12 * s, shade(c, 1.3)); }

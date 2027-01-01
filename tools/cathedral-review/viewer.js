@@ -5,27 +5,29 @@ import { inner, finale, destination } from './levels.js';
 import { build, studio, framed, whole } from './scene.js';
 import { $, two, height, controls, gestures, plan } from './controls.js';
 import { feedback } from './notes.js';
-import { sea } from './sea-levels.js';
+import { sea, detailView as seaDetail, keyView } from './sea-levels.js';
 import { chart } from './chart.js';
 import { tide } from './tide.js';
 import { hours, detailView } from './hours-levels.js';
 import { paintings } from './paintings.js';
-import { collection, pair, hall } from './source.js';
+import { collection, pair, hall, seaArt } from './source.js';
 
 const V=T.Vector3, clamp=T.MathUtils.clamp, deg=T.MathUtils.degToRad;
 // A packaged copy selects its own catalogue, including in a file URL.
 const maritime=!collection&&pair==='sea',clockwork=!!collection||pair==='hours',catalogue=maritime||clockwork;
 const levels=collection?.levels??(clockwork?hours:maritime?sea:pair==='finale'?finale:inner);
+const movingParts=clockwork||!!seaArt;
+const closeUp=seaArt?seaDetail:levels===hours?detailView:null;
 const opened=new Set();
 let water=true;
-let running=clockwork&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let running=movingParts&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 let time=1.34,frame=0,previous;
 const canvas=$('model'), cache=[], coarse=matchMedia('(pointer: coarse)');
 const stage=canvas.parentElement, aspect=()=>stage.clientWidth/stage.clientHeight;
-let studio3d, model, notes, level=-1,room=0,view,retained;
+let studio3d, model, preparing, notes, level=-1,room=0,view,retained;
 let grid=false, surrounds=true, tool='', points=[], dirty=false,settle,timer;
 let down=new Set(), joystick=[0,0],last=0, moving=false, footerId;
-const selectLevel=catalogue?chart(levels,go,stop,clockwork,collection):null;
+const selectLevel=catalogue?chart(levels,go,stop,clockwork,collection,!!seaArt):null;
 controls();
 const art=paintings(levels,(i,j)=>go(i,j,view.walk),stop,collection?.title);
 const pressed=(name,on)=>$(name).setAttribute('aria-pressed',!!on);
@@ -59,16 +61,20 @@ function measure(){
 }
 function render(){
   dirty=false;
-  if(!studio3d||!view)return;
+  if(!studio3d||!view||preparing)return;
   if(maritime) view.water=water;
-  if(clockwork)view.time=time;
-  studio3d.draw(view);measure();notes?.plot(level,studio3d.camera,view);
+  if(movingParts)view.time=time;
+  studio3d.draw(view);
+  // Drawing the first frame also compiles the sea materials. Keep the
+  // room still on screen until there is a rendered view to replace it.
+  if(seaArt&&canvas.hidden)busy(false);
+  measure();notes?.plot(level,studio3d.camera,view);
 }
 // A paused clock has no animation loop. Stop advancing it when the tab
 // is hidden or the reviewer is reading the plan or choosing a new stage.
 function tick(now){
   frame=0;
-  if(!running||!studio3d||document.hidden||(collection&&!model.work?.motions?.length))return;
+  if(preparing||!running||!studio3d||document.hidden||(collection&&!model.work?.motions?.length))return;
   if(document.querySelector('dialog[open]'))previous=undefined;
   else if(previous===undefined||now-previous>=1000/25) {
     if(previous!==undefined)time+=Math.min((now-previous)*.001,.125);
@@ -78,16 +84,16 @@ function tick(now){
   frame=requestAnimationFrame(tick);
 }
 function wind(){
-  if(!frame&&running&&studio3d&&!document.hidden&&(!collection||model.work?.motions?.length)){
+  if(!preparing&&!frame&&running&&studio3d&&!document.hidden&&(!collection||model.work?.motions?.length)){
     previous=undefined;
     frame=requestAnimationFrame(tick);
   }
 }
 function draw(fast=false) {
-  if(!studio3d||!view)return;
+  if(!studio3d||!view||preparing)return;
   clearTimeout(settle);
   view.fast=fast;
-  if(maritime&&fast)view.time=performance.now()*.001;
+  if(maritime&&!seaArt&&fast)view.time=performance.now()*.001;
   if(fast)settle=setTimeout(()=>draw(),155);
   if(!dirty){dirty=true;requestAnimationFrame(render);}
 }
@@ -109,7 +115,7 @@ function locate() {
     const count=item.clearAt?.length>1?item.clearAt.length+' × ':'';
     $('dims').textContent=value+(item.clear?'  ·  '+count+item.clear+' m clear':'');
   }
-  $('scaleText').textContent=view.overview?'Route overview':view.walk?'1.7 m eye height':view.cut?'Section +3.8 m':'1.8 m figure';
+  $('scaleText').textContent=view.overview?'Route overview':view.walk?'1.7 m eye height':view.cut?'Section +3.8 m':view.marker?'1.8 m figure':'Close-up';
   const background=collection?'Surroundings in view':clockwork?'City in view':maritime?'Ships in view':'Cathedral in view';
   const state=view.surrounds&&!view.cut?background:'Background hidden';
   const detail=collection?(model.work?.motions?.length?(running?'In motion':'Motion paused'):''):
@@ -122,25 +128,25 @@ function update(){
   for(const el of document.querySelectorAll('[data-level]')) el.setAttribute('aria-pressed',+el.dataset.level===level);
   for(const [name,choice] of Object.entries({grid,whole:view.overview,cut:view.cut,back:view.surrounds&&!view.cut,
     ruler:tool==='ruler',pin:tool==='pin',orbit:!view.walk,walk:view.walk})) pressed(name,choice);
-  $('back').disabled=!!view.cut;
+  $('back').disabled=!!preparing||!!view.cut;
   if(maritime)pressed('water',water);
-  if(clockwork){
+  if(movingParts){
     pressed('clock',running);
-    $('clock').dataset.tip=(running?'Pause':'Start')+(collection?' movement':' clockwork')+' · T';
+    $('clock').dataset.tip=(running?'Pause':'Start')+(seaArt?' sea motion · K':collection?' movement · T':' clockwork · T');
     $('clock').hidden=!!collection&&!model.work?.motions?.length;
     wind();
   }
   document.body.classList.toggle('walking',!!view.walk);
   document.body.classList.toggle('placing',!!tool);
-  $('hint').textContent=!studio3d?'Still view · Open in a WebGL 2 browser to walk':
+  $('hint').textContent=preparing?'Choose another room or level while the model loads':!studio3d?'Still view · Open in a WebGL 2 browser to walk':
     view.walk?(coarse.matches?'Left pad to move · Drag to look':'WASD to move · Drag to look · Shift to run'):
     coarse.matches?'Drag to turn · Pinch to zoom':'Drag to turn · Scroll to zoom · Right-drag to pan';
-  if(levels===hours)cameraLink();
+  if(closeUp)cameraLink();
   locate();draw();
 }
 function chooseTool(name='') {
   tool=name;points=[];
-  if(clockwork&&name)running=false;
+  if(movingParts&&name)running=false;
   tip(name==='ruler'?'Select a surface to start measuring':name?'Select a surface to pin your note':'');
   update();
 }
@@ -148,14 +154,18 @@ function stop(){
   joystick=[0,0];down.clear();moving=false;last=0;
   $('pad').firstElementChild.style.transform='';
 }
-function station(close=false) {
+function station(study='') {
   const p=model.lay.P[room];
   const v=framed(p,aspect(),room===levels[level].start,catalogue);
-  const pose=close&&levels===hours?detailView(p.id,aspect()):null;
-  if(pose&&(studio3d||window.detailViews)){
+  const preset=study==='key'&&seaArt?keyView:study==='close'?closeUp:null;
+  const pose=preset?.(p.id,aspect());
+  if(pose&&(studio3d||studyStills(study)?.[level])){
     const {target,...angles}=pose;
     v.target.fromArray(target);
-    Object.assign(v,angles,{close:true});
+    Object.assign(v,angles,{study});
+    // A study from the gun deck can look back past the room entrance.
+    // Keep the scale figure for the room and its wider approach.
+    if(seaArt&&study==='close')v.marker=null;
   }
   return {...v,grid,surrounds,initial:true};
 }
@@ -181,50 +191,104 @@ function eyeAt(marker,yaw) {
   }
   return {target:point,marker:marker.clone(),yaw,pitch,radius:1,fov:74,floor,walk:true,grid,surrounds};
 }
-function go(i,j=levels[i].start,walk=false,close=false) {
+// Keep the plan, level selector, paintings and comparison live while
+// the finished shore is built. Only the 3D tools need to wait for it.
+function busy(on){
+  stage.classList.toggle('preparing',on);
+  canvas.setAttribute('aria-busy',on);
+  canvas.hidden=on;
+  $('status').hidden=!on;
+  for(const b of stage.querySelectorAll('#tools button,#walk,#orbit'))b.disabled=on;
+  if(!on)$('still').hidden=true;
+}
+async function prepare(i,job){
+  busy(true);
+  const status=$('status');
+  try{
+    const finished=await seaArt.prepare(model.lay,hall,levels[i].doc,job.controller.signal,(text,portion)=>{
+      status.textContent=text;
+      status.style.setProperty('--built',Math.round(portion*100)+'%');
+    });
+    if(job!==preparing)return false;
+    model=finished;
+    if(opened.has(i))model.lay.unseal();
+    await studio3d.change(model);
+    if(job!==preparing)return false;
+    preparing=null;
+    go(i,room,job.walk,view.study);
+    return true;
+  }catch(error){
+    if(job===preparing){
+      console.error(error);
+      job.failed=true;
+      status.textContent='Could not build the model. Choose a level to try again.';
+    }
+    return false;
+  }
+}
+const studyStills=study=>study==='key'?window.keyViews:study==='close'?window.detailViews:null;
+function go(i,j=levels[i].start,walk=false,study='') {
   stop();
-  if(i!==level) {
-    // Keep only one large model and its GPU buffers alive. Revisit an
-    // opened passage without retaining all twelve levels in memory.
+  if(i!==level||preparing?.failed) {
+    // A second choice cancels the old build. Keep only one large
+    // model, and preserve the opened passages when returning to it.
+    preparing?.controller.abort();
     const old=model;
     level=i;
-    model=catalogue?build(levels[i].doc,!!studio3d,hall,maritime?tide:undefined)
-      :(cache[i]??=build(levels[i].doc,!!studio3d));
-    if(opened.has(i))model.lay.unseal();
-    studio3d?.change(model)?.then(()=>draw());
-    if(catalogue)old?.dispose?.();
+    if(seaArt&&studio3d){
+      old?.dispose?.();
+      model=build(levels[i].doc,false,hall);
+      preparing={controller:new AbortController()};
+      preparing.ready=prepare(i,preparing);
+    }else{
+      model=catalogue?build(levels[i].doc,!!studio3d,hall,maritime?tide:undefined)
+        :(cache[i]??=build(levels[i].doc,!!studio3d));
+      if(opened.has(i))model.lay.unseal();
+      studio3d?.change(model)?.then(()=>draw());
+      if(catalogue)old?.dispose?.();
+    }
     selectLevel?.(i);
   }
   const count=model.lay.P.length;
   room=(j+count)%count;
   retained=undefined;
   footerId=null;
-  view=station(close);
-  if(walk) view=eyeAt(view.marker,model.lay.P[room].focus.yaw);
+  view=station(study);
+  if(preparing)preparing.walk=walk;
+  else if(walk)view=eyeAt(view.marker??station().marker,model.lay.P[room].focus.yaw);
   chooseTool();
   roomLink();
-  if(!studio3d) {
-    const src=view.close?window.detailViews[level]:window.roomViews?.[level]?.[room];
-    if(src) { $('still').alt=model.lay.P[room].called;$('still').src=src;$('still').hidden=false; }
+  if(!studio3d||preparing){
+    const src=studyStills(view.study)?.[level]||window.roomViews?.[level]?.[room];
+    $('still').hidden=!src;
+    if(src){$('still').alt=model.lay.P[room].called;$('still').src=src;}
   }
+  return preparing?.ready;
 }
 function roomLink(){
-  art.locate(level,room);
+  art.locate(level,room,view.study==='key');
   const title=levels[level].doc.name,label=model.lay.P[room].called;
   if(catalogue)cameraLink();
   document.title='Cirrus · '+title+(title===label?'':' · '+label);
 }
 // Preserve the active camera when switching review tools. Cut, Walk
-// and Whole level leave the close-up without changing the room number.
+// and Whole level leave the study without changing the room number.
 function cameraLink(){
-  const path='#'+levels[level].hash+'/'+(room+1)+(view.close?'/close':'');
-  if(levels===hours){
+  const path='#'+levels[level].hash+'/'+(room+1)+(view.study?'/'+view.study:'');
+  if(closeUp){
     const {detail}=levels[level];
     for(const key of ['art','review']){
       const button=$(key+'Detail');
       button.hidden=!studio3d&&!window.detailViews;
-      button.textContent=view.close?'Room view':'Close-up';
-      button.title=view.close?'See the whole room':detail.label+' · Room '+two(detail.room+1);
+      const close=view.study==='close';
+      button.textContent=close?'Room view':'Close-up';
+      button.title=close?'See the whole room':detail.label+' · Room '+two(detail.room+1);
+      if(seaArt){
+        const wide=$(key+'Key'),active=view.study==='key';
+        wide.hidden=!studio3d&&!window.keyViews;
+        wide.textContent=active?'Room view':'Key view';
+        wide.title=active?'See the whole room':'See the approach in the key painting';
+      }
       if(window.roomComparison)$(key+'Compare').href='compare/index.html'+path;
     }
   }
@@ -246,7 +310,7 @@ function startWalk(){
   // The two dial studies look across the stair from opposite banks.
   // Start walking towards noon unless the reviewer has turned the view.
   const dialView=view.initial&&(p.id==='first-dial-court'||p.id==='noon-sightline');
-  const yaw=view.overview||view.cut||view.close||dialView?p.focus.yaw:view.yaw;
+  const yaw=view.overview||view.cut||view.study||dialView?p.focus.yaw:view.yaw;
   const marker=view.marker??station().marker;
   view=eyeAt(marker,p.id==='sunken-porch'?deg(-84.5):p.id==='uncounted-door'?p.focus.yaw:yaw);retained=undefined;
   chooseTool();
@@ -353,16 +417,17 @@ function setup(){
   });
   notes=feedback({
     levels,realm:collection?.title??(clockwork?'The Court of Hours':maritime?'The Silent Sea':'The Thousand Lamps'),
-    key:collection?'cirrus-'+collection.id+'-notes-1':clockwork?'cirrus-hours-notes-1':maritime?'cirrus-silent-sea-notes-1':levels===finale?'cirrus-cathedral-finale-notes-1':'cirrus-cathedral-greybox-notes-1',
+    key:seaArt?'cirrus-silent-sea-art-notes-1':collection?'cirrus-'+collection.id+'-notes-1':clockwork?'cirrus-hours-notes-1':maritime?'cirrus-silent-sea-notes-1':levels===finale?'cirrus-cathedral-finale-notes-1':'cirrus-cathedral-greybox-notes-1',
     redraw:draw,place:()=>chooseTool('pin'),
     snapshot:()=>({
-      level,room,water,time:clockwork?time:undefined,label:levels[level].number+' / '+two(room+1)+' · '+model.lay.P[room].called,
+      level,room,water,time:movingParts?time:undefined,label:levels[level].number+' / '+two(room+1)+' · '+model.lay.P[room].called,
       target:view.target.toArray(),yaw:view.yaw,pitch:view.pitch,radius:view.radius,
       fov:view.fov,walk:view.walk,cut:view.cut,grid,surrounds:view.surrounds,overview:view.overview,floor:view.floor
     }),
-    restore(n){
-      go(n.level,n.room);
-      if(clockwork){time=n.time??1.34;running=false;}
+    async restore(n){
+      const ready=go(n.level,n.room);
+      if(ready&&(!await ready||level!==n.level||room!==n.room))return;
+      if(movingParts){time=n.time??1.34;running=false;}
       water=n.water!==false;grid=!!n.grid;surrounds=!!n.surrounds;
       view={...view,...n,initial:false,target:new V(...n.target)};
       update();
@@ -389,7 +454,7 @@ $('back').onclick=()=>{
   update();
 };
 if(maritime)$('water').onclick=()=>{water=!water;update();};
-if(clockwork){
+if(movingParts){
   $('clock').onclick=()=>{running=!running;chooseTool();};
   document.addEventListener('visibilitychange',wind);
 }
@@ -398,10 +463,12 @@ $('cut').onclick=cut;
 $('ruler').onclick=()=>chooseTool(tool==='ruler'?'':'ruler');
 $('pin').onclick=inspect;
 $('reset').onclick=()=>go(level,room);
-if(levels===hours)$('artDetail').onclick=$('reviewDetail').onclick=()=>{
+function studyCamera(camera){
   if($('atlas').open)$('atlas').close();
-  go(level,levels[level].detail.room,false,!view.close);
-};
+  go(level,levels[level].detail.room,false,view.study===camera?'':camera);
+}
+if(closeUp)$('artDetail').onclick=$('reviewDetail').onclick=()=>studyCamera('close');
+if(seaArt)$('artKey').onclick=$('reviewKey').onclick=()=>studyCamera('key');
 $('unseal').onclick=openDoor;
 $('full').hidden=!document.fullscreenEnabled;
 $('full').onclick=async()=>{
@@ -412,6 +479,7 @@ $('full').onclick=async()=>{
 };
 const keys={KeyV:'whole',KeyG:'grid',KeyB:'back',KeyC:'cut',KeyM:'map',KeyR:'ruler',KeyN:'pin',KeyE:'unseal',
   KeyF:'full',Digit0:'reset',BracketLeft:'prev',BracketRight:'next',Slash:'help'};
+if(seaArt)keys.KeyK='clock';
 if(catalogue)Object.assign(keys,{KeyL:'catalog',KeyT:clockwork?'clock':'water',PageUp:'prevLevel',PageDown:'nextLevel'});
 addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;
@@ -440,7 +508,7 @@ addEventListener('blur',stop);
 new ResizeObserver(()=>{
   if(!studio3d||!stage.clientWidth||!stage.clientHeight)return;
   studio3d.resize(stage.clientWidth,stage.clientHeight);
-  if(view?.initial)view=station(view.close);
+  if(view?.initial)view=station(view.study);
   if(view?.overview)view={...whole(model,aspect()),grid,surrounds:view.surrounds};
   if(view?.section){
     const q=model.lay.items.get(model.lay.P[room].id);
@@ -453,7 +521,7 @@ canvas.addEventListener('webglcontextrestored',()=>{tip('');studio3d.renderer.sh
 try {
   studio3d=studio(canvas);
   // A software renderer can spend seconds on one full-resolution frame.
-  // Keep navigation responsive and let T opt into continuous redraws.
+  // Keep navigation responsive and let the motion control opt into continuous redraws.
   if(running) {
     const gl=studio3d.renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');
     if(info&&/swiftshader|llvmpipe|software renderer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))running=false;
@@ -472,11 +540,12 @@ try {
   for(const b of $('tools').querySelectorAll('button'))b.disabled=true;
 }
 function fromLink() {
-  const close=levels===hours&&location.hash.endsWith('/close');
-  const hash=close?location.hash.slice(0,-6):location.hash;
-  go(...destination(levels,hash),false,close);
+  const study=seaArt&&location.hash.endsWith('/key')?'key':
+    closeUp&&location.hash.endsWith('/close')?'close':'';
+  const hash=study?location.hash.slice(0,-1-study.length):location.hash;
+  go(...destination(levels,hash),false,study);
 }
 addEventListener('hashchange',fromLink);
-fromLink();
 $('status').hidden=!!(studio3d||window.roomViews);
 $('status').textContent='Enable WebGL 2 to inspect the model. The room plan is still available.';
+fromLink();

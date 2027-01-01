@@ -259,7 +259,7 @@ export function shoals(k) {
     skid(k,p,a,s,z>0);
     ribs(k,p,a,7,s,22);
   }
-  for(const [x,z,d,s] of [[-161,58,41,1.49],[126,46,-36,1.36],[190,-71,75,1.86],[-92,-78,-74,1.65]]){
+  for(const [x,z,d,s] of [[-161,58,41,1.49],[132,46,-36,1.36],[190,-71,75,1.86],[-92,-78,-74,1.65]]){
     const p=[x,z];
     keelbed(k,p,rad(d),s);
     wreck(k,p,rad(d),s);

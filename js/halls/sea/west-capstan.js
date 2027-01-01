@@ -106,6 +106,7 @@ function haul(k) {
   }
   splinter(k,q(22.35),a,rise(22.35),1.23);
   splinter(k,q(-4.96),a+Math.PI,rise(-5),1.19);
+  if(k.finished) WORKS.haulRopes(k,p,a,rise);
   cable(k,q(5.29),q(13.62),rise(5.29),rise(13.62),3.62,.1,S.tar);
   chain(k,q(20.19),q(20.6),rise(20.19),9.81,0,.54);
   chain(k,q(1.28),q(-12.14,.31),8.8,-.6,2.62);
@@ -179,6 +180,7 @@ function shoal(k) {
 // Vertical iron wheel. Each tooth has a short radial face on the
 // loaded side, then runs back to the rim at a shallower angle.
 function ratchet(k,p,a,y,r,n,d,first=0,last=360) {
+  if(k.finished) return WORKS.drumRatchet(k,p,a,y,r,n,d,first,last);
   const pt=(t,u)=>[u*r*Math.cos(rad(t)),y+u*r*Math.sin(rad(t))];
   const arc=last-first, steps=Math.round(n*arc/360);
   eye(k,p,a,y,r,.21*r,d,S.iron,steps*2,first,last);
@@ -193,7 +195,8 @@ function ratchet(k,p,a,y,r,n,d,first=0,last=360) {
 // of the bearing, dropping several metres into the sea beyond the lip.
 function pawl(k,p,degrees,s=1) {
   const a=rad(degrees),q=(u,v=0)=>at(p,a,u*s,v*s),y=2.38*s;
-  k.box(q(-1),7.36*s,3.75*s,0,.4*s,S.iron,a);
+  if(k.finished) WORKS.pawlBed(k,p,a,s);
+  else k.box(q(-1),7.36*s,3.75*s,0,.4*s,S.iron,a);
   k.stop(box2(q(-1),7.38*s,3.76*s,a));
   k.box(q(-3.91),1.16*s,3.35*s,.4*s,.24*s,S.rust,a);
   k.box(p,.52*s,3.94*s,2.11*s,.52*s,S.iron,a);
@@ -206,13 +209,16 @@ function pawl(k,p,degrees,s=1) {
     wheel(k,q(0,1.85*sign),a,y,.22*s,.22*s,S.tar,6);
   }
   wheel(k,p,a,y,.72*s,2.41*s,S.iron);
-  for(let i=0;i<3;i++){
-    const u=rad(i*60+7),r=1.72;
-    const pt=(r,v)=>[s*(r*Math.cos(u)-v*Math.sin(u)),y+s*(r*Math.sin(u)+v*Math.cos(u))];
-    k.section(p,a,[pt(-r,-.14),pt(r,-.14),pt(r,.14),pt(-r,.14)],.71*s,S.iron);
+  if(k.finished) WORKS.chainWheel(k,p,a,s);
+  else {
+    for(let i=0;i<3;i++){
+      const u=rad(i*60+7),r=1.72;
+      const pt=(r,v)=>[s*(r*Math.cos(u)-v*Math.sin(u)),y+s*(r*Math.sin(u)+v*Math.cos(u))];
+      k.section(p,a,[pt(-r,-.14),pt(r,-.14),pt(r,.14),pt(-r,.14)],.71*s,S.iron);
+    }
+    ratchet(k,p,a,y,1.96*s,14,.9*s);
+    chain(k,q(1.74),q(11.83),3.53*s,k.c.water-k.y-1.39,.95,.68*s);
   }
-  ratchet(k,p,a,y,1.96*s,14,.9*s);
-  chain(k,q(1.74),q(11.83),3.53*s,k.c.water-k.y-1.39,.95,.68*s);
   k.stop(box2(q(2.86),2.75*s,1.1*s,a));
 }
 
@@ -239,7 +245,7 @@ function teeth(k) {
 
 // Broken hauling drum. Its full 12 × 5 m shoe matches the reservation.
 // The rear staves support the rings and a truncated arc of the wheel
-// rises 8 m above the salt. The last three links sink into the salt.
+// rises 8 m above the salt. The three chains end within the footing.
 function brokenDrum(k) {
   const item=k.c.lay.items.get('z-broken-capstan');
   const p=[item.x,item.y],a=rad(item.angle-90),q=(u,v=0)=>at(p,a,u,v),y=2.04;
@@ -281,7 +287,8 @@ function brokenDrum(k) {
   eye(k,q(0,1.62),a,y,1.84,.24,.19,S.iron,24);
   for(const [v,r,d,col] of [[1.79,1.06,.5,S.tar],[2.01,.89,.32,S.rust],[2.13,.72,.31,S.iron],
       [2.32,.48,.33,S.oak],[2.44,.25,.12,S.brass]]) wheel(k,q(0,v),a,y,r,d,col,12);
-  for(const side of [-1,0,1]) {
+  if(k.finished) WORKS.drumChains(k,p,a,y);
+  else for(const side of [-1,0,1]) {
     const end=q(side*4.78,side?4.49:5.86);
     chain(k,q(.56*side,2.28),end,2.25,-.29,.74,.58);
   }
@@ -311,16 +318,21 @@ function court(k) {
   }
   brokenDrum(k);
   // round the rim, out over the water, the machines that let the great chains go
-  if(k.finished) for(const d of [-128,-58,-30,34,78,128]) {
+  // The northwest cradle clears the drum's 12 m shoe and the landing.
+  if(k.finished) for(const d of [-128,-58,-43,34,78,128]) {
     const q=polar(p,35.4,d);
     if(k.c.lay.B.some(b=>{const u=(q[0]-b.A[0])*b.d[0]+(q[1]-b.A[1])*b.d[1],v=(q[0]-b.A[0])*b.d[1]-(q[1]-b.A[1])*b.d[0];return u>-6&&u<b.L+6&&Math.abs(v)<b.w+6;}))continue;
     WORKS.stand(k,q,rad(d-90),9.5);
     pawl(k,q,d-90,1.75);
+    WORKS.ratchetScar(k,p,d);
   }
   for(const [i,d] of [-103,-82,9,62,95].entries()){
     const q=polar(p,30,d);
     bollard(k,q,rad(d),1.8);
-    chain(k,q,polar(p,42,d+(i%2?-4:4)),1.48,-5.62,1.07,.76);
+    // The two northerly chains still run to a ship in the finished
+    // scene. Their far ends depend on the final list of the hull.
+    if(!k.finished || (d!==9 && d!==62))
+      chain(k,q,polar(p,42,d+(i%2?-4:4)),1.48,-5.62,1.07,.76);
     k.stop(box2(polar(p,31.16,d),1.62,3.79,rad(d)));
   }
   // Scar left by the iron in the salt, interrupted where the players
@@ -363,7 +375,9 @@ export const capstanRooms={
 
 export function capstanWater(k) {
   for(const [x,z,a,s] of [[-62,-102,rad(-124),1.19],[14,-144,rad(27),1.38],[38,-97,rad(78),1.09]]){
+    if(k.finished && x===14)continue; // Full hull on the two surviving lines
     const p=[x,z];
+    if(k.finished) (k.c.taken??=[]).push([x,z,7.5*s]);
     k.footing(p,1.43*s,6.6*s,1.41,a);
     wreck(k,p,a,s);
   }

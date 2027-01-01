@@ -2,7 +2,7 @@
 // over the cut. Its counterweights, the salvaged figureheads, lie low
 // in the opposite channels.
 import {at, angle, box2, lerp, polar, rad} from '../cathedral/blocks.js';
-import { made } from './made/made.js';
+import { made, WORKS } from './made/made.js';
 import {S, bollard, cable, chain, crane, crate, lamp, pile, rail, rock, shell} from './kit.js';
 import {boards, buriedChain, cask, coil, eye, floatLight, wheel} from './west-goods.js';
 
@@ -10,10 +10,16 @@ const shoulder=7.44;
 const bearing=angle([-176.68,.6],[-113,-35.4]);
 const post=i=>i<=7?at([-192,-1],bearing,14*i):at(post(7),0,14*(i-7));
 
+function span(k,p,q,sag,a=0,b=0,end) {
+  if(k.finished) WORKS.mooringSpan(k,p,q,shoulder,sag,a,b,end);
+  else chain(k,p,q,shoulder,end??shoulder,sag);
+}
+
 const pier=made('pier',(k,p,a=0,planned=false)=>{
   // Faceted 6 m stone shoe, iron foot with knees, hollow fairlead
   // between the two collars, and an overhanging mushroom cap.
   const outside=k.layer==='surrounds';
+  if(k.finished&&planned) k.heavy.push([...p,3.1]);
   if(outside) k.footing(p,5.45,5.45,5,a);
   if(!outside&&!planned) k.stop(Array.from({length:8},(_,i)=>at(p,a+rad(i*45+22.5),3)));
   for(const [r,y,h,col,R=r,sides=8] of [
@@ -41,7 +47,7 @@ const pier=made('pier',(k,p,a=0,planned=false)=>{
 function yard(k) {
   pier(k,post(0),bearing);
   const start=[-211,5];
-  chain(k,post(0),start,shoulder,-.49,2.45);
+  span(k,post(0),start,2.45,bearing,0,-.49);
   k.stop(box2(lerp(post(0),start,.55),8.97,1.64,angle(start,post(0))));
   rock(k,[-211,1.9],.23,4.7,2.65,1.1);
   rock(k,[-208.4,1.52],-.5,3.4,1.82,.61);
@@ -77,9 +83,9 @@ function shingle(k) {
 function north(k) {
   for(let i=7;i<=10;i++) {
     pier(k,post(i),i===7?bearing:0);
-    if(i>7) chain(k,post(i-1),post(i),shoulder,shoulder,2.38);
+    if(i>7) span(k,post(i-1),post(i),2.38,i===8?bearing:0);
   }
-  chain(k,post(10),[-51,-60],shoulder,-.62,1.84);
+  span(k,post(10),[-51,-60],1.84,0,0,-.62);
   k.stop(box2([-57.16,-55.15],5.89,1.63,rad(-38.3)));
   for(const x of [-106,-92,-78]) boards(k,[x,-38],0,14,7.59,13);
   for(const z of [-41.2,-35.2]) k.box([-92,z],42,.17,.03,.037,S.tar);
@@ -113,10 +119,15 @@ function bellRidge(k) {
     k.rake(b,at(top,a,-side*.91,z*.76),.081,.94,4.05,.13,S.iron);
   }
   k.drum(top,1.4,4,.22,S.tar,8,1.4,a);
-  k.drum(top,.74,4.22,.25,S.brass,8,.6);
-  k.drum(top,.43,4.47,.81,S.amber,8,.37);
-  k.drum(top,.61,5.28,.43,S.iron,8,.14);
-  eye(k,top,a,5.73,.27,.095,.083,S.brass,12);
+  if(k.finished) {
+    k.heavy.push([...p,2.35]);
+    WORKS.buoyLamp(k,top,a);
+  } else {
+    k.drum(top,.74,4.22,.25,S.brass,8,.6);
+    k.drum(top,.43,4.47,.81,S.amber,8,.37);
+    k.drum(top,.61,5.28,.43,S.iron,8,.14);
+    eye(k,top,a,5.73,.27,.095,.083,S.brass,12);
+  }
   k.drum(bell,.09,2.03,2.1,S.tar,8);
   k.drum(bell,.67,2.44,.19,S.brass,12,.58);
   k.drum(bell,.58,2.63,.79,S.brass,12,.42);
@@ -132,8 +143,8 @@ function bellRidge(k) {
 function tornBank(k) {
   const west=[-19,92],east=[10.85,89.1];
   pier(k,west);pier(k,east);
-  chain(k,west,east,shoulder,shoulder,3.2);
-  chain(k,west,[-42,84],shoulder,-1.44,3.11);
+  span(k,west,east,3.2);
+  span(k,west,[-42,84],3.11,0,0,-1.44);
   k.stop(box2([-28.55,88.68],8.14,1.74,.334));
   rock(k,[-29.5,95.13],-.22,5.33,4.16,2.14);
   rock(k,[-30.7,118.7],.57,6.67,3.8,1.6);
@@ -216,10 +227,13 @@ function warping(k) {
   // Turn the end spans in from the cut corners, keeping the same
   // 14 m pitch as the chain pier across the bay.
   const row=[ends[0],at(ends[0],rad(10),14),[122,34],at(ends[1],rad(-10),14),ends[1],[62,34]];
+  // Both diagonals must land in separate sockets on each end post.
+  // Turning the casting one facet leaves the octagonal foot unchanged.
+  const facing=i=>i===2||i===5?rad(k.finished?45:90):0;
   for(const [i,p] of row.entries()) {
     const q=row[(i+1)%row.length];
-    pier(k,p,i===2||i===5?rad(90):0,ends.includes(p));
-    chain(k,p,q,shoulder,shoulder,i===0||i===3?2.4:3.17);
+    pier(k,p,facing(i),ends.includes(p));
+    span(k,p,q,i===0||i===3?2.4:3.17,facing(i),facing((i+1)%row.length));
   }
   for(const [x,z,d,w,h] of [[75.8,17.59,-34,10.95,10],[113.8,23,63,11.76,9],[73.1,49,45,10.74,9],
       [99,52,0,14.68,5.68],[115,40.8,90,8.1,6.63],[85.36,13,-4,6.7,5.3]])
@@ -264,15 +278,17 @@ export function mooringWater(k) {
   // carried on the same bearing as the two ends on land.
   for(let i=1;i<=7;i++){
     if(i!==7) pier(k,post(i),bearing);
-    chain(k,post(i-1),post(i),shoulder,shoulder,2.44);
-    if(i===2||i===5) chain(k,post(i),at(post(i),bearing,2,-15),shoulder,-1.53,2.48);
+    span(k,post(i-1),post(i),2.44,bearing,bearing);
+    if(i===2||i===5) span(k,post(i),at(post(i),bearing,2,-15),2.48,bearing,0,-1.53);
   }
   // Successive hanging loops crossing the long cut on the southern route.
   for(const [x,z] of [[9.42,47],[16.77,-7]]){
     const p=[x-11.5,z], q=[x+11.5,z];
     pier(k,p);pier(k,q);
-    chain(k,p,q,shoulder,shoulder,3.32);
-    chain(k,p,[x-27,z+3],shoulder,-.47,3.09);
+    // Allow for the swell in the plankway. Even the lowest edge
+    // of a hanging link must clear a raised sword.
+    span(k,p,q,1.8);
+    span(k,p,[x-27,z+3],3.09,0,0,-.47);
   }
   seaHorse(k,[-35,-34],rad(26),.87);
   seaHorse(k,[-6,-69],rad(15),1.07);

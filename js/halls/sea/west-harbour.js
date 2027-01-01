@@ -4,6 +4,7 @@
 import {at, angle, box2, lerp, rad} from '../cathedral/blocks.js';
 import {S, bollard, cable, chain, crane, crate, lamp, pile, rail, rock, wreck} from './kit.js';
 import {boards, buriedChain, cask, coil, eye, floatLight, ribs, windlass} from './west-goods.js';
+import { WORKS } from './made/made.js';
 
 function stall(k,p,a,cloth) {
   const q=(u,v)=>at(p,a,u,v);
@@ -39,13 +40,16 @@ function market(k) {
   rail(k,[8.9,183],[8.9,191]);
   // Ring stone and weathered parapet. The standing part of the chain
   // falls from the +4 m bluff into the cut below.
-  const p=[-26,173], a=rad(-29);
-  for(let j=0;j<4;j++)
-    k.box(p,4.6-j*.22,4.6-j*.22,.78*j,.78,j%2?S.wall:S.stone,a);
-  k.box(p,4.34,4.34,3.12,.41,S.sand,a);
+  const p=[-26,173], end=[-44,141], a=angle(p,end)+rad(90);
+  if(k.finished) WORKS.marketStone(k,p,a);
+  else {
+    for(let j=0;j<4;j++)
+      k.box(p,4.6-j*.22,4.6-j*.22,.78*j,.78,j%2?S.wall:S.stone,a);
+    k.box(p,4.34,4.34,3.12,.41,S.sand,a);
+    eye(k,p,a,4.26,1.29,.38,.44,S.iron,18);
+  }
   k.stop(box2(p,4.6,4.6,a));
-  eye(k,p,a,4.26,1.29,.38,.44,S.iron,18);
-  chain(k,p,[-44,141],4.42,-5.04,1.76);
+  chain(k,p,end,4.42,-5.04,1.76);
   for(const side of [-1,1]) {
     const x=-12+side*8.45;
     k.box([x,174.38],1.65,6.24,0,.77,S.stone);
@@ -116,6 +120,7 @@ function slip(k) {
   k.box(p,7.96,11,.002,.024,S.chalk,a);
   for(const x of [-1.9,1.9]) k.box(q(x,1.2),.28,13,.026,.117,S.timber,a);
   for(let i=-1;i<=3;i++) k.box(q(0,2.1*i),3.78,.23,.026,.09,S.oak,a);
+  if(k.finished) WORKS.fairwayGear(k,p,a);
   // The alternating links only just break through the salt here.
   buriedChain(k,[-116,15],[-72,11]);
   crane(k,[-110,8],.62,.97);
@@ -254,6 +259,6 @@ export function harbourWater(k) {
   k.footing(at(p,a,12),26,1.57,4.5,a);
   ribs(k,p,a,h,4);
   for(const [x,z,s] of [[-29,142,1.05],[30,90,.94],[40,66,.88],[-70,-39,.93],[-39,-79,.82],
-    [-15,-117,1.2],[3,-72,1.18],[32,-68,1],[58,-91,1.14],[65,-115,1.36],[81,-184,.9]])
+    [-15,-117,1.2],[3,-72,1.18],[32,-68,1],[58,-91,1.14],[61,-119,1.36],[81,-184,.9]])
     floatLight(k,[x,z],s);
 }

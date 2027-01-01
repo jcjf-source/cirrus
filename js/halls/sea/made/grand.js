@@ -6,6 +6,7 @@ import { add, cross, mix3, pick, sub, unit } from './bench.js';
 import { INK, coat } from './materials.js';
 import { B, Ch, F, OLD, W, curve, lantern, place, shade } from './parts.js';
 import { bent } from './timber.js';
+import { vesperCrown } from './battery.js';
 import { drift, plankInk } from './shore.js';
 
 const { sin, cos, max, min, abs, floor, ceil, round, PI } = Math;
@@ -55,6 +56,12 @@ WORKS.gallery = (k, p, a = 0, y = 0) => {
     for (let i = 0; i < 21; i++) { const z = 4.8 - i * 0.384, h = (i + 1) * 0.317, r = pick(i, s); box(x, z, 5.7, 0.37, 0, h - 0.07, shade(DARK, 0.7)); box(x + 0.05 * (r - 0.5), z + 0.04, 5.86, 0.45, h - 0.075, 0.075, plankInk(0.35 + 0.6 * r, r)); }
     for (const side of [-1, 1]) { const u = x + side * 2.8, rail = [P(u, 0.35, 5.0), P(u, 6.7, -2.95)]; k.prism([P(u - 0.13, 0, 5.1), P(u + 0.13, 0, 5.1), P(u + 0.13, 0, -3.1), P(u - 0.13, 0, -3.1)], [P(u - 0.13, 0.42, 5.1), P(u + 0.13, 0.42, 5.1), P(u + 0.13, 6.86, -3.1), P(u - 0.13, 6.86, -3.1)], shade(W('oak'), 0.62)); k.beam([P(u + side * 0.14, 0.3, 5.1), P(u + side * 0.14, 6.7, -3.1)], 0.05, 0.12, GILT); balustrade(k, rail, 1.05, { gap: 0.4, posts: false }); newel(k, P(u, 0, 5.12), 1.6); newel(k, P(u, 6.6, -3), 1.25); }
     for (const u of [s * 5.44, s * 8.84, s * 14.7]) WORKS.lamp(k, at(p, a, u, -3.92), 3.18, 0.84, y + 6.79);
+    if (k.part.id === 'quarterdeck') {
+      // This is the surviving stern. The grounded ships elsewhere
+      // retain just the short roots of their frames.
+      if (s === 1) vesperCrown(k, P, up, banner);
+      continue;
+    }
     const heights = s > 0 ? [15.83, 14.93, 11.34, 12.52] : [15.91, 13.84, 14.49, 10.71]; // the crown of ribs
     for (const [i, h] of heights.entries()) { const X = 14.11 - 3.24 * i, z = -3.24 - 0.4 * i, top = 9.61 + (h - 9.6) * 0.51, path = curve([P(s * X, 5.9, z), P(s * (X + 0.5), 8.2, z - 0.35), P(s * (X + 0.34), 9.8, z - 0.4), P(s * (X - 0.32), top + 0.5, z - 0.17), P(s * (X - (h > 12 ? 2.56 : 1.12)), h + 0.6, z + 0.65)], 5); bent(k, path, (t) => [0.95 - 0.55 * t, 0.8 - 0.42 * t], shade(W('timber'), 1.05), up, { seed: h, split: 0.9 }); bent(k, path.slice(2, -3).map((v) => add(v, up, 0.42)), (t) => [0.3 - 0.12 * t, 0.1], GILT, up); for (const f of [4, 9, 14]) bent(k, [mix3(path[f], path[f + 1], 0.1), mix3(path[f], path[f + 1], 0.4)], () => [1.02 - 0.027 * f, 0.9 - 0.02 * f], GILT, up); if (i > 0) { k.beam([P(s * (X - 0.16), 9.41, z - 0.29), P(s * (X + 3.45), 9.41, z + 0.03)], 0.34, 0.42, DARK); if (h > 12) k.beam([P(s * (X - 0.23), top - 0.1, z - 0.34), P(s * (X + 3.12), top + 0.1, z)], 0.28, 0.34, DARK); } if (i === 0 || i === 2) banner(k, path[path.length - 5], 1.3, 3.6 + i * 0.5, unit(sub(P(1, 0, 0), P(0, 0, 0))), [0.23, 0.13, 0.22], i + s); }
     for (const [z0, y0, z1, y1, u] of [[-1.68, 4.4, 1.01, 14.52, 14.4], [2.86, 1.2, 3.95, 10.6, 14.4]]) bent(k, curve([P(s * u, y0, z0), P(s * (u + 0.55), (y0 + y1) * 0.45, z0 + (z1 - z0) * 0.35), P(s * (u + 0.5), y0 + (y1 - y0) * 0.72, z0 + (z1 - z0) * 0.7), P(s * (u - 1.1), y1, z1)], 5), (t) => [0.78 - 0.4 * t, 0.72 - 0.3 * t], shade(W('timber'), 1.05), unit(sub(P(0, 0, 1), P(0, 0, 0))), { seed: y1, split: 0.8 });

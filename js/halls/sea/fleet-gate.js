@@ -213,7 +213,9 @@ function tornQuarter(k,s) {
 
 export function dockyards(k) {
   for(const s of sides) {
-    tornQuarter(k,s);
+    // The finished hull is lofted with open gun decks in scenes.js.
+    if(!k.finished) tornQuarter(k,s);
+    else k.c.sea?.shadow(s*15,-145,12,7,s*.89);
     const wrecks=s<0?[[43,-169,1.44,.72],[67,23,1.87,-.38],[55,131,1.62,.58],[29,144,1.18,.19],[132,26,1.94,.98]]:
       [[36,-185,1.66,1.77],[62,29,1.76,.44],[58,128,1.17,1.37],[132,26,1.2,1.04]];
     for(const [x,z,h,a] of wrecks) {

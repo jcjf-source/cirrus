@@ -63,7 +63,17 @@ function around(P, y, every = 1.05) {
 WORKS.bank = (k, p, P, masonry) => {
   const line = around(P, p.y); if (!masonry) { shore(k, line, true); wrack(k, line); return; }
   // a wall stands here. What it stands on is heaped stone
-  const L = around(P, max(0, p.y)), water = k.c.water; k.sheet([...L, L[0]].map(([x, z, nx, nz]) => { const b = drift(x * 0.4, z * 0.4, 8); return [[x, p.y - 0.12, z], [x + nx * 0.75, p.y - 0.5, z + nz * 0.75], [x + nx * (0.9 + p.y * 0.12), 0.2, z + nz * (0.9 + p.y * 0.12)], [x + nx * (2.4 + b), water - 0.05, z + nz * (2.4 + b)], [x + nx * 5, -1.8, z + nz * 5]]; }), ['stone', INK.wall], { flip: facing(L), uv: (i, j, q) => [q[0] + q[2] * 0.6, q[1] * 1.2] });
+  const L = around(P, max(0, p.y)), water = k.c.water;
+  k.sheet([...L, L[0]].map(([x,z,nx,nz])=>{
+    const b=drift(x*.4,z*.4,8);
+    const pt=(d,y)=>[x+nx*d,y,z+nz*d];
+    // At sea level the two courses are submerged together. Using the
+    // high wall's fixed +0.2 m toe here cuts a trench along the quay.
+    if(p.y<.75) return [pt(0,p.y-.12),pt(.51,p.y-.16),pt(1.07+b*.44,p.y-.24-.08*b),
+      pt(2.4+b,water-.12),pt(5,-1.8)];
+    return [pt(0,p.y-.12),pt(.75,p.y-.5),pt(.9+p.y*.12,.2),
+      pt(2.4+b,water-.05),pt(5,-1.8)];
+  }),['stone',INK.wall],{flip:facing(L),uv:(i,j,q)=>[q[0]+q[2]*.6,q[1]*1.2]});
   const lay = k.c.lay, wet = L.map(([x, z, nx, nz]) => [x + nx * 2.5, z + nz * 2.5]); L.forEach(([x, z, nx, nz], i) => { const r = (s) => pick(x + s, z, s), d = 1.1 + 2.1 * r(1), q = [x + nx * d, z + nz * d]; if (r(2) < 0.62 && !lay.shapeOf(...q) && !lay.shapeOf(x + nx * (d + 1), z + nz * (d + 1))) { const s = 0.35 + 0.75 * r(3); k.lump([q[0], water + 0.1, q[1]], [s, s * 0.8, s * 0.8], i, ['stone', r(4) < 0.6 ? INK.stone : INK.wall], { detail: 3, a: r(5) * 6 }); } }); k.c.sea?.shore({ x: 0, z: 0 }, wet);
 };
 const facing = (L) => { const [a, b] = L, ux = b[0] - a[0], uz = b[1] - a[1]; return ux * a[3] - uz * a[2] < 0; }; // which way round the loop runs
@@ -73,8 +83,30 @@ WORKS.roadBed = (k, b, pos, l, t, y, h, isPan) => {
     const both = [1, -1].map((s) => { const N = max(2, ceil((t - l) / 1.05)); return Array.from({ length: N + 1 }, (_, i) => { const u = l + ((t - l) * i) / N, [x, z] = pos(u, s * b.w), [nx, nz] = at([0, 0], a, 0, s); return [x, z, nx, nz, H(u) - 0.018]; }); });
     const wet = both.map((line) => { const w = shore(k, line, false); wrack(k, line.filter((_, i) => i % 2)); return w; }); k.c.sea?.shore({ x: 0, z: 0 }, [...wet[0], ...wet[1].reverse()]); return;
   }
-  // a causeway: courses of stone, stepping out into the water
-  const N = max(2, ceil((t - l) / 1.6)); for (const s of [1, -1]) { const rows = Array.from({ length: N + 1 }, (_, i) => { const u = l + ((t - l) * i) / N, f = (d, Y) => { const [x, z] = pos(u, s * (b.w + d)); return [x, Y, z]; }, r = drift(u * 0.4, b.L, s + 2); return [f(-0.1, H(u) - 0.13), f(0.12, H(u) - 0.3), f(0.4, max(0.1, H(u) * 0.4)), f(1.2 + r * 1.3, -0.4), f(3.4, -2)]; }); k.sheet(rows, ['stone', INK.wall], { flip: s < 0, uv: (i, j, q) => [i * 1.6, j * 1.2] }); for (let i = 0; i < N * 1.4; i++) { const u = l + (t - l) * pick(i, b.L, s), d = 0.9 + 1.5 * pick(i, s, 4), [x, z] = pos(u, s * (b.w + d)), r = 0.35 + 0.6 * pick(i, 7, s); if (!k.c.lay.shapeOf(x, z)) k.lump([x, k.c.water, z], [r, r * 0.8, r * 0.85], i + 5, ['stone', INK.stone], { detail: 3, a: i }); } }
+  // A raised causeway steps out into the water. On its low end the
+  // same shoulder must stay below the tread, including the full tongue
+  // buried inside the landing. Otherwise it cuts a line across the room.
+  const N=max(2,ceil((t-l)/1.6));
+  for(const s of [1,-1]) {
+    const rows=Array.from({length:N+1},(_,i)=>{
+      const u=l+(t-l)*i/N, top=H(u);
+      const point=(d,Y)=>{
+        const [x,z]=pos(u,s*(b.w+d));
+        return [x,Y,z];
+      };
+      const toe=min(top-.375,max(.1,top*.4));
+      const r=drift(u*.4,b.L,s+2);
+      return [point(-.1,top-.13),point(.12,top-.3),point(.4,toe),
+        point(1.2+r*1.3,-.4),point(3.4,-2)];
+    });
+    k.sheet(rows,['stone',INK.wall],{flip:s<0,uv:(i,j)=>[i*1.6,j*1.2]});
+    for(let i=0;i<N*1.4;i++) {
+      const u=l+(t-l)*pick(i,b.L,s), d=.9+1.5*pick(i,s,4);
+      const [x,z]=pos(u,s*(b.w+d)), r=.35+.6*pick(i,7,s);
+      if(!k.c.lay.shapeOf(x,z)) k.lump([x,k.c.water,z],[r,r*.8,r*.85],i+5,
+        ['stone',INK.stone],{detail:3,a:i});
+    }
+  }
   k.c.sea?.shore({ x: 0, z: 0 }, [pos(l, b.w + 1.7), pos(t, b.w + 1.7), pos(t, -b.w - 1.7), pos(l, -b.w - 1.7)]);
 };
 
@@ -84,7 +116,23 @@ export const plankInk = (s, t) => { const k = 0.68 + 0.17 * s, base = t < 0.1 ? 
 // where the last of the water went down: salt left in long turning ridges, damp in the hollows between them
 WORKS.whirl = (k, p, R) => {
   const n = 240, m = 60, form = (r, t) => { const f = r / R, s = 4 * (t - 1.7 * Math.log(0.12 + f)) + 0.5 * sin(3 * t + r * 0.3), edge = min(1, (1 - f) * 3.6) * min(1, 0.3 + f * 5); return [0.5 + 0.5 * cos(s + 0.55 * sin(s)), edge * (0.84 + 0.16 * sin(2 * t + r * 0.21))]; };
-  k.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, r = R * (0.02 + 0.98 * (i / m)), [h, e] = form(r, t); return [p[0] + cos(t) * r, k.y + 0.022 + 0.03 * h * e, p[1] + sin(t) * r]; })), ['crust', INK.salt], { around: true, flip: true, tint: (u, v, q) => pan(q[0], q[2]), uv: (i, j, q) => [q[0], -q[2]], tone: (u, v, q) => { const x = q[0] - p[0], z = q[2] - p[1], [h, e] = form(Math.hypot(x, z), Math.atan2(z, x)); return 1 + e * (0.08 - 0.48 * min(1, max(0, (0.5 - h) * 3.2))); } });
+  // Cool silt and a thin tide line give the four runs a direction.
+  // They follow the pan right to the centre, with no pit or raised lip.
+  const strips = Array.from({length:m+1}, (_,i)=>Array.from({length:n}, (_,j)=>{
+    const t=j/n*TAU, r=R*(.02+.98*i/m), [h,e]=form(r,t);
+    return [p[0]+cos(t)*r,k.y+.022+.03*h*e,p[1]+sin(t)*r];
+  }));
+  k.sheet(strips, ['crust', INK.salt], {
+    around:true, flip:true, uv:(i,j,q)=>[q[0],-q[2]],
+    tint:(u,v,q)=>{
+      const x=q[0]-p[0], z=q[2]-p[1], r=hypot(x,z);
+      const [h,e]=form(r,Math.atan2(z,x));
+      const silt=e*step(.56,.14,h), wash=e*step(.46,.86,h);
+      const streak=.5+.5*sin(5.3*r+drift(x*.32,z*.32,14)*5);
+      const pale=1+wash*(.05+.055*streak);
+      return pan(q[0],q[2]).map((c,i)=>c*(pale-silt*([.61,.47,.39][i]-.095*streak)));
+    }
+  });
 };
 // a wind rose let into the paving: sixteen points, every one half pale and half dark, inside its rings
 WORKS.rose = (k, p, R) => {
@@ -110,7 +158,11 @@ WORKS.paving = (k, P, wood) => {
   }
 };
 WORKS.treads = (k, b, pos, l, t, y, h, wood, N, i) => {
-  const slope = abs(y - h) > 0.01, per = slope ? 1 : wood ? 2 : 2, n = N * per; for (let j = 0; j < n; j++) {
+  // Dark mortar behind the narrow joints. Its upper face sits below
+  // each tread and follows the same rise and later relief as the walk.
+  const slope = abs(y - h) > 0.01, per = slope ? 1 : 2, n = N * per;
+  if (!wood) k.rake(pos(l), pos(t), b.w * 2 - .08, y - .46, h - .46, .26, ['stone', INK.wall.map(v => v * .38)]);
+  for (let j = 0; j < n; j++) {
     const s = l + ((t - l) * j) / n, e = l + ((t - l) * (j + 1)) / n, top = y + ((h - y) * (floor(j / per) + 0.5)) / N - 0.016, r = pick(j, b.L, i);
     if (wood) { const o = slope ? 0 : 0.22 * (r - 0.35), q = slope ? 0 : 0.22 * (pick(j, 3, b.L) - 0.35), sk = slope ? 0 : 0.03 * (pick(j, 9) - 0.5), dip = 0.018 * pick(j, 4), L = [pos(s + 0.012, -b.w - o), pos(e - 0.012 + sk, -b.w - o), pos(e - 0.012 - sk, b.w + q), pos(s + 0.012, b.w + q)]; k.prism(L.map(([x, z]) => [x, k.y + top - 0.13, z]), L.map(([x, z]) => [x, k.y + top - dip, z]), plankInk(pick(j, i, 7), pick(j, i, 8)), { b: 0.014, tone: 1 }); }
     else { const c = slope ? 1 : 2 + floor(b.w / 1.4); for (let q = 0; q < c; q++) { const u = -b.w + ((2 * b.w) * (q + (j % 2 && q ? 0.18 : 0))) / c, v = -b.w + ((2 * b.w) * (q + 1 + (j % 2 && q < c - 1 ? 0.18 : 0))) / c, L = [pos(s + 0.015, u + 0.012), pos(e - 0.015, u + 0.012), pos(e - 0.015, v - 0.012), pos(s + 0.015, v - 0.012)], f = 0.03 * pick(j, q, 4); k.prism(L.map(([x, z]) => [x, k.y + top - 0.3, z]), L.map(([x, z]) => [x, k.y + top - f, z]), ['stone', INK.stone.map((V) => V * (0.75 + 0.5 * pick(j, q, 6)))], { b: 0.035, tone: 1 }); } }

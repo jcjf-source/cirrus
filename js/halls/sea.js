@@ -1,19 +1,16 @@
 // Planned Explore stages only. The campaign keeps its procedural sea,
 // encounters and rules. The viewer and model export use this same layout.
 import { layout } from './sea/core.js';
-import { westRooms, westViews, westEdits, westBack } from './sea/west.js';
-import { eastRooms, eastViews, eastEdits, eastBack } from './sea/east.js';
-import { fleetRooms, fleetViews, fleetEdits, fleetBack } from './sea/fleet.js';
-import { outliersRooms, outliersViews, outliersEdits, outliersBack } from './sea/outliers.js';
-import { skyline } from './sea/skyline.js';
-import { alight } from './sea/made/dress.js';
+import { plan } from './sea/survey.js';
+import { Finished } from './sea/made/bench.js';
+import { around, dress, alight } from './sea/made/dress.js';
+import { ABOARD, aboard } from './sea/made/crossings.js';
+import { Relief } from './sea/made/relief.js';
+import { brink, ledges } from './sea/made/debris.js';
+import { floorOf } from './sea/made/shore.js';
 
-export const {fitPlan,view,workshop,room,road,beyond}=layout({
-  rooms:{...westRooms,...eastRooms,...fleetRooms,...outliersRooms},
-  views:{...westViews,...eastViews,...fleetViews,...outliersViews},
-  edits:{...westEdits,...eastEdits,...fleetEdits,...outliersEdits},
-  back:{...westBack,...eastBack,...fleetBack,...outliersBack},
-  skyline,
+export const {fitPlan,view,workshop,room,road,beyond}=layout(plan,{
+  Finished, Relief, around, dress, aboard, ABOARD, brink, ledges, floorOf,
 });
 
 export function setting(w,water,seeThrough,thin) {

@@ -11,7 +11,7 @@ import { record, faults } from '../js/halls/fit.js';
 import { ports } from '../js/halls/sea/stages.js';
 import { WATER } from '../js/halls/sea/kit.js';
 import { destination } from '../tools/cathedral-review/levels.js';
-import { sea } from '../tools/cathedral-review/sea-levels.js';
+import { sea, keyView } from '../tools/cathedral-review/sea-levels.js';
 import { framed } from '../tools/cathedral-review/scene.js';
 
 // The painter's canvas is not needed to see where a stone lies
@@ -109,6 +109,15 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' fits and preserves
     assert.ok(lay.shapeOf(x,z)&&Math.hypot(pt.x-x,pt.z-z)<.008,id+' blocked at '+[x,z]);
     assert.ok(lay.ground(x,z)>=0,id+' underwater');
   };
+  if(port.slug==='breakwater') {
+    // Walk up to both projecting ends of the carved plinth, including
+    // the lip on the duel side, without passing through its timber.
+    for(const [x,z] of [[34.5,66],[13.5,66],[21,68],[29,68]]) {
+      const v=lay.keep({x,z},.35);
+      assert.ok(Math.hypot(v.x-x,v.z-z)>.25,'walks through the cradle at '+[x,z]);
+    }
+    free('nacre-bed',24,70,.6);
+  }
   for(const [x,z] of openAir[port.slug]??[]) {
     free(port.slug,x,z,.65);
     const above=new T.Vector3(x,lay.ground(x,z)+18,z);
@@ -119,13 +128,18 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' fits and preserves
   for(const p of lay.P) {
     free(p.id,p.x+p.enter[0],p.z+p.enter[1],1.2);
     for(const aspect of [16/9,1,9/16,.45]){
-      const {marker,target,radius,pitch,yaw,fov}=framed(p,aspect,lay.P[sea[i].start]===p,true);
-      const cam=new T.PerspectiveCamera(fov,aspect,.12,1600),d=radius*Math.cos(pitch);
-      cam.position.copy(target).add(new T.Vector3(d*Math.sin(yaw),radius*Math.sin(pitch),d*Math.cos(yaw)));
-      cam.lookAt(target);cam.updateMatrixWorld();
-      for(const h of [0,1.8]){
-        const v=marker.clone().add(new T.Vector3(0,h,0)).project(cam);
-        assert.ok(Math.abs(v.x)<.96 && Math.abs(v.y)<.96 && Math.abs(v.z)<1,p.id+' figure cropped at '+aspect);
+      const room=framed(p,aspect,lay.P[sea[i].start]===p,true);
+      const key=keyView(p.id,aspect);
+      for(const pose of key?[room,key]:[room]) {
+        const {radius,pitch,yaw,fov}=pose;
+        const target=pose===key?new T.Vector3(...pose.target):pose.target;
+        const cam=new T.PerspectiveCamera(fov,aspect,.12,1600),d=radius*Math.cos(pitch);
+        cam.position.copy(target).add(new T.Vector3(d*Math.sin(yaw),radius*Math.sin(pitch),d*Math.cos(yaw)));
+        cam.lookAt(target);cam.updateMatrixWorld();
+        for(const h of [0,1.8]){
+          const v=room.marker.clone().add(new T.Vector3(0,h,0)).project(cam);
+          assert.ok(Math.abs(v.x)<.96&&Math.abs(v.y)<.96&&Math.abs(v.z)<1,p.id+' figure cropped at '+aspect);
+        }
       }
     }
   }
@@ -180,8 +194,72 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
   for(const [x,z,,,,y] of pools)assert.ok(lay.shapeOf(x,z)&&y>lay.ground(x,z)&&y<lay.ground(x,z)+.12,'a pool hangs at '+[x,z,y]);
   const free=(id,x,z,r)=>{const v=lay.keep({x,z},r);assert.ok(lay.shapeOf(x,z)&&Math.hypot(v.x-x,v.z-z)<.01,id+' blocked at '+[x,z]);};
   for(const q of lay.plan.items)if(['start','exit','boss','enemy'].includes(q.type))free(q.id,q.x,q.y,1);
+  // The finished salt must leave the whole playable disc at plan height.
+  // An open collision path alone can still bury an attack vent or a gun.
+  for(const p of lay.P){
+    const r=lay.items.get(p.id).clear/2;
+    if(!r)continue;
+    for(const f of [0,.25,.5,.75,1])for(let j=0;j<32;j++){
+      const a=j*Math.PI/16,x=p.x+r*f*Math.cos(a),z=p.z+r*f*Math.sin(a);
+      assert.ok(Math.abs(lay.ground(x,z)-p.y)<.01,p.id+' raised fight floor at '+[x,z]);
+    }
+  }
   lay.unseal(); // the hidden way is walled up until someone finds it
   assert.equal(lay.doors().length,0);
+  if(port.slug==='pearl-divers'){
+    const altar=lay.items.get('z-pearl-shrine');
+    for(const s of [-1,1])for(let z=-2;z<=2;z+=.5)
+      free(altar.id,altar.x+s*4.05,altar.y+z,.8);
+  }
+  // The wreck by the tender and the east seawall used to cut across
+  // the road in the finished mesh. They have no collision volumes.
+  const scenery=solid.filter(m=>m.userData.part==='Salt flats'&&
+    m.userData.layer==='surrounds'&&/ \/ (wood|stone)$/.test(m.name));
+  // A failed berth search is allowed to skip minor flotsam. Both
+  // named landmarks must still be present on the far side of the room.
+  if(port.slug==='keep-it-dark'||port.slug==='pearl-divers') {
+    const hosts=solid.filter(m=>m.userData.part==='Salt flats'&&m.userData.layer==='surrounds');
+    const landmark=(label,x,z,r,minHeight)=>{
+      assert.ok(hosts.some(m=>{
+        const p=m.geometry.attributes.position;
+        for(let i=0;i<p.count;i++) {
+          if(p.getY(i)>minHeight&&Math.hypot(p.getX(i)-x,p.getZ(i)-z)<r)return true;
+        }
+        return false;
+      }),label+' is missing from '+port.slug);
+    };
+    if(port.slug==='keep-it-dark') {
+      landmark('west anchor',100,-37,9,18);
+      landmark('east anchor',150,-12,9,18);
+    } else {
+      landmark('broken trawler',126,-87,20,14);
+      landmark('bell ship',175,-107,18,25);
+    }
+  }
+  if(port.slug==='citadel') {
+    // Hold Vesper's opening gap clear even in the rendered mesh.
+    // A drift against the player's shins has no corresponding collider.
+    const deck=lay.at('quarterdeck');
+    for(const side of [-.45,0,.45]){
+      const from=new T.Vector3(deck.x+5+side,deck.y+.32,deck.z+10);
+      const ray=new T.Raycaster(from,new T.Vector3(0,0,-1),0,7.1);
+      const [hit]=ray.intersectObjects(solid,false);
+      assert.ok(!hit,'Vesper opening blocked by '+hit?.object.name);
+    }
+  }
+  for(const b of lay.B)if(['p-pool-tender','p-breach-outfall'].includes(b.id)){
+    assert.ok(scenery.length);
+    for(const side of [-1,0,1]){
+      const eye=u=>{
+        const x=b.A[0]+u*b.d[0]-side*b.d[1],z=b.A[1]+u*b.d[1]+side*b.d[0];
+        return new T.Vector3(x,lay.ground(x,z)+1.2,z);
+      };
+      const a=eye(b.s0),delta=eye(b.s1).sub(a);
+      const ray=new T.Raycaster(a,delta.clone().normalize(),0,delta.length());
+      const [hit]=ray.intersectObjects(scenery,false);
+      assert.ok(!hit,b.id+' runs through '+hit?.object.name+' at '+hit?.distance);
+    }
+  }
   for(const b of lay.B)for(let u=0;u<=b.L;u+=.5)free(b.id,b.A[0]+b.d[0]*u,b.A[1]+b.d[1]*u,1.5);
   scene.dispose();
 });

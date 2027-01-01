@@ -1,7 +1,7 @@
 // High Water. The sheltered yard lies under a second, much higher line
 // of stone. Above the outer elbow the wall drops towards the open sea.
 import { at, angle, box2, len, lerp, polar, rad } from '../cathedral/blocks.js';
-import { made } from './made/made.js';
+import { made, WORKS } from './made/made.js';
 import { S, solid, lamp, rock, plank, cable, chain, bollard, crate, wreck } from './kit.js';
 import { boards, frames, rib, shoal } from './east-shore.js';
 
@@ -81,6 +81,7 @@ function arch(k,p,a,r,spring,d,band,closed=false) {
     k.box(pos(x,d*.21),.122,.15,0,top,S.iron,a,'drain grille');
   }
   for(const y of [spring*.21,spring*.94]) k.box(pos(0,d*.29),r*2+.1,.12,y,.16,S.rust,a);
+  if(k.finished) WORKS.sluiceGate(k,p,a,r,spring,d,m);
   solid(k,p,2*r,d*.75,a);
 }
 
@@ -240,6 +241,7 @@ function outer(k) {
 
 function storm(k) {
   crown(k,[[-102,-60],[-102,-78],[-88,-78],[-73,-78],[-58,-78],[-46,-78]],[1.2,2.1,1.28,.84,1.34]);
+  if(k.finished) WORKS.overtop(k,[-65.5,-78],0,.84);
   for(const x of [-102,-88,-73,-58,-46]) {
     k.footing([x,-82],3.48,5.83,11);
     buttress(k,[x,-82],Math.PI,3.36,5.71,-9,9.42);
@@ -305,13 +307,15 @@ function breachedWall(k) {
     for(const [a,b] of [[-12,l],[r,12]]) ashlar(k,atWall((a+b)/2,-.43),0,b-a,3.14,y,.74,i);
     if(i<5)k.box(atWall((l+r)*.5,-1.71),r-l+.14,.55,y,.74,joint);
   }
+  if(k.finished) WORKS.fracture(k,p,gaps);
   for(const [x,w] of [[-8.25,7.5],[8,8]]) k.box(atWall(x,-.34),w,3.26,5.65,.35,S.stone);
   for(const x of [-10.36,10.36]) buttress(k,atWall(x,.87),0,1.98,2.14,0,5.76);
   arch(k,atWall(6.12,1.42),0,1.52,1.63,1.06,.41,true);
   for(const [l,r,d,y,t] of [[-2.5,1,.38,.8,2],[-3.67,2,.19,2.5,1.62],[-4.14,3,-.2,2.1,3.95],
     [-2.15,1.95,-.64,4.83,1.27],[-4.69,3.12,-.95,4.81,3.23],[-4.44,4.47,.16,3.7,5.34],
     [-5.34,1.76,-.44,5.17,5.53]]) {
-    plank(k,atWall(l,d),atWall(r,d+.18),.59,y,t,.47,y>3?S.oak:S.timber);
+    if(k.finished) WORKS.trappedTimber(k,atWall(l,d),atWall(r,d+.18),y,t,y>3?'oak':'timber');
+    else plank(k,atWall(l,d),atWall(r,d+.18),.59,y,t,.47,y>3?S.oak:S.timber);
   }
   for(const [x,w,h] of [[-1.7,1.73,1.32],[-.2,1.46,.78],[1.51,2.13,.64]])rock(k,atWall(x,1),.28,w,1.53,h);
   for(const x of [-7.58,8.64]) {
@@ -433,6 +437,7 @@ function stormWreck(k) {
 }
 
 export function seaWall(k) {
+  if(k.finished) WORKS.stormStairs(k);
   curtain(k,[49,112],[88,92],16);
   tower(k,[88,92],rad(-13),23);
   curtain(k,[88,92],[106,109],11.4);

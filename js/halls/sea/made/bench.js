@@ -55,16 +55,49 @@ export class Finished extends Blocks {
     for (const [key, { P, N, n }] of this.lots) if (!key.startsWith('surrounds')) for (let i = 0, F = this.lots.get(key).foot; i < n * 3; i += 3) { if (F?.[i / 3] >= 0) { P[i + 1] += F[i / 3] * up(P[i + 1]); continue; } const x = P[i], y = P[i + 1], z = P[i + 2], f = up(y) * (road ? 1 : max(0, min(1, (3.6 - y + base) / 1.8))); if (!f) continue; const h = R(x, z), a = ((R(x + g, z) - R(x - g, z)) / (2 * g)) * f, b = ((R(x, z + g) - R(x, z - g)) / (2 * g)) * f; P[i + 1] = y + h * f; if (a || b) { const u = N[i] - a * N[i + 1], v = N[i + 1], s = N[i + 2] - b * N[i + 1], l = hypot(u, v, s) || 1; N[i] = u / l; N[i + 1] = v / l; N[i + 2] = s / l; } }
     [w.lamps, w.halos, fires].forEach((A, i) => { for (const q of A?.slice(this.from[i]) ?? []) q[1] += R(q[0], q[2]) * up(q[1]) * (road ? 1 : max(0.35, min(1, (5.5 - q[1] + base) / 2))); });
   }
+  // Keep the authored shoals clear when the next layer of wrecks,
+  // beacons and tide debris is laid out. Follow the finished silhouette
+  // (including leaning masts), rather than the unturned plan footprint.
+  reserveShoals(from) {
+    const used=this.c.taken??=[], rows=new Map(), size=4;
+    for(const lot of this.lots.values()) {
+      const {P,n}=lot, first=from?.get(lot)??0;
+      for(let i=3*first;i<3*n;i+=3) {
+        if(P[i+1]<this.c.water-.42)continue;
+        const x=round(P[i]/size), z=round(P[i+2]/size);
+        if(!rows.has(x))rows.set(x,new Set());
+        rows.get(x).add(z);
+      }
+    }
+    for(const [x,row] of rows)for(const z of row)used.push([x*size,z*size,size*Math.SQRT1_2+.25]);
+  }
   flush() {
     const { c } = this; this.bend();
     for (const [key, lot] of this.lots) {
       if (!lot.m) continue; const [layer, mat] = key.split('|'), mesh = new T.Mesh(lot.geometry(), this.material(mat));
-      mesh.name = this.part.id + ' / ' + layer + ' / ' + mat; Object.assign(mesh.userData, { part: this.part.id, layer }); mesh.castShadow = layer !== 'surrounds' && !((mat === 'cloth' || (layer === 'deck' && mat !== 'timber' && mat !== 'plank')) && this.part.b !== undefined) && !['ember', 'crust', 'spray', 'froth', 'fall', 'stain', 'wave'].includes(mat); mesh.receiveShadow = layer !== 'surrounds'; c.w.g.add(mesh);
-      if (layer === 'panel') c.panel.parts.push(mesh); else if (mat !== 'ember' && mat !== 'spray' && mat !== 'froth' && mat !== 'fall' && mat !== 'stain' && mat !== 'wave') finishMesh(c, mesh);
+      mesh.name = this.part.id + ' / ' + layer + ' / ' + mat;
+      Object.assign(mesh.userData, { part: this.part.id, layer });
+      const detail=['ember','crust','spray','froth','fall','stain','wave','sluice'].includes(mat);
+      const thin=(mat==='cloth'||(layer==='deck'&&mat!=='timber'&&mat!=='plank'))&&this.part.b!==undefined;
+      mesh.castShadow=layer!=='surrounds'&&!thin&&!detail;
+      mesh.receiveShadow=layer!=='surrounds';
+      c.w.g.add(mesh);
+      if(layer==='panel')c.panel.parts.push(mesh);
+      else if(!detail||mat==='crust')finishMesh(c,mesh);
     }
     this.lots.clear();
   }
-  stop(P) { if (this.still) return; super.stop(P); const x = P.reduce((s, p) => s + p[0], 0) / P.length, z = P.reduce((s, p) => s + p[1], 0) / P.length, r = max(...P.map((p) => hypot(p[0] - x, p[1] - z))); if (r > 1.9) { if (r < 5) this.heavy.push([x, z, r]); else for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], n = ceil(hypot(a[0] - b[0], a[1] - b[1]) / 2.5); for (let j = 0; j < n; j++) this.heavy.push([a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n, 1.4]); } } }
+  stop(P) {
+    if (this.still) return;
+    super.stop(P);
+    const x = P.reduce((s, p) => s + p[0], 0) / P.length,
+      z = P.reduce((s, p) => s + p[1], 0) / P.length,
+      r = max(...P.map((p) => hypot(p[0] - x, p[1] - z)));
+    // Small fixtures displace debris, but a single spindle or bollard
+    // should not level a whole bank of salt.
+    if (r <= 1.9 && this.c.lay?.port) (this.fittings ??= []).push([x, z, r]);
+    if (r > 1.9) { if (r < 5) this.heavy.push([x, z, r]); else for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], n = ceil(hypot(a[0] - b[0], a[1] - b[1]) / 2.5); for (let j = 0; j < n; j++) this.heavy.push([a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n, 1.4]); } }
+  }
   record() {}
   footing(p, w, d, h, a = 0) { if (this.y + h > 0) void 0; void p; void w; void d; void a; } // what holds a thing up under the floor is not seen
   v(p, y) { return [p[0], this.y + y, p[1]]; }

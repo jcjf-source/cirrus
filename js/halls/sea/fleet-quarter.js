@@ -106,14 +106,17 @@ function quarterdeck(k) {
     solid(k,p,u-x,1.4);
   }
   for(const s of sides){
-    const x=92+s*30.91;
-    for(const z of s<0?[-95,-103,-111]:[-88,-96,-104]){
-      gun(k,[x,z],s<0?Math.PI:0,1.08);
+    const x=92+s*30.91, zs=s<0?[-95,-103,-111]:[-88,-96,-104], scale=1.08;
+    for(const z of zs){
+      gun(k,[x,z],s<0?Math.PI:0,scale);
       grating(k,[x-s*5.2,z],4,5);
     }
+    if(k.finished) WORKS.battery(k,s,x,zs,scale);
     const p=[92+s*19.71,-119.4];
     lamp(k,p,4.63,1.24);
-    shot(k,[p[0]+s*1.52,-115.49]);
+    // Set the shot trays inboard of the lamps. The dispatch ramp
+    // approaches on the diagonal just outside the starboard tray.
+    shot(k,[p[0]-s*2.45,-116.51]);
     const u=[92+s*16,-77];
     bollard(k,u);bollard(k,[u[0]+s*4,-79]);
     k.bar([92+s*20.89,-112],[92+s*20.89,-84],.14,.003,.018,S.brass);
