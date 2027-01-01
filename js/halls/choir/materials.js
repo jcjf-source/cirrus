@@ -176,6 +176,7 @@ const MAKE = {
   metal: () => { const c = metalSkin(), m = painted(c, 1.7, 0.45, 'soft'); m.metalness = 0.8; m.roughness = 0.42; m.envMapIntensity = 1.25; return open(m, 'metal', 0.8); },
   pipe: () => { const m = painted(pipeSkin(), 3.1, 0.12, 'soft'); m.metalness = 0.86; m.roughness = 0.3; m.envMapIntensity = 1.25; return open(m, 'pipe', 0.42); },
   chalk: () => { const m = painted(plainStone(), 1.3, 0.35, 'soft'); m.roughness = 0.6; return open(m, 'chalk', 1); },
+  vellum: () => { const m = painted(plainStone(), 7, 0.08, 'soft'); m.roughness = 0.7; return open(m, 'vellum', 1); }, // the leaves of a great book: hardly a mark on them
   runner: () => { const m = painted(runner(), 2.2, 1.1, 'soft'); m.metalness = 0.6; m.roughness = 0.42; return open(m, 'runner', 0.8, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.12;\n#include <opaque_fragment>'); }); },
   // brass let into a floor: walked bright, so it shows from above under any sky
   inlaid: () => { const m = painted(metalSkin(), 1.7, 0.3, 'soft'); m.metalness = 0.55; m.roughness = 0.4; return open(m, 'inlaid', 0.8, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.1;\n#include <opaque_fragment>'); }); },

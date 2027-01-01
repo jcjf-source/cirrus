@@ -8,7 +8,7 @@ import { INK, material } from './materials.js';
 const { sin, cos, PI, abs, max, min, round, hypot } = Math, UP = new T.Vector3(0, 1, 0);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add3 = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 export const vec = { sub, add3, cross, dot, unit };
-const COATS = { carved: 1, wall: 1, chalk: 1, wood: 1, metal: 1, pipe: 1 };
+const COATS = { carved: 1, wall: 1, chalk: 1, vellum: 1, wood: 1, metal: 1, pipe: 1 };
 // what each ink is made of, when nobody says
 const COAT = new Map(Object.entries({ stone: 'wall', dark: 'wall', pale: 'carved', rock: 'carved', silver: 'pipe', dull: 'pipe', brass: 'metal', gold: 'metal', bronze: 'metal', bell: 'metal', iron: 'metal', steel: 'metal', verdigris: 'metal', aged: 'metal', oak: 'wood', pine: 'wood', black: 'wood', bark: 'wood', ivory: 'chalk', ebony: 'chalk', page: 'chalk', leather: 'chalk', cloth: 'chalk', wax: 'chalk', soot: 'chalk', leaf: 'chalk', bloom: 'blossom', lilac: 'blossom', ruby: 'lancet', glass: 'metal' }).map(([k, v]) => [INK[k], v]));
 export const coatOf = (ink) => COAT.get(ink) ?? 'carved';
