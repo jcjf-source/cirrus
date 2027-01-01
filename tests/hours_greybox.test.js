@@ -879,6 +879,18 @@ instrument('noon-gate','sun-stair-landing',(c,p,w,hall)=>{
   }
 });
 
+instrument('citadel','solstice-gallery',(c,p,w)=>{
+  const discs=w.fit.stones.filter(s=>s.what.startsWith('route disc '));
+  assert.equal(discs.length,4);
+  for(const id of ['p-sol-merid','p-sol-vault','p-eq-sol','p-sol-ecl']){
+    const b=w.lay.road(id),s=b.a===w.lay.P.indexOf(p)?b.s0:b.s1;
+    const dx=b.A[0]+b.d[0]*s-p.x,dz=b.A[1]+b.d[1]*s-p.z;
+    const {c:[x,,z]}=discs.find(g=>g.what==='route disc '+id);
+    assert.ok(Math.abs((x-p.x)*dz-(z-p.z)*dx)<.001,'aligned to fitted end '+id);
+    assert.ok((x-p.x)*dx+(z-p.z)*dz>0,'points outwards '+id);
+  }
+});
+
 instrument('citadel','meridian-dial',(c,p,w,hall)=>{
   const b=w.lay.road('p-merid-cradle'),rear=w.lay.at('armillary-cradle');
   hall.road(c,b);
@@ -886,13 +898,14 @@ instrument('citadel','meridian-dial',(c,p,w,hall)=>{
   assert.equal(b.A[0],p.x);
   assert.equal(b.C[0],rear.x);
   assert.equal(b.w,16);
-  assert.equal(rear.y-p.y,4);
-  assert.equal(b.steps,24);
+  assert.equal(rear.y-p.y,8);
+  assert.equal(b.steps,47);
+  assert.equal(Math.min(...rear.outline.map(([,z])=>z)),-255,'upper exit stays on its original wall');
   for(const dx of [-12,0,12]){
     const x=p.x+dx;
     let y=p.y;
-    for(let j=0;j<=96;j++){
-      const z=b.A[1]+(b.C[1]-b.A[1])*j/96,h=w.lay.ground(x,z);
+    for(let j=0;j<=192;j++){
+      const z=b.A[1]+(b.C[1]-b.A[1])*j/192,h=w.lay.ground(x,z);
       assert.ok(h>=y&&h-y<.11,'each stair climbs on the same continuous grade');
       y=h;
     }
@@ -937,7 +950,36 @@ instrument('citadel','meridian-dial',(c,p,w,hall)=>{
   }
   for(const x of [-12,-8,0,8,12]){
     assert.equal(ray(x,2.15,0,0,0,-37).length,0,'open below the ring');
-    assert.equal(ray(x,2.15,-37,0,4,-11).length,0,'headroom over the stair');
+    for(const [l,u,y,h] of b.parts)
+      assert.equal(ray(x,y-p.y+2.15,b.A[1]-p.z-l,0,h-y,l-u).length,0,
+        'headroom over the whole stair');
+  }
+  // Trace every facet of the two closed pendulum balconies. A player
+  // with a 45 cm radius must stop at the visible stone, with neither
+  // a walkable false stair nor a square of invisible wall at the corners.
+  for(const s of [-1,1])for(let i=0;i<12;i++){
+    const a=(i-5.5)*Math.PI/12,nx=-Math.sin(a),nz=Math.cos(a);
+    const pos=d=>({x:p.x+s*22+nx*d,z:-167.31+nz*d});
+    const start=pos(5);
+    const [foot]=ray(start.x-p.x,.48,start.z-p.z,-2*nx,0,-2*nz);
+    assert.ok(foot&&foot.distance<1,'balcony face');
+    const r=5-foot.distance;
+    for(const d of [.43,.47]){
+      const actual=w.lay.keep(pos(r+d),.45),wanted=pos(r+Math.max(.45,d));
+      assert.ok(Math.hypot(actual.x-wanted.x,actual.z-wanted.z)<.006,'collision follows stone');
+    }
+  }
+  // The thin compass and hands can cross the clear cover. Directly
+  // below each pane the first opaque surface must be the gear rim.
+  for(const [j,m] of train.entries()){
+    const a=(j+.5)*Math.PI/4;
+    const x=13.32*Math.sin(a),z=-13.32*Math.cos(a);
+    const hits=ray(x,.25,z,0,-1.99,0);
+    const under=hits.filter(hit=>hit.point.y<=p.y+.001);
+    assert.equal(under[0].object.material,c.material('crystal'));
+    const rim=under.find(hit=>hit.object.material!==c.material('crystal'));
+    assert.ok(rim&&rim.object===m.mesh&&rim.point.y<p.y-.8,'visible wheel beneath crystal');
+    assert.ok(Math.abs(w.lay.ground(p.x+x,p.z+z)-p.y)<.001);
   }
   const blade=ray(0,1.8,0,0,28,398)[0];
   assert.ok(blade&&blade.point.z>244&&blade.point.z<264,'unbroken view to six o’clock');

@@ -14,11 +14,10 @@ export const zenithBack={
 };
 
 export const zenithEdits={
-  // Bring the south edge of the cradle under the rear arch. The
-  // staircase rises beyond the dial, leaving the fight on level stone.
-  // The northern threshold and the centreline of the bridge stay put.
-  'armillary-cradle':{level:16,h:66,y:-222},
-  'p-merid-cradle':{type:'stairs',width:32,end:16},
+  // Leave a full flight between the boss floor and the raised cradle.
+  // The rear wall, exit and centreline of the bridge stay in place.
+  'armillary-cradle':{level:20,h:56,y:-227},
+  'p-merid-cradle':{type:'stairs',width:32,end:20},
   // The plan's three straight curbs run across the stairs. Follow the
   // exposed arcs of the floor instead and leave each mouth open.
   'z-merid-southrim':{solid:false},
@@ -73,10 +72,10 @@ export const zenithViews={
   'equinox-walk':         [[-14,3,-68,8,11],   [-68,15,[-32,8,164],42,54]],
   'solstice-gallery':     [[-10,7,-50,9,11],   [-52,14,[98,13,90],37,54]],
   'zenith-vault':         [[-6,0,-87,7,7],     [-74,14,[165,10,92],20,50]],
-  'ecliptic-court':       [[-6,10,-25,6,12],   [-26,12,[-62,12,40],42,54]],
+  'ecliptic-court':       [[2,12,-18.4,5,12],  [-19,12,[-62,12.7,40],46,48]],
   'west-ring-landing':    [[0,8,-46,6,10],     [-42,14,[-87,18.6,-57],34,58]],
-  'meridian-dial':        [[5,17,5.6,5,17],      [-32,19,[15,18,-144],91,49]],
-  'armillary-cradle':     [[-3,16,-6,8,11],    [180,14,[16,23,-192],52,52]],
+  'meridian-dial':        [[5,17,5.6,5,17],      [-29,19,[15,20.6,-145],94,49]],
+  'armillary-cradle':     [[-3,12,-6,8,11],    [180,14,[16,27,-196],54,52]],
 
   'minute-station':       [[-8,-4,-138,8,10],  [-128,14,[-182,11,-124],30,52]],
   'baggage-terrace':      [[-11,-8,-111,9,12], [-108,18,[-137,7,-21],42,53]],

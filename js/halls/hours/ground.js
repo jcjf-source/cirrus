@@ -4,8 +4,10 @@ import { gearBed, sandBed } from './escapement.js';
 import { clockBed } from './zenith-works.js';
 import { deck as foundation, crossing as bridge } from '../realms/ground.js';
 import { twinBed } from './east-quarter.js';
+import { meridianBed } from './zenith-dial.js';
 
 const beds={
+  'meridian-dial':meridianBed,
   'hub-dial':twinBed,
   'open-works-dial':clockBed,
   'inner-gear-walk':gearBed,

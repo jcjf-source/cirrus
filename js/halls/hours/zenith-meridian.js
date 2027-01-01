@@ -7,8 +7,9 @@ import {
 import { arcade, pier, mount, compass, crown, station, stanchion, threshold, terminal, gateway, opening } from './zenith-instruments.js';
 
 import { greatArmillary, brooch, archFittings, divisions, objective } from './zenith-armillary.js';
+import { lunarCourt } from './zenith-lunation.js';
 import { keeper } from './zenith-wardens.js';
-import { meridianDial, sights, phases } from './zenith-dial.js';
+import { meridianDial, sights, phases, orbits, solstice, beat } from './zenith-dial.js';
 import { both, axes, course, archTop, arc, pinnacle } from './east-frame.js';
 import { outcrop, pendant, hangingBay } from './metalwork.js';
 import { rail, seal, rose } from './west-arcades.js';
@@ -194,22 +195,65 @@ function regulator(k,p,y,length,r,a=0) {
     [-1.05*r,.221*r,H.brass],[-.967*r,.24*r]],12);
 }
 
-function solarWall(k,s) {
+// The pendulums sit above two rounded balconies. Keep their faces
+// vertical so the three flights under the globe are the only way up.
+function balcony(k,tower) {
+  const p=at(tower,0,0,4.69);
+  const point=(i,r)=>polar(p,r,90+15*i);
+  const arc=r=>Array.from({length:13},(_,i)=>point(i,r));
+  // The half barrel ties into the tower foundation. Carry its base
+  // through the deck at the edge of the circular court.
+  for(const [y,h,r,R,c] of [
+    [-4.23,4.49,3.32,4.17,H.base],[.26,.39,4.17,4.17,H.stone],
+    [.65,.19,4.05,3.88,H.pale],[.84,5.06,3.69,3.69,H.slate],
+    [5.9,.32,3.86,4.17,H.stone],[6.22,.18,4.19,4.19,H.brass],
+    [6.4,.33,4.36,4.36,H.pale],[6.73,.28,4.38,4.38,H.marble],
+  ]){
+    k.slab(arc(r),y,h,c,arc(R));
+    const radius=Math.max(r,R);
+    // Record each facet to its chord. A single bounding box would
+    // also fill the two open corners beside the curved plinth.
+    for(let i=0;i<12;i++){
+      const u=point(i,radius),v=point(i+1,radius),m=lerp(u,v,.5);
+      k.record(lerp(p,m,.5),len(u,v),len(p,m),y,h,angle(u,v),c,'balcony');
+    }
+  }
+  k.stop(arc(4.17));
+  solid(k,tower,7,10);
+  for(let i=0;i<=12;i+=2){
+    const col=point(i,3.78),a=rad(15*i-90);
+    k.box(col,.61,.53,.83,4.98,H.marble,a);
+    k.box(col,.76,.64,.73,.57,H.pale,a);
+    k.box(col,.72,.7,5.32,.21,H.brass,a);
+    k.box(col,.81,.84,5.53,.45,H.pale,a);
+    if(i===12)continue;
+    const q=point(i+1,3.67),t=rad(15*i-75);
+    hoop(k,q,4.41,.97,.23,.35,H.pale,t,-90,90,10);
+    brooch(k,point(i+1,3.71),4.05,.48,t,8);
+    k.section(q,t,[[-.15,3.44],[.15,3.44],[0,1.38]],.25,H.brass);
+  }
+  for(let i=0;i<12;i++)rail(k,point(i,4.04),point(i+1,4.04),7.01,1.07);
+  for(let i=0;i<=12;i+=3){
+    const q=point(i,4.04),a=rad(15*i);
+    k.box(q,.54,.54,7.01,1.12,H.marble,a);
+    k.box(q,.65,.65,8.13,.18,H.brass,a);
+    orb(k,q,8.48,.21,a,H.gold);
+  }
+}
+
+const dais=4.8;
+function solarWall(floor,s) {
+  const k=Object.create(floor);
+  k.y=floor.y+dais;
   const p=[16+22*s,-172],q=at(p,0,0,-1.25);
   // The foot coincides with the pier zone. Its heel overhangs the cliff.
   k.footing(p,7,10,9);
   k.box(p,7,10,0,1.49,H.base);
   k.box(p,6.48,9.43,1.49,.76,H.pale);
   k.box(q,6,6.85,2.25,20.66,H.marble);
-  // Two short stepped plinths carry the marble piers. The public
-  // flights are between them, with the same foot and landing line.
+  balcony(floor,p);
+  course(floor,p,0,dais-.69,7.25,10.17);
   k.box([q[0],-169.76],4.42,.45,3,18.74,H.shade);
-  for(let i=0;i<8;i++){
-    const d=4.24-.53*i;
-    k.box([p[0],-167.02+d/2],7.36,d,.25*i,.252,H.marble);
-    k.box([p[0],-167.04+d],7.38,.12,.25*i+.164,.086,i%4?H.pale:H.brass);
-  }
-  solid(k,[p[0],-165],7.36,4.28);
   for(const side of [-1,1]){
     const t=[q[0]+2.5*side,-169.11];
     column(k,t,20.18,.72,2.25);
@@ -355,7 +399,7 @@ function drumWall(k,centre){
 }
 
 function meridian(k) {
-  const p=[16,-176],y=15.6;
+  const p=[16,-176],y=15.6+dais;
   for(const s of [-1,1])solarWall(k,s);
   opening(k,k.c.lay.road('p-merid-cradle'),[16,-172],0,44);
   // The trunnions stop outside the turning globe. Carry the inner
@@ -385,8 +429,7 @@ export const rooms={
     }
     const south=arcade(k,[-156,191.31],Math.PI,3,8.3,9.36);
     for(const q of south)pendant(k,q,7.91,3.81,.87);
-    rose(k,p,11.83,12);
-    sights(k,p,11.83,12,15);
+    orbits(k,p);
     k.ring(p,12.53,.33,.02,.008,H.brass,0,360,60);
     for(const i of [-1,1])
       k.bar(at(p,0,-20,13.09*i),at(p,0,20,13.09*i),.18,.021,.005,H.brass);
@@ -456,8 +499,7 @@ export const rooms={
       pier(k,q,a,2.53,2.11,8.3);
       k.drum(q,.81,8.3,2.14,H.gold,8,.01);
     }
-    rose(k,[96,92],13.2,12);
-    k.ring([96,92],14.11,.23,.02,.005,H.brass,0,360,60);
+    solstice(k,[96,92]);
     for(const x of [78,108])seal(k,[x,108],4.63);
     arcade(k,[93,112.41],Math.PI,4,9.86,10.12);
   },
@@ -477,17 +519,11 @@ export const rooms={
     archTop(k,lerp(l,r,.5),angle(l,r),len(l,r),h-.6,1.66,3.57,1.24);
     course(k,lerp(l,r,.5),angle(l,r),h-.61,len(l,r)+.46,1.89);
     for(const q of [l,r])pinnacle(k,q,14.88,.92);
-    const bevel=Math.atan2(44,70);
-    for(const [x,z,a] of [[-64,23,0],[-35.8,34,bevel],[-86,53,bevel]]) {
-      const p=[x,z];
-      pier(k,p,a,4.96,4.71,2.53);
-      glass(k,p,2.53,8.29,2.14,(x+103)/86,a);
-    }
+    lunarCourt(k);
     const floor=[-64,42];
     for(const r of [15.14,16.32,18.33])k.ring(floor,r,.18,.022,.006,H.bronze,0,360,64);
     rose(k,floor,12.35,16);
     phases(k,floor,17.362);
-    for(const s of both)seal(k,[-64+s*22.46,42],4.77);
     obelisk(k,[-44,57],6.8,1.96);
   },
 
@@ -520,8 +556,7 @@ export const rooms={
       course(k,at(q,a,s*10),a,3.37,2.47,2.87);
       hangingBay(k,at(q,a,s*10,4.08),a,13.4,1.62);
     }
-    rose(k,[-86,-54],12.74);
-    sights(k,[-86,-54],12.74,8,22.5);
+    beat(k,[-86,-54]);
     for(const s of both)brooch(k,at(p,0,s*7,1.287),11.83,1.01,0,16);
     for(const r of [13.24,14.11])k.ring([-86,-54],r,.23,.021,.006,H.brass,0,360,64);
   },
@@ -532,8 +567,8 @@ export const rooms={
     fork(k,terminal(k,8),16,16.33);
     for(const s of [-1,1]){
       arcade(k,[16+s*17.5,-252],0,2,7,11.92);
-      const side=[16+s*24.5,-221.5];
-      const bays=arcade(k,side,s*east,6,9.5,11.92);
+      const side=[16+s*24.5,-226.5];
+      const bays=arcade(k,side,s*east,6,7.83,11.92);
       for(const [i,q] of bays.entries()){
         if(i%2)continue;
         const a=s*east;
@@ -543,7 +578,7 @@ export const rooms={
       }
       // Paired corner piers above the stair frame the reverse view
       // without cutting into either of the narrower flights.
-      const pierFoot=[16+s*20.42,-193.12];
+      const pierFoot=[16+s*20.42,-203.12];
       pier(k,pierFoot,0,4.06,5.2,9.54);
       course(k,pierFoot,0,9.48,4.36,5.64);
       k.drum(pierFoot,1.52,10.14,.58,H.bronze,10);
@@ -558,21 +593,21 @@ export const rooms={
       hoop(k,pierFoot,12.42,1.118,.112,.089,H.bronze,0,0,360,20,east);
       hoop(k,pierFoot,12.42,1.129,.11,.078,H.brass,0,0,360,20,s*.681);
       for(const x of [8.45,12.45])
-        k.bar([16+s*x,-189],[16+s*x,-194.37],x<10?.8:.23,.019,.007,H.brass);
+        k.bar([16+s*x,-199],[16+s*x,-204.37],x<10?.8:.23,.019,.007,H.brass);
       for(const z of [-244,-232]) {
         const q=[16+s*17,z];
         mount(k,q,1.82,1.92);
         armillary(k,q,4.13,2.21,s*.57);
       }
     }
-    compass(k,[16,-237],12.69);
-    rose(k,[16,-206],11.34,12);
-    sights(k,[16,-206],11.34,12,15);
-    for(const z of [-206,-237])
-      k.ring([16,z],13.71,.2,.023,.008,H.bronze,0,360,60);
+    compass(k,[16,-239],11.4);
+    rose(k,[16,-213],10.39,12);
+    sights(k,[16,-213],10.39,12,15);
+    for(const z of [-213,-239])
+      k.ring([16,z],12.21,.2,.023,.008,H.bronze,0,360,60);
     for(const s of both){
       const x=16+s*14.42;
-      k.bar([x,-249],[x,-190],.16,.017,.008,H.brass);
+      k.bar([x,-249],[x,-200],.16,.017,.008,H.brass);
       rail(k,[16+s*9.89,-251.81],[16+s*24.62,-251.81],11.92);
     }
   },
@@ -623,9 +658,15 @@ export const roads={
     // 16 m stair and matching side stairs. They stay low enough to
     // step over anywhere, including at the top landing.
     for(const s of both){
-      k.run(b,8.45*s,.9,H.stone,.028);
-      k.run(b,8.45*s,.72,H.pale,.037);
-      for(const u of [8.11,8.79])k.run(b,s*u,.086,H.brass,.046);
+      // A low shoulder on the dividing string can be stepped over
+      // anywhere. Its height follows the actual walking grade.
+      for(const [l,u,y,h] of b.parts){
+        const p=f(l,8.45*s),q=f(u,8.45*s);
+        k.rake(p,q,.96,y-.136,h-.136,.244,H.stone);
+        k.rake(p,q,.81,y+.107,h+.107,.061,H.marble);
+        for(const v of both)k.rake(f(l,s*8.45+v*.328),f(u,s*8.45+v*.328),.083,
+          y+.163,h+.163,.019,H.brass);
+      }
       k.run(b,s*12.45,.24,H.brass,.028);
     }
     // The stone cheek and its two string courses follow the pitch of
@@ -649,6 +690,30 @@ export const roads={
   },
 };
 
+// A pair of chains ties the outer clock skerries to the end piers.
+// Distribute alternate links by distance along the hanging curve,
+// keeping the eyes interlocked even on the steep return to the pier.
+function mooring(k,p,anchor) {
+  const a=angle(p,anchor),from=at(p,a,6.12),to=at(anchor,a,-2.6),span=len(from,to);
+  const height=t=>-.75+6.28*t-16*t*(1-t);
+  const arc=[0];
+  for(let j=1;j<=64;j++)arc.push(arc[j-1]+Math.hypot(span/64,height(j/64)-height((j-1)/64)));
+  const total=arc[64],n=Math.round(total/.96),r=total/(n*1.47);
+  for(let i=0,j=1;i<n;i++){
+    const d=total*(i+.5)/n;
+    while(arc[j]<d)j++;
+    const t=(j-1+(d-arc[j-1])/(arc[j]-arc[j-1]))/64;
+    const slope=Math.atan2(32*t-9.72,span);
+    hoop(k,lerp(from,to,t),height(t),r,.288*r,.42*r,i%2?H.bronze:H.iron,
+      i%2?a+east:a,0,360,12,i%2?slope-east:0);
+  }
+  for(const [foot,eye,h] of [[p,from,height(0)],[anchor,to,height(1)]]){
+    k.bar(foot,eye,1.09,h-.47,.94,H.bronze);
+    k.drum(eye,.63,h-.62,1.24,H.iron,10);
+    k.drum(eye,.52,h+.62,.19,H.brass,10);
+  }
+}
+
 export function beyond(k) {
   // Six o'clock lies exactly on the line from the cradle through the hub.
   const p=[16,256];
@@ -660,7 +725,12 @@ export function beyond(k) {
   k.slab(box2(p,3.4,16),12.18,32,H.ink,box2([16,250],.2,.25));
   for(const [x,z,a] of [[-39,-186,.47],[70,-168,-.61],[91,-43,-.48],[-119,99,.53]]){
     const q=[x,z];
-    k.footing(q,8.5,8.5,29);
+    k.footing(q,8.5,8.5,6.5,a);
+    const rim=Array.from({length:12},(_,j)=>at(q,a+j*Math.PI/6,6.64+.23*Math.cos(5*j+x)));
+    k.slab(rim,-2.08,1.33,H.stone);
+    k.slab(rim,-.75,.73,H.pale);
+    outcrop(k,q,rim,-1.88,28);
+    if(z<-150)mooring(k,q,[16+35.5*Math.sign(x-16),-173]);
     pier(k,q,a,8.5,8.5,20);
     clock(k,at(q,a,0,3.5),12,3.04,a);
     arch(k,q,6.7,9.83,3.84,a,20,1.47);
