@@ -12,8 +12,9 @@ import { offshore } from './clearance.js';
 import { gunDecks } from './gun-decks.js';
 import { distantWreck } from './salvage.js';
 import { lensYard } from './lens-yard.js';
-import { diversFleet } from './pearl-fleet.js';
+import { diversFleet, transom } from './pearl-fleet.js';
 import { ridingShip } from './capstan-iron.js';
+import { berthEscort, boardingStair, headrails, weatherDeck } from './launch.js';
 
 const { sin, cos, max, min, abs, floor, round, PI } = Math;
 // a free place near a direction (degrees, 0 to the north, clockwise) and distance from p, with `room` metres clear of any floor
@@ -84,7 +85,7 @@ const crag = (k, p, w, h, seed, ink = shade(St('wall'), 0.5)) => { for (let i = 
 // a gear out of the light's clockwork, bronze gone green
 export function gear(k, p, a, r, lean = 0.2) { const P0 = place(k, p, a), P = (u, y, v = 0) => P0(u, y * cos(lean), v - y * sin(lean)), G = ['brass', [0.2, 0.27, 0.2]], n = round(r * 11), c = r * 0.86; const ring = (R, m, v) => Array.from({ length: m }, (_, i) => P(R * cos((i / m) * TAU), c + R * sin((i / m) * TAU), v)), z = P(0, 0, 1).map((v, i) => v - P(0, 0)[i]); k.tube(ring(r * 0.86, 48, 0), 0.1 * r, G, { n: 8, closed: true, face: z, wide: 1.5 }); k.tube(ring(r * 0.2, 20, 0), 0.08 * r, G, { n: 8, closed: true, face: z, wide: 2 }); for (let i = 0; i < 6; i++) { const t = (i / 6) * TAU; k.beam([P(0.2 * r * cos(t), c + 0.2 * r * sin(t)), P(0.8 * r * cos(t), c + 0.8 * r * sin(t))], 0.12 * r, 0.13 * r, G, { up: z }); } for (let i = 0; i < n; i++) { const t = (i / n) * TAU, q = (R, e, v) => P(R * cos(t + e), c + R * sin(t + e), v * r); k.prism([q(0.9 * r, -0.05, -0.11), q(0.9 * r, 0.05, -0.11), q(1.04 * r, 0.032, -0.09), q(1.04 * r, -0.032, -0.09)], [q(0.9 * r, -0.05, 0.11), q(0.9 * r, 0.05, 0.11), q(1.04 * r, 0.032, 0.09), q(1.04 * r, -0.032, 0.09)], G, { b: 0.02 }); } }
 // The side of a ship: stations [distance, how far to the side its middle has gone, half its breadth, rail height], from a stern at p
-export function flank(k, p, a, S, { keel = -1.8, ochre = true, ports = true, masts = [], openSide = 0, opening = gunDecks } = {}) {
+export function flank(k, p, a, S, { keel = -1.8, ochre = true, ports = true, masts = [], openSide = 0, opening = gunDecks, boarding = null } = {}) {
   const P = place(k, p, a), M = curve(S, 6), prof = [[0.1, 0], [0.5, 0.08], [0.85, 0.22], [1, 0.42], [1, 0.62], [0.9, 0.85], [0.84, 1]], C = curve(prof, 3), rows = 15, on = (i, f, e, o = 0) => { const [x, m, w, h] = M[i], g = f * (C.length - 1), j = min(C.length - 2, floor(g)), c = C[j][0] + (C[j + 1][0] - C[j][0]) * (g - j), y = keel + (h - keel) * f; return P(m + e * (c * w + o), y, -x); };
   // Plot the actual contacts of the two sides with the water. A
   // listing wreck shades a different strip from an upright ship.
@@ -127,34 +128,43 @@ export function flank(k, p, a, S, { keel = -1.8, ochre = true, ports = true, mas
       }
     }
     for (let i = 1; i < M.length - 1; i++) if (M[i][2] > 1 && !(broken && i>=lo && i<=hi)) k.beam(Array.from({ length: 6 }, (_, j) => on(i, 0.28 + 0.7 * (j / 5), e, -0.14)), 0.34, 0.22, shade(W('bone'), 0.5), { up: [0, 0, 1] });
-    k.beam(M.map((_, i) => { const q = on(i, 1, e); return [q[0], q[1] + 1.05, q[2]]; }), 0.32, 0.2, shade(W('oak'), 0.7)); for (let i = 0; i < M.length; i++) { const q = on(i, 1, e); k.beam([[q[0], q[1] - 0.2, q[2]], [q[0], q[1] + 1, q[2]]], 0.2, 0.2, shade(W('timber'), 0.8), { up: [1, 0, 0] }); }
+    const rail = M.map((_, i) => { const [x,y,z]=on(i,1,e); return [x,y+1.05,z]; });
+    const drawRail = points => k.beam(points,.32,.2,shade(W('oak'),.7));
+    const gate = boarding?.side === e ? boarding.i : -1;
+    if (gate<0) drawRail(rail);
+    else { drawRail(rail.slice(0,gate)); drawRail(rail.slice(gate+1)); }
+    for (const [i,[x,y,z]] of rail.entries()) if (i!==gate) {
+      k.beam([[x,y-1.25,z],[x,y-.05,z]],.2,.2,shade(W('timber'),.8),{up:[1,0,0]});
+    }
     if (ports) for (const f of [0.45, 0.66]) for (let i = 4; i < M.length - 3; i += 3) {
       if (broken && i <= hi + 1) continue;
       const q = on(i, f, e, 0.06), n = on(i + 1, f, e, 0.06), t = angle([q[0], q[2]], [n[0], n[2]]), o = [q[0], q[2]]; k.box(o, 1.25, 0.24, q[1] - k.y, 1.15, ['wood', [0.012, 0.012, 0.012]], t); const v = on(i, f + 0.07, e, 0.5); k.box([v[0], v[2]], 1.4, 1, v[1] - k.y + 0.2, 0.1, ['wood', [0.17, 0.075, 0.05]], t); for (const u of [-0.72, 0.72]) k.box(at(o, t, u), 0.16, 0.34, q[1] - k.y - 0.1, 1.35, shade(W('oak'), 0.7), t); if (pick(i, f) < 0.7) { const m = on(i, f, e, 1.3); WORKS.barrel(k, o, [m[0], m[2]], q[1] - k.y + 0.5, q[1] - k.y + 0.52, 0.27, false); } } }
   if (M[0][2] > 1) for (let j = 0; j < 16; j++) { const f = j / 16, g = (j + 0.96) / 16; k.sheet([[on(0, f, -1, 0.05), on(0, f, 1, 0.05)], [on(0, g, -1, 0.05), on(0, g, 1, 0.05)]], shade(W(ochre ? 'tar' : 'timber'), (ochre ? 1.2 : 0.85) + 0.4 * pick(j, 4)), { both: true }); }
-  k.sheet(M.map((_, i) => [on(i, 0.93, -1), on(i, 0.93, 1)]), shade(W('oak'), 0.7), { both: true, along: true }); for (const [i, H] of masts) { const m = M[round(i * (M.length - 1))], q = P(m[1], 0, -m[0]); WORKS.mast(k, [q[0], q[2]], a - PI / 2, m[3] - 1, H, m[2] / 13); }
+  k.sheet(M.map((_, i) => [on(i, 0.93, -1), on(i, 0.93, 1)]), shade(W('oak'), 0.7), { both: true, along: true }); for (const [i, H] of masts) { const m = M[round(i * (M.length - 1))], q = P(m[1], 0, -m[0]); WORKS.mast(k, [q[0], q[2]], a - PI / 2, m[3] - 1, H, m[2] / 13, boarding ? -.56 : 0); }
   return on;
 }
 // the bones of a ship, two rows of them, on the salt
 const bones = (k, p, a, n, h) => { WORKS.ribs(k, at(p, a, 0, 2.2), a, Array.from({ length: n }, (_, i) => h * (0.55 + 0.5 * sin(((i + 0.7) / n) * PI)) * (0.8 + 0.3 * pick(i, h))), 2.9); WORKS.ribs(k, at(p, a, (n - 1) * 2.9, -2.2), a + PI, Array.from({ length: n }, (_, i) => h * (0.5 + 0.5 * sin(((i + 0.5) / n) * PI)) * (0.7 + 0.35 * pick(i, h, 2))), 2.9); };
 
 /* ---------- where they stand ---------- */
-// A grounded escort on the right of the launch and a stripped keel
-// on the left. Lay both down on the slip's actual bearing. The flagship
-// beyond the dry dock still anchors the long view back across the harbour.
+// The keel follows the slip and the escort lies broadside to its final
+// quay. The flagship beyond the dry dock still anchors the long view.
 function launchFleet(k, p) {
   const road = k.c.lay.B.find(b => b.id === 'p-bed-tongue');
-  const a = Math.atan2(road.d[1], road.d[0]), atSlip = (u,v) => at(p,a,u,v);
-  const berth = atSlip(62,26), keel = atSlip(22,-36);
-  (k.c.taken ??= []).push(...[40,62,84].map(u=>[...atSlip(u,26),14]), [...atSlip(35,-36),17]);
-  const ship = k.warp({o:[berth[0],-.5,berth[1]],a,roll:rad(6),pitch:rad(-1)});
+  const slip = Math.atan2(road.d[1], road.d[0]), keel = at(p,slip,22,-36);
   const hull = [
     [-27,0,5.4,11], [-22,0,6.5,11], [-16,0,7.25,9.3], [-7,0,7.85,8.6],
     [6,0,7.9,8.6], [14,0,7,9.1], [22,0,4.75,10], [28,0,.14,11.6],
   ];
   const sticks = [[2,25],[4,32],[5,21]];
-  flank(ship,berth,a+PI/2,hull,{keel:-2.8,masts:sticks.map(([i,h])=>[i/(hull.length-1),h])});
+  const {centre:berth,ship,a,boarding}=berthEscort(k,hull);
+  (k.c.taken??=[]).push(...[-32,-16,0,16,32,48].map(u=>[...at(berth,a,u),16]),
+    [...at(p,slip,35,-36),17]);
+  const on=flank(ship,berth,a+PI/2,hull,{keel:-2.8,boarding,masts:sticks.map(([i,h])=>[i/(hull.length-1),h])});
+  boardingStair(k,ship,on);
   const Q = place(ship,berth,a), timber = shade(W('tar'),1.65);
+  headrails(ship,Q,on);
+  weatherDeck(ship,on);
   const stays = [Q(-27,11.65)];
   for (const [i,H] of sticks) {
     const [u,,w,y] = hull[i];
@@ -189,9 +199,9 @@ function launchFleet(k, p) {
     ship.box(at(berth,a,-27.15,z),.18,.94,8.71,1.53,W('tar'),a);
     for (const t of [-.46,0,.46]) ship.box(at(berth,a,-27.28,z+t),.16,.087,8.6,1.84,B('aged'),a);
   }
-  bones(k,keel,a,10,12.6);
-  for(let i=0;i<10;i++) k.box(at(keel,a,2.9*i),.55,4.58,-.32,.69,W('tar'),a);
-  k.box(at(keel,a,13.05),27.4,.83,-.68,1.2,W('timber'),a);
+  bones(k,keel,slip,10,12.6);
+  for(let i=0;i<10;i++) k.box(at(keel,slip,2.9*i),.55,4.58,-.32,.69,W('tar'),slip);
+  k.box(at(keel,slip,13.05),27.4,.83,-.68,1.2,W('timber'),slip);
 }
 
 // A second pair of anchors frames the lantern from offshore. Centre
@@ -202,12 +212,16 @@ function outerAnchors(k,p,r) {
   // Keep a fixed span across the yoke. Spreading the feet as they
   // recede sends the western one straight down the keeper's approach.
   const halfSpan=r-4;
-  for(const retreat of [20,24,28,32,40]) {
+  // Keep the opening under the lantern clear all the way to the water.
+  // A second buoy here can read as a light fixed to the lower finial.
+  const taken=k.c.taken??=[];
+  for(const d of [8,22,38])taken.push([...at([stock.x,stock.y],a,0,-d),7]);
+  for(const retreat of [28,32,36,40,44]) {
     const pair=[-1,1].map(e=>at(p,a,e*halfSpan,-r-retreat));
     if(!pair.every(q=>offshore(lay,q,13)&&
         !k.c.taken?.some(([x,z,s])=>Math.hypot(q[0]-x,q[1]-z)<s+13)))continue;
     for (const [j,q] of pair.entries()) {
-      giant(k,q,a,22,j?-.175:.175);
+      giant(k,q,a,12.8,j?-.175:.175);
       (k.c.taken??=[]).push([...q,13]);
     }
     break;
@@ -218,8 +232,92 @@ function outerAnchors(k,p,r) {
   }
 }
 
+// The survey ship lies in the cut behind the northern sight. Set her
+// parallel to the Sounding field walk and test every frame against the
+// other two approaches, the old ribs and the lantern moorings.
+// A wreck one hull's breadth off the fallen light. Each half-frame
+// rises from the bilge to the remaining upper strake. The broken ones
+// stop below the gap in the lost planking.
+function tornFrames(k, on, side, start, end) {
+  const A=on(start,.61,side), Z=on(end,.61,side);
+  const normal=[Z[2]-A[2],0,A[0]-Z[0]];
+  for(let i=start;i<=end;i++) {
+    const h=i===start+5 || i===end-4 ? .44+.24*pick(i) : .91;
+    const rib=Array.from({length:10},(_,v)=>on(i,.25+(h-.25)*v/9,side,-.15));
+    k.beam(rib,.32,.41,shade(W('bone'),.55+.2*pick(i)),{up:normal});
+  }
+  k.beam(Array.from({length:end-start+1},(_,i)=>on(start+i,.81,side,.02)),.25,.24,W('tar'));
+}
+
+WORKS.lightship = (k,p) => {
+  const a=angle(p,[132,-16]), hull=[[-18,0,5,10],[-11,0,6.2,8],[-3,0,6,6],
+    [6,0,5.9,5],[12,0,4.2,6],[16,0,.3,8]];
+  const ship=k.warp({o:[p[0],-.83,p[1]],a,pitch:-.18,roll:-.107});
+  const on=flank(ship,p,a,hull,{keel:-3.6,ports:false,openSide:1,opening:tornFrames});
+  transom(ship,on,a,true);
+  const centre=(i,f)=>mix3(on(i,f,-1),on(i,f,1),.5);
+  // Rigging still tied to the foot of the broken mast. The sole of
+  // each spar is let into the forecastle, even after the ship lists.
+  const mast=centre(8,.91), tip=[mast[0]-1.4,mast[1]+7.3,mast[2]+.25];
+  ship.spindle(mast,tip,[[.62,0],[.76,.06],[.76,.13],[.55,.13],[.37,.97],[0,1]],W('oak'));
+  for(const t of [.3,.76,.9])ship.spindle(mix3(mast,tip,t),mix3(mast,tip,t+.038),
+    [[.52,0],[.61,0],[.61,1],[.43,1]],F('rust'));
+  for(const s of [-1,1]){
+    const tie=on(3,.99,s), amid=on(16,1,s), end=mix3(mast,tip,.91);
+    ship.tube([tie,end,amid],.073,W('tar'));
+    ship.beam([on(24,.93,s),centre(28,.94)],.33,.47,W('timber'));
+  }
+  const bow=centre(24,.92), top=centre(30,1);
+  top[1]+=1.63;
+  const point=mix3(bow,top,1.73);
+  ship.beam([bow,point],.48,.48,W('oak'));
+  for(const s of [-1,1]) ship.tube([on(19,1,s),point],.06,W('tar'));
+
+  // A broken tow to the seaward post. Take the hawse position from
+  // the tilted hull, then let gravity pull the chain straight down.
+  const [x,y,z]=ship.moved(on(1,.76,1,.29)), post=[91,-22];
+  k.drum(post,.66,-2,4.3,W('tar'),12,.54,a);
+  for(const h of [.08,1.44,2.07]) k.drum(post,.72,h,.16,F('rust'));
+  WORKS.chain(k,[x,z],post,y,1.6,1.7,.48);
+  k.c.sea?.shadow(...post,2.5,2.5,0);
+};
+
+function surveyShip(k,p) {
+  const {lay,taken}=k.c, b=lay.B.find(r=>r.id==='p-field-slit');
+  if(!b) return;
+  const line=angle(b.A,b.C), a=line-PI/2;
+  const t=(p[0]-b.A[0])*b.d[0]+(p[1]-b.A[1])*b.d[1];
+  const hull=[[-19,0,4.17,9.26],[-13,0,5.4,7.72],[-4,0,6.26,6.3],
+    [7,0,5.97,6.04],[13,0,4.42,6.9],[18,0,1.9,7.54],[20,0,.21,8.63]];
+  const stations=curve(hull,6);
+  for(const shift of [10,14,6,18,2,-2]) for(const inset of [16.2,14.7,18]) {
+    const q=at(b.A,line,t+shift,-inset);
+    const envelope=stations.map(([z,x,w])=>[...at(q,a,x,-z),w+2.42]);
+    if(envelope.some(([x,z,r])=>!offshore(lay,[x,z],r)||
+        taken.some(([u,v,R])=>Math.hypot(x-u,z-v)<r+R)))continue;
+    const ship=k.warp({o:[q[0],-.42,q[1]],a,pitch:-.18,roll:.052});
+    const on=flank(ship,q,a,hull,{keel:-3.5,ports:false,masts:[[.32,18.6],[.68,14.5]]});
+    transom(ship,on,a,false);
+    // The sounding lines come down to the fife rail on the low side.
+    const frame=(i,h)=>mix3(on(i,h,-1),on(i,h,1),.5);
+    const bow=frame(30,.933), tip=frame(36,1);
+    tip[1]+=2.3;
+    const end=mix3(bow,tip,1.44);
+    ship.beam([bow,end],.42,.52,W('oak'));
+    for(const e of [-1,1]){
+      const foot=on(22,.93,e,-.36);
+      ship.tube([foot,end],.056,W('tar'),{n:6});
+      const rail=on(26,1,e);
+      ship.tube([rail,end],.042,W('tar'),{n:6});
+    }
+    taken.push(...envelope);
+    return;
+  }
+}
+
 const SCENES = {
   'salt-harbour': launchFleet,
+  'three-signs':surveyShip,
   'anchor-watch': (k,p)=>ridingShip(k,p,flank),
   'keep-it-dark': outerAnchors,
   'high-water': (k, p, r) => {

@@ -226,7 +226,9 @@ function outer(k) {
   for(const i of [0,1,2]) {
     const q=lerp(p,arc[i],1.16),a=angle(p,q)-rad(90);
     k.footing(q,3.52,5.4,7,a);
-    buttress(k,q,a,3.48,5.22,-5.6,6.06);
+    // These three battered tops are inside the broken parapet's
+    // walk. Set the caps into the last course of the paving.
+    buttress(k,q,a,3.48,5.22,-5.6,5.706);
   }
   for(const s of [-1,1])k.ring(p,15+s*.51,.19,.014,.016,S.stone,213,344,28);
   floodlight(k,[-129,50],.46,5.83);

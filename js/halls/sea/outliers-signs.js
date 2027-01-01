@@ -55,6 +55,13 @@ function signal(k,id,order) {
   const q=(u,v=0)=>at(p,a,u,v);
   // The octagonal stone sits inside the plan's circular reservation.
   k.drum(p,1.18,0,.17,S.stone,12);
+  if(k.finished) {
+    // Raise the three sights together. The fixed socket and the mark
+    // on the table stay on their shared bearing and the hand crank
+    // stays inside the 2.4 m pad.
+    k.fittings??=[];
+    k=k.warp({o:[p[0],-.017,p[1]],scale:[1.055,1.126,1.055]});
+  }
   for(const [r,h,H,c,t] of [
     [.85,.14,.14,S.brass,.78],[.76,.28,.22,S.iron,.62],[.62,.48,.76,S.shoal,.43],
     [.62,.47,.09,S.brass,.62],[.52,1.23,.14,S.brass,.52],[.42,1.35,.18,S.iron,.4],
@@ -120,8 +127,10 @@ function table(k) {
     for(let i=0;i<n;i++){
       const t=lo+(hi-lo)*(i+.5)/n, q=polar(o,29.23,t);
       const w=2*28.83*Math.tan(rad((hi-lo)/n*.5));
-      k.box(q,w,1.6,0,.39,S.stone,rad(t));
-      k.box(q,w,1.48,.388,.1,S.pale,rad(t));
+      // The coping is a step and has no parapet above it.
+      const h=k.finished?.217:.39;
+      k.box(q,w,1.6,0,h,S.stone,rad(t));
+      k.box(q,w,1.48,h-.002,.1,S.pale,rad(t));
     }
   }
   for(const t of [13,52,107,195,269,287]) bollard(k,polar(o,27.94,t),rad(t),1.09);
@@ -165,6 +174,24 @@ function tripod(k,p,s=1) {
 
 function dial(k,p,r) {
   const a=bearing(p);
+  if(k.finished) {
+    // Expose the full inlay. The lead line also has two long sights
+    // and a starting position directly behind the eastern sight.
+    const pad=k.part.id==='lead-line' ? 10.7 : r+.92;
+    k.heavy.push([...p,pad]);
+    (k.fittings??=[]).push([...p,r+.45]);
+    (k.inlays??=[]).push([...p,r+.4]);
+    if(k.part.surface==='wood') {
+      // The chart is inlaid in timber. Use bone for the outer scale,
+      // with the same north mark as its three counterparts on salt.
+      k.ring(p,r*.992,.049*r,.02,.008,S.pale,0,360,88);
+      k.ring(p,r*.605,.031*r,.02,.008,S.brass,0,360,72);
+      for(let i=0;i<16;i++) {
+        const q=at(p,a+rad(i*22.5),r*.881);
+        k.box(q,.29,.072,.027,.008,i%4===0 ? S.pale : S.brass,a+rad(i*22.5));
+      }
+    }
+  }
   for(const [R,w,c] of [[1,.041,S.iron],[.81,.025,S.brass],[.59,.014,S.shoal]]) k.ring(p,R*r,w*r,.012,.005,c,0,360,64);
   for(let i=0;i<48;i++) k.box(at(p,a+rad(7.5*i),r*.88),r*(i%4 ? .058 : .121),.1,.013,.005,S.shoal,a+rad(7.5*i));
   const far=at(p,a,0,-r*.91);
@@ -329,5 +356,8 @@ export function horizon(k) {
     wreck(k,p,rad(d),s);
     spar(k,p,rad(d),s*11,19);
   }
-  for(const p of [[-116,-65],[-127,-18],[-54,-11],[-99,31],[37,61],[140,58]]) buoy(k,p);
+  for(const p of [[-116,-65],[-127,-18],[-54,-11],[-99,31],[37,61],[140,58]]) {
+    if(k.finished && p[0]===-54) WORKS.soundingBoat(k);
+    else buoy(k,p);
+  }
 }

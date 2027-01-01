@@ -82,11 +82,11 @@ export function skyDome(pal, time, rich) {
           #ifdef BRINE
             // A ragged lower edge to the banks of cloud. The gap under
             // them dissolves into exactly the air reflected by the sea.
-            float edge=.04+.064*smoothstep(.26,.68,b*.73+e*.27)+.022*(a-.5);
+            float edge=.023+.046*smoothstep(.26,.68,b*.73+e*.27)+.032*(a-.5);
             vec3 air=airAt(d);
             c+=sun*pow(max(dot(d,G),0.),7.)*.12*smoothstep(.45,.65,n);
             float openSky=smoothstep(.0,edge,h);
-            return mix(air,c,openSky*(1.-.37*exp(-h*12.)));
+            return mix(air,c,openSky*(1.-.23*exp(-h*18.)));
           #else
           float low=exp(-h*12.), way=.5+.5*dot(normalize(d.xz),normalize(G.xz)); c=mix(c,hor*(.82+.2*way),clamp(low*(1.05-.55*p.a)+.1*low,0.,1.));
           c+=sun*pow(max(dot(d,G),0.),7.)*.12*smoothstep(.45,.65,n); return mix(hor*(.84+.18*way),c,smoothstep(-.01,.045,d.y));

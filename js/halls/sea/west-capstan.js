@@ -22,8 +22,8 @@ function ropewalk(k) {
       cable(k,prev,post,start-.68,h-.68,.97,.073,S.tar);
     }
   }
-  for(const [x,z,s] of [[-199,123.4,1.66],[-195,132.2,1.53],[-185,123.35,1.6],
-      [-181.7,132.2,1.91],[-170,140.7,1.45]]) coil(k,[x,z],.3,s);
+  for(const [x,z,s] of [[-199,123.4,1.52],[-195,132.2,1.53],[-185,123.35,1.6],
+      [-181.7,132.2,1.54],[-170,140.7,1.45]]) coil(k,[x,z],.3,s);
   windlass(k,[-177.75,123.69],.02,1.19);
   windlass(k,[-170,136.5],rad(67),1.39);
   lamp(k,[-174,121.23],4.42,1.3);
@@ -80,7 +80,11 @@ function splinter(k,p,a,y,s=1) {
 function haul(k) {
   // One hillside capstan has keeled over. The long broken bar projects
   // clear across the first steps, well above the player's head.
-  const p=[63.2,115.29],a=rad(-4),q=(u,v=0)=>at(p,a,u,v);
+  // Set the pivot back on the western shoulder. The boom crosses
+  // the stair at right angles, leaving the view to the first step open.
+  const stair=k.c.lay.B.find(b=>b.id==='p-haul-ratchet');
+  const a=angle(stair.A,stair.C)+Math.PI/2;
+  const p=at(stair.A,a,-22.36-stair.w*.6,7.24),q=(u,v=0)=>at(p,a,u,v);
   for(const [r,y,h,col,R=r] of [[4.12,0,.6,S.stone],[3.92,.54,.51,S.tar],
     [3.47,1.05,2.77,S.timber,3.29],[3.73,3.81,.58,S.iron],[3.65,4.38,.41,S.oak,2.82]])
     k.drum(p,r,y,h,col,16,R);
@@ -111,6 +115,12 @@ function haul(k) {
   chain(k,q(20.19),q(20.6),rise(20.19),9.81,0,.54);
   chain(k,q(1.28),q(-12.14,.31),8.8,-.6,2.62);
   k.stop(box2(q(-7.16,.17),6.92,1.5,a));
+  // Press the bed flat through the bend. It carries the eye from
+  // the last exposed link to the lamps either side of the stair.
+  if(k.finished) {
+    for(const z of [111,116,121,126]) k.heavy.push([79.8,z,3.4]);
+    for(const x of [36,41,46,51]) k.heavy.push([x,128,2.58]);
+  }
   furrow(k,[15.58,128],[79.82,128],4.68);
   furrow(k,[79.83,130],[79.52,107.29],4.39);
   buriedChain(k,[21.46,128],[35.8,128]);

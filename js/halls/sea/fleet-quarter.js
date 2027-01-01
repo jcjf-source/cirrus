@@ -45,10 +45,12 @@ function lighter(k) {
     if(x>40)grating(k,[x,87],6,4);
   }
   crane(k,[57,55],-1.34,1.18);
-  stores(k,[78,75],-1.74);stores(k,[39,72],1.54);
+  // Two skids parallel to the eastern rail. The port-side landing
+  // opens onto the whole width of the incoming ramp.
+  for (const z of [74.4,85.8])stores(k,[79.46,z],-Math.PI/2);
   for(const x of [42,65,81])lamp(k,[x,60],4);
   for(const z of [65,72,79])crate(k,[83,z],.12,1.32);
-  rail(k,[85,64],[84,80]);
+  rail(k,[85,64],[85,80]);
 }
 function port(k) {
   for(let j=0;j<4;j++) {
@@ -117,6 +119,9 @@ function quarterdeck(k) {
     // Set the shot trays inboard of the lamps. The dispatch ramp
     // approaches on the diagonal just outside the starboard tray.
     shot(k,[p[0]-s*2.45,-116.51]);
+    // Two flush gratings on the forward apron, clear of both the
+    // accommodation ladder and the whole circle of the duel.
+    grating(k,[92+s*10.4,-72.8],5.5,4.1);
     const u=[92+s*16,-77];
     bollard(k,u);bollard(k,[u[0]+s*4,-79]);
     k.bar([92+s*20.89,-112],[92+s*20.89,-84],.14,.003,.018,S.brass);
@@ -135,7 +140,8 @@ function dispatch(k) {
   }
   signal(k,[212,-154],1.24);
   grating(k,[190,-155],8,4);
-  drum(k,[184,-148]);
+  // Leave a full landing at the foot of the diagonal stair.
+  drum(k,[191,-147]);
   rail(k,[202,-146],[212,-151]);
   lamp(k,[198,-146],3.78);
 }

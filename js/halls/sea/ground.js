@@ -131,7 +131,7 @@ function quay(k,p,P,hull) {
     k.slab(loop(.92),-.5-p.y*.56,Math.max(.09,p.y*.56),S.timber,P);
     if(p.y>2)k.slab(loop(.94),-p.y*.4-.87,.39,S.tar,loop(.959));
   }
-  k.slab(P,-.58,.491,S.timber);
+  k.slab(P,-.58,k.finished?.39:.491,S.timber);
   paving(k,P,true);
   k.c.sea?.shadow(p.x,p.z,p.bound*1.12,p.bound*1.12);
 }

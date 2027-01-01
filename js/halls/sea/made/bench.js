@@ -22,11 +22,50 @@ class Lot {
   }
   t(a, b, c) { if (this.m + 3 > this.I.length) { const q = new Uint32Array(this.I.length * 2); q.set(this.I); this.I = q; } this.I[this.m++] = a; this.I[this.m++] = b; this.I[this.m++] = c; }
   // A long board can't follow the ground with a corner at each end only. Every side longer than l, where the ground R is not level, gets a point in its middle
-  split(l, R) {
+  split(l, R, quarters = 4) {
     const half = new Map(), out = [], bent = new Map(), H = (i) => { let h = bent.get(i); if (h === undefined) bent.set(i, (h = R(this.P[i * 3], this.P[i * 3 + 2]))); return h; };
-    const F = this.foot; const far = (a, b) => { if (F && (F[a] >= 0 || F[b] >= 0)) return 0; const { P } = this, x = P[a * 3], z = P[a * 3 + 2], u = P[b * 3] - x, v = P[b * 3 + 2] - z, d = hypot(u, v); if (d <= l) return 0; const p = H(a), q = H(b), off = (t) => abs(R(x + u * t, z + v * t) - p - (q - p) * t) > 0.022; return off(0.5) || (d > 4 && (off(0.25) || off(0.75))) || (d > 12 && (off(0.12) || off(0.38) || off(0.62) || off(0.88))) ? d : 0; };
-    const mid = (a, b) => { const key = a < b ? a * 4194304 + b : b * 4194304 + a; let m = half.get(key); if (m === undefined) { const { P, N, C, U } = this, e = (A, w) => Array.from({ length: w }, (_, i) => (A[a * w + i] + A[b * w + i]) / 2), [u, v] = e(U, 2); m = this.v(e(P, 3), unit(e(N, 3)), e(C, 3), 1, u, v); half.set(key, m); } return m; };
-    const cut = (a, b, c, depth) => { const x = far(a, b), y = far(b, c), z = far(c, a), m = max(x, y, z); if (!m || depth > 9) { out.push(a, b, c); return; } if (m === x) { const q = mid(a, b); cut(a, q, c, depth + 1); cut(q, b, c, depth + 1); } else if (m === y) { const q = mid(b, c); cut(a, b, q, depth + 1); cut(a, q, c, depth + 1); } else { const q = mid(c, a); cut(a, b, q, depth + 1); cut(q, b, c, depth + 1); } };
+    const F = this.foot, salt = this.salt;
+    const far = (a, b) => {
+      if (F && (F[a] >= 0 || F[b] >= 0)) return 0;
+      const { P } = this, x = P[a*3], z = P[a*3+2];
+      const u = P[b*3]-x, v = P[b*3+2]-z, d = hypot(u,v), chip = salt?.[a];
+      if (d <= (chip ? .6 : l)) return 0;
+      const p = H(a), q = H(b), off = t => abs(R(x+u*t,z+v*t)-p-(q-p)*t) > .022;
+      return off(.5) || (d > (chip ? 1.2 : quarters) && (off(.25) || off(.75)))
+        || (d > 12 && (off(.12) || off(.38) || off(.62) || off(.88))) ? d : 0;
+    };
+    const mid = (a, b) => {
+      const key = a < b ? a*4194304+b : b*4194304+a;
+      let m = half.get(key);
+      if (m === undefined) {
+        const { P,N,C,U } = this, e = (A,w) => Array.from({length:w},(_,i)=>(A[a*w+i]+A[b*w+i])/2);
+        const [u,v] = e(U,2);
+        m = this.v(e(P,3),unit(e(N,3)),e(C,3),1,u,v);
+        if (salt?.[a]) salt[m] = true;
+        half.set(key,m);
+      }
+      return m;
+    };
+    // Always halve the longest edge when any of the three needs
+    // refinement. Splitting only the bent edge can leave a sliver
+    // the width of a deck. On a crowned deck that sliver cuts back
+    // through the planks, even after many rounds of subdivision.
+    const span=(a,b)=>{
+      const x=this.P[a*3]-this.P[b*3], z=this.P[a*3+2]-this.P[b*3+2];
+      return x*x+z*z;
+    };
+    const cut=(a,b,c,depth)=>{
+      if(depth>=15||!(far(a,b)||far(b,c)||far(c,a))) {
+        out.push(a,b,c);
+        return;
+      }
+      const x=span(a,b),y=span(b,c),z=span(c,a);
+      if(y>x&&y>=z) [a,b,c]=[b,c,a];
+      else if(z>x&&z>y) [a,b,c]=[c,a,b];
+      const q=mid(a,b);
+      cut(a,q,c,depth+1);
+      cut(q,b,c,depth+1);
+    };
     for (let i = 0; i < this.m; i += 3) cut(this.I[i], this.I[i + 1], this.I[i + 2], 0); if (out.length > this.m) { this.I = Uint32Array.from(out); this.m = out.length; }
   }
   geometry() { const g = new T.BufferGeometry(), n = this.n; for (const [key, a, w] of [['position', this.P, 3], ['normal', this.N, 3], ['color', this.C, 3], ['uv', this.U, 2]]) g.setAttribute(key, new T.BufferAttribute(a.slice(0, n * w), w)); g.setIndex(new T.BufferAttribute(n < 65535 ? Uint16Array.from(this.I.subarray(0, this.m)) : this.I.slice(0, this.m), 1)); return g; }
@@ -50,9 +89,30 @@ export class Finished extends Blocks {
   stand(p) { const from = new Map([...this.lots].map(([key, l]) => [key, l.n])); return () => { for (const [key, l] of this.lots) { const n = from.get(key) ?? 0; if (l.n > n) (l.feet ??= []).push([n, l.n, p]); } }; }
   // everything goes up with the ground under it. What reaches down below the floor keeps its foot where it is
   bend() {
-    const R = !this.level && this.c.relief?.of(this.part); if (!R) return; const { w, fires } = this.c, base = this.y, road = !!this.part.A, up = (y) => max(0, min(1, (y - base + 2) / 1.2)), g = 0.4;
+    const R = !this.level && this.c.relief?.of(this.part);
+    this.settleSalt?.(R);
+    if (!R) return;
+    const { w, fires } = this.c, base = this.y, road = !!this.part.A, up = (y) => max(0, min(1, (y - base + 2) / 1.2)), g = 0.4;
     for (const [key, lot] of this.lots) if (!key.startsWith('surrounds') && !key.endsWith('|crust')) { const F = lot.feet && (lot.foot = new Float32Array(lot.n).fill(-1)); for (const [a, b, p] of lot.feet ?? []) F.fill(max(0, R(p[0], p[1])), a, b); lot.split(1.5, R); }
-    for (const [key, { P, N, n }] of this.lots) if (!key.startsWith('surrounds')) for (let i = 0, F = this.lots.get(key).foot; i < n * 3; i += 3) { if (F?.[i / 3] >= 0) { P[i + 1] += F[i / 3] * up(P[i + 1]); continue; } const x = P[i], y = P[i + 1], z = P[i + 2], f = up(y) * (road ? 1 : max(0, min(1, (3.6 - y + base) / 1.8))); if (!f) continue; const h = R(x, z), a = ((R(x + g, z) - R(x - g, z)) / (2 * g)) * f, b = ((R(x, z + g) - R(x, z - g)) / (2 * g)) * f; P[i + 1] = y + h * f; if (a || b) { const u = N[i] - a * N[i + 1], v = N[i + 1], s = N[i + 2] - b * N[i + 1], l = hypot(u, v, s) || 1; N[i] = u / l; N[i + 1] = v / l; N[i + 2] = s / l; } }
+    for (const [key, { P, N, n, salt, foot: F }] of this.lots) if (!key.startsWith('surrounds')) for (let i=0; i<n*3; i+=3) {
+      if (F?.[i/3] >= 0) { P[i+1] += F[i/3]*up(P[i+1]); continue; }
+      const x=P[i], y=P[i+1], z=P[i+2], f=up(y)*(road ? 1 : max(0,min(1,(3.6-y+base)/1.8)));
+      if (!f) continue;
+      const h=R(x,z), east=R(x+g,z), west=R(x-g,z), south=R(x,z+g), north=R(x,z-g);
+      const a=((east-west)/(2*g))*f, b=((south-north)/(2*g))*f;
+      P[i+1]=y+h*f;
+      // On a steep step, bed loose salt into the riser. The leg of
+      // someone standing just downhill can brush the edge of a plate.
+      if (salt?.[i/3] && h>.24) {
+        const t=g*Math.SQRT1_2;
+        const foot=min(west,east,north,south,
+          R(x-t,z-t),R(x+t,z-t),R(x-t,z+t),R(x+t,z+t));
+        const room=.42+foot-h, lift=max(.12,min(1,room/.18));
+        const sink=min(.075,max(0,.18*lift-room));
+        P[i+1]=base+h+(y>base ? (y-base)*lift : y-base)-sink;
+      }
+      if (a || b) { const u = N[i] - a * N[i + 1], v = N[i + 1], s = N[i + 2] - b * N[i + 1], l = hypot(u, v, s) || 1; N[i] = u / l; N[i + 1] = v / l; N[i + 2] = s / l; }
+    }
     [w.lamps, w.halos, fires].forEach((A, i) => { for (const q of A?.slice(this.from[i]) ?? []) q[1] += R(q[0], q[2]) * up(q[1]) * (road ? 1 : max(0.35, min(1, (5.5 - q[1] + base) / 2))); });
   }
   // Keep the authored shoals clear when the next layer of wrecks,
@@ -83,7 +143,7 @@ export class Finished extends Blocks {
       mesh.receiveShadow=layer!=='surrounds';
       c.w.g.add(mesh);
       if(layer==='panel')c.panel.parts.push(mesh);
-      else if(!detail||mat==='crust')finishMesh(c,mesh);
+      else if(!detail||mat==='crust')finishMesh(c.lod??c,mesh);
     }
     this.lots.clear();
   }
@@ -181,9 +241,10 @@ export class Finished extends Blocks {
     this.polygon(rows[0], c); this.polygon(rows.at(-1).slice().reverse(), c);
   }
   // Rock, coral, a heap of salt: a ball broken along planes. flat: how much of its top is cut level
-  lump(o, [rx, ry, rz], seed, [mat, ink], { detail = 5, a = 0, flat = 0.8, rough = 0.05, base = -0.5 } = {}) {
+  lump(o, [rx, ry, rz], seed, [mat, ink], { detail = 5, a = 0, flat = 0.8, rough = 0.05, base = -0.5, fit } = {}) {
     const L = this.lot(mat), g = ball(detail), P = g.attributes.position, F = [[0, 1, 0, flat]]; for (let i = 0; i < 18; i++) { const t = pick(seed, i) * TAU, y = -0.9 + 1.55 * pick(i, seed, 2), k = sqrt(1 - y * y); F.push([cos(t) * k, y, sin(t) * k, 0.66 + 0.34 * pick(seed, i, 5)]); }
     const ca = cos(a), sa = sin(a), V = [], w = []; for (let i = 0; i < P.count; i++) { const d = [P.getX(i), P.getY(i), P.getZ(i)]; let r = 1.2, nx = 1.2; for (const [x, y, z, h] of F) { const q = x * d[0] + y * d[1] + z * d[2]; if (q > 0.01) { const l = h / q; if (l < r) { nx = r; r = l; } else nx = min(nx, l); } } w.push(1 + 0.35 * (nx - r < 0.05 ? 1 - (nx - r) / 0.05 : 0) * max(0, 0.4 + d[1])); r *= 1 + rough * (floor(3 * sin(d[1] * 7 + d[0] * 2.4 + seed)) * 0.22 + sin(d[0] * 9 + seed) * sin(d[2] * 8 + seed * 2) + 0.6 * sin(d[1] * 17 + d[0] * 6)); const x = d[0] * r * rx, z = d[2] * r * rz; V.push([o[0] + x * ca - z * sa, o[1] + max(base, d[1] * r) * ry, o[2] + x * sa + z * ca]); }
+    if (fit) fit(V);
     // worn stone: the planes of the break still show, but every edge between them is rounded
     const I = g.index.array, key = (i) => `${P.getX(i).toFixed(4)},${P.getY(i).toFixed(4)},${P.getZ(i).toFixed(4)}`, soft = new Map(); if (detail > 2) for (let i = 0; i < I.length; i += 3) { const f = cross(sub(V[I[i + 1]], V[I[i]]), sub(V[I[i + 2]], V[I[i]])); for (let q = 0; q < 3; q++) { const h = key(I[i + q]), s = soft.get(h); if (s) for (let e = 0; e < 3; e++) s[e] += f[e]; else soft.set(h, [...f]); } }
     for (const [h, s] of soft) soft.set(h, unit(s));

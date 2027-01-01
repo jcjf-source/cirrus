@@ -4,9 +4,13 @@ import { admiralty, dockyards } from './fleet-gate.js';
 export const fleetRooms={...admiralty,...citadel};
 export const fleetBack={'admiralty-pier':dockyards,'the-citadel':hull};
 export const fleetEdits={
-  // The plan's two 6 m markers were centred 28 m apart. Fit the
-  // intended 22 m gate around the actual 10 m gangway.
-  'z-gun-gate-w':{x:-8},'z-gun-gate-e':{x:8},
+  // The two piles of keel blocks now sit under the actual hulls.
+  // Their inside shoulders clear the 10 m width of the gangway.
+  'z-gun-gate-w':{x:-11.1,y:-129.76,w:9.72,h:8.34},
+  'z-gun-gate-e':{x:11.1,y:-129.76,w:9.72,h:8.34},
+  // Carry both edges of the descending companionway onto the boat.
+  // The short exposed return used to turn its rail back across the stair.
+  'p-quarter-boat':{b:{room:'dispatch-boat',x:-.2593,y:.2604}},
   // Cut the southern gunwale back to the two sides of the waist stair.
   'z-vesper-southrim':{solid:false},
   'z-stern-gallery':{y:-127,w:10,h:30},

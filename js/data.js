@@ -435,7 +435,7 @@ PALETTES.brine = {
   thin: true,
   still: true,
   mist: 60,
-  sky: [0x344246, 0xadbab9, 0x55656a],
+  sky: [0x344246, 0x87989b, 0x55656a],
   fog: 0x6c7d80,
   cloud: [0xa3aead, 0x4b5b61, 0x1e2a31],
   sun: 0xfffaf0,

@@ -1,6 +1,6 @@
 // The Warrant. The wreck over the entry cut is tied into the two
 // ledges. The split ship on the horizon still bears on its keel.
-import { at, angle } from '../../cathedral/blocks.js';
+import { at, angle, polar } from '../../cathedral/blocks.js';
 import { WORKS } from './made.js';
 import { mix3, pick, sub, unit } from './bench.js';
 import { B, Ch, F, St, W, lantern, rivet, shade } from './parts.js';
@@ -106,6 +106,56 @@ function towChain(k,base,a,e,from) {
   }
 }
 
+// Three flights of the winching stage have slumped into the water.
+// Their piles turn with the silt spiral. Neither starts at a landing.
+WORKS.sluiceStairs=k=>{
+  const {lay,water}=k.c;
+  const room=lay.P.find(q=>q.id==='silt-basin');
+  const p=[room.x,room.z];
+  for(const [from,to,high,n] of [[53,114,4.65,8],[276,323,3.81,7],[162,197,2.14,5]]){
+    const steps=8*n;
+    // Nine centimetres of fall per tread on the longer flight.
+    const q=(j,s=0)=>polar(p,42.4-3.2*j/steps+s,from+(to-from)*j/steps);
+    const y=j=>high-(high-water+.83)*j/steps;
+    const stations=Array.from({length:steps+1},(_,i)=>q(i));
+    if(stations.some(v=>!offshore(lay,v,3.42))) continue;
+    for(let j=0;j<=steps;j+=8){
+      const h=y(j), i=j/8;
+      (k.c.wet??=[]).push([...q(j),3.1]);
+      k.c.sea?.shadow(...q(j),4,4,0);
+      // A central stringer gives even a splintered tread two bearings.
+      k.rake(q(j,-1.93),q(j,1.93),.43,h-.86,h-.86,.29,W('timber'));
+      if(j<steps) k.rake(q(j),q(j+8),.41,h-.58,y(j+8)-.58,.39,W('tar'));
+      for(const s of [-1,1]){
+        const a=q(j,s*1.76), b=q(j+8,s*1.76);
+        const top=h+1.43+.23*pick(i,from,s);
+        k.drum(a,.26,water-2,top-water+2,W('tar'),9,.214);
+        k.drum(a,.241,top-.22,.151,F('rust'),9);
+        if(j===steps) continue;
+        k.rake(a,b,.46,h-.58,y(j+8)-.58,.39,W('tar'));
+        k.rake(a,b,.19,water-.88,y(j+8)-.7,.22,W('timber'));
+        if((i+from)%4!==0) {
+          k.rake(a,b,.19,h+1.08,y(j+8)+1.08,.18,W('oak'));
+          k.rake(a,b,.14,h+.55,y(j+8)+.55,.13,W('tar'));
+        } else if(i!==0){
+          WORKS.chain(k,a,b,h+1.16,y(j+8)+1.16,.72,.49);
+        }
+        if(s>0 && i===1) {
+          k.drum(a,.4,top-.07,.17,F('iron'),12);
+          lantern(k,k.v(a,top+.1),1.23,{strength:.96});
+        }
+      }
+    }
+    for(let j=0;j<steps;j++){
+      const wear=pick(j,from);
+      if(j===6 || j===7 || j===steps-12 || wear<.055)continue;
+      const low=wear<.12 ? -.73 : -2.14, upper=wear>.955 ? .44 : 2.14;
+      const v=[q(j+.04,low),q(j+.04,upper),q(j+.94,upper),q(j+.94,low)];
+      k.slab(v,y(j+.5)-.29,.28,shade(W('oak'),.72+.36*wear));
+    }
+  }
+};
+
 export function distantWreck(k,p,r,berth,crag) {
   // The high, exposed bow faces east. Put the broken keel square
   // across the descending shortcut, with a crag on each bank.
@@ -132,6 +182,17 @@ export function distantWreck(k,p,r,berth,crag) {
       if(space<6)continue;
       const width=Math.min(e>0?15.8:11.6,space-1.2);
       abutment(k,bearing,station,width,a);
+      // Brace into both real frames above this station. The cant of
+      // the wreck puts their points of contact at different heights.
+      for (const side of [-1,1]) {
+        const heel=at(base,a,e*1.38,side*Math.min(2,width*.28));
+        const A=[heel[0],bearing[1]-1.71,heel[1]], top=on(station,.185,side,-.29);
+        const brace=[cos(a),0,sin(a)];
+        k.beam([A,top],1.36,1.48,W('tar'),{up:brace});
+        for(const t of [.29,.82]) {
+          k.beam([mix3(A,top,t),mix3(A,top,t+.092)],1.5,1.56,F('rust'),{up:brace});
+        }
+      }
       crag(k,base,width,bearing[1]*.79,station);
       (k.c.taken??=[]).push([...base,width+3]);
       const A=on(station,.78,-1,.26), pin=at(base,a,0,-width*.346);

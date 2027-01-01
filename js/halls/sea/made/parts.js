@@ -48,7 +48,7 @@ WORKS.floatLight = (k, p, s = 1) => { // a can buoy with a lantern in its cage
 WORKS.pile = (k, p, h = 3, r = 0.34, y = 0) => { const s = pick(p[0], p[1]), n = 12, lean = [(pick(p[0], 2) - 0.5) * 0.05 * h, (pick(p[1], 3) - 0.5) * 0.05 * h], row = (H, R, e = 0) => Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, q = R * (1 + 0.09 * sin(t * 3 + s * 9) + 0.05 * sin(t * 5 + s * 20)), f = H / h; return [p[0] + cos(t) * q + lean[0] * f, k.y + y + H + e * (pick(j, s) - 0.3), p[1] + sin(t) * q + lean[1] * f]; }), c = shade(W(s < 0.35 ? 'timber' : 'oak'), 0.7 + 0.35 * s);
   k.sheet([row(-0.4, r * 1.08), row(h * 0.3, r * 1.03), row(h * 0.7, r * 0.97), row(h - r * 0.22, r * 0.94, r * 0.3), row(h, r * 0.72, r * 0.5), row(h - r * 0.05, 0.01, 0)], c, { around: true, along: true, tone: (u) => 0.72 + 0.4 * u });
   const band = (H, R, th) => { const f = H / h, q = [p[0] + lean[0] * f, p[1] + lean[1] * f]; k.lathe(q, y + H, [[R, 0], [R * 1.09, 0.012], [R * 1.09, th - 0.012], [R, th]], F('iron'), { n: 14 }); }; if (h > 1.4) band(h * 0.78, r * 1.02, 0.09); if (h > 2.6 || s > 0.6) { const f = 0.5, q = [p[0] + lean[0] * f, p[1] + lean[1] * f]; for (let i = 0; i < 4; i++) k.tube(Array.from({ length: 14 }, (_, j) => { const t = (j / 14) * TAU; return [q[0] + cos(t) * r * 1.1, k.y + y + h * f + i * 0.062 + 0.02 * sin(t + i), q[1] + sin(t) * r * 1.1]; }), 0.034, ROPE, { n: 5, closed: true }); } };
-WORKS.boards = (k, p, a, w, d, n) => {
+WORKS.boards = (k, p, a, w, d, n, joined = false) => {
   // A board lies straight between its joists. Level the bed before
   // drifting the salt, with room for the surrounding ground triangles.
   // Span a long run with several circles to keep the banks alongside.
@@ -67,16 +67,22 @@ WORKS.boards = (k, p, a, w, d, n) => {
   // joists with them so a missing plank still reveals a sound joint.
   const rise = k.part.id==='pool-bed'||k.part.id==='shell-bank' ? .061 : 0;
   for (const u of [-.36,0,.36]) k.box(at(p,a,u*w),.24,d+.5,-.1,.112+rise,shade(W('tar'),1.6),a);
+  // Where several bays make one walkway, match both the board ends
+  // and the grain. Loose tongues can still have torn or missing boards.
   for (let j = 0; j < n; j++) {
     const c=pick(j,p[0],1), e=pick(j,p[1],2);
-    if(c<.05)continue;
-    const l=w*(.86+.14*e), b=d/n-.03;
-    const q=at(p,a,(c-.5)*.3*(w>4?1:.3),((j-(n-1)/2)*d)/n);
-    const t=a+(pick(j,w,5)-.5)*.02, h=.038+.021*e+rise;
+    if(!joined && c<.05)continue;
+    const l=joined?w-.03:w*(.86+.14*e), b=d/n-.03;
+    const cut=joined?0:(c-.5)*.3*(w>4?1:.3);
+    const q=at(p,a,cut,((j-(n-1)/2)*d)/n);
+    const t=joined?a:a+(pick(j,w,5)-.5)*.02, h=.038+.021*e+rise;
     const box=y=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>k.v(at(q,t,u*l/2,v*b/2),y));
-    k.prism(box(-.05),box(h),plankInk(e,c),{b:.011,tone:1});
+    // Seat the underside more than a distant mesh cell below the
+    // walking face. Otherwise both sides can snap to the buried corner
+    // at a distance, leaving only the joists showing through the salt.
+    k.prism(box(-.17),box(h),plankInk(e,c),{b:.011,tone:1});
     if(b>.26 && w>2) for (const side of [-1,1]) {
-      const u=side*.36*w-(c-.5)*.3*(w>4?1:.3);
+      const u=side*.36*w-cut;
       k.drum(at(q,t,u),.043,h-.006,.019,F('black'),6);
     }
   }
@@ -89,7 +95,12 @@ WORKS.ribs = (k, p, a, heights, pitch = 3.65) => { // futtocks gone grey as bone
   const t = a + rad(90), C = curve([[0, 0], [1.43, 0.23], [1.98, 0.51], [1.8, 0.76], [0.95, 0.94], [0.22, 1]], 5), far = k.layer === 'surrounds', S = (h) => min(1.25, h / 8.5), on = (i, f) => { const s = S(heights[i]), [u, y] = C[round(f * (C.length - 1))], [x, z] = at(at(p, a, i * pitch), t, u * s); return [x, k.y + y * heights[i], z]; };
   for (const [i, h] of heights.entries()) { const s = S(h), q = at(p, a, i * pitch), r = pick(q[0], q[1]), end = r < 0.3 ? 0.72 + r : 1, m = max(6, round(end * C.length)), path = C.slice(0, m).map(([u, y]) => { const [x, z] = at(q, t, u * s); return [x, k.y + y * h - (y ? 0 : 0.5), z]; }), out = [cos(a), 0, sin(a)], ink = shade(W('bone'), 0.72 + 0.4 * r); k.beam(path, 0.74 * s, 0.62 * s, ink, { up: out, taper: (f) => 1 - 0.55 * f, tone: (f) => 0.62 + 0.5 * f }); k.beam(path.slice(0, ceil(m * 0.42)).map((v) => [v[0] + cos(a) * 0.62 * s, v[1], v[2] + sin(a) * 0.62 * s]), 0.6 * s, 0.4 * s, shade(W('timber'), 1), { up: out, taper: (f) => 1 - 0.4 * f }); if (end < 1) { const e = path.at(-1), b = path.at(-2), d = unit(sub(e, b)); for (let j = 0; j < 4; j++) { const o = add(e, out, (j - 1.5) * 0.12 * s); k.tube([o, add(o, d, (0.25 + 0.6 * pick(j, r)) * s)], (f) => 0.08 * s * (1 - f) + 0.004, ink, { n: 4 }); } }
     if (!far) for (const f of [0.12, 0.3]) { const o = on(i, f); k.lathe([o[0], o[2]], o[1] - k.y, [[0.001, -0.05], [0.09 * s, -0.04], [0.09 * s, 0.04], [0.001, 0.05]], F('rust'), { n: 7 }); }
-    k.box(q, 1.3 * s, 1.5 * s, -0.4, 0.8 * s + 0.3, W('tar'), a); if (!i) continue; k.box(at(q, a, -pitch / 2), pitch + 0.2, 0.7, -0.3, 0.66, W('timber'), a);
+    // The keel is rigid along its full length. Level the bearing at
+    // every frame so the tie between two frames stays below the knee.
+    if (!far) k.heavy.push([...q,1.42*s]);
+    k.box(q,1.3*s,1.5*s,-.4,.8*s+.3,W('tar'),a);
+    if (!i) continue;
+    k.box(at(q,a,-pitch/2),pitch+.2,.7,-.3,far?.66:.54,W('timber'),a);
     for (const [f, w, keep] of [[0.36, 0.34, 0.9], [0.47, 0.3, 0.55], [0.62, 0.26, 0.42]]) if (pick(i, f, heights[0]) < keep && min(h, heights[i - 1]) > 4.4) { const A = on(i - 1, f), B2 = on(i, f), o = [cos(t) * 0.3, 0, sin(t) * 0.3], cut = pick(i, f, 9) < 0.3 ? 0.55 : 1.1; k.beam([-0.1, 0.3, 0.7, 1.1].filter((v) => v <= cut || v < 0.4).map((v) => { const c = mix3(A, B2, v); return [c[0] + o[0], c[1] - 0.05 * sin(v * PI), c[2] + o[2]]; }), 0.11, w, shade(W('oak'), 0.7 + 0.4 * pick(i, f))); } }
 };
 
@@ -114,7 +125,7 @@ const links = (k, path, scale, seed) => { // links laid along a line of points, 
   for (let i = 0; i < n; i++) { const m = on((i + 0.5) * st), d = unit(sub(on(min(all, (i + 0.95) * st)), on(max(0, (i + 0.05) * st)))), s = unit(cross(d, abs(d[1]) < 0.95 ? [0, 1, 0] : [1, 0, 0])), u = cross(s, d), t = i % 2 ? 1.42 : -0.14, f = add([0, 0, 0].map((_, q) => u[q] * cos(t)), s, sin(t)); k.link(m, d, f, half - 0.02, 0.7 * scale, 0.165 * scale, metal(i, seed), scale > 0.6 ? 8 : 6); }
 };
 WORKS.chain = (k, p, q, y0, y1, drop = 0, scale = 1) => links(k, Array.from({ length: 25 }, (_, i) => { const t = i / 24, [x, z] = lerp(p, q, t); return [x, k.y + y0 + (y1 - y0) * t - 4 * drop * t * (1 - t), z]; }), scale, p[0]);
-WORKS.buriedChain = (k, p, q) => {
+WORKS.buriedChain = (k, p, q, crossing) => {
   const a=angle(p,q), d=[cos(a),0,sin(a)], side=[-sin(a),0,cos(a)];
   const n=max(1,round(len(p,q)/2.43));
   for(let i=0;i<n;i++) {
@@ -122,10 +133,16 @@ WORKS.buriedChain = (k, p, q) => {
     // Cut a common flat bed for the iron. A link that rises with
     // every flake of crust can bend right through its neighbour.
     if(k.part.outline)k.heavy.push([x,z,1.88]);
-    // The short vertical oval clears the end of the flat link by
-    // 4 cm inside the cut. Its crown is 33 cm above the salt.
-    const y=k.y+(up?-.273:-.039);
-    k.link([x,y,z],d,up?side:[0,1,0],1.58,up?.5:.67,.106,metal(i,p[0]),8);
+    if(crossing) {
+      const {centre,bearing,half}=crossing;
+      if(abs((x-centre[0])*cos(bearing)+(z-centre[1])*sin(bearing))<half+1.6) continue;
+    }
+    // The haulers have scraped the salt away from the flat links.
+    // Keep 2.5 cm of daylight between the irons, with the highest
+    // crown below the knee even where the capstan track turns.
+    const exposed=k.part.id==='haul-road'||k.part.id==='cable-shoal';
+    const y=k.y+(up?-.273:-.039)+(exposed ? .048 : 0);
+    k.link([x,y,z],d,up?side:[0,1,0],1.58,up?.5:.67,exposed ? .117 : .106,metal(i,p[0]),8);
     const rim=at([x,z],a,0,(i%3?1:-1)*1.04);
     k.lump(k.v(rim,-.046),[.8+.34*pick(i),.128,.45],i,Ch('salt'),
       {detail:2,a,flat:.5,base:-.2});
@@ -145,7 +162,40 @@ export function rivet(k, o, d, r, c) { k.spindle(add(o, d, -0.4 * r), add(o, d, 
 WORKS.drum = (k, p, r = 1.75, h = 2.5) => { k.lathe(p, 0, [[0, 0], [r, 0], [r, 0.09 * h], [0.9 * r, 0.13 * h], [0.88 * r, 0.22 * h], [0, 0.22 * h]], F('iron'), { n: 28 }); k.lathe(p, 0.2 * h, [[0.74 * r, 0], [0.6 * r, 0.12 * h], [0.55 * r, 0.3 * h], [0.62 * r, 0.46 * h], [0.8 * r, 0.54 * h]], W('timber'), { n: 24 }); for (let i = 0; i < 8; i++) { const P = place(k, p, (i / 8) * TAU + 0.2); k.beam(curve([P(0.74 * r, 0.2 * h), P(0.66 * r, 0.32 * h), P(0.62 * r, 0.5 * h), P(0.7 * r, 0.66 * h), P(0.84 * r, 0.74 * h)], 3), 0.16 * r, 0.12 * r, W('oak'), { up: [cos((i / 8) * TAU + 0.2), 0, sin((i / 8) * TAU + 0.2)] }); } k.lathe(p, 0.74 * h, [[0, 0], [0.92 * r, 0], [0.95 * r, 0.03 * h], [0.95 * r, 0.14 * h], [0.9 * r, 0.17 * h], [0.5 * r, 0.21 * h], [0.4 * r, 0.27 * h], [0, 0.28 * h]], shade(W('oak'), 0.9), { n: 28 }); k.lathe(p, 0.8 * h, [[0.955 * r, 0], [0.985 * r, 0.01], [0.985 * r, 0.05 * h], [0.95 * r, 0.06 * h]], F('rust'), { n: 28 }); for (let i = 0; i < 6; i++) { const P = place(k, p, (i / 6) * TAU); if (i % 3 !== 1) k.beam([P(0.8 * r, 0.83 * h), P(1.28 * r, 0.84 * h)], 0.13 * r, 0.12 * r, W('oak'), { taper: (t) => 1 - 0.25 * t }); else k.box(at(p, (i / 6) * TAU, 0.95 * r), 0.05, 0.16 * r, 0.8 * h, 0.07 * h, F('black'), (i / 6) * TAU); } for (let i = 0; i < 5; i++) k.tube(Array.from({ length: 24 }, (_, j) => { const t = (j / 24) * TAU, [x, z] = at(p, t, 0.7 * r + 0.03 * i); return [x, k.y + (0.36 + i * 0.035) * h + 0.02 * sin(t), z]; }), 0.045 * r, ROPE, { n: 6, closed: true }); };
 
 /* ---------- rock and shell ---------- */
-WORKS.rock = (k, p, a = 0, w = 4, d = 2.5, h = 1.8) => { const s = p[0] * 1.3 + p[1], wet = k.part && WORKS.floorOf?.(k) === 'slate', c = wet ? shade(St('wall'), 0.8) : pick(s) < 0.6 ? shade(Ch('pale'), 0.86) : St('stone'); k.lump([p[0], k.y, p[1]], [w * 0.5, h * 1.12, d * 0.52], s, c, { detail: 7, a, flat: 0.86, base: -0.25 }); k.lump([...at(p, a, -w * 0.33, d * 0.2)].reduce((q, v, i) => (i ? [q[0], k.y, v] : [v]), []), [w * 0.24, h * 0.5, d * 0.3], s + 4, c, { detail: 5, a: a + 0.7, base: -0.25 }); const e = at(p, a, w * 0.36, -d * 0.16); k.lump([e[0], k.y, e[1]], [w * 0.2, h * 0.62, d * 0.28], s + 8, shade(c, 0.85), { detail: 5, a: a - 0.5, base: -0.25 }); for (let i = 0; i < 5; i++) { const t = pick(s, i) * TAU, q = [p[0] + cos(t) * w * 0.52, p[1] + sin(t) * d * 0.6], r = 0.12 + 0.2 * pick(i, s); k.lump([q[0], k.y, q[1]], [r, r * 0.7, r], i + s, c, { detail: 2 }); } };
+export function fitStone(p, a, w, d) {
+  // A fractured face can overhang a narrow ledge, particularly on
+  // the two shoulders. Fit each stone to the oriented footprint used
+  // by the walking model before shading its broken faces.
+  const ca = cos(a), sa = sin(a);
+  return (vertices) => {
+    let width = w, depth = d;
+    for (const v of vertices) {
+      const x = v[0] - p[0], z = v[2] - p[1];
+      width = max(width, 2 * abs(x * ca + z * sa));
+      depth = max(depth, 2 * abs(z * ca - x * sa));
+    }
+    if (width === w && depth === d) return;
+    for (const v of vertices) {
+      const x = v[0] - p[0], z = v[2] - p[1];
+      const u = (x * ca + z * sa) * w / width, t = (z * ca - x * sa) * d / depth;
+      v[0] = p[0] + u * ca - t * sa;
+      v[2] = p[1] + t * ca + u * sa;
+    }
+  };
+}
+WORKS.rock = (k, p, a = 0, w = 4, d = 2.5, h = 1.8) => {
+  const s = p[0] * 1.3 + p[1], wet = k.part && WORKS.floorOf?.(k) === 'slate';
+  const c = wet ? shade(St('wall'), 0.8) : pick(s) < 0.6 ? shade(Ch('pale'), 0.86) : St('stone');
+  const fit = h > .5 && k.layer === 'structure' ? fitStone(p, a, w, d) : undefined;
+  k.lump(k.v(p, 0), [w * .5, h * 1.12, d * .52], s, c, { detail: 7, a, flat: .86, base: -.25, fit });
+  const west = at(p, a, -w * .33, d * .2), east = at(p, a, w * .36, -d * .16);
+  k.lump(k.v(west, 0), [w * .24, h * .5, d * .3], s + 4, c, { detail: 5, a: a + .7, base: -.25, fit });
+  k.lump(k.v(east, 0), [w * .2, h * .62, d * .28], s + 8, shade(c, .85), { detail: 5, a: a - .5, base: -.25, fit });
+  for (let i = 0; i < 5; i++) {
+    const t = pick(s, i) * TAU, q = [p[0] + cos(t) * w * .52, p[1] + sin(t) * d * .6], r = .12 + .2 * pick(i, s);
+    k.lump(k.v(q, 0), [r, r * .7, r], i + s, c, { detail: 2 });
+  }
+};
 // a shelf of broken salt and rock for something heavy to stand on, level with the floor
 WORKS.stand = (k, p, a, r) => { for (let i = 0; i < 9; i++) { const t = (i / 9) * TAU, q = i ? at(p, t + a, r * 0.42) : p, h = 3 + 1.4 * pick(i, p[0]); k.lump([q[0], k.y - h * 0.62, q[1]], [r * (i ? 0.42 : 0.62), h * 0.8, r * (i ? 0.38 : 0.6)], i + p[0], i % 3 ? Ch('salt') : Ch('pale'), { detail: 6, a: t, flat: 0.77, rough: 0.05, base: -0.9 }); } };
 WORKS.islet = (k, p, a, size, high) => { // a reef, with the frames of whatever struck it

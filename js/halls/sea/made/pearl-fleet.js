@@ -45,7 +45,7 @@ function hold(k,on,e,lo,hi) {
 
 // The transom is planar. Its bands narrow with the same moulds as
 // the hull, including the returns on each side of the stern gallery.
-function transom(k,on,a,broken) {
+export function transom(k,on,a,broken) {
   const normal=[-sin(a),0,cos(a)];
   const pos=(u,f,d=.08)=>{
     const q=mix3(on(0,f,-1),on(0,f,1),.5+.5*u);

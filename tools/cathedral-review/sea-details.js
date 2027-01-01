@@ -17,7 +17,7 @@ export const details={
 
 // Elevated views of each court, looking along its painted approach.
 export const panoramas={
-  'launch-bed': ['salt-harbour', -77, 14, [36, 8, -116], 81, 44],
+  'launch-bed': ['salt-harbour', -47, 15, [30, 6.5, -118], 87, 42],
   'warping-ground': ['mooring', -141, 24, [94, 4, 31], 70, 41],
   'lantern-foot': ['keep-it-dark', -26.565, 21, [102, 6.75, 21], 74, 45],
   'capstan-court': ['anchor-watch', 18, 22, [-11, 9, -106], 79, 44],

@@ -9,7 +9,8 @@ import { mix3, pick } from './bench.js';
 import { Ch, F, OLD, ROPE, St, W, curve, shade } from './parts.js';
 import { sail } from './ships.js';
 import { INK } from './materials.js';
-import { stain } from './strew.js';
+import { saltPlate, stain } from './strew.js';
+import { saltPool } from './pools.js';
 import { offshore } from './clearance.js';
 
 const { sin, cos, max, min, floor, round, hypot, PI } = Math;
@@ -32,11 +33,17 @@ const KIND = {
     k.box(top,1.77*s,.218*s,bed-k.y+.229*s,.079*s,W('timber'),a+.19);
   },
   spar(k, q, y, s, i, a=pick(i,1)*TAU) { const l = (4 + 4 * pick(i, 2)) * s, A = at(q, a, -l / 2), B = at(q, a, l / 2), P = [A[0], y + .187*s, A[1]], Q = [B[0], y + .188*s, B[1]]; k.spindle(P, Q, [[0.1 * s, 0], [0.2 * s, 0.4], [0.17 * s, 0.8], [0.05 * s, 0.98], [0, 1]], shade(W('timber'), 0.7 + 0.4 * pick(i, 4)), { n: 9 }); for (const f of [0.3, 0.55, 0.62]) k.spindle(mix3(P, Q, f), mix3(P, Q, f + 0.025), [[0.225 * s, 0], [0.225 * s, 1]], F('rust'), { n: 9 }); k.tube(Array.from({ length: 12 }, (_, j) => { const o = at(q, a + 0.5 * sin(j), (j / 11 - 0.4) * l * 0.8, 0.5 + 0.35 * sin(j * 1.4 + i)); return [o[0], y + 0.045, o[1]]; }), 0.038, ROPE, { n: 5 }); },
-  frames(k, q, y, s, i, a=pick(i,1)*TAU) { const n = 4 + floor(5 * pick(i, 2)), w = (1.2 + 0.8 * pick(i, 3)) * s; k.beam([-1, 0, 1].map((t) => { const o = at(q, a, t * n * 0.55 * s); return [o[0], y + .13*s, o[1]]; }), 0.3 * s, 0.34 * s, shade(W('bone'), 0.5)); for (let j = 0; j < n; j++) for (const e of [-1, 1]) { const T = 0.25 + 0.85 * pick(i, j, e + 4), u = (j - (n - 1) / 2) * 0.95 * s, W1 = w * (1 - 0.35 * ((2 * j) / (n - 1) - 1) ** 2); k.beam(curve([[0, 0.05], [0.7, 0.3], [1, 1.05], [0.98, 2]].map(([v, h]) => { const o = at(q, a, u + 0.12 * h * (pick(j, i) - 0.5), e * W1 * v * (0.4 + 0.6 * min(1, T + 0.3))); return [o[0], y + h * T * s, o[1]]; }), 3), 0.19 * s, 0.23 * s, shade(W('bone'), 0.55 + 0.4 * pick(i, j, 5)), { up: [cos(a), 0, sin(a)], taper: (t) => 1.05 - 0.45 * t }); } },
+  frames(k, q, y, s, i, a=pick(i,1)*TAU) {
+    // In the channels the hoops still stand. Boats stranded on the
+    // playable salt have collapsed outwards, leaving their floors and
+    // cross ties on the sand with a broken row of ribs to either side.
+    if(k.part.enter) return floorTimbers(k,q,a,y,s,i);
+    const n = 4 + floor(5 * pick(i, 2)), w = (1.2 + 0.8 * pick(i, 3)) * s; k.beam([-1, 0, 1].map((t) => { const o = at(q, a, t * n * 0.55 * s); return [o[0], y + .13*s, o[1]]; }), 0.3 * s, 0.34 * s, shade(W('bone'), 0.5)); for (let j = 0; j < n; j++) for (const e of [-1, 1]) { const T = 0.25 + 0.85 * pick(i, j, e + 4), u = (j - (n - 1) / 2) * 0.95 * s, W1 = w * (1 - 0.35 * ((2 * j) / (n - 1) - 1) ** 2); k.beam(curve([[0, 0.05], [0.7, 0.3], [1, 1.05], [0.98, 2]].map(([v, h]) => { const o = at(q, a, u + 0.12 * h * (pick(j, i) - 0.5), e * W1 * v * (0.4 + 0.6 * min(1, T + 0.3))); return [o[0], y + h * T * s, o[1]]; }), 3), 0.19 * s, 0.23 * s, shade(W('bone'), 0.55 + 0.4 * pick(i, j, 5)), { up: [cos(a), 0, sin(a)], taper: (t) => 1.05 - 0.45 * t }); } },
   casks(k, q, y, s, i, a=pick(i,1)*TAU) {
     // Fallen powder kegs. Horizontal staves and fitted hoops, with
     // space between rolls and a pair of oak chocks on the deck.
-    const n=1+floor(3*pick(i,2)), radius=.246*s;
+    const n=1+floor(3*pick(i,2));
+    const radius=k.part.enter ? min(.207,.246*s) : .246*s;
     for(let j=0;j<n;j++){
       const p=at(q,a,(pick(i,j,4)-.5)*.6*s,(j-(n-1)/2)*.86*s);
       const H=k.layer==='debris'?k.c.dry(...p)-.046:y-.03;
@@ -50,21 +57,62 @@ const KIND = {
         k.spindle(along(t),along(t+.06),[[r*.95,0],[r+.016*s,0],[g+.016*s,1],[g*.95,1]],
           F('iron'),{n:14});
       }
-      for(const e of [-1,1]) k.box(at(p,a,0,e*.248*s),.51*s,.122*s,
+      for(const e of [-1,1]) k.box(at(p,a,0,e*(radius+.014*s)),.51*s,.122*s,
         H-k.y-.01,.125*s,W('tar'),a);
     }
   },
-  gun(k, q, y, s, i, a=pick(i,1)*TAU) { const A = at(q, a, -1.15 * s), B = at(q, a, 1.35 * s), P = [A[0], y + .317*s, A[1]], Q = [B[0], y + .24*s, B[1]]; k.spindle(P, Q, [[0, 0], [0.1 * s, 0.01], [0.12 * s, 0.05], [0.3 * s, 0.08], [0.33 * s, 0.12], [0.3 * s, 0.14], [0.29 * s, 0.34], [0.32 * s, 0.35], [0.32 * s, 0.38], [0.26 * s, 0.4], [0.2 * s, 0.9], [0.27 * s, 0.96], [0.25 * s, 1], [0.12 * s, 1], [0.11 * s, 0.9]], shade(F('rust'), 0.45 + 0.3 * pick(i, 3)), { n: 16 }); for (let j = 0; j < 4; j++) { const o = at(q, a + 1.4 + j * 0.5, 0.75 + 0.2 * j); k.lump([o[0], y + 0.1, o[1]], [0.13, 0.13, 0.13], j, F('black'), { detail: 2, rough: 0, flat: 1, base: -1 }); } },
-  stones(k, q, y, s, i) { const n = 3 + floor(5 * pick(i, 2)); for (let j = 0; j < n; j++) { const r = (0.18 + 0.75 * pick(i, j, 3) ** 2) * s, o = at(q, pick(i, j, 4) * TAU, (0.3 + 1.5 * pick(j, i, 5)) * s); k.lump([o[0], y - r * 0.1, o[1]], [r * 1.2, r * 0.8, r], i + j, shade(St(pick(i, j) < 0.5 ? 'wall' : 'stone'), 0.45 + 0.35 * pick(j, i)), { detail: 3, a: j * 2, rough: 0.09 }); } for (let j = 0; j < 7; j++) { const r = 0.05 + 0.1 * pick(i, j, 7), o = at(q, pick(i, j, 8) * TAU, 0.6 + 2 * pick(i, j, 9)); k.lump([o[0], y, o[1]], [r, r * 0.7, r], j, shade(St('wall'), 0.5), { detail: 1 }); } },
+  gun(k, q, y, s, i, a=pick(i,1)*TAU) {
+    // Small swivel guns rolled off their stocks lie across the sand.
+    // The heavier barrels lie outside the walk on the offshore banks.
+    if(k.part.enter) {
+      const guns=k.fallenGuns??=[];
+      if(guns.some(([x,z])=>hypot(x-q[0],z-q[1])<19))return;
+      guns.push(q);
+    }
+    const b=k.part.enter?min(.656,s):s;
+    const A=at(q,a,-1.15*s),B=at(q,a,1.35*s);
+    const P=[A[0],y+.317*b,A[1]],Q=[B[0],y+.24*b,B[1]];
+    k.spindle(P,Q,[[0,0],[.1*b,.01],[.12*b,.05],[.3*b,.08],[.33*b,.12],[.3*b,.14],
+      [.29*b,.34],[.32*b,.35],[.32*b,.38],[.26*b,.4],[.2*b,.9],[.27*b,.96],
+      [.25*b,1],[.12*b,1],[.11*b,.9]],shade(F('rust'),.45+.3*pick(i,3)),{n:16});
+    const shots=floor(5*pick(i,q[0],83)), side=pick(q[1],i,79)>.5?1:-1;
+    const first=.2*(pick(i,22)-.5);
+    for(let j=0;j<shots;j++) {
+      const o=at(q,a,first+(j%2-.5)*.35-.19*floor(j/2),side*(.5+.33*floor(j/2)));
+      const r=.116*b;
+      k.lump([o[0],y+r-.024,o[1]],[r,r,r],j,F('black'),{detail:2,rough:0,flat:1,base:-1});
+    }
+  },
+  stones(k, q, y, s, i) { const n = 3 + floor(5 * pick(i, 2)); for (let j = 0; j < n; j++) { const r = (0.18 + 0.75 * pick(i, j, 3) ** 2) * s, o = at(q, pick(i, j, 4) * TAU, (0.3 + 1.5 * pick(j, i, 5)) * s); k.lump([o[0], y - r * 0.1, o[1]], [r * 1.2, k.part.enter ? min(.37, r * .67) : r * .8, r], i + j, shade(St(pick(i, j) < 0.5 ? 'wall' : 'stone'), 0.45 + 0.35 * pick(j, i)), { detail: 3, a: j * 2, rough: 0.09 }); } for (let j = 0; j < 7; j++) { const r = 0.05 + 0.1 * pick(i, j, 7), o = at(q, pick(i, j, 8) * TAU, 0.6 + 2 * pick(i, j, 9)); k.lump([o[0], y, o[1]], [r, r * 0.7, r], j, shade(St('wall'), 0.5), { detail: 1 }); } },
   canvas(k, q, y, s, i) { const a = pick(i, 1) * TAU, l = (2.2 + 2 * pick(i, 2)) * s, A = at(q, a, -l), B = at(q, a, l), h = 1.1 + 1.4 * pick(i, 3); k.beam([[A[0], y - 0.3, A[1]], [A[0] + 0.3, y + h * s + 0.6, A[1]]], 0.22 * s, 0.22 * s, shade(W('bone'), 0.6)); k.beam([[A[0] + 0.2, y + h * s + 0.2, A[1]], [B[0], y + 0.25, B[1]]], 0.16 * s, 0.16 * s, shade(W('timber'), 0.8)); sail(k, [A[0] + 0.25, y + h * s + 0.2, A[1]], [B[0], y + 0.4, B[1]], h * 0.75 * s, [-sin(a), 0, cos(a)], i); k.tube(Array.from({ length: 8 }, (_, j) => { const o = at(q, a + 0.7, (j / 7 - 0.3) * 3, 0.4 * sin(j * 1.7)); return [o[0], y + 0.04, o[1]]; }), 0.035, OLD, { n: 4 }); },
 };
+function floorTimbers(k,p,a,y,s,i) {
+  const n=4+floor(5*pick(i,2)), h=min(s,1), pitch=.96*s;
+  const P=(u,v,t)=>k.v(at(p,a,u,v),y-k.y+t*h);
+  const L=(n-1)*pitch/2;
+  const width=(j,side)=>s*(1.26+.61*pick(i,3))*(1-.42*(2*j/(n-1)-1)**2)
+    *(.7+.31*pick(j,i,side));
+  const wood=shade(W('bone'),.66);
+  k.box(p,2*L+.68*s,.39*s,y-k.y-.16,.36,shade(W('timber'),.52),a);
+  for(let j=0;j<n;j++) {
+    const u=j*pitch-L;
+    for(const e of [-1,1]){
+      const tip=e*width(j,e),reach=tip*(pick(i,j,e+5)<.15?.49:1);
+      const end=u+(pick(i,j,e+4)-.5)*.28*s;
+      const path=[P(u,0,.141),P(u,.41*reach,.088),P(end,.83*reach,.122),P(end,reach,.247)];
+      k.beam(path,.205*s,.196*h,shade(wood,.87+.32*pick(i,j)),{taper:t=>1-.36*t});
+    }
+    k.drum(at(p,a,u),.058*h,y-k.y+.224*h,.028*h,F('iron'),8);
+  }
+}
+
 const LOW = ['planks', 'stones', 'planks', 'spar', 'casks', 'gun', 'frames'], OUT = ['frames', 'planks', 'spar', 'canvas', 'stones', 'frames', 'casks', 'stones', 'gun', 'planks'];
 
 // Bounds of the scattered piles include the longest spar, rib or plate.
 // Only stains and chips are allowed to drift onto the reserved ground.
 const reach = { hulk: 10, mast: 7.4, frames: 4.9, spar: 4.4, casks: 1.6, planks: 2.4, canvas: 4.7,
   stones: 3.2, gun: 1.9, hole: 4.6, chain: 7.4, plates: 6.2, drift: 3.3, pool: 2.5 };
-function reserved(k) {
+export function reserved(k) {
   const { lay } = k.c, p = k.part;
   const keep = lay.plan.items.filter(q => q.parent === p.id &&
     ['start', 'exit', 'boss', 'enemy', 'treasure', 'door'].includes(q.type))
@@ -162,13 +210,29 @@ const LAID = {
   // salt blown into a low bank, with a tail down the wind
   drift(k, q, y, s, i) { const a = 0.6 + 0.5 * pick(i, 1); for (let j = 0; j < 4; j++) stain(k, at(q, a, (j - 1.3) * 1.5 * s, (pick(i, j) - 0.5) * 1.6 * s), a + 0.5 * (pick(j, i) - 0.5), (5.2 - 0.8 * j) * s, (2.6 - 0.35 * j) * s, [0.4, 0.385, 0.345], j % 2 ? 2 : 1, 0.035 + 0.006 * j); for (let j = 0; j < 26; j++) { const o = at(q, a, (pick(j, i) - 0.5) * 5 * s, (pick(i, j, 4) - 0.5) * 2.2 * s), r = 0.05 + 0.24 * pick(j, 3, i) ** 3; k.lump([o[0], y - r * 0.15, o[1]], [r * 1.6, r * 0.6, r], j, crusted(0.8 + 0.25 * pick(j, 5)), { detail: 2, a: j }); } },
   // plates of the crust thrown up against each other
-  plates(k, q, y, s, i) { const a = pick(i, 1) * TAU, n = 3 + floor(4 * pick(i, 2)); for (let j = 0; j < n; j++) { const o = at(q, a, (j - n / 2) * 1.35 * s, (pick(i, j, 3) - 0.5) * 1.1 * s), r = (0.7 + 0.7 * pick(i, j, 4)) * s, m = 5 + (j % 3), h = (0.1 + 0.12 * pick(j, i)) * s, t = (0.12 + 0.3 * pick(i, j, 5)) * (pick(j, i, 6) < 0.75 ? 1 : -1), O = Array.from({ length: m }, (_, e) => { const g = (-e / m) * TAU + j, R = r * (0.7 + 0.45 * pick(i, j, e + 9)); return [cos(g) * R * 1.2, sin(g) * R]; }), lift = (x, z) => y + max(0, t) * r * 0.55 + (x * -sin(a) + z * cos(a)) * t; k.prism(O.map(([x, z]) => [o[0] + x, lift(x, z) - 0.05 - h, o[1] + z]), O.map(([x, z]) => [o[0] + x * 0.93, lift(x, z) + h, o[1] + z * 0.93]), crusted(0.75 + 0.3 * pick(i, j, 7)), { b: 0.03 }); } },
+  plates(k,q,y,s,i) {
+    const a=pick(i,1)*TAU, n=3+floor(4*pick(i,2));
+    for(let j=0;j<n;j++){
+      const o=at(q,a,(j-n/2)*1.35*s,(pick(i,j,3)-.5)*1.1*s);
+      const r=(.7+.7*pick(i,j,4))*s,m=5+(j%3),h=(.088+.076*pick(j,i))*s;
+      // A long plate needs a shallower tilt to keep the lip below the knee.
+      const t=min(.11+.24*pick(i,j,5),(.35-h)/(1.9*r))*(pick(j,i,6)<.75?1:-1);
+      const O=Array.from({length:m},(_,e)=>{
+        const g=(-e/m)*TAU+j,R=r*(.7+.45*pick(i,j,e+9));
+        return [cos(g)*R*1.2,sin(g)*R];
+      });
+      const lift=(x,z)=>y+max(0,t)*r*.55+(x*-sin(a)+z*cos(a))*t;
+      saltPlate(k,O.map(([x,z])=>[o[0]+x,lift(x,z)-.08-h,o[1]+z]),
+        O.map(([x,z])=>[o[0]+x*.93,lift(x,z)+h,o[1]+z*.93]),
+        crusted(.75+.3*pick(i,j,7)),{b:.03});
+    }
+  },
   // a heavy chain that was let go, half sunk
   chain(k, q, y, s, i) { const a = pick(i, 1) * TAU, L = 8 + 5 * pick(i, 2), P = Array.from({ length: 33 }, (_, j) => { const t = j / 32, u = (t - 0.5) * L, [x, z] = at(q, a, u, sin(t * 7.6 + i) * 1.1 + sin(t * 17 + i * 3) * 0.3); return [x, y + 0.02 + 0.07 * sin(t * 18 + i), z]; }), l = 0.42 * s; let d = 0, f = 0; for (let j = 0; j < 32; j++) { const A = P[j], B = P[j + 1], g = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], m = hypot(...g), u = g.map((v) => v / m); for (; d < m; d += l * 1.45, f++) k.link(mix3(A, B, d / m), u, f % 2 ? [0, 0.94, 0.34] : [-u[2] * 0.9, 0.4, u[0] * 0.9], l, l * 0.6, l * 0.17, shade(F('rust'), 0.55 + 0.4 * pick(f, i)), 6); d -= m; } },
   // the bottom of a boat, or a length of a ship's side, still with some of its timbers
   hulk(k, q, y, s, i) { KIND.frames(k, q, y, 2.1 * s, i); const o = at(q, pick(i, 1) * TAU, 2.5, 3); KIND.planks(k, o, y, 1.2, i + 5); },
   mast(k, q, y, s, i) { KIND.spar(k, q, y, 1.75 * s, i); const o = at(q, pick(i, 1) * TAU, -1, 1.6); KIND.planks(k, o, y, 1, i + 3); },
-  pool(k, q, y, s, i) { k.c.sea?.pool?.(q[0], q[1], 2.5 * s, 1.55 * s, pick(i, 5) * 3, y + 0.03); },
+  pool(k, q, y, s, i) { saltPool(k, q[0], q[1], 2.5 * s, 1.55 * s, pick(i, 5) * 3, y + 0.03); },
 };
 // what, how much room it takes, and how far from the middle of the clear ground it has to be
 const FLOOR = {
@@ -199,16 +263,44 @@ const edge = ({ a, b }, q) => { const u = b[0] - a[0], v = b[1] - a[1], t = max(
 const inside = (P, [x, z]) => { let on = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) on = !on; } return on; };
 // Where the ground steps, the crust has broken along the lip: a line of plates, each a little out of true
 export function ledges(k) {
-  const R = k.c.relief?.of(k.part), p = k.part; if (!R) return; const put = [], keep = reserved(k); let i = 0;
-  for (let x = p.x - p.bound; x < p.x + p.bound; x += 0.7) for (let z = p.z - p.bound; z < p.z + p.bound; z += 0.7) { const gx = R(x + 0.5, z) - R(x - 0.5, z), gz = R(x, z + 0.5) - R(x, z - 0.5), g = hypot(gx, gz); if (g < 0.34 || !inside(p.outline, [x, z]) || hypot(x - p.x, z - p.z) < 4.4 || keep([x, z], 2.4) || put.some((o) => hypot(o[0] - x, o[1] - z) < 0.7 + 1.1 * pick(put.length, 9))) continue; i++; put.push([x, z]); if (pick(i, 5) < 0.16) continue;
-    const q = [x + (gx / g) * 0.45, z + (gz / g) * 0.45], a = Math.atan2(gx, -gz), r = 0.4 + 0.8 * pick(i, 2) ** 1.6, m = 5 + (i % 4), h = 0.1 + 0.1 * pick(i, 3), t = 0.16 * (pick(i, 4) - 0.3), O = Array.from({ length: m }, (_, e) => { const w = (-e / m) * TAU + a + 0.3 * pick(i, 6), c = r * (0.62 + 0.55 * pick(i, e, 7)); return [cos(w) * c * 1.35, sin(w) * c]; }), Y = (u, v) => k.y + 0.02 + ((u * gx + v * gz) / g) * t, foot = k.stand?.(q);
-    k.prism(O.map(([u, v]) => [q[0] + u * 0.9, Y(u, v) - 0.3, q[1] + v * 0.9]), O.map(([u, v]) => [q[0] + u, Y(u, v) + h, q[1] + v]), crusted(0.72 + 0.32 * pick(i, 8)), { b: 0.035 }); foot?.(); }
+  const p=k.part, R=k.c.relief?.of(p);
+  if (!R) return;
+  const put=[], keep=reserved(k);
+  let i=0;
+  for (let x=p.x-p.bound; x<p.x+p.bound; x+=.7) for (let z=p.z-p.bound; z<p.z+p.bound; z+=.7) {
+    const gx=R(x+.5,z)-R(x-.5,z), gz=R(x,z+.5)-R(x,z-.5), g=hypot(gx,gz);
+    if (g<.34 || !inside(p.outline,[x,z]) || hypot(x-p.x,z-p.z)<4.4 || keep([x,z],2.4)
+      || put.some(([u,v])=>hypot(u-x,v-z)<.7+1.1*pick(put.length,9))) continue;
+    put.push([x,z]);
+    if (pick(++i,5)<.16) continue;
+
+    // Break across the slope. The uphill edge runs into the pan and
+    // the downhill one lifts, each corner following the salt below it.
+    const nx=gx/g, nz=gz/g, rise=d=>R(x+nx*d,z+nz*d);
+    // If the step is still climbing, carry its break a little farther
+    // up to the flatter shoulder so the plate can sit on that shelf.
+    const grade=rise(.45)-rise(.05);
+    const d=grade>.27 && rise(.85)-rise(.45)<grade ? .85 : .45;
+    const q=[x+nx*d,z+nz*d];
+    const r=.4+.8*pick(i,2)**1.6, n=5+i%4, lift=.08+.055*pick(i,3), tip=.04+.04*pick(i,4);
+    const rim=Array.from({length:n},(_,j)=>{
+      const a=-j/n*TAU+.3*pick(i,6), f=.62+.55*pick(i,j,7);
+      const u=cos(a)*f*r*1.35, v=sin(a)*f*r*.72;
+      return [u*nz+v*nx,v*nz-u*nx,lift-tip*sin(a)*f];
+    });
+    saltPlate(k,rim.map(([u,v])=>[q[0]+u*.94,k.y-.18,q[1]+v*.94]),
+      rim.map(([u,v,h])=>[q[0]+u,k.y+h,q[1]+v]),
+      crusted(.72+.32*pick(i,8)), {b:.026});
+  }
 }
 // The sides of a way across the salt have broken off in slabs, some still on it and some gone over
 export function brink(k, b) {
   if (b.surface !== 'stone' || b.rise || b.way === 'secret' || b.parts[0][2] !== 0) return; let i = 0;
   for (const e of [-1, 1]) for (let t = b.s0 + 1; t < b.s1 - 1; t += 0.7 + 1.5 * pick(i, b.L, 2)) { i++; if (pick(i, b.L, 3) < 0.12) continue;
-    const r = 0.5 + 0.95 * pick(i, b.L, 4) ** 1.5, d = b.w + 0.1 + 0.45 * pick(i, 5), q = [b.A[0] + b.d[0] * t - b.d[1] * d * e, b.A[1] + b.d[1] * t + b.d[0] * d * e], m = 5 + (i % 3), tip = 0.06 + 0.22 * pick(i, 6), h = 0.08 + 0.1 * pick(i, 7), a = pick(i, 8) * TAU, ox = -b.d[1] * e, oz = b.d[0] * e, O = Array.from({ length: m }, (_, j) => { const w = (-j / m) * TAU + a, c = r * (0.65 + 0.5 * pick(i, j, 9)); return [cos(w) * c, sin(w) * c]; }), Y = (u, v) => 0.02 - (u * ox + v * oz) * tip, foot = k.stand?.(q);
-    k.prism(O.map(([u, v]) => [q[0] + u * 0.88, Y(u, v) - 0.45, q[1] + v * 0.88]), O.map(([u, v]) => [q[0] + u, Y(u, v) + h, q[1] + v]), crusted(0.7 + 0.32 * pick(i, 10)), { b: 0.035 }); foot?.(); }
+    const r = 0.5 + 0.95 * pick(i, b.L, 4) ** 1.5, d = b.w + 0.1 + 0.45 * pick(i, 5), q = [b.A[0] + b.d[0] * t - b.d[1] * d * e, b.A[1] + b.d[1] * t + b.d[0] * d * e], m = 5 + (i % 3), tip = 0.06 + 0.22 * pick(i, 6), h = 0.08 + 0.1 * pick(i, 7), a = pick(i, 8) * TAU, ox = -b.d[1] * e, oz = b.d[0] * e, O = Array.from({ length: m }, (_, j) => { const w = (-j / m) * TAU + a, c = r * (0.65 + 0.5 * pick(i, j, 9)); return [cos(w) * c, sin(w) * c]; }), overhang=(u,v)=>Math.max(0,u*ox+v*oz);
+    // Keep the lip low on the walk. The broken end dips towards the
+    // sea. Let the vertices climb individually with the causeway.
+    const Y=(u,v)=>Math.min(.13,h)-overhang(u,v)*tip;
+    k.prism(O.map(([u, v]) => [q[0] + u * 0.88, Y(u, v) - 0.45, q[1] + v * 0.88]), O.map(([u, v]) => [q[0] + u, Y(u, v), q[1] + v]), crusted(0.7 + 0.32 * pick(i, 10)), { b: 0.035 }); }
 }
 void Ch;

@@ -1,7 +1,7 @@
 // 02 The Mooring. A straight run of cast piers carries the chain out
 // over the cut. Its counterweights, the salvaged figureheads, lie low
 // in the opposite channels.
-import {at, angle, box2, lerp, polar, rad} from '../cathedral/blocks.js';
+import {at, angle, box2, len, lerp, polar, rad} from '../cathedral/blocks.js';
 import { made, WORKS } from './made/made.js';
 import {S, bollard, cable, chain, crane, crate, lamp, pile, rail, rock, shell} from './kit.js';
 import {boards, buriedChain, cask, coil, eye, floatLight, wheel} from './west-goods.js';
@@ -87,10 +87,23 @@ function north(k) {
   }
   span(k,post(10),[-51,-60],1.84,0,0,-.62);
   k.stop(box2([-57.16,-55.15],5.89,1.63,rad(-38.3)));
-  for(const x of [-106,-92,-78]) boards(k,[x,-38],0,14,7.59,13);
-  for(const z of [-41.2,-35.2]) k.box([-92,z],42,.17,.03,.037,S.tar);
+  // Lay the timber between the two actual bridge mouths. Narrow the
+  // final bay beside the last cast pier, where the salt is worn away.
+  const from=k.c.lay.B.find(b=>b.id==='p-yard-pier').C;
+  const to=k.c.lay.B.find(b=>b.id==='p-pier-shoal').A;
+  const a=angle(from,to), bay=len(from,to)/4;
+  for(let i=0;i<4;i++) {
+    const p=at(from,a,(i+.5)*bay), last=i===3;
+    const count=last?8:12;
+    boards(k,p,a,bay,count*.585,count,true);
+  }
+  const mid=lerp(from,to,.5);
+  for(const side of [-1,1]) k.box(at(mid,a,0,side*1.84),4*bay,.17,.035,.041,S.tar,a);
   for(const side of [-1,1]) {
     const p=[-86+side*6.8,-59.4];
+    // The buttress and the low end of its stay must share one shelf.
+    // Otherwise the bank rises through the rope just beyond the pile.
+    if(k.finished) k.heavy.push([...p,3.05]);
     pile(k,p,4.55,.5);
     for(let i=1;i<=3;i++) pile(k,at(p,0,side*i*.96),4-i*.59,.42);
     cable(k,p,post(side===-1?8:9),4.25,6.91,.67,.088);
@@ -141,18 +154,21 @@ function bellRidge(k) {
 }
 
 function tornBank(k) {
-  const west=[-19,92],east=[10.85,89.1];
-  pier(k,west);pier(k,east);
-  span(k,west,east,3.2);
-  span(k,west,[-42,84],3.11,0,0,-1.44);
+  // Both fairleads lie west of the narrow cut. The original eastern
+  // shoe was between the two roads and clipped the diagonal landing.
+  const west=[-19,92],east=[-4.52,90.59], a=angle(west,east);
+  pier(k,west,a);pier(k,east,a);
+  span(k,west,east,1.71,a,a);
+  span(k,west,[-42,84],3.11,a,0,-1.44);
   k.stop(box2([-28.55,88.68],8.14,1.74,.334));
   rock(k,[-29.5,95.13],-.22,5.33,4.16,2.14);
   rock(k,[-30.7,118.7],.57,6.67,3.8,1.6);
   rock(k,[13.2,119.8],-.95,7.76,3.21,1.93);
   for(const [x,z] of [[-22,126],[-3.6,125.6],[8.9,126.53],[20.41,107.3]])
     bollard(k,[x,z],.21,1.6);
-  boards(k,[4,95.7],rad(9),9.8,7.48,14);
-  lamp(k,[-4,92],4.8);
+  boards(k,[1.2,97.8],a,9.8,7.48,14);
+  // Set the lamp alongside the western shoe, outside the sparring circle.
+  lamp(k,at(west,a,5,3.4),4.8);
   coil(k,[5.35,123.2],.76,1.1);
 }
 
@@ -217,7 +233,7 @@ function shoal(k) {
   cask(k,[42,-59.4]);
   coil(k,[37.23,-59.2],.26,1.35);
   rock(k,[11,-59.6],-.31,5.15,3.21,1.4);
-  rock(k,[30,-39.76],.64,4.74,3.16,.93);
+  rock(k,[25.25,-39.4],.64,4.74,3.16,.93);
 }
 
 function warping(k) {

@@ -1,11 +1,76 @@
 // Brass survey lamps for Three Signs. The engraved face already shares
 // a bearing with the mark in the floor. Build the gearing in that frame.
-import { at } from '../../cathedral/blocks.js';
+import { at, polar, rad } from '../../cathedral/blocks.js';
 import { WORKS } from './made.js';
-import { B, F, W, fire, place, rivet, shade } from './parts.js';
+import { offshore } from './clearance.js';
+import { B, F, W, curve, fire, place, rivet, shade } from './parts.js';
 
 const { PI, sin, cos }=Math;
 const brass=B('aged'), bright=B(), oxide=['brass',[.19,.28,.235]], dark=F('black');
+
+// The survey crew's cutter has dragged its chain between two
+// approaches to the table. Moor it by the stem, just off the coping.
+WORKS.soundingBoat=k=>{
+  const table=k.c.lay.P.find(v=>v.id==='sighting-table'), centre=[table.x,table.z];
+  const p=polar(centre,44.6,119), a=rad(119-180), pin=polar(centre,35.7,106);
+  const stations=curve([[-9,.06,3.91],[-7,1.64,2.96],[-4,2.76,2.21],
+    [1,3.21,1.96],[5,2.95,2.16],[8,2.63,2.83],[9,2.34,3.18]],4);
+  if(!offshore(k.c.lay,pin,1.61)||
+    stations.some(([u,w])=>!offshore(k.c.lay,at(p,a,0,u),w+1.28))) return;
+  const boat=k.warp({o:[p[0],-.23,p[1]],a,pitch:-.157,roll:-.082});
+  const P=place(boat,p,a), last=stations.length-1;
+  const side=(i,f,s,d=0)=>{
+    const [u,w,H]=stations[i], beam=w*(.12+.88*Math.sin(f*1.86));
+    return P(s*(beam+d),-2+(H+2)*f,u);
+  };
+  const wood=W('oak'), tar=W('tar'), pine=W('timber');
+  for(const s of [-1,1]){
+    for(let j=0;j<10;j++) {
+      const band=j===5||j===8, d=band?.11:0;
+      const colour=band?tar:shade(wood,.65+.24*Math.sin(j*5));
+      boat.sheet(stations.map((_,i)=>[side(i,j*.1,s,d),side(i,(j+.993)*.1,s,d)]),
+        colour,{both:true,along:true});
+    }
+    for(let i=1;i<=last;i+=2) {
+      const rib=Array.from({length:7},(_,j)=>side(i,.26+j*.123,s,-.11));
+      boat.beam(rib,.24,.26,pine,{up:[-sin(a),0,cos(a)]});
+    }
+    boat.beam(stations.map((_,i)=>side(i,1,s)),.35,.19,tar);
+    boat.beam(stations.map((_,i)=>side(i,.947,s,.082)),.077,.083,brass);
+    for(const i of [4,8,12,16,20]){
+      const v=side(i,.84,s);
+      boat.tube([v,side(i,1,s,.31)],.126,pine);
+    }
+  }
+  // Stern board, stem and the transversely planked sole.
+  boat.sheet(Array.from({length:11},(_,i)=>[-1,1].map(s=>side(last,i*.1,s))),
+    pine,{both:true});
+  boat.beam([P(0,-1,-8.8),P(0,4.36,-9.13)],.35,.46,tar,{up:[cos(a),0,sin(a)]});
+  for(let i=1;i<last;i++) {
+    const [u,w]=stations[i], next=stations[i+1][0];
+    boat.box(at(p,a,0,(u+next)/2),1.77*w,next-u-.017,.76,.14,shade(pine,.91+.09*sin(i)),a);
+  }
+  for(const i of [5,10,15,20]){
+    const v=side(i,.81,1), q=side(i,.81,-1);
+    boat.beam([q,v],.61,.18,wood);
+  }
+  for(const t of [-1,1]){
+    const foot=P(.57*t,.86,.7*t), top=side(t===1?14:11,.97,t);
+    const eye=[top[0]+.5*t,top[1]+.46,top[2]+.4*t];
+    boat.spindle(foot,eye,[[.072,0],[.068,.7],[.19,.76],[.19,.97],[0,1]],pine,{n:8});
+  }
+  const ring=boat.moved(P(0,3.37,-9.1));
+  boat.tube([P(-.39,3.43,-9),P(0,3.38,-9.4),P(.39,3.43,-9)],.14,F('rust'));
+  k.drum(pin,.66,-1.9,3.13,tar,10,.52,a);
+  for(const h of [.12,.73,1.08]) k.drum(pin,.63,h,.14,F('rust'),12);
+  WORKS.chain(k,[ring[0],ring[2]],pin,ring[1],.91,1.24,.35);
+  for(const v of [-7,0,7]){
+    const q=at(p,a,0,v);
+    (k.c.wet??=[]).push([...q,4.6]);
+    k.c.sea?.shadow(...q,5,6,-a);
+  }
+  k.c.sea?.shadow(...pin,2,2,0);
+};
 
 WORKS.surveyLamp=(k,p,a,order)=>{
   // Leave a full step around the stone foot for the operator at the crank.
@@ -67,5 +132,6 @@ WORKS.surveyLamp=(k,p,a,order)=>{
   k.lathe(p,.57,[[.604,0],[.55,.22],[.51,.55],[.469,.65]],shade(oxide,.8),{n:12,a});
   k.box(q(0,.55),.329,.061,.798,.238,brass,a);
   for(const s of [-1,1]) rivet(k,P(.112*s,.92,.582),forward,.026,bright);
-  fire(k,P(0,2.29,.749),.48,{reach:4.35,halo:.28});
+  fire(k,P(0,2.29,.749),.63,{reach:4.6,halo:.33});
+  fire(k,P(0,2.29,-.749),.4,{reach:3.9,halo:.28,real:false});
 };

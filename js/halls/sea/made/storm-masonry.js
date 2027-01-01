@@ -6,6 +6,7 @@ import { pick } from './bench.js';
 import { B, F, St, W, lantern, place, shade } from './parts.js';
 import { bent } from './timber.js';
 import { stain } from './strew.js';
+import { revetment } from './revetment.js';
 
 const { sin, cos, min, max, PI } = Math;
 const wet = ['slate', [.28, .32, .32]], coping = St('pale');
@@ -15,6 +16,7 @@ const wet = ['slate', [.28, .32, .32]], coping = St('pale');
 function stormStairs(k) {
   for (const b of k.c.lay.B) {
     if (b.surface !== 'stone') continue;
+    revetment(k, b);
     const a = angle(b.A, b.C);
     for (const [start, end, low, high] of b.parts) {
       if (low === high) continue;
@@ -106,22 +108,26 @@ function trappedTimber(k, p, q, y0, y1, c) {
 // the broken edges fade into the wet stone before the end of the run.
 function surge(k, p, a, height, width, reach, breaking) {
   const P = place(k, p, a), rows = 32, cols = 48;
+  const fall = min(reach, breaking ? 4.8 : width + 1.3);
   if(!breaking) {
     // A damp footprint with a darker centre, on the paving just
     // outside the mouth. Leave the rest of the fighting floor dry.
-    for(const [x,z,w,l] of [[0,.57,2.04,1.61],[.07,.63,1.22,1.39],[-.4,.71,.83,.95]]) {
+    for(const [x,z,w,l] of [[0,.5,2.04,1.03],[.07,.61,1.22,.82],[-.4,.68,.83,.63]]) {
       stain(k,at(p,a,x*width,z*reach),a,w*width,l*reach,[.062,.085,.094],1,.035);
     }
   }
   const wave = Array.from({length: rows + 1}, (_, i) => {
+    // Keep the steep part inside the arch's apron, then let a
+    // shallow fan of foam follow the fall of the paving to the drain.
     const t = i / rows, air = min(1, t * 2.5);
+    const distance = t <= .4 ? t * fall : .4 * fall + (t - .4) / .6 * (reach - .4 * fall);
     return Array.from({length: cols + 1}, (_, j) => {
       const u = 2 * j / cols - 1, fade = max(0, 1 - u ** 6);
       const curl = .13 * sin(9 * u + 4 * t) + .06 * sin(23 * u - 8 * t);
       const x = width * u * (.42 + .31 * t) + .1 * sin(t * 5);
       // Let each stream thin out continuously. It must not double
       // back into itself or disappear behind every second cobble.
-      const run = reach * t * (.86 + .14 * fade + .06 * sin(7*u) + .033 * sin(21*u));
+      const run = distance * (.86 + .14 * fade + .06 * sin(7*u) + .033 * sin(21*u));
       const toe = .086 + (breaking ? .048 : .063) * (1-t**4);
       const h = height * (1 - air * air) * (1 + curl * .52);
       const crest = height * .099 * Math.exp(-((t - .405) ** 2) * 82) * (1 + curl);
@@ -139,7 +145,7 @@ function surge(k, p, a, height, width, reach, breaking) {
       return Array.from({length: 6}, (_, n) => {
         const u = (n / 5 - .5) * 2;
         return P(x + h * u * (.33 + .36 * t), h * t * (1 - .32 * u * u),
-          reach * .39 + h * (.35 * t + .13 * sin(u + i)));
+          fall * .39 + h * (.35 * t + .13 * sin(u + i)));
       });
     }), ['spray', [1, 1, 1]], {uv: (j, n) => [(tile + n / 5) / 4, j / 6]});
   }
@@ -170,8 +176,8 @@ function sluiceGate(k, p, a, radius, spring, depth, n) {
   }
   lip.push(P(radius, 0, face));
   k.tube(lip, .083, F('rust'), {n: 8});
-  if (k.part.id === 'breach') surge(k, at(p, a, 0, .08), a, .79, 2.9, 4.6, false);
-  if (k.part.id === 'outfall') surge(k, at(p, a, 0, .08), a, 1.1, 6.2, 6.8, false);
+  if (k.part.id === 'breach') surge(k, at(p, a, 0, .08), a, .79, 2.94, 5.86, false);
+  if (k.part.id === 'outfall') surge(k, at(p, a, 0, .08), a, 1.1, 6.2, 13.84, false);
 }
 
 Object.assign(WORKS, { stormStairs, fracture, trappedTimber, overtop, sluiceGate });

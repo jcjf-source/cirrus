@@ -34,11 +34,15 @@ WORKS.yokeChain = (k, p, a, s) => {
 
 WORKS.anchorLantern = (k, p, a) => {
   const P = place(k, p, a);
-  // The top link seats in a bearing under the stock axle. Keep the
-  // lower finial at 4.75 m and the entire passage beneath it clear.
+  // The top link seats in a bearing under the stock axle.
   k.lathe(p, 9.78, [[0, 0], [.22, 0], [.31, .08], [.25, .32]], bronze);
   for (const [y, l, t] of [[9.54, .334, a], [9.06, .288, a + PI / 2], [8.64, .262, a]])
     k.link(P(0, y), [0, 1, 0], [-sin(t), 0, cos(t)], l, .212, .071, iron, 8);
+  // Widen only the lantern, pivoting at the final link. The clevis,
+  // crossed stocks and full five-metre gap between the flukes stay put.
+  // The lowest finial hangs 4.08 m clear of the passage.
+  const rise=1.18;
+  k=k.warp({o:[p[0],8.46*(1-rise),p[1]],scale:[1.7,rise,1.7]});
   k.lathe(p, 4.75, [[0, 0], [.1, 0], [.22, .13], [.19, .22], [.36, .24],
     [.53, .39], [.96, .49], [1.01, .53], [1.01, .61], [.88, .67], [0, .67]], bronze,
     {n: 32, a, flute: .04, lobes: 8});
@@ -68,7 +72,7 @@ WORKS.anchorLantern = (k, p, a) => {
     k.lathe(p, y, [[r - .18, 0], [r, 0], [r, .055], [r - .23, .166],
       [r - .41, .17]], B(), {n: 32, a, flute: .034, lobes: 8});
   k.lathe(p, 8.31, [[.37, 0], [.34, .06], [.14, .15], [0, .15]], bronze);
-  fire(k, P(0, 6.42), 1.75, {reach: 11, halo: 1.34});
+  fire(k, P(0, 6.42), 2.17, {reach: 13.1, halo: 1.8});
 };
 
 // The altar's low bowl echoes the suspended light without obstructing

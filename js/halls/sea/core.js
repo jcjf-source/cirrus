@@ -68,7 +68,7 @@ export function layout({rooms,views,edits,back,skyline}, finish) {
   function road(c,b) {
     const k=bench(c,b,0);
     crossing(k,b);
-    if(b.way==='secret') shutter(k,b);
+    if(b.way==='secret') shutter(k,b,finish);
     if(k.finished) finish.brink(k,b);
     k.flush();
     if(k.finished&&finish.ABOARD[b.id]) { const ship=bench(c,b,0); ship.level=true; finish.aboard(ship,b); ship.flush(); }
@@ -112,7 +112,7 @@ function marks(k) {
 
 // The two cheeks and overhead beam stay in place after the shutter
 // opens. Only the central leaves and their single collider disappear.
-function shutter(k,b) {
+function shutter(k,b,finish) {
   const {lay}=k.c, d=lay.plan.items.find(q=>q.type==='door'), p=[d.x,d.y];
   const a=angle(b.A,b.C)+Math.PI/2, y=lay.ground(...p);
   k.layer='structure';
@@ -126,12 +126,15 @@ function shutter(k,b) {
   k.box(p,b.w*2+.81,1.16,y+3.88,.57,S.tar,a);
   k.layer='panel';
   if(k.finished) k.c.panel={parts:[],set visible(v){for(const m of this.parts)m.visible=v;}};
-  const iron=['d-chain-locker','d-powder-hulk'].includes(d.id);
-  const tint=d.id==='d-pearl-fissure'?S.pearl:d.id==='d-chart-shack'?S.salt:iron?S.iron:S.oak;
-  k.box(p,d.w,.54,y,3.91,S.tar,a,'door');
-  for(let i=0;i<8;i++) k.box(at(p,a,(i-3.5)*.5),.462,.61,y,3.91,tint,a,'door');
-  for(const h of [.33,3.18]) k.box(p,d.w,.71,y+h,.27,S.iron,a);
-  k.box(p,.095,.75,y+.6,2.59,S.brass,a);
+  if(k.finished) finish.partition(k,p,a,y,d);
+  else {
+    const iron=['d-chain-locker','d-powder-hulk'].includes(d.id);
+    const tint=d.id==='d-pearl-fissure'?S.pearl:d.id==='d-chart-shack'?S.salt:iron?S.iron:S.oak;
+    k.box(p,d.w,.54,y,3.91,S.tar,a,'door');
+    for(let i=0;i<8;i++) k.box(at(p,a,(i-3.5)*.5),.462,.61,y,3.91,tint,a,'door');
+    for(const h of [.33,3.18]) k.box(p,d.w,.71,y+h,.27,S.iron,a);
+    k.box(p,.095,.75,y+.6,2.59,S.brass,a);
+  }
   lay.canStrike=({x,z})=>lay.doors().length>0 && Math.hypot(x-d.x,z-d.y)<4;
   lay.unseal=()=>{lay.open(d.id);k.c.panel.visible=false;};
   k.c.watching.push(({p})=>{

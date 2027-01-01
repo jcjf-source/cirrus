@@ -121,8 +121,8 @@ function slip(k) {
   for(const x of [-1.9,1.9]) k.box(q(x,1.2),.28,13,.026,.117,S.timber,a);
   for(let i=-1;i<=3;i++) k.box(q(0,2.1*i),3.78,.23,.026,.09,S.oak,a);
   if(k.finished) WORKS.fairwayGear(k,p,a);
-  // The alternating links only just break through the salt here.
-  buriedChain(k,[-116,15],[-72,11]);
+  // The iron goes underground for the full width of the slipway.
+  buriedChain(k,[-116,15],[-72,11],{centre:p,bearing:a,half:4});
   crane(k,[-110,8],.62,.97);
   for(const pos of [[-114,12],[-106,31],[-83,32],[-66,23]]) bollard(k,pos,.17,1.3);
   boards(k,[-108,30],rad(13),11.94,6.2,10);
@@ -148,7 +148,7 @@ function ferry(k) {
     pile(k,q,4.56,.42);
     cable(k,p,q,14.71,4.22,.82,.097);
   }
-  for(const x of [68,73.9,79.8]) boards(k,[x,32],0,5.96,31,47);
+  for(const x of [68,73.9,79.8]) boards(k,[x,32],0,5.9,31,47,true);
   for(const [x,z,w] of [[54,27,11.8],[93.2,36.7,14]]) {
     boards(k,[x,z],0,w,10,16);
     for(let i=0;i<2;i++)
@@ -199,6 +199,7 @@ function saltBar(k) {
 }
 
 function launchBed(k) {
+  if(k.finished) WORKS.harbourFenders(k);
   const winch=k.c.lay.items.get('z-harbour-winch'), p=[winch.x,winch.y];
   k.box(p,8,4,0,.26,S.wall);
   k.box(p,7.9,3.8,.26,.24,S.timber);
@@ -220,12 +221,13 @@ function launchBed(k) {
   cask(k,[5.5,-110.6],1.09);
   cask(k,[4.4,-112.1]);
   coil(k,[31.9,-130],.16);
-  lamp(k,[42.5,-118.3],5.03,1.33);
+  lamp(k,[44.38,-115.9],5.03,1.33);
   lamp(k,[-3.73,-106.44],4.64,1.2);
   rail(k,[12,-81.5],[20.5,-81.5],.88);
 }
 
 function tongue(k) {
+  if(k.finished) WORKS.launchChain(k);
   const p=[102,-170.4],a=rad(-36), q=(u,v)=>at(p,a,u,v);
   boards(k,p,a+rad(90),11,31,49);
   // A missing length of each northern runner leaves the exit clear.

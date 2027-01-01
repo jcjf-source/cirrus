@@ -46,6 +46,7 @@ const openAir={
   'keep-it-dark':[[-132.8,30.43],[-117.76,25.58],[-89,-85.1],[30,-99.2]],
   'anchor-watch':[[-190,128]],
   'pearl-divers':[[-198,62]],
+  'admiralty-pier':[[-107,77],[-104,77],[-101,77]],
   'three-signs':[[64,-112],[64,-119]],
   'behind-the-veil':[[-174,-132.1],[-196,-108.5],[-27,120],[-63,152],[-125,148]],
 };
@@ -110,11 +111,10 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' fits and preserves
     assert.ok(lay.ground(x,z)>=0,id+' underwater');
   };
   if(port.slug==='breakwater') {
-    // Walk up to both projecting ends of the carved plinth, including
-    // the lip on the duel side, without passing through its timber.
-    for(const [x,z] of [[34.5,66],[13.5,66],[21,68],[29,68]]) {
-      const v=lay.keep({x,z},.35);
-      assert.ok(Math.hypot(v.x-x,v.z-z)>.25,'walks through the cradle at '+[x,z]);
+    // The survey has a short unscaled plinth.
+    for(const x of [17,24,31]) {
+      const p=lay.keep({x,z:65},.35);
+      assert.ok(Math.hypot(p.x-x,p.z-65)>.25,'walks through the plinth');
     }
     free('nacre-bed',24,70,.6);
   }
@@ -204,9 +204,73 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
       assert.ok(Math.abs(lay.ground(x,z)-p.y)<.01,p.id+' raised fight floor at '+[x,z]);
     }
   }
-  lay.unseal(); // the hidden way is walled up until someone finds it
+  const panels=solid.filter(m=>m.userData.layer==='panel');
+  const door=lay.plan.items.find(q=>q.type==='door'), passage=lay.B.find(b=>b.way==='secret');
+  assert.ok(panels.length>=2 && panels.every(m=>m.visible),'missing material on '+door.id);
+  assert.equal(lay.doors().length,1);
+  // The entire cover, including any rope, fittings and cloth, must
+  // vanish together. The two supporting jambs stay outside the door.
+  lay.unseal();
   assert.equal(lay.doors().length,0);
+  assert.ok(panels.every(m=>!m.visible),'part of '+door.id+' remains after opening');
+  for(const s of [-1,0,1]){
+    const x=door.x-passage.d[1]*s,z=door.y+passage.d[0]*s;
+    free(door.id,x,z,.68);
+  }
+  if(port.slug==='breakwater') {
+    // Walk up to both projecting ends of the carved plinth, including
+    // the lip on the duel side, without passing through its timber.
+    for(const [x,z] of [[34.5,66],[13.5,66],[21,68],[29,68]]) {
+      const v=lay.keep({x,z},.35);
+      assert.ok(Math.hypot(v.x-x,v.z-z)>.25,'walks through the cradle at '+[x,z]);
+    }
+    free('nacre-bed',24,70,.6);
+  }
+  if(port.slug==='behind-the-veil'){
+    // The far bank of the shoal must not hide the timber bridge.
+    const p=lay.at('tide-gauge-shoal'),b=lay.B.find(q=>q.id==='p-shoal-raft');
+    const target=[b.A[0]+b.d[0]*b.s0,b.A[1]+b.d[1]*b.s0];
+    for(let j=0;j<=32;j++){
+      const along=(a,i)=>a+(target[i]-a)*j/32;
+      const x=along(p.x+p.enter[0],0),z=along(p.z+p.enter[1],1);
+      assert.ok(Math.abs(lay.ground(x,z)-p.y)<.035,'ridge across the gauge line at '+[x,z]);
+    }
+  }
+  if(port.slug==='warrant'){
+    // Test the floor between vertices. A long triangle under the planks
+    // used to emerge through the walking surface across the whole deck.
+    const {closeModel}=await import('../js/halls/pack.js');
+    const deck=closeModel(solid.find(m=>m.name==='rib-chute / deck / wood').geometry);
+    const {position:v,color}=deck.attributes;
+    let samples=0;
+    for(let i=0;i<deck.index.count;i+=3){
+      const [a,b,c]=[0,1,2].map(j=>deck.index.getX(i+j));
+      if(color.getX(a)>.017||color.getX(b)>.017||color.getX(c)>.017)continue;
+      for(const [u,t] of [[.5,.5],[.5,0],[0,.5],[1/3,1/3]]) {
+        const mix=axis=>u*v[axis](a)+t*v[axis](b)+(1-u-t)*v[axis](c);
+        const x=mix('getX'),y=mix('getY'),z=mix('getZ');
+        if(lay.shapeOf(x,z)?.id!=='rib-chute')continue;
+        assert.ok(y<lay.ground(x,z)-.035,'deck backing visible at '+[x,y,z]);
+        samples++;
+      }
+    }
+    assert.ok(samples>25,'missing underlay below the rib chute');
+    const wreck=closeModel(solid.find(m=>m.name==='outer-current / structure / wood').geometry);
+    const P=wreck.attributes.position, room=lay.at('outer-current');
+    let bearing=false;
+    for(let i=0;i<P.count;i++)if(Math.hypot(P.getX(i)+22,P.getZ(i)+170)<2.5 &&
+      Math.abs(P.getY(i)-room.y)<1.48) bearing=true;
+    assert.ok(bearing,'the stranded bow floats above the outer current');
+  }
   if(port.slug==='three-signs'){
+    for(const [id,x,z,r] of [['lead-line',194,48,4.4],['first-bearing',102,112,8.22],
+      ['chart-shack',64,-110,3.44],['last-bearing',-42,108,5.87]]){
+      const p=lay.at(id);
+      for(let j=0;j<40;j++){
+        const a=j*Math.PI/20, u=x+r*Math.cos(a), v=z+r*Math.sin(a);
+        assert.ok(Math.abs(lay.ground(u,v)-p.y)<.01,id+' lifted inlay at '+[u,v]);
+      }
+    }
     // A fallen gun and casks used to touch two of the shutter plinths.
     // Check the actual lower legs of a visitor working round each light.
     const props=solid.filter(m=>m.userData.part==='sighting-table'&&m.userData.layer==='structure');
@@ -231,6 +295,91 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
   // the road in the finished mesh. They have no collision volumes.
   const scenery=solid.filter(m=>m.userData.part==='Salt flats'&&
     m.userData.layer==='surrounds'&&/ \/ (wood|stone)$/.test(m.name));
+  if(port.slug==='salt-harbour'){
+    // The gangway is hoisted over the water. It meets the gunwale above
+    // the east face of the quay, with no extra route into the ship.
+    const quay=lay.at('launch-tongue'),east=Math.max(...quay.outline.map(([x])=>x));
+    const ends=quay.outline.filter(([x])=>Math.abs(x-east)<.01);
+    assert.equal(ends.length,2);
+    const z=(ends[0][1]+ends[1][1])/2;
+    const timber=scenery.filter(m=>m.name.endsWith(' / wood'));
+    const tread=distance=>{
+      const ray=new T.Raycaster(new T.Vector3(east+distance,13,z),new T.Vector3(0,-1,0),0,13);
+      return ray.intersectObjects(timber,false)[0]?.point.y;
+    };
+    assert.equal(tread(1),undefined,'the launch stair touches the landing');
+    const low=tread(3),mid=tread(8),high=tread(13);
+    assert.ok(low>1.5 && low<3.5 && mid>low+2 && high>mid+2,'steps do not climb the broadside');
+    assert.ok(!lay.shapeOf(east+3,z),'the raised ladder became a road');
+    free('launch landing',east-3,z,1.2);
+  }
+  if(port.slug==='mooring'||port.slug==='pearl-divers'){
+    // A visitor jumping here from the other side of the level used to
+    // see two lines across the salt. The distant mesh had selected the
+    // underside of each plank in place of its walking face.
+    const pier=port.slug==='mooring';
+    const floor=solid.find(m=>m.name===(pier?'chain-pier / structure / wood':'port-wreck / deck / wood'));
+    const {x,z}=lay.at(pier?'chain-pier':'port-wreck');
+    // Sample the entire walkway between bridge mouths, or cross the
+    // wreck's planks diagonally through the visitor's starting area.
+    const start=pier?lay.B.find(b=>b.id==='p-yard-pier').C:[x-11,z+8];
+    const end=pier?lay.B.find(b=>b.id==='p-pier-shoal').A:[x+11,z-5];
+    const coverage=eye=>{
+      w.detail({position:eye,fov:55});
+      let hits=0;
+      for(let i=0;i<48;i++) {
+        // Span more than one plank. The pier centreline itself runs
+        // along an open seam between two boards in every bay.
+        const t=(i+.5)/48,across=pier?((13*i)%17-8)*.17:0;
+        const x=start[0]+t*(end[0]-start[0]),z=start[1]+t*(end[1]-start[1])+across;
+        const origin=new T.Vector3(x,lay.ground(x,z)+.21,z);
+        const hit=new T.Raycaster(origin,new T.Vector3(0,-1,0),0,pier ? .19 : .25).intersectObject(floor)[0];
+        if(hit)hits++;
+      }
+      return hits;
+    };
+    const full=floor.geometry;
+    const far=coverage(new T.Vector3(180,8,-12));
+    assert.ok(floor.geometry!==full,'expected distant '+floor.name);
+    const near=coverage(new T.Vector3(x,6,z));
+    assert.ok(floor.geometry===full,'expected near '+floor.name);
+    assert.ok(near>28&&far>near*.78,floor.name+' boards at distance '+far+' of '+near);
+    w.detail({position:new T.Vector3(),fov:1}); // inspect the full meshes again
+  }
+  // The shoulders of a reef or pile of tumbled stones must end at
+  // their collision footprint. These points used to be waist deep.
+  const margins={
+    'keep-it-dark':[['the-capes',-67,-85]],
+    breakwater:[['the-saddle',-70,-116],['the-saddle',-88,-120],['coral-shelf',117,-9]],
+    warrant:[['rib-chute',76,20]],
+    'behind-the-veil':[['foundation-raft',147,-35],['foundation-raft',145,-38],['foundation-raft',143,-42]],
+  };
+  for(const [id,x,z] of margins[port.slug]??[]){
+    free(id,x,z,.5);
+    const sides=solid.filter(m=>m.userData.part===id&&m.userData.layer==='structure'&&/ \/ (chalk|stone)$/.test(m.name));
+    const ray=new T.Raycaster(new T.Vector3(x,lay.ground(x,z)+1.9,z),new T.Vector3(0,-1,0),0,1.44);
+    assert.ok(sides.length&&!ray.intersectObjects(sides,false).length,id+' stone reaches beyond the foot at '+[x,z]);
+  }
+  if(port.slug==='high-water'){
+    // Check the two faces from outside. A reversed face looks like an
+    // unsupported strip of paving even with the right collision floor.
+    const b=lay.B.find(q=>q.id==='p-storm-breach');
+    const wall=solid.filter(m=>m.name===b.id+' / deck / stone');
+    for(const t of [.14,.45,.71,.88])for(const side of [-1,1]){
+      const u=b.s0+t*(b.s1-b.s0),x=b.A[0]+u*b.d[0],z=b.A[1]+u*b.d[1];
+      const out=new T.Vector3(-b.d[1]*side,0,b.d[0]*side);
+      const eye=new T.Vector3(x,4,z).addScaledVector(out,b.w+5);
+      const ray=new T.Raycaster(eye,out.negate(),0,5.01);
+      assert.equal(lay.ground(x,z),8);
+      assert.ok(ray.intersectObjects(wall,false).length,'missing wall face '+side+' at '+t);
+    }
+    for(const [part,axis,limit] of [['outfall','min',172.5],['breach','max',-114.3]]){
+      const stream=solid.find(m=>m.name===part+' / structure / sluice');
+      stream.geometry.computeBoundingBox();
+      const box=stream.geometry.boundingBox;
+      assert.ok(axis==='min'?box.min.x<limit:box.max.z>limit,part+' runoff stops at the grate');
+    }
+  }
   // A failed berth search is allowed to skip minor flotsam. Both
   // named landmarks must still be present on the far side of the room.
   if(port.slug==='keep-it-dark'||port.slug==='pearl-divers') {
@@ -245,11 +394,44 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
       }),label+' is missing from '+port.slug);
     };
     if(port.slug==='keep-it-dark') {
-      landmark('west anchor',100,-37,9,18);
-      landmark('east anchor',150,-12,9,18);
+      // The outer anchors sit farther offshore than the two yoke
+      // stocks. Their rings are 14 m up and flank a larger pendant.
+      landmark('west anchor',104,-44,7,13);
+      landmark('east anchor',154,-19,7,13);
+      const lamp=lay.items.get('z-twin-anchors');
+      const panes=solid.filter(m=>m.name==='lantern-foot / structure / ember');
+      const y=[];
+      for(const m of panes){
+        const p=m.geometry.attributes.position;
+        for(let j=0;j<p.count;j++) {
+          if(Math.hypot(p.getX(j)-lamp.x,p.getZ(j)-lamp.y)<2)y.push(p.getY(j));
+        }
+      }
+      assert.ok(y.length&&Math.min(...y)>4&&Math.max(...y)-Math.min(...y)>2.5,
+        'the lamp should light the approach without lowering the passage');
     } else {
       landmark('broken trawler',126,-87,20,14);
       landmark('bell ship',175,-107,18,25);
+    }
+  }
+  if(port.slug==='admiralty-pier') {
+    // Keep a clear aisle to Gunner's spur through the shot racks.
+    const yard=lay.at('muster-yard'), mag=lay.at('magazine-pier');
+    const props=id=>solid.filter(m=>m.userData.part===id);
+    const rack=props(mag.id), gate=props(yard.id);
+    assert.ok(rack.length&&gate.length);
+    for(const x of [-107,-104,-101]) {
+      const from=new T.Vector3(x,mag.y+1.05,87);
+      const ray=new T.Raycaster(from,new T.Vector3(0,0,-1),0,20);
+      assert.ok(!ray.intersectObjects(rack,false).length,'shot across the spur at '+x);
+    }
+    // Where the two axes cross in elevation, there is a separate
+    // barrel on each side of the middle plane. Test the actual metal.
+    const centre=new T.Vector3(0,yard.y+18.736,-130);
+    for(const sign of [-1,1]) {
+      const ray=new T.Raycaster(centre,new T.Vector3(0,0,sign),0,1.2);
+      const [hit]=ray.intersectObjects(gate,false);
+      assert.ok(hit&&hit.distance>.24,'guns missing or touching over the gangway');
     }
   }
   if(port.slug==='citadel') {
@@ -278,4 +460,5 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
   }
   for(const b of lay.B)for(let u=0;u<=b.L;u+=.5)free(b.id,b.A[0]+b.d[0]*u,b.A[1]+b.d[1]*u,1.5);
   scene.dispose();
+  assert.equal(w.detail,undefined);
 });

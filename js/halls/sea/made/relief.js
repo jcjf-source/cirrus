@@ -14,10 +14,14 @@ const within = (P, x, z) => { let on = false; for (let i = 0, j = P.length - 1; 
 const toEdge = (P, x, z) => { let best = Infinity; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j], u = c - a, v = d - b, t = max(0, min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1))); best = min(best, hypot(x - a - u * t, z - b - v * t)); } return best; };
 
 export class Relief {
+  cell = CELL; // the mesh follows this same grid where the salt has buckled
   rooms = new Map(); ways = new Map();
   constructor(lay) {
     this.lay = lay;
     for (const b of lay.B) {
+      // An unbroken granite wall supports this level crown, unlike
+      // the lengths of puckered salt and sagging timber either side.
+      if (b.id === 'p-storm-breach') continue;
       const y = b.parts[0][2]; if (b.way === 'secret' || b.parts.some((q) => abs(q[2] - y) > 0.01 || abs(q[3] - y) > 0.01)) continue;
       const q = berthOf(b), L = b.s1 - b.s0; let at;
       if (q) { const m = (q.p[0] - b.A[0]) * b.d[0] + (q.p[1] - b.A[1]) * b.d[1], half = q.kind === 'over' ? q.half + 1.4 : q.to + 0.5, u0 = m - half, u1 = m + half, room = min(u0 - b.s0, b.s1 - u1), H = max(0, min(q.kind === 'over' ? 2.7 : 1.5, room * 0.21)); at = { H, on: (t) => H * step(b.s0 + 0.4, u0, t) * (1 - step(u1, b.s1 - 0.4, t)) }; }
@@ -34,7 +38,23 @@ export class Relief {
     this.rooms.set(part.id, { P, x0, z0, nx, nz, H });
   }
   inRoom({ x0, z0, nx, nz, H }, x, z) { const u = (x - x0) / CELL, v = (z - z0) / CELL, i = floor(u), j = floor(v); if (i < 0 || j < 0 || i >= nx - 1 || j >= nz - 1) return 0; const e = u - i, f = v - j, q = j * nx + i; return (H[q] * (1 - e) + H[q + 1] * e) * (1 - f) + (H[q + nx] * (1 - e) + H[q + nx + 1] * e) * f; }
-  onWay({ b, on }, x, z) { const u = x - b.A[0], v = z - b.A[1], side = abs(u * b.d[1] - v * b.d[0]) - b.w; if (side > 6) return 0; return on(u * b.d[0] + v * b.d[1]) * (side < 1.3 ? 1 : 1 - step(1.3, 6, side)); }
+  onWay({b,on},x,z) {
+    const u=x-b.A[0],v=z-b.A[1],side=abs(u*b.d[1]-v*b.d[0])-b.w;
+    if(side>6) return 0;
+    const t=u*b.d[0]+v*b.d[1];
+    let h=on(t);
+    // The far corner of a slanting salt causeway meets dry land well
+    // before its centre does. Ease that shoulder into the actual edge
+    // of the bank, using the same rise under the player as on the mesh.
+    if(h>0 && b.surface==='stone' && !b.parts[0][2]){
+      const end=t-b.s0 < b.s1-t ? b.a : b.b;
+      const room=this.lay.P[end];
+      if(hypot(x-room.x,z-room.z)<room.bound+4*h){
+        h=min(h,toEdge(room.outline,x,z)*.25);
+      }
+    }
+    return h*(side<1.3 ? 1 : 1-step(1.3,6,side));
+  }
   // for something that belongs to the room or the way `part`
   of(part) {
     const room = this.rooms.get(part.id); if (room) return (x, z) => this.inRoom(room, x, z);
@@ -47,7 +67,7 @@ export class Relief {
       return way ? this.onWay(way, x, z) : 0;
     };
   }
-  at(x, z) { for (const r of this.rooms.values()) if (within(r.P, x, z)) return this.inRoom(r, x, z); for (const w of this.ways.values()) { const { b } = w, u = x - b.A[0], v = z - b.A[1]; if (abs(u * b.d[1] - v * b.d[0]) <= b.w + 0.01) { const t = u * b.d[0] + v * b.d[1]; if (t >= b.s0 && t <= b.s1) return w.on(t); } } return 0; }
+  at(x, z) { for (const r of this.rooms.values()) if (within(r.P, x, z)) return this.inRoom(r, x, z); for (const w of this.ways.values()) { const { b } = w, u = x - b.A[0], v = z - b.A[1]; if (abs(u * b.d[1] - v * b.d[0]) <= b.w + 0.01) { const t = u * b.d[0] + v * b.d[1]; if (t >= b.s0 && t <= b.s1) return this.onWay(w,x,z); } } return 0; }
   // from now on the floor is as high as it looks
   settle() { const { lay } = this, flat = lay.ground; lay.ground = (x, z) => flat(x, z) + this.at(x, z); }
 }

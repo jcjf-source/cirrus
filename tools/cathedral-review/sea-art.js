@@ -154,6 +154,7 @@ function* assemble(lay,hall,doc){
     else if(!view.marker)hero.value.set(10000,0,10000);
     hole.value.set(1,0,view.floor??0);
     work.watch({cine:true,cam:camera,p},0);
+    w.detail?.(camera);
     for(const animate of w.anim)animate(time.value,false);
     const wet=view.water!==false,far=!view.cut&&view.surrounds!==false;
     for(const m of water)m.visible=wet;

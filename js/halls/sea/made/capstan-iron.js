@@ -164,7 +164,17 @@ export function ridingShip(k, centre, flank) {
     (k.c.taken??=[]).push([(p[0]+b[0])/2,(p[2]+b[2])/2,Math.hypot(p[0]-b[0],p[2]-b[2])/2+3]);
   }
   function shackle(p,y,other,start){
-    const P=place(k,p,angle(p,other)), pivot=start?1.34:1.09;
+    const P=place(k,p,angle(p,other)), pivot=start?2.86:1.09;
+    if(start){
+      // The outboard roller sits over the edge on the protected
+      // radial shoe. The loaded chain can swing towards the hull
+      // here without cutting the corner across the fighting deck.
+      for(const e of [-1,1]) {
+        k.beam([P(1.58,y-1.61,.26*e),P(1.58,y,.26*e)],.32,.28,steel,{up:[1,0,0]});
+        k.beam([P(1.58,y-1.15,.26*e),P(pivot-.25,y,.26*e)],.22,.2,rust);
+      }
+      k.box(at(p,angle(p,other),1.58),.75,1.12,y-1.73,.36,steel,angle(p,other));
+    }
     for(const s of [-1,1]){
       k.beam([P(start ? .38 : -.4,y,.26*s),P(pivot,y,.26*s)],.15,.43,steel);
       k.beam([P(start ? .47 : -.29,y-.57,.26*s),P(pivot-.29,y,.26*s)],.15,.16,rust);
@@ -178,7 +188,8 @@ export function ridingShip(k, centre, flank) {
     const plate=ship.moved(on(i,.77,-1,.04)), b=foot(plate);
     const y0=k.c.lay.ground(...post)+1.46, y1=plate[1];
     ship.beam([on(i-1,.77,-1,.14),on(i,.77,-1,.14),on(i+1,.77,-1,.14)],.44,.91,W('tar'));
-    const head=shackle(post,y0,b,true), tail=shackle(b,y1,post,false);
+    const head=shackle(post,y0,polar(centre,34,deg),true);
+    const tail=shackle(b,y1,head,false);
     pinnedChain(k,head,tail,y0,y1,sag,.72);
   }
   // A broken crane keeps the single service light lifting clear of

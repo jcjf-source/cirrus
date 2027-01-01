@@ -4,8 +4,9 @@ import { angle, at, box2, len, lerp, rad } from '../../cathedral/blocks.js';
 import { WORKS } from './made.js';
 import { add, cross, mix3, pick, sub, unit } from './bench.js';
 import { INK, coat } from './materials.js';
-import { B, Ch, F, OLD, W, curve, lantern, place, shade } from './parts.js';
+import { B, Ch, F, OLD, W, curve, fitStone, lantern, place, shade } from './parts.js';
 import { bent } from './timber.js';
+import { gunGate } from './gun-decks.js';
 import { vesperCrown } from './battery.js';
 import { drift, plankInk } from './shore.js';
 
@@ -70,12 +71,13 @@ WORKS.gallery = (k, p, a = 0, y = 0) => {
 };
 /* ---------- a ship's stern with a cannon laid across it ---------- */
 WORKS['gilt-stern'] = (k, s) => {
-  poop(k.warp({ o: [s * 4.95, 0, -130], scale: [1.72, 1.24, 1] }), [s * 8, -130], s);
-  // The great guns, gone green, lie on the shoulders of the two wrecks and cross over the way between them
-  const z = -130 - s * 1.5, A = [s * 10.4, 11.4], Z = [-s * 5.6, 19.4], r = 1.42, up = [0, 0, 1], P = (t, o = 0) => { const dx = Z[0] - A[0], dy = Z[1] - A[1], l = Math.hypot(dx, dy); return [A[0] + dx * t - (dy / l) * o * Math.sign(dx), k.y + A[1] + dy * t + (Math.abs(dx) / l) * o, z]; };
-  WORKS.barrel(k, [A[0], z], [Z[0], z], A[1], Z[1], r, 'bronze'); const G = ['brass', [0.24, 0.35, 0.27]]; for (const t of [0.09, 0.3, 0.46, 0.66]) k.spindle(P(t), P(t + 0.022), [[r * 0.9, 0], [r * 1.24, 0.2], [r * 1.24, 0.8], [r * 0.9, 1]], G, { n: 22 });
-  for (const v of [-1.35, 1.35]) { k.beam(curve([P(0.02, -2.9), P(0.12, -1.5), P(0.24, -1.15), P(0.36, -1.9)].map((q) => [q[0], q[1], z + v]), 4), 1.5, 0.5, shade(W('oak'), 0.7), { up }); k.beam([[s * 5.4, k.y + 5.5, z + v], [s * 4.2, k.y + 9, z + v], [s * 4.4, k.y + 12.8, z + v]], 0.8, 0.6, DARK, { up }); }
-  k.beam([[s * 4.7, k.y + 12.9, z - 1.9], [s * 4.7, k.y + 12.9, z + 1.9]], 0.8, 0.8, DARK, { up: [0, 1, 0] }); WORKS.cable(k, [s * 7, -127.4], [-s * 1.4, -127.4], 14.5, 15.8, 2.2, 0.09);
+  // Register both galleries to the two hulls. Scale about the deck,
+  // so the keel and cradle stay seated at the yard's own elevation.
+  const w=1.72, h=1.24, centre=11.1;
+  k.heavy.push([s*centre,-130,6.54]);
+  const o=[s*(8-(centre-8)/(w-1)), k.y*(1-h), -130];
+  poop(k.warp({o,scale:[w,h,1]}),[8*s,-130],s);
+  gunGate(k,s,centre);
 };
 function poop(k, p, s, { gilt = GOLD, old = false } = {}) {
   const GILT = gilt, OCHRE = old ? shade(W('oak'), 1.05) : YELLOW, P = (u, y, v = 0) => [p[0] + s * u, k.y + y, p[1] + v], R = (u, y, v = 0) => [p[0] + u, k.y + y, p[1] + v], prof = curve([[0.35, -1.4], [1.5, 0], [2.55, 2], [3.05, 4], [3, 6.8], [2.72, 9.2], [2.5, 11.1]], 5), wide = (y) => { let i = 1; while (i < prof.length - 1 && prof[i][1] < y) i++; const [a, b] = [prof[i - 1], prof[i]], t = max(0, min(1, (y - a[1]) / (b[1] - a[1]))); return a[0] + (b[0] - a[0]) * t; };
@@ -90,15 +92,57 @@ function poop(k, p, s, { gilt = GOLD, old = false } = {}) {
   lantern(k, R(0, 13.15, 3.5), 1.35, { strength: 1.1 }); k.tube([R(0, 12.6, 3.5), R(0, 13.2, 3.5)], 0.12, GILT, { n: 6 });
   k.beam([R(0, -3, 4.05), R(0, 3.4, 3.95)], 0.42, 0.7, DARK, { up: [0, 0, 1] }); for (const h of [-0.2, 1.2, 2.6]) k.box([p[0], p[1] + 4], 0.52, 0.8, h, 0.14, F('rust')); // the rudder and its straps
   if (old) return;
-  // broken timbers on the side that was torn away, holding up the gun
-  const z = s * 1.17; for (let i = 0; i < 9; i++) { const y = 0.6 + i * 0.95, l = 0.7 + 1.3 * pick(i, s), v = -2.8 + 5 * pick(s, i, 2); k.beam([P(-wide(y) + 0.4, y, v), P(-wide(y) - l, y - 0.12, v + 0.2)], 0.24, 0.36, shade(W('timber'), 0.7 + 0.5 * pick(i)), { taper: (t) => 1 - 0.55 * t }); } for (const v of [-0.8, 0.8]) bent(k, curve([P(-1.6, 3.4, z + v), P(-2.6, 5.4, z + v), P(-2.9, 7, z + v), P(-2.7, 8.1, z + v)], 4), () => [0.75, 0.5], DARK, [0, 0, 1]); k.box([p[0] - 1.92 * s, p[1] + z], 2.3, 2.4, 7.5, 0.6, DARK); for (const v of [-1, 1]) k.box([p[0] - 1.92 * s, p[1] + z + v * 1.05], 2.2, 0.3, 8.05, 1.1, DARK);
-
+  // Snapped ribs stay inside the shoulders of the last gangway.
+  for (let i=0;i<9;i++) {
+    const y=.6+i*.95, u=wide(y), l=min(3.32-u,.5+pick(i,s)), v=-2.8+5*pick(s,i,2);
+    k.beam([P(-u+.4,y,v),P(-u-l,y-.12,v+.2)],.24,.36,shade(W('timber'),.7+.5*pick(i)),{taper:t=>1-.55*t});
+  }
   for (let i = 0; i < 3; i++) { const x = s * (10.61 + 1.67 * i), h = 5.14 + ((i + s + 1) % 3) * 1.13; bent(k, curve([[x, k.y - 0.6, -133.52], [x + 1.6 * s, k.y + h * 0.4, -135], [x + 2.2 * s, k.y + h, -137.22]], 5), (t) => [0.85 - 0.4 * t, 0.8 - 0.3 * t], shade(W('bone'), 0.7), [1, 0, 0], { seed: i, split: 0.8 }); }
 }
 // the same after end, stripped by salt, on each side of a wreck that broke in two
-WORKS.sternWing = (k, p, a, s) => { const b = k.warp({ o: [p[0], 0, p[1]], scale: s > 0 ? [1.42, 1.16, 0.92] : [1.36, 1, 0.92], turn: a + (s > 0 ? 0.1 : -0.16), roll: s > 0 ? -0.03 : -0.09, pitch: s > 0 ? 0.045 : -0.15 }); poop(b, p, s, { gilt: ['brass', [0.42, 0.34, 0.19]], old: true }); const up = (rows, c = 0x806e5e) => WORKS.rib(k, p, a, rows, c); for (const e of [-1, 1]) up([[4.6 * e, 1.6, 0, 1.1, 1], [5.5 * e, 2.4, 3.2, 1, 0.9], [6 * e, 2.6, 7, 0.85, 0.8], [5.7 * e, 2, 10.6, 0.6, 0.6]]); up(s < 0 ? [[-2.8, 0, 8.6, 1.1, 1.1], [-4.1, 0.3, 11.7, 0.85, 0.9], [-4.6, 0.43, 14.4, 0.6, 0.6]] : [[0.4, 0, 8.6, 1.3, 1.2], [-3.4, -0.3, 13.6, 1, 0.9], [-7.2, -0.5, 18.8, 0.7, 0.6]]); for (let i = 0; i < 7; i++) { const e = -s, P = place(k, p, a), y = 1.5 + i * 1.25, l = 1 + 2.4 * pick(i, s); k.beam([P(e * 3.6, y, 2 - 4 * pick(i, 3)), P(e * (4.6 + l), y - 0.3, 2.2 - 4 * pick(i, 3))], 0.26, 0.44, shade(W('timber'), 0.7 + 0.5 * pick(i)), { taper: (t) => 1 - 0.5 * t }); } };
+WORKS.sternWing = (k, p, a, s) => {
+  // Lean with the broken mast across the transom. The keel stays
+  // square on its existing skid, even at its exposed outer corner.
+  const b=k.warp({o:[p[0],0,p[1]], scale:s>0?[1.42,1.16,.72]:[1.36,1,.72],
+    turn:a, roll:s>0?-.03:-.055, pitch:s>0?.045:-.15});
+  poop(b, p, s, { gilt: ['brass', [0.42, 0.34, 0.19]], old: true }); const up = (rows, c = 0x806e5e) => WORKS.rib(k, p, a, rows, c); for (const e of [-1, 1]) up([[4.6 * e, 1.6, 0, 1.1, 1], [5.5 * e, 2.4, 3.2, 1, 0.9], [6 * e, 2.6, 7, 0.85, 0.8], [5.7 * e, 2, 10.6, 0.6, 0.6]]); up(s < 0 ? [[-2.8, 0, 8.6, 1.1, 1.1], [-4.1, 0.3, 11.7, 0.85, 0.9], [-4.6, 0.43, 14.4, 0.6, 0.6]] : [[0.4, 0, 8.6, 1.3, 1.2], [-3.4, -0.3, 13.6, 1, 0.9], [-7.2, -0.5, 18.8, 0.7, 0.6]]); for (let i = 0; i < 7; i++) { const e = -s, P = place(k, p, a), y = 1.5 + i * 1.25, l = 1 + 2.4 * pick(i, s); k.beam([P(e * 3.6, y, 2 - 4 * pick(i, 3)), P(e * (4.6 + l), y - 0.3, 2.2 - 4 * pick(i, 3))], 0.26, 0.44, shade(W('timber'), 0.7 + 0.5 * pick(i)), { taper: (t) => 1 - 0.5 * t }); } };
 // what holds the leaning light up: its own fallen stone, and the rock it was built on
-WORKS['tower-foot'] = (k, p, a) => { for (let i = 0; i < 26; i++) { const t = (i / 26) * TAU + 0.2 * pick(i), d = 4.4 + 1.5 * pick(i, 2), o = at(p, a + t, d * min(1.25, 1 / max(abs(cos(t)), abs(sin(t))))), r = 0.8 + 1.5 * pick(i, 3) ** 1.4; if (i % 3 === 2) k.box(o, r * 1.3, r * 0.9, -0.15, r * 0.75, shade(['stone', INK.stone], 0.7 + 0.4 * pick(i, 4)), t * 3); else k.lump([o[0], k.y - 0.1, o[1]], [r * 1.25, r * (0.85 + 0.6 * pick(i, 5)), r], i, shade(['stone', INK.wall], 0.55), { detail: 5, a: t, rough: 0.1, base: -0.2 }); } };
+WORKS['tower-foot'] = (k, p, a) => {
+  // The leaning tower has a square plinth. Bed the heavy rubble
+  // within its four faces so the visitor can pass under the gallery.
+  const { w, h } = k.c.lay.items.get('z-fallen-tower'), fit = fitStone(p, a, w, h);
+  // On the seaward side the square shoe projects past the round deck.
+  // Run its battered plinth down through the waterline.
+  const edge=at(p,a,0,-h/2);
+  (k.c.wet??=[]).push([...edge,6.2]);
+  k.c.sea?.shadow(...edge,7,3.1,-a);
+  for(const [i,count] of [4,5].entries()) {
+    const d=(w-.08)/count;
+    for(let j=0;j<count;j++){
+      const base=at(edge,a,(j-(count-1)/2)*d,1.79-.12*(1-i));
+      k.box(base,d-.03,3.52,-1.56+.79*i,.805,shade(['stone',INK.wall],.48+.21*pick(i,j,18)),a);
+    }
+  }
+  k.heavy.push([...p, Math.hypot(w, h) / 2 + 1.1]);
+  for (let i = 0; i < 26; i++) {
+    const t = (i / 26) * TAU + .2 * pick(i), u = cos(t), v = sin(t);
+    const r = .8 + 1.5 * pick(i, 3) ** 1.4;
+    const face = max(abs(u), abs(v));
+    if (i % 3 === 2) {
+      // One sheared ashlar, sliced across the joint. The walking
+      // surface carries only the fallen, low half beyond the plinth.
+      const q = at(p, a, u * (w / 2 - .65 * r) / face, v * (h / 2 - .45 * r) / face);
+      const stone = shade(['stone', INK.stone], .7 + .4 * pick(i, 4));
+      k.box(q, r * 1.3, r * .9, -.15, r * .78, stone, a);
+      const chip = at(p, a, u * (w / 2 + .32) / face, v * (h / 2 + .32) / face);
+      k.box(chip, r * .79, r * .49, -.08, .16 + .09 * pick(i, 4), stone, a + t * 3);
+    } else {
+      const q = at(p, a, u * (w / 2 - .27 * r) / face, v * (h / 2 - .27 * r) / face);
+      k.lump(k.v(q, -.1), [r * 1.25, r * (.85 + .6 * pick(i, 5)), r], i,
+        shade(['stone', INK.wall], .55), { detail: 5, a: t, rough: .1, base: -.2, fit });
+    }
+  }
+};
 /* ---------- the great hull ---------- */
 WORKS['hull-bay'] = (k, l, q, h, H, first) => { const a = angle(l, q), d = len(l, q), S = [[-5, -9], [-2.2, -5.4], [-0.24, -3], [1.4, -0.7], [3.1, 0.52]], P = (t, y, v) => { const [x, z] = at(l, a, d * t, v); return [x, k.y + y, z]; }, n = 17, seed = pick(l[0], l[1]);
   k.sheet([-0.02, 1.02].map((t) => [...S.map(([y, v]) => P(t, y, v - 0.16)), P(t, h + (H - h) * t, 0.1)]), shade(W('tar'), 0.4), { along: true });

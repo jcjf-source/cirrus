@@ -39,6 +39,12 @@ function highBluff(k) {
 }
 
 function current(k) {
+  // The ridge faces back towards the landing. Feather it around the
+  // first few paces of the approach, keeping the visitor in sight.
+  if(k.finished) {
+    const {x,z,enter}=k.part;
+    k.heavy.push([x+enter[0],z+enter[1],5.36]);
+  }
   ribs(k,[-51,-176],-.04,9,1.43,162);
   shoulder(k,[-69,-173],.2,8,7,3.1);
   wreck(k,[-22,-170],.75,1.54);
@@ -334,6 +340,7 @@ export const hunt={
 // Each wreck is aground. The rising ribs and the interrupted wakes
 // tighten around the same bearing as the player's route.
 export function spiral(k) {
+  if(k.finished) WORKS.sluiceStairs(k);
   const fleet=[
     [-117,-110,18,1.6],[-8,-93,42,1.83],[45,-52,78,1.57],[49,24,116,1.48],
     [18,79,148,1.19],[-72,98,184,1.48],[-137,59,231,1.25],[-133,6,290,1.08],

@@ -3,10 +3,64 @@
 // lower on either side so the tower remains visible above them.
 import { at } from '../../cathedral/blocks.js';
 import { WORKS } from './made.js';
-import { B, F, St, W, place } from './parts.js';
+import { pick } from './bench.js';
+import { B, F, St, W, place, shade } from './parts.js';
 
 const green = ['brass', [0.21, 0.31, 0.24]];
 const sides = [-1, 1];
+
+// Basalt only breaks the surface in short columns here. Salt scours a
+// single level collar in the stone, below the sloping fracture planes.
+WORKS.basalt = (k, q, a, r, h, index) => {
+  const wet = ['stone',[.144,.163,.15]], dry = ['stone',[.24,.256,.241]];
+  const outside = k.layer==='surrounds';
+  const foot = outside ? k.c.water-.68 : -.21;
+  const waterline = outside ? k.c.water+.34 : .13;
+  const R = .943*r, f = pick(...q,index);
+  const loop=(w,y,tilt=0)=>Array.from({length:6},(_,i)=>{
+    const t=i*Math.PI/3;
+    const p=at(q,a+t,w);
+    return k.v(p,y+tilt*(.86*Math.sin(t+index)+.14*pick(i,f)));
+  });
+  k.shell(loop(r,foot),loop(r,waterline),wet);
+  k.shell(loop(r,waterline-.04),loop(R,h-.115,.12),shade(dry,.81+.28*f));
+  k.shell(loop(r+.014,waterline-.035),loop(r+.012,waterline+.074),
+    ['stone',[.31,.304,.214]]);
+  k.shell(loop(R,h-.115,.12),loop(R*.83,h+.03,.12),shade(St('stone'),.64+.31*f));
+  if(outside) k.c.sea?.shadow(...q,1.9*r,1.9*r,a);
+};
+
+// Rust has run down the pale stone from the iron hoops, especially
+// below the gallery and at the ragged edge of the open windows.
+WORKS.towerCourse=(i,j)=>{
+  const run=pick(i,7);
+  const salt=.68+.24*pick(i,j,12)-.27*Math.max(0,(3-j)/3);
+  const under=(i%4===0 && j<5 && j>1) || j===7 || j===8;
+  const colour=under && run<.49 ? St('sand') : run<.17 ? St('stone') : St('pale');
+  return shade(colour,salt);
+};
+WORKS.towerBands=b=>{
+  const brass=B('aged'), iron=F('rust');
+  // Both 16-sided bands sit flush against the same masonry courses.
+  const point=(deg,r,y)=>b.v(at([0,0],deg*Math.PI/180,0,-r),y);
+  for(const [y,h] of [[2.55,.27],[5.94,.19],[10.39,.21]]){
+    const r=3.92-.115*y;
+    const hoop=(r,y)=>Array.from({length:16},(_,i)=>point(i*22.5-11.25,r,y));
+    b.sheet([hoop(r+.04,y),hoop(r+.08,y+.04),hoop(r+.08-.115*h,y+h),
+      hoop(r-.05,y+h+.03)],iron,{around:true,both:true});
+    for(let i=0;i<16;i++){
+      const a=i*22.5, v=r*Math.cos(Math.PI/16);
+      b.spindle(point(a,v+.044,y+h/2),point(a,v+.136,y+h/2),
+        [[.073,0],[.082,.28],[.074,.68],[.05,1],[0,1]],i%4 ? F('iron') : brass,{n:6});
+    }
+  }
+  // Through-bolts and stand-offs follow the taper of the ladder.
+  for(const y of [3.42,5.43,8.43,11.4]) for(const x of [-.36,.36]) {
+    const r=3.92-.115*y;
+    b.spindle(b.v([x,r-.4],y),b.v([x,r+.37],y),
+      [[.093,0],[.104,.63],[.137,.67],[.137,.89],[.083,.89],[.083,1],[0,1]],iron,{n:8});
+  }
+};
 
 function bed(k, p, a, half) {
   // Interlock the two courses. Both ends of every rail bear on stone.

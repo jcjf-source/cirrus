@@ -28,6 +28,20 @@ function breeching(k,x,z,s,scale) {
   }
 }
 
+// Iron straps tie the inner ends of the gun beds and the gallery
+// sleepers into the beams below. The heads are flush to the boots.
+WORKS.bedStraps=(k,x,zs,width)=>{
+  const bolt=B('aged'), up=[0,1,0];
+  for(const z of zs) {
+    k.box([x,z],width,.39,-.047,.076,shade(F('iron'),1.24));
+    for(const e of [-1,1]) {
+      const u=x+e*(width*.5-.27);
+      k.box([u,z],.58,.53,.016,.026,F('rust'));
+      for(const t of [-1,1])rivet(k,[u+t*.162,k.y+.041,z],up,.066,bolt);
+    }
+  }
+};
+
 // The unbroken edge between the gangways may end part-way through a
 // port. Cut the rail there, leaving the flared end of the gangway free.
 function battery(k,s,x,zs,scale) {
@@ -44,6 +58,7 @@ function battery(k,s,x,zs,scale) {
     breeching(k,x,z,s,scale);
     k.heavy.push([x+s*2.6,z,3.45]);
   }
+  WORKS.bedStraps(k,x-9.37*s,zs,2.66);
   const cuts=[start,...zs.flatMap(z=>close(z,2.5)).filter(z=>z>start&&z<end).sort((a,b)=>a-b),end];
   for(let i=1;i<cuts.length;i++) {
     const a=cuts[i-1], b=cuts[i], n=max(2,Math.ceil((b-a)*3));
@@ -87,9 +102,23 @@ export function vesperCrown(k, P, aft, flag) {
     k.tube(curve([A,b,Z],7),r,line,{n:6});
   };
   const post = h => P(0,h,-3.6);
-  pole(post(8.05),post(21.3),.75,.49,shade(W('oak'),.78));
+  // A bipod mast supports the surviving top and leaves clear sky
+  // through the spokes of the wheel. Both heels land on the cabin
+  // roof, between the light brackets and the carved central crest.
+  for(const s of [-1,1]) {
+    const foot=P(4.18*s,8.14,-3.6), head=P(.32*s,20.98,-3.6);
+    const leg=t=>along(foot,head,t);
+    pole(foot,head,.56,.34,shade(W('oak'),.76));
+    pole(P(4.18*s,8.18,-3.6),P(4.18*s,8.5,-3.6),.86,.82,tar);
+    for (const t of [.034,.072,.53,.91]) {
+      const r=.63-.2*t;
+      pole(leg(t),leg(t+.017),r,r,F('iron'));
+    }
+  }
+  k.beam([P(-1.28,20.66,-3.6),P(1.28,20.66,-3.6)],1.06,.56,tar);
+  pole(post(20.39),post(21.3),.55,.49,shade(W('oak'),.78));
   pole(post(21),post(27.7),.44,.26,tar);
-  for (const [h,r] of [[8.2,1.22],[8.63,.92],[9.02,.86],[12.9,.77],[17.48,.65],[20.9,.61],[21.32,.57],[25.3,.44],[27.46,.36]]) {
+  for (const [h,r] of [[20.9,.78],[21.32,.57],[25.3,.44],[27.46,.36]]) {
     pole(post(h),post(h+.27),r,r*.94,h>19?bronze:F('iron'));
   }
   // A snapped top and the lower part of the crow's nest.

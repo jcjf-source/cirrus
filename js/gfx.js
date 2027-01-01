@@ -38,13 +38,13 @@ K.fog_fragment = `#ifdef USE_FOG
   if(harbour){
     vec3 V=normalize(vFP-cameraPosition); float over=V.y;
     float low=1.-smoothstep(-1.,16.,vFP.y);
-    ff=1.-exp(-max(vFogDepth-41.,0.)*(.007+.004*low));
+    ff=1.-exp(-max(vFogDepth-41.,0.)*(.0065+.0033*low));
     ff=max(ff,smoothstep(176.,273.,vFogDepth));
     // brine.sky[1], sun and orb.dir. At the waterline the last
     // headland must vanish into the same light as the water itself.
     float n=max(0.,dot(V,normalize(vec3(-.5,.3,-.81))));
-    vec3 horizon=vec3(.418,.491,.485)+vec3(1.,.956,.871)*(.16*pow(n,7.)+.2*pow(n,60.));
-    vec3 storm=mix(horizon,vec3(.1,.145,.16),smoothstep(.01,.087,over));
+    vec3 horizon=vec3(.2423,.3140,.3278)+vec3(1.,.956,.871)*(.16*pow(n,7.)+.2*pow(n,60.));
+    vec3 storm=mix(horizon,vec3(.1,.145,.16),smoothstep(.006,.064,over));
     fc=mix(fogColor,storm,smoothstep(45.,222.,vFogDepth));
     // and what is furthest off goes grain by grain, so that nothing is ever cut off or lights up against the clouds
     if(smoothstep(285.,330.,vFogDepth)+smoothstep(.02,.07,over)*smoothstep(202.,236.,vFogDepth)>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.98+.01) discard; }

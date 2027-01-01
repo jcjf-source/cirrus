@@ -191,6 +191,12 @@ function cape(k) {
   for(const [x,z,w,d,h] of [[-98,-73,9.8,7.1,4.6],[-95,-68,5.6,3.8,2.43],
     [-73,-86,11,6.4,4.23],[-65.31,-88.33,8.54,6.3,3.83],[-56.4,-83,8,4.81,2.08],
     [-45.25,-66.58,4.59,2.67,1.13]]) rock(k,[x,z],.32,w,d,h);
+  // Keep both paths out of the signal mast's guy triangle. The high
+  // shoulder belongs behind the rig, clear of the view round the turn.
+  if(k.finished) {
+    for(const p of [[-79,-70],[-74,-70],[-68,-71],[-57,-70],[-51,-69],[-46,-73],[-40,-77],
+      [-51,-64],[-50,-59]]) k.heavy.push([...p,3.42]);
+  }
   const mast=[-64,-63.3];
   pile(k,mast,10.27,.43);
   k.rake([-69,-63.3],[-59,-63.3],.33,8.89,7.46,.4,S.timber);

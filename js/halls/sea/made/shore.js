@@ -18,9 +18,44 @@ const pan = (x, z) => { const a = drift(x * 0.085, z * 0.085, 3), b = drift(x * 
 const clip = (P, u, v, t) => { const Q = []; if (P.length < 3) return Q; let a = P.at(-1), A = a[0] * u + a[1] * v - t; for (const b of P) { const B = b[0] * u + b[1] * v - t; if ((A > 0) !== (B > 0)) Q.push(lerp(a, b, A / (A - B))); if (B <= 0) Q.push(b); a = b; A = B; } return Q.filter((p, i) => len(p, Q[(i + 1) % Q.length]) > 1e-4); };
 const range = (P, d) => [min(...P.map((p) => p[d])), max(...P.map((p) => p[d]))];
 
-function crust(k, P, y, road) { // one sheet, coloured every couple of metres
-  const L = k.lot('crust'), g = 1.1, [x0, x1] = range(P, 0), [z0, z1] = range(P, 1), N = [0, 1, 0];
-  for (let i = floor(x0 / g); i * g < x1; i++) { const row = clip(clip(P, 1, 0, (i + 1) * g), -1, 0, -i * g); if (row.length < 3) continue; for (let j = floor(z0 / g); j * g < z1; j++) { const Q = clip(clip(row, 0, 1, (j + 1) * g), 0, -1, -j * g); if (Q.length < 3) continue; const id = Q.map((q) => q.map((v) => Math.round(v * 512) / 512)).map(([x, z]) => L.v([x, road && k.c.lay.shapeOf(x, z)?.outline ? y - 0.11 : y, z], N, pan(x, z), 1, x, -z)); let s = 0; for (let q = 0; q < Q.length; q++) { const a = Q[q], b = Q[(q + 1) % Q.length]; s += a[0] * b[1] - b[0] * a[1]; } for (let q = 2; q < id.length; q++) s > 0 ? L.t(id[0], id[q], id[q - 1]) : L.t(id[0], id[q - 1], id[q]); } }
+function crust(k, P, y, road) {
+  const L = k.lot('crust');
+  const [x0,x1] = range(P,0), [z0,z1] = range(P,1), N = [0,1,0];
+  // The full relief is known only after the heavy fittings and pools
+  // have found their places. Share every other corner of the walk's
+  // grid, filling in the rest only where the salt bends.
+  const cell = !road && k.c.relief?.cell;
+  // A diagonal across two cells can meet the surface in the middle
+  // and still miss the corners on either side. Test both quarters.
+  if (cell) k.settleSalt = R => { if (R) L.split(cell+.001,R,cell*1.5); };
+  const g = cell ? 2*cell : 1.1, ox = cell ? x0 : 0, oz = cell ? z0 : 0, corners = new Map();
+  const vertex = ([u,v]) => {
+    const x = road ? round(u*512)/512 : Math.fround(u), z = road ? round(v*512)/512 : Math.fround(v);
+    let column = corners.get(x);
+    if (!column) corners.set(x,column = new Map());
+    let id = column.get(z);
+    if (id === undefined) {
+      const h = road && k.c.lay.shapeOf(x,z)?.outline ? y-.11 : y;
+      column.set(z,id = L.v([x,h,z],N,pan(x,z),1,x,-z));
+    }
+    return id;
+  };
+  for (let i=floor((x0-ox)/g); ox+i*g<x1; i++) {
+    const row = clip(clip(P,1,0,ox+(i+1)*g),-1,0,-ox-i*g);
+    if (row.length<3) continue;
+    for (let j=floor((z0-oz)/g); oz+j*g<z1; j++) {
+      const Q = clip(clip(row,0,1,oz+(j+1)*g),0,-1,-oz-j*g);
+      if (Q.length<3) continue;
+      const id = Q.map(vertex);
+      let s = 0;
+      for (let q=0; q<Q.length; q++) {
+        const a=Q[q], b=Q[(q+1)%Q.length];
+        s += a[0]*b[1]-b[0]*a[1];
+      }
+      for (let q=2; q<id.length; q++)
+        s>0 ? L.t(id[0],id[q],id[q-1]) : L.t(id[0],id[q-1],id[q]);
+    }
+  }
 }
 WORKS.salt = (k, P, y = 0) => crust(k, P, k.y + y, y < 0); // the tongue of a road goes on under the floor it comes to
 
@@ -64,6 +99,7 @@ WORKS.bank = (k, p, P, masonry) => {
   const line = around(P, p.y); if (!masonry) { shore(k, line, true); wrack(k, line); return; }
   // a wall stands here. What it stands on is heaped stone
   const L = around(P, max(0, p.y)), water = k.c.water;
+  const storm = k.c.lay.port?.slug === 'high-water';
   k.sheet([...L, L[0]].map(([x,z,nx,nz])=>{
     const b=drift(x*.4,z*.4,8);
     const pt=(d,y)=>[x+nx*d,y,z+nz*d];
@@ -73,10 +109,15 @@ WORKS.bank = (k, p, P, masonry) => {
       pt(2.4+b,water-.12),pt(5,-1.8)];
     return [pt(0,p.y-.12),pt(.75,p.y-.5),pt(.9+p.y*.12,.2),
       pt(2.4+b,water-.05),pt(5,-1.8)];
-  }),['stone',INK.wall],{flip:facing(L),uv:(i,j,q)=>[q[0]+q[2]*.6,q[1]*1.2]});
+  }), ['stone', INK.wall], {
+    flip: facing(L), uv: (i,j,q) => [q[0]+q[2]*.6, q[1]*1.2],
+    tone: storm ? (u,v,[x,y,z]) => .29 + .49 * step(.14, 4.2, y) + .19 * drift(x*.7, z*.7, 6) : undefined,
+  });
   const lay = k.c.lay, wet = L.map(([x, z, nx, nz]) => [x + nx * 2.5, z + nz * 2.5]); L.forEach(([x, z, nx, nz], i) => { const r = (s) => pick(x + s, z, s), d = 1.1 + 2.1 * r(1), q = [x + nx * d, z + nz * d]; if (r(2) < 0.62 && !lay.shapeOf(...q) && !lay.shapeOf(x + nx * (d + 1), z + nz * (d + 1))) { const s = 0.35 + 0.75 * r(3); k.lump([q[0], water + 0.1, q[1]], [s, s * 0.8, s * 0.8], i, ['stone', r(4) < 0.6 ? INK.stone : INK.wall], { detail: 3, a: r(5) * 6 }); } }); k.c.sea?.shore({ x: 0, z: 0 }, wet);
 };
-const facing = (L) => { const [a, b] = L, ux = b[0] - a[0], uz = b[1] - a[1]; return ux * a[3] - uz * a[2] < 0; }; // which way round the loop runs
+// A row descends from the walk into the water. The normal points
+// left of the row sequence, so reverse the faces on the right bank.
+const facing = ([a, b]) => (b[0] - a[0]) * a[3] - (b[1] - a[1]) * a[2] > 0;
 WORKS.sandEdge = () => {};
 WORKS.roadBed = (k, b, pos, l, t, y, h, isPan) => {
   const a = angle(b.A, b.C), H = (u) => y + ((h - y) * (u - l)) / (t - l || 1); if (isPan) {
@@ -99,7 +140,10 @@ WORKS.roadBed = (k, b, pos, l, t, y, h, isPan) => {
       return [point(-.1,top-.13),point(.12,top-.3),point(.4,toe),
         point(1.2+r*1.3,-.4),point(3.4,-2)];
     });
-    k.sheet(rows,['stone',INK.wall],{flip:s<0,uv:(i,j)=>[i*1.6,j*1.2]});
+    k.sheet(rows,['stone',INK.wall],{
+      flip:s>0, uv:(i,j)=>[i*1.6,j*1.2],
+      tone:k.c.lay.port?.slug === 'high-water' ? (u,v,p)=>.37+.57*step(.1,5,p[1]) : undefined,
+    });
     for(let i=0;i<N*1.4;i++) {
       const u=l+(t-l)*pick(i,b.L,s), d=.9+1.5*pick(i,s,4);
       const [x,z]=pos(u,s*(b.w+d)), r=.35+.6*pick(i,7,s);
@@ -115,22 +159,31 @@ export const plankInk = (s, t) => { const k = 0.68 + 0.17 * s, base = t < 0.1 ? 
 // floors that are not what the plan of the level is drawn in: a pan of salt, black flags the sea comes over, stone under blown salt, a wheel of pale slabs
 // where the last of the water went down: salt left in long turning ridges, damp in the hollows between them
 WORKS.whirl = (k, p, R) => {
-  const n = 240, m = 60, form = (r, t) => { const f = r / R, s = 4 * (t - 1.7 * Math.log(0.12 + f)) + 0.5 * sin(3 * t + r * 0.3), edge = min(1, (1 - f) * 3.6) * min(1, 0.3 + f * 5); return [0.5 + 0.5 * cos(s + 0.55 * sin(s)), edge * (0.84 + 0.16 * sin(2 * t + r * 0.21))]; };
-  // Cool silt and a thin tide line give the four runs a direction.
-  // They follow the pan right to the centre, with no pit or raised lip.
+  const n=240, m=64;
+  // A spiral in dry salt. A narrow comb of pale froth marks the
+  // leading edge. Keep the same low, continuous surface through the
+  // eye so the whole warning lane is visible through the middle.
+  const form=(r,t)=>{
+    const f=r/R, s=4*(t-1.58*Math.log(.095+f))+.44*sin(3*t+r*.3);
+    const edge=step(1,.79,f)*step(0,.19,f);
+    const ripple=.35*sin(2.2*r+.54*sin(5*t))+.21*sin(9*t+r*1.31);
+    const h=.5+.5*cos(s+.43*sin(s)+ripple);
+    const bank=step(.64,.94,h)*(1-step(.975,1,h))*(.5+.5*sin(s));
+    return [h,edge*(.91+.09*sin(2*t+r*.21)),bank];
+  };
   const strips = Array.from({length:m+1}, (_,i)=>Array.from({length:n}, (_,j)=>{
-    const t=j/n*TAU, r=R*(.02+.98*i/m), [h,e]=form(r,t);
+    const t=j/n*TAU, r=R*(.001+.999*i/m), [h,e]=form(r,t);
     return [p[0]+cos(t)*r,k.y+.022+.03*h*e,p[1]+sin(t)*r];
   }));
   k.sheet(strips, ['crust', INK.salt], {
     around:true, flip:true, uv:(i,j,q)=>[q[0],-q[2]],
     tint:(u,v,q)=>{
       const x=q[0]-p[0], z=q[2]-p[1], r=hypot(x,z);
-      const [h,e]=form(r,Math.atan2(z,x));
-      const silt=e*step(.56,.14,h), wash=e*step(.46,.86,h);
+      const [h,e,bank]=form(r,Math.atan2(z,x));
+      const silt=e*step(.64,.16,h), wash=e*(step(.48,.94,h)+1.27*bank);
       const streak=.5+.5*sin(5.3*r+drift(x*.32,z*.32,14)*5);
-      const pale=1+wash*(.05+.055*streak);
-      return pan(q[0],q[2]).map((c,i)=>c*(pale-silt*([.61,.47,.39][i]-.095*streak)));
+      const pale=1+wash*(.115+.12*streak);
+      return pan(q[0],q[2]).map((c,i)=>c*(pale-silt*([.74,.59,.53][i]-.117*streak)));
     }
   });
 };
@@ -141,6 +194,21 @@ WORKS.rose = (k, p, R) => {
   for (let i = 0; i < 64; i++) { const t = (i / 64) * TAU; k.slab([q(R * 0.935, t - 0.006), q(R * (i % 4 ? 0.975 : 1.01), t - 0.006), q(R * (i % 4 ? 0.975 : 1.01), t + 0.006), q(R * 0.935, t + 0.006)], 0.012, 0.006, line); }
   for (const [m, off, L, half, y] of [[8, 0.5, 0.64, 0.19, 0.004], [4, 0.5, 0.8, 0.3, 0.009], [4, 0, 0.92, 0.34, 0.014]]) for (let i = 0; i < m; i++) { const t = ((i + off) / m) * TAU, i0 = R * (m === 8 ? 0.2 : 0.17), tip = q(R * L, t); for (const e of [-1, 1]) { const s = q(i0, t + e * half), o = q(R * L * 1.03, t), u = q(i0 * 1.12, t + e * half * 1.16); k.slab([p, o, u], y, 0.003, line); k.slab([q(0.1, t), tip, s], y + 0.004, 0.004, e > 0 ? pale : dark); } }
 };
+// The floor of each fighting deck is a single laid surface. Traffic
+// scours the boards on the way to the gallery. The gun beds and the
+// strip by the chains remain tarred and take the darkest rain.
+function deckInk(part,i,j,top) {
+  const ink=plankInk(pick(i,j,7),pick(i,j,8));
+  const yard=part.id==='muster-yard';
+  if (!yard && part.id!=='quarterdeck') return ink;
+  const [a,,b]=top[0], [u,,v]=top[top.length>>1];
+  const x=Math.abs((a+u)*.5-part.x), z=(b+v)*.5-part.z;
+  const side=step(16,25,x), aft=step(17,25,-z), worn=1-step(5,13,x);
+  const grain=drift(x*.16,z*.23,yard?8:9);
+  const tone=1+.29*(grain-.5)+.13*worn-.27*side-.16*aft;
+  return ['wood',ink[1].map((c,n)=>c*tone*(1+n*(.034*worn+.051*side)))];
+}
+
 const WET_STONE = new Set(['high-water', 'behind-the-veil']), FLOOR = { 'capstan-court': 'salt', 'foundation-raft': 'slate', 'lantern-foot': 'rings', 'sighting-table': 'rings', 'warping-ground': 'dusted' };
 export const floorOf = (k) => FLOOR[k.part.id] ?? (k.masonry && WET_STONE.has(k.c.lay.port?.slug) ? 'slate' : k.part.surface);
 WORKS.floorOf = floorOf;
@@ -148,13 +216,15 @@ const inside = (Q, P, A) => { for (let i = 0; i < P.length && Q.length > 2; i++)
 WORKS.paving = (k, P, wood) => {
   const kind = floorOf(k), A0 = P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1;
   if (kind === 'salt') { crust(k, P, k.y); return; } const mat = kind === 'slate' || kind === 'dusted' ? kind : 'stone'; if (kind === 'slate') wood = false;
-  // a dark bed first: what shows through the joints
-  const [x0, x1] = range(P, 0), [z0, z1] = range(P, 1), y = k.y, L = k.lot(wood ? 'wood' : mat), S = T.ShapeUtils.triangulateShape(P.map(([x, z]) => new T.Vector2(x, z)), []), id = P.map(([x, z]) => L.v([x, y - 0.075, z], [0, 1, 0], wood ? [0.012, 0.011, 0.01] : [0.05, 0.055, 0.052], 1, x, z)), A = P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0); for (const [a, b, c] of S) A > 0 ? L.t(id[a], id[c], id[b]) : L.t(id[a], id[b], id[c]);
+  // Keep the buried face of a board or flag at least one distance
+  // cell below its surface. Thin faces otherwise collapse beneath the
+  // dark bed between the joints, leaving black streaks across a deck.
+  const [x0, x1] = range(P, 0), [z0, z1] = range(P, 1), y = k.y, L = k.lot(wood ? 'wood' : mat), S = T.ShapeUtils.triangulateShape(P.map(([x, z]) => new T.Vector2(x, z)), []), id = P.map(([x, z]) => L.v([x, y - .145, z], [0, 1, 0], wood ? [0.012, 0.011, 0.01] : [0.05, 0.055, 0.052], 1, x, z)), A = P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0); for (const [a, b, c] of S) A > 0 ? L.t(id[a], id[c], id[b]) : L.t(id[a], id[b], id[c]);
   if (kind === 'rings') { const o = [k.part.x, k.part.z], R = max(...P.map((p) => len(o, p))); for (let r = 0.4, i = 0; r < R; i++) { const w = i % 3 === 2 ? 0.8 : 2.7, n = max(8, round((r + w / 2) * TAU / (w < 1 ? 1.7 : 3.4))), t0 = (i % 2) * 0.5; for (let j = 0; j < n; j++) { const a = ((j + t0) / n) * TAU + 0.018 / r, b = ((j + 1 + t0) / n) * TAU - 0.018 / r, m = min(9, max(2, ceil((b - a) * 14))), arc = (q) => Array.from({ length: m + 1 }, (_, e) => { const t = a + ((b - a) * e) / m; return [o[0] + cos(t) * q, o[1] + sin(t) * q]; }), Q = inside([...arc(r + 0.02), ...arc(r + w - 0.02).reverse()], P, A0); if (Q.length < 3) continue; const h = y - 0.004 - 0.012 * pick(i, j), c = (w < 1 ? [0.4, 0.35, 0.27] : [0.74, 0.67, 0.55]).map((v) => v * (0.78 + 0.34 * pick(i, j, 7))); if (Q.length > 8) { const T = Q.map(([u, v]) => [u, h, v]); k.polygon(Q.reduce((s, p, i) => { const q = Q[(i + 1) % Q.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? T.reverse() : T, ['chalk', c]); } else k.prism(Q.map(([u, v]) => [u, y - 0.085, v]), Q.map(([u, v]) => [u, h, v]), ['chalk', c], { b: 0.03, tone: 1 }); } r += w; } return; }
   const sett = kind === 'slate'; const lie = wood && x1 - x0 > (z1 - z0) * 1.12, along = lie ? 0 : 1, over = 1 - along, a0 = [x0, z0][over], a1 = [x1, z1][over], b0 = [x0, z0][along], b1 = [x1, z1][along], half = (Q, d, s, t) => (d ? clip(Q, 0, s, s * t) : clip(Q, s, 0, s * t));
   for (let i = 0, x = a0; x < a1; i++) {
     const w = wood ? 0.34 + 0.17 * pick(i, a0) : sett ? 0.95 + 0.75 * pick(i, 3) : 1.25 + 0.55 * pick(i, 3), row = half(half(P, over, 1, x + w - (wood ? 0.022 : 0.03)), over, -1, x); x += w; if (row.length < 3) continue;
-    for (let j = 0, z = b0 - (wood ? 6 : 2) * pick(i, 5); z < b1; j++) { const l = wood ? 3.4 + 3.6 * pick(i, j, 1) : sett ? 0.9 + 1.5 * pick(i, j, 1) : 1.3 + 1.5 * pick(i, j, 1), Q = half(half(row, along, 1, z + l - (wood ? 0.02 : 0.03)), along, -1, z); z += l; if (Q.length < 3) continue; const e = (pick(i, j, 2) - 0.5) * (wood ? 0.022 : 0.035), lo = y - 0.085, hi = y - 0.004 + min(0, e) * 0.5, tx = sett ? 0.03 * (pick(i, j, 11) - 0.5) : 0, tz = sett ? 0.03 * (pick(i, j, 12) - 0.5) : 0, c0 = Q[0], skew = sett ? 0.07 : 0, R = skew ? Q.map(([u, v], q) => [u + skew * (pick(i, j, q) - 0.5), v + skew * (pick(j, i, q + 9) - 0.5)]) : Q, base = R.map(([u, v]) => [u, lo, v]), top = R.map(([u, v]) => [u, hi - 0.008 * sett + (u - c0[0]) * tx + (v - c0[1]) * tz, v]); k.prism(base, top, wood ? plankInk(pick(i, j, 7), pick(i, j, 8)) : sett ? ['slate', [0.21, 0.22, 0.215].map((v, q) => v * (0.84 + 0.34 * pick(i, j, 7)) * (q === 2 ? 0.9 + 0.2 * pick(i, j, 8) : 1))] : [mat, INK.stone.map((v) => v * (0.72 + 0.5 * pick(i, j, 7)))], { b: wood ? 0.012 : 0.03, tone: 1 }); }
+    for (let j = 0, z = b0 - (wood ? 6 : 2) * pick(i, 5); z < b1; j++) { const l = wood ? 3.4 + 3.6 * pick(i, j, 1) : sett ? 0.9 + 1.5 * pick(i, j, 1) : 1.3 + 1.5 * pick(i, j, 1), Q = half(half(row, along, 1, z + l - (wood ? 0.02 : 0.03)), along, -1, z); z += l; if (Q.length < 3) continue; const e = (pick(i, j, 2) - 0.5) * (wood ? 0.022 : 0.035), lo = y - 0.209, hi = y - 0.004 + min(0, e) * 0.5, tx = sett ? 0.03 * (pick(i, j, 11) - 0.5) : 0, tz = sett ? 0.03 * (pick(i, j, 12) - 0.5) : 0, c0 = Q[0], skew = sett ? 0.07 : 0, R = skew ? Q.map(([u, v], q) => [u + skew * (pick(i, j, q) - 0.5), v + skew * (pick(j, i, q + 9) - 0.5)]) : Q, base = R.map(([u, v]) => [u, lo, v]), top = R.map(([u, v]) => [u, hi - 0.008 * sett + (u - c0[0]) * tx + (v - c0[1]) * tz, v]); k.prism(base, top, wood ? deckInk(k.part,i,j,top) : sett ? ['slate', [0.21, 0.22, 0.215].map((v, q) => v * (0.84 + 0.34 * pick(i, j, 7)) * (q === 2 ? 0.9 + 0.2 * pick(i, j, 8) : 1))] : [mat, INK.stone.map((v) => v * (0.72 + 0.5 * pick(i, j, 7)))], { b: wood ? 0.012 : 0.03, tone: 1 }); }
   }
 };
 WORKS.treads = (k, b, pos, l, t, y, h, wood, N, i) => {
