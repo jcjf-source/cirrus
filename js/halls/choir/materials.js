@@ -74,7 +74,7 @@ function shadowOfGlass() {
     for (let j = -1; j < n; j++) { const y = top + j * h, m = x + w / 2 + R(-16, 16), v = y + h * R(0.35, 0.65); pane([[x, y], [m, v], [x, y + h]]); pane([[x + w, y], [m, v], [x + w, y + h]]); pane([[x, y], [x + w, y], [m, v]]); pane([[x, y + h], [x + w, y + h], [m, v]]); } c.restore(); }
   const X = W / 2, Y = 232, at = (r, a) => [X + cos(a) * r, Y + sin(a) * r]; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, e = TAU / 24; pane([at(58, a - e * 0.8), at(118, a - e), at(138, a), at(118, a + e), at(58, a + e * 0.8)]); pane([at(150, a), at(178, a), at(178, a + 2 * e), at(150, a + 2 * e), at(132, a + e)]); } for (let i = 0; i < 6; i++) pane([at(0, 0), at(46, i * TAU / 6), at(46, (i + 1) * TAU / 6)]);
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.4, x = X + s * 168, y = Y + 176; pane([[x, y], [x + cos(a) * 30, y + sin(a) * 30], [x + cos(a + 1.2) * 30, y + sin(a + 1.2) * 30]]); }
-  const o = S.getContext('2d'); o.filter = 'blur(3.6px)'; o.drawImage(q, 0, 0); o.filter = 'none'; for (let i = 0; i < 46; i++) haze(o, R(W), R(H), R(40, 130), '0,0,0', R(0.15, 0.5)); // clouds of soot on the glass return S;
+  const o = S.getContext('2d'); o.filter = 'blur(3.6px)'; o.drawImage(q, 0, 0); o.filter = 'none'; for (let i = 0; i < 46; i++) haze(o, R(W), R(H), R(40, 130), '0,0,0', R(0.15, 0.5)); return S;
 }
 // glass without a colour of its own, leaded in slanting leaves: the feathers of the wings give it theirs
 function plumeGlass() {
