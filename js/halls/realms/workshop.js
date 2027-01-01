@@ -38,7 +38,7 @@ export class Mason extends Blocks {
       if(m) {
         m.mesh=mesh;
         m.centre=new T.Vector3(...m.pivot);
-        m.axis=m.kind==='turn'||m.kind==='slide'?new T.Vector3(0,1,0):new T.Vector3(-Math.sin(m.a),0,Math.cos(m.a));
+        m.axis=m.vertical||m.kind==='turn'||m.kind==='slide'?new T.Vector3(0,1,0):new T.Vector3(-Math.sin(m.a),0,Math.cos(m.a));
         mesh.userData.layer=m.layer;
         // A motion gets its own batch name, but still uses the source
         // layer's material, including lit coals and luminous arcs.

@@ -79,6 +79,18 @@ class Crystal extends Batch {
 class Dressed extends Batch {
   faces=[];
   face(points,color,k=1,shape='cut',centre){
+    // Join only vertices that belong to the same weathered surface.
+    // Sharing the actual points preserves a hard break at a loose flake.
+    if(shape==='weathered'){
+      this.beds??=new Map();
+      const start=this.positions.length/3;
+      for(let j=0;j<points.length;j++){
+        const p=points[j];
+        if(!this.beds.has(p))this.beds.set(p,[]);
+        this.beds.get(p).push(start+j);
+      }
+      shape='smooth';
+    }
     const cut=cuts.get(color)??chalk;
     this.faces.push(points.length,cut,color===H.sand&&shape!=='fall'?'smooth':shape,centre);
     super.face(points,cut[0]||color,k*(cut[1]>.5?1:.875));
@@ -129,6 +141,18 @@ class Dressed extends Batch {
         }
       }
       i+=count;
+    }
+    if(this.beds)for(const ids of this.beds.values()){
+      e.set(0,0,0);
+      for(const j of ids)e.add(v.fromBufferAttribute(normals,j));
+      e.normalize();
+      for(const j of ids){
+        v.fromBufferAttribute(normals,j);
+        // Keep the deep joints. Round the exposed shoulders without
+        // erasing the change of plane between adjoining beds of stone.
+        v.lerp(e,.82*Math.max(0,v.dot(e))).normalize();
+        normals.setXYZ(j,v.x,v.y,v.z);
+      }
     }
     g.setAttribute('uv',new T.BufferAttribute(uv,2));
     g.setAttribute('finish',new T.BufferAttribute(finish,4,true));
@@ -217,6 +241,9 @@ export function workshop(w,seeThrough){
   const stone=c.material(),dispose=c.dispose;
   const glass=c.material('crystal');
   glass.defines.COURT_GLASS=1;
+  // A low reflection on the inspection plate leaves the pointers
+  // legible when the player looks across the dial at a shallow angle.
+  if(w.lay.hour?.slug==='high-water')glass.defines.SIGHT_GLASS=1;
   glass.roughness=.15;
   glass.onBeforeCompile=s=>{
     seeThrough?.(s);
@@ -237,6 +264,9 @@ export function workshop(w,seeThrough){
       float up=abs(inverseTransformDirection(normal,viewMatrix).y);
       flash*=1.-.91*smoothstep(.86,.997,up);
       diffuseColor.a*=.46+3.44*rim+1.72*flash+.61*skyBand;
+      #ifdef SIGHT_GLASS
+        diffuseColor.a*=1.-.74*smoothstep(.86,.997,up);
+      #endif
       outgoingLight+=vec3(.61,.83,.98)*(rim+1.46*flash)+vec3(.81,.59,.33)*skyBand;
       #include <opaque_fragment>`);
   };
@@ -250,11 +280,18 @@ export function workshop(w,seeThrough){
   let map;
   stone.name='Court of Hours · veined marble and chased brass';
   stone.defines.COURT_STONE=1;
+  // Keep the clock legible at the far end of the hand bridge without
+  // changing nearby materials, the cloud banks or the haze below deck.
+  if(w.lay.hour?.slug==='high-water')stone.defines.DISTANT_DIAL=1;
   stone.onBeforeCompile=s=>{
     seeThrough?.(s);
     s.uniforms.uQuarry={value:map??=quarry()};
     if(flow)s.uniforms.uFlowTime=time;
     s.vertexShader=vary+'attribute vec4 finish, arris; uniform float uFlowTime;\n'+s.vertexShader
+      .replace('#include <fog_vertex>',`#include <fog_vertex>
+        #if defined(USE_FOG) && defined(DISTANT_DIAL)
+          vFogDepth-=.57*clamp(vFogDepth-55.,0.,145.);
+        #endif`)
       .replace('#include <begin_vertex>',`#include <begin_vertex>
         vSlab=uv; vFinish=finish; vArris=arris*127.998;
         #ifdef SAND_CHUTE
