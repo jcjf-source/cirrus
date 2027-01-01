@@ -34,7 +34,7 @@ function lantern(k,p,y,a,s,kind) {
 }
 
 function tower(k,p,y,a,s,kind) {
-  if(k.c.dressed)lantern(k,p,y,a,s,kind);
+  lantern(k,p,y,a,s,kind);
   const face=at(p,a,0,5.97*s);
   k.box(p,11*s,11*s,y,26*s,H.stone,a);
   for(const x of [-1,1])for(const z of [-1,1])
@@ -58,12 +58,10 @@ function tower(k,p,y,a,s,kind) {
     wheel(k,at(face,a,0,1.2*s),y+17.4*s,s*6.48,a,18,H.bronze);
   }else {
     clock(k,face,y+20*s,5.23*s,a,kind===0);
-    const bob=at(face,a,0,(k.c.dressed?2.51:.78)*s);
-    if(k.c.dressed){
-      k.box(at(face,a,0,-.24*s),6.53*s,1.07*s,y,12.62*s,H.base,a);
-      k.box(at(face,a,0,.33*s),5.49*s,.14*s,y+1.07*s,11.29*s,H.shade,a);
-      k.box(at(face,a,0,1.25*s),6.12*s,3.47*s,y+12.04*s,.61*s,H.brass,a);
-    }else k.box(face,5.58*s,.11*s,y+.34*s,11.73*s,H.shade,a);
+    const bob=at(face,a,0,2.51*s);
+    k.box(at(face,a,0,-.24*s),6.53*s,1.07*s,y,12.62*s,H.base,a);
+    k.box(at(face,a,0,.33*s),5.49*s,.14*s,y+1.07*s,11.29*s,H.shade,a);
+    k.box(at(face,a,0,1.25*s),6.12*s,3.47*s,y+12.04*s,.61*s,H.brass,a);
     rod(k,bob,bob,y+3.9*s,y+12.34*s,.38*s,H.brass);
     orb(k,bob,y+3.9*s,1.85*s,a,H.brass);
   }
@@ -92,7 +90,7 @@ function loggia(k,p,a,n,width,y,h,upper,kind) {
     const r=(span+breadth)/2, rise=step-r;
     for(let i=0;i<=bays;i++) {
       const q=at(p,a,(i-bays/2)*span);
-      if(k.c.dressed&&breadth>1.96){
+      if(breadth>1.96){
         // Front and rear imposts, with the same divisions as the arches.
         for(const side of [-1,1]){
           k.slab(box2(at(q,a,0,3.3*side),breadth*.65,.65,a),z+.36,rise-.62,H.pale,
@@ -125,21 +123,19 @@ function loggia(k,p,a,n,width,y,h,upper,kind) {
   for(const dx of [-1,1])k.box(at(q,a,3.98*dx,5.3),1.66,1.9,y,level-y,H.marble,a);
   k.box(q,13.74,13.74,level-2.53,2.53,H.stone,a);
   k.box(q,14.3,14.3,level-.57,.57,H.marble,a);
-  if(k.c.dressed){
-    k.slab(box2(p,L+3.58,8.57,a),level-1.05,.31,H.bronze);
-    for(let i=0;i<n;i++){
-      const m=at(p,a,(i-(n-1)/2)*width);
-      k.slab(box2(m,width*.84,3.38,a),level-.1,.97,H.pale);
-    }
-    const foot=at(p,a,-s*L/2);
-    k.box(foot,w*2.4,8.7,level-.74,2.13,H.stone,a);
-    k.slab(box2(foot,w*2.19,8.08,a),level+1.39,.75,H.brass);
-    k.slab(box2(foot,w*1.21,w*1.21,a),level+2.14,h*.46,H.marble,box2(foot,w*.57,w*.57,a));
-    k.slab(box2(foot,w*.59,w*.59,a),level+2.14+h*.46,w,H.gold,box2(foot,.14,.14,a));
-    for(const end of [q,foot]){
-      const octagon=Array.from({length:8},(_,j)=>at(end,a+j*Math.PI/4,end===q?8.3:6.74));
-      outcrop(k,end,octagon,y-5.26,h*.94);
-    }
+  k.slab(box2(p,L+3.58,8.57,a),level-1.05,.31,H.bronze);
+  for(let i=0;i<n;i++){
+    const m=at(p,a,(i-(n-1)/2)*width);
+    k.slab(box2(m,width*.84,3.38,a),level-.1,.97,H.pale);
+  }
+  const foot=at(p,a,-s*L/2);
+  k.box(foot,w*2.4,8.7,level-.74,2.13,H.stone,a);
+  k.slab(box2(foot,w*2.19,8.08,a),level+1.39,.75,H.brass);
+  k.slab(box2(foot,w*1.21,w*1.21,a),level+2.14,h*.46,H.marble,box2(foot,w*.57,w*.57,a));
+  k.slab(box2(foot,w*.59,w*.59,a),level+2.14+h*.46,w,H.gold,box2(foot,.14,.14,a));
+  for(const end of [q,foot]){
+    const octagon=Array.from({length:8},(_,j)=>at(end,a+j*Math.PI/4,end===q?8.3:6.74));
+    outcrop(k,end,octagon,y-5.26,h*.94);
   }
   tower(k,q,level,a,kind===1?.84:1.075,kind);
 }
@@ -152,33 +148,31 @@ function skerry(k,p,r,y,a,num) {
   k.slab(path(.13),y-r*2.1,1.35*r,H.slate,path(.71));
   k.slab(path(.71),y-.75*r,.68*r,H.base,path(1));
   k.slab(path(1),y-.07*r,.07*r,H.pale);
-  if(k.c.dressed||k.folder==='the-first-dial')outcrop(k,p,path(1),y-.067*r,r*1.43);
-  if(k.c.dressed){
-    if(!num){
-      const q=at(p,a,.169*r,.084*r);
-      k.slab(path(.84),y,.069*r,H.base,path(.78));
-      k.slab(box2(q,.64*r,.57*r,a),y+.05*r,.23*r,H.stone,box2(at(q,a,-.145*r),.31*r,.32*r,a));
-      if(r>10)k.slab(box2(at(p,a,-.39*r),.42*r,.72*r,a),y,.63*r,H.pale,
-        box2(at(p,a,-.43*r),.21*r,.33*r,a));
-    }else if(r>17){
-      // A broken observatory on its own spur. Its winding wheel shares
-      // a shaft with the adjacent tower. The stub opposite rises from
-      // the same rock, always outside the pendulum's arc.
-      const side=num===2?1:-1,axle=at(p,a,side*.451*r,6.27);
-      k.box(axle,3.4,3.06,y,11.6,H.stone,a);
-      const join=at(p,a,side*.451*r);
-      k.bar(p,join,3.06,y+7.5,2.17,H.bronze);
-      k.bar(join,axle,3.06,y+7.5,2.17,H.bronze);
-      const gear=at(axle,a,0,2.3);
-      wheel(k,gear,y+9.3,7.42,a,21,H.bronze);
-      k.box(at(axle,a,0,1.43),1.82,3.8,y+8.4,1.8,H.brass,a);
-      const spur=at(p,a,-side*.491*r);
-      k.slab(box2(spur,4.71,4.7,a),y,14.76,H.marble,box2(spur,3.1,3.1,a));
-      k.slab(box2(spur,3.26,3.26,a),y+14.76,5,H.brass,box2(spur,.262,.26,a));
-      const seat=at(p,a,0,8.45);
-      k.box(seat,6.74,9.1,y,3.73,H.base,a);
-      k.slab(box2(seat,7.4,9.4,a),y+3.63,.87,H.pale);
-    }
+  outcrop(k,p,path(1),y-.067*r,r*1.43);
+  if(!num){
+    const q=at(p,a,.169*r,.084*r);
+    k.slab(path(.84),y,.069*r,H.base,path(.78));
+    k.slab(box2(q,.64*r,.57*r,a),y+.05*r,.23*r,H.stone,box2(at(q,a,-.145*r),.31*r,.32*r,a));
+    if(r>10)k.slab(box2(at(p,a,-.39*r),.42*r,.72*r,a),y,.63*r,H.pale,
+      box2(at(p,a,-.43*r),.21*r,.33*r,a));
+  }else if(r>17){
+    // A broken observatory on its own spur. Its winding wheel shares
+    // a shaft with the adjacent tower. The stub opposite rises from
+    // the same rock, always outside the pendulum's arc.
+    const side=num===2?1:-1,axle=at(p,a,side*.451*r,6.27);
+    k.box(axle,3.4,3.06,y,11.6,H.stone,a);
+    const join=at(p,a,side*.451*r);
+    k.bar(p,join,3.06,y+7.5,2.17,H.bronze);
+    k.bar(join,axle,3.06,y+7.5,2.17,H.bronze);
+    const gear=at(axle,a,0,2.3);
+    wheel(k,gear,y+9.3,7.42,a,21,H.bronze);
+    k.box(at(axle,a,0,1.43),1.82,3.8,y+8.4,1.8,H.brass,a);
+    const spur=at(p,a,-side*.491*r);
+    k.slab(box2(spur,4.71,4.7,a),y,14.76,H.marble,box2(spur,3.1,3.1,a));
+    k.slab(box2(spur,3.26,3.26,a),y+14.76,5,H.brass,box2(spur,.262,.26,a));
+    const seat=at(p,a,0,8.45);
+    k.box(seat,6.74,9.1,y,3.73,H.base,a);
+    k.slab(box2(seat,7.4,9.4,a),y+3.63,.87,H.pale);
   }
   if(!num)return;
   k.fit?.decks.push({P:path(1),y});
