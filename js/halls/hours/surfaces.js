@@ -253,11 +253,15 @@ export function workshop(w,seeThrough){
   glass.defines.COURT_GLASS=1;
   // A low reflection on the inspection plate leaves the pointers
   // legible when the player looks across the dial at a shallow angle.
-  if(['high-water','long-swing','citadel'].includes(w.lay.hour?.slug))glass.defines.SIGHT_GLASS=1;
+  if(['high-water','long-swing','citadel','three-signs'].includes(w.lay.hour?.slug))glass.defines.SIGHT_GLASS=1;
   if(w.lay.hour?.slug==='long-swing')glass.defines.DIAL_COVER=1;
   glass.roughness=.15;
   glass.onBeforeCompile=s=>{
     seeThrough?.(s);
+    if(glass.defines.TERRACE_GLASS){
+      s.uniforms.uArcade={value:new T.Vector4(...glass.userData.arcade)};
+      s.fragmentShader='uniform vec4 uArcade;\n'+s.fragmentShader;
+    }
     s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
       vec3 eye=normalize(vViewPosition);
       float rim=pow(1.-clamp(abs(dot(normal,eye)),0.,1.),2.);
@@ -270,6 +274,37 @@ export function workshop(w,seeThrough){
       float window=1.-smoothstep(.005,.049,abs(panes-.456));
       float flash=(mullion+.85*window)*smoothstep(-.33,.17,ray.y)
         *(1.-smoothstep(.71,.93,ray.y));
+      #ifdef TERRACE_GLASS
+        // Trace each reflected direction back to the terrace arcade.
+        // The near and far witnesses see different piers through the
+        // same sky. Soften the outlines as the light travels further.
+        vec3 local=cameraPosition-vViewPosition*mat3(viewMatrix)-uArcade.xyz;
+        float span=uArcade.w;
+        if(abs(local.x)<span*4. && abs(local.z)<span*5.){
+          float d=-local.z/max(ray.z,.001);
+          vec2 q=local.xy+ray.xy*d;
+          float dx=q.x-clamp(floor(q.x/span+.5),-1.,1.)*span;
+          float arc=length(vec2(dx,max(q.y-7.77,0.)));
+          float blur=.09+.016*max(d,0.);
+          float w=.5*span-.67;
+          float bay=1.-smoothstep(w-blur,w+blur,arc);
+          float opening=step(.001,ray.z)*step(0.,d)*step(0.,q.y)
+            *(1.-smoothstep(12.47,13.3,q.y))*(1.-smoothstep(1.55*span,1.61*span,abs(q.x)));
+          float edge=1.-smoothstep(0.,blur+.53,abs(arc-w));
+          skyBand*=.39*(1.-opening*(1.-bay));
+          flash=.07*flash+opening*(.63*bay+1.12*edge);
+          // The sky above the arcade reflects as one broad blue area.
+          float dome=smoothstep(.04,.62,ray.y);
+          outgoingLight+=dome*vec3(.12,.39,.69)*(1.-opening);
+          diffuseColor.a+=opacity*dome;
+          #if NUM_DIR_LIGHTS > 0
+            float sun=dot(reflect(-eye,normal),directionalLights[0].direction);
+            float glint=.36*smoothstep(.94,.997,sun)+smoothstep(.995,.9999,sun);
+            outgoingLight+=vec3(1.,.78,.52)*glint*2.31;
+            diffuseColor.a+=.54*glint;
+          #endif
+        }
+      #endif
       // A floor pane should reveal the train below it. Keep the broad
       // window streaks on curved and upright glass, clear of the hero.
       float up=abs(inverseTransformDirection(normal,viewMatrix).y);

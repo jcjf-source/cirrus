@@ -2,7 +2,7 @@
 // circles. The small examples and the working instruments share a die.
 import { H, at, rad, hoop, orb, turn } from './kit.js';
 import { both } from './east-frame.js';
-import { luminous } from './zenith-instruments.js';
+import { solarCore } from './zenith-radiance.js';
 
 // Sweep a folded metal profile around the limb of the moon, or out
 // along a flame. A single point closes the tip without a flat triangle.
@@ -27,7 +27,7 @@ function frame(k,p,y,r,a){
 
 export function sun(k,p,y,r,a=0) {
   const pt=frame(k,p,y,r,a);
-  luminous(k,()=>orb(k,p,y,.62*r,a,H.light));
+  solarCore(k,p,y,r,a);
   hoop(k,p,y,.739*r,.148*r,.279*r,H.bronze,a,0,360,32);
   hoop(k,p,y,.716*r,.087*r,.336*r,H.gold,a,0,360,32);
   hoop(k,p,y,1.211*r,.059*r,.097*r,H.brass,a,0,360,32);

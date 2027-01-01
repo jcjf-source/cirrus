@@ -1091,6 +1091,15 @@ instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
 
 instrument('three-signs','bead-terrace',(c,p,w)=>{
   const {lay}=w,road=lay.road('p-bead-dial'),[dx,dz]=road.d;
+  // The simulated reflection is tied to the inner arcade's real piers.
+  const glass=c.material('crystal'),shader={...T.ShaderLib.standard,uniforms:{}};
+  glass.onBeforeCompile(shader);
+  const {x,y,z,w:span}=shader.uniforms.uArcade.value;
+  assert.equal(y,p.y);
+  assert.equal(x,p.x);
+  for(const f of [-1.5,-.5,.5,1.5]){
+    assert.ok(w.fit.stones.some(s=>Math.abs(s.c[0]-x-span*f)<.001&&Math.abs(s.c[2]-z)<.001));
+  }
   const [cage]=c.motions;
   const offset=(x,z)=>(z-p.z)*dx-(x-p.x)*dz;
   assert.ok(Math.abs(offset(cage.centre.x,cage.centre.z))<.001);
@@ -1128,6 +1137,24 @@ instrument('three-signs','bead-terrace',(c,p,w)=>{
       const r=point.distanceTo(cage.centre);
       assert.ok(r>4.58&&r<4.91&&point.y>p.y+5.5);
     }
+  }
+});
+
+instrument('three-signs','thirteenth-shaft',(c,p,w)=>{
+  const exit=w.lay.items.get('ex-h11');
+  const axis=new T.Vector3(exit.x-p.x,0,exit.y-p.z).normalize();
+  const lights=w.g.children.filter(m=>m.userData.layer==='light');
+  w.g.updateMatrixWorld();
+  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,2);
+  // The gold line continues on the first tread underneath the glass.
+  for(const r of [3,4.75,6.14,6.79,8.47,10.42,12.23]){
+    const x=p.x+axis.x*r,z=p.z+axis.z*r;
+    down.ray.origin.set(x,p.y+.3,z);
+    const surface=down.intersectObjects(lights,false)[0];
+    assert.ok(surface,'a lit path from the lock at '+r);
+    const height=r<6.52?-.155:.047;
+    assert.ok(Math.abs(surface.point.y-p.y-height)<.001);
+    assert.equal(w.lay.ground(x,z),p.y);
   }
 });
 
@@ -1197,6 +1224,28 @@ instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
     const next=w.lay.ground(x,z);
     assert.ok(next<=y&&y-next<.24,'continuous descent to the shaft');
     y=next;
+  }
+  // The same edge falloff is used for review models and display.
+  const halos=w.g.children.filter(m=>m.userData.layer==='steam');
+  assert.ok(halos.length);
+  const attributes=halos.map(m=>m.geometry.attributes.color);
+  c.packForDisplay();
+  for(const [i,m] of halos.entries()){
+    const g=m.geometry;
+    assert.equal(m.material.blending,T.AdditiveBlending);
+    assert.equal(m.material.depthWrite,false);
+    assert.equal(m.material.opacity,1);
+    assert.equal(g.attributes.color,attributes[i]);
+    const rgba=g.getAttribute('color');
+    assert.equal(rgba.itemSize,4);
+    assert.equal(rgba.count,g.getAttribute('position').count);
+    let lo=1,hi=0;
+    for(let i=0;i<rgba.count;i++){
+      lo=Math.min(lo,rgba.getW(i));
+      hi=Math.max(hi,rgba.getW(i));
+    }
+    assert.equal(lo,0);
+    assert.ok(hi>.05&&hi<=1);
   }
   assert.equal(y,landing.y);
 });
