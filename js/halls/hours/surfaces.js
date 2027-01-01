@@ -253,7 +253,7 @@ export function workshop(w,seeThrough){
   glass.defines.COURT_GLASS=1;
   // A low reflection on the inspection plate leaves the pointers
   // legible when the player looks across the dial at a shallow angle.
-  if(['high-water','long-swing','citadel','three-signs'].includes(w.lay.hour?.slug))glass.defines.SIGHT_GLASS=1;
+  if(['high-water','long-swing','citadel','three-signs','behind-the-veil'].includes(w.lay.hour?.slug))glass.defines.SIGHT_GLASS=1;
   if(w.lay.hour?.slug==='long-swing')glass.defines.DIAL_COVER=1;
   glass.roughness=.15;
   glass.onBeforeCompile=s=>{

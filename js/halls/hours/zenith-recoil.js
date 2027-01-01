@@ -1,10 +1,11 @@
 // Counterweight pit and the Forgotten Tick. The springs are wound in
 // the same hand. The vault keeps the last complete winding behind glass.
-import { H, at, rad, rod, hoop, turn } from './kit.js';
+import { H, at, rad, rod, hoop, turn, solid } from './kit.js';
 import { both } from './east-frame.js';
 import { chain } from './metalwork.js';
 import { luminous } from './zenith-instruments.js';
 import { line } from './zenith-inlay.js';
+import { stamp } from './zenith-gimbal.js';
 
 // Sweep a rounded bronze wire along the helix. Its extrusion is normal
 // to the tangent, so adjacent turns stay apart even at the underside.
@@ -196,4 +197,52 @@ export function rim(k,p){
     k.drum(q,.339,.036,.008,H.ink,12);
     k.drum(q,.189,.044,.007,H.brass,10);
   }
+}
+
+// The broken rib rests on both corners beneath the gap. The casting,
+// die marks and gilt lips match the section of the standing arch.
+export function fallenRib(k,p,a,r){
+  const s=r/31,heel=r*Math.sin(rad(38.5)),f=(u,v)=>at(p,a,heel+u,v);
+  // Fissures radiate from the impact. A pale bevel catches light
+  // along one side of the dark cut. All the chips sit below a step.
+  function scar(path,w){
+    for(let i=1;i<path.length;i++){
+      const [x,z]=path[i-1],[u,v]=path[i],d=Math.hypot(u-x,v-z);
+      const cut=(X,Z,t,m)=>f(X+(v-z)*t*m/d,Z-(u-x)*t*m/d);
+      const h=w*(1-(i-1)/path.length),l=w*(1-i/path.length);
+      for(const [lft,rt,y,c] of [[-1,1,.016,H.ink],[1,1.65,.018,H.white]])
+        k.slab([cut(x,z,lft,h),cut(u,v,lft,l),cut(u,v,rt,l),cut(x,z,rt,h)],-.006,y+.011,c);
+    }
+  }
+  scar([[0,0],[-1.73,.45],[-2.51,1.41],[-3.58,1.45],[-4.6,2.82],[-6.36,3.19]],.213);
+  scar([[-2.51,1.41],[-2.34,2.32],[-3.2,3.72],[-3.24,4.68]],.105);
+  scar([[-1.73,.45],[-2.63,-.94],[-3.49,-1.12],[-4.21,-2.42],[-5.67,-2.83],[-6.83,-4.1]],.143);
+  scar([[0,0],[1.61,.43],[2.91,2.37],[4.02,2.48],[4.42,3.72],[6.04,5.2],[6.09,6.41]],.192);
+  scar([[1.61,.43],[2.65,-.47],[3.72,-.69],[4.83,-1.85]],.119);
+  scar([[0,0],[.44,-1.65],[-.53,-2.49],[.04,-4.71],[-.72,-5.86],[.06,-7.65]],.164);
+  scar([[-.53,-2.49],[-1.93,-2.87],[-2.98,-4.53]],.093);
+  for(const [i,[x,z,h]] of [[-2.71,.21,.58],[-3.7,-.6,.31],[-4.42,.12,.29],
+    [-2.04,1.82,.48],[-3.11,2.36,.26],[-1.31,-1.77,.57],[1.52,1.39,.36],
+    [2.51,1.83,.62],[2.79,.53,.31],[3.53,-1.89,.22],[.94,-2.61,.42],
+    [.48,-3.42,.23],[2.2,-1.48,.38],[3.64,3.19,.4],[3.97,1.23,.23]].entries()){
+    const q=f(x,z),turn=a+Math.atan2(z,x);
+    const chip=l=>[[-1,-.32],[-.26,-.73],[.86,-.37],[.63,.56],[-.65,.74]]
+      .map(([u,v])=>at(q,turn,u*h*l,v*h*l));
+    k.slab(chip(1),0,.165*h,i%4?H.stone:H.bronze,chip(.64));
+  }
+  const q=f(0,0),end=6.9,y=-(r-2.58*s)*Math.cos(rad(end));
+  for(const [off,w,d,c,left,right] of [
+    [0,2.58,2.79,H.bronze,end,end],[.36,1.87,3.22,H.iron,6.11,5.89],
+    [.08,.25,3.41,H.brass,7.58,5.46],[2.17,.36,3.44,H.brass,5.11,6.82],
+  ]){
+    hoop(k,q,y,r-off*s,w*s,d*s,c,a,-left,right,8);
+    const edge=(t,u)=>[(r-s*u)*Math.sin(rad(t)),y+(r-s*u)*Math.cos(rad(t))];
+    for(const t of [-left,right]){
+      const torn=t+Math.sign(t)*(w>1?1.21:.79);
+      k.section(q,a,[edge(t,off),edge(t,off+w),edge(torn,off+w*(t<0?.56:.22))],d*s,c);
+    }
+  }
+  for(const t of [-3.5,3.5])stamp(k,q,y,a,r,rad(t));
+  k.record(q,4.31,1.99,0,y+r,a,H.bronze,'broken rib');
+  solid(k,q,4.96,2.16,a);
 }

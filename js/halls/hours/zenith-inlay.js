@@ -1,8 +1,10 @@
-// The Back of Noon is a still picture under the player's feet. Incise
-// the flush lines into the marble on a single surface. Only the turned
-// castings, arrow points and hub rise proud of the clock face.
+// The Back of Noon stopped at the thirteenth hour. Retain a steady
+// floor under the echo of the player's dash. The hands and small dial
+// sit above the glass, the six different pinions below it.
 import { H, at, polar, rad, numeral } from './kit.js';
 import { both } from './east-frame.js';
+import { framedWell, pinion } from './escapement.js';
+import { race } from './zenith-works.js';
 
 export function line(k,p,r,w,y,c,n=72,from=0,to=360) {
   const pair=j=>[r,r-w].map(d=>{
@@ -26,37 +28,52 @@ function leaf(k,points,y,c){
   k.batch.face(area>0?face.reverse():face,c,1,'band');
 }
 
-// The brass cut-outs sit on a dark bed. Each wheel has a countersunk
-// axle, a recessed race, flared spokes and slightly tapered teeth.
-function inlay(k,p,r,n,deg,major) {
-  const ring=(u,w,h,c)=>line(k,p,r*u,r*w,h,c,n*3);
-  ring(1.13,.329,.026,H.ink);
-  ring(1.01,.173,.039,H.bronze);
-  ring(.986,.123,.043,H.brass);
-  ring(.851,.037,.044,H.gold);
-  for(let i=0;i<n;i++){
-    const a=rad(i*360/n+deg),f=(w,R)=>at(p,a,w*r,-R*r);
-    const w=1.58/n;
-    leaf(k,[f(-w,.994),f(w,.994),f(.77*w,1.09),f(-.77*w,1.09)],.038,H.brass);
-    leaf(k,[f(w,.994),f(w*.69,.994),f(.51*w,1.09),f(.77*w,1.09)],.04,H.bronze);
-    if(i%(n/6))continue;
-    leaf(k,[f(-.12,.19),f(-.058,.47),f(.058,.47),f(.12,.19)],.041,H.brass);
-    leaf(k,[f(-.058,.47),f(-.071,.85),f(.071,.85),f(.058,.47)],.041,H.brass);
-    leaf(k,[f(-.026,.27),f(.026,.27),f(.018,.806),f(-.018,.806)],.045,H.bronze);
-  }
-  if(major){
-    ring(.965,.087,.046,H.sand);
-    ring(.713,.039,.036,H.brass);
-    for(let j=0;j<72;j++){
-      const f=(x,u)=>at(p,rad(5*j),x*r,-u*r);
-      const b=j%6?.937:.896;
-      leaf(k,[f(-.006,b),f(.006,b),f(.006,.969),f(-.006,.969)],.048,H.bronze);
+// One frozen movement below the crystal. The long bearings hold the
+// pinion axles on the radial lines from the original six inlays.
+export function counterplateBed(k){
+  const p=[k.part.x,k.part.z],r=13.37,pitch=.144,driver=36,level=-.93;
+  framedWell(k,p,r);
+  race(k,p,12.83,1.23,-4.98,.86,H.slate);
+  race(k,p,12.53,.17,-4.12,.2,H.bronze);
+  race(k,p,6.58,.76,-4.22,.71,H.bronze);
+  k.drum(p,2.64,-6.81,3.04,H.dark,40,2.21);
+  k.drum(p,2.38,-3.77,.41,H.brass,40,1.96);
+  pinion(k,p,level,driver,pitch,0,0,12);
+  for(const [t,n] of [[48,26],[126,14],[175,20],[237,24],[290,16],[324,12]]){
+    const distance=(driver+n)*pitch,q=polar(p,distance,t);
+    const along=R=>polar(p,R,t);
+    const phase=(Math.PI-rad(t)*(driver+n))/n;
+    k.bar(along(1.66),along(13.15),.984,-3.9,.83,H.iron);
+    k.bar(along(1.85),along(13.15),.211,-3.07,.119,H.bronze);
+    k.drum(q,1.13,-3.06,.23,H.brass,20);
+    k.drum(q,.96,-2.83,.92,H.dark,20,.51);
+    pinion(k,q,level,n,pitch,0,phase,6);
+    // A shallow annular scale on the largest of the verge wheels.
+    if(n===26){
+      const R=n*pitch-pitch;
+      const h=pitch*2.03/2;
+      race(k,q,R-.008,.31,level+h+.059,.042,H.sand,72);
+      for(let j=0;j<72;j++){
+        const d=j%6?.124:.227;
+        // race() emits faces directly. Include the real casting and
+        // annular scale under each graduation in the support check.
+        const web=.142*n*pitch;
+        k.record(polar(q,R-web/2,j*5),.31,web,level-h,2*h,
+          rad(j*5),H.bronze,'gear web');
+        k.record(polar(q,R-.17,j*5),.31,.31,level+h,.101,
+          rad(j*5),H.sand,'graduated rim');
+        k.box(polar(q,R-.044-d/2,j*5),.035,d,level+h+.101,.013,H.bronze,rad(j*5));
+      }
     }
   }
-  k.drum(p,.21*r,.027,.023,H.bronze,20);
-  ring(.182,.034,.052,H.gold);
-  k.drum(p,.104*r,.05,.009,H.brass,12);
-  k.drum(p,.049*r,.059,.007,H.bronze,8);
+  // The steel ties are below the glass and above the tooth tips.
+  for(let j=0;j<12;j++){
+    const t=j*30;
+    k.bar(polar(p,3.94,t),polar(p,r-.09,t),.242,-.39,.27,H.iron);
+    k.bar(polar(p,4.12,t),polar(p,r-.28,t),.069,-.166,.048,H.brass);
+  }
+  k.drum(p,4.49,-.47,.35,H.bronze,60);
+  race(k,p,4.94,.58,-.45,.33,H.iron,60);
 }
 
 function register(k,p){
@@ -108,9 +125,6 @@ function spandrel(k,p,t){
 }
 
 export function chapter(k,p) {
-  k.drum(p,13.53,.005,.012,H.dark,96);
-  line(k,p,10.84,2.57,.021,H.iron,96);
-  line(k,p,6.04,5.98,.021,H.slate,72);
   line(k,p,20.51,1.66,.025,H.iron,120);
   // Leave a break for the final crossing. The five seals cover this
   // outer race at the foot of their respective spokes.
@@ -126,11 +140,8 @@ export function chapter(k,p) {
     [19,.42,H.brass],[20.72,.45,H.bronze],[20.99,.19,H.brass]])
     line(k,p,r,w,.029,m,120);
   line(k,p,29.88,.19,.029,H.bronze,160,9,351);
-  for(const [t,r,n] of [[48,3.68,24],[126,2.21,18],[175,2.94,18],[237,3.61,24],[290,2.28,18],[324,1.54,12]])
-    inlay(k,polar(p,5.18+1.04*r,t),r,n,t+180/n,t===48);
   for(let i=0;i<12;i++){
     const a=rad(i*30),f=(u,v)=>at(p,a,u,-v);
-    leaf(k,[f(-.146,5.08),f(.146,5.08),f(.089,12.98),f(-.089,12.98)],.024,H.brass);
     if(i)spandrel(k,p,30*i);
     if(i%3===0)numeral(k,f(0,19.623),i||12,1.072,a,.032,H.sand);
     const v=(x,u)=>at(p,a+Math.PI/12,x,-16.39-u);

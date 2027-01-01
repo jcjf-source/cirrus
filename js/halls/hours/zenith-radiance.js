@@ -1,4 +1,4 @@
-// Three Signs only. The sight itself has a closed, emissive section.
+// Three Signs and Behind the Veil. The sight itself has a closed, emissive section.
 // The dust along its path and the caustics across the glass share one
 // transparent draw per room, underneath the opaque figures and fittings.
 import * as T from '../../three.js';
@@ -37,7 +37,7 @@ class Scattering {
   }
 }
 
-function dust(k) {
+export function dust(k) {
   if(!k.batches.has('steam')){
     const m=k.c.material('steam');
     m.name='Light in suspension';
@@ -53,7 +53,7 @@ function dust(k) {
 
 // Concentric rings of decreasing brightness. A tilted disk stands in
 // the plane of its own lens, a level one follows the receiving surface.
-function pool(k,p,y,a,w,h,color,power,tilt=0) {
+export function pool(k,p,y,a,w,h,color,power,tilt=0) {
   const b=dust(k),c=new T.Color(color),n=24;
   const centre=b.point(p,k.y+y,c,power);
   const dx=Math.cos(tilt),dy=Math.sin(tilt);

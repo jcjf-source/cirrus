@@ -6,8 +6,12 @@ import { deck as foundation, crossing as bridge } from '../realms/ground.js';
 import { twinBed } from './east-quarter.js';
 import { meridianBed } from './zenith-dial.js';
 import { shaftBed } from './zenith-descent.js';
+import { wellBed } from './zenith-well.js';
+import { counterplateBed } from './zenith-inlay.js';
 
 const beds={
+  'thirteenth-dial':counterplateBed,
+  'counterweight-pit':wellBed,
   'thirteenth-shaft':shaftBed,
   'meridian-dial':meridianBed,
   'hub-dial':twinBed,
