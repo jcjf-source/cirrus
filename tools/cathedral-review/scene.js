@@ -402,7 +402,14 @@ export function focus(p){
 // sightline from the eye to the figure stays clear of spars and rigging.
 export function framed(p,aspect,opening,maritime) {
   const v=focus(p);
-  if(aspect<1) {
+  // All three beams need a visible source beside the painting. Reserve
+  // a little room for the toolbar at the right. Beyond the comfortable
+  // limit of the lens, pull back along the same line above the terrace.
+  if(p.id==='open-works-dial'&&aspect<1.6){
+    const scale=1.6/aspect,half=Math.tan(rad(v.fov/2))*scale;
+    v.fov=T.MathUtils.radToDeg(2*Math.atan(Math.min(half,.9)));
+    v.radius*=Math.max(1,half/.9);
+  }else if(aspect<1) {
     const factor=T.MathUtils.clamp(1/aspect,1,2.5);
     v.fov=Math.min(82,v.fov+factor*7);
     if(opening)v.radius*=1+(factor-1)*.12;
