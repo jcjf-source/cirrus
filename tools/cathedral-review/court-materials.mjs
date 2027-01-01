@@ -57,7 +57,7 @@ export function courtMaterials(writer,materials){
     const key=(fibre*256+m)*256+r;
     if(kinds.has(key))return kinds.get(key);
     const metal=m>160;
-    const name=fibre===254?'Mahogany':fibre===255?'Paper':metal?(r<81?'Gilding':r<100?'Brass':r<130?'Bronze':'Iron'):
+    const name=fibre===254?'Mahogany':fibre===255?'Paper':metal?(r<58?'Silver':r<81?'Gilding':r<100?'Brass':r<130?'Bronze':'Iron'):
       m>0?'Enamel':r<114?'Polished marble':r<176?'Flagstone':'Limestone';
     const id=materials.push({
       name,pbrMetallicRoughness:{

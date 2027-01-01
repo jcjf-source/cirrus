@@ -169,37 +169,25 @@ export function studio(canvas, figureColour) {
     if(hours) {
       sky.material.uniforms.air.value=air??=waves();
       sky.material.uniforms.edge.value.setHex(0xe7e2d3);
-      world.fog.color.setHex(0xd6d9d8);
-      const below=model.lay.hour.slug==='behind-the-veil';
-      hemi.color.setHex(below?0x8eabd4:0xcadffa);
-      hemi.groundColor.setHex(0x898173);
-      hemi.intensity=below?1.14:1.31;
-      sun.intensity=below?2.45:3.32;
-      const pal=model.lay.view.lightFor?.({});
-      if(pal){
-        vault??=courtSky(skyVertex);
-        const dome=vault.change(pal);
-        ready=vault.ready.then(()=>{
-          if(current===model){
-            sky.material=dome;
-            world.add(vault.cloudlets);
-          }
-        }).catch(()=>{});
-        world.fog.color.setHex(pal.fog);
-        model.light=pal.light;
-        sun.color.setHex(pal.sun);
-        sun.intensity=pal.light.sun*.94;
-        hemi.color.setHex(pal.hemi[0]);
-        hemi.groundColor.setHex(pal.hemi[1]);
-        hemi.intensity=pal.light.sky*.86;
-        bounce.intensity=.19;
-        bounce.position.fromArray(pal.light.dir).multiplyScalar(-1);
-        bounce.position.y=16;
-      }else{
-        sun.color.setHex(0xffe8c9);
-        bounce.position.set(42,25,-44);
-        bounce.intensity=.46;
-      }
+      const pal=model.lay.view.lightFor({});
+      vault??=courtSky(skyVertex);
+      const dome=vault.change(pal);
+      ready=vault.ready.then(()=>{
+        if(current===model){
+          sky.material=dome;
+          world.add(vault.cloudlets);
+        }
+      }).catch(()=>{});
+      world.fog.color.setHex(pal.fog);
+      model.light=pal.light;
+      sun.color.setHex(pal.sun);
+      sun.intensity=pal.light.sun*.94;
+      hemi.color.setHex(pal.hemi[0]);
+      hemi.groundColor.setHex(pal.hemi[1]);
+      hemi.intensity=pal.light.sky*.86;
+      bounce.intensity=.19;
+      bounce.position.fromArray(pal.light.dir).multiplyScalar(-1);
+      bounce.position.y=16;
     }
     if(model.sea) {
       world.add(model.sea.mesh);
@@ -246,8 +234,12 @@ export function studio(canvas, figureColour) {
               outgoingLight*=mix(vec3(1.),vec3(.54,.61,.74),smoothstep(.46,.69,shade));
               #include <opaque_fragment>`);
         }
+        // The underside of the city takes its haze from the current
+        // sky. Keep the broken stone visible where it meets the cloud.
         if(hours)s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`#include <fog_fragment>
-          gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.755,.79,.82),smoothstep(12.,57.,-P.y)*.79);`);
+          #ifdef USE_FOG
+            gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*.86,smoothstep(13.,58.,-P.y)*.69);
+          #endif`);
       };
     }
     const ice=model.g.children.find(m=>['ice','mirror'].includes(m.userData.layer));
@@ -294,7 +286,7 @@ export function studio(canvas, figureColour) {
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     if(vault)vault.cloudlets.visible=!cut&&view.surrounds!==false;
     sky.position.copy(camera.position);
-    const density=lighting[current.lay.theme]?.density??(current.lay.hour ? (current.lay.hour.art?.00312:.00375) : current.sea ? .00399 : .00495);
+    const density=lighting[current.lay.theme]?.density??(current.lay.hour ? .00312 : current.sea ? .00399 : .00495);
     world.fog.density=density/(1+Math.max(0,radius-58)*.018);
     time.value=view.time??0;
     current.work.update?.(time.value);
@@ -402,7 +394,14 @@ export function focus(p){
 // sightline from the eye to the figure stays clear of spars and rigging.
 export function framed(p,aspect,opening,maritime) {
   const v=focus(p);
-  if(aspect<1) {
+  // All three beams need a visible source beside the painting. Reserve
+  // a little room for the toolbar at the right. Beyond the comfortable
+  // limit of the lens, pull back along the same line above the terrace.
+  if(p.id==='open-works-dial'&&aspect<1.6){
+    const scale=1.6/aspect,half=Math.tan(rad(v.fov/2))*scale;
+    v.fov=T.MathUtils.radToDeg(2*Math.atan(Math.min(half,.9)));
+    v.radius*=Math.max(1,half/.9);
+  }else if(aspect<1) {
     const factor=T.MathUtils.clamp(1/aspect,1,2.5);
     v.fov=Math.min(82,v.fov+factor*7);
     if(opening)v.radius*=1+(factor-1)*.12;

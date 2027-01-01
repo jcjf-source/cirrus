@@ -8,16 +8,12 @@ import { feedback } from './notes.js';
 import { sea } from './sea-levels.js';
 import { chart } from './chart.js';
 import { tide } from './tide.js';
-import * as fleet from '../../js/halls/sea.js';
-import { hours } from './hours-levels.js';
-import * as dial from '../../js/halls/hours.js';
+import { hours, detailView } from './hours-levels.js';
 import { paintings } from './paintings.js';
-import { collection } from './source.js';
+import { collection, pair, hall } from './source.js';
 
 const V=T.Vector3, clamp=T.MathUtils.clamp, deg=T.MathUtils.degToRad;
 // A packaged copy selects its own catalogue, including in a file URL.
-const query=new URLSearchParams(location.search);
-const pair=document.body.dataset.review??(query.has('hours')?'hours':query.has('sea')?'sea':query.has('finale')?'finale':'inner');
 const maritime=!collection&&pair==='sea',clockwork=!!collection||pair==='hours',catalogue=maritime||clockwork;
 const levels=collection?.levels??(clockwork?hours:maritime?sea:pair==='finale'?finale:inner);
 const opened=new Set();
@@ -139,6 +135,7 @@ function update(){
   $('hint').textContent=!studio3d?'Still view · Open in a WebGL 2 browser to walk':
     view.walk?(coarse.matches?'Left pad to move · Drag to look':'WASD to move · Drag to look · Shift to run'):
     coarse.matches?'Drag to turn · Pinch to zoom':'Drag to turn · Scroll to zoom · Right-drag to pan';
+  if(levels===hours)cameraLink();
   locate();draw();
 }
 function chooseTool(name='') {
@@ -151,8 +148,15 @@ function stop(){
   joystick=[0,0];down.clear();moving=false;last=0;
   $('pad').firstElementChild.style.transform='';
 }
-function station() {
-  const v=framed(model.lay.P[room],aspect(),room===levels[level].start,catalogue);
+function station(close=false) {
+  const p=model.lay.P[room];
+  const v=framed(p,aspect(),room===levels[level].start,catalogue);
+  const pose=close&&levels===hours?detailView(p.id,aspect()):null;
+  if(pose&&(studio3d||window.detailViews)){
+    const {target,...angles}=pose;
+    v.target.fromArray(target);
+    Object.assign(v,angles,{close:true});
+  }
   return {...v,grid,surrounds,initial:true};
 }
 function eyeAt(marker,yaw) {
@@ -177,14 +181,14 @@ function eyeAt(marker,yaw) {
   }
   return {target:point,marker:marker.clone(),yaw,pitch,radius:1,fov:74,floor,walk:true,grid,surrounds};
 }
-function go(i,j=levels[i].start,walk=false) {
+function go(i,j=levels[i].start,walk=false,close=false) {
   stop();
   if(i!==level) {
     // Keep only one large model and its GPU buffers alive. Revisit an
     // opened passage without retaining all twelve levels in memory.
     const old=model;
     level=i;
-    model=catalogue?build(levels[i].doc,!!studio3d,collection?.hall??(clockwork?dial:fleet),maritime?tide:undefined)
+    model=catalogue?build(levels[i].doc,!!studio3d,hall,maritime?tide:undefined)
       :(cache[i]??=build(levels[i].doc,!!studio3d));
     if(opened.has(i))model.lay.unseal();
     studio3d?.change(model)?.then(()=>draw());
@@ -195,23 +199,39 @@ function go(i,j=levels[i].start,walk=false) {
   room=(j+count)%count;
   retained=undefined;
   footerId=null;
-  view=station();
+  view=station(close);
   if(walk) view=eyeAt(view.marker,model.lay.P[room].focus.yaw);
   chooseTool();
   roomLink();
   if(!studio3d) {
-    const src=window.roomViews?.[level]?.[room];
+    const src=view.close?window.detailViews[level]:window.roomViews?.[level]?.[room];
     if(src) { $('still').alt=model.lay.P[room].called;$('still').src=src;$('still').hidden=false; }
   }
 }
 function roomLink(){
   art.locate(level,room);
   const title=levels[level].doc.name,label=model.lay.P[room].called;
-  if(catalogue){
-    try {history.replaceState(null,'','#'+levels[level].hash+'/'+(room+1));}
+  if(catalogue)cameraLink();
+  document.title='Cirrus · '+title+(title===label?'':' · '+label);
+}
+// Preserve the active camera when switching review tools. Cut, Walk
+// and Whole level leave the close-up without changing the room number.
+function cameraLink(){
+  const path='#'+levels[level].hash+'/'+(room+1)+(view.close?'/close':'');
+  if(levels===hours){
+    const {detail}=levels[level];
+    for(const key of ['art','review']){
+      const button=$(key+'Detail');
+      button.hidden=!studio3d&&!window.detailViews;
+      button.textContent=view.close?'Room view':'Close-up';
+      button.title=view.close?'See the whole room':detail.label+' · Room '+two(detail.room+1);
+      if(window.roomComparison)$(key+'Compare').href='compare/index.html'+path;
+    }
+  }
+  if(location.hash!==path){
+    try {history.replaceState(null,'',path);}
     catch { /* A local preview can disallow history changes. */ }
   }
-  document.title='Cirrus · '+title+(title===label?'':' · '+label);
 }
 function orbit(){
   if(!view.walk)return;
@@ -226,7 +246,7 @@ function startWalk(){
   // The two dial studies look across the stair from opposite banks.
   // Start walking towards noon unless the reviewer has turned the view.
   const dialView=view.initial&&(p.id==='first-dial-court'||p.id==='noon-sightline');
-  const yaw=view.overview||view.cut||dialView?p.focus.yaw:view.yaw;
+  const yaw=view.overview||view.cut||view.close||dialView?p.focus.yaw:view.yaw;
   const marker=view.marker??station().marker;
   view=eyeAt(marker,p.id==='sunken-porch'?deg(-84.5):p.id==='uncounted-door'?p.focus.yaw:yaw);retained=undefined;
   chooseTool();
@@ -378,6 +398,10 @@ $('cut').onclick=cut;
 $('ruler').onclick=()=>chooseTool(tool==='ruler'?'':'ruler');
 $('pin').onclick=inspect;
 $('reset').onclick=()=>go(level,room);
+if(levels===hours)$('artDetail').onclick=$('reviewDetail').onclick=()=>{
+  if($('atlas').open)$('atlas').close();
+  go(level,levels[level].detail.room,false,!view.close);
+};
 $('unseal').onclick=openDoor;
 $('full').hidden=!document.fullscreenEnabled;
 $('full').onclick=async()=>{
@@ -416,7 +440,7 @@ addEventListener('blur',stop);
 new ResizeObserver(()=>{
   if(!studio3d||!stage.clientWidth||!stage.clientHeight)return;
   studio3d.resize(stage.clientWidth,stage.clientHeight);
-  if(view?.initial)view=station();
+  if(view?.initial)view=station(view.close);
   if(view?.overview)view={...whole(model,aspect()),grid,surrounds:view.surrounds};
   if(view?.section){
     const q=model.lay.items.get(model.lay.P[room].id);
@@ -448,7 +472,9 @@ try {
   for(const b of $('tools').querySelectorAll('button'))b.disabled=true;
 }
 function fromLink() {
-  go(...destination(levels,location.hash));
+  const close=levels===hours&&location.hash.endsWith('/close');
+  const hash=close?location.hash.slice(0,-6):location.hash;
+  go(...destination(levels,hash),false,close);
 }
 addEventListener('hashchange',fromLink);
 fromLink();

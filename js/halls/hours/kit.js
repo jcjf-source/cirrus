@@ -8,7 +8,7 @@ export const H={
   slate:0x626c78, dark:0x394450, seam:0x93928b, blue:0x597790, glass:0x81b4bb,
   iron:0x494b51, brass:0xc29c5f, bronze:0x936c42, gold:0xedb955, light:0xffedac,
   wood:0x77503a, heartwood:0x422819, paper:0xead7a7,
-  sand:0xdcb47f, copper:0xad7854, ink:0x252d36, shade:0x344657,
+  silver:0xe2eaf6, sand:0xdcb47f, copper:0xad7854, ink:0x252d36, shade:0x344657,
 };
 
 export function solid(k,p,w,d,a=0) {

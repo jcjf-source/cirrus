@@ -21,11 +21,12 @@ const embed=(name,type)=>'data:'+type+';base64,'+readFileSync(resolve(here,name)
 const {build}=createRequire(import.meta.url)('esbuild');
 // Replace the source checkout's asynchronous loader. Keep all other
 // realms out of this file, including their plans and mesh builders.
-const source=chosen?
+const hallId=chosen?.id??(levels===hours?'hours':levels===sea?'sea':null);
+const geometry=hallId?`import * as hall from '../../js/halls/${hallId}.js'; export {hall};`:'export const hall=undefined;';
+const source=`export const pair=${JSON.stringify(review)};`+geometry+(chosen?
   `import {catalogue} from './realms.js';
-   import * as hall from '../../js/halls/${chosen.id}.js';
    export const collection=catalogue('${chosen.id}',${JSON.stringify(levels.map(l=>l.doc))},hall);`:
-  'export const collection=null;';
+  'export const collection=null;');
 const plugins=[{name:'selected-levels',setup(b){
   b.onLoad({filter:/[/\\]cathedral-review[/\\]source\.js$/},()=>({contents:source,resolveDir:here}));
 }}];
@@ -45,12 +46,24 @@ if(stills) {
     return linked?'Rooms/'+file:embed(resolve(stills,file),'image/jpeg');
   }));
   fallback+='window.roomViews='+JSON.stringify(rows)+';';
+  if(levels===hours){
+    // Optional detail stills follow the regular room fallback. Portable
+    // exports embed them, so the close-up also works without WebGL.
+    const details=levels.map(l=>'Details/'+l.hash+'.jpg');
+    const locate=file=>resolve(linked?dirname(out):dirname(stills),file);
+    if(details.every(f=>existsSync(locate(f)))){
+      const views=linked?details:details.map(f=>embed(locate(f),'image/jpeg'));
+      fallback+='window.detailViews='+JSON.stringify(views)+';';
+    }
+  }
   if(linked&&(levels===sea||levels===hours||chosen)) {
     // Keep full resolution for the non-WebGL fallback. A hosted
     // atlas can use smaller cover images and an optional still gallery.
     const covers=rows.map((r,i)=>r[levels[i].start].replace(/^Rooms\//,'Thumbs/'));
     if(covers.every(f=>existsSync(resolve(dirname(out),f))))
       fallback+='window.levelCovers='+JSON.stringify(covers)+';';
+    if(levels===hours&&existsSync(resolve(dirname(out),'compare/index.html')))
+      fallback+='window.roomComparison=true;';
     if(existsSync(resolve(dirname(out),'Views/index.html')))fallback+='window.roomGallery=true;';
   }
 }

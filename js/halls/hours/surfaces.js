@@ -33,6 +33,7 @@ const cuts=new Map([
   [H.wood,  [0x86553a,0,.47,.29,254]],
   [H.heartwood,[0x4d2b1e,0,.47,.36,254]],
   [H.paper, [0xffe7b3,0,.81,.12,255]],
+  [H.silver,[0xe2eaf6,1,.209,.132]],
   [H.sand,  [0xf3b967,0,.62,.18]],
 ]);
 const chalk=[0,0,.65,.47];
@@ -131,7 +132,7 @@ class Dressed extends Batch {
 
 export class CourtMason extends Mason {
   get batch(){
-    if(this.c.dressed&&!this.batches.has(this.layer)){
+    if(!this.batches.has(this.layer)){
       const source=this.c.motions.find(m=>m.id===this.layer)?.layer??this.layer;
       if(source==='crystal')this.batches.set(this.layer,new Crystal());
       else if(this.c.material(source)===this.c.material())this.batches.set(this.layer,new Dressed());
@@ -196,7 +197,6 @@ const sky=`
 
 export function workshop(w,seeThrough){
   const c=build(w,seeThrough);
-  if(!w.lay.hour.art)return c;
   Object.assign(c,{dressed:true,balustrade,archivolt,keel,ashlar});
   const stone=c.material(),dispose=c.dispose;
   const glass=c.material('crystal');

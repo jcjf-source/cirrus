@@ -29,7 +29,7 @@ test('Court of Hours studies are the twelve named Explore visits',()=>{
     assert.deepEqual([v.stage,v.pal,v.walk],[slug,'meridian',true]);
     assert.equal(plannedStage('hours',slug).plan,plan);
     assert.equal(plannedStage('hours',slug,false),undefined);
-    assert.match(labelOf('hours',stages[i]),courts[i].art?/ · In progress$/:/ · Greybox$/);
+    assert.match(labelOf('hours',stages[i]),/ · In progress$/);
     assert.equal(rooms[start].id,main);
     assert.deepEqual(destination(hours,'#'+slug),[i,start]);
     for(const j of rooms.keys())assert.deepEqual(destination(hours,'#'+slug+'/'+(j+1)),[i,j]);
@@ -250,14 +250,12 @@ for(const [index,stage] of courts.entries())test('hours/'+stage.slug+' has a con
   for(const mesh of w.g.children) {
     const attr=mesh.geometry.attributes;
     for(const value of Object.values(attr))assert.ok(value.array.every(Number.isFinite),mesh.name);
-    if(stage.art){
-      assert.notEqual(mesh.userData.layer,'marks','leave combat markers on the plan');
-      if(mesh.material.defines?.COURT_STONE){
-        for(const key of ['uv','finish','arris'])assert.equal(attr[key].count,attr.position.count,mesh.name);
-        assert.ok(attr.finish.normalized&&attr.arris.normalized);
-        if(attr.position.count>=512){
-          assert.ok(attr.normal.normalized&&attr.color.isFloat16BufferAttribute);
-        }
+    assert.notEqual(mesh.userData.layer,'marks','leave combat markers on the plan');
+    if(mesh.material.defines?.COURT_STONE){
+      for(const key of ['uv','finish','arris'])assert.equal(attr[key].count,attr.position.count,mesh.name);
+      assert.ok(attr.finish.normalized&&attr.arris.normalized);
+      if(attr.position.count>=512){
+        assert.ok(attr.normal.normalized&&attr.color.isFloat16BufferAttribute);
       }
     }
   }
@@ -791,6 +789,20 @@ instrument('three-signs','bead-terrace',(c,p,w)=>{
 instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
   const spheres=c.motions.filter(m=>m.centre.y>p.y);
   assert.equal(spheres.length,3);
+  // A narrow split with the painting must still show the whole triad.
+  for(const aspect of [16/9,1.2,730/760,.75,9/16,.45]){
+    const {radius,yaw,pitch,fov,target}=framed(p,aspect,true,true);
+    const camera=new T.PerspectiveCamera(fov,aspect,.12,1600),d=radius*Math.cos(pitch);
+    camera.position.set(d*Math.sin(yaw),radius*Math.sin(pitch),d*Math.cos(yaw)).add(target);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    for(const {centre} of spheres){
+      for(const x of [-3,3])for(const y of [-3,3])for(const z of [-3,3]){
+        const v=new T.Vector3(x,y,z).add(centre).project(camera);
+        assert.ok(Math.abs(v.x)<.82&&Math.abs(v.y)<.8,'three sights visible at '+aspect);
+      }
+    }
+  }
   const train=c.motions.filter(m=>m.centre.y<p.y);
   const driver=train.find(m=>m.centre.x===p.x&&m.centre.z===p.z);
   const followers=train.filter(m=>m!==driver);
@@ -842,6 +854,23 @@ instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
     y=next;
   }
   assert.equal(y,landing.y);
+});
+
+instrument('behind-the-veil','shaft-landing',(c,p,w,hall)=>{
+  hall.beyond(c);
+  w.g.updateMatrixWorld();
+  const casing=w.g.children.filter(o=>o.userData.part==='Outer galleries');
+  assert.ok(casing.length);
+  // The roof sits above the player. Below that, the bridge and the
+  // drop on both sides must be clear of the distant machinery and rock.
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),.01,92);
+  for(const {id,w:half,d:[dx,dz],s0,s1,A} of w.lay.B){
+    for(const t of [.02,.25,.5,.75,.98])for(const u of [-half-5,-half,0,half,half+5]){
+      const s=s0+(s1-s0)*t;
+      ray.ray.origin.set(A[0]+s*dx-u*dz,20,A[1]+s*dz+u*dx);
+      assert.equal(ray.intersectObjects(casing,false).length,0,id+' at '+[t,u]);
+    }
+  }
 });
 
 instrument('behind-the-veil','thirteenth-dial',(c,p,w,hall)=>{
