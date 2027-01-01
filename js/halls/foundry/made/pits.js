@@ -27,13 +27,13 @@ const box4 = (q, u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map
 export const floors = (q) => { const { hw, hd, wide, run } = q; return [box4(q, -hw, hw, -hd, hd - run), box4(q, -hw, -wide, hd - run, hd), box4(q, wide, hw, hd - run, hd)]; };
 // the lines along which it cannot be crossed
 function rails(q) { const { o, a, hw, hd, wide, run } = q, P = (u, v) => at(o, a, u, v), w = wide + 0.12; return [[P(-hw, hd), P(-hw, -hd)], [P(-hw, -hd), P(hw, -hd)], [P(hw, -hd), P(hw, hd)], [P(hw, hd), P(w, hd)], [P(-w, hd), P(-hw, hd)], [P(w, hd), P(w, hd - run)], [P(-w, hd - run), P(-w, hd)]]; }
-export function shut(k, q) { for (const [u, v] of rails(q)) { const L = len(u, v), d = [(v[0] - u[0]) / L, (v[1] - u[1]) / L], w = 0.17, e = [-d[1] * w, d[0] * w]; k.c.lay.block([[u[0] + e[0], u[1] + e[1]], [v[0] + e[0], v[1] + e[1]], [v[0] - e[0], v[1] - e[1]], [u[0] - e[0], u[1] - e[1]]]); } if (q.kind === 'anvil') k.c.lay.block(box4(q, -1.5, 1.5, 1 - q.hd, 3 - q.hd)); }
+export function shut(k, q) { for (const [u, v] of rails(q)) { const L = len(u, v), d = [(v[0] - u[0]) / L, (v[1] - u[1]) / L], w = 0.17, e = [-d[1] * w, d[0] * w]; k.c.lay.block([[u[0] + e[0], u[1] + e[1]], [v[0] + e[0], v[1] + e[1]], [v[0] - e[0], v[1] - e[1]], [u[0] - e[0], u[1] - e[1]]]); } if (q.kind === 'mould') k.c.lay.block(box4(q, -2.5, 2.5, 0.6 - q.hd, 3.9 - q.hd)); else if (q.kind === 'anvil' || q.kind === 'ingots') k.c.lay.block(box4(q, -1.5, 1.5, 1 - q.hd, 3 - q.hd)); }
 
 // a row of fire-doors in a wall that faces along f
 function port(k, p, f, y, w, h) {
   const P = (u, v, z) => { const e = at(p, f, u, z); return [e[0], k.y + y + v, e[1]]; }, arch = [[-0.5, 0], [-0.5, 0.62], [-0.3, 0.9], [0, 1], [0.3, 0.9], [0.5, 0.62], [0.5, 0]].map(([u, v]) => [u * w, v * h]);
   k.sheet(arch.map(([u, v]) => [P(u, 0, 0.03), P(u, v, 0.03)]), ['molten', [1.5, 0.25, 0.35]], { both: true, uv: (i, j, e) => [e[0] + e[2], e[1]] }); k.beam(arch.map(([u, v]) => P(u * 1.14, v * 1.1, 0.1)), 0.26, 0.3, WORN, { plain: true, up: [sin(f), 0, cos(f)] }); for (const u of [-0.25, 0, 0.25]) k.beam([P(u * w, 0, 0.12), P(u * w, h * (0.98 - abs(u) * 0.5), 0.12)], 0.1, 0.1, BLACK, { plain: true }); k.beam([P(-w / 2, h * 0.5, 0.12), P(w / 2, h * 0.5, 0.12)], 0.1, 0.1, IRON, { plain: true });
-  k.c.fires.push([...P(0, h * 0.5, 0.9), 0.55, 6]);
+  k.c.fires.push([...P(0, h * 0.5, 0.9), 0.4, 5]);
 }
 const MASONRY = c('wall', 'worn', 0.72), COPING = c('carved', 'worn', 0.9), TREADS = c('carved', 'worn', 0.66);
 export function build(k, q) {
@@ -52,6 +52,8 @@ export function build(k, q) {
   k.y += H; const m = -run / 2, W = hw - 1.3, V = hd - run / 2 - 1.2; let mid = P(0, m);
   if (q.pit) { const [, , w, d] = q.pit; shaft(k, mid, a, w, d, 1.7); }
   else if (q.kind === 'sump') { k.sheet(S.map((u) => S.map((v) => P3(k, P(u * (hw - 0.17), m + v * (hd - run / 2)), 0.14))), c('water', 'water', 0.9), { both: true }); k.c.steams.push([...P3(k, mid, 0.3), W * 0.5, 4, 1]); for (const s of S) pipe(k, [P3(k, P(s * (hw - 0.4), -hd + 0.6), 0), P3(k, P(s * (hw - 0.4), -hd + 0.6), -H - 0.5), P3(k, P(s * (hw - 0.4), 0.4), -H - 0.5), P3(k, P(s * (hw - 0.4), 0.4), 0.5)], 0.17, COPPER, BRASS); }
+  else if (q.kind === 'mould') { mid = P(0, 2.25 - hd); WORKS.mould(k, mid, a, 0.44); WORKS.wing(k, mid, a, 0, 4, { glow: 0.9, map: (u, v, z) => { const e = at(mid, a, (u - 0.5) * 4, -v * 3.4 + 0.5); return [e[0], k.y + 0.7 + z, e[1]]; } }); k.c.steams.push([...P3(k, mid, 0.9), 0.7, 3.5, 1]); }
+  else if (q.kind === 'ingots') { mid = P(0, 2 - hd); k.box(mid, 3, 2, 0, 0.24, F.black, a); for (const s of S) for (let y = 0; y < 4; y++) for (let i = -1; i <= 1; i++) { const e = at(mid, a, s * 0.75 + (y % 2 ? i * 0.4 : 0), y % 2 ? 0 : i * 0.5); if (y === 3 && pick(i, s, o[0]) < 0.4) continue; k.box(e, y % 2 ? 0.34 : 1.24, y % 2 ? 1.5 : 0.4, 0.25 + y * 0.3, 0.27, y === 3 || (y === 2 && i) ? ['glow', [1.1, 0.25, 0.035]] : F.steel, a); } k.burn(P3(k, mid, 1.7), 0.5); }
   else if (q.kind === 'anvil') { mid = P(0, 2 - hd); WORKS.anvil(k, mid, a, 0.46); k.burn(P3(k, mid, 1.3), 0.5); k.c.sparks.push([...P3(k, mid, 1), 0.7, 2, 8]); }
   else { k.ring(mid, min(W, V) * 0.9, 0.2, 0.012, 0.004, c('inlaid', 'black', 1.6)); k.ring(mid, min(W, V) * 0.8, 0.08, 0.018, 0.004, c('inlaid', 'brass', 0.9)); WORKS.grille(k, mid, a, W * 0.9, V * 0.9, true); }
   for (const [i, [u, v]] of [[-hw + 1, -hd + 1], [hw - 1, -hd + 1], [hw - 0.9, hd - 0.9]].entries()) if (pick(u + o[0], v + o[1], i) < 0.7) rubble(k, P(u, v), 0.7, i + o[0], { most: 7 });

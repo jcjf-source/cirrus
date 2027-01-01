@@ -29,6 +29,8 @@ export class Foundry extends Ivory {
   inlay(p, w, d, y, tone, a) { const [m, ink] = this.coat(tone); super.inlay(p, w, d, y, [thin[m] ?? m, ink], a); }
   slab(P, y, h, tone, top) { if (!this.muted && !top && y >= 0 && y + h < 0.09) { const [m, ink] = this.coat(tone); return super.slab(P, y, h, [thin[m] ?? m, ink], top); } super.slab(P, y, h, tone, top); }
   ring(p, r, w, y, h, tone, ...o) { if (!this.muted && y + h < 0.09) { const [m, ink] = this.coat(tone); return super.ring(p, r, w, y, h, [thin[m] ?? m, ink], ...o); } super.ring(p, r, w, y, h, tone, ...o); }
+  // a flat stud that would lie across a step is left out
+  drum(p, r, y, h, ...o) { if (!this.muted && !this.sunk && y + h < 0.09 && this.c.step(...p)) return; super.drum(p, r, y, h, ...o); }
   // how high the ramp lies that carries a rail down into a sunken floor
   slope(x, z) { let s = 0; for (const q of this.c.all) if (hypot(x - q.o[0], z - q.o[1]) < q.R * 1.45) { const d = q.bay ? 0 : max(stepAt(q, x, z), rampAt(q, x, z)); if (d) s = d; } return s; }
   // A strip that lies on the floor from p to q, and on the ramps. Rows are [height, across], w wide each

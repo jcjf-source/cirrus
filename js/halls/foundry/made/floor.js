@@ -78,7 +78,10 @@ export const MOTIF = {
   medal: (k, p, r) => medal(k, p, r, 8, 0),
 };
 WORKS.turntable = (k, p, r, { sectors = 16, heated = false, core = true, steel = false } = {}) => {
-  const land = k.c.land?.[k.part.id] ?? {}, own = k.c.courts?.get(k.part.id), down = own?.inner && len(own.o, p) < 0.1 && own.hub === r ? own.inner : 0; if (land.heated && len(p, [k.part.x, k.part.z]) < 6) { heated = true; } core ||= land.main && !k.holes.some((H) => H.some((q) => len(q, p) < r * 0.7));
+  const land = k.c.land?.[k.part.id] ?? {}, own = k.c.courts?.get(k.part.id), down = own?.inner && len(own.o, p) < 0.1 && own.hub === r ? own.inner : 0;
+  // the plate lies on the rim, not on the floor that is let down inside it
+  if (down && k.sunk) { const s = k.c.sink(...p); k.sunk = false; k.y -= s; try { WORKS.turntable(k, p, r, { sectors, heated, core, steel }); } finally { k.sunk = true; k.y += s; } return; }
+  if (land.heated && len(p, [k.part.x, k.part.z]) < 6) { heated = true; } core ||= land.main && !k.holes.some((H) => H.some((q) => len(q, p) < r * 0.7));
   const da = 360 / sectors, seg = (r0, r1, a0, a1, y, coat, n = 3) => k.sheet(Array.from({ length: n + 1 }, (_, i) => [r0, r1].map((R) => { const q = polar(p, R * r, a0 + ((a1 - a0) * i) / n); return [q[0], k.floor(...q) + y, q[1]]; })), coat, { flip: false, uv: (i, j, q) => [q[0], q[2]] }), hoop = (R, w, y, coat) => k.ring(p, R * r + (w * 1) / 2, w, y, 0.004, coat);
   for (let i = 0; i < sectors; i++) { const a0 = i * da, hot = heated && (land.heated === 'ring' || i % 2 === 0); seg(0.69, 0.955, a0 + 0.5, a0 + da - 0.5, 0.012, i % 2 ? c('inset', 'worn', 0.95 + 0.25 * pick(i, p[0])) : c('plates', 'soot', 0)); const q = polar(p, r * 0.925, a0 + da / 2); k.drum(q, 0.13, 0.012, 0.05, k.coat(0xca9354), 8, 0.11);
     if (hot) { seg(0.75, 0.88, a0 + 2.4, a0 + da - 2.4, 0.018, ['glow', [1.25, 0.27, 0.035]]); const m = max(5, round((da * r * PI) / 180 / 0.5)); for (let j = 0; j <= m; j++) { const t = a0 + 2.4 + ((da - 4.8) * j) / m, g = 5.2 / r; seg(0.74, 0.89, t - g, t + g, 0.045, c('inlaid', 'black', 1.5), 1); } const e = polar(p, r * 0.815, a0 + da / 2); k.c.fires.push([e[0], k.floor(...e) + 0.4, e[1], 0.55, 5.5]); }
