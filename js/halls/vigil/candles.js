@@ -68,6 +68,20 @@ export function mantle(q, x, y, z, r, yaw, { drop = 1.8, face = 0, half = 2.3, w
   for (let i = 0; i < stubs; i++) { const a = yaw + Math.PI / 4 + (Math.PI / 2) * round((face - yaw - Math.PI / 4) / (Math.PI / 2) + i - 1), d = edge(a) * 0.84; taper(q, x + sin(a) * d, y + 0.03, z + cos(a) * d, R(0.05, 0.085), R(0.16, 0.42), { lit: R() < lit, halo: false }); }
 }
 
+// Wax at the foot of a pier: fingers of it cling to the shafts, it lies in folds over the base and the plinth, and runs out over the flags in round lobes
+// from: how high the runs begin that feed it, down the hollows between the shafts. r, yaw: those of the pier; high: how far up it reaches, out: how far over the floor, in metres from the plinth
+export function boot(q, x, y, z, r, yaw, { face = 0, half = 1.9, high = 1.15, out = 1, warm = 0.27, from = 0 } = {}) {
+  const { X } = q, R = X.R, s0 = R(TAU), turn = (a) => Math.atan2(sin(a), cos(a)), N = max(48, min(90, round(r * 90))), sq = (a, k) => (k * r) / (Math.abs(cos(a - yaw)) ** 9 + Math.abs(sin(a - yaw)) ** 9) ** (1 / 9);
+  const some = (n, w0, w1) => Array.from({ length: n }, (_, i) => [face + (((i + R(0.2, 0.8)) / n) * 2 - 1) * half * 0.85, R(0.35, 1), R(w0, w1)]), up = some(2 + round(half * 1.3), 0.24, 0.42), flat = some(2 + round(half * 1.5), 0.22, 0.42), sum = (L, a, k) => L.reduce((t, [b, h, w]) => max(t, h * Math.exp(-(Math.abs(turn(a - b) / w) ** k))), 0);
+  X.grid(18, N, (_, u, i) => {
+    const a = u * TAU, e = Math.abs(turn(a - face)) + 0.12 * sin(a * 4 + s0), on = max(0, min(1, (half * 1.08 - e) / (half * 0.3))), g = sum(up, a, 5), h = r * 1.05 + (high - r * 1.05) * g * min(1, on * 1.4), far = sq(a, 1.5) + on * (0.16 + out * (0.25 + 0.75 * sum(flat, a, 2.4)));
+    const P = [[r * 1.1, h], [r * 1.18 + 0.02 + 0.07 * g, r * 0.3 + h * 0.68], [r * 1.2 + 0.04 + 0.08 * g, r * 0.98], [sq(a, 1.36) + 0.06, r * 0.68], [sq(a, 1.52) + 0.07, r * 0.4], [sq(a, 1.53) + 0.16, 0.1], [far * 0.92, 0.055], [far, -0.012]], k = min(6.999, (i / 18) * 7), j = Math.floor(k), f = k - j, m = (n) => { const [o, b, d, v] = [max(0, j - 1), j, j + 1, min(7, j + 2)].map((w) => P[w][n]); return b + 0.5 * f * (d - o + f * (2 * o - 5 * b + 4 * d - v + f * (3 * (b - d) + v - o))); };
+    const lump = (0.05 * sin(a * 7 + s0 + k * 1.1) + 0.035 * sin(a * 13 - k * 1.7 + s0 * 2) + 0.03 * sin(k * 4 + a * 3)) * min(1, k / 2) * (k > 6.2 ? 0.2 : 1), d = m(0) + lump - (1 - on) ** 2 * 0.7 * r;
+    return [x + sin(a) * d, y + (on > 0 ? m(1) + lump * 0.4 * on : m(1) * 0.9 - 0.06), z + cos(a) * d, warm * (0.75 + 0.35 * g + 0.25 * (k > 2.5 && k < 5 ? 1 : 0))];
+  });
+  if (from) for (const [b, k] of up) for (let i = 0; i < 2; i++) { const a = b + R(-0.2, 0.2), top = from * R(0.45, 1), low = high * 0.5 * k, w = R(0.07, 0.13) * (0.5 + 0.5 * r), s1 = R(TAU); X.strand(Array.from({ length: 10 }, (_, j) => { const t = j / 9, A = a + 0.05 * sin(t * 9 + s1) * t, d = r * 1.15 + 0.02; return [x + sin(A) * d, y + top + (low - top) * t, z + cos(A) * d]; }), (t) => w * (t < 0.02 ? 0.15 : 0.45 + 0.75 * t + 0.14 * sin(t * 21 + s1)), (t) => warm * (0.7 + 0.2 * t), 6); }
+}
+
 // Wax over an edge: a skin on top, a ragged curtain, long drips. (x, z) lies on the edge and n points outwards. drop: how far the longest hang
 export function drip(q, x, y, z, n, w, { drop = 1.2, warm = 0.2, near = false, out = 0.09, deep = 0.32, each = 0.26, crest = false } = {}) {
   const { X } = q, R = X.R, t = [n[1], -n[0]], m = max(3, round(w / each)), main = R(-0.3, 0.3) * w, seed = R(TAU);
