@@ -5,7 +5,7 @@ import { C, stage } from '../../../greybox/kit.js';
 import { forge } from '../waxworks/forge.js';
 import { boulder } from '../stone.js';
 import { blaze } from '../waxworks/molten.js';
-import { cluster, drip, shelfOf, taper } from './candles.js';
+import { cluster, mantle, shelfOf, taper } from './candles.js';
 import { SIDES, bays, between, column, farNave, farTower, gateway, masonry, post, ribbed, ruinFront, steep, turn, viaduct } from './masonry.js';
 import { SETS, bronze, cask, chandelier, crate, dish, iron, lantern, linen, oak, pine, red, rubbed, saintIn, spool, standard, sun, tar, tomb } from './props.js';
 import { arch, bars, jambs, pier, rise, wall, within } from '../gothic.js';
@@ -99,7 +99,7 @@ export const HAND = {
   post: (q, p) => { const o = sizeOf(p.boxes[0]); post(q, o.x, o.z, o.y + 0.95, min(1.5, o.h - 0.95), 0.62, o.yaw, { candles: 4, k: 1.15 }); },
   'chain post': (q, p) => { const o = sizeOf(p.boxes[0]); post(q, o.x, o.z, o.y + 0.95, o.h - 0.95, 0.66, o.yaw, { candles: 3, k: 1.2 }); },
   'blind niche': () => {},
-  'wall shaft': (q, p) => { const o = sizeOf(p.boxes[0]); pier(q.S, o.x, o.z, { y: 0, h: 7.1, r: 0.4, n: 6, tone: 0.58 }); drip(q, o.x, 7.12, o.z + 0.55, [0, 1], 1, { drop: 2.2 }); },
+  'wall shaft': (q, p) => { const o = sizeOf(p.boxes[0]); pier(q.S, o.x, o.z, { y: 0, h: 7.1, r: 0.4, n: 6, tone: 0.58 }); mantle(q, o.x, 7.1, o.z, 0.4, 0, { drop: 2.6, half: 1.8, stubs: 2 }); },
   'north gable': (q, p) => { const [a, b] = p.boxes.slice(-2).map(sizeOf); gable(q, a, b); },
   'saints’ plinth': (q, p) => { const o = sizeOf(p.boxes[0]), l = max(o.w, o.d), d = min(o.w, o.d); masonry(q, o.x, o.y, o.z, l, o.h - 0.2, d, 0, 0.44, { row: 0.36, long: 1.2 }); for (let i = 0, n = round(l / 1.7); i < n; i++) q.S.block(o.x + ((i + 0.5) / n - 0.5) * l, o.y + o.h - 0.1, o.z, l / n - 0.014, 0.2, d + 0.14, 0, 0.64, { b: 0.05 }); shelfOf(q, (u, v) => [o.x + u, o.z + d / 2 + v], o.y + o.h, [0, 1], l - 0.6, { v: -0.22, each: 0.95, drop: 0.85, k: 1.15, light: 1.5, wax: 0.9 }); },
   aisle: (q, p) => { for (const b of p.boxes.slice(0, 1)) ledgeFloor(q, b); },
