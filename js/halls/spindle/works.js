@@ -4,6 +4,7 @@ import { T, TAU } from '../../gfx.js';
 import { arch, jambs, rise, wall, within } from '../gothic.js';
 import { boulder, turned } from '../stone.js';
 import { crown, links } from '../wax.js';
+import { lampFloor } from '../roundel.js';
 import { blaze } from '../waxworks/molten.js';
 import { bronze, brass, iron, steel, tar } from '../waxworks/forge.js';
 import { cluster, drip, glow, taper } from '../vigil/candles.js';
@@ -34,14 +35,8 @@ export function track(q, a, b, y, w = 0.9) {
   if (q.S.fit) return; for (let i = 0; i < L * 1.8; i++) { const u = R(-0.5, 0.5) * L, near = 0.5 + 0.5 * sin(u * 0.9 + a[0]); if (R() > near) continue; const [x, Y, z] = F.world([u, 0.07, R(-0.22, 0.22)]); q.S.add(new T.IcosahedronGeometry(R(0.03, 0.09), 0).scale(1, 0.5, 1), [x, Y, z], { tone: R() < 0.4 ? HOT : WARM, glow: true, jit: 0.2 }); if (i % 6 === 0) q.c.w.halos.push([x, Y + 0.1, z, 0.8, 0x4a1004]); }
   for (let u = -L / 2 + 3; u < L / 2; u += 6) { const [x, , z] = F.world([u, 0, 0]); q.c.w.lamps.push([x, y + 0.6, z, 0.5, y, 0xff5a24, 4]); }
 }
-// The seal in the middle of the crossing, cut into the paving: rings of letters round a spindle whorl. Worn, and only stone
-export function seal(q, x, z, y, r) {
-  const { S } = q, R = S.R; S.add(new T.CircleGeometry(r, 72).rotateX(-H), [x, y + 0.02, z], { tone: 0.2 }); ringed(q, x, z, y + 0.036, 0.01, [[0.14, 1], [0.27, 8], [0.45, 12], [0.6, 20], [0.8, 24], [0.9, 32], [1, 32]].map(([f, m]) => [f * r, m]), (j) => [0.84, 0.66, 0.78, 0.6, 0.8, 0.62, 0.74][j]);
-  const groove = (a, w = 0.05, t = 0.26) => S.add(new T.RingGeometry(a - w / 2, a + w / 2, 72).rotateX(-H), [x, y + 0.046, z], { tone: t, jit: 0 }); for (const f of [0.28, 0.46, 0.59, 0.79, 0.985]) groove(f * r, f > 0.9 ? 0.12 : 0.06);
-  const cutIn = (a, rad, w, d, turn = 0) => S.add(new T.PlaneGeometry(w, d).rotateX(-H).rotateY(turn), [x + sin(a) * rad, y + 0.047, z + cos(a) * rad], { r: [0, a, 0], tone: 0.27, jit: 0.1 });
-  for (let i = 0; i < 56; i++) { const a = (i / 56) * TAU; if (R() < 0.12) continue; const k = i % 4; cutIn(a, 0.695 * r, 0.06, 0.1 * r); if (k !== 1) cutIn(a + 0.03, (k === 2 ? 0.67 : 0.72) * r, 0.2, 0.05, k === 3 ? 0.6 : 0); if (k === 0) cutIn(a + 0.055, 0.695 * r, 0.05, 0.07 * r); }
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; cutIn(a, 0.37 * r, i % 2 ? 0.07 : 0.16, 0.13 * r); } for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; S.add(new T.RingGeometry(0.1 * r, 0.112 * r, 20, 1, 0, PI).rotateX(-H), [x + sin(a) * 0.1 * r, y + 0.047, z + cos(a) * 0.1 * r], { r: [0, a, 0], tone: 0.27, jit: 0 }); }
-}
+// The floor in the middle of the crossing: a spindle whorl, and the threads that run out from it under the wicks that burn there
+export const seal = (q, x, z, y, r) => lampFloor(q.c, x, y, z, r * 2.1, 'whorl', 1.15);
 
 // A lesser one, for the quarters of the floor; and a band of long dark flags round the ground that is fought over
 export function roundel(q, x, z, y, r) { const { S } = q; S.add(new T.CircleGeometry(r, 48).rotateX(-H), [x, y + 0.02, z], { tone: 0.2 }); ringed(q, x, z, y + 0.034, 0.01, [[0.2, 1], [0.42, 8], [0.7, 14], [0.86, 24], [1, 24]].map(([f, m]) => [f * r, m]), (j) => [0.8, 0.62, 0.8, 0.58, 0.74][j]); for (const f of [0.43, 0.69, 0.87, 0.98]) S.add(new T.RingGeometry(f * r - 0.03, f * r + 0.03, 56).rotateX(-H), [x, y + 0.042, z], { tone: 0.27, jit: 0 }); for (let i = 0; i < 24; i++) { if (S.R() < 0.1) continue; const a = (i / 24) * TAU; S.add(new T.PlaneGeometry(i % 3 ? 0.05 : 0.17, 0.11 * r).rotateX(-H), [x + sin(a) * 0.78 * r, y + 0.043, z + cos(a) * 0.78 * r], { r: [0, a, 0], tone: 0.27, jit: 0.1 }); } }
@@ -93,9 +88,9 @@ export function grille(q, e, y = e.y, v = 0.16) { const F = q.M.child([...e.at(0
 /* ---------- far out ---------- */
 // A winding wheel as tall as a church, on trestles that stand on rocks. Wick still burns in its groove. yaw: its axle is its x
 export function greatWheel(q, x, z, y, r, yaw) {
-  const { M, S, c } = q, A = M.child([x, y, z], yaw), t = r * 0.06, n = 12; A.put(turned([[r * 0.88, -t], [r, -t * 1.2], [r, -t * 0.5], [r * 0.95, -t * 0.4], [r * 0.95, t * 0.4], [r, t * 0.5], [r, t * 1.2], [r * 0.88, t], [r * 0.88, -t]], 60), [0, 0, 0], cast, [0, 0, -H]);
+  const { M, S, c } = q, A = M.child([x, y, z], yaw), t = r * 0.06, n = 12; A.put(turned([[r * 0.88, -t], [r, -t * 1.2], [r, -t * 0.5], [r * 0.95, -t * 0.4], [r * 0.95, t * 0.4], [r, t * 0.5], [r, t * 1.2], [r * 0.88, t], [r * 0.88, -t]], 60), [0, 0, 0], bronze, [0, 0, -H]);
   A.rod([-r * 0.42, 0, 0], [r * 0.42, 0, 0], r * 0.05, steel, 12); A.rod([-r * 0.14, 0, 0], [r * 0.14, 0, 0], r * 0.17, bronze, 24); for (const s of SIDES) A.ring([s * r * 0.14, 0, 0], r * 0.16, r * 0.02, brass, [0, H, 0], 28, 5);
-  for (let i = 0; i < n; i++) { const a = (i / n) * TAU, u = [cos(a), sin(a)]; if (i === 4) continue; A.beam([0, u[0] * r * 0.14, u[1] * r * 0.14], [0, u[0] * r * 0.9, u[1] * r * 0.9], r * 0.05, r * 0.055, i % 3 ? bronze : verdigris, 0.04); const b = a + TAU / n / 2; A.beam([0, u[0] * r * 0.62, u[1] * r * 0.62], [0, cos(b) * r * 0.9, sin(b) * r * 0.9], r * 0.026, r * 0.03, old, 0); } for (let i = 0; i < 44; i++) { const a = (i / 44) * TAU; A.box([-t * 1.0, cos(a) * r * 1.03, sin(a) * r * 1.03], [t * 0.7, r * 0.085, r * 0.07], old, [a, 0, 0], 0); }
+  for (let i = 0; i < n; i++) { const a = (i / n) * TAU, u = [cos(a), sin(a)]; if (i === 4) continue; A.beam([0, u[0] * r * 0.14, u[1] * r * 0.14], [0, u[0] * r * 0.9, u[1] * r * 0.9], r * 0.05, r * 0.055, i % 3 ? bronze : verdigris, 0.04); const b = a + TAU / n / 2; A.beam([0, u[0] * r * 0.62, u[1] * r * 0.62], [0, cos(b) * r * 0.9, sin(b) * r * 0.9], r * 0.026, r * 0.03, old, 0); } for (let i = 0; i < 44; i++) { const a = (i / 44) * TAU; A.box([-t * 1.0, cos(a) * r * 1.03, sin(a) * r * 1.03], [t * 0.7, r * 0.085, r * 0.07], bronze, [a, 0, 0], 0); }
   for (const s of SIDES) A.put(new T.TorusGeometry(r * 0.62, r * 0.016, 5, 48), [s * r * 0.028, 0, 0], verdigris, [0, H, 0]);
   if (!S.fit) { S.add(new T.TorusGeometry(r * 0.965, r * 0.022, 6, 60, PI * 1.35), [x, y, z], { r: [0, yaw + H, 0], tone: [0.9, 0.1, 0.03], glow: true, jit: 0 }); M.child([x, y, z], yaw).put(new T.TorusGeometry(r * 0.962, r * 0.024, 6, 60), [0, 0, 0], dyed, [0, H, 0]); for (const [a, k] of [[0.3, 1], [1.5, 1], [2.7, 1], [3.7, 0.8]]) { const o = A.world([0, sin(a) * r * 0.97, -cos(a) * r * 0.97]); c.w.halos.push([...o, r * 0.42 * k, 0x6a1406]); } }
   for (const s of SIDES) for (const v of SIDES) { const f = A.world([s * r * 0.36, -y - 14 - r * 0.5, v * r * 0.78]), h = f[1], local = [s * r * 0.36, h - y, v * r * 0.78]; A.beam(local, [s * r * 0.36, r * 0.02, v * r * 0.03], r * 0.075, r * 0.085, tar, 0.06); if (v > 0) for (const k of [0.3, 0.58]) { const Y = local[1] * (1 - k), w = r * 0.78 * (1 - k); A.beam([s * r * 0.36, Y, -w], [s * r * 0.36, Y, w], r * 0.045, r * 0.05, oak, 0.04); } S.part('adrift', () => { S.block(f[0], h, f[2], r * 0.24, r * 0.12, r * 0.24, yaw, 0.38, { b: 0.1 }); boulder(S, [f[0], h - r * 0.22, f[2]], [r * 0.2, r * 0.24, r * 0.2], round(abs(f[0] + f[2])) + 3, [0.27, 0.285, 0.32], { detail: 5 }); }); }

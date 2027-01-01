@@ -2,7 +2,7 @@
 // run down the aisles. The thinner bronze races carry the dark braid.
 import { age } from '../ground.js';
 import { grate, panel, stamp, cover } from '../waxworks/paving.js';
-import { H, sides, bronze, steel, tar } from '../waxworks/forge.js';
+import { H, sides, bronze, steel, tar, flax } from '../waxworks/forge.js';
 import { groove } from './inlay.js';
 import { lampFloor } from '../roundel.js';
 import { cord } from './cordage.js';

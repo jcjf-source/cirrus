@@ -1,6 +1,7 @@
 // Behind the Veil: the archive that nobody admits to. Stores of lamps without a number, reading aisles as high as a nave, a yard where the shelves
 // were hoisted up, and a round court of galleries with one lantern in it. Its plan and its fights are those of the approved grey level
 // (cathedral/archive.js).
+import { T } from '../gfx.js';
 import { box2, polar, rad } from './cathedral/blocks.js';
 import { archiveRooms } from './cathedral/archive.js';
 import { candleRow } from './cathedral/carver.js';
@@ -57,7 +58,9 @@ function rotunda(k, q, c, p) {
     },
     rail([x, z], a, w, y) { const u = [cos(a), sin(a)], n = [-sin(a), cos(a)], e = line(c, { x: x - (u[0] * w) / 2, y: z - (u[1] * w) / 2 }, { x: x + (u[0] * w) / 2, y: z + (u[1] * w) / 2 }, { x: n[0], y: n[1] }, k.y + y), high = y > 20; parapet(q, e, { v: 0, wax: high ? 0.2 : 0.6, gone: 0.08, tone: 0.56 }); shelfOf(q, (i, v) => e.at(i, 0.3 + v), e.y + 0.05, n, w - 1.6, { v: 0, each: high ? 5.4 : 3.1, k: 1.25, drop: 3, light: 1, wax: 0.9 }); },
     dais([x, z]) { for (let i = 0; i < 4; i++) rings(q, x, z, k.y + i * 0.025 - 0.02, 4.5 - i * 0.63, i < 3 ? [[0.8, 1], [1, 34 - i * 6]] : [[0.3, 1], [0.62, 12], [1, 20]], { tone: 0.66 + i * 0.05 }); },
-    lantern([x, z], y, s) { k.stop(box2([x, z], 5.2, 5.2)); greatLantern(q, x, z, k.y + y, s); for (let i = 0; i < 7; i++) { const [u, v] = polar([x, z], 2.45, i * 51 + 12); cluster(q, u, k.y + y, v, { r: 0.3, n: 5, k: 0.9, light: 0.6 }); } },
+    lantern([x, z], y, s) { // it stands on three steps of its own, so that it is seen over every head
+      k.stop(box2([x, z], 5.2, 5.2)); let Y = k.y + y; for (const [r, h, t] of [[2.6, 0.5, 0.56], [2.27, 0.5, 0.66], [2.17, 0.66, 0.76]]) { q.S.add(new T.CylinderGeometry(r, r + 0.04, h, 8).rotateY(PI / 8), [x, Y + h / 2, z], { tone: t }); q.S.add(new T.CylinderGeometry(r + 0.05, r + 0.05, 0.1, 8).rotateY(PI / 8), [x, Y + h - 0.06, z], { tone: t * 1.25 }); Y += h; }
+      greatLantern(q, x, z, Y, s); for (let i = 0; i < 8; i++) { const [u, v] = polar([x, z], 2.4, i * 45 + 22.5); cluster(q, u, k.y + y + 0.5, v, { r: 0.3, n: 5, k: 0.9, light: 0.6 }); } },
   }; archiveRooms['uncounted-rotunda'](k); k.own = undefined; courtRings(q, ...O, p.y, [16.6, 13.2, 7, 3.4]);
   bearings.forEach((d, i) => { const n = [-sin(rad(d)), cos(rad(d))], [x, z] = polar(O, 28.86 - 1.05, d); if (i % 2 === 0) waxed(q, x, z, p.y, 0, n, 1.9, { burn: i % 4 === 0, high: 3.2 }); else bracketLamp(q, x, p.y + 4.6, z, n, 1.3, { light: 1.5 }); if (i % 3 === 1) bracketLamp(q, x, p.y + 11.78 + 4.2, z, n, 1.2, { light: 1.2 }); });
   // hoops of candles from the ribs of the dome that are left
@@ -82,5 +85,5 @@ function beyond(c) {
   for (const [name, pts, pattern, opt] of surroundings(c)) distant(c, name, (far) => walk(far, pts, pattern, opt)); adrift(c, ADRIFT, [0, 0]);
   clouds(c, [[140, 90, 130], [90, 160, 130], [43, 70, 120], [10, 60, 120], [84, -30, 120], [-10, -50, 130], [-74, 130, 130], [-120, 90, 130], [-40, -20, 120], [-92, -10, 120], [-140, -60, 140], [-60, -120, 130], [-132, -200, 140], [-180, -150, 120], [130, 30, 120]], { x: 0, z0: 200, z1: -260, tint: [0x66768e, 0x74839c], near: 0x7a8ca6, haze: 0x55647c, high: [[-160, -250, 20, 170], [40, -280, 30, 170], [190, -200, 16, 150], [-250, 0, 20, 150]] });
 }
-export const { fitPlan, view, workshop, room, road, beyond: around } = finished({ rooms, look, beyond });
+export const { fitPlan, view, workshop, room, road, beyond: around } = finished({ rooms, look, beyond, tone: { expo: 1.16, sat: 1 } });
 export { around as beyond, look };

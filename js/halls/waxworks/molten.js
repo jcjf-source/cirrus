@@ -49,6 +49,12 @@ const fragment = noise + `
     float pearl = smoothstep(.954,.987,eddy(p*16.));
     vec3 gold = mix(vec3(.566,.098,.014), vec3(2.91,1.05,.18), hot);
     gold += vec3(1.,.78,.26) * (ribbon*.62+pearl+.14*eddy(p*35.));
+    if (flow.z < -4. && flow.x > 2.) { // a curtain over a weir: bright strands that fall, dark folds between them, a skin at its sides
+      vec2 f = vec2((uv.x-.5)*flow.x, (1.-uv.y)*flow.y), g = vec2(f.x*2.6 + .5*eddy(vec2(f.x*.9, f.y*.35)), f.y*.28 - t*2.4);
+      float strand = eddy(g)*.5 + eddy(g*vec2(2.7,1.6)+4.)*.32 + eddy(g*vec2(7.,2.2))*.18, fold = smoothstep(.36,.66,strand), rim = smoothstep(.72,1.,d + .16*(eddy(vec2(3.,f.y*1.3))-.5));
+      vec3 sheet = mix(vec3(.2,.06,.015), mix(vec3(.95,.34,.06), vec3(1.3,.72,.24), smoothstep(.55,.8,strand)), fold);
+      return mix(sheet * (1.15-.35*smoothstep(0.,1.,f.y/flow.y)), vec3(.42,.27,.13)*(.55+.6*eddy(f*3.)), rim);
+    }
     if (roundPool || flow.y < flow.x*1.2 || abs(flow.z) > 2.) return gold * vec3(.53,.31,.19) * (1.-.79*smoothstep(.69,1.,d)) + vec3(.104,.016,0.);
     // a channel in the floor: wax that runs bright in the middle, rafts of skin that drift on it and thicken to a crust
     // at its sides, and the cut stone of the channel above that, lit from below

@@ -118,7 +118,7 @@ export default {
 
     // The speaking front. The organ, its door of red glass and the rose are one great wall behind the bells
     const F = at('speaking-front'), wall = k.items.get('z-organ-facade'); o.front({ x: 0, y: wall.y + 0.4 }, 76, 58, 16, { d: 16 });
-    for (const [w, d, h] of [[13, 5.2, 0.12], [10, 3.8, 0.24], [7, 2.6, 0.36]]) piece('door step').box({ x: 0, y: wall.y + 2 + d / 2 }, w, d, 16, h, C.pale);
+    for (const [w, d, h] of [[15, 5.6, 0.09], [12.6, 4.6, 0.18], [10.2, 3.6, 0.27], [7.8, 2.6, 0.36]]) piece('door step').box({ x: 0, y: wall.y + 2 + d / 2 }, w, d, 16, h, C.pale);
     k.rose({ x: F.x, y: F.y + 2 }, 11, 16, { points: 8 }); for (let i = 0; i < 10; i++) { const a = i * 36 + 18; k.line(add(F, mul(k.dir(a), 12.5)), add(F, mul(k.dir(a), 21)), 0.24, 16, S.brass); }
     arcade('speaking-front', 'we', { h: 9, every: 9, broken: 2 }); for (const s of [-1, 1]) { o.censer('speaking-front', add(F, { x: s * 34, y: 6 }), { h: 8 }); for (const [u, v] of [[26, 18], [33.5, -12]]) { const p = add(F, { x: s * u, y: v }); if (k.free(p, 0.8)) k.ledge('speaking-front', p), k.bowl(p, 16, { r: 0.7, h: 1.2 }); } }
     o.arch('p-eastterrace-speaking', k.room('p-eastterrace-speaking').leave - 5, { h: 7 });

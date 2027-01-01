@@ -28,7 +28,7 @@ export function view(lay) {
   for (const [id, yaw, pitch, radius] of [['pilgrims-porch', 0, 0.3, 22], ['extinguished-choir', 0.5, 0.3, 26], ['chandlers-loft', -0.3, 0.4, 24], ['kept-wick', 0, 0.45, 18], ['fallen-ambulatory', 0.4, 0.35, 26], ['buttress-pier', 0.4, 0.4, 24], ['snuffed-transept', 0, 0.5, 30], ['saints-cloister', 0, 0.4, 24], ['broken-pinnacle', -0.5, 0.35, 22], ['sky-overlook', 0.3, 0.35, 20], ['winding-threshold', 0, 0.4, 20]]) lay.at(id).focus = { yaw, pitch, radius };
   // he goes up the steps round the candle
   const flat = lay.ground; lay.ground = (x, z) => { const y = flat(x, z), d = hypot(x - choir.x, z - choir.z); return d < 7 ? y + climb(d) : y; };
-  return { room: lay.start, pitch: 0.4, radius: 24, tone: { expo: 0.95 }, shot: { yaw: 0, eye: { x: 0, y: FLOOR + 7.4, z: Z0 + 41.5 }, fov: (Math.atan(TALL / 2 / f) * 360) / PI, shift: 1 - (2 * yh) / TALL } };
+  return { room: lay.start, pitch: 0.4, radius: 24, tone: { expo: 1.06 }, shot: { yaw: 0, eye: { x: 0, y: FLOOR + 7.4, z: Z0 + 41.5 }, fov: (Math.atan(TALL / 2 / f) * 360) / PI, shift: 1 - (2 * yh) / TALL } };
 }
 
 /* ---------- what several rooms share ---------- */
@@ -269,6 +269,7 @@ function round_choir(c, p, B) {
   { const [x, z] = compass(p, 41.4, RP + 0.5), a = (-41.4 * PI) / 180; for (let h = 0, k = 0; h < 13.5; h += 0.7, k++) S.block(x + sin(k * 2.1) * 0.12, y + h + 0.35, z, 1.5 * (1 - 0.028 * h) + 0.3 * sin(k * 2.7), 0.69, 1.7, a + 0.03 * sin(k * 3), 0.5 * S.R(0.86, 1.12), { b: 0.06 }); } // where the wall tore off
   /* the floor: a border, a broad ring with writing in it, four medallions, and age */
   S.part('paving', () => { for (const [r0, r1, n, t] of [[21.3, 22.4, 60, 0.6], [20.95, 21.2, 50, 0.34], [11.9, 12.2, 44, 0.36], [10.5, 11.85, 34, 0.62], [10.15, 10.45, 40, 0.36], [16.5, 16.8, 56, 0.42]]) course(S, p.x, y - 0.095, p.z, r0, r1, 0.108, n, { tone: t, nose: 0.01, wear: 0.003, seed: round(r0 * 5) }); for (let i = 0; i < 150; i++) { const a = (i / 150) * TAU; if (S.R() < 0.14) continue; S.block(p.x + sin(a) * 11.2, y + 0.012, p.z + cos(a) * 11.2, S.R(0.12, 0.3), 0.012, S.R(0.3, 0.62), a, 0.34, { b: 0.003, jit: 0.03 }); } });
+  lampFloor(c, p.x, y, p.z, 10.3, 'taper');
   for (const d of [215, 146, 62, -62, 0]) { const [x, z] = compass(p, d, 16.6); c.mark('rose', x, z, 4.4, { y, yaw: d }); } hole(c, S, ...compass(p, 118, 17.6), 1.5, y); hole(c, S, ...compass(p, -150, 13.6), 1.2, y); for (const [d, r, k] of [[150, 19, 8], [100, 19, 8], [190, 15, 7], [-120, 16, 7], [30, 17, 6]]) c.mark('crack', ...compass(p, d, r), k, { y });
   /* fire */
   for (const id of ['west-side-lamp', 'east-side-lamp']) { const b = zone(c, id); brazier(c, B, b.x, b.y, y, { k: 1.08, yaw: 0.3 }); }

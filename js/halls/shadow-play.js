@@ -94,7 +94,7 @@ function stage(k, q, c, p) {
   }; theatreRooms['shadow-play'](k); const y = p.y; k.layer = 'structure';
   // the light on the cloth, and what it gives back to the floor
   spot(c, [34, y + 5.4, cloth[1] + 0.5], [0, 1], 20, 13, { k: 0.95 }); spot(c, [34, y + 5.2, cloth[1] + 0.6], [0, 1], 10, 8, { k: 0.6, colour: 0xfff0c8 }); for (const x of [28, 34, 40]) c.w.lamps.push([x, y + 3.6, -101.5, 3, y, 0xffd9a0, 15]); c.w.halos.push([34, y + 5.6, -104, 13, 0x8a6a34]);
-  sun(q, 34, -84, y, 8.6, 16, { inks: INLAY }); for (const s of SIDES) { for (const [u, v, n] of [[7.4, 2.6, 9], [4.6, 3.2, 7], [9.6, 0.4, 8]]) cluster(q, 34 + s * u, y, cloth[1] + 1.4 + v, { r: 0.5, n, k: 1.1, light: 1.4 }); for (let i = 0; i < 4; i++) drip(q, 34 + s * (1.4 + i * 1.65), y + 0.7, cloth[1] + 1.25, [0, 1], 1.1, { drop: 0.6, near: true, deep: 0.5, crest: true }); }
+  lampFloor(c, 34, y, -84, 11.5, 'shade'); for (const s of SIDES) { for (const [u, v, n] of [[7.4, 2.6, 9], [4.6, 3.2, 7], [9.6, 0.4, 8]]) cluster(q, 34 + s * u, y, cloth[1] + 1.4 + v, { r: 0.5, n, k: 1.1, light: 1.4 }); for (let i = 0; i < 4; i++) drip(q, 34 + s * (1.4 + i * 1.65), y + 0.7, cloth[1] + 1.25, [0, 1], 1.1, { drop: 0.6, near: true, deep: 0.5, crest: true }); }
   // the ribs of the apse: lamps, wax and altars of candles between them
   for (let i = 0; i < 7; i++) { const d = i * 30 - 90, P = polar([34, -96], 15, d), n = [-sin(rad(d)), cos(rad(d))]; if (abs(d) < 80) waxed(q, P[0] + n[0] * 1.1, P[1] + n[1] * 1.1, y, y + 18.2, n, 2, { fall: 3, burn: i !== 3 }); bracketLamp(q, P[0] + n[0] * 0.95, y + 7.2, P[1] + n[1] * 0.95, n, 1.35, { light: 1.8 }); }
   stands(k, [[24.6, -98.6], [43.4, -98.6], [18, -100], [50, -100]]); for (const s of SIDES) { candleRow(k, [34 + s * 13.5, -58], [34 + s * 13.5, -70]); candleRow(k, [34 + s * 30, -72], [34 + s * 30, -90]); }
@@ -115,5 +115,5 @@ function beyond(c) {
   for (const [name, pts, pattern, opt] of surroundings(c)) distant(c, name, (far) => walk(far, pts, pattern, opt)); adrift(c, ADRIFT, [-20, 0]);
   clouds(c, [[-148, 100, 130], [-100, 100, 130], [-86, 20, 130], [-120, -80, 140], [-190, -10, 120], [10, 40, 130], [-20, -50, 120], [34, -40, 120], [34, -130, 140], [84, -180, 130], [90, -110, 130], [-60, -30, 110], [60, 20, 130]], { x: -40, z0: 200, z1: -260, tint: [0x6c7c9c, 0x7a89a8], near: 0x8092b0, haze: 0x5a6a88, high: [[-160, -240, 20, 170], [20, -290, 30, 170], [190, -240, 16, 150], [-260, -60, 20, 150]] });
 }
-export const { fitPlan, view, workshop, room, road, beyond: around } = finished({ rooms, look, beyond });
+export const { fitPlan, view, workshop, room, road, beyond: around } = finished({ rooms, look, beyond, tone: { expo: 1.12, sat: 0.98 } });
 export { around as beyond, look };

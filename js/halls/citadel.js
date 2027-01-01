@@ -1,5 +1,6 @@
 // The Citadel: the inside of the Candle Tower. A hall of stairs over a furnace, two rings of lanterns and dripping pipes, and the drum where Ignace
 // waits on a floor of brass. Its plan, its fights and its bays are those of the approved grey level (cathedral/citadel.js).
+import { lampFloor } from './roundel.js';
 import { T } from '../gfx.js';
 import { box2, polar, rad } from './cathedral/blocks.js';
 import { citadelRooms } from './cathedral/citadel.js';
@@ -38,7 +39,7 @@ function grille(q, x, z, y) {
 }
 function vestibule(k, q, c, p) {
   k.own = { sweep: (s) => sweep(q, s), grille: ([x, z]) => grille(q, x, z, p.y), pendant: (P, y, drop, s) => pendant(q, P[0], P[1], p.y + y, p.y + y - drop, s) }; citadelRooms['ash-vestibule'](k);
-  sun(q, 0, 72, p.y, 11.6, 16, { inks: INLAY });
+  lampFloor(c, 0, p.y, 72, 13.5, 'ash');
   for (const x of [-20.4, -13, -8.6, 8.6, 13, 20.4]) firegrate(q, x, 51.4, p.y, 0, 2.1, 1.1); for (const s of SIDES) { firegrate(q, s * 24.4, 63, p.y, H, 2.2, 1.2); firegrate(q, s * 21.8, 92, p.y, 0.4 * s, 2.4, 1.3); k.stop(box2([s * 21.6, 81.6], 2.4, 2.4)); brazier(q, s * 21.6, 81.6, p.y, { r: 1, h: 1.35 }); }
   // the gallery over the grilles, and what has run down from it
   const e = line(c, { x: -23, y: 50.6 }, { x: 23, y: 50.6 }, { x: 0, y: 1 }, p.y + 12.58); parapet(q, e, { v: 0.25, wax: 0.9, gone: 0.16, tone: 0.6, y: p.y + 12.58 }); for (const x of [-16.5, -5.5, 5.5, 16.5]) drip(q, x, p.y + 12.58, 50.75, [0, 1], 3.2, { drop: 2.6, near: true, out: 0.14, deep: 0.5, warm: 0.16 });
@@ -61,7 +62,7 @@ function furnace(k, q, c, p) {
   k.own = { furnace: (f) => furnaceMouth(q, f[0], f[1], p.y, [1, 0]) }; citadelRooms['spent-ash-furnace'](k); sun(q, p.x + 1, p.z, p.y, 4.6, 12, { bed: true, inks: INLAY }); for (const [x, z] of [[-168, -4.6], [-168, 12.6], [-158, 11.6]]) cluster(q, x, p.y, z, { r: 0.65, n: 10, k: 1, light: 1.2 }); firegrate(q, -164, -4.4, p.y, 0, 2, 1); firegrate(q, -164, 12.4, p.y, 0, 2, 1);
 }
 function lanternRing(k, q, c, p) {
-  k.own = { pendant: (P, y, drop, s) => pendant(q, P[0], P[1], p.y + y, p.y + y - drop - 0.4, s * 1.1, { light: 2 }) }; citadelRooms['east-lantern-ring'](k); sun(q, 96, 4, p.y, 9.2, 16, { inks: INLAY });
+  k.own = { pendant: (P, y, drop, s) => pendant(q, P[0], P[1], p.y + y, p.y + y - drop - 0.4, s * 1.1, { light: 2 }) }; citadelRooms['east-lantern-ring'](k); lampFloor(c, 96, p.y, 4, 10.4, 'lantern');
   [-77, -43, -7, 33, 73, 112, 148, 196].forEach((d, i) => { const P = polar([96, 4], 17.1, d), n = out([96, 4], P); if (i % 2) waxed(q, P[0] + n[0] * 0.75, P[1] + n[1] * 0.75, p.y, 0, n, 1.7); else bracketLamp(q, P[0] + n[0] * 0.95, p.y + 5.2, P[1] + n[1] * 0.95, n, 1.25); });
 }
 function lip(k, q, c, p) {
@@ -76,7 +77,7 @@ function drum(k, q, c, p) {
     rib: () => {}, halo(mid, _, { points }) { halo(q, mid[0], mid[1], p.y + 15.5, k.tip(points[2], points[9], 23.14, 18, { band: 1.34, depth: 1.82 }, 0, 0.995)[1]); },
   }; citadelRooms['ignace-drum'](k); k.layer = 'structure';
   // a floor of brass, and the grating round it that the wax runs into
-  instrument(q, ...DRUM, p.y, 17.4, { tint: [1.8, 1.33, 0.76] }); const F = q.M.child([DRUM[0], p.y, DRUM[1]], 0); for (const r of [18.5, 19.72]) F.put(ringOf(r, 0.2), [0, 0.056, 0], INLAY[0]); S.add(ringOf(19.11, 1.1), [DRUM[0], p.y + 0.03, DRUM[1]], { tone: 0.09 }); for (let i = 0; i < 210; i++) { const a = (i / 210) * PI * 2; F.child([sin(a) * 19.11, 0.045, cos(a) * 19.11], a).box([0, 0, 0], [0.2, 0.03, 1.06], INLAY[1], 0, 0); }
+  lampFloor(c, DRUM[0], p.y + 0.03, DRUM[1], 11.5, 'crown', 1.7, 0.3); instrument(q, ...DRUM, p.y, 17.4, { tint: [1.8, 1.33, 0.76] }); const F = q.M.child([DRUM[0], p.y, DRUM[1]], 0); for (const r of [18.5, 19.72]) F.put(ringOf(r, 0.2), [0, 0.056, 0], INLAY[0]); S.add(ringOf(19.11, 1.1), [DRUM[0], p.y + 0.03, DRUM[1]], { tone: 0.09 }); for (let i = 0; i < 210; i++) { const a = (i / 210) * PI * 2; F.child([sin(a) * 19.11, 0.045, cos(a) * 19.11], a).box([0, 0, 0], [0.2, 0.03, 1.06], INLAY[1], 0, 0); }
   const deg = [-121, -102, -83, -64, -49, -4, 12, 26, 64, 81, 121], P = deg.map((d) => polar(DRUM, 22.16, d)), N = P.map((v) => out(DRUM, v)), gallery = p.y + 16.69;
   // the wax that has come down the great ribs, over the gallery and down again to the floor
   P.forEach((v, i) => { const rib = Math.abs(deg[i]) === 64, w = rib ? 3.6 : 2.5; waxed(q, v[0] + N[i][0] * (rib ? 1.3 : 0.85), v[1] + N[i][1] * (rib ? 1.3 : 0.85), p.y, i % 10 ? gallery : 0, N[i], w, { fall: rib ? 7 : 4.6, burn: true }); if (i && i < 10) { const u = [v[0] + N[i][0] * 0.9, v[1] + N[i][1] * 0.9]; drip(q, u[0], p.y + 21.5, u[1], N[i], w, { drop: 4, near: true, deep: 0.3, out: 0.2 }); } });
@@ -110,5 +111,5 @@ function beyond(c) {
   for (const [name, pts, pattern, opt] of surroundings(c)) distant(c, name, (far) => walk(far, pts, pattern, opt)); adrift(c, ADRIFT, [0, -20]);
   clouds(c, [[0, 100, 130], [-60, 60, 130], [60, 70, 130], [-130, 0, 140], [120, 0, 140], [-50, -50, 120], [50, -60, 130], [-50, -130, 140], [60, -130, 130], [110, -180, 140], [0, -90, 130]], { z0: 180, z1: -240, tint: [0x7383a2, 0x8391ae], near: 0x8595b2, haze: 0x5f6d88, high: [[-160, -240, 20, 160], [0, -280, 30, 170], [170, -240, 16, 150], [220, -60, 24, 150], [-230, 20, 22, 150]] });
 }
-export const { fitPlan, view, workshop, room, road, beyond: around } = finished({ rooms, look, beyond });
+export const { fitPlan, view, workshop, room, road, beyond: around } = finished({ rooms, look, beyond, tone: { expo: 1.1, sat: 1 } });
 export { around as beyond, look };

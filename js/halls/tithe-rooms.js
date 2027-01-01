@@ -366,7 +366,7 @@ export function benches(c, p) {
   rubble(S, 57, -273.4, 4, 2, 0.8, y, { n: 6 }); rubble(S, 93.6, -288.4, 2.4, 4, 1.2, y, { n: 9 }); rubble(S, 75.4, -319, 3.6, 2, 1.1, y, { n: 8 }); rubble(S, 80.2, -268.8, 4, 1.8, 0.9, y, { n: 7 });
   for (const [k, x, z, a, m] of [['hallCandelabra', 92.4, -283.6, 0.2, 1.15], ['hallCandelabra', 92.6, -307.6, 0.2, 1.15], ['hallCandelabra', 69.4, -320.6, 0.2, 1.15], ['hallTable', 65.6, -270.8, 0.3, 1], ['hallWorksTree', 90.4, -273.2, -0.7, 1.1], ['hallWorksTree', 57.4, -313.8, 0.8, 1.1], ['hallAltar', 91.6, -317.2, -0.7, 1], ['hallWickCandles', 52.8, -297, 1, 1.1], ['hallHeapBig', 87.4, -318.6, 0.4, 1], ['hallBasin', 73.4, -324.2, 0, 0.9]]) if (k !== 'hallBasin') put(c, k, x, z, a, m, y);
   scatter(c, X, [[55, -277, 4], [67.4, -273, 5], [93, -275, 5], [90, -320, 6], [51.4, -303, 5], [79, -304, 3], [84.6, -291, 3], [60.6, -291, 3]], y); void R;
-  age(c, p, { each: 85, keep: [[81, -298, 6]] }); c.rock(S, 74, -296, 27, y - 6, 28, 0.9); c.rock(S, 88, -304, 15, y - 6, 29, 1.2); islet(c, S, 112, -4, -322, -0.7, { w: 11, h: 12, seed: 8 }); islet(c, S, 78, -6, -346, 0.1, { w: 10, h: 10, seed: 13 });
+  lampFloor(c, 79, y, -294, 9, 'alms', 1.15); age(c, p, { each: 85, keep: [[79, -294, 9]] }); c.rock(S, 74, -296, 27, y - 6, 28, 0.9); c.rock(S, 88, -304, 15, y - 6, 29, 1.2); islet(c, S, 112, -4, -322, -0.7, { w: 11, h: 12, seed: 8 }); islet(c, S, 78, -6, -346, 0.1, { w: 10, h: 10, seed: 13 });
 }
 
 /* ---------- the ledges outside, and the way that costs nothing ---------- */

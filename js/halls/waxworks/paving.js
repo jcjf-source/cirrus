@@ -7,6 +7,24 @@ import { H, sides, steel, iron, bronze } from './forge.js';
 
 const { atan2, cos, sin, PI, hypot, round } = Math;
 
+const centres = {
+  'tallow-loft': [[-14,4.17,5.33]],
+  'receiving-hearth': [[-29.67,-72.72,4.63],[1.07,-48.84,3.12]],
+  'rendering-kilns': [[-67.76,-138,11.12],[-80.14,-156,3.15]],
+  'uncounted-moulds': [[-130,-138,6.38]],
+  'dipping-arcade': [[42,-100.95,6.34],[43,-119,5.88],[43.98,-138.95,7.85]],
+  'cooling-terrace': [[44,-184,8.17]],
+  'sluice-crossing': [[-12,-215,9.66]],
+  'wick-store': [[-52.48,-278.03,6.65]],
+  'crane-perch': [[54,-268,6.76]],
+  'casting-hall': [[0,-327,10.15],[0,-343,10.15]],
+  'mid-landing': [[0,-387.27,6.35]],
+  'west-gallery': [[-36.74,-386.72,6.4]],
+  'east-gallery': [[36.74,-386.72,6.4]],
+  'first-lights': [[0,-425,10.25]],
+  'taper-threshold': [[0,-468,4.44]],
+};
+
 // The bridge's centreline continues straight into the end of the racks.
 // These stones turn right once the tread has landed, before turning north.
 function apron(c,S,p) {

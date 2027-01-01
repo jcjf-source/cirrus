@@ -40,6 +40,21 @@ const DESIGNS = {
   vaults: [['stones', 1, 0.93, 44, SLATE], ['arches', 0.92, 0.74, 28], ['stones', 0.73, 0.69, 40, PALE], ['stones', 0.68, 0.3, 18, SLATE], ['loops', 0.68, 0.3, 6], ['stones', 0.29, 0.24, 24, DARK], ['petals', 0.23, 0.04, 6]],
   names: [['stones', 1, 0.94, 48, DARK], ['script', 0.93, 0.83, 3], ['stones', 0.82, 0.77, 40, PALE], ['stones', 0.76, 0.42, 18, SLATE], ['star', 0.76, 0.42, 8], ['script', 0.41, 0.33, 2], ['stones', 0.32, 0.05, 12, DARK], ['petals', 0.31, 0.06, 8]],
   stage: [['stones', 1, 0.94, 48, DARK], ['ticks', 0.93, 0.87, 72], ['stones', 0.86, 0.82, 44, PALE], ['stones', 0.81, 0.34, 24, SLATE], ['rays', 0.81, 0.34, 32], ['stones', 0.33, 0.28, 24, PALE], ['petals', 0.27, 0.04, 12]],
+  shade: [['stones', 1, 0.94, 52, PALE], ['stones', 0.93, 0.38, 22, SLATE], ['trees', 0.92, 0.4, 7], ['stones', 0.37, 0.31, 28, DARK], ['rays', 0.3, 0.05, 16]],
+  // a whorl with the threads that are drawn from it
+  whorl: [['stones', 1, 0.94, 52, DARK], ['rope', 0.93, 0.87, 34], ['stones', 0.86, 0.5, 24, SLATE], ['rays', 0.86, 0.5, 48], ['stones', 0.49, 0.44, 32, PALE], ['teeth', 0.45, 0.34, 28], ['stones', 0.33, 0.05, 12, DARK], ['petals', 0.32, 0.06, 8]],
+  // the lanterns of the Candle Citadel, and the floor where its ash was sifted
+  lantern: [['stones', 1, 0.93, 48, PALE], ['arches', 0.92, 0.7, 24], ['stones', 0.69, 0.64, 40, DARK], ['stones', 0.63, 0.3, 16, SLATE], ['star', 0.63, 0.3, 8], ['rope', 0.29, 0.23, 14], ['petals', 0.22, 0.03, 6]],
+  ash: [['stones', 1, 0.94, 52, DARK], ['drops', 0.93, 0.76, 44], ['stones', 0.75, 0.71, 44, PALE], ['stones', 0.7, 0.26, 24, SLATE], ['star', 0.7, 0.26, 4], ['star', 0.52, 0.26, 8], ['stones', 0.25, 0.2, 20, DARK], ['petals', 0.19, 0.03, 8]],
+  // under the crown of lights in the drum: gilded, and polished by everybody who knelt there
+  crown: [['stones', 1, 0.95, 52, DARK], ['petals', 0.94, 0.66, 32], ['stones', 0.65, 0.6, 40, PALE], ['stones', 0.59, 0.24, 20, SLATE], ['star', 0.59, 0.24, 16], ['rope', 0.23, 0.18, 12], ['petals', 0.17, 0.02, 8]],
+  // the people who waited at the Tithe Door, and the coins they had brought
+  alms: [['stones', 1, 0.93, 40, SLATE], ['loops', 0.92, 0.72, 20], ['stones', 0.71, 0.66, 36, PALE], ['stones', 0.65, 0.2, 14, SLATE], ['star', 0.65, 0.2, 6], ['petals', 0.19, 0.03, 6]],
+  // the processions of the Unlit Nave: candles that walk round, and the door that they came in by
+  nave: [['stones', 1, 0.92, 40, SLATE], ['candles', 0.91, 0.68, 28], ['stones', 0.67, 0.61, 36, PALE], ['stones', 0.6, 0.06, 14, SLATE], ['petals', 0.59, 0.08, 12]],
+  threshold: [['stones', 1, 0.94, 52, PALE], ['stones', 0.93, 0.36, 28, SLATE], ['rays', 0.93, 0.62, 48], ['arches', 0.61, 0.42, 20], ['stones', 0.41, 0.35, 28, DARK], ['star', 0.34, 0.04, 12]],
+  // round the steps of the last taper: what it has lost, and everybody who came to see it
+  taper: [['stones', 1, 0.95, 48, PALE], ['candles', 0.94, 0.77, 48], ['stones', 0.76, 0.72, 44, DARK], ['stones', 0.71, 0, 20, SLATE], ['star', 0.71, 0.3, 24]],
   // the second halls of the Choir Stair: fewer rings, drawn larger
   pipes2: [['stones', 1, 0.93, 32, DARK], ['arches', 0.92, 0.56, 18], ['stones', 0.55, 0.48, 24, PALE], ['stones', 0.47, 0, 10, SLATE], ['star', 0.47, 0.08, 6]],
   staves2: [['stones', 1, 0.92, 32, PALE], ['staves', 0.91, 0.55, 24], ['stones', 0.54, 0.46, 24, DARK], ['petals', 0.45, 0.05, 5]],
@@ -63,7 +78,7 @@ const cut = (n, half, far, o = 0) => (a) => min(far, half / cos(near(a, n, o))),
 const OUTLINES = {
   pipes: foil(8, 0.12), staves: cut(8, 0.95, 1.03), book: cut(4, 0.86, 1.13), rays: burst(24, 0.07), bells: foil(10, 0.1), hours: disc, ringing: cut(6, 0.9, 1.04), refrain: foil(4, 0.2), rose: foil(12, 0.08), compass: cross(0.82, 1.12), keys: cut(4, 0.84, 1.16, PI / 4), drum: cog(28, 0.05),
   pipes2: cut(6, 0.9, 1.04), staves2: disc, book2: cut(4, 0.84, 1.16, PI / 4), rays2: burst(16, 0.12), bells2: foil(6, 0.14), hours2: cut(12, 0.97, 1), ringing2: foil(7, 0.13), refrain2: cut(8, 0.94, 1.02), rose2: foil(6, 0.1), compass2: cross(0.82, 1.12), keys2: cut(4, 0.86, 1.12), drum2: cog(20, 0.07),
-  flames: foil(16, 0.07), snuffed: cross(0.84, 1.1), store: cut(4, 0.86, 1.14), tallow: foil(6, 0.15), cords: disc, spools: foil(4, 0.18), vaults: cut(6, 0.9, 1.04), names: cut(4, 0.86, 1.14), stage: cut(16, 0.98, 1),
+  flames: foil(16, 0.07), snuffed: cross(0.84, 1.1), store: cut(4, 0.86, 1.14), tallow: foil(6, 0.15), cords: disc, spools: foil(4, 0.18), vaults: cut(6, 0.9, 1.04), names: cut(4, 0.86, 1.14), stage: cut(16, 0.98, 1), shade: cut(7, 0.93, 1.02), whorl: burst(12, 0.1), lantern: foil(8, 0.1), crown: foil(24, 0.05), alms: cut(5, 0.88, 1.03), ash: cut(12, 0.97, 1), nave: cut(8, 0.95, 1.03), threshold: burst(20, 0.08), taper: disc,
 };
 const SMALL = new Set(Object.keys(OUTLINES).filter((k) => k.endsWith('2')));
 const extent = (name) => { let lo = 9, hi = 0; for (let i = 0; i < 720; i++) { const q = OUTLINES[name]((i / 720) * TAU); lo = min(lo, q); hi = max(hi, q); } return [lo, hi]; };
@@ -98,6 +113,8 @@ export function picture(name, seed, place = 'choir', S = SMALL.has(name) ? 1280 
     arches: (r1, r0, n) => { course(r1, r0, n, DARK, 0.9); const h = PI / n, d = r1 - r0, side = (s) => Array.from({ length: 14 }, (_, i) => { const t = i / 13, u = max(0, t * 1.9 - 0.9); return at(r0 + d * (0.03 + (t < 0.47 ? t * 1.06 : 0.5 + 0.44 * sin((u * PI) / 2))), s * h * 0.82 * (t < 0.47 ? 1 : 1 - u ** 1.7)); }); each(n, (a) => { const T_ = (P) => P.map(([x, y]) => [C + (x - C) * cos(a) - (y - C) * sin(a), C + (x - C) * sin(a) + (y - C) * cos(a)]), P = [...T_(side(-1)), ...T_(side(1)).reverse()]; slab(P, SLATE, 0.96); brass(P, 5, true); brass([at(r0 + d * 0.06, a), at(r0 + d * 0.56, a)], 3.4); dot(r0 + d * 0.69, a, 8); }); },
     staves: (r1, r0, n) => { course(r1, r0, n * 0.6, SLATE, 0.92); for (let i = 1; i <= 5; i++) ring(r0 + ((r1 - r0) * i) / 6, 3.6); each(n, (a, i) => { if (i % 6 === 5) { brass([at(r0 + (r1 - r0) / 6, a), at(r0 + ((r1 - r0) * 5) / 6, a)], 7); return; } const e = 1 + ((R() * 4) | 0), r = r0 + ((r1 - r0) * (e + 0.5)) / 6, up = e < 3 ? 1 : -1; dot(r, a, 15); brass([at(r, a + 0.006 * up), at(r + up * (r1 - r0) * 0.44, a + 0.006 * up)], 5); if (i % 3 === 0) brass([at(r + up * (r1 - r0) * 0.44, a + 0.006 * up), at(r + up * (r1 - r0) * 0.28, a + 0.03)], 5); }); },
     star: (r1, r0, n) => { if (r1 < 0.35) course(r1, 0, 12, DARK); const h = min(PI / n, 0.36); each(n, (a, i) => { const k = n > 8 && i % 2 ? 0.86 : 1, m = r0 + (r1 - r0) * 0.3, tip = at(r0 + (r1 - r0) * 0.97 * k, a); for (const s of [-1, 1]) { const P = [at(r0, a), at(m, a + s * h * 0.62), tip]; slab(P, s < 0 ? PALE : i % 2 ? DARK : WINE, s < 0 ? 0.95 : 0.9); } brass([at(r0, a), at(m, a - h * 0.62), tip, at(m, a + h * 0.62)], 5.5, true); brass([at(r0, a), tip], 3.4); }); },
+    // dead trees, as the lamps of the theatre throw them
+    trees: (r1, r0, n) => { const grow = (r, a, lean, l, w, deep) => { const P = [at(r, a)]; for (let i = 1; i <= 4; i++) { lean += R(-0.16, 0.16); r += (l / 4) * cos(lean); a += ((l / 4) * sin(lean)) / max(r, 0.1); P.push(at(min(r, r1 - 0.01), a)); } brass(P, w); if (deep) for (const s of R() < 0.5 ? [-1, 1] : [1, -1]) grow(r, a, lean + s * R(0.35, 0.75), l * R(0.55, 0.78), w * 0.62, deep - 1); }; each(n, (a) => grow(r0, a, 0, (r1 - r0) * 0.42, 15, 3)); },
     rays: (r1, r0, n) => each(n, (a, i) => { const h = (PI / n) * (i % 2 ? 0.2 : 0.42), P = [at(r0, a - h * 0.6), at(r1 - 0.06, a - h), at(r1 - 0.005, a), at(r1 - 0.06, a + h), at(r0, a + h * 0.6)]; if (i % 2) brass([at(r0, a), at(r1 - 0.06, a)], 6); else { slab(P, PALE, 0.9); brass(P, 5.5, true); } }),
     petals: (r1, r0, n) => { course(r1, r0, n * 1.5, DARK, 0.95); each(n, (a, i) => { const P = leaf(r1 * 0.985, r0, a, (PI / n) * 0.92); slab(P, i % 2 ? PALE : WINE, i % 2 ? 0.92 : 1.02); brass(P, 5, true); brass([at(r0 + (r1 - r0) * 0.12, a), at(r0 + (r1 - r0) * 0.74, a)], 3); }); ring(r1, 5.5); dot(0, 0, r0 < 0.1 ? r0 * K * Z * 0.9 : 1); },
     loops: (r1, r0, n) => { if (r1 - r0 < 0.28) course(r1, r0, n * 1.5, SLATE); const m = (r1 + r0) / 2, q = (r1 - r0) / 2 * 0.97; each(n, (a) => { const [x, y] = at(m, a); for (const [k, w] of [[1, 6], [0.84, 3]]) brass(Array.from({ length: 61 }, (_, i) => [x + cos((i / 60) * TAU) * q * k * K * Z, y + sin((i / 60) * TAU) * q * k * K * Z]), w); dot(m, a, 10); brass(arc(m, a, a + TAU / n), 3); }); },
@@ -137,5 +154,5 @@ export function roundel(w, p, r, name, { place = 'choir', coat = old, y = 0.012 
 const old = (m) => { const o = lit(m, 'hall flags'); o.roughness = 0.62; o.color.setRGB(1, 0.95, 0.89); return o; };
 // In the lamps: on (x, y, z), over the flags
 // bright: how much more light its stone gives back, for halls that have only candles
-export const lampFloor = (c, x, y, z, r, name, bright = 1) => { if (!c.w.fit) roundel(c.w, { x, y, z }, r, name, { place: 'lamps', coat: (m) => { const o = old(m); o.color.multiplyScalar(bright); return o; }, y: 0.034 }); };
+export const lampFloor = (c, x, y, z, r, name, bright = 1, polish = 0) => { if (!c.w.fit) roundel(c.w, { x, y, z }, r, name, { place: 'lamps', coat: (m) => { const o = old(m); o.color.multiplyScalar(bright); if (polish) { o.roughness = 0.62 - polish; o.color.b *= 0.72; } return o; }, y: 0.034 }); };
 export const designs = Object.keys(DESIGNS);

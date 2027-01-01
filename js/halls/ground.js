@@ -83,7 +83,10 @@ export function border(S, e, { y = e.y, w = 1.05, from = 0.1, tone = 0.6, line =
 // A way of great slabs through a room, three to a row
 export function runner(S, [x0, z0], [x1, z1], w, y, { tone = 0.66, line = true, skip = () => false } = {}) {
   const L = hypot(x1 - x0, z1 - z0), d = [(x1 - x0) / L, (z1 - z0) / L], yaw = Math.atan2(d[0], d[1]), at = (t, u) => [x0 + d[0] * t + d[1] * u, z0 + d[1] * t - d[0] * u];
-  S.part('paving', () => { for (let t = 0, i = 0; t < L - 0.1; i++) { let l = S.R(1.1, 1.8); if (L - t - l < 0.9) l = L - t; const m = i % 2 ? 3 : 4; let u = -w / 2; for (let j = 0; j < m; j++) { const v = j === m - 1 ? w / 2 : -w / 2 + ((j + 1 + S.R(-0.12, 0.12)) / m) * w, [x, z] = at(t + l / 2, (u + v) / 2); if (!skip(x, z)) S.block(x, y - 0.052 + S.R(-0.008, 0.008), z, v - u - 0.025, 0.12, l - 0.025, yaw, tone * S.R(0.84, 1.12), { b: 0.02, jit: 0.1 }); u = v; } if (line) for (const s of SIDES) { const [x, z] = at(t + l / 2, s * (w / 2 + 0.13)); if (!skip(x, z)) S.block(x, y - 0.05, z, 0.22, 0.12, l - 0.02, yaw, tone * 0.5, { b: 0.02 }); } t += l; } });
+  // pale kerbs on both sides, a dark band inside them, and down the middle broad stones and lozenges by turns
+  const put = (t, u, wide, long, k, turn = 0, up = 0) => { const [x, z] = at(t, u); if (!skip(x, z)) S.block(x, y - 0.052 + up + S.R(-0.006, 0.006), z, wide - 0.025, 0.12, long - 0.025, yaw + turn, tone * k * S.R(0.88, 1.1), { b: 0.02, jit: 0.1 }); };
+  S.part('paving', () => { const n = Math.max(1, round(L / 1.9)), l = L / n, kerb = Math.min(0.62, w * 0.16), dark = kerb * 0.55, mid = w - 2 * (kerb + dark); for (let i = 0; i < n; i++) { const t = (i + 0.5) * l; for (const s of SIDES) { for (const e of [-0.25, 0.25]) put(t + e * l, s * (w / 2 - kerb / 2), kerb, l / 2, 1.32); put(t, s * (w / 2 - kerb - dark / 2), dark, l, 0.5); if (line) put(t, s * (w / 2 + 0.13), 0.22, l, 0.5); }
+    if (i % 2) for (const s of SIDES) put(t, (s * mid) / 4, mid / 2, l, 0.96); else { put(t, 0, mid, l, 0.62); const q = Math.min(mid, l) * 0.66; put(t, 0, q, q, 1.3, Math.PI / 4, 0.012); } } });
 }
 // flags that have come up round a hole in the floor, and stones that lie in it
 export function hole(c, S, x, z, r, y, { tone = 0.62 } = {}) {
