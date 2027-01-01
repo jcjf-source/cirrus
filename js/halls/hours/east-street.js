@@ -11,6 +11,7 @@ import {
 import { hangingBay, outcrop, pendant } from './metalwork.js';
 import { seal, rail } from './west-arcades.js';
 import { enamel, striker, meridians, pole } from './east-chasing.js';
+import { ruin } from './east-fracture.js';
 import { bay, fronts, bridgeClock } from './east-guild.js';
 
 const east=rad(90);
@@ -112,15 +113,56 @@ function three(k) {
   track(k,t(0,3),t(0,-12),1,3.12);
 }
 
-function rowHall(k) {
-  fronts(k,-134,-21.5,-1,8);
-  // The pair missing on the eastern end opens on the winding stair.
-  fronts(k,-134,13.5,1,6);
-  bridgeClock(k,[-106,-4],35,.94);
-  track(k,[-139,-4],[-73,-4],5,5.7);
-  for(const x of [-123,-90]){
-    for(const z of [-13,5])planet(k,[x,z],2.64);
+// The square of the winding key at the centre of the street is the
+// fixed end of a flat spring. Its free end hooks onto the toothed
+// barrel. Each strip is one continuous inlay following a spiral.
+function springDial(k,p){
+  const rim=(r,w,c,y=.027)=>k.ring(p,r,w,y,.006,c,0,360,72);
+  k.drum(p,6.19,.017,.006,H.slate,72);
+  rim(6.45,.42,H.bronze);
+  rim(6.29,.094,H.brass,.033);
+  rim(7.45,.13,H.brass);
+  rim(10.04,.18,H.bronze);
+  rim(10.67,.33,H.brass);
+  rim(10.98,.077,H.bronze);
+  hours(k,p,8.78,1.66);
+  for(let i=0;i<48;i++){
+    const a=7.5*i;
+    k.box(polar(p,6.929,a),.449,.61,.028,.008,H.brass,rad(a));
+    k.box(polar(p,10.318,a),i%4?.074:.222,.374,.029,.008,i%4?H.stone:H.brass,rad(a));
   }
+  const strip=(i,w)=>{
+    const [x,z]=polar(p,.904+i*.047+w,i*10);
+    return [x,k.y+.036,z];
+  };
+  for(let i=0;i<115;i++)k.batch.face([strip(i,.157),strip(i,-.157),
+    strip(i+1,-.157),strip(i+1,.157)],H.brass);
+  k.drum(p,1.18,.031,.012,H.bronze,24);
+  k.drum(p,.841,.042,.006,H.brass,16);
+  k.box(p,.91,.91,.048,.008,H.ink,rad(20));
+  // The smaller side wheels transfer the winding motion to registers
+  // opposite the two clock bridges. Narrow rails run to the landings.
+  for(const s of both){
+    const t=axes(p,s===1?0:Math.PI);
+    const q=t(18.21);
+    seal(k,q,6.37,24);
+    for(const v of both){
+      const u=t(13.82,v*9.09);
+      k.bar(t(10.99,v*1.64),t(12.18,v*1.64),.128,.028,.007,H.brass);
+      k.bar(t(23.82,v*3.01),t(32.9,v*3.01),.149,.028,.007,H.brass);
+      k.bar(t(9.24,v*6.06),u,.151,.026,.005,H.bronze);
+      k.bar(u,t(15.41,v*5.761),.127,.026,.005,H.brass);
+      planet(k,u,2.74);
+    }
+  }
+}
+
+function rowHall(k) {
+  fronts(k,-134,-21.5,-1,8,true);
+  // The pair missing on the eastern end opens on the winding stair.
+  fronts(k,-134,13.5,1,6,true);
+  bridgeClock(k,[-106,-4],35,.94);
+  springDial(k,[-106,-4]);
   // Show the stub of the broken bay above the south stair.
   const end=[-90,13.5];
   for(const [y,h] of [[3.84,2.74],[8.84,2.12],[13.27,2.15]]){
@@ -159,11 +201,32 @@ function rowHall(k) {
 
 function archway(k) {
   fronts(k,-20,-26.7,-1,8);
-  fronts(k,-20,6.7,1,2);
-  fronts(k,12,6.7,1,4);
+  fronts(k,-20,6.7,1,2,false,1);
+  fronts(k,12,6.7,1,4,false,-1);
   bridgeClock(k,[-16,-10],33.4,-2.84);
   bridgeClock(k,[24,-10],33.4,.51);
-  track(k,[-25,-10],[41,-10],5,5.87);
+  // The centre hand points down the actual stair axis to Missing Bay
+  // Alley. Carry its line through the gilt border and up to the nosing.
+  const b=k.c.lay.road('p-pend-alley'),a=angle(b.A,b.C);
+  const p=at(b.A,a,(-10-b.A[1])/Math.sin(a)),t=axes(p,a);
+  for(const s of both)k.bar([-25,-10+s*6.45],[41,-10+s*6.45],.14,.029,.009,H.brass);
+  for(const i of [-2,-1,1,2]){
+    const step=i<0?12.09:14.75;
+    streetDial(k,[p[0]+i*step,-10],5.87,0,Math.abs(i)===2);
+  }
+  seal(k,p,5.87,24);
+  const end=b.s0+Math.hypot(p[0]-b.A[0],p[1]-b.A[1]);
+  for(const s of both){
+    k.bar(t(5.76,s*1.13),t(end-.2,s*1.13),.151,.041,.009,H.bronze,'stair inlay');
+    k.bar(t(5.76,s*1.36),t(end-.2,s*1.36),.091,.041,.009,H.brass);
+  }
+  k.slab([t(-2.1),t(3.99,-.91),t(7.89),t(3.99,.91)],.056,.009,H.ink);
+  k.slab([t(-1.67),t(4.02,-.68),t(7.42),t(4.02,.68)],.065,.009,H.brass);
+  k.drum(p,.731,.072,.066,H.bronze,20,.596);
+  for(let i=0;i<3;i++)for(const s of both){
+    const d=10.2+i*1.86;
+    k.bar(t(d,.89*s),t(d+.74),.243,.034,.009,H.brass);
+  }
 }
 
 function causeway(k) {
@@ -290,7 +353,7 @@ function winder(k) {
     pier(k,q,east,8.94,2.26,2.27);
     pinnacle(k,q,8.94,1.16,east);
     const mid=at(wing,east,s*4.77);
-    arc(k,mid,east,5.42,6,.65*6,.81,1.86,H.pale,s<0?-90:22,s<0?-24:90);
+    ruin(k,mid,s);
   }
   planet(k,[-18,96],8.11,.029,true);
 }

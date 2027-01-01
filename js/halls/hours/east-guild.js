@@ -5,6 +5,8 @@ import { H, at, rad, solid, rod, hoop, clock, wheel, weight, motion, turn } from
 import { enamel, regulatorBob } from './east-chasing.js';
 import { both, axes, pier, archTop, arc, course, pinnacle, girder } from './east-frame.js';
 
+import { breach } from './east-fracture.js';
+
 export const bay=8;
 const half=bay/2;
 const east=rad(90);
@@ -40,7 +42,7 @@ function spandrels(k,t,a){
 // Continuous moulding around the windows. Each section folds from
 // the marble above the reveal over a chamfer and back to the glass.
 // Close the end of the moulding against the capital of its mullion.
-function light(k,p,a,top){
+function light(k,p,a,top,back=.416){
   const y=top-1.86,t=axes(p,a);
   let prev;
   for(let i=-5;i<=5;i++){
@@ -49,8 +51,8 @@ function light(k,p,a,top){
       const [x,z]=t(r*u,d);
       return [x,k.y+h,z];
     };
-    const edge=[point(1.515,top,.416),point(1.515,top,2.171),point(1.515,y+1.29*v,2.171),
-      point(1.305,y+1.113*v,2.289),point(1.224,y+1.036*v,2.17),point(1.224,y+1.036*v,.416)];
+    const edge=[point(1.515,top,back),point(1.515,top,2.171),point(1.515,y+1.29*v,2.171),
+      point(1.305,y+1.113*v,2.289),point(1.224,y+1.036*v,2.17),point(1.224,y+1.036*v,back)];
     if(prev)for(let j=0;j<edge.length;j++){
       const b=(j+1)%edge.length;
       k.batch.face([prev[j],prev[b],edge[b],edge[j]],j===2?H.white:j===3?H.brass:H.pale);
@@ -68,20 +70,48 @@ function light(k,p,a,top){
 
 const baluster=[[0,.157,H.white],[.177,.13,H.marble],[.45,.081,H.marble],[.698,.152]];
 
+// A broad opening marks the workshop beside each clock. The paired
+// arches of the ordinary bays return one storey below it.
+function lunette(k,p,a){
+  const t=axes(p,a);
+  for(const s of both){
+    const q=t(2.92*s);
+    k.box(q,.41,4.33,12.08,2,H.marble,a);
+    k.box(q,.74,4.53,13.65,.34,H.stone,a);
+    k.box(t(0,2.05*s),5.91,.435,12.08,.791,H.pale,a);
+    k.box(t(0,2.05*s),6,.53,12.869,.123,H.brass,a);
+  }
+  archTop(k,p,a,6.2,16.4,4.33,1.756,1.16);
+  for(const s of both)arc(k,t(0,2.276*s),a,13.924,2.848,1.826,.105,.115,H.brass,-90,90,10);
+}
+
 // A dark recess, two arched lights and a balcony. The bearing of the
 // cornice is the same on a gallery and on its cut end.
-function loggia(k,p,a,y,top){
+function loggia(k,p,a,y,top,through){
   const t=axes(p,a),h=top-y;
-  k.box(t(0,-.96),6.77,2.81,y,h,H.pale,a);
-  k.box(t(0,.48),6.07,.23,y+.12,h-.72,H.shade,a);
+  // The outer wall of an open gallery has the same twin arches.
+  // Return the vault over the centre line and guard the rear edge.
+  if(through){
+    for(const s of both)light(k,t(1.515*s),a+Math.PI,top,0);
+    k.box(t(0,-1.86),6.74,.42,y,.77,H.stone,a);
+    k.box(t(0,-1.86),6.8,.51,y+.76,.13,H.white,a);
+  }else{
+    k.box(t(0,-.96),6.77,2.81,y,h,H.pale,a);
+    k.box(t(0,.48),6.07,.23,y+.12,h-.72,H.shade,a);
+  }
   for(const j of [-1,0,1]){
+    if(through){
+      k.box(t(j*3.03,-1.29),.54,1.77,y,h-1.77,H.pale,a);
+      k.box(t(j*3.03,-1.29),.74,1.97,top-2.13,.36,H.stone,a);
+      k.box(t(j*3.03),.54,.87,y,h,H.pale,a);
+    }
     const u=t(j*3.03,1.3);
     k.box(u,.54,1.76,y,h-1.77,H.marble,a);
     k.box(u,.74,1.97,y+h-2.13,.36,H.stone,a);
     k.box(u,.71,1.95,y,.31,H.white,a);
   }
   for(const s of both)
-    light(k,t(1.515*s),a,top);
+    light(k,t(1.515*s),a,top,through?0:.416);
   k.box(t(0,2.28),6.84,.59,y,.23,H.stone,a);
   k.box(t(0,2.36),6.77,.51,y+.87,.17,H.marble,a);
   for(let j=-6;j<=6;j++){
@@ -89,6 +119,7 @@ function loggia(k,p,a,y,top){
     if(j%6)turn(k,q,y+.205,baluster,5,a);
     else k.box(q,.39,.27,y+.22,.68,H.white,a);
   }
+  if(through)return;
   for(const s of both){
     const q=t(1.515*s,.635);
     k.box(q,.084,.167,y+.31,h-.89,H.brass,a);
@@ -110,17 +141,24 @@ function workshop(k,p,a,open){
   const face=t(0,1.82);
   rod(k,p,t(0,2.49),12.44,12.44,.37,H.bronze);
   if(open){
-    wheel(k,face,12.44,2.58,a,24,H.brass);
-    const pin=t(1.42,1.82);
-    rod(k,t(1.42),pin,9.18,9.18,.27,H.bronze);
-    wheel(k,pin,9.18,1.23,a,12,H.copper);
-    rod(k,t(-1.33,1.68),t(-1.33,1.68),7.47,10.87,.27,H.brass);
+    // Clock Street's open workshops pair a 24-tooth wheel with a 12-tooth pinion. Measure
+    // the contact line in the local frame of each opposed gallery.
+    const x=1.32,y=9.05,pin=t(x,1.82),contact=Math.atan2(x,y-12.44);
+    rod(k,t(x),pin,y,y,.27,H.bronze);
+    motion(k,face,12.44,a,'spin',.29,()=>wheel(k,face,12.44,2.47,a,24,H.brass),-contact);
+    motion(k,pin,y,a,'spin',-.58,()=>wheel(k,pin,y,1.29,a,12,H.copper),Math.PI/12-contact-Math.PI);
+    // The sleeve at the back of the case clears the moving spokes.
+    rod(k,t(-1.33,1.34),t(-1.33,1.34),7.47,10.87,.27,H.brass);
   }else{
     clock(k,t(0,2.47),12.44,2.62,a);
     enamel(k,t(0,2.47),a,12.44,2.62);
     for(const s of both)k.box(t(s*.87,1.92),.22,.31,7.46,2.95,H.brass,a);
     wheel(k,t(0,1.91),9.38,1.61,a,16,H.bronze);
     const pin=t(0,.47);
+    // The axle now spans the air between the crown stones, with a
+    // pendant bearing tying its middle back to the gallery overhead.
+    rod(k,t(0,-1.85),t(0,1.86),6.68,6.68,.251,H.bronze);
+    k.box(pin,.297,.389,6.391,.698,H.brass,a);
     weight(k,pin,6.43,4.27,.95,a);
     solid(k,pin,2.08,2.01,a);
   }
@@ -174,23 +212,62 @@ function turret(k,p,a){
   pinnacle(k,t(0,2.05),24.48,.69,a);
 }
 
-function frontage(k,p,a,kind){
+// Two colonnades carry the gallery. Each truss lands on four separate
+// shoes at the joint. A transverse arch leaves the aisle open between
+// the inner and outer lines, even where the bridge bears on the wall.
+function aisle(k,p,a,spring){
   const t=axes(p,a);
   for(const s of both){
-    pier(k,t(s*3.34),a,3.97,1.32,4.82);
+    const q=t(0,s*1.826);
+    for(const u of both)k.box(t(u*.66,s*1.826),1.32,1.168,0,.285,H.stone,a,'pier');
+    solid(k,q,2.64,1.168,a);
+    k.box(q,2.49,1.11,.28,.16,H.white,a);
+    k.box(q,2.31,1.055,.431,.125,H.bronze,a);
+    if(spring){
+      // Round tapered drums in the winding hall.
+      turn(k,q,.54,[[0,.537,H.marble],[.22,.517,H.brass],[.29,.487,H.pale],
+        [2.63,.427,H.brass],[2.74,.457,H.marble],[2.983,.602]],12,a);
+    }else{
+      k.box(q,1.21,.92,.54,2.98,H.marble,a);
+      for(const u of both)k.box(t(u*.42,s*2.284),.117,.078,.54,2.93,H.bronze,a);
+      k.box(q,1.41,1.066,3.217,.313,H.stone,a);
+    }
+    k.box(q,2.32,1.176,3.49,.194,H.white,a);
+    k.box(q,2.53,1.214,3.68,.182,H.brass,a);
+  }
+  // A pair of haunches rises from the outer capitals, with a gilt
+  // line on the soffit seen from the long axis of the street.
+  arc(k,p,a+east,3.53,1.519,1.166,.28,1.48,H.marble,-90,90,8);
+  arc(k,p,a+east,3.53,1.29,.93,.093,1.56,H.brass,-90,90,8);
+  for(const s of both){
+    k.box(t(0,1.788*s),1.46,1.09,3.847,3.187,H.pale,a);
+    k.box(t(0,1.788*s),1.527,1.143,3.861,.21,H.stone,a);
+  }
+  k.box(p,1.34,2.72,6.586,.45,H.stone,a);
+  k.box(p,.77,2.72,6.505,.092,H.brass,a);
+}
+
+function frontage(k,p,a,kind,upper){
+  const t=axes(p,a);
+  for(const s of both){
     const post=t(s*3.55);
     k.box(post,.9,4.72,7.42,9.08,H.pale,a);
     k.box(t(s*3.55,2.28),.56,.41,7.53,8.83,H.marble,a);
     k.box(t(s*3.55,2.23),.79,.59,15.86,.49,H.brass,a);
   }
-  archTop(k,p,a,6.68,7.04,4.51,2.48,1.63);
+  // Separate front and rear arches allow a view along the full aisle
+  // above eye level too. The clock weight hangs between the two spans.
+  archTop(k,t(0,1.711),a,6.68,7.04,1.088,2.48,1.63);
+  arc(k,t(0,-1.81),a,3.84,3.156,3.203,.503,.977,H.marble,-90,90,10);
+  arc(k,t(0,-1.81),a,3.84,2.756,2.79,.119,1.093,H.bronze,-90,90,10);
   spandrels(k,t,a);
   arc(k,t(0,2.33),a,3.84,3.11,2.8,.12,.18,H.brass);
   course(k,p,a,7.01,bay,4.98,.46);
   if(kind===0){
-    loggia(k,p,a,7.47,11.79);
+    loggia(k,p,a,7.47,11.79,true);
     course(k,p,a,11.77,6.44,4.77,.31);
-    loggia(k,p,a,12.08,16.4);
+    if(upper==='lunette')lunette(k,p,a);
+    else loggia(k,p,a,12.08,16.4,upper==='open');
   }else workshop(k,p,a,kind===2);
   course(k,p,a,16.39,bay,4.99,.61);
   if(kind===1)turret(k,p,a);
@@ -201,12 +278,24 @@ function frontage(k,p,a,kind){
   }
 }
 
-export function fronts(k,x,z,s,n){
+export function fronts(k,x,z,s,n,spring=false,brokenEnd=0){
   const a=s<0?0:Math.PI;
-  for(let i=0;i<n;i++)frontage(k,[x+i*bay,z],a,[0,1,0,2][i%4]);
+  const rhythm=spring?[2,0,2,0,0,2,1,0]:[0,1,0,2];
+  for(let i=0;i<n;i++){
+    if(i)aisle(k,[x+i*bay-half,z],a,spring);
+    const upper=spring?'open':i%4===0?'lunette':'glazed';
+    frontage(k,[x+i*bay,z],a,rhythm[i%rhythm.length],upper);
+  }
   // The cut ends show the inner train behind the upper galleries.
   for(const dir of both){
     const q=[x+(dir>0?n*bay:0)-half,z],face=-east*dir,t=axes(q,face);
+    const toe=at(q,0,-dir*.66);
+    pier(k,toe,a,3.97,1.32,4.82);
+    k.box(at(q,0,-dir*.33),.66,4.42,3.95,3.08,H.pale,a);
+    if(dir===brokenEnd){
+      breach(k,q,face,dir<0);
+      continue;
+    }
     k.box(q,3.82,.24,7.54,8.71,H.dark,face);
     for(const j of both) k.box(t(j*2.06,.11),.38,.38,7.51,8.88,H.marble,face);
     wheel(k,t(0,.26),13.43,1.78,face,18);
