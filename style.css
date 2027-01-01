@@ -422,6 +422,35 @@ button:disabled {
   background: radial-gradient(circle at 50% 35%, #26232b, var(--iron) 75%);
   box-shadow: 0 3px 10px #000a;
 }
+#view-reset {
+  position: absolute;
+  right: calc(10px + var(--sr));
+  top: calc(64px + var(--st));
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border: 1px solid #a4702f;
+  border-radius: 50%;
+  background: #141319cc;
+}
+#view-reset svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: #ffe2a0;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* clear of a boss's bar on a tall phone, and of the Sandbox's own buttons */
+@media (orientation: portrait) {
+  body.boss #view-reset { top: calc(128px + var(--st)); }
+  body #hud:has(#lab-tools) #view-reset { top: 42%; }
+}
+@media (orientation: landscape) {
+  #hud:has(#lab-tools) #view-reset { right: auto; left: calc(10px + var(--sl)); top: 46%; }
+}
+.camera-note { margin: 5px 2px 8px; font-size: 13px; line-height: 1.35; text-align: left; }
 #tabs img {
   width: 100%;
 }
