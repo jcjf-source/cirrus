@@ -585,6 +585,16 @@ instrument('clock-street','pendulum-archway',(c,p,w,hall)=>{
     hall.road(c,w.lay.road(id));
   const weights=c.motions.filter(m=>m.kind==='swing');
   assert.equal(weights.length,4);
+  const gears=c.motions.filter(m=>m.kind==='spin'&&m.mesh.userData.part==='mainspring-row');
+  assert.equal(gears.length,12);
+  for(let i=0;i<gears.length;i+=2){
+    const wheel=gears[i],pin=gears[i+1],v=pin.centre.clone().sub(wheel.centre);
+    const t=Math.atan2(v.x*wheel.axis.z-v.z*wheel.axis.x,v.y);
+    const overlap=2.47+1.29-v.length();
+    assert.ok(overlap>0&&overlap<1.29*.15,'teeth engage but miss the opposing rim');
+    assert.ok(Math.abs(wheel.speed*2+pin.speed)<1e-6);
+    assert.ok(Math.abs(1+Math.cos(24*(t+wheel.phase)+12*(t+Math.PI+pin.phase)))<1e-6);
+  }
   for(const m of weights){
     const room=w.lay.at(m.mesh.userData.part);
     assert.equal(m.centre.z,room.z,'pivot over street centre');
@@ -604,6 +614,16 @@ instrument('clock-street','pendulum-archway',(c,p,w,hall)=>{
       assert.ok(m.centre.clone().applyMatrix4(m.mesh.matrixWorld).distanceTo(m.centre)<.001);
     }
   }
+  const stair=w.lay.road('p-pend-alley');
+  const rails=w.fit.stones.filter(s=>s.what==='stair inlay');
+  assert.equal(rails.length,2);
+  const [dx,dz]=stair.d;
+  const offsets=rails.map(({A,c})=>{
+    assert.ok(Math.abs(A[0][0]*dz-A[0][2]*dx)<.00001,'hand runs parallel to the stair');
+    return (c[0]-stair.A[0])*dz-(c[2]-stair.A[1])*dx;
+  });
+  assert.ok(Math.abs(offsets[0]+offsets[1])<.001,'stair centred between inlays');
+  assert.ok(offsets.every(x=>Math.abs(x)<stair.w));
   // The procession can see all the way from Three to the globe.
   const first=w.lay.at(road[0]),last=w.lay.at(road.at(-1));
   const along=new T.Vector3(last.x-first.x,0,last.z-first.z),length=along.length();

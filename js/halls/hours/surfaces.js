@@ -290,7 +290,7 @@ export function workshop(w,seeThrough){
   // Keep the clock legible at the far end of the hand bridge without
   // changing nearby materials, the cloud banks or the haze below deck.
   if(w.lay.hour?.slug==='high-water')stone.defines.DISTANT_DIAL=1;
-  if(spill)stone.defines.DISTANT_DIAL=2;
+  if(spill||w.lay.hour?.slug==='clock-street')stone.defines.DISTANT_DIAL=2;
   stone.onBeforeCompile=s=>{
     seeThrough?.(s);
     s.uniforms.uQuarry={value:map??=quarry()};
