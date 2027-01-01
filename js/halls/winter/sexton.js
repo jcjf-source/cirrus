@@ -1,11 +1,12 @@
 // Burial Ground. The black doors sit on the north rim. The dark
 // sheet in front of them is a single uninterrupted reflecting surface.
+import {made} from './made/made.js';
 import {W,sides,at,point,polar,rad,angle,len,lerp,solid,span,row,arc,plinth,pier,finial,
   rib,frost,arcade,bowl,rod,hoop,motion} from './stone.js';
 import {shard,drift} from './ice.js';
 import {singer} from './relics.js';
 const half=Math.PI/2,iron=0x273241;
-function headstone(k,p,a,h=3,lean=0){
+const headstone=made('headstone',function headstone(k,p,a,h=3,lean=0){
   const w=.61*h;
   plinth(k,p,w*1.22,w*.8,a,h*.21);
   const poly=[[-.5,.19],[.5,.19],[.5+lean,.83],[.32+lean,.968],[lean,1],[-.32+lean,.968],[-.5+lean,.83]];
@@ -16,8 +17,8 @@ function headstone(k,p,a,h=3,lean=0){
   k.box(at(p,a,lean*w*.66,.178*w),.26*w,.073,.58*h,.04*h,W.bronze,a);
   k.box(at(p,a,lean*w),.64*w,.4*w,.96*h,.06*h,W.snow,a);
   drift(k,p,a,w*2,w*1.72,.192*h);
-}
-function grille(k,l,r,h=2.78,y=0){
+});
+const grille=made('grille',function grille(k,l,r,h=2.78,y=0){
   const d=len(l,r),a=angle(l,r);
   if(y===0)solid(k,lerp(l,r,.5),d,.48,a);
   k.bar(l,r,.48,y,.33,W.granite);
@@ -28,8 +29,8 @@ function grille(k,l,r,h=2.78,y=0){
     k.box(p,.115,.135,y+.29,h*t-.4,iron,a);
     k.drum(p,.186,y+h*t-.17,.44,W.slate,5,.012,a);
   }
-}
-function frostLamp(k,p,a,y){
+});
+const frostLamp=made('frostLamp',function frostLamp(k,p,a,y){
   motion(k,p,y,a,'swing',.84,()=>{
     const bottom=y-5.51;
     rod(k,p,p,y,bottom+1.38,.084,iron);
@@ -41,7 +42,7 @@ function frostLamp(k,p,a,y){
     }
     k.drum(p,.88,bottom+1.27,.51,iron,6,.13);
   },p[0]*.81,.08);
-}
+});
 function entry(k){
   for(const s of sides){
     const z=42+s*15.63;
@@ -62,7 +63,7 @@ function graves(k){
   for(const z of [88,99,109])headstone(k,[85,z],-half,3.63);
   for(const p of [[95,81],[120,78],[131,101]])bowl(k,p,0,1.54);
 }
-function fallenBell(k,p,a){
+const fallenBell=made('fallenBell',function fallenBell(k,p,a){
   // Ice has broken off the yoke. The dropped bell is embedded in
   // the snow, and the two ragged arches still carry the ends of it.
   k.drum(p,5.21,-.68,1.65,W.bronze,24,5.14);
@@ -84,7 +85,7 @@ function fallenBell(k,p,a){
   }
   rib(k,p,a,7.35,9.29,10.62,1.4,2.17,{breach:true});
   drift(k,p,a,16,13,1.07);
-}
+});
 function belfry(k){
   fallenBell(k,[108.3,-77.7],0);
   for(const p of [[73,-74],[110,-54],[81,-51]])headstone(k,p,0,4.63);
@@ -126,7 +127,7 @@ function lanterns(k){
   for(const p of [[3,30],[12,30],[5,5]])headstone(k,p,0,3.02);
 }
 
-export function doors(k,p,a=0){
+export const doors=made('doors',function doors(k,p,a=0){
   const q=point(p,a);
   for(const s of sides){
     const wall=q(s*5.66);
@@ -154,7 +155,7 @@ export function doors(k,p,a=0){
   k.box(p,13.96,5.84,17.77,.84,W.granite,a);
   k.box(p,14,6,18.59,.41,W.snow,a);
   frost(k,q(-6,2.78),q(6,2.78),17.8,2.6);
-}
+});
 function court(k){
   const o=[-112,-16];
   doors(k,[-112,-42.68]);

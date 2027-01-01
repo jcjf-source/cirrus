@@ -1,12 +1,13 @@
 // Three Signs. The prints are cut into the stand on the side that
 // faces the player. Their brass drops record the order 2, 1, 3.
+import {made} from './made/made.js';
 import {W,sides,at,point,rad,polar,angle,lerp,row,plinth,pier,finial,windowBay,
   arcade,pew,bowl,rod,solid,rib} from './stone.js';
 import {singer,censer} from './relics.js';
 import {drift,shard,fracture} from './ice.js';
 
 const half=Math.PI/2;
-function imprint(k,p,a,y,scale,kind){
+export const imprint=made('imprint',function imprint(k,p,a,y,scale,kind){
   const old=k.layer;
   k.layer='light';
   function ellipse(x,h,w,d,col,forward=.012){
@@ -37,8 +38,8 @@ function imprint(k,p,a,y,scale,kind){
     ellipse(-.67,.14,.107,.13,W.flame,.019);
   }
   k.layer=old;
-}
-function sign(k,p,a,kind){
+});
+const sign=made('sign',function sign(k,p,a,kind){
   const pt=point(p,a),n={palm:1,thumb:2,drag:3}[kind];
   plinth(k,p,5.84,4.88,a,.42);
   k.box(p,4.49,3.87,.41,.44,W.ash,a);
@@ -63,7 +64,7 @@ function sign(k,p,a,kind){
   }
   k.drum(p,.76,4.21,.89,W.flame,7,.14);
   k.layer=old;
-}
+});
 function stand(k,p,a,kind,w,h){
   const pt=point(p,a),rear=pt(0,-4.55);
   sign(k,p,a,kind);

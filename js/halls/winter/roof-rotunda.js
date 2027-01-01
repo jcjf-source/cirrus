@@ -1,5 +1,6 @@
 // High Water. The cold store still has its clerestory and most of its
 // vault. The heaviest icicles hang from the four intersecting ribs.
+import {made} from './made/made.js';
 import {W,sides,at,point,polar,rad,angle,len,lerp,box2,solid,span,row,
   plinth,pier,finial,rib,windowBay,bowl,fang,frost,arcade,pew,rod} from './stone.js';
 import {singer} from './relics.js';
@@ -38,7 +39,7 @@ function lancet(k,p,a,hand=1,y=0){
 
 // The glints sit at different depths in a worn, vitrified floor.
 // Keep all insets below the hostile markers.
-function compass(k,o,r){
+const compass=made('compass',function compass(k,o,r){
   const pt=(t,d)=>polar(o,r*d,t);
   const col=0xa7c4d3,edge=0x79a2b4;
   for(let j=0;j<12;j++){
@@ -58,7 +59,7 @@ function compass(k,o,r){
     k.slab([o,pt(t,.94),pt(t+15,.94)],.031,.003,j%2?W.clear:W.frost);
   }
   k.layer=layer;
-}
+});
 
 function lookdown(k){
   arcade(k,row([-19,-221],[19,-221],3),23,{w:2.4,glass:true,spires:true});

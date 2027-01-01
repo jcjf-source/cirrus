@@ -1,12 +1,13 @@
 // The Ice House. Nothing on the fixed shrines burns. The bright brass
 // and fire separate the court from the broken end of the old choir.
+import {made} from './made/made.js';
 import {W,point,sides,at,rad,polar,span,row,box2,rod,pier,finial,rib,bowl,arcade,frost,pew} from './stone.js';
 import {drift,fracture} from './ice.js';
 import {singer,shrine} from './relics.js';
 import {entry,half,niche,ice} from './roof-courses.js';
 
 // A cold bronze canopy on the same plinth as the dark reliquary.
-function cold(k,p,a,y=0){
+const cold=made('cold',function cold(k,p,a,y=0){
   const q=point(p,a);
   shrine(k,p,a,y,false);
   for(const s of sides){
@@ -22,7 +23,7 @@ function cold(k,p,a,y=0){
   }
   k.box(p,.27,3.89,y+6.6,.29,W.bronze,a);
   k.drum(q(0,1.56),.18,y+6.76,.78,W.gold,6,.045,a);
-}
+});
 
 function east(k){
   const {q,a}=entry(k,'p-w7-1',9.6,16.1,2.61);
@@ -99,7 +100,7 @@ function turn(k){
 // The ice projects through the openings of the old choir. Measure
 // each of the three bays from its dark shrine, not from the arena.
 const O=[-100,-108];
-function glacier(k){
+const glacier=made('glacier',function glacier(k){
   const root=[-100,-140],q=point(root,0);
   k.footing(root,44,16,32);
   const line=[[-22,2],[-15,6],[-10,5],[-5,7],[0,6.2],[8,6],[14,8],[22,4]];
@@ -155,7 +156,7 @@ function glacier(k){
     const p=at(front,0,j*12.34);
     rib(k,p,0,5.31,10.19,j?6.41:9.74,.93,1.89);
   }
-}
+});
 function court(k){
   glacier(k);
   for(const t of [49,88,155,215,237,304]){

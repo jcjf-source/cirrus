@@ -1,9 +1,10 @@
 // The split runs from the two o'clock spoke to the cellar. The same
 // broken spoke, fin and bronze staple identify it after the descent.
+import {made} from './made/made.js';
 import {W,at,point,rad,sides,rod,hoop,motion,solid,plinth,pier,finial,rib,bowl} from './stone.js';
 import {shard} from './ice.js';
 
-export function rose(k,p,a,y,r,broken=true,warm=false){
+export const rose=made('rose',function rose(k,p,a,y,r,broken=true,warm=false){
   const rim=warm?W.gold:W.quartz;
   const face=(t,d)=>[Math.sin(rad(t))*d,y+Math.cos(rad(t))*d];
   const bar=(t,v,u,w,c,off=0)=>{
@@ -42,11 +43,11 @@ export function rose(k,p,a,y,r,broken=true,warm=false){
     const [x,h]=face(60,r*.91);
     rod(k,at(p,a,x,.09*r),at(p,a,r*1.07,.09*r),h,h-.65,.19,W.bronze);
   }
-}
+});
 
 // Front and rear piers form a real passage. Turning the church front
 // to square with the exit keeps the route under the rose on both sides.
-export function church(k,p,a,route){
+export const church=made('church',function church(k,p,a,route){
   const pt=point(p,a),h=15.7;
   for(const face of sides){
     const gate=pt(0,face*2.93);
@@ -77,9 +78,9 @@ export function church(k,p,a,route){
   k.box(p,14.8,5.84,10.18,.74,W.granite,a);
   k.box(p,1.37,6.66,22.41,.59,W.snow,a);
   rod(k,pt(7.2,4.42),pt(6.81,4.39),18.89,12.01,.23,W.bronze);
-}
+});
 
-export function shrine(k,p,a,y=0,lit=true){
+export const shrine=made('shrine',function shrine(k,p,a,y=0,lit=true){
   const pt=point(p,a);
   plinth(k,p,4.4,3.9,a,.55,y);
   k.box(p,3.68,3.1,y+.55,.24,W.gold,a);
@@ -96,9 +97,9 @@ export function shrine(k,p,a,y=0,lit=true){
   if(lit)bowl(k,p,a,1.01,y+1.07,.48);
   else k.drum(p,.72,y+1.07,.86,W.bronze,10,1.04);
   hoop(k,pt(0,-.82),y+2.88,1.25,.14,.26,W.gold,a,0,360,24);
-}
+});
 
-export function singer(k,p,a,h=5,y=0,wings=false){
+export const singer=made('singer',function singer(k,p,a,h=5,y=0,wings=false){
   const pt=(x,z=0)=>at(p,a,x*h,z*h);
   const foot=.36*h;
   plinth(k,p,foot,.97*foot,a,h*.17,y);
@@ -132,9 +133,9 @@ export function singer(k,p,a,h=5,y=0,wings=false){
         y+(.587+.032*i)*h,y+(.951-.066*i)*h,.023*h,W.snow);
     }
   }
-}
+});
 
-export function censer(k,p,a,y,drop=5){
+export const censer=made('censer',function censer(k,p,a,y,drop=5){
   const end=y-drop;
   motion(k,p,y,a,'swing',.64,()=>{
     rod(k,p,p,y,end,.094,W.bronze);
@@ -143,4 +144,4 @@ export function censer(k,p,a,y,drop=5){
     k.drum(p,1.03,end-.12,.19,W.gold,10,1.02,a);
     k.drum(p,.59,end+.04,.98,W.fire,8,.07,a);
   },p[0]*.12,.071);
-}
+});

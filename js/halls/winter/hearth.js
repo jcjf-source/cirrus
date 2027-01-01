@@ -1,5 +1,6 @@
 // Behind the Veil. The painted glow reaches the sanctuary as reflected
 // light. All the masonry and even the lip of the fire are north of it.
+import {made} from './made/made.js';
 import {W,at,point,sides,polar,lerp,angle,rad,arc,row,solid,box2,plinth,pier,finial,
   windowBay,rib,arcade,rod,bowl,pew,motion} from './stone.js';
 import {shard,drift,fracture} from './ice.js';
@@ -72,7 +73,7 @@ function octagon(k){
   for(const s of sides)k.bar(at(b.A,a,-16,4.8*s),at(b.A,a,b.s0,4.8*s),.17,.013,.006,W.gold);
 }
 
-function fire(k,p){
+const fire=made('fire',function fire(k,p){
   const ring=Array.from({length:24},(_,i)=>polar(p,3.83,15*i));
   k.stop(ring);
   for(const [y,h,b,t,c] of [[0,.19,3.83,3.83,W.slate],[.18,.19,3.57,3.57,W.quartz],
@@ -95,7 +96,7 @@ function fire(k,p){
     },r*.48,.083);
   }
   k.layer=old;
-}
+});
 function sun(k,p){
   const y=10.44,r=5.95;
   rose(k,p,0,y,r,false,true);

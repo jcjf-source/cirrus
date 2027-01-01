@@ -1,11 +1,12 @@
 // The Warrant is on an exposed spur. The stone bridge vaults end on
 // the ridge. There are no masonry undercrofts under this sheet of ice.
+import {made} from './made/made.js';
 import {W,at,sides,angle,arc,len,lerp,solid,centre,span,plinth,pier,finial,
   fang,bowl,rib,polar} from './stone.js';
 import {shard,drift,fracture} from './ice.js';
 import {crossing as bridge} from '../realms/ground.js';
 
-function tooth(k,p,a,h,w,d){
+const tooth=made('tooth',function tooth(k,p,a,h,w,d){
   const sections=[[.046,-h],[.51,-h*.48],[1,-.58],[.984,-.34]];
   const ring=r=>[[.51,0],[.17,.55],[-.36,.41],[-.5,-.05],[-.21,-.52],[.34,-.45]]
     .map(([x,z])=>at(p,a,x*w*r,z*d*r));
@@ -14,7 +15,7 @@ function tooth(k,p,a,h,w,d){
     k.slab(ring(r),y,u-y,[W.deep,W.blue,W.frost][j],ring(R));
   }
   k.record(p,.39*w,.45*d,-h,h-.34,a,W.deep,'ice tooth');
-}
+});
 export function shelf(k){
   const p=k.part,o=centre(k),P=p.outline;
   const court=p.id==='skater-court',lip=p.id==='lip-landing';

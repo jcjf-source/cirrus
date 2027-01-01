@@ -1,5 +1,6 @@
 // The Citadel. The crack terminates in the pier on the way down.
 // On the court the broken spoke is visible only in glass and water.
+import {made} from './made/made.js';
 import {W,at,point,rad,sides,row,arc,polar,angle,lerp,span,plinth,pier,finial,rib,arcade,windowBay,pew,bowl,solid,rod,hoop} from './stone.js';
 import {shard,drift,fracture} from './ice.js';
 import {singer,shrine,censer,rose} from './relics.js';
@@ -84,7 +85,7 @@ function across(k){
 
 // Faceted arms and their two pairs of barbs grow from a real mounting
 // ring on the altar. The longest two points are just shy of twelve metres.
-function crystal(k,p,a,y){
+const crystal=made('crystal',function crystal(k,p,a,y){
   const old=k.layer;
   k.layer='light';
   const xy=(t,l,u=0)=>[Math.sin(t)*l+u*Math.cos(t),y+Math.cos(t)*l-u*Math.sin(t)];
@@ -103,7 +104,7 @@ function crystal(k,p,a,y){
   hoop(k,p,y,.69,.16,.69,W.clear,a,0,360,18);
   k.layer=old;
   for(const s of sides)rod(k,at(p,a,s*1.43),p,1.75,y-2.65,.18,W.bronze);
-}
+});
 function niche(k,p){
   const q=point(p,half);
   for(const s of sides){

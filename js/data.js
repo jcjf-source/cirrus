@@ -476,6 +476,19 @@ PALETTES.smelter = {
   light: { dir: [-20, 25, 11], sun: 2.6, sky: 1.15 },
   grade: { ao: 1.3, low: [0.97, 0.99, 1.02], high: [1.04, 1, 0.95], sat: 1, con: 1.12 },
 };
+// The Winter Basilica as it is walked in Explore: snow cloud over the peaks, a low pale sun through its rents, and ice under everything
+PALETTES.frostbound = {
+  ...PALETTES.regalia,
+  mist: 60,
+  sky: [0x344250, 0x9fadb7, 0x5c6d7b],
+  fog: 0x6b7d8c,
+  sea: 0x6b7d8c,
+  cloud: [0xa3b0bb, 0x687784, 0x394653],
+  sun: 0xffecd0,
+  hemi: [0xabc0d6, 0x6d7076],
+  light: { dir: [-21, 25, 11], sun: 2.35, sky: 1.02 },
+  grade: { ao: 1.25, low: [0.95, 0.99, 1.05], high: [1.03, 1, 0.97], sat: 1.02, con: 1.12 },
+};
 // The Tithe Door: deep night. The stone is nearly dark but for the moon along its edges, and a candle lights no more than what stands beside it
 PALETTES.tithe = {
   ...PALETTES.hall,

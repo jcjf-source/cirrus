@@ -1,7 +1,9 @@
 // Snow settles on horizontal faces. Ice hangs from the exposed drip
 // edges. Stone dressings are measured from the two spring points.
-import {at,rad,polar,angle,lerp,len,box2,rod,hoop,solid,motion} from '../hours/kit.js';
-export {at,rad,polar,angle,lerp,len,box2,rod,hoop,solid,motion};
+import {made} from './made/made.js';
+import {at,rad,polar,angle,lerp,len,box2,rod as greyRod,hoop as greyHoop,solid,motion} from '../hours/kit.js';
+export {at,rad,polar,angle,lerp,len,box2,solid,motion};
+export const rod=made('rod',greyRod),hoop=made('hoop',greyHoop);
 export const W={
   snow:0xf5f8fc, quartz:0xd3d8db, ash:0xa2abb5, granite:0x7c899a,
   slate:0x4e606f, night:0x223347, bronze:0x9c7144, gold:0xd8ab6b, pale:0xffdfa0,
@@ -20,25 +22,25 @@ export function span(b){
 }
 
 // A grounded chamfered block, with a separate base and snow cap.
-export function plinth(k,p,w,d,a,h,y=0,c=W.granite){
+export const plinth=made('plinth',function plinth(k,p,w,d,a,h,y=0,c=W.granite){
   k.box(p,w,d,y,h*.24,W.slate,a);
   k.box(p,w*.91,d*.91,y+h*.23,h*.52,c,a);
   k.box(p,w*.95,d*.95,y+h*.72,h*.16,W.ash,a);
   k.box(p,w,d,y+h*.87,h*.13,W.snow,a);
   if(!y)solid(k,p,w,d,a);
-}
+});
 
-export function finial(k,p,a,y,h,w){
+export const finial=made('finial',function finial(k,p,a,y,h,w){
   k.box(p,w,w,y,.18*h,W.ash,a);
   k.box(p,w*1.07,w*1.07,y+.17*h,.09*h,W.snow,a);
   k.slab(box2(p,.84*w,.84*w,a),y+.26*h,.67*h,W.slate,box2(p,.12*w,.12*w,a));
   k.record(p,.48*w,.48*w,y+.26*h,.67*h,a,W.slate,'crocket');
   k.drum(p,.132*w,y+.92*h,.091*h,W.gold,8,.026*w);
-}
+});
 
 // Compound shafts flank each pier. A socket between the shafts takes
 // the ribs. The square cap turns with the cross section of its bay.
-export function pier(k,p,a,h,w=2.4,y=0){
+export const pier=made('pier',function pier(k,p,a,h,w=2.4,y=0){
   const toe=Math.min(w*.77,h*.26),cap=Math.min(w*.57,h*.22);
   plinth(k,p,w,w,a,toe,y);
   k.box(p,w*.66,w*.66,y+toe-.03,h-cap-toe+.06,W.ash,a);
@@ -51,7 +53,7 @@ export function pier(k,p,a,h,w=2.4,y=0){
   k.box(p,.86*w,.86*w,y+h-.71*cap,.16*cap,W.gold,a);
   k.box(p,w,w,y+h-.56*cap,cap*.46,W.quartz,a);
   k.box(p,1.04*w,1.04*w,y+h-.12*cap,cap*.12,W.snow,a);
-}
+});
 
 // Pointed arch from two arcs tangent to the verticals. Recalculate
 // the crown at each radius, including the outer snow and fillet.
@@ -63,7 +65,7 @@ function archForm(r,rise) {
     return [s*(r-R+u*Math.cos(a)),scale*u*Math.sin(a)];
   };
 }
-export function rib(k,p,a,r,y,rise,width=.77,d=1.6,opt={}){
+export const rib=made('rib',function rib(k,p,a,r,y,rise,width=.77,d=1.6,opt={}){
   const xy=archForm(r,rise),n=r>=3?10:6;
   const band=(s,i,v)=>{const [x,h]=xy(s,i/n,v);return [x,h+y];};
   for(const s of sides){
@@ -85,11 +87,11 @@ export function rib(k,p,a,r,y,rise,width=.77,d=1.6,opt={}){
         width,a,colour,'arch stone',Math.atan2(dy,dx));
     }
   }
-}
+});
 
 // Tall lancets sit on a sill. The jambs below them remain independent
 // supports and can carry a second walk beneath the window.
-export function windowBay(k,p,a,w,sill,h,d=.46){
+export const windowBay=made('windowBay',function windowBay(k,p,a,w,sill,h,d=.46){
   const rise=Math.min(w*.78,h*.45),leg=h-rise,r=w*.5;
   const cell=archForm(r,rise),q=at(p,a,0,-.22);
   k.box(q,w,d,sill,leg,W.deep,a);
@@ -111,24 +113,24 @@ export function windowBay(k,p,a,w,sill,h,d=.46){
   for(const s of sides)k.box(at(p,a,s*r),.34,d+.45,sill,leg+.07,W.quartz,a);
   rib(k,p,a,r,sill+leg,rise,.46,d+.4);
   hoop(k,p,sill+h-rise*.36,r*.251,.14,d+.26,W.frost,a,0,360,16);
-}
+});
 
-export function fang(k,p,y,r,h,a=0){
+export const fang=made('fang',function fang(k,p,y,r,h,a=0){
   // y is the tip, not the lip.
   k.drum(p,.027,y,h*.84,W.blue,6,r,a);
   k.drum(p,r,y+h*.83,h*.17,W.frost,6,r*.72,a);
-}
-export function frost(k,p,q,y,size=1.8){
+});
+export const frost=made('frost',function frost(k,p,q,y,size=1.8){
   const a=angle(p,q),l=len(p,q),count=Math.floor(l/.6);
   for(let j=0;j<count;j++){
     const h=size*(.27+.73*(.5+.5*Math.sin(j*2.29+.32))**2);
     fang(k,lerp(p,q,(j+.5)/count),y-h,.195+(j%3)*.034,h+.06,a);
   }
-}
+});
 
 // Each bay is described by the centres of its two piers. Turn the
 // square feet towards the bisector of adjacent bays on a curve.
-export function arcade(k,pts,h=15,{w=2,y=0,glass=false,spires=false,ice=true,breach=-1}={}){
+export const arcade=made('arcade',function arcade(k,pts,h=15,{w=2,y=0,glass=false,spires=false,ice=true,breach=-1}={}){
   const spring=.61*h;
   for(let i=0;i<pts.length;i++){
     const P=pts[i],Q=pts[i+1],axis=angle(pts[i-1]??P,Q??P);
@@ -145,7 +147,7 @@ export function arcade(k,pts,h=15,{w=2,y=0,glass=false,spires=false,ice=true,bre
       if(ice)frost(k,at(P,a,w*.34,w*.31),at(Q,a,-w*.34,w*.31),y+h+w*.38,1.7);
     }
   }
-}
+});
 
 export function portal(k,p,a,r,h,w,route,y=0,broken=false){
   const rise=Math.min(h*.48,r*1.21),spring=h-rise;
@@ -166,7 +168,7 @@ export function threshold(k,id,back=6,h=15,w=2.4,broken=false){
   portal(k,p,t,b.w+w*.22,h,w,b,0,broken);
 }
 
-export function bowl(k,p,a=0,r=1.28,y=0,h=1.12){
+export const bowl=made('bowl',function bowl(k,p,a=0,r=1.28,y=0,h=1.12){
   plinth(k,p,1.52*r,1.52*r,a,h,y,W.ash);
   k.drum(p,.62*r,y+h,.38*r,W.bronze,12,r,a);
   k.drum(p,r,y+h+.37*r,.13*r,W.gold,12,r*.93,a);
@@ -180,12 +182,12 @@ export function bowl(k,p,a=0,r=1.28,y=0,h=1.12){
     k.drum(q,.25*r,base+.13*r,ht*.59,W.fire,6,.03,a);
   }
   k.layer=before;
-}
+});
 
-export function pew(k,p,a,w=5){
+export const pew=made('pew',function pew(k,p,a,w=5){
   for(const s of sides)k.box(at(p,a,s*(w*.5-.41)),.38,1.2,0,.89,W.timber,a);
   k.box(p,w,1.22,.62,.21,W.timber,a);
   k.box(at(p,a,0,-.47),w,.24,.78,.88,W.coal,a);
   k.box(at(p,a,0,-.47),w,.39,1.62,.135,W.snow,a);
   solid(k,p,w,1.31,a);
-}
+});

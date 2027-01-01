@@ -1,5 +1,6 @@
 // The Footpath. Twelve metres centre to centre between burial bays.
 // The missing tomb leaves a view through to a shelf four metres below.
+import {made} from './made/made.js';
 import {W,sides,at,point,solid,span,row,plinth,pier,finial,rib,windowBay,
   frost,arcade,portal,bowl,pew,threshold} from './stone.js';
 import {fracture,drift,shard} from './ice.js';
@@ -13,7 +14,7 @@ export const edits={
   'p-w2-9':{a:{room:'burial-shelf-court',x:0,y:-.34},b:{room:'crypt-drop-exit',x:0,y:.2}},
 };
 
-function tomb(k,p,a,open=false){
+const tomb=made('tomb',function tomb(k,p,a,open=false){
   const q=point(p,a);
   for(const s of sides){
     const wall=q(s*5.09,-.53);
@@ -40,7 +41,7 @@ function tomb(k,p,a,open=false){
     }
   }
   solid(k,p,8.6,5.2,a);
-}
+});
 
 function returnShelf(k,p,a){
   const q=point(p,a),o=q(0,-17);
