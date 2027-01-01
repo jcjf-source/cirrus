@@ -47,6 +47,11 @@ export function parapet(c, S, X, e, { tone = FRONT, h = 1.3, down = 3.4, posts =
   if (wax) waxed(c, S, X, { ...e, y }, { top: h + 0.08, ...wax });
 }
 
+// Who comes from the south sees the rock under these floors. Between its boulders stand the buttresses that hold them up, each with its set-offs, and no two as deep
+function footed(S, e, y) {
+  if (e.n[1] < 0.3 || e.L < 5) return; const R = S.R, n = max(1, round(e.L / 7.5)); S.part('adrift', () => { for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n - 0.5) * e.L + R(-1, 1), deep = R(7, 15), W = R(1.9, 2.7); for (let h = 0, j = 0; h < deep; h += 0.72, j++) { const k = h < deep * 0.3 ? 0 : h < deep * 0.65 ? 1 : 2, v = 1.9 + k * 0.7, [x, z] = e.at(u, v); for (const q of SIDES) { const f = W * (0.25 + (j % 2 ? 0.05 * q : -0.05 * q)); S.block(x + e.t[0] * q * f, y - 1.5 - h, z + e.t[1] * q * f, W * (0.5 - (j % 2 ? 0.1 * q : -0.1 * q)) - 0.02, 0.7, 2.6, e.yaw, 0.62 * R(0.86, 1.1), { b: 0.05, jit: 0.1 }); } if (k && h - 0.72 < deep * (k === 1 ? 0.3 : 0.65)) S.block(x, y - 1.1 - h, z, W + 0.24, 0.24, 2.8, e.yaw, 0.84, { b: 0.05 });} } });
+}
+
 /* ---------- the forecourt ---------- */
 export function forecourt(c, p) {
   const { S, X } = c.area('court');
@@ -56,7 +61,7 @@ export function forecourt(c, p) {
       const q = { ...e, y: GATE }; S.rail(q, { y: GATE + 0.1, h: 1.3, v: 0.06, tone: 0.72 }); for (const u of [-0.5, -0.17, 0.17, 0.5]) { const [x, z] = e.at(u * (e.L - 0.7), 0.06); S.post(x, z, { y: GATE - 0.1, h: 1.95, w: 0.8, yaw: e.yaw, tone: 0.72 }); }
       waxed(c, S, X, q, { top: 1.38, every: 4.6, floor: false, lip: 0 }); for (let u = -e.L / 2 + 1; u < e.L / 2 - 0.6; u += X.R(3.6, 5.4)) cluster(c, X, ...e.at(u, -0.75), FLOOR, { n: 4 }); continue;
     }
-    parapet(c, S, X, e, { wax: { every: 5.8, big: 1.15 } });
+    parapet(c, S, X, e, { wax: { every: 5.8, big: 1.15 } }); footed(S, e, FLOOR);
   }
   brass(S, [0, -384], [0, BOWL + 2.4], FLOOR); brass(S, [0, BOWL - 2.4], [0, -429.6], FLOOR); for (const s of SIDES) brass(S, [s * 2.4, BOWL], [s * 15, BOWL], FLOOR, 0.5);
   bowl(c, S);
@@ -96,7 +101,7 @@ export function terrace(c, p) {
     }
     if (e.n[1] < -0.9) { S.along(e, 0, SIDE - 0.2, 0.26, 0.6, { tone: 0.66 }); if (e.L > 3) S.rail(e, { y: SIDE + 0.04, h: 1.25, v: 0.1, tone: 0.66, loose: true }); continue; }
     if (abs(e.n[0]) > 0.95) { S.along(e, 0.02, SIDE - 0.3, 0.36, 0.7, { tone: 0.66 }); S.rail(e, { y: SIDE + 0.04, h: 1.2, tone: FRONT }); for (const u of [-0.5, 0.5]) { const [x, z] = e.at(u * (e.L - 0.5)); if (c.once(x, z, 1.2)) S.post(x, z, { y: SIDE, h: 1.75, w: 0.7, yaw: e.yaw, tone: FRONT }); } continue; }
-    parapet(c, S, X, e, { wax: { every: 5.6, big: 1.1 } });
+    parapet(c, S, X, e, { wax: { every: 5.6, big: 1.1 } }); footed(S, e, SIDE);
   }
   { const D = (...Q) => c.deck(Q.map(([x, z]) => [V(x), SIDE - 0.008, z]), 'warm'); D([19, -433.9], [34.8, -433.9], [34.8, -437.4], [19, -437.4]); D([32.9, -391.8], [35.2, -391.8], [35.2, -437.4], [32.9, -437.4]);
     for (const f of [c.edge([V(19), -437.4], [V(35.2), -437.4], [0, 1], { y: SIDE }), c.edge([V(35.2), -391.8], [V(35.2), -437.4], [-s, 0], { y: SIDE }), c.edge([V(33), -391.8], [V(35.2), -391.8], [0, -1], { y: SIDE })]) S.under(f, { y: SIDE - 0.02, v: 0.05, down: 4, tone: 0.46, h: 0.8, w: 1.5 });
