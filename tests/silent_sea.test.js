@@ -208,6 +208,15 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
   const door=lay.plan.items.find(q=>q.type==='door'), passage=lay.B.find(b=>b.way==='secret');
   assert.ok(panels.length>=2 && panels.every(m=>m.visible),'missing material on '+door.id);
   assert.equal(lay.doors().length,1);
+  // Check from the arriving player's side. An invisible collision
+  // volume must never be the only thing sealing the way to the vault.
+  const forward=new T.Vector3(passage.d[0],0,passage.d[1]);
+  for(let i=-4;i<=4;i++)for(const h of [.3,1.25,1.75,2.6,3.7]){
+    const side=i*(door.w/2-.13)/4;
+    const from=new T.Vector3(door.x-forward.z*side,lay.ground(door.x,door.y)+h,door.y+forward.x*side);
+    const ray=new T.Raycaster(from.addScaledVector(forward,-1.25),forward,0,1.58);
+    assert.ok(ray.intersectObjects(panels,false).length,door.id+' gap across the approach at '+[side,h]);
+  }
   // The entire cover, including any rope, fittings and cloth, must
   // vanish together. The two supporting jambs stay outside the door.
   lay.unseal();
@@ -216,6 +225,18 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
   for(const s of [-1,0,1]){
     const x=door.x-passage.d[1]*s,z=door.y+passage.d[0]*s;
     free(door.id,x,z,.68);
+  }
+  // The passage stays hidden until the panel breaks, then the coffer
+  // must be visible beyond the end of the planks. A ridge in Bow cove
+  // previously lifted the player several metres above the chest.
+  if(['salt-harbour','mooring','pearl-divers','breakwater'].includes(port.slug)){
+    const room=lay.P[passage.b],chest=lay.plan.items.find(q=>q.type==='treasure');
+    assert.equal(chest.parent,room.id);
+    const x=passage.A[0]+passage.s1*passage.d[0],z=passage.A[1]+passage.s1*passage.d[1];
+    for(let i=0;i<=40;i++)for(const side of [-1.5,0,1.5]){
+      const u=x+(chest.x-x)*i/40-side*passage.d[1],v=z+(chest.y-z)*i/40+side*passage.d[0];
+      assert.ok(Math.abs(lay.ground(u,v)-room.y)<.01,room.id+' salt across the coffer approach at '+[u,v]);
+    }
   }
   if(port.slug==='breakwater') {
     // Walk up to both projecting ends of the carved plinth, including

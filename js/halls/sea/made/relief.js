@@ -13,6 +13,23 @@ const val = (x, z, s) => { const i = floor(x), j = floor(z), u = x - i, v = z - 
 const within = (P, x, z) => { let on = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) on = !on; } return on; };
 const toEdge = (P, x, z) => { let best = Infinity; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j], u = c - a, v = d - b, t = max(0, min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1))); best = min(best, hypot(x - a - u * t, z - b - v * t)); } return best; };
 
+// Once the loose boards are down, the last stretch to the coffer should
+// be visible from the bridge. Let the salt rise either side of that strip.
+// The drawn floor and the player's feet both use the resulting grid.
+function vaultPath(lay, part) {
+  const chest = lay.plan.items.find(q => q.type === 'treasure' && q.parent === part.id);
+  if (!chest) return;
+  const b = lay.B.find(q => q.way === 'secret' && lay.P[q.b] === part);
+  if (!b) return;
+  const dx = b.A[0] + b.s1*b.d[0] - chest.x, dz = b.A[1] + b.s1*b.d[1] - chest.y;
+  const length2 = dx*dx + dz*dz || 1;
+  return (x, z) => {
+    const u = x - chest.x, v = z - chest.y;
+    const t = max(0, min(1, (u*dx + v*dz)/length2));
+    return .38 * max(0, hypot(u - t*dx, v - t*dz) - 1.5 - RIM);
+  };
+}
+
 export class Relief {
   cell = CELL; // the mesh follows this same grid where the salt has buckled
   rooms = new Map(); ways = new Map();
@@ -34,7 +51,24 @@ export class Relief {
   // heavy: [x, z, radius] of what has to stand level
   shape(part, { high, heavy, clear = 0 }) {
     const P = part.outline, x0 = min(...P.map((p) => p[0])), z0 = min(...P.map((p) => p[1])), nx = ceil((max(...P.map((p) => p[0])) - x0) / CELL) + 2, nz = ceil((max(...P.map((p) => p[1])) - z0) / CELL) + 2, H = new Float32Array(nx * nz), s = pick(part.x, part.z) * 90;
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * CELL, z = z0 + j * CELL; if (!within(P, x, z)) continue; const e = toEdge(P, x, z); if (e < 1) continue; let h = high * step(0.8, 9, e) * (0.12 + step(0.3, 0.84, val(x / 19, z / 19, s)) * (0.8 + 0.4 * val(x / 8, z / 8, s + 3))); if (clear) h *= step(clear + RIM, clear + RIM + 6, hypot(x - part.x, z - part.z)); for (const [a, b, r] of heavy) { const d = hypot(x - a, z - b); if (d < r + 5) h *= step(r + 0.4, r + 5, d); } if (high > 1.5) { const n = h / TIER, u = n - floor(n); h = TIER * (floor(n) + 0.35 * u + 0.65 * step(0.62, 0.95, u)); } H[j * nx + i] = h; }
+    const path = high > 1.5 && vaultPath(this.lay, part);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + i*CELL, z = z0 + j*CELL;
+      if (!within(P, x, z)) continue;
+      const e = toEdge(P, x, z);
+      if (e < 1) continue;
+      let h = high * step(.8, 9, e) * (.12 + step(.3, .84, val(x/19, z/19, s)) * (.8 + .4*val(x/8, z/8, s+3)));
+      if (clear) h *= step(clear + RIM, clear + RIM + 6, hypot(x-part.x, z-part.z));
+      for (const [a,b,r] of heavy) {
+        const d = hypot(x-a, z-b);
+        if (d < r+5) h *= step(r+.4, r+5, d);
+      }
+      if (high > 1.5) {
+        const n = h/TIER, u = n-floor(n);
+        h = TIER * (floor(n) + .35*u + .65*step(.62, .95, u));
+      }
+      H[j*nx + i] = path ? min(h, path(x,z)) : h;
+    }
     this.rooms.set(part.id, { P, x0, z0, nx, nz, H });
   }
   inRoom({ x0, z0, nx, nz, H }, x, z) { const u = (x - x0) / CELL, v = (z - z0) / CELL, i = floor(u), j = floor(v); if (i < 0 || j < 0 || i >= nx - 1 || j >= nz - 1) return 0; const e = u - i, f = v - j, q = j * nx + i; return (H[q] * (1 - e) + H[q + 1] * e) * (1 - f) + (H[q + nx] * (1 - e) + H[q + nx + 1] * e) * f; }
