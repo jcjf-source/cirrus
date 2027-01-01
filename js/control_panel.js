@@ -35,6 +35,7 @@ export function editControls(ui) {
         <button data-hand="left">Left thumb</button><button data-hand="right">Right thumb</button>
       </div>
       <p>Drag with your other thumb to move. With a mouse, hold left to ${ui.g.quiver ? 'shoot' : ui.g.bell ? 'swing the bell' : 'swing'}. Right-click uses the second slot, ${label('whirl')}. Reorder the bar in Skills.</p>
+      <p>Hold the middle mouse button and drag to tilt the camera, and scroll to zoom. Page Up and Page Down also tilt it. Home resets it. On a touchscreen, slide or pinch with two fingers.</p>
       <p>Choose a key, then press its replacement. Two assigned keys swap places. Escape cancels a change. Delete clears an alternate.</p>
       ${table}
     </div>

@@ -1,6 +1,7 @@
 // Pause keeps the current voyage and the settings together. Opening another
 // page (or changing picture quality) never advances the island.
 import { sfx, setOn, isOn, mix, setMix } from './audio.js';
+import { FAR, NEAR, restingView } from './camera_view.js';
 import { bindComfort, comfortMenu } from './comfort_panel.js';
 import { characters } from './characters.js';
 import { editControls } from './control_panel.js';
@@ -74,7 +75,42 @@ function instructions(ui) {
     }).join('')}</div>`;
 }
 
-function settings(g) {
+// the zoom slider runs from far to near, so that both grow to the right
+const closeness = zoom => Math.round((FAR - zoom) / (FAR - NEAR) * 100);
+const fromCloseness = n => n === closeness(1) ? 1 : FAR - n / 100 * (FAR - NEAR);
+function cameraMenu(g, ui) {
+  if (g.exploring) return '';
+  const rows = [['tilt', 'Look down', Math.round(g.sight.tilt * 100)], ['zoom', 'Closeness', closeness(g.sight.zoom)]];
+  return `<h4>Camera</h4>
+    <div class="levels" id="camera">${rows.map(([k, n, v]) =>
+      `<label for="cam-${k}">${n}</label><input id="cam-${k}" type="range" min="0" max="100" value="${v}" style="--v:${v}%" /><output for="cam-${k}">${v}</output>`).join('')}</div>
+    <p class="camera-note">${ui.i.touch ? 'While playing, put two fingers on the island. Slide both up to look down from above, or pinch to zoom.' :
+      'While playing, hold the middle mouse button and drag up to look down from above. Shift and scroll, or Page Up and Page Down, do the same. Scroll to zoom.'}</p>
+    <button class="quiet" id="camera-reset">Reset camera</button>`;
+}
+
+function bindCamera(ui) {
+  if (!$('#camera')) return;
+  const tilt = $('#cam-tilt'), zoom = $('#cam-zoom');
+  const draw = () => {
+    for (const q of [tilt, zoom]) {
+      q.style.setProperty('--v', q.value + '%');
+      q.nextElementSibling.textContent = q.value;
+    }
+  };
+  tilt.oninput = zoom.oninput = () => {
+    ui.sight({ tilt: +tilt.value / 100, zoom: fromCloseness(+zoom.value) });
+    draw();
+  };
+  $('#camera-reset').onclick = () => {
+    ui.sight(restingView());
+    tilt.value = 0;
+    zoom.value = closeness(1);
+    draw();
+  };
+}
+
+function settings(g, ui) {
   const pic = g.fixed ? g.quality : 'auto', on = isOn(), snd = mix();
   const choices = (id, attr, label, list, active) => `<div class="seg" id="${id}" role="group" aria-label="${label}">
     ${list.map(([value, text]) => `<button data-${attr}="${value}" class="${active === value ? 'on' : ''}" aria-pressed="${active === value}">${text}</button>`).join('')}
@@ -82,9 +118,10 @@ function settings(g) {
   return `<h4>Picture</h4>
     ${choices('pic', 'p', 'Picture quality', [['auto', 'Auto'], [2, 'High'], [1, 'Balanced'], [0, 'Light']], pic)}
     ${comfortMenu(g, $('#combat-options')?.open)}
+    ${cameraMenu(g, ui)}
     <h4>Sound</h4>
     ${choices('snd', 'v', 'Sound', [['1', 'On'], ['', 'Off']], on ? '1' : '')}
-    <div class="levels${on ? '' : ' off'}">
+    <div class="levels sound${on ? '' : ' off'}">
       ${[['all', 'Everything'], ['music', 'Music'], ['fx', 'Effects']].map(([k, n]) =>
         `<label for="vol-${k}">${n}</label><input id="vol-${k}" type="range" min="0" max="100" step="5" value="${snd[k]}" style="--v:${snd[k]}%" /><output for="vol-${k}">${snd[k]}</output>`).join('')}
     </div>`;
@@ -162,7 +199,7 @@ export function pausePanel(ui) {
         <details id="battle-help" ${opened('#battle-help')}><summary>How to fight</summary>${instructions(ui)}</details>
         <details id="met-courts" ${opened('#met-courts')}><summary>Faces you have met</summary>${ui.faces()}</details>
       </div>
-      <div class="pause-settings">${settings(g)}</div>
+      <div class="pause-settings">${settings(g, ui)}</div>
     </div>
     <div class="foot"><span><span id="save-note">${saveNote(g)}</span><br>Build ${document.documentElement.dataset.build}</span>
       ${g.dev ? '<button class="quiet" id="exit-practice">Exit practice</button>' :
@@ -181,13 +218,14 @@ export function pausePanel(ui) {
     expanded = help.open;
   };
   bindComfort(ui.g, $('#combat-options'));
+  bindCamera(ui);
   for (const b of $$('#snd button'))
     b.onclick = () => {
       setOn(!!b.dataset.v);
       ui.hushed();
       ui.keep();
     };
-  for (const q of $$('.levels input')) {
+  for (const q of $$('.levels.sound input')) {
     const k = q.id.slice(4);
     q.oninput = () => {
       q.style.setProperty('--v', q.value + '%');
@@ -196,7 +234,7 @@ export function pausePanel(ui) {
       if (!isOn()) {
         setOn(true);
         ui.hushed();
-        $('.levels').classList.remove('off');
+        $('.levels.sound').classList.remove('off');
         for (const b of $$('#snd button')) {
           b.classList.toggle('on', !!b.dataset.v);
           b.setAttribute('aria-pressed', !!b.dataset.v);
