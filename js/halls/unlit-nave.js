@@ -20,6 +20,7 @@ import { cluster, drip, glow } from './vigil/candles.js';
 import { model } from './vigil/distance.js';
 import { chandelier, saintIn, standard, sun, tomb } from './vigil/props.js';
 import { brazier } from './processional/engines.js';
+import { soot } from './waxworks/forge.js';
 import { INLAY } from './processional/building.js';
 
 const { PI, sin, cos, abs, hypot } = Math, H = PI / 2, SIDES = [-1, 1];
@@ -27,16 +28,21 @@ const look = { 'sunken-porch': 'cool', 'aisle-of-unlit': 'cool', 'veiled-saint':
 
 // an altar that nobody has tidied, with the wax of years on it. It stands on the floor, so nobody walks through it
 function altar(k, x, z, yaw, { w = 3.2, d = 1.35, h = 1.15, n = 12 } = {}) { k.stop(box2([x, z], w + 0.2, d + 0.2, -yaw)); tomb(k.q, x, z, k.y, w, d, h, yaw, { n }); }
+// What has fallen through a brazier: ash and coals between its feet. They still glow when the bowl over them is cut away for the camera
+function embers(q, x, z, y) {
+  const R = q.S.R, F = q.M.child([x, y, z], 0); for (const [r, h] of [[0.72, 0.05], [0.5, 0.11], [0.28, 0.17]]) F.lathe([0, 0, 0], [[r + 0.08, 0], [r, h * 0.7], [r * 0.6, h], [0, h]], soot, 14);
+  for (let i = 0; i < 34; i++) { const a = i * 2.4, d = 0.7 * Math.sqrt(i / 34); F.box([sin(a) * d, 0.2 - d * 0.2, cos(a) * d], [R(0.1, 0.18), R(0.07, 0.12), R(0.1, 0.16)], i % 4 ? soot : [0.8, 0.2, 0.035], [i, i * 2, i], 0.02); }
+}
 const stands = (k, list) => { for (const [x, z, yaw = 0] of list) { k.stop(box2([x, z], 0.9, 0.9)); standard(k.q, x, z, k.y, true, yaw); } };
-// candle crowns that hang from what is left of the great arches
-function crowns(k, P, Q, spring, rise, opt, which) { for (const [i, s, f, y, d] of which) { const [x, top, z] = k.tip(P[i], Q[i], spring, rise, opt, s, f); chandelier(k.q, x, z, k.y + y, d, top - (opt.band ?? 0.78) * 0.2); } }
+// candle crowns that hang from what is left of the great arches: so far up them that they are well clear of the piers
+function crowns(k, P, Q, spring, rise, opt, which) { for (const [i, s, f, y, d] of which) { const [x, top, z] = k.tip(P[i], Q[i], spring, rise, opt, s, f); chandelier(k.q, x, z, k.y + y, d, top + 0.1); } }
 
 const rooms = {
   'sunken-porch'(k, q, c, p) { naveRooms['sunken-porch'](k); c.mark('rose', p.x, p.z, 8); stands(k, [[-187, 80.6], [-187, 99.4]]); },
   'aisle-of-unlit'(k, q, c, p) {
     const n = arcade(k, [-128, 65], [-71, 65], 3, { spring: 11, width: 3, depth: 3.2, trim: true, breaks: { 1: [0.24, 0.52] } }), s = arcade(k, [-128, 109], [-71, 109], 3, { spring: 11, width: 3, depth: 3.2, trim: true, heights: [11, 11, 4.4, 11] });
-    crossing(k, n, s, 11, [[0, [0.71, 0.22]], [1, [0.34, 0.41]], [2, [0.22, 0]], [3, [1, 1]]], { rise: 22.5, band: 1.7 });
-    crowns(k, n, s, 11, 22.5, { band: 1.7, depth: 1.12 }, [[0, 0, 0.33, 7.5, 4.2], [1, 0, 0.3, 8.5, 3.6], [1, 1, 0.3, 7.2, 4], [3, 0, 0.34, 8, 4.2]]);
+    crossing(k, n, s, 11, [[0, [0.71, 0.22]], [1, [0.46, 0.46]], [2, [0.22, 0]], [3, [1, 1]]], { rise: 22.5, band: 1.7 });
+    crowns(k, n, s, 11, 22.5, { band: 1.7, depth: 1.12 }, [[0, 0, 0.43, 7.5, 4.2], [1, 0, 0.42, 8.5, 3.6], [1, 1, 0.43, 7.2, 4], [3, 0, 0.43, 8, 4.2]]);
     ruins['aisle-of-unlit'](k); for (const s of SIDES) for (const [a, b] of [[-133, -120], [-78, -65]]) candleRow(k, [a, 87 + s * 3.4], [b, 87 + s * 3.4]); lampFloor(c, p.x, p.y, p.z, 10.5, 'nave', 1.5); runner(q.S, [-134, 87], [-107, 87], 4.6, p.y + 0.012, { tone: 0.62 }); runner(q.S, [-91, 87], [-64, 87], 4.6, p.y + 0.012, { tone: 0.62 });
     stands(k, [[-120, 68.4], [-78.6, 68.4], [-111, 106], [-78.6, 105.6]]);
   },
@@ -73,24 +79,25 @@ const rooms = {
     for (const [a, b] of [[[9.6, 4], [-3, 4]], [[62.4, 4], [74.6, 4]], [[40, -21.2], [43.2, -23]], [[33.2, 30.2], [32, 31.2]]]) if (hypot(a[0] - b[0], a[1] - b[1]) > 5) runner(q.S, a, b, 5, y, { tone: 0.58 });
     shades(c.w, y, [[10, -13, 21, 15, 0.9], [66, 15, 18, 20, 0.9], [61, -13, 18, 14, 0.75], [9, 22, 20, 15, 0.9], [36, -18, 22, 9, 0.6, 0], [46, 27, 20, 9, 0.8, 0]]); warmths(c.w, y, [[7, -5, 15, 15, 1.3], [64, -5, 15, 15, 1.3], [22, -16.4, 17, 12, 1.4], [56, -17, 14, 11, 1.2], [44.6, -17, 12, 15, 1.2]]); cast(c.w, 'way', 43.6, y, -8, 15, 31, { yaw: -0.1, colour: 0xffb050, power: 1 });
     // what is left of its vault: great ribs that start from the north wall and from the corners and break off over the floor. The crowns of two of them still hang
-    const rib = { band: 1.1, depth: 1.5 }; for (const [a, b, h, cut, rise, lit] of [[[24.6, -21.9], [26, 32], 8.6, 0.27, 22, 0.25], [[57.4, -21.9], [56, 32], 8.6, 0.25, 22, 0.23], [[8, -17], [-1.5, -7.4], 9.9, 0.52, 6, 0], [[64, -16], [73.4, -6.8], 8.9, 0.44, 6, 0], [[73.4, -6.8], [73.4, 14.6], 5.4, 0.3, 10, 0]]) {
-      if (h === 8.6) pier(k, a, h, 2); arch(k, a, b, h, rise, { ...rib, trim: true, cut: [cut, 0] }); if (!lit) continue; const [x, top, z] = k.tip(a, b, h, rise, rib, 0, lit); chandelier(q, x, z, p.y + 7.2, 4.4, top - 0.24); warmths(c.w, y, [[x, z + 2, 14, 13, 1.5]]); }
+    const rib = { band: 1.1, depth: 1.5 }; for (const [a, b, h, cut, rise, lit] of [[[24.6, -21.9], [26, 32], 8.6, 0.44, 22, 0.41], [[57.4, -21.9], [56, 32], 8.6, 0.42, 22, 0.39], [[8, -17], [-1.5, -7.4], 9.9, 0.52, 6, 0], [[64, -16], [73.4, -6.8], 8.9, 0.44, 6, 0], [[73.4, -6.8], [73.4, 14.6], 5.4, 0.3, 10, 0]]) {
+      if (h === 8.6) pier(k, a, h, 2); arch(k, a, b, h, rise, { ...rib, trim: true, cut: [cut, 0] }); if (!lit) continue; const [x, top, z] = k.tip(a, b, h, rise, rib, 0, lit); chandelier(q, x, z, p.y + 7.2, 4.4, top + 0.06); warmths(c.w, y, [[x, z + 2, 14, 13, 1.5]]); }
     for (const [v, h] of [[[-1.5, -7.4], 3.4], [[73.4, -6.8], 5.4]]) pier(k, v, h, 1.7);
     ruins['inner-threshold'](k); for (const [x, z] of [[6, -6], [6, 13], [65, -6], [65, 13], [21, -18], [50, 25]]) { k.stop(box2([x, z], 2.6, 2.6)); brazier(q, x, z, p.y, { r: 1.15, h: 1.55 }); }
   },
   'unlit-nave'(k, q, c, p) {
     const g = c.lay.items.get('bronze-choir-screen'); choirScreen(q, g.x, g.y, p.y, H, 8, g.h); k.stop(box2([g.x, g.y], g.h, 1.3, H));
     const west = arcade(k, [21.5, -140], [21.5, -88], 4, { width: 2.52, depth: 2.62, spring: 14.6, trim: true, spandrel: 22.7 }), east = arcade(k, [74.3, -140], [74.3, -75], 5, { width: 2.74, depth: 2.84, spring: 12.3, trim: true, spandrel: 22.7, breaks: { 2: [0.53, 0.23] } }), big = { band: 1.68, depth: 2.35 };
-    ruins['unlit-nave'](k, { west, east }); crowns(k, west, east, 12.3, 23, big, [[0, 1, 0.16, 8.5, 4], [1, 0, 0.33, 9, 4.6], [1, 1, 0.37, 7.4, 4.2], [2, 0, 0.3, 9.5, 4.6], [3, 1, 0.4, 8, 4.2], [4, 0, 0.3, 8, 4.4], [4, 1, 0.33, 9.5, 4]]);
+    ruins['unlit-nave'](k, { west, east }); crowns(k, west, east, 12.3, 23, big, [[0, 1, 0.51, 8.5, 4], [1, 0, 0.4, 9, 4.6], [1, 1, 0.51, 7.4, 4.2], [2, 0, 0.4, 9.5, 4.6], [3, 1, 0.51, 8, 4.2], [4, 0, 0.4, 8, 4.4], [4, 1, 0.51, 9.5, 4]]);
     for (const s of ['w', 'e']) { const row = c.lay.items.get('nave-candles-' + s), l = c.lay.items.get('nave-lamp-' + s); for (const [a, b] of [[-31, -12], [-9, 9], [12, 31]]) candleRow(k, [row.x, row.y + a], [row.x, row.y + b], { size: 1.15, light: 0.95 }); k.stop(box2([l.x, l.y], 1.6, 1.6)); naveLamp(q, l.x, l.y, p.y); }
-    const dish = c.lay.items.get('nave-flame-dish'); k.stop(box2([dish.x, dish.y], 1.8, 1.8)); brazier(q, dish.x, dish.y, p.y, { r: 1, h: 1.35 });
+    const dish = c.lay.items.get('nave-flame-dish'); k.stop(box2([dish.x, dish.y], 1.8, 1.8)); brazier(q, dish.x, dish.y, p.y, { r: 1, h: 1.35 }); embers(q, dish.x, dish.y, p.y);
     runner(q.S, [48, -68.4], [48, -96.4], 6.4, p.y + 0.012, { tone: 0.64 }); runner(q.S, [48, -115.6], [48, -144], 6.4, p.y + 0.012, { tone: 0.64 }); lampFloor(c, 48, p.y, -106, 9.4, 'nave', 1.6); for (const z of [-84, -128]) for (const x of [32, 64]) c.mark('rose', x, z, 7);
     // the Candle Tower stands out of sight in the north. Its light comes over the bridge and down the middle of the nave
     const y = p.y + 0.01; cast(c.w, 'way', 48, y, -136, 19, 96, { colour: 0xffb450, power: 1.9 }); cast(c.w, 'way', 48, y, -128, 8, 74, { colour: 0xffcc78, power: 1.3 });
     for (const x of [31.6, 64.4]) runner(q.S, [x, -69], [x, -143], 2.3, y, { tone: 0.56 }); shades(c.w, y, [[67, -128, 15, 22, 0.9], [67, -84, 15, 19, 0.9], [29.5, -76, 15, 13, 0.9], [41.5, -123, 9, 19, 0.6, 0], [55, -91, 9, 17, 0.6, 0]]); warmths(c.w, y, [[66, -106, 15, 15, 1.1], [69, -138, 12, 11, 1.2]]);
     // behind the screen the next church goes on: a row of piers and arches against the light of it
     { const S = c.area('behind the screen').S; S.part('adrift', () => { for (let i = 0; i <= 5; i++) { const z = -142 + i * 11.4; S.block(14.6, p.y + 3, z, 2, 19, 2, 0, 0.3); S.block(14.6, p.y + 7.2, z, 2.7, 0.5, 2.7, 0, 0.4); if (i < 5) for (const s of SIDES) for (let j = 0; j < 7; j++) { const a = ((j + 0.5) / 7) * 1.12, r = 8.6; S.block(14.6, p.y + 7.4 + sin(a) * r, z + 5.7 + s * (5.0 - r + cos(a) * r), 1.5, 1.44, 0.9, 0, 0.34, { pitch: -s * (a), b: 0.05 }); } } for (const h of [-4.6, 0.6]) S.block(14.6, p.y + h, -114, 1.4, 0.9, 62, 0, 0.3); }); closeArea(c, 'behind the screen'); }
-    for (const z of [-99, -113, -126]) altar(k, 24.2, z, H, { w: 3.1, d: 1.2 }); stands(k, [[24.2, -106.2], [24.2, -119.5], [71.4, -122], [71.6, -88]]); through(c, 21.5, -114, p.y, [1, 0], 8, 52, { colour: 0xf0d2a0, k: 1.1, haze: [0.07, 0.26] });
+    for (const z of [-99, -113, -126]) altar(k, 24.2, z, H, { w: 3.1, d: 1.2 }); stands(k, [[24.2, -106.2], [24.2, -119.5], [71.4, -122], [71.6, -88]]); through(c, 21.5, -114, p.y, [1, 0], 8, 52, { colour: 0xf0d2a0, k: 0.8, haze: [0.07, 0.26], pane: false });
+    for (let i = 0; i < 8; i++) { const long = [11, 9.4, 12, 10][i % 4]; cast(c.w, 'window', 22.3 + long / 2, y, -140 + (i + 0.5) * 6.5, 6, long, { yaw: H, colour: 0xf2d6a6, power: [5, 3.2, 5.8, 4][(i * 3) % 4] }); }
   },
   'towers-foot'(k, q, c, p) { towerGate(k, [48, -204], 0); sun(q, p.x, p.z, p.y, 6.2, 12, { bed: true, inks: INLAY }); for (const s of SIDES) { candleRow(k, [48 + s * 4.6, -184], [48 + s * 4.6, -202], { size: 1.2 }); cluster(q, 48 + s * 9.4, p.y, -200, { r: 0.8, n: 14, k: 1.3, light: 1.4 }); } },
 };

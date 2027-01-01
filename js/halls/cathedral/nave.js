@@ -220,7 +220,7 @@ function nave(k) {
 }
 
 function naveRuins(k,{west,east}) {
-  crossing(k,west,east,12.3,[[0,[.28,.17]],[1,[.36,.41]],[2,[.38,.2]],[3,[.76,.43]],[4,[1,1]]],
+  crossing(k,west,east,12.3,[[0,[.28,.54]],[1,[.43,.54]],[2,[.43,.2]],[3,[.76,.54]],[4,[1,1]]],
     {rise:23,band:1.68,depth:2.35});
   // A high second order over the choir screen. The broken opposite
   // wall leaves the whole processional axis open to the sky.
