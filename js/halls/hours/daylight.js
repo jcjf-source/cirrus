@@ -31,7 +31,7 @@ const watches={
   'long-swing':      [gallery,[ 24,24, 15],3.42, .95,1.13],
   'noon-gate':       [crown,  [-15,29, 16],3.19,1.06,1.06],
   'citadel':         [crown,  [-12,32, 13],3.12,1.11,1.09],
-  'warrant':         [open,   [-28,21,-12],3.69,1.06,1.06],
+  'warrant':         [open,   [-28,21,-12],3.61, .91,1.01],
   'three-signs':     [gallery,[-24,24, 15],3.32,1.05,1.09],
   'behind-the-veil': [under,  [-18,27, 13],2.72, .91,1.14],
 };

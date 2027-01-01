@@ -5,6 +5,7 @@ import * as T from '../js/three.js';
 import { decode } from '../js/editor/storage.js';
 import { covers,onPath } from '../js/editor/floor.js';
 import { footing } from '../js/footsteps.js';
+import { orbitHeight } from '../js/lookout.js';
 import { courts } from '../js/halls/hours/stages.js';
 import { faults,record } from '../js/halls/fit.js';
 import { buildPlanned,plannedStage } from '../js/plan_stages.js';
@@ -1004,6 +1005,30 @@ instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
   for(const run of [3,7,10,15])assert.ok(Math.abs(top(run)-(.92+.856*run))<.01);
   assert.ok(top(18)>16&&top(20)>22,'blade meets the bronze support below the point');
   assert.ok(desk.y+desk.w/2<pivot[1]-22);
+  // In Explore, see both wings and the clock to the left of the blade.
+  // Stop the rays just in front of the counter's own brass fittings.
+  for(const aspect of [16/9,1,.5625,.45]){
+    const {yaw,pitch,radius}=aspect<1?p.focus.narrow:p.focus;
+    const look=new T.Vector3(p.x+p.enter[0],p.y+orbitHeight(pitch,radius),p.z+p.enter[1]);
+    const camera=new T.PerspectiveCamera(55+18*Math.max(0,1-aspect),aspect,.12,1600);
+    const d=radius*Math.cos(pitch);
+    camera.position.set(d*Math.sin(yaw),radius*Math.sin(pitch),d*Math.cos(yaw)).add(look);
+    camera.lookAt(look);
+    camera.updateMatrixWorld();
+    const screen=(v)=>v.clone().project(camera);
+    for(const s of [-1,0,1]){
+      const target=new T.Vector3(desk.x+s*5.8,p.y+(s?8.4:5.47),desk.y);
+      const to=target.clone().sub(camera.position);
+      const sight=new T.Raycaster(camera.position,to.clone().normalize(),.12,to.length()-3);
+      assert.equal(sight.intersectObjects(w.g.children,false).length,0,'clear sightline to the winged post');
+      const view=screen(target);
+      assert.ok(view.x<0&&view.x>-.965&&Math.abs(view.y)<.96,'post in frame');
+    }
+    for(const [x,y,z] of [[pivot[0],.6,pivot[1]],[pivot[0],23.96,pivot[1]-19.43]]){
+      const tip=screen(new T.Vector3(x,p.y+y,z));
+      assert.ok(Math.abs(tip.x)<.95&&Math.abs(tip.y)<.95,'blade and broken obelisk in frame');
+    }
+  }
   for(const x of [-8,8])free(w.lay,'blade flank',p.x+x,pivot[1]-9,1.5);
   const bells=c.motions.filter(m=>m.kind==='swing');
   const gears=c.motions.filter(m=>m.kind==='spin');
