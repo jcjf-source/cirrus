@@ -4,6 +4,8 @@ import test from 'node:test';
 import * as T from '../js/three.js';
 import { labelOf, stageVoyage, stagesFor } from '../js/realm_stages.js';
 import { footing } from '../js/footsteps.js';
+import { orbitHeight } from '../js/lookout.js';
+import { angle, at, len, rad } from '../js/halls/cathedral/blocks.js';
 import { practiceCrew } from '../js/practice.js';
 import { buildPlanned, plannedStage } from '../js/plan_stages.js';
 import { decode } from '../js/editor/storage.js';
@@ -194,6 +196,25 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
   for(const [x,z,,,,y] of pools)assert.ok(lay.shapeOf(x,z)&&y>lay.ground(x,z)&&y<lay.ground(x,z)+.12,'a pool hangs at '+[x,z,y]);
   const free=(id,x,z,r)=>{const v=lay.keep({x,z},r);assert.ok(lay.shapeOf(x,z)&&Math.hypot(v.x-x,v.z-z)<.01,id+' blocked at '+[x,z]);};
   for(const q of lay.plan.items)if(['start','exit','boss','enemy'].includes(q.type))free(q.id,q.x,q.y,1);
+  // Explore frames the player from the room's entry bearing. The head
+  // can be visible while a salt bank hides the ground at their feet.
+  for(const p of lay.P) {
+    const {yaw,pitch,radius}=p.focus, d=radius*Math.cos(pitch);
+    const x=p.x+p.enter[0],z=p.z+p.enter[1], y=lay.ground(x,z);
+    const eye=new T.Vector3(x+d*Math.sin(yaw),y+orbitHeight(pitch,radius)+radius*Math.sin(pitch),z+d*Math.cos(yaw));
+    const visible=(u,v,label)=>{
+      const to=new T.Vector3(u,lay.ground(u,v)+.12,v),q=new T.Vector3();
+      for(let i=1;i<100;i++){
+        q.copy(eye).lerp(to,i/100);
+        assert.ok(q.y>lay.ground(q.x,q.z),p.id+' salt bank hides '+label);
+      }
+    };
+    visible(x,z,'the player’s boots');
+    if(p.id==='dry-dock'){
+      const b=lay.B.find(b=>b.id==='p-dock-ferry');
+      visible(b.A[0]+b.d[0]*b.s0,b.A[1]+b.d[1]*b.s0,'the ferry bridge');
+    }
+  }
   // The finished salt must leave the whole playable disc at plan height.
   // An open collision path alone can still bury an attack vent or a gun.
   for(const p of lay.P){
@@ -443,6 +464,20 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
     } else {
       landmark('broken trawler',126,-87,20,14);
       landmark('bell ship',175,-107,18,25);
+    }
+  }
+  if(port.slug==='anchor-watch'){
+    // The cable up to the broken ring is a trail. A flat link buried
+    // in salt or hidden by a plank leaves what looks like a row of bars.
+    const ledge=lay.at('pawl-ledge'),fittings=solid.filter(m=>m.userData.part===ledge.id);
+    const tail=[-99.6,-144.6],toe=at([-130.86,-165.64],rad(-51),-3.08,2.14);
+    const b=angle(tail,toe), span=len(tail,toe), down=new T.Vector3(0,-1,0);
+    for(let i=0;i<15;i++)for(const side of i%2?[0]:[-.67,.67]){
+      const [x,z]=at(tail,b,span*(i+.5)/15,side);
+      const ray=new T.Raycaster(new T.Vector3(x,ledge.y+1,z),down,0,1);
+      const [link]=ray.intersectObjects(fittings,false);
+      assert.ok(link?.object.name.endsWith(' / iron'),'covered link '+i);
+      assert.ok(link.point.y>lay.ground(x,z)+.1&&link.point.y<ledge.y+.45,'buried or high link '+i);
     }
   }
   if(port.slug==='admiralty-pier') {

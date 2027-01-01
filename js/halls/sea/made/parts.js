@@ -172,8 +172,13 @@ WORKS.buriedChain = (k, p, q, crossing) => {
     // Keep 2.5 cm of daylight between the irons, with the highest
     // crown below the knee even where the capstan track turns.
     const exposed=k.part.id==='haul-road'||k.part.id==='cable-shoal';
-    const y=k.y+(up?-.273:-.039)+(exposed ? .048 : 0);
-    k.link([x,y,z],d,up?side:[0,1,0],1.58,up?.5:.67,exposed ? .117 : .106,metal(i,p[0]),8);
+    const ledge=k.part.id==='pawl-ledge';
+    // At the broken end the whole outline of each horizontal link
+    // must read on the white salt. Leave space under the upright link.
+    const lift=ledge ? .085 : exposed ? .048 : 0;
+    const band=ledge ? .12 : exposed ? .117 : .106;
+    const y=k.y+(up?-.273:-.039)+lift;
+    k.link([x,y,z],d,up?side:[0,1,0],1.58,up?.5:.67,band,metal(i,p[0]),8);
     const rim=at([x,z],a,0,(i%3?1:-1)*1.04);
     k.lump(k.v(rim,-.046),[.8+.34*pick(i),.128,.45],i,Ch('salt'),
       {detail:2,a,flat:.5,base:-.2});

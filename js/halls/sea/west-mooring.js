@@ -217,6 +217,9 @@ const wingedBust=made('wingedBust',(k,p,a,s)=>{
 });
 
 function shoal(k) {
+  // The shallow run beside the rail keeps the gold figurehead and
+  // the player's footing in view on the approach.
+  if(k.finished) k.heavy.push([12,-48,2.55]);
   const pileLine=[[9.67,-68.8],[18.15,-70],[31.65,-70.55],[42.28,-68.9]];
   for(const [i,p] of pileLine.entries()){
     const h=[2.9,1.9,3.24,2.35][i];

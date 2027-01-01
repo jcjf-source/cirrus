@@ -231,7 +231,10 @@ export class Finished extends Blocks {
   tube(P, r, c, { n = 7, closed = false, wide = 1, up, face, cap = true, tone } = {}) {
     const m = P.length, R = typeof r === 'function' ? r : () => r; let side; const rows = [];
     for (let i = 0; i < m; i++) { const p = P[i], q = closed ? P[(i + 1) % m] : P[min(m - 1, i + 1)], o = closed ? P[(i + m - 1) % m] : P[max(0, i - 1)], d = unit(sub(q, o)); if (face) side = face; else if (up) side = unit(cross(up, d)); else { side ??= abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; side = unit(add(side, d, -dot(side, d))); } const w = cross(d, side), k = R(i / (m - 1 || 1)); rows.push(Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, a = cos(t) * k * wide, b = sin(t) * k; return [p[0] + side[0] * a + w[0] * b, p[1] + side[1] * a + w[1] * b, p[2] + side[2] * a + w[2] * b]; })); }
-    if (closed) rows.push(rows[0]); this.sheet(rows, c, { around: true, along: true, tone });
+    if (closed) rows.push(rows[0]);
+    // Around the tube the tangent is d × side. The sheet takes
+    // d × tangent, so reverse it to expose the outside of the tube.
+    this.sheet(rows, c, { around: true, along: true, tone, flip: true });
     if (cap && !closed) { if (R(0) > 0.012) this.polygon(rows[0].slice().reverse(), c); if (R(1) > 0.012) this.polygon(rows.at(-1), c); }
   }
   // A beam with a rectangular cut, bent through points: ribs, rails, knees. up: which way its height lies

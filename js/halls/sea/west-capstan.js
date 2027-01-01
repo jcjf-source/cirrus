@@ -368,12 +368,22 @@ function ledge(k) {
   }
   chain(k,at(p,a,3.86),[-109.43,-173.06],3.31,-4.84,.8);
   k.stop(box2([-123.94,-169.73],7.46,1.84,-.229));
-  buriedChain(k,[-95.43,-151.72],[-116.21,-155.3]);
+  // Lay the cable on the south shoulder of the walk to the exit.
+  // Follow the split ring to its plinth, with the pins through the
+  // first and last flat links. Crossboards stop short of the chain.
+  const tail=[-99.6,-144.6], toe=at(p,a,-3.08,2.14), b=angle(tail,toe);
+  const span=len(tail,toe), half=span/(2*Math.round(span/2.43));
+  buriedChain(k,tail,toe);
+  if(k.finished) for(const run of [half,span-half]) {
+    const pin=at(tail,b,run);
+    k.drum(pin,.25,0,.26,S.iron,12);
+    k.drum(pin,.35,.26,.1,S.brass,8);
+  }
   rock(k,[-130.64,-149.52],-.24,7.21,5.86,1.23);
   rock(k,[-100.13,-167.58],.28,8.34,5.62,1.63);
   windlass(k,[-116.92,-146.37],-.38,1.08);
   rail(k,[-127,-143.27],[-107,-143.27]);
-  boards(k,[-102,-149.58],rad(-61),9.83,7.86,14);
+  boards(k,at(tail,b,3.82,6.4),b+rad(90),9.83,7.86,14);
   lamp(k,[-112,-170],3.8,1.07);
   coil(k,[-121.3,-147.39],.22,1.45);
 }

@@ -40,7 +40,7 @@ function market(k) {
   rail(k,[8.9,183],[8.9,191]);
   // Ring stone and weathered parapet. The standing part of the chain
   // falls from the +4 m bluff into the cut below.
-  const p=[-26,173], end=[-44,141], a=angle(p,end)+rad(90);
+  const p=[-26,173], end=[-22.7,134], a=angle(p,end)+rad(90);
   if(k.finished) WORKS.marketStone(k,p,a);
   else {
     for(let j=0;j<4;j++)
@@ -49,7 +49,9 @@ function market(k) {
     eye(k,p,a,4.26,1.29,.38,.44,S.iron,18);
   }
   k.stop(box2(p,4.6,4.6,a));
-  chain(k,p,end,4.42,-5.04,1.76);
+  // The first link passes through the eye above the cap. Keep the far
+  // end submerged outside the west stringer of the market bridge.
+  chain(k,p,end,4.89,-5.4,.29,.83);
   for(const side of [-1,1]) {
     const x=-12+side*8.45;
     k.box([x,174.38],1.65,6.24,0,.77,S.stone);
@@ -71,6 +73,9 @@ function keelBlock(k,p,a,h) {
 }
 
 function dryDock(k) {
+  // Preserve the view from the market apron to the ferry bridge
+  // between the two bollards at the eastern lip.
+  if(k.finished) k.heavy.push([5,106,1.8],[8,103,2.25]);
   for(const [x,z,a] of [[-29,90,0],[-8,90,0],[-42,109,82],[10.5,113,97]]) {
     for(let i=-1;i<=1;i++) keelBlock(k,at([x,z],rad(a),3.4*i),rad(a),1.64+i*.17);
   }
@@ -88,6 +93,8 @@ function dryDock(k) {
 // The split is a clear 8 m lane, with two 4 m shoulders. One has a
 // staggered masonry bond. On the other, the winch stands on open trestles.
 function slip(k) {
+  // Grade the landing between the dock bridge and the winch.
+  if(k.finished) k.heavy.push([-78.8,29,2.8],[-74.3,32.5,1.6]);
   const item=k.c.lay.items.get('z-split-slip'), p=[item.x,item.y], a=rad(item.angle-90);
   const q=(x,z)=>at(p,a,x,z);
   for(const s of [-1,1]) k.stop(box2(q(s*6,0),4,8,a));
