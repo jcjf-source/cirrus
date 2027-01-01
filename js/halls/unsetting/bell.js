@@ -1,6 +1,6 @@
-import {C,E,S,sides,at,angle,polar,len,lerp,solid,motion,hoop,orb,
+import {C,E,S,sides,at,angle,polar,len,lerp,box2,solid,motion,hoop,orb,
   rod,lit,chain,point,plinth,column,spear,cauldron,aureole} from './sun.js';
-import {shot,gate,threshold,exit,jambs,stars,crack,passages,rock,great,ruin} from './ways.js';
+import {shot,gate,threshold,exit,jambs,lintel,stars,crack,rock} from './ways.js';
 
 function platters(k,p,a=0) {
   plinth(k,p,6.48,2.86,.68,a,0,C.rock);
@@ -82,11 +82,6 @@ function hearth(k) {
 // gate and the position of the two stone supports on their corbels.
 const centre=[92,-84],bearing=Math.atan2(-.72,.69),axis=bearing+E;
 const setback=16.7,span=40;
-function descent(x){return centre[1]+(x-centre[0])*(-.72/.69);}
-function foot(s){
-  const [x,y]=at(centre,axis,s*span/2,-setback);
-  return {x,y,angle:axis*180/S};
-}
 function bronzeBell(k,p,a) {
   // The bell is deliberately silent until Haemuri falls. Its stem
   // passes through the crown, and the clapper hangs below a hollow lip.
@@ -111,27 +106,6 @@ function bronzeBell(k,p,a) {
   orb(k,p,7.94,.786,a,C.bronze);
   k.drum(p,.81,7.82,.21,C.gold,16);
 }
-// A shallow elliptic arch can span 40 m between the abutments while
-// leaving the original opening at the crown for the chain eyes.
-function crown(k,p,a,s) {
-  const xy=(t,r)=>[s*(20+r)*Math.cos(t),11.15+(12.6+r)*Math.sin(t)];
-  const piece=(l,u,r0,r1,d,c)=>{
-    const v=xy(l,r0),w=xy(u,r0);
-    k.section(p,a,[v,w,xy(u,r1),xy(l,r1)],d,c);
-    const m=xy((l+u)/2,(r0+r1)/2),rise=w[1]-v[1],run=w[0]-v[0];
-    k.record(at(p,a,m[0]),Math.hypot(run,rise)+.61,d,m[1]-(r1-r0)/2,r1-r0,a,c,'rim',Math.atan2(rise,run));
-  };
-  for(let i=0;i<12;i++) {
-    const t=i*S/30,u=t+S/30;
-    piece(t,u,-1.72,1.72,5.81,C.cream);
-    piece(t,u,-1.69,-1.28,6.31,C.brass);
-    piece(t,u,1.16,1.64,6.23,C.pale);
-    if(i===11||i===5)piece(t,u,-2.02,2.16,6.54,C.bronze);
-  }
-  const [x,y]=xy(11.61*S/30,-1.73),q=at(p,a,x);
-  hoop(k,q,y,.986,.32,.561,C.iron,a,0,360,16);
-  chain(k,q,p,y-.57,18.07,.57,.79);
-}
 function eveningGate(k) {
   const b=k.c.lay.road('p-u8-8'),start=len(centre,b.A);
   const bay=threshold(k,b.id,b.s0+start-setback);
@@ -150,9 +124,13 @@ function eveningGate(k) {
       k.box(q,8.07,11.32,v,.72,C.cream,a);
       k.box(q,8.16,11.5,v+.72,.27,C.brass,a);
     }
-    column(k,at(q,a,1.03*s),s<0?5.18:3.36,4.91,a,true,18.79);
-    crown(k,p,a,s);
+    k.slab(box2(q,6.2,8.4,a),18.79,2.9,C.stone,box2(q,5.1,7.2,a));
+    k.record(q,5.6,7.8,18.79,2.9,a,C.stone,'pylon');
+    chain(k,at(p,a,3.1*s),p,21.7,18.3,.3,.79);
   }
+  // One stone, forty metres long, and nothing on it. It is the only thing in
+  // the level that has no gold.
+  lintel(k,p,a,21.66,span,4.1);
   bronzeBell(k,p,a);
   stars(k,centre,17.72,16,C.white,axis*180/S,C.coal);
   for(const s of sides)k.bar(at(centre,a,5.4*s,27),at(centre,a,5.4*s,-27),.217,.017,.005,C.brass);
@@ -161,9 +139,14 @@ function eveningGate(k) {
 // The upper crescent is horizontal. Project it along the actual solar
 // vector onto each slab so the curved penumbra continues across seams,
 // including on render paths without distant shadow maps.
-const sky=[-13,103],elevation=64;
+// The crescent keeps its place behind the court whatever way a slab is turned.
+const drift=[-105,187],elevation=64;
+const skyOver=(lay,turn=v=>v,[x,z]=[0,0])=>{
+  const p=lay.at('last-bell-court'),[u,w]=turn([drift[0]+x,drift[1]+z]);
+  return [p.x+u,p.z+w];
+};
 function cast(k,P,y,h) {
-  const c=at(sky,0,-(elevation-h)*.69/.45,(elevation-h)*.72/.45);
+  const c=skyOver(k.c.lay,k.c.frame?.back,[-(elevation-h)*.69/.45,(elevation-h)*.72/.45]);
   const radius=q=>len(q,c);
   function trim(U,r,s) {
     if(!U.length)return U;
@@ -180,7 +163,7 @@ function cast(k,P,y,h) {
   const K=trim(trim(P,114.2,1),100,-1);
   if(K.length>2)k.slab(K,y,.004,0x968477);
 }
-function quiet(k) {
+export function quiet(k) {
   const p=k.part,o=[p.x,p.z],P=p.outline;
   for(let i=0;i<P.length;i++){
     const l=P[i],r=P[(i+1)%P.length],n=Math.max(1,Math.ceil(len(l,r)/2.26));
@@ -196,7 +179,7 @@ function quiet(k) {
     }
   }
 }
-function bare(k,b) {
+export function bare(k,b) {
   const a=angle(b.A,b.C),pos=(t,v)=>at(b.A,a,t,v);
   for(const [l,r,y,h] of b.parts){
     const n=y===h?Math.ceil((r-l)/1.38):b.steps;
@@ -209,7 +192,8 @@ function bare(k,b) {
     }
   }
 }
-function skyRing(k) {
+export function skyRing(k) {
+  const sky=skyOver(k.c.lay);
   for(const [r,w,d,c] of [[114.2,14.2,4.7,C.bronze],[114.3,1.07,5.47,C.gold],
     [111,2.7,5.08,C.cream],[101.42,1.5,5.28,C.brass]])
   {
@@ -263,14 +247,14 @@ export const rooms={
     stars(k,[28,180],5.68,8);
   },
   'stair-head-mid'(k) {
-    gate(k,threshold(k,'p-u7-6',9.37),16.7,17.9,2.46,32);
+    gate(k,threshold(k,'p-u7-6',9.37),16.7,17.9,2.46,true);
     for(const x of [25,40])feastBowl(k,[x,-42]);
     cauldron(k,[5,-10]);
     stars(k,[22,-26],11.87);
   },
   'herald-court':hearth,
   'bell-nw-exit'(k) {
-    gate(k,exit(k,4.36),16.22,16.83,2.47,28);
+    gate(k,exit(k,4.36),16.22,16.83,2.47,true);
     for(const z of [-138,-110]) {
       column(k,[-192,z],6.44,3.25,0,true);
       cauldron(k,[-206,z]);
@@ -298,29 +282,6 @@ export const rooms={
     const p=[176,-158];
     for(const r of [7.64,8.73,9.22])k.ring(p,r,r===8.73?.44:.1,.014,.005,C.brass,0,360,48);
   },
-};
-export const roads={...passages(7,'cfoffosp'),
-  ...Object.fromEntries(Array.from({length:8},(_,i)=>['p-u8-'+(i+1),bare]))};
-export const back={
-  'the-feast'(k) {
-    great(k,[-168,-259],53,61);
-    for(const [x,z,a,h] of [[-53,-181,0,32],[-175,-53,0,32],[-26,-117,0,28],
-      [-33,80,E,32],[79,36,E,26],[113,118,0,25]])ruin(k,[x,z],a,h,28,-8,24);
-    for(const s of sides){
-      const u=[-100+s*74,-20];
-      rock(k,u,12,-4);
-      column(k,u,32,8.3,0,true,-4);
-    }
-  },
-  'the-last-bell':skyRing,
-};
-export const edits={
-  'p-u7-6':{b:{room:'herald-court',x:.25,y:1/6}},
-  'p-u8-5':{a:{room:'silent-approach',x:19/52,y:(descent(5)+8)/46},
-    b:{room:'last-bell-court',x:-14/62,y:(descent(78)+84)/62}},
-  'p-u8-8':{a:{room:'last-bell-court',x:13/62,y:(descent(105)+84)/62},
-    b:{room:'ring-crossing-ne',x:-14/44,y:(descent(162)+158)/38}},
-  'z-u8-gate-w':foot(-1),'z-u8-gate-e':foot(1),
 };
 export const views={
   'feast-quay-se':shot(8,6,14,21,21,28,4),

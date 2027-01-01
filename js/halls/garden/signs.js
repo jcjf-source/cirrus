@@ -2,8 +2,7 @@
 // flower, east graft and rear sprout are read in the order III, II, I.
 import { at,polar,rad,rod,hoop,numeral } from '../hours/kit.js';
 import { C,S,origin,plinth,root,leaf,lily,pane,glow,vec,roundel,bowl } from './flora.js';
-import { pier,arch,screen,passage,track,lamps,veil } from './glass.js';
-import { orangery,orchard,pads } from './horizon.js';
+import { pier,arch,screen } from './glass.js';
 
 function specimen(k,p,j) {
   if(j===1) {
@@ -43,9 +42,6 @@ function casework(k,p,j) {
   specimen(k,p,j);
 }
 
-export const edits={
-  'p-g11-6':{b:{room:'lantern-riddle-court',x:-4/58,y:-14/58}},
-};
 export const rooms={
   'lantern-west-g'(k){
     const p=origin(k);
@@ -104,27 +100,6 @@ export const rooms={
     }
     k.ring(p,10.11,.51,.026,.011,C.iron);
     k.ring(p,9.41,.25,.026,.011,C.bronze);
-  }
-};
-export const roads={
-  'p-g11-1':(k,b)=>passage(k,b,C.glass,{count:3}),
-  'p-g11-2':(k,b)=>passage(k,b,C.lilac,{flowers:true}),
-  'p-g11-sec':(k,b)=>veil(k,b,C.cream),
-  'p-g11-3':(k,b)=>lamps(k,b,C.cream,4),
-  'p-g11-4':(k,b)=>lamps(k,b,C.amber,3),
-  'p-g11-5':(k,b)=>track(k,b,C.honey),
-  'p-g11-6':(k,b)=>track(k,b,C.sage),
-  'p-g11-7':(k,b)=>track(k,b,C.lilac),
-  'p-g11-9':(k,b)=>passage(k,b,C.ice,{flowers:true,crack:3}),
-};
-export const back={
-  'three-signs'(k) {
-    k.y=6;
-    orangery(k,[105,-13],0,14,33,29,true,C.lilac);
-    orchard(k,[160,33],9,28,C.cream);
-    orchard(k,[112,118],10,31);
-    pads(k,[119,28],8,C.lilac);
-    pads(k,[146,60],10);
   }
 };
 export const views={

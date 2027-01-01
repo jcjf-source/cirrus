@@ -1,0 +1,26 @@
+// The centre each room was first drawn around. Its furniture and its views are
+// written in those coordinates, and the plan decides where the room now stands.
+export const homes={
+  'sub-iris-ne':[150,-138],'mask-gallery-e':[124,-14],'mirror-vest-n':[-12,-132],'mask-vault':[-12,-198],
+  'sub-water-mid':[18,26],'root-above-court':[-88,74],'sub-exit-sw':[-168,128],'shears-entry-se':[178,152],
+  'graft-row-e':[148,28],'pruning-spur-s':[28,108],'shears-vault':[28,176],'arch-vest-mid':[22,-26],
+  'grafter-court':[-100,-108],'sundial-nw-exit':[-204,-124],'basin-entry-n':[0,-206],'pale-bed-w':[-92,-102],
+  'violet-bed-e':[92,-88],'basin-vault':[164,-88],'graft-pool-hub':[0,2],'twin-basin-court':[0,118],
+  'grafter-exit-s':[0,206],'petal-entry-nw':[-160,-138],'amber-arcade-w':[-154,16],'trellis-bend-s':[-42,134],
+  'petal-vault':[-42,200],'mirror-turn-se':[112,112],'gold-flower-court':[120,-34],'suntrap-exit-n':[120,-158],
+  'dome-sw-entry':[-172,152],'amber-arc-se':[22,152],'lilac-arc-ne':[148,42],'hinge-vault':[220,42],
+  'cradle-ante-n':[112,-118],'gardeners-court':[-16,-68],'signs-nw-exit':[-142,-138],'root-under-nw':[-192,-126],
+  'waterfall-bay-w':[-106,-42],'dark-bay-n':[-48,-138],'cutting-vault':[-48,-204],'trough-landing':[-6,-4],
+  'cuttings-court':[102,74],'water-beds-exit':[194,134],'roof-entry-s':[0,210],'amber-ridge-w':[-88,120],
+  'white-tree-e':[92,92],'steam-vault':[162,92],'vent-gallery-w':[-76,-24],'lily-basin-e':[72,-32],
+  'hothouse-court':[0,-138],'sun-collect-exit':[0,-218],'prism-entry-e':[202,42],'lens-walk-s':[110,96],
+  'crown-loft-n':[92,-62],'lens-vault':[92,-130],'focus-vest':[6,18],'heliotrope-court':[-112,-16],
+  'sundial-west-exit':[-216,-16],'reunion-entry-w':[-200,92],'amber-chapel-yard':[-102,92],
+  'lilac-chapel-s':[-12,146],'gnomon-vault':[-12,212],'shadow-meet-turn':[-14,-8],'sundial-court':[92,-84],
+  'gardeners-gate-ne':[176,-158],'bell-entry-sw':[-168,148],'petal-ridge-se':[-26,152],'umbel-switchback':[-106,8],
+  'cloche-vault':[-176,8],'canopy-ante':[-10,-82],'umbel-court':[122,-62],'umbel-exit-n':[122,-172],
+  'lantern-west-g':[-196,-64],'sprout-wing':[-98,-112],'graft-wing':[-92,46],'shaft-vault':[-92,114],
+  'trident-g-hub':[-2,-4],'lantern-riddle-court':[112,58],'root-drop-exit':[194,144],'eclipse-quay':[-204,0],
+  'lily-parterre':[-110,0],'whole-glass-n':[-18,-96],'broken-glass-s':[-18,96],'seed-vault':[-18,162],
+  'forked-landing':[64,0],'two-shadows-court':[158,0],'garden-split':[248,0],
+};

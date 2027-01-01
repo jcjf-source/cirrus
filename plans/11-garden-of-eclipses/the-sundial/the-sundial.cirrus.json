@@ -4,7 +4,7 @@
   "id": "the-sundial",
   "site": "garden.gate",
   "name": "The Sundial",
-  "notes": "Realm: The Garden of Eclipses, level 8, Honour Guard (garden.gate). No boss. Twist: Glare. Designed by: Antigravity.\nWest-to-north-east reunion terrace stepping from +10 m down to +6 m where the warm amber glasshouse (left) and cold lilac chapel (right) meet and the two shadows touch as a single point (3 bridges, 3 corridors, 3 stairs).\nJob: Defeat the two honour-guard champions on the huge bronze sundial floor; a pair of 8 m sundial pointers flank the twin-sun flower on the far rim so centre stays open.",
+  "notes": "Realm: The Garden of Eclipses, level 8, Honour Guard (garden.gate). No boss. Twist: Glare. Designed by: Claude.\nHalf a clock face. Six small hours stand in a curve, each one turned to the court in the middle, and a straight line of shadow runs out to them from the two gnomons.\nJob: Defeat the two honour-guard champions on the huge bronze sundial floor; a pair of 8 m sundial pointers flank the twin-sun flower on the far rim so centre stays open.",
   "items": [
     {
       "id": "reunion-entry-w",
@@ -16,8 +16,8 @@
           "file": "02_the_sundial_mood.jpg"
         }
       ],
-      "x": -200,
-      "y": 92,
+      "x": -196,
+      "y": -44,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -36,9 +36,9 @@
           "file": "03_the_sundial_arena.jpg"
         }
       ],
-      "x": -102,
-      "y": 92,
-      "angle": 0,
+      "x": -106.93,
+      "y": 8.06,
+      "angle": -114,
       "w": 58,
       "h": 48,
       "shape": "rect",
@@ -47,18 +47,34 @@
       "level": 10
     },
     {
+      "id": "four-oclock",
+      "type": "room",
+      "name": "The fourth hour",
+      "notes": "+6 m. A small platform with one numeral in the floor. At this hour the two shadows lie on top of each other.",
+      "refs": [],
+      "w": 40,
+      "h": 34,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 6,
+      "x": -59.95,
+      "y": 67.94,
+      "angle": 32
+    },
+    {
       "id": "lilac-chapel-s",
       "type": "room",
       "name": "Cold-chapel annex",
-      "notes": "+6 m pearl-lilac shadow terrace beside cold stone colonnades. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Gnomon Vault south.",
+      "notes": "+6 m pearl-lilac shadow terrace beside cold stone colonnades. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Gnomon Vault.",
       "refs": [
         {
           "file": "02_the_sundial_mood.jpg"
         }
       ],
-      "x": -12,
-      "y": 146,
-      "angle": 0,
+      "x": 10,
+      "y": 96,
+      "angle": 90,
       "w": 54,
       "h": 44,
       "shape": "polygon",
@@ -92,14 +108,14 @@
       "id": "gnomon-vault",
       "type": "room",
       "name": "Bronze-gnomon closet",
-      "notes": "Secret. Recessed sundial calibration room behind a carved numeral stone south of Cold-chapel annex.",
+      "notes": "Secret. Recessed sundial calibration room behind a carved numeral stone off Cold-chapel annex.",
       "refs": [
         {
           "file": "04_the_sundial_props_turnaround.jpg"
         }
       ],
-      "x": -12,
-      "y": 212,
+      "x": 10,
+      "y": 162,
       "angle": 0,
       "w": 28,
       "h": 28,
@@ -121,15 +137,31 @@
           "file": "04_the_sundial_props_turnaround.jpg"
         }
       ],
-      "x": -14,
-      "y": -8,
-      "angle": 0,
+      "x": 99.99,
+      "y": 63.25,
+      "angle": -94,
       "w": 52,
       "h": 46,
       "shape": "rect",
       "role": "arena",
       "clear": 24,
       "level": 6
+    },
+    {
+      "id": "eight-oclock",
+      "type": "room",
+      "name": "The eighth hour",
+      "notes": "+6 m. The pearl sun reaches this stone first and the amber sun never does.",
+      "refs": [],
+      "w": 40,
+      "h": 34,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 6,
+      "x": 136.89,
+      "y": -7.62,
+      "angle": 16
     },
     {
       "id": "sundial-court",
@@ -144,8 +176,8 @@
           "file": "04_the_sundial_props_turnaround.jpg"
         }
       ],
-      "x": 92,
-      "y": -84,
+      "x": 10,
+      "y": -44,
       "angle": 0,
       "w": 60,
       "h": 60,
@@ -164,8 +196,8 @@
           "file": "01_the_sundial.jpg"
         }
       ],
-      "x": 176,
-      "y": -158,
+      "x": 183.57,
+      "y": -121.28,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -177,18 +209,18 @@
     {
       "id": "p-g8-1",
       "type": "bridge",
-      "name": "Eclipse convergence span",
-      "notes": "Level +10 m pale-stone bridge lit by both suns.",
+      "name": "The first hour",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "reunion-entry-w",
-        "x": 0.45,
-        "y": 0
+        "x": 0.398,
+        "y": 0.2694
       },
       "b": {
         "room": "amber-chapel-yard",
-        "x": -0.45,
-        "y": 0
+        "x": 0.4132,
+        "y": -0.3587
       },
       "width": 12,
       "way": "main",
@@ -198,18 +230,18 @@
     {
       "id": "p-g8-2",
       "type": "stairs",
-      "name": "Cold-chapel descent",
-      "notes": "Broad stairs descending 4 m to +6 m Cold-chapel annex.",
+      "name": "Two to four",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "amber-chapel-yard",
-        "x": 0.38,
-        "y": 0.4
+        "x": -0.4549,
+        "y": 0.1383
       },
       "b": {
-        "room": "lilac-chapel-s",
-        "x": -0.42,
-        "y": -0.25
+        "room": "four-oclock",
+        "x": -0.413,
+        "y": -0.1757
       },
       "width": 11,
       "way": "main",
@@ -217,20 +249,41 @@
       "end": 6
     },
     {
+      "id": "p-g8-3",
+      "type": "bridge",
+      "name": "Four to six",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "four-oclock",
+        "x": 0.4336,
+        "y": -0.0913
+      },
+      "b": {
+        "room": "lilac-chapel-s",
+        "x": -0.1379,
+        "y": 0.422
+      },
+      "width": 11,
+      "way": "main",
+      "level": 6,
+      "end": 6
+    },
+    {
       "id": "p-g8-sec",
       "type": "corridor",
-      "name": "Numeral-stone gap",
-      "notes": "Concealed doorway behind Roman numeral XII.",
+      "name": "Under the numeral",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "lilac-chapel-s",
-        "x": 0,
-        "y": 0.42
+        "x": 0.4593,
+        "y": 0.0
       },
       "b": {
         "room": "gnomon-vault",
-        "x": 0,
-        "y": -0.38
+        "x": 0.0,
+        "y": -0.4214
       },
       "width": 7,
       "way": "secret",
@@ -238,83 +291,62 @@
       "end": 6
     },
     {
-      "id": "p-g8-3",
-      "type": "stairs",
-      "name": "Meridian drop stairs",
-      "notes": "Stepped stone descent down to Meridian turn.",
-      "refs": [],
-      "a": {
-        "room": "amber-chapel-yard",
-        "x": 0.38,
-        "y": -0.4
-      },
-      "b": {
-        "room": "shadow-meet-turn",
-        "x": -0.42,
-        "y": 0.3
-      },
-      "width": 11,
-      "way": "side",
-      "level": 10,
-      "end": 6
-    },
-    {
       "id": "p-g8-4",
-      "type": "bridge",
-      "name": "Twin-shadow span",
-      "notes": "Level +6 m bridge crossing a reflecting water slot.",
+      "type": "corridor",
+      "name": "The long shadow",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "lilac-chapel-s",
-        "x": 0,
-        "y": -0.45
+        "x": -0.4593,
+        "y": 0.0
       },
       "b": {
-        "room": "shadow-meet-turn",
-        "x": 0,
-        "y": 0.45
+        "room": "sundial-court",
+        "x": 0.0,
+        "y": 0.4633
       },
-      "width": 10,
+      "width": 13,
       "way": "main",
       "level": 6,
       "end": 6
     },
     {
       "id": "p-g8-5",
-      "type": "corridor",
-      "name": "Dial sightline walk",
-      "notes": "Direct +6 m approach where the two shadows visually touch.",
+      "type": "bridge",
+      "name": "Six to seven",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "shadow-meet-turn",
-        "x": 0.42,
-        "y": -0.32
+        "room": "lilac-chapel-s",
+        "x": -0.1248,
+        "y": -0.421
       },
       "b": {
-        "room": "sundial-court",
-        "x": -0.42,
-        "y": 0.3
+        "room": "shadow-meet-turn",
+        "x": -0.1099,
+        "y": -0.4331
       },
-      "width": 12,
-      "way": "main",
+      "width": 11,
+      "way": "side",
       "level": 6,
       "end": 6
     },
     {
       "id": "p-g8-6",
-      "type": "bridge",
-      "name": "East chapel span",
-      "notes": "Flanking bridge entering the south-east rim of the sundial.",
+      "type": "corridor",
+      "name": "Seven to eight",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "lilac-chapel-s",
-        "x": 0.45,
-        "y": -0.3
+        "room": "shadow-meet-turn",
+        "x": 0.4147,
+        "y": 0.2874
       },
       "b": {
-        "room": "sundial-court",
-        "x": 0.2,
-        "y": 0.42
+        "room": "eight-oclock",
+        "x": -0.073,
+        "y": 0.4222
       },
       "width": 11,
       "way": "side",
@@ -323,21 +355,21 @@
     },
     {
       "id": "p-g8-7",
-      "type": "corridor",
-      "name": "Warm-glass flank",
-      "notes": "Glasshouse side-aisle entering the north-west rim.",
+      "type": "bridge",
+      "name": "The pearl line",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "shadow-meet-turn",
-        "x": 0.1,
-        "y": -0.45
+        "room": "eight-oclock",
+        "x": -0.445,
+        "y": 0.0
       },
       "b": {
         "room": "sundial-court",
-        "x": -0.42,
-        "y": -0.25
+        "x": 0.4444,
+        "y": 0.1274
       },
-      "width": 10,
+      "width": 11,
       "way": "side",
       "level": 6,
       "end": 6
@@ -345,18 +377,39 @@
     {
       "id": "p-g8-8",
       "type": "stairs",
-      "name": "Iris-dome steps",
-      "notes": "Ceremonial steps climbing toward The Two Gardeners.",
+      "name": "The amber line",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "amber-chapel-yard",
+        "x": 0.0,
+        "y": 0.4542
+      },
+      "b": {
+        "room": "sundial-court",
+        "x": -0.422,
+        "y": 0.1879
+      },
+      "width": 11,
+      "way": "side",
+      "level": 10,
+      "end": 6
+    },
+    {
+      "id": "p-g8-9",
+      "type": "stairs",
+      "name": "Past the last hour",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "sundial-court",
-        "x": 0.42,
-        "y": -0.35
+        "x": 0.422,
+        "y": -0.1879
       },
       "b": {
         "room": "gardeners-gate-ne",
-        "x": -0.42,
-        "y": 0.3
+        "x": -0.4128,
+        "y": 0.2128
       },
       "width": 12,
       "way": "main",
@@ -369,8 +422,8 @@
       "name": "Player start",
       "notes": "Reuniting the roof and water paths toward the giant bronze sundial.",
       "refs": [],
-      "x": -208,
-      "y": 92,
+      "x": -204,
+      "y": -44,
       "parent": "reunion-entry-w"
     },
     {
@@ -379,8 +432,8 @@
       "name": "Exit",
       "notes": "Opens The Citadel (The Two Gardeners, +6 m).",
       "refs": [],
-      "x": 184,
-      "y": -164,
+      "x": 191.57,
+      "y": -127.28,
       "parent": "gardeners-gate-ne"
     },
     {
@@ -389,8 +442,8 @@
       "name": "Carved numeral XII slab",
       "notes": "Conceals Bronze-gnomon closet.",
       "refs": [],
-      "x": -12,
-      "y": 167.5,
+      "x": 10,
+      "y": 123,
       "angle": 0,
       "w": 4,
       "h": 1.2,
@@ -403,8 +456,8 @@
       "name": "Sundial pointer box",
       "notes": "Engraved bronze dials and twin amber/lilac lenses.",
       "refs": [],
-      "x": -12,
-      "y": 216,
+      "x": 10,
+      "y": 166,
       "parent": "gnomon-vault"
     },
     {
@@ -413,8 +466,8 @@
       "name": "Plaza Prism Lily",
       "notes": "",
       "refs": [],
-      "x": -108,
-      "y": 86,
+      "x": -109.97,
+      "y": 15.98,
       "parent": "amber-chapel-yard",
       "enemy": "prismlily",
       "count": 1,
@@ -426,8 +479,8 @@
       "name": "Plaza Moths",
       "notes": "",
       "refs": [],
-      "x": -94,
-      "y": 96,
+      "x": -106.53,
+      "y": -0.87,
       "parent": "amber-chapel-yard",
       "enemy": "sunblindmoth",
       "count": 3,
@@ -439,8 +492,8 @@
       "name": "Plaza Grazer",
       "notes": "",
       "refs": [],
-      "x": -106,
-      "y": 100,
+      "x": -98,
+      "y": 8.46,
       "parent": "amber-chapel-yard",
       "enemy": "shadegrazer",
       "count": 1,
@@ -452,8 +505,8 @@
       "name": "Chapel Mantis",
       "notes": "",
       "refs": [],
-      "x": -18,
-      "y": 142,
+      "x": 14,
+      "y": 90,
       "parent": "lilac-chapel-s",
       "enemy": "sundialmantis",
       "count": 1,
@@ -465,8 +518,8 @@
       "name": "Chapel Grazer",
       "notes": "",
       "refs": [],
-      "x": -6,
-      "y": 150,
+      "x": 6,
+      "y": 102,
       "parent": "lilac-chapel-s",
       "enemy": "shadegrazer",
       "count": 1,
@@ -478,8 +531,8 @@
       "name": "Meridian Lily",
       "notes": "",
       "refs": [],
-      "x": -20,
-      "y": -12,
+      "x": 96.42,
+      "y": 69.51,
       "parent": "shadow-meet-turn",
       "enemy": "prismlily",
       "count": 1,
@@ -491,8 +544,8 @@
       "name": "Meridian Mantis",
       "notes": "",
       "refs": [],
-      "x": -8,
-      "y": -4,
+      "x": 103.56,
+      "y": 56.98,
       "parent": "shadow-meet-turn",
       "enemy": "sundialmantis",
       "count": 1,
@@ -504,8 +557,8 @@
       "name": "Sundial Honour Guard",
       "notes": "Defeat the two champions guarding the touching shadows.",
       "refs": [],
-      "x": 92,
-      "y": -84,
+      "x": 10,
+      "y": -44,
       "angle": 0,
       "w": 46,
       "h": 46,
@@ -517,8 +570,8 @@
       "name": "Amber Champion",
       "notes": "First honour-guard champion.",
       "refs": [],
-      "x": 78,
-      "y": -90,
+      "x": -4,
+      "y": -50,
       "parent": "sundial-court",
       "enemy": "sundialmantis",
       "count": 1,
@@ -532,8 +585,8 @@
       "name": "Lilac Champion",
       "notes": "Second honour-guard champion.",
       "refs": [],
-      "x": 106,
-      "y": -78,
+      "x": 24,
+      "y": -38,
       "parent": "sundial-court",
       "enemy": "shadegrazer",
       "count": 1,
@@ -544,7 +597,7 @@
     {
       "id": "z-g8-ptr-w",
       "type": "zone",
-      "name": "West 8 m sundial pointer",
+      "name": "8 m sundial pointer",
       "notes": "Left bronze pointer of the paired sundial gnomons framing the twin-sun flower on the far rim.",
       "refs": [
         {
@@ -554,8 +607,8 @@
           "file": "04_the_sundial_props_turnaround.jpg"
         }
       ],
-      "x": 72,
-      "y": -106,
+      "x": -10,
+      "y": -66,
       "angle": 0,
       "w": 8,
       "h": 10,
@@ -568,7 +621,7 @@
     {
       "id": "z-g8-ptr-e",
       "type": "zone",
-      "name": "East 8 m sundial pointer",
+      "name": "8 m sundial pointer",
       "notes": "Right bronze pointer of the paired sundial gnomons leaving the centre wide open.",
       "refs": [
         {
@@ -578,8 +631,8 @@
           "file": "04_the_sundial_props_turnaround.jpg"
         }
       ],
-      "x": 112,
-      "y": -106,
+      "x": 30,
+      "y": -66,
       "angle": 0,
       "w": 8,
       "h": 10,

@@ -1,11 +1,11 @@
 import {C,E,S,sides,at,angle,polar,solid,motion,rod,hoop,orb,
   plinth,column,spear,cauldron,chain,aureole} from './sun.js';
-import {shot,gate,threshold,exit,rib,stars,crack,passages,rock,great,ruin} from './ways.js';
+import {shot,gate,threshold,exit,lintel,stars,crack} from './ways.js';
 
 // A carved bearer, from the hem up. Its staff sits in a socket in the
 // plinth and passes through the stone fist. The recess inside the hood
 // stays in shade even on the sunward side of the road.
-function guardian(k,p,a=0,s=1,y=0) {
+export function guardian(k,p,a=0,s=1,y=0) {
   const q=(u=0,v=0)=>at(p,a,u*s,v);
   plinth(k,p,6,5.44,2.31,a,y,C.ash);
   for(const t of sides)k.box(q(.84*t,.31),1.14,2.42,y+2.31,.64,C.stone,a);
@@ -153,7 +153,7 @@ function gallery(k,p,a,east=false) {
     column(k,u,15.76,2.64,a,false,y);
     drapes(k,u,a,15.76+y,4.24,7.42,east&&s<0);
   }
-  rib(k,q(0,-2.91),a,15.76+y,25.62,2.02,east?27:12);
+  lintel(k,q(0,-2.91),a,15.76+y,25.62,2.02);
 }
 
 export const rooms={
@@ -271,7 +271,7 @@ export const rooms={
     stars(k,[168,-88],5.12,8);
   },
   'nave-dais-mid'(k) {
-    gate(k,threshold(k,'p-u6-8',7.1),17.12,16.81,2.32,34);
+    gate(k,threshold(k,'p-u6-8',7.1),17.12,16.81,2.32,true);
     for(const s of sides)standard(k,[s*20,2],s*E,12.6);
     stars(k,[0,2],13.7,12);
     crack(k,[0,2],18.72,4,.56);
@@ -296,42 +296,7 @@ export const rooms={
   },
 };
 
-export const roads={...passages(5,'ffcofscof'),...passages(6,'sffpcopso')};
-export const back={
-  'the-golden-road'(k) {
-    // Procession, avenue, gate and crown share the same line.
-    great(k,at([102,74],axis,202),37.21,46.78,axis+E);
-    for(const [x,z,a] of [[-54,-92,0],[-170,-4,E],[-46,54,0],[165,22,0],[32,107,0]]) {
-      ruin(k,[x,z],a,34,28,-9,22);
-    }
-    for(const s of sides) {
-      const p=at([102,74],axis,0,69*s);
-      rock(k,p,13,-9);
-      column(k,p,36,10.5,axis,false,-9);
-    }
-  },
-  'high-water'(k) {
-    great(k,[0,317],38.41,53);
-    for(const s of sides) {
-      for(const t of [-15,71,125,179])ruin(k,[s*(t===-15?94:64),t],s*E,34,32,-9,t===125?0:24);
-      const p=[s*49,118];
-      rock(k,p,13,-9);
-      column(k,p,31,8.68,0,false,-9);
-    }
-  },
-};
 const procession=x=>74+(x-102)*60/92;
-export const edits={
-  'p-u5-6':{a:{room:'ferry-landing',x:13/52,y:(procession(7)+4)/46},
-    b:{room:'golden-road-court',x:-22/64,y:(procession(80)-74)/58}},
-  'p-u5-9':{a:{room:'golden-road-court',x:20/64,y:(procession(122)-74)/58},
-    b:{room:'banquet-exit-se',x:-12/44,y:(procession(182)-134)/38}},
-  // Side traffic enters between the statue plinths and the turnout.
-  'p-u5-7':{b:{room:'golden-road-court',x:-.36,y:.1}},
-  'p-u5-8':{b:{room:'golden-road-court',x:-.02,y:-.36}},
-  'p-u6-6':{b:{room:'banquet-nave-court',x:-.26,y:-.31}},
-  'p-u6-7':{b:{room:'banquet-nave-court',x:.26,y:-.31}},
-};
 export const views={
   'road-head-nw':shot(-8,-6,-102,-96,14,29,5),
   'statue-colonnade-w':shot(0,-8,178,167,16,35,6),

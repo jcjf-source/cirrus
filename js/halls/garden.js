@@ -4,6 +4,7 @@ import {layout} from './realms/core.js';
 import {deck as gardenDeck} from './garden/junction.js';
 import {crossing as gardenCrossing} from './realms/ground.js';
 import {horizon} from './garden/horizon.js';
+import {homes} from './garden/homes.js';
 import * as arrival from './garden/arrival.js';
 import * as heat from './garden/heat.js';
 import * as collector from './garden/collector.js';
@@ -16,13 +17,14 @@ import * as gardeners from './garden/gardeners.js';
 import * as umbel from './garden/umbel.js';
 import * as signs from './garden/signs.js';
 import * as below from './garden/below.js';
+import * as walks from './garden/walks.js';
+import {dress} from './garden/glass.js';
+import {registers} from './realms/stages.js';
 
-const chapters=[arrival,heat,collector,prism,cuttings,tide,grafter,sundial,gardeners,umbel,signs,below];
+const chapters=[arrival,heat,collector,prism,cuttings,tide,grafter,sundial,gardeners,umbel,signs,below,walks];
 const merge=key=>Object.assign({},...chapters.map(group=>group[key]));
-const back=Object.fromEntries(Object.entries(merge('back')).map(([id,draw])=>[id,k=>{
-  horizon(k);
-  draw(k);
-}]));
+// The horizon and the roads follow the plan, so no level needs its own list
+const back=Object.fromEntries(registers.garden.map(s=>[s.folder,horizon]));
 
 function submerged(k) {
   if(k.folder==='behind-the-veil')k.palette={...k.palette,
@@ -32,6 +34,6 @@ function submerged(k) {
 function deck(k){submerged(k);gardenDeck(k);}
 function crossing(k,b){submerged(k);gardenCrossing(k,b);}
 
-export const {fitPlan,view,workshop,room,road,beyond,setting}=layout('garden',{
-  rooms:merge('rooms'),roads:merge('roads'),views:merge('views'),edits:merge('edits'),back,deck,crossing,
+export const {fitPlan,view,workshop,room,road,beyond,setting}=layout('garden',{homes,
+  rooms:merge('rooms'),roads:dress,views:merge('views'),back,deck,crossing,
 });

@@ -4,20 +4,20 @@
   "id": "the-citadel",
   "site": "garden.ruler",
   "name": "The Citadel",
-  "notes": "Realm: The Garden of Eclipses, level 9, Ruler (garden.ruler). Boss: The Two Gardeners. Twist: Falling Candles. Designed by: Antigravity.\nInward eclipse spiral stepping from +10 m down to +6 m into the great root-pierced glass dome whose floor is an iris of 12 leaves of dark glass and pale stone (one broken hinge pin at front-left) (3 bridges, 3 corridors, 3 stairs).\nBoss fight (The Two Gardeners): 42 m unobstructed iris floor keeping permanent light OFF both 4 m safe shadow spots (4 m left & 4 m right of centre); 12 x 16 x 10 m twin amber & violet ringed astronomical cradle instruments tower on the east rim, exit leaves north-west.",
+  "notes": "Realm: The Garden of Eclipses, level 9, Ruler (garden.ruler). Boss: The Two Gardeners. Twist: Falling Candles. Designed by: Claude.\nA pinwheel. Three bent arms leave the iris and all turn the same way, like its blades opening. To reach the two Gardeners the player walks the outside of two arms and comes in along the third.\nBoss fight (The Two Gardeners): 42 m unobstructed iris floor keeping permanent light OFF both 4 m safe shadow spots (4 m left & 4 m right of centre); 12 x 16 x 10 m twin amber & violet ringed astronomical cradle instruments tower on the far rim.",
   "items": [
     {
       "id": "dome-sw-entry",
       "type": "room",
       "name": "Outer dome landing",
-      "notes": "+10 m south-west spiral entry beneath hanging roots threading down through shattered glass.",
+      "notes": "+10 m spiral entry beneath hanging roots threading down through shattered glass.",
       "refs": [
         {
           "file": "02_the_citadel_mood.jpg"
         }
       ],
-      "x": -172,
-      "y": 152,
+      "x": -124.46,
+      "y": 138.22,
       "angle": 0,
       "w": 46,
       "h": 40,
@@ -36,8 +36,8 @@
           "file": "03_the_citadel_arena.jpg"
         }
       ],
-      "x": 22,
-      "y": 152,
+      "x": 44.2,
+      "y": 109.41,
       "angle": 0,
       "w": 60,
       "h": 48,
@@ -47,18 +47,84 @@
       "level": 10
     },
     {
+      "id": "cradle-ante-n",
+      "type": "room",
+      "name": "Instrument vestibule",
+      "notes": "+6 m quiet glass gallery overlooking the twelve-leaf iris floor and hanging canopy roots.",
+      "refs": [
+        {
+          "file": "03_the_citadel_arena.jpg"
+        },
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": 148.54,
+      "y": 20.88,
+      "angle": 90,
+      "w": 52,
+      "h": 46,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 6
+    },
+    {
+      "id": "hinge-vault",
+      "type": "room",
+      "name": "Broken-hinge chamber",
+      "notes": "Secret. Bronze mechanism closet behind an iris leaf plate off Violet-shears terrace.",
+      "refs": [
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": 160.78,
+      "y": -71.59,
+      "angle": 90,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
+      "clear": 0,
+      "level": 6
+    },
+    {
+      "id": "gardeners-court",
+      "type": "room",
+      "name": "Court of The Two Gardeners",
+      "notes": "Ruler arena from 09_two_gardeners_court.jpg (56 x 62 m at +6 m, 42 m clear): 12-leaf iris floor of dark glass and pale stone (one broken hinge pin front-left) inside the great root-draped glass dome; permanent light kept OFF both 4 m shadow spots (4 m left & right). 12 x 16 x 10 m twin amber & violet ring instruments rise on the far rim.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        },
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "w": 62,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 42,
+      "level": 6
+    },
+    {
       "id": "lilac-arc-ne",
       "type": "room",
       "name": "Violet-shears terrace",
-      "notes": "+6 m cool pearl-lilac conservatory deck facing the twin astronomical instruments. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Hinge Vault east.",
+      "notes": "+6 m cool pearl-lilac conservatory deck facing the twin astronomical instruments. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Hinge Vault.",
       "refs": [
         {
           "file": "02_the_citadel_mood.jpg"
         }
       ],
-      "x": 148,
-      "y": 42,
-      "angle": 0,
+      "x": 68.18,
+      "y": -93.85,
+      "angle": -90,
       "w": 56,
       "h": 52,
       "shape": "polygon",
@@ -89,83 +155,55 @@
       ]
     },
     {
-      "id": "hinge-vault",
+      "id": "iris-blade",
       "type": "room",
-      "name": "Broken-hinge chamber",
-      "notes": "Secret. Bronze mechanism closet behind an iris leaf plate east of Violet-shears terrace.",
-      "refs": [
-        {
-          "file": "04_the_citadel_props_turnaround.jpg"
-        }
-      ],
-      "x": 220,
-      "y": 42,
-      "angle": 0,
-      "w": 28,
-      "h": 28,
-      "shape": "rect",
-      "role": "vault",
-      "clear": 0,
-      "level": 6
-    },
-    {
-      "id": "cradle-ante-n",
-      "type": "room",
-      "name": "Instrument vestibule",
-      "notes": "+6 m quiet glass gallery overlooking the twelve-leaf iris floor and hanging canopy roots.",
-      "refs": [
-        {
-          "file": "03_the_citadel_arena.jpg"
-        },
-        {
-          "file": "04_the_citadel_props_turnaround.jpg"
-        }
-      ],
-      "x": 112,
-      "y": -118,
-      "angle": 0,
-      "w": 52,
-      "h": 46,
-      "shape": "rect",
+      "name": "Third blade",
+      "notes": "+6 m. The outer edge is ground thin and lets light through. Two gold hinges, one of them snapped.",
+      "refs": [],
+      "w": 84,
+      "h": 34,
+      "shape": "polygon",
       "role": "gallery",
       "clear": 0,
-      "level": 6
-    },
-    {
-      "id": "gardeners-court",
-      "type": "room",
-      "name": "Court of The Two Gardeners",
-      "notes": "Ruler arena from 09_two_gardeners_court.jpg (56 x 62 m at +6 m, 42 m clear): 12-leaf iris floor of dark glass and pale stone (one broken hinge pin front-left) inside the great root-draped glass dome; permanent light kept OFF both 4 m shadow spots (4 m left & right). 12 x 16 x 10 m twin amber & violet ring instruments rise on the east rim.",
-      "refs": [
+      "level": 6,
+      "x": -96.99,
+      "y": -56,
+      "angle": -60,
+      "points": [
         {
-          "file": "01_the_citadel.jpg"
+          "x": -0.5,
+          "y": -0.5
         },
         {
-          "file": "04_the_citadel_props_turnaround.jpg"
+          "x": 0.5,
+          "y": -0.2
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.3,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.1
         }
-      ],
-      "x": -16,
-      "y": -68,
-      "angle": 0,
-      "w": 62,
-      "h": 66,
-      "shape": "round",
-      "role": "boss",
-      "clear": 42,
-      "level": 6
+      ]
     },
     {
       "id": "signs-nw-exit",
       "type": "room",
       "name": "Lantern-walk arch",
-      "notes": "+6 m north-west arch opening onward to Three Signs.",
+      "notes": "+6 m arch opening onward to Three Signs.",
       "refs": [
         {
           "file": "01_the_citadel.jpg"
         }
       ],
-      "x": -142,
-      "y": -138,
+      "x": -50.17,
+      "y": -174.95,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -177,18 +215,18 @@
     {
       "id": "p-g9-1",
       "type": "bridge",
-      "name": "Amber-arc bridge",
-      "notes": "Level +10 m pale-stone bridge lit by the amber eclipse.",
+      "name": "First arm",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "dome-sw-entry",
-        "x": 0.45,
-        "y": 0
+        "x": 0.4421,
+        "y": -0.0869
       },
       "b": {
         "room": "amber-arc-se",
-        "x": -0.45,
-        "y": 0
+        "x": -0.4556,
+        "y": 0.0973
       },
       "width": 12,
       "way": "main",
@@ -198,18 +236,18 @@
     {
       "id": "p-g9-2",
       "type": "stairs",
-      "name": "Violet terrace drop",
-      "notes": "Broad marble stairs descending 4 m to +6 m Violet-shears terrace.",
+      "name": "Round the rim",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "amber-arc-se",
-        "x": 0.42,
-        "y": -0.35
+        "x": 0.3672,
+        "y": -0.3895
       },
       "b": {
-        "room": "lilac-arc-ne",
-        "x": -0.35,
-        "y": 0.42
+        "room": "cradle-ante-n",
+        "x": 0.2982,
+        "y": 0.3972
       },
       "width": 11,
       "way": "main",
@@ -219,18 +257,18 @@
     {
       "id": "p-g9-sec",
       "type": "corridor",
-      "name": "Iris-leaf hatch",
-      "notes": "Concealed bronze plate beside an iris gear.",
+      "name": "Hinge cover",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "lilac-arc-ne",
-        "x": 0.45,
-        "y": 0
+        "room": "cradle-ante-n",
+        "x": -0.4581,
+        "y": -0.0686
       },
       "b": {
         "room": "hinge-vault",
-        "x": -0.38,
-        "y": 0
+        "x": 0.4221,
+        "y": 0.0559
       },
       "width": 7,
       "way": "secret",
@@ -239,19 +277,19 @@
     },
     {
       "id": "p-g9-3",
-      "type": "corridor",
-      "name": "Instrument gallery",
-      "notes": "Level +6 m glazed gallery curved around the dome.",
+      "type": "bridge",
+      "name": "Second arm",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "lilac-arc-ne",
-        "x": -0.1,
-        "y": -0.45
+        "room": "cradle-ante-n",
+        "x": -0.4102,
+        "y": 0.3248
       },
       "b": {
-        "room": "cradle-ante-n",
-        "x": 0.25,
-        "y": 0.45
+        "room": "lilac-arc-ne",
+        "x": -0.4166,
+        "y": 0.3143
       },
       "width": 11,
       "way": "main",
@@ -260,61 +298,19 @@
     },
     {
       "id": "p-g9-4",
-      "type": "stairs",
-      "name": "South iris steps",
-      "notes": "Direct curved stairs dropping onto the south rim of the iris floor.",
-      "refs": [],
-      "a": {
-        "room": "amber-arc-se",
-        "x": -0.15,
-        "y": -0.45
-      },
-      "b": {
-        "room": "gardeners-court",
-        "x": 0.1,
-        "y": 0.42
-      },
-      "width": 11,
-      "way": "side",
-      "level": 10,
-      "end": 6
-    },
-    {
-      "id": "p-g9-5",
-      "type": "bridge",
-      "name": "East instrument bridge",
-      "notes": "Level +6 m bridge passing beneath the bronze cradle instruments.",
+      "type": "corridor",
+      "name": "Under the iris",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "lilac-arc-ne",
-        "x": -0.45,
-        "y": -0.2
+        "x": -0.4104,
+        "y": -0.3211
       },
       "b": {
         "room": "gardeners-court",
-        "x": 0.42,
-        "y": 0.25
-      },
-      "width": 11,
-      "way": "side",
-      "level": 6,
-      "end": 6
-    },
-    {
-      "id": "p-g9-6",
-      "type": "bridge",
-      "name": "Iris dome causeway",
-      "notes": "Wide ceremonial span opening onto Court of The Two Gardeners.",
-      "refs": [],
-      "a": {
-        "room": "cradle-ante-n",
-        "x": -0.45,
-        "y": 0.25
-      },
-      "b": {
-        "room": "gardeners-court",
-        "x": 0.35,
-        "y": -0.38
+        "x": 0.2797,
+        "y": -0.3617
       },
       "width": 13,
       "way": "main",
@@ -322,41 +318,62 @@
       "end": 6
     },
     {
-      "id": "p-g9-7",
+      "id": "p-g9-5",
       "type": "stairs",
-      "name": "West dome descent",
-      "notes": "Flanking glasshouse stairs stepping down to the south-west rim.",
+      "name": "Blade stair",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "dome-sw-entry",
-        "x": 0.25,
-        "y": -0.45
+        "room": "amber-arc-se",
+        "x": -0.1385,
+        "y": -0.4285
       },
       "b": {
         "room": "gardeners-court",
-        "x": -0.38,
-        "y": 0.35
+        "x": 0.1837,
+        "y": 0.427
       },
-      "width": 10,
+      "width": 11,
       "way": "side",
       "level": 10,
       "end": 6
     },
     {
-      "id": "p-g9-8",
-      "type": "corridor",
-      "name": "Three-signs gallery",
-      "notes": "Level +6 m exit arch leading north-west to Three Signs.",
+      "id": "p-g9-6",
+      "type": "bridge",
+      "name": "Third arm",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "gardeners-court",
-        "x": -0.42,
-        "y": -0.32
+        "x": -0.408,
+        "y": -0.2213
+      },
+      "b": {
+        "room": "iris-blade",
+        "x": 0.0,
+        "y": 0.4353
+      },
+      "width": 12,
+      "way": "main",
+      "level": 6,
+      "end": 6
+    },
+    {
+      "id": "p-g9-7",
+      "type": "corridor",
+      "name": "Tip of the blade",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "iris-blade",
+        "x": 0.2386,
+        "y": -0.0882
       },
       "b": {
         "room": "signs-nw-exit",
-        "x": 0.42,
-        "y": 0.3
+        "x": -0.1392,
+        "y": 0.4094
       },
       "width": 12,
       "way": "main",
@@ -369,8 +386,8 @@
       "name": "Player start",
       "notes": "Approaching the great glass iris dome where the two rival suns hang opposite.",
       "refs": [],
-      "x": -180,
-      "y": 152,
+      "x": -132.46,
+      "y": 138.22,
       "parent": "dome-sw-entry"
     },
     {
@@ -379,8 +396,8 @@
       "name": "Exit",
       "notes": "Opens Three Signs (+6 m).",
       "refs": [],
-      "x": -150,
-      "y": -144,
+      "x": -58.17,
+      "y": -180.95,
       "parent": "signs-nw-exit"
     },
     {
@@ -389,12 +406,12 @@
       "name": "Bronze iris plate",
       "notes": "Conceals Broken-hinge chamber.",
       "refs": [],
-      "x": 175.5,
-      "y": 42,
-      "angle": 90,
+      "x": 151.98,
+      "y": -5.12,
+      "angle": 7.54,
       "w": 4,
       "h": 1.2,
-      "parent": "lilac-arc-ne",
+      "parent": "cradle-ante-n",
       "hidden": true
     },
     {
@@ -403,8 +420,8 @@
       "name": "Twin-shears coffer",
       "notes": "Amber sickle filigree and violet glass prisms.",
       "refs": [],
-      "x": 224,
-      "y": 42,
+      "x": 160.78,
+      "y": -67.59,
       "parent": "hinge-vault"
     },
     {
@@ -413,8 +430,8 @@
       "name": "Amber-Arc Lily",
       "notes": "",
       "refs": [],
-      "x": 16,
-      "y": 146,
+      "x": 38.2,
+      "y": 103.41,
       "parent": "amber-arc-se",
       "enemy": "prismlily",
       "count": 1,
@@ -426,8 +443,8 @@
       "name": "Amber-Arc Moths",
       "notes": "",
       "refs": [],
-      "x": 28,
-      "y": 158,
+      "x": 50.2,
+      "y": 115.41,
       "parent": "amber-arc-se",
       "enemy": "sunblindmoth",
       "count": 3,
@@ -439,8 +456,8 @@
       "name": "Amber-Arc Grazer",
       "notes": "",
       "refs": [],
-      "x": 16,
-      "y": 158,
+      "x": 38.2,
+      "y": 115.41,
       "parent": "amber-arc-se",
       "enemy": "shadegrazer",
       "count": 1,
@@ -452,8 +469,8 @@
       "name": "Violet-Arc Mantis",
       "notes": "",
       "refs": [],
-      "x": 142,
-      "y": 38,
+      "x": 64.18,
+      "y": -87.85,
       "parent": "lilac-arc-ne",
       "enemy": "sundialmantis",
       "count": 1,
@@ -465,8 +482,8 @@
       "name": "Violet-Arc Grazer",
       "notes": "",
       "refs": [],
-      "x": 154,
-      "y": 48,
+      "x": 74.18,
+      "y": -99.85,
       "parent": "lilac-arc-ne",
       "enemy": "shadegrazer",
       "count": 1,
@@ -485,15 +502,15 @@
           "file": "04_the_citadel_props_turnaround.jpg"
         }
       ],
-      "x": -16,
-      "y": -68,
+      "x": 0,
+      "y": 0,
       "parent": "gardeners-court"
     },
     {
       "id": "z-g9-inst",
       "type": "zone",
       "name": "Twin amber & violet astronomical cradles (16 m)",
-      "notes": "12 x 16 x 10 m paired cradle instruments — one ringed in amber, one in violet — framing the east rim.",
+      "notes": "12 x 16 x 10 m paired cradle instruments — one ringed in amber, one in violet — framing the rim.",
       "refs": [
         {
           "file": "01_the_citadel.jpg"
@@ -502,8 +519,8 @@
           "file": "04_the_citadel_props_turnaround.jpg"
         }
       ],
-      "x": 12,
-      "y": -68,
+      "x": 28,
+      "y": 0,
       "angle": 0,
       "w": 10,
       "h": 18,
@@ -523,8 +540,8 @@
           "file": "04_the_citadel_props_turnaround.jpg"
         }
       ],
-      "x": -32,
-      "y": -52,
+      "x": -16,
+      "y": 16,
       "angle": 0,
       "w": 4,
       "h": 4,

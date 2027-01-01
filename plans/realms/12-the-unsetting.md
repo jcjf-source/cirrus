@@ -22,6 +22,25 @@ Go through a broken sun. A huge scorched ring stands upright in the sky, and the
 - Haemuri’s flat disc hangs beyond the ring. Turning back shows the whole world inside the hole.
 - The secret leads into the first patch of evening.
 
+## Shapes and skylines
+
+Each level has a floor plan that no other level in the game has, and one kind of giant of its own behind it. Nothing in this realm is an arch. Whatever spans a gap is one flat stone with a gold edge, on leaning pylons or plain columns, and the only rings are suns. Broken arches had turned up in so many realms that they made them look alike. Where a painting shows one, this table wins.
+
+| Level | The floor plan is | On the skyline |
+| --- | --- | --- |
+| 1. The Last Port | A comb: one 196 m quay with jetties | Harbour cranes, and the great ring |
+| 2. Daybreak | A crown with a flat band and two points | Crown points, and the great ring |
+| 3. Keep It Dark | A ring of walks round the altar | Fires on stepped towers |
+| 4. The Skyline | One thin line, with a turn at the start | Ramparts |
+| 5. The Golden Road | A straight road, with loose stones wandering beside it | Bearers on pillars |
+| 6. High Water | One hall, 168 m by 60 m, crossed more than once | Halls with flat roofs |
+| 7. The Feast | A necklace of rooms and beads round an empty middle | Golden bowls on three legs |
+| 8. The Last Bell | One turn, then a straight road to the Bell | The ring overhead and nothing else |
+| 9. The Citadel | A great ring broken at the top, with the disc in the break | Anchors and chains |
+| 10. The Warrant | The sweep of a clock hand, each terrace turned a little further | Stopped clocks |
+| 11. Three Signs | Three leaves on one stalk, joined by three long shadows | Obelisks in threes |
+| 12. Behind the Veil | A new moon round the court | Masts with new moons |
+
 ## Worth knowing
 
 - **This realm has the least written down.** Each level has a painting, but nobody has written sizes, landmarks or a route for them the way they have for realms 4 to 11.
@@ -65,7 +84,6 @@ These four are designed but not made. Until they are, the game fills this realm 
 
 ## Not decided yet
 
-- The rooms and the sizes of every level.
 - Whether Keep It Dark, High Water and Three Signs get names of their own.
 
 ## 1. The Last Port

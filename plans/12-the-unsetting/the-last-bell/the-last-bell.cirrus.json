@@ -4,7 +4,7 @@
   "id": "the-last-bell",
   "site": "unsetting.gate",
   "name": "The Last Bell",
-  "notes": "Realm: The Unsetting, level 8, Honour Guard (unsetting.gate). No boss. Twist: Second Verse. Designed by: Antigravity.\nWest-to-north-east bare exposed approach (+4 m → +8 m) where ALL buildings and railings have fallen away, leaving generous wide unrailed stone slabs beneath the curved shadow of the great broken ring leading up to the monumental broken gate with the golden evening bell hanging dead against the sun (4 bridges, 2 corridors, 3 stairs).\nJob: Defeat the two honour-guard champions — the ONLY foes guarding the quiet road to the evening bell.",
+  "notes": "Realm: The Unsetting, level 8, Honour Guard (unsetting.gate). No boss. Twist: Second Verse. Designed by: Claude.\nAlmost nothing. One turn at the start, and then a single straight road, 24 m wide, with the Bell at the end of it in full view for more than two hundred metres. No shortcuts and no cover.\nJob: Defeat the two honour-guard champions — the ONLY foes guarding the quiet road to the evening bell.",
   "items": [
     {
       "id": "bare-entry-w",
@@ -16,8 +16,8 @@
           "file": "02_the_last_bell_mood.jpg"
         }
       ],
-      "x": -200,
-      "y": 92,
+      "x": -204,
+      "y": 42,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -36,8 +36,8 @@
           "file": "03_the_last_bell_arena.jpg"
         }
       ],
-      "x": -102,
-      "y": 92,
+      "x": -136.03,
+      "y": 86.56,
       "angle": 0,
       "w": 58,
       "h": 48,
@@ -47,17 +47,79 @@
       "level": 4
     },
     {
+      "id": "last-bell-court",
+      "type": "room",
+      "name": "The Last Bell court",
+      "notes": "Climax honour-guard court from 08_the_last_bell.jpg (60 x 60 m at +8 m): wide bare black-and-white stone floor facing the colossal broken gate with the golden evening bell suspended in its arch against the sun. ONLY the two honour-guard champions wait here.",
+      "refs": [
+        {
+          "file": "01_the_last_bell.jpg"
+        },
+        {
+          "file": "04_the_last_bell_props_turnaround.jpg"
+        }
+      ],
+      "x": 118,
+      "y": -98,
+      "angle": 0,
+      "w": 62,
+      "h": 62,
+      "shape": "round",
+      "role": "arena",
+      "clear": 36,
+      "level": 8
+    },
+    {
+      "id": "the-last-road",
+      "type": "room",
+      "name": "The last road",
+      "notes": "+8 m. 134 m of bare stone, 24 m wide. No rail, no lamp, no sound. The Bell is straight ahead.",
+      "refs": [],
+      "w": 134,
+      "h": 24,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8,
+      "x": -40.57,
+      "y": 17.21,
+      "angle": -36
+    },
+    {
+      "id": "silent-approach",
+      "type": "room",
+      "name": "Quiet meridian slab",
+      "notes": "+8 m completely bare, unrailed wide stone road looking straight toward the golden bell framed against the blazing sun.",
+      "refs": [
+        {
+          "file": "03_the_last_bell_arena.jpg"
+        },
+        {
+          "file": "04_the_last_bell_props_turnaround.jpg"
+        }
+      ],
+      "x": 50.04,
+      "y": -48.63,
+      "angle": -36,
+      "w": 52,
+      "h": 46,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 8
+    },
+    {
       "id": "shadow-slab-s",
       "type": "room",
       "name": "Ring-shadow slab",
-      "notes": "+8 m elevated bare slab directly beneath the huge curved shadow band; hides Bell-Rope Vault south.",
+      "notes": "+8 m elevated bare slab directly beneath the huge curved shadow band; hides Bell-Rope Vault.",
       "refs": [
         {
           "file": "02_the_last_bell_mood.jpg"
         }
       ],
-      "x": -12,
-      "y": 146,
+      "x": -16.64,
+      "y": 101.18,
       "angle": 0,
       "w": 54,
       "h": 44,
@@ -92,66 +154,20 @@
       "id": "bell-vault",
       "type": "room",
       "name": "Bell-clapper recess",
-      "notes": "Secret. Sunken stone trapdoor beneath a fallen bronze bell clapper south of Ring-shadow slab.",
+      "notes": "Secret. Sunken stone trapdoor beneath a fallen bronze bell clapper off Ring-shadow slab.",
       "refs": [
         {
           "file": "04_the_last_bell_props_turnaround.jpg"
         }
       ],
-      "x": -12,
-      "y": 212,
+      "x": 8.77,
+      "y": 166.77,
       "angle": 0,
       "w": 28,
       "h": 28,
       "shape": "rect",
       "role": "vault",
       "clear": 0,
-      "level": 8
-    },
-    {
-      "id": "silent-approach",
-      "type": "room",
-      "name": "Quiet meridian slab",
-      "notes": "+8 m completely bare, unrailed wide stone road looking straight toward the golden bell framed against the blazing sun.",
-      "refs": [
-        {
-          "file": "03_the_last_bell_arena.jpg"
-        },
-        {
-          "file": "04_the_last_bell_props_turnaround.jpg"
-        }
-      ],
-      "x": -14,
-      "y": -8,
-      "angle": 0,
-      "w": 52,
-      "h": 46,
-      "shape": "rect",
-      "role": "gallery",
-      "clear": 0,
-      "level": 8
-    },
-    {
-      "id": "last-bell-court",
-      "type": "room",
-      "name": "The Last Bell court",
-      "notes": "Climax honour-guard court from 08_the_last_bell.jpg (60 x 60 m at +8 m): wide bare black-and-white stone floor facing the colossal broken gate with the golden evening bell suspended in its arch against the sun. ONLY the two honour-guard champions wait here.",
-      "refs": [
-        {
-          "file": "01_the_last_bell.jpg"
-        },
-        {
-          "file": "04_the_last_bell_props_turnaround.jpg"
-        }
-      ],
-      "x": 92,
-      "y": -84,
-      "angle": 0,
-      "w": 62,
-      "h": 62,
-      "shape": "round",
-      "role": "arena",
-      "clear": 36,
       "level": 8
     },
     {
@@ -164,8 +180,8 @@
           "file": "01_the_last_bell.jpg"
         }
       ],
-      "x": 176,
-      "y": -158,
+      "x": 195.5,
+      "y": -178.8,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -177,18 +193,18 @@
     {
       "id": "p-u8-1",
       "type": "bridge",
-      "name": "Unrailed sky slab",
-      "notes": "Generous 14 m wide completely unrailed stone span.",
+      "name": "The only turn",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "bare-entry-w",
-        "x": 0.45,
-        "y": 0
+        "x": 0.3822,
+        "y": 0.2901
       },
       "b": {
         "room": "quiet-slab-w",
-        "x": -0.45,
-        "y": 0
+        "x": -0.4106,
+        "y": -0.3253
       },
       "width": 14,
       "way": "main",
@@ -198,39 +214,60 @@
     {
       "id": "p-u8-2",
       "type": "stairs",
-      "name": "Shadow-slab climb",
-      "notes": "Bare open stone steps climbing 4 m to +8 m Ring-shadow slab.",
+      "name": "Up to the road",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "quiet-slab-w",
-        "x": 0.38,
-        "y": 0.4
+        "x": 0.4065,
+        "y": -0.3569
+      },
+      "b": {
+        "room": "the-last-road",
+        "x": -0.4836,
+        "y": 0.0
+      },
+      "width": 14,
+      "way": "main",
+      "level": 4,
+      "end": 8
+    },
+    {
+      "id": "p-u8-3",
+      "type": "stairs",
+      "name": "Into the ring’s shadow",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "quiet-slab-w",
+        "x": 0.4623,
+        "y": 0.0684
       },
       "b": {
         "room": "shadow-slab-s",
-        "x": -0.42,
-        "y": -0.25
+        "x": -0.4596,
+        "y": -0.069
       },
-      "width": 13,
-      "way": "main",
+      "width": 12,
+      "way": "side",
       "level": 4,
       "end": 8
     },
     {
       "id": "p-u8-sec",
       "type": "corridor",
-      "name": "Clapper trapdoor",
-      "notes": "Concealed sunken hatch beneath a bronze clapper.",
+      "name": "Clapper recess",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "shadow-slab-s",
-        "x": 0,
-        "y": 0.42
+        "x": 0.1397,
+        "y": 0.4428
       },
       "b": {
         "room": "bell-vault",
-        "x": 0,
-        "y": -0.38
+        "x": -0.1588,
+        "y": -0.4101
       },
       "width": 7,
       "way": "secret",
@@ -238,43 +275,43 @@
       "end": 8
     },
     {
-      "id": "p-u8-3",
-      "type": "stairs",
-      "name": "Meridian rise",
-      "notes": "Wide bare steps rising onto Quiet meridian slab.",
-      "refs": [],
-      "a": {
-        "room": "quiet-slab-w",
-        "x": 0.38,
-        "y": -0.4
-      },
-      "b": {
-        "room": "silent-approach",
-        "x": -0.42,
-        "y": 0.3
-      },
-      "width": 13,
-      "way": "side",
-      "level": 4,
-      "end": 8
-    },
-    {
       "id": "p-u8-4",
       "type": "bridge",
-      "name": "Quiet sky bridge",
-      "notes": "Unrailed +8 m bridge crossing blinding golden air.",
+      "name": "Out of the ring’s shadow",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "shadow-slab-s",
-        "x": 0,
-        "y": -0.45
+        "x": -0.0999,
+        "y": -0.4301
+      },
+      "b": {
+        "room": "the-last-road",
+        "x": -0.0233,
+        "y": 0.3552
+      },
+      "width": 12,
+      "way": "side",
+      "level": 8,
+      "end": 8
+    },
+    {
+      "id": "p-u8-6",
+      "type": "bridge",
+      "name": "Nobody speaks",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "the-last-road",
+        "x": 0.4836,
+        "y": 0.0
       },
       "b": {
         "room": "silent-approach",
-        "x": 0,
-        "y": 0.45
+        "x": -0.4577,
+        "y": 0.0
       },
-      "width": 13,
+      "width": 16,
       "way": "main",
       "level": 8,
       "end": 8
@@ -282,18 +319,18 @@
     {
       "id": "p-u8-5",
       "type": "corridor",
-      "name": "Last-bell bare walk",
-      "notes": "Broad bare stone approach opening straight toward the evening bell.",
+      "name": "Under the Bell",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "silent-approach",
-        "x": 0.42,
-        "y": -0.32
+        "x": 0.4577,
+        "y": 0.0
       },
       "b": {
         "room": "last-bell-court",
-        "x": -0.42,
-        "y": 0.3
+        "x": -0.3758,
+        "y": 0.273
       },
       "width": 14,
       "way": "main",
@@ -301,62 +338,20 @@
       "end": 8
     },
     {
-      "id": "p-u8-6",
-      "type": "bridge",
-      "name": "South sun-beam span",
-      "notes": "Level +8 m exposed span entering the south-east rim.",
-      "refs": [],
-      "a": {
-        "room": "shadow-slab-s",
-        "x": 0.45,
-        "y": -0.3
-      },
-      "b": {
-        "room": "last-bell-court",
-        "x": 0.2,
-        "y": 0.42
-      },
-      "width": 12,
-      "way": "side",
-      "level": 8,
-      "end": 8
-    },
-    {
-      "id": "p-u8-7",
-      "type": "bridge",
-      "name": "North open slab",
-      "notes": "Exposed level +8 m northern flank slab.",
-      "refs": [],
-      "a": {
-        "room": "silent-approach",
-        "x": 0.1,
-        "y": -0.45
-      },
-      "b": {
-        "room": "last-bell-court",
-        "x": -0.42,
-        "y": -0.25
-      },
-      "width": 12,
-      "way": "side",
-      "level": 8,
-      "end": 8
-    },
-    {
       "id": "p-u8-8",
       "type": "stairs",
-      "name": "Golden-bell descent",
-      "notes": "Broad stone stairs descending beneath the hanging golden bell toward Haemuri.",
+      "name": "Great-ring crossing",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "last-bell-court",
-        "x": 0.42,
-        "y": -0.35
+        "x": 0.3211,
+        "y": -0.3347
       },
       "b": {
         "room": "ring-crossing-ne",
-        "x": -0.42,
-        "y": 0.3
+        "x": -0.2773,
+        "y": 0.3348
       },
       "width": 14,
       "way": "main",
@@ -369,8 +364,8 @@
       "name": "Player start",
       "notes": "Walking the bare, quiet, unrailed approach beneath the curved shadow of the ring.",
       "refs": [],
-      "x": -208,
-      "y": 92,
+      "x": -212,
+      "y": 42,
       "parent": "bare-entry-w"
     },
     {
@@ -379,8 +374,8 @@
       "name": "Exit",
       "notes": "Opens The Citadel (Haemuri, the Almost Dragon).",
       "refs": [],
-      "x": 184,
-      "y": -164,
+      "x": 203.5,
+      "y": -184.8,
       "parent": "ring-crossing-ne"
     },
     {
@@ -389,9 +384,9 @@
       "name": "Sunken bell-clapper hatch",
       "notes": "Conceals Bell-clapper recess.",
       "refs": [],
-      "x": -12,
-      "y": 167.5,
-      "angle": 0,
+      "x": -8.12,
+      "y": 123.18,
+      "angle": 158.83,
       "w": 4,
       "h": 1.2,
       "parent": "shadow-slab-s",
@@ -403,8 +398,8 @@
       "name": "Evening-bell reliquary",
       "notes": "Cast bell-bronze tokens and twilight silk.",
       "refs": [],
-      "x": -12,
-      "y": 216,
+      "x": 8.77,
+      "y": 170.77,
       "parent": "bell-vault"
     },
     {
@@ -413,8 +408,8 @@
       "name": "Last Bell Honour Guard",
       "notes": "Defeat the two champions — the only company on the bare road before the evening bell.",
       "refs": [],
-      "x": 92,
-      "y": -84,
+      "x": 118,
+      "y": -98,
       "angle": 0,
       "w": 46,
       "h": 46,
@@ -426,8 +421,8 @@
       "name": "Bell Champion West",
       "notes": "First honour-guard champion.",
       "refs": [],
-      "x": 78,
-      "y": -90,
+      "x": 104,
+      "y": -104,
       "parent": "last-bell-court",
       "enemy": "horizoncutter",
       "count": 1,
@@ -441,8 +436,8 @@
       "name": "Bell Champion East",
       "notes": "Second honour-guard champion.",
       "refs": [],
-      "x": 106,
-      "y": -78,
+      "x": 132,
+      "y": -92,
       "parent": "last-bell-court",
       "enemy": "suneater",
       "count": 1,
@@ -454,7 +449,7 @@
       "id": "z-u8-gate-w",
       "type": "zone",
       "name": "Broken bell-gate pier west (24 m)",
-      "notes": "West pier of the colossal broken gate suspending the golden evening bell against the sun.",
+      "notes": "Pier of the colossal broken gate suspending the golden evening bell against the sun.",
       "refs": [
         {
           "file": "01_the_last_bell.jpg"
@@ -463,8 +458,8 @@
           "file": "04_the_last_bell_props_turnaround.jpg"
         }
       ],
-      "x": 72,
-      "y": -104,
+      "x": 98,
+      "y": -118,
       "angle": 0,
       "w": 8,
       "h": 12,
@@ -478,7 +473,7 @@
       "id": "z-u8-gate-e",
       "type": "zone",
       "name": "Broken bell-gate pier east (24 m)",
-      "notes": "East pier of the broken gate suspending the golden evening bell (rings after Haemuri falls).",
+      "notes": "Pier of the broken gate suspending the golden evening bell (rings after Haemuri falls).",
       "refs": [
         {
           "file": "01_the_last_bell.jpg"
@@ -487,8 +482,8 @@
           "file": "04_the_last_bell_props_turnaround.jpg"
         }
       ],
-      "x": 112,
-      "y": -104,
+      "x": 138,
+      "y": -118,
       "angle": 0,
       "w": 8,
       "h": 12,

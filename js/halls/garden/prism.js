@@ -2,8 +2,7 @@
 // permanent accent inside the fighting disc is the small root socket.
 import { at,rad,rod,hoop } from '../hours/kit.js';
 import { C,S,origin,plinth,root,roundel,bowl,pane,vec } from './flora.js';
-import { pier,departure,screen,passage,track,lamps } from './glass.js';
-import { orangery,orchard,pads } from './horizon.js';
+import { pier,departure,screen } from './glass.js';
 import { mirror } from './collector.js';
 
 function blade(k,p,a,y,L,t,w,c,snapped=false) {
@@ -87,26 +86,6 @@ export const rooms={
     const p=origin(k);
     departure(k,6,23,17.6,2.34);
     for(const s of S)bowl(k,at(p,0,-2,s*12),4.8,s<0?C.honey:C.lilac);
-  }
-};
-export const roads={
-  'p-g4-1':(k,b)=>passage(k,b,C.ice,{count:2}),
-  'p-g4-2':(k,b)=>track(k,b,C.ice),
-  'p-g4-3':(k,b)=>track(k,b,C.honey),
-  'p-g4-4':(k,b)=>track(k,b,C.copper),
-  'p-g4-5':(k,b)=>lamps(k,b,C.lilac),
-  'p-g4-6':(k,b)=>track(k,b,C.copper),
-  'p-g4-7':(k,b)=>lamps(k,b,C.cream,5),
-  'p-g4-8':(k,b)=>passage(k,b,C.ice,{count:2}),
-};
-export const back={
-  'the-sun-trap'(k) {
-    k.y=12;
-    orangery(k,[-164,-69],-.63,13,42,32,false,C.amber);
-    orangery(k,[-66,-88],.39,11,38,28,true,C.lilac);
-    orchard(k,[-166,27],10,33,C.cream);
-    orchard(k,[-10,-90],11,30,C.lilac);
-    pads(k,[-124,26],11,C.honey);
   }
 };
 export const views={

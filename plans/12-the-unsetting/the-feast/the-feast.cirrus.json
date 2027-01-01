@@ -4,20 +4,20 @@
   "id": "the-feast",
   "site": "unsetting.b",
   "name": "The Feast",
-  "notes": "Realm: The Unsetting, level 7, Second Duel (unsetting.b). Boss: The Sun Eater’s Herald. Twist: Falling Candles. Designed by: Antigravity.\nSouth-east to north-west lower chain-anchor ascent (-4 m → 0 m) carrying scattered gilded banquet fragments into the sun-brazier round arena (3 bridges, 3 corridors, 3 stairs).\nBoss fight (The Sun Eater’s Herald): 42 m unobstructed black-and-white circular court (64 x 66 m) so the player can sprint immediately to smother the burning mini-sun appearing 6 m from centre before it heals the boss and bursts into nine shots; the spiked golden ring holding a small burning sun stands atop the north-east stair.",
+  "notes": "Realm: The Unsetting, level 7, Second Duel (unsetting.b). Boss: The Sun Eater’s Herald. Twist: Falling Candles. Designed by: Claude.\nA necklace laid on the sky. Large stones and small beads hang on one loop of bridges round an empty middle, and the largest of them is the Herald’s court. There are two ways round to it.\nBoss fight (The Sun Eater’s Herald): 42 m unobstructed black-and-white circular court (64 x 66 m) so the player can sprint immediately to smother the burning mini-sun appearing 6 m from centre before it heals the boss and bursts into nine shots; the spiked golden ring holding a small burning sun stands atop the stair.",
   "items": [
     {
       "id": "feast-quay-se",
       "type": "room",
       "name": "Scorched-table quay",
-      "notes": "-4 m south-east landing littered at the edges with melted silver platters from the hurried banquet.",
+      "notes": "-4 m landing littered at the edges with melted silver platters from the hurried banquet.",
       "refs": [
         {
           "file": "02_the_feast_mood.jpg"
         }
       ],
-      "x": 178,
-      "y": 152,
+      "x": 132.95,
+      "y": 144.21,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -36,8 +36,8 @@
           "file": "03_the_feast_arena.jpg"
         }
       ],
-      "x": 148,
-      "y": 28,
+      "x": 133.48,
+      "y": 45.7,
       "angle": 0,
       "w": 56,
       "h": 54,
@@ -47,18 +47,148 @@
       "level": -4
     },
     {
+      "id": "first-bead",
+      "type": "room",
+      "name": "First bead",
+      "notes": "-4 m. A small round stage with one chair on it, facing out.",
+      "refs": [],
+      "w": 30,
+      "h": 30,
+      "shape": "round",
+      "role": "gallery",
+      "clear": 0,
+      "level": -4,
+      "x": 138.38,
+      "y": -33.63,
+      "angle": 0
+    },
+    {
+      "id": "second-bead",
+      "type": "room",
+      "name": "Second bead",
+      "notes": "0 m. A small round stage. The chair has been knocked over.",
+      "refs": [],
+      "w": 30,
+      "h": 30,
+      "shape": "round",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "x": 96.33,
+      "y": -90.66,
+      "angle": 0
+    },
+    {
+      "id": "stair-head-mid",
+      "type": "room",
+      "name": "Spiked-sun stairhead",
+      "notes": "0 m broad landing directly facing the spiked golden ring cradling a miniature sun.",
+      "refs": [
+        {
+          "file": "03_the_feast_arena.jpg"
+        },
+        {
+          "file": "04_the_feast_props_turnaround.jpg"
+        }
+      ],
+      "x": 10.04,
+      "y": -121.7,
+      "angle": 0,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "herald-court",
+      "type": "room",
+      "name": "Court of The Sun Eater’s Herald",
+      "notes": "Boss arena from 07_herald_court.jpg (64 x 64 m at 0 m, 42 m clear): sunken round sun-cracked court with open centre to smother the 6 m mini-sun fragment before it heals the boss and bursts into nine shots; spiked golden ring holding a burning mini-sun rises atop the stair rim.",
+      "refs": [
+        {
+          "file": "01_the_feast.jpg"
+        },
+        {
+          "file": "04_the_feast_props_turnaround.jpg"
+        }
+      ],
+      "x": -110.28,
+      "y": -78.42,
+      "angle": -45,
+      "w": 66,
+      "h": 66,
+      "shape": "round",
+      "role": "boss",
+      "clear": 42,
+      "level": 0
+    },
+    {
+      "id": "bell-nw-exit",
+      "type": "room",
+      "name": "Bell climb",
+      "notes": "0 m arch climbing onward to The Last Bell and The Warrant.",
+      "refs": [
+        {
+          "file": "01_the_feast.jpg"
+        }
+      ],
+      "x": -221.57,
+      "y": -75.87,
+      "angle": 0,
+      "w": 44,
+      "h": 38,
+      "shape": "rect",
+      "role": "hall",
+      "clear": 0,
+      "level": 0
+    },
+    {
+      "id": "third-bead",
+      "type": "room",
+      "name": "Third bead",
+      "notes": "0 m. No chair. Scratches in the gold where it was dragged away.",
+      "refs": [],
+      "w": 30,
+      "h": 30,
+      "shape": "round",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "x": -142.56,
+      "y": 16.98,
+      "angle": 0
+    },
+    {
+      "id": "fourth-bead",
+      "type": "room",
+      "name": "Fourth bead",
+      "notes": "0 m. Sunfire has dripped here and set in a smooth pool.",
+      "refs": [],
+      "w": 30,
+      "h": 30,
+      "shape": "round",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "x": -96.33,
+      "y": 90.66,
+      "angle": 0
+    },
+    {
       "id": "spiked-spur-s",
       "type": "room",
       "name": "Spiked-ring terrace",
-      "notes": "0 m raised terrace anchored by scorched bronze chains. Guarded by 2 Horizon Cutters and 1 Sun Eater; hides Herald Vault south.",
+      "notes": "0 m raised terrace anchored by scorched bronze chains. Guarded by 2 Horizon Cutters and 1 Sun Eater; hides Herald Vault.",
       "refs": [
         {
           "file": "02_the_feast_mood.jpg"
         }
       ],
-      "x": 28,
-      "y": 108,
-      "angle": 0,
+      "x": 0,
+      "y": 122,
+      "angle": -180,
       "w": 56,
       "h": 46,
       "shape": "polygon",
@@ -92,14 +222,14 @@
       "id": "herald-vault",
       "type": "room",
       "name": "Celadon-scale armory",
-      "notes": "Secret. Scorched alcove behind a tipped cauldron of golden embers south of Spiked-ring terrace.",
+      "notes": "Secret. Scorched alcove behind a tipped cauldron of golden embers off Spiked-ring terrace.",
       "refs": [
         {
           "file": "04_the_feast_props_turnaround.jpg"
         }
       ],
-      "x": 28,
-      "y": 176,
+      "x": -15.87,
+      "y": 192.29,
       "angle": 0,
       "w": 28,
       "h": 28,
@@ -109,86 +239,20 @@
       "level": 0
     },
     {
-      "id": "stair-head-mid",
-      "type": "room",
-      "name": "Spiked-sun stairhead",
-      "notes": "0 m broad landing directly facing the spiked golden ring cradling a miniature sun.",
-      "refs": [
-        {
-          "file": "03_the_feast_arena.jpg"
-        },
-        {
-          "file": "04_the_feast_props_turnaround.jpg"
-        }
-      ],
-      "x": 22,
-      "y": -26,
-      "angle": 0,
-      "w": 48,
-      "h": 44,
-      "shape": "rect",
-      "role": "gallery",
-      "clear": 0,
-      "level": 0
-    },
-    {
-      "id": "herald-court",
-      "type": "room",
-      "name": "Court of The Sun Eater’s Herald",
-      "notes": "Boss arena from 07_herald_court.jpg (64 x 64 m at 0 m, 42 m clear): sunken round sun-cracked court with open centre to smother the 6 m mini-sun fragment before it heals the boss and bursts into nine shots; spiked golden ring holding a burning mini-sun rises atop the north-east stair rim.",
-      "refs": [
-        {
-          "file": "01_the_feast.jpg"
-        },
-        {
-          "file": "04_the_feast_props_turnaround.jpg"
-        }
-      ],
-      "x": -100,
-      "y": -108,
-      "angle": 0,
-      "w": 66,
-      "h": 66,
-      "shape": "round",
-      "role": "boss",
-      "clear": 42,
-      "level": 0
-    },
-    {
-      "id": "bell-nw-exit",
-      "type": "room",
-      "name": "North-west bell climb",
-      "notes": "0 m west arch climbing onward to The Last Bell and The Warrant.",
-      "refs": [
-        {
-          "file": "01_the_feast.jpg"
-        }
-      ],
-      "x": -204,
-      "y": -124,
-      "angle": 0,
-      "w": 44,
-      "h": 38,
-      "shape": "rect",
-      "role": "hall",
-      "clear": 0,
-      "level": 0
-    },
-    {
       "id": "p-u7-1",
       "type": "corridor",
-      "name": "Feast rubble aisle",
-      "notes": "Level -4 m chained gallery past overturned braziers.",
+      "name": "The clasp",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "feast-quay-se",
-        "x": -0.15,
-        "y": -0.45
+        "x": 0.0021,
+        "y": -0.4421
       },
       "b": {
         "room": "brazier-walk-e",
-        "x": 0.15,
-        "y": 0.45
+        "x": -0.0024,
+        "y": 0.4593
       },
       "width": 11,
       "way": "main",
@@ -198,18 +262,18 @@
     {
       "id": "p-u7-2",
       "type": "stairs",
-      "name": "Spiked-ring steps",
-      "notes": "Sun-cracked steps rising 4 m to 0 m Spiked-ring terrace.",
+      "name": "Other side of the clasp",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "feast-quay-se",
-        "x": -0.45,
-        "y": -0.2
+        "x": -0.4507,
+        "y": -0.0872
       },
       "b": {
         "room": "spiked-spur-s",
-        "x": 0.42,
-        "y": 0.25
+        "x": -0.4613,
+        "y": -0.0938
       },
       "width": 11,
       "way": "side",
@@ -219,18 +283,18 @@
     {
       "id": "p-u7-sec",
       "type": "corridor",
-      "name": "Ember-bowl gap",
-      "notes": "Hidden doorway behind a spilled ember brazier.",
+      "name": "Scale locker",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "spiked-spur-s",
-        "x": 0,
-        "y": 0.42
+        "x": 0.0841,
+        "y": -0.4533
       },
       "b": {
         "room": "herald-vault",
-        "x": 0,
-        "y": -0.38
+        "x": 0.0956,
+        "y": -0.4234
       },
       "width": 7,
       "way": "secret",
@@ -239,40 +303,40 @@
     },
     {
       "id": "p-u7-3",
-      "type": "stairs",
-      "name": "East arcade stairs",
-      "notes": "Stepped stone rise climbing from -4 m to 0 m.",
+      "type": "bridge",
+      "name": "First link",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "brazier-walk-e",
-        "x": -0.42,
-        "y": 0.3
+        "x": 0.099,
+        "y": -0.4593
       },
       "b": {
-        "room": "spiked-spur-s",
-        "x": 0.42,
-        "y": -0.3
+        "room": "first-bead",
+        "x": 0.1131,
+        "y": 0.3314
       },
-      "width": 10,
-      "way": "side",
+      "width": 11,
+      "way": "main",
       "level": -4,
-      "end": 0
+      "end": -4
     },
     {
       "id": "p-u7-4",
       "type": "stairs",
-      "name": "Stairhead ascent",
-      "notes": "Broad stairs ascending onto Spiked-sun stairhead.",
+      "name": "Second link",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "brazier-walk-e",
-        "x": -0.42,
-        "y": -0.32
+        "room": "first-bead",
+        "x": -0.2432,
+        "y": -0.3298
       },
       "b": {
-        "room": "stair-head-mid",
-        "x": 0.4,
-        "y": 0.3
+        "room": "second-bead",
+        "x": 0.2432,
+        "y": 0.3298
       },
       "width": 11,
       "way": "main",
@@ -282,39 +346,39 @@
     {
       "id": "p-u7-5",
       "type": "bridge",
-      "name": "Chain-link bridge",
-      "notes": "Level 0 m stone span flanked by burning bowls.",
+      "name": "Third link",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "spiked-spur-s",
-        "x": 0,
-        "y": -0.45
+        "room": "second-bead",
+        "x": -0.3849,
+        "y": -0.1384
       },
       "b": {
         "room": "stair-head-mid",
-        "x": 0,
-        "y": 0.45
+        "x": 0.4275,
+        "y": 0.1677
       },
       "width": 11,
-      "way": "side",
+      "way": "main",
       "level": 0,
       "end": 0
     },
     {
       "id": "p-u7-6",
       "type": "bridge",
-      "name": "Feast court span",
-      "notes": "Wide ceremonial bridge opening onto Court of The Sun Eater’s Herald.",
+      "name": "Last link",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "stair-head-mid",
-        "x": -0.42,
-        "y": -0.32
+        "x": -0.4275,
+        "y": 0.1677
       },
       "b": {
         "room": "herald-court",
-        "x": 0.4,
-        "y": 0.3
+        "x": 0.4213,
+        "y": 0.1984
       },
       "width": 13,
       "way": "main",
@@ -324,18 +388,60 @@
     {
       "id": "p-u7-7",
       "type": "bridge",
-      "name": "South rim span",
-      "notes": "Flanking bridge entering the south rim of Herald Court.",
+      "name": "Short links",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "spiked-spur-s",
-        "x": -0.45,
-        "y": -0.25
+        "x": 0.4457,
+        "y": 0.1765
+      },
+      "b": {
+        "room": "fourth-bead",
+        "x": 0.3899,
+        "y": 0.1268
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-u7-8",
+      "type": "bridge",
+      "name": "Short links, far side",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "fourth-bead",
+        "x": -0.226,
+        "y": -0.3601
+      },
+      "b": {
+        "room": "third-bead",
+        "x": 0.226,
+        "y": 0.3601
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-u7-9",
+      "type": "corridor",
+      "name": "Behind the Herald",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "third-bead",
+        "x": 0.1313,
+        "y": -0.388
       },
       "b": {
         "room": "herald-court",
-        "x": -0.1,
-        "y": 0.42
+        "x": -0.4179,
+        "y": 0.2066
       },
       "width": 11,
       "way": "side",
@@ -343,20 +449,20 @@
       "end": 0
     },
     {
-      "id": "p-u7-8",
+      "id": "p-u7-10",
       "type": "corridor",
-      "name": "West bell-approach arch",
-      "notes": "Arch opening west toward The Last Bell and The Warrant.",
+      "name": "Bell climb",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "herald-court",
-        "x": -0.45,
-        "y": -0.1
+        "x": -0.3119,
+        "y": -0.3362
       },
       "b": {
         "room": "bell-nw-exit",
-        "x": 0.45,
-        "y": 0.1
+        "x": 0.4502,
+        "y": 0.056
       },
       "width": 12,
       "way": "main",
@@ -369,8 +475,8 @@
       "name": "Player start",
       "notes": "Ascending from the hurried banquet toward the Herald cradling pieces of the sun.",
       "refs": [],
-      "x": 186,
-      "y": 158,
+      "x": 140.95,
+      "y": 150.21,
       "parent": "feast-quay-se"
     },
     {
@@ -379,8 +485,8 @@
       "name": "Exit",
       "notes": "Opens The Last Bell and The Warrant.",
       "refs": [],
-      "x": -212,
-      "y": -126,
+      "x": -229.57,
+      "y": -77.87,
       "parent": "bell-nw-exit"
     },
     {
@@ -389,9 +495,9 @@
       "name": "Tipped ember cauldron",
       "notes": "Conceals Celadon-scale armory.",
       "refs": [],
-      "x": 28,
-      "y": 130.5,
-      "angle": 0,
+      "x": -5.19,
+      "y": 145,
+      "angle": 12.719999999999999,
       "w": 4,
       "h": 1.2,
       "parent": "spiked-spur-s",
@@ -403,8 +509,8 @@
       "name": "Celadon-armour chest",
       "notes": "Cracked celadon plates and molten gold pearls.",
       "refs": [],
-      "x": 28,
-      "y": 180,
+      "x": -15.87,
+      "y": 196.29,
       "parent": "herald-vault"
     },
     {
@@ -413,8 +519,8 @@
       "name": "Arcade Herald",
       "notes": "",
       "refs": [],
-      "x": 142,
-      "y": 22,
+      "x": 127.48,
+      "y": 39.7,
       "parent": "brazier-walk-e",
       "enemy": "dawnherald",
       "count": 1,
@@ -426,8 +532,8 @@
       "name": "Arcade Ferryman",
       "notes": "",
       "refs": [],
-      "x": 156,
-      "y": 34,
+      "x": 141.48,
+      "y": 51.7,
       "parent": "brazier-walk-e",
       "enemy": "vesperferryman",
       "count": 1,
@@ -439,8 +545,8 @@
       "name": "Arcade Sun Eater",
       "notes": "",
       "refs": [],
-      "x": 144,
-      "y": 36,
+      "x": 129.48,
+      "y": 53.7,
       "parent": "brazier-walk-e",
       "enemy": "suneater",
       "count": 1,
@@ -452,8 +558,8 @@
       "name": "Spur Cutters",
       "notes": "",
       "refs": [],
-      "x": 22,
-      "y": 104,
+      "x": 6,
+      "y": 126,
       "parent": "spiked-spur-s",
       "enemy": "horizoncutter",
       "count": 2,
@@ -465,8 +571,8 @@
       "name": "Spur Sun Eater",
       "notes": "",
       "refs": [],
-      "x": 34,
-      "y": 112,
+      "x": -6,
+      "y": 118,
       "parent": "spiked-spur-s",
       "enemy": "suneater",
       "count": 1,
@@ -485,15 +591,15 @@
           "file": "04_the_feast_props_turnaround.jpg"
         }
       ],
-      "x": -100,
-      "y": -108,
+      "x": -110.28,
+      "y": -78.42,
       "parent": "herald-court"
     },
     {
       "id": "z-u7-minisun",
       "type": "zone",
       "name": "Spiked golden ring & burning mini-sun (18 m)",
-      "notes": "Spiked golden ring cradling a small burning sun atop the north-east stair rim.",
+      "notes": "Spiked golden ring cradling a small burning sun atop the stair rim.",
       "refs": [
         {
           "file": "01_the_feast.jpg"
@@ -502,9 +608,9 @@
           "file": "04_the_feast_props_turnaround.jpg"
         }
       ],
-      "x": -84,
-      "y": -132,
-      "angle": 0,
+      "x": -115.94,
+      "y": -106.7,
+      "angle": -45,
       "w": 10,
       "h": 10,
       "parent": "herald-court",
@@ -516,16 +622,16 @@
     {
       "id": "z-u7-curb",
       "type": "zone",
-      "name": "Low south feast curb",
+      "name": "Low feast curb",
       "notes": "Low 0.55 m rim keeping all 6 m mini-sun spawns clearly readable.",
       "refs": [
         {
           "file": "01_the_feast.jpg"
         }
       ],
-      "x": -100,
-      "y": -76,
-      "angle": 90,
+      "x": -87.65,
+      "y": -55.79,
+      "angle": 45,
       "w": 1.5,
       "h": 22,
       "parent": "herald-court",

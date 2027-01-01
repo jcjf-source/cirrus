@@ -2,8 +2,7 @@
 // The iris and the western pin are built again, from below, in 12.
 import { at,rad,rod,hoop,armillary,gear } from '../hours/kit.js';
 import { C,S,origin,root,glow,roundel,plinth,bowl,sprays } from './flora.js';
-import { arch,departure,barrel,screen,dome,track,lamps,passage,veil } from './glass.js';
-import { orangery,orchard,pads } from './horizon.js';
+import { arch,departure,screen,dome,lath } from './glass.js';
 import { iris } from './iris.js';
 
 function instrument(k,p,s) {
@@ -30,13 +29,10 @@ function knot(k,p,t) {
   root(k,q,a,[[1.92,26.2,.69,.38],[.12,24,1.12,.211],[-2.71,22.8,1.33,.081]],C.shadow);
 }
 
-export const edits={
-  'z-g9-inst':{x:9,y:-68,w:5.04,h:19.2,angle:0},
-};
 export const rooms={
   'dome-sw-entry'(k) {
     const p=origin(k);
-    barrel(k,p,Math.PI/2,29,28,23.4,3,C.ice,1);
+    lath(k,p,Math.PI/2,29,28,21,3,C.leaf);
     for(const s of S) {
       const q=at(p,0,-14,s*10.3);
       root(k,q,0,[[0,19.14,0,.56],[.97,15,2.75*s,.41],[-1.21,11,.13,.37],[.43,6.9,1.27,.11]]);
@@ -97,27 +93,6 @@ export const rooms={
       armillary(k,q,5.48,3.51,0,s<0?C.honey:C.lilac);
     }
     departure(k,2.35,19,17.3,2.6);
-  }
-};
-export const roads={
-  'p-g9-1':(k,b)=>lamps(k,b,C.amber,5),
-  'p-g9-2':(k,b)=>track(k,b,C.lilac),
-  'p-g9-sec':(k,b)=>veil(k,b,C.lilac),
-  'p-g9-3':(k,b)=>passage(k,b,C.ice,{h:15,flowers:true}),
-  'p-g9-4':(k,b)=>track(k,b,C.honey),
-  'p-g9-5':(k,b)=>lamps(k,b,C.lilac,4),
-  'p-g9-6':(k,b)=>track(k,b,C.bronze),
-  'p-g9-7':(k,b)=>track(k,b,C.copper),
-  'p-g9-8':(k,b)=>passage(k,b,C.ice,{count:4}),
-};
-export const back={
-  'the-citadel'(k) {
-    k.y=6;
-    orangery(k,[-10,-137],.11,14,35,28,false,C.lilac);
-    orchard(k,[44,-65],9,31,C.lilac);
-    orchard(k,[-71,-53],9,31,C.cream);
-    pads(k,[-12,-99],8);
-    pads(k,[21,-72],10,C.lilac);
   }
 };
 export const views={

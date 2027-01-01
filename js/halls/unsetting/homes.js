@@ -1,0 +1,26 @@
+// The centre each room was first drawn around. Its furniture and its views are
+// written in those coordinates, and the plan decides where the room now stands.
+export const homes={
+  'vesper-entry-ne':[150,-138],'twilight-hall-e':[124,-14],'indigo-terrace-n':[-12,-132],
+  'evening-vault':[-12,-198],'vesper-mid':[18,26],'evening-court':[-88,74],'night-exit-sw':[-168,128],
+  'crown-base-s':[0,210],'obelisk-span-w':[-88,120],'disc-tower-e':[92,92],'disc-vault':[162,92],
+  'upper-crack-w':[-76,-24],'crown-buttress-e':[72,-32],'daybreak-court':[0,-138],'crown-exit-n':[0,-218],
+  'feast-entry-n':[0,-206],'west-side-steps':[-92,-102],'east-side-steps':[92,-88],'cellar-vault':[164,-88],
+  'nave-dais-mid':[0,2],'banquet-nave-court':[0,118],'herald-exit-s':[0,206],'crown-rim-nw':[-160,-138],
+  'chain-arcade-w':[-154,16],'arch-turn-s':[-42,134],'arch-vault':[-42,200],'ring-overlook-se':[112,112],
+  'fire-ring-court':[120,-34],'skyline-exit-n':[120,-158],'ring-lip-sw':[-172,152],'chain-span-se':[22,152],
+  'ring-pier-ne':[148,42],'wyrm-vault':[220,42],'disc-ante-n':[112,-118],'haemuri-court':[-16,-68],
+  'evening-exit-nw':[-144,-142],'feast-quay-se':[178,152],'brazier-walk-e':[148,28],'spiked-spur-s':[28,108],
+  'herald-vault':[28,176],'stair-head-mid':[22,-26],'herald-court':[-100,-108],'bell-nw-exit':[-204,-124],
+  'road-head-nw':[-192,-126],'statue-colonnade-w':[-106,-42],'brazier-spur-n':[-48,-138],'chain-vault':[-48,-204],
+  'ferry-landing':[-6,-4],'golden-road-court':[102,74],'banquet-exit-se':[194,134],'bare-entry-w':[-200,92],
+  'quiet-slab-w':[-102,92],'shadow-slab-s':[-12,146],'bell-vault':[-12,212],'silent-approach':[-14,-8],
+  'last-bell-court':[92,-84],'ring-crossing-ne':[176,-158],'port-quay-w':[-204,0],'winch-yard':[-110,0],
+  'north-warehouse':[-18,-96],'south-jetty':[-18,96],'customs-vault':[-18,162],'first-fire-hub':[64,0],
+  'last-port-court':[158,0],'beam-split-exit':[248,0],'horizon-entry-e':[202,42],'arcade-fold-s':[110,96],
+  'glare-ledge-n':[92,-62],'skyline-vault':[92,-130],'seam-ante':[6,18],'horizon-court':[-112,-16],
+  'bell-west-exit':[-218,-16],'minute-entry-sw':[-168,148],'dial-terrace-se':[-26,152],'sand-switchback':[-106,8],
+  'minute-vault':[-176,8],'tilt-ante':[-10,-82],'minute-court':[122,-62],'minute-exit-n':[122,-172],
+  'dusk-turn-w':[-196,-64],'first-ob-wing':[-98,-112],'second-ob-wing':[-92,46],'obelisk-vault':[-92,114],
+  'trident-u-hub':[-2,-4],'obelisk-riddle-court':[112,58],'twilight-clue-exit':[194,144],
+};

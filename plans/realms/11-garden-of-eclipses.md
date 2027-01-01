@@ -6,7 +6,7 @@
 
 One garden, two suns, two paths that cross. One goes over the glass roof and the other goes under it, by the water. Each starts under one sun and ends under the other.
 
-**Look.** Broken glasshouses with bronze ribs, pale stone, black pools, white roots and lilies. Two eclipsed suns hang in the sky: an amber one on the left and a pearl one with a lilac edge on the right.
+**Look.** Glasshouses with bronze ribs, pale stone, black pools, white roots and lilies. Two eclipsed suns hang in the sky: an amber one on the left and a pearl one with a lilac edge on the right.
 
 **Chosen painting.** Both: `11_garden_of_eclipses/option_a_twin_sun_botanical.jpg` and `option_c_inverted_canopy.jpg`.
 
@@ -19,6 +19,25 @@ One garden, two suns, two paths that cross. One goes over the glass roof and the
 - **East, by the water (0 m):** The Cuttings, High Water, then The Grafter.
 - They meet at The Sundial (+6 m), where the two shadows touch. The Two Gardeners are next to it.
 - Saint Umbel is on an upper spur (+12 m). The Root Above is under the floor of the Gardeners, 24 m further down.
+
+## Shapes and skylines
+
+Each level has a floor plan that no other level in the game has, and one kind of giant of its own behind it. There are no broken arches or broken roofs here. Broken arches had turned up in so many realms that they made them look alike. Glass stands whole, and lath houses, trained trees and bronze petals take the other places. Where a painting shows broken glass, this table wins.
+
+| Level | The floor plan is | On the skyline |
+| --- | --- | --- |
+| 1. Two Shadows | A figure of eight | A pair of suns on one mast |
+| 2. The Hothouse | One 206 m glasshouse with rooms like leaves on a stalk | Boiler stacks |
+| 3. Keep It Dark | A cut flower on a bent stem | Metal flowers |
+| 4. The Sun Trap | A lens: two curved walks that bulge apart and meet at the Heliotrope | Lenses in forks |
+| 5. The Cuttings | A root that splits and splits again | Stepped falls |
+| 6. High Water | Two basins joined at the waist | Water towers shaped like cups |
+| 7. Grafting Beds | Open shears, turned 45° | Trees bound at the neck |
+| 8. The Sundial | Half a clock face round the court | Gnomons |
+| 9. The Citadel | A pinwheel of three bent arms | Ringed spheres |
+| 10. The Warrant | One tall flower: a 118 m stem and a cap | Bell glasses |
+| 11. Three Signs | A three-pronged fork on a 216 m hall | Stacked lantern cases |
+| 12. Behind the Veil | A honeycomb of wet cells | Hanging roots |
 
 ## Worth knowing
 
