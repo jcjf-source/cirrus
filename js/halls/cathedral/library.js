@@ -39,7 +39,7 @@ function row(q, F, u0, u1, y, room, deep, kind, big) {
 }
 // One bay of shelving, w wide and h high, against a wall or back to back with another. (x, z): the middle of its foot; yaw: the way it faces.
 // Stone outside: a plinth, shafts, a pointed head to every bay, a cornice. Boards of oak in it
-export function shelves(q, x, z, y, yaw, w, h, { depth = 1.65, kind = 'books', plinth = 0.86, far = false, burn = 0.5, tone = 0.5 } = {}) {
+export function shelves(q, x, z, y, yaw, w, h, { depth = 1.65, kind = 'books', plinth = 0.86, far = false, burn = 0.5, tone = 0.5, bare = far ? 0.12 : 0.05 } = {}) {
   const { S, M, c } = q, F = M.child([x, y, z], yaw), n = [sin(yaw), cos(yaw)], t = [n[1], -n[0]], at = (u, v) => [x + t[0] * u + n[0] * v, z + t[1] * u + n[1] * v], D = depth, foot = min(plinth, h * 0.2), front = D / 2, B = (u, v, Y, W, hh, dd, k, o) => { const [a, b] = at(u, v); S.block(a, y + Y + hh / 2, b, W, hh, dd, yaw, k * S.R(0.92, 1.08), { b: 0.04, ...o }); };
   const m = max(1, round(w / (far ? 3.6 : 2.7))), b = w / m, W = b - 0.36, top = h - 0.34, up = min(W * 0.62, 1.35), spring = top - 0.28 - up;
   S.part('shelves', () => {
@@ -50,7 +50,7 @@ export function shelves(q, x, z, y, yaw, w, h, { depth = 1.65, kind = 'books', p
       B(u, front - 0.42, spring + up * 0.42, W + 0.1, top - spring - up * 0.42, 0.1, tone * 0.5, { b: 0 }); }
   });
   F.box([0, (foot + top) / 2, -front + 0.1], [w - 0.2, top - foot, 0.12], dark, 0, 0); const count = max(1, round((top - foot) / (far ? 1.5 : 1.02))), step = (top - foot - 0.12) / count, deep = D - 0.42;
-  for (let j = 0; j < count; j++) for (let i = 0; i < m; i++) { const u = ((i + 0.5) / m - 0.5) * (w - 0.36), Y = foot + j * step + 0.05; F.box([u, Y - 0.025, -0.06], [b - 0.3, 0.07, D - 0.3], board, 0, far ? 0 : 0.012); if (S.R() < (far ? 0.12 : 0.05)) continue; const G = F.child([0, 0, -0.08], 0); row(q, G, u - W / 2 + 0.03, u + W / 2 - 0.02, Y + 0.01, step - (j === count - 1 ? up * 0.62 : 0.1), deep, kind, far ? 1.7 : 1); }
+  for (let j = 0; j < count; j++) for (let i = 0; i < m; i++) { const u = ((i + 0.5) / m - 0.5) * (w - 0.36), Y = foot + j * step + 0.05; F.box([u, Y - 0.025, -0.06], [b - 0.3, 0.07, D - 0.3], board, 0, far ? 0 : 0.012); if (S.R() < bare) continue; const G = F.child([0, 0, -0.08], 0); row(q, G, u - W / 2 + 0.03, u + W / 2 - 0.02, Y + 0.01, step - (j === count - 1 ? up * 0.62 : 0.1), deep, kind, far ? 1.7 : 1); }
   if (burn) { shelfOf(q, (u, v) => at(u, front + 0.1 + v), y + h, n, w - 0.8, { v: -0.1, each: far ? 3.4 : 2.7, k: 0.95, drop: 1.5, light: 0.8, wax: burn }); if (!far && foot > 0.5) shelfOf(q, (u, v) => at(u, front + v), y + foot, n, w - 0.8, { v: -0.06, each: 3.6, k: 0.7, drop: 0.8, light: 0.8, wax: burn * 0.6 }); }
 }
 
