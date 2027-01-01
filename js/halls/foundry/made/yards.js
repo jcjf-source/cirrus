@@ -6,8 +6,15 @@ import { WORKS } from './made.js';
 import { arcs, BLACK, BRASS, far, STONE } from './iron.js';
 import { at, c, lerp, pick } from './bench.js';
 const S = [-1, 1], { max, PI } = Math;
+// what stands about in the yard before it: plates on the ground, a rail, stacks of pig iron, tanks, a crane, and the mist that its foot goes down into
+function yard(k, p, a, W) {
+  const T = (u, v = 0) => at(p, a, u, v), w = W + 7; k.box(T(0, 1.5), w - 1.6, 20.5, 0, 0.06, c('riveted', 'lead', 0.62), a); for (const v of [7.2, 8.8]) k.box(T(0, v), w - 2, 0.22, 0.06, 0.18, F.lead, a); for (let i = 0; i < w / 2.4 - 1; i++) k.box(T(-w / 2 + 2 + i * 2.4, 8), 0.5, 2.6, 0.06, 0.08, F.rust, a);
+  for (let i = 0; i <= w / 6; i++) k.box(T(-w / 2 + 0.4 + (i * (w - 0.8)) / Math.floor(w / 6 + 0.001), 11.6), 0.7, 0.7, 0, 1.7, C.ash, a); k.box(T(0, 11.6), w - 0.8, 0.5, 1.15, 0.25, C.stone, a); k.box(T(0, 11.6), w - 0.8, 0.14, 0.3, 0.6, F.iron, a);
+  for (let i = 0; i < w / 7; i++) { const u = -w / 2 + 4 + i * 7 + 3 * pick(i, p[0]), v = 1 + 4 * pick(i, p[1]), s = pick(i, 7, p[0]); if (s < 0.3) { k.drum(T(u, v), 1.7, 0, 4.6, F.oxide, 14); k.drum(T(u, v), 1.8, 2.1, 0.3, F.black, 14); k.drum(T(u, v), 1.7, 4.6, 1, F.oxide, 14, 0.5); } else if (s < 0.62) for (let j = 0; j < 4; j++) k.box(T(u, v), 3.4 - j * 0.5, 2.2, j * 0.6, 0.5, j === 3 && s < 0.45 ? F.ember : F.steel, a + (j % 2) * 0.06); else for (let j = 0; j < 3; j++) k.box(T(u + (j % 2) * 1.9, v + 0.3 * j), 1.7, 1.7, j === 2 ? 1.6 : 0, 1.6, F.rust, a + j * 0.2); if (i % 2) { k.drum(T(u + 2.6, 10), 0.14, 0, 5, F.black, 6); k.drum(T(u + 2.6, 10), 0.42, 5, 0.9, F.ember, 6); } }
+  for (let i = 0; i <= w / 11; i++) for (const v of [13, -12]) { const q = T(-w / 2 + i * 11, v); k.c.steams.push([q[0], -17, q[1], 15, 6, 3], [q[0], -26, q[1], 19, 6, 3]); }
+}
 WORKS.works = (k, p, a, o = {}) => {
-  const { bays = 3, w = 18, h = 29, y = -5 } = o, W = bays * w; k.shops?.(p, W / 2 + 9); grey.works.grey(k, p, a, o); if (!far(k)) return; k.y = y;
+  const { bays = 3, w = 18, h = 29, y = -5 } = o, W = bays * w; k.shops?.(p, W / 2 + 9); grey.works.grey(k, p, a, o); if (!far(k)) return; k.y = y; yard(k, p, a, W);
   // a wall behind with fire in its tall windows, a roof of green copper, and a ridge of pinnacles
   const T = (u, v = 0) => at(p, a, u, v); k.box(T(0, -9), W + 3, 3, -40, 40 + h * 0.98, C.stone, a); k.box(T(0, -9), W + 4, 4, h * 0.98, 0.8, C.ash, a); const kind = Number(k.c.lay.visit.number) % 3, roof = [F.oxide, F.slate, F.rust][kind]; if (kind === 1) for (let i = 0; i < bays; i++) k.section(T((i - (bays - 1) / 2) * w, -7), a, [[-w * 0.52, h + 1.6], [w * 0.52, h + 1.6], [0, h + w * 0.72]], 6, roof); else k.section(T(0, -9), a + PI / 2, [[-4.4, h + 1.6], [4.4, h + 1.6], [0, h + (kind ? 6 : 9)]], W + 2, roof);
   if (kind) for (let i = 0; i <= bays; i++) { const q = T((i / bays - 0.5) * W, -9), r = kind === 1 ? 2.4 : 3.4, up = 11 + 7 * pick(i, p[0]); k.drum(q, r, h, up, kind === 1 ? C.stone : F.iron, 8); k.drum(q, r * 1.16, h + up, 0.7, C.ash, 8); if (kind === 1) k.drum(q, r * 1.08, h + up + 0.7, 9, F.slate, 8, 0.1); else { k.drum(q, r * 0.8, h + up + 0.7, 6, F.rust, 8); k.c.steams.push([q[0], k.y + h + up + 7, q[1], r * 1.4, 26, 2]); } }

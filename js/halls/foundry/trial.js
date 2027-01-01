@@ -62,6 +62,19 @@ const tornRail=made('tornRail',function tornRail(k,p,s){
   }
 });
 
+// the blast is led away under the deck through four of these
+const vent=made('vent',function vent(k,q){
+  k.ring(q,2.97,.28,.027,.014,F.black,0,360,32);
+  k.ring(q,2.48,.23,.031,.014,F.bronze,0,360,32);
+  k.drum(q,2.13,.023,.011,F.lead,12);
+  k.drum(q,1.16,.034,.012,F.iron,12);
+  for(const d of sides)k.box([q[0]+d*1.58,q[1]],.42,1.26,.034,.01,F.steel);
+});
+const wreck=made('wreck',function wreck(k,p){
+  k.box(p,9.4,3.6,0,.4,F.iron);
+  for(const s of sides)k.box([p[0]+s*3.2,p[1]],2.1,2.6,.4,1.3,F.black);
+});
+
 function prototype(k) {
   const p=[132,-62];
   for(const s of sides){
@@ -75,6 +88,9 @@ function prototype(k) {
   hoop(k,p,19.84-.732*14.22,2.23,.41,1.07,F.copper,0,0,360,22);
   for(const s of sides)rod(k,[132+s*.41,-62],[132+s*1.61,-62],9.43,10.91,.44,F.steel);
   rails(k,[101,-32],[168.96,-32],6.84);
+  // What is left of an earlier trial, dragged to the south edge.
+  solid(k,[132,-4.9],9.4,3.6);
+  wreck(k,[132,-4.9]);
   for(const s of sides){
     const z=-32+s*3.42;
     k.box([169,z],1.14,1.67,-.29,.93,F.iron);
@@ -82,11 +98,7 @@ function prototype(k) {
     tornRail(k,[169.12,z],s);
     for(const x of [118,146]){
       const q=[x,-32+11*s];
-      k.ring(q,2.97,.28,.027,.014,F.black,0,360,32);
-      k.ring(q,2.48,.23,.031,.014,F.bronze,0,360,32);
-      k.drum(q,2.13,.023,.011,F.lead,12);
-      k.drum(q,1.16,.034,.012,F.iron,12);
-      for(const d of sides)k.box([x+d*1.58,q[1]],.42,1.26,.034,.01,F.steel);
+      vent(k,q);
     }
     grille(k,[132,-32+16*s],0,11.87,5.93);
   }
@@ -109,6 +121,8 @@ export const trial={
       }
       for(const z of [-36,-4])truss(k,[-138,z],0,32,16,1.76);
       grille(k,[-138,-20],0,27.6,9.26);
+      // the model that they blow on
+      suspended(k,[-138,-20],Math.PI/2,13.8,6.9,{open:true});
     },
     'ballast-walk'(k){
       for(const x of [-92,-82,-62,-52])ballast(k,[x,110],0);
