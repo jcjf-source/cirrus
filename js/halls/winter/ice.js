@@ -1,5 +1,6 @@
 // The fallen nave narrows as it descends. Snow survives on ledges,
 // along the rail and in the shade of the piers. The centre is rubbed ice.
+import {made} from './made/made.js';
 import {deck as foundation, crossing as viaduct} from '../realms/ground.js';
 import {W,sides,centre,angle,box2,at,len,lerp,polar,fang,arcade,row,span} from './stone.js';
 
@@ -43,7 +44,7 @@ function socket(k,q,draw){
 
 // Faceted, six-sided seracs. The broken face and shoulder follow one
 // shear direction, and the crystals separate only at their summits.
-export function shard(k,p,a,w,d,h,y=0,rake=0,c=W.blue,snow=true){
+export const shard=made('shard',function shard(k,p,a,w,d,h,y=0,rake=0,c=W.blue,snow=true){
   const base=(r,v)=>[[-.5,-.14],[-.23,-.5],[.37,-.5],[.5,.18],[.18,.5],[-.4,.5]]
     .map(([u,z])=>at(p,a,u*r*w+v,z*r*d));
   const l=base(1,0),m=base(.84,rake*.63),t=base(.42,rake);
@@ -57,26 +58,26 @@ export function shard(k,p,a,w,d,h,y=0,rake=0,c=W.blue,snow=true){
   k.batch.face([[m[4][0],v+h*.74,m[4][1]],[tip[0],v+h+.01,tip[1]],
     [m[5][0],v+h*.74,m[5][1]]],W.clear);
   if(y===0&&k.layer!=='surrounds')k.stop(l);
-}
+});
 
-export function drift(k,p,a,w,d,h=.45,y=0){
+export const drift=made('drift',function drift(k,p,a,w,d,h=.45,y=0){
   const ring=(r,s)=>[[-.5,-.14],[-.39,-.38],[-.06,-.5],[.34,-.42],[.5,.02],
     [.39,.32],[.14,.48],[-.26,.42],[-.48,.19]].map(([x,z])=>at(p,a,w*x*r,d*(z*r+s)));
   const m=ring(.65,-.08);
   k.slab(ring(1,0),y-.14,h*.68+.14,W.snow,m);
   k.slab(m,y+h*.68,h*.32,W.snow,ring(.27,-.15));
-}
+});
 
 // The trapped bronze only appears on fracture lines. Do not generate
 // footprints, telegraph rings or bright cracks on a duel's fighting floor.
-export function fracture(k,pts,w=.22,y=.022,c=W.deep){
+export const fracture=made('fracture',function fracture(k,pts,w=.22,y=.022,c=W.deep){
   for(let j=1;j<pts.length;j++){
     const l=pts[j-1],q=pts[j],a=angle(l,q);
     const r=w*(1-(j-1)/pts.length);
     k.slab([at(l,a,0,-r),at(q,a,0,-.68*r),at(q,a,0,.68*r),at(l,a,0,r)],y,.004,c);
     if(j===1)k.bar(l,q,w*.61,y+.004,.005,W.bronze);
   }
-}
+});
 
 function cornice(k,p,o){
   const q=k.c.lay.items.get(p.id),lifts=q.level<0?1.26:1;

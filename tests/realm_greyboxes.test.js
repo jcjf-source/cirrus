@@ -36,7 +36,7 @@ test('Explore, the painting index and the map agree on every stop from the Ivory
       const {hash,start}=level,s=stages[i];
       assert.equal(plannedStage(realm,hash).plan,s.plan);
       assert.equal(plannedStage(realm,hash,false),undefined);
-      assert.match(labelOf(realm,menu[i]),realm==='archive'||realm==='ivory'||realm==='foundry'?/ · In progress$/:/ · Greybox$/);
+      assert.match(labelOf(realm,menu[i]),realm==='archive'||realm==='ivory'||realm==='foundry'||realm==='winter'?/ · In progress$/:/ · Greybox$/);
       assert.deepEqual(destination(levels,'#'+hash),[i,start]);
       assert.equal(level.rooms[start].id,s.main);
       const paintings=levelPaintings(level);
@@ -52,7 +52,7 @@ test('Explore, the painting index and the map agree on every stop from the Ivory
       assert.equal(boss,[4,7,9,10,12].includes(i+1),s.plan);
     }
   }
-  assert.equal(rooms,573);
+  assert.equal(rooms,583);
   assert.equal(paths.size,306);
 });
 
@@ -96,17 +96,6 @@ function walkAcross(lay,i,goal){
   return false;
 }
 
-// The two fallen vaults on the Pilgrimage have 18 m of parapet
-// centred on the stair flight. They leave a 9.4 m path in between.
-function spans(b,radius=0){
-  if(b.id!=='p-w5-1'&&b.id!=='p-w5-5')return [[b.s0,b.s1,b.w]];
-  const middle=(b.parts[1][0]+b.parts[1][1])/2;
-  // The end caps reach 9.04 m from the centre. A walker needs to
-  // turn in before their leading foot reaches the end of the rail.
-  const reach=9.05+radius;
-  return [[b.s0,middle-reach,b.w],[middle-reach,middle+reach,4.7],[middle+reach,b.s1,b.w]];
-}
-
 // Walkable polygons alone cannot find a beam coming through the
 // steps or a neighbouring bridge's pier overhanging a fork. Test the
 // visible triangles against each clear span. In the local frame X is
@@ -121,8 +110,8 @@ function visibleSpan(b,meshes){
       -slope*x,1,-slope*z,slope*(along+l)-y,
       -z,0,x,-across,
       0,0,0,1);
-    for(const [start,end,w] of spans(b)){
-      const lo=Math.max(l,start),hi=Math.min(r,end);
+    {
+      const w=b.w,lo=Math.max(l,b.s0),hi=Math.min(r,b.s1);
       if(hi<=lo)continue;
       // Allow the outside 45 cm for the coping. Secret passages need
       // a 3 m opening once their moving panel is out of the way.
@@ -186,8 +175,8 @@ function crossing(lay,b,road){
   }
   // An oblique wall can leave both landings clear and still clip a
   // shoulder halfway across. Walk both edges of the exposed span.
-  if(b.way!=='secret')for(const [start,end,half] of spans(b,.45)){
-    const lo=Math.max(start,b.s0+2.2),hi=Math.min(end,b.s1-2.2);
+  if(b.way!=='secret'){
+    const half=b.w,lo=b.s0+2.2,hi=b.s1-2.2;
     for(let t=lo;t<hi;t+=.3){
       for(const side of [-1,1]){
         const q=onPath(road,t,side*(half-.85));
