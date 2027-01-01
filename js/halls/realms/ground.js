@@ -1,5 +1,6 @@
 // Sheet edges come from the union of the plan polygons. Keep the coping
 // off the bridge mouths and express every change of level on both sides.
+import { ShapeUtils,Vector2 } from '../../three.js';
 import { H as court,at,angle,box2,len,lerp,rad } from '../hours/kit.js';
 
 const flags=[0xdad6cb,0xdad7ce,0xe2dfd3,0xd3d2c9,0xdddace,0xd9d5cc];
@@ -38,17 +39,51 @@ function paving(k,P,o,a) {
   }
 }
 
+const area=P=>P.reduce((s,[x,z],i)=>{const [u,w]=P[(i+1)%P.length];return s+x*w-u*z;},0)/2;
+
+// Most rooms narrow towards their middle. The middle of a curved walk lies
+// out over the void, so a hollow outline steps in from its own edge instead.
+function outline(P,o) {
+  const n=P.length,A=area(P),side=Math.sign(A);
+  const turn=(a,b,c)=>(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);
+  const Q=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),hull=[];
+  for(const pts of [Q,[...Q].reverse()]) {
+    const line=[];
+    for(const q of pts){while(line.length>1&&turn(line.at(-2),line.at(-1),q)<=0)line.pop();line.push(q);}
+    hull.push(...line.slice(0,-1));
+  }
+  if(Math.abs(A)>.93*Math.abs(area(hull)))
+    return {hollow:false,loop:s=>P.map(q=>lerp(o,q,s)),inset:(q,i,s)=>lerp(o,q,s)};
+  const half=2*Math.abs(A)/P.reduce((s,q,i)=>s+len(q,P[(i+1)%n]),0);
+  const normal=i=>{const a=angle(P[i],P[(i+1)%n]);return [-side*Math.sin(a),side*Math.cos(a)];};
+  const loop=s=>P.map((q,i)=>{
+    const a=normal((i+n-1)%n),b=normal(i),d=Math.max(.5,1+a[0]*b[0]+a[1]*b[1]),t=(1-s)*half/d;
+    return [q[0]+(a[0]+b[0])*t,q[1]+(a[1]+b[1])*t];
+  });
+  // A point on edge i.
+  const inset=(q,i,s)=>{const v=normal(i);return [q[0]+v[0]*(1-s)*half,q[1]+v[1]*(1-s)*half];};
+  const parts=ShapeUtils.triangulateShape(P.map(([x,z])=>new Vector2(x,z)),[]);
+  return {hollow:true,loop,inset,parts};
+}
+
+// Blocks draws the top of a slab as a fan, which would fill the hollow side.
+function course(k,shape,y,h,color,low,high=low) {
+  const a=shape.loop(low),b=shape.loop(high);
+  if(!shape.hollow)k.slab(a,y,h,color,b);
+  else for(const t of shape.parts)k.slab(t.map(i=>a[i]),y,h,color,t.map(i=>b[i]));
+}
+
 function foundation(k,p,o) {
   const H=k.palette??court;
-  const loop=s=>p.outline.map(q=>lerp(o,q,s));
+  const shape=outline(p.outline,o);
   const r=p.bound, h=Math.min(29,r*.88),deep=p.id==='thirteenth-dial';
   if(k.c.keel)k.c.keel(k,o,p.outline,h);
-  else k.slab(loop(.43),-h-6,h-1.2,deep?H.shade:H.slate,loop(.82));
-  k.slab(loop(.79),-7.2,4.85,H.base,loop(.925));
-  k.slab(loop(.947),-2.35,.78,H.stone,loop(.99));
-  k.slab(loop(.993),-1.57,.31,H.bronze);
-  k.slab(loop(1),-1.26,.74,H.pale);
-  k.slab(loop(1.006),-.52,.47,H.seam);
+  else course(k,shape,-h-6,h-1.2,deep?H.shade:H.slate,.43,.82);
+  course(k,shape,-7.2,4.85,H.base,.79,.925);
+  course(k,shape,-2.35,.78,H.stone,.947,.99);
+  course(k,shape,-1.57,.31,H.bronze,.993);
+  course(k,shape,-1.26,.74,H.pale,1);
+  course(k,shape,-.52,.47,H.seam,1.006);
 
   // Individual buttresses break up the silhouette in a view back
   // across the void. Their ends stop short of the foundation's keel.
@@ -58,7 +93,7 @@ function foundation(k,p,o) {
     for(let j=0;j<n;j++) {
       if(p.outline.length===40&&i%2===0)continue;
       const pos=lerp(l,q,(j+.5)/n),d=6.8+((j*7+i*11)%5)*.88;
-      const head=lerp(o,pos,.964),foot=lerp(o,pos,.787);
+      const head=shape.inset(pos,i,.964),foot=shape.inset(pos,i,.787);
       k.slab(box2(foot,1.77,1.96,a),-d,d-2.2,H.stone,box2(head,2.45,2.48,a));
       k.slab(box2(head,2.66,2.63,a),-2.23,.66,H.pale);
     }
@@ -98,10 +133,11 @@ export function deck(k,bed) {
     foundation(k,p,o);
     paving(k,P,o,rad(q.angle||0));
   }
+  const shape=outline(P,o);
   for(let i=0;i<P.length;i++) {
     const l=P[i],r=P[(i+1)%P.length];
     for(const [w,t,c] of [[.46,.049,H.stone],[.127,.073,H.brass]]){
-      k.bar(lerp(l,o,t),lerp(r,o,t),w,-.055,.062,c,'paving');
+      k.bar(shape.inset(l,i,1-t),shape.inset(r,i,1-t),w,-.055,.062,c,'paving');
     }
   }
   if(H.rails!==false)for(const e of lay.edges)if(e.source.item.id===p.id)coping(k,point(e.a),point(e.b),p.boss);

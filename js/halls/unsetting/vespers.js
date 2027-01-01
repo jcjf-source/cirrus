@@ -105,8 +105,9 @@ function curtain(k) {
   for(const q of jambs(k,bay,12.46))column(k,q,8.41,3.46,a,false,0,C.blue);
   lintel(k,p,a,8.41,12.46,2.28,C.blue);
   k.box(p,13.3,.34,8.1,.42,C.bronze,a);
+  // A short straight hem: a curved one reads as an arch from the court.
   for(let i=-8;i<=8;i++) {
-    const q=at(p,a,i*.643),h=2.21+.21*Math.abs(i);
+    const q=at(p,a,i*.643),h=5.37+.29*(i&1);
     k.box(q,.65,.24,8.1-h,h,i%2?iris:indigo,a);
     k.box(q,.66,.26,8.1-h,.23,C.brass,a);
     if(i%3===0)orb(k,at(q,a,0,.14),8.1-h*.65,.156,a,silver);
