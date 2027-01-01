@@ -6,7 +6,8 @@ import { mason } from './mason.js';
 import { closeArea } from './pack.js';
 import { contains, polygon } from '../editor/geometry.js';
 import { age, border } from './ground.js';
-import { cloud, mist } from './air.js';
+import { cloud } from './air.js';
+import { low } from './choir/mist.js';
 import { clearCircles } from './vigil/layout.js';
 import { C } from '../../greybox/kit.js';
 import { S as O } from '../../greybox/organ.js';
@@ -82,10 +83,16 @@ const solidAt = (id, o) => ({ type: 'zone', kind: 'architecture', name: 'Solid',
 function heaps(c) {
   const { R, lay } = c, clear = (x, z, d) => lay.P.every((p) => hypot(p.x - x, p.z - z) > p.bound + d) && !lay.shapeOf(x, z); let k = 0;
   // a ring of dark banks far out, so that no way of looking ends in an empty sky
-  const X = lay.P.map((p) => p.x), Z = lay.P.map((p) => p.z), mx = (max(...X) + min(...X)) / 2, mz = (max(...Z) + min(...Z)) / 2, far = hypot(max(...X) - mx, max(...Z) - mz) + 130; for (let i = 0; i < 22; i++) { const t = (i / 22) * 2 * Math.PI + R(-0.1, 0.1), d = far * R(0.9, 1.25), h = 90 * R(0.8, 1.35); cloud(c, mx + Math.sin(t) * d, h * 0.5 - 52, mz + Math.cos(t) * d, 230 * R(0.8, 1.3), h, [0x6a5e8a, 0x584d78, 0x7d6c9a][i % 3], 0.75, 405); }
+  const X = lay.P.map((p) => p.x), Z = lay.P.map((p) => p.z), mx = (max(...X) + min(...X)) / 2, mz = (max(...Z) + min(...Z)) / 2, far = hypot(max(...X) - mx, max(...Z) - mz) + 130; for (let i = 0; i < 22; i++) { const t = (i / 22) * 2 * Math.PI + R(-0.1, 0.1), d = far * R(0.9, 1.25), h = 90 * R(0.8, 1.35); cloud(c, mx + Math.sin(t) * d, h * 0.5 - 52, mz + Math.cos(t) * d, 230 * R(0.8, 1.3), h, [0x6a5e8a, 0x584d78, 0x7d6c9a][i % 3], 0.75, 405); c.w.g.children.at(-1).renderOrder = 5.3; } // the furthest of all, so they are drawn before every other cloud
+  // a bank of cloud is one flat sheet. Where a wall or a terrace would come through it, it moves on or shrinks, or it is not hung at all
+  const walls = (c.built?.pieces ?? []).flatMap((p) => p.boxes).filter((b) => b.hi[1] - b.lo[1] > 5 && max(b.hi[0] - b.lo[0], b.hi[2] - b.lo[2]) > 1.4), open = (x, y, z, W, h) => { const x0 = x - W * 0.42, x1 = x + W * 0.42, y0 = y - h * 0.42, y1 = y + h * 0.36; if (walls.some((b) => b.lo[2] < z + 1.5 && b.hi[2] > z - 24 && b.lo[0] < x1 && b.hi[0] > x0 && b.lo[1] < y1 && b.hi[1] > y0)) return false; for (let u = x0; u <= x1; u += 2.5) for (const v of [-24, -18, -12, -7, -3, 0, 3]) if (lay.shapeOf(u, z + v) && lay.ground(u, z + v) > y0) return false; return true; };
+  const hang = (x, y, z, W, h, tint, o) => { for (const k of [1, 0.72, 0.5]) for (const dz of [0, -7, 7, -15, 15, -24, 24]) if (open(x, y, z + dz, W * k, h * k)) { cloud(c, x, y, z + dz, W * k, h * k, tint, o, 405); return; } };
+  // the banks that the sky itself sends between the islands know nothing of walls: one that would be cut by a wall grows smaller, or goes
+  c.w.g.traverse((m) => { const A = m.renderOrder === 5.5 && m.geometry?.attributes.at; if (!A) return; for (let i = 0; i < A.count; i++) { const x = A.getX(i), y = A.getY(i), z = A.getZ(i), s = A.getW(i), d = walls.reduce((t, b) => (b.lo[1] > y + s * 0.3 || b.hi[1] < y - s * 0.3 ? t : min(t, hypot(max(b.lo[0] - x, 0, x - b.hi[0]), max(b.lo[2] - z, 0, z - b.hi[2])))), Infinity); if (d < s * 0.5) A.setW(i, d < 7 ? 0 : d * 1.8); } A.needsUpdate = true; });
+  low(c, [mx, mz], far + 40, min(-12.5, ...lay.P.map((p) => p.y - 13)));
   for (const p of lay.P) {
-    for (const [a, d, w, h, tint, o] of [[-0.5, 34, 90, 34, 0xc8b0d6, 0.56], [0.5, 40, 96, 38, 0xbaa0cc, 0.56], [0, 62, 130, 46, 0xa78cbc, 0.55], [-1.25, 30, 76, 28, 0xb49cc8, 0.46], [1.25, 32, 80, 28, 0xb49cc8, 0.46]]) { const t = a + R(-0.2, 0.2), r = p.bound + d, x = p.x + Math.sin(t) * r, z = p.z - Math.cos(t) * r; if (!clear(x, z, 14)) { R(); R(); continue; } const W = w * R(0.7, 0.95), low = min(p.y, ...lay.P.filter((s) => hypot(s.x - x, s.z - z) < s.bound + W * 0.5 + 8).map((s) => s.y)); cloud(c, x, low - h * 0.72 + R(-6, 0), z, W, h, tint, o, 405); }
-    mist(c, p.x + R(-20, 20), p.y - 17, p.z + p.bound * 0.4, p.bound * 4, 26, 0x8d78a4, 0.4);
+    for (const [a, d, w, h, tint, o] of [[-0.5, 34, 90, 34, 0xc8b0d6, 0.56], [0.5, 40, 96, 38, 0xbaa0cc, 0.56], [0, 62, 130, 46, 0xa78cbc, 0.55], [-1.25, 30, 76, 28, 0xb49cc8, 0.46], [1.25, 32, 80, 28, 0xb49cc8, 0.46]]) { const t = a + R(-0.2, 0.2), r = p.bound + d, x = p.x + Math.sin(t) * r, z = p.z - Math.cos(t) * r; if (!clear(x, z, 14)) { R(); R(); continue; } const W = w * R(0.7, 0.95), low = min(p.y, ...lay.P.filter((s) => hypot(s.x - x, s.z - z) < s.bound + W * 0.5 + 8).map((s) => s.y)); hang(x, low - h * 0.72 + R(-6, 0), z, W, h, tint, o); }
+    R();
     for (let i = 0; i < 9; i++) { const t = R(-2.2, 2.2), r = p.bound + R(9, 40), x = p.x + Math.sin(t) * r, z = p.z - Math.cos(t) * r; if (!clear(x, z, 7) || [...Array(12).keys()].some((j) => [6, 11].some((e) => lay.shapeOf(x + Math.sin(j * 0.524) * e, z + Math.cos(j * 0.524) * e)))) continue; const id = 'adrift ' + k++, B = c.plan.bench(id), s = R() < 0.25 ? R(1.5, 2.2) : R(0.5, 1.4); boulder(B, B.at(x, 0, z), s, p.y + R(-9, 13), k * 7); B.flush(); }
   }
 }

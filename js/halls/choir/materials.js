@@ -144,10 +144,10 @@ const made = {};
 const texture = (image, repeat, srgb = true) => { const t = new T.Texture(image); t.needsUpdate = true; if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.repeat.setScalar(1 / repeat); return own(t); };
 // whatever goes down into the cloud takes on its colour, and is gone before it could end in an edge
 const SINK = `#ifdef USE_FOG
-  if(vFP.y<-8.){ float e=smoothstep(-9.,-27.,vFP.y+1.1*sin(vFP.x*.11+sin(vFP.z*.09)*1.9)+.6*sin(vFP.z*.17+vFP.x*.07)); if(e>.995) discard; outSink=e; }
+  if(vFP.y<-8.){ float e=smoothstep(-9.,-27.,vFP.y+1.1*sin(vFP.x*.11+sin(vFP.z*.09)*1.9)+.6*sin(vFP.z*.17+vFP.x*.07)); if(smoothstep(.93,1.,e)>fract(52.983*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; outSink=e; }
 #endif
 `;
-const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); glowing(s, share, pool); more?.(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float outSink=0.;\n' + SINK + '#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*vec3(1.7,1.55,1.75),outSink);\n#endif\n'); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; return own(m); };
+const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); glowing(s, share, pool); more?.(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float outSink=0.;\n' + SINK + '#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(vec3(1.25,1.15,1.35),vec3(1.02,.94,1.16),smoothstep(.6,1.,outSink)),outSink);\n#endif\n'); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; return own(m); };
 const painted = (c, size, bump, kind) => { const m = stone(c, bump); for (const t of [m.map, m.normalMap]) t.repeat.setScalar(1 / size); own(m.map); own(m.normalMap); if (kind) { const n = pbr({ map: m.map, normalMap: m.normalMap }, kind); m.dispose(); return n; } return m; };
 const MAKE = {
   wall: () => { const m = painted(ashlar(), 12.5, 1.1); m.roughness = 0.8; return open(m, 'wall', 1); },
