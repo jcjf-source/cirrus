@@ -1,7 +1,23 @@
 import { H,rad,polar } from './kit.js';
+import { gearBed, sandBed } from './escapement.js';
 import { clockBed } from './zenith-works.js';
-import { deck as foundation } from '../realms/ground.js';
-export { crossing } from '../realms/ground.js';
+import { deck as foundation, crossing as bridge } from '../realms/ground.js';
+
+const beds={
+  'open-works-dial':clockBed,
+  'inner-gear-walk':gearBed,
+  'bare-works-dial':sandBed,
+};
+
+// A bridge may use the middle of a room as its alignment datum. A
+// half-width of bearing at the mouth is plenty on a recessed deck.
+// Extending the stone to the datum would roof over the clockwork.
+export function crossing(k,b) {
+  const rooms=k.c.lay.P;
+  const start=beds[rooms[b.a]?.id]?Math.max(0,b.s0-b.w):0;
+  const end=beds[rooms[b.b]?.id]?Math.min(b.L,b.s1+b.w):b.L;
+  bridge(k,b,start,end);
+}
 
 function dial(k,p,r) {
   // Leave room between indices for the numerals in each room's study.
@@ -30,7 +46,7 @@ function dial(k,p,r) {
 
 export function deck(k) {
   const p=k.part,q=k.c.lay.items.get(p.id),o=[p.x,p.z];
-  foundation(k,p.id==='open-works-dial'?clockBed:undefined);
+  foundation(k,beds[p.id]);
   if(q.clear){
     for(const [x,z] of q.clearAt??[o])
       k.fit?.circles.push({what:p.id,x,z,radius:q.clear/2});

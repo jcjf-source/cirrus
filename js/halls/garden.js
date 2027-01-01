@@ -19,10 +19,13 @@ import * as signs from './garden/signs.js';
 import * as below from './garden/below.js';
 import * as walks from './garden/walks.js';
 import {dress} from './garden/glass.js';
+import {borders} from './garden/kew.js';
 import {registers} from './realms/stages.js';
 
 const chapters=[arrival,heat,collector,prism,cuttings,tide,grafter,sundial,gardeners,umbel,signs,below,walks];
 const merge=key=>Object.assign({},...chapters.map(group=>group[key]));
+// Every room is planted along the outside of its coping
+const planted=Object.fromEntries(Object.entries(merge('rooms')).map(([id,fn])=>[id,k=>{fn(k);borders(k);}]));
 // The horizon and the roads follow the plan, so no level needs its own list
 const back=Object.fromEntries(registers.garden.map(s=>[s.folder,horizon]));
 
@@ -35,5 +38,5 @@ function deck(k){submerged(k);gardenDeck(k);}
 function crossing(k,b){submerged(k);gardenCrossing(k,b);}
 
 export const {fitPlan,view,workshop,room,road,beyond,setting}=layout('garden',{homes,
-  rooms:merge('rooms'),roads:dress,views:merge('views'),back,deck,crossing,
+  rooms:planted,roads:dress,views:merge('views'),back,deck,crossing,
 });

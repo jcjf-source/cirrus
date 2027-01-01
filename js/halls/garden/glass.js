@@ -75,19 +75,20 @@ function rib(k,p,a,r,h,w,col,lo=-90,hi=90,n=16) {
 }
 
 // A barrel of glass on two rows of piers.
-export function barrel(k,p,a,span,d,h,n,col=C.ice,y=0,w=1.65,festoon=false) {
+export function barrel(k,p,a,span,d,h,n,col=C.ice,y=0,w=1.65,festoon=false,door=()=>false) {
   const r=span/2,s=h-r,b=y+s,pt=(j,x=0)=>at(p,a,x,d*(j/n-.5));
   const ring=(j,t)=>[pt(j,r*Math.sin(t)),b+r*Math.cos(t)];
   for(let j=0;j<=n;j++){
     const q=pt(j);
     for(const e of S) {
       const u=pt(j,e*r);
-      pier(k,u,s,w,a,y);
+      // Over a door the beam carries the rib
+      if(!door(u))pier(k,u,s,w,a,y);
       if(j===n)continue;
       const v=pt(j+1,e*r),m=lerp(u,v,.5),R=d/n/2;
       k.bar(u,v,.63*w,b-.77*w,w*.84,C.iron);
       k.bar(u,v,.83*w,b-.24*w,w*.216,C.brass);
-      if(s>R+w*1.1) hoop(k,m,b-R-.63*w,R,.236*w,w*.45,C.bronze,a+Math.PI/2,-90,90,12);
+      if(s>R+w*1.1&&!door(u)&&!door(v)) hoop(k,m,b-R-.63*w,R,.236*w,w*.45,C.bronze,a+Math.PI/2,-90,90,12);
       if(k.layer==='surrounds') {
         pane(k,[vec(u,y),vec(u,b),vec(v,b),vec(v,y)],col);
       }

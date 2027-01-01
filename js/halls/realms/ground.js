@@ -193,7 +193,7 @@ function edge(k,l,r,y,a) {
   }
 }
 
-export function crossing(k,b) {
+export function crossing(k,b,begin=0,finish=b.L) {
   const H=k.palette??court;
   const lay=k.c.lay,r=lay.floor.roads.find(q=>q.item.id===b.id);
   const a=angle(b.A,b.C),pos=(t,v=0)=>at(b.A,a,t,v), hand=b.id==='p-pivot-dial';
@@ -201,7 +201,7 @@ export function crossing(k,b) {
   k.layer='deck';b.surface=hand||dark?'stone':H.surface??'marble';
   const treads=H.treads??H.tiles??flags;
   for(const [i,[t0,t1,y,h]] of b.parts.entries()){
-    const l=i===0?0:t0,u=i===b.parts.length-1?b.L:t1,slope=Math.abs(y-h)>.01;
+    const l=i===0?begin:t0,u=i===b.parts.length-1?finish:t1,slope=Math.abs(y-h)>.01;
     k.rake(pos(l),pos(u),2*b.w,y-1.43,h-1.43,1.29,hand||dark?H.bronze:H.stone,'deck');
     if(hand) {
       k.bar(pos(l),pos(u),b.w*2,y-.185,.171,H.brass,'deck');

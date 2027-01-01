@@ -2,7 +2,8 @@
 // is dressed along its own edge, so the middle stays open for running.
 import { at,polar,hoop } from '../hours/kit.js';
 import { C,S,origin,root,roundel,bowl,lily,plinth,lantern,cut,sprays } from './flora.js';
-import { pier } from './glass.js';
+import { pier,barrel } from './glass.js';
+import { palm } from './kew.js';
 import { border } from '../realms/siting.js';
 import { bench } from './cuttings.js';
 import { petal } from './flowers.js';
@@ -17,14 +18,23 @@ const posts=(k,c,step=15)=>border(k,{inset:2.7,step,size:2.4},(q,a,i)=>{
 export const rooms={
   'wet-walk'(k){pots(k,[C.pearl,C.lilac]);},
   'sun-walk'(k){posts(k,[C.honey,C.pearl]);},
+  // The Palm House from the inside. Its piers stand on brackets outside the
+  // coping and keep out of the mouths of the side roads.
   'long-house'(k) {
-    const p=origin(k);
-    // Hot pipes on both sides, broken where a door lets out
-    border(k,{inset:2.6,step:9.5,size:3},(q,a,i)=>{
+    const p=origin(k),{lay}=k.c,L=206,span=36.6;
+    const doors=lay.B.filter(b=>lay.P[b.a]===k.part||lay.P[b.b]===k.part);
+    const door=q=>doors.some(b=>Math.min(Math.hypot(q[0]-b.A[0],q[1]-b.A[1]),Math.hypot(q[0]-b.C[0],q[1]-b.C[1]))<b.w+4);
+    const n=14;
+    for(let j=0;j<=n;j++)for(const s of S) {
+      const q=at(p,0,s*span/2,L*(j/n-.5));
+      if(!door(q))k.box(q,3.4,2.6,-1.6,1.6,C.lime);
+    }
+    barrel(k,p,0,span,L,33,n,C.ice,0,1.9,false,door);
+    border(k,{inset:2.6,step:9.5,size:6},(q,a,i)=>{
       plinth(k,q,3,2.6,1,a);
-      for(const s of S)k.drum(at(q,a,s*.7),.42,1,i%3?4.2:8.6,C.copper,10);
-      k.box(q,2.9,.9,i%3?4.8:9.2,.5,C.brass,a);
-      if(i%3===0)sprays(k,q,9,3,a,C.cream);
+      if(i%2)return palm(k,q,i%4===1?17:13,i,9,.9);
+      for(const s of S)k.drum(at(q,a,s*.7),.42,1,4.2,C.copper,10);
+      k.box(q,2.9,.9,4.8,.5,C.brass,a);
     });
     for(let z=-90;z<=90;z+=12)k.bar(at(p,0,-11,z),at(p,0,11,z),.3,.024,.012,C.bronze);
   },

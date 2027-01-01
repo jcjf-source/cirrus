@@ -185,18 +185,19 @@ function rise(k,p,a) {
 // the shape of its sieve. Only the centre one is still being filled.
 function sieve(k,p,r,y,drifted) {
   plinth(k,p,r,y);
-  const n=20;
+  const n=40;
+  const tip=[p[0]+(drifted?.209:0),0,p[1]-(drifted?.364:0),.9*r/1.41];
   const pt=(i,j)=>{
     const t=j/6,a=i*Math.PI*2/n;
-    const R=.9*r*(1-t)*(1+.049*Math.sin(a*7+p[0])+.033*Math.sin(a*3+t*4));
+    const R=.9*r*(1-t)*(1+.037*Math.sin(a*7+p[0])+.027*Math.sin(a*3+t*4));
     const [x,z]=at(p,a+(drifted?.08:0)*t,R);
-    const h=1.34*(1-(1-t)**1.182);
+    const h=1.34*(1-(1-t)**1.182)+.068*t*(1-t)*Math.sin(5*a+t*3);
     return [x+(drifted?.209:0)*t,k.y+y+h-.052,z-(drifted?.364:0)*t];
   };
   for(let i=0;i<n;i++)for(let j=0;j<6;j++) {
     const face=[pt(i,j),pt(i,j+1),pt(i+1,j+1),pt(i+1,j)];
     if(j===5)face.splice(2,1);
-    k.batch.face(face,H.sand,.951+.034*Math.sin(i*1.641+j*.39),'smooth');
+    k.batch.face(face,H.sand,1.016+.017*Math.sin(i*1.641+j*.39),'smooth',tip);
   }
   const h=y*.76;
   turn(k,p,h,[[-.027,.916*r,H.bronze],[.061,.937*r,H.brass],[.121,.928*r,H.bronze],
@@ -204,6 +205,22 @@ function sieve(k,p,r,y,drifted) {
   for(let i=0;i<12;i++){
     const a=rad(30*i);
     k.box(at(p,a,.844*r),.071,.243,y*.323,y*.512,H.bronze,a);
+  }
+}
+
+// A narrow, broken stream of grains. Each grain has its own release
+// time, with the same starting pose in static model exports. Gravity
+// opens the spacing as the grains approach the collecting sieve.
+function sandfall(k,p) {
+  for(let i=0;i<384;i++){
+    const phase=i%128,t=phase/128,a=rad(137.508*i);
+    const height=5.516-3.48*t*(.19+.81*t);
+    const r=.024+.012*Math.cos(16.1*i),w=.028+.018*Math.sin(i);
+    const [x,z]=at(p,a,.058+.064*Math.sin(.83*i)+.021*Math.cos(5*a));
+    const y=k.y+height;
+    const points=[[x-r,y-w,z-r],[x+r,y-w,z-r],[x,y-w,z+r],[x,y+2*w,z]];
+    for(const group of [[0,1,2],[0,3,1],[1,3,2],[2,3,0]])
+      k.batch.face(group.map(j=>points[j]),H.sand,1.03+.19*Math.cos(i),'fall',phase);
   }
 }
 
@@ -237,11 +254,49 @@ function chute(k) {
   }
   turn(k,q,5.51,[[.018,.195,H.brass],[.092,.494,H.bronze],[.321,.585,H.brass],
     [.624,1.35,H.bronze],[.799,1.451,H.brass],[.853,1.403]],12);
-  turn(k,q,1.761,[[0,.634,H.sand],[.659,.221,H.sand],[1.547,.146,H.sand],
-    [3.182,.163,H.sand],[3.855,.242]],12);
+  sandfall(k,q);
   sieve(k,q,2.08,.82,false);
   rose(k,[26,222],3.1);
   trail(k,[27.69,226.7],-1.14,5.8,1.17);
+}
+
+// The second station is half spent. Two fans of dark enamel describe
+// the bulbs from above, with a falling thread of electrum between them.
+function halfSpent(k,p){
+  for(const [r,w,c] of [[9.57,.11,H.bronze],[9.19,.049,H.brass],[8.48,.166,H.bronze],[8.28,.065,H.brass]])
+    k.ring(p,r,w,.02,.008,c,0,360,72);
+  graduations(k,p,9.141);
+  for(const s of sides){
+    const q=(u,d)=>at(p,0,u,d*s);
+    // The two flared sides are the same curve turned end for end.
+    const profile=[[.26,.391],[1.89,1.417],[3.61,3.077],[4.56,3.513],[5.74,3.611]];
+    for(let i=1;i<profile.length;i++){
+      const [l,w]=profile[i-1],[h,W]=profile[i];
+      k.slab([q(-w,l),q(w,l),q(W,h),q(-W,h)],.026,.009,H.blue);
+      for(const f of sides){
+        k.bar(q(f*w,l),q(f*W,h),.214,.034,.009,H.bronze);
+        k.bar(q(f*w,l),q(f*W,h),.086,.043,.005,H.gold);
+      }
+    }
+    k.bar(q(-4.47,5.92),q(4.47,5.92),.412,.024,.021,H.bronze);
+    k.bar(q(-4.31,5.89),q(4.31,5.89),.12,.045,.006,H.gold);
+    k.bar(q(-3.96,6.29),q(3.96,6.29),.133,.024,.017,H.brass);
+    for(const f of sides){
+      const post=q(f*4,0);
+      k.box(post,.157,11.57,.021,.015,H.brass);
+      k.drum(post,.426,.035,.008,H.bronze,12);
+      k.drum(post,.231,.043,.005,H.brass,12);
+      k.slab([q(f*3.8,1.68),q(f*3.8,2.971),q(f*3.32,2.28)],.031,.011,H.brass);
+      const u=q(f*3.21,4.42),v=q(f*3.31,5.674),tip=q(0,s<0?4.88:2.724);
+      k.slab([q(0,5.674),v,u,tip],.035,.006,f<0?H.brass:H.gold);
+      k.bar(u,tip,.058,.042,.004,H.white);
+    }
+  }
+  for(const f of sides)k.slab([at(p,0,0,-4.88),at(p,0,3.21*f,-4.42),
+    at(p,0,2.54*f,-3.29),at(p,0,0,-.238)],.035,.007,H.brass);
+  k.box(p,.689,.472,.039,.008,H.bronze);
+  k.box(p,.536,.126,.047,.006,H.gold);
+  for(let j=0;j<7;j++)k.drum(at(p,0,0,.434+.33*j),.143-.009*j,.034,.009,H.gold,8);
 }
 
 function second(k) {
@@ -268,21 +323,20 @@ function second(k) {
     wheel(k,q,7.1,3.47,a,22,H.bronze);
     pier(k,[q[0]-.66,q[1]],0,7.34,1.98,1.97);
   }
-  rose(k,p,9.4);
-  graduations(k,p,9.141);
+  halfSpent(k,p);
   trail(k,[-113.5,96],.24,12.39,2.1);
   globe(k,[-99.21,114.44],2.65,2.48);
 }
 
 function works(k) {
-  k.drum([4,34],2.41,-1.78,1.78,H.stone,10);
+  // Cantilever the exposed rim drives from the underside of the well.
   for(const [x,z,r,y,speed] of [[36,34,12,-2.71,.26],[27,18.34,7.3,-2.83,-.426],
     [-23.82,26.38,8.96,-2.13,-.29],[-32.64,17.97,4.49,-2.16,.577]]) {
     const p=[x,z];
     motion(k,p,y,0,'turn',speed,()=>gear(k,p,y,r,r>8?32:22));
     k.drum(p,.82,y-14.5,15.54,H.iron,10);
     k.drum(p,1.67,y+1.04,.38,H.brass);
-    rod(k,p,[4,34],y-8.4,-1.2,1.32,H.base,2.81);
+    rod(k,p,[4,34],y-8.4,-7.04,1.32,H.base,2.81);
   }
   // The two cheeks of the key slot face the exposed gear train.
   for(const s of sides){
@@ -317,8 +371,6 @@ function works(k) {
   motion(k,q,6.32,a,'spin',.26,()=>wheel(k,q,6.32,5.27,a,25));
   k.box(q,10.46,1.47,0,.47,H.stone,a);
   solid(k,q,10.46,1.49,a);
-  rose(k,[6.33,34],11.25);
-  graduations(k,[6.33,34],10.931);
 }
 
 function third(k) {
@@ -350,9 +402,9 @@ export function axis(doc) {
 // One shaft carries a wheel on each face. Use equal pitch along the
 // whole train. Each adjacent wheel turns through the same number of
 // teeth in the opposite direction, starting half a tooth out of phase.
-function shaft(k,p,a,y,n,hand) {
+function shaft(k,p,a,y,n,hand,offset) {
   const pitch=.15*n,r=pitch+.155;
-  const side=s=>at(p,a,0,s*4.28);
+  const side=s=>at(p,a,0,s*offset);
   rod(k,side(-1),side(1),y,y,.55,H.iron);
   motion(k,p,y,a,'spin',hand*7.2/n,()=>{
     for(const s of sides)wheel(k,side(s),y,r,a,n,n===24?H.brass:H.bronze);
@@ -398,37 +450,52 @@ function bob(k,p,a,Y) {
 }
 
 function pendulum(k,p,a,road,exit) {
-  const foot=s=>at(p,a,s*9),cy=21.6;
+  const foot=s=>at(p,a,s*9),cy=28,depth=9.8;
+  const axle=depth/2+1.68;
   k.fit?.openings.push({what:k.part.called,a:road.A,b:road.C,left:foot(-1),right:foot(1)});
-  const spring=lintel(k,foot(-1),foot(1),cy,2.2,5.2);
-  crown(k,p,a,spring,cy);
+  const spring=lintel(k,foot(-1),foot(1),cy,2.2,depth);
+  crown(k,p,a,spring,cy,depth);
   for(const s of sides) {
     const q=foot(s);
-    pier(k,q,0,spring+.14,4.2,5.41,a);
-    reveal(k,at(q,a,-s*2.1),a+s*Math.PI/2,spring);
-    for(const face of sides)for(const x of [7.7,10.3])
-      column(k,at(p,a,x*s,2.91*face),spring,.68,0,a);
-    k.box(q,4.42,5.42,spring,cy-spring+1.6,H.pale,a);
-    k.box(q,4.88,5.95,cy+1.6,.34,H.marble,a);
-    k.box(q,4.28,5.32,cy+1.94,.22,H.brass,a);
-    shaft(k,q,a,16.6,24,s);
-    shaft(k,q,a,22.6,16,-s);
+    pier(k,q,0,spring+.14,4.2,depth+.21,a);
+    for(const face of sides) {
+      reveal(k,at(q,a,-s*2.1,face*depth/4),a+s*Math.PI/2,spring);
+      for(const x of [7.7,10.3])column(k,at(p,a,x*s,(depth/2+.31)*face),spring,.68,0,a);
+    }
+    k.box(q,4.42,depth+.22,spring,cy-spring+1.6,H.pale,a);
+    k.box(q,4.88,depth+.75,cy+1.6,.34,H.marble,a);
+    k.box(q,4.28,depth+.12,cy+1.94,.22,H.brass,a);
+    shaft(k,q,a,cy-5,24,s,axle);
+    shaft(k,q,a,cy+1,16,-s,axle);
     if(exit) {
       // In Nine the watch runs on into an open bay either side of
       // the portal. No leg lands in the third glass stair mouth.
       const end=at(p,a,s*19);
-      const rise=lintel(k,q,end,14.4,1.5,3.66);
+      const rise=lintel(k,q,end,cy-7.2,1.5,3.66);
+      coffers(k,at(p,a,s*14),a,rise,5-.82*1.5,3.66,3);
       pier(k,end,0,rise+.12,3.02,3.87,a);
-      k.box(at(p,a,s*15),1.74,2.46,14.4,2.55,H.slate,a);
-      k.box(at(p,a,s*15),2.3,2.95,16.95,.27,H.brass,a);
-      shaft(k,at(p,a,s*15),a,16.6,16,-s);
+      const bracket=at(p,a,s*15);
+      k.box(bracket,1.74,3.19,cy-7.2,2.55,H.slate,a);
+      k.box(bracket,2.3,4.19,cy-4.65,.27,H.brass,a);
+      for(const face of sides){
+        // Corbels carry the outboard pinion all the way to the gear plane.
+        const b=at(bracket,a,0,face*3.71);
+        k.section(b,a+face*Math.PI/2,[[-2.01,cy-8.49],[1.9,cy-6.17],
+          [1.9,cy-5.62],[-2.01,cy-5.62]],1.18,H.marble);
+        k.box(b,1.36,3.98,cy-5.66,.193,H.brass,a);
+        const bearing=at(bracket,a,0,face*5.12);
+        k.box(bearing,1.22,.87,cy-5.71,.36,H.iron,a);
+        hoop(k,bearing,cy-5,.902,.35,.96,H.bronze,a,0,360,24);
+        hoop(k,bearing,cy-5,.557,.286,1.054,H.brass,a,0,360,24);
+      }
+      shaft(k,bracket,a,cy-5,16,-s,axle);
       for(const face of sides)column(k,at(end,a,0,face*1.93),rise,.7,0,a);
     }
   }
-  k.box(p,13.6,5.38,cy,2.37,H.pale,a);
-  k.box(p,14,5.83,cy+2.37,.42,H.marble,a);
+  k.box(p,13.6,depth+.18,cy,2.37,H.pale,a);
+  k.box(p,14,depth+.63,cy+2.37,.42,H.marble,a);
   for(const face of sides) {
-    const v=at(p,a,0,face*2.89);
+    const v=at(p,a,0,face*(depth/2+.29));
     clock(k,v,cy+.84,3.31,face>0?a:a+Math.PI,false,270,0);
   }
   // The bob clears the deck by 3.88 m even at the bottom of its arc.
@@ -438,7 +505,7 @@ function pendulum(k,p,a,road,exit) {
   rod(k,at(p,a,0,-.98),at(p,a,0,.98),Y,Y,.66,H.iron);
   motion(k,p,Y,a,'swing',.98,()=>{
     bob(k,p,a,Y);
-  },exit?.4:Math.PI+.4,.297);
+  },exit?.4:Math.PI+.4,Math.asin(3.76/(Y-6.1)));
 }
 
 function dial(k) {

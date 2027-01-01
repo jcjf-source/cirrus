@@ -10,8 +10,8 @@ import { balustrade,archivolt,keel,ashlar } from './masonry.js';
 import { quarry } from './quarry.js';
 
 // Albedo, metalness, roughness and susceptibility to patina.
-// The final byte is a tile tint from 0 to 253. The last two values
-// distinguish timber and paper without an extra vertex attribute.
+// The final byte stores tile tints from 0 to 252. The last three values
+// distinguish sand, timber and paper without an extra vertex attribute.
 const cuts=new Map([
   [H.white, [0xfff4de,0,.34,.20]],
   [H.marble,[0xe8dcc3,0,.41,.42]],
@@ -34,7 +34,7 @@ const cuts=new Map([
   [H.heartwood,[0x4d2b1e,0,.47,.36,254]],
   [H.paper, [0xffe7b3,0,.81,.12,255]],
   [H.silver,[0xe2eaf6,1,.209,.132]],
-  [H.sand,  [0xf3b967,0,.62,.18]],
+  [H.sand,  [0xffce81,0,.62,.18,253]],
 ]);
 const chalk=[0,0,.65,.47];
 const a=new T.Vector3(),b=new T.Vector3(),normal=new T.Vector3();
@@ -42,10 +42,14 @@ const v=new T.Vector3(),e=new T.Vector3(),side=new T.Vector3();
 
 // Lathed surfaces keep one slope per course. Globes use their exact
 // centre, so their highlights pass continuously over the pole.
-function polish(normals,i,v,centre){
-  const [x,y,z,slope]=centre;
+function polish(normals,i,v,centre,slope=centre[3]){
+  const [x,y,z]=centre;
   e.set(v.x-x,v.y-y,v.z-z);
-  if(slope!=null)e.y=Math.hypot(e.x,e.z)*slope;
+  if(slope!=null){
+    const r=Math.hypot(e.x,e.z);
+    if(r<.00005)e.set(0,1,0);
+    else e.y=r*slope;
+  }
   e.normalize();
   normals.setXYZ(i,e.x,e.y,e.z);
 }
@@ -62,7 +66,8 @@ class Crystal extends Batch {
     const mesh=super.mesh(material);
     const {normal,position}=mesh.geometry.attributes;
     for(const [start,n,centre] of this.profiles){
-      for(let i=start;i<start+n;i++)polish(normal,i,v.fromBufferAttribute(position,i),centre);
+      for(let j=0;j<n;j++)
+        polish(normal,start+j,v.fromBufferAttribute(position,start+j),centre,j===1||j===2?centre[4]:centre[3]);
     }
     return mesh;
   }
@@ -75,7 +80,7 @@ class Dressed extends Batch {
   faces=[];
   face(points,color,k=1,shape='cut',centre){
     const cut=cuts.get(color)??chalk;
-    this.faces.push(points.length,cut,color===H.sand?'smooth':shape,centre);
+    this.faces.push(points.length,cut,color===H.sand&&shape!=='fall'?'smooth':shape,centre);
     super.face(points,cut[0]||color,k*(cut[1]>.5?1:.875));
   }
   mesh(material){
@@ -91,11 +96,12 @@ class Dressed extends Batch {
       const level=Math.abs(normal.y)>.7;
       // Offset and turn successive flags as a stonecutter would. Small
       // metalwork keeps a continuous grain across the planes of a wheel.
-      const shape=this.faces[j+2],centre=this.faces[j+3];
+      const shape=this.faces[j+2],grain=shape==='fall';
+      const centre=grain?null:this.faces[j+3];
       const flag=level&&!metal&&!fibre&&normal.y>0&&shape==='cut';
-      const seed=flag||fibre?(a.x*19.41+a.z*31.37+a.y*2.1):0;
+      const seed=flag||fibre>=254?(a.x*19.41+a.z*31.37+a.y*2.1):0;
       const shift=seed-Math.floor(seed);
-      const u=shift>.5?1:-1,scale=metal?.19:.083;
+      const u=shift>.5?1:-1,scale=fibre===253?.61:metal?.19:.083;
       for(let l=i;l<i+count;l++){
         v.fromArray(xyz,l*3);
         if(centre)polish(normals,l,v,centre);
@@ -106,10 +112,11 @@ class Dressed extends Batch {
         uv[l*2+1]=t*(fibre===254?1.23:scale)+shift*2;
         finish[l*4]=255*metal;
         finish[l*4+1]=255*rough;
-        finish[l*4+2]=255*stain;
+        // A grain has no patina. Reuse that byte for its release time.
+        finish[l*4+2]=grain?128+this.faces[j+3]:255*stain;
         finish[l*4+3]=fibre??(flag?253*shift:128);
       }
-      if(count<=4&&shape!=='smooth'){
+      if(count<=4&&shape!=='smooth'&&!grain){
         for(let l=0;l<count;l++){
           if(shape==='band'&&l%2===0)continue;
           a.fromArray(xyz,3*(i+l));
@@ -169,6 +176,15 @@ const albedo=`
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.85,.57),bevel*alloy*.49);
   float relief=(quarry.g+.32*grain.g-.27*quarry.a)*mix(.012,.0027,max(fibre,alloy))
     -bevel*bevel*bevelSize*.52;
+  // Follow the same fine aggregate over the stream, banks and spill.
+  // The mip chain averages the pinpoints away as the view pulls back.
+  if(abs(vFinish.a-253./255.)<.5/255.){
+    float fleck=clamp((grain.g-.5)*3.7,-1.,1.);
+    float grit=clamp((quarry.g-.5)*3.4,-1.,1.);
+    vec3 goldDust=mix(vec3(.84,.68,.51),vec3(1.19,1.25,1.4),.48+.42*grit+.3*fleck);
+    diffuseColor.rgb=vColor.rgb*goldDust;
+    relief=.003*grit+.0016*fleck;
+  }
 `;
 // Gradient perturbation in the actual view plane avoids a tangent buffer,
 // including on the underside of arches and every moving ring.
@@ -205,20 +221,51 @@ export function workshop(w,seeThrough){
   glass.onBeforeCompile=s=>{
     seeThrough?.(s);
     s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
-      float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
-      diffuseColor.a*=.56+2.9*rim;
-      outgoingLight+=vec3(.47,.79,.95)*rim;
+      vec3 eye=normalize(vViewPosition);
+      float rim=pow(1.-clamp(abs(dot(normal,eye)),0.,1.),2.);
+      // Catch a pair of tall windows and the warm horizon in the
+      // turning glass. Keep the centre clear enough to see the stream.
+      vec3 ray=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
+      float skyBand=1.-smoothstep(.025,.138,abs(ray.y-.08));
+      float panes=abs(dot(ray.xz,vec2(.82,.572)));
+      float mullion=1.-smoothstep(.014,.076,abs(panes-.31));
+      float window=1.-smoothstep(.005,.049,abs(panes-.456));
+      float flash=(mullion+.85*window)*smoothstep(-.33,.17,ray.y)
+        *(1.-smoothstep(.71,.93,ray.y));
+      // A floor pane should reveal the train below it. Keep the broad
+      // window streaks on curved and upright glass, clear of the hero.
+      float up=abs(inverseTransformDirection(normal,viewMatrix).y);
+      flash*=1.-.91*smoothstep(.86,.997,up);
+      diffuseColor.a*=.46+3.44*rim+1.72*flash+.61*skyBand;
+      outgoingLight+=vec3(.61,.83,.98)*(rim+1.46*flash)+vec3(.81,.59,.33)*skyBand;
       #include <opaque_fragment>`);
   };
+  const flow=w.lay.hour?.folder==='borrowed-time';
+  const time={value:0};
+  if(flow){
+    const update=c.update;
+    c.update=t=>{time.value=t;update(t);};
+    stone.defines.SAND_CHUTE=1;
+  }
   let map;
   stone.name='Court of Hours · veined marble and chased brass';
   stone.defines.COURT_STONE=1;
   stone.onBeforeCompile=s=>{
     seeThrough?.(s);
     s.uniforms.uQuarry={value:map??=quarry()};
-    s.vertexShader=vary+'attribute vec4 finish, arris;\n'+s.vertexShader
+    if(flow)s.uniforms.uFlowTime=time;
+    s.vertexShader=vary+'attribute vec4 finish, arris; uniform float uFlowTime;\n'+s.vertexShader
       .replace('#include <begin_vertex>',`#include <begin_vertex>
-        vSlab=uv; vFinish=finish; vArris=arris*127.998;`);
+        vSlab=uv; vFinish=finish; vArris=arris*127.998;
+        #ifdef SAND_CHUTE
+          if(abs(finish.a-253./255.)<.5/255. && finish.b>.49) {
+            float t0=(finish.b*255.-128.)/128.;
+            float t=fract(t0+uFlowTime*1.32);
+            // Constant gravitational acceleration between nozzle and pile.
+            transformed.y+=3.48*(t0-t)*(.19+.81*(t0+t));
+            vFinish.b=0.;
+          }
+        #endif`);
     s.fragmentShader=vary+'uniform sampler2D uQuarry;\n'+s.fragmentShader;
     for(const [chunk,code] of [
       ['color_fragment',albedo],

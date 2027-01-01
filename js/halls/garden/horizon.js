@@ -4,9 +4,10 @@
 import { at,polar,rad,box2,rod,hoop,armillary } from '../hours/kit.js';
 import { C,S,layer,root,lily,tree,bowl,plinth,lantern,pane,vec,glow } from './flora.js';
 import { dist,nearest } from '../../editor/geometry.js';
-import { skirts,beyond } from '../realms/siting.js';
-import { barrel,dome,pier } from './glass.js';
+import { skirts,gap } from '../realms/siting.js';
+import { barrel,dome,lath,pier } from './glass.js';
 import { dialFlower,petal } from './flowers.js';
+import { houses,house,temple,victoria,palm,fern,banana } from './kew.js';
 
 export const waterline=k=>k.folder==='behind-the-veil'?-22.34:-.34;
 
@@ -46,11 +47,10 @@ export function pads(k,p,r=8,c=C.pearl) {
       const foot=nearest(centre,e.a,e.b);
       return dist(centre,foot)<size+.25&&e.source.heightAt(foot)<waterline(k)+size+.25;
     }))continue;
-    const outline=Array.from({length:8},(_,j)=>polar(q,size,45*j+21*i));
-    k.slab(outline,y-.04,.086,i%2?C.jade:C.leaf);
+    victoria(k,q,size,y,i);
     if(i%4===3) {
       // Lilies are carried by their floating leaf, at the waterline.
-      k.fit?.decks.push({P:outline,y:k.y+y+.046});
+      k.fit?.decks.push({P:Array.from({length:8},(_,j)=>polar(q,size,45*j)),y:k.y+y+.046});
       lily(k,q,y+.046,size*.93,c,6);
     }
   }
@@ -205,50 +205,102 @@ const giants={
   },
 };
 
-// What stands on each skyline: the giant behind the main court, the ones
-// around the edge and what fills the gaps between them.
+// What stands on each skyline: one of Kew's great buildings behind the main
+// court, and its height. Then the giant that repeats around the edge, its
+// height, and the small houses beside the court.
 const sky={
-  'two-shadows':['suns','two-shadows-court',56],
-  'the-hothouse':['stacks','hothouse-court',58],
-  'keep-it-dark':['flower','gold-flower-court',68],
-  'the-sun-trap':['lens','heliotrope-court',62],
-  'the-cuttings':['falls','cuttings-court',40],
-  'high-water':['cup','twin-basin-court',50],
-  'grafting-beds':['graft','grafter-court',52],
-  'the-sundial':['gnomon','sundial-court',66],
-  'the-citadel':['orrery','gardeners-court',64],
-  'the-warrant':['bell','umbel-court',60],
-  'three-signs':['cases','lantern-riddle-court',60],
-  'behind-the-veil':['roots','root-above-court',44],
+  'two-shadows':['two-shadows-court','temperate',33,'suns',46,'vault'],
+  'the-hothouse':['hothouse-court','palmhouse',36,'stacks',50,'lath'],
+  'keep-it-dark':['gold-flower-court','hive',62,'flower',58,'dome'],
+  'the-sun-trap':['heliotrope-court','alpine',52,'lens',48,'gable'],
+  'the-cuttings':['cuttings-court','conservatory',50,'falls',36,'lath'],
+  'high-water':['twin-basin-court','waterlily',52,'cup',44,'temple'],
+  'grafting-beds':['grafter-court','treetop',56,'graft',46,'apse'],
+  'the-sundial':['sundial-court',null,66,'gnomon',58,'temple','vault'],
+  'the-citadel':['gardeners-court','pagoda',112,'orrery',54,'gable'],
+  'the-warrant':['umbel-court',null,60,'bell',54,'apse','gable'],
+  'three-signs':['lantern-riddle-court',null,60,'cases',52,'dome','lath'],
+  'behind-the-veil':['root-above-court',null,44,'roots',40,'vault'],
 };
+
+// The small houses that stand right beside a court. Each is open or glazed, so
+// the plants inside it show, and no two courts have the same ones.
+const small={
+  dome:(k,q,b,c)=>dome(k,q,10.4,11,10,c,{w:1.7,tall:1.1,eye:.2}),
+  vault:(k,q,b,c)=>barrel(k,q,b,19,21,24,3,c,0,1.7),
+  lath:(k,q,b)=>lath(k,q,b,19,21,19,3,C.lilac,1.7),
+  gable:(k,q,b)=>house(k,q,b,[[9.5,0],[9.5,6],[4,11.5],[4,13.4],[0,17]],22,6,{t:.55}),
+  apse:(k,q,b)=>house(k,q,b,[[7.5,0],[7.5,3],[6.9,7],[5,10.4],[2.5,12],[0,12.6]],9,3,{end:'round',t:.48}),
+  temple:(k,q,b)=>temple(k,q,b),
+};
+const solidHouses=new Set(['gable','apse','temple']);
+function flank(k,id,s,kind) {
+  const {lay}=k.c,p=lay.at(id),yaw=p.focus.yaw,y=k.y;
+  for(const t of [46,58,36,70,84])for(const d of [17,21,26,32]) {
+    const b=-yaw+s*rad(t),q=at([p.x,p.z],b,0,-p.bound-d);
+    if(gap(lay,q)<17||!S.every(u=>S.every(v=>gap(lay,at(q,b,u*12.5,v*12.5))>3)))continue;
+    k.y=p.y;
+    island(k,q,25,25,b);
+    small[kind](k,q,b,s<0?C.honey:C.ice);
+    if(!solidHouses.has(kind))for(const [x,z,f,h] of [[-4.6,-5,palm,15],[4,-1,palm,18],[-3.4,4.6,banana,7],[4.8,5,fern,5],[0,-6.4,banana,8]])
+      f(k,at(q,b,x,z),h,x);
+    else for(const v of S)for(const [x,z,f,h] of [[10.9,10.5,fern,4],[10.9,2,banana,5],[10.9,-9,fern,4]])f(k,at(q,b,v*x,z),h,x+z);
+    k.y=y;
+    return q;
+  }
+}
+
+// Where the great house goes: to one side of the court's own landmark, facing
+// it, and as near as both of its wings allow.
+function site(lay,id,half,deep) {
+  const p=lay.at(id);
+  // Sample the whole footprint, or a wing could land on a terrace
+  const n=Math.ceil(half/12),across=Array.from({length:2*n+1},(_,i)=>(i/n-1)*half),along=[-deep,0,deep];
+  let best;
+  for(const t of [-30,30,-22,22,-40,40,-14,14,0])for(let d=p.bound+deep+34;d<330;d+=8) {
+    const a=-p.focus.yaw+rad(t),q=at([p.x,p.z],a,0,-d);
+    if(!across.every(x=>along.every(z=>gap(lay,at(q,a,x,z))>14)))continue;
+    const cost=d+Math.abs(Math.abs(t)-28)*1.4;
+    if(!best||cost<best.cost)best={p:q,a,cost,side:Math.sign(t)};
+    break;
+  }
+  return best;
+}
 
 export function horizon(k) {
   const y=waterline(k),base=k.y,{lay}=k.c;
   layer(k,'water',()=>k.slab(box2([0,0],1400,1400),y-.19,.19,0x192f3f));
-  const [kind,court,h]=sky[k.folder],giant=giants[kind];
+  const [court,name,tall,kind,h,...near]=sky[k.folder],giant=giants[kind],great=houses[name];
   k.y=y+5;
-  const {p,a}=beyond(lay,court,118,30);
-  giant(k,p,a,h);
+  const half=great?great.width*tall/2:15,deep=great?great.depth*tall/2:15;
+  const {p,a,side}=site(lay,court,half,deep);
+  if(great)great.draw(k,p,a,tall,y-k.y-3);
+  else giant(k,p,a,tall);
+  const beside=[flank(k,court,-side||1,near[0]),near[1]&&flank(k,court,side||-1,near[1])].filter(Boolean);
   // Three smaller ones stand close. The rest of the ring is trees, glass
   // and water, further out and never two alike side by side.
-  const taken=[p],apart=(q,d)=>taken.every(v=>Math.hypot(v[0]-q[0],v[1]-q[1])>d)&&taken.push(q);
+  const taken=[],apart=(q,d)=>Math.hypot(p[0]-q[0],p[1]-q[1])>Math.max(d,half+30)&&taken.every(v=>Math.hypot(v[0]-q[0],v[1]-q[1])>d)&&taken.push(q);
   for(const {p:q,a,i} of skirts(lay,{count:7,clear:27,turn:20})) {
-    if(!apart(q,52))continue;
+    if(!apart(q,52)||beside.some(v=>Math.hypot(v[0]-q[0],v[1]-q[1])<46))continue;
     k.y=y+3+(i*5)%9;
-    if(i%2===0)giant(k,q,a,h*(.52+.07*(i%3)));
+    if(i%2===0)giant(k,q,a,h*(.62+.08*(i%3)));
     else if(i%4===1)orchard(k,q,11,30+i,i%3?C.lilac:C.cream,a);
     else orangery(k,q,a+Math.PI/2,12,34,30,i%3?C.ice:C.honey);
   }
   for(const {p:q,a,i} of skirts(lay,{count:9,clear:74,turn:4})) {
     if(!apart(q,58))continue;
     k.y=y+8+(i*7)%15;
-    if(i%3===0)giant(k,q,a,h*.86);
+    if(i%3===0)giant(k,q,a,h);
     else if(i%3===1)orchard(k,q,13,42,i%2?C.cream:C.lilac,a);
     else {
       island(k,q,38,38,a);
       dome(k,q,15,22+i,8,C.ice,{w:2.4});
     }
   }
+  // The air over the gardens is thin, so the great houses stay white at 150 m.
+  // Under the floor it is thick.
+  const {fog}=k.c.w;
+  if(fog&&k.folder!=='behind-the-veil')fog.far=215.8;
   k.y=base;
   for(const {p:q,i} of skirts(lay,{count:10,clear:12,turn:31}))pads(k,q,9,i%2?C.lilac:C.pearl);
 }
