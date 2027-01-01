@@ -6,6 +6,8 @@ import {
 } from './kit.js';
 import { luminous, arcade, pier, compass, mount, crown, station, stanchion, threshold, terminal, gateway, opening } from './zenith-instruments.js';
 
+import { shaftFace, shaftRunner } from './zenith-descent.js';
+import { beam, focus } from './zenith-radiance.js';
 import { openDial, race } from './zenith-works.js';
 import { sun, moon, bead, limb, alidade, socket, bearing } from './zenith-optics.js';
 import { axes, both, arc, course, archTop, pinnacle } from './east-frame.js';
@@ -83,28 +85,12 @@ function witness(k,p,i) {
     race(k,p,r,r===3.69?.21:.087,.014,.01,H.bronze,48);
   const mark=lerp(p,hub,.159);
   numeral(k,mark,i+1,1.71,0,.034,H.bronze);
-  // A white axis with a gold fringe. Keep the upper sight line and
-  // the terminal footprint identical on all three converging beams.
-  luminous(k,()=>{
-    const white=0xfffce4,straw=0xffee9c,amber=0xffd376;
-    const profile=[[-.043,1,white],[.043,1,straw],[.129,.71,amber],[.16,0,amber],
-      [.129,-.71,straw],[.043,-1,white],[-.043,-1,straw],[-.129,-.71,amber],[-.16,0,amber],[-.129,.71,straw]];
-    const beam=(q,b,r)=>profile.map(([u,v])=>{
-      const [x,z]=at(q,a,u);
-      return [x,k.y+b+v*r,z];
-    });
-    const source=beam(p,y,.176),end=beam(hub,.1185,.0525);
-    for(let j=0;j<profile.length;j++){
-      const i=(j+1)%profile.length;
-      k.batch.face([source[j],end[j],end[i],source[i]],profile[j][2],1,'smooth');
-    }
-    k.batch.face(source,H.light);
-    k.batch.face(end.reverse(),H.light);
-  });
+  beam(k,p,y,a,hub,i);
 }
 
 function laidOpen(k) {
   openDial(k,hub);
+  focus(k,hub);
   for(let i=0;i<3;i++){
     const item=k.c.lay.items.get('z-sphere-'+(i+1));
     witness(k,[item.x,item.y],i);
@@ -425,12 +411,7 @@ function shaft(k) {
   for(const x of [.16,.79,1.42])k.box(f(x,4.87),.21,.17,17.86,2.22,H.gold,a);
   for(const s of both)rod(k,f(-1.66,4.87),f(-.47,4.87),18.97+s*1.13,18.97-s*1.13,.22,H.gold);
   luminous(k,()=>k.box(f(0,.26),.156,.2,.012,14.2,H.light,a));
-  k.box(f(0,8.62),10.96,16.2,.012,.009,H.ink,a);
-  for(let j=0;j<11;j++){
-    const t=f(0,1.21+j*1.44);
-    k.box(t,9.88,1.28,.022,.007,j%2?H.shade:H.dark,a);
-  }
-  numeral(k,f(0,11.16),13,2.97,a,.032,H.gold);
+  shaftFace(k,[k.part.x,k.part.z],p,a);
   // The vault below the dial opens into a three-sided clock court.
   for(const [x,z,b] of [[196.72,132.43,0],[211.57,147.34,east]]){
     const mid=[x,z],bays=arcade(k,mid,b,3,8.16,13.49);
@@ -447,15 +428,6 @@ function shaft(k) {
     }
   }
   for(const x of [180,192])needle(k,[x,171.3],7.41,2.14,0);
-  const floor=[192,152];
-  for(let j=0;j<36;j++){
-    const t=j*10;
-    const q=polar(floor,8.432,t);
-    if(q[1]<147)continue;
-    k.box(q,j%3?.112:.219,j%3?1.041:1.982,.031,.012,H.bronze,rad(t));
-    if(j%3===0)k.drum(polar(floor,7.459,t),.177,.041,.011,H.brass,8);
-  }
-  for(const r of [6.73,7.12,9.68])race(k,floor,r,.14,.027,.007,H.brass,48);
 }
 
 export const rooms={
@@ -648,6 +620,10 @@ export const rooms={
     // Set both colonnades out from the same span. The inner row
     // clears the entire engraved circle and its surrounding pavement.
     const span=8.4,depth=6.26,front=c[1]+12.18,rear=front+depth;
+    // Locate the three openings in the dark glass as well as in stone.
+    const glass=k.c.material('crystal');
+    glass.defines.TERRACE_GLASS=1;
+    glass.userData.arcade=[c[0],k.y,front,span];
     const bays=arcade(k,[c[0],rear],south,3,span,12.68);
     for(const v of [bays[0],bays[2]]){
       const q=at(v,south,0,depth/2);
@@ -814,8 +790,7 @@ export const roads={
         wheel(k,top,y+15.74,4.75,a,24);
       }
     }
-    k.run(b,0,7.86,H.shade);
-    for(const s of both)k.run(b,s*3.87,.149,H.brass,.031);
+    shaftRunner(k,b);
   },
   'p-bead-shaft'(k,b) {
     for(const t of [.21,.72])crown(k,b,t,(k,p,y,a)=>bead(k,p,y,1.48,a));
