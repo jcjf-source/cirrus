@@ -109,7 +109,8 @@ class Dressed extends Batch {
       // Offset and turn successive flags as a stonecutter would. Small
       // metalwork keeps a continuous grain across the planes of a wheel.
       const shape=this.faces[j+2],grain=shape==='fall';
-      const centre=grain?null:this.faces[j+3];
+      const payload=this.faces[j+3],centre=grain?null:payload;
+      const spill=grain&&Array.isArray(payload);
       const flag=level&&!metal&&!fibre&&normal.y>0&&shape==='cut';
       const seed=flag||fibre>=254?(a.x*19.41+a.z*31.37+a.y*2.1):0;
       const shift=seed-Math.floor(seed);
@@ -125,7 +126,11 @@ class Dressed extends Batch {
         finish[l*4]=255*metal;
         finish[l*4+1]=255*rough;
         // A grain has no patina. Reuse that byte for its release time.
-        finish[l*4+2]=grain?128+this.faces[j+3]:255*stain;
+        finish[l*4+2]=grain?128+(spill?payload[0]:payload):255*stain;
+        // A free grain has no cut edge. Store the displacement from
+        // one lip to the next in those three unused distance fields.
+        if(spill)for(let d=0;d<3;d++)
+          edge[4*l+d]=Math.round((payload[1+d]+4)*8192);
         finish[l*4+3]=fibre??(flag?253*shift:128);
       }
       if(count<=4&&shape!=='smooth'&&!grain){
@@ -270,12 +275,14 @@ export function workshop(w,seeThrough){
       outgoingLight+=vec3(.61,.83,.98)*(rim+1.46*flash)+vec3(.81,.59,.33)*skyBand;
       #include <opaque_fragment>`);
   };
-  const flow=w.lay.hour?.folder==='borrowed-time';
+  const spill=w.lay.hour?.slug==='loan-office';
+  const flow=spill||w.lay.hour?.slug==='borrowed-time';
   const time={value:0};
   if(flow){
     const update=c.update;
     c.update=t=>{time.value=t;update(t);};
     stone.defines.SAND_CHUTE=1;
+    if(spill)stone.defines.BURST_GLASS=1;
   }
   let map;
   stone.name='Court of Hours · veined marble and chased brass';
@@ -283,6 +290,7 @@ export function workshop(w,seeThrough){
   // Keep the clock legible at the far end of the hand bridge without
   // changing nearby materials, the cloud banks or the haze below deck.
   if(w.lay.hour?.slug==='high-water')stone.defines.DISTANT_DIAL=1;
+  if(spill)stone.defines.DISTANT_DIAL=2;
   stone.onBeforeCompile=s=>{
     seeThrough?.(s);
     s.uniforms.uQuarry={value:map??=quarry()};
@@ -290,16 +298,29 @@ export function workshop(w,seeThrough){
     s.vertexShader=vary+'attribute vec4 finish, arris; uniform float uFlowTime;\n'+s.vertexShader
       .replace('#include <fog_vertex>',`#include <fog_vertex>
         #if defined(USE_FOG) && defined(DISTANT_DIAL)
-          vFogDepth-=.57*clamp(vFogDepth-55.,0.,145.);
+          #if DISTANT_DIAL == 2
+            vFogDepth-=.61*clamp(vFogDepth-55.,0.,200.);
+          #else
+            vFogDepth-=.57*clamp(vFogDepth-55.,0.,145.);
+          #endif
         #endif`)
       .replace('#include <begin_vertex>',`#include <begin_vertex>
         vSlab=uv; vFinish=finish; vArris=arris*127.998;
         #ifdef SAND_CHUTE
           if(abs(finish.a-253./255.)<.5/255. && finish.b>.49) {
             float t0=(finish.b*255.-128.)/128.;
-            float t=fract(t0+uFlowTime*1.32);
-            // Constant gravitational acceleration between nozzle and pile.
-            transformed.y+=3.48*(t0-t)*(.19+.81*(t0+t));
+            #ifdef BURST_GLASS
+              vec3 drop=arris.xyz*(65535./8192.)-4.;
+              // Height follows .28 t + .72 t². The matching flight
+              // time gives each step of the cascade the same gravity.
+              float rate=sqrt(9.81/(1.44*max(-drop.y,.02)));
+              float t=fract(t0+uFlowTime*rate);
+              transformed+=drop*(t-t0)*vec3(1.,.28+.72*(t+t0),1.);
+              vArris=vec4(127.);
+            #else
+              float t=fract(t0+uFlowTime*1.32);
+              transformed.y+=3.48*(t0-t)*(.19+.81*(t0+t));
+            #endif
             vFinish.b=0.;
           }
         #endif`);
