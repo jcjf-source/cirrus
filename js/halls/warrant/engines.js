@@ -2,7 +2,7 @@
 // saints as tall as houses, and what a store of dead candles is full of. Sizes are those of the props sheet of the Warrant.
 import { T, TAU } from '../../gfx.js';
 import { saint } from '../saint.js';
-import { arch, rise, wall, within } from '../gothic.js';
+import { arch, broken, jambs, rise, wall, within } from '../gothic.js';
 import { soot } from '../waxworks/forge.js';
 import { blaze } from '../waxworks/molten.js';
 import { ropeDrum } from '../cathedral/tackle.js';
@@ -12,8 +12,9 @@ import { SIDES, column, line, masonry, parapet } from '../vigil/masonry.js';
 import { brass, bronze, crate, iron, oak, old, pine, steel, turned } from '../vigil/props.js';
 import { chain, gear } from '../processional/engines.js';
 import { sconce } from '../processional/building.js';
+import { ruinBay } from './ruin.js';
 
-const { sin, cos, PI, max, min, round, atan2 } = Math, H = PI / 2;
+const { sin, cos, PI, abs, max, min, hypot, round, atan2 } = Math, H = PI / 2;
 const rust = [0.2, 0.115, 0.07], black = [0.24, 0.165, 0.1];
 const rivets = (F, r, y, n, s) => { for (let i = 0; i < n; i++) { const a = (i / n) * TAU; F.put(knob(s), [sin(a) * r, y, cos(a) * r], steel, [H, 0, 0].map((v, j) => (j === 1 ? a : v))); } };
 const knobs = {}; const knob = (s) => (knobs[s] ??= turned([[0, 0], [s, 0], [s * 0.8, s * 0.5], [0, s * 0.8]], 7));
@@ -76,7 +77,22 @@ export function courtBay(q, a, b, y, o, { back, deep = 6, seed = 0, saint: holy 
   const E = { ...e, y: y + LOW + 0.26 }; parapet(q, { ...E, at: (u, v = 0) => e.at(u, v - 0.6), n: e.n }, { v: 0, y: y + LOW + 0.26, wax: 0.9, gone: 0.1, tone: 0.6 }); shelfOf(q, (u, v) => e.at(u, -1.3 - v), y + LOW + 0.26, [-e.n[0], -e.n[1]], L - 1, { v: 0, each: 2.5, k: 1.25, drop: 2.9, light: 1.2, wax: 0.95 });
   // under it: a floor that carries on, and a wall with a niche
   let near = 0; while (near < 8 && !c.lay.shapeOf(...e.at(0, -1.4 - near * 1.6))) near++; for (let r = -near - 1; r < (deep + 0.6) / 1.6; r++) S.along(e, -0.6 + r * 1.6, y - 0.5, 0.48, 1.59, { L: L * (1 + r * 0.05), tone: 0.5 - r * 0.02, piece: 1.4 }); if (back) { const [x, z] = e.at(0, deep); masonry(q, x, y - 5, z, L * 1.24, LOW + 5.1, 1, e.yaw, 0.38, { row: 0.72, long: 1.35 }); const N = { y, u: 0, w: 2, spring: 3.2, q: 0.86, orders: 2, t: 0.26, deep: 0.5, back: 0.14, v: deep - 0.6, tone: 0.56 }; if (!holy) { arch(S, e, N); const [p, l] = e.at(0, deep - 0.52); S.block(p, y + 2.4, l, 2, 4.8, 0.06, e.yaw, 0.2, { b: 0 }); const [f, g] = e.at(0, deep - 1.05); cluster(q, f, y, g, { r: 0.55, n: 8, k: 1.1, light: 1.3, yaw: e.yaw + PI }); } else { const [f, g] = e.at(-1.9, deep - 1.2); glow(q, f, y + 2.4, g, 1.3, 7); } }
-  else { parapet(q, { ...e, at: (u, v = 0) => e.at(u, v + 5) }, { v: 0, wax: 0.5, gone: 0.2 }); for (const s of SIDES) { const [x, z] = e.at(s * L * 0.4, 4.7); masonry(q, x, y - 1, z, 0.9, LOW + 1.1, 0.9, e.yaw, 0.46, { row: 0.8 }); } } void seed;
+  else { parapet(q, { ...e, at: (u, v = 0) => e.at(u, v + 5) }, { v: 0, wax: 0.5, gone: 0.2 }); for (const s of SIDES) { const [x, z] = e.at(s * L * 0.4, 4.7); masonry(q, x, y - 1, z, 0.9, LOW + 1.1, 0.9, e.yaw, 0.46, { row: 0.8 }); } }
+  if (back) upper(q, e, y + LOW, deep, L, seed);
+}
+// What still stands of the next storey: two openings over each bay of the back wall, and a top that came down in steps
+function upper(q, e, y, v, L, seed) {
+  const { S } = q, W = L * 1.22, o = { y: y + 0.9, w: 2.1, spring: 1.9, q: 0.8, orders: 2, t: 0.26, deep: 1.1, back: 0.12, v, tone: 0.56, piece: 0.55 }, jag = broken(-1.3, 1.3, seed + 4, 1.5), top = (u) => y + 4.6 + jag(u) + 0.5 * sin(u * 0.8 + seed), lights = [-0.25, 0.25].map((k) => k * W).filter((m) => [-1.3, -0.6, 0, 0.6, 1.3].every((k) => top(m + k) > o.y + o.spring + rise(o.w, o.q) * (1 - abs(k) * 0.5) + 0.75)), hole = within(o.w, o.y + o.spring, o.q, 0.44);
+  for (const u of lights) { arch(S, e, { ...o, u }); jambs(S, e, { ...o, u }); } wall(S, e, { from: -W / 2, to: W / 2, y: y + 0.3, v, top, hole: (u, Y) => Y > o.y - 0.1 && lights.some((m) => hole(u - m, Y)), d: 0.9, w: 1.25, h: 0.56, tone: 0.44 }); S.along(e, v - 0.2, y + 0.14, 0.3, 1.3, { L: W, tone: 0.62, piece: 1.4 }); S.along(e, v - 0.44, y + 0.62, 0.24, 0.5, { L: W, tone: 0.6, piece: 1.3 });
+}
+// Where the ring stops: the next arch broke off over its pier, and the wall behind comes down to the floor in steps. t: along the ring, room: how far
+export function courtEnd(q, p, t, y, o, { room, back, deep, seed }) {
+  const { S, c } = q, far = { x: p.x + t[0] * 7.4, y: p.y + t[1] * 7.4 }, e = line(c, p, far, { x: o[0], y: o[1] }, y), first = hypot(e.a[0] - p.x, e.a[1] - p.y) < 0.1, s = first ? -1 : 1, at = (d, v) => e.at(s * (3.7 - d), v), f = min(0.62, 0.3 + room * 0.07);
+  ruinBay(q, e, { y, H: 5, up: 3, w: 2, left: LOW - 4.9, right: LOW - 4.9, fallen: first ? [f, 0] : [0, f], seed, tone: 0.48, deep: 1.5, t: 0.36, orders: 2 });
+  if (!back) return; const len = min(room + 0.6, 4.2), jag = broken(-0.5, 0.6, seed + 9, 1.1), d0 = (u) => 3.7 - s * u; // how far along from the pier
+  wall(S, e, { from: first ? -3.7 : 3.7 - len, to: first ? len - 3.7 : 3.7, y: y - 0.02, v: deep, top: (u) => { const k = max(0, d0(u) / len); return y - 1.5 + (LOW + 2.2) * (1 - k) ** 1.15 + jag(u); }, d: 1.05, w: 1.15, h: 0.62, tone: 0.42 }); for (const [Y, k] of [[-1.3, 1], [-2.9, 0.8], [-5, 0.5]]) { const l = len * k + 0.6, [x, z] = at(l / 2 - 0.6, deep); masonry(q, x, y + Y, z, l, Y < -4 ? 2.1 : Y < -2 ? 1.6 : 1.28, 1.2, e.yaw, 0.36, { row: 0.72, long: 1.2 }); }
+  for (let r = 0; r < 4; r++) { const l = len * [0.9, 0.6, 0.8, 0.5][r], [x, z] = at(l / 2, 0.2 + r * 1.55); if (c.lay.shapeOf(...at(l, 0.2 + r * 1.55))) continue; S.block(x, y - 0.3, z, l, 0.52, 1.5, e.yaw, 0.46, { b: 0.06 }); S.block(...at(l / 2 - 0.3, 0.2 + r * 1.55).toSpliced(1, 0, y - 1.1), l * 0.8, 1.1, 1.5, e.yaw, 0.38, { b: 0.1 }); }
+  for (let i = 0; i < 7; i++) { const [x, z] = at(0.4 + S.R(0, len * 0.4), S.R(1.2, deep - 1)), k = S.R(0.35, 0.95); if (c.lay.shapeOf(x, z)) continue; S.block(x, y - 0.04 + k * 0.28, z, k * 1.2, k * 0.62, k * 0.8, S.R(TAU), 0.52 * S.R(0.85, 1.15), { b: 0.07, roll: S.R(-0.1, 0.1) }); }
 }
 // The arcade behind the last fire, with candles in racks before it
 export function lastArcade(q, x, z, y, X) {
