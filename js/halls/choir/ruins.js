@@ -25,11 +25,13 @@ const front = (F, x, w, base, y, top, seed, { d = 1.6, lit = true, z = 0, whole 
 
 export function nave(F, w, L, base, top, seed) {
   const R = luck(seed), n = max(3, round(L / 7.5)), y = top - min(22, w * 1.1 + 6), s = L / n, heights = () => { const cut = R(0.25, 0.8) * n; return Array.from({ length: n }, (_, i) => (i < cut ? top - R(0, 2) : top - R(4, 12))); };
-  F.box([0, base, 0], [L, y - base, w], INK.dark, { coat: 'wall', b: 0.3 }); for (const z of SIDES) { const T = heights(); wall(F, -L / 2, L / 2, y - 0.5, T, 1.3, { R, y, lit: z > 0 ? 0.3 : 0, z: z * (w / 2 - 0.7) }); for (let i = 0; i <= n; i++) { const t = max(T[min(i, n - 1)], T[max(0, i - 1)]); buttress(F, -L / 2 + i * s, z * (w / 2 + 0.6), base, t - 1, 1.5, t > top - 3); } }
-  // some of the arches that bore the roof
-  for (let i = 1; i < n; i++) if (R() < 0.55) { // most have lost their crown: what is left of a thick rib leans in from one wall, or from both
-    const x = -L / 2 + i * s, A = outline(w - 1.4, top - 5, top - 5, w * 0.56, 0, 9).slice(1, -1).map(([a, b]) => [x, b, a]), k = A.length, whole = R() < 0.25, rib = (q) => { if (q.length > 1) { F.draw(q, PRO.mould(1.5, 1.3), INK.stone, { face: [1, 0, 0], joint: 1.5 }); F.draw(q.map(([a, b, c]) => [a, b - 0.7, c * 0.97]), PRO.bar(0.5, 0.6), INK.pale, { face: [1, 0, 0], joint: 1.5 }); } };
-    if (whole) rib(A); else { rib(A.slice(0, round(k * R(0.2, 0.42)))); if (R() < 0.6) rib(A.slice(-round(k * R(0.2, 0.38)))); } }
+  F.box([0, base, 0], [L, y - base, w], INK.dark, { coat: 'wall', b: 0.3 }); const tall = []; for (const z of SIDES) { const T = heights(); tall.push(T); wall(F, -L / 2, L / 2, y - 0.5, T, 1.3, { R, y, lit: z > 0 ? 0.3 : 0, z: z * (w / 2 - 0.7) }); for (let i = 0; i <= n; i++) { const t = max(T[min(i, n - 1)], T[max(0, i - 1)]); buttress(F, -L / 2 + i * s, z * (w / 2 + 0.6), base, t - 1, 1.5, t > top - 3); } }
+  // what bore the roof: a wall with an arch in it from side to side where both of them still stand, and elsewhere only the first stones of a rib on the wall
+  let kept = 0; for (let i = 1; i < n; i++) {
+    const x = -L / 2 + i * s, G = F.child([x, 0, 0], H), up = tall.map((T) => min(T[i - 1], T[i])), luck_ = R(); if (min(...up) > top - 3.4 && luck_ < 0.6 && kept < 2) { kept++; const a = w / 2 - 1.3, sp = top - 9, b = min(w * 0.5, 13), d = 1.5, A = outline(2 * a, sp - 0.6, sp, b, 0, 9), W = w / 2 - 0.5, peak = sp + b + 2.4, whole = luck_ < 0.3, E = whole ? [[W, top - 1.5], [0, peak + w * 0.14], [-W, top - 1.5]] : [[W, top - 1.5], [W * 0.5, peak - 1.2], [W * 0.42, peak - 2], [W * 0.16, peak], [-W * 0.02, peak - 0.9], [-W * 0.3, peak - 0.5], [-W * 0.42, peak - 1.9], [-W * 0.6, peak - 2.2], [-W, top - 3]];
+      G.plate([[W, sp - 0.6], ...E, [-W, sp - 0.6], ...A.slice(1, -1).reverse().map(([u, v]) => [u, v])], d / 2, d, INK.stone, { coat: 'wall' }); for (const z of SIDES) G.draw(at(A, z * (d / 2 + 0.1)), PRO.mould(0.7, 0.6), INK.pale, { face: [0, 0, z], ends: false }); if (whole) for (const q of SIDES) G.draw([[q * (W + 0.2), top - 1.3, 0], [0, peak + w * 0.14 + 0.5, 0]], PRO.bar(0.6, d + 0.6), INK.pale); continue; }
+    SIDES.forEach((z, k) => { const t = up[k] - 2.2, Q = G.child([-z * (w / 2 - 1.5), 0, 0], 0), m = 2 + round(R(2)); for (let q = 0; q <= m; q++) { const e = q / m, out = 0.5 + 1.5 * e ** 1.4; Q.box([(z * out) / 2, t - 3 + q * 0.72, 0], [out + 0.5, 0.74, 1.5 - 0.1 * q], q === m ? INK.stone : INK.pale, { coat: 'carved', b: 0.08, a: q === m ? R(-0.1, 0.1) : 0 }); } });
+  }
   for (const e of SIDES) front(F.child([(e * L) / 2, 0, 0], e * H), 0, w, y - 0.5, y, top, seed + e, { whole: R() < 0.6, lit: R() < 0.7 });
 }
 export function keep(F, w, base, top, seed) {
