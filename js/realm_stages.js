@@ -16,6 +16,8 @@ export const stagesFor = (realm) => (Object.hasOwn(catalogue, realm) ? catalogue
 // How Explore lists a stage: a level that is still grey says so
 export const labelOf = (realm, s) => s.title + (plannedStage(realm, s.slug)?.grey ? ' · ' + (plannedStage(realm, s.slug).state ?? 'Greybox') : '');
 export const stageOf = (realm, slug) => stagesFor(realm).find((s) => s.slug === slug);
+// Where a realm opens in Explore: the stage of the court asked for, or the first on its chart
+export const arrivalStage = (realm, court) => stagesFor(realm).find((s) => court && NODES[s.node].boss === court) ?? stagesFor(realm)[0];
 // The stage a hero is visiting, if any
 export const stageNow = (s) => stageOf(s.realm, s.stage);
 
