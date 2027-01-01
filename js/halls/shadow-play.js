@@ -89,7 +89,7 @@ function apse(q, P, d, n, y) {
 const O = [-86, 63], oval = (r, d) => [O[0] + (r + 6) * sin(rad(d)), O[1] - r * cos(rad(d))];
 // BROKEN: where seats have come down, [degrees, how far to either side, which tiers]
 // The blocks of seats, from one aisle to the next (degrees of the oval). Each has a stair up its middle
-const SEATS = [[-109, -78], [-74, -48], [-17, 16], [21, 53], [57, 77], [112, 139]], BROKEN = [[-93.5 - 7.6, 3.6, [1, 2, 3]], [-54.5, 3.1, [0, 1, 2]], [-9.5, 3.9, [1, 2, 3]], [10.5, 2.4, [1]], [28.5, 3.9, [0, 1, 2]], [46.5, 2.9, [3, 4]], [132.5, 3.8, [1, 2, 3]]], FRONT = 20.42, BACK = 26.78, TOP = 3.91;
+const SEATS = [[-109, -78], [-74, -48], [-17, 16], [21, 53], [57, 77], [112, 139]], BROKEN = [[-93.5 - 7.6, 3.6, [1, 2, 3]], [-54.5, 3.1, [1, 2, 3]], [-9.5, 3.9, [1, 2, 3]], [10.5, 2.4, [1]], [28.5, 3.9, [1, 2, 3]], [46.5, 2.9, [3, 4]], [132.5, 3.8, [1, 2, 3]]], FRONT = 20.42, BACK = 26.78, TOP = 3.91;
 function benches(k, q, c, p) {
   const { S } = q, per = (r, d) => { const a = oval(r, d - 0.5), b = oval(r, d + 0.5); return hypot(a[0] - b[0], a[1] - b[1]); }, out = (P, Q) => { const t = [Q[0] - P[0], Q[1] - P[1]], l = hypot(...t), n = [-t[1] / l, t[0] / l], s = n[0] * (P[0] - O[0]) + n[1] * (P[1] - O[1]) > 0 ? 1 : -1; return [n[0] * s, n[1] * s, l]; };
   // stones in a ring, each as long as its chord: between two angles, `d` deep outwards from the radius r, from the height y0 up to y1
