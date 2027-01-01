@@ -4,7 +4,7 @@
   "id": "behind-the-veil",
   "site": "winter.secret",
   "name": "Behind the Veil",
-  "notes": "Realm: The Winter Basilica, level 12, Secret (winter.secret). Boss: The Warm Stranger. Twists: Thick Gilding, Short of Breath. Designed by: Antigravity.\nNorth-east to south-west sunken apse descent (-16 m → -20 m hearth court → -24 m return) filled with rising steam and cracked ice puddles warmed by a distant welcoming fire (2 bridges, 3 corridors, 4 stairs).\nBoss fight (The Warm Stranger): 42 m clear cracked-ice court (60 x 68 m) where the shrinking 11 m → 3 m warm sanctuary circle stays completely unobstructed; the solid fire bowl sits OUTSIDE the ring beneath the 20 x 17 x 12 m 18-ray sun-rose apse on the north rim.",
+  "notes": "Realm: The Winter Basilica, level 12, Secret (winter.secret). Boss: The Warm Stranger. Twists: Thick Gilding, Short of Breath. Designed by: Claude.\nThe apse from above. A curved walk bends round the back of the hearth with small round chapels budding off it, and the player goes the whole way round the warmth before facing it.\nBoss fight (The Warm Stranger): 42 m clear cracked-ice court (60 x 68 m) where the shrinking 11 m → 3 m warm sanctuary circle stays completely unobstructed; the solid fire bowl sits OUTSIDE the ring beneath the 20 x 17 x 12 m 18-ray sun-rose apse on the far rim.",
   "items": [
     {
       "id": "apse-entry-ne",
@@ -16,8 +16,8 @@
           "file": "02_behind_the_veil_mood.jpg"
         }
       ],
-      "x": 150,
-      "y": -138,
+      "x": -176,
+      "y": -76,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -36,55 +36,197 @@
           "file": "03_behind_the_veil_arena.jpg"
         }
       ],
-      "x": 124,
-      "y": -14,
+      "x": -51.81,
+      "y": -69.77,
       "angle": 0,
-      "w": 58,
-      "h": 50,
-      "shape": "rect",
+      "w": 94.12,
+      "h": 79.92,
+      "shape": "polygon",
       "role": "arena",
       "clear": 26,
-      "level": -16
+      "level": -16,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.2696
+        },
+        {
+          "x": -0.4334,
+          "y": 0.1301
+        },
+        {
+          "x": -0.3535,
+          "y": 0.0006
+        },
+        {
+          "x": -0.2614,
+          "y": -0.1171
+        },
+        {
+          "x": -0.1583,
+          "y": -0.2214
+        },
+        {
+          "x": -0.0457,
+          "y": -0.3109
+        },
+        {
+          "x": 0.0751,
+          "y": -0.3844
+        },
+        {
+          "x": 0.2022,
+          "y": -0.4409
+        },
+        {
+          "x": 0.3341,
+          "y": -0.4796
+        },
+        {
+          "x": 0.4689,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0242
+        },
+        {
+          "x": 0.4167,
+          "y": 0.0369
+        },
+        {
+          "x": 0.3352,
+          "y": 0.0608
+        },
+        {
+          "x": 0.2565,
+          "y": 0.0957
+        },
+        {
+          "x": 0.1819,
+          "y": 0.1411
+        },
+        {
+          "x": 0.1123,
+          "y": 0.1965
+        },
+        {
+          "x": 0.0485,
+          "y": 0.2609
+        },
+        {
+          "x": -0.0084,
+          "y": 0.3337
+        },
+        {
+          "x": -0.0578,
+          "y": 0.4137
+        },
+        {
+          "x": -0.0989,
+          "y": 0.5
+        }
+      ]
     },
     {
       "id": "hearth-vest-n",
       "type": "room",
       "name": "Melted-flagstone terrace",
-      "notes": "-20 m wet stone platform thawed clean by escaping firelight. Guarded by 1 Thaw Bearer and 1 Ice Penitent; hides Hearth Vault north.",
+      "notes": "-20 m wet stone platform thawed clean by escaping firelight. Guarded by 1 Thaw Bearer and 1 Ice Penitent; hides Hearth Vault.",
       "refs": [
         {
           "file": "02_behind_the_veil_mood.jpg"
         }
       ],
-      "x": -12,
-      "y": -132,
+      "x": 60.13,
+      "y": -61.77,
       "angle": 0,
-      "w": 54,
-      "h": 46,
+      "w": 87.37,
+      "h": 86.05,
       "shape": "polygon",
       "role": "arena",
       "clear": 24,
       "level": -20,
       "points": [
         {
-          "x": -0.5,
+          "x": -0.3892,
           "y": -0.5
         },
         {
-          "x": 0.5,
-          "y": -0.5
+          "x": -0.252,
+          "y": -0.4565
+        },
+        {
+          "x": -0.1207,
+          "y": -0.3971
+        },
+        {
+          "x": 0.003,
+          "y": -0.3227
+        },
+        {
+          "x": 0.1173,
+          "y": -0.2342
+        },
+        {
+          "x": 0.2207,
+          "y": -0.1328
+        },
+        {
+          "x": 0.3118,
+          "y": -0.0199
+        },
+        {
+          "x": 0.3894,
+          "y": 0.103
+        },
+        {
+          "x": 0.4524,
+          "y": 0.2341
         },
         {
           "x": 0.5,
+          "y": 0.3719
+        },
+        {
+          "x": 0.0599,
           "y": 0.5
         },
         {
-          "x": -0.2593,
-          "y": 0.5
+          "x": 0.0299,
+          "y": 0.4133
+        },
+        {
+          "x": -0.0098,
+          "y": 0.3307
+        },
+        {
+          "x": -0.0586,
+          "y": 0.2533
+        },
+        {
+          "x": -0.116,
+          "y": 0.1822
+        },
+        {
+          "x": -0.1811,
+          "y": 0.1184
+        },
+        {
+          "x": -0.2531,
+          "y": 0.0627
+        },
+        {
+          "x": -0.3309,
+          "y": 0.0158
+        },
+        {
+          "x": -0.4136,
+          "y": -0.0216
         },
         {
           "x": -0.5,
-          "y": 0.3043
+          "y": -0.049
         }
       ]
     },
@@ -92,14 +234,14 @@
       "id": "hearth-vault",
       "type": "room",
       "name": "Hidden ember hearth",
-      "notes": "Secret. Warm arched niche hidden behind a thawed limestone rib north of Melted-flagstone terrace.",
+      "notes": "Secret. Warm arched niche hidden behind a thawed limestone rib off Melted-flagstone terrace.",
       "refs": [
         {
           "file": "04_hearth_apse.png"
         }
       ],
-      "x": -12,
-      "y": -198,
+      "x": 111.15,
+      "y": -115.09,
       "angle": 0,
       "w": 28,
       "h": 28,
@@ -107,6 +249,38 @@
       "role": "vault",
       "clear": 0,
       "level": -20
+    },
+    {
+      "id": "candle-chapel",
+      "type": "room",
+      "name": "Candle chapel",
+      "notes": "-16 m. A small round chapel with a hundred stubs of wax and no flame.",
+      "refs": [],
+      "w": 34,
+      "h": 34,
+      "shape": "round",
+      "role": "gallery",
+      "clear": 0,
+      "level": -16,
+      "x": -71.36,
+      "y": -134.21,
+      "angle": 0
+    },
+    {
+      "id": "coat-chapel",
+      "type": "room",
+      "name": "Chapel of left coats",
+      "notes": "-20 m. Heavy coats hang on every hook. Whoever wore them did not need them any more.",
+      "refs": [],
+      "w": 34,
+      "h": 34,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": -20,
+      "x": 153.62,
+      "y": -10.74,
+      "angle": 0
     },
     {
       "id": "warm-ante-mid",
@@ -121,11 +295,11 @@
           "file": "04_hearth_apse.png"
         }
       ],
-      "x": 18,
-      "y": 26,
+      "x": 89.89,
+      "y": 56.17,
       "angle": 0,
-      "w": 48,
-      "h": 44,
+      "w": 52,
+      "h": 46,
       "shape": "octagon",
       "role": "gallery",
       "clear": 0,
@@ -135,7 +309,7 @@
       "id": "stranger-court",
       "type": "room",
       "name": "Court of The Warm Stranger",
-      "notes": "Secret boss arena from 12_warm_stranger_court.jpg (56 x 66 m at -20 m, 42 m clear): cracked frozen ice hall keeping the entire centre clear for the shrinking 11 m → 3 m circle of warmth; the 20 x 17 x 12 m 18-ray sun-rose apse and its solid fire bowl sit strictly OUTSIDE the ring on the north rim.",
+      "notes": "Secret boss arena from 12_warm_stranger_court.jpg (56 x 66 m at -20 m, 42 m clear): cracked frozen ice hall keeping the entire centre clear for the shrinking 11 m → 3 m circle of warmth; the 20 x 17 x 12 m 18-ray sun-rose apse and its solid fire bowl sit strictly OUTSIDE the ring on the far rim.",
       "refs": [
         {
           "file": "01_behind_the_veil.jpg"
@@ -144,28 +318,78 @@
           "file": "04_hearth_apse.png"
         }
       ],
-      "x": -88,
-      "y": 74,
+      "x": 0,
+      "y": 0,
       "angle": 0,
-      "w": 62,
-      "h": 68,
-      "shape": "round",
+      "w": 64,
+      "h": 70,
+      "shape": "polygon",
       "role": "boss",
       "clear": 42,
-      "level": -20
+      "level": -20,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.08
+        },
+        {
+          "x": -0.4698,
+          "y": -0.2236
+        },
+        {
+          "x": -0.383,
+          "y": -0.35
+        },
+        {
+          "x": -0.25,
+          "y": -0.4437
+        },
+        {
+          "x": -0.0868,
+          "y": -0.4936
+        },
+        {
+          "x": 0.0868,
+          "y": -0.4936
+        },
+        {
+          "x": 0.25,
+          "y": -0.4437
+        },
+        {
+          "x": 0.383,
+          "y": -0.35
+        },
+        {
+          "x": 0.4698,
+          "y": -0.2236
+        },
+        {
+          "x": 0.5,
+          "y": -0.08
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        }
+      ]
     },
     {
       "id": "hearth-exit-sw",
       "type": "room",
       "name": "Thawed return arch",
-      "notes": "-24 m south-west exit leaving the secret apse sanctuary.",
+      "notes": "-24 m exit leaving the secret apse sanctuary.",
       "refs": [
         {
           "file": "01_behind_the_veil.jpg"
         }
       ],
-      "x": -168,
-      "y": 128,
+      "x": -24,
+      "y": 146,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -176,42 +400,63 @@
     },
     {
       "id": "p-w12-1",
-      "type": "corridor",
-      "name": "Steam arcade",
-      "notes": "Level -16 m fogged gallery running south.",
+      "type": "bridge",
+      "name": "Under-apse walk",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "apse-entry-ne",
-        "x": -0.1,
-        "y": 0.45
+        "x": 0.4298,
+        "y": 0.1253
       },
       "b": {
         "room": "steam-gallery-e",
-        "x": 0.1,
-        "y": -0.45
+        "x": -0.4186,
+        "y": 0.1893
       },
-      "width": 11,
-      "way": "side",
+      "width": 12,
+      "way": "main",
       "level": -16,
       "end": -16
     },
     {
       "id": "p-w12-2",
-      "type": "stairs",
-      "name": "Thawed apse stairs",
-      "notes": "Wet stone stairs descending 4 m westward to -20 m.",
+      "type": "corridor",
+      "name": "Candle door",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "apse-entry-ne",
-        "x": -0.45,
-        "y": 0.05
+        "room": "steam-gallery-e",
+        "x": -0.0648,
+        "y": -0.2514
+      },
+      "b": {
+        "room": "candle-chapel",
+        "x": 0.1259,
+        "y": 0.4151
+      },
+      "width": 9,
+      "way": "side",
+      "level": -16,
+      "end": -16
+    },
+    {
+      "id": "p-w12-3",
+      "type": "stairs",
+      "name": "Behind the hearth",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "steam-gallery-e",
+        "x": 0.4581,
+        "y": -0.1767
       },
       "b": {
         "room": "hearth-vest-n",
-        "x": 0.42,
-        "y": -0.05
+        "x": -0.4335,
+        "y": -0.2057
       },
-      "width": 11,
+      "width": 12,
       "way": "main",
       "level": -16,
       "end": -20
@@ -219,18 +464,18 @@
     {
       "id": "p-w12-sec",
       "type": "corridor",
-      "name": "Thawed-rib slot",
-      "notes": "Concealed doorway behind steam-warmed masonry.",
+      "name": "Thawed rib",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "hearth-vest-n",
-        "x": 0,
-        "y": -0.42
+        "x": 0.1582,
+        "y": -0.1679
       },
       "b": {
         "room": "hearth-vault",
-        "x": 0,
-        "y": 0.38
+        "x": -0.3518,
+        "y": 0.3677
       },
       "width": 7,
       "way": "secret",
@@ -238,83 +483,62 @@
       "end": -20
     },
     {
-      "id": "p-w12-3",
-      "type": "stairs",
-      "name": "East steam drop",
-      "notes": "Stepped wet stones dropping onto Melted-flagstone terrace.",
-      "refs": [],
-      "a": {
-        "room": "steam-gallery-e",
-        "x": -0.4,
-        "y": -0.35
-      },
-      "b": {
-        "room": "hearth-vest-n",
-        "x": 0.38,
-        "y": 0.35
-      },
-      "width": 10,
-      "way": "side",
-      "level": -16,
-      "end": -20
-    },
-    {
       "id": "p-w12-4",
-      "type": "stairs",
-      "name": "Apse descent stair",
-      "notes": "Broad steps descending to Apse-threshold octagon.",
+      "type": "bridge",
+      "name": "Coat-hook door",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "steam-gallery-e",
-        "x": -0.42,
-        "y": 0.3
+        "room": "hearth-vest-n",
+        "x": 0.4215,
+        "y": 0.2992
       },
       "b": {
-        "room": "warm-ante-mid",
-        "x": 0.4,
-        "y": -0.2
+        "room": "coat-chapel",
+        "x": -0.3962,
+        "y": -0.1767
       },
-      "width": 11,
+      "width": 9,
       "way": "side",
-      "level": -16,
+      "level": -20,
       "end": -20
     },
     {
       "id": "p-w12-5",
       "type": "bridge",
-      "name": "Meltwater causeway",
-      "notes": "Level -20 m steaming stone bridge turning south-east.",
+      "name": "Steaming flags",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "hearth-vest-n",
-        "x": 0.15,
-        "y": 0.45
+        "x": 0.1569,
+        "y": 0.446
       },
       "b": {
         "room": "warm-ante-mid",
-        "x": -0.15,
-        "y": -0.45
+        "x": -0.078,
+        "y": -0.4368
       },
-      "width": 11,
+      "width": 12,
       "way": "main",
       "level": -20,
       "end": -20
     },
     {
       "id": "p-w12-6",
-      "type": "bridge",
-      "name": "Hearth apse span",
-      "notes": "Wide -20 m cracked-ice span opening onto Court of The Warm Stranger.",
+      "type": "corridor",
+      "name": "Towards the fire",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "warm-ante-mid",
-        "x": -0.42,
-        "y": 0.3
+        "x": -0.3547,
+        "y": -0.2506
       },
       "b": {
         "room": "stranger-court",
-        "x": 0.4,
-        "y": -0.25
+        "x": 0.4207,
+        "y": 0.2404
       },
       "width": 13,
       "way": "main",
@@ -323,40 +547,40 @@
     },
     {
       "id": "p-w12-7",
-      "type": "corridor",
-      "name": "West apse arcade",
-      "notes": "Quiet thawed gallery entering the north-west edge of the court.",
+      "type": "stairs",
+      "name": "Step through the steam",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "hearth-vest-n",
-        "x": -0.42,
-        "y": 0.3
+        "room": "steam-gallery-e",
+        "x": -0.0056,
+        "y": 0.2806
       },
       "b": {
         "room": "stranger-court",
-        "x": -0.2,
-        "y": -0.42
+        "x": -0.4114,
+        "y": -0.138
       },
       "width": 10,
       "way": "side",
-      "level": -20,
+      "level": -16,
       "end": -20
     },
     {
       "id": "p-w12-8",
       "type": "stairs",
-      "name": "Sanctuary return steps",
-      "notes": "Wet stone stairs descending out of the apse sanctuary.",
+      "name": "Thawed return",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "stranger-court",
-        "x": -0.42,
-        "y": 0.3
+        "x": -0.083,
+        "y": 0.4617
       },
       "b": {
         "room": "hearth-exit-sw",
-        "x": 0.42,
-        "y": -0.28
+        "x": 0.0608,
+        "y": -0.4285
       },
       "width": 12,
       "way": "main",
@@ -369,8 +593,8 @@
       "name": "Player start",
       "notes": "Descending beneath the apse toward the welcoming fire in the ice.",
       "refs": [],
-      "x": 158,
-      "y": -142,
+      "x": -168,
+      "y": -80,
       "parent": "apse-entry-ne"
     },
     {
@@ -379,8 +603,8 @@
       "name": "Exit",
       "notes": "Secret realm sanctuary complete.",
       "refs": [],
-      "x": -176,
-      "y": 134,
+      "x": -32,
+      "y": 152,
       "parent": "hearth-exit-sw"
     },
     {
@@ -389,9 +613,9 @@
       "name": "Thawed limestone rib",
       "notes": "Conceals Hidden ember hearth.",
       "refs": [],
-      "x": -12,
-      "y": -154.5,
-      "angle": 0,
+      "x": 75.07,
+      "y": -77.39,
+      "angle": 43.73,
       "w": 4,
       "h": 1.2,
       "parent": "hearth-vest-n",
@@ -403,8 +627,8 @@
       "name": "Ribcage ember chest",
       "notes": "Golden sun-rose fragments and warm furs.",
       "refs": [],
-      "x": -12,
-      "y": -202,
+      "x": 111.15,
+      "y": -119.09,
       "parent": "hearth-vault"
     },
     {
@@ -413,8 +637,8 @@
       "name": "Steam Nun",
       "notes": "",
       "refs": [],
-      "x": 118,
-      "y": -20,
+      "x": -57.81,
+      "y": -75.77,
       "parent": "steam-gallery-e",
       "enemy": "frostboundnun",
       "count": 1,
@@ -426,8 +650,8 @@
       "name": "Steam Penitent",
       "notes": "",
       "refs": [],
-      "x": 132,
-      "y": -8,
+      "x": -43.81,
+      "y": -63.77,
       "parent": "steam-gallery-e",
       "enemy": "icepenitent",
       "count": 1,
@@ -439,8 +663,8 @@
       "name": "Steam Wolves",
       "notes": "",
       "refs": [],
-      "x": 118,
-      "y": -6,
+      "x": -57.81,
+      "y": -61.77,
       "parent": "steam-gallery-e",
       "enemy": "cathedralwolf",
       "count": 2,
@@ -452,8 +676,8 @@
       "name": "Flagstone Bearer",
       "notes": "",
       "refs": [],
-      "x": -18,
-      "y": -136,
+      "x": 54.13,
+      "y": -65.77,
       "parent": "hearth-vest-n",
       "enemy": "thawbearer",
       "count": 1,
@@ -465,8 +689,8 @@
       "name": "Flagstone Penitent",
       "notes": "",
       "refs": [],
-      "x": -6,
-      "y": -128,
+      "x": 66.13,
+      "y": -57.77,
       "parent": "hearth-vest-n",
       "enemy": "icepenitent",
       "count": 1,
@@ -485,8 +709,8 @@
           "file": "04_hearth_apse.png"
         }
       ],
-      "x": -88,
-      "y": 74,
+      "x": 0,
+      "y": 0,
       "parent": "stranger-court"
     },
     {
@@ -502,8 +726,8 @@
           "file": "04_hearth_apse.png"
         }
       ],
-      "x": -88,
-      "y": 44,
+      "x": 0,
+      "y": -30,
       "angle": 90,
       "w": 12,
       "h": 20,
@@ -516,15 +740,15 @@
     {
       "id": "z-w12-curb",
       "type": "zone",
-      "name": "Low south hearth rim",
+      "name": "Low hearth rim",
       "notes": "Low 0.55 m cracked-ice rim keeping the shrinking 11 m → 3 m warm circle unobstructed.",
       "refs": [
         {
           "file": "01_behind_the_veil.jpg"
         }
       ],
-      "x": -88,
-      "y": 106,
+      "x": 0,
+      "y": 32,
       "angle": 90,
       "w": 1.5,
       "h": 22,
