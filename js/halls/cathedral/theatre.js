@@ -221,7 +221,7 @@ function canopy(k) {
 function stage(k) {
   canopy(k);
   const cloth=k.c.lay.items.get('shadow-cloth-screen'), p=[cloth.x,cloth.y];
-  const h=cloth.height, wide=k.carve?7.5:5.8;
+  const h=cloth.height*(k.carve?1.2:1), wide=k.carve?7.5:5.8; // and a taller one
   // a finished stage has a wider cloth, on steps that come out into the floor
   if(k.carve) for(let i=0;i<5;i++) k.box([p[0],p[1]+.5-i*.1],19-i*1.1,6.6-i*1.05,i*.14,.14,i%2?C.light:C.course);
   else for(let i=0;i<4;i++) k.box(p,15-i,4.45-i*.76,i*.16,.16,i%2?C.light:C.course);
@@ -233,7 +233,7 @@ function stage(k) {
     k.drum(q,.42,h+.15,.9,C.brass,8,.05);
   }
   if(!own(k,'cloth',p,h)) linen(k,p,0,11.64,.72,h);
-  for(const s of [-1,1]) stencil(k,at(p,0,s*(k.carve?5.7:4.42),.125),0,.92,k.carve?1.18:1.02,-s);
+  for(const s of [-1,1]) stencil(k,at(p,0,s*(k.carve?5.7:4.42),.125),0,.92,k.carve?1.36:1.02,-s);
   const centre=[34,-84];
   k.ring(centre,12.63,.26,.011,.012,C.course,0,360,72);
   k.ring(centre,11.92,.1,.011,.012,C.brass,0,360,72);
