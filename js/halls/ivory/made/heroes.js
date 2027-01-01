@@ -68,9 +68,12 @@ function tabernacle(k, p, a) {
   for (let i = 0; i < 3; i++) { box(0, -0.18 * i, 11.1 - 0.7 * i, 4.2 - 0.36 * i, i * 0.4, 0.33, HONED); box(0, -0.18 * i, 11.18 - 0.7 * i, 4.28 - 0.36 * i, i * 0.4 + 0.32, 0.08); }
   // the back of the niche, its canted sides, and the seat
   const H = 3.05, spring = 7.9, up = 4.3, pt = arcs(H, up, spring, 0), arch = [...Array.from({ length: 13 }, (_, i) => pt(-1, i / 12, 0)), ...Array.from({ length: 12 }, (_, i) => pt(1, 1 - (i + 1) / 12, 0))], hood = (z, f) => arch.map(([u, h]) => P(u * f, spring + (h - spring) * f, z));
+  // no shadow of the gable falls across the niche: it broke the plain marble like a crack
+  const layer = k.layer; k.layer = 'niche';
   k.polygon([P(-2.3, T, -1.25), P(2.3, T, -1.25), P(2.3, spring, -1.25), ...arch.slice().reverse().map(([u, h]) => P(u * 0.754, spring + (h - spring) * 0.754, -1.25)), P(-2.3, spring, -1.25)], BACK);
   for (const s of S) k.sheet([[P(s * 2.3, T, -1.25), P(s * H, T, 0.75)], [P(s * 2.3, spring, -1.25), P(s * H, spring, 0.75)]], SHADE, { both: true });
   k.sheet([hood(-1.25, 0.754), hood(0.75, 1)], SHADE, { both: true });
+  k.layer = layer;
   box(0, -0.35, 3.9, 1.7, T, 0.95, HONED); box(0, -0.3, 4.1, 1.85, T + 0.95, 0.16); box(0, -0.3, 2.9, 1.4, T + 1.11, 0.16, c('cloth', 'velvet', 1.3)); for (let i = -2; i <= 2; i++) blindPanel(k, at(p, a, i * 0.76, 0.5), a, 0.26, T + 0.1, 0.75);
   for (const s of S) { k.tube([P(s * 1.95, T + 1.1, 0.5), P(s * 1.95, T + 1.95, 0.55), P(s * 1.95, T + 2.15, 0.2), P(s * 1.95, T + 2.3, -0.5), P(s * 1.95, T + 2.9, -1.1)], 0.17, PURE, { n: 9 }); k.lump(P(s * 1.95, T + 1.98, 0.6), [0.24, 0.24, 0.24], 5, GOLD, { detail: 2, base: -2 }); }
   // a gilded sun where a crowned head would be, and the empty hook
