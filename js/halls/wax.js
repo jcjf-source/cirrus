@@ -29,7 +29,10 @@ function waxen() {
     vertexShader: 'attribute float heat; varying float h; varying vec3 n, p; void main(){ h=heat; n=normal; p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `varying float h; varying vec3 n, p; uniform sampler2D N; ${OPENING} void main(){ if(opening(p)<fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; vec3 V=normalize(cameraPosition-p), q=normalize(n); if(dot(q,V)<0.) q=-q; float f=dot(q,V), s=texture2D(N,vec2(p.x+p.z,p.y*.35)*.6).r, w=texture2D(N,p.xz*.9+p.y*.2).r, t=texture2D(N,vec2((p.x+p.z)*1.7,p.y*.11)).r, side=1.-smoothstep(.3,.75,abs(q.y)), k=clamp(h+(s-.5)*.16,0.,1.);
       vec3 o=mix(vec3(.43,.312,.222),vec3(.52,.285,.135),smoothstep(0.1,.5,k)); o*=mix(.36,1.,smoothstep(0.,.26,k)); o=mix(o,vec3(1.,.515,.2),smoothstep(.45,1.,k));
-      o*=(.42+.58*f)*(.86+.2*q.y)*(.72+.56*mix(s,w,abs(q.y)))*(1.+.5*smoothstep(.55,.72,w)*smoothstep(.8,.97,q.y)); side*=1.-smoothstep(.12,.3,h); o*=mix(1.,.7+.56*smoothstep(.25,.75,t),side); o=mix(o,o.ggg*vec3(1.02,1.,.94),.5*(1.-smoothstep(.02,.16,h))); o+=vec3(.03,.04,.052)*pow(max(0.,dot(q,normalize(V+vec3(.2,1.,.1)))),30.)*(1.-k); gl_FragColor=vec4(o,1.);
+      o*=(.42+.58*f)*(.86+.2*q.y)*(.72+.56*mix(s,w,abs(q.y)))*(1.+.5*smoothstep(.55,.72,w)*smoothstep(.8,.97,q.y)); side*=1.-smoothstep(.12,.3,h); o*=mix(1.,.7+.56*smoothstep(.25,.75,t),side); o=mix(o,o.ggg*vec3(1.05,1.,.84),.55*(1.-smoothstep(.02,.16,h))); o+=vec3(.03,.04,.052)*pow(max(0.,dot(q,normalize(V+vec3(.2,1.,.1)))),30.)*(1.-k);
+      // 2 and more: thick old wax. Dark amber where it is hollow, cream where it swells, and light comes through it at its edge
+      if(h>1.5){ float d=clamp(h-2.+(s-.5)*.3,0.,1.), g=1.-max(f,0.); o=mix(vec3(.13,.056,.02),vec3(.39,.27,.155),smoothstep(0.,.85,d))*(.5+.5*f)*(.8+.28*q.y)*(.84+.34*w); o+=vec3(.17,.08,.024)*g*g*(.35+.65*d)+vec3(.13,.115,.09)*pow(max(0.,dot(q,normalize(V+vec3(.2,1.,.1)))),38.); }
+      gl_FragColor=vec4(o,1.);
       #include <colorspace_fragment>
     }` })));
 }
