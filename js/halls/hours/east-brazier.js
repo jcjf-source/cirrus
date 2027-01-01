@@ -54,7 +54,7 @@ class Flames extends Batch {
 // in the vertex shader keeps the room batches and clock motions intact.
 function draught(c){
   const {light,update}=c;
-  if(!c.dressed||light.defines?.COURT_FIRE)return;
+  if(light.defines?.COURT_FIRE)return;
   const compile=light.onBeforeCompile,time={value:0};
   light.defines={...light.defines,COURT_FIRE:1};
   light.transparent=true;

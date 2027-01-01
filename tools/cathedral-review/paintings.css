@@ -23,6 +23,22 @@ main{position:relative;flex:1;min-width:0;min-height:0;container:review / size}
 #artHead{margin-top:clamp(18px,3.4cqh,40px);gap:10px}
 #artHead h2{font-size:clamp(24px,5.6cqw,38px);margin-top:3px}
 #artHead .icon{flex-shrink:0}
+#artHead>div{margin-right:auto}
+#reviewActions{display:flex;gap:10px;margin-left:auto}
+@media(max-width:650px){
+  #atlas .dialog-top:has(#reviewActions){flex-wrap:wrap}
+  #reviewActions{order:3;flex-basis:100%}
+  #reviewActions>*{flex:1;justify-content:center}
+}
+#artDetail,#artCompare{flex:none}
+#artDetail,#artCompare,#reviewActions>*{display:flex;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--rule);border-radius:7px;color:var(--gold);font-size:14px;text-decoration:none}
+:is(#artDetail,#artCompare,#reviewActions>*):is(:hover,:focus-visible){border-color:var(--gold)}
+@container art (max-width:478px){
+  #artDetail{display:none}
+}
+@container art (max-width:365px) or (max-height:550px){
+  #artCompare,#artDetail{display:none}
+}
 #artOptions{margin-block:clamp(12px,2.5cqh,26px) 13px;gap:10px}
 #artScope{border-radius:8px;border:1px solid var(--rule);padding:3px;gap:2px;background:#03081225}
 #artScope button{border-radius:5px;padding:6px 15px;font-size:14px}

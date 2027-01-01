@@ -72,8 +72,8 @@ const stages = {
 for (const { slug, plan } of ports) {
   stages['sea/' + slug] = { plan, pal: 'brine', grey: true, state: 'In progress', hall: () => import('./halls/sea.js') };
 }
-for (const { slug, plan, art } of courts) {
-  stages['hours/' + slug] = { plan, pal: 'meridian', grey: true, state: art ? 'In progress' : 'Greybox', hall: () => import('./halls/hours.js') };
+for (const { slug, plan } of courts) {
+  stages['hours/' + slug] = { plan, pal: 'meridian', grey: true, state: 'In progress', hall: () => import('./halls/hours.js') };
 }
 const hours = { 'fresh-snow': 'dawn', 'keep-it-dark': 'storm', 'burial-ground': 'storm', pilgrimage: 'dawn', 'high-water': 'night', citadel: 'night', warrant: 'noon', 'three-signs': 'night', 'behind-the-veil': 'cave' }; // when it is, in The Winter Basilica
 for (const [realm, levels] of Object.entries(registers)) {
