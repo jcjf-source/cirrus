@@ -1,4 +1,5 @@
 // What the Spindle builds in its own way out of the approved grey level (greybox/spindle.js). The rest is built as in the Vigil: see survey() there.
+import { lampFloor } from '../roundel.js';
 import { islet } from '../ruins.js';
 import { column, farNave, farTower, masonry, post, ribbed, ruinFront, turn } from '../vigil/masonry.js';
 import { bracket, sizeOf } from '../vigil/layout.js';
@@ -34,9 +35,9 @@ export const more = (plan) => ({
       chain: (a, b, sag) => { const [A, ya] = face(a, b), [B, yb] = face(b, a); later({ x: (a[0] + b[0]) / 2, y: (a[2] + b[2]) / 2 }, (q) => { q.S.part('adrift', () => { for (const [e, yaw] of [[A, ya], [B, yb]]) q.S.block(...e, 1.5, 1.7, 1.5, yaw ?? 0, 0.4, { b: 0.14 }); }); links(q.S, A, B, sag * Math.min(1, hypot(A[0] - B[0], A[2] - B[2]) / 60), 0.85, [0.15, 0.14, 0.15]); }, 'chain ' + far({ x: a[0], y: b[2] })); },
       gate: (id, s, o = {}) => { const { h = 16, w = 3.4 } = o, r = k.room(id), d = r.item.width / 2 + w / 2 + 0.4, y = r.heightAt(k.onPath(r, s)), yaw = Math.atan2(r.forward.x, r.forward.y); for (const e of [-1, 1]) { const p = k.onPath(r, s, e * d); gates.push({ ...p, w: w * 0.86, yaw, top: y + h * 0.7 }); later(p, (q) => q.S.part('adrift', () => shaftDown(q, p.x, p.y, y - 6.6, 22, w * 1.05, w * 1.05, yaw)), id); } gate(id, s, o); },
       line: (a, b, w, y) => { if (w === 0.4 || w === 0.5) { leads.push({ a, b, w, y }); return; } const m = k.mix(a, b, 0.5), L = hypot(b.x - a.x, b.y - a.y); later(m, (q) => {
-        if (w > 0.85) track(q, [a.x, a.y], [b.x, b.y], y, w); else if (w === 0.35 && L > 30) return; else wick(q, [a.x, y + 0.1, a.y], [b.x, y + 0.1, b.y], w >= 0.7 ? 0.15 : 0.1, { burn: w >= 0.7 ? 0.34 : 0.16, light: w >= 0.7 ? 0.8 : 0.45 });
+        if (w > 0.85) track(q, [a.x, a.y], [b.x, b.y], y + 0.07, w); else if (w === 0.35 && L > 30) return; else wick(q, [a.x, y + 0.1, a.y], [b.x, y + 0.1, b.y], w >= 0.7 ? 0.15 : 0.1, { burn: w >= 0.7 ? 0.34 : 0.16, light: w >= 0.7 ? 0.8 : 0.45 });
       }); },
-      band: (p, r, w, y) => later(p, (q) => { yardFloor(q, p.x, p.y, y - 0.03, 20); yardRing(q, p.x, p.y, y, r); }),
+      band: (p, r, w, y) => later(p, (q) => { yardFloor(q, p.x, p.y, y - 0.03, 20); yardRing(q, p.x, p.y, y, r); lampFloor(q.c, p.x, y, p.y, r - 0.7, 'reel', 1.2); }),
       rose: (p, r, y) => later(p, (q) => seal(q, p.x, p.y, y, r)),
       bowl: (p, y, o) => later(p, (q) => fireBowl(q, p.x, p.y, y, o)),
       chandelier: (p, y, d, top) => later(p, (q) => chandelier(q, p.x, p.y, y, d, top)),

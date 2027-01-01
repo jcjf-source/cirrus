@@ -1,5 +1,6 @@
 // The way to The Tithe Door: the landing, the broken porch, the wall of names, the fallen nave, the long wait and the ledges round it.
 // Everything stands on the edges of the plan's floor, or past them. What stands on the floor itself is on the plan too.
+import { spill } from './spill.js';
 import { lampFloor } from './roundel.js';
 import { CASTER, T, TAU, cyl } from '../gfx.js';
 import { paint, stone } from '../terrace_parts.js';
@@ -294,7 +295,8 @@ export function nave(c, p) {
     border(S, e, { y, tone: 0.66 }); if (e.L < 1.2) { S.under(e, { y: y - 0.1, v: 0, down: 4, tone: 0.42, h: 0.86, w: 1.6 }); continue; }
     parapet(c, S, X, e, { tone: FRONT, down: 6, wax: e.L < 6 ? null : { every: 6.4, big: 1.05 } });
   }
-  lampFloor(c, 0, y, -222, 12, 'names'); brass(S, [0, -195.2], [0, -211.5], y, 0.86); brass(S, [0, -232.5], [0, -252.2], y, 0.86); for (const s of SIDES) for (let z = -196; z > -251; z -= 1.9) if (abs(z + 222) > 12.6) S.block(s * 3.6, 0.0, z, 0.5, 0.04, 1.86, 0, 0.62 * R(0.9, 1.1), { b: 0.01 });
+  lampFloor(c, 0, y, -222, 12, 'names', 1.15); // candles at the eight points of the floor, and their light on it
+  for (let i = 0; i < 8; i++) { const a = (i + 0.5) * PI / 4, x = sin(a) * 14.6, z = -222 + cos(a) * 14.6; if (!c.lay.shapeOf(x, z)) continue; cluster(c, X, x, z, y, { n: 9, size: 1.15, pool: 1.3 }); spill(c.w, x, y, z, 7, { colour: 0xffb45c, power: 0.8 }); } spill(c.w, 0, y, -222, 15, { colour: 0xffbe70, power: 0.4 }); brass(S, [0, -195.2], [0, -211.5], y, 0.86); brass(S, [0, -232.5], [0, -252.2], y, 0.86); for (const s of SIDES) for (let z = -196; z > -251; z -= 1.9) if (abs(z + 222) > 12.6) S.block(s * 3.6, 0.0, z, 0.5, 0.04, 1.86, 0, 0.62 * R(0.9, 1.1), { b: 0.01 });
   // the boss of the vault: a face with its eyes shut, sunk into the floor that it broke
   const K = zone(c, 'keystone'), a = PI * 0.3; if (!c.w.fit) fallenFace(c, K.x, K.y, 0.62, y); c.mark('pit', K.x + 0.4, K.y + 0.8, 9, { y }); c.mark('crack', K.x + 1, K.y + 1, 13, { y, n: 0 }); c.mark('crack', K.x + 3, K.y + 3, 10, { y, n: 2 });
   rubble(S, K.x - 1.7, K.y - 1.9, 4.6, 2.4, 2.2, y, { yaw: a, n: 14, tone: 0.66 }); rubble(S, K.x + 1.7, K.y + 1.5, 6.4, 1.8, 0.8, y, { yaw: a, n: 14, tone: 0.7 }); c.w.lamps.push([K.x + 4.4, y + 2.4, K.y + 3.2, 1.2, y, 0xffd6a8, 9]); rubble(S, K.x + 3.4, K.y - 1.6, 2, 4, 0.5, y, { n: 5, tone: 0.62 }); for (let i = 0; i < 12; i++) { const q = (i / 12) * TAU, d = R(3.1, 4.4); S.block(K.x + sin(q) * d, y + 0.1, K.y + cos(q) * d, R(0.8, 1.5), 0.24, R(0.7, 1.2), q, 0.66, { pitch: R(-0.32, -0.1), b: 0.05 }); }
@@ -365,7 +367,7 @@ export function benches(c, p) {
   column(c, S, 93.2, -312.6, -2.2, y, { n: 4, r: 0.72 }); column(c, S, 71.4, -272.4, 1.2, y, { n: 3, r: 0.7 }); lying(c, S, 86.4, -270.6, 0.9, y, { r: 6, n: 5 }); lying(c, S, 64.4, -318.6, 0.5, y, { r: 6, n: 6 });
   rubble(S, 57, -273.4, 4, 2, 0.8, y, { n: 6 }); rubble(S, 93.6, -288.4, 2.4, 4, 1.2, y, { n: 9 }); rubble(S, 75.4, -319, 3.6, 2, 1.1, y, { n: 8 }); rubble(S, 80.2, -268.8, 4, 1.8, 0.9, y, { n: 7 });
   for (const [k, x, z, a, m] of [['hallCandelabra', 92.4, -283.6, 0.2, 1.15], ['hallCandelabra', 92.6, -307.6, 0.2, 1.15], ['hallCandelabra', 69.4, -320.6, 0.2, 1.15], ['hallTable', 65.6, -270.8, 0.3, 1], ['hallWorksTree', 90.4, -273.2, -0.7, 1.1], ['hallWorksTree', 57.4, -313.8, 0.8, 1.1], ['hallAltar', 91.6, -317.2, -0.7, 1], ['hallWickCandles', 52.8, -297, 1, 1.1], ['hallHeapBig', 87.4, -318.6, 0.4, 1], ['hallBasin', 73.4, -324.2, 0, 0.9]]) if (k !== 'hallBasin') put(c, k, x, z, a, m, y);
-  scatter(c, X, [[55, -277, 4], [67.4, -273, 5], [93, -275, 5], [90, -320, 6], [51.4, -303, 5], [79, -304, 3], [84.6, -291, 3], [60.6, -291, 3]], y); void R;
+  scatter(c, X, [[55, -277, 4], [67.4, -273, 5], [93, -275, 5], [90, -320, 6], [51.4, -303, 5], [79, -305.8, 3], [90.2, -292, 4], [60.6, -291, 3]], y); void R;
   lampFloor(c, 79, y, -294, 9, 'alms', 1.15); age(c, p, { each: 85, keep: [[79, -294, 9]] }); c.rock(S, 74, -296, 27, y - 6, 28, 0.9); c.rock(S, 88, -304, 15, y - 6, 29, 1.2); islet(c, S, 112, -4, -322, -0.7, { w: 11, h: 12, seed: 8 }); islet(c, S, 78, -6, -346, 0.1, { w: 10, h: 10, seed: 13 });
 }
 

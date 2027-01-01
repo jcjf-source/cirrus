@@ -105,13 +105,23 @@ function inlay(c, laid) {
 // The picture of a window, thrown on whatever floor lies in front of it, and fading as it goes
 function thrown(c) {
   const P = [], K = [], U = [], I = [], N = [], { lay } = c, nx = 10, nz = 14;
-  const main = new Map(); for (const q of c.panes) for (const p of lay.P) { const [x, , z] = q.F.world([0, 0, 6]); if (hypot(p.x - x, p.z - z) < p.bound + 4 && q.w * q.h > (main.get(p)?.[1] ?? 0)) main.set(p, [q, q.w * q.h]); } const great = new Map([...main].map(([p, [q]]) => [q, p.bound]));
-  for (const q of c.panes) { const { F, w, y, h } = q;
-    const floor = (x, z) => { const [X, , Z] = F.world([x, 0, z]); return lay.P.some((p) => hypot(p.x - X, p.z - Z) < p.bound) && lay.shapeOf(X, Z) ? lay.ground(X, Z) : null; }; let z0 = 0.4; while (z0 < 16 && !((floor(0, z0) ?? 1e9) < y + h * 0.4)) z0 += 0.4; if (z0 >= 16) continue;
-    const far_ = great.get(q), L = far_ ? min(far_ * 1.15, 5 + h * 1.1) : min(17, 3 + h * 0.75), W = min(w, far_ ? 15 : 9) * 1.15, // the largest window of a hall reaches into the middle of its floor
-      lights = max(2, min(5, round(W / 1.5))), at = P.length / 3, on = [];
-    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const t = j / nz, s = i / nx - 0.5, x = s * W * (1 + 0.35 * t), z = z0 + 0.3 + t * L, g = floor(x, z), [X, , Z] = F.world([x, 0, z]), far = max(0, t - 0.62) / 0.38, arch = 1 - far * far, edge = max(0, min(1, (arch - abs(s) * 2) * (great.has(q) ? 2.4 : 6))), k = 0.3 * edge * (1 - t * 0.55) * min(1, t * 6); on.push(g); P.push(X, (g ?? 0) + 0.035, Z); N.push(0, 1, 0); U.push(((s + 0.5) * lights) / 2, (t * L * lights) / (4 * W)); K.push(k, k, k); }
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, q = [a, a + 1, a + nx + 1, a + nx + 2].map((v) => on[v]); if (q.some((v) => v === null) || max(...q) - min(...q) > 0.9) continue; I.push(at + a, at + a + nx + 1, at + a + 1, at + a + 1, at + a + nx + 1, at + a + nx + 2); }
+  // one picture: from where the light enters a floor (a place and a way, seen from above), how wide it is there, how far it runs, how strong it is
+  const lay_ = (at, W, L, lights, power, soft, near) => {
+    const floor = (X, Z) => (lay.P.some((p) => hypot(p.x - X, p.z - Z) < p.bound) && lay.shapeOf(X, Z) ? lay.ground(X, Z) : null), base = P.length / 3, on = [];
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const t = j / nz, s = i / nx - 0.5, [X, Z] = at(s * W * (1 + 0.35 * t), t * L), g = floor(X, Z), far = max(0, t - 0.62) / 0.38, arch = 1 - far * far, edge = max(0, min(1, (arch - abs(s) * 2) * soft)), k = power * edge * (1 - t * 0.55) * min(1, t * near); on.push(g); P.push(X, (g ?? 0) + 0.035, Z); N.push(0, 1, 0); U.push(((s + 0.5) * lights) / 2, (t * L * lights) / (4 * W)); K.push(k, k, k); }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, q = [a, a + 1, a + nx + 1, a + nx + 2].map((v) => on[v]); if (q.some((v) => v === null) || max(...q) - min(...q) > 0.9) continue; I.push(base + a, base + a + nx + 1, base + a + 1, base + a + 1, base + a + nx + 1, base + a + nx + 2); }
+  };
+  const main = new Map(); for (const q of c.panes.filter((o) => !o.far)) for (const p of lay.P) { const [x, , z] = q.F.world([0, 0, 6]); if (hypot(p.x - x, p.z - z) < p.bound + 4 && q.w * q.h > (main.get(p)?.[1] ?? 0)) main.set(p, [q, q.w * q.h]); } const great = new Map([...main].map(([p, [q]]) => [q, p.bound]));
+  for (const q of c.panes) { const { F, w, y, h } = q; if (q.far) continue;
+    const ground = (x, z) => { const [X, , Z] = F.world([x, 0, z]); return lay.P.some((p) => hypot(p.x - X, p.z - Z) < p.bound) && lay.shapeOf(X, Z) ? lay.ground(X, Z) : null; }; let z0 = 0.4; while (z0 < 16 && !((ground(0, z0) ?? 1e9) < y + h * 0.4)) z0 += 0.4; if (z0 >= 16) continue;
+    const far = great.get(q), W = min(w, far ? 15 : 9) * 1.15; // the largest window of a hall reaches into the middle of its floor
+    lay_((x, z) => { const [X, , Z] = F.world([x, 0, z0 + 0.3 + z]); return [X, Z]; }, W, far ? min(far * 1.3, 8 + h * 1.2) : min(17, 3 + h * 0.75), max(2, min(5, round(W / 1.5))), far ? 0.44 : 0.3, far ? 2.4 : 6, 6);
+  }
+  // A hall whose great window stands off across the gap still has its light: it comes in over the rail on that side and lies down across the floor
+  for (const p of lay.P) { if (p.bound < 13) continue; let best = null, most = 0;
+    for (const q of c.panes) { if (great.get(q) === p.bound) continue; const [x, , z] = q.F.world([0, 0, 0]), [X, , Z] = q.F.world([0, 0, 1]), l = hypot(p.x - x, p.z - z), face = ((X - x) * (p.x - x) + (Z - z) * (p.z - z)) / l; if (q.y + q.h < p.y + 6 || l > p.bound + 75 || l < p.bound * 0.8 || face < 0.35) continue; const much = (q.w * q.h * face) / (l + 20); if (much > most) { most = much; best = [x, z, l, q]; } }
+    if (!best) continue; const [x, z, l, q] = best, d = [(p.x - x) / l, (p.z - z) / l], W = max(8, min(17, q.w * 1.5)); let r = p.bound; while (r > 6 && !lay.shapeOf(p.x - d[0] * r, p.z - d[1] * r)) r -= 0.5;
+    lay_((u, v) => [p.x - d[0] * (r - v) - d[1] * u, p.z - d[1] * (r - v) + d[0] * u], W, r * 1.25, max(3, min(5, round(W / 3))), 0.4, 2.2, 3.5);
   }
   if (!I.length) return; const g = new T.BufferGeometry(); for (const [id, L, s] of [['position', P, 3], ['normal', N, 3], ['color', K, 3], ['uv', U, 2]]) g.setAttribute(id, new T.Float32BufferAttribute(L, s)); g.setIndex(I); const m = new T.Mesh(g, material('thrown')); m.name = 'window light'; m.renderOrder = 1; c.w.g.add(m);
 }

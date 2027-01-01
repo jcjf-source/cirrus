@@ -2,6 +2,7 @@
 // candle sprites would turn the walkable spillways into rows of standing fires.
 import { T } from '../../gfx.js';
 import { opens } from '../stone.js';
+import { spill } from '../spill.js';
 import { H } from './forge.js';
 const { sin, cos } = Math;
 
@@ -131,14 +132,16 @@ export function pool(c, [x,y,z], r) {
   c.halo(x,y-c.base+0.14,z,1.93*r,0xff942d);
 }
 
-export function flow(c, [x,y,z], w, h, yaw, speed = 1, tilt = -H) {
+export function flow(c, [x,y,z], w, h, yaw, speed = 1, tilt = -H, heat = 1) {
   liquid(c, new T.PlaneGeometry(w,h), [x,y,z], [w,h,speed], [tilt,yaw,0]);
   if (tilt === -H) {
     const count = Math.ceil(h/1.4);
     for (let i=0; i<count; i++) {
       const u = h*((i+0.5)/count-0.5);
-      warm(c,x+sin(yaw)*u,y+0.53,z+cos(yaw)*u,0.8*w);
+      warm(c,x+sin(yaw)*u,y+0.53,z+cos(yaw)*u,0.8*w*heat);
     }
+    const on = c.lay?.shapeOf(x,z) && c.lay.ground(x,z);
+    if (heat===1 && Math.abs(on-y)<0.4) spill(c.w,x,on+0.03,z,6,{size:[w/2,h/2],yaw,colour:0xffb055,power:0.62});
   }
 }
 

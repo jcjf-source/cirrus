@@ -25,7 +25,7 @@ export default {
     'silent-keys': ['lilac', 'lilac', 'keys', 'votive', 'bush', 'bush', 'keys', 'lilac', 'effigy', 'pew', 'bush', 'music', 'votive', 'keys'],
     'case-opening': ['keys', 'lilac', 'votive', 'music', 'votive', 'keys', 'bush', 'books', 'bush'],
   },
-  heart: { 'stop-cupboard': ['piperack', 'crates', 'keys'], 'tracker-hall': ['piperack', 'rods', 'beams'], 'case-opening': ['music', 'pew', 'keys'] },
+  heart: { 'tracker-hall': ['keys', 'coil'], 'stop-cupboard': ['piperack', 'crates', 'keys'], 'case-opening': ['music', 'pew', 'keys'] },
   fill: { 'stop-cupboard': ['table', 'console', 'keys', 'barrels', 'chest'], 'valve-room': ['piperack', 'keys', 'music', 'crates'], 'tracker-hall': ['keys', 'crates', 'piperack', 'barrels', 'coil', 'chest'], 'service-turn': ['keys', 'beams', 'music'], 'ivory-bin': ['chest'], 'warden-passage': ['keys', 'books'], 'silent-keys': ['keys', 'stones', 'bush'], 'case-opening': ['music', 'keys', 'stones'] },
   ways: ['bush', 'keys', 'coil', 'chest', 'books', 'stones'],
   aisles: { 'stop-cupboard': ['ne', 4.6, ['shelves', 'piperack', 'crates']], 'valve-room': ['n', 4.6, ['bellows', 'rods']], 'tracker-hall': ['w', 4.6, ['rods', 'piperack']], 'warden-passage': ['s', 4.6, ['pews', 'keys', 'bush']], 'silent-keys': ['s', 4.4, ['bush', 'keys', 'pew']] },

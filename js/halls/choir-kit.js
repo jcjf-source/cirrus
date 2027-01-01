@@ -1,6 +1,7 @@
 // Pieces of a cathedral that several rooms of a level share: flying buttresses and the spires they lean on, stalls, saints in their niches,
 // braziers on three legs, racks full of tapers. Stone comes from S (js/halls/stone.js), wax from X (wax.js), and bronze, timber and rope from
 // B (craft.js). A place round a room is given in degrees from north, clockwise, like on a compass.
+import { spill } from './spill.js';
 import { T, TAU, cyl } from '../gfx.js';
 import { arch, bars, broken, jambs, pier, rib, rise, wall, within } from './gothic.js';
 import { boulder, cut, turned } from './stone.js';
@@ -100,7 +101,7 @@ export function brazier(c, B, x, z, y, { k = 1, lit = true, yaw = 0 } = {}) {
     for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.5; put(new T.SphereGeometry(0.085, 10, 8).translate(sin(a) * 1.06, 1.44, cos(a) * 1.06), 1); put(new T.TorusGeometry(0.13, 0.022, 6, 20).rotateY(a).translate(sin(a) * 1.12, 1.31, cos(a) * 1.12), 0.9); }
     for (let i = 0; i < 34; i++) { const a = R(TAU), d = 0.78 * sqrt(R()), r = R(0.09, 0.17); put(new T.IcosahedronGeometry(r, 0).translate(sin(a) * d, 1.46 + 0.1 * (1 - d) + R(-0.04, 0.05), cos(a) * d), 0.1); }
   }); c.solid(x, z, 0.85 * k, 0.85 * k, 0, { y, h: 1.6 }); if (!lit) return;
-  for (const [a, b, h, f] of [[0, 0, 0, 1.15], [0.34, 0.12, -0.04, 0.85], [-0.34, 0.14, -0.04, 0.85], [0.06, -0.36, -0.03, 0.8], [0.12, 0.4, -0.06, 0.7]]) (c.w.flames ??= []).push([x + a * k, y + (1.56 + h) * k, z + b * k, f * k]); const b = c.base; c.base = 0; c.lamp(x, y + 2.7 * k, z, 1.35, 0xffb060, 10); c.halo(x, y + 2.0 * k, z, 2.4 * k, 0xffb860); c.halo(x, y + 1.9 * k, z, 1.3 * k, 0xffe2ac); c.base = b; c.mark('soot', x, z, 5, { y });
+  for (const [a, b, h, f] of [[0, 0, 0, 1.15], [0.34, 0.12, -0.04, 0.85], [-0.34, 0.14, -0.04, 0.85], [0.06, -0.36, -0.03, 0.8], [0.12, 0.4, -0.06, 0.7]]) (c.w.flames ??= []).push([x + a * k, y + (1.56 + h) * k, z + b * k, f * k]); const b = c.base; c.base = 0; c.lamp(x, y + 2.7 * k, z, 1.35, 0xffb060, 10); c.halo(x, y + 2.0 * k, z, 2.4 * k, 0xffb860); c.halo(x, y + 1.9 * k, z, 1.3 * k, 0xffe2ac); c.base = b; c.mark('soot', x, z, 5, { y }); spill(c.w, x, y, z, 9 * k, { power: 1.1 });
 }
 // A bowl of oil on three chains, from an iron arm on a wall. e and u: where on the wall, y: how high the arm is
 export function oilLamp(c, S, B, e, { u = 0, v = 0, y, out = 1.5, drop = 2.2, lit = true, k = 1 }) {

@@ -51,7 +51,7 @@ function kit(c, k, over) {
     make: {
       window: ({ p, w, y, h, n }) => later(p, (q) => windowBay(q, p, w, y, h, n, (S, e, o) => { arch(S, e, o); jambs(S, e, o); tracery(S, e, { ...o, bar: 0.2, gone: S.R() * 0.5, tone: 0.62 }); })),
       dead: (p, top, y, s) => later(p, (q) => { const F = q.M.child([p.x, y, p.y], p.x), h = 1.9 * s; lamp(F, [0, 0, 0], h, 0); chain(q, [p.x, y + h * 1.08, p.y], [p.x, hold(p, top) + 0.18, p.y], 0.1 + 0.05 * s); }),
-      pool: (p, r, y) => later(p, (q) => { puddle(q, p.x, y, p.y, r * 0.42, p.x); c.mark('drops', p.x, p.y, r * 2.2, { y: y + 0.01 }); }),
+      pool: (p, r, y) => later(p, (q) => { if (c.lay.P.some((o) => [STORE, COURT].includes(o.id) && hypot(o.x - p.x, o.z - p.y) < 20)) return; puddle(q, p.x, y, p.y, r * 0.42, p.x); c.mark('drops', p.x, p.y, r * 2.2, { y: y + 0.01 }); }),
       row: (f, a, u0, u1, v, y) => { const m = f((u0 + u1) / 2, v), d = f((u0 + u1) / 2, v + 1), n = [d.x - m.x, d.y - m.y]; later(m, (q) => shelfOf(q, (u, t) => { const p = f((u0 + u1) / 2 + u, v); return [p.x + n[0] * t, p.y + n[1] * t]; }, y, n, u1 - u0, { v: 0.1, each: 1.1, k: 1.2, drop: 1.7, light: 1.1, wax: 0.9 })); },
       crane: (p, e, y) => later(p, (q) => crane(q, p, e, y)),
       colossus: (p, a, s) => later(p, (q) => colossus(q, p.x, p.y, 2, toward(c, 'aisle-of-saints', p), s)),

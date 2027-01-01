@@ -11,6 +11,7 @@ import { surroundings, walk } from './cathedral/precinct.js';
 import { rope, scaffold, sheave } from './cathedral/tackle.js';
 import { runner } from './ground.js';
 import { lampFloor } from './roundel.js';
+import { spill } from './spill.js';
 import { matte } from './waxworks/forge.js';
 import { cluster, drip, glow, shelfOf, taper } from './vigil/candles.js';
 import { model } from './vigil/distance.js';
@@ -93,7 +94,10 @@ function stage(k, q, c, p) {
     rail(P) { k.stop(box2(P, 24, 1.1)); parapet(q, line(c, { x: P[0] - 12, y: P[1] }, { x: P[0] + 12, y: P[1] }, { x: 0, y: 1 }, p.y), { v: 0.1, wax: 0.95, gone: 0.05, tone: 0.62 }); },
   }; theatreRooms['shadow-play'](k); const y = p.y; k.layer = 'structure';
   // the light on the cloth, and what it gives back to the floor
-  spot(c, [34, y + 5.4, cloth[1] + 0.5], [0, 1], 20, 13, { k: 0.95 }); spot(c, [34, y + 5.2, cloth[1] + 0.6], [0, 1], 10, 8, { k: 0.6, colour: 0xfff0c8 }); for (const x of [28, 34, 40]) c.w.lamps.push([x, y + 3.6, -101.5, 3, y, 0xffd9a0, 15]); c.w.halos.push([34, y + 5.6, -104, 13, 0x8a6a34]);
+  spot(c, [34, y + 5.4, cloth[1] + 0.5], [0, 1], 19, 12, { k: 0.5 }); spot(c, [34, y + 5.2, cloth[1] + 0.6], [0, 1], 8, 7, { k: 0.2, colour: 0xfff0c8 });
+  // the shadow that is acted there tonight: somebody in a long coat holds up a lantern among the trees, as large as a house
+  { const F = q.M.child([34, y + 1.15, cloth[1] + 0.72], 0), b = (a, e, w) => F.beam([...a, 0], [...e, 0], w, 0.03, shade, 0.005); b([-0.15, 0], [-0.1, 3.3], 1.5); b([-0.85, 0], [-0.35, 3.2], 0.8); b([0.6, 0], [0.15, 3.2], 0.8); b([-0.1, 3.1], [-0.1, 3.75], 1.05); b([-0.1, 3.6], [-0.08, 4.5], 0.62); b([-0.5, 4.42], [0.36, 4.46], 0.16); b([-0.08, 4.4], [0.02, 5.2], 0.44); b([0.25, 3.5], [1.35, 4.05], 0.34); b([1.3, 4], [2.0, 5.2], 0.28); b([2, 5.1], [2, 4.6], 0.05); b([1.72, 4.55], [2.28, 4.55], 0.1); b([1.8, 4.5], [1.8, 3.75], 0.07); b([2.2, 4.5], [2.2, 3.75], 0.07); b([2, 4.5], [2, 3.8], 0.05); b([1.68, 3.72], [2.32, 3.72], 0.12); b([-0.4, 3.4], [-1.15, 2.2], 0.3); b([-1.15, 2.3], [-1.35, 0], 0.1); }
+  spill(c.w, 34, y, cloth[1] + 7, 15, { size: [6, 0], colour: 0xffc880, power: 0.45 }); for (const x of [28, 34, 40]) c.w.lamps.push([x, y + 3.6, -101.5, 3, y, 0xffd9a0, 15]); c.w.halos.push([34, y + 5.6, -104, 9, 0x4a3818]);
   lampFloor(c, 34, y, -84, 11.5, 'shade', 1.6); for (const s of SIDES) { for (const [u, v, n] of [[7.4, 2.6, 9], [4.6, 3.2, 7], [9.6, 0.4, 8]]) cluster(q, 34 + s * u, y, cloth[1] + 1.4 + v, { r: 0.5, n, k: 1.1, light: 1.4 }); for (let i = 0; i < 4; i++) drip(q, 34 + s * (1.4 + i * 1.65), y + 0.7, cloth[1] + 1.25, [0, 1], 1.1, { drop: 0.6, near: true, deep: 0.5, crest: true }); }
   // the ribs of the apse: lamps, wax and altars of candles between them
   for (let i = 0; i < 7; i++) { const d = i * 30 - 90, P = polar([34, -96], 15, d), n = [-sin(rad(d)), cos(rad(d))]; if (abs(d) < 80) waxed(q, P[0] + n[0] * 1.1, P[1] + n[1] * 1.1, y, y + 18.2, n, 2, { fall: 3, burn: i !== 3 }); bracketLamp(q, P[0] + n[0] * 0.95, y + 7.2, P[1] + n[1] * 0.95, n, 1.35, { light: 1.8 }); }
