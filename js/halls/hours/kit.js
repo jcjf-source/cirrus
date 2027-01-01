@@ -18,7 +18,7 @@ export function solid(k,p,w,d,a=0) {
 // Turn a continuous moulding. Rows give height from y, radius, then the
 // finish running up to the next row. Equal heights make flat shoulders.
 // Open ends let the two sockets share their seats with the stonework.
-export function turn(k,p,y,profile,sides=16,a=0,centreHeight) {
+export function turn(k,p,y,profile,sides=16,a=0,centreHeight,blown=false) {
   const b=k.batch, loop=([h,r])=>Array.from({length:sides},(_,i)=>{
     const [x,z]=at(p,a+2*Math.PI*i/sides,r);
     return [x,k.y+y+h,z];
@@ -29,6 +29,13 @@ export function turn(k,p,y,profile,sides=16,a=0,centreHeight) {
     const sphere=centreHeight!=null;
     const centre=sphere?[p[0],k.y+centreHeight,p[1]]:
       (sides>6&&u!==l?[p[0],0,p[1],(r-R)/(u-l)]:null);
+    if(blown){
+      // The blown shell bends through the join between courses. Give
+      // both faces at that join the tangent through the adjacent rows.
+      const [L,b]=profile[Math.max(0,j-2)],[U,B]=profile[Math.min(profile.length-1,j+1)];
+      centre[3]=(b-R)/(u-L);
+      centre[4]=(r-B)/(U-l);
+    }
     for(let i=0;i<sides;i++){
       const next=(i+1)%sides;
       b.face([low[i],high[i],high[next],low[next]],profile[j-1][2],1,sphere?'smooth':'band',centre);
@@ -272,22 +279,56 @@ export function armillary(k,p,y,r,a=0,color=H.gold) {
 // fills the upper bulb from the waist and the lower one from its base.
 // One cut through both profiles conserves volume at every reading.
 const bulb=[[0,.061],[.12,.125],[.44,.54],[.71,.716],[.89,.739],[1,.705]];
-function sandLine(fill) {
-  const volume=([x,r],[t,R])=>(t-x)*(r*r+r*R+R*R);
-  let remaining=bulb.slice(1).reduce((v,b,i)=>v+volume(bulb[i],b),0)*fill;
+function sandLine(fill,r,span) {
+  const volume=([x,b],[t,R])=>(t-x)*(b*b+b*R+R*R);
+  // Mirror the drain in the upper glass to make the heap in the lower
+  // one. Subtract the cone from the volume above the throat. The two
+  // cones cancel, including as the last grains leave the upper bulb.
+  const rise=(t,R)=>Math.min(.586*R*r/span,t*.75,(1-t)*1.32);
+  const total=bulb.slice(1).reduce((v,b,i)=>v+volume(bulb[i],b),0);
+  let v=0;
   for(let i=1;i<bulb.length;i++){
-    const [x,r]=bulb[i-1],[t,R]=bulb[i],v=volume(bulb[i-1],bulb[i]);
-    if(remaining<=v){
-      const q=Math.cbrt(r**3+(R**3-r**3)*remaining/v);
-      return [x+(t-x)*(q-r)/(R-r),q];
+    const [x,b]=bulb[i-1],[t,R]=bulb[i];
+    const end=v+volume(bulb[i-1],bulb[i]);
+    if(end-R*R*rise(t,R)>=fill*total){
+      let lo=x,hi=t;
+      for(let j=0;j<20;j++){
+        const u=(lo+hi)*.5,w=b+(u-x)*(R-b)/(t-x);
+        if(v+volume([x,b],[u,w])-w*w*rise(u,w)<fill*total)lo=u;
+        else hi=u;
+      }
+      const u=fill===0?0:fill===1?1:(lo+hi)*.5,w=b+(u-x)*(R-b)/(t-x);
+      return [u,w,rise(u,w)];
     }
-    remaining-=v;
+    v=end;
   }
-  return bulb.at(-1);
+  return [1,bulb.at(-1)[1],0];
+}
+
+function grains(k,p,a,mid,span,r,cut,rim,rise,s) {
+  const bottom=s<0,n=24;
+  if(bottom?cut===1:cut===0)return;
+  const edge=[cut,rim];
+  const rows=bottom?[edge,...bulb.filter(([t])=>t-cut>1e-6)].reverse()
+    :[...bulb.filter(([t])=>cut-t>1e-6),edge];
+  if(rows.length>1){
+    turn(k,p,mid,rows.map(([t,w])=>[s*t*span,w*r,H.sand]),n,a);
+    const low=rows[0][0]*span,high=rows.at(-1)[0]*span;
+    const d=2*r*Math.max(...rows.map(row=>row[1]));
+    k.record(p,d,d,mid+s*low,Math.abs(high-low),a,H.sand,'sand');
+  }
+  const atR=i=>{
+    const [x,z]=at(p,a+2*Math.PI*i/n,rim*r);
+    return [x,k.y+mid+s*cut*span,z];
+  };
+  const tip=[p[0],k.y+mid+s*(cut-rise)*span,p[1]];
+  for(let j=0;j<n;j++)
+    k.batch.face([atR(j),tip,atR(j+1)],H.sand,.99+.023*Math.cos(j*7));
 }
 
 export function glass(k,p,y,h=7,r=2,fill=.5,a=0) {
-  const mid=y+h/2,span=.406*h,[cut,rim]=sandLine(Math.min(1,Math.max(0,fill)));
+  const mid=y+h/2,span=.406*h;
+  const [cut,rim,rise]=sandLine(Math.min(1,Math.max(0,fill)),.98*r,span);
   for(const s of [-1,1]){
     const bottom=s<0;
     const plate=(from,to,R,mat,R2=R)=>k.drum(p,bottom?R:R2,y+(bottom?from:1-to)*h,
@@ -296,13 +337,7 @@ export function glass(k,p,y,h=7,r=2,fill=.5,a=0) {
     plate(.016,.055,r*.964,H.bronze,r*.935);
     plate(.055,.074,r*.96,H.brass);
     plate(.074,.094,r*.806,H.iron,r*.754);
-    const levels=bottom?[[cut,rim],...bulb.filter(([t])=>t>cut)].reverse()
-      :[...bulb.filter(([t])=>t<cut),[cut,rim]];
-    for(let j=1;j<levels.length;j++){
-      const [t,R]=levels[j-1],[v,V]=levels[j];
-      if(Math.abs(v-t)>1e-5)k.drum(p,.98*r*R,mid+s*t*span,Math.abs(v-t)*span,
-        H.sand,16,.98*r*V,a,'sand');
-    }
+    grains(k,p,a,mid,span,.98*r,cut,rim,rise,s);
     if(k.c.dressed&&k.layer!=='surrounds'){
       plate(.023,.034,r*.967,H.brass,r*.984);
       plate(.034,.049,r*.98,H.dark,r*.956);
@@ -311,11 +346,17 @@ export function glass(k,p,y,h=7,r=2,fill=.5,a=0) {
         const surface=bulb.map(([t,v])=>[s*t*span,v*1.012*r,H.glass]);
         const old=k.layer;
         k.layer='crystal';
-        turn(k,p,mid,bottom?surface.reverse():surface,24,a);
+        turn(k,p,mid,bottom?surface.reverse():surface,32,a,undefined,true);
+        // The shell joins the neck collar to the cap even when dry.
+        for(let j=1;j<surface.length;j++){
+          const [l,w]=surface[j-1],[u,W]=surface[j],d=2*Math.max(w,W);
+          k.record(p,d,d,mid+l,u-l,a,H.glass,'glass wall');
+        }
         k.layer=old;
+        continue;
       }
     }
-    // A few bowed ribs suggest clear glass without concealing the fill.
+    // Only distant or undressed glasses need a silhouette of drawn ribs.
     for(let j=0;j<6;j++){
       const t=a+rad(j*60);
       for(let i=1;i<bulb.length;i++){
@@ -334,8 +375,8 @@ export function glass(k,p,y,h=7,r=2,fill=.5,a=0) {
     if(k.c.dressed){
       // A fine stream from the orifice to the actual sand level. The
       // little fan at its foot sits just inside the wetted profile.
-      const d=cut*span;
-      turn(k,p,mid-d,[[0,Math.min(.075,rim*.68)*r,H.sand],[.033*d,.012*r,0xffe0a1],
+      const d=(cut-rise)*span;
+      turn(k,p,mid-d,[[-.024*d,Math.min(.044,rim*.54)*r,H.sand],[.043*d,.016*r,0xffe0a1],
         [.86*d,.016*r,H.sand],[d,.028*r]],8,a);
     }else k.drum(p,r*.026,y+.094*h,span,H.gold,6);
   }
