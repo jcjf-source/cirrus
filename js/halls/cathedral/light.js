@@ -26,10 +26,10 @@ export function beam(c, a, b, { r0 = 0.34, r1 = 3.4, colour = 0xffe0a0, k = 1 } 
 }
 export function spot(c, p, n, w, h, { colour = 0xffd890, k = 1 } = {}) { if (c.w.fit) return; const t = [n[1], -n[0]], P = (u, v) => [p[0] + t[0] * u + n[0] * 0.02, p[1] + v, p[2] + t[1] * u + n[1] * 0.02]; sheet(c, 'haze', [P(-w / 2, h * 0.42), P(w / 2, h * 0.42), P(-w / 2, -h * 0.58), P(w / 2, -h * 0.58)], colour, k, 9); }
 // (x, z): the middle of the foot of the screen; n: where the light goes; count bays over `span` metres, h high
-export function through(c, x, z, y, n, count, span, { h = 9.5, reach = 11, colour = 0xdcd8c8, k = 1, haze = true } = {}) {
+export function through(c, x, z, y, n, count, span, { h = 9.5, reach = 11, colour = 0xdcd8c8, k = 1, haze = [0.26, 0.2] } = {}) { // haze: how thick it is just behind the screen, and further back
   const t = [n[1], -n[0]], at = (u, v, Y) => [x + t[0] * u + n[0] * v, y + Y, z + t[1] * u + n[1] * v], w = span / count;
   for (let i = 0; i < count; i++) { const u = (i + 0.5) * w - span / 2; c.w.lamps.push([...at(u, reach * 0.42, 2.4), 1.5 * k, y, 0xc8ccd0, reach]); }
   if (c.w.fit) return;
   for (let i = 0; i < count; i++) { const u = (i + 0.5) * w - span / 2, a = w * 0.42; sheet(c, 'pane', [at(u - a, 0.9, 0.075), at(u + a, 0.9, 0.075), at(u - a * 1.12, reach, 0.075), at(u + a * 1.12, reach, 0.075)].map((p) => p), colour, 0.42 * k, 3); for (const d of [0, 1]) sheet(c, 'shaft', [at(u - a * (1 - d * 0.35), 0.5, h - d * 1.8), at(u + a * (1 - d * 0.35), 0.5, h - d * 1.8), at(u - a * 1.1, reach * (0.95 - d * 0.35), 0.1), at(u + a * 1.1, reach * (0.95 - d * 0.35), 0.1)], colour, 0.13 * k, 8); }
-  if (haze) for (const [d, H, s, f] of [[2.5, 15, 1.25, 0.26], [9, 24, 1.7, 0.2]]) sheet(c, 'haze', [at((-span / 2) * s, -d, H), at((span / 2) * s, -d, H), at((-span / 2) * s, -d, -5), at((span / 2) * s, -d, -5)], colour, f * k, 6);
+  if (haze) for (const [d, H, s, f] of [[2.5, 15, 1.25, haze[0]], [9, 24, 1.7, haze[1]]]) sheet(c, 'haze', [at((-span / 2) * s, -d, H), at((span / 2) * s, -d, H), at((-span / 2) * s, -d, -5), at((span / 2) * s, -d, -5)], colour, f * k, 6);
 }
