@@ -26,7 +26,7 @@ function walk(M,path,y,r=.078) {
 
 function circles(c,p,S,M) {
   const yard=p.id==='rope-yard', { x,y,z }=p;
-  const r=yard?14.02:11.91;
+  const r=yard?14.46:11.91;
   if(yard) {
     // A run changes direction just inside the stair mouth. Its two
     // halves are taken off the same landing point as the bridge cable.
@@ -34,9 +34,13 @@ function circles(c,p,S,M) {
       const b=c.lay.road(id);
       const out=c.lay.P[b.a]===p, s=out?b.s0:b.s1, elbow=out?b.A:b.C;
       const end=b.A.map((q,i)=>q+s*b.d[i]);
-      const f=atan2(elbow[0]-x,elbow[1]-z), dx=sin(f), dz=cos(f);
+      // Two of them leave along the cross axis and only turn at the landing
+      const level=Math.abs(elbow[1]-z)<8, turn=level?[x+Math.sign(elbow[0]-x)*27.4,z]:elbow;
+      const f=atan2(turn[0]-x,turn[1]-z), dx=sin(f), dz=cos(f);
       const start=[x+dx*(r+.041),z+dz*(r+.041)];
-      groove(M,start,elbow,y,.362);
+      if(level) { groove(M,start,turn,y,.362); cover(M,turn[0],y+.043,turn[1],.571,f); }
+      else groove(M,start,elbow,y,.362);
+      if(level) groove(M,turn,elbow,y,.362);
       groove(M,elbow,end,y,.43);
       cover(M,elbow[0],y+.043,elbow[1],.571,f);
       const ferrule=M.child([start[0],y,start[1]],f);
@@ -46,6 +50,13 @@ function circles(c,p,S,M) {
   }
   lampFloor(c,x,y,z,yard?14.02:11.913,yard?'spools':'cords');
   if (yard) {
+    // One round channel lies close about the rose, and every other runs into it
+    const ring=(a,b,h,tone)=>{for(let i=0;i<72;i++) {
+      const f=(i+.5)*PI/36; M.child([x+sin(f)*a,y+h,z+cos(f)*a],f).box([0,0,0],[2*PI*(a+b/2)/72+.006,.03,b],tone,0,0);
+    }};
+    ring(r-.12,.56,.016,[.202,.164,.127]); ring(r-.12,.3,.03,bronze);
+    for(const t of sides) ring(r-.12+t*.23,.075,.05,[.452,.324,.195]);
+    for(let i=0;i<4;i++) cover(M,x+sin(i*H)*r,y+.05,z+cos(i*H)*r,.62,i*H);
     // The old channels are capped at the rose, so no bar crosses the inlay.
     for(const s of sides) {
       const v=z+s*(r+.053);
@@ -65,8 +76,6 @@ function circles(c,p,S,M) {
     }
     panel(S,x,z,y,26.82,24.631,9.41);
     panel(S,x,z,y,27.138,24.949,9.601);
-    groove(M,[-59.021,-142],[-46.055,-142],y,.283);
-    groove(M,[-17.945,-142],[-5,-142],y,.283);
   } else {
     // The main terrace is made of concentric courses with separate
     // joints from the round inlay. Two drain keys in each quadrant.
