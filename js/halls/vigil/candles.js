@@ -50,6 +50,24 @@ export function cluster(q, x, y, z, { r = 0.55, n = 7, k = 1, lit = 0.84, light 
   if (spill) puddle(q, x, y, z, spill * 1.25, yaw);
 }
 
+// Wax that has come over the head of a pier and wrapped it: it lies on the slab, rounds its edge, clings to the bell of the capital and runs on down
+// the shafts in tongues, each fuller at its end. r: the radius of the pier; face: the way most of it went, half: how far round it reaches
+export function mantle(q, x, y, z, r, yaw, { drop = 1.8, face = 0, half = 2.3, warm = 0.225, slab = 1.44, shaft = 1.17, lit = 0.5, stubs = 3 } = {}) {
+  const { X } = q, R = X.R, s0 = R(TAU), turn = (a) => Math.atan2(sin(a), cos(a)), N = max(48, min(84, round(r * 110))), ss = (a, b, v) => { const k = max(0, min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const edge = (a) => (slab * r) / (Math.abs(cos(a - yaw)) ** 9 + Math.abs(sin(a - yaw)) ** 9) ** (1 / 9), n = 4 + round(half * 1.7);
+  const runs = Array.from({ length: n }, (_, i) => { const a = face + (((i + R(0.15, 0.85)) / n) * 2 - 1) * half * 0.92, far = 1 - 0.55 * (Math.abs(turn(a - face)) / half) ** 2; return [a, drop * far * (R() < 0.45 ? R(0.45, 1) : R(0.1, 0.4)), R(0.09, 0.21)]; }), low = R(0.1, 0.3) * r;
+  const here = (a) => 1 - ss(half * 0.82, half * 1.06, Math.abs(turn(a - face)) + 0.1 * sin(a * 5 + s0)), long = (a) => { let l = low + 0.16 * r * (1 + sin(a * 3 + s0)), g = 0; for (const [b, h, w] of runs) { const k = Math.exp(-(Math.abs(turn(a - b) / w) ** 3.4)); l = max(l, h * k + low); g = max(g, k * (0.7 + 0.3 * cos((turn(a - b) / w) * 1.3))); } return [l, g]; };
+  X.grid(13, N, (_, u, i) => {
+    const a = u * TAU, on = here(a), e = edge(a), [l, g] = long(a), b = 0.03 * sin(a * 9 + s0) + 0.02 * sin(a * 17 + s0 * 2), put = (d, Y, h) => [x + sin(a) * d, y + Y, z + cos(a) * d, h];
+    if (i < 3) return put([0.55, 0.93, 1][i] * e + (i === 2 ? 0.05 * on - 0.04 : 0), [0.07, 0.085 + b, 0.02][i] * on - 0.01, warm * 1.5);
+    const t = (i - 3) / 10, Y = -0.02 - l * t ** 1.1, d = -Y / r, hug = e + (min(e, r * (shaft + 0.05 * cos((a - yaw) * 8))) - e) * ss(0.5, 1.5, d), swell = (0.03 + (0.05 + 0.07 * r) * g + b * 0.6) * (0.75 + 0.5 * ss(0.5, 0.85, t) * ss(0.7, 1.6, l / r)) * (t > 0.99 ? -0.6 : t > 0.88 ? 0.75 : 1);
+    return put(hug + swell * on - (1 - on) * 0.12, Y, warm * (1.1 - 0.4 * t) * (0.8 + 0.3 * g));
+  });
+  // where the slab stands out over the shafts some of it hangs free
+  for (let i = 0, k = round(2 + half * 1.4); i < k; i++) { const a = face + (((i + R(0.2, 0.8)) / k) * 2 - 1) * half * 0.8, d = edge(a) + 0.02, l = drop * R(0.14, 0.42) + 0.2, w = R(0.035, 0.06) * (0.6 + r * 0.6); X.strand([0, 0.35, 0.7, 0.9, 1].map((f) => [x + sin(a) * d, y - 0.05 - l * f, z + cos(a) * d]), (f) => w * (f > 0.99 ? 0.12 : f > 0.85 ? 0.8 : 1.7 - 1.1 * f), warm, 5); }
+  for (let i = 0; i < stubs; i++) { const a = yaw + Math.PI / 4 + (Math.PI / 2) * round((face - yaw - Math.PI / 4) / (Math.PI / 2) + i - 1), d = edge(a) * 0.84; taper(q, x + sin(a) * d, y + 0.03, z + cos(a) * d, R(0.05, 0.085), R(0.16, 0.42), { lit: R() < lit, halo: false }); }
+}
+
 // Wax over an edge: a skin on top, a ragged curtain, long drips. (x, z) lies on the edge and n points outwards. drop: how far the longest hang
 export function drip(q, x, y, z, n, w, { drop = 1.2, warm = 0.2, near = false, out = 0.09, deep = 0.32, each = 0.26, crest = false } = {}) {
   const { X } = q, R = X.R, t = [n[1], -n[0]], m = max(3, round(w / each)), main = R(-0.3, 0.3) * w, seed = R(TAU);
@@ -79,7 +97,7 @@ export function shelfOf(q, at, y, n, L, { v = 0, lit = 0.8, each = 0.9, drop = 1
   const { X, group = 1 } = q, R = X.R; each *= group; k *= group ** 0.4; drop *= group ** 0.5; // group: fewer and larger heaps
   for (let u = -L / 2 + R(0.2, 0.6); u < L / 2 - 0.15; u += each * R(0.7, 1.5)) {
     const [x, z] = at(u, v), m = 2 + (R(4) | 0) + round((group - 1) * 3); mound(q, x, y, z, 0.5 + m * 0.11, 0.42, 0.09 * k, { yaw: Math.atan2(n[0], n[1]) });
-    for (let i = 0; i < m; i++) { const [a, b] = at(u + (i - (m - 1) / 2) * 0.17 + R(-0.04, 0.04), v + R(-0.1, 0.1)), r = R(0.045, 0.085) * k; taper(q, a, y + 0.02, b, r, R(0.16, 0.58) * k, { lit: R() < lit, halo: i === 0 && lit > 0.3 }); }
+    for (let i = 0; i < m; i++) { const [a, b] = at(max(-L / 2 + 0.12, min(L / 2 - 0.12, u + (i - (m - 1) / 2) * 0.17 + R(-0.04, 0.04))), v + R(-0.1, 0.1)), r = R(0.045, 0.085) * k; taper(q, a, y + 0.02, b, r, R(0.16, 0.58) * k, { lit: R() < lit, halo: i === 0 && lit > 0.3 }); }
     if (R() < wax) { const [a, b] = at(u, v + 0.2); drip(q, a, y + 0.012, b, n, 0.55 + m * 0.16 * group, { drop: drop * R(0.5, 1.2), warm: lit > 0.3 ? 0.17 : 0.08 }); }
     if (light && R() < 0.55 && lit > 0.3) glow(q, x + n[0] * 0.3, y + 0.5, z + n[1] * 0.3, light, 4, 1.7);
   }
