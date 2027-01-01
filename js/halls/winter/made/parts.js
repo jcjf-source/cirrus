@@ -37,7 +37,7 @@ export function capital(k, p, a, w, y, t, coat = GOLD) {
   k.box(p, w * 0.98, w * 0.98, y + 0.7 * t, 0.12 * t, C.ash, a); k.box(p, w * 1.1, w * 1.1, y + 0.81 * t, 0.19 * t, C.chalk, a);
 }
 // ice that has crept up the foot of a pier, and the snow banked on it
-const foot = (k, p, a, w, y) => { const seed = pick(p[0], p[1], 3), n = 18; if (seed < 0.3) return; k.sheet([0, 0.3, 0.6, 0.85, 1].map((s) => loop(n, (t, j) => { const g = w * (0.58 + 0.34 * (1 - s) ** 1.6 + 0.07 * sin(t * 3 + seed * 9)), h = s * w * (0.34 + 0.5 * pick(j, seed)) * seed * 1.1, q = at(p, a, cos(t) * g * 1.02, sin(t) * g * 1.02); return [q[0], k.y + y + 0.01 + h, q[1]]; })), seed > 0.72 ? FROST : SNOW, { around: true, along: true, flip: false }); };
+const foot = (k, p, a, w, y) => { const seed = pick(p[0], p[1], 3), n = 18; if (seed < 0.3) return; k.sheet([0, 0.3, 0.6, 0.85, 1].map((s) => loop(n, (t, j) => { const g = w * (0.58 + 0.34 * (1 - s) ** 1.6 + 0.07 * sin(t * 3 + seed * 9) + 0.035 * (j % 2)), h = s * min(w, 3.4) * (0.34 + 0.5 * pick(j, seed)) * seed * 1.1, q = at(p, a, cos(t) * g * 1.02, sin(t) * g * 1.02); return [q[0], k.y + y + 0.01 + h, q[1]]; })), seed > 0.72 && w < 3.4 ? FROST : SNOW, { around: true, along: true, flip: false }); };
 WORKS.pier = (k, p, a, h, w = 2.4, y = 0) => {
   const far = quiet(k), b = min(0.5 * w, h * 0.16), t = min(0.66 * w, h * 0.18), m = w / 3; if (!y && !far && w > 1.4 && !onFloor(k, p, a, w, w)) corbel(k, p, a, w * 1.1, w * 1.1);
   k.box(p, w, w, y, b * 0.5, C.ash, a); k.box(p, w * 0.94, w * 0.94, y + b * 0.5, b * 0.36, C.chalk, a); const y0 = b * 0.86;

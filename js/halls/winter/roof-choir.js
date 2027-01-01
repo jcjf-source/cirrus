@@ -4,6 +4,7 @@ import {W,at,point,span,box2,sides,solid,rod,plinth,pier,rib,arcade,
   finial,windowBay,frost,fang,bowl,pew} from './stone.js';
 import {shard,drift,fracture} from './ice.js';
 import {singer,rose} from './relics.js';
+import {made} from './made/made.js';
 import {half,entry,niche,ice} from './roof-courses.js';
 
 // A greybox impression of what is caught in the ice. The robe, head,
@@ -22,7 +23,7 @@ function reflection(k,p,a,h,y=.019){
   }
 }
 
-function bench(k,p,a,y){
+const bench=made('bench',function bench(k,p,a,y){
   const q=point(p,a);
   // The two splinters have fallen towards one another. Each remaining
   // leg is embedded in a separate sheet of the floor.
@@ -36,7 +37,7 @@ function bench(k,p,a,y){
     rod(k,q(2.94*s,.57),q(3.19*s,.57),r,r+1.31,.22,W.timber);
     k.box(q(3.19*s,.57),.29,.33,r+1.24,.18,W.bronze,a);
   }
-}
+});
 
 // Two stone piers flank a passage wider than the combat disc. Stone
 // brackets reach twelve metres either side of the axis to receive the
@@ -147,6 +148,10 @@ function entrance(k){
   shard(k,[-194,88],half,9.37,6.39,6.47,h+.87,1.68,W.frost);
   fracture(k,[[-220,86],[-211,91],[-209,89],[-207,93],[-198,93],[-192,102],[-182,102]]);
 }
+const roundel=made('roundel',function roundel(k,p,r){
+  k.drum(p,r,.02,.005,0x82aac2,10);
+  k.ring(p,r,.13,.025,.005,W.frost,0,360,10);
+});
 function yard(k){
   for(const x of [-114,-91]){
     const z=92;
@@ -164,9 +169,7 @@ function yard(k){
     rib(k,[x,z],half,16.13,x===-114?9.7:14.5,14.65,1.86,3.01,{breach:true});
   }
   for(const s of sides){
-    const p=[-102,92+s*7.62],r=4.83;
-    k.drum(p,r,.02,.005,0x82aac2,10);
-    k.ring(p,r,.13,.025,.005,W.frost,0,360,10);
+    roundel(k,[-102,92+s*7.62],4.83);
     bowl(k,[-102,92+s*19.42],0,1.35);
   }
   fracture(k,[[-120,73],[-113,79],[-105,82],[-98,99],[-91,98],[-88,106]],.22,.033);

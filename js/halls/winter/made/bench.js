@@ -30,6 +30,8 @@ export class Winter extends Ivory {
   let_(tone) { const [m, ink] = this.coat(tone); return [thin[m] ?? m, ink]; }
   inlay(p, w, d, y, tone, a) { super.inlay(p, w, d, y, this.let_(tone), a); }
   slab(P, y, h, tone, top) { super.slab(P, y, h, !this.muted && !top && y >= 0 && y + h < 0.09 ? this.let_(tone) : tone, top); }
+  // a great block of ice is never square
+  box(p, w, d, y, h, tone, a = 0, what) { if (!this.muted && h > 3 && min(w, d) > 0.7 && this.coat(tone)[0] === 'ice' && this.layer !== 'surrounds') return void this.lump([p[0], this.y + y + h / 2, p[1]], [w * 0.52, h * 0.54, d * 0.56], p[0] + p[1], this.coat(tone), { detail: 5, a, base: -0.96, flat: 0.95, rough: 0.07 }); super.box(p, w, d, y, h, tone, a, what); }
   bar(l, r, w, y, h, tone, ...o) { super.bar(l, r, w, y, h, !this.muted && y >= 0 && y + h < 0.09 ? this.let_(tone) : tone, ...o); }
   ring(p, r, w, y, h, tone, ...o) { super.ring(p, r, w, y, h, !this.muted && y + h < 0.09 ? this.let_(tone) : tone, ...o); }
   floor(x, z) { return this.y + (this.sunk ? 0 : this.c.sink(x, z)); }
