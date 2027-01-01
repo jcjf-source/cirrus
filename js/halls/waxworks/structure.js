@@ -72,7 +72,15 @@ export function returns(S, e, lo, hi, height, v, depth = 2.15) {
       for (const h of [0.3,1.83,height-0.58,height-0.2]) {
         S.block(x,e.y+h,z,L+0.045,0.305,depth+0.23,e.yaw,0.54);
       }
+      for (let h=6.2; h<height-3; h+=5.6) S.block(x,e.y+h,z,L+0.045,0.3,depth+0.2,e.yaw,0.6,{b:0.05});
     });
+    // The bare core is faced with courses, and a wide one has blind arches in it, a row to each storey
+    wall(S,e,{from,to,y:e.y+1.95,top:e.y+height-0.75,h:0.74,w:1.5,d:0.24,v:v-depth/2-0.03,tone:0.47,rough:0.5});
+    const n=Math.floor(L/3.6); if (!n) continue;
+    for (let h=0.45; h<height-7; h+=5.6) for (let i=0;i<n;i++) {
+      const u=from+(i+0.5)*(to-from)/n, w=min(3.1,(to-from)/n-1.1), o={u,w,y:e.y+h+(h>1?0.18:0),q:0.78,spring:2.5,orders:2,t:0.26,deep:0.5,back:0.1,v:v-depth/2-0.2,tone:0.6,hood:false};
+      arch(S,e,o); jambs(S,e,o);
+    }
   }
 }
 

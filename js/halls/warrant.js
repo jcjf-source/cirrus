@@ -46,7 +46,7 @@ function kit(c, k, over) {
     // the nave behind the court has fallen further, so that the bell hangs before the sky
     nave: (p, w, l, top, o) => over.nave(p, w, l, p.x === 112 ? 14 : top, o),
     band() {}, disc() {},
-    rose: (p, r, y, { points = 12 } = {}) => later(p, (q) => sun(q, p.x, p.y, y, r, points, { inks: INLAY })), bowl: (p, y, o) => later(p, (q) => brazier(q, p.x, p.y, y, o)),
+    rose: (p, r, y, { points = 12 } = {}) => later(p, (q) => r >= 8 ? lampFloor(c, p.x, y, p.y, r, 'saints', 1.3) : sun(q, p.x, p.y, y, r, points, { inks: INLAY })), bowl: (p, y, o) => later(p, (q) => brazier(q, p.x, p.y, y, o)),
     buttress: (p, n, y, h, reach = 8) => { const o = k.add(p, k.mul(n, reach)); if (k.free(o, 2.4)) later(p, (q) => buttress(q, k.add(p, k.mul(n, -0.6)), n, y, h, reach)); },
     make: {
       window: ({ p, w, y, h, n }) => later(p, (q) => windowBay(q, p, w, y, h, n, (S, e, o) => { arch(S, e, o); jambs(S, e, o); tracery(S, e, { ...o, bar: 0.2, gone: S.R() * 0.5, tone: 0.62 }); })),

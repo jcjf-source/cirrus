@@ -1,6 +1,7 @@
 // The Last Taper, built on its plan (plans/03-thousand-lamps/the-last-taper): the choir that went out, two ways round it, the cold transept, and
 // the round choir at the edge of the drop where one candle still burns. Places are metres in the world, from the plan.
 import { lampFloor } from './roundel.js';
+import { spill } from './spill.js';
 import { CASTER, T, TAU } from '../gfx.js';
 import { arch, broken, jambs, pier, rib, tracery, wall, within } from './gothic.js';
 import { H, SIDES } from './mason.js';
@@ -194,6 +195,8 @@ function transept(c, p, B) {
     S.part('gable', () => { for (const s of SIDES) for (let i = 0; i < 6; i++) { const u = s * (0.35 + i * 0.78); if (u * dir > 0 || (i === 0)) continue; const [x, z] = g.at(u); S.block(x, y + slope(u) + 0.02, z, 1.2, 0.42, 2.2, g.yaw, 0.7 * S.R(0.9, 1.1), { roll: -s * Math.atan(1.12), b: 0.07 }); S.block(x, y + slope(u) - 0.42, z, 1.2, 0.36, 1.95, g.yaw, 0.6, { roll: -s * Math.atan(1.12), b: 0.05 }); } }); c.solid(...g.at(0), 4.8, 1.0, g.yaw, { y, h: 4 });
     rubble(S, ...at(0.4, 3.6), 3, 3, 1.3, y, { n: 14, tone: 0.6 }); rubble(S, ...at(0.6, -3.8), 3, 2.8, 1.2, y, { n: 13, tone: 0.6 }); rubble(S, ...at(2.6, 0), 1.8, 3, 0.5, y, { n: 9, tone: 0.6 }); ashes(c, X, [[...at(2.3, 2.7), 7, 1.1, 1], [...at(2.2, -2.9), 6, 1.1], [...at(3.6, -0.4), 5]], y); embers(c, X, [[...at(1.9, 0.6), 5, 1.1]], y);
     const [x, z] = at(4.4, 0.4); drift(B, x - 0.8, y, z, 2.4, 1.2, { seed: 7, yaw: 1.2 }); stream(B, [[x, z + 0.6], [x + 2, z + 2], [x + 4.4, z + 2.2], [x + 7, z + 1]], y, { wide: 0.45, seed: 5 }); stream(B, [[x - 0.6, z + 1.6], [x + 0.2, z + 4], [x - 1.4, z + 6]], y, { wide: 0.45, seed: 6 }); }
+  // candles that somebody stood in the cold wax, and the light they still give
+  for (const [x, z, n, k] of [[20.9, -188.9, 6, 1], [25.6, -183.2, 8, 1.15], [30, -180, 5, 0.9], [22, -182, 4, 0.8], [32.6, -175.6, 9, 1.2], [-9.5, -199, 9, 1.2], [-8, -182, 7, 1], [34, -201, 7, 1.1]]) if (c.lay.shapeOf(x, z)) { cluster(c, X, x, z, y, { n, size: k, pool: k, tall: 1.15 }); spill(c.w, x, y, z, 5.5 * k, { power: 0.8 }); }
   stream(B, [[17.4, -193.6], [20.4, -189.4], [24, -186.6], [25.8, -182.2], [30.4, -179.6], [33.2, -174.6]], y, { wide: 0.62, seed: 8 }); stream(B, [[24, -186.6], [21.6, -184], [21.4, -181.6]], y, { wide: 0.36, seed: 13 }); stream(B, [[25.8, -182.2], [29, -183.6], [31.6, -183]], y, { wide: 0.36, seed: 14 }); drift(B, 32.8, y, -175.8, 2, 1.1, { seed: 9, yaw: 0.7 }); drift(B, 12, y, -169, 3.6, 1.6, { seed: 10 }); drift(B, 36.4, y, -187.6, 1.9, 3.6, { seed: 11 }); drift(B, 12, y, -210.4, 4.6, 1.5, { seed: 12 });
   for (const id of ['transept-brazier-nw', 'transept-brazier-ne']) { const b = zone(c, id); brazier(c, B, b.x, b.y, y, { yaw: b.x * 0.1 }); }
   ashes(c, X, [[8.6, -210.6, 8, 1.2, 1], [15.4, -210.2, 7, 1.1], [35.8, -199.6, 7, 1.1, 1], [37.6, -186.4, 6, 1.1], [37.4, -181, 6, 1, 0.9], [-13.6, -186.4, 7, 1.2], [-13.4, -200.8, 5], [24.4, -168.6, 6, 1.1], [2.6, -168.4, 6, 1.1, 0.9], [9.6, -168.6, 6], [31.6, -174.4, 5], [-6.6, -170.4, 4]], y); embers(c, X, [[5.2, -210.2, 4, 0.9], [18.8, -210.2, 4, 0.9], [-0.4, -209.6, 3, 0.9], [24.4, -209.6, 3, 0.9]], y);

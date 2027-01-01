@@ -88,7 +88,7 @@ function cascade(B, x, y, z, { a: a0, runs, seed = 1, from = 1.2, thick = 0.13, 
   const N = Q.map((_, i) => { let a = 0, b = 0; for (let j = max(0, i - 3); j <= min(Q.length - 1, i + 3); j++) { a += Q[j][3]; b += Q[j][4]; } const l = hypot(a, b); return [a / l, b / l]; }), lip = Q.map(([, , l], i) => { let k = 0; for (let j = i; j >= 0 && l - Q[j][2] < 0.24; j--) if (Q[j][3] > 0.8 && Q[max(0, j - 1)][3] < 0.8) k = 1 - (l - Q[j][2]) / 0.24; return k; }), face = Q.map(([, , , n]) => (n > 0.8 ? 1 : 0));
   const M = runs.map(([o, w, end, sway = 0.12], i) => ({ o, w, end, sway, p: seed * 2.7 + i * 1.9 })), W = max(...M.map((m) => abs(m.o) + m.w * 2 + m.sway)) + 0.1, cols = Math.ceil((2 * W) / 0.034);
   const lies = (d, s, i) => { let k = -1; for (const m of M) { const go = smooth(0, 1.3, s), w = m.w * (0.86 + 0.24 * value(s * 1.6 + m.p, m.p) + 0.12 * (1 - face[i]) + 0.42 * exp(-(((s - m.end + m.w) / (m.w * 1.1)) ** 2))) * (1 + (pool / m.w - 1) * 0.6 * (1 - go)), e = d - m.o * go - m.sway * go * sin(s * 1.7 + m.p), t = max(0, (s - (m.end - w * 1.5)) / (w * 1.5)); const f = 1 - hypot(e / w, t); if (f > k) k = f; } return k + 0.1 * (value(d * 6 + seed, s * 4) - 0.5); };
-  B.add('wax', sheet(cols, Q.length - 1, (_, __, i, j) => { const q = Q[j], d = (i / cols) * 2 * W - W, f = lies(d, q[2], j), k = min(1, max(0, f) * 1.7), t = f <= 0 ? max(-0.2, f * 1.1) : thick * sqrt(1 - (1 - k) ** 2) * (0.62 + 0.5 * k) * (face[j] ? 0.8 : 1) + 0.05 * lip[j] * k, a = a0 + d / q[0]; return [sin(a) * (q[0] + N[j][0] * t), q[1] + N[j][1] * t, cos(a) * (q[0] + N[j][0] * t), 0.05 + 0.12 * exp(-q[2] / 1.6), 0.86 + 0.14 * k]; }, { flip: true }), [x, y, z], { size: 2 });
+  B.add('wax', sheet(cols, Q.length - 1, (_, __, i, j) => { const q = Q[j], d = (i / cols) * 2 * W - W, f = lies(d, q[2], j), k = min(1, max(0, f) * 1.7), in_ = f < 0 ? smooth(0, 0.12, -f) * 0.3 : 0, t = f <= 0 ? max(-0.04, f * 1.1) : thick * sqrt(1 - (1 - k) ** 2) * (0.62 + 0.5 * k) * (face[j] ? 0.8 : 1) + 0.05 * lip[j] * k, a = a0 + d / q[0]; return [sin(a) * (q[0] + N[j][0] * t - in_), q[1] + N[j][1] * t - in_, cos(a) * (q[0] + N[j][0] * t - in_), 0.05 + 0.12 * exp(-q[2] / 1.6), 0.86 + 0.14 * k]; }, { flip: true }), [x, y, z], { size: 2 });
 }
 export function altar(c, S, X, B, [x, z], y) {
   const { fit } = c.w, bronze = SEAT + y + TOP, R = X.R;
@@ -115,6 +115,6 @@ export function pour(B, y, L, { seed = 1, thick = 0.085, tone = 1, step = 0.11, 
   const g = new T.BufferGeometry(); for (const [k, A, q] of [['position', pos, 3], ['heat', heat.map((f) => max(0, min(1, f * 1.4 + 0.1))), 1], ['tone', K, 1]]) g.setAttribute(k, new T.Float32BufferAttribute(A, q)); g.setIndex(I); g.computeVertexNormals(); B.add('film', g, [0, y, 0], { size: 5, tone });
 }
 // a pool with a heavy middle (rx by rz metres), or a stream along the places in P
-const COLD = [0.66, 0.6, 0.5];
+const COLD = [0.8, 0.73, 0.62];
 export const drift = (B, x, y, z, rx, rz, { yaw = 0, tone = COLD, ...more } = {}) => { const long = max(rx, rz), w = min(rx, rz) * 0.92, a = rx > rz ? [cos(yaw), -sin(yaw)] : [sin(yaw), cos(yaw)], d = long - w; pour(B, y, [{ P: [[x - a[0] * d, z - a[1] * d], [x + a[0] * d, z + a[1] * d]], w }], { tone, ...more }); };
-export const stream = (B, P, y, { wide = 1.1, tone = COLD, ...more } = {}) => pour(B, y, [{ P, w: (t) => wide * (1.1 - 0.5 * t) }], { tone, thick: 0.17, ...more });
+export const stream = (B, P, y, { wide = 1.1, tone = COLD, ...more } = {}) => pour(B, y, [{ P, w: (t) => wide * (1.1 - 0.5 * t) }], { tone, thick: 0.26, ...more });

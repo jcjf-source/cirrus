@@ -42,6 +42,7 @@ const DESIGNS = {
   stage: [['stones', 1, 0.94, 48, DARK], ['ticks', 0.93, 0.87, 72], ['stones', 0.86, 0.82, 44, PALE], ['stones', 0.81, 0.34, 24, SLATE], ['rays', 0.81, 0.34, 32], ['stones', 0.33, 0.28, 24, PALE], ['petals', 0.27, 0.04, 12]],
   shade: [['stones', 1, 0.94, 52, PALE], ['stones', 0.93, 0.38, 22, SLATE], ['trees', 0.92, 0.4, 7], ['stones', 0.37, 0.31, 28, DARK], ['rays', 0.3, 0.05, 16]],
   // a whorl with the threads that are drawn from it
+  saints: [['stones', 1, 0.94, 44, DARK], ['arches', 0.93, 0.68, 24], ['stones', 0.67, 0.62, 36, PALE], ['stones', 0.61, 0.28, 16, SLATE], ['star', 0.61, 0.28, 12], ['stones', 0.27, 0.22, 24, PALE], ['petals', 0.21, 0.03, 8]],
   reel: [['stones', 1, 0.94, 48, SLATE], ['teeth', 0.95, 0.85, 44], ['stones', 0.84, 0.3, 20, SLATE], ['loops', 0.84, 0.56, 12], ['rope', 0.55, 0.48, 22], ['rays', 0.47, 0.3, 32], ['stones', 0.29, 0.24, 24, PALE], ['star', 0.23, 0.03, 8]],
   whorl: [['stones', 1, 0.94, 52, DARK], ['rope', 0.93, 0.87, 34], ['stones', 0.86, 0.5, 24, SLATE], ['rays', 0.86, 0.5, 48], ['stones', 0.49, 0.44, 32, PALE], ['teeth', 0.45, 0.34, 28], ['stones', 0.33, 0.05, 12, DARK], ['petals', 0.32, 0.06, 8]],
   // the lanterns of the Candle Citadel, and the floor where its ash was sifted
@@ -82,7 +83,7 @@ const cut = (n, half, far, o = 0) => (a) => min(far, half / cos(near(a, n, o))),
 const OUTLINES = {
   pipes: foil(8, 0.12), staves: cut(8, 0.95, 1.03), book: cut(4, 0.86, 1.13), rays: burst(24, 0.07), bells: foil(10, 0.1), hours: disc, ringing: cut(6, 0.9, 1.04), refrain: foil(4, 0.2), rose: foil(12, 0.08), compass: cross(0.82, 1.12), keys: cut(4, 0.84, 1.16, PI / 4), drum: cog(28, 0.05),
   pipes2: cut(6, 0.9, 1.04), staves2: disc, book2: cut(4, 0.84, 1.16, PI / 4), rays2: burst(16, 0.12), bells2: foil(6, 0.14), hours2: cut(12, 0.97, 1), ringing2: foil(7, 0.13), refrain2: cut(8, 0.94, 1.02), rose2: foil(6, 0.1), compass2: cross(0.82, 1.12), keys2: cut(4, 0.86, 1.12), drum2: cog(20, 0.07),
-  flames: foil(16, 0.07), index: cut(10, 0.95, 1.02), march: foil(12, 0.08), snuffed: cross(0.84, 1.1), store: cut(4, 0.86, 1.14), tallow: foil(6, 0.15), cords: disc, spools: foil(4, 0.18), vaults: cut(6, 0.9, 1.04), names: cut(4, 0.86, 1.14), stage: cut(16, 0.98, 1), shade: cut(7, 0.93, 1.02), whorl: burst(12, 0.1), reel: disc, lantern: foil(8, 0.1), crown: foil(24, 0.05), alms: cut(5, 0.88, 1.03), ash: cut(12, 0.97, 1), nave: cut(8, 0.95, 1.03), threshold: burst(20, 0.08), taper: disc,
+  flames: foil(16, 0.07), index: cut(10, 0.95, 1.02), march: foil(12, 0.08), snuffed: cross(0.84, 1.1), store: cut(4, 0.86, 1.14), tallow: foil(6, 0.15), cords: disc, spools: foil(4, 0.18), vaults: cut(6, 0.9, 1.04), names: cut(4, 0.86, 1.14), stage: cut(16, 0.98, 1), shade: cut(7, 0.93, 1.02), whorl: burst(12, 0.1), reel: disc, saints: cut(12, 0.97, 1), lantern: foil(8, 0.1), crown: foil(24, 0.05), alms: cut(5, 0.88, 1.03), ash: cut(12, 0.97, 1), nave: cut(8, 0.95, 1.03), threshold: burst(20, 0.08), taper: disc,
 };
 const SMALL = new Set(Object.keys(OUTLINES).filter((k) => k.endsWith('2')));
 const extent = (name) => { let lo = 9, hi = 0; for (let i = 0; i < 720; i++) { const q = OUTLINES[name]((i / 720) * TAU); lo = min(lo, q); hi = max(hi, q); } return [lo, hi]; };

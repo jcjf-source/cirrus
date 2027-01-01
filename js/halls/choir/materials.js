@@ -12,7 +12,7 @@ const { sin, cos, PI, abs, max, min, round, hypot, floor } = Math;
 /* ---------- colours, linear, as they multiply a texture that is nearly white ---------- */
 export const INK = {
   stone: [0.262, 0.262, 0.29], dark: [0.15, 0.153, 0.178], pale: [0.37, 0.36, 0.372], rock: [0.15, 0.165, 0.21],
-  silver: [0.44, 0.47, 0.54], dull: [0.27, 0.295, 0.36], brass: [0.5, 0.315, 0.14], gold: [0.7, 0.455, 0.185], bell: [0.36, 0.25, 0.12], bronze: [0.3, 0.19, 0.095], iron: [0.1, 0.1, 0.115], steel: [0.42, 0.46, 0.54], verdigris: [0.2, 0.36, 0.31], aged: [0.46, 0.33, 0.16],
+  silver: [0.55, 0.58, 0.64], dull: [0.36, 0.385, 0.45], brass: [0.5, 0.315, 0.14], gold: [0.7, 0.455, 0.185], bell: [0.36, 0.25, 0.12], bronze: [0.3, 0.19, 0.095], iron: [0.1, 0.1, 0.115], steel: [0.42, 0.46, 0.54], verdigris: [0.2, 0.36, 0.31], aged: [0.46, 0.33, 0.16],
   oak: [0.2, 0.105, 0.062], pine: [0.31, 0.175, 0.105], black: [0.05, 0.036, 0.034], bark: [0.11, 0.075, 0.075],
   ivory: [0.78, 0.7, 0.55], ebony: [0.022, 0.021, 0.026], page: [0.95, 0.82, 0.58], leather: [0.05, 0.062, 0.105], cloth: [0.16, 0.06, 0.09], wax: [0.75, 0.62, 0.42], soot: [0.012, 0.012, 0.016],
   bloom: [0.94, 0.72, 0.9], lilac: [0.76, 0.6, 0.88], ruby: [1, 1, 1], glass: [0.32, 0.42, 0.58], blue: [0.4, 0.55, 1.1], leaf: [0.1, 0.13, 0.08],
@@ -64,6 +64,17 @@ function lancetGlass() {
       if (kind === 'figure') { const A = [[-120, 240], [-120, -60], [-70, -170], [0, -236], [70, -170], [120, -60], [120, 240]].map(([u, v]) => [x + u, y + v]); shard(c, R, A, '#700614'); shard(c, R, [[-84, 236], [-60, -20], [0, -70], [60, -20], [84, 236]].map(([u, v]) => [x + u, y + v]), '#c81e24'); shard(c, R, [[-30, 236], [-20, 10], [20, 10], [30, 236]].map(([u, v]) => [x + u, y + v]), '#ff7a50'); shard(c, R, Array.from({ length: 10 }, (_, i) => [x + cos((i / 10) * TAU) * 58, y - 110 + sin((i / 10) * TAU) * 58]), '#f06a40'); shard(c, R, Array.from({ length: 9 }, (_, i) => [x + cos((i / 9) * TAU) * 27, y - 106 + sin((i / 9) * TAU) * 34]), '#ffd0a0'); } });
   }
   return q;
+}
+// A whole window as it falls on a floor: three lights under a rose, with the dark of the tracery wide between them, so that it is read as a window from above
+function shadowOfGlass() {
+  const W = 512, H = 1024, q = document.createElement('canvas'), R = rng(2203), S = document.createElement('canvas'); q.width = S.width = W; q.height = S.height = H; const c = q.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.strokeStyle = '#000'; c.lineJoin = 'round';
+  const hue = (e) => { const r = R(); return r < 0.1 ? `rgb(${90 + 50 * e | 0},20,${110 + 50 * e | 0})` : r < 0.24 ? `rgb(${210 + 40 * e | 0},${62 + 44 * e | 0},34)` : `rgb(${84 + 150 * e | 0},${6 + 34 * e | 0},${16 + 26 * e | 0})`; };
+  const pane = (P) => { c.beginPath(); P.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.closePath(); c.fillStyle = hue(R()); c.fill(); c.lineWidth = 6; c.stroke(); };
+  for (let i = 0; i < 3; i++) { const w = 132, x = 42 + i * 148, top = i === 1 ? 470 : 430, n = 8, h = (H - 20 - top) / n; c.save(); c.beginPath(); c.moveTo(x, H - 20); c.lineTo(x, top + 90); c.quadraticCurveTo(x, top + 30, x + w / 2, top - 30); c.quadraticCurveTo(x + w, top + 30, x + w, top + 90); c.lineTo(x + w, H - 20); c.closePath(); c.clip();
+    for (let j = -1; j < n; j++) { const y = top + j * h, m = x + w / 2 + R(-16, 16), v = y + h * R(0.35, 0.65); pane([[x, y], [m, v], [x, y + h]]); pane([[x + w, y], [m, v], [x + w, y + h]]); pane([[x, y], [x + w, y], [m, v]]); pane([[x, y + h], [x + w, y + h], [m, v]]); } c.restore(); }
+  const X = W / 2, Y = 232, at = (r, a) => [X + cos(a) * r, Y + sin(a) * r]; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, e = TAU / 24; pane([at(58, a - e * 0.8), at(118, a - e), at(138, a), at(118, a + e), at(58, a + e * 0.8)]); pane([at(150, a), at(178, a), at(178, a + 2 * e), at(150, a + 2 * e), at(132, a + e)]); } for (let i = 0; i < 6; i++) pane([at(0, 0), at(46, i * TAU / 6), at(46, (i + 1) * TAU / 6)]);
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.4, x = X + s * 168, y = Y + 176; pane([[x, y], [x + cos(a) * 30, y + sin(a) * 30], [x + cos(a + 1.2) * 30, y + sin(a + 1.2) * 30]]); }
+  const o = S.getContext('2d'); o.filter = 'blur(3.6px)'; o.drawImage(q, 0, 0); o.filter = 'none'; for (let i = 0; i < 46; i++) haze(o, R(W), R(H), R(40, 130), '0,0,0', R(0.15, 0.5)); // clouds of soot on the glass return S;
 }
 // glass without a colour of its own, leaded in slanting leaves: the feathers of the wings give it theirs
 function plumeGlass() {
@@ -152,7 +163,7 @@ const MAKE = {
   plume: () => glazing('plume', plumeGlass()), mirror: () => { const m = glazing('mirror', mirrorGlass()); m.color.set(0x223); m.roughness = 0.16; m.metalness = 0.3; m.envMapIntensity = 1; return m; },
   lancet: () => glazing('lancet', lancetGlass()), rose: () => glazing('rose', roseGlass()), wheel: () => glazing('wheel', wheelGlass()),
   // what a window throws on the floor in front of it
-  thrown: () => { const q = lancetGlass(), soft = document.createElement('canvas'); soft.width = 256; soft.height = 512; const x = soft.getContext('2d'); x.filter = 'blur(3px)'; x.drawImage(q, 0, 0, 256, 512); const m = glazing('thrown', soft); m.color.set(0); m.blending = T.AdditiveBlending; m.transparent = true; m.depthWrite = false; m.fog = false; m.roughness = 1; m.envMapIntensity = 0; m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; return m; },
+  thrown: () => { const m = glazing('thrown', shadowOfGlass()); m.color.set(0); m.blending = T.AdditiveBlending; m.transparent = true; m.depthWrite = false; m.fog = false; m.roughness = 1; m.envMapIntensity = 0; m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; return m; },
   blossom: () => { const m = pbr({ map: texture(blossoms(), 1), alphaTest: 0.42, side: T.DoubleSide, roughness: 0.9 }, 'soft'); return open(m, 'blossom', 0.7, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace(/float faceDirection = [^;]+;/, 'float faceDirection = 1.;')).replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.2,.17,.24);\n#include <opaque_fragment>'); }); },
 };
 function glazing(key, image) { const map = texture(image, 1), m = new T.MeshStandardMaterial({ color: 0x120608, emissive: 0xffffff, emissiveMap: map, vertexColors: true, roughness: 0.4, metalness: 0, envMapIntensity: 0.5, side: T.DoubleSide }); return open(m, key, 0, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor;'); }); }
