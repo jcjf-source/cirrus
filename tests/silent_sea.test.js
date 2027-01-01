@@ -20,6 +20,27 @@ import { framed } from '../tools/cathedral-review/scene.js';
 const nothing=()=>new Proxy(function(){},{get:(_,k)=>k===Symbol.toPrimitive?()=>0:k==='width'?100:k==='data'?new Uint8ClampedArray(4):nothing(),apply:()=>nothing(),set:()=>true});
 globalThis.document??={createElement:()=>({width:0,height:0,getContext:()=>nothing(),style:{}})};
 
+test('a closed mooring ring shows and lights the outside of the iron, including the seam',async()=>{
+  const {Finished}=await import('../js/halls/sea/made/bench.js');
+  const k=new Finished({w:{}},{id:'ring',y:0}),steps=16,sides=8;
+  const path=Array.from({length:steps},(_,i)=>{
+    const a=i*2*Math.PI/steps;
+    return [2*Math.cos(a),1,2*Math.sin(a)];
+  });
+  k.tube(path,.12,['iron',[1,1,1]],{closed:true,n:sides});
+  const {P,N,I,m}=k.lot('iron');
+  assert.equal(m,steps*sides*6);
+  const point=i=>new T.Vector3().fromArray(P,3*I[i]);
+  for(let i=0;i<m;i+=3){
+    const a=point(i),b=point(i+1),c=point(i+2);
+    const centre=new T.Vector3(a.x,0,a.z).setLength(2);
+    centre.y=1;
+    const outward=a.clone().sub(centre);
+    assert.ok(b.sub(a).cross(c.sub(a)).dot(outward)>0,'inward triangle at '+i);
+    assert.ok(new T.Vector3().fromArray(N,3*I[i]).dot(outward)>0,'inward normal at '+i);
+  }
+});
+
 test('the sea chart, named Explore visits and review links cover the same twelve levels',()=>{
   const {account}=practiceCrew('vesper');
   assert.equal(ports.length,12);
