@@ -38,6 +38,17 @@ The title tracks game files, islands and scenery, characters, and lighting and e
 
 The title music starts when the menu is ready. If the browser needs a gesture, choose **Play theme** beside the speaker. The speaker and the Music slider keep their saved settings.
 
+## Move the camera
+
+Each realm has its own resting angle. From there you can lean the camera over until it looks almost straight down, and zoom in or out. The view is saved on the device.
+
+| | Tilt | Zoom | Reset |
+| --- | --- | --- | --- |
+| Mouse and keyboard | Hold the middle button and drag up, Shift and scroll, or **Page Up** and **Page Down** | Scroll | **Home** |
+| Touchscreen | Slide two fingers up | Pinch | The round arrow, shown once you have moved the camera |
+
+**Menu → Camera** has a slider for each. Put both fingers down together: a second finger that lands while you walk is ignored, so it cannot stop you in a fight. Explore and the wide view of Practice keep their own cameras.
+
 ## Explore the twelve realms
 
 Choose **Explore realms** on the title screen to walk through the stages of any of the twelve realms. A realm opens at the first stage on its chart. Choose another from the list beside its name. Explore uses a temporary character. There are no enemies, locked gates, rewards or changes to your crew. The campaign still ends in the Painted Orchards.
@@ -511,6 +522,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/scenery_load.js` | Shared scenery downloads and per-file progress before the island is assembled |
 | `js/realms.js`, `js/atlas.js` | Realms, omens, scaling, persistent sites, unlock conditions and clear records |
 | `js/firmament.js`, `js/chart_routes.js`, `firmament.css` | Chart navigation, unlock previews, boss shortcuts and patron selection |
+| `js/camera_view.js` | The player's own tilt and zoom, the two-finger gesture and where they are stored |
 | `js/framing.js` | Camera framing for touch controls, arena entrances and boarding |
 | `js/roster.js`, `js/bosses.js` | Encounter IDs, portraits, temporary bodies and lazy model loaders |
 | `js/boss_court.js`, `js/court_moves.js`, `js/court_patterns.js` | Shared boss behaviour, attack cues and individual encounter scripts |
