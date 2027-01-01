@@ -51,9 +51,9 @@ const fragment = noise + `
     vec3 gold = mix(vec3(.566,.098,.014), vec3(2.91,1.05,.18), hot);
     gold += vec3(1.,.78,.26) * (ribbon*.62+pearl+.14*eddy(p*35.));
     if (flow.z < -4.) { // a curtain over a weir: bright strands that fall, dark folds between them, a skin at its sides
-      vec2 f = vec2((uv.x-.5)*flow.x, (1.-uv.y)*flow.y), g = vec2(f.x*2.6 + .5*eddy(vec2(f.x*.9, f.y*.35)), f.y*.28 - t*2.4);
-      float strand = eddy(g)*.5 + eddy(g*vec2(2.7,1.6)+4.)*.32 + eddy(g*vec2(7.,2.2))*.18, fold = smoothstep(.36,.66,strand), rim = smoothstep(.72,1.,d + .16*(eddy(vec2(3.,f.y*1.3))-.5));
-      vec3 sheet = mix(vec3(.2,.06,.015), mix(vec3(.95,.34,.06), vec3(1.3,.72,.24), smoothstep(.55,.8,strand)), fold);
+      vec2 f = vec2((uv.x-.5)*flow.x, (1.-uv.y)*flow.y), g = vec2(f.x*1.7 + .7*eddy(vec2(f.x*.9, f.y*.35)), f.y*.34 - t*2.4);
+      float strand = eddy(g)*.5 + eddy(g*vec2(2.7,1.6)+4.)*.32 + eddy(g*vec2(7.,2.2))*.18, fold = smoothstep(.26,.6,strand), rim = smoothstep(.9,1.06,d + .16*(eddy(vec2(3.,f.y*1.3))-.5));
+      vec3 sheet = mix(vec3(.5,.15,.022), mix(vec3(1.,.38,.065), vec3(1.3,.74,.25), smoothstep(.5,.78,strand)), fold);
       return mix(sheet * (1.15-.35*smoothstep(0.,1.,f.y/flow.y)), vec3(.42,.27,.13)*(.55+.6*eddy(f*3.)), rim);
     }
     if (roundPool || flow.y < flow.x*1.2 || abs(flow.z) > 2.) return gold * vec3(.53,.31,.19) * (1.-.79*smoothstep(.69,1.,d)) + vec3(.104,.016,0.);
@@ -145,17 +145,31 @@ export function flow(c, [x,y,z], w, h, yaw, speed = 1, tilt = -H, heat = 1) {
   }
 }
 
-// A continuous curtain across the weir. Standing folds bend with gravity
-// as the sheet thins and draw out into small ridges at the lip.
+// A heavy fall over the weir. It comes level over the lip, bends down there as one thick body, is drawn together as it falls and spreads
+// again where it lands. Ropes of it stand out from the front; it has a back, and sides as thick as an arm
 export function waterfall(c, [x,y,z], w, h) {
-  const g = new T.PlaneGeometry(w,h,42,16), {position,uv} = g.attributes;
-  for (let i=0; i<position.count; i++) {
-    const u=uv.getX(i), t=1-uv.getY(i), p = u*24;
-    const roll=0.044*sin(p*2.59+0.89*t)+0.029*cos(p*4.6+t)+0.019*sin(p*8+t*1.2);
-    position.setXYZ(i,w*(u-0.5)*(1-0.16*t)+0.028*sin(p+2.1*t),-h*t,0.316*Math.sqrt(t)+roll);
-    uv.setXY(i,u+0.011*sin(p*1.14+t*0.33),1-1.09*Math.sqrt(t+0.01));
+  const N=64, M=34, R=0.42, flat=0.9, all=flat+R*1.57+h-R, pos=[], uv=[], I=[];
+  for (let i=0;i<=M;i++) {
+    const s=all*(i/M), t=Math.max(0,(s-flat)/(all-flat)), a=Math.max(0,Math.min(1.5708,(s-flat)/R)), down=Math.max(0,s-flat-R*1.5708);
+    const Y=-R*(1-cos(a))-down, Z=s<flat ? s-flat : R*sin(a)+0.3*Math.sqrt(down/h), n=[sin(a),cos(a)]; // n: out of the front, forwards and up
+    const wide=w/2*(1-0.2*sin(Math.min(1,t*1.5)*1.5708)+2.1*Math.max(0,t-0.74)**1.3), thick=0.2+0.13*sin(a)+0.3*Math.max(0,t-0.8);
+    for (let j=0;j<=N;j++) {
+      const b=j/N*6.28318, u=-cos(b), front=sin(b), side=Math.sign(u)*Math.abs(u)**0.62;
+      const rope=front>0 ? 0.13*Math.max(0,sin(u*7.1+0.5*sin(t*4)+1.2))**1.5+0.08*sin(u*15+t*2.2)+0.05*sin(u*27-t*3+2) : 0;
+      const k=(Math.sign(front)*Math.abs(front)**0.7)*thick+rope*Math.min(1,0.35+t*2)*Math.abs(front)**0.5;
+      pos.push(side*wide+0.05*sin(t*9+u*4)*t,Y+n[1]*k,Z+n[0]*k); uv.push(0.5+side*0.5*0.94,1-t);
+    }
   }
+  for (let i=0;i<M;i++) for (let j=0;j<N;j++) { const a=i*(N+1)+j, b=a+N+1; I.push(a,b,a+1,a+1,b,b+1); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(I); g.computeVertexNormals();
   liquid(c,g,[x,y,z],[w,h*0.83,-6.5],[0,0,0]);
+}
+// Where the fall lands: the pool heaves up round it in rolls, and ropes of wax leap out of it. r: [half its width, half its depth]
+export function splash(c, [x,y,z], [a,b]) {
+  const g=new T.PlaneGeometry(a*2,b*2,44,26).rotateX(-H), p=g.attributes.position;
+  for (let i=0;i<p.count;i++) { const u=p.getX(i)/a, v=p.getZ(i)/b, d=Math.hypot(u*1.05,v+0.1), e=Math.max(0,1-Math.max(Math.abs(u),Math.abs(v))**6); p.setY(i,e*(0.34*Math.exp(-(((d-0.5)/0.17)**2))*(0.7+0.3*sin(u*9+v*5))+0.13*Math.exp(-(((d-0.86)/0.1)**2))+0.2*Math.exp(-((d/0.3)**2)))); }
+  g.computeVertexNormals(); liquid(c,g,[x,y,z],[a*2,a*2.1,0],[0,0,0]);
+  for (let i=0;i<9;i++) { const t=(i+0.5)/9*3.1416*1.3-0.47, u=cos(t)*a*0.55, v=sin(t)*b*0.5, l=0.28+0.2*sin(i*2.7)**2; const path=new T.QuadraticBezierCurve3(new T.Vector3(x+u,y+0.1,z+v),new T.Vector3(x+u*1.22,y+l*2.3,z+v*1.25),new T.Vector3(x+u*1.55,y+0.05,z+v*1.6)); liquid(c,new T.TubeGeometry(path,8,0.045+0.03*sin(i*1.9)**2,6,false),[0,0,0],[0.5,1,3.1],[0,0,0]); }
 }
 
 // A full stream, with a round section. The speed increases below the lip.
