@@ -19,6 +19,10 @@ import { SETS, cabinet, desk } from './processional/furnishings.js';
 import { bell, brazier, chain, basin, crane, millwheel, pan, press, vat, weighbeam } from './processional/engines.js';
 import { lampFloor } from './roundel.js';
 import { INLAY, NAVE, archTop, broke, buttress, channel, courtRings, galleryBay, greatArch, greatPier, house, instrument, pit, sconce, sunkFloor, vaultAt, vaults, wallShaft } from './processional/building.js';
+import { cast, yard } from './yard.js';
+import { spill } from './spill.js';
+import { T } from '../gfx.js';
+import { linen } from './vigil/props.js';
 import { C } from '../../greybox/kit.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round } = Math, SIDE = [-1, 1];
@@ -30,10 +34,17 @@ export function fitPlan(doc) { // built in stone a few things are a hand wider t
 export const look = { 'debtors-landing': 'cool', [WEIGH]: 'cool', [HOUSE]: 'warm', 'mould-cellar': 'dim', [MEASURES]: 'warm', 'bell-gantry': 'pale', 'foot-of-press': 'cool', [COURT]: 'warm', 'bailiff-exit': 'cool' };
 export function view(lay) { return { ...grey.view(lay), tone: { expo: 1.04, sat: 0.96 } }; }
 
+// The wax of the great vat: white-hot where it is stirred, amber beyond, with a brown skin that drifts on it and thickens along the stone
+const WAX = `vec3 hot = beeswax(localWax); float rimmed = smoothstep(.55,1.,abs(localWax.x-.5)*2.); vec2 m = (localWax-.5)*flow.xy; bool falls = flow.z < -4.;
+  float skin = eddy(m*.8+vec2(3.,waxClock*.06))*.58 + eddy(m*2.3+waxClock*.03)*.28 + eddy(m*6.5)*.14, crust = smoothstep(.5,.66,skin+.3*rimmed-.06) * (falls ? .25 : 1.);
+  float seam = smoothstep(.12,.5,crust)*(1.-smoothstep(.5,.9,crust));
+  vec3 run = vec3(.3,.085,.008) + min(hot,vec3(1.5))*vec3(.82,.56,.34) + vec3(.55,.34,.12)*smoothstep(.5,.2,skin)*(1.-rimmed);
+  totalEmissiveRadiance = mix(run, vec3(.13,.05,.016)*(.55+.9*eddy(m*8.)), crust*.9) + vec3(.5,.17,.02)*seam;`;
+
 export function workshop(w) {
-  const c = mason(w), lay0 = c.ground; c.plan = workplan(c); c.honey = true;
+  const c = mason(w), lay0 = c.ground; c.plan = workplan(c); c.honey = WAX;
   // the wax here stands in fewer, larger heaps, and what has set is dimmer than what burns
-  c.plan.touch = (q) => { q.group = 1.6; const { grid } = q.X; q.X = { ...q.X, grid: (n, m, f, ...o) => grid(n, m, (...v) => { const p = f(...v); if (p[3] < 0.36) p[3] *= 0.74; return p; }, ...o) }; };
+  c.plan.touch = (q) => { q.group = [MEASURES, COURT].includes(q.id) ? 2.3 : 1.6; const { grid } = q.X; q.X = { ...q.X, grid: (n, m, f, ...o) => grid(n, m, (...v) => { const p = f(...v); if (p[3] < 0.36) p[3] *= 0.74; return p; }, ...o) }; };
   c.ground = () => {
     sunken(c, () => sunkFloor(c, lay0, MEASURES, look), WEIGH, spec.pits[WEIGH], look);
     survey(c, spec, c.plan, { kit: (k, over) => kit(c, k, over), hand: HANDS, sets: SETS });
@@ -52,7 +63,7 @@ function kit(c, k, over) {
       house(k, c, c.plan, id, h, o); const poly = k.room(id).poly, wallAt = (z, s) => { let x = -145; while (k.contains(poly, { x: x + s * 0.1, y: z })) x += s * 0.1; return { x: x + s * 1.45, y: z }; };
       vaults(c, c.plan, id, ROWS, wallAt, o.holes ?? []);
     },
-    pier: (p, y, w, h, angle) => { if (!housed(p)) { over.pier(p, y, w, h, angle); return; } inHouse(p, (q) => { const m = [p.x < -145 ? 1 : -1, 0.5]; column(q, p.x, p.y, y, 2.7, h, 0, { n: 10, mouth: m, wax: 0.3, tone: 0.6 }); for (const s of [-1, 1]) sconce(q, p.x + s * 1.12, y + 3.7, p.y, [s, 0], { torch: k.chance(p.x + s, p.y, 5) < 0.55, k: 1.2 }); }); },
+    pier: (p, y, w, h, angle) => { if (!housed(p)) { over.pier(p, y, w, h, angle); return; } inHouse(p, (q) => { capped(q, p.x, p.y, y, 1, 10, 0); const m = [p.x < -145 ? 1 : -1, 0.5]; column(q, p.x, p.y, y, 2.7, h, 0, { n: 10, mouth: m, wax: 0.3, tone: 0.6 }); for (const s of [-1, 1]) sconce(q, p.x + s * 1.12, y + 3.7, p.y, [s, 0], { torch: k.chance(p.x + s, p.y, 5) < 0.55, k: 1.2 }); }); },
     span: (a, b, y, top, w = 0.8, sound) => {
       const m = k.mix(a, b, 0.5);
       if (housed(m)) { if (a.x === b.x && abs(a.x + 145) < 10) over.span(a, b, y, top, w, true); return; } // the other ribs come with the vault
@@ -67,6 +78,20 @@ function kit(c, k, over) {
     bowl: (p, y, o) => later(p, (q) => brazier(q, p.x, p.y, y, o)),
     buttress: (p, n, y, h, reach = 8) => { const o = k.add(p, k.mul(n, reach)); if (k.free(o, 2.4)) later(p, (q) => buttress(q, p, n, y, h, reach), COURT); },
   };
+}
+/* ---------- where the camera looks through a pier ---------- */
+// What stands right before the camera is taken away above the height of a man (js/props.js), point by point: a pier on the border of that is cut from
+// top to bottom, and its far half is left standing in black blades. Here each point of a pier asks for the axis of the pier, so that all of it goes or
+// all of it stays, and where it goes there is a broken face of stone inside it
+const CUT = 4.06;
+function capped(q, x, z, y, r, n, yaw) {
+  const { S } = q, R = S.R; if (S.fit) return; const disc = (u, v, w) => S.add(new T.CylinderGeometry(w, w, 0.3, 12), [x + u, y + CUT - 0.17 + R(-0.02, 0.02), z + v], { tone: 0.86 * R(0.86, 1.1), size: 2 });
+  disc(0, 0, r * 0.785); for (let i = 0; i < n; i++) { const a = yaw + (i / n) * PI * 2; disc(sin(a) * r * 0.86, cos(a) * r * 0.86, r * (i % 2 ? 0.255 : 0.325)); }
+}
+const made = new Map();
+function whole(c, id, axes, far) {
+  if (c.w.fit) return; const near = `vec4 stood=modelMatrix*vec4(transformed,1.); ${axes.map(([x, z]) => `if(distance(stood.xz,vec2(${x.toFixed(2)},${z.toFixed(2)}))<${far.toFixed(2)}) stood.xz=vec2(${x.toFixed(2)},${z.toFixed(2)});`).join(' ')} vStood=(viewMatrix*stood).xyz;`;
+  for (const m of c.made[id] ?? []) { const was = m.material; if (!/opens/.test(was.customProgramCacheKey?.() ?? '')) continue; if (!made.has(was)) { const n = was.clone(); n.userData = { ...was.userData, keep: true }; n.onBeforeCompile = (s, r) => { was.onBeforeCompile.call(n, s, r); s.vertexShader = 'varying vec3 vStood;\n' + s.vertexShader.replace('#include <fog_vertex>', near + '\n#include <fog_vertex>'); s.fragmentShader = 'varying vec3 vStood;\n' + s.fragmentShader.replace('hideAt(vHp,-vViewPosition,vTall)', 'hideAt(vHp,vStood,vTall)'); }; n.customProgramCacheKey = () => was.customProgramCacheKey() + ' whole piers'; made.set(was, n); } m.material = made.get(was); }
 }
 const SPOUTS = [[-4.1, 0.78], [4.1, 0.78]]; // where the great vat runs over: metres from its middle, and how wide
 const facing = (q, x, y, z, n) => { const yaw = atan2(n[0], n[1]), F = q.M.child([x, y, z], yaw); F.yaw = yaw; F.n = n; return F; };
@@ -105,7 +130,7 @@ export function room(c, p) {
   }
   c.base = p.y; const R = min(p.bound, 30) * 0.62; S.part('adrift', () => c.rock(S, p.x, p.z, R, low - 1.2, round(abs(p.x)) + 5, 1.1));
   age(c, p, { each: 85, S, keep: item.clear ? [[p.x, p.z, id === MEASURES ? 36 : id === WEIGH ? 21 : item.clear * 0.28]] : [] }); strongboxes(c, p); DRESS[id]?.(c, p, q);
-  c.plan.done(id); closeArea(c, id); closeArea(c, 'foot ' + id);
+  c.plan.done(id); closeArea(c, id); closeArea(c, 'foot ' + id); if (inner) whole(c, id, ROWS.flatMap(([x, L]) => L.map((z) => [x, z])), 1.75);
 }
 const DRESS = {
   'debtors-landing'(c, p) { c.mark('rose', p.x, p.z, 9); },
@@ -114,10 +139,22 @@ const DRESS = {
   [MEASURES](c, p, q) {
     const y = c.lay.ground(p.x, p.z), inVat = (x, z) => x > -115.7 && x < -100.3 && z < -24.6; pit(c, q, p, inVat); instrument(q, p.x, p.z, y, 19);
     channel(c, q, -108, -22.8, y, 13.6, 2.2, { y: 1.64, z: -23.98, spouts: SPOUTS.map(([u, W]) => [u / 13.6, W]) });
-    for (const s of SIDE) post(q, -108 + s * 7.95, -25.2, y, 3.6, 0.9, 0, { candles: 5, k: 1.2 });
+    for (const s of SIDE) column(q, -108 + s * 7.95, -25.2, y, 1.1, 3.6, 0, { n: 8, tone: 0.5, wax: 1, foot: false });
+    spill(c.w, -108, y, -22.8, 9, { size: [6.8, 1.1], colour: 0xff9a3c, power: 0.95 }); spill(c.w, -108, p.y, -26.7, 6, { size: [8.6, 2], colour: 0xff9a3c, power: 0.7 });
+    // the corners of the sunken floor are laid in setts, and its spokes go on to the walls as bands of long stones
+    yard(c, q, p, { y, r0: 20, bands: [0, 60, 120, 180, 240, 300].map((a) => [a, 1.7]), rings: [[23.4, 0.9]], fields: [[16, 57, 20.4, 30], [122, 166, 20.4, 30], [196, 238, 20.4, 30], [302, 344, 20.4, 30], [66, 114, 24.4, 30, 1.25, 1.35], [246, 294, 24.4, 30, 1.25, 1.35]], keep: (x, z) => inVat(x, z) || (abs(x + 108) < 7.4 && z < -21) });
+    for (const [u, v, s, k] of [[-11, 7, 13, 'soot'], [9, 12, 12, 'dust'], [-9, -12, 11, 'dust'], [14, -3, 11, 'soot'], [2, 14, 7, 'crack'], [-15, -3, 6, 'crack'], [12, -12, 9, 'soot'], [-24, 14, 9, 'soot'], [24, 10, 8, 'dust'], [-22, -13, 3.4, 'pit'], [21, 15, 2.8, 'pit']]) c.mark(k, p.x + u, p.z + v, s, { y: y + 0.032 });
   },
   'bell-gantry'(c, p) { c.mark('rose', p.x, p.z, 10); },
-  [COURT](c, p, q) { { const P = [-113, -67].map((d) => ({ x: p.x + cos((d * PI) / 180) * 32.2, y: p.z + sin((d * PI) / 180) * 32.2 })), e = line(c, P[0], P[1], { x: 0, y: -1 }, 22); broke(q, e, 22, 36, 1.8, [0.36, 0.3], 5); } courtRings(q, p.x, p.z, p.y, [19.5, 14, 8.5, 3.5]); lampFloor(c, p.x, p.y + 0.03, p.z, 13, 'march', 1.5); const at = (d, r) => [p.x + cos((d * PI) / 180) * r, p.z + sin((d * PI) / 180) * r]; for (const [a, b, y0, y1] of [[-113, -67, 20, 20]]) { const [x, z] = at(a, 31), [u, v] = at(b, 31); chain(q, [x, y0, z], [u, y1, v], 0.42, 4.6); } },
+  [COURT](c, p, q) {
+    yard(c, q, p, { r0: 20.5, bands: [45, 90, 135, 225, 270, 315].map((a) => [a, 2]), fields: [[139, 170, 20.9, 29], [190, 221, 20.9, 29], [49, 86, 20.9, 29], [274, 311, 20.9, 29]] });
+    // press and bell are over the head of the picture that the player sees: the fire behind them throws them on the floor
+    cast(c, 'pool', p.x, p.y, -2, 40, 24, { colour: 0xa85a20 }); cast(c, 'press', p.x, p.y, 5.4, 15, 21, { dark: 0.8 }); cast(c, 'bell', 90.6, p.y, 9.4, 10.5, 12, { yaw: 0.5, dark: 0.8 });
+    for (const [u, h, v, k] of [[-5.6, 6.4, 2.6, 2], [5.6, 6.4, 2.6, 2], [0, 11, 6.5, 1.3], [0, 4, -4, 2.4]]) c.w.lamps.push([p.x + u, p.y + h, -5.3 + v, k, p.y, 0xff9c48, 11]);
+    for (const [u, h, v, k, col] of [[-3, 10, -13, 24, 0x6a3210], [5, 7, -11, 17, 0x6a3a16], [0, 5, -4, 11, 0x8a4c1c]]) c.w.halos.push([p.x + u, p.y + h, -5.3 + v, k, col]);
+    // the rope of the bell comes down to the vat beside the press
+    { const F = q.M.child([0, 0, 0], 0), a = [98, 16.4, -2.6], b = [91.9, 5.6, -4.3], P = (t) => a.map((v, i) => v + (b[i] - v) * t - (i === 1 ? 1.5 * sin(PI * t) : 0)); for (let i = 0; i < 14; i++) F.rod(P(i / 14), P((i + 1) / 14), i > 7 && i < 12 ? 0.11 : 0.06, linen, 7); for (let i = 0; i < 4; i++) F.ring([b[0] - 0.1, 5.5 + i * 0.1, b[2]], 0.42 - i * 0.05, 0.065, linen, [PI / 2, 0, 0], 20, 6); }
+    { const P = [-113, -67].map((d) => ({ x: p.x + cos((d * PI) / 180) * 32.2, y: p.z + sin((d * PI) / 180) * 32.2 })), e = line(c, P[0], P[1], { x: 0, y: -1 }, 22); broke(q, e, 22, 36, 1.8, [0.36, 0.3], 5); } courtRings(q, p.x, p.z, p.y, [19.5, 14, 8.5, 3.5]); lampFloor(c, p.x, p.y + 0.03, p.z, 13, 'march', 1.5); const at = (d, r) => [p.x + cos((d * PI) / 180) * r, p.z + sin((d * PI) / 180) * r]; for (const [a, b, y0, y1] of [[-113, -67, 20, 20]]) { const [x, z] = at(a, 31), [u, v] = at(b, 31); chain(q, [x, y0, z], [u, y1, v], 0.42, 4.6); } },
 };
 
 export function road(c, b) {
