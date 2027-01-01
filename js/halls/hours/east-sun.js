@@ -9,30 +9,99 @@ export function boss(k,p,y,r,d,color,n=16,a=0){
   k.record(p,2*r,d,y-r,2*r,a,color,'sun bearing');
 }
 
-// A folded, knife-edged point or a shorter curling tongue. Both have
-// a central arris front and back, with a bright and a shaded facet.
-function ray(k,p,h,r,i,s){
-  const long=i%4===0;
-  const u=s*rad(i===1?15.11:i===3?30:i*11.25),c=Math.cos(u),v=Math.sin(u);
-  const length=long?(i===8?1.437:1.369):1.142;
-  const width=long?.077:i===1?.026:.032;
-  const profile=i%2||long?[[.969,0,width],[1.024,0,width*.841],[length,0,.003]]:[
-    [.971,0,.053],[1.043,.016,.043],[1.08,.023,.034],
-    [1.124,.009,.026],[1.168,.012,.018],[1.209,.036,.003],
+// The brass vanes are rolled to a ridge on both sides. Shorter
+// tongues curl away from the gap. The first pair are the two tallest
+// blades. Their clipped inner shoulders leave the cut clear to the sky.
+function ray(k,p,h,a,L,w,curl){
+  const u=rad(a),c=Math.cos(u),s=Math.sin(u);
+  const near=10.067,d=L-near;
+  const profile=curl?[
+    [0,0,.93],[.14,.04,1],[.36,.24,.739],[.56,.32,.581],
+    [.72,.25,.398],[.883,.27,.216],[1,.47,.013],
+  ]:[
+    [0,0,.91],[.062,0,1],[.119,0,.914],[.164,0,.927],[1,0,.012],
   ];
   let low;
-  for(const [R,drift,w] of profile){
-    const high=[[1,0],[0,.922],[-1,0],[0,-.922]].map(([x,z])=>{
-      const offset=s*drift+x*w;
-      return [p[0]+r*(R*v+offset*c),k.y+h+r*(R*c-offset*v),p[1]+r*z*w];
+  for(const [t,drift,width] of profile){
+    const R=near+t*d;
+    const high=[[1,0],[0,.87],[-1,0],[0,-.87]].map(([x,z])=>{
+      const offset=Math.sign(a)*drift+x*w*width;
+      return [p[0]+R*s+offset*c,k.y+h+R*c-offset*s,p[1]+z*w*width];
     });
     if(low)for(let j=0;j<4;j++){
       const m=(j+1)%4;
-      k.batch.face([low[j],high[j],high[m],low[m]],j%2?H.gold:H.brass,1,'smooth');
+      const tone=t<.15?H.bronze:j%2?H.brass:H.gold;
+      k.batch.face([low[j],high[j],high[m],low[m]],tone,1,'smooth');
     }
     low=high;
   }
   k.batch.face(low.slice().reverse(),H.gold);
+  const R=near+d*.5;
+  k.record(at(p,0,R*s),d,1.74*w,h+R*c-w,2*w,0,H.brass,'sun ray',Math.PI/2-u);
+}
+
+// A second arc springs from the tops of the clock cases. It shares
+// the centre of the stopped wheel below. Light passes between the
+// bifurcated ribs and across the open ends of both rolled hoops.
+function crown(k,p,h,r){
+  const f=axes(p,0);
+  for(const s of both){
+    const pos=(a,R,z=0)=>[f(s*R*Math.sin(rad(a)),z),h+R*Math.cos(rad(a))];
+    const arm=(u,v,w,d,c)=>rod(k,u[0],v[0],u[1],v[1],w,c,d);
+    // hoop winds clockwise when viewed from the front.
+    const ring=(R,w,d,c,z=0)=>hoop(k,f(0,z),h,R,w,d,c,0,s<0?-79:13,s<0?-13:79,36);
+    ring(10.322,1.011,1.062,H.bronze);
+    ring(10.424,.203,1.293,H.brass);
+    ring(10.293,.073,1.342,H.gold);
+    ring(9.451,.221,1.233,H.brass);
+    ring(9.287,.094,1.281,H.gold);
+    ring(8.969,.137,.687,H.gold);
+    for(const side of both) {
+      ring(10.121,.539,.128,H.brass,.527*side);
+      ring(10.023,.351,.126,H.bronze,.562*side);
+    }
+    const foot=f(s*10.618,-.916);
+    k.box(foot,3.264,2.32,15.303,.669,H.pale);
+    k.box(foot,3.414,2.421,15.962,.268,H.brass);
+    k.box(foot,3.173,2.269,16.221,.307,H.marble);
+    arm([foot,16.231],pos(76,9.72),.738,1.34,H.bronze);
+    // The segment just above the clock case keys the brass ring
+    // into the stone. A polished pin runs right through each cheek.
+    const pin=f(s*10.058,-.237);
+    boss(k,pin,16.453,.761,1.839,H.bronze,20);
+    boss(k,at(pin,0,0,.857),16.453,.549,.322,H.brass,20);
+    boss(k,at(pin,0,0,1.064),16.453,.296,.217,H.gold,16);
+
+    for(let i=0;i<=5;i++){
+      const a=13.8+i*12.87,u=pos(a,r-.231),v=pos(a,9.472);
+      arm(u,v,i?.239:.326,.744,H.bronze);
+      arm(pos(a,r-.073,.381),pos(a,9.443,.381),.093,.11,H.gold);
+      const [q,y]=pos(a,9.844);
+      boss(k,q,y,.252,1.341,H.bronze,12);
+      for(const side of both)
+        boss(k,at(q,0,0,.663*side),y,.146,.156,H.gold,10);
+      if(i===5)continue;
+      const middle=a+6.435;
+      const [oculus,H0]=pos(middle,7.842);
+      hoop(k,oculus,H0,.864,.121,.442,H.brass,0,0,360,24);
+      for(const side of both) {
+        arm(pos(middle+side*6.435,6.084),pos(middle,7.068),.153,.473,H.brass);
+        arm(pos(middle+side*6.435,9.361),pos(middle,8.548),.138,.414,H.bronze);
+      }
+      const [q0,y0]=pos(middle,9.84);
+      for(const side of both){
+        const t=at(q0,0,0,side*.631);
+        boss(k,t,y0,.189,.093,H.brass,8);
+        boss(k,at(t,0,0,side*.076),y0,.097,.094,H.iron,6);
+      }
+    }
+    for(const [a,length,width,curl] of [
+      [17.65,16.813,.749,false],[25,12.787,.46,true],
+      [32.8,14.81,.648,false],[40.53,12.473,.462,true],
+      [48,15.47,.747,false],[55.5,12.544,.486,true],
+      [63.7,13.68,.574,false],[71.24,12.376,.46,true],[78,15.106,.704,false],
+    ])ray(k,p,h,s*a,length,width,curl);
+  }
 }
 
 // This train is stopped. The 24-tooth sun has a tooth on each
@@ -80,7 +149,7 @@ export function sun(k,p,h,r){
     [.793,.029,.171,H.brass],[.762,.057,.133,H.gold],
     [.54,.073,.104,H.bronze],[.522,.019,.129,H.gold],[.449,.027,.126,H.brass],
   ])hoop(k,p,h,R*r,w*r,d*r,c,0,13,347,64);
-  for(const s of both)for(let j=1;j<=8;j++)ray(k,p,h,r,j,s);
+  crown(k,p,h,r);
   train(k,p,h,r);
   for(let i=1;i<24;i++) {
     const u=rad(15*i);

@@ -122,6 +122,49 @@ function panes(k,pt,h) {
   k.layer=layer;
 }
 
+// Watch presses fitted between the columns in Collateral Hall. The
+// plinth clears both column bases. The arched back sits behind the
+// reveal. The timber cornice stops below the low edge of the vault.
+export function press(k,p,a,spring,lot) {
+  const pt=(u=0,v=0)=>at(p,a,u,v);
+  const arc=Array.from({length:17},(_,i)=>{
+    const t=Math.PI*i/16;
+    return [3.27*Math.cos(t),spring+3.27*Math.sin(t)];
+  });
+  k.section(pt(0,-.827),a,[[-3.27,0],[3.27,0],...arc],.603,H.stone);
+  k.box(pt(0,-.442),5.026,.373,.24,8.96,trim,a);
+  k.box(pt(0,.24),5.141,1.77,0,.347,wood,a);
+  solid(k,pt(0,.04),5.186,2.342,a);
+  for(const s of sides){
+    const centre=pt(2.362*s,.294);
+    k.box(centre,.289,1.38,.32,8.966,wood,a);
+    k.box(pt(2.362*s,.993),.115,.062,.46,8.68,H.brass,a);
+    k.box(pt(2.362*s,.29),.37,1.55,8.81,.296,trim,a);
+  }
+  k.box(pt(0,.202),4.674,1.119,.34,1.574,trim,a);
+  archive(k,pt(0,.771),a,.506,4.43,1.28,4,2);
+  for(let i=0;i<=4;i++){
+    const y=1.91+1.738*i;
+    k.box(pt(0,.374),4.721,1.372,y,.132,wood,a);
+    k.box(pt(0,1.067),4.729,.032,y+.049,.037,H.brass,a);
+    if(i===4)break;
+    const n=(i+lot)%3===0?3:4;
+    for(let j=0;j<n;j++){
+      if(5*i+j===lot%9)continue;
+      const r=(n===3?.548:.436)+.031*Math.sin(13*lot+6*j+i);
+      const q=pt((j-(n-1)/2)*4.2/n,.534+.072*Math.cos(i+lot*j));
+      k.box(q,1.22*r,.477,y+.129,.172,H.bronze,a);
+      watch(k,q,y+.267+r,r,a);
+      hoop(k,q,y+.331+2*r,.136,.044,.091,H.brass,a,0,360,10);
+    }
+  }
+  for(const [h,w,d,c] of [[9,5.17,.154,wood],[9.154,5.23,.096,H.brass],[9.25,5.287,.223,trim]])
+    k.box(pt(0,.286),w,1.81,h,d,c,a);
+  k.box(pt(0,.904),1.765,.529,9.461,.24,wood,a);
+  k.box(pt(0,1.178),1.384,.042,9.486,.186,H.brass,a);
+  for(let j=0;j<=lot;j++)k.box(pt(.19*(j-lot/2),1.202),.061,.012,9.512,.135,H.ink,a);
+}
+
 // Raised bonnet over each dial, with an arched gilt fillet that
 // continues round to the back of the case.
 export function stopped(k,p,a,h=9) {

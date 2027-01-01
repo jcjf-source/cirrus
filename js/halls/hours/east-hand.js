@@ -8,11 +8,13 @@ import {
   both,axes,course,pier,archTop,arcade,row,dome,pinnacle,regulator,arc,
   girder,planet,hours,threshold,opening,
 } from './east-frame.js';
-import { chapel,crag,hoist } from './east-chapel.js';
+import { rise,pendulums } from './east-indicators.js';
+import { crag,spur } from './east-crag.js';
+import { chapel,hoist } from './east-chapel.js';
 import { tideCase,tideGate,oiler,vault,sight,minutes } from './east-tide.js';
 import { pointer,drive,driver,tideWeight } from './east-movement.js';
 import { rail,seal } from './west-arcades.js';
-import { outcrop,hangingBay,pendant } from './metalwork.js';
+import { hangingBay,pendant } from './metalwork.js';
 
 // A radius of the register marks the actual usable width of the hand.
 // Keep the point flush with the deck. The bronze skirt can flare out
@@ -237,7 +239,7 @@ function cliffWalk(k) {
   solid(k,[118,-6.8],5.4,5.4);
   armillary(k,[118,-6.8],8.21,4.13);
   sight(k,[118,-6.8]);
-  outcrop(k,[102,4],k.part.outline,-2.11,19.36);
+  spur(k,19.36);
   regulator(k,[102,-12.25],0,1.03,{works:true});
   for(const v of [90,180,270]){
     const q=polar([102,4],10.7,v);
@@ -273,7 +275,10 @@ function pivot(k) {
 }
 
 function doubleWeight(k) {
-  const p=[-86,-78],t=axes(p,0),top=30.68;
+  const p=[-86,-78],t=axes(p,0);
+  // Lift the arch over the chapter ring on the hand's sight line.
+  // Lengthen both rods by the rise to retain the original low points.
+  const top=30.68+rise,spring=8.47+rise;
   for(const s of both) {
     const q=t(s*28.1);
     pier(k,q,0,top,5.68,6.23);
@@ -297,27 +302,27 @@ function doubleWeight(k) {
     motion(k,shaft,11.84,0,'spin',s*.22,()=>wheel(k,shaft,11.84,3.86,0,24,H.bronze));
     // Each return of the arch has a sprocket on an outboard axle.
     const face=t(s*28.1,4.53);
-    rod(k,q,face,26.91,26.91,.87,H.iron);
-    wheel(k,face,26.91,3.78,0,24,H.brass);
+    rod(k,q,face,top-3.77,top-3.77,.87,H.iron);
+    wheel(k,face,top-3.77,3.78,0,24,H.brass);
     const cross=t(s*23.7,1.84);
     rod(k,q,cross,24.76,20.5,.78,H.bronze);
     wheel(k,cross,20.5,3.46,0,20,H.bronze);
   }
   girder(k,p,0,top-.11,60.63,2.18,2.24,26);
-  arc(k,p,0,8.47,27.8,23.28,1.77,2.25,H.bronze,-90,90,48);
-  arc(k,p,0,8.47,26.1,21.54,.37,2.43,H.brass,-90,90,48);
-  arc(k,p,0,8.47,25.29,20.73,.46,2.07,H.bronze,-90,90,48);
+  arc(k,p,0,spring,27.8,23.28,1.77,2.25,H.bronze,-90,90,48);
+  arc(k,p,0,spring,26.1,21.54,.37,2.43,H.brass,-90,90,48);
+  arc(k,p,0,spring,25.29,20.73,.46,2.07,H.bronze,-90,90,48);
   for(let i=-22;i<=22;i++){
-    const a=rad(3.8*i),x=26.87*Math.sin(a),h=8.47+22.34*Math.cos(a);
+    const a=rad(3.8*i),x=26.87*Math.sin(a),h=spring+22.34*Math.cos(a);
     const q=t(x);
     rod(k,q,t(x,1.35),h,h,i%3?.19:.36,H.brass);
     if(i%2===0){
       const tip=t(25.17*Math.sin(a));
-      rod(k,q,tip,h,8.47+20.55*Math.cos(a),.31,H.brass,1.54);
+      rod(k,q,tip,h,spring+20.55*Math.cos(a),.31,H.brass,1.54);
     }
   }
   for(let i=-7;i<=7;i++) {
-    const x=i*3.3,q=t(x),y=8.47+23.28*Math.sqrt(1-(x/27.8)**2);
+    const x=i*3.3,q=t(x),y=spring+23.28*Math.sqrt(1-(x/27.8)**2);
     if(y<top)rod(k,q,q,y-.6,top+.14,.48,H.brass,1.66);
   }
   const axle=t(0,1.93);
@@ -326,12 +331,22 @@ function doubleWeight(k) {
     wheel(k,axle,top-.4,6.62,0,36);
     hoop(k,axle,top-.4,4.63,.28,.54,H.bronze,0,0,360,44);
   });
-  // One wheel, two clevises. Offset their planes so even the closest
-  // pass of the two weights leaves an air gap.
-  for(const [z,l,phase,r] of [[-3.54,18.69,-2.55,2.92],[4.07,21.84,.39,3.36]]) {
-    const q=t(0,z);
-    rod(k,p,q,top-.4,top-.4,1.38,H.brass);
-    motion(k,q,top-.4,0,'swing',Math.sqrt(9.81/l),()=>tideWeight(k,q,0,top-.4,l,r),phase,.538);
+  // A single crown drives two outboard pinions on the same beam.
+  // An even 30-tooth pinion presents a gap to the crown on both
+  // sides. Their arbors carry the clevises in separate vertical planes.
+  const pitch=6.62/(36+.6),teeth=30;
+  for(const {z,length:l,phase,r,speed,arc} of pendulums) {
+    const s=Math.sign(z),x=s*pitch*(36+teeth),hub=t(x,1.93),q=t(x,z);
+    const y=top-.4;
+    k.box(t(x),2.91,2.57,y-1.31,2.72,H.bronze);
+    rod(k,t(x,Math.min(z-.72,-.97)),t(x,Math.max(z+.72,2.68)),y,y,1.184,H.iron);
+    motion(k,hub,y,0,'spin',-.13*36/teeth,()=>{
+      wheel(k,hub,y,pitch*(teeth+.6),0,teeth,H.brass);
+      hoop(k,hub,y,3.01,.199,.344,H.bronze,0,0,360,36);
+    });
+    for(const offset of [-.661,.661])
+      hoop(k,t(x,z+offset),y,.837,.366,.159,H.gold,0,0,360,24);
+    motion(k,q,y,0,'swing',speed,()=>tideWeight(k,q,0,y,l,r),phase,arc);
   }
 }
 
@@ -340,15 +355,14 @@ function wheelCourt(k) {
   doubleWeight(k);
   const c=[-86,-78];
   hours(k,c,15.43,2.16);
-  outcrop(k,c,k.part.outline,-2.36,26);
+  spur(k,26);
   for(const r of [11.71,12.24,20.94,21.41])
     k.ring(c,r,.19,.027,.005,H.bronze,0,360,88);
   for(let i=0;i<12;i++){
     const deg=30*i+15;
     k.bar(polar(c,12.36,deg),polar(c,17.84,deg),.24,.031,.006,H.brass);
   }
-  seal(k,c,6.35,24);
-  planet(k,[-86,-78],8.91);
+  k.ring(c,9.08,.21,.023,.009,H.brass,0,360,80);
   for(const s of both)for(const d of both){
     const q=[-86+s*17.79,-78+d*17.79],mid=polar(c,17.92,s*(d>0?135:45));
     k.bar(mid,q,2.26,.019,.004,H.pale);
@@ -416,14 +430,40 @@ function hubGate(k) {
   clock(k,dial,15.91,3.42,a);
   const q=[-157,-163];
   regulator(k,q,angle(q,centre)-Math.PI/2,.93,{works:true});
-  planet(k,centre,6.32,.029,true);
+  // A watch key laid from the fixed pivot to the true door sill.
+  // The two arced registers recall the double dial on approach.
+  const point=axes(centre,a),L=Math.hypot(centre[0]-p[0],centre[1]-p[1]);
+  for(const r of [6.4,5.73,4.72]){
+    k.ring(centre,r,r===6.4?.28:.117,.022,.006,r===5.73?H.brass:H.bronze,0,360,72);
+  }
+  for(let i=0;i<60;i++){
+    const t=a+rad(i*6),s=i%5===0;
+    k.box(at(centre,t,0,-5.24),s?.162:.079,s?.788:.319,.029,.005,s?H.bronze:H.brass,t);
+  }
+  const inlay=(P,y,h,c)=>k.slab(P.map(([u,v])=>point(u,v)),y,h,c);
+  inlay([[-.37,2.11],[.37,2.11],[.697,-5.14],[-.697,-5.14]],.034,.005,H.ink);
+  inlay([[0,-3.46],[-1.849,-4.81],[0,-L],[1.849,-4.81]],.039,.005,H.bronze);
+  inlay([[0,-4.05],[-1.29,-4.96],[0,-L+.67],[1.29,-4.96]],.044,.006,H.gold);
+  inlay([[0,-4.38],[-.66,-5.04],[0,-L+1.65],[.66,-5.04]],.05,.005,H.dark);
+  k.bar(point(0,2.125),point(0,-4.98),.151,.052,.005,H.gold);
+  for(const s of both){
+    const q=point(1.944*s,3.46);
+    k.bar(centre,q,.236,.037,.006,H.bronze);
+    for(const [r,w,c] of [[1.14,.248,H.bronze],[.744,.111,H.brass]])
+      k.ring(q,r,w,.043,.006,c,0,360,24);
+    k.drum(q,.392,.047,.006,H.dark,12);
+    k.bar(crown(4.12*s),crown(4.12*s,3.424),.122,.022,.008,H.brass);
+  }
+  for(const [i,c] of [H.bronze,H.gold,H.ink].entries())
+    k.drum(centre,1.169-i*.299,.056+i*.004,.005,c,24);
 }
 
 export function handBack(k) {
   for(const [x,z,w,d,h] of [
-    [-104,-145,27,29,52],[-90,-134,24,26,61],[-78,-132,18,25,67],
-    [-63,-132,21,29,51],[-52,-131,19,24,36],[-34,-134,24,28,33],
-    [6,-148,29,32,27],[24,-151,17,33,30],[51,-146,29,28,41],
+    [-104,-145,27,29,38],[-90,-136,24,26,34],[-76,-136,21,26,44],
+    [-63,-135,23,28,62],[-51,-134,19,24,52],[-34,-136,24,26,38],
+    [-15,-143,22,29,31],
+    [6,-146,28,31,39],[25,-144,22,30,31],[47,-146,28,29,47],
     [142,-36,24,22,35],[135,-54,17,21,21],[148,-19,22,26,27],
   ])crag(k,[x,z],w,d,h,rad(x*3));
   // Leave one full bay between the centre of the hoist and the

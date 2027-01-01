@@ -6,10 +6,11 @@ import {
 } from './kit.js';
 import {
   both,axes,course,pier,archTop,row,dome,pinnacle,regulator,arc,
-  girder,planet,hours,viaduct,threshold,opening,
+  girder,planet,viaduct,threshold,opening,
 } from './east-frame.js';
 import { resonator, fork, westCase } from './east-bells.js';
 import { doubleRod } from './east-spindle.js';
+import { bearing,quarterDial,arcRegister } from './east-quarter.js';
 import { twinBeam } from './east-twins.js';
 import { rail, rose } from './west-arcades.js';
 import { hangingBay, outcrop, pendant } from './metalwork.js';
@@ -124,8 +125,7 @@ function counterArc(k) {
       const y=11.67-r*.407;
       arc(k,at(p,a,r/2),a,y,r/2-.38,r*.407+.32,.18,2.18,H.brass);
     }
-    // The second pier carries the pivot perpendicular to its own
-    // chord. Its neighbour on the other arc is an exact reflection.
+    // A suspended ring sounds the first beat in the smaller bay.
     const suspended=lerp(pts[0],pts[1],.5);
     const pivot=angle(pts[0],pts[1]);
     rod(k,suspended,suspended,8.011,12.316,.094,H.bronze);
@@ -133,11 +133,15 @@ function counterArc(k) {
     hoop(k,suspended,7.678,.753,.097,.149,H.bronze,pivot,0,360,20);
     hoop(k,suspended,7.678,.811,.092,.108,H.brass,pivot,0,360,20,.992*s);
     for(const v of both)k.drum(suspended,.172,7.579+v*.746,.213,H.bronze,8,.124);
-    const p=pts[1], face=a+angle(pts[0],pts[2])+(v<0?Math.PI:0);
-    const pin=at(p,face,0,2.55);
-    rod(k,p,pin,11.19,11.19,.52,H.bronze);
-    wheel(k,at(p,face,0,1.43),11.19,2.24,face,17);
-    doubleRod(k,pin,11.19,5.63,1.17,face,v>0?.42:1.43,.42);
+    // Hang each note in the middle of the bay. Its supporting axle
+    // passes squarely into the arch above the swinging rod.
+    const p=lerp(pts[1],pts[2],.5),face=a+angle(pts[1],pts[2])+(v<0?Math.PI:0);
+    const pin=at(p,face,0,2.55),h=11.914;
+    rod(k,p,pin,h,h,.52,H.bronze);
+    k.box(p,1.124,2.113,h-.548,.968,H.white,face);
+    hoop(k,at(p,face,0,1.063),h,.613,.157,.171,H.brass,face,0,360,24);
+    wheel(k,at(p,face,0,1.43),h,2.24,face,17);
+    doubleRod(k,pin,h,6.365,1.17,face,v>0?.42:1.43,.42);
     planet(k,[x+v*14.61,z+s*6.12],3.38);
     const end=atA(v*73);
     const edge=atA(v*54);
@@ -160,22 +164,30 @@ function counterArc(k) {
   } else {
     regulator(k,[86,-104.4],0,.93,{swing:true});
   }
-  // Draw the orbits through the same three centres on both terraces.
-  // The two smaller registers line up with the bells of the arcade.
+  // Mark the two stairheads and the doorway to the common gallery.
+  // On each half the centre of the flying ring is the threshold of
+  // the actual stair, where its marking crosses the outer meridian.
+  const side=s>0?'south':'north';
+  bearing(k,[x,z],'p-'+side+'-pivot',false,14.54);
   for(const v of both){
     const q=[x+v*14.61,z+s*6.12];
     for(const r of [4.51,5.02,8.16,8.64])
       k.ring(q,r,.17,.019,.004,H.bronze,0,360,52);
     k.bar([x,z],q,.31,.026,.006,H.brass);
-    const centre=[x+v*10.23,z-s*10.23];
-    k.ring(centre,3.04,.24,.026,.004,H.brass,0,360,28);
-    k.ring(centre,2.57,.11,.026,.004,H.bronze,0,360,28);
-    k.bar(centre,[x,z],.23,.023,.004,H.bronze);
-    k.bar(centre,[x+v*19.63,z-s*19.63],.23,.027,.004,H.bronze);
+    const road=v<0?'p-'+side+'-dial':'p-hub-'+side;
+    const axis=bearing(k,[x,z],road,v>0,14.54),centre=axis(14.33);
+    k.drum(centre,2.835,.044,.007,s<0?H.ink:H.copper,40);
+    k.ring(centre,2.84,.191,.051,.004,H.brass,0,360,40);
+    k.ring(centre,2.47,.109,.051,.004,H.gold,0,360,40);
+    k.bar(centre,axis(9.09),.197,.026,.004,H.bronze);
+    for(let j=0;j<8;j++){
+      const a=j*45;
+      k.slab([polar(centre,j%2?.993:2.14,a),polar(centre,.678,a-22.5),
+        polar(centre,.678,a+22.5)],.052,.007,H.brass);
+    }
+    k.drum(centre,.681,.052,.017,H.gold,16,.59);
   }
-  for(const r of [6.22,6.77,13.92,14.52])
-    k.ring([x,z],r,.21,.024,.004,H.bronze,0,360,80);
-  planet(k,[x,z],9.16,.029,true);
+  arcRegister(k,[x,z],s<0);
   outcrop(k,[x,z],k.part.outline,-2.2,18);
 }
 
@@ -266,118 +278,64 @@ function pivotGallery(k) {
   motion(k,p,12.21,0,'turn',.21,()=>armillary(k,p,12.21,5.15));
 }
 
-// Shallow relief below the flush tracks. Filing the tip and root on
-// a common pitch lets every pair of teeth meet over the dark ground.
-function inlaidGear(k,p,pitch,n,phase){
-  const r=pitch*n,large=n>8,w=large?.681:.493;
-  const point=(angle,R,y)=>{
-    const [x,z]=at(p,angle,0,-R);
-    return [x,k.y+y,z];
-  };
-  const face=[[0,.019],[.052,.033],[null,.033]];
-  for(let j=0;j<n;j++){
-    let prev;
-    for(const [t,h] of [[-.5,-.171],[-.258,-.171],[-.146,.131],[.146,.131],[.258,-.171],[.5,-.171]]){
-      const a=phase+(j+t)*2*Math.PI/n;
-      const row=face.map(([d,y])=>point(a,d===null?w*r:r+h-d,y));
-      if(prev)for(let i=0;i<2;i++)
-        k.batch.face([prev[i],prev[i+1],row[i+1],row[i]],i?H.brass:H.bronze,1,'band');
-      prev=row;
+// The two rear roads pass beneath the galleries. Fit each opening to
+// its own radial centreline. Both jambs land on the same circular sill
+// and the wide arch is perpendicular to the approach, even on the west.
+function hubGallery(k,p,s){
+  const id=s>0?'p-north-dial':'p-dial-tower';
+  const b=k.c.lay.road(id),axis=angle(b.A,b.C)+(s>0?Math.PI:0);
+  const radius=32.76,half=b.w+2.46,h=9.7;
+  const delta=Math.asin(half/radius),radial=u=>at(p,axis+s*u,radius);
+  const inside=radial(-delta),outside=radial(delta);
+  const pts=Array.from({length:4},(_,i)=>radial(delta+i*rad(s>0?11.18:11.6)));
+  colonnade(k,pts,h,1.61,1.84);
+  const edge=angle(inside,outside);
+  pier(k,inside,edge,6.42,1.857,2.08);
+  k.box(inside,1.567,1.61,6.41,h-6.41,H.marble,edge);
+  for(const [i,q] of pts.entries()){
+    if(i)rail(k,pts[i-1],q,h-.01,1.12);
+    if(i===0||i===pts.length-1)course(k,q,angle(pts[0],pts.at(-1)),4.11,1.91,1.87,.51);
+  }
+  for(const q of [inside,outside,pts.at(-1)])dome(k,q,h,1.26,edge);
+  course(k,inside,edge,4.11,2.01,2.13,.51);
+  const chain=at(p,angle(p,pts[1]),33.67);
+  hangingBay(k,chain,angle(p,chain)-Math.PI/2,13.31,1.71);
+  // Short returns stop at the stone shoulders of the twin towers.
+  // Their skew follows the curve away from the plane of each wheel.
+  const beam=k.c.lay.items.get('z-twin-beam');
+  const shoulder=[beam.x+s*14.52,beam.y+.307];
+  for(const [u,v,cross] of [[shoulder,inside,false],[inside,outside,true]]){
+    const a=angle(u,v),span=len(u,v),mid=lerp(u,v,.5),rise=cross?3.764:span*.386;
+    const top=h-.47,y=top-.72-rise;
+    if(!cross){
+      k.box(u,1.246,1.46,3.44,top-3.44,H.pale,a);
+      course(k,u,a,y-.44,1.561,1.72,.47);
+    }
+    archTop(k,mid,a,span,top,1.572,rise,1.736);
+    arc(k,mid,a,y,(span-1.146)*.5+.124,rise+.113,.139,1.786,H.brass,-90,90,24);
+    course(k,mid,a,top-.01,span+.17,1.981,.48);
+    rail(k,u,v,h-.01,1.12);
+    // A fan of alternating radial stone joints surrounds the keystone.
+    for(let j=-7;j<=7;j++){
+      const angle=rad(j*10),joint=t=>at(mid,a,((span-1.146)*.5+t)*Math.sin(angle));
+      const height=t=>y+(rise+t)*Math.cos(angle);
+      rod(k,joint(.084),joint(.573),height(.084),height(.573),.068,H.stone,1.648);
+    }
+    if(cross){
+      const face=at(mid,axis,-.889);
+      k.box(face,1.75,.257,h-1.22,1.127,H.stone,edge,'bridge key');
+      hoop(k,at(mid,axis,-1.062),h-.678,.681,.138,.176,H.brass,edge,0,360,24);
+      orb(k,at(mid,axis,-1.147),h-.678,.331,0,H.gold);
     }
   }
-  const count=large?6:4;
-  for(let j=0;j<count;j++){
-    const a=phase+j*Math.PI*2/count;
-    k.box(at(p,a,0,-r*.413),.086*r,.634*r,.021,.01,H.bronze,a);
-    if(large){
-      k.box(at(p,a,0,-r*.441),.029*r,.521*r,.03,.005,H.gold,a);
-      k.drum(at(p,a,0,-r*.773),.127,.032,.006,H.bronze,8,.102,a);
-    }
-  }
-  k.drum(p,r*.237,.019,.015,H.bronze,16,r*.195);
-  k.drum(p,r*.154,.033,.005,H.brass,12,r*.126);
-  k.box(p,.169*r,.038*r,.037,.004,H.iron,phase);
-}
-
-function register(k,p,a){
-  const main=polar(p,8.57,a),phase=rad(a);
-  const next=polar(p,8.81,a+32),pitch=len(main,next)/32;
-  inlaidGear(k,main,pitch,24,phase);
-  for(const s of both){
-    const q=polar(p,8.81,a+32*s),t=angle(main,q)+Math.PI/2;
-    inlaidGear(k,q,pitch,8,t+Math.PI+(24*(t-phase)-Math.PI)/8);
-  }
-}
-
-// Set the two recessed tracks across the same axis as the bearings.
-// A bright edge eases into each shadow. The playing surface stays flat.
-function face(k,p){
-  for(const [r,w,c] of [[24.22,.48,H.bronze],[23.66,.13,H.brass],[21.6,.34,H.brass],
-    [20.91,.77,H.bronze],[13.52,.43,H.brass],[12.84,.19,H.bronze],[7.61,.57,H.bronze]])
-    k.ring(p,r,w,.024,.004,c,0,360,96);
-  for(let i=0;i<12;i++){
-    const a=30*i;
-    k.bar(polar(p,13.7,a),polar(p,19.63,a),.22,.023,.006,H.brass);
-    k.box(polar(p,22.48,a+15),3.31,.61,.024,.005,H.pale,rad(a+15));
-    for(let j=0;j<6;j++) {
-      const th=a+5*j;
-      k.box(polar(p,22.57,th),.137,1.67,.026,.006,j?H.stone:H.bronze,rad(th));
-    }
-  }
-  hours(k,p,17.22,2.64,15);
-  k.drum(p,12.71,.014,.004,H.shade,80);
-  for(let i=0;i<4;i++){
-    const a=i*90+45,end=polar(p,24,a);
-    register(k,p,a);
-    k.bar(polar(p,24.3,a),polar(p,30.35,a),.28,.025,.005,H.brass);
-    k.ring(end,3.3,.27,.031,.005,H.bronze,0,360,40);
-    rose(k,end,2.71,8,a);
-  }
-  for(let i=0;i<4;i++){
-    const a=90*i;
-    for(const [w,y,c] of [[2.73,.044,H.bronze],[2.39,.051,H.gold],
-      [1.91,.058,H.iron],[1.21,.065,H.ink],[.24,.072,H.copper]])
-      k.bar(p,polar(p,30.5,a),w,y,.005,c);
-    for(let j=0;j<17;j++)for(const s of both){
-      const q=at(p,rad(a),s*1.083,-3.21-j*1.54);
-      k.drum(q,.078,.077,.007,H.bronze,8);
-    }
-  }
-  k.drum(p,3.11,.08,.009,H.bronze,36);
-  k.drum(p,2.8,.089,.009,H.brass,36);
-  k.drum(p,2.28,.098,.01,H.marble,36);
-  k.drum(p,.97,.108,.02,H.bronze,16);
-  for(let j=0;j<16;j++){
-    const t=j*22.5;
-    const pt=(d,r)=>polar(p,r,t+d);
-    k.slab([pt(-9,.948),pt(0,j%2?1.523:2.169),pt(9,.948)],.107,.016,j%2?H.brass:H.bronze);
-  }
-  k.drum(p,.768,.127,.037,H.brass,20,.651);
-  k.drum(p,.384,.164,.021,H.bronze,8,.341);
 }
 
 function hubDial(k) {
   const p=[k.part.x,k.part.z];
   twinBeam(k,doubleRod);
-  face(k,p);
+  quarterDial(k,p);
   outcrop(k,p,k.part.outline,-2.23,25);
-  // Long bays between the mouths of the four routes. The west exit
-  // sits higher around the rim, so its arcade stops one pier earlier.
-  for(const s of both) {
-    const angles=s===1?[73,83.8,94.6,105.4]:[66,76.8,87.6,98.4];
-    const pts=angles.map(a=>polar(p,32.76,a*s));
-    colonnade(k,pts,9.7,1.61,1.84);
-    for(const [i,q] of pts.entries()){
-      if(i)rail(k,pts[i-1],q,9.69,1.12);
-      if(i===0||i===pts.length-1){
-        const a=angle(pts[0],pts.at(-1));
-        dome(k,q,9.68,1.26,a);
-        course(k,q,a,4.11,1.91,1.87,.51);
-      }
-    }
-    const r=polar(p,33.67,angles[1]*s);
-    hangingBay(k,r,Math.PI+rad(angles[1]*s),13.31,1.71);
-  }
+  for(const s of both)hubGallery(k,p,s);
   // The last thirty degrees either side of six keep the low curb.
   for(const a of [-145,145]){
     const q=polar(p,32.12,a);

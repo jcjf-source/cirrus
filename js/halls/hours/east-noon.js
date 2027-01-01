@@ -9,8 +9,10 @@ import {
   planet,hours,viaduct,opening,threshold as landing,
 } from './east-frame.js';
 import { sun, gateCase, ties, looseStone } from './east-sun.js';
+import { ascent } from './east-ascent.js';
 import { bowl } from './east-brazier.js';
 import { bastion } from './east-bastion.js';
+import { sundial } from './east-meridian.js';
 import { hangingBay, outcrop, pendant } from './metalwork.js';
 import { rail, rose, seal } from './west-arcades.js';
 
@@ -32,8 +34,8 @@ function rays(k,p,inner,outer,n) {
 
 // The smaller dials read by a set of twelve chisel marks. On the
 // numbered ones the marks move inboard and the hand crosses a rose.
-function register(k,p,r,numbered=false){
-  planet(k,p,r,.029,numbered);
+function register(k,p,r,numbered=false,hand=62){
+  planet(k,p,r,.029,numbered,hand);
   const pt=(x,u)=>polar(p,x*r,u);
   for(let i=0;i<12;i++){
     const u=i*30;
@@ -48,9 +50,9 @@ function register(k,p,r,numbered=false){
     }
   }
   for(const s of both) {
-    k.slab([pt(.667,62),pt(.683,62+s*5.43),pt(.892,62)],.038,.008,
+    k.slab([pt(.667,hand),pt(.683,hand+s*5.43),pt(.892,hand)],.038,.008,
       s>0?H.gold:H.bronze);
-    k.slab([pt(.273,242),pt(.345,242+s*11.62),pt(.46,242)],.037,.01,H.bronze);
+    k.slab([pt(.273,hand+180),pt(.345,hand+180+s*11.62),pt(.46,hand+180)],.037,.01,H.bronze);
   }
   k.drum(p,r*.097,.045,.011,H.brass,16,r*.083);
   k.drum(p,r*.057,.055,.008,H.iron,12);
@@ -64,7 +66,9 @@ function eleven(k) {
   for(const s of both){
     const p=[s*17.1,198];
     k.ring(p,4.2,.29,.029,.01,H.brass,0,360,24);
-    numeral(k,p,s<0?9:3,3.18);
+    const tone=s<0?H.blue:H.copper,cut=s<0?0:15;
+    k.ring(p,3.88,.92,.022,.005,tone,cut,360-cut,48);
+    numeral(k,p,s<0?9:3,3.18,0,.032,tone);
     // Two open bell bays flank the view from Eleven to the stair.
     const pts=[[s*11.84,182.97],[s*21.46,182.97]];
     arcade(k,pts,13.64,2.36,3.12);
@@ -168,7 +172,26 @@ function solarCase(k,p,a,s,swing){
 function chimes(k) {
   const {x,z}=k.part,s=Math.sign(x),p=[x,z];
   const a=s>0?Math.PI/2:-Math.PI/2;
-  register(k,p,10.1,true);
+  register(k,p,10.1,true,s*90);
+  // When the high landmarks leave the camera, follow III to the
+  // broken clock and IX to the four bells on the opposite side.
+  if(s>0){
+    k.ring(p,5.73,1.29,.021,.006,H.copper,15,345,44);
+    for(let i=1;i<12;i++){
+      const a=30*i,q=r=>polar(p,r,a);
+      for(const v of both)k.slab([q(4.27),polar(p,5.05,a+v*5),q(5.74)],
+        .027,.004,v>0?H.gold:H.brass);
+    }
+  }else{
+    k.ring(p,5.73,1.43,.021,.006,H.blue,0,360,48);
+    for(let i=0;i<4;i++){
+      const a=i*90+45,t=axes(polar(p,5.1,a),rad(a));
+      k.drum(t(0,-.31),.35,.027,.005,H.gold,12);
+      k.slab([t(-.35,-.31),t(.35,-.31),t(.59,.33),t(-.59,.33)],.027,.006,H.brass);
+      k.box(t(0,.33),1.33,.14,.033,.004,H.gold,rad(a));
+      k.drum(t(0,.45),.16,.027,.005,H.gold,10);
+    }
+  }
   outcrop(k,p,k.part.outline,-2.17,18);
   for(const r of [7.9,13.26,14.03])k.ring(p,r,.22,.022,.004,H.bronze,0,360,64);
   const cross=[x-s*17.18,z];
@@ -284,8 +307,7 @@ function stoneVault(k) {
 function apron(k) {
   const p=[0,16];
   outcrop(k,p,k.part.outline,-2.12,21);
-  hours(k,p,12.61,1.8);
-  solarFloor(k,p,15);
+  sundial(k,p);
   for(const s of both){
     // Welcome each diagonal flight with its own pair of braziers.
     // Their plinths flank the entire flight, including its outer treads.
@@ -306,6 +328,7 @@ function apron(k) {
 }
 
 function stairLamps(k,b) {
+  ascent(k,b);
   const a=angle(b.A,b.C),pos=axes(b.A,a);
   // A pair of heavy cheeks run continuously up the actual flight.
   // Use the breakpoints of the floor so the top landing stays level.
@@ -357,15 +380,34 @@ function towerLedge(k) {
   }
 }
 
-function gate(k) {
+function gate(floor) {
   const p=[0,-135],t=axes(p,0);
   // Two masonry piers with a full sixteen metres clear between them.
   const posts=both.map(s=>t(11.54*s));
-  opening(k,'p-noon-thresh',...posts);
+  opening(floor,'p-noon-thresh',...posts);
+  // Each clock case, brace and tie uses the shared datum above the
+  // plinths. The masonry on the approach stays at forecourt level.
+  const rise=4,k=Object.create(floor);
+  k.y=floor.y+rise;
   for(const [i,s] of both.entries()) {
     const q=posts[i];
-    k.box(q,7.02,8,0,.77,H.base);
-    solid(k,t(11.54*s,.06),7.02,8.12);
+    solid(floor,t(11.54*s,.06),7.02,8.12);
+    floor.box(q,7.02,8,0,.67,H.base);
+    floor.box(q,6.56,7.28,.66,rise-.66,H.stone);
+    for(const side of both){
+      for(const j of both)
+        floor.box(t(11.54*s+j*2.31,side*3.6),1.12,.72,.65,rise-.65,H.marble);
+      const plaque=t(11.54*s,side*3.68);
+      floor.box(plaque,3.41,.22,.94,rise-1.36,H.slate);
+      hoop(floor,t(11.54*s,side*3.82),rise*.57,1.1,.14,.176,H.brass);
+      for(let j=0;j<8;j++){
+        const a=j*Math.PI/4;
+        const point=(r,b=0)=>[r*Math.sin(a+b),rise*.57+r*Math.cos(a+b)];
+        floor.section(t(11.54*s,side*3.83),0,[point(.22,-.61),point(.88),point(.22,.61)],.13,H.gold);
+      }
+    }
+    course(floor,q,0,rise-.33,7.02,8,.33);
+    k.box(q,6.96,7.87,0,.77,H.base);
     k.box(q,6.74,7.3,.74,.66,H.pale);
     k.box(q,5.96,5.54,1.37,9.1,H.stone);
     for(const j of both){
@@ -379,7 +421,7 @@ function gate(k) {
     course(k,q,0,14.68,5.99,7.11,.64);
     for(const v of both)pinnacle(k,t(11.54*s+2.32*v,2.79),15.24,.71);
     const wing=[s*26.36,-121.78];
-    bastion(k,wing,s,t(14.74*s));
+    bastion(floor,wing,s,t(14.74*s),rise);
     // Square shoulders and a rolled scroll support the solar crown.
     // Carry the bearing into the rear buttress too, as seen from noon.
     const rear=t(11.54*s,-3.42);

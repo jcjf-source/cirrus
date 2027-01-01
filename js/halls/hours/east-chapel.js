@@ -1,8 +1,9 @@
 // The clockmakers' chapel and its cliff. The clock is on the same
 // meridian as the two swinging arms, above the doorway and stair.
-import { H, at, rad, solid, clock, wheel, rod, hoop, column, armillary, turn, orb } from './kit.js';
+import { H, at, rad, solid, wheel, rod, hoop, column, armillary, turn, orb, motion } from './kit.js';
 import { axes, both, course, pier, pinnacle, archTop, arc, drop } from './east-frame.js';
 import { rail } from './west-arcades.js';
+import { tideClock } from './east-tide-clock.js';
 import { chain } from './metalwork.js';
 
 // Brass strapwork on a pair of closed, blue-black doors. The two
@@ -112,7 +113,36 @@ function pediment(k,p,t) {
     for(let i=1;i<=8;i++)k.box(t(.802*s*i,4.049),.327,.698,44.3-.572*i,.441,H.white);
   }
   hoop(k,t(0,4.114),41.478,1.053,.166,.338,H.brass,0,0,360,24);
-  pinnacle(k,p,44.848,.992);
+  // The sun at the ridge is held between two tapered horns.
+  const crown=t(0,.21);
+  k.drum(crown,.85,44.68,.53,H.white,12,.67);
+  k.drum(crown,.686,45.17,.27,H.brass,12,.524);
+  k.drum(crown,.134,45.42,3.38,H.bronze,10);
+  hoop(k,crown,47.02,1.212,.142,.247,H.brass,0,0,360,30);
+  orb(k,crown,47.02,.471,0,H.gold);
+  for(const s of both)
+    rod(k,t(1.73*s,.21),crown,43.956,46.566,.178,H.brass);
+  k.drum(crown,.229,48.47,1.09,H.gold,8,.029);
+}
+
+// Two stone brackets grow from the rear abutment to carry the
+// outboard bearings above the foot of the chapel stair.
+// Each wheel clears the side of the case by half a metre.
+function returnWheel(k,f,s){
+  const width=14.8,y=10.19;
+  const shoulder=f(8.41*s,-1.697),base=f(width*s,-1.697);
+  const lo=s>0?0:-90,hi=s>0?90:0;
+  arc(k,shoulder,0,y,7.26,8.57,1.74,2.23,H.marble,lo,hi,16);
+  arc(k,shoulder,0,y,5.72,6.97,.34,2.29,H.brass,lo,hi,16);
+  k.bar(shoulder,base,2.311,y-.54,1.187,H.stone);
+  k.bar(shoulder,base,2.416,y+.519,.198,H.brass);
+  k.box(base,2.371,2.661,y-1.12,2.31,H.pale);
+  k.box(base,1.862,2.779,y-.923,1.912,H.bronze);
+  const pin=f(width*s,1.112);
+  rod(k,base,f(width*s,1.646),y,y,.574,H.iron);
+  for(const [z,r,c] of [[1.702,.616,H.bronze],[1.813,.438,H.brass],[1.868,.222,H.gold]])
+    hoop(k,f(width*s,z),y,r,r-.041,.144,c,0,0,360,18);
+  motion(k,pin,y,0,'spin',.061*s,()=>wheel(k,pin,y,4.439,0,26,H.brass));
 }
 
 export function chapel(k) {
@@ -137,19 +167,19 @@ export function chapel(k) {
     niche(k,f(6.81*s,2.873),s);
     pier(k,q,0,10.7,4.1,4.56);
     column(k,f(3.92*s,2.8),7.61,.65);
-    const wing=f(10.63*s,-.29);
-    rod(k,q,wing,9.61,9.61,1.19,H.bronze);
-    wheel(k,wing,9.61,5.17,0,26,H.copper);
+    returnWheel(k,f,s);
     k.box(f(4.49*s,4.56),.79,3.19,0,1.29,H.pale);
     solid(k,f(4.49*s,4.56),.79,3.19);
   }
   course(k,p,0,9.68,19.66,8.38,.93);
+  // A row of dentils returns above the door and below the belfry.
+  for(const y of [10.601,27.223])for(let i=-14;i<=14;i++){
+    const q=f(i*.658,4.141);
+    k.box(q,.347,.644,y-.287,.29,H.white);
+  }
   const dial=f(0,3.23);
   k.box(f(0,-.6),18.1,7.52,10.57,16.85,H.marble);
-  clock(k,dial,18.79,7.66,0,false,234,38);
-  hoop(k,dial,18.79,7.92,.35,1.62,H.brass,0,0,360,60);
-  wheel(k,f(0,3.69),18.79,3.16,0,24,H.bronze);
-  rod(k,f(0,2.1),f(0,4.43),18.79,18.79,.63,H.brass);
+  tideClock(k,dial,18.79);
   for(const s of both){
     k.box(f(s*8.49,3.21),1.27,1.27,10.54,16.78,H.stone);
     for(const v of both){
@@ -167,6 +197,8 @@ export function chapel(k) {
   for(const x of [-8.28,-3.29,3.29,8.28]){
     const q=f(x);
     pier(k,q,0,6.91,1.89,7.46,28.19);
+    const front=f(x,3.193);
+    column(k,front,6.908,.527,28.19);
     pinnacle(k,f(x,2.94),39.43,.93);
   }
   for(const x of [-5.785,0,5.785]){
@@ -200,45 +232,5 @@ export function hoist(k,p,a,y) {
     const q=t(-span+s*5.81,2.91),h=y-13.23-3.47*s;
     chain(k,q,y-.14,h,a,.57);
     drop(k,q,h,.75,1.77);
-  }
-}
-
-export function crag(k,p,w,d,h,a) {
-  // Split the faces along the local grain. Each vertical ridge shares
-  // a full side with the main column. Vary ledge height down the cliff.
-  const t=axes(p,a);
-  const ring=(scale,x,z)=>Array.from({length:9},(_,i)=>{
-    const u=i*Math.PI*2/9,r=scale*(.93+.09*Math.cos(i*5));
-    return at(t(x,z),a,w*.5*r*Math.cos(u),d*.5*r*Math.sin(u));
-  });
-  const foot=ring(.61,-w*.09,0),ledge=ring(1,0,0),cap=ring(.68,w*.14,-1);
-  k.slab(foot,-34,40,H.base,ledge);
-  const seam=ring(.91,w*.081,-1.11);
-  k.slab(ledge,6,h*.43-6,H.base,seam);
-  k.slab(seam,h*.43,h*.57-1.6,H.stone,cap);
-  k.slab(cap,h-1.6,1.6,H.pale,ring(.54,w*.14,-1));
-  for(let i=0;i<9;i++){
-    const v=2*Math.PI*i/9,l=16+((i*31)%18),height=h*(.62+((i*19)%41)/100);
-    const pt=(r,u,scale)=>Array.from({length:5},(_,j)=>{
-      const dx=w*.5*r*Math.cos(v)+u*w,dz=d*.5*r*Math.sin(v);
-      return at(t(dx,dz),a+v,w*scale*Math.cos(j*2*Math.PI/5),d*scale*1.27*Math.sin(j*2*Math.PI/5));
-    });
-    const noise=(j,seed)=>Math.sin(p[0]+i*1.77+j*5.22+seed);
-    const face=(R,u,sz,y,dy,seed)=>pt(R,u,sz).map(([x,z],j)=>
-      [x+noise(j,seed)*.81,y+dy*noise(j,seed+3.74),z+noise(j,seed+1.7)*.99]);
-    const base=face(.95,0,.155,5,3.1,0);
-    const seam=face(.832,.094,.14,height*.49,height*.17,5);
-    const crest=face(.686,.142,.117,height*.91,height*.09,3);
-    const top=face(.611,.148,.093,height+1.3,1.34,12);
-    k.shell(face(.52,-.092,.061,-l,5.82,-2),base.slice(),H.slate);
-    k.shell(base,seam.slice(),i%2?H.base:0x989492);
-    k.shell(seam,crest.slice(),i%3?0xb3aeaa:0x969493);
-    k.shell(crest,top,0xc7c0b5);
-    // Broken slabs slope inwards to the same ledge as the ridge.
-    for(let j=0;j<3;j++){
-      const y=height*(.25+.18*j+.056*noise(j,1)),h=3.13+j*.68;
-      k.slab(pt(1.11-.09*j,.049+j*.021,.104),y,h,
-        j===1?0x8a8784:0xc4bdb6,pt(1-.074*j,.088,.078));
-    }
   }
 }

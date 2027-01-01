@@ -5,6 +5,7 @@ import * as T from '../js/three.js';
 import { decode } from '../js/editor/storage.js';
 import { covers,onPath } from '../js/editor/floor.js';
 import { footing } from '../js/footsteps.js';
+import { orbitHeight } from '../js/lookout.js';
 import { courts } from '../js/halls/hours/stages.js';
 import { faults,record } from '../js/halls/fit.js';
 import { buildPlanned,plannedStage } from '../js/plan_stages.js';
@@ -93,6 +94,17 @@ function free(lay,id,x,z,r=1){
 
 function firstDial(w){
   const {lay}=w,p=lay.at('first-dial-court'),stair=lay.road('p-dial-sight');
+  const west=lay.road('p-apron-west'),east=lay.road('p-apron-east');
+  assert.deepEqual(west.parts,east.parts,'apron stair landings match');
+  const [l,r,lo,hi]=west.parts.find(([,,y,h])=>y!==h);
+  assert.ok(l-west.s0<3 && hi>lo,'stairs start at the apron');
+  for(const road of [west,east]){
+    for(let i=0;i<=road.steps;i++){
+      const d=l+(r-l)*i/road.steps;
+      const x=road.A[0]+d*road.d[0],z=road.A[1]+d*road.d[1];
+      assert.ok(Math.abs(lay.ground(x,z)-lo-(hi-lo)*i/road.steps)<.001);
+    }
+  }
   const blade=lay.items.get('z-dawn-blade'),landing=w.fit.circles.filter(q=>q.what===p.id);
   assert.deepEqual([blade.x,blade.y,blade.angle],[p.x,p.z,0]);
   assert.equal(landing.length,2);
@@ -340,6 +352,36 @@ instrument('first-dial','first-dial-court',(c,p)=>{
   }
 });
 
+instrument('first-dial','west-rim-walk',(c,p,w,hall)=>{
+  const gears=c.motions.filter(m=>m.kind==='spin');
+  assert.equal(gears.length,3);
+  const [wheel,...pinions]=gears;
+  for(const small of pinions)assert.ok(Math.abs(wheel.speed*36+small.speed*16)<1e-6);
+
+  // Check the actual swinging outlines on the opposite loggia. Each
+  // bob stays in its own bay, above the parapet bed at rest and clear
+  // of both fluted piers when it reaches either end of its arc.
+  const east=w.lay.at('east-rim-walk');
+  hall.room(c,east);
+  const row=c.motions.filter(m=>m.kind==='swing'&&m.centre.y>east.y+18);
+  assert.equal(row.length,4);
+  const halfBay=(row[1].centre.x-row[0].centre.x)/2;
+  const v=new T.Vector3();
+  for(const [i,m] of row.entries()){
+    if(i)assert.ok(m.speed<row[i-1].speed,'longer pendulums run more slowly');
+    for(const angle of [0,Math.PI/2,3*Math.PI/2]){
+      c.update(angle/m.speed);
+      m.mesh.updateMatrixWorld();
+      const points=m.mesh.geometry.attributes.position;
+      for(let j=0;j<points.count;j++){
+        v.fromBufferAttribute(points,j).applyMatrix4(m.mesh.matrixWorld);
+        assert.ok(Math.abs(v.x-m.centre.x)<halfBay-.82);
+        assert.ok(v.y>east.y+11.61);
+      }
+    }
+  }
+});
+
 instrument('borrowed-time','bare-works-dial',(c,p,w)=>{
   const train=c.motions.filter(m=>m.kind==='turn'&&m.centre.y<p.y);
   const sun=train.find(m=>m.speed>0);
@@ -496,6 +538,24 @@ instrument('loan-office','borrower-rotunda',(c,p,w)=>{
     left.fromBufferAttribute(normal,0);
     assert.ok(left.dot(right.fromBufferAttribute(normal,2))<.99999);
   }
+  // Each leap of sand starts on a different lip. Confirm the three
+  // drops survived packing and the material clock drives the stream.
+  const drops=new Set();
+  for(const m of w.g.children){
+    const {finish,arris}=m.geometry.attributes;
+    if(!finish)continue;
+    for(let j=0;j<finish.count;j++)if(finish.array[4*j+3]===253&&finish.array[4*j+2]>=128){
+      const dy=arris.array[4*j+1]/8192-4;
+      assert.ok(dy<-.02&&dy>-4);
+      drops.add(dy);
+    }
+  }
+  assert.equal(drops.size,3);
+  const shader={...T.ShaderLib.standard,uniforms:{}};
+  c.material().onBeforeCompile(shader);
+  assert.ok(c.material().defines.BURST_GLASS);
+  c.update(1.24);
+  assert.equal(shader.uniforms.uFlowTime.value,1.24);
   const standards=w.fit.stones.filter(s=>s.what==='sand');
   const sockets=new Set(standards.map(s=>[s.c[0],s.c[2]].join(',')));
   assert.equal(sockets.size,10);
@@ -526,6 +586,16 @@ instrument('clock-street','pendulum-archway',(c,p,w,hall)=>{
     hall.road(c,w.lay.road(id));
   const weights=c.motions.filter(m=>m.kind==='swing');
   assert.equal(weights.length,4);
+  const gears=c.motions.filter(m=>m.kind==='spin'&&m.mesh.userData.part==='mainspring-row');
+  assert.equal(gears.length,12);
+  for(let i=0;i<gears.length;i+=2){
+    const wheel=gears[i],pin=gears[i+1],v=pin.centre.clone().sub(wheel.centre);
+    const t=Math.atan2(v.x*wheel.axis.z-v.z*wheel.axis.x,v.y);
+    const overlap=2.47+1.29-v.length();
+    assert.ok(overlap>0&&overlap<1.29*.15,'teeth engage but miss the opposing rim');
+    assert.ok(Math.abs(wheel.speed*2+pin.speed)<1e-6);
+    assert.ok(Math.abs(1+Math.cos(24*(t+wheel.phase)+12*(t+Math.PI+pin.phase)))<1e-6);
+  }
   for(const m of weights){
     const room=w.lay.at(m.mesh.userData.part);
     assert.equal(m.centre.z,room.z,'pivot over street centre');
@@ -545,6 +615,16 @@ instrument('clock-street','pendulum-archway',(c,p,w,hall)=>{
       assert.ok(m.centre.clone().applyMatrix4(m.mesh.matrixWorld).distanceTo(m.centre)<.001);
     }
   }
+  const stair=w.lay.road('p-pend-alley');
+  const rails=w.fit.stones.filter(s=>s.what==='stair inlay');
+  assert.equal(rails.length,2);
+  const [dx,dz]=stair.d;
+  const offsets=rails.map(({A,c})=>{
+    assert.ok(Math.abs(A[0][0]*dz-A[0][2]*dx)<.00001,'hand runs parallel to the stair');
+    return (c[0]-stair.A[0])*dz-(c[2]-stair.A[1])*dx;
+  });
+  assert.ok(Math.abs(offsets[0]+offsets[1])<.001,'stair centred between inlays');
+  assert.ok(offsets.every(x=>Math.abs(x)<stair.w));
   // The procession can see all the way from Three to the globe.
   const first=w.lay.at(road[0]),last=w.lay.at(road.at(-1));
   const along=new T.Vector3(last.x-first.x,0,last.z-first.z),length=along.length();
@@ -563,8 +643,30 @@ instrument('high-water','swing-wheel-court',(c,p,w,hall)=>{
     if(i>0)assert.ok(Math.abs(train[i-1].centre.distanceTo(m.centre)-length/4)<.001);
     assert.ok(Math.abs(m.speed*[28,-18,28][i]-5.4)<.001,'equal tooth rate');
   }
-  const swings=c.motions.filter(m=>m.kind==='swing');
+  const swings=c.motions.filter(m=>m.kind==='swing'&&!m.vertical);
   assert.equal(swings.length,3);
+  const needles=c.motions.filter(m=>m.kind==='swing'&&m.vertical);
+  assert.equal(needles.length,2);
+  for(const m of needles){
+    const bob=swings.find(q=>q.phase===m.phase&&q.speed===m.speed);
+    assert.equal(bob.mesh.userData.part,p.id);
+    assert.equal(m.axis.y,1);
+    assert.equal(m.centre.x,p.x);
+    assert.equal(m.centre.z,p.z);
+    const s=Math.sign(bob.centre.z-p.z);
+    for(const v of [-1,-.5,0,.5,1]){
+      c.update((Math.asin(v)-bob.phase+2*Math.PI)/bob.speed);
+      w.g.updateMatrixWorld();
+      const q=new T.Vector3(0,0,s).applyQuaternion(m.mesh.quaternion);
+      const x=new T.Vector3(0,-1,0).applyQuaternion(bob.mesh.quaternion).x;
+      assert.ok(Math.abs(q.x-Math.sin(4*Math.asin(x)))<1e-6,'floor hand tracks weight');
+      const box=new T.Box3().setFromObject(m.mesh,true);
+      assert.ok(box.max.y<p.y-.12&&box.min.y>p.y-1,'both pointers below glass');
+    }
+  }
+  const hands=c.motions.filter(m=>m.kind==='spin'&&m.centre.x===p.x&&m.centre.z<p.z-20);
+  assert.equal(hands.length,2);
+  assert.ok(Math.abs(hands[0].speed*12-hands[1].speed)<1e-8,'chapel clock gear ratio');
   const ends=[];
   for(const m of swings){
     const sweep=new T.Box3();
@@ -581,6 +683,22 @@ instrument('high-water','swing-wheel-court',(c,p,w,hall)=>{
   }
   assert.equal(ends.length,2);
   assert.equal(ends[0].intersectsBox(ends[1]),false,'separate planes of swing');
+  const arch=c.motions.filter(m=>m.kind==='spin'&&m.centre.y>p.y+32);
+  assert.equal(arch.length,3);
+  for(const pinion of arch.slice(1)){
+    assert.ok(Math.abs(pinion.speed*30+arch[0].speed*36)<1e-6,'equal crown pitch');
+    assert.ok(Math.abs(arch[0].centre.distanceTo(pinion.centre)-6.62*66/36.6)<.001);
+  }
+  for(const m of swings.filter(q=>q.mesh.userData.part===p.id)){
+    const side=Math.sign(m.centre.x-p.x);
+    for(let j=0;j<=24;j++) {
+      c.update((j*Math.PI/12-m.phase+2*Math.PI)/m.speed);
+      w.g.updateMatrixWorld();
+      const box=new T.Box3().setFromObject(m.mesh,true);
+      assert.ok((side===1?box.min.x-p.x:p.x-box.max.x)>1.95,'clock centre stays open');
+      assert.ok(box.min.x>p.x-24&&box.max.x<p.x+24,'pendulums clear both piers');
+    }
+  }
   const [x,z]=b.d;
   for(const d of [-6.9,0,6.9])for(const h of [.4,1.4,3.5]){
     const from=new T.Vector3(b.A[0]+b.s0*x-d*z,p.y+h,b.A[1]+b.s0*z+d*x);
@@ -608,6 +726,27 @@ instrument('long-swing','hub-dial',(c,p,w)=>{
         'clear of the two tower cases');
     }
   }
+  const train=c.motions.filter(m=>m.kind==='turn'&&m.centre.y<p.y);
+  assert.equal(train.length,9);
+  const [sun]=train;
+  assert.equal(sun.centre.x,p.x);
+  assert.equal(sun.centre.z,p.z);
+  const mesh=(u,n,v,m)=>{
+    const d=v.centre.clone().sub(u.centre),a=Math.atan2(d.x,-d.z);
+    assert.ok(Math.abs(d.length()-(n+m)*.123)<.001,'common pitch');
+    assert.ok(Math.abs(n*u.speed+m*v.speed)<1e-6,'equal tooth rate');
+    assert.ok(Math.abs(Math.cos((n+m)*a+n*u.phase+m*v.phase)+1)<1e-6,'gear teeth interleave');
+  };
+  for(let j=1;j<9;j+=2){
+    const drive=train[j],follower=train[j+1];
+    mesh(sun,28,drive,32);
+    mesh(drive,32,follower,14);
+    const d=drive.centre;
+    const ray=new T.Raycaster(new T.Vector3(d.x,p.y+1,d.z),new T.Vector3(0,-1,0),0,2.6);
+    const hits=ray.intersectObjects(w.g.children,false);
+    assert.equal(hits[0].object.material,c.material('crystal'),'clear quarter over the moving train');
+    assert.ok(Math.abs(w.lay.ground(d.x,d.z)-p.y)<.001,'level walking surface');
+  }
   // A common pitch line crosses all five pinions from west to east.
   const teeth=[20,-12,28,-12,20];
   const gears=c.motions.filter(m=>m.kind==='spin'&&m.centre.z<beam.y+1)
@@ -619,6 +758,29 @@ instrument('long-swing','hub-dial',(c,p,w)=>{
     if(!i)continue;
     const distance=(Math.abs(teeth[i-1])+Math.abs(teeth[i]))*8/72;
     assert.ok(Math.abs(gears[i-1].centre.distanceTo(m.centre)-distance)<.001);
+  }
+  const keys=w.fit.stones.filter(q=>q.what==='bridge key');
+  assert.equal(keys.length,2);
+  const tips=w.fit.stones.filter(q=>q.what==='dial direction');
+  assert.equal(tips.length,8);
+  for(const id of ['p-north-dial','p-south-dial','p-dial-tower','p-dial-exit']){
+    const b=w.lay.road(id),[dx,dz]=b.d;
+    const side=q=>(q.c[0]-b.A[0])*dz-(q.c[2]-b.A[1])*dx;
+    const along=q=>(q.c[0]-p.x)*dx+(q.c[2]-p.z)*dz;
+    const onRoad=q=>Math.abs(side(q))<.6&&along(q)*(b.a===5?1:-1)>0;
+    const pair=tips.filter(onRoad);
+    assert.equal(pair.length,2,id+' has a pointer');
+    assert.ok(Math.abs(side(pair[0])+side(pair[1]))<.001,id+' aligned with pointer');
+    if(id==='p-north-dial'||id==='p-dial-tower'){
+      const key=keys.find(onRoad);
+      assert.ok(key&&Math.abs(side(key))<.001,'bridge arch centred on '+id);
+      for(const v of [-b.w,0,b.w]){
+        const x=key.c[0]+dz*v,z=key.c[2]-dx*v;
+        const ray=new T.Raycaster(new T.Vector3(x,p.y+3.5,z),new T.Vector3(0,1,0),0,9);
+        const hits=ray.intersectObjects(w.g.children,false);
+        assert.ok(hits.length&&hits[0].distance>1,'headroom across '+id);
+      }
+    }
   }
   // Sample across the low six o'clock curb, including the newel caps.
   for(let x=-12;x<=12;x+=.25){
@@ -644,6 +806,17 @@ instrument('noon-gate','noon-forecourt',(c,p,w,hall)=>{
     c.update(t);
     assert.equal(shader.uniforms.uDraught.value,t);
   }
+  const stone={...T.ShaderLib.standard,uniforms:{}};
+  c.material().onBeforeCompile(stone);
+  assert.equal(stone.uniforms.uDraught,shader.uniforms.uDraught);
+  const warm=w.g.children.filter(q=>q.geometry.attributes.heat?.array.some(t=>t>0));
+  assert.ok(warm.length,'firelight reaches the bowl and its capstone');
+  for(const m of warm){
+    const {heat,position}=m.geometry.attributes;
+    assert.equal(heat.count,position.count);
+    assert.ok(heat.normalized);
+    assert.ok(heat.array.includes(0),'unlit masonry outside the brazier');
+  }
   const span=w.lay.road('p-noon-thresh'),sun=w.lay.items.get('z-noon-tower-e');
   assert.equal(span.w,8);
   assert.equal(span.A[0],p.x);
@@ -666,15 +839,57 @@ instrument('noon-gate','noon-forecourt',(c,p,w,hall)=>{
   }
   // Real daylight right through the upper sector, from the bearing
   // to the rim. Both adjacent sections must still be in the model.
-  for(const h of [17.3,18.93,20.03]){
+  const centre=18.33;
+  for(const h of [21.3,22.93,24.03]){
     for(const x of [-.52,0,.52])assert.equal(through(x,h).length,0,'missing noon');
-    const x=(h-14.33)*Math.tan(Math.PI/6);
+    const x=(h-centre)*Math.tan(Math.PI/6);
     for(const v of [-x,x])assert.ok(through(v,h).length,'sun on each side of the cut');
   }
+  // The missing wedge must stay open through the new outer crown.
+  const vanes=w.fit.stones.filter(s=>s.what==='sun ray');
+  assert.equal(vanes.length,18);
+  for(const h of [25,27.9,31,33.8]){
+    assert.equal(through(0,h).length,0,'clear noon above the wheel');
+    const x=(h-centre)*Math.tan(17.65*Math.PI/180);
+    if(h>29)for(const u of [-x,x])assert.ok(through(u,h).length,'tall rays frame the gap');
+  }
+  for(let h=4;h<=11;h++)assert.equal(through(0,h).length,0,'high centre of the gate');
   const bobs=c.motions.filter(m=>m.kind==='swing');
   assert.equal(bobs.length,2);
   assert.ok(Math.abs(bobs[0].centre.x+bobs[1].centre.x-2*p.x)<.001);
   assert.equal(bobs[0].centre.z,bobs[1].centre.z);
+});
+
+instrument('noon-gate','sun-stair-landing',(c,p,w,hall)=>{
+  const stair=w.lay.road('p-apron-noon');
+  hall.road(c,stair);
+  const [,end,,top]=stair.parts.find(([,,a,b])=>b>a);
+  const bobs=c.motions.filter(m=>m.mesh.userData.part===stair.id&&m.kind==='swing');
+  assert.equal(bobs.length,2);
+  assert.ok(Math.abs(bobs[0].centre.x+bobs[1].centre.x-2*p.x)<.001);
+  for(const {centre} of bobs){
+    assert.ok(Math.abs(centre.z-(stair.A[1]-end-1.52))<.001,'towers flank the top step');
+    assert.ok(centre.y>top+9&&Math.abs(centre.x-p.x)>stair.w+6);
+  }
+  // Keep the sightline through the flight open as far as the forecourt.
+  w.g.updateMatrixWorld();
+  for(const dx of [-6,0,6]){
+    const from=new T.Vector3(p.x+dx,top+1.6,stair.A[1]);
+    const ray=new T.Raycaster(from,new T.Vector3(0,0,-1),0,stair.s1);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0);
+  }
+});
+
+instrument('citadel','solstice-gallery',(c,p,w)=>{
+  const discs=w.fit.stones.filter(s=>s.what.startsWith('route disc '));
+  assert.equal(discs.length,4);
+  for(const id of ['p-sol-merid','p-sol-vault','p-eq-sol','p-sol-ecl']){
+    const b=w.lay.road(id),s=b.a===w.lay.P.indexOf(p)?b.s0:b.s1;
+    const dx=b.A[0]+b.d[0]*s-p.x,dz=b.A[1]+b.d[1]*s-p.z;
+    const {c:[x,,z]}=discs.find(g=>g.what==='route disc '+id);
+    assert.ok(Math.abs((x-p.x)*dz-(z-p.z)*dx)<.001,'aligned to fitted end '+id);
+    assert.ok((x-p.x)*dx+(z-p.z)*dz>0,'points outwards '+id);
+  }
 });
 
 instrument('citadel','meridian-dial',(c,p,w,hall)=>{
@@ -684,13 +899,14 @@ instrument('citadel','meridian-dial',(c,p,w,hall)=>{
   assert.equal(b.A[0],p.x);
   assert.equal(b.C[0],rear.x);
   assert.equal(b.w,16);
-  assert.equal(rear.y-p.y,4);
-  assert.equal(b.steps,24);
+  assert.equal(rear.y-p.y,8);
+  assert.equal(b.steps,47);
+  assert.equal(Math.min(...rear.outline.map(([,z])=>z)),-255,'upper exit stays on its original wall');
   for(const dx of [-12,0,12]){
     const x=p.x+dx;
     let y=p.y;
-    for(let j=0;j<=96;j++){
-      const z=b.A[1]+(b.C[1]-b.A[1])*j/96,h=w.lay.ground(x,z);
+    for(let j=0;j<=192;j++){
+      const z=b.A[1]+(b.C[1]-b.A[1])*j/192,h=w.lay.ground(x,z);
       assert.ok(h>=y&&h-y<.11,'each stair climbs on the same continuous grade');
       y=h;
     }
@@ -735,7 +951,36 @@ instrument('citadel','meridian-dial',(c,p,w,hall)=>{
   }
   for(const x of [-12,-8,0,8,12]){
     assert.equal(ray(x,2.15,0,0,0,-37).length,0,'open below the ring');
-    assert.equal(ray(x,2.15,-37,0,4,-11).length,0,'headroom over the stair');
+    for(const [l,u,y,h] of b.parts)
+      assert.equal(ray(x,y-p.y+2.15,b.A[1]-p.z-l,0,h-y,l-u).length,0,
+        'headroom over the whole stair');
+  }
+  // Trace every facet of the two closed pendulum balconies. A player
+  // with a 45 cm radius must stop at the visible stone, with neither
+  // a walkable false stair nor a square of invisible wall at the corners.
+  for(const s of [-1,1])for(let i=0;i<12;i++){
+    const a=(i-5.5)*Math.PI/12,nx=-Math.sin(a),nz=Math.cos(a);
+    const pos=d=>({x:p.x+s*22+nx*d,z:-167.31+nz*d});
+    const start=pos(5);
+    const [foot]=ray(start.x-p.x,.48,start.z-p.z,-2*nx,0,-2*nz);
+    assert.ok(foot&&foot.distance<1,'balcony face');
+    const r=5-foot.distance;
+    for(const d of [.43,.47]){
+      const actual=w.lay.keep(pos(r+d),.45),wanted=pos(r+Math.max(.45,d));
+      assert.ok(Math.hypot(actual.x-wanted.x,actual.z-wanted.z)<.006,'collision follows stone');
+    }
+  }
+  // The thin compass and hands can cross the clear cover. Directly
+  // below each pane the first opaque surface must be the gear rim.
+  for(const [j,m] of train.entries()){
+    const a=(j+.5)*Math.PI/4;
+    const x=13.32*Math.sin(a),z=-13.32*Math.cos(a);
+    const hits=ray(x,.25,z,0,-1.99,0);
+    const under=hits.filter(hit=>hit.point.y<=p.y+.001);
+    assert.equal(under[0].object.material,c.material('crystal'));
+    const rim=under.find(hit=>hit.object.material!==c.material('crystal'));
+    assert.ok(rim&&rim.object===m.mesh&&rim.point.y<p.y-.8,'visible wheel beneath crystal');
+    assert.ok(Math.abs(w.lay.ground(p.x+x,p.z+z)-p.y)<.001);
   }
   const blade=ray(0,1.8,0,0,28,398)[0];
   assert.ok(blade&&blade.point.z>244&&blade.point.z<264,'unbroken view to six o’clock');
@@ -760,6 +1005,30 @@ instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
   for(const run of [3,7,10,15])assert.ok(Math.abs(top(run)-(.92+.856*run))<.01);
   assert.ok(top(18)>16&&top(20)>22,'blade meets the bronze support below the point');
   assert.ok(desk.y+desk.w/2<pivot[1]-22);
+  // In Explore, see both wings and the clock to the left of the blade.
+  // Stop the rays just in front of the counter's own brass fittings.
+  for(const aspect of [16/9,1,.5625,.45]){
+    const {yaw,pitch,radius}=aspect<1?p.focus.narrow:p.focus;
+    const look=new T.Vector3(p.x+p.enter[0],p.y+orbitHeight(pitch,radius),p.z+p.enter[1]);
+    const camera=new T.PerspectiveCamera(55+18*Math.max(0,1-aspect),aspect,.12,1600);
+    const d=radius*Math.cos(pitch);
+    camera.position.set(d*Math.sin(yaw),radius*Math.sin(pitch),d*Math.cos(yaw)).add(look);
+    camera.lookAt(look);
+    camera.updateMatrixWorld();
+    const screen=(v)=>v.clone().project(camera);
+    for(const s of [-1,0,1]){
+      const target=new T.Vector3(desk.x+s*5.8,p.y+(s?8.4:5.47),desk.y);
+      const to=target.clone().sub(camera.position);
+      const sight=new T.Raycaster(camera.position,to.clone().normalize(),.12,to.length()-3);
+      assert.equal(sight.intersectObjects(w.g.children,false).length,0,'clear sightline to the winged post');
+      const view=screen(target);
+      assert.ok(view.x<0&&view.x>-.965&&Math.abs(view.y)<.96,'post in frame');
+    }
+    for(const [x,y,z] of [[pivot[0],.6,pivot[1]],[pivot[0],23.96,pivot[1]-19.43]]){
+      const tip=screen(new T.Vector3(x,p.y+y,z));
+      assert.ok(Math.abs(tip.x)<.95&&Math.abs(tip.y)<.95,'blade and broken obelisk in frame');
+    }
+  }
   for(const x of [-8,8])free(w.lay,'blade flank',p.x+x,pivot[1]-9,1.5);
   const bells=c.motions.filter(m=>m.kind==='swing');
   const gears=c.motions.filter(m=>m.kind==='spin');
@@ -822,6 +1091,15 @@ instrument('warrant','dispatch-ring',(c,p,w,hall)=>{
 
 instrument('three-signs','bead-terrace',(c,p,w)=>{
   const {lay}=w,road=lay.road('p-bead-dial'),[dx,dz]=road.d;
+  // The simulated reflection is tied to the inner arcade's real piers.
+  const glass=c.material('crystal'),shader={...T.ShaderLib.standard,uniforms:{}};
+  glass.onBeforeCompile(shader);
+  const {x,y,z,w:span}=shader.uniforms.uArcade.value;
+  assert.equal(y,p.y);
+  assert.equal(x,p.x);
+  for(const f of [-1.5,-.5,.5,1.5]){
+    assert.ok(w.fit.stones.some(s=>Math.abs(s.c[0]-x-span*f)<.001&&Math.abs(s.c[2]-z)<.001));
+  }
   const [cage]=c.motions;
   const offset=(x,z)=>(z-p.z)*dx-(x-p.x)*dz;
   assert.ok(Math.abs(offset(cage.centre.x,cage.centre.z))<.001);
@@ -859,6 +1137,24 @@ instrument('three-signs','bead-terrace',(c,p,w)=>{
       const r=point.distanceTo(cage.centre);
       assert.ok(r>4.58&&r<4.91&&point.y>p.y+5.5);
     }
+  }
+});
+
+instrument('three-signs','thirteenth-shaft',(c,p,w)=>{
+  const exit=w.lay.items.get('ex-h11');
+  const axis=new T.Vector3(exit.x-p.x,0,exit.y-p.z).normalize();
+  const lights=w.g.children.filter(m=>m.userData.layer==='light');
+  w.g.updateMatrixWorld();
+  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,2);
+  // The gold line continues on the first tread underneath the glass.
+  for(const r of [3,4.75,6.14,6.79,8.47,10.42,12.23]){
+    const x=p.x+axis.x*r,z=p.z+axis.z*r;
+    down.ray.origin.set(x,p.y+.3,z);
+    const surface=down.intersectObjects(lights,false)[0];
+    assert.ok(surface,'a lit path from the lock at '+r);
+    const height=r<6.52?-.155:.047;
+    assert.ok(Math.abs(surface.point.y-p.y-height)<.001);
+    assert.equal(w.lay.ground(x,z),p.y);
   }
 });
 
@@ -929,7 +1225,75 @@ instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
     assert.ok(next<=y&&y-next<.24,'continuous descent to the shaft');
     y=next;
   }
+  // The same edge falloff is used for review models and display.
+  const halos=w.g.children.filter(m=>m.userData.layer==='steam');
+  assert.ok(halos.length);
+  const attributes=halos.map(m=>m.geometry.attributes.color);
+  c.packForDisplay();
+  for(const [i,m] of halos.entries()){
+    const g=m.geometry;
+    assert.equal(m.material.blending,T.AdditiveBlending);
+    assert.equal(m.material.depthWrite,false);
+    assert.equal(m.material.opacity,1);
+    assert.equal(g.attributes.color,attributes[i]);
+    const rgba=g.getAttribute('color');
+    assert.equal(rgba.itemSize,4);
+    assert.equal(rgba.count,g.getAttribute('position').count);
+    let lo=1,hi=0;
+    for(let i=0;i<rgba.count;i++){
+      lo=Math.min(lo,rgba.getW(i));
+      hi=Math.max(hi,rgba.getW(i));
+    }
+    assert.equal(lo,0);
+    assert.ok(hi>.05&&hi<=1);
+  }
   assert.equal(y,landing.y);
+});
+
+instrument('behind-the-veil','counterweight-pit',(c,p,w)=>{
+  const cover=w.g.children.find(m=>m.material.name==='Counterweight glass');
+  assert.ok(cover&&cover.material.transparent&&!cover.material.depthWrite&&!cover.castShadow);
+  const train=c.motions.filter(m=>m.kind==='turn'&&m.centre.y<p.y-3);
+  assert.equal(train.length,4);
+  const drum=train.find(m=>m.centre.x===p.x&&m.centre.z===p.z);
+  assert.ok(drum&&drum.centre.y<p.y-16);
+  for(const other of train.filter(m=>m!==drum))assert.ok(other.centre.y>drum.centre.y+4);
+  w.g.updateMatrixWorld();
+  // Keep the shaft open under the glass between each pair of ribs,
+  // while the walking plane stays flush at every sample.
+  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,48);
+  const walls=w.g.children.filter(m=>!m.material.transparent);
+  let deep=0;
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,x=p.x+7.64*Math.sin(a),z=p.z-7.64*Math.cos(a);
+    down.ray.origin.set(x,p.y+.21,z);
+    const pane=down.intersectObject(cover,false)[0];
+    assert.ok(pane&&Math.abs(pane.point.y-p.y)<.001,'continuous glass over pit');
+    assert.equal(w.lay.ground(x,z),p.y);
+    down.ray.origin.y=p.y-.11;
+    const hit=down.intersectObjects(walls,false)[0];
+    if(hit&&hit.distance>14)deep++;
+  }
+  assert.ok(deep>=4,'open drop to the winding drum');
+  // Each pointer is centred on the real bridge and ends just short
+  // of the joint. Check the bed of enamel and the left and right wings.
+  for(const id of ['p-pit-dial','p-pit-ledge']){
+    const {A,d:[dx,dz],s0}=w.lay.road(id);
+    const seal=id==='p-pit-dial'?5.18:7.54;
+    for(const [inset,u] of [[seal,0],[1.72,-.96],[1.72,.96],[.39,0]]){
+      const x=A[0]+dx*(s0-inset)-u*dz,z=A[1]+dz*(s0-inset)+u*dx;
+      down.ray.origin.set(x,p.y+.2,z);
+      const tip=down.intersectObjects(walls,false)[0];
+      assert.ok(tip&&tip.point.y-p.y>.021&&tip.point.y-p.y<.05,id+' inlay');
+      assert.equal(w.lay.ground(x,z),p.y);
+      free(w.lay,p.id,x,z,1.5);
+    }
+  }
+  const glass=c.material('crystal');
+  let released=0;
+  cover.material.addEventListener('dispose',()=>released++);
+  glass.dispose();
+  assert.equal(released,1,'dispose the custom cover with the other clock glass');
 });
 
 instrument('behind-the-veil','shaft-landing',(c,p,w,hall)=>{
@@ -1024,7 +1388,25 @@ instrument('behind-the-veil','thirteenth-dial',(c,p,w,hall)=>{
       clear(p.x+x,p.y+h,p.z,new T.Vector3(0,0,-1),p.z-exit.y);
   }
   for(let z=p.z;z>=exit.y;z-=.25)free(lay,p.id,p.x,z,1.5);
-  // The bronze hands and inlaid train must stay below a running foot.
+  // Every spindle belongs to the fixed clockwork. Check both the
+  // continuous walking surface and the actual recess under it.
+  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,1.5);
+  const panes=fixed.filter(m=>m.material===c.material('crystal'));
+  const cast=fixed.filter(m=>!m.material.transparent);
+  assert.ok(c.motions.every(({centre:q})=>q.y>=p.y||Math.hypot(q.x-p.x,q.z-p.z)>20),
+    'still train under the duel');
+  for(const [degrees,n] of [[48,26],[126,14],[175,20],[237,24],[290,16],[324,12]]){
+    const a=degrees*Math.PI/180,d=(36+n)*.144;
+    const x=p.x+Math.sin(a)*d,z=p.z-Math.cos(a)*d;
+    down.ray.origin.set(x,p.y+.2,z);
+    const pane=down.intersectObjects(panes,false)[0];
+    assert.ok(pane&&Math.abs(pane.point.y-p.y)<.001,'glass over '+degrees);
+    assert.equal(lay.ground(x,z),p.y);
+    down.ray.origin.y=p.y-.11;
+    const bearing=down.intersectObjects(cast,false)[0];
+    assert.ok(bearing&&Math.abs(bearing.point.y-p.y+.671)<.003,'recessed hub at '+degrees);
+  }
+  // The bronze hands must stay below a running foot.
   for(let i=0;i<24;i++){
     const a=i*Math.PI/12;
     clear(p.x,p.y+.12,p.z,new T.Vector3(Math.sin(a),0,Math.cos(a)),20);

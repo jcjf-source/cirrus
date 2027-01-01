@@ -149,6 +149,7 @@ function skerry(k,p,r,y,a,num) {
   k.slab(path(.71),y-.75*r,.68*r,H.base,path(1));
   k.slab(path(1),y-.07*r,.07*r,H.pale);
   outcrop(k,p,path(1),y-.067*r,r*1.43);
+  k.c.skerrySpurs?.(k,p,path(1),y,r);
   if(!num){
     const q=at(p,a,.169*r,.084*r);
     k.slab(path(.84),y,.069*r,H.base,path(.78));

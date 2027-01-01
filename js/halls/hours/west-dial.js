@@ -2,14 +2,16 @@
 // and continues through the two halves of the gnomon's shoe.
 import { H, rad, at, angle, len, lerp, polar, box2, turn, obelisk, arch, rod, hoop, wheel, clock,
   numeral, motion, armillary, weight } from './kit.js';
+import { westTrain, eastHours, registerFace, hourFloor, spurs, skerrySpurs, sweep, rimStair } from './west-horizons.js';
 import { gnomon } from './west-gnomon.js';
 import { needle, hangingBay, pendant, outcrop } from './metalwork.js';
 import { sides, line, curve, arcade as colonnade, broken, lintel, pier, plinth, rose, roadFrame, globe, seal, rail } from './west-arcades.js';
 
 function meridian(k,p,q,y=0) {
+  const a=angle(p,q);
   k.bar(p,q,.84,y+.029,.006,H.shade);
   for(const s of sides)
-    k.bar([p[0]+s*.53,p[1]],[q[0]+s*.53,q[1]],.092,y+.029,.006,H.brass);
+    k.bar(at(p,a,0,s*.53),at(q,a,0,s*.53),.092,y+.029,.006,H.brass);
 }
 
 // Register graduations, cast into the bezels of the horizontal dials.
@@ -169,10 +171,11 @@ function six(k) {
 
 function apron(k) {
   for(const s of sides) {
-    const x=29.6*s;
-    arcade(k,line([x,99],[x,125],4),8.4,.89,2.03);
+    const row=curve([0,108],29.48,70*s,124*s,5);
+    arcade(k,row,8.4,.86,2.03);
     const p=[14.78*s,90.78];
     register(k,p,11.16);
+    sweep(k,s,p,row);
     // A high loggia on either side of the central span. The outer
     // corners are kept open where the two diagonal stairs land.
     const l=[s*7.45,p[1]];
@@ -231,7 +234,8 @@ function rimBlade(k,side) {
   for(const r of [6.58,7.43,7.92])k.ring(mark,r,.146,.032,.005,H.bronze,0,360,48);
   for(let i=0;i<12;i++)k.box(polar(mark,6.93,i*30),.133,.59,.032,.005,H.brass,rad(i*30));
   bezel(k,mark,7.764,.324,.021,48);
-  numeral(k,mark,side<0?9:3,4.85,side*rad(90));
+  hourFloor(k,mark,side);
+  spurs(k,[room.x,room.z],room.outline,26);
 }
 
 // The western housing faces the afternoon sun. A second, cut section
@@ -242,11 +246,10 @@ function west(k) {
     const p=[-115.7,24+s*7.63];
     sundialPost(k,p,s<0?14.63:11.38,3.08,a);
     rack(k,p,6.55,2.63,.21,.33,a+s*.39,1.03);
-    if(s<0)arcade(k,curve([-98,24],17.68,-55,14,3),11.4,.93);
   }
-  const v=[-113.91,10.58];
-  wheel(k,v,8,5.33,a,24,H.bronze);
-  pier(k,[-114.27,10.58],0,5.89,3.52,3.58,a);
+  const row=curve([-98,24],17.68,-55,14,3);
+  arcade(k,row,11.4,.93);
+  westTrain(k,row);
   rimBlade(k,-1);
   rose(k,[-104.3,37.1],4.26);
   globe(k,[-90,39.04],2.43,1.58);
@@ -254,6 +257,7 @@ function west(k) {
 
 function niche(k) {
   const p=[-162,24],a=rad(-90);
+  spurs(k,p,k.part.outline,21);
   arcade(k,curve(p,12.25,172,368,5),9.88,.75);
   const v=[-171.57,24];
   pier(k,[-172.5,24],0,6.85,4.5,2.31,a);
@@ -294,7 +298,11 @@ function niche(k) {
 
 function east(k) {
   // A preview of Clock Street, straight through an open triple arcade.
-  for(const s of sides)arcade(k,line([86,24+s*17.21],[115,24+s*17.21],4),11.12,.84);
+  for(const s of sides) {
+    const row=line([86,24+s*17.21],[115,24+s*17.21],4);
+    arcade(k,row,11.12,.84);
+    if(s<0)eastHours(k,row);
+  }
   const a=Math.PI/2;
   arch(k,[114,24],17.25,16.45,2.7,a,0,2.04);
   for(const s of sides) {
@@ -307,18 +315,36 @@ function east(k) {
 }
 
 function span(k) {
-  meridian(k,[0,1.4],[0,35]);
+  const o=[0,18];
+  spurs(k,o,k.part.outline,23);
+  meridian(k,[0,24.54],[0,35]);
   for(const s of sides) {
     const p=[s*9.03,7.64],q=[s*9.92,28.8];
     sundialPost(k,p,17.1,3.26);
     rack(k,p,7.2,2.96,.31,.49,s*.41,1.21);
     hoop(k,p,7.2,2.96,.19,.41,H.bronze,Math.PI/2-s*.31,0,360,28,1.02);
     obelisk(k,q,6.81,2.48);
-    rose(k,[s*13.1,18],3.1);
+    // Rejoin each bridge at the same bearing as its central stripe.
+    const {pt,L}=roadFrame(k.c.lay.road(s<0?'p-west-obelisk':'p-east-obelisk'));
+    const m=[s*13.17,18],r=3.38;
+    registerFace(k,m,s,r);
+    const a=angle(m,pt(L));
+    meridian(k,[s*7,18],at(m,0,-s*r));
+    meridian(k,at(m,a,r),pt(L));
+    k.ring(m,r+.14,.12,.026,.006,H.bronze);
+    // A pair of divided, bevelled needles point to IX and III.
+    const xy=(x,z)=>[s*x,18+z];
+    for(const t of sides){
+      k.slab([xy(.85,0),xy(1.78,3.16*t),xy(6.19,0)],.022,.005,t<0?H.bronze:H.brass);
+      k.slab([xy(1.22,0),xy(1.94,2.55*t),xy(5.39,0)],.029,.005,t<0?H.shade:H.slate);
+    }
+    k.bar(xy(1.18,0),xy(5.42,0),.102,.034,.005,H.gold);
   }
   k.ring([0,18],7.23,.195,.036,.005,H.bronze);
   bezel(k,[0,18],6.981,.45,.024,48);
-  for(const s of sides)lozenge(k,[s*3,18],0,4.863,1.983);
+  k.drum(o,1.22,.029,.007,H.bronze,32);
+  k.drum(o,.97,.036,.005,H.brass,32);
+  k.drum(o,.58,.041,.004,H.dark,24);
 }
 
 // The axle centres sit on a common arc. Solve for the chord between
@@ -566,6 +592,7 @@ function terrace(k) {
   gnomon(k,p);
   crown(k);
   outcrop(k,p,k.part.outline);
+  spurs(k,p,k.part.outline,34);
   for(const s of sides)hangingBay(k,[s*13,-65],0,9.2,1.45);
 }
 
@@ -601,6 +628,7 @@ function trace(k,b) {
 
 function verge(k,b) {
   const {pt,a,L,y}=roadFrame(b);
+  meridian(k,pt(),pt(L),y);
   for(const s of sides) {
     const q=pt(L*(s===1?.36:.62),s*(b.w+1.27));
     const m=pt(L*(s===1?.36:.62),s*(b.w+.1));
@@ -627,6 +655,7 @@ export const roads={
     trace(k,b);
     for(const s of sides)for(let j=1;j<=5;j++)numeral(k,pt(j*L/6,s*3.27),6+s*j,1.62);
   },
+  'p-apron-west':rimStair,'p-apron-east':rimStair,
   'p-apron-obelisk':trace,
   'p-west-obelisk':verge,'p-east-obelisk':verge,
   'p-west-dial':weights,'p-east-dial':weights,
@@ -641,6 +670,7 @@ export const rooms={
 // The gap of noon stays directly behind the open crown when seen from
 // the quays. The paired arcades in the east foreshadow Clock Street.
 export function beyond(k) {
+  k.c.skerrySpurs=skerrySpurs;
   const p=[0,-304];
   k.fit?.decks.push({P:box2(p,50,50),y:4.96});
   k.drum(p,8.22,-53,48,H.base,9,32.6);

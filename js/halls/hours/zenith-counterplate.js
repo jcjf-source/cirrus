@@ -4,15 +4,16 @@ import {
   H, at, box2, polar, rad, rod, solid, hoop, column, motion, orb,
   weight, glass, numeral, wheel, gear, turn,
 } from './kit.js';
-import { arc, both, hours, course, pinnacle } from './east-frame.js';
-import { rose, rail, seal } from './west-arcades.js';
+import { arc, both, course, pinnacle } from './east-frame.js';
+import { rail, seal } from './west-arcades.js';
 import { chain, hangingBay, outcrop } from './metalwork.js';
-import { line, iris, index, ratchet } from './zenith-inlay.js';
+import { line, iris, index } from './zenith-inlay.js';
 import { castings, arbor, notches } from './zenith-casting.js';
 import { scrolls, shear, stamp, plummet } from './zenith-gimbal.js';
-import { coil, tornSpan, brokenPin, relicPanel, reliquary, rim } from './zenith-recoil.js';
+import { coil, tornSpan, brokenPin, fallenRib, relicPanel, reliquary, rim } from './zenith-recoil.js';
 import { dial, dialSpan, tornCrown, clockTower, hourGate, terrace } from './zenith-duel.js';
 import { arcade, luminous, pier, mount, station, stanchion, threshold, gateway, opening } from './zenith-instruments.js';
+import { brokenLight, noonLight } from './zenith-slit.js';
 
 const east=Math.PI/2,south=Math.PI;
 const center=[64,-84];
@@ -139,6 +140,7 @@ function plate(k) {
       for(const m of [a,b])k.box(m,.29,.35,.72,16.45,H.dark);
     }
   }
+  noonLight(k,p,gap);
   k.box(p,24,7.73,17.17,.49,H.slate);
   k.box(p,24,8,17.66,.34,H.bronze);
   hoop(k,p,15.31,gap+.42,.42,7.94,H.bronze,0,-90,90,28);
@@ -326,6 +328,55 @@ function brokenBridge(k,p) {
   }
 }
 
+// Twin enamel lines lead round the ivory rim and split at the two
+// outgoing bridges. Each seal and its pointer share the bridge axis.
+function fork(k,p){
+  for(const main of [true,false]){
+    // Set the eastern badge back along its axis. Its tip still meets
+    // the sill, but its arch clears the near pier in the Play camera.
+    const tail=main?0:2.36;
+    const {p:q,a}=threshold(k,main?'p-pit-dial':'p-pit-ledge',5.18+tail);
+    const f=(u,v)=>at(q,a,u,-v),ink=main?H.ink:H.blue;
+    const edge=main?H.brass:H.silver,tint=main?H.sand:0xc2eaff;
+    const r=main?17.41:16.58;
+    const theta=Math.atan2(q[0]-p[0],p[1]-q[1])*180/Math.PI;
+    const elbow=polar(p,r,theta);
+    line(k,p,r+.287,.574,.012,ink,64,-58,theta);
+    line(k,p,r+.113,.226,.016,tint,64,-58,theta);
+    k.bar(elbow,q,.574,.006,.008,ink);
+    k.bar(elbow,q,.226,.014,.005,tint);
+    for(const u of [-58,theta]){
+      const v=polar(p,r,u);
+      k.drum(v,.363,.011,.009,edge,16);
+      k.drum(v,.214,.02,.006,tint,16);
+    }
+    k.drum(q,3.19,.009,.014,ink,48);
+    line(k,q,3.18,.24,.027,edge,48);
+    line(k,q,2.79,.078,.028,tint,48);
+    if(main){
+      numeral(k,q,13,2.49,a,.027,tint);
+    }else{
+      // Repeat the two truncated arches of Broken Span Ledge.
+      for(const s of both){
+        k.box(f(s*1.78,-.54),.43,1.56,.023,.019,tint,a);
+        k.box(f(s*1.78,-1.28),.83,.31,.023,.021,tint,a);
+        for(let i=0;i<7;i++){
+          const foot=(j,d)=>f(s*d*Math.cos(rad(10*j)),.21+d*.83*Math.sin(rad(10*j)));
+          k.slab([foot(i,1.56),foot(i,2),foot(i+.94,2),foot(i+.94,1.56)],.023,.018,tint);
+        }
+      }
+    }
+    if(tail){
+      k.bar(f(0,3.17),f(0,tail+4.21),.81,.006,.008,ink);
+      k.bar(f(0,3.17),f(0,tail+4.27),.37,.014,.007,tint);
+    }
+    for(const s of both){
+      k.slab([f(0,tail+5.037),f(s*1.47,tail+3.07),f(0,tail+3.75)],.009,.016,tint);
+      k.bar(f(s*.67,tail+3.14),f(0,tail+3.57),.12,.014,.012,edge);
+    }
+  }
+}
+
 function pit(k) {
   const p=[-24,118];
   brokenBridge(k,p);
@@ -339,18 +390,8 @@ function pit(k) {
     brokenPin(k,q,x===-18?.42:2.013);
     hangingBay(k,[x,96.16],south,15.4,1.87);
   }
-  k.bar(at(p,0,-23.72),at(p,0,23.72),1.72,.017,.008,H.stone);
-  k.bar(at(p,0,-23.72),at(p,0,23.72),.17,.025,.005,H.brass);
-  for(const i of both){
-    const v=at(p,0,i*17.76);
-    k.drum(v,4.86,.026,.004,H.pale,48);
-    seal(k,v,4.57,24);
-  }
-  k.drum(p,11.19,.026,.004,H.marble,80);
-  for(const r of [5.67,7.09,10.78,11.36])line(k,p,r,.17,.038,H.bronze,64);
-  hours(k,p,8.94,1.93);
-  ratchet(k,p,11.42,72,.038);
-  rose(k,p,5.41,12,15);
+  fork(k,p);
+  brokenLight(k);
   const ax=[-24,135.2];
   line(k,ax,4.29,.32,.032,H.bronze,26,270,450);
 }
@@ -477,6 +518,7 @@ export const rooms={
     const {p,a,route}=threshold(k,'p-ledge-dial',11.4),r=19.2;
     const f=(u,z=0)=>at(p,a,u,z);
     broken(k,p,a,r,route);
+    fallenRib(k,p,a,r);
     outcrop(k,c,k.part.outline,-2.37,14);
     for(const s of both){
       const q=[98+s*11,62.17];

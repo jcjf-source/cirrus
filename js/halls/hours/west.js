@@ -24,8 +24,9 @@ export const westEdits={
   'z-shadow-line':{y:-110.5,h:29},
   // Extend both hidden ends along the original bearing. The drawn
   // stair stops only half a metre into each oblique gallery landing.
-  'p-apron-west':{b:{room:'west-rim-walk',x:.319,y:.3794}},
-  'p-apron-east':{b:{room:'east-rim-walk',x:-.319,y:.3794}},
+  // Climb at the apron, leaving the long upper run to the rim dials.
+  'p-apron-west':{flightPosition:.048,b:{room:'west-rim-walk',x:.319,y:.3794}},
+  'p-apron-east':{flightPosition:.048,b:{room:'east-rim-walk',x:-.319,y:.3794}},
   // Trim each skew landing to the inside of its room. Some points
   // outside the circular court resolved to the altar at its centre.
   'p-second-gear':{b:{room:'inner-gear-walk',x:-.3854,y:.21561}},
@@ -52,11 +53,11 @@ export const westEdits={
 // the openings and silhouettes relate to the neighbouring crossings.
 export const westViews={
   'six-landing':       [[0,6,0,8,10],        [-22,14,[0,3,177],30,52]],
-  'gnomon-apron':      [[1,12,5,9,11],       [-18,23,[0,2.6,103],42,53]],
+  'gnomon-apron':      [[1,12,5,9,11],       [0,19,[0,4.92,103],55,52]],
   'west-rim-walk':     [[-2,7,-63,3,15.5],   [47,22,[-91,9.3,22],49,49]],
   'escapement-niche':  [[6,1,79,8,7],        [67,12,[-165,6.9,24],19,55]],
   'east-rim-walk':     [[2,7,63,3,15.5],     [-49,22,[91,9.3,22],49,49]],
-  'obelisk-span':      [[0,8,0,7,9],         [10,10,[0,9,13],32,55]],
+  'obelisk-span':      [[0,8,0,7,9],         [0,14,[0,9,13],32,55]],
   'first-dial-court':  [[17,4,50,2.4,19.5],      [48,21,[2,9,-97],88,46]],
   'noon-sightline':    [[3.7,6,4,7,11],      [-117,36,[0,8,-144],106,59]],
 
@@ -79,11 +80,11 @@ export const westViews={
   'audit-balcony':     [[-9,5,-49,8,11],     [-39,11,[145,11.2,-164],29,54]],
 
   'pawn-threshold':    [[-8,0,-78,8,9],      [-74,8,[-174,3.1,127],22,54]],
-  'collateral-hall':   [[-13,3,-67,9,11],    [-61,14,[-70,3.4,133],37,55]],
+  'collateral-hall':   [[-2,2,-25,6,10],     [-28,5,[-63,3.36,117],36.5,60]],
   'interest-arcade':   [[-7,-5,-146,9,11],   [-137,13,[59,8,130],33,53]],
   'pledge-vault':      [[0,-6,-165,9,7],     [-152,11,[55,6.9,189],19,56]],
-  'foreclosure-walk':  [[-3,8,-17,8,10],     [-25,13,[-20,8.1,16],30,53]],
+  'foreclosure-walk':  [[-3,8,-15,4,10],     [-15,5,[-16,9.2,13],34.5,53]],
   'debt-antechamber':  [[3,6,29,9,11],       [17,20,[96,24,14],59,49]],
-  'borrower-rotunda':  [[-5,11,-8,8,12],     [4,19,[16,17.6,-100],78,47]],
+  'borrower-rotunda':  [[-5,11,-16,8,12],    [-8,13,[17,18,-102],72,49]],
   'forfeit-terrace':   [[-9,4,-64,9,11],     [-34,10,[125,12.2,-166],26,55]],
 };

@@ -14,11 +14,10 @@ export const zenithBack={
 };
 
 export const zenithEdits={
-  // Bring the south edge of the cradle under the rear arch. The
-  // staircase rises beyond the dial, leaving the fight on level stone.
-  // The northern threshold and the centreline of the bridge stay put.
-  'armillary-cradle':{level:16,h:66,y:-222},
-  'p-merid-cradle':{type:'stairs',width:32,end:16},
+  // Leave a full flight between the boss floor and the raised cradle.
+  // The rear wall, exit and centreline of the bridge stay in place.
+  'armillary-cradle':{level:20,h:56,y:-227},
+  'p-merid-cradle':{type:'stairs',width:32,end:20},
   // The plan's three straight curbs run across the stairs. Follow the
   // exposed arcs of the floor instead and leave each mouth open.
   'z-merid-southrim':{solid:false},
@@ -73,18 +72,21 @@ export const zenithViews={
   'equinox-walk':         [[-14,3,-68,8,11],   [-68,15,[-32,8,164],42,54]],
   'solstice-gallery':     [[-10,7,-50,9,11],   [-52,14,[98,13,90],37,54]],
   'zenith-vault':         [[-6,0,-87,7,7],     [-74,14,[165,10,92],20,50]],
-  'ecliptic-court':       [[-6,10,-25,6,12],   [-26,12,[-62,12,40],42,54]],
+  'ecliptic-court':       [[2,12,-18.4,5,12],  [-19,12,[-62,12.7,40],46,48]],
   'west-ring-landing':    [[0,8,-46,6,10],     [-42,14,[-87,18.6,-57],34,58]],
-  'meridian-dial':        [[5,17,5.6,5,17],      [-32,19,[15,18,-144],91,49]],
-  'armillary-cradle':     [[-3,16,-6,8,11],    [180,14,[16,23,-192],52,52]],
+  'meridian-dial':        [[5,17,5.6,5,17],      [-29,19,[15,20.6,-145],94,49]],
+  'armillary-cradle':     [[-3,12,-6,8,11],    [180,14,[16,27,-196],54,52]],
 
   'minute-station':       [[-8,-4,-138,8,10],  [-128,14,[-182,11,-124],30,52]],
-  'baggage-terrace':      [[-11,-8,-111,9,12], [-108,18,[-137,7,-21],42,53]],
-  'dead-letter-arc':      [[-11,-7,-104,8,11], [149,18,[-73,9,91],34,54]],
+  'baggage-terrace':      [[-11,-8,-111,9,12], [-121,13,[-143,14.6,-17],46,54]],
+  // Stand just west of the two seals so both stay in shot in Play.
+  'dead-letter-arc':      [[-6.8,8.5,-73,11,12], [149,18,[-73,9,91],34,54]],
   'lost-post-vault':      [[0,-6,175,8,7],     [168,14,[-72,6,159],19,53]],
   'pendulum-sorting-hall':[[-10,2,-81,8,11],   [-79,14,[-12,14.3,-18],44,55]],
-  'pigeonhole-ridge':     [[-9,2,-67,8,11],    [-72,20,[63,10,76],33,56]],
-  'dispatch-ring':        [[12,10,33,9,13],    [34,28,[132,4,-28],96,47]],
+  'pigeonhole-ridge':     [[-9,2,-67,8,11],    [-59,15,[58,14.4,74],40,53]],
+  // Keep the counter and the heel of the blade in the same frame,
+  // even when entering on a tall phone. The player stays by the dial.
+  'dispatch-ring':        [[-16,9,-24,5.6,13.5], [-28,25,[128,4.5,-28],94,50],[-18.75,6.2,24]],
   'express-pier':         [[-8,6,-50,7,11],    [-64,14,[204,12.8,-125],36,55]],
 
   'observatory-porch':    [[8,0,96,7,10],      [43,16,[176,12,-126],37,53]],
@@ -93,11 +95,12 @@ export const zenithViews={
   'astrolabe-closet':     [[6,0,87,7,7],       [81,12,[-159,6.87,-82],18.6,57]],
   'bead-terrace':         [[-12,2.82,-76.8,7,11],[-76.8,23,[-64,9,62],53,50]],
   'open-works-dial':      [[-12,9,-24,11,14],  [-16,21,[74,3.3,34],62,47]],
-  'thirteenth-shaft':     [[-9,-4,-110,7,10],  [-133,16,[192,1.54,152],35,55]],
+  // Sight along the slit and keep the sword clear of the XIII inlay.
+  'thirteenth-shaft':     [[-9,-4,-131.5,7,18.25],[-135,24,[192,0,152],39,55]],
 
   'shaft-landing':        [[-6,-4,-143,8,11],  [-159,16,[-175,17,-121.5],38,56]],
   'pin-gallery':          [[-10,6,-68,8,12],   [28,17,[-134,12,7],50,55]],
-  'counterweight-pit':    [[-12,-7,-115,7,11], [-153,16,[-24,9,119],51,56]],
+  'counterweight-pit':    [[16.15,-10.4,-29,17,12.6], [-153,22,[-24,9.6,118.5],49.5,57]],
   'forgotten-tick-vault': [[0,-6,170,7,7],     [164,12,[-24,3.37,185],18.6,54]],
   'broken-span-ledge':    [[3,7,27,7,11],      [8,14,[93,13,42],42,55]],
   'thirteenth-dial':      [[-7,13,-11,8,15],   [-47,24,[64,9.3,-84],79.5,54.5]],

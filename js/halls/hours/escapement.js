@@ -59,7 +59,10 @@ export function pinion(k,p,y,n,pitch,rate,phase=0,spokes=8){
   k.drum(p,.112*r,-6.84,6.84+y+thick*.66,H.iron,16);
   k.drum(p,.263*r,y-1.02,.59,H.bronze,24,.191*r);
   k.drum(p,.138*r,y+thick*.61,.081,H.gold,16,.097*r);
-  motion(k,p,y,0,'turn',rate/n,()=>{
+  // A stopped clock still has to mesh. Bake its tooth phase into the
+  // casting so the stationary train can stay in the room's deck mesh.
+  const offset=rate===0?-phase*180/Math.PI:0;
+  const cast=()=>{
     const low=y-thick/2;
     race(k,p,r-pitch,.142*r,low,thick,H.bronze,n*2);
     race(k,p,r-pitch,.097*r,y+thick/2,.059,H.brass,n*2);
@@ -67,12 +70,12 @@ export function pinion(k,p,y,n,pitch,rate,phase=0,spokes=8){
     race(k,p,.222*r,.112*r,low-.076,thick+.119,H.brass,n);
     race(k,p,.194*r,.035*r,y+thick/2+.043,.019,H.bronze,n);
     for(let j=0;j<n;j++){
-      const tip=(h,t)=>polar(p,r+pitch*h,(j+t)*step);
+      const tip=(h,t)=>polar(p,r+pitch*h,(j+t)*step+offset);
       k.slab([tip(-1.13,-.215),tip(.812,-.162),tip(.812,.162),tip(-1.13,.215)],
         low+.022,thick-.044,H.brass);
     }
     for(let j=0;j<spokes;j++){
-      const a=rad(j*360/spokes),to=(x,d)=>at(p,a,x*r,-d*r);
+      const a=rad(j*360/spokes+offset),to=(x,d)=>at(p,a,x*r,-d*r);
       k.bar(to(0,.11),to(0,.879-1/n),.081*r,low+.03,thick-.07,H.bronze);
       k.bar(to(0,.22),to(0,.86-1/n),.029*r,y+thick/2-.04,.051,H.brass);
       k.drum(to(0,.787-1/n),.023*r,y+thick/2+.011,.079,H.gold,8);
@@ -80,7 +83,9 @@ export function pinion(k,p,y,n,pitch,rate,phase=0,spokes=8){
         k.slab([to(0,from),to(0,end),to(s*w,end)],low+.061,thick-.122,H.brass);
       }
     }
-  },phase);
+  };
+  if(rate===0)cast();
+  else motion(k,p,y,0,'turn',rate/n,cast,phase);
 }
 
 // The central winding wheel meshes with two escorts. Offset both by

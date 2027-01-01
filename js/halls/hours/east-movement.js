@@ -128,7 +128,9 @@ export function driver(k,p,y,r,n){
 // same vertical plane, a quarter-span apart. The centre tooth faces
 // a gap on each neighbour at time zero.
 export function drive(k,t,a,L){
-  const pitch=L/(4*(28+18)),y=-14.7,z=12.64;
+  // These outboard wheels can rise almost to the bronze skirt of the
+  // crossing. Keep the top of every tooth below the walking surface.
+  const pitch=L/(4*(28+18)),y=6.61-pitch*(28+.88),z=12.64;
   for(const [i,n] of [28,18,28].entries()){
     const x=(i+1)*L/4,axle=t(x,z),socket=t(x,5.87);
     const r=pitch*(n+.88);

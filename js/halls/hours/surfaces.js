@@ -79,6 +79,18 @@ class Crystal extends Batch {
 class Dressed extends Batch {
   faces=[];
   face(points,color,k=1,shape='cut',centre){
+    // Join only vertices that belong to the same weathered surface.
+    // Sharing the actual points preserves a hard break at a loose flake.
+    if(shape==='weathered'){
+      this.beds??=new Map();
+      const start=this.positions.length/3;
+      for(let j=0;j<points.length;j++){
+        const p=points[j];
+        if(!this.beds.has(p))this.beds.set(p,[]);
+        this.beds.get(p).push(start+j);
+      }
+      shape='smooth';
+    }
     const cut=cuts.get(color)??chalk;
     this.faces.push(points.length,cut,color===H.sand&&shape!=='fall'?'smooth':shape,centre);
     super.face(points,cut[0]||color,k*(cut[1]>.5?1:.875));
@@ -97,7 +109,8 @@ class Dressed extends Batch {
       // Offset and turn successive flags as a stonecutter would. Small
       // metalwork keeps a continuous grain across the planes of a wheel.
       const shape=this.faces[j+2],grain=shape==='fall';
-      const centre=grain?null:this.faces[j+3];
+      const payload=this.faces[j+3],centre=grain?null:payload;
+      const spill=grain&&Array.isArray(payload);
       const flag=level&&!metal&&!fibre&&normal.y>0&&shape==='cut';
       const seed=flag||fibre>=254?(a.x*19.41+a.z*31.37+a.y*2.1):0;
       const shift=seed-Math.floor(seed);
@@ -113,7 +126,11 @@ class Dressed extends Batch {
         finish[l*4]=255*metal;
         finish[l*4+1]=255*rough;
         // A grain has no patina. Reuse that byte for its release time.
-        finish[l*4+2]=grain?128+this.faces[j+3]:255*stain;
+        finish[l*4+2]=grain?128+(spill?payload[0]:payload):255*stain;
+        // A free grain has no cut edge. Store the displacement from
+        // one lip to the next in those three unused distance fields.
+        if(spill)for(let d=0;d<3;d++)
+          edge[4*l+d]=Math.round((payload[1+d]+4)*8192);
         finish[l*4+3]=fibre??(flag?253*shift:128);
       }
       if(count<=4&&shape!=='smooth'&&!grain){
@@ -130,7 +147,24 @@ class Dressed extends Batch {
       }
       i+=count;
     }
+    if(this.beds)for(const ids of this.beds.values()){
+      e.set(0,0,0);
+      for(const j of ids)e.add(v.fromBufferAttribute(normals,j));
+      e.normalize();
+      for(const j of ids){
+        v.fromBufferAttribute(normals,j);
+        // Keep the deep joints. Round the exposed shoulders without
+        // erasing the change of plane between adjoining beds of stone.
+        v.lerp(e,.82*Math.max(0,v.dot(e))).normalize();
+        normals.setXYZ(j,v.x,v.y,v.z);
+      }
+    }
     g.setAttribute('uv',new T.BufferAttribute(uv,2));
+    if(material.defines.NOON_FIRE){
+      const heat=new Uint8Array(n);
+      for(const [start,glow] of this.hearths??[])heat.set(glow,start);
+      g.setAttribute('heat',new T.BufferAttribute(heat,1,true));
+    }
     g.setAttribute('finish',new T.BufferAttribute(finish,4,true));
     g.setAttribute('arris',new T.BufferAttribute(edge,4,true));
     return mesh;
@@ -217,9 +251,17 @@ export function workshop(w,seeThrough){
   const stone=c.material(),dispose=c.dispose;
   const glass=c.material('crystal');
   glass.defines.COURT_GLASS=1;
+  // A low reflection on the inspection plate leaves the pointers
+  // legible when the player looks across the dial at a shallow angle.
+  if(['high-water','long-swing','citadel','three-signs','behind-the-veil'].includes(w.lay.hour?.slug))glass.defines.SIGHT_GLASS=1;
+  if(w.lay.hour?.slug==='long-swing')glass.defines.DIAL_COVER=1;
   glass.roughness=.15;
   glass.onBeforeCompile=s=>{
     seeThrough?.(s);
+    if(glass.defines.TERRACE_GLASS){
+      s.uniforms.uArcade={value:new T.Vector4(...glass.userData.arcade)};
+      s.fragmentShader='uniform vec4 uArcade;\n'+s.fragmentShader;
+    }
     s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
       vec3 eye=normalize(vViewPosition);
       float rim=pow(1.-clamp(abs(dot(normal,eye)),0.,1.),2.);
@@ -232,41 +274,129 @@ export function workshop(w,seeThrough){
       float window=1.-smoothstep(.005,.049,abs(panes-.456));
       float flash=(mullion+.85*window)*smoothstep(-.33,.17,ray.y)
         *(1.-smoothstep(.71,.93,ray.y));
+      #ifdef TERRACE_GLASS
+        // Trace each reflected direction back to the terrace arcade.
+        // The near and far witnesses see different piers through the
+        // same sky. Soften the outlines as the light travels further.
+        vec3 local=cameraPosition-vViewPosition*mat3(viewMatrix)-uArcade.xyz;
+        float span=uArcade.w;
+        if(abs(local.x)<span*4. && abs(local.z)<span*5.){
+          float d=-local.z/max(ray.z,.001);
+          vec2 q=local.xy+ray.xy*d;
+          float dx=q.x-clamp(floor(q.x/span+.5),-1.,1.)*span;
+          float arc=length(vec2(dx,max(q.y-7.77,0.)));
+          float blur=.09+.016*max(d,0.);
+          float w=.5*span-.67;
+          float bay=1.-smoothstep(w-blur,w+blur,arc);
+          float opening=step(.001,ray.z)*step(0.,d)*step(0.,q.y)
+            *(1.-smoothstep(12.47,13.3,q.y))*(1.-smoothstep(1.55*span,1.61*span,abs(q.x)));
+          float edge=1.-smoothstep(0.,blur+.53,abs(arc-w));
+          skyBand*=.39*(1.-opening*(1.-bay));
+          flash=.07*flash+opening*(.63*bay+1.12*edge);
+          // The sky above the arcade reflects as one broad blue area.
+          float dome=smoothstep(.04,.62,ray.y);
+          outgoingLight+=dome*vec3(.12,.39,.69)*(1.-opening);
+          diffuseColor.a+=opacity*dome;
+          #if NUM_DIR_LIGHTS > 0
+            float sun=dot(reflect(-eye,normal),directionalLights[0].direction);
+            float glint=.36*smoothstep(.94,.997,sun)+smoothstep(.995,.9999,sun);
+            outgoingLight+=vec3(1.,.78,.52)*glint*2.31;
+            diffuseColor.a+=.54*glint;
+          #endif
+        }
+      #endif
       // A floor pane should reveal the train below it. Keep the broad
       // window streaks on curved and upright glass, clear of the hero.
       float up=abs(inverseTransformDirection(normal,viewMatrix).y);
       flash*=1.-.91*smoothstep(.86,.997,up);
       diffuseColor.a*=.46+3.44*rim+1.72*flash+.61*skyBand;
+      #ifdef SIGHT_GLASS
+        diffuseColor.a*=1.-.74*smoothstep(.86,.997,up);
+      #endif
+      #ifdef DIAL_COVER
+        // Pick up the high cloud field when looking down on the plate.
+        // Keep the bronze visible at a grazing angle from the stairs.
+        float clouds=smoothstep(.43,.68,abs(dot(normal,eye)))*smoothstep(.86,.997,up);
+        diffuseColor.a+=opacity*.76*clouds;
+        outgoingLight+=clouds*vec3(.39,.43,.51);
+      #endif
       outgoingLight+=vec3(.61,.83,.98)*(rim+1.46*flash)+vec3(.81,.59,.33)*skyBand;
       #include <opaque_fragment>`);
   };
-  const flow=w.lay.hour?.folder==='borrowed-time';
+  const spill=w.lay.hour?.slug==='loan-office';
+  const flow=spill||w.lay.hour?.slug==='borrowed-time';
+  const fire=w.lay.hour?.slug==='noon-gate';
   const time={value:0};
-  if(flow){
+  if(fire||flow){
     const update=c.update;
     c.update=t=>{time.value=t;update(t);};
+  }
+  if(fire){
+    c.draught=time;
+    stone.defines.NOON_FIRE=1;
+  }
+  if(flow){
     stone.defines.SAND_CHUTE=1;
+    if(spill)stone.defines.BURST_GLASS=1;
   }
   let map;
   stone.name='Court of Hours · veined marble and chased brass';
   stone.defines.COURT_STONE=1;
+  // Keep the dials legible across the longer approaches without
+  // changing nearby materials, the cloud banks or the haze below deck.
+  if(['high-water','noon-gate'].includes(w.lay.hour?.slug))stone.defines.DISTANT_DIAL=1;
+  if(spill||w.lay.hour?.slug==='clock-street')stone.defines.DISTANT_DIAL=2;
+  if(w.lay.hour?.slug==='citadel')stone.defines.DISTANT_DIAL=3;
   stone.onBeforeCompile=s=>{
     seeThrough?.(s);
     s.uniforms.uQuarry={value:map??=quarry()};
     if(flow)s.uniforms.uFlowTime=time;
     s.vertexShader=vary+'attribute vec4 finish, arris; uniform float uFlowTime;\n'+s.vertexShader
+      .replace('#include <fog_vertex>',`#include <fog_vertex>
+        #if defined(USE_FOG) && defined(DISTANT_DIAL)
+          #if DISTANT_DIAL == 3
+            // The two main sightlines span the long bridges. Bring
+            // the far instruments forward in the sunward haze.
+            vFogDepth-=.77*clamp(vFogDepth-49.,0.,240.);
+          #elif DISTANT_DIAL == 2
+            vFogDepth-=.61*clamp(vFogDepth-55.,0.,200.);
+          #else
+            vFogDepth-=.57*clamp(vFogDepth-55.,0.,145.);
+          #endif
+        #endif`)
       .replace('#include <begin_vertex>',`#include <begin_vertex>
         vSlab=uv; vFinish=finish; vArris=arris*127.998;
         #ifdef SAND_CHUTE
           if(abs(finish.a-253./255.)<.5/255. && finish.b>.49) {
             float t0=(finish.b*255.-128.)/128.;
-            float t=fract(t0+uFlowTime*1.32);
-            // Constant gravitational acceleration between nozzle and pile.
-            transformed.y+=3.48*(t0-t)*(.19+.81*(t0+t));
+            #ifdef BURST_GLASS
+              vec3 drop=arris.xyz*(65535./8192.)-4.;
+              // Height follows .28 t + .72 t². The matching flight
+              // time gives each step of the cascade the same gravity.
+              float rate=sqrt(9.81/(1.44*max(-drop.y,.02)));
+              float t=fract(t0+uFlowTime*rate);
+              transformed+=drop*(t-t0)*vec3(1.,.28+.72*(t+t0),1.);
+              vArris=vec4(127.);
+            #else
+              float t=fract(t0+uFlowTime*1.32);
+              transformed.y+=3.48*(t0-t)*(.19+.81*(t0+t));
+            #endif
             vFinish.b=0.;
           }
         #endif`);
     s.fragmentShader=vary+'uniform sampler2D uQuarry;\n'+s.fragmentShader;
+    if(fire){
+      s.uniforms.uDraught=time;
+      s.vertexShader='attribute float heat; varying float vGlow; uniform float uDraught;\n'+s.vertexShader
+        .replace('#include <begin_vertex>',`#include <begin_vertex>
+          vGlow=heat*mix(.14,1.,smoothstep(-.48,.56,normal.y));
+          if(heat>0.)vGlow*=1.+.096*sin(5.9*uDraught+position.z*.6)
+            +.084*cos(9.1*uDraught+position.x*.8);`);
+      s.fragmentShader='varying float vGlow;\n'+s.fragmentShader
+        .replace('#include <opaque_fragment>',`
+          outgoingLight+=vGlow*vec3(1.33,.37,.064)*(.56+.92*diffuseColor.rgb);
+          #include <opaque_fragment>`);
+    }
     for(const [chunk,code] of [
       ['color_fragment',albedo],
       ['roughnessmap_fragment','roughnessFactor=clamp(vFinish.g+stain*.22+.16*(grain.g-.5)-.12*bevel,.16,.95);'],

@@ -2,15 +2,16 @@
 // on the descent. The sundial is pinned to the spindle of the sunken dial.
 import {
   H, at, rad, polar, angle, box2, len, lerp, solid, rod, hoop, motion, orb, turn,
-  wheel, clock, arch, obelisk, column, weight, glass, numeral,
+  wheel, clock, arch, obelisk, column, weight, glass, numeral, armillary,
 } from './kit.js';
 import { arcade, pier, station, stanchion, crown, threshold, gateway, terminal, opening } from './zenith-instruments.js';
 
 import { fallen, socket } from './zenith-fracture.js';
-import { parcel, pile, sack, rack, letters, spill } from './zenith-mail.js';
+import { sortingWalk, departure } from './zenith-gallery.js';
+import { parcel, pile, sack, rack, archive, letters, spill, cart, freight } from './zenith-mail.js';
 import { bell, dispatch } from './zenith-post.js';
 import { both, course, axes, archTop, arc, pinnacle } from './east-frame.js';
-import { rail, rose, curve, broken, seal } from './west-arcades.js';
+import { rail, rose, broken, seal } from './west-arcades.js';
 import { outcrop, pendant, hangingBay } from './metalwork.js';
 
 const east=Math.PI/2, south=Math.PI;
@@ -160,68 +161,49 @@ function messenger(k,p,a,y,turnHead){
   k.section(f(0,.352),a,[[-.211,y+2.087],[0,y+1.884],[.211,y+2.087]],.041,H.white);
 }
 
-// Build the lower and upper parcel galleries on the same radial piers.
-// The upper loggia breaks away after the first two bays.
+// The returning end faces the blade on the east side of the ring.
+// Stop short of the two diagonal approaches and the low south curb.
+// The high gallery gives way to open sky above the last two bays.
 function balconies(k,c){
-  const pts=curve(c,34.6,55,103,3);
-  for(const [i,p] of pts.entries()){
-    const a=rad(55+i*16);
-    const tall=i<=2;
-    column(k,p,6.82,.97,0,a);
-    k.box(p,1.66,2.19,6.82,4.51,H.pale,a);
-    course(k,p,a,10.41,2.68,4.68);
-    if(tall){
-      column(k,p,6.32,.71,11.26,a);
-      k.box(p,1.37,1.88,17.58,4.37,H.pale,a);
-      course(k,p,a,21.82,2,2.33,.53);
-      pinnacle(k,p,22.35,.98,a);
+  const sill=11.89;
+  const bays=sortingWalk(k,{centre:c,radius:34.6,start:49,end:130,count:6,
+    sill,depth:4.76,upper:[0,4],figures:[1,4]},messenger);
+  for(const [i,bay] of bays.entries()){
+    const {f,a,span,head,high}=bay;
+    if(i===2||i===4){
+      // The train operating the return slots can be seen from the
+      // express bridge, in a stepped recess behind the pigeonholes.
+      const back=f(0,-.75);
+      k.box(back,span-1.04,.93,0,6.98,H.stone,a);
+      solid(k,back,span-1.04,.93,a);
+      k.box(f(0,-1.239),span-1.35,.16,.716,5.18,H.shade,a);
+      k.box(f(0,-1.318),span-1.674,.21,.97,4.72,H.pale,a);
+      for(const s of both)k.box(f(s*span*.37,-1.34),.46,.59,.65,6.18,H.marble,a);
+      hoop(k,f(0,-1.48),3.45,1.91,.15,.33,H.brass,a);
+      wheel(k,f(0,-1.541),3.45,1.66,a,16);
+      rack(k,f(0,.14),a,5.83,i===2?5.92:4.51,0,6,4);
+      pile(k,f(.15,1.517),a,3,i===2?2:3);
+    }else if(i===1){
+      chute(k,f(0,.54),a);
+      sack(k,f(-2.21,2.186),a);
+      spill(k,f(.26,3.113),a+.14);
+    }else if(i===3){
+      cart(k,f(-.23,1.01),a+.267);
+      sack(k,f(2.327,.562),a);
     }else{
-      pier(k,p,a,2.13,2.15,3.73,11.26);
-      course(k,p,a,14.98,2.44,2.48,.4);
+      if(i===5)rack(k,f(0,-.12),a,5.68,3.28,0,6,3);
+      pile(k,f(-.843,1.31),a,2,2);
+      sack(k,f(2.077,1.54),a);
+      letters(k,f(1.164,2.712),a-.28,.025,1.24,2);
     }
-    const figure=at(p,a,0,2.16);
-    k.box(figure,.913,.832,11.26,1.236,H.marble,a);
-    messenger(k,figure,a,12.496,i%2?1:-1);
-    if(i===0)continue;
-    const l=pts[i-1],b=angle(l,p),q=lerp(l,p,.5),length=len(l,p);
-    const f=axes(q,b);
-    archTop(k,q,b,length,10.61,2.01,3.84,1.82);
-    course(k,q,b,10.6,length+.7,4.93);
-    rail(k,at(l,b,0,2.16),at(p,b,0,2.16),11.26,1.18);
-    k.box(f(0,-.81),length,1.04,0,6.9,H.stone,b);
-    solid(k,f(0,-.81),length,1.04,b);
-    // Exposed backs of the pigeonholes open onto short service
-    // ledges. A recessed panel fills the space beneath each arch.
-    k.box(f(0,-1.39),length*.73,.18,.73,5.18,H.shade,b);
-    k.box(f(0,-1.48),length*.67,.21,.97,4.72,H.pale,b);
-    course(k,f(0,-1.02),b,.06,length,1.63,.61);
-    for(const s of both)k.box(f(s*length*.39,-1.44),.46,.59,.65,6.18,H.marble,b);
-    hoop(k,f(0,-1.61),3.45,1.91,.15,.33,H.brass,b);
-    wheel(k,f(0,-1.64),3.45,1.66,b,16);
-    const rackPos=f(0,.38);
-    if(i%2===1){
-      rack(k,rackPos,b,6.42,4.66,0,6,4);
-      pile(k,f(0,2.32),b,3,i===3?3:2);
-    } else {
-      chute(k,f(0,1.09),b);
-      for(const side of both)sack(k,f(side*3.07,2.19),b);
+    freight(k,bay,sill,(i+1)%5);
+    if(high&&i!==2)departure(k,bay,head-.42,4.29+.37*i,i===1?1.573:1.286,42+51*i);
+    if(i===2){
+      rod(k,f(0,0),f(0,1.724),head-.46,head-.46,.52,H.bronze);
+      wheel(k,f(0,1.33),head-.46,2.973,a,20);
+      clock(k,f(0,1.72),head-.46,1.906,a,false,334,75);
     }
-    if(!tall) {
-      broken(k,l,b,22,3.94,1.62);
-      continue;
-    }
-    archTop(k,q,b,length,21.46,1.68,3.22,1.51);
-    course(k,q,b,21.43,length+.45,2.36);
-    rail(k,at(l,b,0,-.94),at(p,b,0,-.94),11.26,1.18);
-    // Suspended departure clocks project into the open bays. Use the
-    // right return of each balcony for trunks waiting for collection.
-    const top=f(0,1.01);
-    rod(k,top,top,16.72,21.78,.17,H.bronze);
-    clock(k,top,16.38,1.46,b,false,30*i,165);
-    for(const u of [-2.72,2.72]){
-      parcel(k,f(u,.24),b,11.26,1.86);
-      parcel(k,f(u,.24),b,12.52,1.42,true);
-    }
+    if(i===4)broken(k,f(-span/2),a,head,3.26,1.46);
   }
 }
 
@@ -350,6 +332,54 @@ function approach(k,b){
   }
 }
 
+// One dispatch stamp lines up with the covered passage. A smaller wax
+// impression repeats inside the hidden archive, beside the numbered cases.
+function waxSeal(k,p,a,r){
+  const f=(x,z)=>at(p,a,x*r,z*r);
+  k.drum(p,r,.027,.021,H.bronze,24);
+  k.drum(p,.911*r,.048,.005,0x7e352c,24);
+  k.ring(p,.78*r,.046*r,.053,.008,H.brass,0,360,32);
+  const q=f(0,-.182);
+  k.drum(q,r*.25,.055,.011,H.brass,24);
+  k.slab([f(-.086,-.12),f(-.197,.426),f(.197,.426),f(.086,-.12)],.055,.01,H.brass);
+  k.drum(q,r*.168,.066,.008,H.ink,20);
+  k.slab([f(-.049,-.086),f(-.127,.366),f(.127,.366),f(.049,-.086)],.066,.009,H.ink);
+}
+
+function postmarks(k){
+  const site=(id,back)=>{
+    const road=k.c.lay.road(id),heading=angle(road.A,road.C),a=heading+east;
+    const p=at(road.A,heading,road.s0-back);
+    return {p,a,f:axes(p,a)};
+  };
+  const {p,a,f}=site('p-dead-ridge',34);
+  k.ring(p,4.61,.178,.028,.007,H.bronze,0,360,64);
+  k.drum(p,4.186,.021,.014,0x364e64,64);
+  k.ring(p,4.09,.159,.035,.012,H.brass,0,360,64);
+  for(const s of both){
+    for(let j=0;j<3;j++){
+      const x=s*(1.82-.147*j),z=-.676+.534*j;
+      k.slab([f(x,z),f(x,z+.371),f(x+s*(1.31-.219*j),z+.113),
+        f(x+s*(1.86-.326*j),z-.521)],.037,.012,H.gold);
+    }
+  }
+  k.box(p,3.19,2.19,.036,.012,H.brass,a);
+  k.box(p,2.994,2.011,.048,.011,H.marble,a);
+  for(const s of both)k.bar(f(0,.29),f(1.471*s,-.986),.124,.059,.009,H.bronze);
+  k.drum(f(0,.237),.353,.067,.017,0x94352b,20);
+  for(const d of [2.62,5.28,12.89,21.82,30.75]){
+    const wide=d===2.62?1.676:1.294;
+    for(const s of both)
+      k.slab([f(0,-d-.823),f(s*wide,-d+.403),f(s*wide,-d+.883),f(0,-d-.226)],
+        .039,.014,d===2.62?H.gold:H.bronze);
+  }
+  const mark=site('p-dead-vault',12.32);
+  for(const r of [3.14,3.489])k.ring(mark.p,r,.107,.024,.008,H.bronze,0,360,48);
+  for(const d of [-.65,0,.65])k.bar(at(mark.p,mark.a-.342,-4.14,d),
+    at(mark.p,mark.a-.342,4.14,d),.145,.019,.007,H.bronze);
+  waxSeal(k,mark.p,mark.a,2.39);
+}
+
 export const rooms={
   'minute-station'(k) {
     const bays=belfry(k,[-165,-129],east,3,8.1,13.7);
@@ -374,34 +404,37 @@ export const rooms={
   },
 
   'baggage-terrace'(k) {
-    const bays=arcade(k,[-144,-3],south,4,8.35,14.38);
-    for(const [i,p] of bays.entries()){
-      pile(k,at(p,south,0,1.93),south,i%2?2:3,i%3?3:2);
-      if(i===1)motion(k,p,13.28,south,'swing',.88,
-        ()=>weight(k,p,13.28,6.47,1.66,south),.34,.21);
-      else{
-        const q=at(p,south,0,.65);
-        rod(k,q,q,14.38,9.2,.13,H.bronze);
-        clock(k,q,9.08,1.65,south,i===2);
+    // Swing from the centre of the second opening. The neighbouring
+    // clock straps and the upper shafts share the same curved setting.
+    const sill=14.38;
+    const bays=sortingWalk(k,{centre:[-148.3,-34.4],radius:32.15,start:149,end:211,
+      count:5,sill,depth:4.076,upper:[0,5],figures:[1,3]},messenger);
+    for(const [i,bay] of bays.entries()){
+      const {p,f,a}=bay;
+      if(i===1){
+        k.box(p,1.03,1.16,12.608,.815,H.bronze,a);
+        motion(k,p,13.014,a,'swing',.88,
+          ()=>weight(k,p,13.014,6.14,1.402,a),.34,.16);
+      }else if(i===3){
+        rod(k,p,p,13.29,9.162,.193,H.bronze);
+        bell(k,p,9.229,1.21);
+      }else departure(k,bay,sill-.936,4.197+.202*i,i===2?1.674:1.334,30+44*i);
+      if(i===0){
+        pile(k,f(-.191,1.594),a,2,3);
+        spill(k,f(.21,2.993),a-.11);
+      }else if(i===2){
+        rack(k,f(0,-.218),a,4.673,4.11,0,5);
+        pile(k,f(.124,1.266),a,2,2,true);
+      }else if(i===3){
+        cart(k,f(-.612,.671),a-.129);
+        sack(k,f(1.862,1.398),a);
+      }else pile(k,f(0,1.585),a,2,i===1?2:3);
+      freight(k,bay,sill,i);
+      if(i%2===0){
+        const v=f(0,-1.966);
+        rod(k,p,v,sill-.223,sill-.223,.523,H.bronze);
+        wheel(k,v,sill-.223,3.31,a,20);
       }
-    }
-    const high=arcade(k,[-144,-3],south,4,8.35,9.73,14.38);
-    for(const [i,q] of high.entries()){
-      const shelf=at(q,south,0,1.23);
-      k.box(shelf,8.41,2.99,13.94,.44,H.pale,south);
-      rail(k,at(shelf,south,-4.16,1.39),at(shelf,south,4.16,1.39),14.38,1.17);
-      for(const x of [-2.16,0,2.16]){
-        parcel(k,at(shelf,south,x),south,14.38,1.89);
-        if(x*i<=0)parcel(k,at(shelf,south,x),south,15.66,1.47,true);
-      }
-      if(i){
-        const guard=at(shelf,south,-4.16,1.391);
-        k.box(guard,.834,.716,14.38,1.181,H.marble,south);
-        messenger(k,guard,south,15.561,i===2?1:-1);
-      }
-      const v=at(q,south,0,-1.21);
-      rod(k,q,v,14.96,14.96,.48,H.bronze);
-      wheel(k,v,14.96,3.76,south,20);
     }
     // The sorting cases face down the ramp. The two end positions
     // stop clear of the door from the minute station.
@@ -444,7 +477,7 @@ export const rooms={
       const bays=arcade(k,p,south,2,9.91,s===1?13:15,0,true);
       for(const [i,q] of bays.entries()){
         const t=at(q,south,0,.99);
-        rack(k,t,south,5.65,6.11);
+        rack(k,t,south,5.65,i?5.56:6.11,0,i?6:4,4,(s<0?1:3)+i);
         pile(k,at(t,south,0,1.93),south,3,i?2:3,true);
       }
       pile(k,[-72+s*5.92,109.18],south,2,3);
@@ -477,11 +510,11 @@ export const rooms={
       course(k,q,0,5.68,8.19,2.33,.52);
       k.box(at(q,0,0,-.68),5.55,.34,.61,4.48,H.pale);
       wheel(k,at(q,0,0,-.89),2.83,1.88,south,18);
-      rack(k,[x,74.44],0,5.52,4.94);
+      rack(k,[x,74.44],0,5.52,4.51,0,5,4,x===-74?5:6);
       pile(k,[x,76.56],0,3,2);
     }
     const posts=arcade(k,[-101.6,93],-east,2,10.7,13.24);
-    for(const q of posts)rack(k,at(q,-east,0,1.17),-east,7.61,5.76,0,7);
+    for(const [i,q] of posts.entries())rack(k,at(q,-east,0,1.17),-east,7.61,5.76,0,7,4,7+i);
     for(const s of both)broken(k,[-101.6,93+s*10.7],s*east,13.24,4.43);
     const y=15.13;
     for(const s of both){
@@ -494,11 +527,7 @@ export const rooms={
     obelisk(k,[-44,103],8.46,2.1);
     for(const x of [-91,-68,-51])spill(k,[x,105.958],x*.146);
     letters(k,[-95.765,91.273],east+.093,.017,.947);
-    // Brass cancellation die, struck twice on the parcel floor.
-    for(const p of [[-78,91],[-66,95]]){
-      for(const r of [4.27,4.71])k.ring(p,r,.14,.029,.009,H.bronze,0,360,40);
-      for(const d of [-.69,0,.69])k.bar(at(p,-.42,-3.64,d),at(p,-.42,3.64,d),.18,.029,.009,H.brass);
-    }
+    postmarks(k);
   },
 
   'lost-post-vault'(k) {
@@ -507,7 +536,7 @@ export const rooms={
       const t=180+i*29, q=polar(p,11.66,t),a=rad(t);
       const posts=2;
       solid(k,at(q,a,0,-.2),5.46,.76,a);
-      rack(k,at(q,a,0,.72),a,4.21,i%2?5.15:6.24);
+      archive(k,at(q,a,0,.72),a,i%2?5.15:6.24,i+5);
       for(let j=-posts;j<=posts;j++){
         const f=at(q,a,j*1.29,-.28);
         k.drum(f,.095,0,8.1,H.bronze,8);
@@ -537,6 +566,7 @@ export const rooms={
     k.ring(p,3.07,.23,15.31,.19,H.gold,0,360,32);
     k.ring(p,7.14,.13,.019,.005,H.brass,0,360,48);
     rose(k,p,6.5,12);
+    waxSeal(k,p,south,1.84);
   },
 
   'pendulum-sorting-hall'(k) {
@@ -562,6 +592,21 @@ export const rooms={
       course(k,q,a,23.72,4.34,6.22);
       pinnacle(k,q,24.38,1.41,a);
       rib(q);
+      // The final two sorting desks stand against the tower feet.
+      // Face their counters down the approach, clear of the pendulum.
+      const desk=f(s*10,3.84),label=s<0?11:12;
+      rack(k,desk,a,4.09,5.03,0,4,4,label);
+      const table=at(desk,a,0,1.18);
+      k.box(table,4.19,1.27,0,1.08,0x533728,a);
+      k.box(table,4.33,1.47,1.08,.149,H.brass,a);
+      solid(k,table,4.35,1.47,a);
+      for(const offset of [-1.462,0,1.462]){
+        const front=at(table,a,offset,.659);
+        k.box(front,1.08,.071,.177,.736,H.wood,a);
+        k.box(at(front,a,0,.057),.311,.111,.528,.093,H.brass,a);
+      }
+      parcel(k,at(table,a,s*1.256),a,1.227,1.03,true,true);
+      letters(k,at(table,a,-s*.853,.09),a-.21*s,1.227,.859,4);
     }
     archTop(k,p,a,20,23.75,4.41,9.56,3.11);
     arc(k,p,a,13.47,8.87,9.43,.47,5.21,H.brass);
@@ -593,7 +638,20 @@ export const rooms={
       rod(k,q,at(q,b,0,2.5),18.77,18.77,.75,H.iron);
       wheel(k,at(q,b,0,1.97),18.77,4.13,b,24);
       clock(k,at(q,b,0,2.48),18.77,2.85,b);
-      chute(k,[-9,-18+s*13.1],s<0?0:south);
+      // IX and X sit inside the arches, behind the pneumatic chutes.
+      // The brass elbows feed the same numbered bay on either side.
+      const casework=at(q,b,0,.39),chest=at(q,b,0,2.9);
+      rack(k,casework,b,9.58,6.72,0,8,6,s<0?9:10);
+      chute(k,chest,b);
+      for(const hand of both){
+        const tap=at(chest,b,1.87*hand);
+        const elbow=at(casework,b,hand*3.593,1.271);
+        const inlet=at(casework,b,hand*3.593,.416);
+        rod(k,tap,elbow,3.91,3.91,.287,H.brass);
+        rod(k,elbow,inlet,3.91,3.91,.291,H.bronze);
+        orb(k,elbow,3.91,.344,b,H.gold);
+        hoop(k,at(inlet,b,0,.198),3.91,.493,.171,.201,H.brass,b,0,360,16);
+      }
       for(const x of [-29,-18.63])sack(k,[x,-18+s*12]);
     }
     pile(k,[-25,-32],0,3,3);
@@ -611,30 +669,30 @@ export const rooms={
   },
 
   'pigeonhole-ridge'(k) {
-    // Follow a single arc around the northern side of the sorting walk.
-    const c=[54,110],stations=[-17,0,17].map(t=>[polar(c,48,t),rad(t)]);
-    // Four shared springers on the same radius keep the canopy on
-    // the axis of each chute. The east bay ends before the down stair.
-    const posts=curve(c,49.8,-24.9,24.9,3);
-    for(const [i,q] of posts.entries()){
-      const a=rad(-24.9+i*16.6);
-      column(k,q,9.03,.91,0,a);
-      k.box(q,1.64,2.01,9.03,6.31,H.pale,a);
-      course(k,q,a,15.14,2.36,2.41);
-      if(!i)continue;
-      const l=posts[i-1],b=angle(l,q),mid=lerp(l,q,.5),span=len(l,q);
-      archTop(k,mid,b,span,15.16,1.68,5.41,1.51);
-      course(k,mid,b,15.15,span+.41,2.79);
-      const pin=at(mid,b,0,.92);
-      rod(k,pin,pin,14.91,11.57,.12,H.bronze);
-      clock(k,pin,10.98,2.08,b,false,i*60,185);
-      for(const side of both)parcel(k,at(mid,b,side*4.12),b,15.81,2.21);
+    // The central upper arcade steps down into two open receiving
+    // platforms. Alternating racks and pneumatic chutes occupy the
+    // same bays as the clocks. Keep both ends short of the bridges.
+    const sill=13.17;
+    const walk=sortingWalk(k,{centre:[54.7,93],radius:32.3,start:-35.4,end:35.4,
+      count:5,sill,depth:4.577,upper:[1,4],figures:[0,3]},messenger);
+    for(const [i,bay] of walk.entries()){
+      const {f,a,high,head}=bay;
+      if(i%2){
+        rack(k,f(0,.141),a,5.717,5.098,0,6);
+        pile(k,f(i===1?.786:-.917,1.763),a,2,i===1?3:2,true);
+        sack(k,f(i===1?-2.133:2.047,1.816),a);
+        departure(k,bay,sill-.934,i===1?3.442:4.771,1.492,i*67);
+      }else{
+        chute(k,f(0,.076),a);
+        pile(k,f(i===4?-1.63:1.376,1.774),a,2,2);
+      }
+      freight(k,bay,sill,(i+2)%5);
+      if(high)departure(k,bay,head-.412,4.006+.23*i,i===2?1.733:1.244,60*i);
     }
-    for(const [q,a] of [...stations,[[88,78],east]]) {
-      chute(k,q,a);
-      rack(k,at(q,a,4.82),a,4.11,4,0,4,4);
-      pile(k,at(q,a,3.05,2.1),a,2,2);
-    }
+    const end=[88,78];
+    chute(k,end,east);
+    rack(k,at(end,east,4.82),east,4.11,4,0,4,4);
+    pile(k,at(end,east,3.05,2.1),east,2,2);
     spill(k,[53.9,88.913],.523);
     const bays=belfry(k,[64,94],south,4,10.8,12.43);
     for(const [i,q] of bays.entries()){
@@ -679,12 +737,6 @@ export const rooms={
       pile(k,v,a,w,2,i===5);
       sack(k,at(v,a,1.13,1.89),a);
     }
-    // The southeast return steps down to a single low parcel bay.
-    const low=edge(0,.38,3.27);
-    rack(k,low.p,low.a,8.67,3.74,0,9);
-    pile(k,at(low.p,low.a,0,1.72),low.a,3,2);
-    for(const side of both)sack(k,at(low.p,low.a,3.96*side,1.72),low.a);
-    spill(k,at(low.p,low.a,0,3.876),low.a);
     // The brackets bear directly on each flat face of the plinth.
     for(const [i,t] of [[5,.73],[0,.73],[1,.31],[2,.74],[4,.36]]){
       const {p:h,a}=edge(i,t);
@@ -765,7 +817,82 @@ export const roads={
   },
 };
 
+// The two hanging lines carry the dispatch signal to the brass
+// sockets under the ring. Space the links by length along each chain.
+function cable(k,u,v,drop) {
+  const span=len(u,v),a=angle(u,v),height=t=>-1.29-4*drop*t*(1-t);
+  const arclength=[0];
+  for(let i=1;i<=64;i++)
+    arclength.push(arclength[i-1]+Math.hypot(span/64,height(i/64)-height((i-1)/64)));
+  const n=2*Math.round(arclength[64]/2.45),step=arclength[64]/n;
+  for(let j=1,i=0;i<n;i++){
+    const s=(i+.5)*step;
+    while(arclength[j]<s)j++;
+    const t=(j-1+(s-arclength[j-1])/(arclength[j]-arclength[j-1]))/64;
+    const q=lerp(u,v,t),tilt=Math.atan2((8*t-4)*drop,span);
+    hoop(k,q,height(t),step*.712,step*.149,step*.192,i%4?H.iron:H.bronze,
+      i%2?a+east:a,0,360,16,i%2?tilt-east:0);
+  }
+}
+
+function signal(k) {
+  const p=[92,-97],ring=k.c.lay.at('dispatch-ring');
+  const a=angle(p,[ring.x,ring.z])-east,f=axes(p,a);
+  const rim=Array.from({length:16},(_,i)=>f(16.6*Math.cos(i*Math.PI/8),10.2*Math.sin(i*Math.PI/8)));
+  k.footing(p,24,9,4.1,a);
+  k.slab(rim,-2.85,2.61,H.stone);
+  k.slab(rim,-.24,.673,H.pale);
+  k.record(p,33.2,20.4,-2.85,3.283,a,H.stone,'signal platform');
+  k.slab(rim,-.87,.173,H.brass,rim.map(q=>lerp(p,q,1.024)));
+  for(const [i,u] of rim.entries()){
+    const v=rim[(i+1)%rim.length],r=angle(u,v);
+    for(const t of [.25,.75])k.box(lerp(u,v,t),.493,.413,-.694,.454,H.pale,r);
+  }
+  outcrop(k,p,rim,-2.48,24);
+  for(const s of both){
+    const pierHead=f(s*11.08);
+    pier(k,pierHead,a,4.37,5.17,16.41,.433);
+    course(k,pierHead,a,16.84,4.83,5.42);
+    obelisk(k,pierHead,8.44,2.42,a,17.5);
+    rod(k,pierHead,f(8.32*s),16.04,16.04,.69,H.brass);
+    const face=f(s*11.08,2.03);
+    k.box(face,2.94,.76,3.23,10.32,H.stone,a);
+    k.box(f(s*11.08,2.44),2.33,.176,3.61,9.1,H.shade,a);
+    k.box(f(s*11.08,2.56),.218,.13,4.28,7.92,H.brass,a);
+    orb(k,f(s*11.08,2.609),4.68,.628,a,H.gold);
+    hoop(k,f(s*11.08,2.64),12.93,1.58,.281,.42,H.brass,a,0,360,24);
+    clock(k,f(s*11.08,2.63),12.93,1.321,a,false,s===1?59:312,120);
+    const index=s===1?5:4,t=s===1?.43:.142;
+    const from=f(7.48*s,9.68);
+    const b=ring.outline[index],c=ring.outline[index+1],bearing=angle(b,c);
+    const heel=lerp(b,c,t),to=at(heel,bearing,0,-1.91);
+    k.bar(f(s*7.48,6),from,1.73,-2.21,1.47,H.bronze);
+    k.bar(at(heel,bearing,0,1.14),to,1.86,-2.21,1.47,H.bronze);
+    for(const eye of [from,to]){
+      k.drum(eye,.951,-2.398,1.934,H.iron,12);
+      k.drum(eye,.942,-.464,.268,H.brass,12);
+    }
+    cable(k,from,to,s===1?8.31:5.89);
+  }
+  hoop(k,p,16.04,11.99,2.42,3.72,H.pale,a,-90,90,30);
+  hoop(k,p,16.04,10.14,.721,4.06,H.bronze,a,-90,90,30);
+  for(let i=-5;i<=5;i++){
+    const t=rad(15*i);
+    k.section(p,a,[[9.6,-.018],[11.92,-.031],[11.92,.031],[9.6,.018]].map(
+      ([r,v])=>[r*Math.sin(t+v),16.04+r*Math.cos(t+v)]),3.97,H.marble);
+  }
+  rod(k,p,p,24.71,25.88,.52,H.bronze);
+  rod(k,p,p,6.67,7.36,.52,H.bronze);
+  armillary(k,p,16.04,8.83,a);
+  orb(k,p,6.94,.64,a,H.brass);
+  for(let j=-3;j<4;j++){
+    const point=i=>f(16.14*Math.sin(i*Math.PI/14),9.87*Math.cos(i*Math.PI/14));
+    rail(k,point(j),point(j+1),.433,1.26);
+  }
+}
+
 export function beyond(k) {
+  signal(k);
   for(const [x,z,a] of [[13,-141,-.42],[-183,-53,1.14],[-111,133,-2],[28,43,.42],[203,-53,1.15]]) {
     const p=[x,z];
     k.footing(p,34,10,1.22,a);
@@ -773,7 +900,9 @@ export function beyond(k) {
       const q=at(p,a,u);
       k.box(q,2.81,10.1,-21,20,H.base,a);
       k.box(q,3.15,10.58,-7.8,.88,H.pale,a);
-      k.slab(box2(q,.27,1.32,a),-30,9,H.dark,box2(q,2.81,10.1,a));
+      const foot=box2(q,4.23,11.14,a);
+      k.slab(foot,-21.69,1.08,H.stone);
+      outcrop(k,q,foot,-21.47,6.4+2.17*Math.cos(u+x));
     }
     for(const u of [-10.56,0,10.56]){
       const q=at(p,a,u);

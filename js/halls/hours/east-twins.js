@@ -296,6 +296,6 @@ export function twinBeam(k,suspend) {
     keeperPlate(k,f(s*8,1.451),axis);
     const pin=f(s*8,2.68);
     hoop(k,pin,axis,.76,.15,.43,H.brass);
-    suspend(k,pin,axis,7.82,1.91,0,s<0?-2.16:0,.258);
+    suspend(k,pin,axis,7.82,1.91,0,s<0?0:-2.16,.208);
   }
 }

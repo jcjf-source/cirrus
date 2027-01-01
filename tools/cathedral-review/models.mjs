@@ -32,11 +32,14 @@ function binary({g,lay,work}){
   const materials=[{name:'Greybox',pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.96}}];
   const art=clockwork&&work.dressed?courtMaterials(writer,materials):null;
   if(art)materials[0]={name:'Light',emissiveFactor:[.47,.39,.19],pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.8}};
+  const unlit='KHR_materials_unlit';
   const materialFor=m=>{
     if(!(chosen||clockwork)||!m.material.transparent)return 0;
     const old=materials.findIndex(q=>q.name===m.material.name);
     if(old>=0)return old;
+    const light=m.material.isMeshBasicMaterial&&m.geometry.attributes.color.itemSize===4;
     return materials.push({name:m.material.name,alphaMode:'BLEND',doubleSided:true,
+      ...(light?{extensions:{[unlit]:{}}}:{}),
       pbrMetallicRoughness:{baseColorFactor:[1,1,1,m.material.opacity],metallicFactor:0,roughnessFactor:art?m.material.roughness:1}})-1;
   };
   const add=(name,kind,label,origin,extras={})=>{
@@ -58,7 +61,7 @@ function binary({g,lay,work}){
     const motion=work.motions?.find(q=>q.mesh===m);
     const base=nodes[root].translation,origin=motion?.pivot??base;
     const local=attr.position.array.map((n,i)=>n-origin[i%3]);
-    const attributes={POSITION:stream(local,true),NORMAL:stream(attr.normal.array), COLOR_0:stream(attr.color.array)};
+    const attributes={POSITION:stream(local,true),NORMAL:stream(attr.normal.array), COLOR_0:stream(attr.color.array,false,attr.color.itemSize)};
     const primitives=art&&attr.finish?art.groups(attributes,geo):
       [{attributes,indices:stream(geo.index.array),material:materialFor(m)}];
     const mesh=meshes.push({name:m.name,primitives})-1;
@@ -88,6 +91,7 @@ function binary({g,lay,work}){
   const generator='Cirrus · '+(chosen?.title??(clockwork?'Court of Hours':maritime?'Silent Sea':'Thousand Lamps'))+' geometry review';
   const gltf={asset:{version:'2.0',generator},...art?.assets,
     scene:0,scenes:[{name:lay.name,nodes:categories}],materials,nodes,meshes,accessors};
+  if(materials.some(m=>m.extensions?.[unlit]))gltf.extensionsUsed=[...(gltf.extensionsUsed??[]),unlit];
   console.log(lay.name,meshes.length,'mesh layers,',triangles,'triangles');
   return finish(gltf);
 }

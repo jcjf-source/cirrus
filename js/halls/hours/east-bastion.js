@@ -51,7 +51,7 @@ function works(k,p,a,y,r,n,speed,phase=0){
   },phase);
 }
 
-export function bastion(k,p,s,shoulder){
+export function bastion(k,p,s,shoulder,rise){
   // A common vanishing point on the broad flat above the last riser.
   const a=angle(p,[0,-52])-Math.PI/2,t=axes(p,a);
   pad(k,p,8.74,7.92,a);
@@ -135,8 +135,8 @@ export function bastion(k,p,s,shoulder){
   const end=t(-s*3.86),pts=row(shoulder,end,2);
   arcade(k,pts,9.64,1.48,2.16);
   rail(k,shoulder,end,9.63,1.14);
-  rod(k,shoulder,end,14.76,9.61,1.09,H.marble,2.09);
-  rod(k,shoulder,end,14.12,9.28,.22,H.brass,2.24);
+  rod(k,shoulder,end,14.76+rise,9.61,1.09,H.marble,2.09);
+  rod(k,shoulder,end,14.12+rise,9.28,.22,H.brass,2.24);
   // The inner opening beneath the rake lets daylight through the
   // shoulder. Follow the same chord as the arcade below.
   const u=angle(shoulder,end),L=len(shoulder,end);
@@ -145,8 +145,8 @@ export function bastion(k,p,s,shoulder){
   arc(k,q,u,9.57,L*.337,2.163,.114,2.023,H.brass,-90,90,24);
   for(const f of [.054,.187,.321,.456,.597,.779,.909]){
     const p=lerp(shoulder,end,f);
-    const rise=f<.68?2.487*Math.sqrt(1-((f-.339)/.346)**2):0;
-    rod(k,p,p,9.337+rise,14.394-5.117*f,.24,H.stone,.736);
+    const soffit=f<.68?2.487*Math.sqrt(1-((f-.339)/.346)**2):0;
+    rod(k,p,p,9.337+soffit,14.394-5.117*f+rise*(1-f),.24,H.stone,.736);
   }
   const axis=at(pts[1],u,0,1.36*s);
   rod(k,pts[1],axis,10.6,10.6,.55,H.bronze);
