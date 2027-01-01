@@ -1,11 +1,14 @@
 // 04 · The Sun Trap. Brass seams stay in the glass fans. The only
 // permanent accent inside the fighting disc is the small root socket.
 import { at,rad,rod,hoop } from '../hours/kit.js';
-import { C,S,origin,plinth,root,roundel,bowl,pane,vec } from './flora.js';
+import { C,S,origin,plinth,roundel,bowl,pane,vec } from './flora.js';
 import { pier,departure,screen } from './glass.js';
 import { mirror } from './collector.js';
+import { fanHub, prism, socket } from './made/phototropes.js';
+import { focus, grinder } from './made/optics.js';
 
 function blade(k,p,a,y,L,t,w,c,snapped=false) {
+  if(k.finished)return prism(k,p,a,y,L,t,w,c,snapped);
   const q=(d,u=0)=>[at(p,a,L*d*Math.sin(t)+Math.cos(t)*u*w),y+L*d*Math.cos(t)-Math.sin(t)*u*w];
   const edge=(l,v,d,col)=>rod(k,l[0],v[0],l[1],v[1],d,col);
   const b=q(0),f=snapped?.661:1,tip=q(f);
@@ -21,6 +24,14 @@ function blade(k,p,a,y,L,t,w,c,snapped=false) {
 function fan(k,p,s) {
   plinth(k,p,7,7,1.63);
   const a=-s*.138;
+  if(k.finished) {
+    // The pivot is on the inner half of the plinth. Both sets of
+    // shoulders open away from the sightline between the machines.
+    const pivot=at(p,a,-s*1.12);
+    for(let j=0;j<7;j++)blade(k,pivot,a,1.71,18.46-j*.31,s*rad(8.47+j*11.67),3.7,
+      s<0?C.amber:C.lilac,s>0&&j===3);
+    return fanHub(k,pivot,a,s);
+  }
   for(let j=0;j<7;j++) blade(k,p,a,1.88,18.13-j*.42,s*rad(1.6+j*12.2),3.55,
     s<0?C.amber:C.lilac,s>0&&j===3);
   for(const [r,w,d,c] of [[4.7,.632,1.72,C.iron],[4.39,.13,1.84,C.brass],
@@ -49,7 +60,7 @@ export const rooms={
   'crown-loft-n'(k) {
     const p=origin(k),q=at(p,0,-16,-11);
     plinth(k,q,10,7,1.78);
-    blade(k,q,0,1.78,22,-.12,6.8,C.ice,true);
+    blade(k,q,k.finished?-.88:0,1.78,22,-.12,6.8,C.ice,true);
     for(const t of [-1,1])mirror(k,at(p,0,t*8,-17),t*.58,C.glass,2.48);
     roundel(k,p,11.53);
   },
@@ -60,6 +71,10 @@ export const rooms={
       mirror(k,at(p,0,s*8,-3),s*1.02,C.ice);
       const q=at(p,0,s*8,6);
       plinth(k,q,5.7,5.7,1);
+      if(k.finished){
+        grinder(k,q,s);
+        continue;
+      }
       k.drum(q,2.4,1,.8,C.copper);
       k.drum(q,2.62,1.78,.36,C.glass,20);
       k.ring(q,2.68,.206,2.08,.179,C.brass,0,360,24);
@@ -74,11 +89,13 @@ export const rooms={
       hoop(k,q,11.18,2.93,.463,.54,s<0?C.honey:C.lilac,Math.PI/2,0,360,32);
     }
     for(const r of [9,12]) k.ring(p,r,.24,.027,.012,C.copper);
+    if(k.finished)focus(k,p);
   },
   'heliotrope-court'(k) {
     const p=origin(k);
     for(const s of S)fan(k,at(p,0,5.14*s,-26.07),s);
     const q=at(p,0,0,2);
+    if(k.finished)return socket(k,q);
     k.ring(q,2,.28,.025,.012,C.brass,0,360,28);
     k.ring(q,1.73,.083,.027,.009,C.copper,0,360,28);
   },
@@ -91,7 +108,7 @@ export const rooms={
 export const views={
   'prism-entry-e':[[0,0,88,8,9],[104,19,[202,14,42],43,56]],
   'lens-walk-s':[[7,0,47,8,10],[0,25,[110,12,96],53,53]],
-  'crown-loft-n':[[9,7,46,8,9],[27,22,[90,17,-62],51,53]],
+  'crown-loft-n':[[9,7,46,5,9],[27,22,[90,17,-62],51,53]],
   'lens-vault':[[0,8,0,9,8],[0,16,[92,15,-130],29,56]],
   'focus-vest':[[9,0,72,7,9],[75,17,[6,15,18],46,53]],
   'heliotrope-court':[[0,12,0,5,10],[0,1,[-112,21,-22],38,63]],

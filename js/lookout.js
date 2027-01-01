@@ -136,7 +136,7 @@ export function lookout(g, ui, button, hint, changed, hole) {
     if (dx || dy) shot = false;
     turnInput(g.in, a);
     yaw += a;
-    pitch = Math.max(.09, Math.min(1.42, pitch - b));
+    pitch = Math.max(hall()?.minPitch ?? .09, Math.min(1.42, pitch - b));
   });
   view.addEventListener('lostpointercapture', e => { if (drag?.id === e.pointerId) stop(); });
   view.addEventListener('wheel', e => {
@@ -155,7 +155,7 @@ export function lookout(g, ui, button, hint, changed, hole) {
       changed();
     }
     shot = false;
-    radius = Math.max(6, Math.min(44, radius * factor));
+    radius = Math.max(hall()?.minRadius ?? 6, Math.min(44, radius * factor));
   }, { passive: false });
   return {
     get active() { return active || !!exterior; },

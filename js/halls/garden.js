@@ -21,6 +21,8 @@ import * as walks from './garden/walks.js';
 import {dress} from './garden/glass.js';
 import {borders} from './garden/kew.js';
 import {registers} from './realms/stages.js';
+import {finish} from './garden/made/made.js';
+import {light} from './garden/made/light.js';
 
 const chapters=[arrival,heat,collector,prism,cuttings,tide,grafter,sundial,gardeners,umbel,signs,below,walks];
 const merge=key=>Object.assign({},...chapters.map(group=>group[key]));
@@ -37,6 +39,8 @@ function submerged(k) {
 function deck(k){submerged(k);gardenDeck(k);}
 function crossing(k,b){submerged(k);gardenCrossing(k,b);}
 
-export const {fitPlan,view,workshop,room,road,beyond,setting}=layout('garden',{homes,
-  rooms:planted,roads:dress,views:merge('views'),back,deck,crossing,
+const hall=layout('garden',{homes,
+  rooms:planted,roads:dress,views:merge('views'),back,deck,crossing,finish,
 });
+export const {fitPlan,workshop,room,road,beyond,setting}=hall;
+export const view=lay=>light(hall.view(lay),lay.visit.folder);

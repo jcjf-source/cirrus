@@ -21,6 +21,7 @@ function clip(P,axis,cut,sign) {
   return Q.filter((p,i)=>len(p,Q[(i+1)%Q.length])>.001);
 }
 function paving(k,P,o,a) {
+  if(k.c.paving)return k.c.paving(k,P,o,a);
   const H=k.palette??court;
   // Cut flags in the room's frame so their joints meet the coping squarely.
   if(a)P=P.map(([x,z])=>at([0,0],-a,x-o[0],z-o[1]));
