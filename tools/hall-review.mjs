@@ -1,5 +1,6 @@
 // Developer review of the real Explore stage. Requires Playwright and a local Chrome.
-// node tools/hall-review.mjs [--realm=lamps --stage=waxworks] [--route | --grid | --pair] [--verify] [--wide] [--bench] [--profile] [--times=0,.4,.8] [1 2 3 ...]
+// node tools/hall-review.mjs [--realm=lamps --stage=waxworks] [--route | --grid | --pair [--desktop]] [--verify] [--wide] [--bench] [--profile] [--times=0,.4,.8] [1 2 3 ...]
+// --desktop: include live reflections in paired views on machines that support them.
 // --times: each view is photographed again after so many seconds, to see what moves. The pictures end in -t0, -t0.4 …
 import { createRequire } from 'node:module';
 import { once } from 'node:events';
@@ -65,6 +66,52 @@ async function checkFlue(page) {
     await page.waitForFunction(()=>window.cirrus.game.p.x<-99.4,null,{timeout:4800});
   } finally { await page.keyboard.up('KeyA'); }
   console.log('Flue blocked, opened on strike, crossed on foot.');
+}
+
+// Garden locks have several materials under one hinge. Test the rendered
+// door as well as the collision, then use the nearest compass heading.
+async function checkGardenGate(page) {
+  const door=await page.evaluate(()=>{
+    const {game:g,ui}=window.cirrus,L=g.world.lay;
+    ui.walk.camera.reset();
+    const {x,y:z,id}=L.plan.items.find(q=>q.type==='door');
+    const b=L.B.find(b=>b.way==='secret'),[dx,dz]=b.d;
+    const q=L.keep({x,z});
+    if(!L.doors().some(s=>s.door===id)||Math.hypot(x-q.x,z-q.z)<.4)
+      throw Error(id+' starts open');
+    const p={x:x-2.38*dx,z:z-2.38*dz};
+    g.hero.stop();
+    Object.assign(g.p,{...p,vx:0,vz:0,mx:0,mz:0,act:null,moving:0});
+    g.look.set(p.x,0,p.z);
+    g.rise=L.ground(p.x,p.z);
+    g.hero.root.position.set(p.x,g.rise,p.z);
+    g.stood=g.here=b.a;
+    g.step(1/60); g.view();
+    return {x,z,id,dx,dz};
+  });
+  const panels=()=>page.evaluate(()=>{
+    let visible=0;
+    window.cirrus.game.world.g.traverseVisible(m=>{if(m.userData.layer==='panel')visible++;});
+    return visible;
+  });
+  if(!await panels())throw Error(door.id+' has no visible lock');
+  await page.keyboard.down('KeyJ');
+  try {
+    await page.waitForFunction(()=>!window.cirrus.game.world.lay.doors().length,null,{timeout:5200});
+  } finally { await page.keyboard.up('KeyJ'); }
+  if(await panels())throw Error(door.id+' left part of the lock behind');
+  await page.waitForTimeout(950);
+  const keys=[];
+  if(Math.abs(door.dx)>.38)keys.push(door.dx>0?'KeyD':'KeyA');
+  if(Math.abs(door.dz)>.38)keys.push(door.dz>0?'KeyS':'KeyW');
+  for(const key of keys)await page.keyboard.down(key);
+  try {
+    await page.waitForFunction(({x,z,dx,dz})=>{
+      const p=window.cirrus.game.p;
+      return (p.x-x)*dx+(p.z-z)*dz>1.38;
+    },door,{timeout:4800});
+  } finally { for(const key of keys)await page.keyboard.up(key); }
+  console.log(door.id,'blocked, opened on strike, crossed on foot.');
 }
 
 // A walk straight through the centre join should part both curtains. The
@@ -186,7 +233,7 @@ const browser = await chromium.launch({ ...chrome, headless: true,
 try {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch:pair });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch:pair && !args.includes('--desktop') });
   if(pair&&!verify)await page.addInitScript(()=>{window.__hold=true;});
   const errors = [];
   page.setDefaultTimeout(150000);
@@ -237,6 +284,7 @@ try {
   });
   if (verify && stage === 'waxworks') await checkFlue(page);
   if (verify && stage === 'last-wick') await checkCurtain(page);
+  if (verify && realm === 'garden') await checkGardenGate(page);
   // Render the actual frame into the game's own canvas, with no UI.
   const stops = await page.evaluate(({ route, args, views, grid }) => {
     const { game: g } = window.cirrus, L = g.world.lay, points = [];
