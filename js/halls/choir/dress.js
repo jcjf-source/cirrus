@@ -308,7 +308,7 @@ function stoneBox(q, F, s, p) {
   for (const i of seen) {
     const L = i % 2 ? d : w, D = i % 2 ? w : d; if (L < 1) continue; const Q = F.child([0, -y, 0], i * H).child([0, 0, D / 2]), n = max(1, round(L / (afar ? 3.4 : 2.2))), a = L / n, down = afar ? max(y, top - 22) : y;
     for (let v = floor(down / stage) * stage; v < top; v += stage) {
-      if (!seenAt(v)) continue; const y0 = max(v + 0.5, down + 0.2), y1 = min(v + stage - 0.35, top - 0.5); if (v > down && v < top - 0.8) { Q.draw([[-L / 2, v + 0.1, 0.02], [L / 2, v + 0.1, 0.02]], PRO.mould(0.42, 0.34), INK.pale, { ends: false }); Q.draw([[-L / 2, v + 0.26, 0.17], [L / 2, v + 0.26, 0.17]], PRO.bead(0.03), INK.gold, { ends: false }); }
+      if (!seenAt(v)) continue; const y0 = max(v + 0.5, down + 0.2), y1 = min(v + stage - 0.35, top - 0.5); if (v > down && v < top - 0.8) { Q.draw([[-L / 2, v + 0.1, 0.02], [L / 2, v + 0.1, 0.02]], PRO.mould(0.42, 0.34), INK.pale, { ends: false }); Q.draw([[-L / 2, v + 0.26, 0.17], [L / 2, v + 0.26, 0.17]], PRO.bead(afar ? 0.03 : 0.06), INK.gold, { ends: false }); }
       if (y1 - y0 < 2.2) continue; for (let j = 0; j < n; j++) { const x = ((j + 0.5) / n - 0.5) * L, W = min(a * 0.66, 1.9), b = W * 0.95, O_ = P.outline(W, y0, y1 - b, b, 0, 4).map(([u, e]) => [u + x, e]); if (y1 - b < y0 + 0.4) continue; Q.pane(O_, 0.015, 'chalk', (u, e) => [u, e], shade(INK.dark, 0.34)); Q.draw(O_.map(([u, e]) => [u, e, 0.04]), PRO.mould(0.2, 0.2), INK.pale, { ends: false }); if (!q.far && W > 1) Q.draw([[x, y0, 0.03], [x, y1 - b * 0.4, 0.03]], PRO.mould(0.12, 0.1), INK.stone, { ends: false }); }
     }
   } void yaw;
