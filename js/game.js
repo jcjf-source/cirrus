@@ -331,7 +331,7 @@ class Core {
     w.show();
     this.stain.enter(w);
     this.mirror.on = !!(w.glaze || w.setting?.glaze || w.setting?.ocean);
-    if (this.mirror.on) this.mirror.light(w.pal, GAIN);
+    if (this.mirror.on) this.mirror.light(w.pal, GAIN, w.setting?.ocean?.sharp);
     LIFT.raise(w.zone && w.lay);
     const lay = w.lay,
       pal = w.pal;

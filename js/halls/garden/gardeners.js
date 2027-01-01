@@ -4,10 +4,14 @@ import { at,rad,rod,hoop,armillary,gear } from '../hours/kit.js';
 import { C,S,origin,root,glow,roundel,plinth,bowl,sprays } from './flora.js';
 import { arch,departure,screen,dome,lath } from './glass.js';
 import { iris } from './iris.js';
+import { orrery, windlass } from './made/observatory.js';
+import { amberArc, lilacArc, cradles, windlassHouse, signsBeyond } from './made/instrumenthouse.js';
+import { hangingRoots } from './made/hangingRoots.js';
 
 function instrument(k,p,s) {
   const a=Math.PI/2,c=s<0?C.honey:C.lilac;
   plinth(k,p,8.43,5.04,1.64,a);
+  if(k.finished)return orrery(k,p,s);
   k.drum(p,2.49,1.64,1.18,C.bronze,12,1.88,a);
   k.drum(p,1.98,2.82,1.16,C.copper,12,2.22,a);
   for(const t of S){
@@ -48,6 +52,7 @@ export const rooms={
       bowl(k,at(p,0,s*15,14),3.74,C.cream);
     }
     roundel(k,p,12.52);
+    if(k.finished)amberArc(k,p);
   },
   'lilac-arc-ne'(k) {
     const p=origin(k);
@@ -55,12 +60,18 @@ export const rooms={
     arch(k,at(p,0,-14,-3),Math.PI/2,26,20.71,2.13,0,C.lilac);
     bowl(k,at(p,0,17,-16),5.39,C.lilac);
     roundel(k,p,11.78);
+    if(k.finished)lilacArc(k,p);
   },
   'hinge-vault'(k) {
     const p=origin(k);
+    if(k.finished)windlassHouse(k,p);
     for(const s of S) {
       const u=at(p,0,0,8*s);
       plinth(k,u,15,6,1.81);
+      if(k.finished){
+        windlass(k,u,s);
+        continue;
+      }
       gear(k,u,2.24,3.33,18,C.bronze);
       for(const t of S) {
         const q=at(u,0,5*t);
@@ -72,6 +83,7 @@ export const rooms={
   'cradle-ante-n'(k) {
     const p=origin(k);
     screen(k,at(p,0,0,-18),0,39,13.22,4,C.ice);
+    if(k.finished)cradles(k,p);
     for(const s of S) {
       const u=at(p,0,13*s,-9);
       plinth(k,u,5.47,5.47,1.21);
@@ -83,7 +95,9 @@ export const rooms={
     iris(k,p);
     dome(k,p,28.52,12.06,16,C.ice,{omit:[1,2,5,6,7,8,10,13,14],eye:.28,tall:.73});
     for(const s of S)instrument(k,at(p,0,25,s*5.53),s);
-    for(const t of [0,45,112.5,157.5,202.5,270,315])knot(k,p,t);
+    const knots=k.finished?[0,112.5,157.5,202.5,270]:[0,45,112.5,157.5,202.5,270,315];
+    for(const t of knots)knot(k,p,t);
+    if(k.finished)hangingRoots(k,p);
   },
   'signs-nw-exit'(k) {
     const p=origin(k);
@@ -93,6 +107,7 @@ export const rooms={
       armillary(k,q,5.48,3.51,0,s<0?C.honey:C.lilac);
     }
     departure(k,2.35,19,17.3,2.6);
+    if(k.finished)signsBeyond(k,p);
   }
 };
 export const views={

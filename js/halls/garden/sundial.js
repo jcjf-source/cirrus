@@ -5,6 +5,8 @@ import { at,angle,polar,rad,rod,hoop,numeral,armillary } from '../hours/kit.js';
 import { C,S,origin,plinth,roundel,bowl,lantern } from './flora.js';
 import { pier,arch,departure,screen } from './glass.js';
 import { twin } from './flowers.js';
+import { engraving, scale } from './made/observatory.js';
+import { coldChapel } from './made/instrumenthouse.js';
 
 function gnomon(k,p,s) {
   const q=at(p,0,9*s,-20.16);
@@ -17,16 +19,19 @@ function gnomon(k,p,s) {
   hoop(k,at(q,0,.61*s),4.37,.93,.21,.69,C.brass,0,0,360,18);
   rod(k,at(q,0,-2.8*s),at(q,0,(tip-9)*s),1.09,7.93,.126,C.brass,.66);
   hoop(k,q,1.07,4.99,.22,.83,C.brass,0,-29,29,18);
+  if(k.finished)scale(k,q,s,tip);
 }
 
 function meridian(k,p,r) {
+  if(k.finished)engraving(k,p,r);
+  const main=k.finished&&k.part.id==='sundial-court';
   for(const [scale,w,c] of [[1,.47,C.copper],[.94,.22,C.brass],[.73,.3,C.bronze],
       [.67,.14,C.bronze],[.36,.18,C.brass],[.21,.19,C.copper]])
-    k.ring(p,r*scale,w,.024,.007,c,0,360,72);
+    k.ring(p,r*scale,main&&scale<.72?w*.52:w,.024,.007,main&&scale<.72?0x9a835f:c,0,360,72);
   for(let j=0;j<60;j++){
     const t=j*6;
     k.bar(polar(p,r*(j%5?.956:.914),t),polar(p,r,t),j%5?.11:.186,.034,.005,C.copper);
-    if(j%5===0) numeral(k,polar(p,r*.831,t),j/5||12,r*.107,rad(t),.034,C.copper);
+    if(j%5===0) numeral(k,polar(p,r*.831,t),j/5||12,r*.107,rad(t),.034,k.finished?C.brass:C.copper);
   }
 }
 
@@ -60,6 +65,7 @@ export const rooms={
     }
     numeral(k,at(p,0,0,17),12,4.17,Math.PI);
     roundel(k,p,11.87);
+    if(k.finished)coldChapel(k,p);
   },
   'gnomon-vault'(k){
     const p=origin(k);
@@ -105,6 +111,6 @@ export const views={
   'lilac-chapel-s':[[-9,1,-71,8,9],[161,18,[-12,11,146],51,55]],
   'gnomon-vault':[[0,-8,180,9,7],[180,21,[-12,8,212],29,52]],
   'shadow-meet-turn':[[-8,6,-54,7,10],[-54,15,[-12,9,-9],42,56]],
-  'sundial-court':[[0,10,0,8,9],[0,13,[92,9,-90],39,57]],
-  'gardeners-gate-ne':[[-6,5,-45,7,10],[-42,14,[176,15,-158],42,55]],
+  'sundial-court':[[-4.5,4,0,-4,13],[0,13,[92,9,-90],39,57]],
+  'gardeners-gate-ne':[[-6,5,-45,-4,10],[-42,14,[176,15,-158],42,55]],
 };

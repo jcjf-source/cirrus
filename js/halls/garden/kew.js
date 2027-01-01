@@ -4,6 +4,9 @@
 import { at,box2,rod,hoop,len,lerp } from '../hours/kit.js';
 import { C,S,layer,root,sheet,vec,plinth,glow,lily,leaf,tree } from './flora.js';
 import { border } from '../realms/siting.js';
+import * as nursery from './made/plants.js';
+import { pad } from './made/blooms.js';
+import { displayRow } from './made/specimens.js';
 
 const W={frame:0xfff8ea,pane:0xb9d3d6,shade:0xa6c6cb,warm:0xd3d9c4,brick:0xa85f42,course:0xdcc39a,
   slateRoof:0x3f6a63,red:0xa83e33,rust:0x8d4f2e,frond:0x3f7a4c,young:0x86a957,fern:0x5f9455,trunk:0x8a7357,soil:0x40352c};
@@ -22,20 +25,24 @@ function frond(k,p,y,a,l,w,c,lift=.34,drop=.42) {
   }
 }
 export function palm(k,p,h,a=0,n=9,y=0,c=W.young) {
+  if(k.finished)return nursery.palm(k,p,h,a,n,y,c,k.part.id==='long-house');
   const r=h*.34;
   root(k,p,a,[[0,y,0,h*.04],[h*.03,y+h*.4,0,h*.027],[h*.01,y+h*.72,0,h*.023]],W.trunk,6);
   for(let i=0;i<n;i++)frond(k,at(p,a,h*.01),y+h*.72,a+i*2.4,r*(i%3?1:.8),r*.2,c,i%3?.34:.72,i%3?.5:.34);
 }
 export function fern(k,p,h,a=0,y=0,c=W.fern) {
+  if(k.finished)return nursery.fern(k,p,h,a,y,c);
   k.drum(p,h*.08,y,h*.3,W.trunk,6,h*.06);
   for(let i=0;i<7;i++)frond(k,p,y+h*.28,a+i*2*Math.PI/7,h*.72,h*.13,c,i%2?.6:.42,.5);
 }
 export function banana(k,p,h,a=0,y=0) {
+  if(k.finished)return nursery.banana(k,p,h,a,y);
   k.drum(p,h*.09,y,h*.4,W.young,7,h*.055);
   for(let i=0;i<5;i++)leaf(k,p,a+i*2.5,y+h*.36,h*.42,h*.3,h*(.66-.07*i),i%2?W.young:W.fern,W.frond);
 }
 // The giant Amazon pad: a flat plate with its rim turned up, big enough to stand on
 export function victoria(k,p,r,y,a=0,bloom) {
+  if(k.finished)return pad(k,p,r,y,a,bloom);
   const n=16,ring=R=>Array.from({length:n},(_,i)=>at(p,a+i*2*Math.PI/n,R));
   k.slab(ring(r),y-.05,.1,W.fern);
   k.fit?.decks.push({P:ring(r*1.05),y:k.y+y});
@@ -56,6 +63,7 @@ const mixes={
 };
 const blooms=[C.lilac,C.cream,C.pearl,C.honey];
 function plant(k,p,a,kind,i) {
+  if(k.finished)return nursery.plant(k,p,a,kind,i);
   const at0=x=>at(p,a,x),y=.5;
   if(kind==='palm'){palm(k,p,12+i%3*2,a+i,9,y);for(const s of S)fern(k,at0(s*2),2.6,i+s,y);}
   else if(kind==='banana')for(const s of S)banana(k,at0(s*1.5),s>0?5.4:4.1,a+i+s,y);
@@ -71,10 +79,13 @@ function plant(k,p,a,kind,i) {
   }
 }
 export function borders(k) {
+  if(k.finished&&['second-blade','seedling-step','first-prong'].includes(k.part.id))return;
   const mix=mixes[k.folder];
+  const displays=k.finished&&['trident-g-hub','lamp-hall'].includes(k.part.id)?displayRow(k.c.lay):[];
   border(k,{inset:-1.9,step:k.part.boss?15:12.5,size:5},(q,a,i)=>{
     // Carried on a corbel out of the foundation, like the trellis brackets
     // The next terrace may come right up to this one
+    if(displays.some(p=>len(p,q)<7.71))return;
     if([-3.5,0,3.5].some(x=>S.some(s=>k.c.lay.shapeOf(...at(q,a,x,s*1.5)))))return;
     if(k.c.lay.B.some(b=>S.some(s=>{
       const u=at(q,a,s*3.4),d=(u[0]-b.A[0])*b.d[0]+(u[1]-b.A[1])*b.d[1];

@@ -104,7 +104,11 @@ export class Mirror {
     this.on = false;
   }
   // the sky of a new island
-  light(pal, gain = 1) {
+  light(pal, gain = 1, sharp = false) {
+    if (this.sharp !== sharp) {
+      this.sharp = sharp;
+      if (this.want) this.target();
+    }
     U.uTop.value.set(pal.sky[0]).multiplyScalar(gain);
     U.uLow.value.set(pal.sky[1]).multiplyScalar(gain);
     U.uGleam.value.set(pal.sun);
@@ -118,9 +122,16 @@ export class Mirror {
       U.uMirrorOn.value = 0;
       return;
     }
-    // a third of the size is as fine as the glaze lets anyone see
-    w = Math.max(2, Math.round(w / 3));
-    h = Math.max(2, Math.round(h / 3));
+    this.width = w;
+    this.height = h;
+    this.target();
+  }
+  target() {
+    // Glaze scatters the reflected image. Still water below the iris
+    // needs the fine bars and tracery of the roof to stay continuous.
+    const scale = this.sharp ? Math.min(.85, 1440 / Math.max(this.width, this.height)) : 1 / 3;
+    const w = Math.max(2, Math.round(this.width * scale));
+    const h = Math.max(2, Math.round(this.height * scale));
     if (this.rt) this.rt.setSize(w, h);
     else {
       this.rt = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter });
