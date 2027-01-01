@@ -1,5 +1,6 @@
 // Admiralty Pier. A powder quay and a prize quay converge before the
 // crossed guns. The aperture narrows only at the two severed sterns.
+import { at, angle } from '../cathedral/blocks.js';
 import { S, bollard, lamp, pile, wreck, drum, rail, crane, cable, chain, plank, solid } from './kit.js';
 import { made, WORKS } from './made/made.js';
 import { barrel } from './vessels.js';
@@ -76,12 +77,20 @@ function approach(k) {
       const anchor=[s*(4.1+i*4.45),180];
       if(i%2)lamp(k,anchor,3.72);else bollard(k,anchor);
     }
-    stores(k,[s*21,205],s*.52);
+    stores(k,[s*24.5,206],s*.52);
     signal(k,[s*28,199],s*-.31,7.26);
-    for(const x of [7,10])k.bar([s*x,208],[s*32,182+(x-7)],.26,.002,.015,S.shoal);
+    // Follow the centre of each ramp back onto the salt. Keep the
+    // wreck and the drum on the outer shoulders of the two slipways.
+    const road=k.c.lay.B.find(b=>b.id===(s<0?'p-twin-mag':'p-twin-prize'));
+    const a=angle(road.A,road.C);
+    for(const side of sides) {
+      const way=t=>at(road.A,a,t,side*1.12);
+      k.bar(way(-36),way(-.06),.26,.002,.015,S.shoal);
+    }
+    const shoulder=at(road.A,a,-11.25,s*8.9);
+    if(s>0)wreck(k,shoulder,a+Math.PI/2,.96);
+    else drum(k,shoulder,2,2.8);
   }
-  wreck(k,[29,190],-.74,.96);
-  drum(k,[-26,194],2,2.8);
   chain(k,[-32,191],[-10,184],-.78,-.78,0,.91);
 }
 function magazine(k) {

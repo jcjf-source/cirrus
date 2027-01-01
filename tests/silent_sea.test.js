@@ -290,6 +290,14 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
     free('nacre-bed',24,70,.6);
   }
   if(port.slug==='behind-the-veil'){
+    // Each post and its collar stand square on one foundation.
+    for(const [x,z] of [[-4,.85],[9,1.5],[20,2.05],[2,29],[23,27],[28,24]]){
+      for(let i=0;i<16;i++){
+        const a=i*Math.PI/8;
+        const rise=lay.ground(x+1.28*Math.cos(a),z+1.28*Math.sin(a))-lay.at('tide-gauge-shoal').y;
+        assert.ok(Math.abs(rise)<.01,'uneven gauge footing at '+[x,z]);
+      }
+    }
     // The far bank of the shoal must not hide the timber bridge.
     const p=lay.at('tide-gauge-shoal'),b=lay.B.find(q=>q.id==='p-shoal-raft');
     const target=[b.A[0]+b.d[0]*b.s0,b.A[1]+b.d[1]*b.s0];
@@ -300,6 +308,19 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
     }
   }
   if(port.slug==='warrant'){
+    // The light stone and oak joints run continuously between the
+    // two bridge mouths without buckling up over the drifts.
+    const eddy=lay.at('inner-eddy');
+    const paving=solid.filter(m=>m.userData.part===eddy.id&&m.userData.layer==='structure');
+    // Probe the middle of the slabs, away from the open mortar joints.
+    for(const [x,z] of [[69,117.5],[66.1,124.5],[60.5,130.9],[49.3,134.3],
+                         [38.1,131.8],[28.4,126.6],[20.9,120.9]]){
+      free('inner-eddy',x,z,.75);
+      assert.ok(Math.abs(lay.ground(x,z)-eddy.y)<.015,'salt across the paving at '+[x,z]);
+      const ray=new T.Raycaster(new T.Vector3(x,eddy.y+.25,z),new T.Vector3(0,-1,0),0,.24);
+      const [hit]=ray.intersectObjects(paving,false);
+      assert.ok(hit&&Math.abs(hit.point.y-eddy.y-.065)<.014,'missing eddy slab at '+[x,z]);
+    }
     // Test the floor between vertices. A long triangle under the planks
     // used to emerge through the walking surface across the whole deck.
     const {closeModel}=await import('../js/halls/pack.js');
@@ -333,6 +354,11 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
         const a=j*Math.PI/20, u=x+r*Math.cos(a), v=z+r*Math.sin(a);
         assert.ok(Math.abs(lay.ground(u,v)-p.y)<.01,id+' lifted inlay at '+[u,v]);
       }
+    }
+    const last=lay.at('last-bearing');
+    for(let j=0;j<16;j++){
+      const a=j*Math.PI/8,x=last.x+last.enter[0]+1.05*Math.cos(a),z=last.z+last.enter[1]+1.05*Math.sin(a);
+      assert.ok(Math.abs(lay.ground(x,z)-last.y)<.01,'salt ridge hides the player marker');
     }
     // A fallen gun and casks used to touch two of the shutter plinths.
     // Check the actual lower legs of a visitor working round each light.
@@ -502,6 +528,12 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
     }
   }
   if(port.slug==='admiralty-pier') {
+    // The two sets of marks at Twin landings should actually lead
+    // up each ramp, with space on either side for the walking figure.
+    for(const id of ['p-twin-mag','p-twin-prize']){
+      const b=lay.B.find(q=>q.id===id),a=angle(b.A,b.C);
+      for(let u=-36;u<=0;u+=.5)for(const v of [-1.12,0,1.12])free(id,...at(b.A,a,u,v),1);
+    }
     // Keep a clear aisle to Gunner's spur through the shot racks.
     const yard=lay.at('muster-yard'), mag=lay.at('magazine-pier');
     const props=id=>solid.filter(m=>m.userData.part===id);
@@ -512,6 +544,25 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
       const ray=new T.Raycaster(from,new T.Vector3(0,0,-1),0,20);
       assert.ok(!ray.intersectObjects(rack,false).length,'shot across the spur at '+x);
     }
+    // Check the metal itself against the Explore frame. The crossing
+    // can be visible at player height while both tips are cropped off.
+    const {yaw,pitch,radius}=yard.focus,d=radius*Math.cos(pitch);
+    const x=yard.x+yard.enter[0],z=yard.z+yard.enter[1],y=lay.ground(x,z)+orbitHeight(pitch,radius);
+    const camera=new T.PerspectiveCamera(55,16/9,.1,200),point=new T.Vector3(),tips=new Set();
+    camera.position.set(x+d*Math.sin(yaw),y+radius*Math.sin(pitch),z+d*Math.cos(yaw));
+    camera.lookAt(x,y,z);
+    camera.updateMatrixWorld();
+    for(const m of gate.filter(m=>m.name.endsWith(' / brass'))){
+      const pos=m.geometry.attributes.position;
+      for(let j=0;j<pos.count;j++){
+        point.fromBufferAttribute(pos,j).applyMatrix4(m.matrixWorld);
+        if(point.y<yard.y+22||Math.abs(point.x)>10||Math.abs(point.z+130)>4)continue;
+        tips.add(Math.sign(point.x));
+        point.project(camera);
+        assert.ok(Math.abs(point.y)<.96&&Math.abs(point.x)<.96&&point.z<1,'cropped muzzle');
+      }
+    }
+    assert.equal(tips.size,2,'expected two cannon muzzles above the sterns');
     // Where the two axes cross in elevation, there is a separate
     // barrel on each side of the middle plane. Test the actual metal.
     const centre=new T.Vector3(0,yard.y+18.736,-130);

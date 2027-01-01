@@ -18,6 +18,13 @@ function hawser(k,p,q,h=1.24) {
 }
 
 function highBluff(k) {
+  // The wind piled salt on the weather side of the bluff. Keep the
+  // landing, supply crates and the line to the outgoing bridge level.
+  if(k.finished) {
+    const {x,z,enter}=k.part;
+    k.heavy.push([x+enter[0],z+enter[1],3.1],[-180,-161,2.45],[-175,-159,2.5]);
+    for(let i=0;i<5;i++) k.heavy.push([-164+i*1.17,-152-i*.32,3.76]);
+  }
   shoulder(k,[-193,-163],rad(-13),11,7.4,3.8);
   shoulder(k,[-195,-139],.2,8,6,2.3);
   ribs(k,[-168,-166],.03,7,1.26,18);
@@ -169,6 +176,34 @@ function pocket(k) {
   for(let i=-1;i<=1;i++) k.box([174+i*1.21,24],1.15,5.34,.014,.072,S.timber,.06);
 }
 
+// Use the two bridge mouths and their bearings as the ends of the
+// towpath. Neighbouring slabs share a cross-section even on the bend.
+function eddyPaving(k) {
+  const {B}=k.c.lay,entry=B.find(b=>b.id==='p-chute-eddy'),exit=B.find(b=>b.id==='p-eddy-basin');
+  const from=angle(entry.A,entry.C),to=angle(exit.A,exit.C);
+  const A=at(entry.A,from,entry.s1+.12),D=at(exit.A,to,exit.s0-.12);
+  const U=at(A,from,25),V=at(D,to,-29);
+  const count=26;
+  const section=i=>{
+    const t=i/count, m=lerp(U,V,t);
+    const p=lerp(lerp(A,U,t),m,t),q=lerp(m,lerp(V,D,t),t);
+    const centre=lerp(p,q,t),a=angle(p,q);
+    const half=2.46+.14*Math.sin(i*1.91);
+    // Salt can drift against the edges. It cannot bend the stone
+    // across its face or bury a joint in the walking surface.
+    if(k.finished)k.heavy.push([...centre,3.41]);
+    return [at(centre,a,0,-half),at(centre,a,0,half)];
+  };
+  let previous=section(0);
+  for(let i=1;i<=count;i++){
+    const next=section(i);
+    const edge=(j,t)=>lerp(previous[j],next[j],t);
+    const board=i===1||i===count||i%5===0;
+    k.slab([edge(0,.018),edge(1,.018),edge(1,.982),edge(0,.982)],-.07,.135,board?S.oak:S.sand);
+    previous=next;
+  }
+}
+
 function eddy(k) {
   ribs(k,[46,119],0,7,1.47,16);
   for(const [x,h,z] of [[28,7,118],[40,10,119],[55,8.4,119]]){
@@ -183,12 +218,8 @@ function eddy(k) {
   rail(k,[27,149],[47,149]);
   wreck(k,[76,137],rad(34),1.22);
   rock(k,[55,147],.3,5.3,3.68,1.4);
-  lamp(k,[30,132],3.56);
-  // The path through the underside of the wreck sweeps into the bowl.
-  for(let i=0;i<20;i++) {
-    const deg=215-i*4.7, q=polar([48,108],30,deg);
-    k.box(q,2.34,5.3+Math.sin(i*2.4),.01,.07,i%4?S.sand:S.oak,rad(deg));
-  }
+  lamp(k,[29,134],3.56);
+  eddyPaving(k);
 }
 
 // Each station locates a pair of ribs, a cross-beam and the ends of

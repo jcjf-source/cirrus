@@ -36,6 +36,9 @@ function landing(k) {
 }
 
 function gauge(k,p,a,h) {
+  // Cut a level seat for the stone, including the grid cells beneath
+  // its corners. The graduated post and collar must stay on one datum.
+  if(k.finished)k.heavy.push([...p,2]);
   const q=(x,z=0)=>at(p,a,x,z);
   solid(k,p,1.89,1.72,.62,S.wall,a);
   k.drum(p,.72,.57,.6,S.rust,8,.4);

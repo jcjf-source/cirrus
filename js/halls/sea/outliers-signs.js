@@ -199,22 +199,46 @@ function dial(k,p,r) {
   for(const sign of [-1,1]) k.slab([far,at(p,a,sign*r*.15,-r*.32),p],.017,.004,sign<0?S.iron:S.brass);
 }
 
+// The fixed lamps are smaller than the shuttered sights at the table.
+// All three share a centreline and face back along it towards the quay.
+function pilot(k,p,a) {
+  k.stop(box2(p,1.34,1.34,a));
+  if(k.finished) k.heavy.push([...p,1.61]);
+  k.drum(p,.78,0,.14,S.stone,10);
+  for(const [r,y,h,top,ink] of [
+    [.59,.14,.14,.58,S.brass],[.47,.28,.3,.32,S.iron],
+    [.31,.58,.7,.24,S.brass],[.37,1.23,.12,.35,S.iron],
+    [.28,1.35,.26,.2,S.brass],[.19,2.54,.16,.11,S.brass],
+  ])k.drum(p,r,y,h,ink,12,top);
+  disc(k,p,a,2.03,.57,.67,S.brass,20);
+  for(const side of [-1,1]) {
+    const atDepth=d=>at(p,a,0,d*side);
+    disc(k,atDepth(.35),a,2.03,.49,.06,S.tar);
+    disc(k,atDepth(.4),a,2.03,.407,.055,S.amber,20);
+    const q=at(p,a,side*.63);
+    plank(k,at(p,a,side*.18),q,.11,1.25,1.8,.15,S.iron);
+    k.box(q,.13,.16,1.77,.35,S.iron,a);
+    disc(k,at(p,a,side*.59),a+rad(90),2.03,.13,.32,S.brass,10);
+  }
+  if(k.finished)WORKS.pilotLens(k,p,a);
+}
+
 function lead(k) {
   line(k,[205,39],[184,35],3,2.92,1.3);
   line(k,[206,57],[183,62],4);
   tripod(k,[190,42],1.23);
   dial(k,[194,48],4.4);
+  const o=[194,48],a=bearing(o);
   for(const v of [-5.15,5.15]) {
-    const a=bearing([194,48]);
-    const p=at([194,48],a,v);
+    const p=at(o,a,v);
     k.box(p,18,.15,.012,.014,S.timber,a+rad(90));
   }
-  coils(k,[198,55],1.13);
+  for(const t of [-7.5,0,7.5]) pilot(k,at(o,a,-5.15,t),a);
+  coils(k,[203,54.5],1.13);
   wreck(k,[211,38],rad(124),1.06);
   crate(k,[207,39],-.11,1.16);
   bollard(k,[176,48]);
   rock(k,[179,54],.05,3.7,2.6,1.41);
-  lamp(k,[185,58],3.47);
 }
 
 function first(k) {
@@ -284,6 +308,10 @@ function chartDeck(k) {
 }
 
 function last(k) {
+  if(k.finished){
+    const {x,z,enter}=k.part;
+    k.heavy.push([x+enter[0],z+enter[1],2.7]);
+  }
   dial(k,[-42,108],5.87);
   const p=[-57,97], a=bearing(p);
   const l=at(p,a,-6),r=at(p,a,6);

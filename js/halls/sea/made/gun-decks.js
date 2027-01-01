@@ -17,13 +17,24 @@ export function gunGate(k,s,centre) {
     const band=['brass',[.24,.35,.27]];
     k.spindle(P(t),P(t+.018),[[r*.82,0],[r*1.17,.22],[r*1.17,.78],[r*.82,1]],band,{n:22});
   }
-  for(const h of [6.2,11])k.beam([pt(7.2,h,-2.34),pt(7.2,h,2.34)],.74,.86,tar);
-  const axle=.42;
+  // Bind both cheeks to the gallery floors, outside the gilded
+  // window jambs. The carriage is offset towards the bow on one hull
+  // and the stern on the other so the two barrels can pass.
+  const rail=4.79, beds=[3.95*1.24,6.75*1.24], axle=.42;
+  for(const h of beds) {
+    k.beam([pt(rail,h,-2.34),pt(rail,h,2.34)],.84,.67,tar);
+    for(const d of [-1,1]){
+      const z=d*r*1.38;
+      k.beam([pt(rail,h,z),pt(6.76,h,z)],.86,.51,oak);
+      k.beam([pt(rail,h-.38,z),pt(rail,h+.44,z)],1.06,.96,F('black'));
+      rivet(k,pt(rail,h,z+d*.49),[0,0,d],.18,B());
+    }
+  }
   for(const d of [-1,1]) {
     const v=d*r*1.38, up=[0,0,1];
-    k.beam([pt(7.2,6.1,v),pt(5.95,9.9,v),pt(4.95,13.5,v),P(axle,v,-.54)],.87,.55,tar,{up});
-    k.beam([pt(7,11,v),P(.306,v,-1.38),P(axle,v,-.66)],.78,.62,oak,{up});
-    k.beam([pt(7.18,11,v),P(.37,v,-2.06)],.28,.66,F('iron'),{up});
+    k.beam([pt(rail,beds[0],v),pt(rail,beds[1],v),pt(4.04,13.5,v),P(axle,v,-.54)],.87,.55,tar,{up});
+    k.beam([pt(rail,beds[1],v),pt(4.97,12.1,v),P(.306,v,-1.38),P(axle,v,-.66)],.78,.62,oak,{up});
+    k.beam([pt(rail,beds[1],v),P(.37,v,-2.06)],.28,.66,F('iron'),{up});
     k.beam([P(axle-.039,v,-.57),P(axle+.039,v,-.57)],.69,.65,F('black'));
     k.spindle(P(axle,d*r*1.48),P(axle,d*r*1.69),
       [[.3,0],[.54,.14],[.54,.8],[.37,1],[0,1]],B('aged'),{n:14});

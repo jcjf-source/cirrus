@@ -72,6 +72,16 @@ WORKS.soundingBoat=k=>{
   k.c.sea?.shadow(...pin,2,2,0);
 };
 
+WORKS.pilotLens=(k,p,a)=>{
+  const P=place(k,p,a);
+  k.lathe(p,2.53,[[.11,0],[.24,.061],[.24,.102],[.17,.13],[.15,.22],[0,.26]],brass,{n:20});
+  for(const s of [-1,1]){
+    const rim=Array.from({length:24},(_,i)=>P(.424*cos(i*PI/12),2.03+.424*sin(i*PI/12),.427*s));
+    k.tube(rim,.042,bright,{closed:true,n:6});
+    fire(k,P(0,2.03,.45*s),.52,{reach:3.75,halo:.34,real:s>0});
+  }
+};
+
 WORKS.surveyLamp=(k,p,a,order)=>{
   // Leave a full step around the stone foot for the operator at the crank.
   (k.fittings??=[]).push([...p,2.8]);
