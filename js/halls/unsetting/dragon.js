@@ -1,29 +1,11 @@
-// Five radial landings and eighteen equal openings. A 2.6° phase puts
-// both corners of each far socket inside its original plan polygon.
-// The centres of the openings remain exact radii of the same disc.
-import {C,E,S,sides,at,rad,angle,polar,lerp,solid,hoop,rod,orb,motion,
-  lit,plinth,column,cauldron,spear,chain} from './sun.js';
+// Eighteen columns and eighteen equal openings round one disc. The plan turns
+// the disc until every road arrives at an opening.
+import {C,E,S,sides,at,rad,angle,polar,solid,hoop,rod,orb,motion,lit,plinth,column,cauldron,
+  spear,chain} from './sun.js';
 import {numeral,wheel} from '../hours/kit.js';
-import {shot,gate,threshold,exit,stars,crack,passages,great,rock,ruin} from './ways.js';
+import {shot,gate,threshold,exit,stars,crack} from './ways.js';
 
 const disc=[-16,-68],r=34.22,phase=2.6;
-const spokes=[
-  [4,170,'chain-span-se',209],
-  [5,130,'ring-pier-ne',192.35],
-  [6,70,'disc-ante-n',127],
-  [7,210,'ring-lip-sw',264],
-  [8,290,'evening-exit-nw',159],
-];
-const landing=Object.fromEntries(spokes.map(([i,t,room,d])=>['p-u9-'+i,doc=>{
-  function pin(id,l) {
-    const item=doc.items.find(q=>q.id===id);
-    const [x,z]=polar(disc,l,t+phase);
-    return {room:id,x:(x-item.x)/item.w,y:(z-item.y)/item.h};
-  }
-  const inner=pin('haemuri-court',25.4),other=pin(room,d);
-  return i===8?{a:inner,b:other}:{a:other,b:inner};
-}]));
-
 function underside(k){
   const {p,a,b}=threshold(k,'p-u9-1',25);
   const y=31.8,R=22.47;
@@ -54,12 +36,16 @@ function discFloor(k) {
       .026,.006,C.brass);
     k.bar(polar(disc,26.18,t+10),polar(disc,36.37,t+10),.172,.017,.006,C.gold);
   }
-  for(const [i,t] of spokes){
-    const b=k.c.lay.road('p-u9-'+i),j=(t-10)/20;
+  // Each road comes in through whichever opening faces it
+  for(const b of k.c.lay.B){
+    if(![b.a,b.b].some(i=>k.c.lay.P[i]===k.part))continue;
+    const q=k.c.lay.P[b.a]===k.part?b.C:b.A,t=Math.atan2(q[0]-disc[0],disc[1]-q[1])*180/S-phase;
+    const j=(Math.round((t-10)/20)+36)%18;
     k.fit?.openings.push({what:b.id,a:b.A,b:b.C,left:feet[j],right:feet[(j+1)%18]});
   }
 }
-function corona(k) {
+export function corona(c) {
+  const k=c,disc=[c.c.lay.at('haemuri-court').x,c.c.lay.at('haemuri-court').z];
   // The solar corona above Haemuri is light, with no overhead truss,
   // roof or tether through the air between the dragon's entry points.
   lit(k,()=>{
@@ -72,20 +58,6 @@ function corona(k) {
     }
   });
 }
-function crossedRing(k) {
-  const b=k.c.lay.road('p-u9-2'),p=lerp(b.A,b.C,.5),a=angle(b.A,b.C)+E;
-  // The stepped crossing actually passes through the lower aperture.
-  // Beyond the platform, looking back projects the chain road inside it.
-  great(k,p,42,73.5,a,31);
-  for(const s of sides) {
-    const q=at(p,a,59*s);
-    rock(k,q,23,-9,a);
-    column(k,q,16.34,13.76,a,false,-9,C.ash);
-  }
-  const q=at(p,a,0,212);
-  for(const s of sides)ruin(k,at(q,a,52*s),a,s<0?49:31,32,-12,20);
-}
-
 // Twelve divisions with distinct minute marks. The stopped dial and
 // the active one use the same pivot and numbering.
 function dial(k,p,r,moving=false) {
@@ -201,13 +173,13 @@ export const rooms={
   },
   'disc-ante-n'(k) {
     const b=threshold(k,'p-u9-6',17.52);
-    gate(k,b,15.61,15.72,2.31,31);
+    gate(k,b,15.61,15.72,2.31,true);
     stars(k,[112,-118],11.21,16,C.white);
     for(const v of [13.22,13.54])k.ring([112,-118],v,.156,.017,.007,C.bronze,0,360,64);
   },
   'haemuri-court':discFloor,
   'evening-exit-nw'(k) {
-    gate(k,exit(k,5.3),15.82,17.89,2.47,26);
+    gate(k,exit(k,5.3),15.82,17.89,2.47,true);
     for(const x of [-145,-128])column(k,[x,-155],7.33,3.42,0,true);
     stars(k,[-144,-142],8.73,8,C.cream);
   },
@@ -270,32 +242,13 @@ export const rooms={
     lit(k,()=>k.ring(freeze,1.21,.18,.042,.008,C.light,0,360,32));
   },
   'minute-exit-n'(k) {
-    gate(k,exit(k,5.47),17,17.38,2.81,29);
+    gate(k,exit(k,5.47),17,17.38,2.81,true);
     for(const s of sides) {
       spear(k,[16*s+122,-172],9.83,3.01);
       cauldron(k,[11*s+122,-160]);
     }
     dial(k,[122,-172],8.61);
   },
-};
-export const roads={
-  'p-u9-1':passages(9,'c')['p-u9-1'],
-  ...passages(10,'fpoofpfs'),
-};
-export const back={
-  'the-citadel'(k) {crossedRing(k);corona(k);},
-  'the-warrant'(k) {
-    great(k,[246,-31],42,52,E);
-    for(const [x,z,a,h] of [[-102,192,0,31],[-160,-64,0,38],[37,-171,0,45],
-      [9,59,E,29],[131,41,0,33],[186,-138,E,25]])ruin(k,[x,z],a,h,29,-7,27);
-  },
-};
-export const edits={
-  ...landing,
-  // Turn out south of the rim spur. Parallel and diagonal traffic have
-  // separate mouths instead of sharing the corner of the bastion.
-  'p-u9-2':{a:{room:'chain-span-se',x:19/60,y:-16/48},
-    b:{room:'ring-pier-ne',x:1/56,y:13/52}},
 };
 export const views={
   'ring-lip-sw':shot(-8,0,-88,-79,15,29,5),

@@ -2,7 +2,7 @@
 // bearing that lights the level projects the tips onto the flagstones.
 import {C,E,S,sides,at,rad,polar,hoop,rod,orb,motion,lit,
   plinth,column,spear,cauldron,chain} from './sun.js';
-import {shot,gate,threshold,exit,jambs,rib,stars,passages,ruin,great} from './ways.js';
+import {shot,gate,threshold,exit,jambs,lintel,stars} from './ways.js';
 
 function sign(k,p,h,w,count,a=0,limit=Infinity) {
   spear(k,p,h,w,a,0,C.dark);
@@ -103,10 +103,11 @@ function starlight(k,p,r) {
 function curtain(k) {
   const bay=threshold(k,'p-u12-sec',6.34),{p,a}=bay;
   for(const q of jambs(k,bay,12.46))column(k,q,8.41,3.46,a,false,0,C.blue);
-  rib(k,p,a,8.41,12.46,2.28,0,C.blue);
+  lintel(k,p,a,8.41,12.46,2.28,C.blue);
   k.box(p,13.3,.34,8.1,.42,C.bronze,a);
+  // A short straight hem: a curved one reads as an arch from the court.
   for(let i=-8;i<=8;i++) {
-    const q=at(p,a,i*.643),h=2.21+.21*Math.abs(i);
+    const q=at(p,a,i*.643),h=5.37+.29*(i&1);
     k.box(q,.65,.24,8.1-h,h,i%2?iris:indigo,a);
     k.box(q,.66,.26,8.1-h,.23,C.brass,a);
     if(i%3===0)orb(k,at(q,a,0,.14),8.1-h*.65,.156,a,silver);
@@ -149,7 +150,7 @@ export const rooms={
   'dusk-turn-w'(k){
     for(const s of sides) {
       const p=[-212,-64+s*14];
-      column(k,p,8.31,4.12,0,'jagged');
+      column(k,p,8.31,4.12,0,true);
       cauldron(k,[-199,p[1]]);
     }
     stars(k,[-196,-64],10.4);
@@ -157,7 +158,7 @@ export const rooms={
   'first-ob-wing'(k) {
     sign(k,[-98,-129],15.21,4.86,1);
     for(const s of sides){
-      column(k,[-98+16*s,-128],s>0?7.25:12.36,4.42,0,'jagged');
+      column(k,[-98+16*s,-128],s>0?7.25:12.36,4.42,0,true);
       cauldron(k,[-98+14*s,-98]);
     }
     stars(k,[-98,-112],12.14,8);
@@ -165,7 +166,7 @@ export const rooms={
   'second-ob-wing'(k) {
     sign(k,[-78,29],11.3,4.35,2);
     for(const x of [-101,-83]) {
-      column(k,[x,64],9.56,3.56,0,'jagged',0,C.ash);
+      column(k,[x,64],9.56,3.56,0,true,0,C.ash);
       basin(k,[x,60]);
     }
     stars(k,[-92,46],11.74,12,C.cream,0,C.iron);
@@ -179,13 +180,13 @@ export const rooms={
     starlight(k,[-92,118],5.42);
   },
   'trident-u-hub'(k) {
-    for(const x of [-17,-4,10])column(k,[x,12],x===-4?9.41:5.76,3.53,0,'jagged');
+    for(const x of [-17,-4,10])column(k,[x,12],x===-4?9.41:5.76,3.53,0,true);
     stars(k,[-2,-4],10.27);
     basin(k,[13,-17]);
   },
   'obelisk-riddle-court':signs,
   'twilight-clue-exit'(k) {
-    gate(k,exit(k,4.9),16,16.32,2.37,38,C.blue);
+    gate(k,exit(k,4.9),16,16.32,2.37,true,C.blue);
     for(const x of [185,203])lantern(k,[x,132],0,x===203);
     starlight(k,[194,144],8.41);
   },
@@ -193,7 +194,7 @@ export const rooms={
   'vesper-entry-ne'(k) {
     for(const s of sides) {
       const q=[150+16*s,-152];
-      column(k,q,s>0?9.62:7.42,3.86,0,'jagged',0,C.blue);
+      column(k,q,s>0?9.62:7.42,3.86,0,true,0,C.blue);
       lantern(k,[150+9*s,-150]);
     }
     starlight(k,[150,-138],9.31);
@@ -203,7 +204,7 @@ export const rooms={
       for(const z of [-25,-10,5]){
         if(z===5&&s<0)continue;
         column(k,[124+s*23,z],11.33,3.48,s*E,false,0,s>0?C.blue:C.pale);
-        if(z!==5&&(s>0||z===-25))rib(k,[124+s*23,z+7.5],s*E,11.33,15,2.31,z===-25?0:32,s>0?C.blue:C.pale);
+        if(z!==5&&(s>0||z===-25))lintel(k,[124+s*23,z+7.5],s*E,11.33,15,2.31,s>0?C.blue:C.pale);
       }
       if(s<0)cauldron(k,[107,-12]);
       else lantern(k,[141,-12],E,true);
@@ -227,7 +228,7 @@ export const rooms={
   },
   'vesper-mid'(k) {
     for(const s of sides){
-      column(k,[18+s*16,s<0?24:39],6.72,3.4,0,'jagged',0,C.blue);
+      column(k,[18+s*16,s<0?24:39],6.72,3.4,0,true,0,C.blue);
       lantern(k,[18+s*10,41]);
     }
     starlight(k,[18,26],11.27);
@@ -235,30 +236,11 @@ export const rooms={
   'evening-court':evening,
   'night-exit-sw'(k) {
     for(const s of sides){
-      column(k,[-168+16*s,141],s<0?8.61:5.14,3.9,0,'jagged',0,C.blue);
+      column(k,[-168+16*s,141],s<0?8.61:5.14,3.9,0,true,0,C.blue);
       lantern(k,[-168+s*10,141],S);
     }
     starlight(k,[-168,128],8.86);
   },
-};
-export const roads={...passages(11,'spopfpfoc'),...passages(12,'spp---p-',true)};
-export const back={
-  'three-signs'(k) {
-    great(k,[112,-103],43,45.1,0,43);
-    for(const [x,z,a] of [[-149,84,0],[-27,113,0],[164,-8,0],[210,65,E],[-56,-146,0]])
-      ruin(k,[x,z],a,26.56,23,-9,28);
-  },
-  'behind-the-veil'(k) {
-    for(const [x,z,a,h,c] of [[-153,9,0,21,26],[-38,6,0,17,27],[-139,67,E,18,19],
-      [69,84,0,26,20],[76,-177,0,19,26],[192,-61,E,24,28]])ruin(k,[x,z],a,h,21,-13,c);
-  },
-};
-export const edits={
-  // The tall obelisk's stone foot occupies the former north socket.
-  // Turn the stair through the clear bay to its west. Keep the full
-  // ten metres away from both plinths without shifting the gnomon.
-  'p-u11-6':{a:{room:'first-ob-wing',x:22.5/56,y:-17.85/46},
-    b:{room:'obelisk-riddle-court',x:4/60,y:-4/60}},
 };
 export const views={
   'dusk-turn-w':shot(-8,-4,-71,-57,18,27,4),

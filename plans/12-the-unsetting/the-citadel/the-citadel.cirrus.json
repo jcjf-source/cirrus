@@ -4,7 +4,7 @@
   "id": "the-citadel",
   "site": "unsetting.ruler",
   "name": "The Citadel",
-  "notes": "Realm: The Unsetting, level 9, Ruler (unsetting.ruler). Boss: Haemuri, the Almost Dragon. Twist: Shrapnel Saints. Designed by: Antigravity.\nTrue spiral crossing right through the colossal broken sun ring (+4 m → +8 m) onto Haemuri’s floating flat disc hanging beyond the ring — turning back frames the entire world inside the broken sun hole (3 bridges, 3 corridors, 3 stairs).\nBoss fight (Haemuri, the Almost Dragon): Massive 74 x 74 m flat black-and-white disc (46 m clear) surrounded by 18 broken gold-banded columns spaced every 20 degrees with sheer open sky beyond so the dragon longer than the floor can coil across, exit over one side, and re-enter cleanly between any two columns.",
+  "notes": "Realm: The Unsetting, level 9, Ruler (unsetting.ruler). Boss: Haemuri, the Almost Dragon. Twist: Shrapnel Saints. Designed by: Claude.\nA great ring, broken at the top, with the Almost Dragon’s disc hung in the break. A single beam runs straight across the empty middle to it for anyone who cannot wait.\nBoss fight (Haemuri, the Almost Dragon): Massive 74 x 74 m flat black-and-white disc (46 m clear) surrounded by 18 broken gold-banded columns spaced every 20 degrees with sheer open sky beyond so the dragon longer than the floor can coil across, exit over one side, and re-enter cleanly between any two columns.",
   "items": [
     {
       "id": "ring-lip-sw",
@@ -16,15 +16,38 @@
           "file": "02_the_citadel_mood.jpg"
         }
       ],
-      "x": -172,
-      "y": 152,
-      "angle": 0,
+      "x": -124.36,
+      "y": 83.88,
+      "angle": 21,
       "w": 46,
       "h": 40,
       "shape": "rect",
       "role": "quay",
       "clear": 0,
       "level": 4
+    },
+    {
+      "id": "haemuri-court",
+      "type": "room",
+      "name": "Disc of Haemuri, the Almost Dragon",
+      "notes": "Ruler disc from 09_haemuri_court.jpg (74 x 74 m at +8 m, 46 m clear): flat black-and-white sunken stone disc hanging in open sky beyond the ring, ringed by 18 evenly spaced broken gold-banded columns (every 20 degrees) with sheer open air beyond so Haemuri exits and re-enters cleanly between any two columns.",
+      "refs": [
+        {
+          "file": "01_the_citadel.jpg"
+        },
+        {
+          "file": "04_the_citadel_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": -118,
+      "angle": 7.4,
+      "w": 74,
+      "h": 74,
+      "shape": "round",
+      "role": "boss",
+      "clear": 46,
+      "level": 8
     },
     {
       "id": "chain-span-se",
@@ -36,8 +59,8 @@
           "file": "03_the_citadel_arena.jpg"
         }
       ],
-      "x": 22,
-      "y": 152,
+      "x": -13.38,
+      "y": 127.3,
       "angle": 0,
       "w": 60,
       "h": 48,
@@ -47,18 +70,100 @@
       "level": 4
     },
     {
+      "id": "ring-walk-e",
+      "type": "room",
+      "name": "Ring walk",
+      "notes": "+4 m. A piece of the great ring, curved and unbroken. The chain that held it hangs on the outer side.",
+      "refs": [],
+      "w": 81.69,
+      "h": 84.92,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "x": 90.82,
+      "y": 85.17,
+      "angle": 0,
+      "points": [
+        {
+          "x": 0.5,
+          "y": -0.3765
+        },
+        {
+          "x": 0.4231,
+          "y": -0.2179
+        },
+        {
+          "x": 0.3294,
+          "y": -0.0678
+        },
+        {
+          "x": 0.2199,
+          "y": 0.0719
+        },
+        {
+          "x": 0.0958,
+          "y": 0.1999
+        },
+        {
+          "x": -0.0415,
+          "y": 0.3148
+        },
+        {
+          "x": -0.1906,
+          "y": 0.4151
+        },
+        {
+          "x": -0.3497,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.2037
+        },
+        {
+          "x": -0.3722,
+          "y": 0.1355
+        },
+        {
+          "x": -0.2526,
+          "y": 0.0549
+        },
+        {
+          "x": -0.1423,
+          "y": -0.0372
+        },
+        {
+          "x": -0.0427,
+          "y": -0.14
+        },
+        {
+          "x": 0.0452,
+          "y": -0.2522
+        },
+        {
+          "x": 0.1204,
+          "y": -0.3727
+        },
+        {
+          "x": 0.1822,
+          "y": -0.5
+        }
+      ]
+    },
+    {
       "id": "ring-pier-ne",
       "type": "room",
       "name": "Spiked-crown bastion",
-      "notes": "+8 m elevated sunlit platform passing straight through the broken ring gap — turning back shows the entire world framed inside the ring. Guarded by 2 Horizon Cutters and 1 Dawn Herald; hides Wyrm Vault east.",
+      "notes": "+8 m elevated sunlit platform passing straight through the broken ring gap — turning back shows the entire world framed inside the ring. Guarded by 2 Horizon Cutters and 1 Dawn Herald; hides Wyrm Vault.",
       "refs": [
         {
           "file": "02_the_citadel_mood.jpg"
         }
       ],
-      "x": 148,
-      "y": 42,
-      "angle": 0,
+      "x": 134,
+      "y": -30,
+      "angle": -90,
       "w": 56,
       "h": 52,
       "shape": "polygon",
@@ -92,14 +197,14 @@
       "id": "wyrm-vault",
       "type": "room",
       "name": "Stolen-sun reliquary",
-      "notes": "Secret. Chained bronze vault anchored to the inner edge of the great ring east of Spiked-crown bastion.",
+      "notes": "Secret. Chained bronze vault anchored to the inner edge of the great ring off Spiked-crown bastion.",
       "refs": [
         {
           "file": "04_the_citadel_props_turnaround.jpg"
         }
       ],
-      "x": 220,
-      "y": 42,
+      "x": 206,
+      "y": -20,
       "angle": 0,
       "w": 28,
       "h": 28,
@@ -121,8 +226,8 @@
           "file": "04_the_citadel_props_turnaround.jpg"
         }
       ],
-      "x": 112,
-      "y": -118,
+      "x": 108,
+      "y": -137,
       "angle": 0,
       "w": 52,
       "h": 46,
@@ -132,40 +237,115 @@
       "level": 8
     },
     {
-      "id": "haemuri-court",
+      "id": "ring-walk-w",
       "type": "room",
-      "name": "Disc of Haemuri, the Almost Dragon",
-      "notes": "Ruler disc from 09_haemuri_court.jpg (74 x 74 m at +8 m, 46 m clear): flat black-and-white sunken stone disc hanging in open sky beyond the ring, ringed by 18 evenly spaced broken gold-banded columns (every 20 degrees) with sheer open air beyond so Haemuri exits and re-enters cleanly between any two columns.",
-      "refs": [
+      "name": "Broken ring walk",
+      "notes": "+4 m. The other end of the ring. It stops in mid-air, and the disc turns slowly beyond it.",
+      "refs": [],
+      "w": 47.4,
+      "h": 99.17,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "x": -118.21,
+      "y": -29.82,
+      "angle": 0,
+      "points": [
         {
-          "file": "01_the_citadel.jpg"
+          "x": -0.4727,
+          "y": 0.5
         },
         {
-          "file": "04_the_citadel_props_turnaround.jpg"
+          "x": -0.5,
+          "y": 0.3507
+        },
+        {
+          "x": -0.4945,
+          "y": 0.2008
+        },
+        {
+          "x": -0.4563,
+          "y": 0.0521
+        },
+        {
+          "x": -0.3858,
+          "y": -0.094
+        },
+        {
+          "x": -0.2837,
+          "y": -0.2357
+        },
+        {
+          "x": -0.1512,
+          "y": -0.3715
+        },
+        {
+          "x": 0.0103,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.3421
+        },
+        {
+          "x": 0.3704,
+          "y": -0.239
+        },
+        {
+          "x": 0.264,
+          "y": -0.1299
+        },
+        {
+          "x": 0.182,
+          "y": -0.0161
+        },
+        {
+          "x": 0.1254,
+          "y": 0.1011
+        },
+        {
+          "x": 0.0947,
+          "y": 0.2205
+        },
+        {
+          "x": 0.0903,
+          "y": 0.3408
+        },
+        {
+          "x": 0.1123,
+          "y": 0.4607
         }
-      ],
-      "x": -16,
-      "y": -68,
-      "angle": 0,
-      "w": 74,
-      "h": 74,
-      "shape": "round",
-      "role": "boss",
-      "clear": 46,
-      "level": 8
+      ]
+    },
+    {
+      "id": "the-beam",
+      "type": "room",
+      "name": "The beam",
+      "notes": "+4 m. 96 m long and 18 m wide, over nothing. The disc fills the whole view at the end.",
+      "refs": [],
+      "w": 18,
+      "h": 96,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "x": 0,
+      "y": 4,
+      "angle": 0
     },
     {
       "id": "evening-exit-nw",
       "type": "room",
       "name": "First-dusk arch",
-      "notes": "+8 m north-west arch opening onward to Three Signs as the light begins to turn.",
+      "notes": "+8 m arch opening onward to Three Signs as the light begins to turn.",
       "refs": [
         {
           "file": "01_the_citadel.jpg"
         }
       ],
-      "x": -144,
-      "y": -142,
+      "x": -132,
+      "y": -194,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -177,18 +357,39 @@
     {
       "id": "p-u9-1",
       "type": "bridge",
-      "name": "Ring-threshold bridge",
-      "notes": "Level +4 m colossal chained bridge spanning golden clouds.",
+      "name": "Chain causeway",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "ring-lip-sw",
-        "x": 0.45,
-        "y": 0
+        "x": 0.4522,
+        "y": 0.0033
       },
       "b": {
         "room": "chain-span-se",
-        "x": -0.45,
-        "y": 0
+        "x": -0.4426,
+        "y": -0.2164
+      },
+      "width": 12,
+      "way": "main",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u9-9",
+      "type": "bridge",
+      "name": "Onto the ring",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "chain-span-se",
+        "x": 0.4351,
+        "y": -0.2199
+      },
+      "b": {
+        "room": "ring-walk-e",
+        "x": -0.1275,
+        "y": 0.0496
       },
       "width": 12,
       "way": "main",
@@ -198,18 +399,18 @@
     {
       "id": "p-u9-2",
       "type": "stairs",
-      "name": "Ring-gap climb",
-      "notes": "Sun-cracked steps climbing 4 m through the broken sun ring.",
+      "name": "Ring stair",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "chain-span-se",
-        "x": 0.42,
-        "y": -0.35
+        "room": "ring-walk-e",
+        "x": 0.0594,
+        "y": -0.1451
       },
       "b": {
         "room": "ring-pier-ne",
-        "x": -0.35,
-        "y": 0.42
+        "x": -0.4385,
+        "y": -0.1445
       },
       "width": 12,
       "way": "main",
@@ -219,18 +420,18 @@
     {
       "id": "p-u9-sec",
       "type": "corridor",
-      "name": "Ring-anchor hatch",
-      "notes": "Concealed bronze shackle plate on the ring rim.",
+      "name": "Stolen-sun door",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "ring-pier-ne",
-        "x": 0.45,
-        "y": 0
+        "x": -0.0591,
+        "y": 0.4581
       },
       "b": {
         "room": "wyrm-vault",
-        "x": -0.38,
-        "y": 0
+        "x": -0.4222,
+        "y": -0.0586
       },
       "width": 7,
       "way": "secret",
@@ -240,18 +441,18 @@
     {
       "id": "p-u9-3",
       "type": "corridor",
-      "name": "Outer-ring walk",
-      "notes": "Exposed gallery rounding the beyond-the-ring side.",
+      "name": "End of the ring",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "ring-pier-ne",
-        "x": -0.1,
-        "y": -0.45
+        "x": 0.445,
+        "y": -0.0152
       },
       "b": {
         "room": "disc-ante-n",
-        "x": 0.25,
-        "y": 0.45
+        "x": 0.1479,
+        "y": 0.433
       },
       "width": 12,
       "way": "main",
@@ -259,20 +460,41 @@
       "end": 8
     },
     {
-      "id": "p-u9-4",
-      "type": "stairs",
-      "name": "South disc steps",
-      "notes": "Broad stone stairs climbing directly onto the south rim of Haemuri’s disc.",
+      "id": "p-u9-10",
+      "type": "bridge",
+      "name": "Foot of the beam",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "chain-span-se",
-        "x": -0.15,
-        "y": -0.45
+        "x": 0.0394,
+        "y": -0.4544
+      },
+      "b": {
+        "room": "the-beam",
+        "x": -0.1443,
+        "y": 0.2494
+      },
+      "width": 12,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u9-4",
+      "type": "stairs",
+      "name": "End of the beam",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "the-beam",
+        "x": 0.0,
+        "y": -0.4771
       },
       "b": {
         "room": "haemuri-court",
-        "x": 0.1,
-        "y": 0.42
+        "x": 0.0442,
+        "y": 0.3404
       },
       "width": 12,
       "way": "side",
@@ -282,18 +504,18 @@
     {
       "id": "p-u9-5",
       "type": "bridge",
-      "name": "East coil span",
-      "notes": "Level +8 m span entering cleanly between two 20-degree columns.",
+      "name": "Spike bridge",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "ring-pier-ne",
-        "x": -0.45,
-        "y": -0.2
+        "x": 0.3892,
+        "y": -0.3718
       },
       "b": {
         "room": "haemuri-court",
-        "x": 0.42,
-        "y": 0.25
+        "x": 0.3169,
+        "y": 0.1319
       },
       "width": 12,
       "way": "side",
@@ -303,18 +525,18 @@
     {
       "id": "p-u9-6",
       "type": "bridge",
-      "name": "Great-disc causeway",
-      "notes": "Wide bare sky bridge stepping straight onto Haemuri’s floating disc.",
+      "name": "To the disc",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "disc-ante-n",
-        "x": -0.45,
-        "y": 0.25
+        "x": -0.4489,
+        "y": 0.0885
       },
       "b": {
         "room": "haemuri-court",
-        "x": 0.35,
-        "y": -0.38
+        "x": 0.3275,
+        "y": -0.1026
       },
       "width": 13,
       "way": "main",
@@ -322,20 +544,41 @@
       "end": 8
     },
     {
-      "id": "p-u9-7",
-      "type": "stairs",
-      "name": "West counter climb",
-      "notes": "Flanking steps climbing onto the south-west rim.",
+      "id": "p-u9-11",
+      "type": "bridge",
+      "name": "Other end of the ring",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "ring-lip-sw",
-        "x": 0.25,
-        "y": -0.45
+        "x": 0.1638,
+        "y": -0.4056
+      },
+      "b": {
+        "room": "ring-walk-w",
+        "x": -0.0146,
+        "y": 0.152
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u9-7",
+      "type": "stairs",
+      "name": "Where the ring broke",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "ring-walk-w",
+        "x": 0.2802,
+        "y": -0.2783
       },
       "b": {
         "room": "haemuri-court",
-        "x": -0.38,
-        "y": 0.35
+        "x": -0.2727,
+        "y": 0.2085
       },
       "width": 11,
       "way": "side",
@@ -345,18 +588,18 @@
     {
       "id": "p-u9-8",
       "type": "corridor",
-      "name": "Three-signs gallery",
-      "notes": "Open stone arch leaving north-west toward Three Signs.",
+      "name": "Into the evening",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "haemuri-court",
-        "x": -0.42,
-        "y": -0.32
+        "x": -0.3169,
+        "y": -0.1319
       },
       "b": {
         "room": "evening-exit-nw",
-        "x": 0.42,
-        "y": 0.3
+        "x": 0.3977,
+        "y": 0.2603
       },
       "width": 12,
       "way": "main",
@@ -369,8 +612,8 @@
       "name": "Player start",
       "notes": "Crossing through the colossal broken sun ring onto Haemuri’s floating disc.",
       "refs": [],
-      "x": -180,
-      "y": 152,
+      "x": -131.82,
+      "y": 81.01,
       "parent": "ring-lip-sw"
     },
     {
@@ -379,8 +622,8 @@
       "name": "Exit",
       "notes": "Opens Three Signs.",
       "refs": [],
-      "x": -152,
-      "y": -148,
+      "x": -140,
+      "y": -200,
       "parent": "evening-exit-nw"
     },
     {
@@ -389,9 +632,9 @@
       "name": "Bronze ring shackle",
       "notes": "Conceals Stolen-sun reliquary.",
       "refs": [],
-      "x": 175.5,
-      "y": 42,
-      "angle": 90,
+      "x": 160,
+      "y": -26.39,
+      "angle": 97.91,
       "w": 4,
       "h": 1.2,
       "parent": "ring-pier-ne",
@@ -403,8 +646,8 @@
       "name": "Almost-dragon coffer",
       "notes": "White-and-celadon scales and stolen sun sparks.",
       "refs": [],
-      "x": 224,
-      "y": 42,
+      "x": 210,
+      "y": -20,
       "parent": "wyrm-vault"
     },
     {
@@ -413,8 +656,8 @@
       "name": "Chain-Span Herald",
       "notes": "",
       "refs": [],
-      "x": 16,
-      "y": 146,
+      "x": -19.38,
+      "y": 121.3,
       "parent": "chain-span-se",
       "enemy": "dawnherald",
       "count": 1,
@@ -426,8 +669,8 @@
       "name": "Chain-Span Ferryman",
       "notes": "",
       "refs": [],
-      "x": 28,
-      "y": 158,
+      "x": -7.38,
+      "y": 133.3,
       "parent": "chain-span-se",
       "enemy": "vesperferryman",
       "count": 1,
@@ -439,8 +682,8 @@
       "name": "Chain-Span Sun Eater",
       "notes": "",
       "refs": [],
-      "x": 16,
-      "y": 158,
+      "x": -19.38,
+      "y": 133.3,
       "parent": "chain-span-se",
       "enemy": "suneater",
       "count": 1,
@@ -452,8 +695,8 @@
       "name": "Ring-Pier Cutters",
       "notes": "",
       "refs": [],
-      "x": 142,
-      "y": 38,
+      "x": 130,
+      "y": -24,
       "parent": "ring-pier-ne",
       "enemy": "horizoncutter",
       "count": 2,
@@ -465,8 +708,8 @@
       "name": "Ring-Pier Herald",
       "notes": "",
       "refs": [],
-      "x": 154,
-      "y": 48,
+      "x": 140,
+      "y": -36,
       "parent": "ring-pier-ne",
       "enemy": "dawnherald",
       "count": 1,
@@ -485,8 +728,8 @@
           "file": "04_the_citadel_props_turnaround.jpg"
         }
       ],
-      "x": -16,
-      "y": -68,
+      "x": 0,
+      "y": -118,
       "parent": "haemuri-court"
     },
     {
@@ -502,9 +745,9 @@
           "file": "04_the_citadel_props_turnaround.jpg"
         }
       ],
-      "x": -16,
-      "y": -101,
-      "angle": 90,
+      "x": 4.25,
+      "y": -150.73,
+      "angle": 97.4,
       "w": 4,
       "h": 16,
       "parent": "haemuri-court",
@@ -516,16 +759,16 @@
     {
       "id": "z-u9-curb",
       "type": "zone",
-      "name": "Low south disc lip",
+      "name": "Low disc lip",
       "notes": "Low 0.45 m rim preserving full visibility of Haemuri’s re-entry telegraph between columns.",
       "refs": [
         {
           "file": "01_the_citadel.jpg"
         }
       ],
-      "x": -16,
-      "y": -34,
-      "angle": 90,
+      "x": -4.38,
+      "y": -84.28,
+      "angle": 97.4,
       "w": 1.5,
       "h": 22,
       "parent": "haemuri-court",

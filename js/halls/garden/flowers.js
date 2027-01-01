@@ -14,8 +14,7 @@ export function twin(k,p,a=0) {
 }
 
 // Vertically presented metal petals taper back from a raised midrib.
-// A broken tip cuts the blade at its last two folded faces.
-export function petal(k,p,y,a,t,r,w,c=C.brass,broken=false) {
+export function petal(k,p,y,a,t,r,w,c=C.brass) {
   const pt=(l,u,d)=>vec(at(p,a,Math.sin(t)*r*l+Math.cos(t)*w*u,d*r),
     y+Math.cos(t)*r*l-Math.sin(t)*w*u);
   const b=pt(.12,0,0),m=pt(.58,0,.221),e=pt(1,0,.16);
@@ -23,13 +22,12 @@ export function petal(k,p,y,a,t,r,w,c=C.brass,broken=false) {
     const q=pt(.45,s*.45,.032),v=pt(.74,s*.413,.076);
     sheet(k,[b,m,q],c);
     sheet(k,[q,m,v],s>0?C.bronze:c);
-    if(!broken)sheet(k,[v,m,e],c);
-    else sheet(k,[v,m,pt(.68,0,.139)],C.copper);
+    sheet(k,[v,m,e],c);
   }
 }
 
-export function dialFlower(k,p,y,a,r,c=C.gold,broken=false,n=12) {
-  for(let j=0;j<n;j++)petal(k,p,y,a,j*2*Math.PI/n,r,r*3.18/n,c,broken&&j===2);
+export function dialFlower(k,p,y,a,r,c=C.gold,n=12) {
+  for(let j=0;j<n;j++)petal(k,p,y,a,j*2*Math.PI/n,r,r*3.18/n,c);
   hoop(k,p,y,r*.235,.083*r,r*.32,C.copper,a,0,360,20);
   hoop(k,p,y,r*.201,.122*r,r*.39,C.brass,a,0,360,20);
   glow(k,()=>hoop(k,p,y,r*.098,r*.097,r*.417,C.amber,a,0,360,18));

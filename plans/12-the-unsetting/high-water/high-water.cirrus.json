@@ -4,7 +4,7 @@
   "id": "high-water",
   "site": "unsetting.tide",
   "name": "High Water",
-  "notes": "Realm: The Unsetting, level 6, The Tide (unsetting.tide). No boss. Twist: Thick Gilding. Designed by: Antigravity.\nNorth-to-south roofless abandoned banquet hall descending from 0 m to -4 m: overturned tables, fallen chairs, and torn crimson banners line strictly the stepped sides, leaving the wide central paved nave completely open for the Tide beneath a sun-crowned throne at the far end (3 bridges, 3 corridors, 4 stairs).\nJob: Hold the roofless banquet floor until the Tide recedes.",
+  "notes": "Realm: The Unsetting, level 6, The Tide (unsetting.tide). No boss. Twist: Thick Gilding. Designed by: Claude.\nOne enormous dining hall, 168 m long and 60 m wide, with its roof gone. Kitchens, tiers and the royal nave open off the two long sides, and the player crosses the hall more than once.\nJob: Hold the roofless banquet floor until the Tide recedes.",
   "items": [
     {
       "id": "feast-entry-n",
@@ -16,9 +16,9 @@
           "file": "02_high_water_mood.jpg"
         }
       ],
-      "x": 0,
-      "y": -206,
-      "angle": 0,
+      "x": -172,
+      "y": -96,
+      "angle": 90,
       "w": 46,
       "h": 38,
       "shape": "rect",
@@ -29,16 +29,16 @@
     {
       "id": "west-side-steps",
       "type": "room",
-      "name": "West overturned-table tier",
+      "name": "Overturned-table tier",
       "notes": "0 m stepped banquet gallery strewn along its outer edge with toppled gilt goblets and benches. Guarded by 2 Horizon Cutters and 1 Dawn Herald.",
       "refs": [
         {
           "file": "03_high_water_arena.jpg"
         }
       ],
-      "x": -92,
-      "y": -102,
-      "angle": 0,
+      "x": -86,
+      "y": -92,
+      "angle": 90,
       "w": 56,
       "h": 52,
       "shape": "polygon",
@@ -69,18 +69,34 @@
       ]
     },
     {
+      "id": "the-long-table",
+      "type": "room",
+      "name": "Hall of the long table",
+      "notes": "-4 m. 168 m by 60 m. One table runs the whole length, broken in three places, still laid. Wine lies across the floor as flat as glass.",
+      "refs": [],
+      "w": 168,
+      "h": 60,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 30,
+      "level": -4,
+      "x": 0,
+      "y": 0,
+      "angle": 0
+    },
+    {
       "id": "east-side-steps",
       "type": "room",
-      "name": "East banner terrace",
-      "notes": "-4 m lower side aisle beneath shredded crimson standards. Guarded by 1 Sun Eater and 1 Vesper Ferryman; hides Cellar Vault east.",
+      "name": "Banner terrace",
+      "notes": "-4 m lower side aisle beneath shredded crimson standards. Guarded by 1 Sun Eater and 1 Vesper Ferryman; hides Cellar Vault.",
       "refs": [
         {
           "file": "02_high_water_mood.jpg"
         }
       ],
-      "x": 92,
+      "x": 44,
       "y": -88,
-      "angle": 0,
+      "angle": -90,
       "w": 56,
       "h": 52,
       "shape": "rect",
@@ -92,14 +108,14 @@
       "id": "cellar-vault",
       "type": "room",
       "name": "Royal-feast buttery",
-      "notes": "Secret. Scorched banquet storeroom hidden behind an overturned long cedar table east of East banner terrace.",
+      "notes": "Secret. Scorched banquet storeroom hidden behind an overturned long cedar table off banner terrace.",
       "refs": [
         {
           "file": "04_high_water_props_turnaround.jpg"
         }
       ],
-      "x": 164,
-      "y": -88,
+      "x": 116,
+      "y": -100,
       "angle": 0,
       "w": 28,
       "h": 28,
@@ -107,6 +123,48 @@
       "role": "vault",
       "clear": 0,
       "level": -4
+    },
+    {
+      "id": "scullery",
+      "type": "room",
+      "name": "Scullery",
+      "notes": "-4 m. A low room of basins. Every plate is clean except one.",
+      "refs": [],
+      "w": 40,
+      "h": 34,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": -4,
+      "x": -58,
+      "y": 76,
+      "angle": 0,
+      "points": [
+        {
+          "x": 0.0,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.25
+        },
+        {
+          "x": 0.5,
+          "y": 0.25
+        },
+        {
+          "x": 0.0,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.25
+        },
+        {
+          "x": -0.5,
+          "y": -0.25
+        }
+      ]
     },
     {
       "id": "nave-dais-mid",
@@ -121,9 +179,9 @@
           "file": "04_high_water_props_turnaround.jpg"
         }
       ],
-      "x": 0,
-      "y": 2,
-      "angle": 0,
+      "x": 20,
+      "y": 80,
+      "angle": 90,
       "w": 52,
       "h": 46,
       "shape": "octagon",
@@ -135,7 +193,7 @@
       "id": "banquet-nave-court",
       "type": "room",
       "name": "Roofless banquet nave",
-      "notes": "Climax Tide arena from 06_the_feast.jpg (60 x 60 m at -4 m): long open roofless paved hall with overturned tables & chairs pushed strictly onto the west and east stepped sides beneath torn red banners, leaving the centre clear for the Tide before the sun-crowned throne. Tide hold trigger.",
+      "notes": "Climax Tide arena from 06_the_feast.jpg (60 x 60 m at -4 m): long open roofless paved hall with overturned tables & chairs pushed strictly onto the and stepped sides beneath torn red banners, leaving the centre clear for the Tide before the sun-crowned throne. Tide hold trigger.",
       "refs": [
         {
           "file": "01_high_water.jpg"
@@ -144,9 +202,9 @@
           "file": "04_high_water_props_turnaround.jpg"
         }
       ],
-      "x": 0,
-      "y": 118,
-      "angle": 0,
+      "x": 112,
+      "y": 92,
+      "angle": -120,
       "w": 62,
       "h": 62,
       "shape": "rect",
@@ -158,15 +216,15 @@
       "id": "herald-exit-s",
       "type": "room",
       "name": "Feast-court gate",
-      "notes": "-4 m south exit arch leading onward to The Feast (The Sun Eater’s Herald).",
+      "notes": "-4 m exit arch leading onward to The Feast (The Sun Eater’s Herald).",
       "refs": [
         {
           "file": "01_high_water.jpg"
         }
       ],
-      "x": 0,
-      "y": 206,
-      "angle": 0,
+      "x": 168,
+      "y": 8,
+      "angle": 90,
       "w": 44,
       "h": 38,
       "shape": "rect",
@@ -177,18 +235,18 @@
     {
       "id": "p-u6-1",
       "type": "corridor",
-      "name": "West banner gallery",
-      "notes": "Level 0 m unroofed aisle lined with tattered red drapes.",
+      "name": "Banner passage",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "feast-entry-n",
-        "x": -0.4,
-        "y": 0.4
+        "x": 0.017,
+        "y": -0.4422
       },
       "b": {
         "room": "west-side-steps",
-        "x": 0.25,
-        "y": -0.45
+        "x": -0.0198,
+        "y": 0.4577
       },
       "width": 11,
       "way": "main",
@@ -198,60 +256,39 @@
     {
       "id": "p-u6-2",
       "type": "stairs",
-      "name": "East banquet steps",
-      "notes": "Broad stone banquet steps stepping down 4 m to -4 m.",
+      "name": "Guests’ stair",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "feast-entry-n",
-        "x": 0.4,
-        "y": 0.4
+        "room": "west-side-steps",
+        "x": 0.4368,
+        "y": -0.2226
       },
       "b": {
-        "room": "east-side-steps",
-        "x": -0.25,
-        "y": -0.45
+        "room": "the-long-table",
+        "x": -0.3691,
+        "y": -0.441
       },
-      "width": 11,
-      "way": "side",
+      "width": 13,
+      "way": "main",
       "level": 0,
-      "end": -4
-    },
-    {
-      "id": "p-u6-sec",
-      "type": "corridor",
-      "name": "Overturned-table gap",
-      "notes": "Concealed buttery door behind toppled feast furniture.",
-      "refs": [],
-      "a": {
-        "room": "east-side-steps",
-        "x": 0.45,
-        "y": 0
-      },
-      "b": {
-        "room": "cellar-vault",
-        "x": -0.38,
-        "y": 0
-      },
-      "width": 7,
-      "way": "secret",
-      "level": -4,
       "end": -4
     },
     {
       "id": "p-u6-3",
       "type": "stairs",
-      "name": "Cross-hall stairs",
-      "notes": "Stepped stone descent across the upper hall.",
+      "name": "Gallery stair",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "west-side-steps",
-        "x": 0.45,
-        "y": 0.05
+        "x": 0.2142,
+        "y": -0.4577
       },
       "b": {
         "room": "east-side-steps",
-        "x": -0.45,
-        "y": -0.05
+        "x": -0.1428,
+        "y": -0.4577
       },
       "width": 10,
       "way": "side",
@@ -259,104 +296,125 @@
       "end": -4
     },
     {
-      "id": "p-u6-4",
-      "type": "stairs",
-      "name": "West dais steps",
-      "notes": "Wide stairs descending onto Spilled-wine landing.",
+      "id": "p-u6-sec",
+      "type": "corridor",
+      "name": "Buttery hatch",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "west-side-steps",
-        "x": 0.35,
-        "y": 0.42
+        "room": "east-side-steps",
+        "x": 0.0709,
+        "y": 0.4583
       },
       "b": {
-        "room": "nave-dais-mid",
-        "x": -0.4,
-        "y": -0.38
+        "room": "cellar-vault",
+        "x": -0.4225,
+        "y": 0.0704
       },
-      "width": 11,
-      "way": "main",
-      "level": 0,
+      "width": 7,
+      "way": "secret",
+      "level": -4,
+      "end": -4
+    },
+    {
+      "id": "p-u6-4",
+      "type": "corridor",
+      "name": "Servers’ door",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "east-side-steps",
+        "x": -0.4607,
+        "y": 0.0
+      },
+      "b": {
+        "room": "the-long-table",
+        "x": 0.2619,
+        "y": -0.4633
+      },
+      "width": 12,
+      "way": "side",
+      "level": -4,
       "end": -4
     },
     {
       "id": "p-u6-5",
-      "type": "bridge",
-      "name": "East dais span",
-      "notes": "Level -4 m stone bridge over glowing sun-clouds.",
+      "type": "corridor",
+      "name": "Scullery door",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "east-side-steps",
-        "x": -0.35,
-        "y": 0.42
+        "room": "the-long-table",
+        "x": -0.3452,
+        "y": 0.4633
       },
       "b": {
-        "room": "nave-dais-mid",
-        "x": 0.4,
-        "y": -0.38
+        "room": "scullery",
+        "x": 0.0,
+        "y": -0.3912
       },
-      "width": 11,
+      "width": 10,
       "way": "side",
       "level": -4,
       "end": -4
     },
     {
       "id": "p-u6-6",
-      "type": "stairs",
-      "name": "West side-step drop",
-      "notes": "Descending banquet steps entering the west side of the nave.",
+      "type": "corridor",
+      "name": "Servants’ way",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "west-side-steps",
-        "x": -0.1,
-        "y": 0.45
+        "room": "scullery",
+        "x": 0.4451,
+        "y": 0.0269
       },
       "b": {
-        "room": "banquet-nave-court",
-        "x": -0.42,
-        "y": -0.25
+        "room": "nave-dais-mid",
+        "x": -0.0205,
+        "y": 0.4522
       },
-      "width": 11,
+      "width": 10,
       "way": "side",
-      "level": 0,
+      "level": -4,
       "end": -4
     },
     {
       "id": "p-u6-7",
-      "type": "corridor",
-      "name": "East banquet colonnade",
-      "notes": "Roofless banner-hung arcade entering the east flank.",
+      "type": "bridge",
+      "name": "High table",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "east-side-steps",
-        "x": 0.1,
-        "y": 0.45
+        "room": "the-long-table",
+        "x": 0.0714,
+        "y": 0.4633
       },
       "b": {
-        "room": "banquet-nave-court",
-        "x": 0.42,
-        "y": -0.25
+        "room": "nave-dais-mid",
+        "x": -0.3615,
+        "y": 0.1739
       },
-      "width": 11,
-      "way": "side",
+      "width": 13,
+      "way": "main",
       "level": -4,
       "end": -4
     },
     {
       "id": "p-u6-8",
       "type": "bridge",
-      "name": "Central nave causeway",
-      "notes": "Grand paved span opening down the unobstructed banquet centre.",
+      "name": "Wine bridge",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "nave-dais-mid",
-        "x": 0,
-        "y": 0.45
+        "x": 0.0522,
+        "y": -0.4526
       },
       "b": {
         "room": "banquet-nave-court",
-        "x": 0,
-        "y": -0.45
+        "x": 0.3219,
+        "y": -0.4206
       },
       "width": 12,
       "way": "main",
@@ -366,18 +424,18 @@
     {
       "id": "p-u6-9",
       "type": "bridge",
-      "name": "Throne-back span",
-      "notes": "Level -4 m bridge passing past the throne dais to The Feast.",
+      "name": "Out by the herald’s door",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "banquet-nave-court",
-        "x": 0,
-        "y": 0.45
+        "x": 0.2136,
+        "y": 0.432
       },
       "b": {
         "room": "herald-exit-s",
-        "x": 0,
-        "y": -0.45
+        "x": 0.3922,
+        "y": 0.3028
       },
       "width": 12,
       "way": "main",
@@ -390,18 +448,18 @@
       "name": "Player start",
       "notes": "Entering the hurried roofless banquet hall beneath torn crimson banners.",
       "refs": [],
-      "x": 0,
-      "y": -214,
+      "x": -164,
+      "y": -96,
       "parent": "feast-entry-n"
     },
     {
       "id": "ex-u6",
       "type": "exit",
       "name": "Exit",
-      "notes": "Leads south to The Feast (The Sun Eater’s Herald).",
+      "notes": "Leads to The Feast (The Sun Eater’s Herald).",
       "refs": [],
-      "x": 0,
-      "y": 214,
+      "x": 160,
+      "y": 8,
       "parent": "herald-exit-s"
     },
     {
@@ -410,9 +468,9 @@
       "name": "Toppled cedar banquet table",
       "notes": "Conceals Royal-feast buttery.",
       "refs": [],
-      "x": 119.5,
-      "y": -88,
-      "angle": 90,
+      "x": 70,
+      "y": -92.33,
+      "angle": 80.54,
       "w": 4,
       "h": 1.2,
       "parent": "east-side-steps",
@@ -424,8 +482,8 @@
       "name": "Gilded-goblet chest",
       "notes": "Melted gold flagons and crimson banner clasps.",
       "refs": [],
-      "x": 168,
-      "y": -88,
+      "x": 120,
+      "y": -100,
       "parent": "cellar-vault"
     },
     {
@@ -434,8 +492,8 @@
       "name": "West-Tier Cutters",
       "notes": "",
       "refs": [],
-      "x": -98,
-      "y": -106,
+      "x": -82,
+      "y": -98,
       "parent": "west-side-steps",
       "enemy": "horizoncutter",
       "count": 2,
@@ -447,8 +505,8 @@
       "name": "West-Tier Herald",
       "notes": "",
       "refs": [],
-      "x": -86,
-      "y": -96,
+      "x": -92,
+      "y": -86,
       "parent": "west-side-steps",
       "enemy": "dawnherald",
       "count": 1,
@@ -460,8 +518,8 @@
       "name": "East-Tier Sun Eater",
       "notes": "",
       "refs": [],
-      "x": 86,
-      "y": -92,
+      "x": 40,
+      "y": -82,
       "parent": "east-side-steps",
       "enemy": "suneater",
       "count": 1,
@@ -473,8 +531,8 @@
       "name": "East-Tier Ferryman",
       "notes": "",
       "refs": [],
-      "x": 98,
-      "y": -84,
+      "x": 48,
+      "y": -94,
       "parent": "east-side-steps",
       "enemy": "vesperferryman",
       "count": 1,
@@ -486,8 +544,8 @@
       "name": "Dais Herald",
       "notes": "",
       "refs": [],
-      "x": -8,
-      "y": -4,
+      "x": 26,
+      "y": 72,
       "parent": "nave-dais-mid",
       "enemy": "dawnherald",
       "count": 1,
@@ -499,8 +557,8 @@
       "name": "Dais Sun Eater",
       "notes": "",
       "refs": [],
-      "x": 8,
-      "y": -4,
+      "x": 26,
+      "y": 88,
       "parent": "nave-dais-mid",
       "enemy": "suneater",
       "count": 1,
@@ -512,8 +570,8 @@
       "name": "Dais Ferryman",
       "notes": "",
       "refs": [],
-      "x": 0,
-      "y": 10,
+      "x": 12,
+      "y": 80,
       "parent": "nave-dais-mid",
       "enemy": "vesperferryman",
       "count": 1,
@@ -525,9 +583,9 @@
       "name": "Unsetting High Water — The Tide",
       "notes": "Hold the open banquet floor until the Tide recedes.",
       "refs": [],
-      "x": 0,
-      "y": 118,
-      "angle": 0,
+      "x": 112,
+      "y": 92,
+      "angle": -120,
       "w": 46,
       "h": 44,
       "parent": "banquet-nave-court"
@@ -538,8 +596,8 @@
       "name": "Tide Pilgrims",
       "notes": "First Tide surge.",
       "refs": [],
-      "x": -12,
-      "y": 108,
+      "x": 109.34,
+      "y": 107.39,
       "parent": "banquet-nave-court",
       "enemy": "pilgrim",
       "count": 6,
@@ -553,8 +611,8 @@
       "name": "Tide Horizon Cutters",
       "notes": "Fast blade flankers.",
       "refs": [],
-      "x": 14,
-      "y": 112,
+      "x": 99.8,
+      "y": 82.88,
       "parent": "banquet-nave-court",
       "enemy": "horizoncutter",
       "count": 3,
@@ -568,8 +626,8 @@
       "name": "Tide Hounds",
       "notes": "Second Tide wave.",
       "refs": [],
-      "x": -10,
-      "y": 128,
+      "x": 125.66,
+      "y": 95.66,
       "parent": "banquet-nave-court",
       "enemy": "hound",
       "count": 4,
@@ -583,8 +641,8 @@
       "name": "Tide Sun Eaters",
       "notes": "Spark scavengers joining the Tide.",
       "refs": [],
-      "x": 12,
-      "y": 128,
+      "x": 114.66,
+      "y": 76.61,
       "parent": "banquet-nave-court",
       "enemy": "suneater",
       "count": 2,
@@ -595,8 +653,8 @@
     {
       "id": "z-u6-tbl-w",
       "type": "zone",
-      "name": "West overturned tables & torn banners (8 m)",
-      "notes": "Overturned feast tables and chairs pushed strictly along the west stepped edge.",
+      "name": "Overturned tables & torn banners (8 m)",
+      "notes": "Overturned feast tables and chairs pushed strictly along the stepped edge.",
       "refs": [
         {
           "file": "01_high_water.jpg"
@@ -605,9 +663,9 @@
           "file": "04_high_water_props_turnaround.jpg"
         }
       ],
-      "x": -26,
-      "y": 118,
-      "angle": 0,
+      "x": 125,
+      "y": 114.52,
+      "angle": -120,
       "w": 6,
       "h": 28,
       "parent": "banquet-nave-court",
@@ -619,8 +677,8 @@
     {
       "id": "z-u6-tbl-e",
       "type": "zone",
-      "name": "East overturned tables & sun-throne (12 m)",
-      "notes": "Overturned feast tables, torn banners, and sun-crowned throne framing the east edge.",
+      "name": "Overturned tables & sun-throne (12 m)",
+      "notes": "Overturned feast tables, torn banners, and sun-crowned throne framing the edge.",
       "refs": [
         {
           "file": "01_high_water.jpg"
@@ -629,9 +687,9 @@
           "file": "04_high_water_props_turnaround.jpg"
         }
       ],
-      "x": 26,
-      "y": 118,
-      "angle": 0,
+      "x": 99,
+      "y": 69.48,
+      "angle": -120,
       "w": 6,
       "h": 28,
       "parent": "banquet-nave-court",

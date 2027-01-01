@@ -4,20 +4,20 @@
   "id": "behind-the-veil",
   "site": "unsetting.secret",
   "name": "Behind the Veil",
-  "notes": "Realm: The Unsetting, level 12, Secret (unsetting.secret). Boss: Evening, At Last. Twists: Thick Gilding, Falling Candles. Designed by: Antigravity.\nNorth-east to south-west quiet descent (0 m → -4 m → -8 m) into the ONLY stage in the realm where the blazing sky finally turns — low gold sun dying on the left, deep starry violet twilight opening on the right (2 bridges, 3 corridors, 4 stairs).\nBoss fight (Evening, At Last): 42 m unobstructed cool stone court (64 x 66 m) so players can track and remain inside the travelling 3.6 m pool of starry violet twilight as the dying star tries to relight itself.",
+  "notes": "Realm: The Unsetting, level 12, Secret (unsetting.secret). Boss: Evening, At Last. Twists: Thick Gilding, Falling Candles. Designed by: Claude.\nA new moon. One great curved terrace, wide in the middle and thin at both ends, holds the Court of Evening inside its curve. It is the only level in the realm with a soft shape.\nBoss fight (Evening, At Last): 42 m unobstructed cool stone court (64 x 66 m) so players can track and remain inside the travelling 3.6 m pool of starry violet twilight as the dying star tries to relight itself.",
   "items": [
     {
       "id": "vesper-entry-ne",
       "type": "room",
       "name": "First-star landing",
-      "notes": "0 m quiet north-east stone pier beneath the very first violet stars appearing in the Unsetting sky.",
+      "notes": "0 m quiet stone pier beneath the very first violet stars appearing in the Unsetting sky.",
       "refs": [
         {
           "file": "02_behind_the_veil_mood.jpg"
         }
       ],
-      "x": 150,
-      "y": -138,
+      "x": 194,
+      "y": -92,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -25,6 +25,192 @@
       "role": "quay",
       "clear": 0,
       "level": 0
+    },
+    {
+      "id": "moon-terrace",
+      "type": "room",
+      "name": "New-moon terrace",
+      "notes": "-4 m. A curved terrace, 48 m wide at the middle and narrow at both ends. Violet tile, no cracks, and the first stars in it.",
+      "refs": [],
+      "w": 148.09,
+      "h": 259.87,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": -4,
+      "x": 55.95,
+      "y": 0,
+      "angle": 0,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.4954
+        },
+        {
+          "x": -0.3503,
+          "y": -0.5
+        },
+        {
+          "x": -0.2013,
+          "y": -0.49
+        },
+        {
+          "x": -0.0575,
+          "y": -0.4658
+        },
+        {
+          "x": 0.0769,
+          "y": -0.4279
+        },
+        {
+          "x": 0.1981,
+          "y": -0.3775
+        },
+        {
+          "x": 0.3024,
+          "y": -0.3162
+        },
+        {
+          "x": 0.3869,
+          "y": -0.2456
+        },
+        {
+          "x": 0.4491,
+          "y": -0.1678
+        },
+        {
+          "x": 0.4872,
+          "y": -0.0851
+        },
+        {
+          "x": 0.5,
+          "y": 0.0
+        },
+        {
+          "x": 0.4872,
+          "y": 0.0851
+        },
+        {
+          "x": 0.4491,
+          "y": 0.1678
+        },
+        {
+          "x": 0.3869,
+          "y": 0.2456
+        },
+        {
+          "x": 0.3024,
+          "y": 0.3162
+        },
+        {
+          "x": 0.1981,
+          "y": 0.3775
+        },
+        {
+          "x": 0.0769,
+          "y": 0.4279
+        },
+        {
+          "x": -0.0575,
+          "y": 0.4658
+        },
+        {
+          "x": -0.2013,
+          "y": 0.49
+        },
+        {
+          "x": -0.3503,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.4954
+        },
+        {
+          "x": -0.4866,
+          "y": 0.441
+        },
+        {
+          "x": -0.3545,
+          "y": 0.4225
+        },
+        {
+          "x": -0.2362,
+          "y": 0.3931
+        },
+        {
+          "x": -0.1334,
+          "y": 0.3554
+        },
+        {
+          "x": -0.0466,
+          "y": 0.3116
+        },
+        {
+          "x": 0.0245,
+          "y": 0.2638
+        },
+        {
+          "x": 0.0808,
+          "y": 0.2132
+        },
+        {
+          "x": 0.1232,
+          "y": 0.1609
+        },
+        {
+          "x": 0.1528,
+          "y": 0.1077
+        },
+        {
+          "x": 0.1701,
+          "y": 0.0539
+        },
+        {
+          "x": 0.1759,
+          "y": 0.0
+        },
+        {
+          "x": 0.1701,
+          "y": -0.0539
+        },
+        {
+          "x": 0.1528,
+          "y": -0.1077
+        },
+        {
+          "x": 0.1232,
+          "y": -0.1609
+        },
+        {
+          "x": 0.0808,
+          "y": -0.2132
+        },
+        {
+          "x": 0.0245,
+          "y": -0.2638
+        },
+        {
+          "x": -0.0466,
+          "y": -0.3116
+        },
+        {
+          "x": -0.1334,
+          "y": -0.3554
+        },
+        {
+          "x": -0.2362,
+          "y": -0.3931
+        },
+        {
+          "x": -0.3545,
+          "y": -0.4225
+        },
+        {
+          "x": -0.4866,
+          "y": -0.441
+        }
+      ]
     },
     {
       "id": "twilight-hall-e",
@@ -36,8 +222,8 @@
           "file": "03_behind_the_veil_arena.jpg"
         }
       ],
-      "x": 124,
-      "y": -14,
+      "x": 186,
+      "y": 2,
       "angle": 0,
       "w": 58,
       "h": 50,
@@ -50,13 +236,13 @@
       "id": "indigo-terrace-n",
       "type": "room",
       "name": "Violet-sky terrace",
-      "notes": "-4 m serene stone balcony bathed in cool starlight and faint unlit lanterns. Guarded by 2 Horizon Cutters and 1 Vesper Ferryman; hides Evening Vault north.",
+      "notes": "-4 m serene stone balcony bathed in cool starlight and faint unlit lanterns. Guarded by 2 Horizon Cutters and 1 Vesper Ferryman; hides Evening Vault.",
       "refs": [
         {
           "file": "02_behind_the_veil_mood.jpg"
         }
       ],
-      "x": -12,
+      "x": -66,
       "y": -132,
       "angle": 0,
       "w": 54,
@@ -92,15 +278,15 @@
       "id": "evening-vault",
       "type": "room",
       "name": "Last-dusk sanctuary",
-      "notes": "Secret. Star-embroidered stone chamber behind a dark indigo curtain arch north of Violet-sky terrace.",
+      "notes": "Secret. Star-embroidered stone chamber behind a dark indigo curtain arch off Violet-sky terrace.",
       "refs": [
         {
           "file": "04_behind_the_veil_props_turnaround.jpg"
         }
       ],
-      "x": -12,
-      "y": -198,
-      "angle": 0,
+      "x": -136,
+      "y": -142,
+      "angle": 90,
       "w": 28,
       "h": 28,
       "shape": "rect",
@@ -121,8 +307,8 @@
           "file": "04_behind_the_veil_props_turnaround.jpg"
         }
       ],
-      "x": 18,
-      "y": 26,
+      "x": -54,
+      "y": 126,
       "angle": 0,
       "w": 48,
       "h": 44,
@@ -144,9 +330,9 @@
           "file": "04_behind_the_veil_props_turnaround.jpg"
         }
       ],
-      "x": -88,
-      "y": 74,
-      "angle": 0,
+      "x": -38,
+      "y": -4,
+      "angle": 15,
       "w": 64,
       "h": 66,
       "shape": "round",
@@ -158,14 +344,14 @@
       "id": "night-exit-sw",
       "type": "room",
       "name": "Higher-up threshold",
-      "notes": "-8 m quiet south-west exit beneath a single second of true evening — until the lamps catch again, higher up.",
+      "notes": "-8 m quiet exit beneath a single second of true evening — until the lamps catch again, higher up.",
       "refs": [
         {
           "file": "01_behind_the_veil.jpg"
         }
       ],
-      "x": -168,
-      "y": 128,
+      "x": -142,
+      "y": 62,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -177,60 +363,81 @@
     {
       "id": "p-u12-1",
       "type": "corridor",
-      "name": "Half-lit colonnade",
-      "notes": "Level 0 m arcade straddling gold sunset and violet night.",
+      "name": "Star-cloak passage",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "vesper-entry-ne",
-        "x": -0.1,
-        "y": 0.45
+        "x": -0.0325,
+        "y": 0.4423
       },
       "b": {
         "room": "twilight-hall-e",
-        "x": 0.1,
-        "y": -0.45
+        "x": 0.0335,
+        "y": -0.4562
       },
-      "width": 11,
-      "way": "side",
+      "width": 12,
+      "way": "main",
       "level": 0,
       "end": 0
     },
     {
       "id": "p-u12-2",
       "type": "stairs",
-      "name": "Starlight descent",
-      "notes": "Quiet stone stairs descending 4 m westward into violet twilight.",
+      "name": "Down to the moon",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "vesper-entry-ne",
-        "x": -0.45,
-        "y": 0.05
+        "room": "twilight-hall-e",
+        "x": -0.4623,
+        "y": 0.2611
       },
       "b": {
-        "room": "indigo-terrace-n",
-        "x": 0.42,
-        "y": -0.05
+        "room": "moon-terrace",
+        "x": 0.4785,
+        "y": 0.0441
       },
-      "width": 11,
+      "width": 14,
       "way": "main",
       "level": 0,
       "end": -4
     },
     {
+      "id": "p-u12-3",
+      "type": "corridor",
+      "name": "Horn",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "moon-terrace",
+        "x": -0.4678,
+        "y": -0.4602
+      },
+      "b": {
+        "room": "indigo-terrace-n",
+        "x": 0.4513,
+        "y": 0.1248
+      },
+      "width": 10,
+      "way": "side",
+      "level": -4,
+      "end": -4
+    },
+    {
       "id": "p-u12-sec",
       "type": "corridor",
-      "name": "Indigo-arch slot",
-      "notes": "Concealed doorway beneath star-embroidered stone.",
+      "name": "Last dusk",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "indigo-terrace-n",
-        "x": 0,
-        "y": -0.42
+        "x": -0.4597,
+        "y": -0.0771
       },
       "b": {
         "room": "evening-vault",
-        "x": 0,
-        "y": 0.38
+        "x": 0.0603,
+        "y": -0.4222
       },
       "width": 7,
       "way": "secret",
@@ -238,62 +445,41 @@
       "end": -4
     },
     {
-      "id": "p-u12-3",
-      "type": "stairs",
-      "name": "East dusk steps",
-      "notes": "Stepped stone drop into Violet-sky terrace.",
-      "refs": [],
-      "a": {
-        "room": "twilight-hall-e",
-        "x": -0.4,
-        "y": -0.35
-      },
-      "b": {
-        "room": "indigo-terrace-n",
-        "x": 0.38,
-        "y": 0.35
-      },
-      "width": 10,
-      "way": "side",
-      "level": 0,
-      "end": -4
-    },
-    {
       "id": "p-u12-4",
-      "type": "stairs",
-      "name": "Vesper descent",
-      "notes": "Broad cool steps dropping onto Twilight threshold.",
+      "type": "bridge",
+      "name": "Violet bridge",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "twilight-hall-e",
-        "x": -0.42,
-        "y": 0.3
+        "room": "indigo-terrace-n",
+        "x": 0.0704,
+        "y": 0.4423
       },
       "b": {
-        "room": "vesper-mid",
-        "x": 0.4,
-        "y": -0.2
+        "room": "evening-court",
+        "x": -0.2566,
+        "y": -0.3793
       },
       "width": 11,
       "way": "side",
-      "level": 0,
+      "level": -4,
       "end": -4
     },
     {
       "id": "p-u12-5",
       "type": "bridge",
-      "name": "Violet-sky bridge",
-      "notes": "Level -4 m stone bridge under emerging stars.",
+      "name": "Horn",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "indigo-terrace-n",
-        "x": 0.15,
-        "y": 0.45
+        "room": "moon-terrace",
+        "x": -0.4755,
+        "y": 0.4686
       },
       "b": {
         "room": "vesper-mid",
-        "x": -0.15,
-        "y": -0.45
+        "x": 0.4544,
+        "y": -0.053
       },
       "width": 11,
       "way": "main",
@@ -303,18 +489,18 @@
     {
       "id": "p-u12-6",
       "type": "bridge",
-      "name": "Evening court span",
-      "notes": "Wide quiet stone span opening onto Court of Evening, At Last.",
+      "name": "Last bridge",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "vesper-mid",
-        "x": -0.42,
-        "y": 0.3
+        "x": 0.0508,
+        "y": -0.4504
       },
       "b": {
         "room": "evening-court",
-        "x": 0.4,
-        "y": -0.25
+        "x": 0.0667,
+        "y": 0.4614
       },
       "width": 13,
       "way": "main",
@@ -322,41 +508,20 @@
       "end": -4
     },
     {
-      "id": "p-u12-7",
-      "type": "corridor",
-      "name": "West starlight gallery",
-      "notes": "Shadowed stone gallery entering the north-west rim.",
-      "refs": [],
-      "a": {
-        "room": "indigo-terrace-n",
-        "x": -0.42,
-        "y": 0.3
-      },
-      "b": {
-        "room": "evening-court",
-        "x": -0.2,
-        "y": -0.42
-      },
-      "width": 10,
-      "way": "side",
-      "level": -4,
-      "end": -4
-    },
-    {
       "id": "p-u12-8",
       "type": "stairs",
-      "name": "First-night steps",
-      "notes": "Quiet final steps descending to Higher-up threshold.",
+      "name": "Higher up",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "evening-court",
-        "x": -0.42,
-        "y": 0.3
+        "x": -0.3314,
+        "y": 0.3275
       },
       "b": {
         "room": "night-exit-sw",
-        "x": 0.42,
-        "y": -0.28
+        "x": 0.3199,
+        "y": -0.3407
       },
       "width": 12,
       "way": "main",
@@ -369,8 +534,8 @@
       "name": "Player start",
       "notes": "Stepping into the first true patch of starry evening in the Unsetting.",
       "refs": [],
-      "x": 158,
-      "y": -142,
+      "x": 202,
+      "y": -96,
       "parent": "vesper-entry-ne"
     },
     {
@@ -379,8 +544,8 @@
       "name": "Exit",
       "notes": "Realm 12 complete — then the lamps catch again, higher up.",
       "refs": [],
-      "x": -176,
-      "y": 134,
+      "x": -150,
+      "y": 68,
       "parent": "night-exit-sw"
     },
     {
@@ -389,9 +554,9 @@
       "name": "Star-carved indigo arch",
       "notes": "Conceals Last-dusk sanctuary.",
       "refs": [],
-      "x": -12,
-      "y": -154.5,
-      "angle": 0,
+      "x": -93,
+      "y": -135.86,
+      "angle": 98.13,
       "w": 4,
       "h": 1.2,
       "parent": "indigo-terrace-n",
@@ -403,8 +568,8 @@
       "name": "Twilight-sphere coffer",
       "notes": "Star-woven violet cloth and extinguished gold lamps.",
       "refs": [],
-      "x": -12,
-      "y": -202,
+      "x": -132,
+      "y": -142,
       "parent": "evening-vault"
     },
     {
@@ -413,8 +578,8 @@
       "name": "Colonnade Herald",
       "notes": "",
       "refs": [],
-      "x": 118,
-      "y": -20,
+      "x": 180,
+      "y": -4,
       "parent": "twilight-hall-e",
       "enemy": "dawnherald",
       "count": 1,
@@ -426,8 +591,8 @@
       "name": "Colonnade Ferryman",
       "notes": "",
       "refs": [],
-      "x": 132,
-      "y": -8,
+      "x": 194,
+      "y": 8,
       "parent": "twilight-hall-e",
       "enemy": "vesperferryman",
       "count": 1,
@@ -439,8 +604,8 @@
       "name": "Colonnade Sun Eater",
       "notes": "",
       "refs": [],
-      "x": 118,
-      "y": -6,
+      "x": 180,
+      "y": 10,
       "parent": "twilight-hall-e",
       "enemy": "suneater",
       "count": 1,
@@ -452,7 +617,7 @@
       "name": "Terrace Cutters",
       "notes": "",
       "refs": [],
-      "x": -18,
+      "x": -72,
       "y": -136,
       "parent": "indigo-terrace-n",
       "enemy": "horizoncutter",
@@ -465,7 +630,7 @@
       "name": "Terrace Ferryman",
       "notes": "",
       "refs": [],
-      "x": -6,
+      "x": -60,
       "y": -128,
       "parent": "indigo-terrace-n",
       "enemy": "vesperferryman",
@@ -485,15 +650,15 @@
           "file": "04_behind_the_veil_props_turnaround.jpg"
         }
       ],
-      "x": -88,
-      "y": 74,
+      "x": -38,
+      "y": -4,
       "parent": "evening-court"
     },
     {
       "id": "z-u12-cols",
       "type": "zone",
       "name": "Twilight-veiled gold-banded columns (14 m)",
-      "notes": "Broken gold-banded columns draped in cool indigo twilight shadow framing the north rim beneath emerging stars.",
+      "notes": "Broken gold-banded columns draped in cool indigo twilight shadow framing the rim beneath emerging stars.",
       "refs": [
         {
           "file": "01_behind_the_veil.jpg"
@@ -502,9 +667,9 @@
           "file": "04_behind_the_veil_props_turnaround.jpg"
         }
       ],
-      "x": -88,
-      "y": 44,
-      "angle": 90,
+      "x": -30.24,
+      "y": -32.98,
+      "angle": 105,
       "w": 6,
       "h": 22,
       "parent": "evening-court",
@@ -516,16 +681,16 @@
     {
       "id": "z-u12-curb",
       "type": "zone",
-      "name": "Low south twilight curb",
+      "name": "Low twilight curb",
       "notes": "Low 0.55 m rim leaving the moving 3.6 m pool of twilight completely clear.",
       "refs": [
         {
           "file": "01_behind_the_veil.jpg"
         }
       ],
-      "x": -88,
-      "y": 105,
-      "angle": 90,
+      "x": -46.02,
+      "y": 25.94,
+      "angle": 105,
       "w": 1.5,
       "h": 22,
       "parent": "evening-court",

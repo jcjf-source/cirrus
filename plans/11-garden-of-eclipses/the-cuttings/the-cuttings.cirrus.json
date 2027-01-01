@@ -4,7 +4,7 @@
   "id": "the-cuttings",
   "site": "garden.east",
   "name": "The Cuttings",
-  "notes": "Realm: The Garden of Eclipses, level 5, Procession (garden.east). No boss. Twist: Glare. Designed by: Antigravity.\nNorth-west to south-east water-level glasshouse tunnel descending from +4 m to 0 m directly UNDER the 24 m white root crossing (looking up through the missing roof pane into The Hothouse above) past three 18 m cutting bays (one dark) and waterfalls (3 bridges, 3 corridors, 4 stairs).\nJob: Intercept the procession through the glowing glass tunnel before it escapes.",
+  "notes": "Realm: The Garden of Eclipses, level 5, Procession (garden.east). No boss. Twist: Glare. Designed by: Claude.\nA root system from above. One thick root comes in under the glass and splits, and splits again. Most of the ends stop in a potting pit, and two of them find each other at the cutting beds.\nJob: Intercept the procession through the glowing glass tunnel before it escapes.",
   "items": [
     {
       "id": "root-under-nw",
@@ -16,8 +16,8 @@
           "file": "02_the_cuttings_mood.jpg"
         }
       ],
-      "x": -192,
-      "y": -126,
+      "x": -196,
+      "y": -96,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -36,9 +36,9 @@
           "file": "03_the_cuttings_arena.jpg"
         }
       ],
-      "x": -106,
-      "y": -42,
-      "angle": 0,
+      "x": -110,
+      "y": -58,
+      "angle": -180,
       "w": 54,
       "h": 52,
       "shape": "polygon",
@@ -72,14 +72,14 @@
       "id": "dark-bay-n",
       "type": "room",
       "name": "Unlit cutting terrace",
-      "notes": "+4 m upper terrace housing the single dark unlit glasshouse bay. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Cutting Vault north.",
+      "notes": "+4 m upper terrace housing the single dark unlit glasshouse bay. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Cutting Vault.",
       "refs": [
         {
           "file": "02_the_cuttings_mood.jpg"
         }
       ],
-      "x": -48,
-      "y": -138,
+      "x": -34,
+      "y": -134,
       "angle": 0,
       "w": 56,
       "h": 42,
@@ -92,21 +92,37 @@
       "id": "cutting-vault",
       "type": "room",
       "name": "Dark-bay propagating closet",
-      "notes": "Secret. Shaded limestone bench nook behind dark moss curtains north of Unlit cutting terrace.",
+      "notes": "Secret. Shaded limestone bench nook behind dark moss curtains off Unlit cutting terrace.",
       "refs": [
         {
           "file": "04_the_cuttings_props_turnaround.jpg"
         }
       ],
-      "x": -48,
-      "y": -204,
-      "angle": 0,
+      "x": 34,
+      "y": -166,
+      "angle": 90,
       "w": 28,
       "h": 28,
       "shape": "rect",
       "role": "vault",
       "clear": 0,
       "level": 4
+    },
+    {
+      "id": "potting-pit",
+      "type": "room",
+      "name": "Potting pit",
+      "notes": "0 m. A round pit of wet black soil with a stone lip. Something was planted here and has climbed out.",
+      "refs": [],
+      "w": 38,
+      "h": 36,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "x": -136,
+      "y": 42,
+      "angle": 0
     },
     {
       "id": "trough-landing",
@@ -121,8 +137,8 @@
           "file": "04_the_cuttings_props_turnaround.jpg"
         }
       ],
-      "x": -6,
-      "y": -4,
+      "x": -26,
+      "y": -12,
       "angle": 0,
       "w": 52,
       "h": 46,
@@ -132,10 +148,68 @@
       "level": 0
     },
     {
+      "id": "root-walk",
+      "type": "room",
+      "name": "Root walk",
+      "notes": "0 m. A narrow walk on the back of a single root, polished by feet, with water close on both sides.",
+      "refs": [],
+      "w": 104,
+      "h": 24,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "x": 26,
+      "y": 80,
+      "angle": 18
+    },
+    {
+      "id": "seedling-step",
+      "type": "room",
+      "name": "Seedling step",
+      "notes": "0 m. Six sides, six trays, one seedling. Quiet.",
+      "refs": [],
+      "w": 40,
+      "h": 36,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "x": -64,
+      "y": 104,
+      "angle": 18,
+      "points": [
+        {
+          "x": 0.25,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.0
+        },
+        {
+          "x": 0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.25,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.0
+        },
+        {
+          "x": -0.25,
+          "y": -0.5
+        }
+      ]
+    },
+    {
       "id": "cuttings-court",
       "type": "room",
       "name": "Glass-tunnel terrace",
-      "notes": "Climax procession terrace from 05_the_cuttings.jpg (60 x 56 m at 0 m): round water-side terrace fed by a glowing glass tunnel and framed north by three 18 m glasshouse cutting bays (with trough and bench, one bay dark). Procession trigger.",
+      "notes": "Climax procession terrace from 05_the_cuttings.jpg (60 x 56 m at 0 m): round water-side terrace fed by a glowing glass tunnel and framed by three 18 m glasshouse cutting bays (with trough and bench, one bay dark). Procession trigger.",
       "refs": [
         {
           "file": "01_the_cuttings.jpg"
@@ -144,9 +218,9 @@
           "file": "04_the_cuttings_props_turnaround.jpg"
         }
       ],
-      "x": 102,
-      "y": 74,
-      "angle": 0,
+      "x": 76,
+      "y": -38,
+      "angle": -180,
       "w": 62,
       "h": 58,
       "shape": "round",
@@ -158,15 +232,15 @@
       "id": "water-beds-exit",
       "type": "room",
       "name": "Tide-basin arch",
-      "notes": "0 m south-east exit leading along black water to High Water.",
+      "notes": "0 m exit leading along black water to High Water.",
       "refs": [
         {
           "file": "01_the_cuttings.jpg"
         }
       ],
-      "x": 194,
-      "y": 134,
-      "angle": 0,
+      "x": 138,
+      "y": 92,
+      "angle": -180,
       "w": 44,
       "h": 38,
       "shape": "rect",
@@ -177,60 +251,60 @@
     {
       "id": "p-g5-1",
       "type": "stairs",
-      "name": "Under-root descent",
-      "notes": "Wet stone stairs dropping 4 m beneath hanging roots to water level.",
+      "name": "The main root",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "root-under-nw",
-        "x": 0.42,
-        "y": 0.3
+        "x": 0.4127,
+        "y": 0.2111
       },
       "b": {
         "room": "waterfall-bay-w",
-        "x": -0.4,
-        "y": -0.35
+        "x": 0.4289,
+        "y": 0.1968
       },
       "width": 11,
-      "way": "side",
+      "way": "main",
       "level": 4,
       "end": 0
     },
     {
       "id": "p-g5-2",
-      "type": "bridge",
-      "name": "Upper vine bridge",
-      "notes": "Level +4 m bronze-ribbed span heading east.",
+      "type": "stairs",
+      "name": "Dark branch",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "root-under-nw",
-        "x": 0.45,
-        "y": -0.1
+        "room": "waterfall-bay-w",
+        "x": -0.368,
+        "y": 0.3822
       },
       "b": {
         "room": "dark-bay-n",
-        "x": -0.45,
-        "y": 0.1
+        "x": -0.2841,
+        "y": 0.3788
       },
       "width": 11,
-      "way": "main",
-      "level": 4,
+      "way": "side",
+      "level": 0,
       "end": 4
     },
     {
       "id": "p-g5-sec",
       "type": "corridor",
-      "name": "Dark-moss slit",
-      "notes": "Hidden glass shutter behind shaded moss drapes.",
+      "name": "Behind the dead cutting",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "dark-bay-n",
-        "x": 0,
-        "y": -0.42
+        "x": 0.4418,
+        "y": -0.3165
       },
       "b": {
         "room": "cutting-vault",
-        "x": 0,
-        "y": 0.38
+        "x": 0.0442,
+        "y": 0.3836
       },
       "width": 7,
       "way": "secret",
@@ -239,82 +313,61 @@
     },
     {
       "id": "p-g5-3",
-      "type": "stairs",
-      "name": "Mist drop steps",
-      "notes": "Steps dropping from the dark bay to 0 m Waterfall mist gallery.",
+      "type": "bridge",
+      "name": "Lost branch",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "dark-bay-n",
-        "x": -0.25,
-        "y": 0.45
+        "room": "waterfall-bay-w",
+        "x": 0.1126,
+        "y": -0.4497
       },
       "b": {
-        "room": "waterfall-bay-w",
-        "x": 0.25,
-        "y": -0.45
+        "room": "potting-pit",
+        "x": 0.1053,
+        "y": -0.4274
       },
       "width": 10,
-      "way": "side",
-      "level": 4,
-      "end": 0
-    },
-    {
-      "id": "p-g5-4",
-      "type": "bridge",
-      "name": "Black-pool span",
-      "notes": "Level 0 m bridge skimming the black reflecting pool.",
-      "refs": [],
-      "a": {
-        "room": "waterfall-bay-w",
-        "x": 0.45,
-        "y": 0.1
-      },
-      "b": {
-        "room": "trough-landing",
-        "x": -0.45,
-        "y": -0.1
-      },
-      "width": 11,
       "way": "side",
       "level": 0,
       "end": 0
     },
     {
-      "id": "p-g5-5",
-      "type": "stairs",
-      "name": "Dark-bay descent",
-      "notes": "Broad stairs dropping 4 m onto Hanging-flower deck.",
+      "id": "p-g5-4",
+      "type": "bridge",
+      "name": "Wet branch",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "dark-bay-n",
-        "x": 0.25,
-        "y": 0.45
+        "room": "waterfall-bay-w",
+        "x": -0.4237,
+        "y": -0.2409
       },
       "b": {
         "room": "trough-landing",
-        "x": -0.15,
-        "y": -0.45
+        "x": -0.4207,
+        "y": -0.2604
       },
       "width": 11,
       "way": "main",
-      "level": 4,
+      "level": 0,
       "end": 0
     },
     {
-      "id": "p-g5-6",
+      "id": "p-g5-5",
       "type": "corridor",
-      "name": "Glowing glass tunnel",
-      "notes": "Long glazed flower tunnel opening onto Glass-tunnel terrace.",
+      "name": "Last graft",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "trough-landing",
-        "x": 0.38,
-        "y": 0.42
+        "x": 0.4404,
+        "y": -0.3064
       },
       "b": {
         "room": "cuttings-court",
-        "x": -0.38,
-        "y": -0.4
+        "x": 0.4339,
+        "y": 0.0241
       },
       "width": 12,
       "way": "main",
@@ -322,62 +375,104 @@
       "end": 0
     },
     {
-      "id": "p-g5-7",
-      "type": "bridge",
-      "name": "Waterfall bridge",
-      "notes": "Low carved span past cascading rock waterfalls.",
+      "id": "p-g5-6",
+      "type": "stairs",
+      "name": "High branch",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "waterfall-bay-w",
-        "x": 0.35,
-        "y": 0.45
+        "room": "dark-bay-n",
+        "x": 0.3261,
+        "y": 0.3795
       },
       "b": {
         "room": "cuttings-court",
-        "x": -0.42,
-        "y": 0.25
+        "x": 0.3381,
+        "y": 0.3154
       },
-      "width": 11,
+      "width": 10,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-g5-7",
+      "type": "corridor",
+      "name": "Thin branch",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "trough-landing",
+        "x": -0.1257,
+        "y": 0.4339
+      },
+      "b": {
+        "room": "seedling-step",
+        "x": 0.001,
+        "y": -0.4389
+      },
+      "width": 10,
       "way": "side",
       "level": 0,
       "end": 0
     },
     {
       "id": "p-g5-8",
-      "type": "stairs",
-      "name": "East bay steps",
-      "notes": "Arcing stairs descending cleanly north-east into the terrace.",
+      "type": "bridge",
+      "name": "Root bridge",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "dark-bay-n",
-        "x": 0.45,
-        "y": -0.2
+        "room": "seedling-step",
+        "x": 0.3215,
+        "y": -0.2314
       },
       "b": {
-        "room": "cuttings-court",
-        "x": 0.25,
-        "y": -0.42
+        "room": "root-walk",
+        "x": -0.0999,
+        "y": 0.2803
       },
-      "width": 11,
+      "width": 10,
       "way": "side",
-      "level": 4,
+      "level": 0,
       "end": 0
     },
     {
       "id": "p-g5-9",
       "type": "corridor",
-      "name": "Water-bed channel",
-      "notes": "Low arched gallery continuing at 0 m to High Water.",
+      "name": "Root tip",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "cuttings-court",
-        "x": 0.42,
-        "y": 0.3
+        "room": "root-walk",
+        "x": 0.2958,
+        "y": -0.2698
       },
       "b": {
         "room": "water-beds-exit",
-        "x": -0.42,
-        "y": -0.28
+        "x": 0.4503,
+        "y": 0.0559
+      },
+      "width": 10,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-g5-10",
+      "type": "bridge",
+      "name": "Water-bed causeway",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "cuttings-court",
+        "x": -0.1198,
+        "y": -0.4287
+      },
+      "b": {
+        "room": "water-beds-exit",
+        "x": 0.2607,
+        "y": 0.3884
       },
       "width": 12,
       "way": "main",
@@ -390,8 +485,8 @@
       "name": "Player start",
       "notes": "Starting beneath the 24 m white root knot looking up through the missing roof pane.",
       "refs": [],
-      "x": -200,
-      "y": -132,
+      "x": -204,
+      "y": -102,
       "parent": "root-under-nw"
     },
     {
@@ -400,8 +495,8 @@
       "name": "Exit",
       "notes": "Leads along the water to High Water (0 m).",
       "refs": [],
-      "x": 202,
-      "y": 140,
+      "x": 130,
+      "y": 86,
       "parent": "water-beds-exit"
     },
     {
@@ -410,9 +505,9 @@
       "name": "Dark-bay moss curtain",
       "notes": "Conceals Dark-bay propagating closet.",
       "refs": [],
-      "x": -48,
-      "y": -158.5,
-      "angle": 0,
+      "x": -6,
+      "y": -149.04,
+      "angle": 61.75,
       "w": 4,
       "h": 1.2,
       "parent": "dark-bay-n",
@@ -424,8 +519,8 @@
       "name": "Violet-wick box",
       "notes": "Fresh white cuttings and bronze shears.",
       "refs": [],
-      "x": -48,
-      "y": -208,
+      "x": 38,
+      "y": -166,
       "parent": "cutting-vault"
     },
     {
@@ -434,8 +529,8 @@
       "name": "Mist Prism Lily",
       "notes": "",
       "refs": [],
-      "x": -112,
-      "y": -48,
+      "x": -104,
+      "y": -52,
       "parent": "waterfall-bay-w",
       "enemy": "prismlily",
       "count": 1,
@@ -447,8 +542,8 @@
       "name": "Mist Moths",
       "notes": "",
       "refs": [],
-      "x": -100,
-      "y": -36,
+      "x": -116,
+      "y": -64,
       "parent": "waterfall-bay-w",
       "enemy": "sunblindmoth",
       "count": 3,
@@ -460,8 +555,8 @@
       "name": "Mist Grazer",
       "notes": "",
       "refs": [],
-      "x": -112,
-      "y": -34,
+      "x": -104,
+      "y": -66,
       "parent": "waterfall-bay-w",
       "enemy": "shadegrazer",
       "count": 1,
@@ -473,8 +568,8 @@
       "name": "Dark-Bay Mantis",
       "notes": "",
       "refs": [],
-      "x": -54,
-      "y": -142,
+      "x": -40,
+      "y": -138,
       "parent": "dark-bay-n",
       "enemy": "sundialmantis",
       "count": 1,
@@ -486,8 +581,8 @@
       "name": "Dark-Bay Grazer",
       "notes": "",
       "refs": [],
-      "x": -42,
-      "y": -134,
+      "x": -28,
+      "y": -130,
       "parent": "dark-bay-n",
       "enemy": "shadegrazer",
       "count": 1,
@@ -499,8 +594,8 @@
       "name": "Trough Lily",
       "notes": "",
       "refs": [],
-      "x": -14,
-      "y": -8,
+      "x": -34,
+      "y": -16,
       "parent": "trough-landing",
       "enemy": "prismlily",
       "count": 1,
@@ -512,8 +607,8 @@
       "name": "Trough Mantis",
       "notes": "",
       "refs": [],
-      "x": 2,
-      "y": 2,
+      "x": -18,
+      "y": -6,
       "parent": "trough-landing",
       "enemy": "sundialmantis",
       "count": 1,
@@ -525,9 +620,9 @@
       "name": "The Cuttings Procession",
       "notes": "Intercept the eclipse procession before it leaves the glass tunnel.",
       "refs": [],
-      "x": 102,
-      "y": 74,
-      "angle": 0,
+      "x": 76,
+      "y": -38,
+      "angle": -180,
       "w": 46,
       "h": 42,
       "parent": "cuttings-court"
@@ -538,8 +633,8 @@
       "name": "Procession Lilies",
       "notes": "Procession casters.",
       "refs": [],
-      "x": 92,
-      "y": 66,
+      "x": 86,
+      "y": -30,
       "parent": "cuttings-court",
       "enemy": "prismlily",
       "count": 2,
@@ -553,8 +648,8 @@
       "name": "Procession Moths",
       "notes": "Procession swarm.",
       "refs": [],
-      "x": 110,
-      "y": 82,
+      "x": 68,
+      "y": -46,
       "parent": "cuttings-court",
       "enemy": "sunblindmoth",
       "count": 4,
@@ -568,8 +663,8 @@
       "name": "Procession Mantises",
       "notes": "Procession escorts.",
       "refs": [],
-      "x": 108,
-      "y": 66,
+      "x": 70,
+      "y": -30,
       "parent": "cuttings-court",
       "enemy": "sundialmantis",
       "count": 2,
@@ -581,7 +676,7 @@
       "id": "z-g5-bays",
       "type": "zone",
       "name": "Three 18 m glasshouse cutting bays (one dark)",
-      "notes": "Three 18 m tall bronze-ribbed cutting bays with trough and propagating bench along the north rim (one bay dark).",
+      "notes": "Three 18 m tall bronze-ribbed cutting bays with trough and propagating bench along the rim (one bay dark).",
       "refs": [
         {
           "file": "01_the_cuttings.jpg"
@@ -590,9 +685,9 @@
           "file": "04_the_cuttings_props_turnaround.jpg"
         }
       ],
-      "x": 112,
-      "y": 49,
-      "angle": 90,
+      "x": 66,
+      "y": -13,
+      "angle": -90,
       "w": 8,
       "h": 22,
       "parent": "cuttings-court",

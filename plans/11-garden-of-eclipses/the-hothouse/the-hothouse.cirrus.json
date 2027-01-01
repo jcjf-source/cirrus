@@ -4,7 +4,7 @@
   "id": "the-hothouse",
   "site": "garden.west",
   "name": "The Hothouse",
-  "notes": "Realm: The Garden of Eclipses, level 2, Vanquish (garden.west). No boss. Twist: Glare. Designed by: Antigravity.\nSouth-to-north elevated glass-roof walk climbing from +8 m to +12 m directly OVER the 24 m wide white root with its split bronze collar repair and missing glass pane (looking down onto The Cuttings passing below) (3 bridges, 4 corridors, 3 stairs).\nJob: Survive two waves inside the steaming golden glasshouse framed by three 10 x 5 m roof vents open to 62 degrees.",
+  "notes": "Realm: The Garden of Eclipses, level 2, Vanquish (garden.west). No boss. Twist: Glare. Designed by: Claude.\nOne glasshouse, 200 m long, with the hot rooms opening off it left and right like leaves on a stalk. Every door lets out steam, and the whole length can be seen from either end.\nJob: Survive two waves inside the steaming golden glasshouse framed by three 10 x 5 m roof vents open to 62 degrees.",
   "items": [
     {
       "id": "roof-entry-s",
@@ -16,8 +16,8 @@
           "file": "02_the_hothouse_mood.jpg"
         }
       ],
-      "x": 0,
-      "y": 210,
+      "x": -88,
+      "y": 206,
       "angle": 0,
       "w": 46,
       "h": 38,
@@ -29,7 +29,7 @@
     {
       "id": "amber-ridge-w",
       "type": "room",
-      "name": "West steam-ridge",
+      "name": "Steam-ridge",
       "notes": "+8 m bronze-ribbed roof walk bathed in amber steam. Guarded by 1 Prism Lily, 3 Sunblind Moths, 1 Shade Grazer.",
       "refs": [
         {
@@ -37,7 +37,7 @@
         }
       ],
       "x": -88,
-      "y": 120,
+      "y": 112,
       "angle": 0,
       "w": 54,
       "h": 58,
@@ -47,18 +47,34 @@
       "level": 8
     },
     {
+      "id": "long-house",
+      "type": "room",
+      "name": "The long house",
+      "notes": "+12 m. A straight glass hall with a hot pipe down each side. Ribs every ten metres, a few panes gone, and steam lying at knee height.",
+      "refs": [],
+      "w": 34,
+      "h": 206,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12,
+      "x": 0,
+      "y": 24,
+      "angle": 0
+    },
+    {
       "id": "white-tree-e",
       "type": "room",
       "name": "Great white-tree bay",
-      "notes": "+12 m upper glasshouse terrace wrapping a colossal white trunk bursting through roof panes. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Steam Vault east.",
+      "notes": "+12 m upper glasshouse terrace wrapping a colossal white trunk bursting through roof panes. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Steam Vault.",
       "refs": [
         {
           "file": "02_the_hothouse_mood.jpg"
         }
       ],
-      "x": 92,
-      "y": 92,
-      "angle": 0,
+      "x": 80,
+      "y": 58,
+      "angle": 90,
       "w": 54,
       "h": 54,
       "shape": "polygon",
@@ -92,15 +108,15 @@
       "id": "steam-vault",
       "type": "room",
       "name": "Copper-pipe potting nook",
-      "notes": "Secret. Humid bronze-framed potting room behind white bark ribs east of Great white-tree bay.",
+      "notes": "Secret. Humid bronze-framed potting room behind white bark ribs off Great white-tree bay.",
       "refs": [
         {
           "file": "04_the_hothouse_props_turnaround.jpg"
         }
       ],
-      "x": 162,
-      "y": 92,
-      "angle": 0,
+      "x": 80,
+      "y": 126,
+      "angle": 90,
       "w": 28,
       "h": 28,
       "shape": "rect",
@@ -121,8 +137,8 @@
           "file": "04_the_hothouse_props_turnaround.jpg"
         }
       ],
-      "x": -76,
-      "y": -24,
+      "x": -82,
+      "y": -16,
       "angle": 0,
       "w": 54,
       "h": 48,
@@ -141,8 +157,8 @@
           "file": "02_the_hothouse_mood.jpg"
         }
       ],
-      "x": 72,
-      "y": -32,
+      "x": 78,
+      "y": -48,
       "angle": 0,
       "w": 46,
       "h": 44,
@@ -155,7 +171,7 @@
       "id": "hothouse-court",
       "type": "room",
       "name": "Steaming glasshouse court",
-      "notes": "Climax vanquish hall from 02_the_hothouse.jpg (56 x 56 m at +12 m): golden steaming glasshouse beside a great white tree and lily pools, crowned north by three 10 x 5 m roof vents angled open at 62 degrees. Two-wave trigger.",
+      "notes": "Climax vanquish hall from 02_the_hothouse.jpg (56 x 56 m at +12 m): golden steaming glasshouse beside a great white tree and lily pools, crowned by three 10 x 5 m roof vents angled open at 62 degrees. Two-wave trigger.",
       "refs": [
         {
           "file": "01_the_hothouse.jpg"
@@ -165,7 +181,7 @@
         }
       ],
       "x": 0,
-      "y": -138,
+      "y": -144,
       "angle": 0,
       "w": 58,
       "h": 58,
@@ -178,14 +194,14 @@
       "id": "sun-collect-exit",
       "type": "room",
       "name": "Golden-petal arch",
-      "notes": "+12 m north glass arch leading onward along the roof to Keep It Dark.",
+      "notes": "+12 m glass arch leading onward along the roof to Keep It Dark.",
       "refs": [
         {
           "file": "01_the_hothouse.jpg"
         }
       ],
       "x": 0,
-      "y": -218,
+      "y": -226,
       "angle": 0,
       "w": 44,
       "h": 36,
@@ -197,18 +213,18 @@
     {
       "id": "p-g2-1",
       "type": "corridor",
-      "name": "Root-collar walk",
-      "notes": "Level +8 m glass-ribbed corridor crossing over the 24 m white root.",
+      "name": "Pipe passage",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "roof-entry-s",
-        "x": -0.35,
-        "y": -0.45
+        "x": 0.0,
+        "y": -0.4421
       },
       "b": {
         "room": "amber-ridge-w",
-        "x": 0.25,
-        "y": 0.45
+        "x": 0.0,
+        "y": 0.4621
       },
       "width": 11,
       "way": "main",
@@ -218,18 +234,39 @@
     {
       "id": "p-g2-2",
       "type": "stairs",
-      "name": "White-tree climb",
-      "notes": "Bronze-railed stairs climbing 4 m to +12 m Great white-tree bay.",
+      "name": "Up into the heat",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "roof-entry-s",
-        "x": 0.35,
-        "y": -0.45
+        "room": "amber-ridge-w",
+        "x": 0.451,
+        "y": -0.0859
       },
       "b": {
-        "room": "white-tree-e",
-        "x": -0.25,
-        "y": 0.45
+        "room": "long-house",
+        "x": -0.4222,
+        "y": 0.3541
+      },
+      "width": 12,
+      "way": "main",
+      "level": 8,
+      "end": 12
+    },
+    {
+      "id": "p-g2-3",
+      "type": "stairs",
+      "name": "Outside stair",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "amber-ridge-w",
+        "x": 0.0233,
+        "y": -0.4621
+      },
+      "b": {
+        "room": "vent-gallery-w",
+        "x": -0.0189,
+        "y": 0.4542
       },
       "width": 11,
       "way": "side",
@@ -237,20 +274,62 @@
       "end": 12
     },
     {
+      "id": "p-g2-4",
+      "type": "corridor",
+      "name": "Vent door",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "vent-gallery-w",
+        "x": 0.4593,
+        "y": 0.0
+      },
+      "b": {
+        "room": "long-house",
+        "x": -0.4353,
+        "y": -0.1942
+      },
+      "width": 11,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
+      "id": "p-g2-5",
+      "type": "corridor",
+      "name": "White-tree door",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "long-house",
+        "x": 0.4353,
+        "y": 0.173
+      },
+      "b": {
+        "room": "white-tree-e",
+        "x": 0.0115,
+        "y": 0.4593
+      },
+      "width": 11,
+      "way": "side",
+      "level": 12,
+      "end": 12
+    },
+    {
       "id": "p-g2-sec",
       "type": "corridor",
-      "name": "Root-rib slot",
-      "notes": "Concealed glass door wedged behind white bark.",
+      "name": "Boiler hatch",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "white-tree-e",
-        "x": 0.45,
-        "y": 0
+        "x": 0.4593,
+        "y": 0.0
       },
       "b": {
         "room": "steam-vault",
-        "x": -0.38,
-        "y": 0
+        "x": -0.4214,
+        "y": 0.0
       },
       "width": 7,
       "way": "secret",
@@ -258,125 +337,41 @@
       "end": 12
     },
     {
-      "id": "p-g2-3",
-      "type": "stairs",
-      "name": "West louver stairs",
-      "notes": "Stepped iron-and-glass stairs climbing to +12 m Upper louver walk.",
-      "refs": [],
-      "a": {
-        "room": "amber-ridge-w",
-        "x": 0,
-        "y": -0.45
-      },
-      "b": {
-        "room": "vent-gallery-w",
-        "x": -0.1,
-        "y": 0.45
-      },
-      "width": 11,
-      "way": "main",
-      "level": 8,
-      "end": 12
-    },
-    {
-      "id": "p-g2-4",
-      "type": "stairs",
-      "name": "Roof-rib steps",
-      "notes": "Stepped sky-bridge rising across the glass roof.",
-      "refs": [],
-      "a": {
-        "room": "amber-ridge-w",
-        "x": 0.45,
-        "y": -0.1
-      },
-      "b": {
-        "room": "white-tree-e",
-        "x": -0.45,
-        "y": 0.1
-      },
-      "width": 10,
-      "way": "side",
-      "level": 8,
-      "end": 12
-    },
-    {
-      "id": "p-g2-5",
-      "type": "corridor",
-      "name": "East glazing aisle",
-      "notes": "Steaming glasshouse aisle lined with climbing lilies.",
-      "refs": [],
-      "a": {
-        "room": "white-tree-e",
-        "x": -0.1,
-        "y": -0.45
-      },
-      "b": {
-        "room": "lily-basin-e",
-        "x": 0.1,
-        "y": 0.45
-      },
-      "width": 11,
-      "way": "side",
-      "level": 12,
-      "end": 12
-    },
-    {
       "id": "p-g2-6",
       "type": "bridge",
-      "name": "Skylight catwalk",
-      "notes": "Open bronze catwalk spanning steaming glass bays.",
+      "name": "Over the cold frames",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "vent-gallery-w",
-        "x": 0.45,
-        "y": 0
+        "room": "white-tree-e",
+        "x": -0.4593,
+        "y": 0.0087
       },
       "b": {
         "room": "lily-basin-e",
-        "x": -0.45,
-        "y": 0
+        "x": 0.0081,
+        "y": 0.45
       },
-      "width": 10,
+      "width": 11,
       "way": "side",
       "level": 12,
       "end": 12
     },
     {
       "id": "p-g2-7",
-      "type": "bridge",
-      "name": "West vent bridge",
-      "notes": "Level +12 m roof bridge entering Steaming glasshouse court.",
-      "refs": [],
-      "a": {
-        "room": "vent-gallery-w",
-        "x": 0.25,
-        "y": -0.45
-      },
-      "b": {
-        "room": "hothouse-court",
-        "x": -0.42,
-        "y": 0.25
-      },
-      "width": 11,
-      "way": "main",
-      "level": 12,
-      "end": 12
-    },
-    {
-      "id": "p-g2-8",
-      "type": "bridge",
-      "name": "Lily-pool bridge",
-      "notes": "Open bronze span crossing steaming pools into the east rim.",
+      "type": "corridor",
+      "name": "Basin door",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "lily-basin-e",
-        "x": -0.25,
-        "y": -0.45
+        "x": -0.4522,
+        "y": 0.0
       },
       "b": {
-        "room": "hothouse-court",
-        "x": 0.42,
-        "y": 0.25
+        "room": "long-house",
+        "x": 0.4353,
+        "y": -0.3495
       },
       "width": 11,
       "way": "side",
@@ -384,20 +379,41 @@
       "end": 12
     },
     {
+      "id": "p-g2-8",
+      "type": "bridge",
+      "name": "End of the long house",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "long-house",
+        "x": 0.0,
+        "y": -0.4893
+      },
+      "b": {
+        "room": "hothouse-court",
+        "x": 0.0,
+        "y": 0.4621
+      },
+      "width": 14,
+      "way": "main",
+      "level": 12,
+      "end": 12
+    },
+    {
       "id": "p-g2-9",
       "type": "corridor",
-      "name": "Conservatory arch",
-      "notes": "Glasshouse arch opening north toward Keep It Dark (+12 m).",
+      "name": "Out under the vents",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "hothouse-court",
-        "x": 0,
-        "y": -0.45
+        "x": 0.0,
+        "y": -0.4621
       },
       "b": {
         "room": "sun-collect-exit",
-        "x": 0,
-        "y": 0.45
+        "x": 0.0,
+        "y": 0.4389
       },
       "width": 12,
       "way": "main",
@@ -410,18 +426,18 @@
       "name": "Player start",
       "notes": "Crossing atop the 24 m bronze-collared root above The Cuttings.",
       "refs": [],
-      "x": 0,
-      "y": 218,
+      "x": -88,
+      "y": 214,
       "parent": "roof-entry-s"
     },
     {
       "id": "ex-g2",
       "type": "exit",
       "name": "Exit",
-      "notes": "Leads north along the glass roof to Keep It Dark (+12 m).",
+      "notes": "Leads along the glass roof to Keep It Dark (+12 m).",
       "refs": [],
       "x": 0,
-      "y": -224,
+      "y": -232,
       "parent": "sun-collect-exit"
     },
     {
@@ -430,9 +446,9 @@
       "name": "White-root bark panel",
       "notes": "Conceals Copper-pipe potting nook.",
       "refs": [],
-      "x": 118.5,
-      "y": 92,
-      "angle": 90,
+      "x": 80,
+      "y": 85,
+      "angle": 0,
       "w": 4,
       "h": 1.2,
       "parent": "white-tree-e",
@@ -444,8 +460,8 @@
       "name": "Bronze-collar coffer",
       "notes": "Gilded pruning knives and violet wicks.",
       "refs": [],
-      "x": 166,
-      "y": 92,
+      "x": 80,
+      "y": 130,
       "parent": "steam-vault"
     },
     {
@@ -455,7 +471,7 @@
       "notes": "",
       "refs": [],
       "x": -92,
-      "y": 124,
+      "y": 116,
       "parent": "amber-ridge-w",
       "enemy": "prismlily",
       "count": 1,
@@ -468,7 +484,7 @@
       "notes": "",
       "refs": [],
       "x": -82,
-      "y": 114,
+      "y": 106,
       "parent": "amber-ridge-w",
       "enemy": "sunblindmoth",
       "count": 3,
@@ -481,7 +497,7 @@
       "notes": "",
       "refs": [],
       "x": -88,
-      "y": 128,
+      "y": 120,
       "parent": "amber-ridge-w",
       "enemy": "shadegrazer",
       "count": 1,
@@ -493,8 +509,8 @@
       "name": "Tree-Bay Mantis",
       "notes": "",
       "refs": [],
-      "x": 88,
-      "y": 88,
+      "x": 84,
+      "y": 54,
       "parent": "white-tree-e",
       "enemy": "sundialmantis",
       "count": 1,
@@ -506,8 +522,8 @@
       "name": "Tree-Bay Grazer",
       "notes": "",
       "refs": [],
-      "x": 98,
-      "y": 98,
+      "x": 74,
+      "y": 64,
       "parent": "white-tree-e",
       "enemy": "shadegrazer",
       "count": 1,
@@ -519,8 +535,8 @@
       "name": "Louver Lily",
       "notes": "",
       "refs": [],
-      "x": -82,
-      "y": -28,
+      "x": -88,
+      "y": -20,
       "parent": "vent-gallery-w",
       "enemy": "prismlily",
       "count": 1,
@@ -532,8 +548,8 @@
       "name": "Louver Mantis",
       "notes": "",
       "refs": [],
-      "x": -70,
-      "y": -18,
+      "x": -76,
+      "y": -10,
       "parent": "vent-gallery-w",
       "enemy": "sundialmantis",
       "count": 1,
@@ -545,8 +561,8 @@
       "name": "Louver Moths",
       "notes": "",
       "refs": [],
-      "x": -76,
-      "y": -30,
+      "x": -82,
+      "y": -22,
       "parent": "vent-gallery-w",
       "enemy": "sunblindmoth",
       "count": 3,
@@ -559,7 +575,7 @@
       "notes": "Survive two waves beneath the three open 62-degree glass roof vents.",
       "refs": [],
       "x": 0,
-      "y": -138,
+      "y": -144,
       "angle": 0,
       "w": 44,
       "h": 42,
@@ -572,7 +588,7 @@
       "notes": "First wave swarm.",
       "refs": [],
       "x": -14,
-      "y": -144,
+      "y": -150,
       "parent": "hothouse-court",
       "enemy": "sunblindmoth",
       "count": 4,
@@ -587,7 +603,7 @@
       "notes": "First wave casters.",
       "refs": [],
       "x": 14,
-      "y": -144,
+      "y": -150,
       "parent": "hothouse-court",
       "enemy": "prismlily",
       "count": 2,
@@ -602,7 +618,7 @@
       "notes": "Second wave hazard eaters.",
       "refs": [],
       "x": -12,
-      "y": -128,
+      "y": -134,
       "parent": "hothouse-court",
       "enemy": "shadegrazer",
       "count": 2,
@@ -617,7 +633,7 @@
       "notes": "Second wave ambushers.",
       "refs": [],
       "x": 12,
-      "y": -128,
+      "y": -134,
       "parent": "hothouse-court",
       "enemy": "sundialmantis",
       "count": 2,
@@ -639,7 +655,7 @@
         }
       ],
       "x": 0,
-      "y": -162,
+      "y": -168,
       "angle": 90,
       "w": 7,
       "h": 24,
@@ -659,8 +675,8 @@
           "file": "04_the_hothouse_props_turnaround.jpg"
         }
       ],
-      "x": 0,
-      "y": 200,
+      "x": -88,
+      "y": 196,
       "angle": 0,
       "w": 14,
       "h": 6,

@@ -3,8 +3,7 @@
 import { gardenSuns } from '../realms/suns.js';
 import { at,angle,polar,rad,rod,hoop,numeral,armillary } from '../hours/kit.js';
 import { C,S,origin,plinth,roundel,bowl,lantern } from './flora.js';
-import { pier,arch,departure,screen,passage,track,lamps } from './glass.js';
-import { orangery,orchard,pads } from './horizon.js';
+import { pier,arch,departure,screen } from './glass.js';
 import { twin } from './flowers.js';
 
 function gnomon(k,p,s) {
@@ -31,10 +30,6 @@ function meridian(k,p,r) {
   }
 }
 
-export const edits={
-  'z-g8-ptr-w':{x:83,y:-104.16,w:6,h:5.27,angle:0},
-  'z-g8-ptr-e':{x:101,y:-104.16,w:6,h:5.27,angle:0},
-};
 export const rooms={
   'reunion-entry-w'(k) {
     const p=origin(k);
@@ -104,33 +99,6 @@ export const rooms={
   }
 };
 
-export const roads={
-  'p-g8-1'(k,b){lamps(k,b,C.amber);track(k,b,C.plum);},
-  'p-g8-2':(k,b)=>track(k,b,C.lilac),
-  'p-g8-3':(k,b)=>track(k,b,C.honey),
-  'p-g8-4':(k,b)=>lamps(k,b,C.lilac,4),
-  'p-g8-5':(k,b)=>track(k,b,C.bronze),
-  'p-g8-7':(k,b)=>passage(k,b,C.ice,{count:4}),
-  'p-g8-8':(k,b)=>track(k,b,C.honey),
-};
-export const back={
-  'the-sundial'(k) {
-    k.y=6;
-    orangery(k,[43,-123],-.67,16,34,35,false,C.honey);
-    screen(k,[52,-112],-.67,27,17,4,C.honey);
-    orchard(k,[42,-168],12,32,C.cream);
-    const p=[119,-152];
-    k.footing(p,32,28,12,-.62);
-    screen(k,p,-.62,26,25,3,C.lilac);
-    for(const s of S){
-      const q=at(p,-.62,s*13);
-      pier(k,q,29,4.9,-.62);
-      k.drum(q,3.14,29,14,C.plum,8,.17);
-    }
-    k.section(p,-.62,[[-13,25],[13,25],[0,37]],2.4,C.stone);
-    pads(k,[114,-54],12);
-  }
-};
 export const views={
   'reunion-entry-w':[[0,0,-90,8,10],[-82,17,[-201,14,92],41,54]],
   'amber-chapel-yard':[[-10,2,-57,8,9],[0,23,[-102,14,92],51,54]],

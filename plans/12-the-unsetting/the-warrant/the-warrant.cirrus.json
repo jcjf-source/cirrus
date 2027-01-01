@@ -4,21 +4,21 @@
   "id": "the-warrant",
   "site": "unsetting.hunt",
   "name": "The Warrant",
-  "notes": "Realm: The Unsetting, level 10, Bounty (unsetting.hunt). Boss: The Golden Minute. Twists: Long Candles, Procession. Designed by: Antigravity.\nSouth-west to north eastern dial-terrace Z-zigzag climbing from 0 m to +4 m past Explore’s 24 m circular Golden Minute dial terrace into Minute’s Court beneath a tilted shedding golden sun ring (3 bridges, 2 corridors, 4 stairs).\nBoss fight (The Golden Minute): 42 m unobstructed black-and-white dial floor (64 x 64 m) giving clean direct sprint lines to the 6 m freeze-dial within 2 seconds before four accelerating rounds of nine omnidirectional shots fire.",
+  "notes": "Realm: The Unsetting, level 10, Bounty (unsetting.hunt). Boss: The Golden Minute. Twists: Long Candles, Procession. Designed by: Claude.\nThe sweep of a clock hand. Each terrace stands a few minutes further round the dial than the last, and is turned to match, until the hand stops at the Golden Minute.\nBoss fight (The Golden Minute): 42 m unobstructed black-and-white dial floor (64 x 64 m) giving clean direct sprint lines to the 6 m freeze-dial within 2 seconds before four accelerating rounds of nine omnidirectional shots fire.",
   "items": [
     {
       "id": "minute-entry-sw",
       "type": "room",
-      "name": "Eastern dial entry",
-      "notes": "0 m south-west approach humming with stopped noon clockwork and falling gold flecks.",
+      "name": "Dial entry",
+      "notes": "0 m approach humming with stopped noon clockwork and falling gold flecks.",
       "refs": [
         {
           "file": "02_the_warrant_mood.jpg"
         }
       ],
-      "x": -168,
-      "y": 148,
-      "angle": 0,
+      "x": 114.18,
+      "y": 177.04,
+      "angle": 20,
       "w": 44,
       "h": 38,
       "shape": "rect",
@@ -36,9 +36,9 @@
           "file": "03_the_warrant_arena.jpg"
         }
       ],
-      "x": -26,
-      "y": 152,
-      "angle": 0,
+      "x": 124.93,
+      "y": 89.51,
+      "angle": -6,
       "w": 58,
       "h": 50,
       "shape": "round",
@@ -50,15 +50,15 @@
       "id": "sand-switchback",
       "type": "room",
       "name": "Hourglass-wing bastion",
-      "notes": "+4 m switchback terrace showered in glittering golden dust falling from the tilted ring. Guarded by 2 Horizon Cutters and 1 Dawn Herald; hides Minute Vault west.",
+      "notes": "+4 m switchback terrace showered in glittering golden dust falling from the tilted ring. Guarded by 2 Horizon Cutters and 1 Dawn Herald; hides Minute Vault.",
       "refs": [
         {
           "file": "02_the_warrant_mood.jpg"
         }
       ],
-      "x": -106,
-      "y": 8,
-      "angle": 0,
+      "x": 99.61,
+      "y": 4.02,
+      "angle": 58,
       "w": 54,
       "h": 46,
       "shape": "polygon",
@@ -92,15 +92,15 @@
       "id": "minute-vault",
       "type": "room",
       "name": "Frozen-second niche",
-      "notes": "Secret. Quiet brass-geared alcove hidden behind a stopped sun-pendulum west of Hourglass-wing bastion.",
+      "notes": "Secret. Quiet brass-geared alcove hidden behind a stopped sun-pendulum off Hourglass-wing bastion.",
       "refs": [
         {
           "file": "04_the_warrant_props_turnaround.jpg"
         }
       ],
-      "x": -176,
-      "y": 8,
-      "angle": 0,
+      "x": 168.4,
+      "y": -16.76,
+      "angle": 152,
       "w": 28,
       "h": 28,
       "shape": "rect",
@@ -121,9 +121,9 @@
           "file": "04_the_warrant_props_turnaround.jpg"
         }
       ],
-      "x": -10,
-      "y": -82,
-      "angle": 0,
+      "x": 41.84,
+      "y": -55.81,
+      "angle": -56,
       "w": 48,
       "h": 44,
       "shape": "rect",
@@ -135,7 +135,7 @@
       "id": "minute-court",
       "type": "room",
       "name": "Court of The Golden Minute",
-      "notes": "Bounty arena from 10_golden_minute_court.jpg (64 x 64 m at +4 m, 42 m clear): clean unobstructed sun-dial court allowing rapid <2 s sprints to the 6 m freeze-dial; tilted golden ring shedding glowing pieces hangs above the east back steps.",
+      "notes": "Bounty arena from 10_golden_minute_court.jpg (64 x 64 m at +4 m, 42 m clear): clean unobstructed sun-dial court allowing rapid <2 s sprints to the 6 m freeze-dial; tilted golden ring shedding glowing pieces hangs above the back steps.",
       "refs": [
         {
           "file": "01_the_warrant.jpg"
@@ -144,9 +144,9 @@
           "file": "04_the_warrant_props_turnaround.jpg"
         }
       ],
-      "x": 122,
-      "y": -62,
-      "angle": 0,
+      "x": -55.77,
+      "y": -93.5,
+      "angle": -105,
       "w": 66,
       "h": 66,
       "shape": "round",
@@ -157,16 +157,16 @@
     {
       "id": "minute-exit-n",
       "type": "room",
-      "name": "North dial return",
-      "notes": "+4 m north exit leaving the eastern dial bounty court.",
+      "name": "Dial return",
+      "notes": "+4 m exit leaving the dial bounty court.",
       "refs": [
         {
           "file": "01_the_warrant.jpg"
         }
       ],
-      "x": 122,
-      "y": -172,
-      "angle": 0,
+      "x": -157.04,
+      "y": -85.5,
+      "angle": -24,
       "w": 44,
       "h": 38,
       "shape": "rect",
@@ -175,20 +175,142 @@
       "level": 4
     },
     {
+      "id": "second-hand",
+      "type": "room",
+      "name": "The second hand’s walk",
+      "notes": "+4 m. The inner track of the dial, 24 m wide and curved all the way. Sixty small marks are cut in the floor, and the last one is missing.",
+      "refs": [],
+      "w": 99.26,
+      "h": 127.51,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "x": 8.29,
+      "y": 50.71,
+      "angle": 0,
+      "points": [
+        {
+          "x": -0.4334,
+          "y": -0.5
+        },
+        {
+          "x": -0.2725,
+          "y": -0.4549
+        },
+        {
+          "x": -0.1208,
+          "y": -0.3937
+        },
+        {
+          "x": 0.0193,
+          "y": -0.3174
+        },
+        {
+          "x": 0.1451,
+          "y": -0.2273
+        },
+        {
+          "x": 0.2545,
+          "y": -0.1251
+        },
+        {
+          "x": 0.3456,
+          "y": -0.0125
+        },
+        {
+          "x": 0.4167,
+          "y": 0.1085
+        },
+        {
+          "x": 0.4667,
+          "y": 0.2357
+        },
+        {
+          "x": 0.4946,
+          "y": 0.367
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": 0.2583,
+          "y": 0.4934
+        },
+        {
+          "x": 0.254,
+          "y": 0.3854
+        },
+        {
+          "x": 0.2313,
+          "y": 0.2787
+        },
+        {
+          "x": 0.1907,
+          "y": 0.1753
+        },
+        {
+          "x": 0.1329,
+          "y": 0.077
+        },
+        {
+          "x": 0.0589,
+          "y": -0.0144
+        },
+        {
+          "x": -0.03,
+          "y": -0.0975
+        },
+        {
+          "x": -0.1323,
+          "y": -0.1707
+        },
+        {
+          "x": -0.246,
+          "y": -0.2327
+        },
+        {
+          "x": -0.3693,
+          "y": -0.2824
+        },
+        {
+          "x": -0.5,
+          "y": -0.3191
+        }
+      ]
+    },
+    {
+      "id": "dial-pin",
+      "type": "room",
+      "name": "The pin",
+      "notes": "+4 m. The middle of the dial. The hand was fixed here, and the hole goes right through.",
+      "refs": [],
+      "w": 42,
+      "h": 42,
+      "shape": "octagon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 4,
+      "x": -34.4,
+      "y": 84.14,
+      "angle": -36
+    },
+    {
       "id": "p-u10-1",
       "type": "bridge",
-      "name": "Clock-dial bridge",
-      "notes": "Level 0 m stone span leading onto the 24 m dial terrace.",
+      "name": "Quarter past",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "minute-entry-sw",
-        "x": 0.45,
-        "y": 0
+        "x": -0.0859,
+        "y": -0.4308
       },
       "b": {
         "room": "dial-terrace-se",
-        "x": -0.45,
-        "y": 0
+        "x": -0.0888,
+        "y": 0.4464
       },
       "width": 11,
       "way": "main",
@@ -198,18 +320,18 @@
     {
       "id": "p-u10-2",
       "type": "stairs",
-      "name": "Switchback dial steps",
-      "notes": "Z-turn carved steps climbing 4 m to +4 m Hourglass-wing bastion.",
+      "name": "Ten past",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "dial-terrace-se",
-        "x": -0.4,
-        "y": -0.35
+        "x": -0.0719,
+        "y": -0.4504
       },
       "b": {
         "room": "sand-switchback",
-        "x": 0.35,
-        "y": 0.4
+        "x": 0.4429,
+        "y": 0.1442
       },
       "width": 11,
       "way": "main",
@@ -219,18 +341,18 @@
     {
       "id": "p-u10-sec",
       "type": "corridor",
-      "name": "Pendulum-slot door",
-      "notes": "Concealed bronze plate behind a frozen pendulum.",
+      "name": "Frozen second",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "sand-switchback",
-        "x": -0.45,
-        "y": 0
+        "x": 0.1577,
+        "y": -0.4532
       },
       "b": {
         "room": "minute-vault",
-        "x": 0.38,
-        "y": 0
+        "x": 0.4222,
+        "y": 0.0594
       },
       "width": 7,
       "way": "secret",
@@ -239,40 +361,19 @@
     },
     {
       "id": "p-u10-3",
-      "type": "stairs",
-      "name": "West dial climb",
-      "notes": "Direct steps ascending north onto Hourglass-wing bastion.",
-      "refs": [],
-      "a": {
-        "room": "minute-entry-sw",
-        "x": 0.15,
-        "y": -0.45
-      },
-      "b": {
-        "room": "sand-switchback",
-        "x": -0.15,
-        "y": 0.45
-      },
-      "width": 10,
-      "way": "side",
-      "level": 0,
-      "end": 4
-    },
-    {
-      "id": "p-u10-4",
       "type": "bridge",
-      "name": "Shedding-gold span",
-      "notes": "Level +4 m stone span turning east under falling gold sparks.",
+      "name": "Five past",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "sand-switchback",
-        "x": 0.4,
-        "y": -0.35
+        "x": -0.4511,
+        "y": 0.1126
       },
       "b": {
         "room": "tilt-ante",
-        "x": -0.4,
-        "y": 0.3
+        "x": -0.0857,
+        "y": 0.44
       },
       "width": 11,
       "way": "main",
@@ -280,41 +381,20 @@
       "end": 4
     },
     {
-      "id": "p-u10-5",
-      "type": "stairs",
-      "name": "Central minute stair",
-      "notes": "Steep vertical shortcut rising to Tilted-ring landing.",
-      "refs": [],
-      "a": {
-        "room": "dial-terrace-se",
-        "x": 0,
-        "y": -0.45
-      },
-      "b": {
-        "room": "tilt-ante",
-        "x": -0.05,
-        "y": 0.45
-      },
-      "width": 10,
-      "way": "side",
-      "level": 0,
-      "end": 4
-    },
-    {
-      "id": "p-u10-6",
+      "id": "p-u10-4",
       "type": "bridge",
-      "name": "Minute court causeway",
-      "notes": "Wide clean bridge opening onto Court of The Golden Minute.",
+      "name": "Last minute",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "tilt-ante",
-        "x": 0.45,
-        "y": 0.1
+        "x": -0.09,
+        "y": -0.4291
       },
       "b": {
         "room": "minute-court",
-        "x": -0.42,
-        "y": -0.1
+        "x": -0.275,
+        "y": 0.3769
       },
       "width": 13,
       "way": "main",
@@ -322,20 +402,20 @@
       "end": 4
     },
     {
-      "id": "p-u10-7",
+      "id": "p-u10-5",
       "type": "stairs",
-      "name": "South dial stair",
-      "notes": "Flanking stone stairs entering the south rim of Minute Court.",
+      "name": "Inner track",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "dial-terrace-se",
-        "x": 0.42,
-        "y": -0.35
+        "x": -0.4351,
+        "y": -0.1218
       },
       "b": {
-        "room": "minute-court",
-        "x": -0.2,
-        "y": 0.42
+        "room": "second-hand",
+        "x": 0.4229,
+        "y": 0.2265
       },
       "width": 11,
       "way": "side",
@@ -343,20 +423,62 @@
       "end": 4
     },
     {
+      "id": "p-u10-6",
+      "type": "bridge",
+      "name": "Along the hand",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "second-hand",
+        "x": 0.0642,
+        "y": -0.0364
+      },
+      "b": {
+        "room": "dial-pin",
+        "x": 0.4476,
+        "y": -0.0141
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
+      "id": "p-u10-7",
+      "type": "bridge",
+      "name": "End of the sweep",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "second-hand",
+        "x": -0.3371,
+        "y": -0.431
+      },
+      "b": {
+        "room": "minute-court",
+        "x": -0.4589,
+        "y": -0.0098
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 4
+    },
+    {
       "id": "p-u10-8",
       "type": "corridor",
-      "name": "North dial arch",
-      "notes": "Scorched arch leaving the bounty court.",
+      "name": "Time starts again",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "minute-court",
-        "x": 0,
-        "y": -0.45
+        "x": 0.0667,
+        "y": -0.4614
       },
       "b": {
         "room": "minute-exit-n",
-        "x": 0,
-        "y": 0.45
+        "x": 0.4305,
+        "y": 0.2647
       },
       "width": 12,
       "way": "main",
@@ -367,10 +489,10 @@
       "id": "st-u10",
       "type": "start",
       "name": "Player start",
-      "notes": "Approaching the eastern dial terrace beneath the tilted shedding ring.",
+      "notes": "Approaching the dial terrace beneath the tilted shedding ring.",
       "refs": [],
-      "x": -176,
-      "y": 148,
+      "x": 106.66,
+      "y": 174.3,
       "parent": "minute-entry-sw"
     },
     {
@@ -379,8 +501,8 @@
       "name": "Exit",
       "notes": "Bounty complete.",
       "refs": [],
-      "x": 122,
-      "y": -180,
+      "x": -160.3,
+      "y": -92.81,
       "parent": "minute-exit-n"
     },
     {
@@ -389,9 +511,9 @@
       "name": "Stopped sun-pendulum",
       "notes": "Conceals Frozen-second niche.",
       "refs": [],
-      "x": -132.5,
-      "y": 8,
-      "angle": 90,
+      "x": 123.87,
+      "y": -0.56,
+      "angle": 70.01,
       "w": 4,
       "h": 1.2,
       "parent": "sand-switchback",
@@ -403,8 +525,8 @@
       "name": "Hourglass-wing coffer",
       "notes": "Lightning-gold glass sand and brass clock hands.",
       "refs": [],
-      "x": -180,
-      "y": 8,
+      "x": 171.93,
+      "y": -18.64,
       "parent": "minute-vault"
     },
     {
@@ -413,8 +535,8 @@
       "name": "Dial Herald",
       "notes": "",
       "refs": [],
-      "x": -32,
-      "y": 146,
+      "x": 118.33,
+      "y": 84.17,
       "parent": "dial-terrace-se",
       "enemy": "dawnherald",
       "count": 1,
@@ -426,8 +548,8 @@
       "name": "Dial Ferryman",
       "notes": "",
       "refs": [],
-      "x": -18,
-      "y": 158,
+      "x": 133.51,
+      "y": 94.64,
       "parent": "dial-terrace-se",
       "enemy": "vesperferryman",
       "count": 1,
@@ -439,8 +561,8 @@
       "name": "Dial Sun Eater",
       "notes": "",
       "refs": [],
-      "x": -30,
-      "y": 160,
+      "x": 121.78,
+      "y": 97.89,
       "parent": "dial-terrace-se",
       "enemy": "suneater",
       "count": 1,
@@ -452,8 +574,8 @@
       "name": "Bastion Cutters",
       "notes": "",
       "refs": [],
-      "x": -112,
-      "y": 4,
+      "x": 99.82,
+      "y": -3.19,
       "parent": "sand-switchback",
       "enemy": "horizoncutter",
       "count": 2,
@@ -465,8 +587,8 @@
       "name": "Bastion Herald",
       "notes": "",
       "refs": [],
-      "x": -100,
-      "y": 12,
+      "x": 99.4,
+      "y": 11.22,
       "parent": "sand-switchback",
       "enemy": "dawnherald",
       "count": 1,
@@ -485,15 +607,15 @@
           "file": "04_the_warrant_props_turnaround.jpg"
         }
       ],
-      "x": 122,
-      "y": -62,
+      "x": -55.77,
+      "y": -93.5,
       "parent": "minute-court"
     },
     {
       "id": "z-u10-ring",
       "type": "zone",
       "name": "Tilted shedding golden sun-ring (22 m)",
-      "notes": "Great tilted golden ring hovering above the back steps shedding glowing shards on the east rim.",
+      "notes": "Great tilted golden ring hovering above the back steps shedding glowing shards on the far rim.",
       "refs": [
         {
           "file": "01_the_warrant.jpg"
@@ -502,9 +624,9 @@
           "file": "04_the_warrant_props_turnaround.jpg"
         }
       ],
-      "x": 150,
-      "y": -62,
-      "angle": 0,
+      "x": -63.02,
+      "y": -120.55,
+      "angle": -105,
       "w": 8,
       "h": 20,
       "parent": "minute-court",
@@ -516,16 +638,16 @@
     {
       "id": "z-u10-curb",
       "type": "zone",
-      "name": "Low south dial rim",
+      "name": "Low dial rim",
       "notes": "Low 0.55 m rim leaving unobstructed 360-degree sprints to the 6 m freeze-dial.",
       "refs": [
         {
           "file": "01_the_warrant.jpg"
         }
       ],
-      "x": 122,
-      "y": -30,
-      "angle": 90,
+      "x": -24.86,
+      "y": -101.79,
+      "angle": -15,
       "w": 1.5,
       "h": 22,
       "parent": "minute-court",

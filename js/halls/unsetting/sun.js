@@ -20,7 +20,7 @@ export function plinth(k,p,w,d,h,a=0,y=0,c=C.stone) {
     [.76,.83,.87,C.bronze],[.83,.92,.95,C.brass],[.92,1,.99,C.pale]])
     k.box(p,w*l,d*l,y+h*v,h*(u-v),m,a);
 }
-export function column(k,p,h,w=3,a=0,broken=false,y=0,c=C.pale) {
+export function column(k,p,h,w=3,a=0,finial=false,y=0,c=C.pale) {
   const r=w*.34,f=Math.min(w*.56,h*.21),post=h-f;
   plinth(k,p,w,w,f,a,y,C.stone);
   k.drum(p,r*1.09,y+f,.23*f,C.bronze,16);
@@ -31,7 +31,7 @@ export function column(k,p,h,w=3,a=0,broken=false,y=0,c=C.pale) {
       c===C.pale?C.cream:C.iron,.171*r);
   }
   k.drum(p,r*.995,y+post,.18*f,C.brass,16);
-  if(broken==='jagged'){
+  if(finial==='jagged'){
     const cap=y+post+.18*f;
     const low=Array.from({length:16},(_,i)=>{
       const [x,z]=at(p,a+i*S/8,r*.871);
@@ -40,10 +40,11 @@ export function column(k,p,h,w=3,a=0,broken=false,y=0,c=C.pale) {
     const top=low.map(([x,Y,z],i)=>[x,Y+f*(.89+.51*Math.sin(i*S/8+a*3)+.17*Math.cos(i*5)),z]);
     k.shell(low,top,c);
     k.record(p,1.75*r,1.75*r,cap,f*1.56,a,c,'shaft');
-  }else if(broken){
-    k.drum(p,r*.872,y+post+.18*f,.47*f,c,16);
-    for(const s of sides)k.drum(at(p,a,s*r*.36),r*.37,y+post+.65*f,
-      f*(.36+.17*s),c,6,r*.19);
+  }else if(finial){
+    // A bead of the sun on a short neck, where nothing else has to be carried
+    k.drum(p,r*.872,y+post+.18*f,.3*f,c,16,r*1.05);
+    k.drum(p,r*.6,y+post+.46*f,.3*f,C.bronze,12);
+    orb(k,p,y+post+.7*f+r*.74,r*.78,a,C.gold);
   }else{
     k.drum(p,r*.96,y+post+.18*f,.58*f,c,16,1.27*r);
     k.box(p,w*.975,w*.975,y+h-.24*f,f*.24,C.cream,a);

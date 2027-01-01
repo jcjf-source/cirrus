@@ -7,6 +7,7 @@ import { Mason, marks, seal, visit, workshop } from './workshop.js';
 import { deck, crossing } from './ground.js';
 import { palettes } from './palettes.js';
 import { suns,daylight } from './suns.js';
+import { frame,within } from './frame.js';
 
 function defaultView(lay,p){
   const next=lay.B.find(b=>lay.P[b.a]===p&&b.way==='main')??lay.B.find(b=>lay.P[b.b]===p);
@@ -24,6 +25,17 @@ export function layout(realm,style) {
     return found;
   };
   const fitPlan=doc=>fittedPlan(doc,identify(doc),style.edits);
+  // Where a room was drawn and how the plan has turned it since
+  const drawn=(lay,p)=>frame(style.homes?.[p.id]??[p.x,p.z],[p.x,p.z],lay.items.get(p.id).angle||0);
+  // A view belongs to the drawing of its room, so it turns with it
+  function turned(spec,p,lay){
+    const f=drawn(lay,p);
+    if(f.still||!spec)return typeof spec==='function'?spec(p,lay):spec;
+    const [[x,z,yaw,...play],[side,pitch,[u,y,w],...lens],look]=
+      typeof spec==='function'?spec({...p,x:f.home[0],z:f.home[1]},lay):spec;
+    const [X,Z]=f.turn([x,z]),[U,W]=f.out([u,w]);
+    return [[X,Z,yaw-f.degrees,...play],[side-f.degrees,pitch,[U,y,W],...lens],look];
+  }
   function view(lay){
     const {folder}=lay.visit=identify(lay.plan);
     lay.theme=realm;
@@ -31,7 +43,7 @@ export function layout(realm,style) {
     for(const [i,p] of lay.P.entries()){
       const spec=scoped(style.views,folder,p.id);
       const [[x,z,yaw,pitch,radius],preset,look]=
-        (typeof spec==='function'?spec(p,lay):spec)??defaultView(lay,p);
+        turned(spec,p,lay)??defaultView(lay,p);
       if(i!==0)p.enter=[x,z];
       p.focus={yaw:rad(yaw),pitch:rad(pitch),radius};
       p.preset=preset;
@@ -48,6 +60,9 @@ export function layout(realm,style) {
   // A realm that is finished for its visitors brings a bench of its own (archive/made)
   const bench=(c,part,y)=>c.bench?.(part,y)??new Mason(c,part,y);
   function room(c,p){
+    within(c,p,drawn(c.lay,p),furnish);
+  }
+  function furnish(c,p){
     const k=bench(c,p),q=c.lay.items.get(p.id);
     if(q.clear)for(const [x,z] of q.clearAt??[[p.x,p.z]])
       k.fit?.circles.push({what:p.id,x,z,radius:q.clear/2});
@@ -62,7 +77,8 @@ export function layout(realm,style) {
     const k=bench(c,b,0);
     (style.crossing??crossing)(k,b);
     k.layer='structure';
-    scoped(style.roads,k.folder,b.id)?.(k,b);
+    // A realm either lists its roads by name or has one rule for all of them
+    (typeof style.roads==='function'?style.roads:scoped(style.roads,k.folder,b.id))?.(k,b);
     c.stage?.roads[b.id]?.(k,b);
     if(b.way==='secret')(style.seal??seal)(k,b);
     k.flush();

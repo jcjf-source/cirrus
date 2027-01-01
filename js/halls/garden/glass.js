@@ -48,7 +48,7 @@ export function departure(k,after,span,h,w,vine=false) {
 
 // A run of glazing along one edge. There is no navigable opening
 // between its panes. Single uninterrupted collision at its sill.
-export function screen(k,p,a,l,h,n,col=C.ice,broken=false,y=0) {
+export function screen(k,p,a,l,h,n,col=C.ice,y=0) {
   const w=Math.min(1.61,l/n*.19),r=l/n/2;
   plinth(k,p,l+w,w*1.21,w*.77,a,C.stone,y);
   for(let j=0;j<=n;j++){
@@ -61,11 +61,11 @@ export function screen(k,p,a,l,h,n,col=C.ice,broken=false,y=0) {
     for(const t of S) {
       const u=at(q,a,t*r*.5);
       hoop(k,u,y+h-r,r*.5,w*.104,w*.31,C.copper,a,-90,90,10);
-      if(!broken||(j+t)%3) pane(k,[vec(at(q,a,t*r),y+w*.77),vec(q,y+w*.77),vec(q,y+h-r),
+      pane(k,[vec(at(q,a,t*r),y+w*.77),vec(q,y+w*.77),vec(q,y+h-r),
         vec(u,y+h-r*.55),vec(at(q,a,t*r),y+h-r)],col);
     }
     k.box(q,w*.19,w*.31,y+w*.76,h-r-w*.76,C.bronze,a);
-    if(!broken||j%2)hoop(k,q,y+h-r*.437,.306*r,.08*r,.263*w,C.bronze,a,0,360,12);
+    hoop(k,q,y+h-r*.437,.306*r,.08*r,.263*w,C.bronze,a,0,360,12);
   }
   k.box(p,l+w*.66,w*.71,y+h-.1,w*.36,C.bronze,a);
 }
@@ -74,13 +74,12 @@ function rib(k,p,a,r,h,w,col,lo=-90,hi=90,n=16) {
   hoop(k,p,h,r+w*.023,.266*w,w*1.4,C.brass,a,lo,hi,n);
 }
 
-// A barrel of glass, whole or broken. A missing roof bay always has
-// two torn edges and ribs still bearing on the masonry below.
-export function barrel(k,p,a,span,d,h,n,col=C.ice,crack=0,y=0,w=1.65,festoon=false) {
+// A barrel of glass on two rows of piers.
+export function barrel(k,p,a,span,d,h,n,col=C.ice,y=0,w=1.65,festoon=false) {
   const r=span/2,s=h-r,b=y+s,pt=(j,x=0)=>at(p,a,x,d*(j/n-.5));
   const ring=(j,t)=>[pt(j,r*Math.sin(t)),b+r*Math.cos(t)];
   for(let j=0;j<=n;j++){
-    const q=pt(j),cut=crack&&j>=crack;
+    const q=pt(j);
     for(const e of S) {
       const u=pt(j,e*r);
       pier(k,u,s,w,a,y);
@@ -89,26 +88,24 @@ export function barrel(k,p,a,span,d,h,n,col=C.ice,crack=0,y=0,w=1.65,festoon=fal
       k.bar(u,v,.63*w,b-.77*w,w*.84,C.iron);
       k.bar(u,v,.83*w,b-.24*w,w*.216,C.brass);
       if(s>R+w*1.1) hoop(k,m,b-R-.63*w,R,.236*w,w*.45,C.bronze,a+Math.PI/2,-90,90,12);
-      if(k.layer==='surrounds'&&!crack) {
+      if(k.layer==='surrounds') {
         pane(k,[vec(u,y),vec(u,b),vec(v,b),vec(v,y)],col);
       }
       if(festoon&&(j+e)%2) sprays(k,m,b-w*.41,s*.52,a+Math.PI/2,col===C.honey?C.cream:C.lilac);
     }
-    if(cut)for(const e of S) rib(k,q,a,r,b,.32*w,C.iron,e*90,e*(j%2?39:28),7);
-    else rib(k,q,a,r,b,.32*w,C.iron);
+    rib(k,q,a,r,b,.32*w,C.iron);
     if(j===n)continue;
     for(let i=0;i<=10;i++){
       const t=(i-5)*Math.PI/10,[u,Y]=ring(j,t),[v]=ring(j+1,t);
-      if(crack&&j+1>=crack&&i>1&&i<9)continue;
       k.bar(u,v,i%5?.127:.33,Y-.107,.214,i%5?C.bronze:C.iron);
-      if(i===10||crack&&j+1>=crack&&i>0&&i<9)continue;
+      if(i===10)continue;
       const [l,H]=ring(j,t+Math.PI/10),[o]=ring(j+1,t+Math.PI/10);
       pane(k,[vec(u,Y),vec(v,Y),vec(o,H),vec(l,H)],col);
     }
   }
 }
 
-export function dome(k,p,r,s,n,col=C.ice,{omit=[],crack=[],y=0,w=2.2,tall=1,eye=.23}={}) {
+export function dome(k,p,r,s,n,col=C.ice,{omit=[],y=0,w=2.2,tall=1,eye=.23}={}) {
   const b=y+s,bays=360/n,small=k.layer==='surrounds',m=small?5:8;
   const peak=b+r*tall*Math.sqrt(1-eye*eye);
   const pt=(j,l)=>polar(p,r*l,j*bays);
@@ -121,13 +118,12 @@ export function dome(k,p,r,s,n,col=C.ice,{omit=[],crack=[],y=0,w=2.2,tall=1,eye=
       hoop(k,lerp(q,v,.5),b-R-.46*w,R,.35*w,.74*w,C.bronze,angle(q,v),-90,90,10);
     const f=i=>Math.acos(eye)*i/m;
     const hi=i=>b+r*tall*Math.sin(f(i)),u=(j,i)=>pt(j,Math.cos(f(i)));
-    const cut=crack.includes(j);
-    for(let i=0;i<(cut?Math.ceil(m*.47):m);i++) {
+    for(let i=0;i<m;i++) {
       const l=u(j,i),e=u(j,i+1),h=hi(i),H=hi(i+1),v=u(j+1,i);
       rod(k,l,e,h,H,.266*w,C.iron,.363*w);
       if(!small)rod(k,l,e,h,H,.092*w,C.brass,.391*w);
-      if(i&&(!crack.includes((j+1)%n)||i<Math.ceil(m*.47)))k.bar(l,v,.123*w,h-.084*w,.174*w,C.bronze);
-      if(!cut&&!crack.includes((j+1)%n)&&!small)pane(k,[vec(l,h),vec(e,H),vec(u(j+1,i+1),H),vec(v,h)],col);
+      if(i)k.bar(l,v,.123*w,h-.084*w,.174*w,C.bronze);
+      if(!small)pane(k,[vec(l,h),vec(e,H),vec(u(j+1,i+1),H),vec(v,h)],col);
     }
   }
   k.ring(p,r*eye+.25*w,.53*w,peak-.19*w,.444*w,C.iron,0,360,n);
@@ -136,7 +132,7 @@ export function dome(k,p,r,s,n,col=C.ice,{omit=[],crack=[],y=0,w=2.2,tall=1,eye=
 
 // Lightweight brackets carry a trellis out beyond the carved coping.
 // Its glazing never reduces the usable width of the route.
-export function passage(k,b,col=C.ice,{count,crack=0,h=12,flowers=false}={}) {
+export function passage(k,b,col=C.ice,{count,h=12,flowers=false}={}) {
   const {a,L,pt,y}=roadFrame(b),inset=Math.min(11,L*.31),d=L-inset*2,n=count??Math.max(1,Math.round(d/11));
   if(d<5||b.parts.some(v=>v[2]!==v[3]))return;
   const r=b.w+.79,w=1.39;
@@ -148,7 +144,7 @@ export function passage(k,b,col=C.ice,{count,crack=0,h=12,flowers=false}={}) {
       k.box(pt(u,s*(b.w-.04)),w*1.26,3.19,y-.83,.18,C.bronze,a);
     }
   }
-  barrel(k,pt(L/2),a-Math.PI/2,2*r,d,h,n,col,crack,y,w,flowers);
+  barrel(k,pt(L/2),a-Math.PI/2,2*r,d,h,n,col,y,w,flowers);
   track(k,b,col);
 }
 
@@ -181,3 +177,43 @@ export function veil(k,b,c=C.lilac) {
     sprays(k,q,y+4.74,2.02,a+Math.PI/2,c);
   }
 }
+
+// A lath house. Flat slats on a pitched frame, open at both ends, so the floor
+// below is all stripes. It stands on the same pier centres as a glass barrel.
+export function lath(k,p,a,span,d,h,n,col=C.lilac,w=1.65) {
+  const r=span/2,eave=h*.56,pt=(j,x=0)=>at(p,a,x,d*(j/n-.5));
+  for(let j=0;j<=n;j++) {
+    for(const e of S) {
+      const q=pt(j,e*r);
+      pier(k,q,eave,w,a);
+      rod(k,q,pt(j),eave-.1,h-.3,.36*w,C.iron);
+      rod(k,pt(j,e*r*.97),pt(j,e*r*.42),eave*.62,eave+(h-eave)*.56,.2*w,C.bronze);
+      if(j<n)k.bar(q,pt(j+1,e*r),.6*w,eave-.3,.5*w,C.lime);
+    }
+    k.drum(pt(j),.34*w,h-.5,.94*w,C.brass,8,.08);
+  }
+  k.bar(pt(0),pt(n),.42*w,h-.5,.42*w,C.bronze);
+  const rows=9;
+  for(const e of S)for(let i=1;i<=rows;i++) {
+    const t=i/(rows+.6),x=e*r*t,y=h-.1-(h-eave)*t;
+    k.bar(pt(0,x),pt(n,x),r/rows*.52,y,.13,i%3?C.chalk:C.copper);
+    if(i%3===0)sprays(k,pt(i%n+.5,x),y-.05,(h-eave)*.5,a+Math.PI/2,col);
+  }
+}
+
+// Every road takes its dress from what it is. A level passage is glazed, a
+// bridge carries lamps, a stair has inlaid tracks and a secret way is hung over.
+export function dress(k,b) {
+  const c=tones[k.folder]??[C.ice,C.honey],i=Number(b.id.match(/\d+$/)?.[0]??0)%2;
+  const q=k.c.lay.items.get(b.id),L=b.s1-b.s0;
+  if(b.way==='secret')return veil(k,b,c[1]);
+  if(q.type==='corridor'&&L>13&&b.parts.every(v=>v[2]===v[3]))return passage(k,b,c[i],{flowers:b.way!=='main'});
+  if(q.type==='bridge')return lamps(k,b,c[i],Math.max(2,Math.round(L/13)));
+  track(k,b,c[i]);
+}
+const tones={
+  'two-shadows':[C.honey,C.lilac],'the-hothouse':[C.honey,C.cream],'keep-it-dark':[C.amber,C.gold],
+  'the-sun-trap':[C.ice,C.honey],'the-cuttings':[C.leaf,C.lilac],'high-water':[C.ice,C.lilac],
+  'grafting-beds':[C.glass,C.cream],'the-sundial':[C.honey,C.plum],'the-citadel':[C.ice,C.amber],
+  'the-warrant':[C.ice,C.pearl],'three-signs':[C.sage,C.honey],'behind-the-veil':[C.plum,C.amber],
+};

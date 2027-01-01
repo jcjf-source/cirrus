@@ -2,8 +2,7 @@
 // meets the +6 m face of the Gardeners' iris exactly.
 import { at,angle,polar,rad,len,lerp,rod,hoop,solid } from '../hours/kit.js';
 import { C,S,origin,layer,root,lantern,plinth,bowl,sprays } from './flora.js';
-import { pier,arch,departure,screen,barrel,passage,track,lamps,veil } from './glass.js';
-import { orangery,orchard,pads } from './horizon.js';
+import { pier,arch,departure,screen,barrel } from './glass.js';
 import { iris } from './iris.js';
 
 function pendant(k,p,y,d,a=0) {
@@ -138,27 +137,6 @@ export const rooms={
       lantern(k,q,2.4,4.36,C.amber);
     }
     departure(k,2.9,20,17.31,2.37);
-  }
-};
-export const roads={
-  'p-g12-1':(k,b)=>passage(k,b,C.plum,{flowers:true}),
-  'p-g12-2':(k,b)=>track(k,b,C.ink),
-  'p-g12-sec':(k,b)=>veil(k,b,C.bark),
-  'p-g12-3':(k,b)=>track(k,b,C.copper),
-  'p-g12-4':(k,b)=>track(k,b,C.copper),
-  'p-g12-5':(k,b)=>lamps(k,b,C.amber,4),
-  'p-g12-6':(k,b)=>track(k,b,C.slate),
-  'p-g12-7':(k,b)=>passage(k,b,C.plum,{count:9,h:14,crack:6}),
-  'p-g12-8':(k,b)=>track(k,b,C.bronze),
-};
-export const back={
-  'behind-the-veil'(k) {
-    k.y=-18;
-    for(const s of S){
-      orangery(k,[-88+s*63,s<0?44:113],1.13*s,12,32,30,true,C.plum);
-      pads(k,[-88+s*35,88],9,C.pearl);
-    }
-    orchard(k,[-48,-28],11,31,null);
   }
 };
 export const views={

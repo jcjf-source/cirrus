@@ -2,13 +2,18 @@
 // lower road and open, unguarded edges beyond the last bell.
 import {layout} from './realms/core.js';
 import {deck as pave,crossing as bridge} from './realms/ground.js';
+import {homes} from './unsetting/homes.js';
 import * as port from './unsetting/port.js';
 import * as crown from './unsetting/crown.js';
 import * as banquet from './unsetting/banquet.js';
 import * as bell from './unsetting/bell.js';
 import * as dragon from './unsetting/dragon.js';
 import * as vespers from './unsetting/vespers.js';
-const stages=[port,crown,banquet,bell,dragon,vespers];
+import * as walks from './unsetting/walks.js';
+import {dress} from './unsetting/ways.js';
+import {horizon} from './unsetting/horizon.js';
+import {registers} from './realms/stages.js';
+const stages=[port,crown,banquet,bell,dragon,vespers,walks];
 
 const dark=['daybreak','keep-it-dark','the-golden-road','the-feast'];
 function finish(k) {
@@ -22,9 +27,10 @@ function finish(k) {
     pale:0xbcb7c5,marble:0xe4dbe5,shade:0x383c5d,seam:0x484966,brass:0xdcb780};
 }
 const collect=key=>Object.assign({},...stages.map(s=>s[key]));
-export const {fitPlan,view,workshop,room,road,beyond,setting}=layout('unsetting',{
-  rooms:collect('rooms'),roads:collect('roads'),back:collect('back'),
-  edits:collect('edits'),views:collect('views'),
+export const {fitPlan,view,workshop,room,road,beyond,setting}=layout('unsetting',{homes,
+  rooms:collect('rooms'),views:collect('views'),
+  roads:(k,b)=>k.folder==='the-last-bell'?bell.bare(k,b):dress(k,b),
+  back:Object.fromEntries(registers.unsetting.map(s=>[s.folder,horizon])),
   deck(k){finish(k);pave(k);},
   crossing(k,b){finish(k);bridge(k,b);},
 });

@@ -1,9 +1,8 @@
 // 07 · Grafting Beds. Small shears in the anterooms rehearse the
 // outline of two whole trees clamped together on the north lip.
 import { at,rad,rod,hoop } from '../hours/kit.js';
-import { C,S,origin,plinth,root,leaf,roundel,bowl,pane,vec } from './flora.js';
-import { pier,arch,departure,screen,barrel,passage,track,lamps,veil } from './glass.js';
-import { orangery,orchard,pads } from './horizon.js';
+import { C,S,origin,plinth,root,leaf,roundel,bowl,sprays } from './flora.js';
+import { pier,arch,departure,screen,lath } from './glass.js';
 import { bench } from './cuttings.js';
 import { race } from './tide.js';
 
@@ -48,19 +47,19 @@ function splice(k,p) {
   k.box(at(p,0,0,1.66),10.61,.53,11.76,1.17,C.iron);
 }
 
-function broken(k,p,s,r=17) {
-  const x=-s*r;
-  for(const z of [-2,2]){
-    const q=at(p,0,0,z);
-    pier(k,q,9,1.92);
-    hoop(k,at(q,0,x),9,r+.31,.63,.81,C.iron,0,s*90,s*31,12);
-    hoop(k,at(q,0,x),9,r+.38,.12,.94,C.brass,0,s*90,s*31,12);
-  }
-  const pt=(t,z)=>vec(at(p,0,x+s*r*Math.sin(rad(t)),z),9+r*Math.cos(rad(t)));
-  for(let i=0;i<6;i++) {
-    const t=90-i*9,u=t-9,v=pt(t,0);
-    k.box([v[0],v[2]],.29,4.11,v[1]-.114,.228,C.bronze);
-    pane(k,[pt(t,-2),pt(t,2),pt(u,2),pt(u,-2)],C.ice);
+// A tree trained flat on a frame, tier over tier, until it has forgotten how
+// to grow any other way. Two posts carry it, and nothing leans over the lane.
+function espalier(k,p,s,r=17) {
+  const h=r*.98;
+  for(const z of [-2,2])pier(k,at(p,0,0,z),h*.62,1.92);
+  root(k,p,0,[[0,1.2,0,.62],[s*.3,h*.3,.2,.5],[-s*.2,h*.62,-.1,.4],[0,h*.98,0,.16]],C.white);
+  for(let i=0;i<5;i++) {
+    const y=h*(.3+.16*i),l=2.9+r*.16*(1-Math.abs(i-1.6)*.24);
+    k.box(at(p,0,0),.3,2*l,y-.12,.24,C.bronze);
+    for(const e of S) {
+      root(k,p,Math.PI/2,[[0,y-.7,0,.3],[e*l*.35,y+.1,0,.24],[e*l,y+.34,0,.1]],C.bark);
+      for(const t of [.5,.92])sprays(k,at(p,0,0,e*l*t),y+.3,1.5,Math.PI/2,i%2?C.cream:C.lilac);
+    }
   }
 }
 
@@ -72,7 +71,7 @@ export const rooms={
   },
   'graft-row-e'(k) {
     const p=origin(k);
-    barrel(k,p,0,34,39,31,3,C.honey,3);
+    lath(k,p,0,34,39,25,3,C.cream);
     for(const z of [-17,0,17]) {
       const q=at(p,0,19,z);
       plinth(k,at(q,0,4),2.19,2.19,1.01);
@@ -98,7 +97,7 @@ export const rooms={
   },
   'arch-vest-mid'(k) {
     const p=origin(k);
-    for(const s of S)broken(k,at(p,0,s*18,7),s,13);
+    for(const s of S)espalier(k,at(p,0,s*18,7),s,13);
     roundel(k,p,12);
   },
   'grafter-court'(k) {
@@ -106,7 +105,7 @@ export const rooms={
     splice(k,at(p,0,0,-30.81));
     for(const s of S) {
       shears(k,at(p,0,25.67*s,3.67),rad(s*27));
-      broken(k,at(p,0,s*25.82,-18.18),s);
+      espalier(k,at(p,0,s*25.82,-18.18),s);
     }
     k.ring(p,22.2,.27,.025,.012,C.stone,0,360,56);
   },
@@ -114,28 +113,6 @@ export const rooms={
     const p=origin(k);
     departure(k,4,25,19,2.6,C.lilac);
     for(const s of S)bowl(k,at(p,0,3,12*s),4.66,s<0?C.cream:C.lilac);
-  }
-};
-export const roads={
-  'p-g7-1':(k,b)=>passage(k,b,C.honey,{flowers:true}),
-  'p-g7-2':(k,b)=>track(k,b,C.glass),
-  'p-g7-sec':(k,b)=>veil(k,b,C.leaf),
-  'p-g7-4':(k,b)=>track(k,b,C.bronze),
-  'p-g7-5':(k,b)=>lamps(k,b,C.lilac,3),
-  'p-g7-6':(k,b)=>track(k,b,C.copper),
-  'p-g7-7':(k,b)=>lamps(k,b,C.cream,5),
-  'p-g7-8':(k,b)=>passage(k,b,C.ice,{h:14}),
-};
-export const back={
-  'grafting-beds'(k) {
-    orangery(k,[-100,-198],0,22,41,32,false,C.honey);
-    screen(k,[-100,-183],0,41,18,5,C.honey);
-    for(const s of S) {
-      orangery(k,[-100+s*52,-156],.53*s,11,34,30,true,C.ice);
-      pads(k,[-100+s*29,-130],9);
-    }
-    orchard(k,[89,-46],12,34,C.cream);
-    orchard(k,[-46,91],9,23);
   }
 };
 export const views={

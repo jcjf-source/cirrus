@@ -4,21 +4,21 @@
   "id": "grafting-beds",
   "site": "garden.b",
   "name": "Grafting Beds",
-  "notes": "Realm: The Garden of Eclipses, level 7, Second Duel (garden.b). Boss: The Grafter. Twist: Second Verse. Designed by: Antigravity.\nSouth-east to north-west conservatory descent (+4 m → 0 m) into the DEEPEST final room of any Cirrus realm (62 x 84 m) flanked by monumental pruning shears on plinths (3 bridges, 3 corridors, 3 stairs).\nBoss fight (The Grafter): 44 m unobstructed circular floor giving generous room to sever the two growing limb-guards (5 m out) before they flower and widen the boss ring from 3 m to 6 m; 42 x 22 x 20 m two whole trees leaning together held by an iron bar with twin shear-handles dominate the north rim, exit leaves west.",
+  "notes": "Realm: The Garden of Eclipses, level 7, Second Duel (garden.b). Boss: The Grafter. Twist: Second Verse. Designed by: Claude.\nA pair of open shears. Two long blades cross at a pivot: the way in is one handle, the Grafter waits at one point, and the other blade ends in the air.\nBoss fight (The Grafter): 44 m unobstructed circular floor giving generous room to sever the two growing limb-guards (5 m out) before they flower and widen the boss ring from 3 m to 6 m; 42 x 22 x 20 m two whole trees leaning together held by an iron bar with twin shear-handles dominate the rim.",
   "items": [
     {
       "id": "shears-entry-se",
       "type": "room",
       "name": "Plinth-shears entry",
-      "notes": "+4 m south-east landing flanked by giant bronze pruning shears mounted on stone plinths.",
+      "notes": "+4 m landing flanked by giant bronze pruning shears mounted on stone plinths.",
       "refs": [
         {
           "file": "02_grafting_beds_mood.jpg"
         }
       ],
-      "x": 178,
-      "y": 152,
-      "angle": 0,
+      "x": 150,
+      "y": 166,
+      "angle": 45,
       "w": 44,
       "h": 38,
       "shape": "rect",
@@ -36,9 +36,9 @@
           "file": "03_grafting_beds_arena.jpg"
         }
       ],
-      "x": 148,
-      "y": 28,
-      "angle": 0,
+      "x": 80,
+      "y": 92,
+      "angle": -45,
       "w": 56,
       "h": 54,
       "shape": "rect",
@@ -47,18 +47,41 @@
       "level": 4
     },
     {
+      "id": "arch-vest-mid",
+      "type": "room",
+      "name": "Curved-glass vestibule",
+      "notes": "0 m landing framed by sweeping broken glass arches curving inward toward the two leaning trees.",
+      "refs": [
+        {
+          "file": "03_grafting_beds_arena.jpg"
+        },
+        {
+          "file": "04_grafting_beds_props_turnaround.jpg"
+        }
+      ],
+      "x": 0,
+      "y": 8,
+      "angle": -45,
+      "w": 48,
+      "h": 44,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0
+    },
+    {
       "id": "pruning-spur-s",
       "type": "room",
       "name": "Water-side grafting bed",
-      "notes": "0 m curved glasshouse bed overlooking black reflecting water. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Shears Vault south.",
+      "notes": "0 m curved glasshouse bed overlooking black reflecting water. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Shears Vault.",
       "refs": [
         {
           "file": "02_grafting_beds_mood.jpg"
         }
       ],
-      "x": 28,
-      "y": 108,
-      "angle": 0,
+      "x": -86,
+      "y": 86,
+      "angle": 45,
       "w": 56,
       "h": 46,
       "shape": "polygon",
@@ -92,15 +115,15 @@
       "id": "shears-vault",
       "type": "room",
       "name": "Twin-handle graft nook",
-      "notes": "Secret. Glass-walled pruning bench hidden behind a curved bronze arch south of Water-side grafting bed.",
+      "notes": "Secret. Glass-walled pruning bench hidden behind a curved bronze arch off Water-side grafting bed.",
       "refs": [
         {
           "file": "04_grafting_beds_props_turnaround.jpg"
         }
       ],
-      "x": 28,
-      "y": 176,
-      "angle": 0,
+      "x": -146,
+      "y": 142,
+      "angle": 45,
       "w": 28,
       "h": 28,
       "shape": "rect",
@@ -109,33 +132,10 @@
       "level": 0
     },
     {
-      "id": "arch-vest-mid",
-      "type": "room",
-      "name": "Curved-glass vestibule",
-      "notes": "0 m landing framed by sweeping broken glass arches curving inward toward the two leaning trees.",
-      "refs": [
-        {
-          "file": "03_grafting_beds_arena.jpg"
-        },
-        {
-          "file": "04_grafting_beds_props_turnaround.jpg"
-        }
-      ],
-      "x": 22,
-      "y": -26,
-      "angle": 0,
-      "w": 48,
-      "h": 44,
-      "shape": "rect",
-      "role": "gallery",
-      "clear": 0,
-      "level": 0
-    },
-    {
       "id": "grafter-court",
       "type": "room",
       "name": "Court of The Grafter",
-      "notes": "Deepest final boss room in any realm from 07_grafter_court.jpg (58 x 82 m at 0 m, 44 m clear): round floor flanked by giant shears on plinths and sweeping broken glass arches, crowned north by the colossal 42 x 22 x 20 m two whole trees leaning together held by a two-handled iron shear-bar.",
+      "notes": "Deepest final boss room in any realm from 07_grafter_court.jpg (58 x 82 m at 0 m, 44 m clear): round floor flanked by giant shears on plinths and sweeping broken glass arches, crowned by the colossal 42 x 22 x 20 m two whole trees leaning together held by a two-handled iron shear-bar.",
       "refs": [
         {
           "file": "01_grafting_beds.jpg"
@@ -144,9 +144,9 @@
           "file": "04_grafting_beds_props_turnaround.jpg"
         }
       ],
-      "x": -100,
-      "y": -108,
-      "angle": 0,
+      "x": -98,
+      "y": -88,
+      "angle": -45,
       "w": 64,
       "h": 84,
       "shape": "round",
@@ -155,17 +155,51 @@
       "level": 0
     },
     {
+      "id": "second-blade",
+      "type": "room",
+      "name": "The other blade",
+      "notes": "0 m. A long bare terrace that narrows to an edge. Nothing grows here. From the tip both trees can be seen leaning into each other.",
+      "refs": [],
+      "w": 36,
+      "h": 142,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 0,
+      "x": 84,
+      "y": -86,
+      "angle": 45,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": -0.2
+        },
+        {
+          "x": 0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    {
       "id": "sundial-nw-exit",
       "type": "room",
-      "name": "North-west sundial stairhead",
-      "notes": "0 m west arch climbing onward to The Sundial (+6 m) and The Warrant (+12 m).",
+      "name": "Sundial stairhead",
+      "notes": "0 m arch climbing onward to The Sundial (+6 m) and The Warrant (+12 m).",
       "refs": [
         {
           "file": "01_grafting_beds.jpg"
         }
       ],
-      "x": -204,
-      "y": -124,
+      "x": -210,
+      "y": -64,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -177,18 +211,18 @@
     {
       "id": "p-g7-1",
       "type": "corridor",
-      "name": "Borrowed-limb aisle",
-      "notes": "Level +4 m conservatory arcade lined with grafted boughs.",
+      "name": "First handle",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "shears-entry-se",
-        "x": -0.15,
-        "y": -0.45
+        "x": -0.45,
+        "y": -0.0145
       },
       "b": {
         "room": "graft-row-e",
-        "x": 0.15,
-        "y": 0.45
+        "x": -0.0123,
+        "y": 0.4593
       },
       "width": 11,
       "way": "main",
@@ -198,123 +232,39 @@
     {
       "id": "p-g7-2",
       "type": "stairs",
-      "name": "Pruning-bed descent",
-      "notes": "Stone steps descending 4 m to 0 m Water-side grafting bed.",
-      "refs": [],
-      "a": {
-        "room": "shears-entry-se",
-        "x": -0.45,
-        "y": -0.2
-      },
-      "b": {
-        "room": "pruning-spur-s",
-        "x": 0.42,
-        "y": 0.25
-      },
-      "width": 11,
-      "way": "side",
-      "level": 4,
-      "end": 0
-    },
-    {
-      "id": "p-g7-sec",
-      "type": "corridor",
-      "name": "Broken-rib hatch",
-      "notes": "Concealed doorway beneath fallen bronze ribs.",
-      "refs": [],
-      "a": {
-        "room": "pruning-spur-s",
-        "x": 0,
-        "y": 0.42
-      },
-      "b": {
-        "room": "shears-vault",
-        "x": 0,
-        "y": -0.38
-      },
-      "width": 7,
-      "way": "secret",
-      "level": 0,
-      "end": 0
-    },
-    {
-      "id": "p-g7-3",
-      "type": "stairs",
-      "name": "East bed steps",
-      "notes": "Stepped marble drop down to water level.",
+      "name": "Up to the pivot",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "graft-row-e",
-        "x": -0.42,
-        "y": 0.3
-      },
-      "b": {
-        "room": "pruning-spur-s",
-        "x": 0.42,
-        "y": -0.3
-      },
-      "width": 10,
-      "way": "side",
-      "level": 4,
-      "end": 0
-    },
-    {
-      "id": "p-g7-4",
-      "type": "stairs",
-      "name": "Vestibule steps",
-      "notes": "Broad stairs descending onto Curved-glass vestibule.",
-      "refs": [],
-      "a": {
-        "room": "graft-row-e",
-        "x": -0.42,
-        "y": -0.32
+        "x": 0.0108,
+        "y": -0.4593
       },
       "b": {
         "room": "arch-vest-mid",
-        "x": 0.4,
-        "y": 0.3
+        "x": -0.0101,
+        "y": 0.45
       },
-      "width": 11,
+      "width": 12,
       "way": "main",
       "level": 4,
       "end": 0
     },
     {
-      "id": "p-g7-5",
+      "id": "p-g7-3",
       "type": "bridge",
-      "name": "Pool-bed bridge",
-      "notes": "Level 0 m bridge skimming black mirror pools.",
+      "name": "The cutting blade",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "pruning-spur-s",
-        "x": 0,
+        "room": "arch-vest-mid",
+        "x": -0.0043,
         "y": -0.45
       },
       "b": {
-        "room": "arch-vest-mid",
-        "x": 0,
-        "y": 0.45
-      },
-      "width": 11,
-      "way": "side",
-      "level": 0,
-      "end": 0
-    },
-    {
-      "id": "p-g7-6",
-      "type": "bridge",
-      "name": "Grafter court bridge",
-      "notes": "Wide 0 m bridge entering the deepest court of the Garden.",
-      "refs": [],
-      "a": {
-        "room": "arch-vest-mid",
-        "x": -0.42,
-        "y": -0.32
-      },
-      "b": {
         "room": "grafter-court",
-        "x": 0.4,
-        "y": 0.3
+        "x": 0.0063,
+        "y": 0.4673
       },
       "width": 13,
       "way": "main",
@@ -322,20 +272,20 @@
       "end": 0
     },
     {
-      "id": "p-g7-7",
+      "id": "p-g7-4",
       "type": "bridge",
-      "name": "South plinth bridge",
-      "notes": "Flanking stone span curving into the south rim.",
+      "name": "Second handle",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "pruning-spur-s",
-        "x": -0.45,
-        "y": -0.25
+        "room": "arch-vest-mid",
+        "x": -0.4543,
+        "y": -0.0413
       },
       "b": {
-        "room": "grafter-court",
-        "x": -0.1,
-        "y": 0.42
+        "room": "pruning-spur-s",
+        "x": -0.0407,
+        "y": -0.4523
       },
       "width": 11,
       "way": "side",
@@ -343,20 +293,83 @@
       "end": 0
     },
     {
-      "id": "p-g7-8",
+      "id": "p-g7-sec",
       "type": "corridor",
-      "name": "West sundial arch",
-      "notes": "Arch opening west toward The Sundial and The Warrant.",
+      "name": "Handle loop",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "pruning-spur-s",
+        "x": -0.0128,
+        "y": 0.4522
+      },
+      "b": {
+        "room": "shears-vault",
+        "x": 0.0145,
+        "y": -0.4215
+      },
+      "width": 7,
+      "way": "secret",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-g7-5",
+      "type": "stairs",
+      "name": "Between the handles",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "graft-row-e",
+        "x": -0.3808,
+        "y": -0.4046
+      },
+      "b": {
+        "room": "pruning-spur-s",
+        "x": 0.408,
+        "y": -0.3634
+      },
+      "width": 11,
+      "way": "side",
+      "level": 4,
+      "end": 0
+    },
+    {
+      "id": "p-g7-6",
+      "type": "corridor",
+      "name": "The blunt blade",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "arch-vest-mid",
+        "x": 0.4544,
+        "y": -0.0468
+      },
+      "b": {
+        "room": "second-blade",
+        "x": 0.0469,
+        "y": 0.4846
+      },
+      "width": 11,
+      "way": "side",
+      "level": 0,
+      "end": 0
+    },
+    {
+      "id": "p-g7-7",
+      "type": "corridor",
+      "name": "Over the cut bed",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "grafter-court",
-        "x": -0.45,
-        "y": -0.1
+        "x": -0.4211,
+        "y": -0.0941
       },
       "b": {
         "room": "sundial-nw-exit",
-        "x": 0.45,
-        "y": 0.1
+        "x": 0.44,
+        "y": 0.1061
       },
       "width": 12,
       "way": "main",
@@ -369,8 +382,8 @@
       "name": "Player start",
       "notes": "Stepping past plinth-mounted pruning shears toward The Grafter.",
       "refs": [],
-      "x": 186,
-      "y": 158,
+      "x": 151.41,
+      "y": 175.9,
       "parent": "shears-entry-se"
     },
     {
@@ -379,8 +392,8 @@
       "name": "Exit",
       "notes": "Opens The Sundial (+6 m) and The Warrant (+12 m).",
       "refs": [],
-      "x": -212,
-      "y": -126,
+      "x": -218,
+      "y": -66,
       "parent": "sundial-nw-exit"
     },
     {
@@ -389,9 +402,9 @@
       "name": "Curved bronze glass arch",
       "notes": "Conceals Twin-handle graft nook.",
       "refs": [],
-      "x": 28,
-      "y": 130.5,
-      "angle": 0,
+      "x": -102.82,
+      "y": 101.7,
+      "angle": 46.97,
       "w": 4,
       "h": 1.2,
       "parent": "pruning-spur-s",
@@ -403,8 +416,8 @@
       "name": "Gilded pruning chest",
       "notes": "Golden thorn-grafts and bronze hinges.",
       "refs": [],
-      "x": 28,
-      "y": 180,
+      "x": -148.83,
+      "y": 144.83,
       "parent": "shears-vault"
     },
     {
@@ -413,8 +426,8 @@
       "name": "Arcade Prism Lily",
       "notes": "",
       "refs": [],
-      "x": 142,
-      "y": 22,
+      "x": 71.51,
+      "y": 92,
       "parent": "graft-row-e",
       "enemy": "prismlily",
       "count": 1,
@@ -426,8 +439,8 @@
       "name": "Arcade Moths",
       "notes": "",
       "refs": [],
-      "x": 156,
-      "y": 34,
+      "x": 89.9,
+      "y": 90.59,
       "parent": "graft-row-e",
       "enemy": "sunblindmoth",
       "count": 3,
@@ -439,8 +452,8 @@
       "name": "Arcade Grazer",
       "notes": "",
       "refs": [],
-      "x": 144,
-      "y": 36,
+      "x": 82.83,
+      "y": 100.49,
       "parent": "graft-row-e",
       "enemy": "shadegrazer",
       "count": 1,
@@ -452,8 +465,8 @@
       "name": "Bed Mantis",
       "notes": "",
       "refs": [],
-      "x": 22,
-      "y": 104,
+      "x": -87.41,
+      "y": 78.93,
       "parent": "pruning-spur-s",
       "enemy": "sundialmantis",
       "count": 1,
@@ -465,8 +478,8 @@
       "name": "Bed Grazer",
       "notes": "",
       "refs": [],
-      "x": 34,
-      "y": 112,
+      "x": -84.59,
+      "y": 93.07,
       "parent": "pruning-spur-s",
       "enemy": "shadegrazer",
       "count": 1,
@@ -485,15 +498,15 @@
           "file": "04_grafting_beds_props_turnaround.jpg"
         }
       ],
-      "x": -100,
-      "y": -108,
+      "x": -98,
+      "y": -88,
       "parent": "grafter-court"
     },
     {
       "id": "z-g7-trees",
       "type": "zone",
       "name": "Two leaning trees bound like shears (22 m)",
-      "notes": "42 x 22 x 20 m pair of whole pale trees leaning together and clamped by a giant two-handled iron shear-bar on the north rim.",
+      "notes": "42 x 22 x 20 m pair of whole pale trees leaning together and clamped by a giant two-handled iron shear-bar on the far rim.",
       "refs": [
         {
           "file": "01_grafting_beds.jpg"
@@ -502,9 +515,9 @@
           "file": "04_grafting_beds_props_turnaround.jpg"
         }
       ],
-      "x": -100,
-      "y": -143,
-      "angle": 90,
+      "x": -122.75,
+      "y": -112.75,
+      "angle": 45,
       "w": 16,
       "h": 40,
       "parent": "grafter-court",
@@ -516,16 +529,16 @@
     {
       "id": "z-g7-curb",
       "type": "zone",
-      "name": "Low south shear-court curb",
+      "name": "Low shear-court curb",
       "notes": "Low 0.55 m rim leaving clear sightlines across the deepest boss room in Cirrus.",
       "refs": [
         {
           "file": "01_grafting_beds.jpg"
         }
       ],
-      "x": -100,
-      "y": -68,
-      "angle": 90,
+      "x": -69.72,
+      "y": -59.72,
+      "angle": 45,
       "w": 1.5,
       "h": 24,
       "parent": "grafter-court",

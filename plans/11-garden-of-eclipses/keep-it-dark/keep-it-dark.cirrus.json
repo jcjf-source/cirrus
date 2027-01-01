@@ -4,7 +4,7 @@
   "id": "keep-it-dark",
   "site": "garden.watch",
   "name": "Keep It Dark",
-  "notes": "Realm: The Garden of Eclipses, level 3, Altar (garden.watch). No boss. Twist: Shrapnel Saints. Designed by: Antigravity.\nNorth-west to north root-wrapped glasshouse U-horseshoe climbing from +8 m to +12 m (3 bridges, 3 corridors, 3 stairs).\nJob: Wake the central altar (clear: 0) and defend for 28 seconds; the 14 x 16 x 10 m beaten-gold 12-petal solar flower (one petal tip missing) moves from centre to the far east rim so the altar sits cleanly at dead centre.",
+  "notes": "Realm: The Garden of Eclipses, level 3, Altar (garden.watch). No boss. Twist: Shrapnel Saints. Designed by: Claude.\nA cut flower lying on the roof. The path is its stem, bent like an S, with one leaf on each side, and the flower head is the altar court with two loose petals beside it.\nJob: Wake the central altar (clear: 0) and defend for 28 seconds; the 14 x 16 x 10 m beaten-gold 12-petal solar flower (one petal tip missing) moves from centre to the far rim so the altar sits cleanly at dead centre.",
   "items": [
     {
       "id": "petal-entry-nw",
@@ -16,8 +16,8 @@
           "file": "02_keep_it_dark_mood.jpg"
         }
       ],
-      "x": -160,
-      "y": -138,
+      "x": -190,
+      "y": 166,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -36,9 +36,9 @@
           "file": "03_keep_it_dark_arena.jpg"
         }
       ],
-      "x": -154,
-      "y": 16,
-      "angle": 0,
+      "x": -98,
+      "y": 148,
+      "angle": -90,
       "w": 58,
       "h": 54,
       "shape": "rect",
@@ -49,15 +49,15 @@
     {
       "id": "trellis-bend-s",
       "type": "room",
-      "name": "South root-trestle",
-      "notes": "+12 m roof-crest walkway beneath shattered glass ribs. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Gold-Petal Vault south.",
+      "name": "Root-trestle",
+      "notes": "+12 m roof-crest walkway beneath shattered glass ribs. Guarded by 1 Sundial Mantis and 1 Shade Grazer; hides Gold-Petal Vault.",
       "refs": [
         {
           "file": "02_keep_it_dark_mood.jpg"
         }
       ],
-      "x": -42,
-      "y": 134,
+      "x": 8,
+      "y": 154,
       "angle": 0,
       "w": 56,
       "h": 46,
@@ -92,15 +92,15 @@
       "id": "petal-vault",
       "type": "room",
       "name": "Broken-petal glass room",
-      "notes": "Secret. Sun-warmed glass cabinet behind a fallen bronze flower petal south of South root-trestle.",
+      "notes": "Secret. Sun-warmed glass cabinet behind a fallen bronze flower petal off root-trestle.",
       "refs": [
         {
           "file": "04_keep_it_dark_props_turnaround.jpg"
         }
       ],
-      "x": -42,
-      "y": 200,
-      "angle": 0,
+      "x": 80,
+      "y": 182,
+      "angle": -90,
       "w": 28,
       "h": 28,
       "shape": "rect",
@@ -112,7 +112,7 @@
       "id": "mirror-turn-se",
       "type": "room",
       "name": "Gilded-reflector turn",
-      "notes": "+12 m corner terrace turning straight north toward the golden collector flower. Guarded by 1 Prism Lily and 1 Sundial Mantis.",
+      "notes": "+12 m corner terrace turning on toward the golden collector flower. Guarded by 1 Prism Lily and 1 Sundial Mantis.",
       "refs": [
         {
           "file": "03_keep_it_dark_arena.jpg"
@@ -121,9 +121,9 @@
           "file": "04_keep_it_dark_props_turnaround.jpg"
         }
       ],
-      "x": 112,
-      "y": 112,
-      "angle": 0,
+      "x": 62,
+      "y": 72,
+      "angle": 90,
       "w": 52,
       "h": 46,
       "shape": "rect",
@@ -132,10 +132,52 @@
       "level": 12
     },
     {
+      "id": "leaf-terrace",
+      "type": "room",
+      "name": "Leaf terrace",
+      "notes": "+12 m. A pointed terrace like a leaf, with a raised rib down the middle. The stem can be cut short here.",
+      "refs": [],
+      "w": 62,
+      "h": 34,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12,
+      "x": -34,
+      "y": 70,
+      "angle": -28,
+      "points": [
+        {
+          "x": -0.5,
+          "y": 0
+        },
+        {
+          "x": -0.25,
+          "y": -0.42
+        },
+        {
+          "x": 0.15,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.08
+        },
+        {
+          "x": 0.2,
+          "y": 0.42
+        },
+        {
+          "x": -0.2,
+          "y": 0.5
+        }
+      ]
+    },
+    {
       "id": "gold-flower-court",
       "type": "room",
       "name": "Golden-flower rotunda",
-      "notes": "Climax altar court from 03_the_sun_trap.jpg (54 x 62 m at +12 m): root-wrapped round glasshouse court. Altar occupies dead centre (clear: 0); the 14 x 16 x 10 m beaten-gold 12-petal flower (one petal tip missing) stands moved back onto the east rim.",
+      "notes": "Climax altar court from 03_the_sun_trap.jpg (54 x 62 m at +12 m): root-wrapped round glasshouse court. Altar occupies dead centre (clear: 0); the 14 x 16 x 10 m beaten-gold 12-petal flower (one petal tip missing) stands moved back onto the far rim.",
       "refs": [
         {
           "file": "01_keep_it_dark.jpg"
@@ -144,9 +186,9 @@
           "file": "04_keep_it_dark_props_turnaround.jpg"
         }
       ],
-      "x": 120,
-      "y": -34,
-      "angle": 0,
+      "x": 16,
+      "y": -42,
+      "angle": -90,
       "w": 60,
       "h": 64,
       "shape": "round",
@@ -155,17 +197,63 @@
       "level": 12
     },
     {
+      "id": "fallen-petal",
+      "type": "room",
+      "name": "Fallen petal",
+      "notes": "+12 m. One bronze petal has dropped off the collector and lies here face up, still warm.",
+      "refs": [],
+      "w": 46,
+      "h": 34,
+      "shape": "polygon",
+      "role": "gallery",
+      "clear": 0,
+      "level": 12,
+      "x": -88,
+      "y": -58,
+      "angle": 0,
+      "points": [
+        {
+          "x": 0.5,
+          "y": -0.3
+        },
+        {
+          "x": 0.5,
+          "y": 0.3
+        },
+        {
+          "x": 0.05,
+          "y": 0.5
+        },
+        {
+          "x": -0.4,
+          "y": 0.3
+        },
+        {
+          "x": -0.5,
+          "y": 0
+        },
+        {
+          "x": -0.4,
+          "y": -0.3
+        },
+        {
+          "x": 0.05,
+          "y": -0.5
+        }
+      ]
+    },
+    {
       "id": "suntrap-exit-n",
       "type": "room",
       "name": "Sun-trap glass gate",
-      "notes": "+12 m north arch opening straight into The Sun Trap (The Heliotrope).",
+      "notes": "+12 m arch opening straight into The Sun Trap (The Heliotrope).",
       "refs": [
         {
           "file": "01_keep_it_dark.jpg"
         }
       ],
-      "x": 120,
-      "y": -158,
+      "x": 104,
+      "y": -142,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -177,18 +265,18 @@
     {
       "id": "p-g3-1",
       "type": "corridor",
-      "name": "Root-wrapped gallery",
-      "notes": "Level +8 m glass arcade heading south.",
+      "name": "Cut end of the stem",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "petal-entry-nw",
-        "x": 0,
-        "y": 0.45
+        "x": 0.4398,
+        "y": -0.0996
       },
       "b": {
         "room": "amber-arcade-w",
-        "x": -0.05,
-        "y": -0.45
+        "x": -0.0821,
+        "y": -0.4509
       },
       "width": 11,
       "way": "main",
@@ -198,20 +286,20 @@
     {
       "id": "p-g3-2",
       "type": "stairs",
-      "name": "Trestle climb steps",
-      "notes": "Carved stone stairs climbing 4 m to +12 m South root-trestle.",
+      "name": "First bend",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "amber-arcade-w",
-        "x": 0.35,
-        "y": 0.42
+        "x": -0.0242,
+        "y": 0.4593
       },
       "b": {
         "room": "trellis-bend-s",
-        "x": -0.42,
-        "y": -0.25
+        "x": -0.4608,
+        "y": -0.0318
       },
-      "width": 11,
+      "width": 12,
       "way": "main",
       "level": 8,
       "end": 12
@@ -219,18 +307,18 @@
     {
       "id": "p-g3-sec",
       "type": "corridor",
-      "name": "Fallen-petal slot",
-      "notes": "Concealed glasshouse hatch behind a broken bronze petal.",
+      "name": "Behind the trellis",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "trellis-bend-s",
-        "x": 0,
-        "y": 0.42
+        "x": 0.4479,
+        "y": 0.2452
       },
       "b": {
         "room": "petal-vault",
-        "x": 0,
-        "y": -0.38
+        "x": 0.0216,
+        "y": -0.3958
       },
       "width": 7,
       "way": "secret",
@@ -240,18 +328,18 @@
     {
       "id": "p-g3-3",
       "type": "bridge",
-      "name": "South roof span",
-      "notes": "Level +12 m bronze-ribbed span high over clouds.",
+      "name": "Second bend",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "trellis-bend-s",
-        "x": 0.45,
-        "y": -0.05
+        "x": 0.3049,
+        "y": -0.4056
       },
       "b": {
         "room": "mirror-turn-se",
-        "x": -0.45,
-        "y": 0.1
+        "x": 0.4165,
+        "y": 0.2059
       },
       "width": 11,
       "way": "main",
@@ -261,18 +349,18 @@
     {
       "id": "p-g3-4",
       "type": "stairs",
-      "name": "North shortcut climb",
-      "notes": "Direct glasshouse steps rising from +8 m to +12 m.",
+      "name": "Leaf stalk",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "petal-entry-nw",
-        "x": 0.45,
-        "y": 0.15
+        "room": "amber-arcade-w",
+        "x": 0.424,
+        "y": 0.3737
       },
       "b": {
-        "room": "gold-flower-court",
-        "x": -0.42,
-        "y": -0.2
+        "room": "leaf-terrace",
+        "x": -0.2883,
+        "y": 0.2192
       },
       "width": 10,
       "way": "side",
@@ -282,20 +370,20 @@
     {
       "id": "p-g3-5",
       "type": "bridge",
-      "name": "West petal bridge",
-      "notes": "Curving bridge entering the south-west rim of the rotunda.",
+      "name": "Short cut to the flower",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "trellis-bend-s",
-        "x": 0.25,
-        "y": -0.45
+        "room": "leaf-terrace",
+        "x": 0.2187,
+        "y": -0.3109
       },
       "b": {
         "room": "gold-flower-court",
-        "x": -0.35,
-        "y": 0.38
+        "x": -0.4263,
+        "y": -0.1784
       },
-      "width": 11,
+      "width": 10,
       "way": "side",
       "level": 12,
       "end": 12
@@ -303,18 +391,18 @@
     {
       "id": "p-g3-6",
       "type": "bridge",
-      "name": "Reflector approach span",
-      "notes": "Wide +12 m bridge entering Golden-flower rotunda from the south.",
+      "name": "Neck of the flower",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "mirror-turn-se",
-        "x": 0.05,
-        "y": -0.45
+        "x": -0.4251,
+        "y": 0.1939
       },
       "b": {
         "room": "gold-flower-court",
-        "x": 0.05,
-        "y": 0.45
+        "x": -0.4324,
+        "y": 0.1636
       },
       "width": 12,
       "way": "main",
@@ -323,40 +411,40 @@
     },
     {
       "id": "p-g3-7",
-      "type": "stairs",
-      "name": "Mid-arcade stair",
-      "notes": "Stepped flank climbing onto the west rim.",
+      "type": "corridor",
+      "name": "Petal hinge",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "amber-arcade-w",
-        "x": 0.45,
-        "y": -0.1
+        "room": "fallen-petal",
+        "x": 0.4527,
+        "y": 0.0942
       },
       "b": {
         "room": "gold-flower-court",
-        "x": -0.45,
-        "y": 0.1
+        "x": 0.0754,
+        "y": -0.4592
       },
       "width": 10,
       "way": "side",
-      "level": 8,
+      "level": 12,
       "end": 12
     },
     {
       "id": "p-g3-8",
       "type": "corridor",
-      "name": "Heliotrope arch",
-      "notes": "Glazed archway leading north to The Sun Trap.",
+      "name": "Out between the petals",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "gold-flower-court",
-        "x": 0,
-        "y": -0.45
+        "x": 0.2035,
+        "y": 0.3858
       },
       "b": {
         "room": "suntrap-exit-n",
-        "x": 0,
-        "y": 0.45
+        "x": -0.1347,
+        "y": 0.3713
       },
       "width": 12,
       "way": "main",
@@ -369,8 +457,8 @@
       "name": "Player start",
       "notes": "Approaching the beaten-gold collector flower atop the glass roof.",
       "refs": [],
-      "x": -160,
-      "y": -146,
+      "x": -190,
+      "y": 158,
       "parent": "petal-entry-nw"
     },
     {
@@ -379,8 +467,8 @@
       "name": "Exit",
       "notes": "Opens The Sun Trap (The Heliotrope, +12 m).",
       "refs": [],
-      "x": 120,
-      "y": -166,
+      "x": 104,
+      "y": -150,
       "parent": "suntrap-exit-n"
     },
     {
@@ -389,9 +477,9 @@
       "name": "Fallen bronze petal",
       "notes": "Conceals Broken-petal glass room.",
       "refs": [],
-      "x": -42,
-      "y": 156.5,
-      "angle": 0,
+      "x": 36,
+      "y": 166.59,
+      "angle": 114.21,
       "w": 4,
       "h": 1.2,
       "parent": "trellis-bend-s",
@@ -403,8 +491,8 @@
       "name": "Beaten-gold seed chest",
       "notes": "Solar glass prisms and hammered gold leaves.",
       "refs": [],
-      "x": -42,
-      "y": 204,
+      "x": 84,
+      "y": 182,
       "parent": "petal-vault"
     },
     {
@@ -413,8 +501,8 @@
       "name": "Arcade Prism Lily",
       "notes": "",
       "refs": [],
-      "x": -160,
-      "y": 8,
+      "x": -106,
+      "y": 154,
       "parent": "amber-arcade-w",
       "enemy": "prismlily",
       "count": 1,
@@ -426,8 +514,8 @@
       "name": "Arcade Moths",
       "notes": "",
       "refs": [],
-      "x": -146,
-      "y": 20,
+      "x": -94,
+      "y": 140,
       "parent": "amber-arcade-w",
       "enemy": "sunblindmoth",
       "count": 3,
@@ -439,8 +527,8 @@
       "name": "Arcade Shade Grazer",
       "notes": "",
       "refs": [],
-      "x": -158,
-      "y": 26,
+      "x": -88,
+      "y": 152,
       "parent": "amber-arcade-w",
       "enemy": "shadegrazer",
       "count": 1,
@@ -452,8 +540,8 @@
       "name": "Trestle Mantis",
       "notes": "",
       "refs": [],
-      "x": -48,
-      "y": 130,
+      "x": 2,
+      "y": 150,
       "parent": "trellis-bend-s",
       "enemy": "sundialmantis",
       "count": 1,
@@ -465,8 +553,8 @@
       "name": "Trestle Grazer",
       "notes": "",
       "refs": [],
-      "x": -34,
-      "y": 138,
+      "x": 16,
+      "y": 158,
       "parent": "trellis-bend-s",
       "enemy": "shadegrazer",
       "count": 1,
@@ -478,8 +566,8 @@
       "name": "Reflector Lily",
       "notes": "",
       "refs": [],
-      "x": 106,
-      "y": 108,
+      "x": 66,
+      "y": 66,
       "parent": "mirror-turn-se",
       "enemy": "prismlily",
       "count": 1,
@@ -491,8 +579,8 @@
       "name": "Reflector Mantis",
       "notes": "",
       "refs": [],
-      "x": 118,
-      "y": 116,
+      "x": 58,
+      "y": 78,
       "parent": "mirror-turn-se",
       "enemy": "sundialmantis",
       "count": 1,
@@ -504,9 +592,9 @@
       "name": "Garden Watch Altar (28 s)",
       "notes": "Wake the central altar and defend it for 28 seconds.",
       "refs": [],
-      "x": 120,
-      "y": -34,
-      "angle": 0,
+      "x": 16,
+      "y": -42,
+      "angle": -90,
       "w": 46,
       "h": 46,
       "parent": "gold-flower-court"
@@ -517,8 +605,8 @@
       "name": "Altar Wave 1 Moths",
       "notes": "First wave swarm.",
       "refs": [],
-      "x": 106,
-      "y": -22,
+      "x": 28,
+      "y": -28,
       "parent": "gold-flower-court",
       "enemy": "sunblindmoth",
       "count": 4,
@@ -532,8 +620,8 @@
       "name": "Altar Wave 1 Lilies",
       "notes": "First wave casters.",
       "refs": [],
-      "x": 134,
-      "y": -22,
+      "x": 28,
+      "y": -56,
       "parent": "gold-flower-court",
       "enemy": "prismlily",
       "count": 2,
@@ -547,8 +635,8 @@
       "name": "Altar Wave 2 Grazers",
       "notes": "Second wave eaters.",
       "refs": [],
-      "x": 108,
-      "y": -46,
+      "x": 4,
+      "y": -30,
       "parent": "gold-flower-court",
       "enemy": "shadegrazer",
       "count": 2,
@@ -562,8 +650,8 @@
       "name": "Altar Wave 2 Mantises",
       "notes": "Second wave ambushers.",
       "refs": [],
-      "x": 132,
-      "y": -46,
+      "x": 4,
+      "y": -54,
       "parent": "gold-flower-court",
       "enemy": "sundialmantis",
       "count": 2,
@@ -581,9 +669,9 @@
           "file": "01_keep_it_dark.jpg"
         }
       ],
-      "x": 120,
-      "y": -34,
-      "angle": 0,
+      "x": 16,
+      "y": -42,
+      "angle": -90,
       "w": 5,
       "h": 5,
       "parent": "gold-flower-court",
@@ -596,7 +684,7 @@
       "id": "z-g3-flower",
       "type": "zone",
       "name": "Beaten-gold 12-petal flower (16 m)",
-      "notes": "14 x 16 x 10 m beaten-gold collector flower (one petal tip missing) shifted cleanly onto the east rim.",
+      "notes": "14 x 16 x 10 m beaten-gold collector flower (one petal tip missing) shifted cleanly onto the far rim.",
       "refs": [
         {
           "file": "01_keep_it_dark.jpg"
@@ -605,9 +693,9 @@
           "file": "04_keep_it_dark_props_turnaround.jpg"
         }
       ],
-      "x": 142,
-      "y": -34,
-      "angle": 0,
+      "x": 16,
+      "y": -64,
+      "angle": -90,
       "w": 10,
       "h": 14,
       "parent": "gold-flower-court",

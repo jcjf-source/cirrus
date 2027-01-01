@@ -23,6 +23,9 @@ Apply this to every realm from the first blockout. Every major piece needs a rea
   Walk both shoulders for the full span and continue into each room. Check oblique walls and neighbouring platforms
   for corners projecting across the route, both in the model and in collision. Where a gate or parapet deliberately
   narrows the road, centre it, record the clear width and check the transition back to the full deck.
+- **Move a room in its plan, not in its code.** In the Garden and the Unsetting a room keeps the coordinates it was first drawn in
+  (`homes.js`), and [frame.js](../js/halls/realms/frame.js) sets it down wherever the plan puts it, turned by the plan's `angle`. Roads,
+  skylines and the long walks read the finished floor through [siting.js](../js/halls/realms/siting.js), so they follow as well.
 - **Look from the player's position.** Cast a line from the player to the starting camera and back before any automatic
   cutaway. Check the low camera as well. Keep pillars, shelves and machinery out of the view and leave room to turn.
 - **Check the landmark against its painting.** Compare it with a person and the room around it. Keep the gate visible from the approach

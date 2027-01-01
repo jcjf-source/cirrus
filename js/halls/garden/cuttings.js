@@ -1,9 +1,9 @@
 // 05 · The Cuttings. The low path walks beneath the same clamp. The
 // three propagating bays sit tangent to the dry north-eastern coping.
-import { at,angle,polar,rad,rod,box2 } from '../hours/kit.js';
+import { at,polar,rad,rod,box2 } from '../hours/kit.js';
 import { C,S,origin,layer,root,plinth,roundel,bowl,lily,cut,sprays,glow } from './flora.js';
-import { arch,screen,track,barrel,passage,lamps,veil } from './glass.js';
-import { orangery,orchard,pads,waterline } from './horizon.js';
+import { arch,screen,barrel } from './glass.js';
+import { waterline } from './horizon.js';
 import { junction } from './junction.js';
 
 export function bench(k,p,a,c) {
@@ -19,7 +19,7 @@ export function bench(k,p,a,c) {
   }
 }
 function bay(k,p,a,c) {
-  barrel(k,p,a,7.44,5,18,1,c||C.slate,0,0,1.14);
+  barrel(k,p,a,7.44,5,18,1,c||C.slate,0,1.14);
   screen(k,at(p,a,0,-2.3),a,6.9,11.47,2,c||C.slate);
   bench(k,at(p,a,0,-.43),a,c);
   if(c) {
@@ -59,11 +59,6 @@ export function fall(k,p,a,h,w) {
   for(let j=0;j<3;j++)k.ring(at(p,a,0,2),w*(.3+j*.093),.19,y+.011,.038,C.ice,94,266,16);
 }
 
-export const edits={
-  'p-g5-8':{b:{room:'cuttings-court',x:3/62,y:-13.5/58}},
-  'z-g5-bays':{x:119.54,y:57.06,angle:46,w:24,h:7},
-};
-
 export const rooms={
   'root-under-nw'(k) {
     junction(k,false);
@@ -78,7 +73,7 @@ export const rooms={
   'dark-bay-n'(k) {
     const p=origin(k);
     bay(k,at(p,0,-13,-13),0,null);
-    screen(k,at(p,0,13,-12),0,13,9,2,C.plum,true);
+    screen(k,at(p,0,13,-12),0,13,9,2,C.plum);
     sprays(k,at(p,0,-12,-15.3),11.51,6.42,0,C.leaf);
     sprays(k,at(p,0,9,-12),9.1,6.42,0,C.leaf);
     roundel(k,p,9.85);
@@ -113,29 +108,6 @@ export const rooms={
       bench(k,at(p,0,s*15,-5),s*Math.PI/2,s<0?C.pearl:C.lilac);
       bowl(k,at(p,0,0,s*13),4.61,s<0?C.cream:C.lilac);
     }
-  }
-};
-export const roads={
-  'p-g5-1':(k,b)=>track(k,b,C.glass),
-  'p-g5-2':(k,b)=>lamps(k,b,C.lilac,4),
-  'p-g5-sec':(k,b)=>veil(k,b,C.leaf),
-  'p-g5-4':(k,b)=>lamps(k,b,C.pearl),
-  'p-g5-5':(k,b)=>track(k,b,C.lilac),
-  'p-g5-6':(k,b)=>passage(k,b,C.ice,{h:18,flowers:true,count:5}),
-  'p-g5-7':(k,b)=>lamps(k,b,C.lilac,5),
-  'p-g5-8':(k,b)=>track(k,b,C.glass),
-  'p-g5-9':(k,b)=>passage(k,b,C.lilac,{flowers:true,count:3}),
-};
-export const back={
-  'the-cuttings'(k) {
-    fall(k,[-155,-40],-Math.PI/2,19,28);
-    fall(k,[-154,-17],-Math.PI/2,12,16);
-    fall(k,[147,28],rad(34),23,25);
-    fall(k,[60,122],rad(-120),14,24);
-    orangery(k,[175,38],rad(52),14,34,29,true,C.lilac);
-    orchard(k,[-73,36],10,31);
-    pads(k,[-136,-38],11);
-    pads(k,[126,40],10,C.lilac);
   }
 };
 export const views={
