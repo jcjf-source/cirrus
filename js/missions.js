@@ -5,6 +5,7 @@ import { localWaves, champions } from './sites.js';
 import { startSite, tendSite } from './site_events.js';
 import { solveLocal, closeSite } from './secret_sites.js';
 import { sfx } from './audio.js';
+import { outside } from './mission_status.js';
 import { fountainWave } from './shelf.js';
 import { CHAIN_YARD, TRAINING_ROUNDS, PACKS, packName, championKind, championTrait } from './practice.js';
 import { startLabCourt, updateLabCourt } from './lab_targets.js';
@@ -149,7 +150,7 @@ export const Missions = (Base) =>
       }
       // A retreating archer can finish a wave from the approach bridge.
       // Empty training grounds must advance even when the hero is outside.
-      if (!o || (!o.drill && distance(this.p, o.B) > o.B.r + 1)) return;
+      if (!o || (!o.drill && outside(this, o.B))) return;
       if (o.key === 'tide') {
         if (this.tide) return;
       } else if (o.key === 'watch') {

@@ -1,5 +1,6 @@
 // The brushes behind the effects: a few shared shaders, each drawn as one instanced batch that is refilled every frame.
 import { T, DAY, Geo, TAU, rand, rng, tor, cone, cyl } from './gfx.js';
+import { STOREYS, floorAt } from './lift.js';
 const COL = '\n#include <colorspace_fragment>\n';
 // reads the noise wound round a centre. Where the angle jumps from one end to the other the hardware thinks the picture is
 // very far away and leaves a pale tick, so there the slope is taken half a turn on
@@ -167,6 +168,7 @@ class Batch {
     );
     this.m.frustumCulled = false;
     this.m.renderOrder = order;
+    this.m.userData.still = true; // each of its strokes finds its own floor
     scene.add(this.m);
   }
   slot() {
@@ -198,7 +200,7 @@ const E = new T.Euler(0, 0, 0, 'YXZ'),
   S = new T.Vector3(),
   M = new T.Matrix4();
 const place = (a, i, x, y, z, yaw, tilt, roll, sx, sy, sz) => {
-  M.compose(P.set(x, y, z), Q.setFromEuler(E.set(tilt, yaw, roll)), S.set(sx, sy, sz)).toArray(a.array, i * 16);
+  M.compose(P.set(x, y + floorAt(x, z), z), Q.setFromEuler(E.set(tilt, yaw, roll)), S.set(sx, sy, sz)).toArray(a.array, i * 16);
 };
 const strip = (n, rows = 1) => {
   const g = new T.PlaneGeometry(1, 1, n, rows);
@@ -520,7 +522,7 @@ const place2 = (x, y, z, lean, sx, sz, spin) =>
   M2.makeRotationX(lean)
     .multiply(spin)
     .multiply(M3.makeScale(sx, 1, sz))
-    .setPosition(x, y, z);
+    .setPosition(x, y + floorAt(x, z), z);
 
 /* ---------- flares: drawn facing you, over everything, for a few frames ---------- */
 export const CUT = 0,
@@ -556,7 +558,7 @@ export class Flares extends Batch {
     const i = this.slot(),
       a = this.a;
     if (i < 0) return;
-    put(a[0], i, x, y, z, rot);
+    put(a[0], i, x, y + floorAt(x, z), z, rot);
     put(a[1], i, w, h, mode, t);
     putC(a[2], i, tint(A), al);
     putC(a[3], i, tint(B), 0);
@@ -580,9 +582,12 @@ export class Warnings extends Batch {
       ],
       48,
       2,
-      `attribute vec4 iT,iD,iA,iB; varying vec2 m; flat varying vec4 D,A,B;
+      `attribute vec4 iT,iD,iA,iB; varying vec2 m; flat varying vec4 D,A,B; uniform sampler2D storeys; uniform vec4 box;
+      // on a level with storeys a warning lies on the stairs as well
+      float ground(vec2 p){ if(box.w<.5) return 0.; vec2 u=(p-box.xy)*box.z-.5; ivec2 n=textureSize(storeys,0)-2, i=clamp(ivec2(floor(u)),ivec2(0),n); vec2 f=clamp(u-vec2(i),0.,1.);
+        return .03+mix(mix(texelFetch(storeys,i,0).r,texelFetch(storeys,i+ivec2(1,0),0).r,f.x),mix(texelFetch(storeys,i+ivec2(0,1),0).r,texelFetch(storeys,i+1,0).r,f.x),f.y); }
       void main(){ float e=.34; vec2 q; if(iB.x>.5) q=vec2((.5-position.y)*(iD.x+e*2.),mix(-e,iD.y+e,position.x)); else { float h=min(3.14159,iD.z+.6*step(iD.z,3.1)), a=(position.x-.5)*2.*h, R=position.y*(iD.x+e)/cos(h/56.); q=vec2(sin(a),cos(a))*R; }
-        m=q; D=iD; A=iA; B=iB; float c=cos(iT.z),s=sin(iT.z); gl_Position=projectionMatrix*viewMatrix*vec4(iT.x+q.x*c+q.y*s,iT.w,iT.y-q.x*s+q.y*c,1.); }`,
+        m=q; D=iD; A=iA; B=iB; float c=cos(iT.z),s=sin(iT.z); vec2 w=vec2(iT.x+q.x*c+q.y*s,iT.y-q.x*s+q.y*c); gl_Position=projectionMatrix*viewMatrix*vec4(w.x,iT.w+ground(w),w.y,1.); }`,
       `varying vec2 m; flat varying vec4 D,A,B; uniform sampler2D N; uniform float day;
       float bar(float d,float w,float f){ return smoothstep(w+f,w,abs(d)); }
       // a letter nobody can read: a stave, and two of six strokes. f: how wide a pixel is there
@@ -611,7 +616,7 @@ export class Warnings extends Batch {
           c=mix(pure,mix(pure*1.5,vec3(1.,.3,.04),foe),front*.8); c=mix(c,mix(dark,vec3(1.,.8,.55),foe),max(inner,rn)*in_*.8); c=mix(c,dark,rim);
           al=max(max(fill,front*.7),max(rim*.95,lines*.9*in_))+late*.12*in_; }
         al*=A.a; if(al<.01) discard; gl_FragColor=vec4(c,min(al,.95));${COL}}`,
-      { polygonOffset: true, polygonOffsetFactor: -2, uniforms: { N: NOISE, day: DAY } },
+      { polygonOffset: true, polygonOffsetFactor: -2, uniforms: { N: NOISE, day: DAY, storeys: STOREYS.map, box: STOREYS.box } },
     );
   }
   // kind line{w,len} or fan{r,half}; timer 0 hides the running front (for things that already burn)

@@ -7,6 +7,7 @@ export const BEAD = 0,
   THORN = 4;
 import { T, DAY } from './gfx.js';
 import { DANGER, send } from './fx.js';
+import { floorAt } from './lift.js';
 
 const MOST = 220;
 export class Bolts {
@@ -53,6 +54,7 @@ export class Bolts {
     );
     this.m.frustumCulled = false;
     this.m.renderOrder = 6;
+    this.m.userData.still = true;
     scene.add(this.m);
   }
   draw(list, y, time) {
@@ -65,7 +67,7 @@ export class Bolts {
         o = n++ * 4;
       b.k ??= (this.seed = ((this.seed ?? 0) + 2.4) % 100);
       A[o] = b.x;
-      A[o + 1] = y;
+      A[o + 1] = y + floorAt(b.x, b.z);
       A[o + 2] = b.z;
       b.seen ??= time;
       A[o + 3] = b.r * 1.15 * Math.min(1, 0.35 + Math.abs(time - b.seen) * 5); // it opens as it leaves the hand

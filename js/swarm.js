@@ -28,6 +28,7 @@ export class Swarm {
       im.frustumCulled = false;
       im.count = 0;
       im.setColorAt(0, W.setScalar(1));
+      im.userData.still = true;
       scene.add(im);
       this.parts.push([o, im]);
     });

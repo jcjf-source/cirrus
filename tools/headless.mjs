@@ -52,7 +52,7 @@ const pixels = (width, height) => ({ width, height, data: new Uint8ClampedArray(
 const gradient = () => ({ addColorStop: none });
 // A canvas that accepts every brush stroke and stays blank.
 const brush = canvas => new Proxy({
-  canvas, getImageData: (x, y, w, h) => pixels(w, h), createImageData: pixels, measureText: () => ({ width: 10 }),
+  canvas, getImageData: (x, y, w, h) => pixels(w, h), createImageData: pixels, measureText: (t = '') => ({ width: 10 * (String(t).length || 1) }),
   createRadialGradient: gradient, createLinearGradient: gradient, createConicGradient: gradient,
   createPattern: () => ({ setTransform: none }),
 }, { get: (o, k) => k in o ? o[k] : none });

@@ -1,5 +1,6 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
 import * as LIFT from './lift.js';
+import { HallFights, playSite } from './hall_fights.js';
 import { recordOutfit } from './set_effects.js';
 import { combatTime } from './combat_timing.js';
 import { feedback, readComfort } from './comfort.js';
@@ -128,6 +129,7 @@ class Core {
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.04;
     this.shade = new Shade(r, this.sun);
+    this.sun.target.userData.still = true; // what is marked so finds its own height on a level with storeys (js/hall_fights.js)
     this.scene.add(this.hemi, this.sun, this.sun.target);
     this.lamps = new FireLight(this.scene, input.touch ? 3 : 5);
     this.fx = new FX(this.scene);
@@ -154,6 +156,7 @@ class Core {
         420,
       );
       this.blob.frustumCulled = false;
+      this.blob.userData.still = true;
       this.scene.add(this.blob);
     }
     this.mode = 'title';
@@ -170,13 +173,19 @@ class Core {
     try {
       const params = new URLSearchParams(location.search);
       const walk = walkSite(params.get('explore'), params.get('court'));
+      const site = !walk && playSite(params);
       this.exploring = !!walk;
-      this.dev = this.exploring || params.has('dev');
+      this.playing = !!site; // a planned level with its enemies in it, for a temporary crew
+      this.dev = this.exploring || this.playing || params.has('dev');
       if (walk) {
         this.practice = { ...practiceCrew(walk.boss, new URLSearchParams({ class: params.get('class') || '' })), safe: true, wide: params.has('wide') };
         const { account } = this.practice;
         const arrival = arrivalStage(walk.realm, params.get('court')).slug;
         Object.assign(account.heroes[account.active], stageVoyage(account, walk.realm, params.get('stage')) ?? stageVoyage(account, walk.realm, arrival));
+      } else if (site) {
+        this.practice = { ...practiceCrew(site.boss || site.id, params), wide: params.has('wide') };
+        const { account } = this.practice;
+        Object.assign(account.heroes[account.active], stageVoyage(account, site.realm, params.get('stage')));
       } else if (this.dev) this.practice = { ...practiceCrew(params.get('dev'), params), wide: params.has('wide') };
       if (this.practice) this.account = this.practice.account;
       else {
@@ -363,7 +372,7 @@ class Core {
     this.populate(lay);
     const v = lay.P.findIndex((p) => p.kind === 'vault');
     this.chest = null;
-    if (v > 0 && !this.exploring) {
+    if (v > 0 && !this.exploring && !this.paths) {
       const p = lay.P[v],
         g = chestMesh(!!w.pal.plain),
         x = p.x + Math.sin(p.a) * 4.5,
@@ -374,7 +383,7 @@ class Core {
       w.solids.push({ x, z, r: 0.9 });
       this.chest = { x, z, g, v, open: false };
     }
-    if (!this.exploring) scatterRelics(this);
+    if (!this.exploring && !this.paths) scatterRelics(this);
     this.stage = this.scenario();
   }
   // the ruler of the island is made beforehand, and so are the pieces it will break into: neither may hold up the fight
@@ -1024,7 +1033,7 @@ class Core {
     // Ease only the camera at a break in slope. Use simulation time so
     // a walk at 30 Hz follows the same vertical path as one at 120 Hz.
     if (this.world.lay.ground) {
-      const floor = this.hero.root.position.y;
+      const floor = this.footing;
       const from = this.rise ?? floor;
       this.rise = Math.abs(floor - from) > 2.5 ? floor : damp(from, floor, 16, real);
       if (!floor && Math.abs(this.rise) < .002) this.rise = 0;
@@ -1130,10 +1139,14 @@ class Core {
     this.look.x += (p.x + this.leadX - this.look.x) * k;
     this.look.z += (p.z + this.leadZ + lz - this.look.z) * k;
   }
+  // the floor under the hero, where the level has storeys
+  get footing() {
+    return this.hero.root.position.y;
+  }
   view() {
     const c = this.cam,
       asp = c.aspect;
-    const rise = this.mode === 'play' ? this.rise || 0 : 0;
+    const rise = this.mode === 'play' || (this.paths && this.mode !== 'title') ? this.rise || 0 : 0;
     if (this.mode === 'title') {
       // the gladiator near, the airship behind; tall screens look up to leave the logo its sky
       const t = this.feedback.steady ? 0 : this.time * 0.3,
@@ -1215,7 +1228,7 @@ class Core {
           fx = this.look.x,
           fz = this.look.z;
         c.position.lerp(this._c.set(a[0] + sx, a[1] + sy, a[2]), w);
-        this._t.set(fx, SIGHT, fz).lerp(this._d.set(a[3], a[4], a[5]), w);
+        this._t.set(fx, SIGHT + (this.paths ? rise : 0), fz).lerp(this._d.set(a[3], a[4], a[5]), w);
         if (offset) {
           c.position.x = this._t.x + offset.x + sx;
           c.position.z = this._t.z + offset.z + sz * (1 - w);
@@ -1242,8 +1255,9 @@ class Core {
           c.fov = 54 + port * 16;
           const half = Math.max(B.r * 1.65, (B.r + 6.6) / asp);
           const d = half / Math.tan(c.fov * Math.PI / 360);
-          c.position.set(B.x, 2.7 + Math.sin(0.96) * d, B.z - 1 + Math.cos(0.96) * d);
-          c.lookAt(B.x, 2.7, B.z - 1);
+          const y = 2.7 + LIFT.floorAt(B.x, B.z);
+          c.position.set(B.x, y + Math.sin(0.96) * d, B.z - 1 + Math.cos(0.96) * d);
+          c.lookAt(B.x, y, B.z - 1);
           c.updateProjectionMatrix();
         }
       }
@@ -1291,7 +1305,7 @@ class Core {
       a[o] = a[o + 10] = r;
       a[o + 5] = a[o + 15] = 1;
       a[o + 12] = x;
-      a[o + 13] = 0.045 + this.hero.root.position.y;
+      a[o + 13] = 0.045 + (this.paths ? LIFT.floorAt(x, z) : this.hero.root.position.y);
       a[o + 14] = z;
     };
     const h = this.hero;
@@ -1742,4 +1756,4 @@ class Core {
 // where in each pixel a thumbnail is sampled
 const FOUR = [[-0.25, -0.1], [0.1, -0.25], [0.25, 0.1], [-0.1, 0.25]];
 
-export class Game extends Powers(Campaign(Missions(Tide(Encounters(BossFight(Ai(Loot(Combat(Core))))))))) {}
+export class Game extends HallFights(Powers(Campaign(Missions(Tide(Encounters(BossFight(Ai(Loot(Combat(Core)))))))))) {}

@@ -244,8 +244,8 @@ export const Encounters = (Base) =>
           R = P.r - 1.6,
           fx = Math.sin(a),
           fz = -Math.cos(a),
-          x0 = P.x - fx * R,
-          z0 = P.z - fz * R,
+          // the plan of a hall says from where to where they walk
+          [x0, z0, x1, z1] = V.ends ?? [P.x - fx * R, P.z - fz * R, P.x + fx * R, P.z + fz * R],
           front = ['candle', 'votary', 'votary', 'choir', 'choir'],
           line = procession(this.node.id) || [...(this.threat > 1 ? ['bellbearer'] : []), ...front, 'hart', 'votary', 'votary', 'sentinel', ...(this.threat > 1 ? ['choir', 'choir'] : [])];
         let row = 0,
@@ -261,7 +261,7 @@ export const Encounters = (Base) =>
           e.home = V.i;
           this.entrance(e, 'beam', row * 1.15);
           e.st = 'march';
-          e.goal = [P.x + fx * R + fz * o, P.z + fz * R - fx * o];
+          e.goal = [x1 + fz * o, z1 - fx * o];
           e.max = e.hp = e.max * 0.8;
           if (one || col) {
             row++;
