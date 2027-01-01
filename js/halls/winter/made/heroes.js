@@ -1,10 +1,11 @@
 // The things that one level has and no other: the sexton's bell and his doors, the shrines under the glacier, the crystal, the signs and the last fire.
 import { C } from '../../ivory/stone.js';
+import { stamp } from '../../ivory/made/stamp.js';
 import { W } from '../stone.js';
 import { WORKS } from './made.js';
 import { add, angle, at, c, len, lerp, pick, polar } from './bench.js';
 import { arcs, basket, BRASS, BRONZE, chain, dish, FROST, frieze, glazing, GOLD, ICE, IRON, loop, P3, PALE, quad, quiet, STONE, WHITE } from './parts.js';
-import { compass } from './ground.js';
+import { compass, crags } from './ground.js';
 import { figure, reliquary } from './relics.js';
 import { candelabrum } from './dress.js';
 import { imprint } from '../signs.js';
@@ -31,7 +32,7 @@ WORKS.fallenBell = (k, p, a) => {
 WORKS.doors = (k, p, a = 0) => { WORKS.doors.base(k, p, a); const q = (u, v = 0) => at(p, a, u, v); frieze(k, q(-6.9, 2.95), q(6.9, 2.95), 17.8, 0.8, 0.1, { faces: [1] }); k.trace(q(0, 2.7), a, [[-6.8, 18.9], [0, 26.5], [6.8, 18.9]], 0.8, 0.9, PALE); k.section(q(0, 2.2), a, [[-6.5, 19], [6.5, 19], [0, 26]], 0.5, C.stone); k.ledge([k.up(q(0, 2.7), a, -6.8, 19.4), k.up(q(0, 2.7), a, 0, 27), k.up(q(0, 2.7), a, 6.8, 19.4)], 1, 0.4, [-sin(a), 0, cos(a)]); WORKS.rose(k, q(0, 2.6), a, 21.6, 1.9, false); WORKS.finial(k, q(0, 2.7), a, 26.4, 6, 1.2); for (const s of S) { figure(k, 'angel', q(s * 7.9, 4), a, 6.6); for (const y of [2.35, 5.72, 9.13]) for (const g of S) k.tube([k.up(q(s * 2.4, 0.72), a, 0, y), k.up(q(s * 2.4, 0.74), a, s * 0.6, y + g * 0.5), k.up(q(s * 2.4, 0.74), a, s * 1.1, y + g * 0.42), k.up(q(s * 2.4, 0.74), a, s * 1.0, y + g * 0.16)], 0.06, GOLD, { n: 4 }); } };
 const HEAD = (k, seed) => void k, MARK = (kind) => (k) => { const w = 1, h = 1.66; if (kind === 0) k.section([0, 0], 0, [[-0.5, 0], [0.5, 0], [0.5, 1.1], ...Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * PI; return [0.5 * cos(t), 1.14 + 0.42 * sin(t)]; }), [-0.5, 1.1]], 0.3, C.stone); else if (kind === 1) { k.section([0, 0], 0, [[-0.5, 0], [0.5, 0], [0.5, 1], [0, 1.66], [-0.5, 1]], 0.3, C.stone); k.trace([0, 0], 0, [[-0.54, 0.98], [0, 1.68], [0.54, 0.98]], 0.12, 0.4, PALE); } else { k.box([0, 0], 0.3, 0.28, 0, 1.7, C.stone); k.box([0, 0], 1.02, 0.28, 1.02, 0.28, C.stone); k.tube(loop(18, (t) => [cos(t) * 0.38, 1.16 + sin(t) * 0.38, 0]), 0.07, STONE, { n: 5, closed: true }); } if (kind < 2) { k.trace([0, 0.16], 0, [[0, 0.5], [0, 1.24]], 0.07, 0.06, GOLD); k.trace([0, 0.16], 0, [[-0.2, 1.02], [0.2, 1.02]], 0.07, 0.06, GOLD); for (let i = 0; i < 3; i++) k.trace([0, 0.16], 0, [[-0.3, 0.42 - i * 0.11], [0.3 - 0.1 * (i % 2), 0.42 - i * 0.11]], 0.03, 0.04, c('slate', 'deep')); } void w; void h; };
 void HEAD;
-WORKS.headstone = (k, p, a, h = 3, lean = 0) => { const s = h / 1.66, kind = Math.floor(pick(p[0], p[1], 3) * 3), w = 0.61 * h; k.box(p, w * 1.3, w * 0.86, 0, h * 0.11, C.ash, a); k.box(p, w * 1.12, w * 0.66, h * 0.11, h * 0.06, C.chalk, a); const b = Object.create(k.warp({ o: [p[0], k.y + h * 0.16, p[1]], a: 0, turn: a, roll: 0.07 * (pick(p[1], 2) - 0.5), pitch: -lean + 0.06 * (pick(p[0], 5) - 0.5), scale: [s * 0.92, s * 0.9, s * 0.92] })); b.y = 0; b.sunk = true; MARK(kind)(b); k.cap(p, w * (kind === 2 ? 0.34 : 0.6), w * 0.34, h * (kind === 2 ? 1.06 : 1.01), a, 0.16); k.mound(p, a, w * 2.2, w * 1.9, 0.16 * h); };
+WORKS.headstone = (k, p, a, h = 3, lean = 0) => { const s = h / 1.66, kind = Math.floor(pick(p[0], p[1], 3) * 3), w = 0.61 * h; k.box(p, w * 1.3, w * 0.86, 0, h * 0.11, C.ash, a); k.box(p, w * 1.12, w * 0.66, h * 0.11, h * 0.06, C.chalk, a); stamp(k, 'winter mark ' + kind, MARK(kind), [p[0], k.y + h * 0.16, p[1]], a, s, { tilt: -lean * 0.5 + 0.06 * (pick(p[0], 5) - 0.5), roll: 0.12 * (pick(p[1], 2) - 0.5) }); k.cap(p, w * (kind === 2 ? 0.34 : 0.6), w * 0.34, h * (kind === 2 ? 1.06 : 1.01), a, 0.16); k.mound(p, a, w * 2.2, w * 1.9, 0.16 * h); };
 
 /* ---------- High Water, the Ice House, the Citadel ---------- */
 WORKS.compass = (k, o, r) => { if (!k.c.courts.get(k.part.id)) compass(k, o, r, { n: 12 }); };
@@ -47,12 +48,25 @@ WORKS.sign = (k, p, a, kind) => { const q = (u, v) => at(p, a, u, v), n = { palm
 WORKS.fire = (k, p) => { const Y = 2.15; for (const [r, y, h] of [[3.83, 0, 0.2], [3.5, 0.2, 0.2], [2.9, 0.4, 0.34]]) k.drum(p, r, y, h, C.ash, 40); k.tube(loop(40, (t) => P3(k, at(p, t, 3.66), 0.22)), 0.07, GOLD, { n: 5, closed: true }); k.lathe(p, 0.72, [[2.5, 0], [1.7, 0.18], [1.5, 0.36], [2.3, 0.62], [3.2, 1.05], [3.8, 1.5], [3.9, 1.62], [3.9, 1.78], [3.55, 1.78], [3.1, 1.4], [0, 1.2]], BRASS, { n: 48, flute: 0.05, lobes: 36 }); k.lathe(p, 2.3, [[3.86, 0], [3.98, 0.08], [3.98, 0.2], [3.8, 0.26]], GOLD, { n: 48 }); for (let i = 0; i < 12; i++) { const t = (i / 12) * TAU, P = (r, y) => P3(k, at(p, t, r), y); k.tube([P(2.5, 0.72), P(2.0, 1.05), P(2.7, 1.5), P(3.7, 2.0), P(4.15, 2.5), P(4.05, 2.85), P(3.85, 2.75)], (u) => 0.14 - 0.06 * u, GOLD, { n: 6 }); } for (let i = 0; i < 46; i++) { const q = polar(p, 3 * Math.sqrt((i + 0.3) / 46), i * 137.5); k.lump([q[0], k.y + Y + 0.25, q[1]], [0.36, 0.3, 0.34], i, pick(i, 2) > 0.35 ? ['ember', [1.7, 0.36, 0.05]] : c('wood', 'black'), { detail: 1, base: -2 }); } for (let i = 0; i < 9; i++) { const t = i * 0.7, r = i ? 1.9 : 0; k.c.flames?.push([p[0] + cos(t) * r, k.y + Y + 0.3, p[1] + sin(t) * r, i ? 1.5 + 0.6 * pick(i, 3) : 3]); } k.c.sparks?.push([p[0], k.y + Y + 1, p[1], 2.4, 9, 40]); k.burn(P3(k, p, 4), 2.6); k.burn(P3(k, at(p, 1, 3.2), 3), 1.4); k.burn(P3(k, at(p, 4, 3.2), 3), 1.4); };
 
 /* ---------- more of what the paintings show, out beyond the rail or over the floor ---------- */
+WORKS.plume = (k, p, y, r = 2.25, h = 7) => { if (!quiet(k)) k.c.steams.push([p[0], k.y + y, p[1], r * 0.8, h * 1.1, 0]); };
 const ring = (o, r, list, f) => { for (const t of list) f(polar(o, r, t), (t * PI) / 180, t); };
+// ground outside the rail where the dead lie in rows: a shelf of earth under snow, its own railing, a small house or two
+function churchyard(k) {
+  const p = k.part, P = p.outline, { lay } = k.c; let s = 0; for (let i = 0; i < P.length; i++) s += P[i][0] * P[(i + 1) % P.length][1] - P[(i + 1) % P.length][0] * P[i][1];
+  for (let i = 0; i < P.length; i++) {
+    const A = s > 0 ? P[i] : P[(i + 1) % P.length], B = s > 0 ? P[(i + 1) % P.length] : P[i], L = len(A, B), a = angle(A, B), n = [sin(a), -cos(a)], D = 11, q = (u, d) => { const m = at(lerp(A, B, 0.5), a, u); return [m[0] + n[0] * d, m[1] + n[1] * d]; }; if (L < 13) continue;
+    let u0 = -L / 2 + 0.5, u1 = L / 2 - 0.5; const open = (u) => [1, 5, D + 1].every((d) => !lay.shapeOf(...q(u, d))); while (u0 < u1 && !open(u0)) u0 += 0.5; let e = u0; while (e < u1 && open(e)) e += 0.5; u1 = e; if (u1 - u0 < 11) continue; const w = u1 - u0, c0 = (u0 + u1) / 2, face = a; 
+    k.slab([q(u0, 0.4), q(u1, 0.4), q(u1, D), q(u0, D)], -0.9, 0.86, c('snow')); k.box(q(c0, D / 2 + 0.3), w + 0.3, D, -2.4, 1.7, C.stone, a); crags(k, [q(u0, 0.5), q(c0 - w / 4, 0.5), q(c0, 0.5), q(c0 + w / 4, 0.5), q(u1, 0.5), q(u1, D / 2), q(u1, D), q(c0 + w / 4, D), q(c0, D), q(c0 - w / 4, D), q(u0, D), q(u0, D / 2)], q(c0, D / 2), -2.3, 12, i + p.x); k.hang(P3(k, q(u0, D + 0.2), -0.8), P3(k, q(u1, D + 0.2), -0.8), 2.4, { r: 0.13 });
+    const house = pick(i, p.x) * 0.5 + 0.25, h = u0 + w * house; k.box(q(h, 6.4), 6.6, 7, -0.1, 0.3, C.ash, a); mausoleum(k, q(h, 6.4), a, 1.15);
+    for (let r = 0; r < 3; r++) for (let u = u0 + 1.4; u < u1 - 1; u += 2.5) { const x = u + 0.7 * (pick(u, r, i) - 0.5), t = pick(x, r, 8); if (abs(x - h) < 4.6 || t < 0.16) continue; WORKS.headstone(k, q(x, 2.6 + r * 2.7), face + 0.16 * (t - 0.5), 1.5 + 1.5 * t, 0.2 * (pick(r, u) - 0.5)); }
+    WORKS.grille(k, q(u0 + 0.2, D - 0.5), q(u1 - 0.2, D - 0.5), 2.5); for (const u of [u0 + 0.3, u1 - 0.3]) WORKS.grille(k, q(u, 1.2), q(u, D - 0.6), 2.5); lampPost(k, q(u1 - 1.6, D - 2), a, 4.2);
+  }
+}
 export const MORE = {
   'bear-court': (k) => { const o = [k.part.x, k.part.z]; ring(o, k.part.bound + 3.4, [62, 118, -62, -118], (q, t) => { if (k.c.lay.shapeOf(...q)) return; k.box(q, 6.4, 6.4, -12, 11.9, C.stone, t); k.box(q, 7, 7, -0.5, 0.5, C.chalk, t); figure(k, 'bear', q, t, 9.5); }); },
   'sexton-court': (k) => { const o = [k.part.x, k.part.z]; ring(o, 27, [-38, 38, 100, -100, 150, -150], (q, t) => { if (!k.heavy.some(([x, z, r]) => len([x, z], q) < r + 0.8)) lampPost(k, q, t); }); for (const t of [-52, 52, 112]) { const q = polar(o, 37.5, t), a = (t * PI) / 180; if (k.c.lay.shapeOf(...q) || k.c.lay.B.some((b) => len(b.A, q) < 12 || len(lerp(b.A, b.C, 0.5), q) < 12)) continue; k.slab([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => at(q, a, u * 4.4, v * 4.6)), -0.5, 0.5, C.chalk); k.box(q, 8, 8.4, -14, 13.5, C.stone, a); mausoleum(k, q, a, 1.35); } },
   'last-aisle-court': (k) => { const o = [k.part.x, k.part.z]; for (const s of S) for (const z of [-14, 2, 20]) candelabrum(k, [o[0] + s * 16.6, o[1] + z], z, 3.4); },
-  'grave-yard-s': (k) => { const o = [k.part.x, k.part.z]; lampPost(k, [o[0] - 20, o[1] - 9], 0); lampPost(k, [o[0] + 18, o[1] + 12], 0); },
-  'lantern-landing': (k) => { const o = [k.part.x, k.part.z]; lampPost(k, [o[0] - 12, o[1] + 12], 0); },
+  'grave-yard-s': (k) => { churchyard(k); const o = [k.part.x, k.part.z]; lampPost(k, [o[0] - 20, o[1] - 9], 0); lampPost(k, [o[0] + 18, o[1] + 12], 0); },
+  'sexton-entry-e': (k) => churchyard(k), 'lantern-landing': (k) => { churchyard(k); const o = [k.part.x, k.part.z]; lampPost(k, [o[0] - 12, o[1] + 12], 0); },
 };
 void add; void arcs; void basket; void glazing; void reliquary; void STONE; void quad; void min; void PALE; void round;

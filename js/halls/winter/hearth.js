@@ -5,9 +5,9 @@ import {W,at,point,sides,polar,lerp,angle,rad,arc,row,solid,box2,plinth,pier,fin
   windowBay,rib,arcade,rod,bowl,pew,motion} from './stone.js';
 import {shard,drift,fracture} from './ice.js';
 import {rose,singer,shrine} from './relics.js';
-import {plume} from '../realms/plume.js';
+import {plume as greyPlume} from '../realms/plume.js';
 
-const half=Math.PI/2;
+const half=Math.PI/2, plume=made('plume',greyPlume);
 function vent(k,p,a,r,h){
   const q=point(p,a);
   const pool=Array.from({length:12},(_,j)=>q(r*Math.cos(rad(30*j)),.57*r*Math.sin(rad(30*j))));
