@@ -4,20 +4,20 @@
   "id": "burial-ground",
   "site": "winter.a",
   "name": "Burial Ground",
-  "notes": "Realm: The Winter Basilica, level 4, First Duel (winter.a). Boss: The Snow Sexton. Twist: Falling Candles. Designed by: Antigravity.\nEast-to-west descending graveyard sweep stepping from -8 m down to the -12 m dark mirror-ice boss floor between ruined halls (3 bridges, 3 corridors, 3 stairs).\nBoss fight (The Snow Sexton): 40 m clear smooth dark ice with NO fixed tracks or bright cracks so his 6 circling 2.9 m blizzard footprints (4 m out) and final 7th blow read cleanly; 14 x 19 x 6 m Black Timber Doors reflected in the ice stand unbroken on the north rim, exit leaves west.",
+  "notes": "Realm: The Winter Basilica, level 4, First Duel (winter.a). Boss: The Snow Sexton. Twist: Falling Candles. Designed by: Claude.\nA square churchyard. Three long burial plots make three sides of a walk round one black sheet of ice, and the fourth side is the drop. Every plot looks across the court at the doors, and the Sexton hears the player all the way round.\nBoss fight (The Snow Sexton): 40 m clear smooth dark ice with NO fixed tracks or bright cracks so his 6 circling 2.9 m blizzard footprints (4 m out) and final 7th blow read cleanly; 14 x 19 x 6 m Black Timber Doors reflected in the ice stand unbroken on the far rim.",
   "items": [
     {
       "id": "sexton-entry-e",
       "type": "room",
       "name": "Bell-cage gate",
-      "notes": "-8 m east arrival between frosted iron graveyard railings and leaning headstones.",
+      "notes": "-8 m arrival between frosted iron graveyard railings and leaning headstones.",
       "refs": [
         {
           "file": "02_burial_ground_mood.jpg"
         }
       ],
-      "x": 202,
-      "y": 42,
+      "x": 150,
+      "y": -40,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -25,6 +25,22 @@
       "role": "quay",
       "clear": 0,
       "level": -8
+    },
+    {
+      "id": "mourners-plot",
+      "type": "room",
+      "name": "Mourners’ plot",
+      "notes": "-8 m. Two rows of leaning stones with one straight path between them. Empty, except for a spade left standing in the snow.",
+      "refs": [],
+      "w": 40,
+      "h": 104,
+      "shape": "rect",
+      "role": "gallery",
+      "clear": 0,
+      "level": -8,
+      "x": 150,
+      "y": 70,
+      "angle": 0
     },
     {
       "id": "grave-yard-s",
@@ -36,77 +52,15 @@
           "file": "03_burial_ground_arena.jpg"
         }
       ],
-      "x": 110,
-      "y": 96,
+      "x": 42,
+      "y": 138,
       "angle": 0,
-      "w": 58,
+      "w": 112,
       "h": 46,
       "shape": "rect",
       "role": "arena",
       "clear": 26,
       "level": -8
-    },
-    {
-      "id": "belfry-north",
-      "type": "room",
-      "name": "Collapsed belfry ledge",
-      "notes": "-12 m frozen ledge beside a fallen bronze bell encased in icicles. Guarded by 1 Thaw Bearer and 1 Ice Penitent; hides Shovel Vault north.",
-      "refs": [
-        {
-          "file": "02_burial_ground_mood.jpg"
-        }
-      ],
-      "x": 92,
-      "y": -62,
-      "angle": 0,
-      "w": 56,
-      "h": 46,
-      "shape": "polygon",
-      "role": "arena",
-      "clear": 24,
-      "level": -12,
-      "points": [
-        {
-          "x": -0.5,
-          "y": -0.5
-        },
-        {
-          "x": 0.5,
-          "y": -0.5
-        },
-        {
-          "x": 0.5,
-          "y": 0.5
-        },
-        {
-          "x": -0.2857,
-          "y": 0.5
-        },
-        {
-          "x": -0.5,
-          "y": 0.2609
-        }
-      ]
-    },
-    {
-      "id": "shovel-vault",
-      "type": "room",
-      "name": "Sexton tool crypt",
-      "notes": "Secret. Frost-bound tomb cellar behind a rusted iron cemetery gate north of Collapsed belfry ledge.",
-      "refs": [
-        {
-          "file": "04_sexton_gate.png"
-        }
-      ],
-      "x": 92,
-      "y": -130,
-      "angle": 0,
-      "w": 28,
-      "h": 28,
-      "shape": "rect",
-      "role": "vault",
-      "clear": 0,
-      "level": -12
     },
     {
       "id": "lantern-landing",
@@ -121,13 +75,75 @@
           "file": "04_sexton_gate.png"
         }
       ],
-      "x": 6,
-      "y": 18,
+      "x": -82,
+      "y": 138,
       "angle": 0,
-      "w": 48,
-      "h": 44,
+      "w": 52,
+      "h": 52,
       "shape": "octagon",
       "role": "gallery",
+      "clear": 0,
+      "level": -12
+    },
+    {
+      "id": "belfry-north",
+      "type": "room",
+      "name": "Collapsed belfry ledge",
+      "notes": "-12 m frozen ledge beside a fallen bronze bell encased in icicles. Guarded by 1 Thaw Bearer and 1 Ice Penitent; hides Shovel Vault.",
+      "refs": [
+        {
+          "file": "02_burial_ground_mood.jpg"
+        }
+      ],
+      "x": -142,
+      "y": 40,
+      "angle": 0,
+      "w": 46,
+      "h": 104,
+      "shape": "polygon",
+      "role": "arena",
+      "clear": 24,
+      "level": -12,
+      "points": [
+        {
+          "x": -0.5,
+          "y": -0.5
+        },
+        {
+          "x": 0.5,
+          "y": -0.42
+        },
+        {
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "x": -0.2,
+          "y": 0.5
+        },
+        {
+          "x": -0.5,
+          "y": 0.3
+        }
+      ]
+    },
+    {
+      "id": "shovel-vault",
+      "type": "room",
+      "name": "Sexton tool crypt",
+      "notes": "Secret. Frost-bound tomb cellar behind a rusted iron cemetery gate off Collapsed belfry ledge.",
+      "refs": [
+        {
+          "file": "04_sexton_gate.png"
+        }
+      ],
+      "x": -208,
+      "y": 44,
+      "angle": 0,
+      "w": 28,
+      "h": 28,
+      "shape": "rect",
+      "role": "vault",
       "clear": 0,
       "level": -12
     },
@@ -135,7 +151,7 @@
       "id": "sexton-court",
       "type": "room",
       "name": "Court of The Snow Sexton",
-      "notes": "Boss arena from 04_snow_sexton_court.jpg (54 x 56 m at -12 m): smooth unbroken dark mirror-ice floor (40 m clear, strictly NO fixed tracks or bright cracks so blizzard footprints read crisply). 14 x 19 x 6 m Black Timber Doors in a stone recess stand on the north rim.",
+      "notes": "Boss arena from 04_snow_sexton_court.jpg (54 x 56 m at -12 m): smooth unbroken dark mirror-ice floor (40 m clear, strictly NO fixed tracks or bright cracks so blizzard footprints read crisply). 14 x 19 x 6 m Black Timber Doors in a stone recess stand on the far rim.",
       "refs": [
         {
           "file": "01_burial_ground.jpg"
@@ -144,12 +160,12 @@
           "file": "04_sexton_gate.png"
         }
       ],
-      "x": -112,
-      "y": -16,
+      "x": 6,
+      "y": 10,
       "angle": 0,
-      "w": 62,
+      "w": 66,
       "h": 62,
-      "shape": "round",
+      "shape": "octagon",
       "role": "boss",
       "clear": 40,
       "level": -12
@@ -158,14 +174,14 @@
       "id": "aisle-west-exit",
       "type": "room",
       "name": "Lower nave approach",
-      "notes": "West exit arch opening toward The Last Aisle (-16 m) and The Warrant.",
+      "notes": "Exit arch opening toward The Last Aisle (-16 m) and The Warrant.",
       "refs": [
         {
           "file": "01_burial_ground.jpg"
         }
       ],
-      "x": -214,
-      "y": -16,
+      "x": -118,
+      "y": -104,
       "angle": 0,
       "w": 44,
       "h": 38,
@@ -177,60 +193,102 @@
     {
       "id": "p-w4-1",
       "type": "corridor",
-      "name": "Headstone lane",
-      "notes": "Snowy -8 m cemetery lane lined with rusted railings.",
+      "name": "Lych path",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "sexton-entry-e",
-        "x": -0.42,
-        "y": 0.3
+        "x": 0.0,
+        "y": 0.4605
       },
       "b": {
-        "room": "grave-yard-s",
-        "x": 0.42,
-        "y": -0.25
+        "room": "mourners-plot",
+        "x": 0.0,
+        "y": -0.4856
       },
-      "width": 11,
+      "width": 12,
       "way": "main",
       "level": -8,
       "end": -8
     },
     {
       "id": "p-w4-2",
-      "type": "stairs",
-      "name": "Belfry drop stairs",
-      "notes": "Icy stone stairs descending 4 m to Collapsed belfry ledge.",
+      "type": "bridge",
+      "name": "Corner of the yard",
+      "notes": "",
       "refs": [],
       "a": {
-        "room": "sexton-entry-e",
-        "x": -0.4,
-        "y": -0.35
+        "room": "mourners-plot",
+        "x": -0.396,
+        "y": 0.4319
+      },
+      "b": {
+        "room": "grave-yard-s",
+        "x": 0.4626,
+        "y": -0.0632
+      },
+      "width": 12,
+      "way": "main",
+      "level": -8,
+      "end": -8
+    },
+    {
+      "id": "p-w4-3",
+      "type": "stairs",
+      "name": "Sunken steps",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "grave-yard-s",
+        "x": -0.4866,
+        "y": 0.0
+      },
+      "b": {
+        "room": "lantern-landing",
+        "x": 0.4712,
+        "y": 0.0
+      },
+      "width": 12,
+      "way": "main",
+      "level": -8,
+      "end": -12
+    },
+    {
+      "id": "p-w4-4",
+      "type": "corridor",
+      "name": "Bell-rope passage",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "lantern-landing",
+        "x": -0.3039,
+        "y": -0.3473
       },
       "b": {
         "room": "belfry-north",
-        "x": 0.42,
-        "y": 0.3
+        "x": 0.3339,
+        "y": 0.4517
       },
       "width": 11,
       "way": "side",
-      "level": -8,
+      "level": -12,
       "end": -12
     },
     {
       "id": "p-w4-sec",
       "type": "corridor",
-      "name": "Cemetery gate gap",
-      "notes": "Hidden wrought-iron gate buried in snow.",
+      "name": "Cemetery gate",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "belfry-north",
-        "x": 0,
-        "y": -0.42
+        "x": -0.4611,
+        "y": 0.0124
       },
       "b": {
         "room": "shovel-vault",
-        "x": 0,
-        "y": 0.38
+        "x": 0.4367,
+        "y": -0.0265
       },
       "width": 7,
       "way": "secret",
@@ -238,83 +296,20 @@
       "end": -12
     },
     {
-      "id": "p-w4-3",
-      "type": "stairs",
-      "name": "Grave-pit steps",
-      "notes": "Stepped frozen stair descending to -12 m.",
-      "refs": [],
-      "a": {
-        "room": "grave-yard-s",
-        "x": -0.1,
-        "y": -0.45
-      },
-      "b": {
-        "room": "belfry-north",
-        "x": 0.1,
-        "y": 0.45
-      },
-      "width": 10,
-      "way": "side",
-      "level": -8,
-      "end": -12
-    },
-    {
-      "id": "p-w4-4",
-      "type": "stairs",
-      "name": "Lantern stair descent",
-      "notes": "Broad frosted steps descending onto Blue-lantern landing.",
-      "refs": [],
-      "a": {
-        "room": "grave-yard-s",
-        "x": -0.42,
-        "y": -0.3
-      },
-      "b": {
-        "room": "lantern-landing",
-        "x": 0.38,
-        "y": 0.4
-      },
-      "width": 11,
-      "way": "main",
-      "level": -8,
-      "end": -12
-    },
-    {
       "id": "p-w4-5",
       "type": "bridge",
-      "name": "Frost-rail bridge",
-      "notes": "Level -12 m bridge bordered by icicle-draped railings.",
-      "refs": [],
-      "a": {
-        "room": "belfry-north",
-        "x": -0.42,
-        "y": 0.3
-      },
-      "b": {
-        "room": "lantern-landing",
-        "x": 0.38,
-        "y": -0.38
-      },
-      "width": 10,
-      "way": "side",
-      "level": -12,
-      "end": -12
-    },
-    {
-      "id": "p-w4-6",
-      "type": "bridge",
-      "name": "Sexton court span",
-      "notes": "Level -12 m dark-ice causeway opening onto Court of The Snow Sexton.",
+      "name": "Blue-lantern bridge",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "lantern-landing",
-        "x": -0.45,
-        "y": -0.15
+        "x": 0.256,
+        "y": -0.3724
       },
       "b": {
         "room": "sexton-court",
-        "x": 0.42,
-        "y": 0.12
+        "x": -0.2554,
+        "y": 0.3954
       },
       "width": 13,
       "way": "main",
@@ -322,41 +317,62 @@
       "end": -12
     },
     {
-      "id": "p-w4-7",
+      "id": "p-w4-6",
       "type": "bridge",
-      "name": "North door flank span",
-      "notes": "Flanking frozen span feeding into the north-east rim of the court.",
+      "name": "Fallen bell beam",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "belfry-north",
-        "x": -0.45,
-        "y": 0.1
+        "x": 0.447,
+        "y": -0.1229
       },
       "b": {
         "room": "sexton-court",
-        "x": 0.25,
-        "y": -0.4
+        "x": -0.4655,
+        "y": 0.067
       },
-      "width": 10,
+      "width": 11,
       "way": "side",
       "level": -12,
       "end": -12
     },
     {
+      "id": "p-w4-7",
+      "type": "stairs",
+      "name": "Mourners’ stair",
+      "notes": "",
+      "refs": [],
+      "a": {
+        "room": "mourners-plot",
+        "x": -0.4215,
+        "y": -0.2373
+      },
+      "b": {
+        "room": "sexton-court",
+        "x": 0.4526,
+        "y": 0.1338
+      },
+      "width": 11,
+      "way": "side",
+      "level": -8,
+      "end": -12
+    },
+    {
       "id": "p-w4-8",
       "type": "corridor",
-      "name": "West nave arch",
-      "notes": "Ruined stone corridor opening west toward The Last Aisle.",
+      "name": "Under the yard wall",
+      "notes": "",
       "refs": [],
       "a": {
         "room": "sexton-court",
-        "x": -0.45,
-        "y": 0
+        "x": -0.3346,
+        "y": -0.3275
       },
       "b": {
         "room": "aisle-west-exit",
-        "x": 0.45,
-        "y": 0
+        "x": 0.3263,
+        "y": 0.3473
       },
       "width": 12,
       "way": "main",
@@ -369,8 +385,8 @@
       "name": "Player start",
       "notes": "Stepping into the snow-choked burial ground above the dark ice.",
       "refs": [],
-      "x": 210,
-      "y": 42,
+      "x": 158,
+      "y": -40,
       "parent": "sexton-entry-e"
     },
     {
@@ -379,8 +395,8 @@
       "name": "Exit",
       "notes": "Opens The Last Aisle (-16 m) and The Warrant.",
       "refs": [],
-      "x": -222,
-      "y": -16,
+      "x": -126,
+      "y": -104,
       "parent": "aisle-west-exit"
     },
     {
@@ -389,9 +405,9 @@
       "name": "Rusted cemetery gate",
       "notes": "Conceals Sexton tool crypt.",
       "refs": [],
-      "x": 92,
-      "y": -84.5,
-      "angle": 0,
+      "x": -165,
+      "y": 41.39,
+      "angle": 86.52999999999997,
       "w": 4,
       "h": 1.2,
       "parent": "belfry-north",
@@ -403,8 +419,8 @@
       "name": "Sexton bell-key chest",
       "notes": "Bronze bell clappers and frost-lantern wicks.",
       "refs": [],
-      "x": 92,
-      "y": -134,
+      "x": -208,
+      "y": 40,
       "parent": "shovel-vault"
     },
     {
@@ -413,8 +429,8 @@
       "name": "Yard Frostbound Nun",
       "notes": "",
       "refs": [],
-      "x": 104,
-      "y": 90,
+      "x": 36,
+      "y": 132,
       "parent": "grave-yard-s",
       "enemy": "frostboundnun",
       "count": 1,
@@ -426,8 +442,8 @@
       "name": "Yard Ice Penitent",
       "notes": "",
       "refs": [],
-      "x": 118,
-      "y": 100,
+      "x": 50,
+      "y": 142,
       "parent": "grave-yard-s",
       "enemy": "icepenitent",
       "count": 1,
@@ -439,8 +455,8 @@
       "name": "Yard Wolves",
       "notes": "",
       "refs": [],
-      "x": 106,
-      "y": 104,
+      "x": 38,
+      "y": 146,
       "parent": "grave-yard-s",
       "enemy": "cathedralwolf",
       "count": 2,
@@ -452,8 +468,8 @@
       "name": "Belfry Thaw Bearer",
       "notes": "",
       "refs": [],
-      "x": 86,
-      "y": -66,
+      "x": -148,
+      "y": 36,
       "parent": "belfry-north",
       "enemy": "thawbearer",
       "count": 1,
@@ -465,8 +481,8 @@
       "name": "Belfry Penitent",
       "notes": "",
       "refs": [],
-      "x": 98,
-      "y": -58,
+      "x": -136,
+      "y": 44,
       "parent": "belfry-north",
       "enemy": "icepenitent",
       "count": 1,
@@ -485,8 +501,8 @@
           "file": "04_sexton_gate.png"
         }
       ],
-      "x": -112,
-      "y": -16,
+      "x": 6,
+      "y": 10,
       "parent": "sexton-court"
     },
     {
@@ -502,8 +518,8 @@
           "file": "04_sexton_gate.png"
         }
       ],
-      "x": -112,
-      "y": -43,
+      "x": 6,
+      "y": -17,
       "angle": 90,
       "w": 6,
       "h": 14,
@@ -516,15 +532,15 @@
     {
       "id": "z-w4-curb",
       "type": "zone",
-      "name": "Low south graveyard curb",
+      "name": "Low graveyard curb",
       "notes": "Low 0.55 m snow curb leaving the smooth dark ice floor unobstructed.",
       "refs": [
         {
           "file": "01_burial_ground.jpg"
         }
       ],
-      "x": -112,
-      "y": 13.5,
+      "x": 6,
+      "y": 39.5,
       "angle": 90,
       "w": 1.5,
       "h": 20,
