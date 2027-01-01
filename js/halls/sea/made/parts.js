@@ -30,8 +30,39 @@ export function lantern(k, [x, y, z], s = 1, { a = 0, strength = 1, ink = F('bla
   if (ring) k.tube(Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * TAU, q = at(p, a, 0.09 * s * cos(t)); return [q[0], y + 1.14 * s + 0.09 * s * sin(t), q[1]]; }), 0.016 * s, ink, { n: 5, closed: true });
   fire(k, [x, y + 0.38 * s, z], strength, { reach: 5 + 2.4 * s, ...more });
 }
+// Face a freestanding light into the quay from the nearest exposed
+// edge. The cut edges end at the bridge mouths, even on a round island.
+function quayBearing(k, [x,z]) {
+  let best = Infinity, bearing;
+  for (const edge of k.c.lay.edges) {
+    if (edge.source.item?.id !== k.part.id) continue;
+    const {a,b,n} = edge, dx = b.x-a.x, dz = b.y-a.y;
+    const length2 = dx*dx + dz*dz;
+    if (length2 < .01) continue;
+    const u = x-a.x, v = z-a.y;
+    const t = max(0, min(1, (u*dx+v*dz)/length2));
+    const d = (u-t*dx)**2 + (v-t*dz)**2;
+    if (d < best) {
+      best = d;
+      bearing = Math.atan2(n.y,n.x);
+    }
+  }
+  return bearing;
+}
 WORKS.lamp = (k, p, h = 3.4, s = 1, y = 0) => { // a post with an arm, and a storm lantern hung from it
-  const a = pick(p[0], p[1]) * TAU, P = place(k, p, a), H = y + h, e = 0.72 * s; if (h < 2.2) { k.box(p, 0.5 * s, 0.5 * s, y, h - 1.05 * s, INK_.timber, a); lantern(k, P(0, H - 1.05 * s), s, { a }); return; }
+  // The stand is solid, but a player can walk under its projecting
+  // bracket. Leave room below the iron rim on the short harbour lights.
+  const post = y === 0 && h >= 2.2;
+  const a = (post ? quayBearing(k,p) : undefined) ?? pick(p[0], p[1])*TAU;
+  const e = 0.72*s;
+  if (post) {
+    h = max(h, 2.32 + 1.36*s);
+    // Give both ends of the arm one level footing. On a salt step
+    // the light at the tip otherwise rises away from the rigid cage.
+    if (k.part.outline) k.heavy.push([...at(p, a, e/2), .9*s + .32]);
+  }
+  const P = place(k, p, a), H = y + h;
+  if (h < 2.2) { k.box(p, 0.5 * s, 0.5 * s, y, h - 1.05 * s, INK_.timber, a); lantern(k, P(0, H - 1.05 * s), s, { a }); return; }
   k.lathe(p, y, [[0, 0], [0.36 * s, 0], [0.36 * s, 0.14 * s], [0.24 * s, 0.2 * s], [0.19 * s, 0.42 * s], [0, 0.42 * s]], F('iron'), { n: 10 }); k.prism([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => P(u * 0.12 * s, y + 0.3 * s, v * 0.12 * s)), [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => P(u * 0.095 * s, H + 0.18 * s, v * 0.095 * s)), W('timber'));
   k.tube(curve([P(0.05, H - 0.75 * s), P(e * 0.55, H - 0.42 * s), P(e, H - 0.02 * s)], 5), 0.034 * s, F('iron'), { n: 6 }); k.tube([P(-0.16 * s, H, 0), P(e + 0.12 * s, H + 0.02 * s, 0)], 0.04 * s, F('iron'), { n: 6 }); k.tube([P(e, H, 0), P(e, H - 0.2 * s, 0)], 0.014 * s, F('black'), { n: 5 }); for (const f of [0.3, 0.72]) k.box(p, 0.27 * s, 0.27 * s, y + h * f, 0.07 * s, INK_.iron, a);
   lantern(k, P(e, H - 1.36 * s), 0.98 * s, { a, floor: k.y + y }); k.tube(curve([P(-0.12 * s, H - 0.3 * s), P(-0.2 * s, H - 0.9 * s, 0.1), P(-0.13 * s, H - 1.5 * s)], 5), 0.022 * s, ROPE, { n: 5 });

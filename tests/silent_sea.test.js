@@ -317,6 +317,16 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
   const scenery=solid.filter(m=>m.userData.part==='Salt flats'&&
     m.userData.layer==='surrounds'&&/ \/ (wood|stone)$/.test(m.name));
   if(port.slug==='salt-harbour'){
+    // At Bow cove the lamp used to hang at face height, outside its
+    // post's collision volume. Its arm should light the approach.
+    const lamp=w.lamps.find(([x,,z])=>Math.hypot(x-138.74,z-42)<.7);
+    assert.ok(lamp,'missing cove light');
+    const [lx,ly,lz]=lamp,cove=lay.at('wrecked-bow-cove');
+    assert.ok(Math.hypot(lx-cove.x,lz-cove.z)<Math.hypot(138.74-cove.x,42-cove.z)-.55);
+    const plumb=new T.Raycaster(new T.Vector3(lx,lay.ground(lx,lz)+.1,lz),new T.Vector3(0,1,0),0,4);
+    const [rim]=plumb.intersectObjects(solid.filter(m=>m.userData.part===cove.id&&m.name.endsWith(' / iron')),false);
+    assert.ok(rim&&rim.distance>2.14,'low cove lantern');
+    assert.ok(Math.abs(ly-rim.point.y-.38*.98*.84)<.02,'light separated from lantern');
     // The gangway is hoisted over the water. It meets the gunwale above
     // the east face of the quay, with no extra route into the ship.
     const quay=lay.at('launch-tongue'),east=Math.max(...quay.outline.map(([x])=>x));
