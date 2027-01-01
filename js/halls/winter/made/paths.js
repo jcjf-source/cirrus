@@ -23,6 +23,13 @@ function way(k, I, wind) {
   }
   if (!blocked) { panel(k, Array.from({ length: 8 }, (_, i) => polar(o, R, i * 45 + 22.5)), wind); compass(k, o, R * 0.72, { n: 8 }); }
 }
+// one worn sheet from end to end of the hall, along its length or across it, with a narrow strip of gilt stone on either hand
+function runner(k, I, wind) {
+  const o = [k.part.x, k.part.z], land = k.c.land[k.part.id] ?? {}, a = ((land.along ?? 0) * PI) / 180, w = land.wide ?? 3.6, R = k.part.bound, on = (u) => [-w - 1.2, 0, w + 1.2].every((v) => { const q = at(o, a, u, v); return k.c.lay.shapeOf(...q) === k.part && toEdge(I, ...q) > 0.9; }) && k.flats.every(([s, d]) => len(s, at(o, a, u)) > d + w); let u0 = 0, u1 = 0; while (u0 > -R && on(u0 - 0.5)) u0 -= 0.5; while (u1 < R && on(u1 + 0.5)) u1 += 0.5; if (u1 - u0 < 14) return way(k, I, wind);
+  const q = (u, v) => at(o, a, u, v), L = u1 - u0, n = max(1, 2 * round((L / 15 - 1) / 2) + 1); for (let i = 0; i < n; i++) { const a0 = u0 + (L * i) / n + (i ? 0.3 : 0), a1 = u0 + (L * (i + 1)) / n - (i < n - 1 ? 0.3 : 0); panel(k, [q(a0, -w), q(a1, -w), q(a1, w), q(a0, w)], wind); }
+  for (const s of S) { k.bar(q(u0, s * (w + 1)), q(u1, s * (w + 1)), 0.5, 0.012, 0.004, KERB); k.bar(q(u0, s * (w + 1.5)), q(u1, s * (w + 1.5)), 0.08, 0.014, 0.004, GOLD); for (let u = u0 + 3; u < u1 - 2; u += 6) if (free(k, q(u, s * (w + 3)), 1)) k.ring(q(u, s * (w + 2.7)), 0.7, 0.08, 0.012, 0.003, GOLD, 0, 360, 24); }
+  compass(k, o, w * 0.86, { n: 8, a: a * 57.3 }); for (let u = 9; u < max(-u0, u1) - 3; u += 9) for (const s of S) if (s * u > u0 + 3 && s * u < u1 - 3 && free(k, q(s * u, 0), 2)) compass(k, q(s * u, 0), w * 0.5, { n: 6, rich: false, a: a * 57.3 });
+}
 // rows of slabs over the dead, worn, cracked across, a few gone under the snow. The ways over them are kept clear
 function graves(k, I, wind) {
   const o = [k.part.x, k.part.z], M = dirs(k, o); let best = [0, 0]; for (let i = 0; i < I.length; i++) { const l = len(I[i], I[(i + 1) % I.length]); if (l > best[0] + 0.5) best = [l, angle(I[i], I[(i + 1) % I.length])]; } const a = best[1], R = k.part.bound;
@@ -31,7 +38,7 @@ function graves(k, I, wind) {
     const e = a + 0.07 * (s - 0.5), w = 1.25 + 0.25 * pick(u, 2), l = 2.7 + 0.4 * pick(v, 3), P = (x, y) => at(q, e, x, y), tone = 0.5 + 0.55 * pick(s, 4), coat = c('inset', s > 0.6 ? 'pale' : 'worn', tone), y = 0.028, top = (x0, x1, y0, y1, dx = 0) => k.fan([P(x0 + dx, y0), P(x1 + dx, y0), P(x1 + dx, y1), P(x0 + dx, y1)].map((r) => [r[0], k.y + y, r[1]]), coat), split = pick(s, 9) < 0.3, h = (pick(s, 5) - 0.5) * 0.9;
     k.fan([P(-w / 2 - 0.07, -l / 2 - 0.07), P(w / 2 + 0.07, -l / 2 - 0.07), P(w / 2 + 0.07, l / 2 + 0.07), P(-w / 2 - 0.07, l / 2 + 0.07)].map((r) => [r[0], k.y + 0.012, r[1]]), c('inset', 'deep', 0.8)); if (split) { top(-w / 2, w / 2, -l / 2, h - 0.05); top(-w / 2, w / 2, h + 0.06, l / 2, 0.07); } else top(-w / 2, w / 2, -l / 2, l / 2);
     const line = (x0, y0, x1, y1, t = 0.05, m = THIN) => k.beam([[...P(x0, y0)].toSpliced(1, 0, k.y + y + 0.006), [...P(x1, y1)].toSpliced(1, 0, k.y + y + 0.006)], t, 0.01, m, { plain: true }), b = w / 2 - 0.15, d = l / 2 - 0.15, kind = floor(pick(s, 7) * 3);
-    for (const g of S) { line(g * b, -d, g * b, d, 0.03); line(-b, g * d, b, g * d, 0.03); } if (kind === 2) k.ring(P(0, -d * 0.45), 0.34, 0.06, y + 0.002, 0.004, GOLD); line(0, -d * 0.82, 0, kind ? d * 0.1 : d * 0.55, 0.09, GOLD); line(-b * 0.62, -d * 0.45, b * 0.62, -d * 0.45, 0.09, GOLD); if (kind) for (let j = 0; j < 4; j++) line(-b * 0.7, d * (0.3 + 0.15 * j), b * (0.7 - 0.4 * pick(j, s)), d * (0.3 + 0.15 * j), 0.035, c('inset', 'deep'));
+    for (const g of S) { line(g * b, -d, g * b, d, 0.03); line(-b, g * d, b, g * d, 0.03); } if (kind === 2) k.ring(P(0, -d * 0.45), 0.34, 0.06, y + 0.002, 0.004, GOLD); const G1 = pick(s, 11) < 0.3 ? GOLD : c('inset', 'deep'); if (pick(s, 12) < 0.25) continue; line(0, -d * 0.82, 0, kind ? d * 0.1 : d * 0.55, 0.09, G1); line(-b * 0.62, -d * 0.45, b * 0.62, -d * 0.45, 0.09, G1); if (kind) for (let j = 0; j < 4; j++) line(-b * 0.7, d * (0.3 + 0.15 * j), b * (0.7 - 0.4 * pick(j, s)), d * (0.3 + 0.15 * j), 0.035, c('inset', 'deep'));
   }
   if (free(k, o, 4)) { k.ring(o, 4.5, 0.42, 0.01, 0.004, KERB); k.ring(o, 4.0, 0.07, 0.014, 0.004, GOLD); compass(k, o, 3.6, { n: 8 }); } void wind;
 }
@@ -40,7 +47,7 @@ function maze(k, I, wind) {
   const o = [k.part.x, k.part.z]; let R = min(17, toEdge(I, ...o) - 1.6); for (const [x, z, h] of k.heavy) R = min(R, hypot(x - o[0], z - o[1]) - h - 0.3); for (const [s, d] of k.flats) R = min(R, len(s, o) - d); if (R < 7) return way(k, I, wind);
   const n = max(5, min(10, round(R / 1.55))), g = R / (n + 2.6), r0 = 2.6 * g, W = min(0.34, g * 0.24);
   panel(k, Array.from({ length: 16 }, (_, i) => polar(o, r0 - W, i * 22.5)), wind); compass(k, o, r0 * 0.78, { n: 8 });
-  for (let i = 0; i <= n; i++) { const r = r0 + i * g, t = [90, 270, 0, 180, 90, 0, 270, 180][(i * 3) % 8] + (i % 2 ? 14 : -14), d = ((g * 0.95) / r) * 57.3; if (i === n) k.ring(o, r, W * 1.5, 0.012, 0.004, KERB, 90 + d * 0.6, 450 - d * 0.6, 96); else k.ring(o, r, W, 0.012, 0.004, KERB, t + d / 2, t + 360 - d / 2, 72); k.ring(o, r - g / 2, 0.035, 0.01, 0.003, THIN, 0, 360, 72);
+  for (let i = 0; i <= n; i++) { const r = r0 + i * g, t = [90, 270, 0, 180, 90, 0, 270, 180][(i * 3) % 8] + (i % 2 ? 14 : -14), d = ((g * 0.95) / r) * 57.3; if (i < n && i % 3 === 0) k.ring(o, r + g / 2, g - W * 1.6, 0.008, 0.004, ['pool', [0.15, 0.04, 0]], 0, 360, 72); if (i === n) k.ring(o, r, W * 1.5, 0.012, 0.004, KERB, 90 + d * 0.6, 450 - d * 0.6, 96); else k.ring(o, r, W, 0.012, 0.004, KERB, t + d / 2, t + 360 - d / 2, 72); k.ring(o, r - g / 2, 0.035, 0.01, 0.003, THIN, 0, 360, 72);
     if (i < n) for (const e of [t + d / 2 + 1, t + 180 + 30 * (pick(i, 3) - 0.5)]) { const A = polar(o, r, e), B = polar(o, r + g, e); k.bar(A, B, W, 0.012, 0.004, KERB); } }
   for (let i = 0; i < 72; i++) { const A = polar(o, R + 0.1, i * 5), q = polar(o, R + 0.5, i * 5); if (i % 2) k.ring(q, 0.22, 0.07, 0.012, 0.003, GOLD, 0, 360, 10); void A; } k.ring(o, R + 1, 0.09, 0.012, 0.003, GOLD, 0, 360, 96);
 }
@@ -64,5 +71,5 @@ function melt(k, I, wind) {
     if (r > 3) compass(k, q, r * 0.44, { n: 6, rich: r > 4.5 });
   }
 }
-export const PATHS = { way, graves, maze, tiles, melt };
+export const PATHS = { way, runner, graves, maze, tiles, melt };
 void ceil; void lerp;

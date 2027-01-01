@@ -432,6 +432,8 @@ export const pipes=block('pipes',L=>L,2.4,(L,h=12)=>h,W.blue);
 export const blocks=block('blocks',L=>L,(L,h,d=1.5)=>d+.2,(L,h=4)=>h,W.blue);
 export const cluster=block('cluster',(h=5)=>.44*h,(h=5)=>.4*h,(h=5)=>h,W.frost,false);
 export const screen=block('screen',L=>L,1.5,(L,h=8)=>h,W.blue);
+export const stump=block('stump',(h=4,w=2.2)=>w,(h=4,w=2.2)=>w,(h=4)=>h);
+export const pilgrim=block('pilgrim',(h=3.6)=>.34*h,(h=3.6)=>.34*h,(h=3.6)=>h,W.ash);
 export const pillar=block('pillar',(h,r=1.6)=>2.5*r,(h,r=1.6)=>2.5*r,(h=16)=>h,W.blue);
 export const stall=block('stall',(L=6)=>L+.2,2.9,3.4,W.timber);
 export const chestTomb=block('chestTomb',2.6,4.5,1.6);
