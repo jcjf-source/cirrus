@@ -7,8 +7,9 @@ import { chain } from './metalwork.js';
 // Cross sections of the casting. A narrow raised roll borders a channel
 // of dark metal on both sides. Slice the curve at the changes of section
 // to keep the underside continuous through the hollow near each hook.
-function casting(k,rows,point,d,reverse,full) {
-  const edge=full?[[1,.76,H.gold],[.907,1,H.brass],[.673,1,H.bronze],
+function casting(k,rows,point,d,reverse,full,gilded) {
+  const edge=gilded?[[1,.76,H.light],[.907,1,H.gold],[.73,1,H.brass],[.646,.93,H.bronze],
+    [.54,.902,H.gold]]:full?[[1,.76,H.gold],[.907,1,H.brass],[.673,1,H.bronze],
     [.589,.902,H.iron]]:[[1,.78,H.brass],[.703,1,H.iron]];
   const section=[...edge,...edge.map(([f,v])=>[-f,v]).reverse()];
   const outline=[...section,...section.map(([f,v])=>[f,-v]).reverse()];
@@ -51,7 +52,7 @@ function arm(k,p,a,y,s,sign,full) {
     return [X,k.y+y+s*(h-sign*.061*x),Z];
   };
   const stations=full?beam:beam.filter((_,j)=>j%2===0);
-  casting(k,stations,point,.282,sign<0,full);
+  casting(k,stations,point,.282,sign<0,full,s>1);
   if(k.fit)for(let i=1;i<stations.length;i++){
     const [u,h,r]=stations[i-1],[v,H2,R]=stations[i];
     const x=(u+v)*.5*sign,w=Math.max(r,R);
@@ -79,7 +80,7 @@ function fulcrum(k,p,a,y,s,full) {
     const [X,Z]=at(p,a,s*x,s*d);
     return [X,k.y+y+s*h,Z];
   };
-  casting(k,upright,point,.57,true,full);
+  casting(k,upright,point,.57,true,full,s>1);
   k.record(p,1.662*s,1.14*s,y+7.696*s,2.789*s,a,H.bronze,'fulcrum');
   const pivot=(r,d,n,c)=>{
     const v=Array.from({length:n},(_,i)=>[r*s*Math.sin(2*Math.PI*i/n),y+s*(9.08+r*Math.cos(2*Math.PI*i/n))]);
@@ -96,22 +97,31 @@ function fulcrum(k,p,a,y,s,full) {
 }
 
 function standard(k,p,a,y,s,full) {
-  for(const [w,b,h,R,c] of [[2.33,0,.18,2.33,H.slate],[2.24,.18,.224,2.018,H.pale],
+  // Keep the court standard inside the circular altar. A broad gilded
+  // sleeve carries the taller casting above the lower clock faces.
+  if(s>1){
+    turn(k,p,y,[[0,1.39,H.brass],[.2,1.54,H.bronze],[.35,1.51,H.gold],
+      [.46,1.34,H.iron],[1.68,1.17,H.bronze],[2.26,1.21,H.gold],
+      [2.37,1.19,H.brass],[1.91*s,1.01]],24);
+    k.record(p,3.08,3.08,y,1.91*s,a,H.brass,'plinth');
+  }else{
+    for(const [w,b,h,R,c] of [[2.33,0,.18,2.33,H.slate],[2.24,.18,.224,2.018,H.pale],
     [2.097,.404,.18,2.097,H.marble],[1.92,.584,.147,1.774,H.brass],
     [1.75,.731,.362,1.406,H.iron],[1.406,1.093,.507,1.28,H.iron],
     [1.468,1.6,.17,1.481,H.bronze],[1.522,1.77,.082,1.522,H.brass]]){
-    k.slab(box2(p,w*s,w*s,a),y+b*s,h*s,c,box2(p,R*s,R*s,a));
+      k.slab(box2(p,w*s,w*s,a),y+b*s,h*s,c,box2(p,R*s,R*s,a));
+    }
+    k.record(p,2.33*s,2.33*s,y,1.852*s,a,H.slate,'plinth');
   }
-  k.record(p,2.33*s,2.33*s,y,1.852*s,a,H.slate,'plinth');
   k.record(p,1.348*s,1.348*s,y+1.84*s,6.051*s,a,H.iron,'post');
   turn(k,p,y,[[1.84,.674,H.bronze],[2.037,.506,H.brass],[2.173,.525,H.iron],
-    [2.263,.481,H.iron],[6.913,.481,H.brass],[6.992,.547,H.bronze],[7.141,.509,H.brass],
+    [2.263,.481,s>1?H.brass:H.iron],[6.913,.481,H.brass],[6.992,.547,H.bronze],[7.141,.509,H.brass],
     [7.389,.668,H.bronze],[7.497,.746,H.brass],[7.623,.584,H.bronze],[7.891,.509]]
     .map(([h,r,c])=>[h*s,r*s,c]),full?16:8,a);
   if(full)for(let i=0;i<8;i++){
     const t=a+rad(i*45),q=at(p,t,0,.464*s);
-    k.box(q,.221*s,.049*s,y+2.495*s,4.162*s,H.slate,t);
-    k.box(q,.145*s,.061*s,y+2.589*s,3.975*s,H.iron,t);
+    k.box(q,.221*s,.049*s,y+2.495*s,4.162*s,s>1?H.gold:H.slate,t);
+    k.box(q,.145*s,.061*s,y+2.589*s,3.975*s,s>1?H.bronze:H.iron,t);
   }
   k.box(p,1.496*s,1.376*s,y+7.446*s,.174*s,H.brass,a);
 }
@@ -165,7 +175,7 @@ function pan(k,p,a,top,s,full) {
     const low=rim(r,h);
     for(let j=0;j<n;j++){
       const l=(j+1)%n;
-      k.batch.face([last[j],low[j],low[l],last[l]],H.brass,1,'band');
+      k.batch.face([last[j],low[j],low[l],last[l]],s>1?H.gold:H.brass,1,'band');
     }
     last=low;
   }

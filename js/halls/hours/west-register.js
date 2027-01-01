@@ -112,7 +112,7 @@ export function receiptsDesk(k,p,a) {
 
 // A set of three graduated test weights and the open book from which
 // the clerk reads the assay. Everything stays on the existing slab.
-export function testWeights(k,p) {
+export function testWeights(k,p,bay) {
   for(const s of sides){
     const v=at(p,0,0,s*1.932);
     k.box(v,9.463,.061,.163,.786,trim);
@@ -121,10 +121,26 @@ export function testWeights(k,p) {
       k.box(at(v,0,x),1.507,.146,.29,.526,wood);
     }
   }
-  accounts(k,at(p,0,-.282,.394),0,1.48);
-  for(let i=0;i<3;i++){
+  // Filing trays, an open register and a short rack of nested weights
+  // leave the middle bay clear for the larger of the two balances.
+  const table=(x,z)=>at(p,0,x,z);
+  if(bay===0){
+    archive(k,table(-1.052,-1.29),0,1.48,5.82,2.008,7,3,1);
+    k.box(table(-1.052,-1.299),5.868,.553,3.488,.107,trim);
+    for(let i=0;i<4;i++){
+      const v=table(2.84,-.47),a=i%2?.087:0,b=1.48+i*.244;
+      k.box(v,1.612,1.38,b,.244,i%2?H.heartwood:H.wood,a);
+      k.box(at(v,a,.053,.033),1.49,1.374,b+.049,.149,paper,a);
+      k.box(at(v,a,-.604),.142,1.41,b,.25,H.bronze,a);
+    }
+    accounts(k,table(-1.83,.198),0,1.48);
+    return;
+  }
+  accounts(k,table(bay===1?-.18:2.257,.326),0,1.48);
+  const n=bay===1?3:6;
+  for(let i=0;i<n;i++){
     const r=.146+.023*i,h=.241+.078*i;
-    const q=at(p,0,2.236+.47*i,1.286);
+    const q=bay===1?table(-2.13-.535*i,1.286):table(1.54+.556*i,-.83);
     turn(k,q,1.479,[[0,r,H.bronze],[.076,r,H.brass],[h,r*.85,H.iron],
       [h+.053,.055,H.brass],[h+.096,.084]],10);
     k.drum(q,.085,1.562+h,.036,H.brass,8,.059);
