@@ -78,12 +78,15 @@ export const zenithViews={
   'armillary-cradle':     [[-3,12,-6,8,11],    [180,14,[16,27,-196],54,52]],
 
   'minute-station':       [[-8,-4,-138,8,10],  [-128,14,[-182,11,-124],30,52]],
-  'baggage-terrace':      [[-11,-8,-111,9,12], [-108,18,[-137,7,-21],42,53]],
-  'dead-letter-arc':      [[-11,-7,-104,8,11], [149,18,[-73,9,91],34,54]],
+  'baggage-terrace':      [[-11,-8,-111,9,12], [-121,13,[-143,14.6,-17],46,54]],
+  // Stand just west of the two seals so both stay in shot in Play.
+  'dead-letter-arc':      [[-6.8,8.5,-73,11,12], [149,18,[-73,9,91],34,54]],
   'lost-post-vault':      [[0,-6,175,8,7],     [168,14,[-72,6,159],19,53]],
   'pendulum-sorting-hall':[[-10,2,-81,8,11],   [-79,14,[-12,14.3,-18],44,55]],
-  'pigeonhole-ridge':     [[-9,2,-67,8,11],    [-72,20,[63,10,76],33,56]],
-  'dispatch-ring':        [[12,10,33,9,13],    [34,28,[132,4,-28],96,47]],
+  'pigeonhole-ridge':     [[-9,2,-67,8,11],    [-59,15,[58,14.4,74],40,53]],
+  // Keep the counter and the heel of the blade in the same frame,
+  // even when entering on a tall phone. The player stays by the dial.
+  'dispatch-ring':        [[-16,9,-24,5.6,13.5], [-28,25,[128,4.5,-28],94,50],[-18.75,6.2,24]],
   'express-pier':         [[-8,6,-50,7,11],    [-64,14,[204,12.8,-125],36,55]],
 
   'observatory-porch':    [[8,0,96,7,10],      [43,16,[176,12,-126],37,53]],

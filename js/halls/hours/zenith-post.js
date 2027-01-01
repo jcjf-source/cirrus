@@ -51,6 +51,14 @@ function quill(k,elbow,s,x,h,i){
   const start=L*(.385-.009*i),[u,b]=pos(start),pin=at(elbow,0,u);
   rod(k,elbow,pin,6.94,b,i===0?.162:.081,H.iron,.121);
   stud(k,pin,b,.098,.263,8);
+  // Short overlapping coverts protect the joint of the long, split
+  // flights. Along each crease one edge catches light, one stays dark.
+  const base=at(elbow,0,0,.115);
+  const plates=[pos(.136,-.031),pos(start*.741,-.115),pos(start+.22,.012),
+    pos(start*.79,.093),pos(start*.33,.078)];
+  k.section(base,0,plates,.086,i%2?H.bronze:H.brass);
+  k.section(at(base,0,0,.046),0,[pos(.238,-.027),pos(start*.734,-.056),
+    pos(start+.191,.012),pos(start*.698,.026)],.016,H.gold);
   const point=(t,v,d)=>{
     const [u,y]=pos(start+t*(L-start),v);
     return [elbow[0]+u,k.y+y,elbow[1]+d];
@@ -276,10 +284,15 @@ export function dispatch(k){
   k.box(f(0,1.61),4.59,1.52,1.45,.21,H.bronze);
   k.box(f(0,1.42),1.44,1.02,5.26,.86,H.bronze);
   clock(k,f(0,1.99),5.47,1.28,0,false,300,60);
-  for(let i=-1;i<=1;i++)parcel(k,f(i*1.54,.54),i*.065,5.76,1.42,true);
-  parcel(k,f(-.44,.49),-.03,6.56,1.18,true,true);
+  // The larger consignments are lashed behind the clock. Leave the
+  // upper half of its enamel face clear against the sky.
+  parcel(k,f(-1.794,.092),-.137,5.76,1.41,true);
+  parcel(k,f(-1.73,.071),.035,6.564,1.047,true,true);
+  parcel(k,f(-.127,-.061),.043,5.76,1.523);
+  parcel(k,f(1.728,.312),.117,5.76,1.649,true);
+  parcel(k,f(1.624,.328),-.13,6.7,.948,true);
   for(const s of both){
-    letters(k,f(s*2.533,.604),-.32*s,5.76,.741);
+    letters(k,f(s*3.02,.481),-.32*s,5.76,.688);
     parcel(k,f(s*2.847,1.338),.077*s,5.76,.69,true);
   }
   cornice(k,f);

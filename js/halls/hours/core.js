@@ -28,9 +28,13 @@ export function layout({rooms,views,edits,roads,back}) {
     lay.visit=lay.hour=courts.find(q=>lay.at(q.first));
     const boss=lay.plan.items.find(q=>q.type==='boss')?.parent;
     for(const p of lay.P){
-      const [[x,z,yaw,pitch,radius],preset]=views[p.id];
+      const [[x,z,yaw,pitch,radius],preset,narrow]=views[p.id];
       if(p!==lay.P[0]) p.enter=[x,z];
       p.focus={yaw:rad(yaw),pitch:rad(pitch),radius};
+      if(narrow){
+        const [turn,tilt,distance]=narrow;
+        p.focus.narrow={yaw:rad(turn),pitch:rad(tilt),radius:distance};
+      }
       p.preset=preset;
       if(p.id===boss) p.boss=true;
     }

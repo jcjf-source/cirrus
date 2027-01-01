@@ -155,7 +155,7 @@ function scatter(k,f,a){
   for(let i=0;i<53;i++){
     const u=-2.8+i*.245,v=(i%3===0?-1:1)*(2.31+Math.cos(19*i)**2*5.77);
     const w=.218+.802*Math.sin(5.713*i)**2;
-    fragment(k,f(u,v),a+i*.802,w,w*.73,.054,.146*w,i%5===1?H.stone:H.pale);
+    fragment(k,f(u,v),a+i*.802,w,w*.73,.003,.051+.146*w,i%5===1?H.stone:H.pale);
   }
   for(const [x,z] of [[6.67,7.61],[10.89,5.862],[5.452,4.791]]){
     const q=f(x,z);
@@ -306,6 +306,71 @@ function train(k,p,t){
   k.drum(pin,r*.271,.027,.014,H.brass,8);
 }
 
+// The obelisk fell across XII. Its impact lifted two of the outer
+// paving flags on the east side of the ring. The broken tops stay
+// below the depth of a step and clear of the runner's circle.
+function splitFlags(k,p){
+  const patch=(t,h,outlines)=>{
+    const point=([u,v])=>polar(p,21.31+v*4.43,t+u*15);
+    inlay(k,p,25.74,4.43,.016,H.dark,4,t,t+15);
+    for(const [i,outline] of outlines.entries()){
+      const v=outline.map(point),n=v.length;
+      const centre=v.reduce(([x,z],q)=>[x+q[0]/n,z+q[1]/n],[0,0]);
+      const border=scale=>v.map(([x,z])=>[centre[0]+(x-centre[0])*scale,
+        centre[1]+(z-centre[1])*scale]);
+      const level=h[i],stone=i%3===2?H.pale:H.marble;
+      k.slab(border(.955),.011,level-.035,H.stone);
+      k.slab(border(.955),level-.024,.024,stone,border(.895));
+    }
+  };
+  patch(60,[.061,.143,.112,.072,.16,.094],[
+    [[0,0],[.39,0],[.24,.61],[0,.73]],
+    [[0,.73],[.24,.61],[.69,1],[0,1]],
+    [[.24,.61],[.39,0],[.66,.307],[.54,.65]],
+    [[.39,0],[1,0],[1,.48],[.66,.307]],
+    [[.24,.61],[.54,.65],[.69,1]],
+    [[.54,.65],[.66,.307],[1,.48],[1,1],[.69,1]],
+  ]);
+  patch(75,[.099,.164,.082,.051,.074],[
+    [[0,0],[.59,0],[.377,.394],[0,.217]],
+    [[0,.217],[.377,.394],[.499,1],[0,1]],
+    [[.377,.394],[.59,0],[.809,.71],[.499,1]],
+    [[.59,0],[1,0],[1,1],[.809,.71]],
+    [[.809,.71],[1,1],[.499,1]],
+  ]);
+  // Follow the fracture through the brass and into the adjacent course.
+  // The light edge is the exposed side of the cut.
+  const fissure=(path,w)=>{
+    const r=path.map(([x,z])=>at(p,0,x,z));
+    const edge=(i,x)=>{
+      const [u,v]=r[Math.min(i+1,r.length-1)],[b,c]=r[Math.max(i-1,0)];
+      const n=Math.hypot(u-b,v-c),t=x*w*(1-.89*i/(r.length-1))/n;
+      return [r[i][0]-(v-c)*t,r[i][1]+(u-b)*t];
+    };
+    for(let i=1;i<r.length;i++){
+      const bridge=(l,u,y,c)=>k.slab([edge(i-1,l),edge(i,l),edge(i,u),edge(i-1,u)],y,.007,c);
+      bridge(-1,1,.066,H.ink);
+      bridge(1,1.55,.068,H.white);
+    }
+  };
+  fissure([[1,-18],[5,-16],[6.7,-16.5],[9,-12.8],[12,-12.1],
+    [12.71,-10.02],[16.27,-8.16],[17.13,-6.81],[20.42,-6.98]],.318);
+  fissure([[6.7,-16.5],[8.9,-17.11],[11,-16.14],[16.3,-18.43],[18.6,-17.46]],.19);
+  fissure([[12.71,-10.02],[12.88,-7.11],[16.06,-5.78],[15.39,-4.78],[18.3,-2.34],[21.43,-2.43]],.225);
+  fissure([[24.96,-6.81],[26.16,-6.02],[28.13,-6.29],[30.31,-4.892]],.154);
+  for(const [x,z,w,d,h] of [[8,-15,2.1,1.27,.185],[10.3,-15.2,1.63,1.16,.158],
+    [13.6,-10.2,1.84,1.22,.18],[16.8,-8.42,2.1,1.47,.23],[18.1,-7.47,1.08,.87,.162],
+    [20.6,-3.15,1.59,1.12,.183],[22.3,-4.88,1.446,.75,.215],
+    [26.59,-8.1,1.91,1.37,.194],[27.1,-5.1,1.88,1.56,.154],[28.66,-6.09,.97,.92,.17]]){
+    const q=at(p,0,x,z),a=Math.atan2(x,-z);
+    fragment(k,q,a,w,d,-.011,h+.011,H.pale);
+    for(let j=0;j<4;j++){
+      const chip=polar(q,.67*w+.212*j,x*131+79*j);
+      fragment(k,chip,a+j,.483-.077*j,.351-.028*j,.004,.118-j*.014,j%2?H.pale:H.stone);
+    }
+  }
+}
+
 export function socket(k,p){
   // Leave the noon sector open where the shoe ripped through the
   // gear train. Scribe the split under the displaced obelisk.
@@ -344,6 +409,7 @@ export function socket(k,p){
   // the line of the inner ring rather than extending into the yard.
   for(let i=0;i<24;i++){
     const a=i*15;
+    if(i===4||i===5)continue;
     inlay(k,p,25.64,4.32,.015,i%2?H.marble:0xd4cbbb,3,a+.1,a+14.9);
     k.bar(polar(p,21.32,a),polar(p,25.82,a),i%3?.102:.26,.018,.004,H.bronze);
     if(i%3===1){
@@ -362,4 +428,5 @@ export function socket(k,p){
   crack(k,polar(p,6.32,0),-28,17.45);
   crack(k,polar(p,10.23,0),39,15.02);
   crack(k,polar(p,14.63,0),98,6.74);
+  splitFlags(k,p);
 }
