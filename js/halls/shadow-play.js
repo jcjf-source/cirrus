@@ -3,7 +3,6 @@
 import { T } from '../gfx.js';
 import { box2, polar, rad } from './cathedral/blocks.js';
 import { theatreRooms } from './cathedral/theatre.js';
-import { candleRow } from './cathedral/carver.js';
 import { adrift, clouds, distant, finished } from './cathedral/finished.js';
 import { bracketLamp, glass, sheetOf } from './cathedral/ironwork.js';
 import { spot } from './cathedral/light.js';
@@ -33,13 +32,14 @@ const stands = (k, list) => { for (const [x, z] of list) { k.stop(box2([x, z], 0
 // a dead tree, sawn out of a board or thrown on a cloth. (x, z): its foot
 const LIMBS = [[[[0, 0], [0.1, 0.8], [0.47, 1.63], [0.27, 2.59], [0.8, 3.37], [0.66, 4.4], [1.48, 5.37]], 0.34], [[[0.4, 1.56], [1.62, 2.4], [1.86, 3.1], [2.91, 3.88]], 0.17], [[[0.33, 2.52], [-0.54, 3.41], [-0.38, 4.02], [-0.79, 4.9]], 0.16], [[[0.72, 3.47], [1.55, 4.3], [2.22, 4.3], [2.8, 4.96]], 0.13], [[[1.67, 2.53], [2.62, 2.59], [3.41, 3.11]], 0.1], [[[0.67, 4.41], [0.08, 5.11], [0.24, 5.85]], 0.11], [[[-0.42, 3.5], [-1.3, 3.9], [-1.5, 4.6]], 0.08], [[[1.86, 3.1], [1.7, 3.9], [2.0, 4.3]], 0.07], [[[1.48, 5.37], [1.4, 5.9], [1.9, 6.3]], 0.07], [[[0, 0.1], [-0.6, 0]], 0.2], [[[0.1, 0.1], [0.75, 0]], 0.18]];
 function tree(q, x, z, y, yaw, scale, mirror, colour, d = 0.06) { const F = q.M.child([x, y, z], yaw); for (const [P, w] of LIMBS) for (let j = 1; j < P.length; j++) { const f = 1 - (j - 1) / P.length, a = P[j - 1], b = P[j], l = hypot(b[0] - a[0], b[1] - a[1]), o = (0.1 * w) / l; F.beam([(a[0] - (b[0] - a[0]) * o) * scale * mirror, (a[1] - (b[1] - a[1]) * o) * scale + 0.02, 0], [(b[0] + (b[0] - a[0]) * o) * scale * mirror, (b[1] + (b[1] - a[1]) * o) * scale + 0.02, 0], w * scale * 2 * f, d, colour, min(0.02, d / 3)); } }
+const LAMP = 1.82; // how high its lens lies over the floor
 // A stage lamp of cast brass in a yoke, on a carved plinth. to: [x, y, z] it throws its light at
 function projector(q, x, z, y, to, { plinth = true } = {}) {
   const { S, M, c } = q, yaw = atan2(to[0] - x, to[2] - z), block = (Y, w, h, d, t) => S.block(x, y + Y + h / 2, z, w, h, d, yaw, t, { b: 0.05 }); if (plinth) { block(0, 1.6, 0.2, 1.6, 0.5); block(0.2, 1.24, 0.54, 1.24, 0.62); block(0.74, 1.5, 0.17, 1.5, 0.74); for (let i = 0; i < 4; i++) { const a = yaw + i * H; S.block(x + sin(a) * 0.63, y + 0.47, z + cos(a) * 0.63, 0.86, 0.36, 0.05, a, 0.42, { b: 0.02 }); S.block(x + sin(a) * 0.66, y + 0.47, z + cos(a) * 0.66, 0.2, 0.2, 0.05, a, 0.72, { roll: PI / 4, b: 0.02 }); } }
   const F = M.child([x, y + (plinth ? 0.9 : 0), z], yaw), r = 0.42, Y = 0.92, up = -atan2(to[1] - y - 1.8, hypot(to[0] - x, to[2] - z)); F.lathe([0, 0, 0], [[0, 0], [0.56, 0], [0.58, 0.07], [0.46, 0.13], [0.36, 0.2], [0.2, 0.26], [0.2, 0.36], [0, 0.36]], brass, 26); for (let i = 0; i < 10; i++) F.lathe([sin(i * 0.628) * 0.5, 0.1, cos(i * 0.628) * 0.5], [[0, 0], [0.035, 0], [0.025, 0.03], [0, 0.035]], bronze, 6);
   for (const s of SIDES) { F.beam([s * 0.14, 0.28, 0], [s * 0.56, 0.52, 0], 0.13, 0.17, bronze, 0.02); F.beam([s * 0.56, 0.48, 0], [s * 0.54, Y + 0.08, 0], 0.09, 0.17, bronze, 0.02); F.rod([s * 0.4, Y, 0], [s * 0.68, Y, 0], 0.07, steel, 10); F.lathe([s * 0.62, Y, 0], [[0, 0], [0.15, 0], [0.15, 0.04], [0.06, 0.08], [0, 0.08]], brass, 16, [0, 0, -s * H]); } const W = F.child([0.78, Y - 0.32, 0.1], [0, H, 0]); gear(W, 0.17, { d: 0.05, spokes: 5, tone: bronze });
   const B = F.child([0, Y, 0], [up, 0, 0]), body = (z0, z1, R, col, n = 28) => B.rod([0, 0, z0], [0, 0, z1], R, col, n); body(-0.5, 0.5, r, brass); B.lathe([0, 0, -0.5], [[r, 0], [r * 0.92, 0.09], [r * 0.6, 0.2], [0, 0.25]], brass, 28, [-H, 0, 0]); for (const [z0, R, w] of [[-0.5, r + 0.03, 0.07], [-0.1, r + 0.02, 0.05], [0.36, r + 0.03, 0.06], [0.5, r + 0.07, 0.1]]) body(z0, z0 + w, R, bronze); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; B.lathe([cos(a) * (r + 0.03), sin(a) * (r + 0.03), 0.6], [[0, 0], [0.03, 0], [0.02, 0.025], [0, 0.03]], steel, 6, [H, 0, 0]); } B.box([0, r + 0.06, -0.06], [0.42, 0.2, 0.66], bronze, 0, 0.04); B.box([0, r + 0.18, -0.06], [0.3, 0.07, 0.54], brass, 0, 0.02); B.box([0, -r - 0.06, 0], [0.34, 0.16, 0.5], bronze, 0, 0.03);
-  const lens = B.world([0, 0, 0.42]), out = B.world([0, 0, 1.2]); B.ring([0, 0, 0.62], 0.33, 0.05, brass, 0, 30, 8); S.add(new T.SphereGeometry(0.31, 20, 10, 0, TAU, 0, 0.9).rotateX(H), lens, { r: [up, yaw, 0, 'YXZ'], tone: [1.9, 1.5, 0.85], glow: true, jit: 0 }); c.w.halos.push([out[0], out[1], out[2], 2.4, 0xffd080]); glow(q, x, y + 1.2, z, 1.1, 5); throwLight(c, B.world([0, 0, 0.66]), to, 0.3, hypot(to[0] - x, to[2] - z) > 12 ? 2.9 : 1.5, hypot(to[0] - x, to[2] - z) > 12 ? 0.34 : 0.22);
+  const lens = B.world([0, 0, 0.42]), out = B.world([0, 0, 1.2]); B.ring([0, 0, 0.62], 0.33, 0.05, brass, 0, 30, 8); S.add(new T.SphereGeometry(0.31, 20, 10, 0, TAU, 0, 0.9).rotateX(H), lens, { r: [up, yaw, 0, 'YXZ'], tone: [1.9, 1.5, 0.85], glow: true, jit: 0 }); c.w.halos.push([out[0], out[1], out[2], 2.4, 0xffd080]); glow(q, x, y + 1.2, z, 1.1, 5); throwLight(c, B.world([0, 0, 0.66]), to, 0.3, hypot(to[0] - x, to[2] - z) > 12 ? 3.5 : 1.5, hypot(to[0] - x, to[2] - z) > 12 ? 0.34 : 0.22, plinth && [x, y + LAMP, z]);
 }
 // a flat of canvas on a frame of laths, with a tree on it. It faces the way yaw does
 function flat(q, x, z, y, yaw, w, h, mirror) { const F = q.M.child([x, y, z], yaw); for (const s of SIDES) { F.beam([(s * w) / 2, 0, 0], [(s * w) / 2, h, 0], 0.16, 0.12, oak, 0.02); F.beam([(s * w) / 2, 0.1, -0.05], [(s * w) / 2, h * 0.55, -0.05], 0.07, 0.05, tar, 0.01); } for (const Y of [0.1, h * 0.5, h]) F.beam([-w / 2, Y, 0], [w / 2, Y, 0], 0.14, 0.1, oak, 0.02); sheetOf(q, x + sin(yaw) * 0.07, z + cos(yaw) * 0.07, y + 0.1, yaw, w - 0.1, h - 0.15, { colour: canvas, sag: 0.02, folds: 2, torn: 0.05, k: 0.35 }); const [a, , b] = F.world([-0.35 * mirror, 0, 0.17]); tree(q, a, b, y + 0.15, yaw, h / 7, mirror, shade, 0.03); }
@@ -58,16 +58,16 @@ function optics(q, x, z, y) {
 
 // A shaft of light in the dust, from a lens to what it falls on. It is a round body: full where one looks through its middle, and soft at its sides
 let shaft;
-function throwLight(c, a, b, r0, r1, k) {
+function throwLight(c, a, b, r0, r1, k, home) { // home: the lamp it goes with, if that is not the place where the light begins
   if (c.w.fit) return; const A = new T.Vector3(...a), D = new T.Vector3(...b).sub(A), L = D.length(), g = new T.CylinderGeometry(r1, r0, L, 40, 12, true).translate(0, L / 2, 0);
   shaft ??= new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.FrontSide, uniforms: { hp: hero, hole, thin },
-    vertexShader: 'attribute float power; varying float t, k; varying vec3 n, p, s, lens; void main(){ lens=modelMatrix[3].xyz; t=uv.y; k=power; n=normalize(mat3(modelMatrix)*normal); s=position; vec4 w=modelMatrix*vec4(position,1.); p=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+    vertexShader: 'attribute float power; attribute vec3 home; varying float t, k; varying vec3 n, p, s, lens; void main(){ lens=home; t=uv.y; k=power; n=normalize(mat3(modelMatrix)*normal); s=position; vec4 w=modelMatrix*vec4(position,1.); p=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader: `varying float t, k; varying vec3 n, p, s, lens; ${OPENING} void main(){ if(opening(lens)<.5) discard; // it goes with its lamp when that is cut away
        float f=abs(dot(normalize(n),normalize(cameraPosition-p))), a=atan(s.x,s.z), ray=.78+.22*sin(a*9.+1.3)*sin(a*5.+2.1), d=.86+.14*sin(p.x*1.7+p.y*2.3)*sin(p.z*1.3-p.y*1.9);
-      float v=k*pow(f,1.7)*ray*d*(1.5*exp(-t*7.)+.8+.5*t*t)*smoothstep(0.,.015,t)*(1.-smoothstep(.94,1.,t)*.5)*smoothstep(1.5,6.,distance(cameraPosition,p)); gl_FragColor=vec4(vec3(1.,.8,.46)*v,1.);
+      float v=k*pow(f,1.7)*ray*d*(1.5*exp(-t*7.)+.8+.9*t*t)*smoothstep(0.,.015,t)*(1.-smoothstep(.94,1.,t)*.5)*smoothstep(1.5,6.,distance(cameraPosition,p)); gl_FragColor=vec4(vec3(1.,.8,.46)*v,1.);
       #include <colorspace_fragment>
     }` });
-  shaft.userData.keep = true; g.setAttribute('power', new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(k), 1)); const m = new T.Mesh(g, shaft); m.position.copy(A); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), D.normalize()); m.renderOrder = 8; m.name = 'pale light'; c.w.g.add(m);
+  shaft.userData.keep = true; g.setAttribute('home', new T.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => home || a).flat(), 3)); g.setAttribute('power', new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(k), 1)); const m = new T.Mesh(g, shaft); m.position.copy(A); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), D.normalize()); m.renderOrder = 8; m.name = 'pale light'; c.w.g.add(m);
 }
 // One bay of the half dome over the stage. Its rib comes up from the pier in three mouldings with a gilt roll, the cornice stands on corbels and is full
 // of candles, and wax has wrapped the head and the foot of the pier. P: the pier, d: where it stands, n: inwards
@@ -87,8 +87,9 @@ function apse(q, P, d, n, y) {
 
 /* ---------- the rooms ---------- */
 const O = [-86, 63], oval = (r, d) => [O[0] + (r + 6) * sin(rad(d)), O[1] - r * cos(rad(d))];
+// BROKEN: where seats have come down, [degrees, how far to either side, which tiers]
 // The blocks of seats, from one aisle to the next (degrees of the oval). Each has a stair up its middle
-const SEATS = [[-109, -78], [-74, -48], [-17, 16], [21, 53], [57, 77], [112, 139]], FRONT = 20.42, BACK = 26.78, TOP = 3.91;
+const SEATS = [[-109, -78], [-74, -48], [-17, 16], [21, 53], [57, 77], [112, 139]], BROKEN = [[-93.5 - 7.6, 3.6, [1, 2, 3]], [-54.5, 3.1, [0, 1, 2]], [-9.5, 3.9, [1, 2, 3]], [10.5, 2.4, [1]], [28.5, 3.9, [0, 1, 2]], [46.5, 2.9, [3, 4]], [132.5, 3.8, [1, 2, 3]]], FRONT = 20.42, BACK = 26.78, TOP = 3.91;
 function benches(k, q, c, p) {
   const { S } = q, per = (r, d) => { const a = oval(r, d - 0.5), b = oval(r, d + 0.5); return hypot(a[0] - b[0], a[1] - b[1]); }, out = (P, Q) => { const t = [Q[0] - P[0], Q[1] - P[1]], l = hypot(...t), n = [-t[1] / l, t[0] / l], s = n[0] * (P[0] - O[0]) + n[1] * (P[1] - O[1]) > 0 ? 1 : -1; return [n[0] * s, n[1] * s, l]; };
   // stones in a ring, each as long as its chord: between two angles, `d` deep outwards from the radius r, from the height y0 up to y1
@@ -97,18 +98,26 @@ function benches(k, q, c, p) {
     // one tier of half a block: its riser, and over that a seat with a moulding under its lip. It stops at the stair, and at a cheek wall on the other side
     bench(_, a, b, r, i, h, gone) {
       const [s] = SEATS.find(([s, e]) => a >= s - 0.01 && b <= e + 0.01), low = abs(a - s) < 0.01, cut = (R0) => 0.98 / per(R0, low ? b : a), [u, v] = low ? [a, b - cut(r + 0.6)] : [a + cut(r + 0.6), b]; S.part('step', () => {
+        // where the seat has gone its bed lies open, and pieces of it lie on the tier below
+        for (const [m, w, n] of BROKEN) if (!gone && n.includes(i) && m > u && m < v) for (let j = 0; j < 5; j++) { const P = oval(r + 0.25 + 0.5 * abs(sin(j * 2.3)), m + (j / 4 - 0.5) * 1.7 * w), d = i === n[0] ? 0.02 : 0; S.block(P[0], p.y + h + 0.08 + d, P[1], S.R(0.6, 1.25), 0.24, S.R(0.4, 0.7), S.R(TAU), 0.7 * S.R(0.85, 1.15), { roll: S.R(-0.3, 0.3), pitch: S.R(-0.2, 0.2), b: 0.05 }); }
         for (let Y = 0; Y < h - 0.02; Y += 0.72) row(u, v, r + 0.03, 1.25, Y, min(h, Y + 0.72), 0.44, { long: 1.5, o: { b: 0.02 } });
-        const skip = gone ? (t) => (low ? t < 0.66 : t > 0.34) : undefined; row(u, v, r - 0.02, 0.5, h - 0.13, h, 0.5, { skip }); row(u, v, r - 0.08, 1.38, h, h + 0.19, 0.64, { skip, o: { b: 0.06 } });
+        const bad = BROKEN.find(([m, w, n]) => n.includes(i) && abs(m - (a + b) / 2) < (b - a) / 2 + w), skip = gone ? (t) => (low ? t < 0.66 : t > 0.34) : bad && ((t) => abs(u + (v - u) * t - bad[0]) < bad[1] - 0.5 * abs(i - bad[2][0])); row(u, v, r - 0.02, 0.5, h - 0.13, h, 0.5, { skip }); row(u, v, r - 0.08, 1.38, h, h + 0.19, 0.64, { skip, o: { b: 0.06 } });
       });
       // who stayed longest sat together: each block has one place where the candles run down over the tiers, and hardly one elsewhere
       const [s0, e0] = SEATS.find(([s, e]) => a >= s - 0.01 && b <= e + 0.01), hot = s0 + (e0 - s0) * (0.2 + 0.6 * abs(sin(s0 * 1.7))) + (i - 2) * 1.4 * (s0 % 2 ? 1 : -1);
-      for (let d = u + 1 + R_(q); d < v - 1.2; d += 1.9) { const near = abs(d - hot) < 3.4 - 0.3 * i; if (gone) break; if (R_(q) > (near ? 0.86 : 0.035)) continue; const s_ = oval(r + 0.36, d), e_ = oval(r - 0.08, d), m = [e_[0] - s_[0], e_[1] - s_[1]], l = hypot(...m), N = [m[0] / l, m[1] / l], yaw = atan2(...N); cluster(q, s_[0], p.y + h + 0.19, s_[1], { r: near ? 0.42 : 0.3, n: near ? 7 : 4, k: near ? 0.95 : 0.6, deep: 0.7, yaw, light: near ? 1 : 0.6 }); drip(q, e_[0], p.y + h + 0.19, e_[1], N, 0.95, { drop: i ? 0.5 : 0.8, near: true, deep: 0.4 }); }
+      for (let d = u + 1 + R_(q); d < v - 1.2; d += 1.9) { const near = abs(d - hot) < 3.4 - 0.3 * i; if (gone) break; if (BROKEN.some(([m, w, l]) => l.includes(i) && abs(m - d) < w + 1.7)) continue; if (R_(q) > (near ? 0.86 : 0.035)) continue; const s_ = oval(r + 0.36, d), e_ = oval(r - 0.08, d), m = [e_[0] - s_[0], e_[1] - s_[1]], l = hypot(...m), N = [m[0] / l, m[1] / l], yaw = atan2(...N); cluster(q, s_[0], p.y + h + 0.19, s_[1], { r: near ? 0.42 : 0.3, n: near ? 7 : 4, k: near ? 0.95 : 0.6, deep: 0.7, yaw, light: near ? 1 : 0.6 }); drip(q, e_[0], p.y + h + 0.19, e_[1], N, 0.95, { drop: i ? 0.5 : 0.8, near: true, deep: 0.4 }); }
     },
   }; theatreRooms['empty-benches'](k); lampFloor(c, O[0], p.y, O[1], 13, 'stage', 1.6);
   for (const [n, [s, e]] of SEATS.entries()) {
     const m = (s + e) / 2, radial = (d, r, w, y0, y1, l, tone, o) => { const P = oval(r, d), Q = oval(r + 0.1, d), yaw = atan2(Q[0] - P[0], Q[1] - P[1]), f = [sin(yaw), cos(yaw)]; S.block(P[0] + f[0] * l * 0.5 + f[1] * (w[1] ?? 0), p.y + (y0 + y1) / 2, P[1] + f[1] * l * 0.5 - f[0] * (w[1] ?? 0), w[0], y1 - y0, l, yaw, tone, { b: 0.035, ...o }); };
     // the stair: fourteen steps, worn in the middle, between two strings that go up with the tiers
     S.part('step', () => { const N = 14, dr = (BACK - 0.5 - FRONT) / N; for (let i = 0; i < N; i++) { const y1 = (TOP * (i + 1)) / N; radial(m, FRONT + i * dr, [1.5], max(0, y1 - 0.62), y1 - 0.07, dr + 0.3, 0.5 * S.R(0.92, 1.08)); radial(m, FRONT + i * dr - 0.05, [1.52], y1 - 0.08, y1, dr + 0.12, 0.72 * S.R(0.92, 1.06), { b: 0.03 }); } });
+    // down some of the stairs the wax has come from the highest seats: it lies on every tread, hangs over its edge to the next and ends in a pool
+    if (n !== 0 && n !== 4) for (let i = 0, N = 14, dr = (BACK - 0.5 - FRONT) / N; i < (n === 2 ? 14 : 11); i++) {
+      const P = oval(FRONT + i * dr - 0.05, m), O1 = oval(FRONT + i * dr + 0.05, m), l = hypot(P[0] - O1[0], P[1] - O1[1]), N2 = [(P[0] - O1[0]) / l, (P[1] - O1[1]) / l], off = 0.16 * sin(i * 0.8 + n), w = 1.15 - 0.045 * i + 0.1 * sin(i * 2.1);
+      drip(q, P[0] - N2[1] * off, p.y + (TOP * (i + 1)) / N + 0.006, P[1] + N2[0] * off, N2, w, { drop: 0.27, near: true, deep: 0.43, out: 0.05, warm: 0.2 });
+      if (!i) c.stain(P[0] + N2[0] * 0.75, P[1] + N2[1] * 0.75, 1.5, p.y);
+    }
     const string = (d, side, h0) => S.part('step', () => { for (let i = 0; i < 5; i++) { const h = 0.84 + i * 0.72 + 0.19 + h0; radial(d, 20.4 + 1.26 * i, [0.32, side], 0, h, 1.27, 0.5 * S.R(0.94, 1.06), { b: 0.02 }); radial(d, 20.36 + 1.26 * i, [0.44, side], h, h + 0.13, 1.33, 0.7 * S.R(0.95, 1.06), { b: 0.04 }); } });
     for (const t of SIDES) { string(m, t * 0.92, 0.1); string(t < 0 ? s : e, -t * 0.2 * (oval(20, 0)[1] < O[1] ? 1 : -1), 0.3); }
     // the wall behind the highest seats: small blind arches between shafts, a coping, and here and there a stretch that has come down
@@ -148,22 +157,33 @@ function cutting(k, q, c, p) {
   for (const [x, z, w] of [[-114, -52.4, 1.9], [-112.4, -50.8, 1], [-129, -48.4, 1.8], [-121, -38, 2.4]]) c.stain(x, z, w, p.y);
   k.stop(box2([-112, -54.6], 2, 2)); projectorOnStool(q, -112, -54.6, p.y, [-100.5, p.y + 3.4, -57.2]); stands(k, [[-118.6, -53.6], [-101, -14.4], [-132.6, -19]]); runner(q.S, [-112, -13], [-114, -46], 4, p.y + 0.012, { tone: 0.62 }); papers(q, F, [[-121, -47.5], [-118.5, -48.6], [-124, -46.8], [-109, -52]]); c.mark('dust', -118, -46, 9); c.mark('dust', -100, -36, 8);
 }
+// A lamp of the stage and the plinth under it are cut away together where they hide the hero, or not at all: every part of them asks for the place where
+// the lamp itself stands, and so does its light. id: a room, lamps: where they stand, [x, z], y: how high the lamp is
+const pieces = new Map();
+function together(meshes, lamps, y) {
+  const near = `vec4 stood=modelMatrix*vec4(transformed,1.); ${lamps.map(([x, z]) => `if(distance(stood.xz,vec2(${x.toFixed(2)},${z.toFixed(2)}))<1.3&&stood.y<${(y + 1.6).toFixed(2)}) stood.xyz=vec3(${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)});`).join(' ')} vStood=(viewMatrix*stood).xyz; vStoodTall=stood.y-hole.z;`, head = 'varying vec3 vStood; varying float vStoodTall;\n';
+  for (const m of meshes) {
+    const was = m.material; if (!/opens/.test(was.customProgramCacheKey?.() ?? '')) continue;
+    if (!pieces.has(was)) { const n = was.clone(); n.userData = { ...was.userData, keep: true }; n.onBeforeCompile = (s, r) => { was.onBeforeCompile.call(n, s, r); s.vertexShader = head + s.vertexShader.replace('#include <fog_vertex>', near + '\n#include <fog_vertex>'); s.fragmentShader = head + s.fragmentShader.replace('hideAt(vHp,-vViewPosition,vTall)', 'hideAt(vHp,vStood,vStoodTall)'); }; n.customProgramCacheKey = () => was.customProgramCacheKey() + ' stage lamps'; pieces.set(was, n); }
+    m.material = pieces.get(was);
+  }
+}
 function projectorOnStool(q, x, z, y, to) { const F = q.M.child([x, y, z], 0.2); for (const [s, v] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { F.beam([s * 0.62, 0, v * 0.62], [s * 0.42, 1.2, v * 0.42], 0.13, 0.13, oak, 0.02); F.beam([s * 0.58, 0.25, v * 0.58], [-s * 0.47, 1.0, v * 0.47], 0.07, 0.05, tar, 0.01); } F.box([0, 1.24, 0], [1.2, 0.1, 1.2], oak, 0, 0.02); projector(q, x, z, y + 1.29, to, { plinth: false }); }
 function stage(k, q, c, p) {
   const cloth = [34, -105]; k.own = {
     tree(P, a, y, scale, mirror) { tree(q, P[0], P[1] + 0.55, p.y + y, -a, scale, mirror, shade, 0.012); },
-    projector(P, a, y, to) { projector(q, P[0], P[1], p.y + y, [to[0] + (P[0] - 34) * 0.35, p.y + 5.6, to[1] + 0.4]); },
+    projector(P, a, y, to) { projector(q, P[0], P[1], p.y + y, [to[0] + (P[0] - 34) * 0.62, p.y + 6.1, to[1] + 0.5]); },
     cloth(P, h) { sheetOf(q, P[0], P[1], p.y + 0.95, 0, 14.7, h - 1.1, { sag: 0.75, folds: 5, torn: 0.5, k: 0.7 }); for (const s of SIDES) for (const Y of [h - 0.2, h * 0.5, 1.3]) { const F = q.M.child([P[0], p.y, P[1]], 0); rope(F, [s * 7.3, Y, 0], [s * 7.55, Y + 0.05, 0]); } const F = q.M.child([P[0], p.y, P[1]], 0); rope(F, [-7.5, h + 0.1, 0], [7.5, h + 0.1, 0], { sag: 0.7, r: 0.035 }); },
     pedestal(f) { const { S } = q; for (const [Y, w, h, t] of [[0, 1.6, 0.2, 0.5], [0.2, 1.16, 0.7, 0.6], [0.9, 1.45, 0.18, 0.74]]) S.block(f[0], p.y + Y + h / 2, f[1], w, h, w, 0, t, { b: 0.05 }); cluster(q, f[0], p.y + 1.08, f[1], { r: 0.55, n: 11, k: 1.3, light: 2 }); for (const s of SIDES) drip(q, f[0] + s * 0.72, p.y + 1.08, f[1], [s, 0], 1.2, { drop: 0.95, near: true }); },
     rail(P) { k.stop(box2(P, 24, 1.1)); parapet(q, line(c, { x: P[0] - 12, y: P[1] }, { x: P[0] + 12, y: P[1] }, { x: 0, y: 1 }, p.y), { v: 0.1, wax: 0.95, gone: 0.05, tone: 0.62 }); },
   }; theatreRooms['shadow-play'](k); const y = p.y; k.layer = 'structure';
   // the light on the cloth, and what it gives back to the floor
   // white where the three beams meet, and brown before one comes to the hem
-  spot(c, [34, y + 5.4, cloth[1] + 0.5], [0, 1], 19, 14, { k: 0.34, colour: 0xffb860 }); spot(c, [34, y + 5.6, cloth[1] + 0.55], [0, 1], 13, 10, { k: 0.55 }); spot(c, [34, y + 5.8, cloth[1] + 0.6], [0, 1], 7.5, 7, { k: 0.75, colour: 0xfff2d0 });
+  spot(c, [34, y + 5.4, cloth[1] + 0.5], [0, 1], 19, 14, { k: 0.34, colour: 0xffb860 }); spot(c, [34, y + 5.6, cloth[1] + 0.55], [0, 1], 13, 10, { k: 0.55 }); spot(c, [34, y + 5.8, cloth[1] + 0.6], [0, 1], 7.5, 7, { k: 0.75, colour: 0xfff2d0 }); for (const s of SIDES) spot(c, [34 + s * 3.9, y + 6.2, cloth[1] + 0.62], [0, 1], 6.4, 7.4, { k: 0.13, colour: 0xffd898 }); // and where each of the two outer ones falls
   // the shadow that is acted there tonight: somebody in a long coat holds up a lantern among the trees, as large as a house
   if (!c.w.fit) { const F = q.M.child([34, y + 1.15, cloth[1] + 0.72], 0), b = (a, e, w) => F.beam([...a, 0], [...e, 0], w, 0.03, shade, 0.005); b([-0.15, 0], [-0.1, 3.3], 1.5); b([-0.85, 0], [-0.35, 3.2], 0.8); b([0.6, 0], [0.15, 3.2], 0.8); b([-0.1, 3.1], [-0.1, 3.75], 1.05); b([-0.1, 3.6], [-0.08, 4.5], 0.62); b([-0.5, 4.42], [0.36, 4.46], 0.16); b([-0.08, 4.4], [0.02, 5.2], 0.44); b([0.25, 3.5], [1.35, 4.05], 0.34); b([1.3, 4], [2.0, 5.2], 0.28); b([2, 5.1], [2, 4.6], 0.05); b([1.72, 4.55], [2.28, 4.55], 0.1); b([1.8, 4.5], [1.8, 3.75], 0.07); b([2.2, 4.5], [2.2, 3.75], 0.07); b([2, 4.5], [2, 3.8], 0.05); b([1.68, 3.72], [2.32, 3.72], 0.12); b([-0.4, 3.4], [-1.15, 2.2], 0.3); b([-1.15, 2.3], [-1.35, 0], 0.1); }
-  spill(c.w, 34, y, cloth[1] + 7, 15, { size: [6, 0], colour: 0xffc880, power: 0.5 }); spill(c.w, 34, y, cloth[1] + 3.4, 8, { size: [5, 0], colour: 0xffd898, power: 0.7 }); for (const x of [28, 34, 40]) c.w.lamps.push([x, y + 3.6, -101.5, 3, y, 0xffd9a0, 15]); c.w.halos.push([34, y + 5.6, -104, 9, 0x4a3818]);
-  lampFloor(c, 34, y, -84, 11.5, 'shade', 1.6); for (const s of SIDES) { for (const [u, v, n] of [[7.4, 2.6, 9], [4.6, 3.2, 7], [9.6, 0.4, 8]]) cluster(q, 34 + s * u, y, cloth[1] + 1.4 + v, { r: 0.5, n, k: 1.1, light: 1.4 }); for (let i = 0; i < 4; i++) drip(q, 34 + s * (1.4 + i * 1.65), y + 0.7, cloth[1] + 1.25, [0, 1], 1.1, { drop: 0.6, near: true, deep: 0.5, crest: true }); }
+  spill(c.w, 34, y, cloth[1] + 7, 15, { size: [6, 0], colour: 0xffc880, power: 0.34 }); spill(c.w, 34, y, cloth[1] + 3.4, 8, { size: [5, 0], colour: 0xffd898, power: 0.22 }); for (const x of [28, 34, 40]) c.w.lamps.push([x, y + 3.6, -99.5, 1.5, y, 0xffd9a0, 15]); c.w.halos.push([34, y + 5.6, -104, 9, 0x4a3818]);
+  lampFloor(c, 34, y, -84, 11.5, 'shade', 1.6); for (const s of SIDES) { for (const [u, v, n] of [[8.3, 2.5, 9], [9.8, 0.4, 8]]) cluster(q, 34 + s * u, y, cloth[1] + 1.4 + v, { r: 0.5, n, k: 1.1, light: 0.5 }); /* few, and at the ends: on the steps before the cloth they would burn out the light of the lamps */ for (let i = 0; i < 4; i++) drip(q, 34 + s * (1.4 + i * 1.65), y + 0.7, cloth[1] + 1.25, [0, 1], 1.1, { drop: 0.6, near: true, deep: 0.5, crest: true }); }
   // what fed the lamps: cables that lie along the flags to a board on either side, wax that ran from the plinths, and the gear of the last night
   const F = q.M.child([0, y, 0], 0), cable = (P) => F.put(new T.TubeGeometry(new T.CatmullRomCurve3(P.map(([a, b]) => new T.Vector3(a, 0.05, b))), P.length * 9, 0.05, 5), [0, 0, 0], tar);
   for (const s of SIDES) { const X = (u) => 34 + s * u; cable([[X(6.7), -79.4], [X(9), -77.6], [X(12.4), -80.2], [X(15.2), -85.6], [X(18.4), -88], [X(20.3), -93.4], [X(20.7), -98.3]]); cable([[X(0.9), -89.6], [X(3.4), -91.8], [X(8.2), -91], [X(13), -93.4], [X(17.6), -93.2], [X(20), -95.6], [X(21), -98.3]]);
@@ -171,7 +191,8 @@ function stage(k, q, c, p) {
     const g = [X(21.2), -99.4]; k.stop(box2(g, 3.6, 2)); const G = q.M.child([g[0], y, g[1]], -s * 0.12); crate(G.child([-0.9, 0.55, 0], 0.08), 1.5, 1.1, 1.2); crate(G.child([0.8, 0.45, 0.1], -0.14), 1.2, 0.9, 1.1); crate(G.child([-0.75, 1.5, -0.05], 0.3), 1.0, 0.75, 0.9); for (let i = 0; i < 5; i++) G.rod([0.5 + i * 0.2, 0.9 + (i % 2) * 0.1, -0.5], [0.3 + i * 0.26, 3.2 + (i % 3) * 0.3, -1.0], 0.1, i % 2 ? canvas : pine, 10); for (let i = 0; i < 4; i++) G.ring([1.9 * s, 0.06 + i * 0.09, 0.9], 0.5 - i * 0.03, 0.055, tar, [H, 0, 0], 22, 6); glass(q, G.world([-0.75, 2.5, 0]), 0.9); glow(q, g[0], y + 2, g[1] + 1.6, 2.2, 9); }
   // the ribs of the apse: lamps, wax and altars of candles between them
   for (let i = 0; i < 7; i++) { const d = i * 30 - 90, P = polar([34, -96], 15, d), n = [-sin(rad(d)), cos(rad(d))]; apse(q, P, d, n, y); bracketLamp(q, P[0] + n[0] * 0.95, y + 7.2, P[1] + n[1] * 0.95, n, 1.35, { light: 1.8 }); }
-  stands(k, [[24.6, -98.6], [43.4, -98.6], [18, -100], [50, -100]]); for (const s of SIDES) { candleRow(k, [34 + s * 13.5, -58], [34 + s * 13.5, -70]); candleRow(k, [34 + s * 30, -72], [34 + s * 30, -90]); }
+  stands(k, [[24.6, -98.6], [43.4, -98.6], [18, -100], [50, -100]]); // along the sides they stand where people stood: one great heap of them, a smaller one by it, and then nothing for a long way
+  for (const s of SIDES) for (const [u, z, r, n] of [[13.9, -59.4, 0.95, 17], [12.7, -61.4, 0.5, 6], [14.1, -68.6, 0.6, 8], [30.4, -74.2, 1.05, 19], [29.3, -76.6, 0.55, 7], [30.9, -87.6, 0.85, 13], [29.9, -89.4, 0.4, 4]]) { cluster(q, 34 + s * u, y, z + s * 0.5, { r, n, k: 0.75 + r * 0.5, deep: 0.85, yaw: u + s, light: 0.5 + r * 0.6, heap: 0.14 }); if (n > 12) c.stain(34 + s * (u - 1.1), z + 0.6, r * 1.9, y); }
 }
 
 const rooms = {
@@ -189,5 +210,10 @@ function beyond(c) {
   for (const [name, pts, pattern, opt] of surroundings(c)) distant(c, name, (far) => walk(far, pts, pattern, opt)); adrift(c, ADRIFT, [-20, 0]);
   clouds(c, [[-148, 100, 130], [-100, 100, 130], [-86, 20, 130], [-120, -80, 140], [-190, -10, 120], [10, 40, 130], [-20, -50, 120], [34, -40, 120], [34, -130, 140], [84, -180, 130], [90, -110, 130], [-60, -30, 110], [60, 20, 130]], { x: -40, z0: 200, z1: -260, tint: [0x6c7c9c, 0x7a89a8], near: 0x8092b0, haze: 0x5a6a88, high: [[-160, -240, 20, 170], [20, -290, 30, 170], [190, -240, 16, 150], [-260, -60, 20, 150]] });
 }
-export const { fitPlan, view, workshop, room, road, beyond: around } = finished({ rooms, look, beyond, tone: { expo: 1.12, sat: 0.98 } });
+const level = finished({ rooms, look, beyond, tone: { expo: 1.12, sat: 0.98 } }), { fitPlan, view, workshop, road, beyond: around } = level;
+function room(c, p) {
+  const n = c.w.g.children.length; level.room(c, p); if (c.w.fit) return;
+  const L = { 'shadow-play': ['projector-left', 'projector-right', 'projector-far'] }[p.id]; if (L) together(c.w.g.children.slice(n), L.map((id) => { const { x, y } = c.lay.items.get(id); return [x, y]; }), p.y + LAMP);
+}
+export { fitPlan, view, workshop, room, road };
 export { around as beyond, look };
