@@ -206,6 +206,22 @@ for(const [i,port] of ports.entries())test('sea/'+port.slug+' keeps its ways ope
   }
   lay.unseal(); // the hidden way is walled up until someone finds it
   assert.equal(lay.doors().length,0);
+  if(port.slug==='three-signs'){
+    // A fallen gun and casks used to touch two of the shutter plinths.
+    // Check the actual lower legs of a visitor working round each light.
+    const props=solid.filter(m=>m.userData.part==='sighting-table'&&m.userData.layer==='structure');
+    assert.ok(props.length);
+    for(const id of ['shell','fluke','ray']){
+      const lamp=lay.items.get('z-lamp-'+id);
+      for(let i=0;i<24;i++){
+        const a=i*Math.PI/12,x=lamp.x+2*Math.cos(a),z=lamp.y+2*Math.sin(a);
+        free(lamp.id,x,z,.5);
+        const ray=new T.Raycaster(new T.Vector3(x,lay.ground(x,z)+1,z),new T.Vector3(0,-1,0),0,.8);
+        const [hit]=ray.intersectObjects(props,false);
+        assert.ok(!hit,lamp.id+' crowded by '+hit?.object.name+' at '+[x,z]);
+      }
+    }
+  }
   if(port.slug==='pearl-divers'){
     const altar=lay.items.get('z-pearl-shrine');
     for(const s of [-1,1])for(let z=-2;z<=2;z+=.5)

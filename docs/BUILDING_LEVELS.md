@@ -34,6 +34,9 @@ Apply this to every realm from the first blockout. Every major piece needs a rea
 - **Give machinery a working connection.** A shaft runs through its bearings. Meshing wheels share a pitch, turn in opposite directions
   and keep the speed ratio of their tooth counts. Hang a pendulum from a supported pivot. Check moving parts at both limits and
   through the middle of travel for collisions with stone, other parts and the player. Show how an intentional hazard works.
+- **Leave room to use the mechanism.** Keep loose props clear of the fitted footprint, including solid zones supplied
+  by the plan. Follow the actual angle of the base. Walk a full step around the controls and check the finished mesh at
+  knee height. On the Silent Sea, check all three lamp cranks with the wreckage in place.
 - **Make an exception legible.** A bend, a diagonal approach, a ship on a reef or a collapsed arch can set its own angle. Show what
   caused it and what holds it up. Avoid arbitrary offsets, especially where a view from one side hides a bad joint.
 

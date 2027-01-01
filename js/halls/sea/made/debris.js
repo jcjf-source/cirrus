@@ -1,6 +1,8 @@
 // What the sea left when it went: heaps of planking, spars in their torn canvas, frames of small boats, casks, guns off their carriages and
 // stones. Round the floors they lie on the rim, low enough to step over; out on the salt they stand as high as they like.
 import { TAU } from '../../../gfx.js';
+import { atEdge, hits } from '../../../editor/geometry.js';
+import { covers } from '../../../editor/floor.js';
 import { at } from '../../cathedral/blocks.js';
 import { WORKS } from './made.js';
 import { mix3, pick } from './bench.js';
@@ -68,12 +70,19 @@ function reserved(k) {
     ['start', 'exit', 'boss', 'enemy', 'treasure', 'door'].includes(q.type))
     .map(q => [q.x, q.y, 1.9 + (q.count > 1 ? q.radius ?? 0 : 0)]);
   keep.push(...(k.fittings??[]));
+  // A mechanism drawn over a solid plan zone needs no second stop().
+  // Use its fitted footprint too, including the ends of rotated plinths.
+  const plinths = lay.floor.blocks.filter(b => b.item.parent === p.id);
+  const atPlinth = (x, z, r) => {
+    const q = {x, y:z};
+    return plinths.some(b => hits(b.box, q, r) && (covers(b, q) || atEdge(b.poly, q).d < r));
+  };
   const clear = (lay.items.get(p.id).clear ?? 0) / 2;
   if (clear) keep.push([p.x, p.z, clear]);
   if (p.enter) keep.push([p.x + p.enter[0], p.z + p.enter[1], 1.9]);
   const ways = lay.B.filter(b => lay.P[b.a] === p || lay.P[b.b] === p);
   return ([x, z], r) => keep.some(([u, v, m]) => hypot(x - u, z - v) < m + r) ||
-    ways.some(b => {
+    atPlinth(x, z, r + .2) || ways.some(b => {
       // Include the landing inside the room. Round the ends of each channel.
       const u = x - b.A[0], v = z - b.A[1], t = max(0, min(b.L, u * b.d[0] + v * b.d[1]));
       return hypot(u - t * b.d[0], v - t * b.d[1]) < b.w + r;

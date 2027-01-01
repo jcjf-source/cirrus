@@ -8,6 +8,8 @@ const { PI, sin, cos }=Math;
 const brass=B('aged'), bright=B(), oxide=['brass',[.19,.28,.235]], dark=F('black');
 
 WORKS.surveyLamp=(k,p,a,order)=>{
+  // Leave a full step around the stone foot for the operator at the crank.
+  (k.fittings??=[]).push([...p,2.8]);
   const P=place(k,p,a), q=(u,v)=>at(p,a,u,v), forward=[-sin(a),0,cos(a)];
   const ring=(u,y,v,r,w,ink,side=false)=>{
     const rim=Array.from({length:32},(_,i)=>{
