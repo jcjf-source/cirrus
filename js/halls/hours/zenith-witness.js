@@ -2,11 +2,12 @@
 // cores. On the dial they can be read from a single point, in order.
 import {
   H, at, polar, rad, angle, len, lerp, box2, rod, solid, hoop, arch, column,
-  armillary, motion, orb, weight, glass, numeral, wheel, gear, clock,
+  armillary, motion, orb, weight, glass, numeral, wheel, gear, clock, turn,
 } from './kit.js';
 import { luminous, arcade, pier, compass, mount, crown, station, stanchion, threshold, terminal, gateway, opening } from './zenith-instruments.js';
 
-import { openDial } from './zenith-works.js';
+import { openDial, race } from './zenith-works.js';
+import { sun, moon, bead, limb, alidade, socket, bearing } from './zenith-optics.js';
 import { axes, both, arc, course, archTop, pinnacle } from './east-frame.js';
 import { rail, rose, seal } from './west-arcades.js';
 import { pendant, needle } from './metalwork.js';
@@ -14,54 +15,21 @@ import { pendant, needle } from './metalwork.js';
 const east=Math.PI/2,south=Math.PI;
 const hub=[74,34];
 
-function sun(k,p,y,r,a=0) {
-  luminous(k,()=>orb(k,p,y,.62*r,a,H.light));
-  hoop(k,p,y,.76*r,.14*r,.27*r,H.gold,a,0,360,24);
-  for(let i=0;i<12;i++){
-    const t=rad(30*i);
-    const v=(u,b)=>[r*(u*Math.sin(t)+b*Math.cos(t)),y+r*(u*Math.cos(t)-b*Math.sin(t))];
-    k.section(p,a,[v(.7,-.1),v(.7,.1),v(i%2?.99:1.21,0)],.13*r,H.gold);
-  }
-}
-
-function moon(k,p,y,r,a=0) {
-  // Meet the two horns exactly. The cutout stays open from either
-  // side of a hanging crescent and reads as silver against the sky.
-  const point=(i,inner)=>{
-    const angle=rad(63+234*i/24),t=i*Math.PI/24;
-    return inner?[r*Math.sin(rad(63))*Math.cos(t),y+r*(Math.cos(rad(63))-.84*Math.sin(t))]
-      :[r*Math.sin(angle),y+r*Math.cos(angle)];
-  };
-  for(let j=0;j<24;j++) {
-    const v=[point(j,false),point(j+1,false)];
-    if(j<23)v.push(point(j+1,true));
-    if(j>0)v.push(point(j,true));
-    k.section(p,a,v,.23*r,H.white);
-  }
-  hoop(k,p,y,r*.95,.064*r,r*.26,H.glass,a,75,285,26);
-}
-
-function bead(k,p,y,r,a=0) {
-  orb(k,p,y,.91*r,a,H.ink);
-  hoop(k,p,y,.934*r,.08*r,.083*r,H.blue,a,15,328,24,.72);
-  orb(k,at(p,a,-.39*r,.72*r),y+.36*r,.124*r,a,H.white);
-}
 const symbols=[sun,moon,bead];
 
 function sight(k,p,i,a=0) {
   mount(k,p,2.24,2.72,a);
   const y=5.65;
+  // A band of enamel between the casting ribs identifies the triad.
+  const body=[H.blue,H.silver,H.ink][i];
+  turn(k,p,0,[[.827,1.463,H.gold],[.911,1.423,body],[1.549,.986,H.gold],[1.621,.933]],16,a);
   // The framed sights are teaching models of the three cores.
-  k.ring(p,2.84,.13,.024,.008,H.bronze,0,360,32);
+  race(k,p,2.84,.13,.024,.008,H.bronze,32);
   hoop(k,p,y,3.21,.18,.61,H.bronze,a,90,270,24);
-  hoop(k,p,y,3.04,.24,.44,H.brass,a);
+  limb(k,p,y,a,3.04,.24,.44);
   hoop(k,p,y,2.74,.14,.18,H.gold,a);
   hoop(k,p,y,2.81,.16,.19,H.bronze,a,0,360,40,rad(62));
-  for(let j=-8;j<=8;j++){
-    const t=rad(j*10);
-    k.box(at(p,a,2.9*Math.sin(t),.24),.078,.13,y-.068+2.9*Math.cos(t),.14,H.gold,a);
-  }
-  symbols[i](k,p,y,2.07,a);
+  symbols[i](k,p,y,2.07,a,.636);
   rod(k,p,p,2.28,4.63,.21,H.bronze);
   for(const s of both){
     const pivot=at(p,a,s*2.94);
@@ -78,31 +46,25 @@ function witness(k,p,i) {
     [2.01,.26,.16,H.marble],[1.64,.42,.13,H.bronze],[1.56,.55,.081,H.gold]]){
     k.drum(p,r,h,t,col,8,r,a+Math.PI/8);
   }
-  k.drum(p,1.43,.63,.67,H.bronze,16,.69);
-  for(let i=0;i<8;i++){
-    const u=a+i*Math.PI/4;
-    k.section(p,u,[[.54,.62],[1.49,.62],[.72,1.34],[.49,1.34]],.218,H.brass);
-  }
+  socket(k,p,a);
   k.drum(p,.79,1.29,.29,H.gold,20);
   k.drum(p,.71,1.57,.21,H.bronze,20,.64);
   // Trunnions cap the fixed lower saddle. Only the inner cage turns.
   hoop(k,p,y,2.34,.184,.49,H.bronze,a,90,270,28);
   for(const s of both){
     hoop(k,at(p,a,0,s*.226),y,2.33,.062,.084,H.gold,a,90,270,28);
-    const pivot=at(p,a,2.22*s);
-    rod(k,at(p,a,1.98*s),at(p,a,2.39*s),y,y,.32,H.gold);
-    orb(k,pivot,y,.178,a,H.brass);
+    rod(k,at(p,a,1.98*s),at(p,a,2.39*s),y,y,.144,H.gold);
   }
-  hoop(k,p,y,2.155,.106,.191,H.brass,a);
-  for(let j=-10;j<=10;j++){
-    const tilt=rad(j*8),q=at(p,a,2.115*Math.sin(tilt),.113);
-    k.box(q,.043,.063,y+2.114*Math.cos(tilt)-.043,.086,H.ink,a);
-  }
-  hoop(k,p,y,2.138,.085,.23,H.bronze,a,0,360,48,rad(67));
-  hoop(k,p,y,2.139,.036,.249,H.gold,a,0,360,48,rad(67));
+  bearing(k,p,y,a);
+  limb(k,p,y,a,2.155,.149,.191);
+  limb(k,p,y,a,2.138,.133,.231,rad(67));
+  alidade(k,p,y,a,rad(67));
   // North and south pin bearings carry the rotating cage. Neither
   // moving hoop cuts the brass saddle or the fixed core.
-  rod(k,p,p,1.56,y-.62,.094,H.bronze);
+  const seat=y-[1.35,1.114,1.092][i];
+  rod(k,p,p,1.56,seat+.119,.094,H.bronze);
+  turn(k,p,seat,[[-.293,.041,H.bronze],[-.23,.093,H.brass],[-.171,.14,H.bronze],
+    [-.096,.119,H.gold],[-.047,.154,H.brass],[.034,.162]],12);
   rod(k,p,p,y+1.55,y+2.16,.091,H.bronze);
   for(const s of both)orb(k,p,y+s*1.918,.119,0,H.brass);
   motion(k,p,y,0,'turn',.136,()=>{
@@ -110,17 +72,34 @@ function witness(k,p,i) {
     hoop(k,p,y,1.903,.103,.194,H.bronze,a-.54,0,360,48,rad(-39));
     hoop(k,p,y,1.907,.035,.205,H.gold,a-.54,0,360,48,rad(-39));
   },i*.5);
-  symbols[i](k,p,y,1.149,a);
+  symbols[i](k,p,y,1.149,a,.636);
+  if(i===1){
+    // Focus the ray on a jewel held in the open cup of the crescent.
+    hoop(k,p,y,.237,.044,.117,H.silver,a,0,360,20);
+    for(const s of both)rod(k,p,at(p,a,-.469+s*.262),y-.184,y-.734,.046,H.silver);
+    luminous(k,()=>orb(k,p,y,.206,a,H.light));
+  }
   for(const r of [3.32,3.69,4.24])
-    k.ring(p,r,r===3.69?.21:.087,.014,.01,H.bronze,0,360,48);
+    race(k,p,r,r===3.69?.21:.087,.014,.01,H.bronze,48);
   const mark=lerp(p,hub,.159);
   numeral(k,mark,i+1,1.71,0,.034,H.bronze);
-  // Join the three rays above the same lens. A wider pair of pale
-  // flanks keeps the brightest central line legible against the paving.
-  const L=len(p,hub);
+  // A white axis with a gold fringe. Keep the upper sight line and
+  // the terminal footprint identical on all three converging beams.
   luminous(k,()=>{
-    k.section(p,a+east,[[0,y-.176],[L,.066],[L,.171],[0,y+.176]],.21,0xffcf6b);
-    k.section(p,a+east,[[0,y-.081],[L,.097],[L,.14],[0,y+.081]],.32,0xfffaca);
+    const white=0xfffce4,straw=0xffee9c,amber=0xffd376;
+    const profile=[[-.043,1,white],[.043,1,straw],[.129,.71,amber],[.16,0,amber],
+      [.129,-.71,straw],[.043,-1,white],[-.043,-1,straw],[-.129,-.71,amber],[-.16,0,amber],[-.129,.71,straw]];
+    const beam=(q,b,r)=>profile.map(([u,v])=>{
+      const [x,z]=at(q,a,u);
+      return [x,k.y+b+v*r,z];
+    });
+    const source=beam(p,y,.176),end=beam(hub,.1185,.0525);
+    for(let j=0;j<profile.length;j++){
+      const i=(j+1)%profile.length;
+      k.batch.face([source[j],end[j],end[i],source[i]],profile[j][2],1,'smooth');
+    }
+    k.batch.face(source,H.light);
+    k.batch.face(end.reverse(),H.light);
   });
 }
 
@@ -130,6 +109,40 @@ function laidOpen(k) {
     const item=k.c.lay.items.get('z-sphere-'+(i+1));
     witness(k,[item.x,item.y],i);
   }
+}
+
+// Two lengths of cloth share a cross spar. The hems part in the
+// prevailing wind and the gold piping follows the folds on both faces.
+function colours(k,p,a,y,h,w,reach=1.636,cloth=H.white){
+  const f=axes(p,a),sway=Math.sin(p[0]*.831+p[1]*.61);
+  const pin=f(0,reach);
+  rod(k,p,pin,y-.261,y,.117,H.bronze);
+  k.box(pin,2.421*w,.163,y-.087,.174,H.brass,a);
+  for(const s of both){
+    const end=f(1.136*s*w,reach);
+    k.drum(end,.136,y-.164,.328,H.bronze,8);
+    k.drum(end,.141,y+.164,.287,H.gold,8,.013);
+    const point=(u,t)=>{
+      const drape=.123*Math.sin(3*Math.PI*u+s)+.061*Math.sin(t*6+u*9);
+      const l=w*s*(.057+u*.93+.097*t*t)+t*sway*(.332+.171*t);
+      const v=reach+Math.sin(t*Math.PI)*.279+t*(.346+drape*1.926);
+      const [x,z]=f(l,v),cut=t**4*h*.093*(1-u);
+      return [x,k.y+y-t*h+cut,z];
+    };
+    const widths=[0,.069,.107,.194,.31,.44,.57,.708,.826,.911,.953,1];
+    for(let j=1;j<widths.length;j++){
+      const l=widths[j-1],r=widths[j],trim=j===2||j===10;
+      const body=j===1||j===11?H.blue:cloth;
+      for(let i=0;i<9;i++){
+        const t=i/9,b=(i+1)/9;
+        const face=[point(l,t),point(l,b),point(r,b),point(r,t)];
+        const color=trim?H.brass:i===0||i===8?H.blue:body;
+        k.batch.face(face,color,1,'smooth');
+        k.batch.face(face.reverse(),color,1,'smooth');
+      }
+    }
+  }
+  k.record(pin,2.12*w,.82,y-h,h,a,cloth,'pennants');
 }
 
 function collimator(k) {
@@ -155,13 +168,123 @@ function collimator(k) {
   course(k,p,a,15.96,15.62,2.41);
 }
 
+// A silver arc in a bed of enamel, a morning star between its horns
+// and a row of 28 studs picked out in groups of seven.
 function crescentInlay(k,p,a) {
-  for(let i=0;i<30;i++){
-    const q=(j,s)=>{
-      const t=rad(38+j*284/30), r=3.9-s*(.1+.55*(Math.cos(rad(38))-Math.cos(t)));
-      return at(p,a,r*Math.sin(t),-r*Math.cos(t));
-    };
-    k.slab([q(i,0),q(i+1,0),q(i+1,1),q(i,1)],.029,.009,H.blue);
+  const q=(j,s)=>{
+    const t=rad(38+j*284/48),r=3.947-s*(.105+.619*(Math.cos(rad(38))-Math.cos(t)));
+    const [x,z]=at(p,a,r*Math.sin(t),-r*Math.cos(t));
+    return [x,k.y+.042,z];
+  };
+  for(let i=0;i<48;i++){
+    for(const [u,v,c] of [[0,.089,H.shade],[.089,.848,H.silver],[.848,1,H.blue]])
+      k.batch.face([q(i,u),q(i,v),q(i+1,v),q(i+1,u)],c,1,'smooth');
+  }
+  for(let j=0;j<28;j++){
+    const t=a+rad(j*360/28);
+    k.drum(at(p,t,0,-4.381),j%7?.069:.146,.029,.015,j%7?H.brass:H.blue,6);
+  }
+  const pin=at(p,a,0,-.986);
+  for(let j=0;j<8;j++){
+    const t=a+rad(45*j);
+    for(const s of both)k.slab([at(pin,t,0,-.185),at(pin,t,s*.226,-.429),
+      at(pin,t,0,j%2?-1.096:-1.863)],.029,.013,s<0?H.bronze:H.brass);
+  }
+  k.drum(pin,.311,.029,.014,H.blue,8);
+  race(k,pin,.396,.1,.031,.016,H.brass,16);
+}
+
+// Twelve hours of daylight. Each brass lozenge has four sloping facets
+// and is let into a ring of blue enamel between the arch mouldings.
+function daylight(k,p,face,y) {
+  const spring=9.815;
+  for(const s of both){
+    const sweep=(r,w,d,c)=>hoop(k,p,spring,r,w,d,c,0,34.5*s-28.5,34.5*s+28.5,32);
+    sweep(10.42,1.134,2.916,H.shade);
+    for(const r of [9.34,10.491])sweep(r,.125,3.085,H.brass);
+    for(let j=0;j<6;j++){
+      const t=rad((10.75+9.5*j)*s),sn=Math.sin(t),cs=Math.cos(t);
+      const pt=(u,v,d)=>[p[0]+(v+9.85)*sn+u*cs,k.y+spring+(v+9.85)*cs-u*sn,p[1]+d];
+      const rim=[pt(-.587,0,1.458),pt(0,-.477,1.458),pt(.587,0,1.458),pt(0,.477,1.458)];
+      for(let i=0;i<4;i++)
+        k.batch.face([rim[i],rim[(i+1)%4],pt(0,0,1.75)],i===2?H.gold:i===0?H.bronze:H.brass);
+    }
+  }
+  const stud=at(p,0,0,1.733);
+  hoop(k,stud,19.583,.668,.078,.339,H.bronze,0,0,360,24);
+  orb(k,stud,19.583,.472,0,H.gold);
+  for(let j=0;j<32;j++){
+    const t=rad(11.25*j),r=2.798;
+    const ring=Array.from({length:8},(_,i)=>[r*Math.sin(t)+.074*Math.sin(i*Math.PI/4),
+      y+r*Math.cos(t)+.074*Math.cos(i*Math.PI/4)]);
+    k.section(face,0,ring,1.57,H.bronze);
+  }
+}
+
+// The projection plate sits inside a shallow convex glass. The two
+// opposed arcs and eccentric zodiac circle share a fixed central pin.
+function astrolabe(k,p,y,a,r,index){
+  const scale=r/2.23;
+  const q=at(p,a,0,.134*scale);
+  const point=(u,d)=>at(p,a,u*scale,d*scale);
+  const arc=(u,v,R,A,B,c)=>hoop(k,point(u,.149),y+v*scale,R*scale,
+    .037*scale,.039*scale,c,a,A,B,28);
+  hoop(k,q,y,2.118*scale,.039*scale,.048*scale,H.brass,a,0,360,48);
+  for(let j=0;j<48;j++){
+    const t=j*Math.PI/24;
+    const pt=(u,v)=>[(u*Math.sin(t)+v*Math.cos(t))*scale,y+(u*Math.cos(t)-v*Math.sin(t))*scale];
+    const l=j%4?1.943:1.784;
+    k.section(q,a,[pt(l,-.014),pt(l,.014),pt(2.111,.014),pt(2.111,-.014)],.041*scale,H.silver);
+  }
+  arc(0,-.41,1.344,0,360,H.brass);
+  for(const s of both)arc(2.227*s,0,2.11,-90*s-53,-90*s+53,H.glass);
+  const t=.471*index+.207;
+  const v=(u,b)=>[(u*Math.cos(t)-b*Math.sin(t))*scale,y+(u*Math.sin(t)+b*Math.cos(t))*scale];
+  k.section(point(0,.181),a,[v(-1.621,-.058),v(1.35,-.041),v(1.754,0),
+    v(1.35,.041),v(-1.621,.058)],.052*scale,H.gold);
+  hoop(k,point(0,.178),y,.22*scale,.177*scale,.136*scale,H.brass,a,0,360,12);
+
+  const layer=k.layer;
+  k.layer='crystal';
+  const pt=(j,R)=>{
+    const t=j*Math.PI/16,[x,z]=point(R*Math.sin(t)*2.19,.384-.241*R*R);
+    return [x,k.y+y+R*2.19*Math.cos(t)*scale,z];
+  };
+  for(let i=0;i<5;i++)for(let j=0;j<32;j++){
+    const a=i/5,b=(i+1)/5,face=[pt(j,a),pt(j+1,a),pt(j+1,b),pt(j,b)];
+    if(!i)face.shift();
+    k.batch.face(face,H.glass,1,'smooth');
+  }
+  k.layer=layer;
+}
+
+// Velvet pleats sit behind both the instruments and the cupboards.
+// The drawer runners stop in front of the rear lining.
+function lining(k,p,a,drawers){
+  const f=axes(p,a);
+  const pleat=(j,y)=>{
+    const q=f((j-12)*.228,.598+.028*Math.cos(j*2.881+y*.131));
+    return [q[0],y+k.y,q[1]];
+  };
+  for(let j=0;j<24;j++){
+    const row=[pleat(j,1.011),pleat(j+1,1.011),pleat(j+1,8.931),pleat(j,8.931)];
+    k.batch.face(row,0x493249,1,'smooth');
+  }
+  for(const s of both){
+    k.box(f(2.741*s,.641),.089,.189,1.027,7.972,H.brass,a);
+    if(drawers){
+      for(const h of [1.329,2.589])k.box(f(1.16*s,.735),1.807,.068,h,.084,H.bronze,a);
+      for(const u of [.312,2.014])k.box(f(s*u,.747),.082,.081,1.363,1.276,H.brass,a);
+      continue;
+    }
+    for(let j=0;j<2;j++){
+      const u=s*(.58+j*1.19);
+      k.box(f(u,.642),1.091,.161,1.201,1.718,H.ink,a);
+      for(const h of [1.248,2.091]){
+        k.box(f(u,.731),.996,.079,h,.768,0x594255,a);
+        k.box(f(u,.782),.373,.068,h+.379,.099,H.brass,a);
+      }
+    }
   }
 }
 
@@ -173,14 +296,16 @@ function closet(k) {
     k.box(q,6.32,1.11,0,9.48,H.shade,a);
     for(const [u,w] of [[0,1.03],[3.13,.21],[8.87,.62]])
       k.box(q,6.43,1.46,u,w,H.bronze,a);
+    lining(k,q,a,i%2);
     const lens=at(q,a,0,.75);
     if(i%2===0) {
       hoop(k,lens,6.08,2.51,.24,.42,H.brass,a);
       hoop(k,lens,6.08,2.23,2.22,.19,H.blue,a);
       hoop(k,lens,6.08,1.72,.054,.21,H.glass,a);
       hoop(k,lens,6.08,.93,.054,.21,H.gold,a);
+      astrolabe(k,lens,6.08,a,2.23,i);
       if(i===0){
-        const silver=at(q,a,0,1.02);
+        const silver=at(q,a,0,1.379);
         rod(k,q,silver,4.69,4.69,.27,H.bronze);
         rod(k,silver,silver,4.03,4.67,.183,H.brass);
         moon(k,silver,6.2,1.72,a);
@@ -209,7 +334,7 @@ function closet(k) {
   k.ring(p,7.29,.62,9.87,.49,H.brass,0,360,40);
   k.ring(p,2.94,.72,13.98,.48,H.brass,0,360,32);
   k.ring(p,2.29,.24,14.34,.31,H.gold,0,360,32);
-  k.ring(p,9.46,.27,.021,.008,H.brass,0,360,64);
+  race(k,p,9.46,.27,.021,.008,H.brass,64);
   for(let i=0;i<48;i++)k.box(polar(p,8.46,i*7.5),.13,i%4?.41:1.2,.019,.007,H.bronze,rad(i*7.5));
   // Engraved rete and rotating alidade in the roof opening.
   for(const r of [3.71,4.43,5.64,6.77])k.ring(p,r,.146,9.92,.28,H.brass,0,360,48);
@@ -224,6 +349,36 @@ function closet(k) {
     for(const s of both)k.drum(at(p,0,s*4.71),.47,10.31,.49,H.brass,10);
   });
   rose(k,p,5.78,12);
+}
+
+// Two halves of a bronze lock, split along the narrow line of dawn.
+// Every tooth and slat stops short of the opening between the leaves.
+function lock(k,p,a){
+  const f=axes(p,a),pin=f(0,.89),y=7.327;
+  for(const s of both){
+    const band=(r,w,d,c,gap)=>hoop(k,pin,y,r,w,d,c,a,s===1?gap:180+gap,s===1?180-gap:360-gap,28);
+    band(3.927,.271,.394,H.bronze,3.1);
+    band(3.874,.071,.421,H.gold,3.1);
+    band(2.889,.134,.342,H.brass,4.1);
+    band(2.183,.639,.351,H.ink,7.2);
+    band(2.162,.091,.376,H.brass,7.2);
+    band(1.662,.083,.374,H.gold,7.2);
+    band(1.108,.641,.354,H.bronze,21);
+    for(let j=1;j<16;j++){
+      const t=j*Math.PI/16;
+      const pt=(r,d)=>[(r*Math.sin(t)+d*Math.cos(t))*s,y+r*Math.cos(t)-d*Math.sin(t)];
+      const l=j%4?2.672:1.026,w=j%4?.061:.149;
+      k.section(pin,a,[pt(l,-w),pt(3.773,-w),pt(3.773,w),pt(l,w)],.224,j%4?H.bronze:H.brass);
+      const [u,h]=pt(1.921,0);
+      k.section(pin,a,Array.from({length:7},(_,i)=>[u+.063*Math.cos(i*2*Math.PI/7),
+        h+.063*Math.sin(i*2*Math.PI/7)]),.431,H.gold);
+    }
+    for(const v of [2.673,11.981]){
+      k.box(f(4.721*s,.414),.571,.93,v-.641,1.282,H.bronze,a);
+      for(const b of [-.423,0,.423])k.box(f(4.721*s,.723),.648,.462,v+b-.095,.19,H.brass,a);
+    }
+    k.box(f(s*.177,.613),.116,.289,1.279,11.147,H.gold,a);
+  }
 }
 
 function shaft(k) {
@@ -257,6 +412,7 @@ function shaft(k) {
     course(k,face,a,1.17,2.41,3.32,.36);
     solid(k,at(face,a,0,.46),2.54,2.26,a);
   }
+  lock(k,p,a);
   archTop(k,p,a,span,19,4.12,7.26,4.24);
   arc(k,f(0,2.22),a,11.02,5.66,7.18,.48,1.28,H.brass);
   course(k,p,a,18.94,15.93,5.28);
@@ -292,7 +448,14 @@ function shaft(k) {
   }
   for(const x of [180,192])needle(k,[x,171.3],7.41,2.14,0);
   const floor=[192,152];
-  for(const r of [6.73,7.12,9.68])k.ring(floor,r,.14,.027,.007,H.brass,0,360,48);
+  for(let j=0;j<36;j++){
+    const t=j*10;
+    const q=polar(floor,8.432,t);
+    if(q[1]<147)continue;
+    k.box(q,j%3?.112:.219,j%3?1.041:1.982,.031,.012,H.bronze,rad(t));
+    if(j%3===0)k.drum(polar(floor,7.459,t),.177,.041,.011,H.brass,8);
+  }
+  for(const r of [6.73,7.12,9.68])race(k,floor,r,.14,.027,.007,H.brass,48);
 }
 
 export const rooms={
@@ -301,6 +464,7 @@ export const rooms={
     // One bay to each core, read left to right from the entry.
     const bays=arcade(k,[178,-140],0,3,11.64,14.02);
     const origin=[176,-124];
+    for(let i=0;i<4;i++)colours(k,[160.54+11.64*i,-140],0,12.177,6.442,.879);
     for(const [i,q] of bays.entries()){
       const t=at(q,0,0,5.08),a=angle(t,origin)-east;
       sight(k,t,i,a);
@@ -312,7 +476,7 @@ export const rooms={
     }
     for(const x of [166.36,178,189.64])needle(k,[x,-108.4],8.17,1.77);
     rose(k,origin,9.38,12);
-    for(const r of [2.19,2.55,8.61,9.82])k.ring(origin,r,.13,.019,.006,H.bronze,0,360,48);
+    for(const r of [2.19,2.55,8.61,9.82])race(k,origin,r,.13,.019,.006,H.bronze,48);
   },
 
   'sun-instrument-walk'(k) {
@@ -327,12 +491,14 @@ export const rooms={
     rod(k,rear,face,y,y,.39,H.bronze);
     motion(k,p,y,0,'spin',.071,()=>wheel(k,p,y,6.37,0,36));
     sun(k,face,y,4.16);
+    daylight(k,p,face,y);
     // The paired piers also carry the gear shaft. The upper crescent
     // of teeth is visible above the smaller side bays.
     for(const side of both){
       const post=at(p,0,9.8*side),port=at(post,0,0,2.56);
       k.box(post,2.56,3.61,9.23,11.86,H.marble);
       course(k,post,0,20.83,3.88,5.21,.79);
+      colours(k,post,0,19.825,5.131,1.141,2.101,H.marble);
       pinnacle(k,post,21.62,1.63,0);
       solid(k,port,4.17,3.51,0);
       course(k,port,0,0,4.17,3.51,1.14);
@@ -356,7 +522,7 @@ export const rooms={
     const centre=[52,-126];
     compass(k,centre,13.06,16);
     for(const v of [3.63,4.11,10.86,12.38,13.97,15.61])
-      k.ring(centre,v,.134,.022,.006,H.bronze,0,360,72);
+      race(k,centre,v,.134,.022,.006,H.bronze,72);
     for(let i=0;i<16;i++){
       const a=i*22.5;
       k.drum(polar(centre,14.81,a),.278,.023,.008,H.brass,12);
@@ -380,6 +546,7 @@ export const rooms={
       if(i===-3)pinnacle(k,at(p,a,-4.1),15.34,1.1,a);
       pinnacle(k,at(p,a,4.1),15.34,1.1,a);
       if(i%2!==0){
+        colours(k,p,a,14.349,8.401,1.17,1.143,H.pale);
         const pin=at(p,a,0,-1.89);
         rod(k,p,pin,14.74,14.74,.64,H.bronze);
         motion(k,pin,14.74,a,'spin',.104,()=>wheel(k,pin,14.74,3.72,a,22));
@@ -391,6 +558,12 @@ export const rooms={
           rod(k,eye,eye,14.33,8.49,.089,H.bronze);
           orb(k,eye,8.52,.176,a,H.gold);
           rod(k,eye,at(q,a,s*2.59),8.56,7.85,.129,H.brass);
+          // A split ferrule laps the silver horn and a smaller
+          // collet secures each suspension rod to its arch.
+          turn(k,eye,8.54,[[-.391,.069,H.bronze],[-.131,.227,H.gold],
+            [-.033,.176,H.gold],[.142,.205,H.brass],[.261,.129,H.bronze],[.497,.039]],12);
+          turn(k,eye,12.372,[[-.307,.041,H.gold],[-.143,.128,H.bronze],
+            [-.027,.123,H.brass],[.18,.261]],12);
         }
         moon(k,q,7.4,2.86,a);
       }
@@ -401,7 +574,7 @@ export const rooms={
     for(const i of [-2,0,2]){
       const a=i*step,q=at(c,a,0,-27.77);
       k.drum(q,4.87,.026,.003,H.marble,36);
-      k.ring(q,4.86,.17,.03,.008,H.bronze,0,360,36);
+      race(k,q,4.86,.17,.03,.008,H.bronze,36);
       crescentInlay(k,q,a);
       k.bar(at(c,a,0,-32.73),at(c,a,0,-42.13),.13,.022,.007,H.bronze);
     }
@@ -410,7 +583,9 @@ export const rooms={
     const mirror=at(gate.p,a,0,1.07);
     hoop(k,mirror,11.1,4.52,.49,1.84,H.brass,a);
     hoop(k,mirror,11.1,4.03,3.99,1.43,H.blue,a);
-    moon(k,at(mirror,a,0,.8),11.1,3.36,a);
+    astrolabe(k,at(mirror,a,0,.501),11.1,a,4.03,5);
+    for(const s of both)rod(k,at(mirror,a,s*.964),at(mirror,a,s*.964,1.529),8.93,8.93,.197,H.bronze);
+    moon(k,at(mirror,a,0,1.57),11.1,3.36,a);
     for(const s of both){
       const post=at(gate.p,a,s*6.58);
       k.box(post,1.91,2.39,7.89,8.07,H.marble,a);
@@ -437,18 +612,25 @@ export const rooms={
     // A brass cage turns around the axle of the dark bead, leaving
     // the straight approach and the corner of the side stair clear.
     motion(k,q,10.46,a-east,'spin',.12,()=>{
-      hoop(k,q,10.46,4.87,.21,.39,H.brass,a,0,360,40,.81);
-      hoop(k,q,10.46,4.87,.21,.39,H.bronze,a,0,360,40,-.81);
+      for(const s of both)limb(k,q,10.46,a,4.87,.21,.39,s*.81);
     });
     for(const s of both){
       const end=at(p,a,7.8*s),shaft=at(end,a,0,2.42);
       k.box(end,2.32,2.97,10.49,9.81,H.stone,a);
       course(k,end,a,20.18,3.61,4.12);
+      colours(k,end,a,8.912,5.452,.873,1.794,H.silver);
       pinnacle(k,end,20.84,1.37,a);
       rod(k,end,shaft,16.21,16.21,.59,H.iron);
       wheel(k,shaft,16.21,3.51,a,22);
       rod(k,at(q,a,3.41*s),at(q,a,7.79*s),10.46,10.46,.47,H.brass);
-      orb(k,at(q,a,s*5.59),10.46,.64,a,H.bronze);
+      const mid=at(q,a,s*5.59);
+      orb(k,mid,10.46,.64,a,H.bronze);
+      // Twin collets seat the axle on either side of each bearing.
+      for(const [x,r,w,c] of [[5.127,.49,.193,H.gold],[5.591,.686,.152,H.brass],
+        [6.122,.513,.248,H.gold],[6.39,.694,.321,H.blue],[6.631,.77,.223,H.bronze]]){
+        const profile=Array.from({length:16},(_,j)=>[r*Math.cos(j*Math.PI/8),10.46+r*Math.sin(j*Math.PI/8)]);
+        k.section(at(q,a,s*x),a+east,profile,w,c);
+      }
     }
     archTop(k,p,a,15.6,20.11,1.91,8.73,2.34);
     course(k,p,a,20.07,16.82,3.37);
@@ -461,7 +643,7 @@ export const rooms={
       k.bar(axis(side*(half-2.84),setback),axis(side*.76,setback),.19,.024,.008,H.bronze);
     }
     const mark=axis(0,setback);
-    k.ring(mark,.78,.16,.024,.008,H.bronze,0,360,24);
+    race(k,mark,.78,.16,.024,.008,H.bronze,24);
     k.drum(mark,.34,.024,.008,H.brass,16);
     // Set both colonnades out from the same span. The inner row
     // clears the entire engraved circle and its surrounding pavement.
@@ -485,8 +667,8 @@ export const rooms={
     }
     course(k,[c[0],front+depth/2],south,12.41,3*span+2.62,depth+2.18,.74);
     // The empty socket on the floor is the shadow of the dark bead.
-    for(const r of [2.72,4.41,9.94])k.ring(c,r,.16,.029,.009,H.iron,0,360,56);
-    for(const r of [3.02,10.36])k.ring(c,r,.14,.029,.009,H.brass,0,360,56);
+    for(const r of [2.72,4.41,9.94])race(k,c,r,.16,.029,.009,H.iron,56);
+    for(const r of [3.02,10.36])race(k,c,r,.14,.029,.009,H.brass,56);
     for(let i=0;i<36;i++){
       const t=a+rad(i*10);
       k.box(at(c,t,0,-9.27),.161,i%3?.68:1.24,.024,.008,H.brass,t);
@@ -501,7 +683,7 @@ export const rooms={
       const v=at(c,t,0,-7.08);
       k.bar(at(c,t,0,-4.52),v,.19,.017,.007,H.brass);
       k.drum(v,.87,.029,.008,H.dark,16);
-      k.ring(v,1.21,.17,.029,.009,H.brass,0,360,16);
+      race(k,v,1.21,.17,.029,.009,H.brass,16);
     }
   },
 

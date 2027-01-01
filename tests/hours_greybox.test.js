@@ -791,6 +791,20 @@ instrument('three-signs','bead-terrace',(c,p,w)=>{
 instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
   const spheres=c.motions.filter(m=>m.centre.y>p.y);
   assert.equal(spheres.length,3);
+  // A narrow split with the painting must still show the whole triad.
+  for(const aspect of [16/9,1.2,730/760,.75,9/16,.45]){
+    const {radius,yaw,pitch,fov,target}=framed(p,aspect,true,true);
+    const camera=new T.PerspectiveCamera(fov,aspect,.12,1600),d=radius*Math.cos(pitch);
+    camera.position.set(d*Math.sin(yaw),radius*Math.sin(pitch),d*Math.cos(yaw)).add(target);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    for(const {centre} of spheres){
+      for(const x of [-3,3])for(const y of [-3,3])for(const z of [-3,3]){
+        const v=new T.Vector3(x,y,z).add(centre).project(camera);
+        assert.ok(Math.abs(v.x)<.82&&Math.abs(v.y)<.8,'three sights visible at '+aspect);
+      }
+    }
+  }
   const train=c.motions.filter(m=>m.centre.y<p.y);
   const driver=train.find(m=>m.centre.x===p.x&&m.centre.z===p.z);
   const followers=train.filter(m=>m!==driver);
