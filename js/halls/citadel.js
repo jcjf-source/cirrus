@@ -1,6 +1,7 @@
 // The Citadel: the inside of the Candle Tower. A hall of stairs over a furnace, two rings of lanterns and dripping pipes, and the drum where Ignace
 // waits on a floor of brass. Its plan, its fights and its bays are those of the approved grey level (cathedral/citadel.js).
 import { lampFloor } from './roundel.js';
+import { spill } from './spill.js';
 import { T } from '../gfx.js';
 import { box2, polar, rad } from './cathedral/blocks.js';
 import { citadelRooms } from './cathedral/citadel.js';
@@ -30,17 +31,34 @@ function sweep(q, s) {
   // the cheeks, with a rail on posts, and what burns on them
   for (const v of SIDES) for (let i = 0; i < 9; i++) { const z = 65 + i * 2.28, x = X(z) + v * 2.28, h = top(z); masonry(q, x, y, z, 0.42, h + 0.25, 2.3, 0, 0.5, { row: 0.6 }); S.block(x, y + h + 0.36, z, 0.6, 0.22, 2.36, 0, 0.68, { pitch: 0.21, b: 0.05 }); if (i % 2 === 0) { post(q, x, z, y, h + 1.25, 0.56, 0, { tone: 0.6, candles: 3 }); } else { cluster(q, x, y + h + 0.44, z, { r: 0.24, n: 5, k: 0.6, deep: 1, light: 0.7 }); drip(q, x + v * 0.28, y + h + 0.42, z, [v, 0], 1.1, { drop: 1, near: true, deep: 0.3 }); } }
 }
-// a grille of iron in a blind arch. It never was opened again
+// Four arches under the gallery, no two alike. The great one still stands open, with its portcullis drawn up and the fires of the tower behind it;
+// one has been broken through from inside, its bars bent and its stones on the floor; the other two were never opened again
 function grille(q, x, z, y) {
-  const { S, M, c } = q, e = line(c, { x: x - 5, y: z + 0.68 }, { x: x + 5, y: z + 0.68 }, { x: 0, y: -1 }, y), o = { u: 0, y, w: 3.4, spring: 2.9, q: 0.86, orders: 2, t: 0.34, deep: 0.7, v: 0, tone: 0.66 };
-  S.block(x, y + 2.7, z + 0.7, 3.4, 5.4, 0.08, 0, 0.13, { b: 0 }); bow(S, e, o); for (const s of SIDES) { S.block(x + s * 2.04, y + 1.45, z + 0.86, 0.66, 2.9, 0.6, 0, 0.58, { b: 0.05 }); S.block(x + s * 2.04, y + 0.2, z + 0.92, 0.86, 0.4, 0.8, 0, 0.5, { b: 0.05 }); }
-  const F = M.child([x, y, z + 0.92], 0); for (let j = -5; j <= 5; j++) { const u = j * 0.3, h = 2.9 + 1.9 * Math.sqrt(max(0, 1 - (Math.abs(u) / 1.78) ** 1.4)); F.rod([u, 0.05, 0], [u, h, 0], 0.035, iron, 6); F.lathe([u, h, 0], [[0.03, 0], [0.07, 0.07], [0, 0.26]], iron, 6); } for (const Y of [0.35, 1.7, 2.9]) F.box([0, Y, 0], [3.4, 0.09, 0.07], iron, 0, 0.01);
-  for (const s of SIDES) { const o2 = { ...o, u: s * 3.9, w: 1.5, spring: 2.2, orders: 1, deep: 0.4 }; bow(S, e, o2); for (const v of SIDES) S.block(x + s * 3.9 + v * 0.92, y + 1.1, z + 0.8, 0.3, 2.2, 0.4, 0, 0.6, { b: 0.04 }); bracketLamp(q, x + s * 3.9, y + 3, z + 0.7, [0, 1], 0.72, { light: 1 }); }
+  const great = x === -5.5, burst = x === 16.5, { S, M, c } = q, e = line(c, { x: x - 5, y: z + 0.68 }, { x: x + 5, y: z + 0.68 }, { x: 0, y: -1 }, y), w = great ? 5 : 3.4, spring = great ? 4.1 : burst ? 2.9 : 2.5, half = w / 2, o = { u: 0, y, w, spring, q: 0.86, orders: great ? 3 : 2, t: 0.34, deep: 0.7, v: 0, tone: great ? 0.78 : 0.62 }, top = spring + rise(w, 0.86);
+  S.block(x, y + top / 2, z + 0.7, w, top, 0.08, 0, 0.13, { b: 0 }); bow(S, e, o); for (const s of SIDES) { const X = x + s * (half + 0.34), W = great ? 0.8 : 0.66; S.block(X, y + spring / 2, z + 0.86, W, spring, 0.6, 0, 0.58, { b: 0.05 }); S.block(X, y + 0.2, z + 0.92, W + 0.2, 0.4, 0.8, 0, 0.5, { b: 0.05 }); if (great) S.block(X, y + spring - 0.12, z + 0.92, W + 0.24, 0.34, 0.84, 0, [0.66, 0.5, 0.3], { b: 0.06 }); }
+  const F = M.child([x, y, z + 0.92], 0), n = great ? 7 : 5, high = (u) => spring + (top - spring) * Math.sqrt(max(0, 1 - (Math.abs(u) / (half + 0.08)) ** 1.5)) - 0.1;
+  if (great) { // firelight on the back of the passage, three steps, and only the teeth of the portcullis in sight
+    for (let i = 0; i < 9; i++) { const Y = (i + 0.5) * (top / 9), W = Y < spring ? w : 2 * half * Math.sqrt(max(0.03, 1 - ((Y - spring) / (top - spring)) ** 2)), f = (1 - i / 11) ** 2; S.block(x, y + Y, z + 0.765, W, top / 9, 0.05, 0, [0.95 * f + 0.05, 0.5 * f + 0.02, 0.15 * f + 0.01], { glow: true, b: 0, jit: 0.1 }); }
+    for (let i = -2; i <= 2; i++) S.block(x + i * 0.86, y + 1.5 + 0.3 * (i % 2), z + 0.82, 0.3, 3 + 0.6 * (i % 2), 0.05, 0, 0.1, { b: 0.02 });
+    for (let j = -n; j <= n; j++) { const u = (j / n) * (half - 0.15); F.rod([u, 3.5, 0.02], [u, high(u), 0.02], 0.045, iron, 6); F.lathe([u, 3.5, 0.02], [[0.05, 0], [0.09, -0.07], [0, -0.34]].map(([r, h]) => [r, h]).reverse(), iron, 6); } for (const Y of [3.75, 4.6]) F.box([0, Y, 0.02], [w - 0.1, 0.12, 0.1], iron, 0, 0.01);
+    c.w.lamps.push([x, y + 2.2, z + 3, 3.6, y, 0xffa858, 11]); c.w.halos.push([x, y + 2.4, z + 1.6, 5, 0x6a3a14]); spill(c.w, x, y, z + 2.4, 8, { size: [1.6, 0], colour: 0xffae60, power: 0.8 });
+  } else for (let j = -n; j <= n; j++) { const u = j * 0.3, h = high(u), bent = burst && Math.abs(j + 1) < 3; if (bent) { F.rod([u, h, 0], [u + 0.1 * j, h - 1.1, 0.1], 0.035, iron, 6); F.rod([u + 0.1 * j, h - 1.1, 0.1], [u + 0.42 * (j + 1.4), h - 1.9, 0.55], 0.035, iron, 6); F.rod([u, 0.05, 0], [u + 0.14 * (j + 1), 0.7 + 0.2 * (j & 1), 0.3], 0.035, iron, 6); } else { F.rod([u, 0.05, 0], [u, h, 0], 0.035, iron, 6); F.lathe([u, h, 0], [[0.03, 0], [0.07, 0.07], [0, 0.2]], iron, 6); } }
+  if (!great && !burst) for (const Y of [0.35, 1.7, 2.9]) F.box([0, Y, 0], [3.4, 0.09, 0.07], iron, 0, 0.01);
+  if (burst) { F.box([0, 4.4, 0], [2.7, 0.09, 0.07], iron, 0, 0.01); for (const [u, l] of [[1.35, 0.7], [-1.5, 0.4]]) for (const Y of [1.7, 2.9]) F.box([u, Y, 0], [l, 0.09, 0.07], iron, 0, 0.01); for (const [u, v, a, b, d, r] of [[-1.3, 1.0, 1.0, 0.6, 0.8, 0.3], [0.1, 1.3, 1.3, 0.5, 0.9, -0.4], [1.3, 1.1, 0.9, 0.7, 0.7, 0.8], [-0.4, 1.9, 0.6, 0.34, 0.6, 1.1], [0.9, 2.1, 0.5, 0.3, 0.5, 0.2], [-0.5, 0.9, 0.9, 1.1, 0.7, 0.15]]) S.block(x + u, y + b / 2 - 0.02, z + v, a, b, d, r, 0.5 * S.R(0.85, 1.15), { b: 0.07 }); c.mark('grit', x, z + 3, 4.6, { y }); c.mark('crack', x - 0.6, z + 3.4, 5, { y }); }
+  for (const s of SIDES) { const o2 = { ...o, u: s * 3.9, w: 1.5, spring: 2.2, orders: 1, deep: 0.4, tone: 0.62 }; if (!great) bow(S, e, o2); if (!great) for (const v of SIDES) S.block(x + s * 3.9 + v * 0.92, y + 1.1, z + 0.8, 0.3, 2.2, 0.4, 0, 0.6, { b: 0.04 }); bracketLamp(q, x + s * 3.9, y + 3, z + 0.7, [0, 1], great ? 0.95 : 0.72, { light: 0 }); c.w.halos.push([x + s * 3.9, y + 2.5, z + 1.5, great ? 3 : 2.2, 0x5a3a18]); }
 }
 function vestibule(k, q, c, p) {
   k.own = { sweep: (s) => sweep(q, s), grille: ([x, z]) => grille(q, x, z, p.y), pendant: (P, y, drop, s) => pendant(q, P[0], P[1], p.y + y, p.y + y - drop, s) }; citadelRooms['ash-vestibule'](k);
   lampFloor(c, 0, p.y, 72, 13.5, 'ash');
   for (const x of [-20.4, -13, -8.6, 8.6, 13, 20.4]) firegrate(q, x, 51.4, p.y, 0, 2.1, 1.1); for (const s of SIDES) { firegrate(q, s * 24.4, 63, p.y, H, 2.2, 1.2); firegrate(q, s * 21.8, 92, p.y, 0.4 * s, 2.4, 1.3); k.stop(box2([s * 21.6, 81.6], 2.4, 2.4)); brazier(q, s * 21.6, 81.6, p.y, { r: 1, h: 1.35 }); }
+  const { S } = q;
+  // the lamps under the gallery wash the whole wall, most of all over the great door
+  (c.washes ??= []).push(...[-20, -14.5, -9, -5.5, -2, 3.5, 9, 14.5, 20].map((x) => [x, p.y + 5, 51.6, x === -5.5 ? 2 : 0.9]));
+  // the light of a place has one height: the candles up on the gallery would pull it up between the piers, and leave crossed beams on the wall
+  c.aloft = ([x, y, z]) => Math.abs(x) < 24 && y > p.y + 11 && Math.abs(z - 50.5) < 4;
+  // What the desert outside has blown in through the door lies in tongues over the paving, and two stretches of balustrade still stand by the stairs
+  for (const [x, z, s, a] of [[-15, 62, 9, 0.5], [-8.5, 58.5, 7, 0.1], [13, 60.5, 8, -0.4], [17.5, 71, 8, 1.3], [-18, 75, 9, 1.8], [11, 86, 9, 0.3], [-9, 88, 10, -0.2], [1.5, 57.5, 6, 0.2], [14.6, 80.5, 6, 0.8]]) c.mark('sand', x, z, s, { yaw: a, y: p.y + 0.02 });
+  for (const s of SIDES) for (const [z0, z1, n] of [[66.4, 70, 1], [72.6, 75.2, 0]]) { const X = s * 21.4, L = z1 - z0, zm = (z0 + z1) / 2; k.stop(box2([X, zm], 0.9, L + 0.5)); S.block(X, p.y + 0.14, zm, 0.72, 0.28, L, 0, 0.5, { b: 0.05 }); S.block(X, p.y + 1.02, zm + (n ? 0 : 0.35), 0.62, 0.2, L - (n ? 0 : 0.7), 0, 0.66, { b: 0.05 }); for (let i = 0; i < (L - 0.3) / 0.5; i++) S.baluster(X, p.y + 0.26, z0 + 0.2 + i * 0.5, 0.68, 0.6); post(q, X, n ? z0 - 0.1 : z1 + 0.1, p.y, 1.5, 0.74, 0, { tone: 0.6, candles: 3 }); if (n) cluster(q, X, p.y + 1.12, zm, { r: 0.3, n: 6, k: 0.8, deep: 1.4, light: 1 }); for (const [u, v, a, h] of [[-0.9, z1 + 0.7, 0.6, 0.36], [0.5, z1 + 1.1, 0.5, 0.3]]) S.block(X + s * u * -1, p.y + h / 2, v, a, h, 0.5, v, 0.52, { b: 0.06 }); }
   // the gallery over the grilles, and what has run down from it
   const e = line(c, { x: -23, y: 50.6 }, { x: 23, y: 50.6 }, { x: 0, y: 1 }, p.y + 12.58); parapet(q, e, { v: 0.25, wax: 0.9, gone: 0.16, tone: 0.6, y: p.y + 12.58 }); for (const x of [-16.5, -5.5, 5.5, 16.5]) drip(q, x, p.y + 12.58, 50.75, [0, 1], 3.2, { drop: 2.6, near: true, out: 0.14, deep: 0.5, warm: 0.16 });
   for (const x of [-22, -11, 0, 11, 22]) waxed(q, x, 49.5, p.y, 0, [0, 1], 1.9, { back: 1 });

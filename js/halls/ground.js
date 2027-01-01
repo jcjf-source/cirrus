@@ -32,6 +32,8 @@ const painters = {
   },
   soot(n) { const S = 512, c = clear(S), R = rng(811 + n * 13); for (let i = 0; i < 46; i++) { const a = R(TAU), d = R(0, 190), r = R(18, 62); haze(c, S / 2 + cos(a) * d, S / 2 + sin(a) * d * (0.4 + 0.5 * abs(sin(a * 2 + n))), r, '14,11,10', R(0.05, 0.13)); } for (let i = 0; i < 700; i++) { const a = R(TAU), d = 230 * sqrt(R()); c.fillStyle = `rgba(10,8,8,${R(0.08, 0.3)})`; c.fillRect(S / 2 + cos(a) * d, S / 2 + sin(a) * d, R(1, 3), R(1, 3)); } return [c, 0.2]; },
   dust(n) { const S = 512, c = clear(S), R = rng(907 + n * 19); for (let i = 0; i < 34; i++) { const a = R(TAU), d = R(0, 185), r = R(16, 56); haze(c, S / 2 + cos(a) * d, S / 2 + sin(a) * d * 0.7, r, '160,148,132', R(0.02, 0.06)); } for (let i = 0; i < 1500; i++) { const a = R(TAU), d = 236 * R() ** 0.7, v = R(110, 190) | 0; c.fillStyle = `rgba(${v},${v * 0.94 | 0},${v * 0.86 | 0},${R(0.12, 0.45)})`; c.fillRect(S / 2 + cos(a) * d, S / 2 + sin(a) * d, R(1, 3), R(1, 3)); } return [c, 1.0]; },
+  // sand that the wind has left in long tongues, thin enough for the joints to show
+  sand(n) { const S = 1024, c = clear(S), R = rng(941 + n * 37); for (let i = 0; i < 260; i++) { const t = R(-1, 1), x = S / 2 + t * 350 + R(-40, 40), y = S / 2 + 70 * sin(t * 2.6 + n) + R(-1, 1) * 120 * (1 - t * t), r = R(20, 74) * (1.15 - abs(t) * 0.6); c.save(); c.translate(x, y); c.rotate(0.35 * cos(t * 2.6 + n)); c.scale(1.9, 0.62); haze(c, 0, 0, r * 0.72, R() < 0.3 ? '112,94,68' : '150,128,94', R(0.05, 0.13)); c.restore(); } for (let i = 0; i < 5200; i++) { const t = R(-1, 1), q = 1 - t * t, v = R(120, 178) | 0; c.fillStyle = `rgba(${v},${(v * 0.86) | 0},${(v * 0.63) | 0},${R(0.1, 0.4)})`; c.fillRect(S / 2 + t * 460, S / 2 + 70 * sin(t * 2.6 + n) + (R(-1, 1) + R(-1, 1)) * 130 * q, R(1, 3), R(1, 2)); } return [c, 0.7]; },
   // chips of stone, seen from above
   grit(n) { const S = 512, c = clear(S), R = rng(977 + n * 23); for (let i = 0; i < 130; i++) { const a = R(TAU), d = 220 * R() ** 0.8, x = S / 2 + cos(a) * d, y = S / 2 + sin(a) * d, r = R(2, 13) * (1.2 - d / 260), v = R(84, 150) | 0; if (r < 1) continue; blob(c, R, x + r * 0.3, y + r * 0.45, r * 1.1, 'rgba(8,6,6,.7)', 6, 0.4); blob(c, R, x, y, r, `rgb(${v},${v * 0.95 | 0},${v * 0.88 | 0})`, 6, 0.4); blob(c, R, x - r * 0.2, y - r * 0.25, r * 0.5, 'rgba(222,208,182,.3)', 5, 0.4); } return [c, 2.2]; },
   // drops of wax round a place where many have stood
@@ -65,7 +67,7 @@ const made = {};
 function sheet(kind, n) {
   return (made[kind + n] ??= (() => { const [c, bump] = painters[kind](n), m = own(lit(stone(c, bump, true), 'hall rings')); m.roughness = kind === 'drops' ? 0.35 : 0.82; m.polygonOffsetFactor = -1.5; if (kind === 'ledger' || kind === 'rose') m.color.setRGB(0.96, 0.92, 0.88); return m; })());
 }
-const KINDS = { crack: 4, pit: 4, soot: 2, dust: 2, grit: 2, drops: 2, ledger: 4, rose: 1 }, ORDER = ['pit', 'rose', 'ledger', 'soot', 'dust', 'crack', 'grit', 'drops'];
+const KINDS = { crack: 4, pit: 4, soot: 2, dust: 2, sand: 3, grit: 2, drops: 2, ledger: 4, rose: 1 }, ORDER = ['pit', 'rose', 'ledger', 'soot', 'dust', 'sand', 'crack', 'grit', 'drops'];
 
 // c.mark: one of them on the floor. size is its width in metres
 export function marks(c) {

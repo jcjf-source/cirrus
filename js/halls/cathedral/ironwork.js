@@ -48,8 +48,11 @@ export function halo(q, x, z, y, top, r = 3.05) {
 const smooth = (a, b, v) => { const t = max(0, min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, OLD = 2; // a heat of OLD and more: thick wax that has long set (wax.js)
 // bars over a pit of embers in the floor
 export function firegrate(q, x, z, y, yaw, w = 2.2, d = 1.3) {
-  const { M, S, c } = q, F = M.child([x, y, z], yaw); S.add(new T.PlaneGeometry(w - 0.1, d - 0.1).rotateX(-H), [x, y + 0.014, z], { r: [0, yaw, 0], tone: ember, glow: true, jit: 0.2 }); for (const s of SIDES) { F.box([(s * w) / 2, 0.05, 0], [0.16, 0.1, d + 0.16], iron, 0, 0.02); F.box([0, 0.05, (s * d) / 2], [w, 0.1, 0.16], iron, 0, 0.02); } const n = round(w / 0.2); for (let i = 1; i < n; i++) F.box([(i / n - 0.5) * w, 0.05, 0], [0.07, 0.06, d], steel, 0, 0.01);
-  c.w.halos.push([x, y + 0.3, z, w * 1.25, 0xd8561c]); c.w.lamps.push([x, y + 0.7, z, 1.9, y, 0xff7a2a, 4.6]);
+  const { M, S, c } = q, F = M.child([x, y, z], yaw); S.add(new T.PlaneGeometry(w - 0.1, d - 0.1).rotateX(-H), [x, y + 0.008, z], { r: [0, yaw, 0], tone: [0.3, 0.045, 0.004], glow: true, jit: 0 });
+  // coals, burnt black on top, white at the heart of the heap and orange round that
+  const nx = round(w / 0.26), nz = round(d / 0.26); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const u = ((i + S.R(0.2, 0.8)) / nx - 0.5) * (w - 0.2), v = ((j + S.R(0.2, 0.8)) / nz - 0.5) * (d - 0.2), heat = max(0, 1 - Math.hypot(u / w, v / d) * 1.9) * S.R(0.5, 1.4), [a, , b] = F.world([u, 0, v]), glows = S.R() < 0.3 + heat * 0.5; S.add(new T.IcosahedronGeometry(S.R(0.1, 0.17), 0).scale(1, 0.24, 1), [a, y + 0.022, b], { r: [0, S.R(3), 0], tone: glows ? [0.55 + 1.3 * heat, 0.12 + 0.62 * heat, 0.008 + 0.16 * heat] : 0.1, glow: glows, jit: 0.1 }); }
+  c.mark('soot', x, z, w * 2.3, { y: y + 0.01 }); for (const s of SIDES) { F.box([(s * w) / 2, 0.05, 0], [0.16, 0.1, d + 0.16], iron, 0, 0.02); F.box([0, 0.05, (s * d) / 2], [w, 0.1, 0.16], iron, 0, 0.02); } const n = round(w / 0.2); for (let i = 1; i < n; i++) F.box([(i / n - 0.5) * w, 0.05, 0], [0.07, 0.06, d], steel, 0, 0.01);
+  c.w.halos.push([x, y + 0.3, z, w, 0xa85a20]); c.w.lamps.push([x, y + 0.7, z, 1.3, y, 0xff9a4a, 5.2]);
 }
 // The furnace of spent ash: a round door of bars, 2.2 m across, in an arch of stone. n: which way it looks
 export function furnaceMouth(q, x, z, y, n, { w = 3.6, d = 3.6, h = 4.4 } = {}) {
