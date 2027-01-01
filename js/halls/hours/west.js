@@ -24,8 +24,9 @@ export const westEdits={
   'z-shadow-line':{y:-110.5,h:29},
   // Extend both hidden ends along the original bearing. The drawn
   // stair stops only half a metre into each oblique gallery landing.
-  'p-apron-west':{b:{room:'west-rim-walk',x:.319,y:.3794}},
-  'p-apron-east':{b:{room:'east-rim-walk',x:-.319,y:.3794}},
+  // Climb at the apron, leaving the long upper run to the rim dials.
+  'p-apron-west':{flightPosition:.048,b:{room:'west-rim-walk',x:.319,y:.3794}},
+  'p-apron-east':{flightPosition:.048,b:{room:'east-rim-walk',x:-.319,y:.3794}},
   // Trim each skew landing to the inside of its room. Some points
   // outside the circular court resolved to the altar at its centre.
   'p-second-gear':{b:{room:'inner-gear-walk',x:-.3854,y:.21561}},
@@ -52,11 +53,11 @@ export const westEdits={
 // the openings and silhouettes relate to the neighbouring crossings.
 export const westViews={
   'six-landing':       [[0,6,0,8,10],        [-22,14,[0,3,177],30,52]],
-  'gnomon-apron':      [[1,12,5,9,11],       [-18,23,[0,2.6,103],42,53]],
+  'gnomon-apron':      [[1,12,5,9,11],       [0,19,[0,4.92,103],55,52]],
   'west-rim-walk':     [[-2,7,-63,3,15.5],   [47,22,[-91,9.3,22],49,49]],
   'escapement-niche':  [[6,1,79,8,7],        [67,12,[-165,6.9,24],19,55]],
   'east-rim-walk':     [[2,7,63,3,15.5],     [-49,22,[91,9.3,22],49,49]],
-  'obelisk-span':      [[0,8,0,7,9],         [10,10,[0,9,13],32,55]],
+  'obelisk-span':      [[0,8,0,7,9],         [0,14,[0,9,13],32,55]],
   'first-dial-court':  [[17,4,50,2.4,19.5],      [48,21,[2,9,-97],88,46]],
   'noon-sightline':    [[3.7,6,4,7,11],      [-117,36,[0,8,-144],106,59]],
 
