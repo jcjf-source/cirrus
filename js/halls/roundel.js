@@ -159,5 +159,5 @@ export function roundel(w, p, r, name, { place = 'choir', coat = old, y = 0.012 
 const old = (m) => { const o = lit(m, 'hall flags'); o.roughness = 0.62; o.color.setRGB(1, 0.95, 0.89); return o; };
 // In the lamps: on (x, y, z), over the flags
 // bright: how much more light its stone gives back, for halls that have only candles
-export const lampFloor = (c, x, y, z, r, name, bright = 1, polish = 0) => { if (!c.w.fit) roundel(c.w, { x, y, z }, r, name, { place: 'lamps', coat: (m) => { const o = old(m); o.color.multiplyScalar(bright); if (polish) { o.roughness = 0.62 - polish; o.color.b *= 0.72; } return o; }, y: 0.034 }); };
+export const lampFloor = (c, x, y, z, r, name, bright = 1, polish = 0) => { (c.medals ??= []).push([x, z, r * (extent(name)[1] ?? 1), y]); if (!c.w.fit) roundel(c.w, { x, y, z }, r, name, { place: 'lamps', coat: (m) => { const o = old(m); o.color.multiplyScalar(bright); if (polish) { o.roughness = 0.62 - polish; o.color.b *= 0.72; } return o; }, y: 0.034 }); };
 export const designs = Object.keys(DESIGNS);

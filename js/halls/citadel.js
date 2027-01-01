@@ -128,5 +128,5 @@ function beyond(c) {
   for (const [name, pts, pattern, opt] of surroundings(c)) distant(c, name, (far) => walk(far, pts, pattern, opt)); adrift(c, ADRIFT, [0, -20]);
   clouds(c, [[0, 100, 130], [-60, 60, 130], [60, 70, 130], [-130, 0, 140], [120, 0, 140], [-50, -50, 120], [50, -60, 130], [-50, -130, 140], [60, -130, 130], [110, -180, 140], [0, -90, 130]], { z0: 180, z1: -240, tint: [0x7383a2, 0x8391ae], near: 0x8595b2, haze: 0x5f6d88, high: [[-160, -240, 20, 160], [0, -280, 30, 170], [170, -240, 16, 150], [220, -60, 24, 150], [-230, 20, 22, 150]] });
 }
-export const { fitPlan, view, workshop, room, road, beyond: around } = finished({ rooms, look, beyond, tone: { expo: 1.1, sat: 1 } });
+export const { fitPlan, view, workshop, room, road, beyond: around } = finished({ rooms, look, beyond, tone: { expo: 1.1, sat: 1 }, open: { 'ignace-drum': { floor: null } } });
 export { around as beyond, look };

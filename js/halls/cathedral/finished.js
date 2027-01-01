@@ -2,7 +2,7 @@
 // brings its rooms (each a function of a Carver), how its floors look, and what lies round it.
 import { mason } from '../mason.js';
 import { closeArea } from '../pack.js';
-import { age, border } from '../ground.js';
+import { age, border, fields } from '../ground.js';
 import { islet, vaulted } from '../ruins.js';
 import { cloud, mist } from '../air.js';
 import { strongboxes } from '../waxworks/workshop.js';
@@ -33,7 +33,7 @@ export function finished({ rooms, look, dress = {}, tone = { expo: 1.04, sat: 0.
         if (e.L > 3) for (const [u] of c.modules(e.L, 12)) { const [x, z] = e.at(u, -2.6); c.rock(S, x, z, 5, p.y - 0.2, round(abs(x * 5 + z)) + 20, c.R(1.3, 2.2)); }
       }
       c.base = p.y; const R = min(p.bound, 30) * 0.62; S.part('adrift', () => c.rock(S, p.x, p.z, R, p.y - 1.2, round(abs(p.x)) + 5, 1.1));
-      age(c, p, { each: 85, S, keep: item.clear ? [[p.x, p.z, item.clear * 0.3]] : [] }); strongboxes(c, p); rooms[id]?.(k, q, c, p); dress[id]?.(c, p, q); spills(k, q, c, p);
+      age(c, p, { each: 85, S, keep: item.clear ? [[p.x, p.z, item.clear * 0.3]] : [] }); strongboxes(c, p); rooms[id]?.(k, q, c, p); dress[id]?.(c, p, q); laidOut(c, p, S, open[id]?.floor); spills(k, q, c, p);
       k.flush(); c.plan.done(id); closeArea(c, id); closeArea(c, 'foot ' + id);
     },
     road(c, b) {
@@ -56,6 +56,11 @@ function under(c, q, e) {
   const { S } = q; if (e.L < 5) { c.skirt(S, e, { down: 6 }); return; } c.skirt(S, e, { down: 4.4 }); const n = max(1, round(e.L / 6.6)), w = e.L / n;
   for (let i = 0; i <= n; i++) { const u = (i - n / 2) * w * (1 - 0.8 / e.L); S.part('pier', () => { for (const [d, h, W, D, v] of [[0.9, 5, 1.3, 1.1, 0.55], [5.9, 4.6, 1.6, 1.5, 0.5], [10.5, 5, 2.1, 2.1, 0.3]]) { const [x, z] = e.at(u, v); masonry(q, x, e.y - d - h, z, W, h, D, e.yaw, 0.36 - d * 0.012, { row: 1.25, long: 2 }); S.block(x, e.y - d + 0.02, z, W + 0.2, 0.3, D + 0.2, e.yaw, 0.44 - d * 0.012, { b: 0.06 }); } }); }
   for (let i = 0; i < n; i++) { const u = (i + 0.5 - n / 2) * w, span = w - 1.9; arch(S, e, { u, y: e.y - 9.6, w: span, spring: 9.2 - 2.1 - rise(span, 0.6), q: 0.6, orders: 2, t: 0.42, back: 0.2, deep: 1.1, v: 0.05, tone: 0.42, piece: 1, hood: false }); }
+}
+// The parts that the floor is laid in (ground.js), round the medallion that the room has. more: what a level wants otherwise, or null for none
+function laidOut(c, p, S, more = {}) {
+  if (!more) return; const near = (c.medals ?? []).filter(([x, z, , y]) => Math.abs(y - p.y) < 0.3 && c.lay.shapeOf(x, z) === p).sort((a, b) => b[2] - a[2])[0], big = p.bound > 20;
+  if (!near && !big) return; fields(c, p, S, { centre: near ?? [p.x, p.z, 3], band: big ? 4 : 2.2, rays: big ? 8 : 6, ring: big ? 1 : 0.5, others: big ? undefined : { 1: 'setts', 4: 'setts' }, ...more });
 }
 // drops of wax, ash and grit that years have left on the flags. All of it is flat: nothing stands in the way of a fight
 function spills(k, q, c, p) {

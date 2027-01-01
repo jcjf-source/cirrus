@@ -146,7 +146,7 @@ const GLYPH = [
 ];
 // The floor of the hall: seven rings with medallions where they cross the spokes, and rules marked off along them, as if to measure with
 export function instrument(q, x, z, y, r, { tint } = {}) {
-  const F = q.M.child([x, y, z], 0), h = 0.052; rings(q, x, z, y, r + 0.7, [[0.04, 1], [0.1, 8], [0.16, 13], [0.22, 18], [0.29, 24], [0.36, 28], [0.43, 34], [0.5, 40], [0.57, 44], [0.64, 50], [0.72, 56], [0.8, 62], [0.88, 68], [0.94, 72], [1, 76]], { tone: 0.68, tint });
+  (q.c.medals ??= []).push([x, z, r + 0.7, y]); const F = q.M.child([x, y, z], 0), h = 0.052; rings(q, x, z, y, r + 0.7, [[0.04, 1], [0.1, 8], [0.16, 13], [0.22, 18], [0.29, 24], [0.36, 28], [0.43, 34], [0.5, 40], [0.57, 44], [0.64, 50], [0.72, 56], [0.8, 62], [0.88, 68], [0.94, 72], [1, 76]], { tone: 0.68, tint });
   for (const [f, w, c] of [[1, 0.22, sunk], [0.95, 0.1, worn], [0.8, 0.1, worn], [0.64, 0.17, sunk], [0.5, 0.09, worn], [0.36, 0.14, sunk], [0.22, 0.09, worn], [0.1, 0.12, sunk]]) flat(F, f * r, w, h, c);
   for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, G = F.child([0, 0, 0], a), long = i % 3 === 0; bar(G, [0, 0.1 * r], [0, (long ? 1 : i % 2 ? 0.8 : 0.955) * r], 0.085, h, worn); for (let j = 0; j < 9; j++) { const v = (0.66 + j * 0.0155) * r; if (i % 2) bar(G, [-(j % 4 ? 0.12 : 0.26), v], [j % 4 ? 0.12 : 0.26, v], 0.05, h, worn); else bar(G, [-(j % 4 ? 0.1 : 0.22), v - 0.28 * r], [j % 4 ? 0.1 : 0.22, v - 0.28 * r], 0.05, h, worn); } }
   const disc = (a, f, R_, g) => { const G = F.child([sin(a) * f * r, 0.004, cos(a) * f * r], a); q.S.add(new T.CircleGeometry(R_, 28).rotateX(-H), [x + sin(a) * f * r, y + 0.056, z + cos(a) * f * r], { tone: 0.42 }); flat(G, R_, 0.1, h + 0.008, sunk, 0, TAU, 36); if (R_ > 0.6) flat(G, R_ * 0.83, 0.035, h + 0.008, worn, 0, TAU, 32); GLYPH[g](G, R_ * 0.76, h + 0.012, sunk); };
@@ -155,7 +155,7 @@ export function instrument(q, x, z, y, r, { tint } = {}) {
 }
 // The floor of the court: a wide border of letters between two bands of bronze, two rings, and a rose in the middle
 export function courtRings(q, x, z, y, radii) {
-  const F = q.M.child([x, y, z], 0), h = 0.052, [r] = radii; rings(q, x, z, y, r + 0.75, [[0.07, 1], [0.14, 9], [0.21, 14], [0.29, 20], [0.37, 26], [0.46, 32], [0.55, 38], [0.64, 44], [0.735, 50], [0.83, 56], [0.92, 62], [1, 68]], { tone: 0.72 });
+  (q.c.medals ??= []).push([x, z, radii[0] + 0.75, y]); const F = q.M.child([x, y, z], 0), h = 0.052, [r] = radii; rings(q, x, z, y, r + 0.75, [[0.07, 1], [0.14, 9], [0.21, 14], [0.29, 20], [0.37, 26], [0.46, 32], [0.55, 38], [0.64, 44], [0.735, 50], [0.83, 56], [0.92, 62], [1, 68]], { tone: 0.72 });
   const band = (a, w) => { q.S.add(new T.RingGeometry(a - w / 2, a + w / 2, 120).rotateX(-H), [x, y + 0.042, z], { tone: 0.32 }); for (const s of SIDES) flat(F, a + (s * w) / 2, 0.17, h, sunk); }; radii.forEach((a, i) => band(a, [0.95, 0.62, 0.5, 0.4][i]));
   for (let i = 0; i < 120; i++) { const G = F.child([0, 0, 0], (i / 120) * TAU), k = i % 5; if (k === 4) GLYPH[2](G.child([0, 0, r], 0), 0.26, h, worn); else { bar(G, [-0.1 + 0.05 * k, r - 0.26], [0.12 - 0.07 * k, r + 0.26], 0.05, h, worn); if (k % 2) bar(G, [-0.16, r + 0.1 * (k - 2)], [0.16, r - 0.1], 0.045, h, worn); } }
   for (let i = 0; i < 64; i++) { const G = F.child([0, 0, 0], (i / 64) * TAU), [, a] = radii; flat(G.child([0, 0, a], 0), 0.13, 0.04, h, worn, 0, TAU, 12); }
