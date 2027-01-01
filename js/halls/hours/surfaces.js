@@ -248,7 +248,8 @@ export function workshop(w,seeThrough){
   glass.defines.COURT_GLASS=1;
   // A low reflection on the inspection plate leaves the pointers
   // legible when the player looks across the dial at a shallow angle.
-  if(w.lay.hour?.slug==='high-water')glass.defines.SIGHT_GLASS=1;
+  if(['high-water','long-swing'].includes(w.lay.hour?.slug))glass.defines.SIGHT_GLASS=1;
+  if(w.lay.hour?.slug==='long-swing')glass.defines.DIAL_COVER=1;
   glass.roughness=.15;
   glass.onBeforeCompile=s=>{
     seeThrough?.(s);
@@ -271,6 +272,13 @@ export function workshop(w,seeThrough){
       diffuseColor.a*=.46+3.44*rim+1.72*flash+.61*skyBand;
       #ifdef SIGHT_GLASS
         diffuseColor.a*=1.-.74*smoothstep(.86,.997,up);
+      #endif
+      #ifdef DIAL_COVER
+        // Pick up the high cloud field when looking down on the plate.
+        // Keep the bronze visible at a grazing angle from the stairs.
+        float clouds=smoothstep(.43,.68,abs(dot(normal,eye)))*smoothstep(.86,.997,up);
+        diffuseColor.a+=opacity*.76*clouds;
+        outgoingLight+=clouds*vec3(.39,.43,.51);
       #endif
       outgoingLight+=vec3(.61,.83,.98)*(rim+1.46*flash)+vec3(.81,.59,.33)*skyBand;
       #include <opaque_fragment>`);
