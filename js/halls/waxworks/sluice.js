@@ -58,6 +58,9 @@ export function crust(X,F,w,L) {
   }
 }
 
+// how hot it is at the near and at the far end: local +Z, local -Z
+const HEAT = { 'sluice-canal-n':[0.62,1], 'sluice-canal-s':[0.08,0.5], 'sluice-canal-w':[0.95,0.45], 'sluice-canal-e':[0.5,0.08], 'hall-channel-west':[0.16,1], 'hall-channel-east':[0.16,1] };
+
 export function trench(c, p, S, X, M, q) {
   const { x, y:z, w, h } = q, y = p.y, yaw = -q.angle*PI/180;
   const F = M.child([x,y,z],yaw), dry = q.kind === 'guide';
@@ -71,7 +74,9 @@ export function trench(c, p, S, X, M, q) {
     // Positive texture travel is towards local -Z. North and west feed
     // the crossing. South and east carry it on towards the lower levels.
     const reverse = q.id === 'sluice-canal-n' || q.id === 'sluice-canal-s';
-    flow(c,[x,y+0.055,z],w-0.23,h,yaw,reverse ? -1 : 1);
+    // White hot below the fall and the cauldrons, amber and half crusted over where it has come furthest
+    const ends=HEAT[q.id] ?? [0.6,0.6];
+    flow(c,[x,y+0.055,z],w-0.23,h,yaw,reverse ? -1 : 1,-H,1,ends);
     for (const t of h > 9 ? [-0.3,0.06,0.38] : [0.1]) { const [a,b,d] = F.world([0,0.2,t*h]); steam(c,[a,b,d],w*0.24,2.7); }
   }
   for (const s of sides) {
@@ -207,6 +212,9 @@ export function gate(c,p,S,X,M,q) {
     splash(c,F.world([0,5.2,0.04]),[1.93,0.98]);
     waterfall(c,F.world([0,5.2,0.72]),2.16,5.02);
     splash(c,F.world([0,0.1,1.72]),[1.34,0.82]);
+    // What it throws up where it lands: a lap of wax over the coping on both sides, set at its rim, drops further out, and vapour
+    for (const s of sides) { c.stain(...((v)=>[v[0],v[2]])(F.world([s*2.3,0,2.5])),1.5,p.y); c.stain(...((v)=>[v[0],v[2]])(F.world([s*1.9,0,3.7])),1.0,p.y); for (const v of [1.9,3.3]) c.mark('drops',...((w)=>[w[0],w[2]])(F.world([s*(2.5+v*0.2),0,v])),3.4,{y:p.y+0.02}); pour(c,F.world([s*0.98,5.16,1.26]),F.world([s*1.3,0.12,2.3]),0.07); pour(c,F.world([s*0.55,5.2,1.5]),F.world([s*0.7,0.12,2.75]),0.045); }
+    steam(c,F.world([-0.8,0.3,2.0]),0.62,4.4); steam(c,F.world([0.9,0.3,2.3]),0.5,3.3);
     for (let i=0; i<5; i++) {
       const [a,b,d] = F.world([c.R(-1.42,1.42),5.5,c.R(0.75)]);
       c.smoke(a,b-c.base,d,c.R(1,2));

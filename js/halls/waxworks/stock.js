@@ -223,6 +223,8 @@ function stairLights(c,p,S,X,M,s) {
 function casting(c,p,S,X,M) {
   const y=p.y;
   fumes(c,p,S,X);
+  // The fires and the candles on the string course light the long walls too, from the plinth up to where the soot begins
+  for (const s of sides) for (let i=0;i<17;i++) (c.washes ??= []).push([s*34.9,y+(i%4===1 ? 6.8:5.4),-361+i*3.2,i%4===1 ? 6:3.2]);
   for (const s of sides) {
     stairLights(c,p,S,X,M,s);
     catchBasin(c,M,12*s,-312,0,2.8,true);

@@ -39,6 +39,9 @@ export function mason(w) {
   const Q = rng(lay.seed * 31 + 7), stain = (x, z, r, y) => { if (w.fit) return; const a = Q(TAU); let s = r * 0.52; while (s > 0.12 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => !lay.shapeOf(x + cos((i / 8) * TAU) * s * 1.5, z + sin((i / 8) * TAU) * s * 1.5))) s *= 0.85; if (s > 0.12) spills[(Q(4)) | 0].push([x, z, a, s, y]); };
   const heap = (x, z, k = 1, y = 0) => { put(R() < 0.4 ? 'hallHeapBig' : 'hallHeap', x, z, R(TAU), k * R(0.9, 1.15), y); if (R() < 0.7) spill(x + R(-0.5, 0.5), z + R(-0.2, 0.8), k, y); };
   const c = { w, lay, R, H, SIDES, put, solid, has, add, size, lamp, halo, smoke, spill, stain, heap, far, mats, get base() { return base; }, set base(y) { base = y; } };
+  // c.washes: light without a flame of its own, [x, y, z, strength], where a fire that stands further off lights a wall. c.aloft: flames that light
+  // nothing below them. The night asks for both before c.finish is called
+  w.near ??= (flames) => flames.filter((f) => !c.aloft?.(f)).concat(c.washes ?? []);
   // Cut stone (S) and wax (X) of one part of the level. Each part is a mesh of its own, so that the camera can leave out what lies behind it.
   c.calm = new Set(); // the parts that throw no shadow: what hangs over the floor of a fight
   c.made = {}; // the meshes of each part, once finished
