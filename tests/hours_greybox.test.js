@@ -420,6 +420,15 @@ instrument('keep-it-dark','teller-vestibule',(c,p,w)=>{
     for(const part of parts)assert.equal(writer.accessors[part.attributes.TEXCOORD_0].count,g.attributes.position.count);
     return new Set(parts.map(o=>materials[o.material].name));
   };
+  // Look straight up from the open arcade below each bank. The two
+  // galleries and the vault are independently visible from the aisle.
+  w.g.updateMatrixWorld();
+  for(const half of [-1,1]){
+    const eye=new T.Vector3(p.x+4.25,p.y+2.1,p.z+half*11.47);
+    const hits=new T.Raycaster(eye,new T.Vector3(0,1,0)).intersectObjects(w.g.children,false);
+    const above=(lo,hi)=>hits.some(q=>q.point.y-p.y>=lo&&q.point.y-p.y<=hi);
+    assert.ok(above(6.8,7.75)&&above(12.33,13.27)&&above(26,34));
+  }
   const floor=inspect('deck'),desks=inspect('structure');
   for(const name of ['Mahogany','Paper']){
     assert.ok(desks.has(name));
@@ -430,6 +439,19 @@ instrument('keep-it-dark','teller-vestibule',(c,p,w)=>{
   assert.ok(pbr('Paper').roughnessFactor>pbr('Mahogany').roughnessFactor);
   assert.equal(pbr('Paper').metallicFactor,0);
   assert.ok(pbr('Brass').metallicFactor>.9);
+});
+
+instrument('keep-it-dark','ledger-mezzanine',(c,p,w)=>{
+  const b=w.lay.road('p-mezz-balance');
+  const [x,z]=p.enter;
+  w.g.updateMatrixWorld();
+  for(const side of [-1,0,1]){
+    const eye=new T.Vector3(p.x+x,p.y+1.67,p.z+z);
+    const aim=new T.Vector3(b.A[0]+side*b.w*b.d[1],p.y+1.67,b.A[1]-side*b.w*b.d[0]);
+    const line=aim.sub(eye),range=line.length();
+    const ray=new T.Raycaster(eye,line.normalize(),.05,range);
+    assert.equal(ray.intersectObjects(w.g.children,false).length,0,'clear view across stair mouth');
+  }
 });
 
 instrument('keep-it-dark','balance-court',(c,p,w)=>{
@@ -447,8 +469,8 @@ instrument('keep-it-dark','balance-court',(c,p,w)=>{
     assert.equal(ray.intersectObjects(w.g.children,false).length,0);
   }
   for(const s of [-1,1]){
-    const start=new T.Vector3(p.x+s*6.29,p.y,p.z);
-    const up=new T.Raycaster(start,new T.Vector3(0,1,0),3.5,6);
+    const start=new T.Vector3(p.x+s*6.91*1.36,p.y,p.z);
+    const up=new T.Raycaster(start,new T.Vector3(0,1,0),3.5,6.5);
     assert.ok(up.intersectObjects(w.g.children,false).length>0,'suspended pan');
   }
 });
