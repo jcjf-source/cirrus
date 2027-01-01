@@ -10,7 +10,7 @@ import { cluster, drip, mound, taper } from '../vigil/candles.js';
 import { SIDES, masonry } from '../vigil/masonry.js';
 import { oak, old, pine, rubbed } from '../vigil/props.js';
 
-const { sin, cos, PI, max, hypot, round } = Math, H = PI / 2;
+const { sin, cos, PI, abs, max, min, hypot, round } = Math, H = PI / 2;
 // Rope that was dyed red, what is left of it where it has burnt, and undyed yarn
 export const dyed = [0.31, 0.052, 0.036], charred = [0.11, 0.04, 0.034], yarn = [0.74, 0.62, 0.42], hemp = [0.31, 0.2, 0.105];
 for (const rope of [dyed, charred, yarn, hemp]) fibres.add(rope);
@@ -111,14 +111,17 @@ export function shuttleReel(q, x, z, y, yaw, { w = 2.3, d = 1.8 } = {}) {
 // Bobbins. p is the middle of one, `lie` turns its axis from upright into any direction
 const BOB = new Map();
 export function bobbin(F, p, r, l, a = 0, thread = yarn) { const key = r.toFixed(2) + l.toFixed(2); if (!BOB.has(key)) BOB.set(key, [turned([[0, 0], [r, 0], [r, l * 0.09], [r * 0.45, l * 0.13]], 11).translate(0, -l / 2, 0), turned([[r * 0.45, l * 0.87], [r, l * 0.91], [r, l], [0, l]], 11).translate(0, -l / 2, 0), turned([[r * 0.7, l * 0.1], [r * 0.82, l * 0.3], [r * 0.84, l * 0.7], [r * 0.7, l * 0.9]], 11).translate(0, -l / 2, 0)]); const [lo, hi, mid] = BOB.get(key); F.put(lo, p, oak, a); F.put(hi, p, oak, a); F.put(mid, p, thread, a); }
-// 3b. The oak rack that they are kept on: four shelves between two ladders, 3 m wide and 3 m high
-export function bobbinRack(q, F, { w = 2.7, h = 3, d = 1.1 } = {}) {
-  const R = q.X.R, X0 = w / 2 - 0.1; for (const s of SIDES) { for (const v of SIDES) { F.box([s * X0, h / 2, v * (d / 2 - 0.09)], [0.19, h + (v < 0 ? 0.12 : -0.06), 0.18], oak, 0, 0.03); F.box([s * X0, 0.14, v * (d / 2 - 0.09)], [0.24, 0.26, 0.24], iron, 0, 0.02); } F.box([s * X0, 0.09, 0], [0.24, 0.18, d + 0.36], tar, 0, 0.03); for (let i = 1; i < 5; i++) F.box([s * X0, i * h * 0.21, 0], [0.09, 0.09, d - 0.2], pine, 0, 0.015); }
-  const loose = [0.32, 1.0, 1.68, 2.36]; for (const [i, Y] of loose.entries()) {
-    for (const v of [-0.28, 0, 0.28]) F.box([0, Y, v * d], [w - 0.06, 0.075, d * 0.26], v ? oak : pine, 0, 0.014); F.box([0, Y + 0.05, d / 2 - 0.05], [w - 0.02, 0.13, 0.05], oak, 0, 0.012);
-    const n = 4; for (let j = 0; j < n; j++) { const u = ((j + 0.5) / n - 0.5) * (w - 0.44); if (R() < 0.1) continue; const t = R() < 0.18 ? dyed : yarn; if (i === 3) { bobbin(F, [u + R(-0.05, 0.05), Y + 0.32, R(-0.15, 0.2)], 0.2, 0.54, R(3), t); if (R() < 0.5) bobbin(F, [u + 0.2, Y + 0.32, -0.34], 0.18, 0.54, 0, t); } else { bobbin(F, [u, Y + 0.25, 0.12 + R(-0.04, 0.04)], 0.2, 0.52, [0, R(-0.1, 0.1), H], t); if (R() < 0.55) bobbin(F, [u + 0.04, Y + 0.25, -0.3], 0.2, 0.52, [0, 0, H], t); } if (R() < 0.45) F.rod([u, Y + 0.1, d / 2 + 0.01], [u + R(-0.05, 0.05), Y - R(0.3, 0.6), d / 2 + 0.02], 0.012, t, 4); }
+// 3b. The oak rack that they are kept on, taller than two men: shelves full of bobbins between two ladders, a head beam with pegs, props behind it
+export function bobbinRack(q, F, { w = 2.7, h = 4.5, d = 1.1 } = {}) {
+  const R = q.X.R, X0 = w / 2 - 0.1, n = max(4, round((h - 0.5) / 0.66)), step = (h - 0.62) / n, m = max(3, round((w - 0.3) / 0.42)); for (const s of SIDES) {
+    for (const v of SIDES) { F.box([s * X0, h / 2, v * (d / 2 - 0.09)], [0.2, h + (v < 0 ? 0.3 : 0.06), 0.19], oak, 0, 0.03); F.box([s * X0, 0.16, v * (d / 2 - 0.09)], [0.26, 0.32, 0.26], iron, 0, 0.02); } F.lathe([s * X0, h + 0.14, -(d / 2 - 0.09)], [[0.1, 0], [0.14, 0.07], [0.05, 0.15], [0.09, 0.24], [0, 0.34]], pine, 8);
+    F.box([s * X0, 0.1, 0], [0.26, 0.2, d + 0.5], tar, 0, 0.03); for (let i = 1; i <= n; i++) F.box([s * X0, 0.24 + i * step, 0], [0.1, 0.1, d - 0.2], pine, 0, 0.015); F.beam([s * X0, 0.2, -d / 2 + 0.16], [s * X0, h * 0.52, d / 2 - 0.2], 0.07, 0.1, pine, 0.01);
   }
-  F.rod([-X0 - 0.12, 1.9, 0.3], [-X0 - 0.12, 1.55, 0.3], 0.02, yarn, 5); F.lathe([-X0 - 0.13, 1.15, 0.3], [[0.02, 0], [0.1, 0.04], [0.08, 0.28], [0.03, 0.42]], yarn, 8); F.beam([-X0 - 0.14, 1.9, 0.3], [-X0, 1.9, 0.3], 0.05, 0.05, iron, 0);
+  for (const v of SIDES) F.beam([v * X0, 0.5, -d / 2 + 0.03], [-v * X0, h - 0.5, -d / 2 + 0.03], 0.1, 0.05, pine, 0.01); F.box([0, h - 0.02, -(d / 2 - 0.09)], [w + 0.36, 0.2, 0.3], oak, 0, 0.03); F.box([0, h - 0.12, d / 2 - 0.09], [w + 0.1, 0.2, 0.24], oak, 0, 0.02);
+  for (let i = 0; i < n; i++) { const Y = 0.34 + i * step; for (const v of [-0.25, 0.25]) F.box([0, Y, v * d], [w - 0.06, 0.07, d * 0.42], v > 0 ? oak : pine, 0, 0.014); F.box([0, Y + 0.05, d / 2 - 0.04], [w - 0.02, 0.14, 0.05], oak, 0, 0.012);
+    for (let j = 0; j < m; j++) { if (R() < 0.07) continue; const u = ((j + 0.5) / m - 0.5) * (w - 0.36), t = R() < 0.16 ? dyed : yarn, l = min(0.5, step - 0.13); if (i % 3 === 1) bobbin(F, [u, Y + 0.22, 0.05 + R(-0.05, 0.05)], 0.185, 0.56, [H, 0, 0], t); else bobbin(F, [u + R(-0.02, 0.02), Y + 0.04 + l / 2, 0.16 + R(-0.04, 0.04)], 0.18, l, R(3), t); if (R() < 0.3) bobbin(F, [u, Y + 0.04 + l / 2, -0.26], 0.17, l, 0, t); if (R() < 0.28) F.rod([u, Y + 0.14, d / 2 + 0.02], [u + R(-0.05, 0.05), Y - R(0.3, 0.8), d / 2 + 0.03], 0.012, t, 4); } }
+  // hanks of yarn over the pegs of the head beam
+  for (const u of [-0.3, 0.02, 0.33]) { F.rod([u * w, h - 0.1, d / 2 - 0.06], [u * w, h - 0.06, d / 2 + 0.2], 0.03, iron, 5); F.lathe([u * w, h - 0.82, d / 2 + 0.13], [[0.02, 0], [0.1, 0.05], [0.085, 0.4], [0.04, 0.76], [0, 0.79]], u > 0.1 ? dyed : yarn, 8); }
 }
 
 // 4. The scale on which debts are weighed: bronze, on a pedestal of bronze
@@ -134,7 +137,9 @@ export function debtScale(q, x, z, y, yaw) {
 const beam = (F, x, y, r, w, t, rim = oak) => { F.rod([-w / 2, y, x], [w / 2, y, x], r * 0.8, tar, 12); for (const s of SIDES) F.rod([s * (w / 2 - 0.05), y, x], [s * (w / 2), y, x], r * 1.35, rim, 16); if (t) { F.rod([-w * 0.42, y, x], [w * 0.42, y, x], r, t, 14); const n = round(w * 3.4); for (let i = 0; i < n; i++) F.ring([((i + 0.5) / n - 0.5) * w * 0.84, y, x], r * 0.98, 0.05, i % 5 === 2 ? charred : t, [0, H, 0], 14, 4); } };
 const old_red = [0.23, 0.052, 0.04];
 export const SETS = {
-  loom(q, F) {
+  loom(q, F, at) {
+    // in the yard only every third place has a loom, and the walls are lined with racks
+    if (q.id === 'spinners-yard' && round(abs(at.x * 3 + at.y)) % 3) { for (const s of SIDES) bobbinRack(q, F.child([s * 1.03, 0, -0.35], s * 0.03), { w: 1.96, h: 4.5 + s * 0.1, d: 1.05 }); const B = F.child([0, 0, 0], 0); for (const [u, v, r, l] of [[-1.5, 0.75, 0.3, 0.76], [-0.8, 0.9, 0.26, 0.62], [1.35, 0.8, 0.32, 0.8]]) bobbin(B, [u, l / 2, v], r, l, u, u < 0 ? yarn : old_red); return; }
     const R = q.X.R; for (const s of SIDES) { F.box([s * 1.9, 0.09, -0.05], [0.28, 0.18, 2.2], tar, 0, 0.03); F.box([s * 1.9, 1.56, -1], [0.22, 2.95, 0.24], oak, 0, 0.035); F.box([s * 1.9, 0.76, 0.9], [0.2, 1.36, 0.22], oak, 0, 0.03); F.box([s * 1.9, 0.98, -0.05], [0.16, 0.18, 2.0], pine, 0, 0.025); F.beam([s * 1.9, 1.05, 0.2], [s * 1.9, 2.0, -0.95], 0.13, 0.15, oak); F.lathe([s * 1.9, 3.02, -1], [[0.09, 0], [0.13, 0.08], [0.04, 0.16], [0, 0.26]], pine, 7); for (const [Y, v] of [[1, -1], [1, 0.9], [2.8, -1]]) F.rod([s * 2.02, Y, v], [s * 1.78, Y, v], 0.05, iron, 6); }
     F.box([0, 2.86, -1], [4.05, 0.22, 0.22], oak, 0, 0.03); beam(F, -1, 1.02, 0.18, 3.66, yarn); beam(F, 0.9, 1.02, 0.15, 3.66, old_red); F.beam([-1.95, 1.7, -0.2], [1.95, 1.7, -0.2], 0.1, 0.12, pine);
     for (let i = 0; i < 26; i++) { if (R() < 0.14) continue; const u = (i / 25 - 0.5) * 3.2; F.rod([u, 2.74, -0.98], [u, 1.52, -0.02], 0.013, i % 6 ? yarn : dyed, 3); F.rod([u, 1.52, -0.02], [u, 1.16, 0.86], 0.013, i % 6 ? yarn : dyed, 3); }
