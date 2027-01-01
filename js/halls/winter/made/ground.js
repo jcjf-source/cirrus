@@ -96,6 +96,7 @@ export function deck(k) {
   if (q) corners(k, I, q, wind); if (shelf && !q && !k.flats.some(([s, d]) => len(s, o) < d + 3)) compass(k, o, min(11, toEdge(P, ...o) * 0.62), { rich: true });
   shelf ? floe(k) : keel(k);
   if (!shelf && !how.open) for (const e of lay.edges) if (e.source.item?.id === p.id) { const A = [e.a.x, e.a.y], B = [e.b.x, e.b.y]; if (k.c.land.rail === 'iron' && len(A, B) > 1) WORKS.grille(k, A, B, 2); else if (RAILS[k.c.land.rail]) { if (len(A, B) > 0.2) RAILS[k.c.land.rail](k, A, B); } else balustrade(k, A, B, () => k.y, { gone: p.boss ? 0.05 : 0.15 }); }
+  if (k.c.land.snow && !shelf) { const M = mouthsOf(k); for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length], L = len(A, B), a = angle(A, B), n = floor(L / 3.4); for (let j = 0; j < n; j++) { const t = (j + 0.5) / n, s = pick(j, A[0], A[1]), r = lerp(A, B, t), e = [-1, 1].map((g) => at(r, a, 0, g * (1.1 + 0.5 * s))).find((v) => k.c.lay.shapeOf(...v) === p); if (!e || s < 0.25 || M.some((m) => len(m.p, e) < m.w + 2.4)) continue; k.mound(e, a, 3.4 + 2.6 * s, 2.2 + 1.3 * s, 0.35 + 0.6 * s); } } }
   if (!shelf) posts(k); void item;
 }
 // the panels between the paths, when the floor is level: each path runs from a bridge to the roundel in the middle

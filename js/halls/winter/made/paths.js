@@ -61,6 +61,14 @@ function tiles(k, I, wind) {
   }
   if (big) { const e = g * 1.5 - 0.1; panel(k, [[-e, -e], [e, -e], [e, e], [-e, e]].map(([u, v]) => at(o, a, u, v)), wind); compass(k, o, e * 0.82, { n: 8 }); }
 }
+// what came down out of the pipes ran together over the floor and froze as it ran: one sheet with tongues, and the lines it left as it fell back
+function flood(k, I, wind) {
+  const o = [k.part.x, k.part.z], L = k.lot('pool'), n = 120, m = 12, R = toEdge(I, ...o), free1 = (q) => k.flats.every(([s, d]) => len(s, q) > d + 0.4) && k.heavy.every(([x, z, h]) => hypot(x - q[0], z - q[1]) > h + 0.3), reach = Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, want = R * (0.56 + 0.1 * sin(t * 3 + 1) + 0.34 * max(0, sin(t * 7 + 0.6)) ** 3 + 0.05 * sin(t * 13)); let r = 6; while (r < min(want, R - 1.6) && free1([o[0] + cos(t) * r, o[1] + sin(t) * r])) r += 0.4; return r; }), edge = reach.map((r, j) => (reach[(j + n - 1) % n] + 2 * r + reach[(j + 1) % n]) / 4), spot = (f, j) => { const t = (j / n) * TAU, g = edge[j % n] * f; return [o[0] + cos(t) * g, o[1] + sin(t) * g]; };
+  const id = Array.from({ length: m + 1 }, (_, e) => Array.from({ length: n }, (_, j) => { const f = e / m, p = spot(f, j); return L.v([p[0], k.y + 0.012, p[1]], [0, 1, 0], [0.7 * smooth(0.8, 1, f), 0.55 * wind(p) * smooth(0.3, 0.9, f), 0], 1, ...p); })); for (let e = 0; e < m; e++) for (let j = 0; j < n; j++) { const g = (j + 1) % n; L.t(id[e][j], id[e + 1][g], id[e + 1][j]); L.t(id[e][j], id[e][g], id[e + 1][g]); }
+  for (const [f, w, coat] of [[1.02, 0.6, c('rime', 'lit', 0.9)], [1.0, 0.12, c('inset', 'deep', 0.7)], [0.9, 0.16, c('rime', 'lit', 0.6)], [0.78, 0.1, c('rime', 'lit', 0.5)]]) k.sheet(Array.from({ length: n + 1 }, (_, j) => S.map((s) => { const p = spot(f + (s * w * (0.5 + pick(j % n, f))) / (2 * edge[j % n]), j); return [p[0], k.y + 0.018, p[1]]; })), coat, { both: true, uv: (x, y, e) => [e[0], e[2]] });
+  for (let i = 0; i < 40; i++) { const j = floor(pick(i, 3) * n), p = spot(1.01, j); if (free1([p[0], p[1]]) && dirs(k, o).every((d) => len(d.p, p) > d.w + 2)) k.lump([p[0], k.y, p[1]], [0.4 + 0.5 * pick(i, 5), 0.16 + 0.24 * pick(i, 6), 0.4 + 0.3 * pick(i, 7)], i, c('ice', 'frost'), { detail: 2, base: -0.3, rough: 0.1 }); }
+  compass(k, o, 8.5, { n: 12 }); if (!k.c.lay.ice && (k.part.main || k.part.boss)) k.c.lay.ice = { level: k.y + 0.013 };
+}
 // pools with no edge cut for them: the floor has thawed there, and frozen again, and thawed
 function melt(k, I, wind) {
   const o = [k.part.x, k.part.z], L = k.lot('pool'), got = []; for (let i = 0; i < 90 && got.length < 14; i++) {
@@ -71,5 +79,5 @@ function melt(k, I, wind) {
     if (r > 3) compass(k, q, r * 0.44, { n: 6, rich: r > 4.5 });
   }
 }
-export const PATHS = { way, runner, graves, maze, tiles, melt };
+export const PATHS = { way, runner, flood, graves, maze, tiles, melt };
 void ceil; void lerp;

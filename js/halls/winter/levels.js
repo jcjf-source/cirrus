@@ -47,7 +47,7 @@ const fresh={
     church(k,q,0);
     s.take(q,0,25,9);
     fires(k,s,6,1.74);
-    s.round(1.5,2.2,(v,a)=>T.fin(k,v,a,8,3),{gap:13,off:1.7,max:4});
+    s.round(1.5,2.2,(v,a)=>T.fin(k,v,a,8,3),{gap:8,off:1.7,max:9});
     s.round(5.2,1.6,(v,a)=>pew(k,v,a,5),{gap:12,max:4});
   }),
   'descent-split':room((k,s)=>{s.round(1.5,2.2,(q,a)=>T.fin(k,q,a,7,3),{gap:13,off:1.7,max:4});fires(k,s,3);}),
@@ -121,11 +121,11 @@ const house={
   }),
 };
 /* ---------- 8. the Last Aisle: columns, stalls, and the choir in the ice ---------- */
-const choir=(rows=true)=>room((k,s)=>{if(rows)s.round(6.6,3.2,(q,a)=>T.stall(k,q,a,6.2),{gap:16,off:2.5,max:9});s.round(2.3,2.3,(q,a,i)=>T.stump(k,q,0,[5,2.4,3.6,1.7][i%4]),{gap:6.4,off:2.4,max:12});s.round(2.6,2.6,(q,a)=>bowl(k,q,a,1.2),{gap:16,from:7,max:8});s.round(3,3,(q,a)=>singer(k,q,a,5,0,true),{gap:21,max:5});});
+const choir=(rows=true)=>room((k,s)=>{if(rows)s.round(6.6,3.2,(q,a)=>T.stall(k,q,a,6.2),{gap:16,off:2.5,max:9});s.round(2.3,2.3,(q,a,i)=>T.stump(k,q,0,[5,2.4,3.6,1.7][i%4]),{gap:6.4,off:2.4,max:8});s.rows(2.3,2.3,9.2,9.2,(q,a,n,i,j)=>T.stump(k,q,0,[5.2,1.7,3.4,2.4,4.4][(n*3+j+9)%5]),{skip:(i,j)=>(i*2+j*3+30)%5===0,max:16,span:[.85,.85]});s.round(2.6,2.6,(q,a)=>bowl(k,q,a,1.2),{gap:16,from:7,max:8});s.round(3,3,(q,a)=>singer(k,q,a,5,0,true),{gap:21,max:5});});
 const aisle={
   'under-entry-w':choir(),'broken-pier-yard':choir(),'aisle-turn':choir(),'choir-vault':choir(),'yselle-drop-ne':choir(),
   'congregation-south':room((k,s)=>{s.rows(7,1.7,9,4.6,(q,a)=>pew(k,q,a+Math.PI,6.6));s.round(2.6,2.6,(q,a)=>bowl(k,q,a,1.2),{gap:19});}),
-  'last-aisle-court':room((k,s)=>{for(const id of ['z-w8-slab-w','z-w8-slab-e'])s.near(zone(k,id),18,5.6,(q,a)=>T.frozenChoir(k,q,a,17.4),{reach:12});
+  'last-aisle-court':room((k,s)=>{for(const id of ['z-w8-slab-w','z-w8-slab-e'])s.near(zone(k,id),18,5.6,(q,a)=>T.frozenChoir(k,q,a,17.4),{reach:12,to:[s.o[0],s.o[1]+16]});
     // the aisle runs across the hall to where they still stand and sing, between what is left of its columns
     s.near([s.o[0],s.o[1]-25],12.6,5.6,(q,a)=>T.frozenChoir(k,q,a,12),{a:0,reach:5});for(const e of sides)for(const f of sides)for(const [d,h] of [[17.6,4.6],[23.5,2.6]])s.near([s.o[0]+e*8.6,s.o[1]+f*d],2.3,2.3,(q,a)=>T.stump(k,q,0,h+e*f*.8),{a:0,reach:3});s.round(2.3,2.3,(q,a,i)=>T.stump(k,q,0,[5.4,2.2,3.8,1.6][i%4]),{gap:7,off:5.4,max:12});s.round(6.6,3.2,(q,a)=>T.stall(k,q,a,6.2),{gap:8.4,off:2.5,max:8});fires(k,s,6,1.6);}),
 };
