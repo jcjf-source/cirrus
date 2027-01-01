@@ -6,7 +6,7 @@ import { deck,crossing } from './ground.js';
 import { skyline } from './skyline.js';
 import { fittings,keyhole } from './fittings.js';
 import { crag } from './masonry.js';
-import { seal,marks } from '../realms/workshop.js';
+import { seal } from '../realms/workshop.js';
 import { CourtMason as Mason,workshop } from './surfaces.js';
 
 export function layout({rooms,views,edits,roads,back}) {
@@ -43,12 +43,11 @@ export function layout({rooms,views,edits,roads,back}) {
     const k=new Mason(c,p);
     deck(k); k.layer='structure';
     rooms[p.id](k);
-    if(c.dressed&&!k.crag){
+    if(!k.crag){
       k.layer='structure';
       crag(k,[p.x,p.z],p.outline,-2.2,Math.min(p.bound*.84,28));
     }
-    if(c.dressed)fittings(k);
-    else marks(k);
+    fittings(k);
     k.flush();
   }
   function road(c,b) {
@@ -57,7 +56,7 @@ export function layout({rooms,views,edits,roads,back}) {
     (roads[k.folder+'/'+b.id]??roads[b.id])?.(k,b);
     if(b.way==='secret') {
       seal(k,b);
-      if(c.dressed)keyhole(k,b);
+      keyhole(k,b);
     }
     k.flush();
   }

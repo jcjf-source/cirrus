@@ -132,7 +132,7 @@ class Dressed extends Batch {
 
 export class CourtMason extends Mason {
   get batch(){
-    if(this.c.dressed&&!this.batches.has(this.layer)){
+    if(!this.batches.has(this.layer)){
       const source=this.c.motions.find(m=>m.id===this.layer)?.layer??this.layer;
       if(source==='crystal')this.batches.set(this.layer,new Crystal());
       else if(this.c.material(source)===this.c.material())this.batches.set(this.layer,new Dressed());
@@ -197,7 +197,6 @@ const sky=`
 
 export function workshop(w,seeThrough){
   const c=build(w,seeThrough);
-  if(!w.lay.hour.art)return c;
   Object.assign(c,{dressed:true,balustrade,archivolt,keel,ashlar});
   const stone=c.material(),dispose=c.dispose;
   const glass=c.material('crystal');
