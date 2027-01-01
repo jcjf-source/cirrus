@@ -112,7 +112,8 @@ export function shelfOf(q, at, y, n, L, { v = 0, lit = 0.8, each = 0.9, drop = 1
   const { X, group = 1 } = q, R = X.R; each *= group; k *= group ** 0.4; drop *= group ** 0.5; // group: fewer and larger heaps
   for (let u = -L / 2 + R(0.2, 0.6); u < L / 2 - 0.15; u += each * R(0.7, 1.5)) {
     const [x, z] = at(u, v), m = 2 + (R(4) | 0) + round((group - 1) * 3); mound(q, x, y, z, 0.5 + m * 0.11, 0.42, 0.09 * k, { yaw: Math.atan2(n[0], n[1]) });
-    for (let i = 0; i < m; i++) { const [a, b] = at(max(-L / 2 + 0.12, min(L / 2 - 0.12, u + (i - (m - 1) / 2) * 0.17 + R(-0.04, 0.04))), v + R(-0.1, 0.1)), r = R(0.045, 0.085) * k; taper(q, a, y + 0.02, b, r, R(0.16, 0.58) * k, { lit: R() < lit, halo: i === 0 && lit > 0.3 }); }
+    // a large heap is highest in its middle
+    for (let i = 0; i < m; i++) { const [a, b] = at(max(-L / 2 + 0.12, min(L / 2 - 0.12, u + (i - (m - 1) / 2) * 0.17 + R(-0.04, 0.04))), v + R(-0.1, 0.1)), r = R(0.045, 0.085) * k; taper(q, a, y + 0.02, b, r, R(0.16, 0.58) * k * (group > 2 ? 1.6 - (1.9 * Math.abs(i - (m - 1) / 2)) / m : 1), { lit: R() < lit, halo: i === 0 && lit > 0.3 }); }
     if (R() < wax) { const [a, b] = at(u, v + 0.2); drip(q, a, y + 0.012, b, n, 0.55 + m * 0.16 * group, { drop: drop * R(0.5, 1.2), warm: lit > 0.3 ? 0.17 : 0.08 }); }
     if (light && R() < 0.55 && lit > 0.3) glow(q, x + n[0] * 0.3, y + 0.5, z + n[1] * 0.3, light, 4, 1.7);
   }
