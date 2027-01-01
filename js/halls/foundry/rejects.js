@@ -1,5 +1,6 @@
 // 12. The scrap return below the line. Only low-contrast metal runs
 // through the middle of the last floor. All fires face the outside lanes.
+import { made } from './made/made.js';
 import {
   F,apron,at,axis,chain,frame,lamp,plinth,
   rod,routeGate,sides,truss,
@@ -37,7 +38,7 @@ function belt(k,p,a,w=24,d=8) {
   grille(k,p,a,w,d,false,true);
 }
 
-function inlay(k,p){
+const inlay=made('inlay',function inlay(k,p){
   const t=axis(p);
   // A split on one shoulder and an uninterrupted quill through the
   // middle, flush enough not to obscure the projectile silhouettes.
@@ -55,7 +56,20 @@ function inlay(k,p){
   }
   k.bar(t(-1.95,14),t(-.87,1),.23,.04,.008,F.bronze);
   k.bar(t(-.87,1),t(.06,-13.82),.16,.04,.008,F.bronze);
-}
+});
+
+const firstWing=made('firstWing',function firstWing(k,p){
+  const t=axis(p);
+  const x=-7.97,y=8.94,w=16.28;
+  wing(k,t(x),0,y,w,{state:'split',metal:F.black,edge:F.iron,dark:F.coal});
+  for(const [u,v] of [[.121,.159],[.59,.42]]){
+    const b=t(x+w*u,-3.88),q=t(x+w*u);
+    k.bar(b,q,.71,17.26,.69,F.black);
+    rod(k,b,q,14.92,17.33,.29,F.bronze);
+    chain(k,q,17.34,y+w*v,.163);
+    k.box(q,.71,1.49,y+w*v-.31,.64,F.copper);
+  }
+});
 
 function firstFeather(k){
   const p=[66,-112],t=axis(p);
@@ -69,15 +83,7 @@ function firstFeather(k){
   const rear=t(0,-3.88);
   frame(k,rear,0,17.47,16.28,2.24,2.16,.57);
   truss(k,rear,0,19.56,16.24,1.76);
-  const x=-7.97,y=8.94,w=16.28;
-  wing(k,t(x),0,y,w,{state:'split',metal:F.black,edge:F.iron,dark:F.coal});
-  for(const [u,v] of [[.121,.159],[.59,.42]]){
-    const b=t(x+w*u,-3.88),q=t(x+w*u);
-    k.bar(b,q,.71,17.26,.69,F.black);
-    rod(k,b,q,14.92,17.33,.29,F.bronze);
-    chain(k,q,17.34,y+w*v,.163);
-    k.box(q,.71,1.49,y+w*v-.31,.64,F.copper);
-  }
+  firstWing(k,p);
   inlay(k,[66,-84]);
   for(const r of [17.8,19.5])k.ring([66,-84],r,.21,.027,.007,F.iron,0,360,64);
   for(const s of sides){

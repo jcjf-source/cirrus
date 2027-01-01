@@ -14,6 +14,7 @@ import { oria } from './foundry/oria.js';
 import { trial } from './foundry/trial.js';
 import { loads } from './foundry/loads.js';
 import { rejects } from './foundry/rejects.js';
+import { workshop as smelter,room as hall,road as way,horizon } from './foundry/made/rooms.js';
 
 const plans=[receiving,dry,casting,riveter,pour,baths,quench,sky,oria,trial,loads,rejects];
 // The return belt runs under the whole casting line. Dark plates give
@@ -25,6 +26,7 @@ function floor(k) {
     bronze:0x734b32,shade:0x211f23};
 }
 const style={
+  finished:{workshop:smelter,room:hall,road:way,horizon:c=>horizon(c,style)},
   rooms:{},roads:{},back:{},views:{},edits:{},
   deck(k){floor(k);deck(k);},
   crossing(k,b){floor(k);crossing(k,b);},

@@ -1,16 +1,17 @@
 // Working end of the line. All machine heights start at their bearing
 // surfaces. Moving dies, pulley wheels and stocks get separate pivots.
+import { made } from './made/made.js';
 import {
   F,at,axis,box2,chain,frame,hoop,light,motion,pier,plinth,
   rad,rod,sides,solid,truss,wheel,
 } from './works.js';
 import { feather } from './wing.js';
 
-import {plume} from '../realms/plume.js';
-export {plume};
+import {plume as greyPlume} from '../realms/plume.js';
+export const plume=made('plume',greyPlume);
 
 // The fall emerges from a bright throat inside a wider, duller coating.
-export function fall(k,p,a,y,lower,w=1.5,drift=0) {
+export const fall=made('fall',function fall(k,p,a,y,lower,w=1.5,drift=0) {
   const t=axis(p,a),h=y-lower;
   light(k,()=>{
     const pts=[[0,1],[.17,.91],[.71,.73],[.94,.76],[1,1.29]];
@@ -22,8 +23,8 @@ export function fall(k,p,a,y,lower,w=1.5,drift=0) {
       }
     }
   });
-}
-export function basin(k,p,a,w=5,d=4,h=.68) {
+});
+export const basin=made('basin',function basin(k,p,a,w=5,d=4,h=.68) {
   const t=axis(p,a);
   k.box(p,w,d,0,h*.32,F.black,a);
   for(const s of sides){
@@ -36,9 +37,9 @@ export function basin(k,p,a,w=5,d=4,h=.68) {
     k.drum(p,Math.min(w,d)*.285,h*.9,h*.037,F.hot,13);
   });
   solid(k,p,w,d,a);
-}
+});
 
-export function stack(k,p,a,h,r=2,y=0,smoke=true){
+export const stack=made('stack',function stack(k,p,a,h,r=2,y=0,smoke=true){
   const tube=(l,u,s,t,c)=>k.drum(p,s*r,y+l*h,(u-l)*h,c,12,t*r,a);
   tube(0,.12,1.19,1.05,F.black);
   tube(.12,.78,1.03,.74,F.rust);
@@ -50,9 +51,9 @@ export function stack(k,p,a,h,r=2,y=0,smoke=true){
   for(const v of [.13,.37,.65,.775])tube(v,v+.028,1.187-v*.426,1.176-v*.426,F.iron);
   if(!y)solid(k,p,r*2.4,r*2.4,a);
   if(smoke)plume(k,p,y+h,r*1.44,r*5.4,true);
-}
+});
 
-export function furnace(k,p,a,s=1,{pour=true,smoke=true,h=19,depth=.7}={}){
+export const furnace=made('furnace',function furnace(k,p,a,s=1,{pour=true,smoke=true,h=19,depth=.7}={}){
   const t=(x,z=0)=>at(p,a,x*s,z*s);
   plinth(k,p,a,8*s,7.84*s,1.23*s);
   const tube=(l,u,r,r2,c)=>k.drum(p,r*s,l*s,(u-l)*s,c,12,r2*s,a);
@@ -82,11 +83,11 @@ export function furnace(k,p,a,s=1,{pour=true,smoke=true,h=19,depth=.7}={}){
   basin(k,t(0,6.46),a,4.75*s,4.44*s,depth*s);
   fall(k,t(0,6.32),a,4.78*s,depth*.86*s,1.53*s,.33*s);
   if(smoke)plume(k,t(.36,6.8),.62*s,1.44*s,3.56*s,true);
-}
+});
 
 // The crucible is pitched about two trunnions. Its staves, banding,
 // sight of molten metal and the spill point all use the same transform.
-export function ladle(k,p,a,s=1,{pour=true,h=15,depth=.79}={}){
+export const ladle=made('ladle',function ladle(k,p,a,s=1,{pour=true,h=15,depth=.79}={}){
   const t=(x,z=0)=>at(p,a,x*s,z*s);
   const u=pour?rad(56):0,cy=8.8,cs=Math.cos(u),sn=Math.sin(u);
   const point=(x,y,z)=>[...t(x,y*sn+z*cs),(cy+y*cs-z*sn)*s];
@@ -133,9 +134,9 @@ export function ladle(k,p,a,s=1,{pour=true,h=15,depth=.79}={}){
   if(!pour)return;
   fall(k,lip,a,y+.31*s,.88*depth*s,1.27*s,.52*s);
   plume(k,t(-.72,3.96),.76*s,1.19*s,5.46*s,true);
-}
+});
 
-export function anvil(k,p,a,s=1,y=0) {
+export const anvil=made('anvil',function anvil(k,p,a,s=1,y=0) {
   const t=axis(p,a);
   const plate=(w,d,l,h,c)=>k.box(p,w*s,d*s,y+s*l,s*h,c,a);
   plate(6.18,3.72,0,.52,F.slate);
@@ -146,11 +147,11 @@ export function anvil(k,p,a,s=1,y=0) {
   plate(5.42,3.05,2.62,.29,F.steel);
   k.section(p,a,[[2.43,2],[4.51,2.65],[4.51,2.78],[2.43,2.78]].map(([j,h])=>[j*s,y+h*s]),2.33*s,F.lead);
   if(!y)solid(k,p,s*6.18,s*3.72,a);
-}
+});
 
 // The head is free to slide through the crosshead. Its low stop
 // leaves the thickness of a blank above the fixed die.
-export function hammer(k,p,a,{press=false,phase=0,active=true}={}){
+export const hammer=made('hammer',function hammer(k,p,a,{press=false,phase=0,active=true}={}){
   const span=press?6.04:9.55,w=press?1.86:2.38,h=press?13:14,d=press?5.87:6.9,t=axis(p,a);
   const head=press?2.57:4.71;
   plinth(k,p,a,span+w,d,.59);
@@ -184,9 +185,9 @@ export function hammer(k,p,a,{press=false,phase=0,active=true}={}){
   };
   if(active)motion(k,p,low,a,'slide',1.38,draw,phase,travel);
   else draw();
-}
+});
 
-export function heap(k,p,a,y,w=5,load='ingots'){
+export const heap=made('heap',function heap(k,p,a,y,w=5,load='ingots'){
   const t=(x,z=0)=>at(p,a,x*w,z*w);
   if(load==='feathers'){
     // A fan of full blades in the gold dish, including the marked one.
@@ -233,13 +234,13 @@ export function heap(k,p,a,y,w=5,load='ingots'){
       k.record(q,w*.226,w*.643,y+j*.136*w,.137*w,a,F.copper,'ingot');
     }
   }
-}
-export function stock(k,p,a,w=5,load='ingots'){
+});
+export const stock=made('stock',function stock(k,p,a,w=5,load='ingots'){
   plinth(k,p,a,w,w*.84,.83);
   heap(k,p,a,.83,w*.85,load);
-}
+});
 
-export function pan(k,p,a,h,bottom,load='feathers',r=3) {
+export const pan=made('pan',function pan(k,p,a,h,bottom,load='feathers',r=3) {
   const y=bottom+.59;
   k.drum(p,r*.43,bottom,.61,F.iron,16,r,a);
   k.drum(p,r,y,.21,F.bronze,16,r*1.014,a);
@@ -254,4 +255,4 @@ export function pan(k,p,a,h,bottom,load='feathers',r=3) {
     k.drum(q,.164,y+.12,.28,F.copper,8);
   }
   if(bottom<2.33)solid(k,p,2*r,2*r,a);
-}
+});

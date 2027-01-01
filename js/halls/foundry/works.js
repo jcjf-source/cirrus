@@ -1,7 +1,9 @@
 // The Foundry uses the same bay and plate measurements from the rail
 // to the roof. Coordinates are plan metres, heights relative to the deck.
-import { at,angle,box2,lerp,len,rad,solid,rod,hoop } from '../hours/kit.js';
-export { at,angle,box2,lerp,len,rad,polar,solid,rod,hoop,orb,motion,wheel } from '../hours/kit.js';
+import { made } from './made/made.js';
+import { at,angle,box2,lerp,len,rad,solid,rod as greyRod,hoop as greyHoop,orb as greyOrb,wheel as greyWheel } from '../hours/kit.js';
+export { at,angle,box2,lerp,len,rad,polar,solid,motion } from '../hours/kit.js';
+export const rod=made('rod',greyRod),hoop=made('hoop',greyHoop),orb=made('orb',greyOrb),wheel=made('wheel',greyWheel);
 
 export const F={
   stone:0x998e81, ash:0x837d76, pale:0xc5b7a2, white:0xddd0b6, slate:0x615e5b,
@@ -45,7 +47,7 @@ export function routeGate(k,id,inset,end=false,h=14,iron=false,w=2.4){
 
 // A blind or pierced Gothic head, struck with the compass from the
 // spring line. Both intrados and projecting ribs use the same radii.
-export function lancet(k,p,a,span,h,rise,d,col=F.stone,trim=F.pale){
+export const lancet=made('lancet',function lancet(k,p,a,span,h,rise,d,col=F.stone,trim=F.pale){
   const r=span/2, y=h-rise, R=(r*r+rise*rise)/(2*r),t=axis(p,a);
   const half=Math.atan2(rise,R-r),n=r>6?10:7;
   const pt=(i,s)=>[s*(r-R*(1-Math.cos(half*i/n))),y+R*Math.sin(half*i/n)];
@@ -59,23 +61,23 @@ export function lancet(k,p,a,span,h,rise,d,col=F.stone,trim=F.pale){
   k.box(p,span,d+.49,top+.15,.17,F.brass,a);
   k.box(p,span,d+.61,top+.31,.37,trim,a);
   k.section(p,a,[[-band*.67,h-band],[band*.67,h-band],[band*1.22,top],[band*-1.22,top]],d+.44,F.bronze);
-}
+});
 
-export function course(k,p,a,w,d,y,h=.64,col=F.pale) {
+export const course=made('course',function course(k,p,a,w,d,y,h=.64,col=F.pale) {
   k.box(p,w*.93,d*.93,y,h*.32,F.slate,a);
   k.box(p,w*.96,d*.96,y+h*.31,h*.23,F.bronze,a);
   k.box(p,w,d,y+h*.53,h*.47,col,a);
-}
+});
 
-export function pinnacle(k,p,a,y,w=1.5,h=4,col=F.slate){
+export const pinnacle=made('pinnacle',function pinnacle(k,p,a,y,w=1.5,h=4,col=F.slate){
   k.box(p,w,w,y,h*.13,F.pale,a);
   k.box(p,w*.91,w*.91,y+h*.13,h*.06,F.brass,a);
   k.slab(box2(p,w*.84,w*.84,a),y+h*.19,h*.77,col,box2(p,w*.04,w*.04,a));
   k.record(p,w*.8,w*.8,y+h*.19,h*.77,a,col,'spire');
   k.drum(p,w*.066,y+h*.94,h*.16,F.brass,6,w*.016,a);
-}
+});
 
-export function pier(k,p,a,h,w=2.5,d=w,iron=false,y=0){
+export const pier=made('pier',function pier(k,p,a,h,w=2.5,d=w,iron=false,y=0){
   const t=axis(p,a), c=iron?F.iron:F.stone, trim=iron?F.lead:F.pale;
   const foot=Math.min(h*.18,w*.47);
   k.box(p,w,d,y,foot*.52,c,a,'pier');
@@ -89,7 +91,7 @@ export function pier(k,p,a,h,w=2.5,d=w,iron=false,y=0){
   }
   course(k,p,a,w,d,y+h-foot,foot,trim);
   if(!y)solid(k,p,w,d,a);
-}
+});
 
 export function arch(k,p,a,span,h,w=2.6,iron=false,y=0){
   const t=axis(p,a), pts=sides.map(s=>t(s*span/2));
@@ -118,7 +120,7 @@ export function arcade(k,pts,h=15,w=2.37,iron=false,y=0) {
 }
 
 // Two flanges carry a crossed web. The ends are the actual column axes.
-export function truss(k,p,a,w,y,h=1.8,d=1.2){
+export const truss=made('truss',function truss(k,p,a,w,y,h=1.8,d=1.2){
   const t=axis(p,a),n=Math.max(2,Math.round(w/(h*1.34)));
   for(const r of [0,.79]){
     k.box(p,w,d,y+h*r,h*.21,F.black,a);
@@ -130,7 +132,7 @@ export function truss(k,p,a,w,y,h=1.8,d=1.2){
     rod(k,l,q,y+.84*h,y+.17*h,.103*h,F.steel,d*.52);
     if(j)k.box(l,.17*h,d*.76,y+.18*h,.65*h,F.bronze,a);
   }
-}
+});
 
 export function frame(k,p,a,span,h,w=2.35,d=3.06,y=0){
   const t=axis(p,a),pts=sides.map(s=>t(s*span/2)),beam=Math.min(2.36,h*.15);
@@ -146,30 +148,30 @@ export function frame(k,p,a,span,h,w=2.35,d=3.06,y=0){
 
 // A box girder with bolted cheeks and a cap. Short raised stocks and
 // transport crates are aligned with the rails they serve.
-export function plinth(k,p,a,w,d,h=1.15,col=F.iron,y=0){
+export const plinth=made('plinth',function plinth(k,p,a,w,d,h=1.15,col=F.iron,y=0){
   k.box(p,w,d,y,h*.24,F.slate,a);
   k.box(p,w*.92,d*.91,y+h*.24,.57*h,col,a);
   k.box(p,w*.95,d*.97,y+h*.81,h*.19,F.steel,a);
   if(!y)solid(k,p,w,d,a);
-}
+});
 
-export function apron(k,p,a,w,d,h=5){
+export const apron=made('apron',function apron(k,p,a,w,d,h=5){
   k.box(p,w,d,-1.2,1.2,F.stone,a);
   k.box(p,w*.92,d*.94,-1.79,.63,F.iron,a);
   k.slab(box2(p,w*.74,d*.7,a),-h,h-1.78,F.slate,box2(p,w*.88,d*.9,a));
   k.fit?.decks.push({P:box2(p,w,d,a),y:k.y});
-}
+});
 
-export function chain(k,p,top,bottom,r=.12,a=0){
+export const chain=made('chain',function chain(k,p,top,bottom,r=.12,a=0){
   k.drum(p,r*.71,bottom,top-bottom,F.black,6);
   const n=Math.max(2,Math.round((top-bottom)/(r*4)));
   for(let i=0;i<n;i++){
     const y=bottom+(i+.5)*(top-bottom)/n;
     k.box(p,r*2.1,r*.78,y-(top-bottom)/n*.41,(top-bottom)/n*.82,F.steel,a+(i%2)*Math.PI/2);
   }
-}
+});
 
-export function lamp(k,p,a=0,h=5.5,base=0){
+export const lamp=made('lamp',function lamp(k,p,a=0,h=5.5,base=0){
   const r=Math.min(h*.084,.63);
   k.box(p,r*2.55,r*2.55,base,.16*h,F.slate,a);
   if(!base)solid(k,p,r*2.55,r*2.55,a);
@@ -181,9 +183,9 @@ export function lamp(k,p,a=0,h=5.5,base=0){
     rod(k,at(p,b,r*.81),at(p,b,r*.98),base+.68*h,base+.88*h,r*.16,F.iron);
   }
   k.drum(p,r*1.14,base+.875*h,.124*h,F.iron,6,r*.08,a);
-}
+});
 
-export function rail(k,p,q,y=0,h=1.16,a=angle(p,q)){
+export const rail=made('rail',function rail(k,p,q,y=0,h=1.16,a=angle(p,q)){
   const n=Math.ceil(len(p,q)/1.02);
   k.bar(p,q,.31,y,.21,F.iron);
   k.bar(p,q,.23,y+h-.22,.16,F.iron);
@@ -192,4 +194,4 @@ export function rail(k,p,q,y=0,h=1.16,a=angle(p,q)){
     const w=i===0||i===n?.32:.144;
     k.box(lerp(p,q,i/n),w,w,y+.19,h-.28,F.steel,a);
   }
-}
+});

@@ -15,5 +15,7 @@ export const LAND = {
   'behind-the-veil': { 'robing-rotunda': { floor: 'chequer', at: [0, 0], reach: 15.6, steps: 5, sink: 0.85, vault: true, statues: 1, medal: 12.6 } },
 };
 const MAIN = new Set(['vacant-dais', 'parade-square', 'chapel-nave', 'standard-court', 'blade-hall', 'lists-tide-court', 'measure-court', 'great-door-court', 'sorrel-seal-court', 'verdict-terrace', 'witness-rotunda', 'robing-rotunda']);
-export const chief = (p) => p.boss || MAIN.has(p.id);
+export const chief = (p) => p.boss || p.main || MAIN.has(p.id);
+// another realm that builds with these parts brings its own table (foundry/made/plan.js)
+export const landOf = (k, p = k.part) => (k.c.land ?? LAND[k.folder])?.[p.id] ?? {};
 export const chequered = (folder, p) => chief(p);

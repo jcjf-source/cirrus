@@ -463,6 +463,19 @@ PALETTES.regalia = {
   orb: { dir: [-0.62, 0.36, -0.69], size: 0.036 },
   grade: { ao: 1.3, low: [0.96, 0.99, 1.04], high: [1.03, 1, 0.96], sat: 1, con: 1.1 },
 };
+// The Foundry of Wings as it is walked in Explore: storm cloud over the crags, a low pale sun through its rents, and the light of the furnaces
+PALETTES.smelter = {
+  ...PALETTES.regalia,
+  mist: 60,
+  sky: [0x343b41, 0x9a9c96, 0x5b6265],
+  fog: 0x61696d,
+  sea: 0x61696d,
+  cloud: [0xa8a89f, 0x626a6e, 0x353c41],
+  sun: 0xffe9cb,
+  hemi: [0xa8b0b4, 0x6f5d4b],
+  light: { dir: [-20, 25, 11], sun: 2.6, sky: 1.15 },
+  grade: { ao: 1.3, low: [0.97, 0.99, 1.02], high: [1.04, 1, 0.95], sat: 1, con: 1.12 },
+};
 // The Tithe Door: deep night. The stone is nearly dark but for the moon along its edges, and a candle lights no more than what stands beside it
 PALETTES.tithe = {
   ...PALETTES.hall,
