@@ -194,21 +194,16 @@ function inlay(k,p) {
     for(let j=0;j<n;j++)
       k.batch.face([atR(j,r),atR(j,r-w),atR(j+1,r-w),atR(j+1,r)],col,1,'band');
   };
-  k.drum(p,3.72,.055,.004,H.slate,60);
-  for(const [r,w,col] of [[3.73,.394,H.bronze],[3.742,.079,H.brass],[3.357,.091,H.gold],
-    [2.31,.118,H.brass],[1.94,.03,H.bronze],[.919,.42,H.brass]])
-    band(p,r,w,col===H.bronze?.06:.064,col,60);
+  k.drum(p,1.279,.051,.008,H.dark,48);
+  for(const [r,w,col] of [[1.28,.195,H.bronze],[1.22,.051,H.gold],[.942,.131,H.brass]])
+    band(p,r,w,col===H.bronze?.06:.064,col,48);
   band(p,14.98,1.031,.036,H.dark,96);
   band(p,14.111,.136,.039,H.brass,96);
   band(p,15.111,.176,.039,H.bronze,96);
   for(let j=0;j<60;j++){
     const t=j*6;
-    k.box(polar(p,3.586,t),.061,.154,.062,.005,H.brass,rad(t));
+    k.box(polar(p,1.047,t),.031,.149,.062,.005,H.brass,rad(t));
     if(j%5)continue;
-    for(const s of sides){
-      const v=rad(t+s*2.74);
-      k.box(at(p,v,0,-2.804),.087,.738,.059,.007,H.brass,v+s*.096);
-    }
     const atR=(x,r)=>at(p,rad(t),x,-r);
     k.box(atR(0,14.55),.16,.756,.038,.005,H.brass,rad(t));
     k.box(atR(0,16.71),.179,3.525,.039,.004,H.bronze,rad(t));
@@ -243,41 +238,10 @@ function inlay(k,p) {
   k.drum(p,.398,.084,.01,H.gold,16,.373);
 }
 
-// A central sun carries five satellites on a dark bed. Teeth have the
-// same circular pitch on all three radii, including the fixed inside rim.
+// Keep the chapter and the two hands on the glass. The wheels are
+// visible through the clear centre, on bearings in the well below.
 export function dialWorks(k,p) {
   const ring=(r,w,y,c)=>k.ring(p,r,w,y,.004,c,0,360,96);
-  k.drum(p,10.52,.026,.004,H.ink,80);
-  ring(10.48,.28,.031,H.bronze);
-  ring(9.94,.095,.032,H.brass);
-  ring(9.48,.28,.032,H.bronze);
-  ring(8.94,.39,.033,H.brass);
-  for(let j=0;j<80;j++){
-    const a=4.5*j;
-    k.box(polar(p,9.73,a),.104,.43,.035,.005,j%5?H.bronze:H.gold,rad(a));
-    k.box(polar(p,8.55,a),.31,.38,.036,.006,H.brass,rad(a));
-  }
-  const wheel=(q,n,spokes,phase)=>{
-    const r=n*.107;
-    k.ring(q,r-.04,.32,.034,.005,H.bronze,0,360,n*2);
-    k.ring(q,r-.09,.083,.04,.005,H.brass,0,360,n);
-    for(let i=0;i<n;i++){
-      const a=phase+360*i/n;
-      k.box(polar(q,r,a),.31,.36,.036,.007,H.brass,rad(a));
-    }
-    for(let i=0;i<spokes;i++){
-      const a=phase+i*360/spokes;
-      k.bar(q,polar(q,r-.24,a),.245,.035,.005,H.bronze);
-      k.drum(polar(q,r-.52,a),.097,.04,.006,H.brass,8);
-    }
-    k.drum(q,r*.33,.037,.005,H.bronze,24);
-    k.drum(q,r*.28,.042,.004,H.brass,24);
-    k.drum(q,r*.21,.046,.004,H.dark,16);
-    k.drum(q,r*.119,.05,.004,H.gold,12);
-  };
-  // 40 + 2 × 20 = 80. Five planets fit the fixed rim exactly.
-  wheel(p,40,10,0);
-  for(let j=0;j<5;j++)wheel(polar(p,6.42,72*j),20,5,9+72*j);
   for(let j=0;j<12;j++) {
     const a=j*30;
     k.ring(p,13.78,3.12,.026,.004,j%2?H.pale:H.marble,a-14.66,a+14.66,8);
@@ -309,11 +273,12 @@ export function reveal(k,p,a,h) {
 
 // Recess the pivot under a deep arch with paired ribs, a stepped parapet
 // and voussoirs. The back face is visible through the departing portal.
-export function crown(k,p,a,spring,cy) {
+export function crown(k,p,a,spring,cy,depth) {
   const R=9-.82*2.2;
-  coffers(k,p,a,spring,R,3.838,3);
+  const limit=depth/2-.42;
+  coffers(k,p,a,spring,R,limit*2,6);
   for(const face of sides) {
-    const q=at(p,a,0,face*2.64);
+    const q=at(p,a,0,face*(depth/2+.04));
     for(const [r,d,col] of [[R+.48,.37,H.bronze],[R+.86,.43,H.pale],[R+1,.48,H.brass]]) {
       hoop(k,q,spring,r,.16,d,col,a,-90,90,28);
     }
@@ -329,11 +294,11 @@ export function crown(k,p,a,spring,cy) {
   }
   for(const [h,w,d,t,col] of [[2.79,22.89,5.66,.19,H.brass],
     [3.77,23.33,6.04,.24,H.bronze],[4.01,23.98,6.35,.42,H.marble]])
-    k.box(p,w,d,cy+h,t,col,a);
-  fret(k,p,a,23.112,cy+2.98,5.874,22);
-  for(const v of [-1.94,1.94])hoop(k,at(p,a,0,v),spring,R+.04,.19,.44,H.bronze,a,-90,90,28);
+    k.box(p,w,depth+d-5.2,cy+h,t,col,a);
+  fret(k,p,a,23.112,cy+2.98,depth+.674,22);
+  for(const v of [-limit,0,limit])hoop(k,at(p,a,0,v),spring,R+.04,.19,.44,H.bronze,a,-90,90,28);
   for(const angle of [-75,-60,-45,-30,-15,0,15,30,45,60,75]){
     const d=rad(angle),l=(R-.09)*Math.sin(d),h=spring+(R-.09)*Math.cos(d);
-    rod(k,at(p,a,l,-1.96),at(p,a,l,1.96),h,h,.19,H.brass);
+    rod(k,at(p,a,l,-limit),at(p,a,l,limit),h,h,.19,H.brass);
   }
 }

@@ -157,6 +157,11 @@ test('Both Borrowed Time arches share the bridge, clear the route and run on rea
   assert.deepEqual(C,[gate.x,gate.z]);
   for(const p of [dial,gate])hall.room(c,p);
   hall.road(c,bridge);
+  for(const mesh of w.g.children.filter(m=>m.userData.part===bridge.id)){
+    const v=mesh.geometry.attributes.position;
+    for(let i=0;i<v.count;i++)
+      assert.ok(Math.hypot(v.getX(i)-dial.x,v.getZ(i)-dial.z)>10,'no bridge slab behind glass');
+  }
   assert.equal(w.fit.openings.length,2);
   for(const opening of w.fit.openings){
     const {left,right}=opening;
@@ -169,6 +174,8 @@ test('Both Borrowed Time arches share the bridge, clear the route and run on rea
   assert.equal(wheels.length,6);
   close(across([bob.pivot[0],bob.pivot[2]]),0);
   close(along([bob.pivot[0],bob.pivot[2]]),L);
+  assert.ok(bob.pivot[1]-gate.y>24,'the weight hangs from the high vault');
+  close(Math.sin(bob.amplitude)*(bob.pivot[1]-gate.y-6.1),3.76);
   const direction=new T.Vector3(d[0],0,d[1]);
   for(const m of train)close(Math.abs(m.axis.dot(direction)),1);
   const large=wheels.filter(m=>Math.abs(m.speed)<.4);
@@ -334,6 +341,17 @@ instrument('first-dial','first-dial-court',(c,p)=>{
 });
 
 instrument('borrowed-time','bare-works-dial',(c,p,w)=>{
+  const train=c.motions.filter(m=>m.kind==='turn'&&m.centre.y<p.y);
+  const sun=train.find(m=>m.speed>0);
+  const ring=train.find(m=>m!==sun&&m.centre.equals(sun.centre));
+  const planets=train.filter(m=>m!==sun&&m!==ring);
+  assert.equal(planets.length,5);
+  for(const m of planets){
+    assert.ok(Math.abs(m.centre.distanceTo(sun.centre)-.107*60)<1e-5);
+    assert.ok(Math.abs(m.speed*20+sun.speed*40)<1e-5);
+    assert.ok(Math.abs(m.speed*20-ring.speed*80)<1e-5);
+    assert.ok(Math.abs(m.phase*20-Math.PI)<1e-5);
+  }
   const sand=w.fit.stones.filter(s=>s.what==='sand'),groups=new Map();
   for(const s of sand){
     const [x,y,z]=s.c;
@@ -354,6 +372,42 @@ instrument('borrowed-time','bare-works-dial',(c,p,w)=>{
       assert.ok(Math.abs(g.a-glasses[i-1].a-Math.PI/10)<.001);
     }
   }
+});
+
+instrument('borrowed-time','sand-chute-vault',(c,p,w)=>{
+  const grains=new Set();
+  for(const m of w.g.children) {
+    const f=m.geometry.attributes.finish?.array;
+    if(!f)continue;
+    for(let i=0;i<f.length;i+=4)if(f[i+3]===253&&f[i+2]>=128)grains.add(f[i+2]);
+  }
+  assert.equal(grains.size,128);
+  const shader={...T.ShaderLib.standard,uniforms:{}};
+  c.material().onBeforeCompile(shader);
+  c.update(2.635);
+  assert.equal(shader.uniforms.uFlowTime.value,2.635);
+});
+
+instrument('borrowed-time','inner-gear-walk',(c,p,w)=>{
+  const drive=c.motions.find(m=>Math.abs(m.centre.y-p.y+1.14)<1e-5&&m.speed>0);
+  const pair=c.motions.filter(m=>m.centre.y===drive.centre.y&&m.speed<0);
+  assert.equal(pair.length,2);
+  for(const wheel of pair){
+    const d=wheel.centre.clone().sub(drive.centre),a=Math.atan2(d.x,-d.z);
+    assert.ok(Math.abs(d.length()-.175*(34+16))<1e-6);
+    assert.ok(Math.abs(34*drive.speed+16*wheel.speed)<1e-6);
+    assert.ok(Math.abs(Math.cos(50*a+wheel.phase*16)+1)<1e-6);
+  }
+  const glass=w.g.children.find(m=>m.material===c.material('crystal'));
+  assert.ok(glass&&!glass.castShadow);
+  // A descending ray through a clear pane meets the cover, the actual
+  // moving gear and only then the bottom. No hidden slab seals the well.
+  const ray=new T.Raycaster(new T.Vector3(drive.centre.x,p.y+2,p.z-5.39),new T.Vector3(0,-1,0));
+  w.g.updateMatrixWorld();
+  const hits=ray.intersectObjects(w.g.children,false);
+  assert.equal(hits[0].object,glass);
+  assert.ok(Math.abs(hits[0].point.y-p.y)<.001);
+  assert.equal(hits.find(h=>h.object!==glass).object,drive.mesh);
 });
 
 instrument('keep-it-dark','teller-vestibule',(c,p,w)=>{
