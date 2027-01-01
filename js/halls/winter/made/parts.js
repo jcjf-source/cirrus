@@ -56,8 +56,8 @@ WORKS.finial = (k, p, a, y, h, w) => {
 };
 
 /* ---------- arches ---------- */
-// the two arcs of the grey arch: [u, h] for a step t of one side and a distance out from its soffit
-export function arcs(r, rise) { const H = max(r * 1.07, rise), scale = rise / H, R = (r * r + H * H) / (2 * r); return (s, t, pad = 0) => { const u = R + pad, a = t * acos(max(-1, min(1, (R - r) / u))); return [s * (r - R + u * cos(a)), scale * u * sin(a)]; }; }
+// Winter's openings have straight sides that meet in a steep gable, as snow slides off them: [u, h] for a step t up one side and a distance out from it
+export function arcs(r, rise) { const l = hypot(r, rise); return (s, t, pad = 0) => [s * (r + (pad * l) / rise) * (1 - t), t * (rise + (pad * l) / r)]; }
 // how high the soffit stands over a point u across
 export const soffit = (pt, u, pad = 0, n = 40) => { let b = 0; for (let i = 0; i <= n; i++) { const [e, h] = pt(1, i / n, pad); if (e >= abs(u)) b = h; } return b; };
 const ORDERS = [[1, -0.5], [0.66, -0.5], [0.6, -0.42], [0.44, -0.38], [0.38, -0.3], [0.24, -0.34], [0.14, -0.26], [0.1, -0.14], [0, -0.1], [0, 0.1], [0.1, 0.14], [0.14, 0.26], [0.24, 0.34], [0.38, 0.3], [0.44, 0.38], [0.6, 0.42], [0.66, 0.5], [1, 0.5]], FEW = [[1, -0.5], [0.4, -0.42], [0, -0.12], [0, 0.12], [0.4, 0.42], [1, 0.5]];

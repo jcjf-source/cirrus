@@ -1,39 +1,20 @@
 // What stands round a hall beyond its rail: arcades in every stage of ruin, buttresses, walls of ice. And what lies about on the floor.
 import { bays, block, rubble } from '../../ivory/made/dress.js';
-import { flyer } from '../../ivory/made/vista.js';
 import { toEdge } from '../../ivory/made/ground.js';
 import { C } from '../../ivory/stone.js';
 import { WORKS } from './made.js';
 import { add, angle, at, c, len, lerp, pick, polar } from './bench.js';
 import { capital, chandelier, chain, FROST, GOLD, ICE, IRON, P3, PALE, SNOW, STONE, WALL } from './parts.js';
 import { landOf, mouthsOf } from './ground.js';
-import { figure } from './relics.js';
+import { RINGS } from './own.js';
 
 const { min, max, round, floor, abs, cos, sin, PI, hypot } = Math, TAU = 2 * PI, S = [-1, 1], near = (p, q) => len(p, q) < 0.6;
 // bays that stand side by side, as rows of piers from left to right
 function rows(k) { const all = bays(k).filter((b) => !b.low), out = []; for (const b of all) { const last = out.at(-1); if (last && near(last.at(-1).B, b.A)) last.push(b); else out.push([b]); } if (out.length > 1 && near(out.at(-1).at(-1).B, out[0][0].A)) out[0].unshift(...out.pop()); return out; }
-// a pier that has lost its head
-function stump(k, q, a, w, h) { WORKS.pier(k, q, a, h * 1.35, w); void h; }
-function broken(k, q, a, w, h) { const t = pick(q[0], q[1]); k.box(q, w, w, -9, 9 + 0.5, C.ash, a); k.box(q, w * 0.9, w * 0.9, 0.5, 0.4, C.chalk, a); for (let i = 0; i < 4; i++) { const e = a + PI / 4 + (i * PI) / 2, r = at(q, e, w * 0.36), l = h * (0.6 + 0.4 * pick(i, q[0])); k.lathe(r, 0.8, [[w * 0.2, 0], [w * 0.17, 0.3], [w * 0.17, l]], WALL, { n: 9 }); k.lump(P3(k, r, 0.8 + l), [w * 0.18, 0.3, w * 0.18], i + t, c('wall', 'worn'), { detail: 4, base: -1, flat: 0.6 }); } k.box(q, w * 0.5, w * 0.5, 0.8, h * 0.85, C.stone, a); k.cap(q, w * 0.95, w * 0.95, h * 0.72 + 0.8, a, 0.5); k.mound(q, a, w * 2.1, w * 1.9, 0.7); }
-export const iceWall = (k, A, B, h, n, seed = A[0]) => { const L = len(A, B), m = max(2, round(L / 1.5)); for (let i = 0; i < m; i++) { const q = lerp(A, B, (i + 0.5) / m), s = pick(i, seed), e = [q[0] + n[0] * (0.6 + 1.2 * s), q[1] + n[1] * (0.6 + 1.2 * s)]; k.spar(P3(k, e, -3), [0.16 * (s - 0.5), 1, 0.16 * (pick(seed, i) - 0.5)], 0.9 + 0.7 * s, 3 + h * (0.45 + 0.6 * pick(i, seed, 2)), i % 3 ? ICE : c('ice', 'abyss', 1.7), i + seed, 0.25); k.spar(P3(k, [q[0] + n[0] * 0.5, q[1] + n[1] * 0.5], -0.5), [0.2 * (s - 0.5), 1, 0], 0.5, 0.6 + 2.4 * s, FROST, i + 3, 0.3); } };
+// every level has its own (own.js), and a room may ask for another
 export function enclose(k) {
-  const p = k.part, land = landOf(k), big = p.main || p.boss, { shelf, cave } = k.c.land; k.layer = 'structure'; if (land.bare) return; const H = land.high ?? (big ? 17 : 12.5), w = big ? 2.3 : 1.9;
-  for (const [ri, run] of rows(k).entries()) {
-    const pts = [run[0].A, ...run.map((b) => b.B)], n = pts.length, s = pick(pts[0][0], pts.at(-1)[1], 7), L = run.reduce((t, b) => t + len(b.A, b.B), 0), yaw = (b) => Math.atan2(-b.n[1], -b.n[0]) - PI / 2, mid = (b) => lerp(b.A, b.B, 0.5);
-    if (shelf) { for (const b of run) if (pick(b.A[0], b.B[1], 3) < 0.5) iceWall(k, b.A, b.B, 3 + 6 * pick(b.A[1], 2) * (big ? 0.5 : 1), b.n); continue; }
-    if (L < 5) continue;
-    const kind = land.around ?? (cave ? (s < 0.4 ? 'ice' : s < 0.8 ? 'windows' : 'ruin') : big ? (s < 0.6 ? 'windows' : 'ruin') : s < 0.3 ? 'windows' : s < 0.68 ? 'ruin' : s < 0.84 ? 'stumps' : 'ice');
-    if (kind === 'ice') { for (const b of run) iceWall(k, b.A, b.B, cave ? 13 : 8, b.n); for (const q of pts) if (pick(q[0], q[1], 4) < 0.5) WORKS.pier(k, q, angle(pts[0], pts.at(-1)), H * 0.7, w); continue; }
-    if (kind === 'stumps') { for (const q of pts) { const a = angle(run[0].A, run[0].B); pick(q[0], q[1], 9) < 0.35 ? stump(k, q, a, w, 4) : broken(k, q, a, w, 2 + 4.5 * pick(q[1], q[0])); } continue; }
-    // an arcade, whole at one end and fallen at the other. It may carry a second one
-    const whole = kind === 'windows', gone = whole ? -1 : floor(s * 97) % max(1, n - 1), parts = []; if (gone < 0 || n < 3) parts.push(pts); else parts.push(pts.slice(0, gone + 1), pts.slice(gone + 1)); for (const [i, P] of parts.entries()) { const h = H * (whole ? 1 : i ? 0.82 : 1), a = angle(run[0].A, run[0].B); if (P.length < 2) { if (P.length) broken(k, P[0], a, w, h * 0.42); continue; } WORKS.arcade(k, P, h, { w, glass: whole, spires: big || i === 0 }); if (big && land.storey) { const y = h + 0.42 * w * 1.3 + 0.75 + 0.05 * w; WORKS.arcade(k, P, land.storey, { w: w * 0.8, y, glass: true, spires: true }); } }
-    for (const [i, b] of run.entries()) {
-      const a = angle(b.A, b.B), y0 = yaw(b), m = mid(b), t = pick(m[0], m[1], 2), LL = len(b.A, b.B), lost = i === gone;
-      k.box([m[0], m[1]], LL, 1, -1.2, 1.2, C.ash, a); // the sill it stands on
-      if (!lost && !whole && t < 0.5) { const drop = H * (0.3 + 0.16 * t), top = H * 0.93; chain(k, P3(k, m, top - drop + 1.5), P3(k, m, top), 0.34, IRON); chandelier(k, m, top - drop, big ? 1.15 : 0.95, 8); } else if (!lost && t > 0.72 && LL > 4.5) figure(k, t > 0.86 ? 'angel' : 'singer', at(m, y0, 0, whole ? 1.0 : 0), y0, 3.4 + (big ? 0.9 : 0), 0);
-      // flying buttresses on the outer side, if nothing is there
-      if (i && (big || t < 0.55) && !lost) { const q = b.A, o = [q[0] + b.n[0] * 6.4, q[1] + b.n[1] * 6.4]; if (free(k, o, 2.4) && free(k, lerp(q, o, 0.5), 2)) { k.box(o, 1.5, 2.2, -14, 14 + H * 0.5, C.stone, y0); k.box(o, 1.7, 2.4, H * 0.5, 0.25, C.chalk, y0); WORKS.finial(k, o, y0, H * 0.5 + 0.2, 5, 1.2); flyer(k, o, [q[0] + b.n[0] * w * 0.3, q[1] + b.n[1] * w * 0.3], H * 0.16, H * 0.56, 0.9); k.ledge([P3(k, o, H * 0.16 + 3.7), P3(k, q, H * 0.56 + 2.1)], 1.2, 0.24); k.hang(P3(k, o, H * 0.16 + 2.9), P3(k, q, H * 0.56 + 1.0), 1.6, { gap: 0.5 }); } } }
-  }
+  const p = k.part, land = landOf(k), big = p.main || p.boss, name = land.ring ?? k.c.land.ring; k.layer = 'structure'; if (land.bare || !name) return;
+  for (const run of rows(k)) { if (run.reduce((t, b) => t + len(b.A, b.B), 0) < 3.6) continue; const pts = [run[0].A, ...run.map((b) => b.B)]; if (run.length > 2 && near(pts[0], pts.at(-1))) pts.pop(); RINGS[name](k, pts, run, big); }
 }
 const free = (k, q, r) => { for (let i = 0; i < 8; i++) { const e = polar(q, r, i * 45); if (k.c.lay.shapeOf(...e)) return false; } return !k.c.lay.shapeOf(...q) && k.c.lay.B.every((b) => { const u = b.C[0] - b.A[0], v = b.C[1] - b.A[1], t = max(0, min(1, ((q[0] - b.A[0]) * u + (q[1] - b.A[1]) * v) / (u * u + v * v))); return hypot(q[0] - b.A[0] - u * t, q[1] - b.A[1] - v * t) > b.w + r; }); };
 export { free };

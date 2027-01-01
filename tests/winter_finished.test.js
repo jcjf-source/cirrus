@@ -27,8 +27,8 @@ for(const [i,{slug}] of stagesFor('winter').entries())test('winter/'+slug+' keep
   const w={lamps:[],glints:[],halos:[],smokes:[],time:{value:0},pal:PALETTES.frostbound,rich:false},{lay,scene}=await visit(slug,i,w);
   const solid=w.g.children.filter(m=>m.geometry?.attributes.position);
   const size=solid.reduce((n,m)=>n+m.geometry.attributes.position.count,0);
-  assert.ok(size>1e6,'the level is still grey');
-  assert.ok(size<5e6,'the level has grown too heavy');
+  assert.ok(size>1e6,'the level is still grey: '+size);
+  assert.ok(size<5e6,'the level has grown too heavy: '+size);
   assert.ok(solid.every(m=>m.geometry.attributes.position.array.every(Number.isFinite)));
   const free=(id,x,z,r)=>{const v=lay.keep({x,z},r);assert.ok(lay.shapeOf(x,z)&&Math.hypot(v.x-x,v.z-z)<.01,id+' blocked at '+[x,z]);};
   for(const q of lay.plan.items)if(['start','exit','boss','enemy'].includes(q.type))free(q.id,q.x,q.y,1);
@@ -38,7 +38,7 @@ for(const [i,{slug}] of stagesFor('winter').entries())test('winter/'+slug+' keep
   // the floor sinks into the courts by steps he can take, and nowhere else
   for(const p of lay.P)for(let t=0;t<12;t++)for(let r=0;r<p.bound*.7;r+=.5){
     const x=p.x+Math.cos(t*Math.PI/6)*r,z=p.z+Math.sin(t*Math.PI/6)*r;
-    if(!lay.shapeOf(x,z)||!lay.shapeOf(x+.2,z))continue;
+    if(lay.shapeOf(x,z)!==p||lay.shapeOf(x+.2,z)!==p)continue;
     const y=lay.ground(x,z);
     assert.ok(y<=p.y+.01&&y>p.y-1.2,p.id+' floor at '+[x,z,y]);
     assert.ok(Math.abs(lay.ground(x+.2,z)-y)<.2,p.id+' breaks off at '+[x,z]);

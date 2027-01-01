@@ -4,6 +4,7 @@ import { court as letDown, cutBy, inside, nose, ringOf, smooth, strips, toEdge, 
 import { C } from '../../ivory/stone.js';
 import { W } from '../stone.js';
 import { WORKS } from './made.js';
+import { RAILS } from './own.js';
 import { add, angle, at, c, len, lerp, pick, polar } from './bench.js';
 import { arcs, balustrade, basket, BRASS, FROST, frieze, ICE, PALE, quad, star, STONE, WALL, WORN } from './parts.js';
 import { figure } from './relics.js';
@@ -86,7 +87,7 @@ export function deck(k) {
   } else if (!shelf) { if (PATHS[how.floor]) PATHS[how.floor](k, I, wind); else if (how.floor !== 'flags') crossOf(k, I, q, wind, slit); else naveOf(k, I, wind);  } else if (!k.c.lay.ice && p.boss) k.c.lay.ice = { level: p.y + 0.001 };
   if (q) corners(k, I, q, wind); if (shelf && !q && !k.flats.some(([s, d]) => len(s, o) < d + 3)) compass(k, o, min(11, toEdge(P, ...o) * 0.62), { rich: true });
   shelf ? floe(k) : keel(k);
-  if (!shelf && !how.open) for (const e of lay.edges) if (e.source.item?.id === p.id) { const A = [e.a.x, e.a.y], B = [e.b.x, e.b.y]; if (k.c.land.rail === 'iron' && len(A, B) > 1) WORKS.grille(k, A, B, 2); else balustrade(k, A, B, () => k.y, { gone: p.boss ? 0.05 : 0.15 }); }
+  if (!shelf && !how.open) for (const e of lay.edges) if (e.source.item?.id === p.id) { const A = [e.a.x, e.a.y], B = [e.b.x, e.b.y]; if (k.c.land.rail === 'iron' && len(A, B) > 1) WORKS.grille(k, A, B, 2); else if (RAILS[k.c.land.rail]) { if (len(A, B) > 0.2) RAILS[k.c.land.rail](k, A, B); } else balustrade(k, A, B, () => k.y, { gone: p.boss ? 0.05 : 0.15 }); }
   if (!shelf) posts(k); void item;
 }
 // the panels between the paths, when the floor is level: each path runs from a bridge to the roundel in the middle

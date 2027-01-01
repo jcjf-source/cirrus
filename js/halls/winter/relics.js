@@ -52,7 +52,7 @@ export const church=made('church',function church(k,p,a,route){
   for(const face of sides){
     const gate=pt(0,face*2.93);
     const v=s=>pt(s*7.78,face*2.93);
-    k.fit?.openings.push({what:'Split entrance '+face,a:route.A,b:route.C,left:v(-1),right:v(1)});
+    if(route)k.fit?.openings.push({what:'Split entrance '+face,a:route.A,b:route.C,left:v(-1),right:v(1)});
     for(const s of sides){
       pier(k,v(s),a,h,3.02);
       finial(k,v(s),a,h,7.3,2.22);

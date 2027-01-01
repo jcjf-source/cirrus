@@ -55,15 +55,10 @@ export const pier=made('pier',function pier(k,p,a,h,w=2.4,y=0){
   k.box(p,1.04*w,1.04*w,y+h-.12*cap,cap*.12,W.snow,a);
 });
 
-// Pointed arch from two arcs tangent to the verticals. Recalculate
-// the crown at each radius, including the outer snow and fillet.
+// A steep gable over the opening, its sides straight.
 function archForm(r,rise) {
-  const H=Math.max(r*1.07,rise),scale=rise/H;
-  const R=(r*r+H*H)/(2*r);
-  return (s,t,pad=0)=>{
-    const u=R+pad,a=t*Math.acos((R-r)/u);
-    return [s*(r-R+u*Math.cos(a)),scale*u*Math.sin(a)];
-  };
+  const l=Math.hypot(r,rise);
+  return (s,t,pad=0)=>[s*(r+pad*l/rise)*(1-t),t*(rise+pad*l/r)];
 }
 export const rib=made('rib',function rib(k,p,a,r,y,rise,width=.77,d=1.6,opt={}){
   const xy=archForm(r,rise),n=r>=3?10:6;
