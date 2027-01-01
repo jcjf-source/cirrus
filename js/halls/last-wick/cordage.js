@@ -74,7 +74,7 @@ function sweep(F,points,r,col,pitch,flutes,sides,capped=true) {
 
 // A fine line may be a simple, smooth hemp strand. On a fuse keep a
 // minimum of twelve sections per turn, including the hands on its end.
-export function cord(F,path,r=.099,col=tar,{plain=false,lay=13,density=1}={}) {
+export function cord(F,path,r=.099,col=flax,{plain=false,lay=13,density=1}={}) {
   let L=0;
   for(let i=1;i<path.length;i++) L+=hypot(...path[i].map((v,j)=>v-path[i-1][j]));
   if (L<.001) return;
@@ -88,7 +88,7 @@ export function cord(F,path,r=.099,col=tar,{plain=false,lay=13,density=1}={}) {
 
 // A laid coil follows a helix across the whole barrel. Its end is at
 // the front of the reel so that a paid-out line can carry straight on.
-export function winding(F,width,r,turns,col=tar,hero=false) {
+export function winding(F,width,r,turns,col=flax,hero=false) {
   const strand=width/(2*turns)*1.034, core=r-strand;
   if(F.fit) {
     F.rod([-width/2,0,0],[width/2,0,0],r,col,12);
@@ -119,7 +119,7 @@ export function collar(F,z,r,len=.217) {
 }
 
 // The same line continues past the corners of the bobbin stand.
-export function ease(F,a,b,sag,r,col=tar) {
+export function ease(F,a,b,sag,r,col=flax) {
   const q=Array.from({length:9},(_,i)=>{
     const t=i/8, p=a.map((v,j)=>v+t*(b[j]-v));
     p[1]-=sag*t*(1-t)*4;

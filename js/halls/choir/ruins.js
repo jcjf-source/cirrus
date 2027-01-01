@@ -27,7 +27,9 @@ export function nave(F, w, L, base, top, seed) {
   const R = luck(seed), n = max(3, round(L / 7.5)), y = top - min(22, w * 1.1 + 6), s = L / n, heights = () => { const cut = R(0.25, 0.8) * n; return Array.from({ length: n }, (_, i) => (i < cut ? top - R(0, 2) : top - R(4, 12))); };
   F.box([0, base, 0], [L, y - base, w], INK.dark, { coat: 'wall', b: 0.3 }); for (const z of SIDES) { const T = heights(); wall(F, -L / 2, L / 2, y - 0.5, T, 1.3, { R, y, lit: z > 0 ? 0.3 : 0, z: z * (w / 2 - 0.7) }); for (let i = 0; i <= n; i++) { const t = max(T[min(i, n - 1)], T[max(0, i - 1)]); buttress(F, -L / 2 + i * s, z * (w / 2 + 0.6), base, t - 1, 1.5, t > top - 3); } }
   // some of the arches that bore the roof
-  for (let i = 1; i < n; i++) if (R() < 0.42) { const x = -L / 2 + i * s; F.draw(outline(w - 1.4, top - 4, top - 4, w * 0.56, 0, 9).slice(1, -1).map(([a, b]) => [x, b, a]), PRO.bar(0.7, 0.9), INK.pale, { face: [1, 0, 0], joint: 1.2 }); }
+  for (let i = 1; i < n; i++) if (R() < 0.55) { // most have lost their crown: what is left of a thick rib leans in from one wall, or from both
+    const x = -L / 2 + i * s, A = outline(w - 1.4, top - 5, top - 5, w * 0.56, 0, 9).slice(1, -1).map(([a, b]) => [x, b, a]), k = A.length, whole = R() < 0.25, rib = (q) => { if (q.length > 1) { F.draw(q, PRO.mould(1.5, 1.3), INK.stone, { face: [1, 0, 0], joint: 1.5 }); F.draw(q.map(([a, b, c]) => [a, b - 0.7, c * 0.97]), PRO.bar(0.5, 0.6), INK.pale, { face: [1, 0, 0], joint: 1.5 }); } };
+    if (whole) rib(A); else { rib(A.slice(0, round(k * R(0.2, 0.42)))); if (R() < 0.6) rib(A.slice(-round(k * R(0.2, 0.38)))); } }
   for (const e of SIDES) front(F.child([(e * L) / 2, 0, 0], e * H), 0, w, y - 0.5, y, top, seed + e, { whole: R() < 0.6, lit: R() < 0.7 });
 }
 export function keep(F, w, base, top, seed) {

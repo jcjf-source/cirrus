@@ -171,15 +171,16 @@ export function ruinFront(q, x, z, y, w, h, yaw, fall) {
 }
 
 // A tower that still stands far out, with lit windows
-export function farTower(q, x, z, base, top, w, yaw, seed) {
-  const { S, c } = q, at = (u, v) => [x + cos(yaw) * u + sin(yaw) * v, z - sin(yaw) * u + cos(yaw) * v], slit = within(w * 0.13, w * 0.24, 1), low = broken(-w * 0.4, w * 0.25, seed, w * 0.17), tone = [0.33, 0.35, 0.41];
-  const rows = []; for (let Y = base + w * 0.7, i = 0; Y < top - w * 0.6; Y += w * 0.72, i++) for (const u of i % 2 ? [-0.2, 0.2] : [0]) rows.push([u * w, Y, i]);
+export function farTower(q, x, z, base, top, w, yaw, seed, belfry = true) { // belfry: open at the top, unless something else is built there
+  const { S, c } = q, at = (u, v) => [x + cos(yaw) * u + sin(yaw) * v, z - sin(yaw) * u + cos(yaw) * v], slit = within(w * 0.13, w * 0.24, 1), bell = within(w * 0.24, w * 0.4, 1), crown = top - w * 1.02, pale = [0.47, 0.51, 0.6], low = broken(-w * 0.26, w * 0.14, seed, w * 0.17), tone = [0.33, 0.35, 0.41];
+  const rows = []; for (let Y = base + w * 0.7, i = 0; Y < crown - w * 0.5; Y += w * 0.72, i++) for (const u of i % 2 ? [-0.2, 0.2] : [0]) rows.push([u * w, Y, i]); // and over them the open arches where its bells hung
   for (let f = 0; f < 4; f++) {
     const a = yaw + (f * PI) / 2, m = [x + sin(a) * w * 0.5, z + cos(a) * w * 0.5], t = [cos(a), -sin(a)], e = c.edge([m[0] - t[0] * w * 0.5, m[1] - t[1] * w * 0.5], [m[0] + t[0] * w * 0.5, m[1] + t[1] * w * 0.5], [sin(a), cos(a)], { y: base });
-    if (cos(a) < -0.5) continue; wall(S, e, { y: base, top: (u) => top + low(u), h: 1.25, w: 2.4, d: 1.3, tone, hole: (u, Y) => rows.some(([p, l]) => Y > l && slit(u - p, Y - l)) });
-    for (const [p, l, i] of rows) { arch(S, e, { u: p, y: l, w: w * 0.13, spring: w * 0.24, q: 1, orders: 1, t: 0.4, deep: 1.9, piece: 1.2, tone: 0.48 }); if ((i + f) % 3 === 0) { const g = e.at(p, 0.7); S.block(g[0], l + w * 0.17, g[1], w * 0.14, w * 0.34, 0.1, e.yaw, [0.2, 0.1, 0.035], { glow: true }); for (const b of [-0.3, 0, 0.3]) { const o = e.at(p + b * w * 0.13, 0.62); S.block(o[0], l + w * 0.17, o[1], 0.16, w * 0.34, 0.2, e.yaw, 0.2); } c.w.halos.push([...((o) => [o[0], l + w * 0.18, o[1]])(e.at(p, 1.5)), w * 0.13, 0x9a5a26]); } }
+    if (cos(a) < -0.5) continue; wall(S, e, { y: base, top: (u) => top + low(u), h: 1.25, w: 2.4, d: 1.3, tone, hole: (u, Y) => rows.some(([p, l]) => Y > l && slit(u - p, Y - l)) || (belfry && Y > crown && (bell(u - w * 0.2, Y - crown) || bell(u + w * 0.2, Y - crown))) });
+    if (belfry) for (const s of SIDES) { arch(S, e, { u: s * w * 0.2, y: crown, w: w * 0.24, spring: w * 0.4, q: 1, orders: 2, t: 0.5, deep: 2, piece: 1.4, tone: pale }); const g = e.at(s * w * 0.2, 0.2); S.block(g[0], crown + w * 0.27 - 0.7, g[1], 0.5, w * 0.54 + 1.4, 0.6, e.yaw, pale, { b: 0.1 }); } for (const Y of [crown - w * 0.1, crown - w * 1.1, base + (crown - base) * 0.4]) if (Y > base + 4) S.along(e, 0.3, Y, 0.8, 1.9, { L: w, tone: pale, piece: 3 });
+    for (const [p, l, i] of rows) { arch(S, e, { u: p, y: l, w: w * 0.13, spring: w * 0.24, q: 1, orders: 1, t: 0.4, deep: 1.9, piece: 1.2, tone: 0.48 }); if ((i + f + seed) % 2 === 0) { const g = e.at(p, 0.7); S.block(g[0], l + w * 0.17, g[1], w * 0.14, w * 0.34, 0.1, e.yaw, [0.2, 0.1, 0.035], { glow: true }); for (const b of [-0.3, 0, 0.3]) { const o = e.at(p + b * w * 0.13, 0.62); S.block(o[0], l + w * 0.17, o[1], 0.16, w * 0.34, 0.2, e.yaw, 0.2); } c.w.halos.push([...((o) => [o[0], l + w * 0.18, o[1]])(e.at(p, 1.5)), w * 0.13, 0x9a5a26]); } }
   }
-  for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) spire(S, ...at((u * w) / 2, (v * w) / 2), { y0: base, top: base + (top - base) * (0.82 + 0.1 * abs(sin(seed + u * 3 + v))), w: w * 0.2, yaw, tone, tall: w * 0.6, snapped: u * v > 0 && seed % 2 === 0 });
+  for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) spire(S, ...at((u * w) / 2, (v * w) / 2), { y0: base, top: base + (top - base) * (0.9 + 0.1 * abs(sin(seed + u * 3 + v))), w: w * 0.2, yaw, tone: pale, tall: w * 0.75, snapped: u * v > 0 && seed % 2 === 0 });
   S.part('adrift', () => { S.block(x, base - 0.45, z, w + 3, 1, w + 3, yaw, 0.32, { b: 0.15 }); boulder(S, [x, base - w * 0.55, z], [w * 0.95, w * 0.7, w * 0.95], seed + 5, [0.27, 0.285, 0.32], { detail: 6 }); });
 }
 // A church without its roof

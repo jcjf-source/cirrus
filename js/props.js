@@ -503,8 +503,9 @@ float hideAt(vec3 H,vec3 p,float h) {
   }
   float k=strength*hole.y*(1.-smoothstep(1.3*wide,2.2*wide,off));
   if(thin>0.) {
-    float sides=(1.-smoothstep(5.,8.5,off))*(1.-smoothstep(.87,.95,f));
-    k=max(k,max(1.-smoothstep(.42,.58,f),sides)*smoothstep(3.4,4.8,h)*thin);
+    float sides=(1.-smoothstep(6.7,6.8,off))*(1.-smoothstep(.905,.915,f));
+    k=max(k,max(1.-smoothstep(.56,.57,f),sides)*smoothstep(4.05,4.15,h)*thin);
+    k=smoothstep(.485,.515,k); // gone or whole: as little as can be stands as a screen of dots between the two
   }
   return k;
 }\n`;

@@ -3,7 +3,7 @@
 import { arch, rise, rib } from '../gothic.js';
 import { vaulted } from '../ruins.js';
 import { links } from '../wax.js';
-import { cartway, grate, cover } from '../waxworks/paving.js';
+import { grate, cover } from '../waxworks/paving.js';
 import { gateway, stairLights, brassRail } from '../waxworks/passages.js';
 import { forge, sides, iron, steel, bronze, oak, tar, flax } from '../waxworks/forge.js';
 import { bank } from '../waxworks/lights.js';
@@ -99,14 +99,12 @@ function run(c,b,S,M) {
     }
     const L=d-a, start=at(b,a), end=at(b,d);
     if(L<1.11) continue;
-    const w=hidden?1.63:grand?4.869:3.161;
-    cartway(S,start,end,w,y,{tone:hidden?.416:grand?.535:.468});
     if(name!=='court-to-exit') {
       groove(M,start,end,y,hidden?.117:grand?.24:.43,offset);
       if(grand) groove(M,start,end,y,.24,-offset);
       else {
         const r=hidden?.047:.087;
-        cord(F,[[offset,y+.054,a],[offset,y+.054,d]],r,hidden?flax:tar,{plain:hidden});
+        cord(F,[[offset,y+.054,a],[offset,y+.054,d]],r,flax,{plain:hidden});
       }
     }
     const n=ceil(L/12.3);

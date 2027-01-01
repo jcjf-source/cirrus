@@ -51,7 +51,7 @@ export function cluster(q, x, y, z, { r = 0.55, n = 7, k = 1, lit = 0.84, light 
 }
 
 // Wax over an edge: a skin on top, a ragged curtain, long drips. (x, z) lies on the edge and n points outwards. drop: how far the longest hang
-export function drip(q, x, y, z, n, w, { drop = 1.2, warm = 0.14, near = false, out = 0.09, deep = 0.32, each = 0.26, crest = false } = {}) {
+export function drip(q, x, y, z, n, w, { drop = 1.2, warm = 0.2, near = false, out = 0.09, deep = 0.32, each = 0.26, crest = false } = {}) {
   const { X } = q, R = X.R, t = [n[1], -n[0]], m = max(3, round(w / each)), main = R(-0.3, 0.3) * w, seed = R(TAU);
   // on a ledge: the stubs it came from, in the heap they left
   if (crest) { const yaw = Math.atan2(n[0], n[1]), at = (u, v) => [x + t[0] * u + n[0] * v, z + t[1] * u + n[1] * v], [a, b] = at(0, -deep * 0.45); mound(q, a, y - 0.02, b, w * 0.95, deep * 1.5, R(0.1, 0.2), { yaw }); for (let i = 0, k = 2 + (R(2) | 0); i < k; i++) { const [p, o] = at(((i + R(0.25, 0.75)) / k - 0.5) * w * 0.8, -deep * R(0.3, 0.6)); taper(q, p, y, o, R(0.05, 0.09), R(0.2, 0.55), { lit: R() < 0.45, halo: false }); } }
@@ -62,15 +62,15 @@ export function drip(q, x, y, z, n, w, { drop = 1.2, warm = 0.14, near = false, 
     const u = (s - 0.5) * w, l = long(u), b = 0.03 * sin(u * 13 + seed) + 0.018 * sin(u * 31 + seed * 2), [v, h] = [[-deep * side(u) * (0.8 + b * 4), 0], [-deep * 0.5, 0.035], [out * 0.35, 0.05], [out * 0.95 + b * 0.4, -0.01], [out * 1.05 + b, -l * 0.35], [out * 0.9 + b, -l * 0.75], [out * 0.62 + b * 0.5, -l], [out * 0.2, -l * 0.9]][i];
     return [x + t[0] * u + n[0] * v, y + h + (i && i < 4 ? b * 0.7 : 0), z + t[1] * u + n[1] * v, warm * (i < 4 ? 1.5 : 1.15 - 0.05 * i)];
   });
-  for (const [u, h, b] of runs) { if (h < 0.24) continue; const from = long(u) * 0.55, r = b * 0.42, d = out * 0.72; X.strand([0, 0.3, 0.6, 0.8, 0.91, 0.97, 1].map((k) => [x + t[0] * (u + 0.03 * sin(k * 4 + u * 9)) + n[0] * d, y - from - (h - from * 0.5) * k, z + t[1] * (u + 0.03 * sin(k * 4 + u * 9)) + n[1] * d]), (k) => r * (1.25 * (1 - k) ** 0.8 + 0.34 + (k > 0.85 && k < 0.99 ? 0.22 : 0)) * (k > 0.99 ? 0.15 : 1), warm, 6); }
+  for (const [u, h, b] of runs) { if (h < 0.24) continue; const from = long(u) * 0.55, r = b * 0.58, d = out * 0.72; X.strand([0, 0.3, 0.6, 0.8, 0.91, 0.97, 1].map((k) => [x + t[0] * (u + 0.03 * sin(k * 4 + u * 9)) + n[0] * d, y - from - (h - from * 0.5) * k, z + t[1] * (u + 0.03 * sin(k * 4 + u * 9)) + n[1] * d]), (k) => r * (1.25 * (1 - k) ** 0.8 + 0.34 + (k > 0.85 && k < 0.99 ? 0.22 : 0)) * (k > 0.99 ? 0.15 : 1), warm, 6); }
 }
 
 // Wax that ran out over the flags and set there: low, dull and thick at its rim, one flow over another
 export function puddle(q, x, y, z, r, yaw = 0) {
   const { X, c } = q, R = X.R; if (c.lay.shapeOf(x, z)) while (r > 0.3 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => !c.lay.shapeOf(x + cos((i / 8) * TAU) * r, z + sin((i / 8) * TAU) * r))) r *= 0.8;
   for (let k = 0; k < 2; k++) {
-    const s = R(TAU), f = r * (k ? 0.6 : 1), dx = k * R(-0.2, 0.2) * r, dz = k * R(-0.2, 0.2) * r, edge = (a) => f * (0.6 + 0.16 * sin(a * 2 + s) + 0.13 * sin(a * 3 + s * 2) + 0.24 * max(0, sin(a * 5 + s * 3)) ** 3 + 0.05 * sin(a * 9 + s));
-    X.grid(4, 40, (_, u, i) => { const a = u * TAU, [t, h] = [[0, 0.012], [0.6, 0.012], [0.88, 0.022], [0.97, 0.017], [1, -0.01]][i], e = edge(a) * t, A = cos(a) * e + dx, B = sin(a) * e * 0.8 + dz; return [x + cos(yaw) * A + sin(yaw) * B, y + 0.012 + h * (1 + k * 0.8), z - sin(yaw) * A + cos(yaw) * B, 0.12 + 0.03 * k - (i > 2 ? 0.03 : 0)]; });
+    const s = R(TAU), f = r * (k ? 0.6 : 1), dx = k * R(-0.2, 0.2) * r, dz = k * R(-0.2, 0.2) * r, edge = (a) => f * (0.68 + 0.15 * sin(a * 2 + s) + 0.11 * sin(a * 3 + s * 2) + 0.07 * sin(a * 5 + s * 3));
+    X.grid(4, 40, (_, u, i) => { const a = u * TAU, [t, h] = [[0, 0.03], [0.6, 0.032], [0.88, 0.046], [0.97, 0.034], [1, -0.01]][i], e = edge(a) * t, A = cos(a) * e + dx, B = sin(a) * e * 0.8 + dz; return [x + cos(yaw) * A + sin(yaw) * B, y + 0.012 + h * (1 + k * 0.8), z - sin(yaw) * A + cos(yaw) * B, 0.12 + 0.03 * k - (i > 2 ? 0.03 : 0)]; });
   }
 }
 

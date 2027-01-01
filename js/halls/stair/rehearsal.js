@@ -2,4 +2,4 @@
 import spec from '../../../greybox/rehearsal.js';
 import { stairHall } from '../stair.js';
 
-export const { fitPlan, view, workshop, room, road, beyond, look } = stairHall(spec);
+export const { fitPlan, view, workshop, room, road, beyond, look } = stairHall(spec, { floor: 'staves' });

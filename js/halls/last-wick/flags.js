@@ -1,29 +1,14 @@
 // The direction of work is legible in the ground. Broad stone barrows
 // run down the aisles. The thinner bronze races carry the dark braid.
 import { age } from '../ground.js';
-import { cartway, grate, panel, stamp, cover } from '../waxworks/paving.js';
-import { H, sides, bronze, steel, tar } from '../waxworks/forge.js';
-import { groove, rose } from './inlay.js';
+import { grate, panel, stamp, cover } from '../waxworks/paving.js';
+import { H, sides, bronze, steel, tar, flax } from '../waxworks/forge.js';
+import { groove } from './inlay.js';
+import { lampFloor } from '../roundel.js';
 import { cord } from './cordage.js';
 import { polar } from './court.js';
 
 const { hypot, atan2, PI, sin, cos }=Math;
-const paths={
-  'stair-foot':[[136,10.69,131,-1,4.211],[130.75,-1.02,118.72,-6.491,4.784]],
-  'first-winding':[[89.861,-19.575,56,-28,6.048],[56,-28,22.052,-30.21,5.621],
-    [56,-28,60.377,-51.944,4.844],[56,-28,45.29,-7.548,3.83]],
-  'rope-gallery':[[-9.255,-31.787,-96.771,-31.748,5.846],[-96.604,-31.492,-103.47,-43.287,4.678]],
-  'waxed-spool':[[-58,10,-58,16.509,2.936],[-58,20,-58,27.538,3.24]],
-  'western-winch':[[-122,-80,-126,-98,4.709],[-126,-98,-111.324,-108.42,4.371],
-    [-126,-98,-142.072,-98,3.68]],
-  'drying-balcony':[[63.492,-83.11,66,-105,4.1],[66,-105,41.911,-116.184,5.396],
-    [66,-105,82.447,-118.454,3.043],[66,-105,77.471,-90.342,3.016]],
-  'tower-gallery':[[53.289,-186.562,66,-192,4.722],[66,-192,55.77,-201.607,5.407],
-    [66,-192,74,-192,3.491]],
-  'west-winder-hall':[[-89.52,-194.11,-96.4,-214,4.215],[-96.4,-214,-78.313,-228.249,6.027],
-    [-96.4,-214,-117.886,-213.74,4.789]],
-  'nave-return-gate':[[-66.27,-321.919,-81.33,-344,5.033]],
-};
 const rims={
   'stair-foot':[[131,-1,4.923]], 'first-winding':[[56,-28,8.78]],
   'waxed-spool':[[-58,22,6.985]], 'western-winch':[[-126,-98,9.647]],
@@ -36,7 +21,7 @@ const passages={
   'sister-wick-court':[[-35.5,-285.73,5.312],[5.37,-248.809,5.471],[-41.94,-249.724,5.175]],
 };
 function walk(M,path,y,r=.078) {
-  cord(M,path.map(([x,z,h])=>[x,y+(h??.032),z]),r,tar);
+  cord(M,path.map(([x,z,h])=>[x,y+(h??.032),z]),r,flax);
 }
 
 function circles(c,p,S,M) {
@@ -51,8 +36,6 @@ function circles(c,p,S,M) {
       const end=b.A.map((q,i)=>q+s*b.d[i]);
       const f=atan2(elbow[0]-x,elbow[1]-z), dx=sin(f), dz=cos(f);
       const start=[x+dx*(r+.041),z+dz*(r+.041)];
-      cartway(S,[x+dx*(r-.161),z+dz*(r-.161)],elbow,w,y,{tone:.47});
-      cartway(S,elbow,end,w,y,{tone:.47});
       groove(M,start,elbow,y,.362);
       groove(M,elbow,end,y,.43);
       cover(M,elbow[0],y+.043,elbow[1],.571,f);
@@ -60,16 +43,12 @@ function circles(c,p,S,M) {
       ferrule.box([0,.051,.203],[.841,.086,.388],steel);
       for(const t of sides) ferrule.rod([t*.315,.081,.204],[t*.315,.112,.204],.046,bronze,7);
     }
-  } else for(const [a,b,w] of passages[p.id]) {
-    const f=atan2(a-x,b-z);
-    cartway(S,[a,b],[x+sin(f)*(r-.187),z+cos(f)*(r-.187)],w,y,{tone:.47});
   }
-  rose(c,p,S,M,yard);
+  lampFloor(c,x,y,z,yard?14.02:11.913,yard?'spools':'cords');
   if (yard) {
     // The old channels are capped at the rose, so no bar crosses the inlay.
     for(const s of sides) {
       const v=z+s*(r+.053);
-      cartway(S,[x,v],[x,z+s*28.68],3.09,y,{tone:.416});
       groove(M,[x,v],[x,z+s*28.543],y,.531);
       for(const a of [-1,1]) {
         const X=x+s*17.591,Z=z+a*18.521;
@@ -168,9 +147,7 @@ function lower(c,p,S,M) {
 
 export function flags(c,p,S,M) {
   const {id,x,y,z}=p, discs=rims[id]??[];
-  const skip=(x,z)=>discs.some(([a,b,d])=>hypot(a-x,b-z)<d*.5-.04);
   if(passages[id]) circles(c,p,S,M);
-  for(const [a,b,u,v,w] of paths[id]??[]) cartway(S,[a,b],[u,v],w,y,{tone:id==='rope-gallery'?.784:.491,skip});
   for(const [a,b,w] of discs) stamp(S,a,y,b,w,Math.round(w*2.706));
   if(id==='first-winding') lower(c,p,S,M);
   if(id==='rope-gallery') aisle(c,p,S,M);

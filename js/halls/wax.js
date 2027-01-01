@@ -9,13 +9,13 @@ import { OPENING, hero, hole, thin } from '../props.js';
 const { abs, sin, cos, PI, hypot, max, min, round, sqrt, exp } = Math;
 const H = PI / 2;
 
-// Wax that ran out over the flags and set: smooth lobes and long tongues that curl, thin enough to see the joints through
+// Wax that ran out over the flags and set: smooth lobes, each fuller at its end, thin enough to see the joints through
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const pools = [];
 export function pool(n) {
   if (pools[n]) return pools[n]; const S = 512, x = paint(S), R = rng(907 + n * 31), t = document.createElement('canvas'); t.width = t.height = S; const c = t.getContext('2d', { willReadFrequently: true }); c.fillStyle = '#000'; c.fillRect(0, 0, S, S); c.filter = 'blur(9px)'; c.fillStyle = '#fff'; const dot = (a, b, r) => { c.beginPath(); c.arc(a, b, r, 0, TAU); c.fill(); };
   for (let i = 0; i < 7; i++) dot(S / 2 + R(-58, 58), S / 2 + R(-44, 44), R(20, 38)); const main = R(TAU);
-  for (let i = 0; i < 11; i++) { let a = main + (i / 11) * TAU + R(-0.3, 0.3), X = S / 2 + cos(a) * 36, Y = S / 2 + sin(a) * 30; const far = 0.5 + 0.5 * cos(a - main), L = 8 + 15 * far + R(6), w = R(6.5, 12), b = R(-0.16, 0.16); for (let j = 0; j < L; j++) { const q = j / L; a += b * (0.4 + q) + R(-0.05, 0.05); X += cos(a) * 7; Y += sin(a) * 7; if (X < 30 || X > S - 30 || Y < 30 || Y > S - 30) break; dot(X, Y, w * (1 - 0.6 * q) + (q > 0.86 ? 3.5 : 0) + 2 * sin(j * 0.9 + i)); } }
+  for (let i = 0; i < 13; i++) { let a = main + (i / 13) * TAU + R(-0.3, 0.3), X = S / 2 + cos(a) * 40, Y = S / 2 + sin(a) * 34; const far = 0.5 + 0.5 * cos(a - main), L = 2 + 9 * far * R(0.5, 1) + R(3), w = R(17, 30), b = R(-0.1, 0.1); for (let j = 0; j < L; j++) { const q = j / L; a += b * (0.4 + q); X += cos(a) * 9; Y += sin(a) * 9; if (X < 50 || X > S - 50 || Y < 50 || Y > S - 50) break; dot(X, Y, w * (1 - 0.3 * q) + (q > 0.7 ? 5 * (q - 0.7) / 0.3 : 0)); } } // it ran out in broad round tongues, each fuller at its end
   for (let i = 0; i < 10; i++) { const a = main + R(-1.2, 1.2), d = R(150, 205); dot(S / 2 + cos(a) * d, S / 2 + sin(a) * d, R(4, 10)); }
   const d = c.getImageData(0, 0, S, S).data, o = x.createImageData(S, S), ss = (a, b, v) => { const q = clamp((v - a) / (b - a)); return q * q * (3 - 2 * q); }, H0 = (i) => d[Math.max(0, Math.min(S * S - 1, i)) * 4] / 255;
   for (let i = 0; i < S * S; i++) { const v = H0(i), a = ss(0.4, 0.5, v), wet = ss(0.15, 0.42, v) * 0.22, up = (H0(i - S * 2 - 2) - H0(i + S * 2 + 2)) * -1, rim = a * (1 - ss(0.5, 0.72, v)), y = (i / S) | 0, u = i % S, grain = 0.5 + 0.5 * sin(u * 0.045 + 2.2 * sin(y * 0.03 + n)) * sin(y * 0.05 + 1.7 * sin(u * 0.028)), k = 0.72 + 0.14 * grain + 0.5 * rim + 1.1 * up; o.data[i * 4] = Math.min(255, 24 + a * (192 * k - 24)); o.data[i * 4 + 1] = Math.min(255, 18 + a * (176 * k - 18)); o.data[i * 4 + 2] = Math.min(255, 14 + a * (150 * k - 14)); o.data[i * 4 + 3] = 255 * Math.max(wet * (1 - a), a * (0.46 + 0.26 * ss(0.6, 0.98, v) + 0.24 * rim)); }

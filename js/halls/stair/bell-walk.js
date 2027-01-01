@@ -2,4 +2,4 @@
 import spec from '../../../greybox/bell-walk.js';
 import { stairHall } from '../stair.js';
 
-export const { fitPlan, view, workshop, room, road, beyond, look } = stairHall(spec);
+export const { fitPlan, view, workshop, room, road, beyond, look } = stairHall(spec, { floor: 'bells' });

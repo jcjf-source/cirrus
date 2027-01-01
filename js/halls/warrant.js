@@ -16,7 +16,8 @@ import { backing, column, parapet, post, steep } from './vigil/masonry.js';
 import { saintIn, standard, sun } from './vigil/props.js';
 import { clearCircles, sizeOf, survey, workplan } from './vigil/layout.js';
 import { plinth } from './waxworks/structure.js';
-import { INLAY, buttress, rings } from './processional/building.js';
+import { INLAY, buttress } from './processional/building.js';
+import { lampFloor } from './roundel.js';
 import { brazier, chain } from './processional/engines.js';
 import { SETS as OLD } from './processional/furnishings.js';
 import { SETS, colossus, courtBay, courtPier, crane, girder, hands, lastArcade, lastFire, snufferBell, windowBay } from './warrant/engines.js';
@@ -45,12 +46,12 @@ function kit(c, k, over) {
     // the nave behind the court has fallen further, so that the bell hangs before the sky
     nave: (p, w, l, top, o) => over.nave(p, w, l, p.x === 112 ? 14 : top, o),
     band() {}, disc() {},
-    rose: (p, r, y, { points = 12 } = {}) => later(p, (q) => sun(q, p.x, p.y, y, r, points, { inks: INLAY })), bowl: (p, y, o) => later(p, (q) => brazier(q, p.x, p.y, y, o)),
+    rose: (p, r, y, { points = 12 } = {}) => later(p, (q) => r >= 8 ? lampFloor(c, p.x, y, p.y, r, 'saints', 1.3) : sun(q, p.x, p.y, y, r, points, { inks: INLAY })), bowl: (p, y, o) => later(p, (q) => brazier(q, p.x, p.y, y, o)),
     buttress: (p, n, y, h, reach = 8) => { const o = k.add(p, k.mul(n, reach)); if (k.free(o, 2.4)) later(p, (q) => buttress(q, k.add(p, k.mul(n, -0.6)), n, y, h, reach)); },
     make: {
       window: ({ p, w, y, h, n }) => later(p, (q) => windowBay(q, p, w, y, h, n, (S, e, o) => { arch(S, e, o); jambs(S, e, o); tracery(S, e, { ...o, bar: 0.2, gone: S.R() * 0.5, tone: 0.62 }); })),
       dead: (p, top, y, s) => later(p, (q) => { const F = q.M.child([p.x, y, p.y], p.x), h = 1.9 * s; lamp(F, [0, 0, 0], h, 0); chain(q, [p.x, y + h * 1.08, p.y], [p.x, hold(p, top) + 0.18, p.y], 0.1 + 0.05 * s); }),
-      pool: (p, r, y) => later(p, (q) => { puddle(q, p.x, y, p.y, r * 0.42, p.x); c.mark('drops', p.x, p.y, r * 2.2, { y: y + 0.01 }); }),
+      pool: (p, r, y) => later(p, (q) => { if (c.lay.P.some((o) => [STORE, COURT].includes(o.id) && hypot(o.x - p.x, o.z - p.y) < 20)) return; puddle(q, p.x, y, p.y, r * 0.42, p.x); c.mark('drops', p.x, p.y, r * 2.2, { y: y + 0.01 }); }),
       row: (f, a, u0, u1, v, y) => { const m = f((u0 + u1) / 2, v), d = f((u0 + u1) / 2, v + 1), n = [d.x - m.x, d.y - m.y]; later(m, (q) => shelfOf(q, (u, t) => { const p = f((u0 + u1) / 2 + u, v); return [p.x + n[0] * t, p.y + n[1] * t]; }, y, n, u1 - u0, { v: 0.1, each: 1.1, k: 1.2, drop: 1.7, light: 1.1, wax: 0.9 })); },
       crane: (p, e, y) => later(p, (q) => crane(q, p, e, y)),
       colossus: (p, a, s) => later(p, (q) => colossus(q, p.x, p.y, 2, toward(c, 'aisle-of-saints', p), s)),
@@ -89,13 +90,12 @@ export function room(c, p) {
   age(c, p, { each: 85, S, keep: item.clear ? [[p.x, p.z, id === COURT ? 19 : item.clear * 0.5]] : [] }); strongboxes(c, p); DRESS[id]?.(c, p, q);
   c.plan.done(id); closeArea(c, id); closeArea(c, 'foot ' + id);
 }
-const FLAGS = [[0.08, 1], [0.15, 8], [0.22, 13], [0.29, 18], [0.32, 40], [0.4, 26], [0.48, 32], [0.55, 36], [0.585, 64], [0.67, 44], [0.76, 50], [0.84, 56], [0.94, 62], [1, 84]];
 const DRESS = {
   'dead-lanterns'(c, p, q) { sun(q, p.x, p.z, p.y, 6, 16, { bed: true, inks: INLAY }); },
   'silent-passage'(c, p) { c.mark('rose', p.x + 6, p.z - 6, 12); c.mark('crack', p.x + 4, p.z + 18, 8); },
-  [STORE](c, p, q) { rings(q, p.x, p.z, p.y, 19.2, FLAGS, { tone: 0.62 }); },
+  [STORE](c, p) { lampFloor(c, p.x, p.y, p.z, 19.2, 'store', 1.35); },
   'brass-hands-niche'(c, p, q) { sun(q, p.x, p.z, p.y, 5, 12, { bed: true, inks: INLAY }); },
-  [COURT](c, p, q) { rings(q, p.x, p.z, p.y, 19, FLAGS, { tone: 0.72 }); for (const [a, r] of [[118, 24], [62, 24], [206, 24]]) { const x = p.x + cos((a * PI) / 180) * r, z = p.z + sin((a * PI) / 180) * r; if (c.lay.shapeOf(x, z)?.id === p.id) cluster(q, x, p.y, z, { r: 0.7, n: 11, k: 1.2, light: 1.4, spill: 1.6 }); } },
+  [COURT](c, p, q) { lampFloor(c, p.x, p.y, p.z, 19, 'snuffed', 1.35); for (const [a, r] of [[118, 24], [62, 24], [206, 24]]) { const x = p.x + cos((a * PI) / 180) * r, z = p.z + sin((a * PI) / 180) * r; if (c.lay.shapeOf(x, z)?.id === p.id) cluster(q, x, p.y, z, { r: 0.7, n: 11, k: 1.2, light: 1.4, spill: 1.6 }); } },
 };
 
 export function road(c, b) {

@@ -10,6 +10,7 @@ import { SIDES, bays, between, column, farNave, farTower, gateway, masonry, post
 import { SETS, bronze, cask, chandelier, crate, dish, iron, lantern, linen, oak, pine, red, rubbed, saintIn, spool, standard, sun, tar, tomb } from './props.js';
 import { arch, bars, jambs, pier, rise, wall, within } from '../gothic.js';
 import { spire } from '../choir-kit.js';
+import { lampFloor } from '../roundel.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round, sqrt: sqrt_ } = Math;
 const near = (a, b, c) => { const d = [c[0] - b[0], c[1] - b[1]], l = d[0] ** 2 + d[1] ** 2 || 1, t = max(0, min(1, ((a[0] - b[0]) * d[0] + (a[1] - b[1]) * d[1]) / l)); return hypot(a[0] - b[0] - t * d[0], a[1] - b[1] - t * d[1]); };
@@ -69,7 +70,7 @@ export function kit(k, c, plan) {
     bowl: (p, y) => later(p, (q) => dish(q, p.x, p.y, y)),
     saint: (p, y, angle) => later(p, (q) => saintIn(q, p.x, p.y, y, turn(angle))),
     chandelier: (p, y, d = 4.5, top = y + 7) => later(p, (q) => chandelier(q, p.x, p.y, y, d, crowns.find(([m]) => hypot(m.x - p.x, m.y - p.y) < 1.5)?.[1] ?? top)),
-    rose: (p, r, y, { points = 12 } = {}) => later(p, (q) => sun(q, p.x, p.y, y, r, points)),
+    rose: (p, r, y, { points = 12 } = {}) => (c.seconds ? c.seconds.push({ x: p.x, z: p.y, y, r: Math.min(r, 14) }) : later(p, (q) => (r > 12 ? lampFloor(c, p.x, y, p.y, r, 'flames', 2.1) : sun(q, p.x, p.y, y, r, points)))),
     spool: (p, y, o) => later(p, (q) => spool(q, p.x, p.y, y, o)),
     facade: (p, w, h, y, angle = 0) => later(p, (q) => { if (p.x === -95) for (const u of [-18.2, -8.3, 8.3, 18.2]) { tablets(q, (a, v) => [p.x + u + a, p.y + v], 0, 5.2, y + 0.9, 4, 1.0, { tone: 0.66 }); if (u > 10) tablets(q, (a, v) => [p.x + u + a, p.y + v], 0, 5.2, y + 7.6, 2, 1.0, { tone: 0.58 }); } ruinFront(q, p.x, p.y, y, w, h, angle === 90 ? (p.x < c.lay.P[0].x ? PI / 2 : -PI / 2) : p.y > 30 ? PI : 0, chance(p.x, p.y) < 0.5 ? -1 : 1); }, `far ${round(p.x)} ${round(p.y)}`),
     keep: (p, w, top, { angle = 0 } = {}) => later(p, (q) => farTower(q, p.x, p.y, -24, top, w, turn(angle), round(abs(p.x + p.y))), `far ${round(p.x)} ${round(p.y)}`),

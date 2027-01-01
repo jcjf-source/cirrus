@@ -1,7 +1,8 @@
 import { T, TAU } from '../../gfx.js';
 import { links } from '../wax.js';
 import { H, sides, iron, steel, brass, bronze, copper, soot } from './forge.js';
-import { flow, pour, waterfall, warm } from './molten.js';
+import { lampFloor } from '../roundel.js';
+import { flow, pour, steam, waterfall, warm } from './molten.js';
 
 const { sin, cos, PI, round, max } = Math;
 
@@ -17,6 +18,7 @@ export function studs(F, r, y, count, size = 0.064, colour = brass, offset = 0) 
 
 export function medallion(c, p, S, M, q) {
   const { x, y: z } = q, r = q.w/2, y = p.y, sluice = p.id === 'sluice-crossing';
+  if (!c.w.fit) { lampFloor(c,x,y+0.03,z,r*1.02,'tallow',1.15); return; }
   const F = M.child([x,y,z]), metal = sluice ? brass : bronze;
   // The stones are voussoirs, with the joint between successive rings offset.
   S.add(new T.CylinderGeometry(r,r,0.07,80),[x,y+0.018,z],{ tone: 0.28 });
@@ -70,6 +72,7 @@ export function trench(c, p, S, X, M, q) {
     // the crossing. South and east carry it on towards the lower levels.
     const reverse = q.id === 'sluice-canal-n' || q.id === 'sluice-canal-s';
     flow(c,[x,y+0.055,z],w-0.23,h,yaw,reverse ? -1 : 1);
+    for (const t of h > 9 ? [-0.3,0.06,0.38] : [0.1]) { const [a,b,d] = F.world([0,0.2,t*h]); steam(c,[a,b,d],w*0.24,2.7); }
   }
   for (const s of sides) {
     const n = round(h/1.78);

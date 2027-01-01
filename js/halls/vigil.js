@@ -22,7 +22,7 @@ export const look = { 'first-lamp': 'cool', 'unspoken-names': 'cool', 'weeping-s
 
 export function view(lay) {
   const v = grey.view(lay);
-  return { ...v, tone: { expo: 1.02, sat: 0.96 } };
+  return { ...v, tone: { expo: 1.27, sat: 0.97 } };
 }
 
 export function workshop(w) {

@@ -2,6 +2,7 @@
 // candle sprites would turn the walkable spillways into rows of standing fires.
 import { T } from '../../gfx.js';
 import { opens } from '../stone.js';
+import { spill } from '../spill.js';
 import { H } from './forge.js';
 const { sin, cos } = Math;
 
@@ -49,7 +50,27 @@ const fragment = noise + `
     float pearl = smoothstep(.954,.987,eddy(p*16.));
     vec3 gold = mix(vec3(.566,.098,.014), vec3(2.91,1.05,.18), hot);
     gold += vec3(1.,.78,.26) * (ribbon*.62+pearl+.14*eddy(p*35.));
-    return gold * vec3(.53,.31,.19) * (1.-.79*smoothstep(.69,1.,d)) + vec3(.104,.016,0.);
+    if (flow.z < -4.) { // a curtain over a weir: bright strands that fall, dark folds between them, a skin at its sides
+      vec2 f = vec2((uv.x-.5)*flow.x, (1.-uv.y)*flow.y), g = vec2(f.x*2.6 + .5*eddy(vec2(f.x*.9, f.y*.35)), f.y*.28 - t*2.4);
+      float strand = eddy(g)*.5 + eddy(g*vec2(2.7,1.6)+4.)*.32 + eddy(g*vec2(7.,2.2))*.18, fold = smoothstep(.36,.66,strand), rim = smoothstep(.72,1.,d + .16*(eddy(vec2(3.,f.y*1.3))-.5));
+      vec3 sheet = mix(vec3(.2,.06,.015), mix(vec3(.95,.34,.06), vec3(1.3,.72,.24), smoothstep(.55,.8,strand)), fold);
+      return mix(sheet * (1.15-.35*smoothstep(0.,1.,f.y/flow.y)), vec3(.42,.27,.13)*(.55+.6*eddy(f*3.)), rim);
+    }
+    if (roundPool || flow.y < flow.x*1.2 || abs(flow.z) > 2.) return gold * vec3(.53,.31,.19) * (1.-.79*smoothstep(.69,1.,d)) + vec3(.104,.016,0.);
+    // a channel in the floor: wax that runs bright in the middle, rafts of skin that drift on it and thicken to a crust
+    // at its sides, and the cut stone of the channel above that, lit from below
+    vec2 q = vec2((uv.x-.5)*flow.x, (uv.y-.5)*flow.y - flow.z*t*.6), w = vec2(eddy(q*.9), eddy(q*.9+7.3));
+    float skin = eddy(vec2(q.x*1.5,q.y*.8)+w*1.6)*.6 + eddy(q*2.7+w*2.)*.28 + eddy(q*8.)*.12;
+    float crust = smoothstep(.5,.86, skin + .5*smoothstep(.45,.92,d) - .1);
+    float seam = smoothstep(.3,.5,crust)*(1.-smoothstep(.5,.78,crust));
+    vec2 e = q*vec2(1.5,.8) + w*2.4; float fold = eddy(e*1.3 + 1.7*vec2(eddy(e*1.9), eddy(e*1.9+5.)));
+    float vein = 1.-smoothstep(.0,.09,abs(fold-.5)), thread = 1.-smoothstep(.0,.05,abs(eddy(e*3.1+w*3.)-.5));
+    vec3 molten = mix(vec3(.34,.07,.006), vec3(.86,.26,.025), smoothstep(.22,.62,fold)) * (1.1-.5*d) + vec3(.5,.25,.05)*vein*(1.-.5*d) + vec3(.16,.06,.012)*thread + vec3(.95,.42,.07)*pow(1.-d,1.6)*(.6+.4*eddy(q*1.3));
+    vec3 raft = mix(vec3(.19,.065,.018), vec3(.075,.027,.011), smoothstep(.3,.8,eddy(q*5.+3.))) * (1.1-.5*d);
+    vec3 wax = mix(molten, raft, crust) + vec3(.3,.11,.015)*seam*(1.-d*.6);
+    float along = (uv.y-.5)*flow.y, joint = smoothstep(.0,.05,abs(fract(along/1.3+.5*step(.5,uv.x))-.5)-.47), side = (d-.9)/.1;
+    vec3 wall = vec3(.36,.13,.03)*(1.-smoothstep(0.,.4,side)), lip = (vec3(.05,.04,.033)*(.7+.6*grain(vec2(floor(along/1.3),step(.5,uv.x)*3.)))*(.8+.4*eddy(q*9.)) + vec3(.16,.06,.016)*(1.-smoothstep(.35,.75,side))) * (1.-.7*joint);
+    return mix(wax, mix(wall, lip, smoothstep(.3,.38,side)), smoothstep(.89,.92,d));
   }
 `;
 
@@ -87,7 +108,7 @@ export function steam(c,[x,y,z],r,h,chimney=false) {
 }
 
 // c.honey: paler, thicker and less fierce, like wax that is about to set. Its edges have turned to cream
-const honey = 'vec3 hot = beeswax(localWax); float rimmed = smoothstep(.72,1.,abs(localWax.x-.5)*2.); totalEmissiveRadiance = mix(vec3(.62,.3,.075) + min(hot, vec3(1.2))*vec3(.42,.5,.5), vec3(.5,.34,.16), rimmed*.75);';
+const honey = 'vec3 hot = beeswax(localWax); float rimmed = smoothstep(.72,1.,abs(localWax.x-.5)*2.); totalEmissiveRadiance = mix(vec3(.36,.13,.02) + min(hot, vec3(1.1))*vec3(.5,.42,.3), vec3(.34,.19,.07), rimmed*.75);';
 function liquid(c, geometry, at, d, rotation) {
   if (c.w.fit) return;
   const m = new T.MeshStandardMaterial({ side:T.DoubleSide, color:0, roughness:0.66 });
@@ -111,14 +132,16 @@ export function pool(c, [x,y,z], r) {
   c.halo(x,y-c.base+0.14,z,1.93*r,0xff942d);
 }
 
-export function flow(c, [x,y,z], w, h, yaw, speed = 1, tilt = -H) {
+export function flow(c, [x,y,z], w, h, yaw, speed = 1, tilt = -H, heat = 1) {
   liquid(c, new T.PlaneGeometry(w,h), [x,y,z], [w,h,speed], [tilt,yaw,0]);
   if (tilt === -H) {
     const count = Math.ceil(h/1.4);
     for (let i=0; i<count; i++) {
       const u = h*((i+0.5)/count-0.5);
-      warm(c,x+sin(yaw)*u,y+0.53,z+cos(yaw)*u,0.32*w);
+      warm(c,x+sin(yaw)*u,y+0.53,z+cos(yaw)*u,0.8*w*heat);
     }
+    const on = c.lay?.shapeOf(x,z) && c.lay.ground(x,z);
+    if (heat===1 && Math.abs(on-y)<0.4) spill(c.w,x,on+0.03,z,6,{size:[w/2,h/2],yaw,colour:0xffb055,power:0.62});
   }
 }
 

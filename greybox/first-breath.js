@@ -19,17 +19,17 @@ export default {
   ],
   sets: {
     narthex: ['lilac', 'oldbell', 'pews', 'lilac', 'votive', 'camp', 'music'],
-    'hall-of-cantors': [['lilac', -20.6, 17, 0], ['lilac', 20.6, 17, 0], 'lilac', 'stalls', 'lectern', 'handbells', 'lilac', 'pews', 'music', 'bush', 'piperack', 'effigy', 'bush', 'pews', 'console', 'votive'],
-    'wind-chest': [['pews', -14.5, 1, 90], ['pews', 14.5, 1, -90], ['bellows', -20, 6, 60], ['bellows', 20, 6, -60], ['piperack', -25, -5, 80], ['piperack', 25, -5, 100], 'lilac', 'crates', 'bellows', 'barrels', 'lilac', 'scaffold', 'piperack', 'bush', 'cart', 'bush', 'stones', 'oldbell'],
-    'choir-gallery': ['music', 'console', 'lilac', 'pew', 'handbells', 'bush', 'books'],
+    'hall-of-cantors': [['lilac', -20.6, 17, 0], ['lilac', 20.6, 17, 0], 'lilac', 'stalls', 'lectern', 'handbells', 'lilac', 'votive', 'music', 'bush', 'piperack', 'effigy', 'bush', 'votive', 'console', 'votive'],
+    'wind-chest': [['votive', -14.5, 1, 90], ['votive', 14.5, 1, -90], ['bellows', -20, 6, 60], ['bellows', 20, 6, -60], ['piperack', -25, -5, 80], ['piperack', 25, -5, 100], 'lilac', 'crates', 'bellows', 'barrels', 'lilac', 'scaffold', 'piperack', 'bush', 'cart', 'bush', 'stones', 'oldbell'],
+    'choir-gallery': ['music', 'console', 'lilac', 'bush', 'handbells', 'bush', 'books'],
     reliquary: ['handbells', 'shrine', 'piperack', 'votive', 'books'],
-    'flying-walk': ['lilac', 'oldbell', 'stones', 'bush', 'pew', 'camp', 'scaffold', 'lilac', 'effigy', 'bush'],
-    'high-choir': [['pews', -26.5, -13, -50], ['pews', -20, -17.6, -14], ['pews', -31.5, -7, -80], ['pews', 26.5, -13, 50], ['pews', 20, -17.6, 14], ['pews', -35, 3.5, -90], ['pews', -29, 6.5, -100], ['pews', 35, 5, 90], ['pews', 29, 7, 100], ['pews', -25.5, -4, -80], ['pews', 25, -1, 85], ['lilac', -24, 16.5, 0], ['lilac', 24, 16.5, 0], ['lilac', -8, 18.2, 0], ['lilac', 9, 18.2, 0], 'lilac', 'music', 'lilac', 'bush', 'handbells', 'bush', 'oldbell', 'bush', 'console', 'votive'],
+    'flying-walk': ['lilac', 'oldbell', 'stones', 'bush', 'bush', 'camp', 'scaffold', 'lilac', 'effigy', 'bush'],
+    'high-choir': [['votive', -26.5, -13, -50], ['votive', -20, -17.6, -14], ['votive', -31.5, -7, -80], ['votive', 26.5, -13, 50], ['votive', 20, -17.6, 14], ['votive', -35, 3.5, -90], ['votive', -29, 6.5, -100], ['votive', 35, 5, 90], ['votive', 29, 7, 100], ['votive', -25.5, -4, -80], ['votive', 25, -1, 85], ['lilac', -24, 16.5, 0], ['lilac', 24, 16.5, 0], ['lilac', -8, 18.2, 0], ['lilac', 9, 18.2, 0], 'lilac', 'music', 'lilac', 'bush', 'handbells', 'bush', 'oldbell', 'bush', 'console', 'votive'],
     'east-pipe-terrace': ['piperack', 'lilac', 'bellows', 'crates', 'camp', 'bush'],
-    'speaking-front': [['lilac', -14, 23, 0], ['lilac', 14, 23, 0], ['chest', -21, -14, 10], 'effigy', 'pew', 'lilac', 'votive', 'bush', 'music', 'pew', 'bush', 'handbells', 'stones', 'lilac', 'votive', 'effigy'],
+    'speaking-front': [['lilac', -14, 23, 0], ['lilac', 14, 23, 0], ['chest', -21, -14, 10], 'effigy', 'bush', 'lilac', 'votive', 'bush', 'music', 'pew', 'bush', 'handbells', 'stones', 'lilac', 'votive', 'effigy'],
   },
-  fill: { narthex: ['pew', 'chest', 'votive', 'books', 'stones'], 'hall-of-cantors': ['music', 'pew', 'books', 'bush', 'chest'], 'wind-chest': ['pews', 'music', 'table', 'stones', 'effigy', 'console', 'bellows', 'chest', 'pew', 'music', 'piperack', 'barrels', 'bush', 'crates'], 'choir-gallery': ['music', 'pew', 'votive'], reliquary: ['chest', 'books'], 'flying-walk': ['music', 'chest', 'votive'], 'high-choir': ['stalls', 'effigy', 'books', 'pew', 'bier', 'music', 'lectern', 'pew', 'votive', 'chest', 'music', 'bush'], 'east-pipe-terrace': ['music', 'bellows', 'oldbell', 'pew', 'chest'], 'speaking-front': ['pew', 'bier', 'votive', 'music', 'pews', 'books', 'bush', 'pew'] },
-  ways: ['bush', 'pew', 'handbells', 'chest', 'stones', 'votive'],
+  fill: { narthex: ['chest', 'votive', 'books', 'stones'], 'hall-of-cantors': ['music', 'books', 'bush', 'chest'], 'wind-chest': ['music', 'table', 'stones', 'effigy', 'console', 'bellows', 'chest', 'music', 'piperack', 'barrels', 'bush', 'crates'], 'choir-gallery': ['music', 'votive'], reliquary: ['chest', 'books'], 'flying-walk': ['music', 'chest', 'votive'], 'high-choir': ['stalls', 'effigy', 'books', 'bier', 'music', 'lectern', 'votive', 'chest', 'music', 'bush'], 'east-pipe-terrace': ['music', 'bellows', 'oldbell', 'chest'], 'speaking-front': ['bier', 'votive', 'music', 'books', 'bush'] },
+  ways: ['bush', 'handbells', 'chest', 'stones', 'votive'],
   aisles: {
     'hall-of-cantors': ['we', 4.8, ['effigy', 'pews', 'stalls', 'console']], 'wind-chest': ['we', 4.6, ['bellows', 'piperack', 'crates']], 'choir-gallery': ['s', 4.4, ['pew', 'bush']], 'flying-walk': ['ne', 4.6, ['stones', 'pew', 'effigy']],
     'high-choir': ['we', 5, ['pews', 'bush', 'votive']], 'speaking-front': ['we', 5.2, ['effigy', 'pew', 'stones', 'votive']], 'east-pipe-terrace': ['ns', 4.4, ['crates', 'oldbell']], narthex: ['we', 4.4, ['pew', 'stones']],
@@ -118,7 +118,7 @@ export default {
 
     // The speaking front. The organ, its door of red glass and the rose are one great wall behind the bells
     const F = at('speaking-front'), wall = k.items.get('z-organ-facade'); o.front({ x: 0, y: wall.y + 0.4 }, 76, 58, 16, { d: 16 });
-    for (const [w, d, h] of [[13, 5.2, 0.12], [10, 3.8, 0.24], [7, 2.6, 0.36]]) piece('door step').box({ x: 0, y: wall.y + 2 + d / 2 }, w, d, 16, h, C.pale);
+    for (const [w, d, h] of [[15, 5.6, 0.09], [12.6, 4.6, 0.18], [10.2, 3.6, 0.27], [7.8, 2.6, 0.36]]) piece('door step').box({ x: 0, y: wall.y + 2 + d / 2 }, w, d, 16, h, C.pale);
     k.rose({ x: F.x, y: F.y + 2 }, 11, 16, { points: 8 }); for (let i = 0; i < 10; i++) { const a = i * 36 + 18; k.line(add(F, mul(k.dir(a), 12.5)), add(F, mul(k.dir(a), 21)), 0.24, 16, S.brass); }
     arcade('speaking-front', 'we', { h: 9, every: 9, broken: 2 }); for (const s of [-1, 1]) { o.censer('speaking-front', add(F, { x: s * 34, y: 6 }), { h: 8 }); for (const [u, v] of [[26, 18], [33.5, -12]]) { const p = add(F, { x: s * u, y: v }); if (k.free(p, 0.8)) k.ledge('speaking-front', p), k.bowl(p, 16, { r: 0.7, h: 1.2 }); } }
     o.arch('p-eastterrace-speaking', k.room('p-eastterrace-speaking').leave - 5, { h: 7 });

@@ -17,17 +17,17 @@ export default {
   add: [{ id: 'great-console', parent: 'case-opening', x: 112, y: 10.4, w: 7, h: 3.4, height: 3.4, draw: (k, i, h) => { const o = organ(k), f = o.frame(i, 0), q = k.piece('great console'); q.box(f(0, -0.4), 7, 2.6, h, 0.5, S.oak).box(f(0, -0.9), 5.4, 1.4, h + 0.5, 1.7, S.oak).box(f(0, 0.3), 4.6, 1, h + 0.5, 0.9, S.dark); for (let j = 0; j < 3; j++) q.box(f(0, 0.5 - j * 0.42), 4, 0.4, h + 1.4 + j * 0.26, 0.14, G.ivory).box(f(0, 0.4 - j * 0.42), 3.8, 0.18, h + 1.52 + j * 0.26, 0.07, G.ebony); q.bar(o.at3(f, -1.2, h + 2.25, -0.9), o.at3(f, 1.2, h + 2.25, -0.9), 1.1, S.page, 0.3).box(f(0, 1.35), 2.6, 0.6, h, 0.7, S.oak); for (const s of [-1, 1]) q.box(f(s * 2.6, -0.4), 0.4, 1.6, h + 1.4, 1.4, S.gold); } }],
   sets: {
     'stop-cupboard': ['shelves', 'piperack', 'console', 'crates', 'keys', 'barrels', 'shelves', 'table', 'books', 'chest'],
-    'valve-room': ['bellows', 'rods', 'piperack', 'bellows', 'table', 'crates', 'pew', 'keys', 'bellows', 'beams', 'rods', 'barrels'],
+    'valve-room': ['bellows', 'rods', 'piperack', 'bellows', 'table', 'crates', 'bush', 'keys', 'bellows', 'beams', 'rods', 'barrels'],
     'tracker-hall': ['rods', 'piperack', 'rods', 'bellows', 'rods', 'crates', 'beams', 'keys', 'console', 'piperack', 'scaffold', 'coil'],
-    'service-turn': ['rods', 'keys', 'crates', 'piperack', 'beams', 'rods', 'pew', 'bellows', 'lilac', 'table'],
+    'service-turn': ['rods', 'keys', 'crates', 'piperack', 'beams', 'rods', 'bush', 'bellows', 'lilac', 'table'],
     'ivory-bin': ['keys', 'shelves', 'keys', 'table', 'crates'],
-    'warden-passage': ['stalls', 'lilac', 'keys', 'pews', 'rods', 'votive', 'lilac', 'music', 'bellows', 'pew', 'lilac', 'pews'],
-    'silent-keys': ['lilac', 'lilac', 'keys', 'votive', 'bush', 'pew', 'keys', 'lilac', 'effigy', 'pew', 'bush', 'music', 'votive', 'keys'],
-    'case-opening': ['keys', 'lilac', 'votive', 'music', 'pews', 'keys', 'bush', 'books', 'pew'],
+    'warden-passage': ['stalls', 'lilac', 'keys', 'votive', 'rods', 'votive', 'lilac', 'music', 'bellows', 'bush', 'lilac', 'votive'],
+    'silent-keys': ['lilac', 'lilac', 'keys', 'votive', 'bush', 'bush', 'keys', 'lilac', 'effigy', 'pew', 'bush', 'music', 'votive', 'keys'],
+    'case-opening': ['keys', 'lilac', 'votive', 'music', 'votive', 'keys', 'bush', 'books', 'bush'],
   },
-  heart: { 'stop-cupboard': ['piperack', 'crates', 'keys'], 'tracker-hall': ['piperack', 'rods', 'beams'], 'case-opening': ['music', 'pew', 'keys'] },
-  fill: { 'stop-cupboard': ['table', 'console', 'keys', 'barrels', 'chest'], 'valve-room': ['piperack', 'keys', 'music', 'crates'], 'tracker-hall': ['keys', 'crates', 'pew', 'piperack', 'barrels', 'coil', 'chest'], 'service-turn': ['keys', 'beams', 'music', 'pew'], 'ivory-bin': ['chest'], 'warden-passage': ['pews', 'keys', 'pew', 'books'], 'silent-keys': ['pews', 'keys', 'pew', 'stones', 'bush'], 'case-opening': ['music', 'keys', 'stones'] },
-  ways: ['bush', 'keys', 'pew', 'coil', 'chest', 'books', 'stones'],
+  heart: { 'tracker-hall': ['keys', 'coil'], 'stop-cupboard': ['piperack', 'crates', 'keys'], 'case-opening': ['music', 'pew', 'keys'] },
+  fill: { 'stop-cupboard': ['table', 'console', 'keys', 'barrels', 'chest'], 'valve-room': ['piperack', 'keys', 'music', 'crates'], 'tracker-hall': ['keys', 'crates', 'piperack', 'barrels', 'coil', 'chest'], 'service-turn': ['keys', 'beams', 'music'], 'ivory-bin': ['chest'], 'warden-passage': ['keys', 'books'], 'silent-keys': ['keys', 'stones', 'bush'], 'case-opening': ['music', 'keys', 'stones'] },
+  ways: ['bush', 'keys', 'coil', 'chest', 'books', 'stones'],
   aisles: { 'stop-cupboard': ['ne', 4.6, ['shelves', 'piperack', 'crates']], 'valve-room': ['n', 4.6, ['bellows', 'rods']], 'tracker-hall': ['w', 4.6, ['rods', 'piperack']], 'warden-passage': ['s', 4.6, ['pews', 'keys', 'bush']], 'silent-keys': ['s', 4.4, ['bush', 'keys', 'pew']] },
   notes: {
     differ: [
@@ -76,6 +76,8 @@ export default {
     // The Silent keys: a small round of brass, the steps of ivory and ebony, and the great organ on the middle line
     const c = at('silent-keys'); for (const [r, w, t] of [[14, 0.3, S.brass], [9.4, 0.2, S.brass]]) k.band(c, r, w, K + 0.05, t); for (let i = 0; i < 12; i++) k.line(add(c, mul(dir(i * 30), 9.6)), add(c, mul(dir(i * 30), 13.8)), 0.16, K, S.brass); g.keystair('p-keys-case', { plain: 0.34 }); k.beside('p-keys-case', 7, (p, h) => piece('post').box(p, 1.4, 1.4, h - 1.6, 3.4, C.pale).drum(p, 0.6, h + 1.8, 0.8, C.stone, 8, 0.2));
     { const P = { x: 112, y: -4 }, f = o.frame(P, 0), q = piece('great organ'), y = O; q.box(f(0, -3), 62, 6, DEEP, y + 12 - DEEP, S.oak).box(f(0, 0.4), 60, 2, DEEP, y - DEEP, C.stone).box(f(0, -2.8), 63, 7, y + 11.6, 1, S.brass); q.box(f(0, -7), 40, 4, DEEP, y + 56 - DEEP, C.stone); o.gable(q, f, 0, -7, 42, 4, y + 56, 17); for (let i = -4; i <= 4; i++) o.glass(q, f, 0, i * 6.4, 0.02, 3.4, y + 1.4, 8.4, { rose: false, blind: true }); const T = [[-28, 5, 26], [-15, 5, 34], [0, 6.4, 46], [15, 5, 34], [28, 5, 26]]; T.forEach(([u, w, h]) => { q.box(f(u, 0), w + 1.6, 3.4, y + 12, 4, S.oak).box(f(u, 0), w + 2.2, 4, y + 15.8, 0.6, S.brass); o.rank(q, f, 0, u - w / 2, u + w / 2, 0.8, 0.8, y + 16.4, (t) => h * (0.8 + 0.2 * (1 - 2 * Math.abs(t - 0.5))) - 4, { foot: 0.2 }); q.box(f(u, 0.6), w + 1.8, 2.8, y + 12 + h, 1.6, S.oak); for (const s of [-1, 1]) o.pinnacle(q, f(u + (s * (w + 1)) / 2, 0.4), 0.8, y + 15, y + 14 + h, 0); }); for (const [a, b, h] of [[-24.4, -18.6, 20], [-11.4, -4.4, 26], [4.4, 11.4, 26], [18.6, 24.4, 20]]) o.rank(q, f, 0, a, b, 0, 0.5, y + 13.4, (t) => h * (0.72 + 0.28 * Math.abs(t - 0.5) * 2), { foot: 0.9 });
+      // the fires by the console light the case of the organ
+      for (const s of [-1, 1]) { const e = f(s * 9, 6.6); k.craft?.wash?.(e, y + 3, 5, 24); k.craft?.wash?.(f(s * 24, 7), y + 6, 3.6, 22); k.craft?.wash?.(f(s * 14, 9), y + 20, 2.4, 26); }
       for (const s of [-1, 1]) { const b = piece('great buttress'), A = f(s * 41, -5), B = f(s * 53, -5); o.pinnacle(b, A, 4, DEEP, y + 38); o.pinnacle(b, B, 3.4, DEEP, y + 22); o.flyer(b, [A.x, y + 28, A.y], [P.x + s * 21, y + 46, P.y - 7], 1.8); o.flyer(b, [B.x, y + 14, B.y], [A.x, y + 25, A.y], 1.7); } }
     g.chapel({ x: 58, y: 48 }, 27, K + 4, { angle: -28, h: 36 }); g.chapel({ x: 168, y: 84 }, 24, K, { angle: 34, h: 32 }); for (const [u, v] of [[-26, 28], [26, 28], [0, 29]]) o.censer('silent-keys', add(c, { x: u, y: v }), { h: 8, drop: 4 }); o.censer('case-opening', add(at('case-opening'), { x: -26, y: 8 }), { h: 9, drop: 4 }); o.censer('case-opening', add(at('case-opening'), { x: 26, y: 8 }), { h: 9, drop: 4 }); g.ruin({ x: 156, y: 30 }, 9, O - 2, { from: 230, to: 430, h: 13 });
 

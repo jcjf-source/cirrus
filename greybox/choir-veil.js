@@ -12,17 +12,17 @@ export default {
   mouths: 5, drop: ['z-cylinder', 'z-comb'],
   change: { 'damper-shelf': { level: D }, 'music-box': { level: D }, 'missing-teeth': { level: T }, 'p-key-damper': { end: D }, 'p-ratchet-damper': { end: D }, 'p-damper-box': { level: D, end: D }, 'p-box-teeth': { a: { room: 'music-box', x: -0.42, y: -0.28 }, level: D, end: T } },
   sets: {
-    'crown-hatch': ['gears', 'crates', 'chains', 'lilac', 'barrels', 'gears', 'bush', 'pew', 'coil'],
-    'winding-key': ['gears', 'lilac', 'pews', 'gears', 'pew', 'lilac', 'handbells', 'chains', 'pews', 'lilac', 'gears', 'pew', 'bush'],
-    'ratchet-bed': ['gears', 'chains', 'gears', 'crates', 'bush', 'gears', 'weights', 'pew', 'coil', 'lilac', 'gears'],
+    'crown-hatch': ['gears', 'crates', 'chains', 'lilac', 'barrels', 'gears', 'bush', 'bush', 'coil'],
+    'winding-key': ['gears', 'lilac', 'votive', 'gears', 'bush', 'lilac', 'handbells', 'chains', 'votive', 'lilac', 'gears', 'pew', 'bush'],
+    'ratchet-bed': ['gears', 'chains', 'gears', 'crates', 'bush', 'gears', 'weights', 'bush', 'coil', 'lilac', 'gears'],
     'broken-tooth-vault': ['gears', 'shelves', 'table', 'crates', 'chains'],
-    'damper-shelf': ['rods', 'gears', 'beams', 'pews', 'lilac', 'keys', 'chains', 'bush', 'pew', 'handbells', 'crates'],
-    'music-box': ['lilac', 'votive', 'bush', 'pew', 'keys', 'lilac', 'effigy', 'bush', 'gears', 'pews', 'lilac', 'votive', 'keys', 'pew', 'bush'],
-    'missing-teeth': ['keys', 'lilac', 'votive', 'gears', 'bush', 'pew', 'lilac', 'chains'],
+    'damper-shelf': ['rods', 'gears', 'beams', 'votive', 'lilac', 'keys', 'chains', 'bush', 'bush', 'handbells', 'crates'],
+    'music-box': ['lilac', 'votive', 'bush', 'bush', 'keys', 'lilac', 'effigy', 'bush', 'gears', 'votive', 'lilac', 'votive', 'keys', 'pew', 'bush'],
+    'missing-teeth': ['keys', 'lilac', 'votive', 'gears', 'bush', 'bush', 'lilac', 'chains'],
   },
   heart: { 'crown-hatch': ['gears', 'crates', 'chains'], 'damper-shelf': ['beams', 'gears', 'keys'], 'missing-teeth': ['keys', 'pew', 'gears'] },
-  fill: { 'crown-hatch': ['gears', 'stones', 'chest', 'barrels'], 'winding-key': ['gears', 'pew', 'chains'], 'ratchet-bed': ['gears', 'chains', 'crates', 'pew'], 'broken-tooth-vault': ['chest'], 'damper-shelf': ['music', 'gears', 'crates', 'pew', 'chest'], 'music-box': ['pews', 'keys', 'effigy', 'stones', 'pew', 'bier', 'gears', 'bush', 'keys'], 'missing-teeth': ['stones', 'keys', 'chest'] },
-  ways: ['bush', 'gears', 'pew', 'chains', 'keys', 'chest', 'stones'],
+  fill: { 'crown-hatch': ['gears', 'stones', 'chest', 'barrels'], 'winding-key': ['gears', 'chains'], 'ratchet-bed': ['gears', 'chains', 'crates'], 'broken-tooth-vault': ['chest'], 'damper-shelf': ['music', 'gears', 'crates', 'chest'], 'music-box': ['keys', 'effigy', 'stones', 'bier', 'gears', 'bush', 'keys'], 'missing-teeth': ['stones', 'keys', 'chest'] },
+  ways: ['bush', 'gears', 'chains', 'keys', 'chest', 'stones'],
   aisles: { 'crown-hatch': ['s', 4.6, ['gears', 'crates']], 'winding-key': ['s', 4.6, ['pews', 'bush', 'gears']], 'ratchet-bed': ['s', 4.4, ['chains', 'gears']], 'damper-shelf': ['e', 4.6, ['rods', 'crates']], 'music-box': ['s', 4.4, ['bush', 'pew', 'keys']], 'missing-teeth': ['w', 4.4, ['keys', 'gears']] },
   notes: {
     differ: [
@@ -70,7 +70,7 @@ export default {
     // The music box. The cylinder on its broken keys, pipes behind it, and the comb with its gap against the black
     const c = at('music-box'); for (const [r, w, t] of [[19.4, 0.3, S.brass], [17.6, 0.8, C.pale], [11, 0.4, S.brass], [9.4, 1.2, C.pale], [5.6, 0.8, C.pale], [2.6, 0.2, S.gold]]) k.band(c, r, w, D + 0.05, t); for (let i = 0; i < 8; i++) { const u = dir(i * 45); k.line(add(c, mul(u, 11.2)), add(c, mul(u, 17)), i % 2 ? 0.2 : 0.7, D, S.brass); }
     g.cylinder({ x: -86, y: -117.4 }, D - 0.6, 34, 5.6, { steps: 6, dy: 0.86, dd: 1.6 }); { const p = { x: -86, y: -148 }, f = o.frame(p, 0), q = piece('music organ'); q.box(f(0, -2), 40, 5, DEEP, D + 20 - DEEP, S.oak).box(f(0, -2), 41, 5.6, D + 19.6, 0.8, S.brass); for (const [a, b, h] of [[-19, -12.6, 22], [-11.8, -4.2, 28], [-3.4, 3.4, 33], [4.2, 11.8, 28], [12.6, 19, 22]]) { o.rank(q, f, 0, a, b, -0.4, 0.66, D + 20.6, (t) => h * (0.76 + 0.24 * (1 - 2 * Math.abs(t - 0.5))) - 3, { foot: 0.4 }); for (const u of [a - 0.4, b + 0.4]) o.pinnacle(q, f(u, -0.4), 0.8, D + 19, D + 18 + h); } for (const s of [-1, 1]) { const A = f(s * 25, 1); q.box(A, 5, 6, DEEP, D + 34 - 6 * (s > 0 ? 1 : 0) - DEEP, C.stone); const B = f(s * 37, 1), b = piece('great buttress'); if (k.free(B, 2.4)) { o.pinnacle(b, B, 3.2, DEEP, D + 22); o.flyer(b, [B.x, D + 14, B.y], [A.x + s * 2, D + 25, A.y], 1.5); } } }
-    g.comb({ x: -86, y: -164 }, D, 100, 48, { gap: 0.13, off: -0.3 }); g.chapel({ x: -153, y: -72 }, 30, D + 2.6, { angle: -36, h: 48, flyers: true });
+    g.comb({ x: -86, y: -164 }, D, 62, 42, { gap: 0.13, off: -0.3 }); g.chapel({ x: -153, y: -72 }, 30, D + 2.6, { angle: -36, h: 48, flyers: true });
     for (const [u, v] of [[-30, 32], [30, 32], [0, 34], [-42, 12], [40, -12]]) o.censer('music-box', add(c, { x: u, y: v }), { h: 8, drop: 4 }); for (const [u, v] of [[-31, 26], [31, 26], [30, -26]]) { const p = add(c, { x: u, y: v }); if (k.free(p, 1.4)) { k.corbel(k.edge('music-box', p), p, D - 0.02, 3.4); o.tree(p, D, 6); } }
     // through the gap
     g.keystair('p-box-teeth', { plain: 0.4 }); k.beside('p-box-teeth', 8, (p, h) => piece('post').box(p, 1.1, 1.1, h - 1.6, 3, C.pale)); g.gantry('p-box-teeth', along('p-box-teeth', 0.86), { h: 11, load: 'tines' }); g.comb({ x: -184, y: -166 }, T, 38, 30, { gap: 0.3, off: 0 }); o.petals(at('missing-teeth'), 9, T, 6); arcade('missing-teeth', 's', { h: 6, broken: 2 });

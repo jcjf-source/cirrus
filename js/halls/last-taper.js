@@ -1,5 +1,7 @@
 // The Last Taper, built on its plan (plans/03-thousand-lamps/the-last-taper): the choir that went out, two ways round it, the cold transept, and
 // the round choir at the edge of the drop where one candle still burns. Places are metres in the world, from the plan.
+import { lampFloor } from './roundel.js';
+import { spill } from './spill.js';
 import { CASTER, T, TAU } from '../gfx.js';
 import { arch, broken, jambs, pier, rib, tracery, wall, within } from './gothic.js';
 import { H, SIDES } from './mason.js';
@@ -27,7 +29,7 @@ export function view(lay) {
   for (const [id, yaw, pitch, radius] of [['pilgrims-porch', 0, 0.3, 22], ['extinguished-choir', 0.5, 0.3, 26], ['chandlers-loft', -0.3, 0.4, 24], ['kept-wick', 0, 0.45, 18], ['fallen-ambulatory', 0.4, 0.35, 26], ['buttress-pier', 0.4, 0.4, 24], ['snuffed-transept', 0, 0.5, 30], ['saints-cloister', 0, 0.4, 24], ['broken-pinnacle', -0.5, 0.35, 22], ['sky-overlook', 0.3, 0.35, 20], ['winding-threshold', 0, 0.4, 20]]) lay.at(id).focus = { yaw, pitch, radius };
   // he goes up the steps round the candle
   const flat = lay.ground; lay.ground = (x, z) => { const y = flat(x, z), d = hypot(x - choir.x, z - choir.z); return d < 7 ? y + climb(d) : y; };
-  return { room: lay.start, pitch: 0.4, radius: 24, tone: { expo: 0.95 }, shot: { yaw: 0, eye: { x: 0, y: FLOOR + 7.4, z: Z0 + 41.5 }, fov: (Math.atan(TALL / 2 / f) * 360) / PI, shift: 1 - (2 * yh) / TALL } };
+  return { room: lay.start, pitch: 0.4, radius: 24, tone: { expo: 1.06 }, shot: { yaw: 0, eye: { x: 0, y: FLOOR + 7.4, z: Z0 + 41.5 }, fov: (Math.atan(TALL / 2 / f) * 360) / PI, shift: 1 - (2 * yh) / TALL } };
 }
 
 /* ---------- what several rooms share ---------- */
@@ -193,12 +195,13 @@ function transept(c, p, B) {
     S.part('gable', () => { for (const s of SIDES) for (let i = 0; i < 6; i++) { const u = s * (0.35 + i * 0.78); if (u * dir > 0 || (i === 0)) continue; const [x, z] = g.at(u); S.block(x, y + slope(u) + 0.02, z, 1.2, 0.42, 2.2, g.yaw, 0.7 * S.R(0.9, 1.1), { roll: -s * Math.atan(1.12), b: 0.07 }); S.block(x, y + slope(u) - 0.42, z, 1.2, 0.36, 1.95, g.yaw, 0.6, { roll: -s * Math.atan(1.12), b: 0.05 }); } }); c.solid(...g.at(0), 4.8, 1.0, g.yaw, { y, h: 4 });
     rubble(S, ...at(0.4, 3.6), 3, 3, 1.3, y, { n: 14, tone: 0.6 }); rubble(S, ...at(0.6, -3.8), 3, 2.8, 1.2, y, { n: 13, tone: 0.6 }); rubble(S, ...at(2.6, 0), 1.8, 3, 0.5, y, { n: 9, tone: 0.6 }); ashes(c, X, [[...at(2.3, 2.7), 7, 1.1, 1], [...at(2.2, -2.9), 6, 1.1], [...at(3.6, -0.4), 5]], y); embers(c, X, [[...at(1.9, 0.6), 5, 1.1]], y);
     const [x, z] = at(4.4, 0.4); drift(B, x - 0.8, y, z, 2.4, 1.2, { seed: 7, yaw: 1.2 }); stream(B, [[x, z + 0.6], [x + 2, z + 2], [x + 4.4, z + 2.2], [x + 7, z + 1]], y, { wide: 0.45, seed: 5 }); stream(B, [[x - 0.6, z + 1.6], [x + 0.2, z + 4], [x - 1.4, z + 6]], y, { wide: 0.45, seed: 6 }); }
+  // candles that somebody stood in the cold wax, and the light they still give
+  for (const [x, z, n, k] of [[20.9, -188.9, 6, 1], [25.6, -183.2, 8, 1.15], [30, -180, 5, 0.9], [22, -182, 4, 0.8], [32.6, -175.6, 9, 1.2], [-9.5, -199, 9, 1.2], [-8, -182, 7, 1], [34, -201, 7, 1.1]]) if (c.lay.shapeOf(x, z)) { cluster(c, X, x, z, y, { n, size: k, pool: k, tall: 1.15 }); spill(c.w, x, y, z, 5.5 * k, { power: 0.8 }); }
   stream(B, [[17.4, -193.6], [20.4, -189.4], [24, -186.6], [25.8, -182.2], [30.4, -179.6], [33.2, -174.6]], y, { wide: 0.62, seed: 8 }); stream(B, [[24, -186.6], [21.6, -184], [21.4, -181.6]], y, { wide: 0.36, seed: 13 }); stream(B, [[25.8, -182.2], [29, -183.6], [31.6, -183]], y, { wide: 0.36, seed: 14 }); drift(B, 32.8, y, -175.8, 2, 1.1, { seed: 9, yaw: 0.7 }); drift(B, 12, y, -169, 3.6, 1.6, { seed: 10 }); drift(B, 36.4, y, -187.6, 1.9, 3.6, { seed: 11 }); drift(B, 12, y, -210.4, 4.6, 1.5, { seed: 12 });
   for (const id of ['transept-brazier-nw', 'transept-brazier-ne']) { const b = zone(c, id); brazier(c, B, b.x, b.y, y, { yaw: b.x * 0.1 }); }
   ashes(c, X, [[8.6, -210.6, 8, 1.2, 1], [15.4, -210.2, 7, 1.1], [35.8, -199.6, 7, 1.1, 1], [37.6, -186.4, 6, 1.1], [37.4, -181, 6, 1, 0.9], [-13.6, -186.4, 7, 1.2], [-13.4, -200.8, 5], [24.4, -168.6, 6, 1.1], [2.6, -168.4, 6, 1.1, 0.9], [9.6, -168.6, 6], [31.6, -174.4, 5], [-6.6, -170.4, 4]], y); embers(c, X, [[5.2, -210.2, 4, 0.9], [18.8, -210.2, 4, 0.9], [-0.4, -209.6, 3, 0.9], [24.4, -209.6, 3, 0.9]], y);
   // the floor of the fight: rings and circles that cross, let into the flags
-  const C = [12, -188.6]; S.part('paving', () => { course(S, C[0], y - 0.095, C[1], 10.0, 10.9, 0.11, 46, { tone: 0.56, nose: 0.008, wear: 0.002, seed: 30 }); course(S, C[0], y - 0.095, C[1], 0.1, 1.1, 0.11, 8, { tone: 0.6, nose: 0.008, wear: 0.002, seed: 31 }); });
-  { const arcs = Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * TAU + PI / 6, r = 5.2, d = 9.7, half = Math.acos((d * d + r * r - 9.7 * 9.7) / (2 * d * r)); return [0, 0.36].map((k) => ring(C[0] + sin(a) * d, C[1] + cos(a) * d, r - k, a + PI - half * (1 - k * 0.12), a + PI + half * (1 - k * 0.12))); }).flat(); inlay(B, y, [ring(...C, 9.9), ring(...C, 11.0), ring(...C, 9.45), ring(...C, 5.9), ring(...C, 5.5), ring(...C, 1.3), ...arcs], { w: 0.13 }); inlay(B, y, Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * TAU; return [[C[0] + sin(a) * 1.35, C[1] + cos(a) * 1.35], [C[0] + sin(a) * 5.5, C[1] + cos(a) * 5.5]]; }), { w: 0.07 }); inlay(B, y, [[10.2, -166.9, -177.8], [13.8, -166.9, -177.8], [10.2, -199.4, -210], [13.8, -199.4, -210]].map(([x, a, b]) => [[x, a], [x, b]]), { w: 0.1 }); }
+  lampFloor(c, 12, y, -188.6, 11, 'vaults'); inlay(B, y, [[10.2, -166.9, -177.4], [13.8, -166.9, -177.4], [10.2, -199.8, -210], [13.8, -199.8, -210]].map(([x, a, b]) => [[x, a], [x, b]]), { w: 0.1 });
   graves(c, y, [[-4, -172.6, 0.6], [30.4, -205.6, 0.7, 1], [-4.8, -207.6, -0.7, 2], [32, -194.8, 0, 0], [32, -189, 0, 1]]); hole(c, S, 28.6, -202, 1.4, y); rubble(S, 33.4, -205, 2.6, 2, 0.9, y, { n: 8, tone: 0.56 }); rubble(S, 26.6, -169, 3, 1.8, 0.8, y, { n: 8, tone: 0.56 }); column(c, S, 33.8, -184.4, 2.7, y, { n: 3, r: 0.8, tone: 0.56 }); column(c, S, 1.6, -173.6, 0.5, y, { n: 3, r: 0.75, tone: 0.56 }); rubble(S, 24, -174.4, 3, 1.6, 0.9, y, { n: 9, tone: 0.56 }); ashes(c, X, [[4.4, -172.2, 6, 1.1, 0.8], [21.6, -172.4, 7, 1.1], [26.6, -175.6, 4]], y); embers(c, X, [[22.8, -173.2, 3, 0.9]], y);
   age(c, p, { each: 85, keep: [[12, -188.6, 5]] }); c.rock(S, 12, -190, 24, y - 6, 101, 0.9); c.rock(S, -4, -190, 13, y - 6, 102, 1.2); c.rock(S, 29, -190, 13, y - 6, 103, 1.2); islet(c, S, 66, -2, -200, -1.0, { w: 12, h: 13, seed: 25 }); islet(c, S, -42, -3, -196, 1.0, { w: 12, h: 11, seed: 28 });
 }
@@ -269,6 +272,7 @@ function round_choir(c, p, B) {
   { const [x, z] = compass(p, 41.4, RP + 0.5), a = (-41.4 * PI) / 180; for (let h = 0, k = 0; h < 13.5; h += 0.7, k++) S.block(x + sin(k * 2.1) * 0.12, y + h + 0.35, z, 1.5 * (1 - 0.028 * h) + 0.3 * sin(k * 2.7), 0.69, 1.7, a + 0.03 * sin(k * 3), 0.5 * S.R(0.86, 1.12), { b: 0.06 }); } // where the wall tore off
   /* the floor: a border, a broad ring with writing in it, four medallions, and age */
   S.part('paving', () => { for (const [r0, r1, n, t] of [[21.3, 22.4, 60, 0.6], [20.95, 21.2, 50, 0.34], [11.9, 12.2, 44, 0.36], [10.5, 11.85, 34, 0.62], [10.15, 10.45, 40, 0.36], [16.5, 16.8, 56, 0.42]]) course(S, p.x, y - 0.095, p.z, r0, r1, 0.108, n, { tone: t, nose: 0.01, wear: 0.003, seed: round(r0 * 5) }); for (let i = 0; i < 150; i++) { const a = (i / 150) * TAU; if (S.R() < 0.14) continue; S.block(p.x + sin(a) * 11.2, y + 0.012, p.z + cos(a) * 11.2, S.R(0.12, 0.3), 0.012, S.R(0.3, 0.62), a, 0.34, { b: 0.003, jit: 0.03 }); } });
+  lampFloor(c, p.x, y, p.z, 10.3, 'taper');
   for (const d of [215, 146, 62, -62, 0]) { const [x, z] = compass(p, d, 16.6); c.mark('rose', x, z, 4.4, { y, yaw: d }); } hole(c, S, ...compass(p, 118, 17.6), 1.5, y); hole(c, S, ...compass(p, -150, 13.6), 1.2, y); for (const [d, r, k] of [[150, 19, 8], [100, 19, 8], [190, 15, 7], [-120, 16, 7], [30, 17, 6]]) c.mark('crack', ...compass(p, d, r), k, { y });
   /* fire */
   for (const id of ['west-side-lamp', 'east-side-lamp']) { const b = zone(c, id); brazier(c, B, b.x, b.y, y, { k: 1.08, yaw: 0.3 }); }

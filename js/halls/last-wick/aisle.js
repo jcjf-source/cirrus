@@ -47,7 +47,7 @@ export function gallery(c,p,S,X,M) {
       const b=A.child([x,y+9.03,-15.612],PI);
       block(a,.774);
       block(b,.809);
-      ease(A,a.world([0,.648,1.246]),b.world([0,.711,1.306]),1.426,.051,tar);
+      ease(A,a.world([0,.648,1.246]),b.world([0,.711,1.306]),1.426,.051,flax);
       ease(A,a.world([0,-.608,1.246]),b.world([0,-.659,1.306]),1.73,.047,flax);
       // Skylight through the two unglazed aisles falls between pools
       // of candlelight. It never carries past the edge of this bay.
@@ -80,7 +80,7 @@ export function gallery(c,p,S,X,M) {
   for(const [x,z,yaw] of [[-25.116,-23.696,-.43],[-54.818,-37.472,.118],[-87.519,-26.634,.271]]) {
     capstan(M.child([x,y,z],yaw));
     c.solid(x,z,.906,.917,yaw);
-    hank(M.child([x+1.715,y,z+.338],yaw),.549,1,tar);
+    hank(M.child([x+1.715,y,z+.338],yaw),.549,1,flax);
     c.spill(x,z,1.436);
   }
   // Several coils and their discarded centres occupy the outside work bays.

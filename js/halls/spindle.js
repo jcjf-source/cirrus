@@ -72,7 +72,7 @@ const DRESS = {
   'the-crossing'(c, p, q) {
     paved(q, p, [[[-32, 0], [-7.4, 0]], [[7.4, 0], [32, 0]], [[0, 7.4], [0, 32]], [[0, -7.4], [0, -32]]], 4.6);
     // the two wicks that burn across the floor
-    for (const id of ['wick-line-ns', 'wick-line-ew']) { const i = c.lay.items.get(id); if (!i) continue; const a = (i.angle * PI) / 180, L = max(i.w, i.h), t = i.h > i.w ? [-sin(a), cos(a)] : [cos(a), sin(a)], on = (d) => [i.x + t[0] * d, p.y + (id.endsWith('ns') ? 0.11 : 0.15), i.y + t[1] * d]; wick(q, on(-L / 2), on(L / 2), 0.13, { burn: 0.72, light: 0.9 }); for (let d = -L / 2; d < L / 2; d += 3.4) { const o = on(d + c.R(-1, 1)); c.mark('soot', o[0], o[2], c.R(2.4, 4.2)); } }
+    for (const id of ['wick-line-ns', 'wick-line-ew']) { const i = c.lay.items.get(id); if (!i) continue; const a = (i.angle * PI) / 180, L = max(i.w, i.h), t = i.h > i.w ? [-sin(a), cos(a)] : [cos(a), sin(a)], on = (d) => [i.x + t[0] * d, p.y + (id.endsWith('ns') ? 0.11 : 0.15), i.y + t[1] * d]; wick(q, on(-L / 2), on(L / 2), 0.13, { burn: id.endsWith('ns') ? 0.8 : 0.2, light: 0.9 }); for (let d = -L / 2; d < L / 2; d += 3.4) { const o = on(d + c.R(-1, 1)); c.mark('soot', o[0], o[2], c.R(2.4, 4.2)); } }
     // wax has run in from the parapets, and round the seal the flags are broken
     for (const e of c.edges(p.id)) for (const [u] of c.modules(e.L, 5.5)) { const s = u + c.R(-1.2, 1.2), [x, z] = e.at(s, -0.75), o = c.lay.keep({ x, z }, 0.3); if (hypot(o.x - x, o.z - z) > 0.02 || !c.lay.shapeOf(x, z)) continue; cluster(q, x, p.y, z, { r: 0.4, n: 5, k: 0.55, deep: 0.6, yaw: e.yaw, light: 0.9, spill: 2.2 }); }
     girdle(q, p.x, p.z, p.y, 23.2); for (const u of SIDE) for (const v of SIDE) roundel(q, p.x + u * 14.5, p.z + v * 14.5, p.y, 3.4);

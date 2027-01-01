@@ -15,19 +15,19 @@ export default {
     'z-rose-throne': { y: -184.7, w: 4.4 }, 'z-organ-tower-w': { height: 44 }, 'z-organ-tower-e': { height: 44 },
   },
   sets: {
-    'low-vestibule': ['pews', 'lilac', 'votive', 'effigy', 'bush', 'crates', 'pew', 'shrine', 'lilac'],
-    'screen-gallery': ['pews', 'console', 'lilac', 'votive', 'pews', 'bush', 'music', 'lilac', 'pew', 'pews', 'handbells', 'bush', 'pew'],
-    'choir-screen': ['stalls', 'lilac', 'pews', 'votive', 'music', 'bush', 'lectern', 'pew', 'lilac', 'pews', 'books'],
+    'low-vestibule': ['votive', 'lilac', 'votive', 'effigy', 'bush', 'crates', 'bush', 'shrine', 'lilac'],
+    'screen-gallery': ['votive', 'console', 'lilac', 'votive', 'votive', 'bush', 'music', 'lilac', 'bush', 'votive', 'handbells', 'bush', 'pew'],
+    'choir-screen': ['stalls', 'lilac', 'votive', 'votive', 'music', 'bush', 'lectern', 'bush', 'lilac', 'votive', 'books'],
     'cradle-crypt': ['piperack', 'table', 'votive', 'books', 'crates'],
-    'nave-of-voices': ['lilac', 'handbells', 'pews', 'lilac', 'console', 'pews', 'votive', 'lilac', 'pew', 'bush', 'pews', 'lilac', 'music', 'pew'],
-    'triforium-terrace': ['stalls', 'lilac', 'pews', 'votive', 'bush', 'effigy', 'pew', 'lilac', 'music', 'bush'],
-    'east-clerestory': ['pews', 'lilac', 'stalls', 'bush', 'votive', 'music', 'lilac', 'effigy', 'pew', 'bush'],
-    'high-choir': ['lilac', 'votive', 'bush', 'effigy', 'pew', 'lilac', 'bush', 'votive', 'effigy', 'pews', 'bush', 'lilac', 'pew', 'votive', 'bush', 'lilac'],
-    'rose-cradle': [['lectern', 16, 4, 180], 'lilac', 'pews', 'votive', 'books', 'effigy', 'bush', 'shrine', 'lilac', 'pew', 'piperack'],
+    'nave-of-voices': ['lilac', 'handbells', 'votive', 'lilac', 'console', 'votive', 'votive', 'lilac', 'bush', 'bush', 'votive', 'lilac', 'music', 'pew'],
+    'triforium-terrace': ['stalls', 'lilac', 'votive', 'votive', 'bush', 'effigy', 'bush', 'lilac', 'music', 'bush'],
+    'east-clerestory': ['votive', 'lilac', 'stalls', 'bush', 'votive', 'music', 'lilac', 'effigy', 'bush', 'bush'],
+    'high-choir': ['lilac', 'votive', 'bush', 'effigy', 'bush', 'lilac', 'bush', 'votive', 'effigy', 'votive', 'bush', 'lilac', 'pew', 'votive', 'bush', 'lilac'],
+    'rose-cradle': [['lectern', 16, 4, 180], 'lilac', 'votive', 'votive', 'books', 'effigy', 'bush', 'shrine', 'lilac', 'bush', 'piperack'],
   },
   heart: { 'low-vestibule': ['pews', 'effigy', 'pew'], 'triforium-terrace': ['pews', 'pew', 'effigy'], 'east-clerestory': ['pews', 'bier', 'pew'], 'rose-cradle': ['pews', 'piperack', 'pew'] },
-  fill: { 'low-vestibule': ['stones', 'pew', 'books', 'chest'], 'screen-gallery': ['pews', 'music', 'pew', 'books', 'chest'], 'choir-screen': ['pews', 'music', 'books', 'pew'], 'cradle-crypt': ['chest'], 'nave-of-voices': ['pews', 'music', 'pew', 'books'], 'triforium-terrace': ['stones', 'pew', 'books', 'bier', 'handbells'], 'east-clerestory': ['stones', 'pew', 'handbells', 'music', 'chest'], 'high-choir': ['effigy', 'pews', 'stones', 'pew', 'bier', 'bush', 'pews', 'music', 'pew'], 'rose-cradle': ['stones', 'pew', 'music', 'bier', 'effigy', 'chest', 'bush'] },
-  ways: ['bush', 'pew', 'votive', 'music', 'handbells', 'chest', 'stones'],
+  fill: { 'low-vestibule': ['stones', 'books', 'chest'], 'screen-gallery': ['music', 'books', 'chest'], 'choir-screen': ['music', 'books'], 'cradle-crypt': ['chest'], 'nave-of-voices': ['music', 'books'], 'triforium-terrace': ['stones', 'books', 'bier', 'handbells'], 'east-clerestory': ['stones', 'handbells', 'music', 'chest'], 'high-choir': ['effigy', 'stones', 'bier', 'bush', 'music'], 'rose-cradle': ['stones', 'music', 'bier', 'effigy', 'chest', 'bush'] },
+  ways: ['bush', 'votive', 'music', 'handbells', 'chest', 'stones'],
   aisles: { 'low-vestibule': ['ws', 4.6, ['pews', 'effigy']], 'screen-gallery': ['s', 4.8, ['pews', 'bush', 'pew']], 'choir-screen': ['s', 4.6, ['stalls', 'books']], 'triforium-terrace': ['w', 4.6, ['pews', 'shrine', 'stalls']], 'east-clerestory': ['e', 4.6, ['pews', 'shrine', 'stalls']], 'high-choir': ['s', 4.4, ['bush', 'pew']], 'rose-cradle': ['n', 4.6, ['piperack', 'shrine', 'books']] },
   notes: {
     differ: [
@@ -83,7 +83,7 @@ export default {
     const tower = (s) => (i, h) => { const q = piece('organ tower'), f = o.frame(i, -s * 90 + 180), a = -s * 90 + 180; q.box(i, 14, 6, h, 5, S.oak, a).box(i, 12, 4.4, h + 5, 22, C.stone, a).box(i, 13, 5.4, h + 26, 1.2, C.pale, a); o.rank(q, f, a, -5.6, 5.6, 2, 0.58, h + 5.6, (t) => 13 + 6 * (1 - 2 * Math.abs(t - 0.5)), { foot: 0.6 }); for (const u of [-6, 6]) for (const v of [-2, 2]) o.pinnacle(q, f(u, v), 1.2, h + 5, h + 30, a); o.gable(q, f, 0, 2.2, 9, 0.8, h + 22, 6, S.gold); q.drum(i, 4.6, h + 27, 16, C.dark, 4, 0.06); };
     return {
       'z-organ-tower-w': tower(-1), 'z-organ-tower-e': tower(1), 'z-citadel-inlay': () => {},
-      'z-rose-throne': (i, h) => { const q = piece('stone throne'), f = o.frame(i, 0); for (let j = 0; j < 4; j++) q.box(f(0, 0.4 - j * 0.1), 17 - j * 2.6, 4.2 - j * 0.5, h + j * 0.42 - 0.02, 0.44, j % 2 ? C.stone : C.pale); const y = h + 1.66; q.box(f(0, 0), 3.2, 2.2, y, 1.1, C.dark).box(f(0, -1), 3.6, 0.7, y, 5, C.dark); o.gable(q, f, 0, -1, 4, 0.8, y + 5, 2.6, S.gold); for (const s of [-1, 1]) { q.box(f(s * 1.7, 0.1), 0.5, 2.2, y + 1.1, 0.9, C.dark); o.pinnacle(q, f(s * 2.1, -1), 0.6, y, y + 5.4); q.drum(f(s * 6.6, 0.2), 0.6, h + 0.42, 1.4, S.gold, 8, 0.9).drum(f(s * 6.6, 0.2), 0.6, h + 1.8, 0.9, C.fire, 6, 0.1, true); } },
+      'z-rose-throne': (i, h) => { const q = piece('stone throne'), f = o.frame(i, 0); for (let j = 0; j < 4; j++) q.box(f(0, 0.4 - j * 0.1), 17 - j * 2.6, 4.2 - j * 0.5, h + j * 0.42 - 0.02, 0.44, j % 2 ? C.stone : C.pale); const y = h + 1.66; q.box(f(0, 0.1), 3.4, 2.2, y, 1.1, S.oak).box(f(0, 0.2), 2.4, 1.7, y + 1.1, 0.24, 0x99524a).box(f(0, -1.1), 4.2, 0.6, y, 7.4, S.oak); o.glass(q, f, 0, 0, -0.78, 2.2, y + 2, 4.8, { rose: false }); o.gable(q, f, 0, -1.1, 4.6, 0.5, y + 7.4, 2.8, S.oak); for (const s of [-1, 1]) { q.box(f(s * 1.7, 0.1), 0.5, 2.2, y + 1.1, 0.9, C.dark); o.pinnacle(q, f(s * 2.4, -1.1), 0.7, y, y + 8); q.drum(f(s * 6.6, 0.2), 0.6, h + 0.42, 1.4, S.gold, 8, 0.9).drum(f(s * 6.6, 0.2), 0.6, h + 1.8, 0.9, C.fire, 6, 0.1, true); } },
     };
   },
 };

@@ -14,7 +14,7 @@ import { chain, gear } from '../processional/engines.js';
 import { sconce } from '../processional/building.js';
 
 const { sin, cos, PI, max, min, round, atan2 } = Math, H = PI / 2;
-const rust = [0.2, 0.115, 0.07], black = [0.15, 0.135, 0.125];
+const rust = [0.2, 0.115, 0.07], black = [0.24, 0.165, 0.1];
 const rivets = (F, r, y, n, s) => { for (let i = 0; i < n; i++) { const a = (i / n) * TAU; F.put(knob(s), [sin(a) * r, y, cos(a) * r], steel, [H, 0, 0].map((v, j) => (j === 1 ? a : v))); } };
 const knobs = {}; const knob = (s) => (knobs[s] ??= turned([[0, 0], [s, 0], [s * 0.8, s * 0.5], [0, s * 0.8]], 7));
 

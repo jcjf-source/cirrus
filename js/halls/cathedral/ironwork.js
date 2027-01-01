@@ -66,20 +66,22 @@ export function pipe(q, x, z, y, n, top, { r = 0.3, end = 2.3 } = {}) {
   let was = [0, end + 0.8, o]; for (let i = 1; i <= 4; i++) { const a = (i / 4) * 1.15, b = [0, end + 0.8 - sin(a) * 0.75, o + (1 - cos(a)) * 0.9]; F.rod(was, b, r * (1 + i * 0.02), rust, 14); was = b; } const t = [0, was[1] - 0.1, was[2] + 0.12]; F.rod(was, t, r * 1.18, iron, 14);
   const m = F.world(t); q.c.w.wicks.push([m[0], m[1], m[2], 0.3]); q.X.strand([0, 0.25, 0.5, 0.75, 1].map((f) => [m[0], m[1] - f * (m[1] - y), m[2]]), (f) => 0.09 * (1 - f * 0.3), 0.2, 6); mound(q, m[0], y, m[2], 1.5, 1.3, 0.26, { heat: 0.2 }); puddle(q, m[0], y, m[2], 1.3); glow(q, m[0], y + 1.6, m[2], 0.8, 4.5);
 }
-// Wax that ran out over the flags, in arms: pale, and no thicker than a finger, so nobody has to walk round it
+// Wax that ran out over the flags in round lobes that have grown together: dull where it is cold, with a thicker rim, and no higher than a finger, so
+// nobody has to walk round it
 export function sprawl(q, x, y, z, r) {
-  const { X, c } = q, R = X.R, on = (a, d) => c.lay.shapeOf(x + cos(a) * d, z + sin(a) * d), arms = Array.from({ length: 7 }, (_, i) => [((i + R(0.15, 0.85)) / 7) * TAU, R(0.25, 0.75), R(0.1, 0.24)]), s = R(TAU); if (!on(0, 0)) return;
-  const edge = (a) => { let e = 0.3 + 0.05 * sin(a * 3 + s) + 0.04 * sin(a * 7 + s * 2); for (const [b, l, w] of arms) { const d = Math.atan2(sin(a - b), cos(a - b)) / w; e += l * Math.exp(-d * d); } return e * r; }, M = 64, far = Array.from({ length: M }, (_, i) => { const a = (i / M) * TAU; let e = edge(a); while (e > 0.15 && !on(a, e + 0.15)) e *= 0.8; return e; });
-  X.grid(4, M, (_, u, i, j) => { const a = u * TAU, e = far[j % M], t = [0, 0.55, 0.86, 0.96, 1][i], h = [0.02, 0.026, 0.034, 0.026, -0.01][i]; return [x + cos(a) * e * t, y + 0.012 + h, z + sin(a) * e * t, 0.3 - (i > 2 ? 0.07 : 0)]; });
+  const { X, c } = q, R = X.R, on = (a, d) => c.lay.shapeOf(x + cos(a) * d, z + sin(a) * d), arms = Array.from({ length: 7 }, (_, i) => [((i + R(0.1, 0.9)) / 7) * TAU, R(0.1, 0.42), R(0.26, 0.5)]), s = R(TAU); if (!on(0, 0)) return;
+  const edge = (a) => { let e = 0.34 + 0.05 * sin(a * 2 + s) + 0.02 * sin(a * 5 + s * 2); for (const [b, l, w] of arms) { const d = Math.atan2(sin(a - b), cos(a - b)) / w; e += l * Math.exp(-d * d); } return e * r; }, M = 64, far = Array.from({ length: M }, (_, i) => { const a = (i / M) * TAU; let e = edge(a); while (e > 0.15 && !on(a, e + 0.15)) e *= 0.8; return e; });
+  for (let n = 0; n < 5; n++) for (let i = 0; i < M; i++) far[i] = Math.min(far[i], (far[(i + 1) % M] + far[(i + M - 1) % M]) / 2 + 0.02 * r); // where it was held back at an edge it is round too
+  X.grid(4, M, (_, u, i, j) => { const a = u * TAU, e = far[j % M], t = [0, 0.6, 0.88, 0.97, 1][i], h = [0.022, 0.024, 0.046, 0.032, -0.01][i]; return [x + cos(a) * e * t, y + 0.012 + h, z + sin(a) * e * t, 0.145 + (i === 2 ? 0.035 : 0) - (i > 3 ? 0.04 : 0)]; });
 }
 // Wax that has run down a pier for years and set against it, w wide. y0: the floor, y1: the ledge it came over
 const noise = (u, s) => 0.5 + 0.28 * sin(u * 2.3 + s) + 0.17 * sin(u * 5.9 + s * 1.7) + 0.1 * sin(u * 13.1 + s * 2.3);
-export function waxed(q, x, z, y0, y1, n, w, { fall = 4, burn = true, high = 3.6 } = {}) {
+export function waxed(q, x, z, y0, y1, n, w, { fall = 4, burn = true, high = 2.3 } = {}) {
   const { X } = q, R = X.R, yaw = atan2(n[0], n[1]), t = [n[1], -n[0]], at = (d, u = 0) => [x + n[0] * d + t[0] * u, z + n[1] * d + t[1] * u], seed = R(6), cols = round(w * 17);
   // the foot: fingers of it cling to the shafts, one beside the other, and only at the floor does it run out, in a ragged hem
-  const n0 = 3 + round(w * 0.6), F = Array.from({ length: n0 }, (_, i) => [((i + 0.5) / n0 - 0.5) * 1.8 + R(-0.12, 0.12), high * (0.42 + 0.75 * ((i * 0.618 + seed) % 1)), 1.15 / n0 + R(0.12)]);
-  const tall = (u) => { const m = high * 0.46 * (1 - 0.45 * u * u); return m + F.reduce((t, [a, h, b]) => t + max(0, h - m) * Math.exp(-(((u - a) / b) ** 2) * 1.6), 0); }, hem = (u) => 0.75 + 0.5 * noise(u * 3.1, seed) + 0.25 * sin(u * 9 + seed);
-  X.grid(18, cols + 10, (_, v, i) => { const f = (i / 18) ** 1.5, u = (v - 0.5) * 2, h = tall(u), g = max(0, 1 - f * h / high) ** 9, wide = w * (0.43 + 0.05 * (1 - f) + 0.42 * g), rib = 0.5 + 0.5 * sin(u * w * 9 + seed + 0.8 * sin(f * 6 + u * 4)), o = -0.06 + 0.2 * (1 - f) + 1.35 * g * hem(u) + (0.12 * rib + 0.08 * noise(u * 5 + f * 2, seed)) * (1 - 0.5 * f) - 0.4 * abs(u) ** 6 - (i > 16 ? 0.16 * (i - 16) : 0), [a, b] = at(o, u * wide); return [a, y0 + 0.012 + h * f, b, (0.17 + 0.06 * rib) * (1 - 0.72 * f * f)]; });
+  const n0 = 2 + round(w * 0.5), F = Array.from({ length: n0 }, (_, i) => [((i + 0.5) / n0 - 0.5) * 1.8 + R(-0.12, 0.12), high * (0.6 + 0.45 * ((i * 0.618 + seed) % 1)), 1.7 / n0 + R(0.12)]);
+  const tall = (u) => { const m = high * 0.46 * (1 - 0.45 * u * u); return m + F.reduce((t, [a, h, b]) => t + max(0, h - m) * Math.exp(-(((u - a) / b) ** 2) * 1.6), 0); }, hem = (u) => 0.8 + 0.4 * noise(u * 1.7, seed) + 0.1 * sin(u * 5 + seed);
+  X.grid(18, cols + 10, (_, v, i) => { const f = (i / 18) ** 1.5, u = (v - 0.5) * 2, h = tall(u), g = max(0, 1 - f * h / high) ** 9, wide = w * (0.43 + 0.05 * (1 - f) + 0.42 * g), rib = 0.5 + 0.5 * sin(u * w * 9 + seed + 0.8 * sin(f * 6 + u * 4)), o = -0.06 + 0.2 * (1 - f) + 0.46 * max(0, 1 - f * h / 2.6) ** 0.5 + 1.2 * g * hem(u) + (0.09 * rib + 0.08 * noise(u * 5 + f * 2, seed)) * (1 - 0.5 * f) - 0.55 * abs(u) ** 4 - (i > 16 ? 0.16 * (i - 16) : 0), [a, b] = at(o, u * wide); return [a, y0 + 0.012 + h * f, b, (0.34 + 0.05 * rib) * (1 - 0.6 * f * f)]; });
   sprawl(q, ...[at(1.2, R(-0.4, 0.4) * w)].flatMap(([a, b]) => [a, y0, b]), w * R(0.75, 1));
   if (burn) { const [p, o] = at(1.3); cluster(q, p, y0, o, { r: 0.6, n: 10, k: 1.05, yaw, light: 1.6 }); } if (!y1) return;
   // the fall: a thick sheet over the ledge that hangs in tongues
