@@ -6,7 +6,7 @@
 
 One garden, two suns, two paths that cross. One goes over the glass roof and the other goes under it, by the water. Each starts under one sun and ends under the other.
 
-**Look.** Glasshouses with bronze ribs, pale stone, black pools, white roots and lilies. Two eclipsed suns hang in the sky: an amber one on the left and a pearl one with a lilac edge on the right.
+**Look.** Kew Gardens under two eclipsed suns. Glasshouses with bronze ribs, pale stone, black pools, white roots and lilies. Two eclipsed suns hang in the sky: an amber one on the left and a pearl one with a lilac edge on the right.
 
 **Chosen painting.** Both: `11_garden_of_eclipses/option_a_twin_sun_botanical.jpg` and `option_c_inverted_canopy.jpg`.
 
@@ -26,18 +26,24 @@ Each level has a floor plan that no other level in the game has, and one kind of
 
 | Level | The floor plan is | On the skyline |
 | --- | --- | --- |
-| 1. Two Shadows | A figure of eight | A pair of suns on one mast |
-| 2. The Hothouse | One 206 m glasshouse with rooms like leaves on a stalk | Boiler stacks |
-| 3. Keep It Dark | A cut flower on a bent stem | Metal flowers |
-| 4. The Sun Trap | A lens: two curved walks that bulge apart and meet at the Heliotrope | Lenses in forks |
-| 5. The Cuttings | A root that splits and splits again | Stepped falls |
-| 6. High Water | Two basins joined at the waist | Water towers shaped like cups |
-| 7. Grafting Beds | Open shears, turned 45° | Trees bound at the neck |
-| 8. The Sundial | Half a clock face round the court | Gnomons |
-| 9. The Citadel | A pinwheel of three bent arms | Ringed spheres |
+| 1. Two Shadows | A figure of eight | The Temperate House, and pairs of suns on masts |
+| 2. The Hothouse | One 206 m glasshouse with rooms like leaves on a stalk | The Palm House with its brick chimney tower, and boiler stacks |
+| 3. Keep It Dark | A cut flower on a bent stem | The Hive, and metal flowers |
+| 4. The Sun Trap | A lens: two curved walks that bulge apart and meet at the Heliotrope | The Alpine House, and lenses in forks |
+| 5. The Cuttings | A root that splits and splits again | The Princess of Wales Conservatory, and stepped falls |
+| 6. High Water | Two basins joined at the waist | The Waterlily House with giant pads, and water towers shaped like cups |
+| 7. Grafting Beds | Open shears, turned 45° | The Treetop Walkway, and trees bound at the neck |
+| 8. The Sundial | Half a clock face round the court | A giant gnomon, and the Temple of Aeolus beside the court |
+| 9. The Citadel | A pinwheel of three bent arms | The Great Pagoda, and ringed spheres |
 | 10. The Warrant | One tall flower: a 118 m stem and a cap | Bell glasses |
-| 11. Three Signs | A three-pronged fork on a 216 m hall | Stacked lantern cases |
+| 11. Three Signs | A three-pronged fork on a 216 m hall | Stacked plant cases |
 | 12. Behind the Veil | A honeycomb of wet cells | Hanging roots |
+
+## Kew Gardens
+
+The realm borrows its great buildings from Kew. Eight of them stand on the skylines above, each at its real proportions, and they are drawn in `js/halls/garden/kew.js`. The long hall in The Hothouse is the Palm House from the inside.
+
+Every walk is planted along the outside of its balustrade with palms, tree ferns, bananas and flower borders, so the plants never take floor from a fight. Each main court also has one or two small houses beside it, and no two courts have the same view. Keep both when a level is finished.
 
 ## Worth knowing
 

@@ -29,7 +29,8 @@ export function border(k,{inset=3,step=12,size=3,from=.5},draw) {
   return out;
 }
 
-const gap=(lay,p)=>Math.min(
+// How far a point is from the nearest floor
+export const gap=(lay,p)=>Math.min(
   ...lay.P.flatMap(r=>r.outline.map((l,i)=>near(p,l,r.outline[(i+1)%r.outline.length]))),
   ...lay.B.map(b=>near(p,b.A,b.C)-b.w));
 
