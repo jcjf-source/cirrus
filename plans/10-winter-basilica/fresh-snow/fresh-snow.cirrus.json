@@ -113,7 +113,7 @@
       "id": "censer-vault",
       "type": "room",
       "name": "Ember-censer crypt",
-      "notes": "Secret. Frost-sealed vestry tucked behind a snow-drifted buttress arch off frost terrace.",
+      "notes": "Secret. Frost-sealed vestry tucked behind a snow-drifted buttress off frost terrace.",
       "refs": [
         {
           "file": "04_split_rose.png"

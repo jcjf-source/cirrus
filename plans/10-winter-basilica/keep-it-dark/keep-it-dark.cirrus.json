@@ -10,7 +10,7 @@
       "id": "crypt-rim-nw",
       "type": "room",
       "name": "Upper crypt rim",
-      "notes": "-4 m snow landing where the warm amber glow of the ember shrine shines upward through broken ribs.",
+      "notes": "-4 m snow landing where the warm amber glow of the ember shrine shines up between poles that somebody burned.",
       "refs": [
         {
           "file": "02_keep_it_dark_mood.jpg"
@@ -131,7 +131,7 @@
     {
       "id": "ember-step-s",
       "type": "room",
-      "name": "Rib landing",
+      "name": "Ash landing",
       "notes": "-8 m horseshoe curve beneath fallen masonry and warm fire bowls. Guarded by 1 Thaw Bearer and 2 Cathedral Wolves; hides Rib Vault.",
       "refs": [
         {
@@ -233,8 +233,8 @@
     {
       "id": "rib-vault",
       "type": "room",
-      "name": "Fractured-rib crypt",
-      "notes": "Secret. Recessed frost-draped reliquary behind a broken altar screen off rib landing.",
+      "name": "Burnt-pole crypt",
+      "notes": "Secret. Recessed frost-draped reliquary behind a broken altar screen off ash landing.",
       "refs": [
         {
           "file": "04_mourning_arch.png"
@@ -335,7 +335,7 @@
     {
       "id": "arch-turn-se",
       "type": "room",
-      "name": "Mourning-arch turn",
+      "name": "Mourning turn",
       "notes": "-8 m corner turning on toward the slender golden ember shrine. Guarded by 1 Ice Penitent and 1 Frostbound Nun.",
       "refs": [
         {
@@ -359,7 +359,7 @@
       "id": "ember-altar-court",
       "type": "room",
       "name": "Ember-shrine rotunda",
-      "notes": "Climax altar court from 03_burial_ground.jpg (54 x 60 m at -8 m): round ice court under broken arches. Altar occupies dead centre (clear: 0); the 20 x 18 x 9 m twin broken cathedral ribs with the golden ember shrine (broken left ice fin + bronze tie) stand moved back into the far arch.",
+      "notes": "Climax altar court from 03_burial_ground.jpg (54 x 60 m at -8 m): round ice court inside a ring of charred poles. Altar occupies dead centre (clear: 0); the 20 x 18 x 9 m tent of five charred poles over the golden ember shrine stands moved back to the far rim.",
       "refs": [
         {
           "file": "01_keep_it_dark.jpg"
@@ -411,8 +411,8 @@
     {
       "id": "sexton-drop-n",
       "type": "room",
-      "name": "Sexton descent arch",
-      "notes": "Exit arch descending next to Burial Ground (-12 m).",
+      "name": "Sexton descent",
+      "notes": "Exit descending next to Burial Ground (-12 m).",
       "refs": [
         {
           "file": "01_keep_it_dark.jpg"
@@ -620,7 +620,7 @@
       "id": "d-w3-sec",
       "type": "door",
       "name": "Shattered choir screen",
-      "notes": "Conceals Fractured-rib crypt.",
+      "notes": "Conceals Burnt-pole crypt.",
       "refs": [],
       "x": -99.11,
       "y": 52.43,
@@ -828,8 +828,8 @@
     {
       "id": "z-w3-ribs",
       "type": "zone",
-      "name": "Broken mourning ribs & ember shrine (18 m)",
-      "notes": "20 x 18 x 9 m twin broken cathedral ribs framing the ember shrine (broken left ice fin & short bronze tie), set back on the far rim.",
+      "name": "Charred poles & ember shrine (17 m)",
+      "notes": "20 x 18 x 9 m tent of five charred poles over the ember shrine, set back on the far rim.",
       "refs": [
         {
           "file": "01_keep_it_dark.jpg"

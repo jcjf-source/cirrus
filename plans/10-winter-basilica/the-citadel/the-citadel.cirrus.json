@@ -10,7 +10,7 @@
       "id": "spiral-sw-w",
       "type": "room",
       "name": "Deep-nave landing",
-      "notes": "-16 m spiral entry where meltwater drips from shattered gilded arches.",
+      "notes": "-16 m spiral entry where meltwater drips from crystals as tall as towers.",
       "refs": [
         {
           "file": "02_the_citadel_mood.jpg"
@@ -193,8 +193,8 @@
     {
       "id": "thaw-exit-nw",
       "type": "room",
-      "name": "Aurora sanctuary arch",
-      "notes": "-20 m arch opening onward to Three Signs.",
+      "name": "Aurora sanctuary",
+      "notes": "-20 m way onward to Three Signs.",
       "refs": [
         {
           "file": "01_the_citadel.jpg"
