@@ -922,7 +922,7 @@ export const BossFight = (Base) =>
       this.coins(e.x, e.z, 14);
       this.p.flasks = 3;
       this.world.callShip();
-      this.after(3.4, () => this.ui.banner('The light is out', 'Your airship is coming alongside. Gather your spoils and board her.'));
+      this.after(3.4, () => this.ui.banner('The light is out', this.paths ? 'The way out is open. Gather your spoils and follow the gold tip.' : 'Your airship is coming alongside. Gather your spoils and board her.'));
       this.save();
     }
   };

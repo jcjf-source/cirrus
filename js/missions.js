@@ -193,7 +193,7 @@ export const Missions = (Base) =>
       this.coins(this.p.x, this.p.z, 8);
       this.world.callShip();
       if (o.rounds) this.ui.banner('Three rounds won', 'Open Combat report to review your path.', 'drill');
-      else this.ui.banner('Passage secured', 'The airship is alongside. Choose your next destination.');
+      else this.ui.banner('Passage secured', this.paths ? 'The way out is open. Follow the gold tip.' : 'The airship is alongside. Choose your next destination.');
       sfx('victory');
     }
     ebb(P) {

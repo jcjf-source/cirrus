@@ -1,6 +1,7 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
 import * as LIFT from './lift.js';
-import { HallFights, playSite } from './hall_fights.js';
+import { HallFights } from './hall_fights.js';
+import { playSite } from './hall_plan.js';
 import { recordOutfit } from './set_effects.js';
 import { combatTime } from './combat_timing.js';
 import { feedback, readComfort } from './comfort.js';
