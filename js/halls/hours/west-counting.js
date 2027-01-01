@@ -3,6 +3,7 @@
 import { H, at, polar, rad, angle, len, rod, hoop, gear, motion, column, turn, orb, wheel } from './kit.js';
 import { sides, seal, rose, lintel } from './west-arcades.js';
 import { pendant, outcrop } from './metalwork.js';
+import { upperStacks } from './west-cloister.js';
 
 // A continuous light brass gallery above the dark drawer faces.
 // Each upright, curved fillet and shelf bracket shares the same pitch.
@@ -38,13 +39,7 @@ export function barrel(k,p) {
     k.box(q,span,3.68,11.26,.17,H.brass);
     const ledge=z-s*6.32;
     gallery(k,p[0],ledge,s,span);
-    for(let j=-2;j<=2;j++){
-      const x=p[0]+j*10;
-      if(!j)continue;
-      const u=[x,ledge+s*1.53];
-      k.box(u,.74,.93,11.42,9.67,H.stone);
-      k.box(u,.94,4.57,20.7,.39,H.brass);
-    }
+    upperStacks(k,p,ledge,s);
     for(const [a,b] of [[-90,-67],[-66,-43],[-42,-18]]){
       const arc=(v,w,colour)=>hoop(k,p,22.61,v,w,span,colour,t,s*a,s*b,14);
       arc(r,.62,H.dark);
