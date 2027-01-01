@@ -93,6 +93,17 @@ function free(lay,id,x,z,r=1){
 
 function firstDial(w){
   const {lay}=w,p=lay.at('first-dial-court'),stair=lay.road('p-dial-sight');
+  const west=lay.road('p-apron-west'),east=lay.road('p-apron-east');
+  assert.deepEqual(west.parts,east.parts,'apron stair landings match');
+  const [l,r,lo,hi]=west.parts.find(([,,y,h])=>y!==h);
+  assert.ok(l-west.s0<3 && hi>lo,'stairs start at the apron');
+  for(const road of [west,east]){
+    for(let i=0;i<=road.steps;i++){
+      const d=l+(r-l)*i/road.steps;
+      const x=road.A[0]+d*road.d[0],z=road.A[1]+d*road.d[1];
+      assert.ok(Math.abs(lay.ground(x,z)-lo-(hi-lo)*i/road.steps)<.001);
+    }
+  }
   const blade=lay.items.get('z-dawn-blade'),landing=w.fit.circles.filter(q=>q.what===p.id);
   assert.deepEqual([blade.x,blade.y,blade.angle],[p.x,p.z,0]);
   assert.equal(landing.length,2);
@@ -336,6 +347,36 @@ instrument('first-dial','first-dial-court',(c,p)=>{
       assert.ok(Math.abs(a.speed*m+b.speed*n)<1e-5);
       const phase=(line+a.phase)*m+(line+Math.PI+b.phase)*n;
       assert.ok(Math.abs(1+Math.cos(phase))<1e-5,'tooth faces a gap');
+    }
+  }
+});
+
+instrument('first-dial','west-rim-walk',(c,p,w,hall)=>{
+  const gears=c.motions.filter(m=>m.kind==='spin');
+  assert.equal(gears.length,3);
+  const [wheel,...pinions]=gears;
+  for(const small of pinions)assert.ok(Math.abs(wheel.speed*36+small.speed*16)<1e-6);
+
+  // Check the actual swinging outlines on the opposite loggia. Each
+  // bob stays in its own bay, above the parapet bed at rest and clear
+  // of both fluted piers when it reaches either end of its arc.
+  const east=w.lay.at('east-rim-walk');
+  hall.room(c,east);
+  const row=c.motions.filter(m=>m.kind==='swing'&&m.centre.y>east.y+18);
+  assert.equal(row.length,4);
+  const halfBay=(row[1].centre.x-row[0].centre.x)/2;
+  const v=new T.Vector3();
+  for(const [i,m] of row.entries()){
+    if(i)assert.ok(m.speed<row[i-1].speed,'longer pendulums run more slowly');
+    for(const angle of [0,Math.PI/2,3*Math.PI/2]){
+      c.update(angle/m.speed);
+      m.mesh.updateMatrixWorld();
+      const points=m.mesh.geometry.attributes.position;
+      for(let j=0;j<points.count;j++){
+        v.fromBufferAttribute(points,j).applyMatrix4(m.mesh.matrixWorld);
+        assert.ok(Math.abs(v.x-m.centre.x)<halfBay-.82);
+        assert.ok(v.y>east.y+11.61);
+      }
     }
   }
 });
