@@ -73,30 +73,30 @@ export function sprawl(q, x, y, z, r) {
   const { X, c } = q, R = X.R, on = (a, d) => c.lay.shapeOf(x + cos(a) * d, z + sin(a) * d), arms = Array.from({ length: 7 }, (_, i) => [((i + R(0.1, 0.9)) / 7) * TAU, R(0.1, 0.42), R(0.26, 0.5)]), s = R(TAU); if (!on(0, 0)) return;
   const edge = (a) => { let e = 0.34 + 0.05 * sin(a * 2 + s) + 0.02 * sin(a * 5 + s * 2); for (const [b, l, w] of arms) { const d = Math.atan2(sin(a - b), cos(a - b)) / w; e += l * Math.exp(-d * d); } return e * r; }, M = 64, far = Array.from({ length: M }, (_, i) => { const a = (i / M) * TAU; let e = edge(a); while (e > 0.15 && !on(a, e + 0.15)) e *= 0.8; return e; });
   for (let n = 0; n < 5; n++) for (let i = 0; i < M; i++) far[i] = Math.min(far[i], (far[(i + 1) % M] + far[(i + M - 1) % M]) / 2 + 0.02 * r); // where it was held back at an edge it is round too
-  X.grid(4, M, (_, u, i, j) => { const a = u * TAU, e = far[j % M], t = [0, 0.6, 0.88, 0.97, 1][i], h = [0.022, 0.024, 0.046, 0.032, -0.01][i]; return [x + cos(a) * e * t, y + 0.012 + h, z + sin(a) * e * t, OLD + 0.46 + (i === 2 ? 0.22 : 0) - (i > 3 ? 0.2 : 0) + 0.06 * sin(a * 5 + s)]; });
+  X.grid(4, M, (_, u, i, j) => { const a = u * TAU, e = far[j % M], t = [0, 0.6, 0.88, 0.97, 1][i], h = [0.022, 0.024, 0.046, 0.032, -0.01][i]; return [x + cos(a) * e * t, y + 0.012 + h, z + sin(a) * e * t, OLD + 0.4 + (i === 2 ? 0.2 : 0) - (i > 3 ? 0.2 : 0) + 0.06 * sin(a * 5 + s)]; });
 }
 // Wax that has run down a pier for years: thick runs that cling to its shafts, each swollen where it stopped for a while, heaped over the steps of
 // its base and spread in round lobes on the floor. (x, z) lies `back` before the middle of the pier; y0: the floor, y1: the ledge it came over.
 // No two are alike: some are all runs, some a stepped heap, some a low bank with the stubs of great candles
-export function waxed(q, x, z, y0, y1, n, w, { fall = 4, burn = true, high = 2.3, back = 1.05, light = 1.6, room = 9 } = {}) {
+export function waxed(q, x, z, y0, y1, n, w, { fall = 4, burn = true, high = 2.3, back = 1.05, light = 1.6, room = 9, proud = 0 } = {}) {
   const { X, c } = q, R = X.R, yaw = atan2(n[0], n[1]), seed = R(6), C = [x - n[0] * back, z - n[1] * back], r = 0.5 + 0.25 * w, kind = Math.floor(R(3)), way = (a) => [sin(yaw + a), cos(yaw + a)];
   // the stone under it: the shafts, and below them the two square steps of the base with their corners worn
   const stone = (a, y) => { const k = (abs(cos(a)) ** 12 + abs(sin(a)) ** 12) ** (-1 / 12), s = smooth(0.5, 0.64, y / r), t = smooth(0.26, 0.4, y / r); return (r * 1.3 * k * (1 - t) + r * 1.16 * k * t) * (1 - s) + r * s; };
   // each run: where it lies, how high it began, how wide and how thick it is, how far its foot went
-  const N = [5, 4, 4][kind], lean = R(-0.3, 0.3), runs = Array.from({ length: N }, (_, i) => { const main = i === 1 || (N > 4 && i === 3), f = [1.75, 1.4, 1.05][kind]; return { a: ((i + 0.5) / N - 0.5) * 2.5 + lean + R(-0.16, 0.16), h: high * f * (main ? R(0.95, 1.25) : R(0.42, 0.8)), b: R(0.17, 0.26) * (main ? 1.4 : 1), t: R(0.19, 0.26) * (main ? 1.35 : 1), s: R(6), l: R(0.62, 0.95), out: R(0.35, 0.75) * (main ? 1.5 : 1) }; });
+  const N = [5, 4, 4][kind], lean = R(-0.3, 0.3), runs = Array.from({ length: N }, (_, i) => { const main = i === 1 || (N > 4 && i === 3), f = [1.75, 1.4, 1.05][kind]; return { a: ((i + 0.5) / N - 0.5) * 2.5 + lean + R(-0.16, 0.16), h: high * f * (main ? R(0.95, 1.25) : R(0.42, 0.8)), b: R(0.17, 0.26) * (main ? 1.4 : 1), t: R(0.19, 0.26) * (main ? 1.35 : 1), s: R(6), l: R(0.8, 1.5), out: R(0.35, 0.75) * (main ? 1.5 : 1) }; });
   // it swelled towards its foot, and set in steps: each hangs a little over the next
   const thick = (a, y) => {
     let m = 0; for (const o of runs) {
       if (y > o.h) continue; const d = (a - o.a - 0.07 * sin(y * 1.7 + o.s)) / (o.b * (1 + 1.1 * Math.exp(-y / 0.55))); if (d * d > 9) continue;
-      const g = ((y + 0.12 * sin(a * 5 + o.s) + o.s) / o.l) % 1, step = 0.72 + 0.5 * (1 - g) ** 2 * smooth(0, 0.16, g); m += (o.t * smooth(0, 0.5, o.h - y) * (0.62 + 0.38 * (1 - y / o.h)) * step * (1 + 0.14 * sin(y * 7 + o.s)) * Math.exp(-d * d)) ** 2; }
-    const heap = [0.14, 0.3, 0.24][kind] * Math.exp(-((y / (kind === 1 ? 0.75 : 0.5)) ** 2)) * Math.exp(-((a / 1.25) ** 4)); return sqrt(m) + heap * (0.8 + 0.2 * sin(a * 6 + seed)) - 0.05; };
+      const g = ((y + 0.3 * sin(y * 1.3 + o.s * 2) + 0.14 * sin(a * 5 + o.s) + o.s + 1) / o.l) % 1, step = 0.84 + 0.3 * (1 - g) ** 2 * smooth(0, 0.16, g); m += (o.t * smooth(0, 0.5, o.h - y) * (0.62 + 0.38 * (1 - y / o.h)) * step * (1 + 0.07 * sin(y * 7 + o.s)) * Math.exp(-d * d)) ** 2; }
+    const heap = [0.14, 0.3, 0.24][kind] * Math.exp(-((y / (kind === 1 ? 0.75 : 0.5)) ** 2)) * Math.exp(-((a / 1.25) ** 4)) * (0.8 + 0.2 * sin(a * 6 + seed)), T = sqrt(m) + heap; return T - 0.05 + proud * smooth(0.02, 0.12, T); }; // proud: how far other stone stands out before the shafts
   const lobe = (a) => { let e = 0.12; for (const o of runs) e = max(e, o.out * Math.exp(-(((a - o.a) / 0.3) ** 2))) + 0.22 * o.out * Math.exp(-(((a - o.a) / 0.5) ** 2)); return e * (1 - smooth(1.45, 1.85, abs(a))) * [1, 1.15, 1.3][kind]; };
   const M = 62, A = 1.95, low = 0.2, top = max(...runs.map((o) => o.h)), far = Array.from({ length: M + 1 }, (_, j) => { const a = (j / M - 0.5) * 2 * A, [u, v] = way(a), s = stone(a, low) + thick(a, low); let e = min(lobe(a), max(0.03, room - s)); while (e > 0.04 && !c.lay.shapeOf(C[0] + u * (s + e + 0.12), C[1] + v * (s + e + 0.12))) e *= 0.8; return e; });
   for (let k = 0; k < 2; k++) for (let j = 1; j < M; j++) far[j] = (far[j - 1] + far[j] * 2 + far[j + 1]) / 4;
   const up = max(12, round(top / 0.14)), out = [0.12, 0.3, 0.55, 0.8, 0.94, 1], tall = [0.15, 0.115, 0.088, 0.082, 0.05, -0.02];
   X.grid(up + out.length, M, (_, v, i, j) => {
     const a = (v - 0.5) * 2 * A, [s, t] = way(a), y = i <= up ? low + (top - low) * (1 - i / up) ** 1.25 : 0, T = thick(a, max(low, y)), e = i <= up ? 0 : out[i - up - 1] * far[j], d = stone(a, max(low, y)) + T + e, Y = i <= up ? y : tall[i - up - 1] * (0.82 + 0.18 * sin(a * 7 + e * 5 + seed));
-    return [C[0] + s * d, y0 + Y, C[1] + t * d, OLD + max(0.02, min(0.98, i <= up ? 0.16 + 3.1 * max(0, T) + 0.1 * smooth(0.3, 1.4, y) : 0.6 - 0.16 * (i - up === 6) + 0.1 * sin(a * 9 + e * 6)))];
+    return [C[0] + s * d, y0 + Y, C[1] + t * d, OLD + max(0.02, min(0.98, i <= up ? 0.16 + 3.1 * max(0, T - proud) + 0.1 * smooth(0.3, 1.4, y) : 0.6 - 0.16 * (i - up === 6) + 0.1 * sin(a * 9 + e * 6)))];
   });
   // what hangs from the lips of its steps
   for (const o of runs) if (o.h > 1.4) for (let k = 0; k < 2; k++) { const a = o.a + R(-0.8, 0.8) * o.b, y = R(0.35, 0.8) * o.h, [s, t] = way(a), d = stone(a, y) + max(0.03, thick(a, y)) * 0.9, l = R(0.16, 0.42); X.strand([0, 0.4, 0.8, 0.95, 1].map((f) => [C[0] + s * d, y0 + y - f * l, C[1] + t * d]), (f) => 0.05 * (1 - 0.5 * f) * (f > 0.97 ? 0.3 : 1), OLD + 0.75, 6); }
