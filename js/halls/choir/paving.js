@@ -17,7 +17,7 @@ const within = (P, H) => H.reduce((o, h) => (o.length > 2 ? side(o, h) : []), P)
 const without = (P, H) => { const out = []; for (const h of H) { const o = side(P, h.map((v) => -v)); if (o.length > 2) out.push(o); P = side(P, h); if (P.length < 3) break; } return out; };
 const noise = (x, z, s) => { const h = (i, j) => { const v = sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return v - floor(v); }, i = floor(x), j = floor(z), u = x - i, v = z - j, f = u * u * (3 - 2 * u), g = v * v * (3 - 2 * v); return (h(i, j) * (1 - f) + h(i + 1, j) * f) * (1 - g) + (h(i, j + 1) * (1 - f) + h(i + 1, j + 1) * f) * g; };
 
-// p: the hall. disc: its round floor { x, z, r, far }, or nothing. ways: the gaps in its outline, or strips of floor that are known already, [from, to, width]. from: where the ring of wedges ends
+// p: the hall. disc: its round floor { x, z, r, far }, or nothing. ways: strips of floor to the ways out of it, [from, to, width]. from: where the ring of wedges ends
 // panels: [angle, how far out its middle is, length, width] of a floor of boards, for a hall with works under it
 export function pave(w, p, { disc, ways, from, coat, panels = [] }) {
   const O = p.outline, R = rng(round(abs(p.x) * 3 + abs(p.z) * 11) + 7), C = [p.x, p.z], V = [], K = [], U = [], y = p.y + 0.002, seed = R(90);
@@ -37,8 +37,7 @@ export function pave(w, p, { disc, ways, from, coat, panels = [] }) {
   // about the medallion: wedges, dark ones and wine-red ones by turns, in a pale course
   if (from) { const edge = from - 0.62; ring(from, edge, round(from * 2.6), 'long', 1.16); for (let r = edge; r > disc.r * 0.88; r -= 1.35) ring(r, max(r - 1.35, disc.r * 0.84), round((r * TAU) / 1.9), 'plain', (i) => (i % 2 ? 0.76 : 0.92)); }
   const start = (a, r) => { const l = hypot(a[0] - p.x, a[1] - p.z) || 1; return [p.x + ((a[0] - p.x) / l) * r, p.z + ((a[1] - p.z) / l) * r]; }, wheel = from ? (P) => { const m = P.reduce((t, q) => [t[0] + q[0] / P.length, t[1] + q[1] / P.length], [0, 0]), l = hypot(m[0] - p.x, m[1] - p.z) || 1, n = [(m[0] - p.x) / l, (m[1] - p.z) / l]; return [n[0], n[1], -(n[0] * p.x + n[1] * p.z) - from]; } : null;
-  const wayOut = []; for (const e of ways) { if (Array.isArray(e)) { wayOut.push(e); continue; } if (e.L < 2.6) continue; const end = [e.x, e.z], a = from ? start(end, from - 0.02) : start(end, 0), wide = min(e.L - 0.6, 3.2); if (hypot(end[0] - a[0], end[1] - a[1]) < 1.6) continue; wayOut.push([a, end, wide]); }
-  for (const [a, b, wide] of wayOut) { strip(a, b, wide, 3, 1.9, 'plain', 1.14, { area: rim }); cut.push(box(a, b, wide)); }
+  for (const [a, b, wide] of ways) { if (hypot(b[0] - a[0], b[1] - a[1]) < 1.6) continue; strip(a, b, wide, 3, 1.9, 'plain', 1.14, { area: rim }); cut.push(box(a, b, wide)); }
   for (const [deg, far, l, wide] of panels) { const d = [cos((deg * PI) / 180), sin((deg * PI) / 180)], a = [p.x + d[0] * (far - l / 2), p.z + d[1] * (far - l / 2)], b = [p.x + d[0] * (far + l / 2), p.z + d[1] * (far + l / 2)], more = { ink: [1.5, 0.86, 0.52] }; for (const s of SIDES) { const o = (q) => [q[0] - d[1] * s * (wide / 2 + 0.2), q[1] + d[0] * s * (wide / 2 + 0.2)]; strip(o(a), o(b), 0.4, 1, 2.1, 'long', 1.1); } strip(a, b, wide, round(wide / 0.42), 3.6, 'board', 0.8, more); cut.push(box(a, b, wide + 0.8)); }
   // the corners of the floor, without those that only break a long side
   const I = drawnIn(O, 2.5, C), far = I.filter((q, i) => { const a = I[(i + I.length - 1) % I.length], b = I[(i + 1) % I.length], u = [q[0] - a[0], q[1] - a[1]], v = [b[0] - q[0], b[1] - q[1]]; return abs(u[0] * v[1] - u[1] * v[0]) > 0.2 * hypot(...u) * hypot(...v); });

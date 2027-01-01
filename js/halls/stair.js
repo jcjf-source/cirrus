@@ -48,7 +48,7 @@ export function stairHall(spec, more = {}) {
   // large it is there in any case }
   function rounds(c) {
     const p = first(c, spec), laid = more.floor ? [{ x: p.x, y: p.y, z: p.z, r: round_(c, p) }] : []; if (laid.length) { for (const o of [...c.seconds, ...c.lay.P.filter((o) => c.lay.items.get(o.id).clear).map((o) => ({ x: o.x, y: o.y, z: o.z, r: min(round_(c, o), 14) }))]) { for (const q of c.standing) { const d = hypot(q.at.x - o.x, q.at.y - o.z) - 1.9; if (d < o.r && d > o.r * 0.62 && abs(q.at.floor - o.y) < 1) o.r = d; } if (o.r > 5 && laid.every((q) => hypot(q.x - o.x, q.z - o.z) > 2)) laid.push(o); } }
-    for (const o of laid) { const q = c.lay.P.find((e) => hypot(e.x - o.x, e.z - o.z) < 2 && abs(e.y - o.y) < 1); if (!q) continue; o.r = more.wide?.[q.id] ?? o.r; o.room = q.id; o.far = o.r * farthest(more.floor + (o === laid[0] ? '' : '2')); const { clear } = c.lay.items.get(q.id), most = reach(q, 99) - 2.75, ring = min(max(o.far + 1.7, clear ? clear / 2 + 0.8 : 0), most); if (ring > o.r + 0.5) o.ring = ring; }
+    for (const o of laid) { const q = c.lay.shapeOf(o.x, o.z); if (!c.lay.P.includes(q) || abs(q.y - o.y) > 1 || laid.some((e) => e.room === q.id)) continue; o.r = more.wide?.[q.id] ?? o.r; o.room = q.id; o.far = o.r * farthest(more.floor + (o === laid[0] ? '' : '2')); const { clear } = c.lay.items.get(q.id), most = reach({ outline: q.outline, x: o.x, z: o.z }, 99) - 2.75, ring = min(max(o.far + 1.7, clear ? clear / 2 + 0.8 : 0), most); if (ring > o.r + 0.5) o.ring = ring; }
     return laid;
   }
   const close = (c, id) => { c.plan.done(id); closeArea(c, id); for (const m of c.made[id] ?? []) if (/^cut stone/.test(m.name)) m.material = quarried(m.material); };
@@ -60,9 +60,9 @@ export function stairHall(spec, more = {}) {
       const tight = crowded(c, e); if (on.length && e.L > 0.6 && !tight) ledge(c, q, e, 3.2); B.as('balustrade', () => balustrade(q, e, { gone: item.clear ? 0.12 : 0.18 })); if (e.n[1] > -0.5 && !on.length && !tight) B.as('undercroft', () => undercroft(q, e)); else if (tight) B.as('stone', () => B.at(e.x, e.y - 4.4, e.z, e.yaw).loft([0, 0, 0.34], e.L, 0.56, [[0, 0], [0, 4.2]], INK.stone, { coat: 'wall' })); else c.skirt(S, e, { down: on.length ? 1.6 : 5 });
     }
     const E = c.edges(id), wide = ['x', 'z'].map((k) => max(...E.map((e) => abs(e[k] - p[k])))), low = wide.some((v) => v > 44) || [...Array(16).keys()].some((i) => { const a = (i * Math.PI) / 8, x = p.x + Math.cos(a) * wide[0] * 1.35, z = p.z + Math.sin(a) * wide[1] * 1.35; return c.lay.shapeOf(x, z) && c.lay.ground(x, z) < p.y - 5; }), k = low ? 0.46 : 0.6; B.as('rock', () => crag(B, B.at(p.x, 0, p.z), max(...wide) * k, p.y - (low ? 7.5 : 12.5), -40, round(abs(p.x)) + 5, undefined, wide.map((v) => v * k)));
-    const disc = c.laid.find((o) => o.room === id), ways = disc?.ring ? c.gaps(id).filter((e) => e.L > 2.6).map((e) => { const l = hypot(e.x - p.x, e.z - p.z); return [[p.x + ((e.x - p.x) / l) * disc.ring, p.z + ((e.z - p.z) / l) * disc.ring], [e.x, e.z], min(e.L - 0.6, 3.2)]; }) : [];
-    goldwork(B, { O: p.outline, x: p.x, z: p.z, y: p.y, from: item.clear ? min(item.clear / 2, p.bound * 0.62) : disc?.r ?? 0, broad: !!item.clear || !!disc?.ring, wheel: disc?.ring, ways });
-    if (!S.fit) pave(c.w, p, { disc, ways: disc?.ring ? ways : c.gaps(id), from: disc?.ring, coat: paved(), panels: more.boards?.[id] });
+    const disc = c.laid.find((o) => o.room === id), m = disc?.ring ? disc : p, ways = c.gaps(id).filter((e) => e.L > 2.6).map((e) => { const l = hypot(e.x - m.x, e.z - m.z) || 1, r = disc?.ring ?? 0; return [[m.x + ((e.x - m.x) / l) * r, m.z + ((e.z - m.z) / l) * r], [e.x, e.z], min(e.L - 0.6, 3.2)]; });
+    goldwork(B, { O: p.outline, x: m.x, z: m.z, y: p.y, from: item.clear ? min(item.clear / 2, p.bound * 0.62) : disc?.r ?? 0, broad: !!item.clear || !!disc?.ring, wheel: disc?.ring, ways: disc?.ring ? ways : [] });
+    if (!S.fit) pave(c.w, { x: m.x, z: m.z, y: p.y, outline: p.outline }, { disc, ways, from: disc?.ring, coat: paved(), panels: more.boards?.[id] });
     age(c, p, { each: 120, much: 0.8, S, keep: item.clear ? [[p.x, p.z, item.clear * 0.5]] : [] }); dress[id]?.(c, p, q); close(c, id); close(c, 'foot ' + id);
   }
   function road(c, b) {
