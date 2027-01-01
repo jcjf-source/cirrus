@@ -21,11 +21,12 @@ const embed=(name,type)=>'data:'+type+';base64,'+readFileSync(resolve(here,name)
 const {build}=createRequire(import.meta.url)('esbuild');
 // Replace the source checkout's asynchronous loader. Keep all other
 // realms out of this file, including their plans and mesh builders.
-const source=chosen?
+const hallId=chosen?.id??(levels===hours?'hours':levels===sea?'sea':null);
+const geometry=hallId?`import * as hall from '../../js/halls/${hallId}.js'; export {hall};`:'export const hall=undefined;';
+const source=`export const pair=${JSON.stringify(review)};`+geometry+(chosen?
   `import {catalogue} from './realms.js';
-   import * as hall from '../../js/halls/${chosen.id}.js';
    export const collection=catalogue('${chosen.id}',${JSON.stringify(levels.map(l=>l.doc))},hall);`:
-  'export const collection=null;';
+  'export const collection=null;');
 const plugins=[{name:'selected-levels',setup(b){
   b.onLoad({filter:/[/\\]cathedral-review[/\\]source\.js$/},()=>({contents:source,resolveDir:here}));
 }}];

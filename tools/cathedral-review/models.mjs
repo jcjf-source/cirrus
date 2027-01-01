@@ -8,17 +8,19 @@ import { glbWriter } from './glb.mjs';
 import { inner, finale } from './levels.js';
 import { build } from './scene.js';
 import { sea } from './sea-levels.js';
-import * as fleet from '../../js/halls/sea.js';
 import { WATER } from '../../js/halls/sea/kit.js';
 import { hours } from './hours-levels.js';
-import * as dial from '../../js/halls/hours.js';
 import { selected, requestedLevels } from './selection.mjs';
 import { halls } from '../../js/halls/realms/stages.js';
 
 const maritime=process.argv.includes('--sea'),clockwork=process.argv.includes('--hours');
 const chosen=selected();
 const levels=chosen?.levels??(clockwork?hours:maritime?sea:process.argv.includes('--finale')?finale:inner);
-const hall=chosen?await halls[chosen.id]():clockwork?dial:maritime?fleet:undefined;
+// A different realm's renderer can install game shaders or allocate a
+// canvas at import time. Keep the headless geometry path independent.
+const hall=chosen?await halls[chosen.id]():
+  clockwork?await import('../../js/halls/hours.js'):
+  maritime?await import('../../js/halls/sea.js'):undefined;
 const out=resolve(process.argv.slice(2).find(a=>!a.startsWith('--'))??(chosen?'handover/'+chosen.id:clockwork?'handover/court-of-hours':maritime?'handover/silent-sea':'handover/greyboxes'));
 mkdirSync(out,{recursive:true});
 function binary({g,lay,work}){

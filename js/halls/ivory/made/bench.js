@@ -69,7 +69,7 @@ export class Ivory extends Finished {
   wall(p, q, y0, y1, c = ['wall', INK.wall], { flip = false, k = 1 } = {}) { const a = [p[0], this.y + y0, p[1]], b = [q[0], this.y + y0, q[1]], e = [q[0], this.y + y1, q[1]], d = [p[0], this.y + y1, p[1]], g = this.grain('wall', unit(cross(sub(b, a), sub(d, a)))), L = this.lot(c[0]), N = unit(cross(sub(b, a), sub(d, a))).map((v) => (flip ? -v : v)), id = [a, b, e, d].map((P) => L.v(P, N, c[1], k, ...g(P))); if (flip) { L.t(id[0], id[2], id[1]); L.t(id[0], id[3], id[2]); } else { L.t(id[0], id[1], id[2]); L.t(id[0], id[2], id[3]); } }
   /* ---------- things that move ---------- */
   flush() {
-    const { w, motions } = this.c, first = w.g.children.length; super.flush(); for (const mesh of w.g.children.slice(first)) if (LEVEL.has(mesh.name.split(' / ').at(-1))) mesh.castShadow = false;
+    const { w, motions } = this.c, first = w.g.children.length; super.flush(); for (const mesh of w.g.children.slice(first)) { if (mesh.userData.layer === 'niche') mesh.receiveShadow = false; if (LEVEL.has(mesh.name.split(' / ').at(-1))) mesh.castShadow = false; }
     for (const mesh of w.g.children.slice(first)) { const m = motions.find((v) => v.id === mesh.userData.layer); if (!m) continue; if (!m.mesh) { m.mesh = new T.Group(); m.mesh.name = m.id; w.g.add(m.mesh); m.centre = new T.Vector3(...m.pivot); m.axis = m.kind === 'turn' || m.kind === 'slide' ? new T.Vector3(0, 1, 0) : new T.Vector3(-sin(m.a), 0, cos(m.a)); } mesh.userData.layer = m.layer; m.mesh.add(mesh); }
     this.batches.clear();
   }

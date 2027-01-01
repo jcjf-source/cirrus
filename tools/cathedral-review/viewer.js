@@ -8,16 +8,12 @@ import { feedback } from './notes.js';
 import { sea } from './sea-levels.js';
 import { chart } from './chart.js';
 import { tide } from './tide.js';
-import * as fleet from '../../js/halls/sea.js';
 import { hours } from './hours-levels.js';
-import * as dial from '../../js/halls/hours.js';
 import { paintings } from './paintings.js';
-import { collection } from './source.js';
+import { collection, pair, hall } from './source.js';
 
 const V=T.Vector3, clamp=T.MathUtils.clamp, deg=T.MathUtils.degToRad;
 // A packaged copy selects its own catalogue, including in a file URL.
-const query=new URLSearchParams(location.search);
-const pair=document.body.dataset.review??(query.has('hours')?'hours':query.has('sea')?'sea':query.has('finale')?'finale':'inner');
 const maritime=!collection&&pair==='sea',clockwork=!!collection||pair==='hours',catalogue=maritime||clockwork;
 const levels=collection?.levels??(clockwork?hours:maritime?sea:pair==='finale'?finale:inner);
 const opened=new Set();
@@ -184,7 +180,7 @@ function go(i,j=levels[i].start,walk=false) {
     // opened passage without retaining all twelve levels in memory.
     const old=model;
     level=i;
-    model=catalogue?build(levels[i].doc,!!studio3d,collection?.hall??(clockwork?dial:fleet),maritime?tide:undefined)
+    model=catalogue?build(levels[i].doc,!!studio3d,hall,maritime?tide:undefined)
       :(cache[i]??=build(levels[i].doc,!!studio3d));
     if(opened.has(i))model.lay.unseal();
     studio3d?.change(model)?.then(()=>draw());
