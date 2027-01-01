@@ -1250,6 +1250,52 @@ instrument('three-signs','open-works-dial',(c,p,w,hall)=>{
   assert.equal(y,landing.y);
 });
 
+instrument('behind-the-veil','counterweight-pit',(c,p,w)=>{
+  const cover=w.g.children.find(m=>m.material.name==='Counterweight glass');
+  assert.ok(cover&&cover.material.transparent&&!cover.material.depthWrite&&!cover.castShadow);
+  const train=c.motions.filter(m=>m.kind==='turn'&&m.centre.y<p.y-3);
+  assert.equal(train.length,4);
+  const drum=train.find(m=>m.centre.x===p.x&&m.centre.z===p.z);
+  assert.ok(drum&&drum.centre.y<p.y-16);
+  for(const other of train.filter(m=>m!==drum))assert.ok(other.centre.y>drum.centre.y+4);
+  w.g.updateMatrixWorld();
+  // Keep the shaft open under the glass between each pair of ribs,
+  // while the walking plane stays flush at every sample.
+  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,48);
+  const walls=w.g.children.filter(m=>!m.material.transparent);
+  let deep=0;
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,x=p.x+7.64*Math.sin(a),z=p.z-7.64*Math.cos(a);
+    down.ray.origin.set(x,p.y+.21,z);
+    const pane=down.intersectObject(cover,false)[0];
+    assert.ok(pane&&Math.abs(pane.point.y-p.y)<.001,'continuous glass over pit');
+    assert.equal(w.lay.ground(x,z),p.y);
+    down.ray.origin.y=p.y-.11;
+    const hit=down.intersectObjects(walls,false)[0];
+    if(hit&&hit.distance>14)deep++;
+  }
+  assert.ok(deep>=4,'open drop to the winding drum');
+  // Each pointer is centred on the real bridge and ends just short
+  // of the joint. Check the bed of enamel and the left and right wings.
+  for(const id of ['p-pit-dial','p-pit-ledge']){
+    const {A,d:[dx,dz],s0}=w.lay.road(id);
+    const seal=id==='p-pit-dial'?5.18:7.54;
+    for(const [inset,u] of [[seal,0],[1.72,-.96],[1.72,.96],[.39,0]]){
+      const x=A[0]+dx*(s0-inset)-u*dz,z=A[1]+dz*(s0-inset)+u*dx;
+      down.ray.origin.set(x,p.y+.2,z);
+      const tip=down.intersectObjects(walls,false)[0];
+      assert.ok(tip&&tip.point.y-p.y>.021&&tip.point.y-p.y<.05,id+' inlay');
+      assert.equal(w.lay.ground(x,z),p.y);
+      free(w.lay,p.id,x,z,1.5);
+    }
+  }
+  const glass=c.material('crystal');
+  let released=0;
+  cover.material.addEventListener('dispose',()=>released++);
+  glass.dispose();
+  assert.equal(released,1,'dispose the custom cover with the other clock glass');
+});
+
 instrument('behind-the-veil','shaft-landing',(c,p,w,hall)=>{
   hall.beyond(c);
   w.g.updateMatrixWorld();
@@ -1342,7 +1388,25 @@ instrument('behind-the-veil','thirteenth-dial',(c,p,w,hall)=>{
       clear(p.x+x,p.y+h,p.z,new T.Vector3(0,0,-1),p.z-exit.y);
   }
   for(let z=p.z;z>=exit.y;z-=.25)free(lay,p.id,p.x,z,1.5);
-  // The bronze hands and inlaid train must stay below a running foot.
+  // Every spindle belongs to the fixed clockwork. Check both the
+  // continuous walking surface and the actual recess under it.
+  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,1.5);
+  const panes=fixed.filter(m=>m.material===c.material('crystal'));
+  const cast=fixed.filter(m=>!m.material.transparent);
+  assert.ok(c.motions.every(({centre:q})=>q.y>=p.y||Math.hypot(q.x-p.x,q.z-p.z)>20),
+    'still train under the duel');
+  for(const [degrees,n] of [[48,26],[126,14],[175,20],[237,24],[290,16],[324,12]]){
+    const a=degrees*Math.PI/180,d=(36+n)*.144;
+    const x=p.x+Math.sin(a)*d,z=p.z-Math.cos(a)*d;
+    down.ray.origin.set(x,p.y+.2,z);
+    const pane=down.intersectObjects(panes,false)[0];
+    assert.ok(pane&&Math.abs(pane.point.y-p.y)<.001,'glass over '+degrees);
+    assert.equal(lay.ground(x,z),p.y);
+    down.ray.origin.y=p.y-.11;
+    const bearing=down.intersectObjects(cast,false)[0];
+    assert.ok(bearing&&Math.abs(bearing.point.y-p.y+.671)<.003,'recessed hub at '+degrees);
+  }
+  // The bronze hands must stay below a running foot.
   for(let i=0;i<24;i++){
     const a=i*Math.PI/12;
     clear(p.x,p.y+.12,p.z,new T.Vector3(Math.sin(a),0,Math.cos(a)),20);
