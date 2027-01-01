@@ -1,13 +1,14 @@
 // The Late Courier. Piles of tied mail and brass-bound cases accumulate
 // on the descent. The sundial is pinned to the spindle of the sunken dial.
 import {
-  H, at, rad, polar, angle, box2, len, lerp, solid, rod, hoop, motion, orb,
+  H, at, rad, polar, angle, box2, len, lerp, solid, rod, hoop, motion, orb, turn,
   wheel, clock, arch, obelisk, column, weight, glass, numeral,
 } from './kit.js';
 import { arcade, pier, station, stanchion, crown, threshold, gateway, terminal, opening } from './zenith-instruments.js';
 
 import { fallen, socket } from './zenith-fracture.js';
-import { parcel, pile, sack, rack, bell, dispatch } from './zenith-post.js';
+import { parcel, pile, sack, rack, letters, spill } from './zenith-mail.js';
+import { bell, dispatch } from './zenith-post.js';
 import { both, course, axes, archTop, arc, pinnacle } from './east-frame.js';
 import { rail, rose, curve, broken, seal } from './west-arcades.js';
 import { outcrop, pendant, hangingBay } from './metalwork.js';
@@ -23,6 +24,29 @@ function belfry(k,p,a,n,span,h) {
   return bays;
 }
 
+// A pressure tube needs a round bore right through the return bend.
+// Sweep its circular section around a quarter circle into the header.
+function elbow(k,p,a,s){
+  const row=i=>{
+    const t=i*Math.PI/20;
+    return Array.from({length:12},(_,j)=>{
+      const v=j*Math.PI/6,r=1.025+.448*Math.cos(v);
+      const [x,z]=at(p,a,s*r*Math.cos(t),.448*Math.sin(v));
+      return [x,k.y+4.76+r*Math.sin(t),z];
+    });
+  };
+  let l=row(0);
+  for(let i=1;i<=10;i++){
+    const r=row(i);
+    for(let j=0;j<12;j++){
+      const h=(j+1)%12,face=[l[j],r[j],r[h],l[h]];
+      k.batch.face(s===1?face:face.reverse(),H.brass,1,'smooth');
+    }
+    l=r;
+  }
+  k.record(at(p,a,s*.613),1.728,.896,4.614,1.547,a,H.brass,'tube');
+}
+
 // Brass tubes cranked over a rack. The two return bends are in a
 // vertical plane so their open sides are visible down the passage.
 function chute(k,p,a) {
@@ -30,15 +54,110 @@ function chute(k,p,a) {
   for(const s of [-1,1]) {
     const q=at(p,a,s*1.87);
     k.drum(q,.69,0,.8,H.bronze,12,.47);
-    k.drum(q,.46,.8,3.96,H.brass);
+    k.drum(q,.46,.8,3.96,H.brass,12,.46,a);
+    turn(k,q,.267,[[0,.647,H.copper],[.178,.648,H.bronze],[.327,.623,H.gold],[.377,.608,H.brass],[.481,.506]],12,a);
     for(const y of [.93,1.36,3.9,4.47])k.drum(q,.53,y,.14,H.bronze);
     const t=at(p,a,s*.845);
-    hoop(k,t,4.76,1.46,.87,.87,H.brass,a,s<0?-90:0,s<0?0:90,12);
-    k.box(t,.3,.99,5.25,.99,H.bronze,a);
+    elbow(k,t,a,s);
+    k.box(t,.222,.99,5.25,1.059,H.bronze,a);
+    k.box(t,.092,1.082,5.291,.984,H.gold,a);
+    const lever=at(p,a,s*.837,.383);
+    rod(k,at(p,a,.878*s),lever,3.143,3.842,.093,H.brass);
+    k.box(lever,.349,.136,3.798,.128,H.bronze,a);
   }
-  k.box(p,1.85,.84,5.33,.87,H.brass,a);
+  k.section(p,a+east,Array.from({length:12},(_,j)=>[.448*Math.sin(j*Math.PI/6),5.785+.448*Math.cos(j*Math.PI/6)]),
+    1.831,H.brass);
+  const pillar=at(p,a,0,-.12);
+  k.box(pillar,1.076,.653,3.227,2.225,H.bronze,a);
+  for(const y of [3.316,4.444])k.box(p,1.29,.939,y,.137,H.brass,a);
+  k.box(at(p,a,0,.226),.819,.096,3.515,.842,H.ink,a);
+  for(let j=0;j<6;j++)k.box(at(p,a,0,.29),.773,.094,3.581+j*.13,.036,H.brass,a);
   rack(k,p,a,2.14,3.03,0,3,3);
   clock(k,at(p,a,0,.5),5.72,1.03,a);
+}
+
+// Stone messengers face into the sorting walk. Carve the flutes of
+// the cloak around a bent knee. The wings overlap in seven separate
+// flights on each side and the hands clasp the same folded letter.
+function messenger(k,p,a,y,turnHead){
+  const f=axes(p,a);
+  k.box(p,1.023,.935,y,.141,H.pale,a);
+  k.box(p,.876,.803,y+.141,.131,H.white,a);
+  const ring=(u,v,h,x,z,g)=>Array.from({length:16},(_,i)=>{
+    const t=i*Math.PI/8,w=1+g*(i%2?-1:1);
+    const [X,Z]=f(u+w*x*Math.cos(t),v+w*z*Math.sin(t));
+    return [X,k.y+y+h,Z];
+  });
+  let skirt=ring(0,0,.267,.421,.379,.091);
+  for(const [u,v,h,x,z,g] of [
+    [.031,-.018,.413,.436,.376,.144],[.061,.029,.971,.323,.246,.193],
+    [-.071,.038,1.382,.248,.221,.127],[-.078,.02,1.579,.224,.191,.064],
+    [0,.024,1.829,.326,.204,.073],[0,0,2.083,.389,.199,.041],[0,.088,2.242,.178,.143,.046],
+  ]){
+    const next=ring(u,v,h,x,z,g);
+    for(let i=0;i<16;i++){
+      const j=(i+1)%16;
+      k.batch.face([skirt[i],next[i],next[j],skirt[j]],H.marble,1,'smooth');
+    }
+    skirt=next;
+  }
+  k.record(p,.839,.712,y+.242,2.041,a,H.marble,'courier');
+  const face=f(.029*turnHead,.154),t=a-.275*turnHead;
+  turn(k,face,y,[[2.127,.127,H.pale],[2.297,.13,H.marble],[2.363,.174,H.marble],
+    [2.481,.192,H.pale],[2.593,.172,H.white],[2.641,.104]],12,t,y+2.476);
+  for(const s of both){
+    rod(k,at(face,t,s*.041,.189),at(face,t,s*.119,.143),y+2.461,y+2.478,.019,H.pale,.032);
+    rod(k,at(face,t,s*.051,.178),at(face,t,s*.11,.152),y+2.444,y+2.446,.012,H.stone,.019);
+  }
+  k.section(face,t+east,[[.149,y+2.369],[.229,y+2.386],[.171,y+2.495]],.052,H.pale);
+  // The cowl opens over the face and falls to the shoulders.
+  let hood;
+  for(const [h,r,v,opening] of [[2.102,.292,-.137,.927],[2.262,.277,-.06,.804],
+    [2.48,.264,-.01,.743],[2.596,.227,.021,0],[2.706,.143,-.018,0],[2.741,.016,0,0]]){
+    const next=Array.from({length:13},(_,i)=>{
+      const w=Math.PI/2+opening+(Math.PI-opening)*i/6;
+      const [x,z]=at(face,t,r*Math.cos(w),v+r*Math.sin(w));
+      return [x,y+k.y+h,z];
+    });
+    if(hood)for(let i=0;i<12;i++){
+      k.batch.face([hood[i],next[i],next[i+1],hood[i+1]],H.white,1,'smooth');
+      if((i===0||i===11)&&h<=2.596){
+        const q=i===0?0:12,[x,h,z]=next[q],[u,previousHeight,w]=hood[q];
+        rod(k,[u,w],[x,z],previousHeight-k.y,h-k.y,.047,H.pale);
+      }
+    }
+    hood=next;
+  }
+  k.batch.face(hood.slice(0,12).reverse(),H.white);
+  k.record(face,.553,.482,y+2.098,.643,t,H.marble,'cowl');
+  for(const s of both){
+    let elbow=ring(.412*s,.214,1.561,.104,.116,.032);
+    for(const [u,v,h,r,d] of [[.401,.201,1.715,.163,.148],[.374,.109,1.983,.118,.149],
+      [.284,.027,2.132,.137,.128],[.247,.016,2.193,.061,.059]]){
+      const next=ring(s*u,v,h,r,d,.006);
+      for(let i=0;i<16;i+=2){
+        const j=(i+2)%16;
+        k.batch.face([elbow[i],next[i],next[j],elbow[j]],H.marble,1,'smooth');
+      }
+      elbow=next;
+    }
+    k.batch.face(elbow.filter((_,i)=>i%2===0).reverse(),H.marble);
+    rod(k,f(.41*s,.211),f(.161*s,.367),y+1.664,y+1.829,.161,H.white,.164);
+    orb(k,f(.156*s,.389),y+1.852,.081,a,H.marble);
+    for(let j=0;j<7;j++){
+      const root=.231+j*.023,h=1.943-.043*j;
+      const x=1.087+.31*Math.sin(j*.451),tip=3.32-.257*j;
+      const plume=(w,l)=>[s*(root+(x-root)*w-.122*w*(1-w)+l*(tip-h)),y+h+(tip-h)*w-l*(x-root)];
+      const q=f(0,-.16+.034*j);
+      k.section(q,a,[plume(0,.073),plume(.619,.082),plume(1,0),plume(.71,-.094),plume(.036,-.186)],.109,H.white);
+      k.section(q,a,[plume(.132,-.031),plume(1,0),plume(.211,.008)],.161,H.marble);
+      k.section(f(0,.086+.011*j),a,[plume(.067,.029),plume(.281,.046),
+        plume(.427,-.027),plume(.318,-.091),plume(.031,-.119)],.128,H.pale);
+    }
+  }
+  k.box(f(0,.307),.436,.064,y+1.775,.312,H.pale,a);
+  k.section(f(0,.374),a,Array.from({length:8},(_,i)=>[.038*Math.sin(i*Math.PI/4),y+1.946+.038*Math.cos(i*Math.PI/4)]),.029,H.brass);
+  k.section(f(0,.352),a,[[-.211,y+2.087],[0,y+1.884],[.211,y+2.087]],.041,H.white);
 }
 
 // Build the lower and upper parcel galleries on the same radial piers.
@@ -60,6 +179,9 @@ function balconies(k,c){
       pier(k,p,a,2.13,2.15,3.73,11.26);
       course(k,p,a,14.98,2.44,2.48,.4);
     }
+    const figure=at(p,a,0,2.16);
+    k.box(figure,.913,.832,11.26,1.236,H.marble,a);
+    messenger(k,figure,a,12.496,i%2?1:-1);
     if(i===0)continue;
     const l=pts[i-1],b=angle(l,p),q=lerp(l,p,.5),length=len(l,p);
     const f=axes(q,b);
@@ -236,6 +358,8 @@ export const rooms={
       sack(k,at(q,east,0,7.2),east);
     }
     for(const x of [-194,-184,-174])sack(k,[x,-140]);
+    spill(k,[-181.42,-138.17],.173);
+    letters(k,[-200.446,-127.114],-.09,.02);
     rack(k,[-199,-139],0,5.82,4.51);
     chute(k,[-190,-111],south);
     obelisk(k,[-202,-111],9.2,2);
@@ -270,6 +394,11 @@ export const rooms={
         parcel(k,at(shelf,south,x),south,14.38,1.89);
         if(x*i<=0)parcel(k,at(shelf,south,x),south,15.66,1.47,true);
       }
+      if(i){
+        const guard=at(shelf,south,-4.16,1.391);
+        k.box(guard,.834,.716,14.38,1.181,H.marble,south);
+        messenger(k,guard,south,15.561,i===2?1:-1);
+      }
       const v=at(q,south,0,-1.21);
       rod(k,q,v,14.96,14.96,.48,H.bronze);
       wheel(k,v,14.96,3.76,south,20);
@@ -291,6 +420,8 @@ export const rooms={
     const bevel=angle([-107,-20],[-118,0]);
     belfry(k,at([-112.5,-10],bevel,0,2.8),bevel,1,6.65,9.27);
     pile(k,[-114,-33],east,3,2);
+    spill(k,[-157.386,-32.724],-.45);
+    spill(k,[-119.039,-36.205],.58);
     // The two luggage runs close into one oval track.
     for(const r of [5.43,8.14,8.64]){
       const c=r===8.14?H.brass:H.bronze;
@@ -361,6 +492,8 @@ export const rooms={
     }
     arc(k,gate.p,gate.a,8.54,5.86,6.98,.37,2.38,H.brass);
     obelisk(k,[-44,103],8.46,2.1);
+    for(const x of [-91,-68,-51])spill(k,[x,105.958],x*.146);
+    letters(k,[-95.765,91.273],east+.093,.017,.947);
     // Brass cancellation die, struck twice on the parcel floor.
     for(const p of [[-78,91],[-66,95]]){
       for(const r of [4.27,4.71])k.ring(p,r,.14,.029,.009,H.bronze,0,360,40);
@@ -388,8 +521,17 @@ export const rooms={
       course(k,q,a,10.66,6.36,1.27,.52);
       for(const s of both)k.box(at(q,a,2.76*s),.54,.77,8.85,1.98,H.pale,a);
       arc(k,p,a-east,11.19,11.68,4.18,.25,.39,H.bronze,16,90,11);
+      if(i%2){
+        const dial=at(q,a,0,1.176);
+        rod(k,at(q,a,0,.372),dial,8.177,8.177,.136,H.bronze);
+        hoop(k,dial,7.948,.237,.067,.079,H.brass,a,0,360,12);
+        clock(k,dial,6.921,.877,a,false,i*59,163);
+      }
       // The inward end of each rib rests on the common roof ring.
-      if(Math.abs(i)===2) pile(k,at(q,a,0,3.05),a,2,2,true);
+      if(Math.abs(i)===2){
+        pile(k,at(q,a,0,3.05),a,2,2,true);
+        letters(k,at(q,a,0,4.125),a+.476,.012,.83);
+      }
     }
     k.ring(p,3.51,.6,14.88,.43,H.brass,0,360,32);
     k.ring(p,3.07,.23,15.31,.19,H.gold,0,360,32);
@@ -455,6 +597,7 @@ export const rooms={
       for(const x of [-29,-18.63])sack(k,[x,-18+s*12]);
     }
     pile(k,[-25,-32],0,3,3);
+    spill(k,[-24.72,-30.27],-.141);
     const c=[-14,-18];
     for(const r of [7.77,10.93,12.08])k.ring(c,r,.14,.029,.009,H.bronze,0,360,56);
     for(const s of both){
@@ -492,6 +635,7 @@ export const rooms={
       rack(k,at(q,a,4.82),a,4.11,4,0,4,4);
       pile(k,at(q,a,3.05,2.1),a,2,2);
     }
+    spill(k,[53.9,88.913],.523);
     const bays=belfry(k,[64,94],south,4,10.8,12.43);
     for(const [i,q] of bays.entries()){
       const pin=at(q,south,0,-1.1);
@@ -540,6 +684,7 @@ export const rooms={
     rack(k,low.p,low.a,8.67,3.74,0,9);
     pile(k,at(low.p,low.a,0,1.72),low.a,3,2);
     for(const side of both)sack(k,at(low.p,low.a,3.96*side,1.72),low.a);
+    spill(k,at(low.p,low.a,0,3.876),low.a);
     // The brackets bear directly on each flat face of the plinth.
     for(const [i,t] of [[5,.73],[0,.73],[1,.31],[2,.74],[4,.36]]){
       const {p:h,a}=edge(i,t);
@@ -568,6 +713,7 @@ export const rooms={
       const r=at(q,0,8.35/2);
       pile(k,at(r,0,0,-s*1.9),s<0?0:south,3,2);
     }
+    spill(k,[197.255,-113.742],.902);
     chute(k,[184.16,-129.4],-east);
     rose(k,[202,-124],10,12);
     k.ring([202,-124],11.13,.27,.029,.006,H.brass,0,360,48);
