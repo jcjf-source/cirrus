@@ -122,11 +122,17 @@ function lip(k){
   }
   for(const x of [-23,-17,-12,-5,2])tooth(k,[x,-103.6],0,x===-12?9:5.2,5.4,3.24);
 }
+// What the wind has banked up along the rim
+const bank=made('bank',(k,l,r)=>{
+  k.bar(l,r,.91,0,.26,W.ash);
+  k.bar(l,r,.98,.26,.09,W.snow);
+});
+const ledge=made('toothRoot',(k,p,a)=>k.box(p,14,5.71,-.8,.6,W.frost,a));
 function court(k){
   // The three teeth are a single fourteen-metre group below the east
   // edge. The skating line can run in any direction across the centre.
   const o=centre(k),p=[151.41,-62],a=Math.PI/2;
-  k.box(p,14,5.71,-.8,.6,W.frost,a);
+  ledge(k,p,a);
   for(const s of [-1,0,1]){
     const v=at(p,a,s*4.52,.23*Math.abs(s));
     tooth(k,v,a,[6.32,7,5.75][s+1],4.71,5.84);
@@ -137,8 +143,7 @@ function court(k){
       const l=pts[i],r=pts[i+1];
       k.bar(l,r,.33,.023,.008,W.frost);
       if(b===118||b===260)continue;
-      k.bar(l,r,.91,0,.26,W.ash);
-      k.bar(l,r,.98,.26,.09,W.snow);
+      bank(k,l,r);
     }
   }
   for(const t of [-25,25,224,302]){

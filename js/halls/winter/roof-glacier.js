@@ -166,7 +166,7 @@ const bear=made('bear',function bear(k,p,a,h){
 });
 function court(k){
   glacier(k);
-  for(const t of [31,-35]){
+  for(const t of [37,-36]){
     const p=polar(O,30.6,t);
     solid(k,p,5.9,6.2,rad(t));
     bear(k,p,rad(t),9.2);
