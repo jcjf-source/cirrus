@@ -4,6 +4,7 @@ import {W,sides,box2,span,at,rod,solid,pier,finial,rib,windowBay,
   frost,arcade,row,bowl,pew} from './stone.js';
 import {fracture,drift} from './ice.js';
 import {singer} from './relics.js';
+import {made} from './made/made.js';
 import {half,entry,niche,ice} from './roof-courses.js';
 
 // An eighteen metre piece of vault. The 24 original treads occupy the
@@ -169,6 +170,8 @@ function saddle(k){
   drift(k,[-23,z+5],Math.PI,14.53,6.78,1.16);
   bowl(k,q(-8.35,3.33),a,1.47);
 }
+// a gable and buttresses, once the level is finished
+const chapelFront=made('chapelFront',()=>{});
 function chapel(k){
   const roof=entry(k,'p-w5-8',10.4,14,2.89,true);
   const gate=entry(k,'p-w5-9',13.26,0,2.92);
@@ -187,6 +190,7 @@ function chapel(k){
     bowl(k,q(s*9.7,3.99),a,1.36);
   }
   windowBay(k,p,a,12.88,rise,14.48,1.32);
+  chapelFront(k,p,a);
   rib(k,p,a,7.63,rise+7.1,8.2,.82,1.99);
   for(const s of sides){
     // The flanking fins recede behind the chapel, open on the path.

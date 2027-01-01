@@ -13,6 +13,7 @@ function narthex(k){
   for(const x of [-183,-170])bowl(k,[x,141],0,1.49);
   fracture(k,[[-193,140],[-184,143],[-181,149],[-172,151],[-167,150],[-158,156]],.23);
 }
+const shore=made('shore',(k,p,loop)=>k.slab(loop,.014,.004,0x779dad));
 function basin(k){
   const pts=row([-4,172],[48,172],4);
   arcade(k,pts,19.32,{w:3.2,glass:true,breach:2});
@@ -32,7 +33,7 @@ function basin(k){
   // A ragged shoreline inside the nave, level with the flagstones.
   for(const [p,r] of [[[12,155],9],[[29,147],11],[[33,154],7]]){
     const loop=arc(p,r,0,337.5,15).map((v,i)=>lerp(p,v,.83+.17*Math.cos(i*1.7)));
-    k.slab(loop,.014,.004,0x779dad);
+    shore(k,p,loop);
   }
   fracture(k,[[4,162],[15,156],[21,158],[29,152],[36,153],[46,145]],.17);
 }

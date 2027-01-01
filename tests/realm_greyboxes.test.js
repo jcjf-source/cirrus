@@ -36,7 +36,7 @@ test('Explore, the painting index and the map agree on every stop from the Ivory
       const {hash,start}=level,s=stages[i];
       assert.equal(plannedStage(realm,hash).plan,s.plan);
       assert.equal(plannedStage(realm,hash,false),undefined);
-      assert.match(labelOf(realm,menu[i]),realm==='archive'||realm==='ivory'||realm==='foundry'?/ · In progress$/:/ · Greybox$/);
+      assert.match(labelOf(realm,menu[i]),realm==='archive'||realm==='ivory'||realm==='foundry'||realm==='winter'?/ · In progress$/:/ · Greybox$/);
       assert.deepEqual(destination(levels,'#'+hash),[i,start]);
       assert.equal(level.rooms[start].id,s.main);
       const paintings=levelPaintings(level);

@@ -10,7 +10,7 @@ import {half,entry,niche,ice} from './roof-courses.js';
 // A greybox impression of what is caught in the ice. The robe, head,
 // halo and open book follow the singer, mirrored down the tilted view.
 // These face shapes stay flush with the deck in a static mesh export.
-function reflection(k,p,a,h,y=.019){
+const reflection=made('mirrored',function reflection(k,p,a,h,y=.019){
   const q=(x,z)=>at(p,a,x*h,z*h);
   const col=0x75a1b7,light=0x96bccb;
   k.slab([q(-.15,.16),q(.15,.16),q(.094,.68),q(-.094,.68)],y,.003,col);
@@ -21,7 +21,8 @@ function reflection(k,p,a,h,y=.019){
     k.slab([q(0,.608),q(s*.128,.558),q(s*.128,.689),q(0,.715)],y+.007,.003,light);
     k.bar(q(s*.064,.22),q(s*.022,.5),.061,y+.003,.003,light);
   }
-}
+});
+const gleam=made('mirrored',(k,l,r)=>k.bar(l,r,1.29,.019,.003,0x7198b0));
 
 const bench=made('bench',function bench(k,p,a,y){
   const q=point(p,a);
@@ -96,7 +97,7 @@ function overhead(k,o,w,simple=false){
     reflection(k,q(x,5.27+x*.05),0,height);
   }
   bench(k,q(0,.28),0,sill(0)+.95);
-  for(const s of sides)k.bar(q(.36*s,7.01),q(3.64*s,7.73),1.29,.019,.003,0x7198b0);
+  for(const s of sides)gleam(k,q(.36*s,7.01),q(3.64*s,7.73));
   k.layer='steam';
   span(.26,3.51,.72,5.79,W.blue);
   k.layer='surrounds';

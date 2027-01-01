@@ -479,7 +479,7 @@ PALETTES.smelter = {
 // The Winter Basilica as it is walked in Explore: snow cloud over the peaks, a low pale sun through its rents, and ice under everything
 PALETTES.frostbound = {
   ...PALETTES.regalia,
-  mist: 60,
+  mist: 60, billows: true,
   sky: [0x344250, 0x9fadb7, 0x5c6d7b],
   fog: 0x6b7d8c,
   sea: 0x6b7d8c,
@@ -491,10 +491,10 @@ PALETTES.frostbound = {
 };
 // The same country at other hours. The sun low and yellow behind the church; weather coming; the north lit green after dark; a white noon over bare ice; the inside of a glacier
 const frost = (o) => ({ ...PALETTES.frostbound, ...o, light: { ...PALETTES.frostbound.light, ...o.light }, grade: { ...PALETTES.frostbound.grade, ...o.grade } });
-PALETTES['frostbound-dawn'] = frost({ sky: [0x33435a, 0xc4b49f, 0x6a7480], fog: 0x6f7b88, sea: 0x66727f, cloud: [0xcabfb0, 0x7d8288, 0x434d5a], sun: 0xffdcae, light: { sun: 2.6 }, grade: { high: [1.05, 1, 0.94] } });
+PALETTES['frostbound-dawn'] = frost({ sky: [0x2f435c, 0xb3b0aa, 0x62717f], fog: 0x6b7b8a, sea: 0x66727f, cloud: [0xc0bdb8, 0x74808a, 0x3e4b5a], sun: 0xffdfb6, light: { sun: 2.6 }, grade: { high: [1.03, 1, 0.97] } });
 PALETTES['frostbound-storm'] = frost({ sky: [0x1d2733, 0x62707d, 0x36434f], fog: 0x414f5c, sea: 0x414f5c, cloud: [0x76838f, 0x414d5a, 0x202a35], sun: 0xdfe6f0, light: { sun: 1.7, sky: 0.88 } });
 PALETTES['frostbound-night'] = frost({ sky: [0x101d30, 0x3a5a6c, 0x1d3344], fog: 0x294252, sea: 0x294252, cloud: [0x587582, 0x294352, 0x12222f], sun: 0xbcd8ec, hemi: [0x86aacb, 0x4d5964], light: { sun: 1.6, sky: 0.95 }, grade: { low: [0.92, 1, 1.07] } });
-PALETTES['frostbound-noon'] = frost({ sky: [0x4f6b82, 0xc4d2da, 0x86a0af], fog: 0x71899a, sea: 0x5f7889, cloud: [0xb9c8d1, 0x6f8795, 0x3f5565], sun: 0xfff6e6, light: { sun: 2.5, sky: 1.05 } });
+PALETTES['frostbound-noon'] = frost({ sky: [0x3d5b74, 0x93b1c2, 0x5f7f92], fog: 0x58758a, sea: 0x3f5b70, cloud: [0x9fb6c4, 0x4f6c80, 0x1f3a4d], sun: 0xfff6e6, light: { sun: 2.5, sky: 1.05 } });
 PALETTES['frostbound-cave'] = frost({ sky: [0x0c2431, 0x2b6070, 0x153d4b], fog: 0x1f4a5a, sea: 0x1f4a5a, cloud: [0x467a88, 0x1f4a58, 0x0d2530], sun: 0xc8e8f2, hemi: [0x86bccb, 0x4a5f66], light: { sun: 1.5, sky: 1.0 }, grade: { low: [0.9, 1.01, 1.06] } });
 // The Tithe Door: deep night. The stone is nearly dark but for the moon along its edges, and a candle lights no more than what stands beside it
 PALETTES.tithe = {

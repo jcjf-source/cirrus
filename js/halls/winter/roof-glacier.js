@@ -1,7 +1,7 @@
 // The Ice House. Nothing on the fixed shrines burns. The bright brass
 // and fire separate the court from the broken end of the old choir.
 import {made} from './made/made.js';
-import {W,point,sides,at,rad,polar,span,row,box2,rod,pier,finial,rib,bowl,arcade,frost,pew} from './stone.js';
+import {W,point,sides,at,rad,polar,span,row,box2,rod,solid,pier,finial,rib,bowl,arcade,frost,pew} from './stone.js';
 import {drift,fracture} from './ice.js';
 import {singer,shrine} from './relics.js';
 import {entry,half,niche,ice} from './roof-courses.js';
@@ -157,8 +157,20 @@ const glacier=made('glacier',function glacier(k){
     rib(k,p,0,5.31,10.19,j?6.41:9.74,.93,1.89);
   }
 });
+// The two bears of the cold store, one at either end of the glacier. They sit on the floor, and nobody walks through them.
+const bear=made('bear',function bear(k,p,a,h){
+  const q=point(p,a),f=h/6;
+  k.box(p,3.9*f,4.1*f,0,.9*f,W.granite,a);
+  k.box(q(0,-.3*f),2.6*f,2.4*f,.9*f,3.2*f,W.quartz,a);
+  k.box(q(0,.8*f),1.3*f,2*f,4.1*f,1.2*f,W.quartz,a);
+});
 function court(k){
   glacier(k);
+  for(const t of [31,-35]){
+    const p=polar(O,30.6,t);
+    solid(k,p,5.9,6.2,rad(t));
+    bear(k,p,rad(t),9.2);
+  }
   for(const t of [49,88,155,215,237,304]){
     const p=polar(O,28.17,t);
     bowl(k,p,rad(t),1.61);
