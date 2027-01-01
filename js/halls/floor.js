@@ -115,7 +115,7 @@ export function setts() {
   const S = 1024, M = S / CUBES, R = rng(5113), c = paint(S), n = 12, h = S / n; c.fillStyle = '#211a14'; c.fillRect(0, 0, S, S);
   for (let j = 0; j < n; j++) {
     const cuts = []; let x = 0; while (x < S) { let w = R(0.28, 0.52) * M; if (S - x - w < 0.28 * M) w = S - x; cuts.push([x, w]); x += w; } const x0 = R(S);
-    for (const [a, w] of cuts) { const seed = R(1e6) | 0, l = (x0 + a) % S, k = R(0.66, 1.04), lost = R() < 0.012; for (const u of l + w > S ? [0, -S] : [0]) for (const v of j === n - 1 ? [0, -S] : j ? [0] : [0, S]) {
+    for (const [a, w] of cuts) { const seed = R(1e6) | 0, l = (x0 + a) % S, k = R(0.78, 0.98), lost = R() < 0.003; for (const u of l + w > S ? [0, -S] : [0]) for (const v of j === n - 1 ? [0, -S] : j ? [0] : [0, S]) {
       const Q = rng(seed), wob = (X) => 0.03 * M * sin(((X + x0) / S) * TAU * 2 + j), P = []; c.save(); c.translate(u, v); for (const [px, py] of [[l + 3, 3], [l + w / 2, 1], [l + w - 3, 3], [l + w - 1, h / 2], [l + w - 4, h - 4], [l + w / 2, h - 2], [l + 4, h - 3], [l + 1, h / 2]]) P.push([px + Q(-2, 2), j * h + py + wob(px % S) + Q(-2, 2)]);
       c.beginPath(); P.forEach(([X, Y], i) => (i ? c.lineTo(X, Y) : c.moveTo(X, Y))); c.closePath(); c.fillStyle = lost ? '#1a1510' : grey(Q, k, 1, 0.6); c.fill(); if (!lost) { c.save(); c.clip(); const g = c.createRadialGradient(l + w * 0.45, (j + 0.42) * h, 0, l + w * 0.5, (j + 0.5) * h, 0.62 * w); g.addColorStop(0, 'rgba(216,198,168,.13)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(14,10,8,.42)'); c.fillStyle = g; c.fillRect(l - 4, (j - 0.3) * h, w + 8, h * 1.6); c.restore(); worn(c, P, Q, M, 0.3); } c.restore();
     } }
