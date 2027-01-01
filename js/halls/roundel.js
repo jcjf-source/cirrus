@@ -46,6 +46,9 @@ const DESIGNS = {
   // the lanterns of the Candle Citadel, and the floor where its ash was sifted
   lantern: [['stones', 1, 0.93, 48, PALE], ['arches', 0.92, 0.7, 24], ['stones', 0.69, 0.64, 40, DARK], ['stones', 0.63, 0.3, 16, SLATE], ['star', 0.63, 0.3, 8], ['rope', 0.29, 0.23, 14], ['petals', 0.22, 0.03, 6]],
   ash: [['stones', 1, 0.94, 52, DARK], ['drops', 0.93, 0.76, 44], ['stones', 0.75, 0.71, 44, PALE], ['stones', 0.7, 0.26, 24, SLATE], ['star', 0.7, 0.26, 4], ['star', 0.52, 0.26, 8], ['stones', 0.25, 0.2, 20, DARK], ['petals', 0.19, 0.03, 8]],
+  // the archive behind the veil: lines of names round a wheel of open books' clasps. And the court of the procession, with its bells
+  index: [['stones', 1, 0.94, 52, PALE], ['script', 0.93, 0.79, 4], ['stones', 0.78, 0.73, 44, DARK], ['arches', 0.72, 0.52, 20], ['stones', 0.51, 0.47, 32, PALE], ['script', 0.46, 0.36, 3], ['stones', 0.35, 0.05, 12, DARK], ['star', 0.34, 0.05, 6]],
+  march: [['stones', 1, 0.94, 52, DARK], ['stones', 0.93, 0.74, 24, SLATE], ['bells', 0.93, 0.74, 16], ['stones', 0.73, 0.69, 44, PALE], ['feathers', 0.68, 0.46, 32], ['rope', 0.45, 0.39, 18], ['stones', 0.38, 0.33, 28, PALE], ['stones', 0.32, 0.05, 12, SLATE], ['star', 0.32, 0.05, 8]],
   // under the crown of lights in the drum: gilded, and polished by everybody who knelt there
   crown: [['stones', 1, 0.95, 52, DARK], ['petals', 0.94, 0.66, 32], ['stones', 0.65, 0.6, 40, PALE], ['stones', 0.59, 0.24, 20, SLATE], ['star', 0.59, 0.24, 16], ['rope', 0.23, 0.18, 12], ['petals', 0.17, 0.02, 8]],
   // the people who waited at the Tithe Door, and the coins they had brought
@@ -78,7 +81,7 @@ const cut = (n, half, far, o = 0) => (a) => min(far, half / cos(near(a, n, o))),
 const OUTLINES = {
   pipes: foil(8, 0.12), staves: cut(8, 0.95, 1.03), book: cut(4, 0.86, 1.13), rays: burst(24, 0.07), bells: foil(10, 0.1), hours: disc, ringing: cut(6, 0.9, 1.04), refrain: foil(4, 0.2), rose: foil(12, 0.08), compass: cross(0.82, 1.12), keys: cut(4, 0.84, 1.16, PI / 4), drum: cog(28, 0.05),
   pipes2: cut(6, 0.9, 1.04), staves2: disc, book2: cut(4, 0.84, 1.16, PI / 4), rays2: burst(16, 0.12), bells2: foil(6, 0.14), hours2: cut(12, 0.97, 1), ringing2: foil(7, 0.13), refrain2: cut(8, 0.94, 1.02), rose2: foil(6, 0.1), compass2: cross(0.82, 1.12), keys2: cut(4, 0.86, 1.12), drum2: cog(20, 0.07),
-  flames: foil(16, 0.07), snuffed: cross(0.84, 1.1), store: cut(4, 0.86, 1.14), tallow: foil(6, 0.15), cords: disc, spools: foil(4, 0.18), vaults: cut(6, 0.9, 1.04), names: cut(4, 0.86, 1.14), stage: cut(16, 0.98, 1), shade: cut(7, 0.93, 1.02), whorl: burst(12, 0.1), lantern: foil(8, 0.1), crown: foil(24, 0.05), alms: cut(5, 0.88, 1.03), ash: cut(12, 0.97, 1), nave: cut(8, 0.95, 1.03), threshold: burst(20, 0.08), taper: disc,
+  flames: foil(16, 0.07), index: cut(10, 0.95, 1.02), march: foil(12, 0.08), snuffed: cross(0.84, 1.1), store: cut(4, 0.86, 1.14), tallow: foil(6, 0.15), cords: disc, spools: foil(4, 0.18), vaults: cut(6, 0.9, 1.04), names: cut(4, 0.86, 1.14), stage: cut(16, 0.98, 1), shade: cut(7, 0.93, 1.02), whorl: burst(12, 0.1), lantern: foil(8, 0.1), crown: foil(24, 0.05), alms: cut(5, 0.88, 1.03), ash: cut(12, 0.97, 1), nave: cut(8, 0.95, 1.03), threshold: burst(20, 0.08), taper: disc,
 };
 const SMALL = new Set(Object.keys(OUTLINES).filter((k) => k.endsWith('2')));
 const extent = (name) => { let lo = 9, hi = 0; for (let i = 0; i < 720; i++) { const q = OUTLINES[name]((i / 720) * TAU); lo = min(lo, q); hi = max(hi, q); } return [lo, hi]; };

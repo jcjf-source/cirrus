@@ -17,6 +17,7 @@ import { HAND, clearCircles, sizeOf, survey, workplan } from './vigil/layout.js'
 import { pier } from './gothic.js';
 import { SETS, cabinet, desk } from './processional/furnishings.js';
 import { bell, brazier, chain, crane, millwheel, pan, press, vat, weighbeam } from './processional/engines.js';
+import { lampFloor } from './roundel.js';
 import { INLAY, NAVE, archTop, buttress, channel, courtRings, galleryBay, greatArch, greatPier, house, instrument, pit, sconce, sunkFloor, vaultAt, vaults, wallShaft } from './processional/building.js';
 import { C } from '../../greybox/kit.js';
 
@@ -115,7 +116,7 @@ const DRESS = {
     for (const s of SIDE) post(q, -108 + s * 7.95, -25.2, y, 3.6, 0.9, 0, { candles: 5, k: 1.2 });
   },
   'bell-gantry'(c, p) { c.mark('rose', p.x, p.z, 10); },
-  [COURT](c, p, q) { courtRings(q, p.x, p.z, p.y, [19.5, 14, 8.5, 3.5]); const at = (d, r) => [p.x + cos((d * PI) / 180) * r, p.z + sin((d * PI) / 180) * r]; for (const [a, b, y0, y1] of [[-113, -67, 20, 20]]) { const [x, z] = at(a, 31), [u, v] = at(b, 31); chain(q, [x, y0, z], [u, y1, v], 0.42, 4.6); } },
+  [COURT](c, p, q) { courtRings(q, p.x, p.z, p.y, [19.5, 14, 8.5, 3.5]); lampFloor(c, p.x, p.y + 0.03, p.z, 13, 'march', 1.5); const at = (d, r) => [p.x + cos((d * PI) / 180) * r, p.z + sin((d * PI) / 180) * r]; for (const [a, b, y0, y1] of [[-113, -67, 20, 20]]) { const [x, z] = at(a, 31), [u, v] = at(b, 31); chain(q, [x, y0, z], [u, y1, v], 0.42, 4.6); } },
 };
 
 export function road(c, b) {

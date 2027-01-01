@@ -14,6 +14,7 @@ import { runner } from './ground.js';
 import { cluster, shelfOf } from './vigil/candles.js';
 import { SIDES, line, masonry, parapet } from './vigil/masonry.js';
 import { chandelier, crate, oak, pine, saintIn, standard, sun } from './vigil/props.js';
+import { lampFloor } from './roundel.js';
 import { INLAY, courtRings, instrument, rings } from './processional/building.js';
 import { brazier } from './processional/engines.js';
 import { papers, stack as books } from './processional/furnishings.js';
@@ -60,8 +61,8 @@ function rotunda(k, q, c, p) {
     dais([x, z]) { for (let i = 0; i < 4; i++) rings(q, x, z, k.y + i * 0.025 - 0.02, 4.5 - i * 0.63, i < 3 ? [[0.8, 1], [1, 34 - i * 6]] : [[0.3, 1], [0.62, 12], [1, 20]], { tone: 0.66 + i * 0.05 }); },
     lantern([x, z], y, s) { // it stands on three steps of its own, so that it is seen over every head
       k.stop(box2([x, z], 5.2, 5.2)); let Y = k.y + y; for (const [r, h, t] of [[2.6, 0.5, 0.56], [2.27, 0.5, 0.66], [2.17, 0.66, 0.76]]) { q.S.add(new T.CylinderGeometry(r, r + 0.04, h, 8).rotateY(PI / 8), [x, Y + h / 2, z], { tone: t }); q.S.add(new T.CylinderGeometry(r + 0.05, r + 0.05, 0.1, 8).rotateY(PI / 8), [x, Y + h - 0.06, z], { tone: t * 1.25 }); Y += h; }
-      greatLantern(q, x, z, Y, s); for (let i = 0; i < 8; i++) { const [u, v] = polar([x, z], 2.4, i * 45 + 22.5); cluster(q, u, k.y + y + 0.5, v, { r: 0.3, n: 5, k: 0.9, light: 0.6 }); } },
-  }; archiveRooms['uncounted-rotunda'](k); k.own = undefined; courtRings(q, ...O, p.y, [16.6, 13.2, 7, 3.4]);
+      greatLantern(q, x, z, Y, s * 1.42); for (let i = 0; i < 8; i++) { const [u, v] = polar([x, z], 2.4, i * 45 + 22.5); cluster(q, u, k.y + y + 0.5, v, { r: 0.3, n: 5, k: 0.9, light: 0.6 }); } },
+  }; archiveRooms['uncounted-rotunda'](k); k.own = undefined; courtRings(q, ...O, p.y, [16.6, 13.2, 7, 3.4]); lampFloor(c, O[0], p.y + 0.03, O[1], 12.3, 'index', 1.5);
   bearings.forEach((d, i) => { const n = [-sin(rad(d)), cos(rad(d))], [x, z] = polar(O, 28.86 - 1.05, d); if (i % 2 === 0) waxed(q, x, z, p.y, 0, n, 1.9, { burn: i % 4 === 0, high: 3.2 }); else bracketLamp(q, x, p.y + 4.6, z, n, 1.3, { light: 1.5 }); if (i % 3 === 1) bracketLamp(q, x, p.y + 11.78 + 4.2, z, n, 1.2, { light: 1.2 }); });
   // hoops of candles from the ribs of the dome that are left
   for (const [i, j] of [[4, 4.6], [6, 5.4], [8, 5.2], [10, 4.4]]) { const t = rad(9 * j), [x, z] = polar(O, 6.8 + 22.06 * cos(t), bearings[i]); chandelier(q, x, z, p.y + 13.5 + (i % 4) * 1.2, 4.2, p.y + 34.95 + 18.8 * sin(t) - 0.1); }

@@ -74,6 +74,8 @@ export default {
     // The span: the whole length of the church on its north, tall arches below it, long buttresses into the clouds
     const c = at('processional-span'); g.flank({ x: 108, y: -122 }, 88, 60, V, 'pwawpwp', { reach: 6.4 }); { for (const y of [-17.5, 17.5]) k.line(add(c, { x: -42, y }), add(c, { x: 42, y }), 0.3, V, S.brass); for (let i = 0; i < 5; i++) { const m = add(c, { x: (i - 2) * 17, y: 0 }); k.band(m, 7.6, 0.16, V + 0.05, S.brass); for (const e of [-1, 1]) for (const d of [-1, 1]) k.line(add(m, { x: e * 5.4, y: d * 5.4 }), add(m, { x: e * 8.5, y: d * 17.4 }), 0.14, V, S.brass); } }
     { const q = piece('under arch'), P = Array.from({ length: 6 }, (_, i) => ({ x: 70 + i * 16, y: -62.5 })); P.forEach((p, i) => { q.box(p, 3, 3, DEEP, V - 1.6 - DEEP, C.stone); if (i) q.arch(P[i - 1], p, V - 14, 1.6, C.stone, 0.66); const b = piece('great buttress'), A = { x: p.x + 1, y: -40 - 3 * (i % 2) }; if (!k.free(A, 2.6)) return; o.pinnacle(b, A, 3, DEEP, 13 - 2 * (i % 3)); o.flyer(b, [A.x, 6, A.y], [p.x, V - 5, -63.6], 1.7); }); }
+    // two great bells stand against the church, where everybody on the span sees them
+    for (const u of [-11, 11]) for (let v = -18; v > -31; v -= 0.5) { const p = add(c, { x: u, y: v }); if (!k.free(p, 2.1)) continue; k.corbel(k.edge('processional-span', p), p, V - 0.02, 5); o.bellFrame(p, V, 9, { w: 4.4 }); break; }
     for (const [u, v] of [[-30, 27], [0, 27], [30, 27]]) o.censer('processional-span', add(c, { x: u, y: v }), { h: 7, drop: 3.6 });
     arcade('processional-span', 'w', { h: 9, every: 9 }); o.runner('p-span-empty'); k.beside('p-span-empty', 9, (p, h) => k.standard(p, h)); g.bellArch('p-span-empty', along('p-span-empty', 0.1), { h: 13, bells: false });
 

@@ -12,7 +12,7 @@ const { sin, cos, PI, abs, max, min, round, hypot, floor } = Math;
 /* ---------- colours, linear, as they multiply a texture that is nearly white ---------- */
 export const INK = {
   stone: [0.262, 0.262, 0.29], dark: [0.15, 0.153, 0.178], pale: [0.37, 0.36, 0.372], rock: [0.15, 0.165, 0.21],
-  silver: [0.44, 0.47, 0.54], dull: [0.27, 0.295, 0.36], brass: [0.5, 0.315, 0.14], gold: [0.7, 0.455, 0.185], bell: [0.245, 0.17, 0.085], bronze: [0.3, 0.19, 0.095], iron: [0.1, 0.1, 0.115], steel: [0.42, 0.46, 0.54], verdigris: [0.2, 0.36, 0.31], aged: [0.46, 0.33, 0.16],
+  silver: [0.44, 0.47, 0.54], dull: [0.27, 0.295, 0.36], brass: [0.5, 0.315, 0.14], gold: [0.7, 0.455, 0.185], bell: [0.36, 0.25, 0.12], bronze: [0.3, 0.19, 0.095], iron: [0.1, 0.1, 0.115], steel: [0.42, 0.46, 0.54], verdigris: [0.2, 0.36, 0.31], aged: [0.46, 0.33, 0.16],
   oak: [0.2, 0.105, 0.062], pine: [0.31, 0.175, 0.105], black: [0.05, 0.036, 0.034], bark: [0.11, 0.075, 0.075],
   ivory: [0.78, 0.7, 0.55], ebony: [0.022, 0.021, 0.026], page: [0.95, 0.82, 0.58], leather: [0.05, 0.062, 0.105], cloth: [0.16, 0.06, 0.09], wax: [0.75, 0.62, 0.42], soot: [0.012, 0.012, 0.016],
   bloom: [0.94, 0.72, 0.9], lilac: [0.76, 0.6, 0.88], ruby: [1, 1, 1], glass: [0.32, 0.42, 0.58], blue: [0.4, 0.55, 1.1], leaf: [0.1, 0.13, 0.08],
@@ -133,7 +133,7 @@ const made = {};
 const texture = (image, repeat, srgb = true) => { const t = new T.Texture(image); t.needsUpdate = true; if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.repeat.setScalar(1 / repeat); return own(t); };
 // whatever goes down into the cloud takes on its colour, and is gone before it could end in an edge
 const SINK = `#ifdef USE_FOG
-  if(vFP.y<-13.){ float e=smoothstep(-14.,-27.,vFP.y+2.4*sin(vFP.x*.31+sin(vFP.z*.23)*1.9)+1.3*sin(vFP.z*.53+vFP.x*.17)); if(e>.995) discard; outSink=e; }
+  if(vFP.y<-8.){ float e=smoothstep(-9.,-27.,vFP.y+1.1*sin(vFP.x*.11+sin(vFP.z*.09)*1.9)+.6*sin(vFP.z*.17+vFP.x*.07)); if(e>.995) discard; outSink=e; }
 #endif
 `;
 const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); glowing(s, share, pool); more?.(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float outSink=0.;\n' + SINK + '#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*vec3(1.7,1.55,1.75),outSink);\n#endif\n'); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; return own(m); };

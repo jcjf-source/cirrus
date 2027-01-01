@@ -62,7 +62,7 @@ function furnace(k, q, c, p) {
   k.own = { furnace: (f) => furnaceMouth(q, f[0], f[1], p.y, [1, 0]) }; citadelRooms['spent-ash-furnace'](k); sun(q, p.x + 1, p.z, p.y, 4.6, 12, { bed: true, inks: INLAY }); for (const [x, z] of [[-168, -4.6], [-168, 12.6], [-158, 11.6]]) cluster(q, x, p.y, z, { r: 0.65, n: 10, k: 1, light: 1.2 }); firegrate(q, -164, -4.4, p.y, 0, 2, 1); firegrate(q, -164, 12.4, p.y, 0, 2, 1);
 }
 function lanternRing(k, q, c, p) {
-  k.own = { pendant: (P, y, drop, s) => pendant(q, P[0], P[1], p.y + y, p.y + y - drop - 0.4, s * 1.1, { light: 2 }) }; citadelRooms['east-lantern-ring'](k); lampFloor(c, 96, p.y, 4, 10.4, 'lantern');
+  k.own = { pendant: (P, y, drop, s) => pendant(q, P[0], P[1], p.y + y, p.y + y - drop - 0.4, s * 1.1, { light: 2 }) }; citadelRooms['east-lantern-ring'](k); lampFloor(c, 96, p.y, 4, 10.4, 'lantern', 1.6);
   [-77, -43, -7, 33, 73, 112, 148, 196].forEach((d, i) => { const P = polar([96, 4], 17.1, d), n = out([96, 4], P); if (i % 2) waxed(q, P[0] + n[0] * 0.75, P[1] + n[1] * 0.75, p.y, 0, n, 1.7); else bracketLamp(q, P[0] + n[0] * 0.95, p.y + 5.2, P[1] + n[1] * 0.95, n, 1.25); });
 }
 function lip(k, q, c, p) {

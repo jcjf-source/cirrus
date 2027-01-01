@@ -82,7 +82,7 @@ export function candle(B, x, y, z, { r = 0.8, h = 3.6, seed = 3, runs = 17, cool
 // Wax that has run down the steps at the angle a. runs: [how far to one side, half its width, how far it got, how much it wanders], in metres.
 // They leave one pool at the top, lie thick under the edge of a step and thin on its face, and each of them ends in a drop
 function cascade(B, x, y, z, { a: a0, runs, seed = 1, from = 1.2, thick = 0.13, pool = 0.7 }) {
-  if (B.fit) return; const P = [[from, TOP]]; STEPS.r.toReversed().forEach((r, i) => { const h = TOP - i * STEPS.h; P.push([r - 0.1, h], [r + 0.015, h - 0.025], [r + 0.05, h - 0.1], [r + 0.04, h - STEPS.h + 0.12], [r + 0.13, h - STEPS.h + 0.012]); }); P.push([STEPS.r[0] + 1.6, 0]);
+  if (B.fit) return; const P = [[from, TOP]]; STEPS.r.toReversed().forEach((r, i) => { const h = TOP - i * STEPS.h; P.push([r - 0.14, h], [r + 0.03, h - 0.035], [r + 0.13, h - 0.13], [r + 0.26, h - STEPS.h + 0.07], [r + 0.46, h - STEPS.h + 0.01]); }); P.push([STEPS.r[0] + 1.6, 0]);
   const Q = []; let L = 0; P.forEach((p, i) => { if (!i) return; const o = P[i - 1], l = hypot(p[0] - o[0], p[1] - o[1]), n = max(1, round(l / 0.05)), N = [-(p[1] - o[1]) / l, (p[0] - o[0]) / l]; for (let j = 0; j < n; j++) Q.push([o[0] + ((p[0] - o[0]) * j) / n, o[1] + ((p[1] - o[1]) * j) / n, L + (l * j) / n, N[0], N[1]]); L += l; }); Q.push([...P.at(-1), L, 0, 1]);
   // the wax goes round an edge, not over it with a corner
   const N = Q.map((_, i) => { let a = 0, b = 0; for (let j = max(0, i - 3); j <= min(Q.length - 1, i + 3); j++) { a += Q[j][3]; b += Q[j][4]; } const l = hypot(a, b); return [a / l, b / l]; }), lip = Q.map(([, , l], i) => { let k = 0; for (let j = i; j >= 0 && l - Q[j][2] < 0.24; j--) if (Q[j][3] > 0.8 && Q[max(0, j - 1)][3] < 0.8) k = 1 - (l - Q[j][2]) / 0.24; return k; }), face = Q.map(([, , , n]) => (n > 0.8 ? 1 : 0));
@@ -115,6 +115,6 @@ export function pour(B, y, L, { seed = 1, thick = 0.085, tone = 1, step = 0.11, 
   const g = new T.BufferGeometry(); for (const [k, A, q] of [['position', pos, 3], ['heat', heat.map((f) => max(0, min(1, f * 1.4 + 0.1))), 1], ['tone', K, 1]]) g.setAttribute(k, new T.Float32BufferAttribute(A, q)); g.setIndex(I); g.computeVertexNormals(); B.add('film', g, [0, y, 0], { size: 5, tone });
 }
 // a pool with a heavy middle (rx by rz metres), or a stream along the places in P
-const COLD = [0.5, 0.48, 0.45];
+const COLD = [0.66, 0.6, 0.5];
 export const drift = (B, x, y, z, rx, rz, { yaw = 0, tone = COLD, ...more } = {}) => { const long = max(rx, rz), w = min(rx, rz) * 0.92, a = rx > rz ? [cos(yaw), -sin(yaw)] : [sin(yaw), cos(yaw)], d = long - w; pour(B, y, [{ P: [[x - a[0] * d, z - a[1] * d], [x + a[0] * d, z + a[1] * d]], w }], { tone, ...more }); };
-export const stream = (B, P, y, { wide = 1.1, tone = COLD, ...more } = {}) => pour(B, y, [{ P, w: (t) => wide * (0.8 - 0.42 * t) }], { tone, ...more });
+export const stream = (B, P, y, { wide = 1.1, tone = COLD, ...more } = {}) => pour(B, y, [{ P, w: (t) => wide * (1.1 - 0.5 * t) }], { tone, thick: 0.17, ...more });

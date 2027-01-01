@@ -505,7 +505,7 @@ float hideAt(vec3 H,vec3 p,float h) {
   if(thin>0.) {
     float sides=(1.-smoothstep(5.,8.5,off))*(1.-smoothstep(.87,.95,f));
     k=max(k,max(1.-smoothstep(.42,.58,f),sides)*smoothstep(3.4,4.8,h)*thin);
-    k=smoothstep(.2,.74,k); // gone or whole: as little as can be stands as a screen of dots between the two
+    k=smoothstep(.43,.57,k); // gone or whole: as little as can be stands as a screen of dots between the two
   }
   return k;
 }\n`;

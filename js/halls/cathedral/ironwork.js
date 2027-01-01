@@ -76,12 +76,12 @@ export function sprawl(q, x, y, z, r) {
 }
 // Wax that has run down a pier for years and set against it, w wide. y0: the floor, y1: the ledge it came over
 const noise = (u, s) => 0.5 + 0.28 * sin(u * 2.3 + s) + 0.17 * sin(u * 5.9 + s * 1.7) + 0.1 * sin(u * 13.1 + s * 2.3);
-export function waxed(q, x, z, y0, y1, n, w, { fall = 4, burn = true, high = 3.6 } = {}) {
+export function waxed(q, x, z, y0, y1, n, w, { fall = 4, burn = true, high = 2.3 } = {}) {
   const { X } = q, R = X.R, yaw = atan2(n[0], n[1]), t = [n[1], -n[0]], at = (d, u = 0) => [x + n[0] * d + t[0] * u, z + n[1] * d + t[1] * u], seed = R(6), cols = round(w * 17);
   // the foot: fingers of it cling to the shafts, one beside the other, and only at the floor does it run out, in a ragged hem
-  const n0 = 3 + round(w * 0.6), F = Array.from({ length: n0 }, (_, i) => [((i + 0.5) / n0 - 0.5) * 1.8 + R(-0.12, 0.12), high * (0.42 + 0.75 * ((i * 0.618 + seed) % 1)), 1.15 / n0 + R(0.12)]);
+  const n0 = 2 + round(w * 0.5), F = Array.from({ length: n0 }, (_, i) => [((i + 0.5) / n0 - 0.5) * 1.8 + R(-0.12, 0.12), high * (0.6 + 0.45 * ((i * 0.618 + seed) % 1)), 1.7 / n0 + R(0.12)]);
   const tall = (u) => { const m = high * 0.46 * (1 - 0.45 * u * u); return m + F.reduce((t, [a, h, b]) => t + max(0, h - m) * Math.exp(-(((u - a) / b) ** 2) * 1.6), 0); }, hem = (u) => 0.8 + 0.4 * noise(u * 1.7, seed) + 0.1 * sin(u * 5 + seed);
-  X.grid(18, cols + 10, (_, v, i) => { const f = (i / 18) ** 1.5, u = (v - 0.5) * 2, h = tall(u), g = max(0, 1 - f * h / high) ** 9, wide = w * (0.43 + 0.05 * (1 - f) + 0.42 * g), rib = 0.5 + 0.5 * sin(u * w * 9 + seed + 0.8 * sin(f * 6 + u * 4)), o = -0.06 + 0.2 * (1 - f) + 1.35 * g * hem(u) + (0.12 * rib + 0.08 * noise(u * 5 + f * 2, seed)) * (1 - 0.5 * f) - 0.4 * abs(u) ** 6 - (i > 16 ? 0.16 * (i - 16) : 0), [a, b] = at(o, u * wide); return [a, y0 + 0.012 + h * f, b, (0.17 + 0.06 * rib) * (1 - 0.72 * f * f)]; });
+  X.grid(18, cols + 10, (_, v, i) => { const f = (i / 18) ** 1.5, u = (v - 0.5) * 2, h = tall(u), g = max(0, 1 - f * h / high) ** 9, wide = w * (0.43 + 0.05 * (1 - f) + 0.42 * g), rib = 0.5 + 0.5 * sin(u * w * 9 + seed + 0.8 * sin(f * 6 + u * 4)), o = -0.06 + 0.2 * (1 - f) + 1.35 * g * hem(u) + (0.12 * rib + 0.08 * noise(u * 5 + f * 2, seed)) * (1 - 0.5 * f) - 0.4 * abs(u) ** 6 - (i > 16 ? 0.16 * (i - 16) : 0), [a, b] = at(o, u * wide); return [a, y0 + 0.012 + h * f, b, (0.25 + 0.07 * rib) * (1 - 0.6 * f * f)]; });
   sprawl(q, ...[at(1.2, R(-0.4, 0.4) * w)].flatMap(([a, b]) => [a, y0, b]), w * R(0.75, 1));
   if (burn) { const [p, o] = at(1.3); cluster(q, p, y0, o, { r: 0.6, n: 10, k: 1.05, yaw, light: 1.6 }); } if (!y1) return;
   // the fall: a thick sheet over the ledge that hangs in tongues

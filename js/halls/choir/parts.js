@@ -56,7 +56,7 @@ export function roseWindow(F, { y, r, z = 0, glass = true, tint = INK.stone, far
   for (let i = 0; i < n; i++) {
     const a = ((i + 0.5) / n) * TAU, e = PI / n; F.draw([P(a, hub), P(a, mid)], bar, tint);
     // each petal closes in a round head; outside of it, smaller ones stand between them
-    const c = (i / n) * TAU, q = mid * sin(e) / (1 + sin(e) * 0.1), m = mid * cos(e), L = Array.from({ length: 7 }, (_, j) => { const t = -H + (j / 6) * PI, u = m + cos(t) * q * 0.95, v = sin(t) * q; return [cos(c) * u - sin(c) * v, y + sin(c) * u + cos(c) * v, Z]; }); F.draw(L, thin, tint, { ends: false });
+    const c = (i / n) * TAU, q = mid * sin(e) / (1 + sin(e) * 0.1), m = mid * cos(e), L = Array.from({ length: 13 }, (_, j) => { const t = -H + (j / 12) * PI, u = m + cos(t) * q * 0.95, v = sin(t) * q; return [cos(c) * u - sin(c) * v, y + sin(c) * u + cos(c) * v, Z]; }); F.draw(L, thin, tint, { ends: false });
     F.draw([P(a, mid * 0.98), P(a, r)], thin, tint); if (r > 1.2 && !far) { const g = r - mid - q * 0.55, o = r - g * 0.42; F.draw(circle(cos(c) * o, y + sin(c) * o, Z, g * 0.33, 10), thin, tint, { closed: true, ends: false }); }
   }
   F.turn([0, 0, 0].map((v, i) => [0, y, Z + d * 0.1][i]), [[0, -0.02], [hub * 0.52, 0], [hub * 0.5, d * 0.2], [hub * 0.3, d * 0.42], [0, d * 0.5]], INK.gold, { a: [H, 0, 0], n: 14, mute: true });
@@ -85,10 +85,10 @@ export function gable(F, w, d, y, rise, { ink = INK.stone, far = false } = {}) {
 // a strut of stone that leaps from a to b: a rib below, a straight coping above, and small shafts between them
 export function flyer(B, a, b, w, { far = false } = {}) {
   if (a[1] > b[1]) [a, b] = [b, a]; const L = hypot(b[0] - a[0], b[2] - a[2]), up = b[1] - a[1], yaw = Math.atan2(-(b[2] - a[2]), b[0] - a[0]), F = B.at(a[0], a[1], a[2], yaw); if (L < 0.4) return;
-  const P = Array.from({ length: 11 }, (_, i) => { const e = (i / 10) * H; return [L * (1 - cos(e)) * 0.75 + (L * 0.25 * i) / 10, up * (sin(e) * 0.82 + (0.18 * i) / 10), 0]; }), hi = (x) => up * (0.32 + 0.86 * (x / L)) + w * 1.1;
-  F.draw(P, PRO.mould(w * 0.95, w * 0.8), INK.stone, { joint: far ? 0 : 0.8 }); F.draw(P, PRO.mould(w * 0.95, w * 0.8), INK.stone, { face: [0, 0, -1], ends: false }); F.draw([[-w * 0.3, hi(0), 0], [L + w * 0.2, hi(L), 0]], PRO.bar(w * 0.55, w * 1.05), INK.pale, { joint: 1.4 });
-  F.draw([[0, hi(0) - w * 0.32, w * 0.42], [L, hi(L) - w * 0.32, w * 0.42]], PRO.bead(0.04), INK.gold, { ends: false }); const n = clamp(round(L / (w * 1.5)), 2, 9); for (let i = 1; i < n; i++) { const e = i / n, x = L * e, k = P.findIndex((p) => p[0] >= x), p = P[max(1, k)], o = P[max(1, k) - 1], y0 = lerp(o[1], p[1], (x - o[0]) / (p[0] - o[0] || 1)), y1 = hi(x) - w * 0.2; if (y1 - y0 > w * 0.5) F.beam([x, y0, 0], [x, y1, 0], w * 0.3, w * 0.42, INK.stone); }
-  if (!far) for (let i = 1, m = round(L / 1.6); i < m; i++) crocket(F, [(L * i) / m, hi((L * i) / m) + w * 0.24, 0], w * 0.5, 0);
+  const P = Array.from({ length: 11 }, (_, i) => { const e = (i / 10) * H; return [L * (1 - cos(e)) * 0.75 + (L * 0.25 * i) / 10, up * (sin(e) * 0.82 + (0.18 * i) / 10), 0]; }), hi = (x) => up * (0.3 + 0.88 * (0.5 * (x / L) + 0.5 * sin(clamp(x / L, 0, 1) * H))) + w * 1.1, back = (dy) => Array.from({ length: 9 }, (_, i) => { const x = lerp(-w * 0.3, L + w * 0.2, i / 8); return [x, hi(x) + dy, 0]; }); // its back is bowed with the rib, and comes to a ridge
+  F.draw(P, PRO.mould(w * 0.95, w * 0.8), INK.stone, { joint: far ? 0 : 0.8 }); F.draw(P, PRO.mould(w * 0.95, w * 0.8), INK.stone, { face: [0, 0, -1], ends: false }); F.draw(back(-w * 0.08), PRO.bar(w * 0.36, w * 1.05), INK.pale, { joint: 1.4 }); F.draw(back(w * 0.18), PRO.bar(w * 0.24, w * 0.66), INK.stone, { joint: 1.4 }); if (!far) F.draw(back(w * 0.34), PRO.bar(w * 0.16, w * 0.28), INK.pale, { joint: 1.1 });
+  F.draw(back(-w * 0.32).map(([x, v]) => [x, v, w * 0.42]), PRO.bead(0.04), INK.gold, { ends: false }); const n = clamp(round(L / (w * 1.5)), 2, 9); for (let i = 1; i < n; i++) { const e = i / n, x = L * e, k = P.findIndex((p) => p[0] >= x), p = P[max(1, k)], o = P[max(1, k) - 1], y0 = lerp(o[1], p[1], (x - o[0]) / (p[0] - o[0] || 1)), y1 = hi(x) - w * 0.2; if (y1 - y0 > w * 0.5) F.beam([x, y0, 0], [x, y1, 0], w * 0.3, w * 0.42, INK.stone); }
+  if (!far) for (let i = 1, m = round(L / 1.6); i < m; i++) crocket(F, [(L * i) / m, hi((L * i) / m) + w * 0.4, 0], w * 0.34, 0, INK.stone);
 }
 // A shaft of living rock, wide at the top, with ledges in it
 // wide: how far it reaches to each side, for a rock under a floor that is not round

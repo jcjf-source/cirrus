@@ -33,6 +33,7 @@ export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false
   const count = upper ? 2 : 1;
   const first = lines[0], last = lines.at(-1);
   for (let j = 0; j < count; j++) {
+    const shut = solid && !j; // over a closed wall the gallery stands open
     const y = e.y + storey * j, radius = r * (j ? 0.78 : 1), spring = h;
     for (const u of lines) {
       const [x, z] = e.at(u, v);
@@ -48,9 +49,9 @@ export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false
       arch(S, e, o);
       if (j && screen) tracery(S,e,{...o,tone:0.562,bar:0.226,shaft:true});
       const open = within(w, spring, o.q, 0.25);
-      wall(S, e, { from: u - step / 2, to: u + step / 2, y: solid ? y : y + spring, top: y + storey - 0.39,
-        hole: solid ? undefined : (t, Y) => open(t - u, Y - y), h: 0.74, w: 1.6,
-        d: solid ? 2.12 : 1.32, v: solid ? v + 0.91 : v + 0.08, tone: solid ? 0.38 : 0.52, rough: 0.36 });
+      wall(S, e, { from: u - step / 2, to: u + step / 2, y: shut ? y : y + spring, top: y + storey - 0.39,
+        hole: shut ? undefined : (t, Y) => open(t - u, Y - y), h: 0.74, w: 1.6,
+        d: shut ? 2.12 : 1.32, v: shut ? v + 0.91 : v + 0.08, tone: shut ? 0.38 : 0.52, rough: 0.36 });
     }
     const [x, z] = e.at((first + last) / 2, v);
     S.block(x, y + storey - 0.32, z, last - first + 2.3 * r, 0.66, 2.68, e.yaw, 0.66);
@@ -141,7 +142,7 @@ export function perimeter(c, p, S, X, M) {
       const lines = Array.from({ length: n + 1 }, (_, i) => (i / n - 0.5) * (e.L - 2.8));
       const tall = kind === 'screen';
       const high = tall ? 7.4 : p.id === 'dipping-arcade' ? 6.5 : 4.3;
-      const upper = tall || p.id === 'east-gallery';
+      const upper = tall || p.id === 'east-gallery' || p.id === 'sluice-crossing';
       const storey = arcade(S, e, lines, { solid: kind === 'wall', upper, h: high, r: tall ? 0.99 : 0.69, screen:tall });
       ledgeLights(c,p,S,X,M,e,lines,high,tall ? 0.99 : 0.69,storey,kind==='wall');
       returns(S,e,lines[0],lines.at(-1),storey * (upper ? 2 : 1),back);

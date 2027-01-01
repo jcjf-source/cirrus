@@ -141,7 +141,6 @@ export function surface(c,p,S,M) {
       panel(S,x,z,y,9.851,8.112,3.003);
       c.mark('ledger',x,z,2.478,{y:y+0.013,yaw:0.5*H*(s+t)});
       c.mark('grit',x+1,z,3.119);
-      grate(M,-12+s*4.136,y,-215+t*4.126,0.7854*s*t,3.851,1.55);
       cover(M,x+s*6.31,y,z-t*4,0.69,s);
     }
   } else if (id==='rendering-kilns') {

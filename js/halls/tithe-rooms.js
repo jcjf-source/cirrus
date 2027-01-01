@@ -294,7 +294,7 @@ export function nave(c, p) {
     border(S, e, { y, tone: 0.66 }); if (e.L < 1.2) { S.under(e, { y: y - 0.1, v: 0, down: 4, tone: 0.42, h: 0.86, w: 1.6 }); continue; }
     parapet(c, S, X, e, { tone: FRONT, down: 6, wax: e.L < 6 ? null : { every: 6.4, big: 1.05 } });
   }
-  lampFloor(c, 0, y, -222, 12, 'names'); brass(S, [0, -195.2], [0, -209.9], y, 0.86); brass(S, [0, -234.1], [0, -252.2], y, 0.86); for (const s of SIDES) for (let z = -196; z > -251; z -= 1.9) if (abs(z + 222) > 12.6) S.block(s * 3.6, 0.0, z, 0.5, 0.04, 1.86, 0, 0.62 * R(0.9, 1.1), { b: 0.01 });
+  lampFloor(c, 0, y, -222, 12, 'names'); brass(S, [0, -195.2], [0, -211.5], y, 0.86); brass(S, [0, -232.5], [0, -252.2], y, 0.86); for (const s of SIDES) for (let z = -196; z > -251; z -= 1.9) if (abs(z + 222) > 12.6) S.block(s * 3.6, 0.0, z, 0.5, 0.04, 1.86, 0, 0.62 * R(0.9, 1.1), { b: 0.01 });
   // the boss of the vault: a face with its eyes shut, sunk into the floor that it broke
   const K = zone(c, 'keystone'), a = PI * 0.3; if (!c.w.fit) fallenFace(c, K.x, K.y, 0.62, y); c.mark('pit', K.x + 0.4, K.y + 0.8, 9, { y }); c.mark('crack', K.x + 1, K.y + 1, 13, { y, n: 0 }); c.mark('crack', K.x + 3, K.y + 3, 10, { y, n: 2 });
   rubble(S, K.x - 1.7, K.y - 1.9, 4.6, 2.4, 2.2, y, { yaw: a, n: 14, tone: 0.66 }); rubble(S, K.x + 1.7, K.y + 1.5, 6.4, 1.8, 0.8, y, { yaw: a, n: 14, tone: 0.7 }); c.w.lamps.push([K.x + 4.4, y + 2.4, K.y + 3.2, 1.2, y, 0xffd6a8, 9]); rubble(S, K.x + 3.4, K.y - 1.6, 2, 4, 0.5, y, { n: 5, tone: 0.62 }); for (let i = 0; i < 12; i++) { const q = (i / 12) * TAU, d = R(3.1, 4.4); S.block(K.x + sin(q) * d, y + 0.1, K.y + cos(q) * d, R(0.8, 1.5), 0.24, R(0.7, 1.2), q, 0.66, { pitch: R(-0.32, -0.1), b: 0.05 }); }

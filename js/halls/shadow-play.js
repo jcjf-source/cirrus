@@ -66,7 +66,7 @@ function benches(k, q, c, p) {
         if (!lost && S.R() < 0.17) { const s = [P[0] - N[0] * 0.24, P[1] - N[1] * 0.24]; cluster(q, s[0], p.y + h + 0.19, s[1], { r: 0.3, n: 5, k: 0.7, deep: 0.7, yaw, light: 1 }); drip(q, P[0] - N[0] * 0.74, p.y + h + 0.19, P[1] - N[1] * 0.74, [-N[0], -N[1]], 0.95, { drop: 0.95, near: true, deep: 0.5 }); }
       }
     },
-  }; theatreRooms['empty-benches'](k); lampFloor(c, O[0], p.y, O[1], 13, 'stage');
+  }; theatreRooms['empty-benches'](k); lampFloor(c, O[0], p.y, O[1], 13, 'stage', 1.6);
   // a low wall between the benches and the floor, with candles along it
   for (const [s, e] of [[-109, -78], [-74, -48], [-17, 16], [21, 53], [57, 77], [112, 139]]) { const n = 2; for (let i = 0; i < n; i++) { const a = oval(20.0, s + ((e - s) * i) / n), b = oval(20.0, s + ((e - s) * (i + 1)) / n), m = [(a[0] + b[0]) / 2 - O[0], (a[1] + b[1]) / 2 - O[1]], l = hypot(...m), E = line(c, { x: a[0], y: a[1] }, { x: b[0], y: b[1] }, { x: m[0] / l, y: m[1] / l }, p.y); shelfOf(q, (u, v) => { const [x, z] = E.at(u, 0.9 - v); return [x, z]; }, p.y + 1.03, [-m[0] / l, -m[1] / l], E.L - 1, { v: 0, each: 2.6, k: 1.1, drop: 0.9, light: 1.1, wax: 0.9 }); }
     for (const d of [s, e]) { const w = oval(19.2, d); if (c.lay.shapeOf(...w)?.id === p.id && hypot(w[0] - O[0], w[1] - O[1]) > 20.7) stands(k, [w]); } }
@@ -94,7 +94,7 @@ function stage(k, q, c, p) {
   }; theatreRooms['shadow-play'](k); const y = p.y; k.layer = 'structure';
   // the light on the cloth, and what it gives back to the floor
   spot(c, [34, y + 5.4, cloth[1] + 0.5], [0, 1], 20, 13, { k: 0.95 }); spot(c, [34, y + 5.2, cloth[1] + 0.6], [0, 1], 10, 8, { k: 0.6, colour: 0xfff0c8 }); for (const x of [28, 34, 40]) c.w.lamps.push([x, y + 3.6, -101.5, 3, y, 0xffd9a0, 15]); c.w.halos.push([34, y + 5.6, -104, 13, 0x8a6a34]);
-  lampFloor(c, 34, y, -84, 11.5, 'shade'); for (const s of SIDES) { for (const [u, v, n] of [[7.4, 2.6, 9], [4.6, 3.2, 7], [9.6, 0.4, 8]]) cluster(q, 34 + s * u, y, cloth[1] + 1.4 + v, { r: 0.5, n, k: 1.1, light: 1.4 }); for (let i = 0; i < 4; i++) drip(q, 34 + s * (1.4 + i * 1.65), y + 0.7, cloth[1] + 1.25, [0, 1], 1.1, { drop: 0.6, near: true, deep: 0.5, crest: true }); }
+  lampFloor(c, 34, y, -84, 11.5, 'shade', 1.6); for (const s of SIDES) { for (const [u, v, n] of [[7.4, 2.6, 9], [4.6, 3.2, 7], [9.6, 0.4, 8]]) cluster(q, 34 + s * u, y, cloth[1] + 1.4 + v, { r: 0.5, n, k: 1.1, light: 1.4 }); for (let i = 0; i < 4; i++) drip(q, 34 + s * (1.4 + i * 1.65), y + 0.7, cloth[1] + 1.25, [0, 1], 1.1, { drop: 0.6, near: true, deep: 0.5, crest: true }); }
   // the ribs of the apse: lamps, wax and altars of candles between them
   for (let i = 0; i < 7; i++) { const d = i * 30 - 90, P = polar([34, -96], 15, d), n = [-sin(rad(d)), cos(rad(d))]; if (abs(d) < 80) waxed(q, P[0] + n[0] * 1.1, P[1] + n[1] * 1.1, y, y + 18.2, n, 2, { fall: 3, burn: i !== 3 }); bracketLamp(q, P[0] + n[0] * 0.95, y + 7.2, P[1] + n[1] * 0.95, n, 1.35, { light: 1.8 }); }
   stands(k, [[24.6, -98.6], [43.4, -98.6], [18, -100], [50, -100]]); for (const s of SIDES) { candleRow(k, [34 + s * 13.5, -58], [34 + s * 13.5, -70]); candleRow(k, [34 + s * 30, -72], [34 + s * 30, -90]); }

@@ -49,7 +49,7 @@ const fragment = noise + `
     float pearl = smoothstep(.954,.987,eddy(p*16.));
     vec3 gold = mix(vec3(.566,.098,.014), vec3(2.91,1.05,.18), hot);
     gold += vec3(1.,.78,.26) * (ribbon*.62+pearl+.14*eddy(p*35.));
-    if (flow.z < -4. && flow.x > 2.) { // a curtain over a weir: bright strands that fall, dark folds between them, a skin at its sides
+    if (flow.z < -4.) { // a curtain over a weir: bright strands that fall, dark folds between them, a skin at its sides
       vec2 f = vec2((uv.x-.5)*flow.x, (1.-uv.y)*flow.y), g = vec2(f.x*2.6 + .5*eddy(vec2(f.x*.9, f.y*.35)), f.y*.28 - t*2.4);
       float strand = eddy(g)*.5 + eddy(g*vec2(2.7,1.6)+4.)*.32 + eddy(g*vec2(7.,2.2))*.18, fold = smoothstep(.36,.66,strand), rim = smoothstep(.72,1.,d + .16*(eddy(vec2(3.,f.y*1.3))-.5));
       vec3 sheet = mix(vec3(.2,.06,.015), mix(vec3(.95,.34,.06), vec3(1.3,.72,.24), smoothstep(.55,.8,strand)), fold);
@@ -60,9 +60,11 @@ const fragment = noise + `
     // at its sides, and the cut stone of the channel above that, lit from below
     vec2 q = vec2((uv.x-.5)*flow.x, (uv.y-.5)*flow.y - flow.z*t*.6), w = vec2(eddy(q*.9), eddy(q*.9+7.3));
     float skin = eddy(vec2(q.x*1.5,q.y*.8)+w*1.6)*.6 + eddy(q*2.7+w*2.)*.28 + eddy(q*8.)*.12;
-    float crust = smoothstep(.44,.62, skin + .5*smoothstep(.22,.8,d) - .1);
+    float crust = smoothstep(.6,.74, skin + .42*smoothstep(.5,.9,d) - .06);
     float seam = smoothstep(.3,.5,crust)*(1.-smoothstep(.5,.78,crust));
-    vec3 molten = mix(vec3(1.05,.4,.07), vec3(1.25,.62,.16), smoothstep(.3,.6,eddy(q*3.1+w))) * (1.-.45*d);
+    vec2 e = q*vec2(1.5,.8) + w*2.4; float fold = eddy(e*1.3 + 1.7*vec2(eddy(e*1.9), eddy(e*1.9+5.)));
+    float vein = 1.-smoothstep(.0,.09,abs(fold-.5)), thread = 1.-smoothstep(.0,.05,abs(eddy(e*3.1+w*3.)-.5));
+    vec3 molten = mix(vec3(.34,.07,.006), vec3(.86,.26,.025), smoothstep(.22,.62,fold)) * (1.1-.5*d) + vec3(.62,.36,.11)*vein*(1.-.5*d) + vec3(.3,.13,.03)*thread;
     vec3 raft = mix(vec3(.19,.065,.018), vec3(.075,.027,.011), smoothstep(.3,.8,eddy(q*5.+3.))) * (1.1-.5*d);
     vec3 wax = mix(molten, raft, crust) + vec3(.5,.2,.03)*seam*(1.-d*.6);
     float along = (uv.y-.5)*flow.y, joint = smoothstep(.0,.05,abs(fract(along/1.3+.5*step(.5,uv.x))-.5)-.47), side = (d-.9)/.1;
@@ -135,7 +137,7 @@ export function flow(c, [x,y,z], w, h, yaw, speed = 1, tilt = -H) {
     const count = Math.ceil(h/1.4);
     for (let i=0; i<count; i++) {
       const u = h*((i+0.5)/count-0.5);
-      warm(c,x+sin(yaw)*u,y+0.53,z+cos(yaw)*u,0.32*w);
+      warm(c,x+sin(yaw)*u,y+0.53,z+cos(yaw)*u,0.8*w);
     }
   }
 }

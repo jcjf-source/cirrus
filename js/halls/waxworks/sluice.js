@@ -2,7 +2,7 @@ import { T, TAU } from '../../gfx.js';
 import { links } from '../wax.js';
 import { H, sides, iron, steel, brass, bronze, copper, soot } from './forge.js';
 import { lampFloor } from '../roundel.js';
-import { flow, pour, waterfall, warm } from './molten.js';
+import { flow, pour, steam, waterfall, warm } from './molten.js';
 
 const { sin, cos, PI, round, max } = Math;
 
@@ -72,6 +72,7 @@ export function trench(c, p, S, X, M, q) {
     // the crossing. South and east carry it on towards the lower levels.
     const reverse = q.id === 'sluice-canal-n' || q.id === 'sluice-canal-s';
     flow(c,[x,y+0.055,z],w-0.23,h,yaw,reverse ? -1 : 1);
+    for (const t of h > 9 ? [-0.3,0.06,0.38] : [0.1]) { const [a,b,d] = F.world([0,0.2,t*h]); steam(c,[a,b,d],w*0.24,2.7); }
   }
   for (const s of sides) {
     const n = round(h/1.78);
