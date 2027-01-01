@@ -36,8 +36,9 @@ export const FRONT = [0.6, 0.69, 0.8], BRONZE = [0.62, 0.42, 0.22], IRON = [0.34
 // four metres of weathered limestone, and the band of bronze leaves that runs round the edge of the floor
 let rock, frieze;
 export const own = (m) => { m.userData.keep = true; return m; };
-// Whatever stands between the camera and the hero opens round him, as the scenery of every other realm does
-export const opens = (m) => { const before = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); }; m.customProgramCacheKey = () => key + ' opens'; return m; };
+// Whatever stands between the camera and the hero opens round him, as the scenery of every other realm does. Where it is cut, the far side of each
+// block is painted plain and dark, without light, so that a cut pier looks solid and not like a cluster of empty boxes
+export const opens = (m) => { const before = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'if(!gl_FrontFacing) { gl_FragColor=vec4(.03,.021,.014,1.); return; }\n#include <map_fragment>'); }; m.side = T.DoubleSide; m.shadowSide = T.BackSide; m.customProgramCacheKey = () => key + ' opens'; return m; };
 function weathered() {
   if (rock) return rock; const S = 1024, c = paint(S), R = rng(2207); c.fillStyle = '#93877a'; c.fillRect(0, 0, S, S);
   const wrap = (f) => { for (const u of [-S, 0, S]) for (const v of [-S, 0, S]) { c.save(); c.translate(u, v); f(); c.restore(); } };

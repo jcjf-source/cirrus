@@ -494,7 +494,7 @@ float hideAt(vec3 H,vec3 p,float h) {
   bool full=thin>0. && hole.y>=1.;
   float dz=p.z-H.z;
   if(p.z>-.01 || h<=(full?.16:.55) || dz<(full?-1.:.9)) return 0.;
-  float f=p.z/H.z, off=length((H.xy/H.z-p.xy/p.z)*H.z);
+  float f=p.z/H.z; vec2 away=(H.xy/H.z-p.xy/p.z)*H.z; float off=length(away);
   float wide=hole.x*(1.+2.2*(hole.x-1.)*(1.-f));
   float strength=smoothstep(.55,1.15,h);
   if(full) {
@@ -503,7 +503,8 @@ float hideAt(vec3 H,vec3 p,float h) {
   }
   float k=strength*hole.y*(1.-smoothstep(1.3*wide,2.2*wide,off));
   if(thin>0.) {
-    float sides=(1.-smoothstep(6.7,6.8,off))*(1.-smoothstep(.905,.915,f));
+    // higher than wide: where a pier is gone, the arch that sprang from it is gone as well
+    float sides=(1.-smoothstep(6.7,6.8,length(away*vec2(.74,.3))))*(1.-smoothstep(.905,.915,f));
     k=max(k,max(1.-smoothstep(.56,.57,f),sides)*smoothstep(4.05,4.15,h)*thin);
     k=smoothstep(.485,.515,k); // gone or whole: as little as can be stands as a screen of dots between the two
   }
