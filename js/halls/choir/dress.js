@@ -334,7 +334,7 @@ export function survey(c, spec, more = {}) {
       nave: (p, w, L, top, { angle = 0 } = {}) => afar('nave', p, angle, L, w, (F, seed) => ruins.nave(F, w, L, LOW, top, seed)), keep: (p, w, top, { angle = 0 } = {}) => afar('keep', p, angle, w, w, (F, seed) => ruins.keep(F, w, LOW, top, seed)),
       aqueduct: (a, b, top, { broken = 4 } = {}) => { const p = k.mix(a, b, 0.5), L = hypot(b.x - a.x, b.y - a.y), t = { x: (b.x - a.x) / L, y: (b.y - a.y) / L }, over_ = (x) => [-3, 0, 3].some((u) => [-3, 0, 3].some((v) => lay.shapeOf(p.x + t.x * (x + u) - t.y * v, p.y + t.y * (x + u) + t.x * v))); afar('viaduct', p, (atan2(t.y, t.x) * 180) / PI, L, 2, (F, seed) => ruins.aqueduct(F, L, top, LOW, broken, seed, over_)); },
       facade: (p, w, h, y, angle = 0) => afar('front', p, angle, w, 3, (F, seed) => ruins.facade(F, w, h, y, LOW, seed)),
-    }, more.kit?.(k, over)); return spec.build(k);
+    }, more.kit?.(k, over, c)); return spec.build(k);
   } }, built = (c.built = stage(null, wrapped, { plan: lay.plan, floor: lay.floor })), hands = { crumbs() {}, 'hidden door': secret, 'fallen stone': fallen, post: stake, dais: shrine, aisle: deck, 'gallery wall': null, 'brass corner': corner, 'book lectern': greatBook, ...more.hand };
   for (const p of built.pieces) {
     const under = p.what === 'leg' && p.boxes[0] && !lay.shapeOf((p.boxes[0].lo[0] + p.boxes[0].hi[0]) / 2, (p.boxes[0].lo[2] + p.boxes[0].hi[2]) / 2); // a leg under a machine, not under a floor
