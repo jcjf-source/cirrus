@@ -68,7 +68,7 @@ export const keycrafts = (c, k) => {
         F.draw([[-w / 2, sill - 0.3, 0.6], [w / 2, sill - 0.3, 0.6]], PRO.mould(0.6, 0.9), INK.pale, { joint: 1.8 }); moulding(F, [0, head - 0.1, 0], w + 0.4, 1.3, 0.7, 0.26, INK.pale, { gold: true, coat: 'carved' });
         for (const q of SIDES) for (let j = 0, m = round((sp - sill + rise * 0.5) / 0.95); j < m; j++) { const v = sill + 0.5 + j * 0.95, g = luck(i * 40 + j, q + 2); if (g < 0.16) continue; const slip = g < 0.26 ? (g - 0.21) * 1.6 : 0; F.box([q * w * 0.235, v, 0], [hole + 0.1, 0.09, 0.95], shade(INK.pine, 0.5 + 0.5 * g), { a: [0.62, 0, slip], b: 0 }); } for (const q of SIDES) F.box([q * w * 0.235, sill, -0.45], [0.16, sp - sill + rise * 0.9, 0.16], INK.iron, { b: 0 });
       })); }
-      for (const [u, v, h, r] of [[L * 0.2, 4, 3, 13], [L * 0.5, 4, 4, 13], [L * 0.8, 4, 3, 13]]) { const p = f(u, v); c.fires.push([p.x, y + h, p.y, 1.3, r]); } return true;
+      for (const [u, v, h, r] of [[L * 0.2, 4, 6, 13], [L * 0.5, 4, 6, 13], [L * 0.8, 4, 6, 13]]) { const p = f(u, v); c.fires.push([p.x, y + h, p.y, 1.3, r]); } return true;
     },
     // A case of oak that stands over a way: a tower of pipes on each side of it, an arch between them, a flat of small pipes over the arch and a gable on top
     pipeGate: (f, g, w, y) => stand('gate of pipes', f(0, 0), f(0, 1), (F, Q) => {
