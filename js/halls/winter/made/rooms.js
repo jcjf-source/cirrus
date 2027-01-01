@@ -21,7 +21,7 @@ import { LAND } from './plan.js';
 
 export function workshop(w, palette) {
   const c = ivory(w, palette), land = LAND[w.lay.visit?.folder] ?? {}, turn = c.update; if (w.lay.view) w.lay.view.tone = { expo: land.gloom ?? 1, sat: 0.96, glow: 0.2 };
-  for (const p of w.lay.P) if (land[p.id]?.main) p.main = true; return Object.assign(c, { land, low: Math.min(0, ...w.lay.P.map((p) => p.y)), sparks: [], update(time) { flow.value = time; lake.value = w.lay.ice?.level ?? -999; turn.call(this, time); } });
+  for (const p of w.lay.P) if (land[p.id]?.main) p.main = true; const low = Math.min(0, ...w.lay.P.map((p) => p.y)); if (w.fog) w.fog.far = 215.88 + Math.round(-low); return Object.assign(c, { land, low, sparks: [], update(time) { flow.value = time; lake.value = w.lay.ice?.level ?? -999; turn.call(this, time); } });
 }
 // without drawing: what may be walked into, and what must have level floor under it
 const LEVEL = { church: 9, shrine: 3.4, cold: 3.4, doors: 7, reflection: 4, compass: 0, fire: 4.4, crystal: 0, sign: 3.6, fallenBell: 8 };
@@ -41,5 +41,5 @@ export function horizon(c) {
   const k = new Winter(c, { id: 'Horizon', outline: null }, 0); k.still = true; k.heavy = []; beyond(k); k.flush();
   { const far = new Winter(c, { id: 'Ranges', outline: null }, 0), first = c.w.g.children.length; far.still = true; ranges(far); far.flush(); for (const m of c.w.g.children.slice(first)) { m.frustumCulled = false; m.onBeforeRender = (r, s, cam) => { m.matrixWorld.makeTranslation(cam.matrixWorld.elements[12], c.low, cam.matrixWorld.elements[14]); }; } }
   const { lay, w, land } = c, flat = lay.ground; lay.ground = (x, z) => { const y = flat(x, z); for (const q of c.all) if (Math.abs(x - q.o[0]) < q.R * 1.45 && Math.abs(z - q.o[1]) < q.R * 1.45) return y + rampAt(q, x, z); return y; };
-  if (c.flames.length) w.g.add(flames(c.flames, w.time, true)); if (c.sparks.length) w.g.add(sparks(c.sparks, w.time)); w.g.add(snowfall(w.time, land.cave ? 900 : 2600)); aurora(w.dome, land.cave ? 0 : 1); layGlow(w, { ruby: [], fire: c.fires.map(([x, y, z, s, r]) => [x, y, z, s * 0.5, r]) });
+  if (c.flames.length) w.g.add(flames(c.flames, w.time, true)); if (c.sparks.length) w.g.add(sparks(c.sparks, w.time)); w.g.add(snowfall(w.time, land.cave ? 900 : 2600)); if (!land.cave) aurora(w.dome, land.aurora ?? 1); layGlow(w, { ruby: [], fire: c.fires.map(([x, y, z, s, r]) => [x, y, z, s * 0.5, r]) });
 }

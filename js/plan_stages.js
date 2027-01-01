@@ -75,9 +75,10 @@ for (const { slug, plan } of ports) {
 for (const { slug, plan, art } of courts) {
   stages['hours/' + slug] = { plan, pal: 'meridian', grey: true, state: art ? 'In progress' : 'Greybox', hall: () => import('./halls/hours.js') };
 }
+const hours = { 'fresh-snow': 'dawn', 'keep-it-dark': 'storm', 'burial-ground': 'storm', pilgrimage: 'dawn', 'high-water': 'night', citadel: 'night', warrant: 'noon', 'three-signs': 'night', 'behind-the-veil': 'cave' }; // when it is, in The Winter Basilica
 for (const [realm, levels] of Object.entries(registers)) {
   for (const { slug, plan } of levels) {
-    stages[realm + '/' + slug] = { plan, pal: { ivory: 'regalia', foundry: 'smelter', winter: 'frostbound' }[realm] ?? realm, grey: true, state: ['archive', 'ivory', 'foundry', 'winter'].includes(realm) ? 'In progress' : 'Greybox', hall: halls[realm] };
+    stages[realm + '/' + slug] = { plan, pal: { ivory: 'regalia', foundry: 'smelter', winter: hours[slug] ? 'frostbound-' + hours[slug] : 'frostbound' }[realm] ?? realm, grey: true, state: ['archive', 'ivory', 'foundry', 'winter'].includes(realm) ? 'In progress' : 'Greybox', hall: halls[realm] };
   }
 }
 const key = (realm, slug) => realm + '/' + slug, loaded = new Map();

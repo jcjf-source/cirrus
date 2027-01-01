@@ -3,7 +3,7 @@ import { cloudSea } from '../../../sky.js';
 import { cloud } from '../../air.js';
 import { C } from '../../ivory/stone.js';
 import { stamp } from '../../ivory/made/stamp.js';
-import { crag, flyer, range } from '../../ivory/made/vista.js';
+import { crag, flyer } from '../../ivory/made/vista.js';
 import { value } from '../../ivory/made/ground.js';
 import { WORKS } from './made.js';
 import { angle, at, c, len, lerp, pick, polar } from './bench.js';
@@ -14,7 +14,9 @@ const { min, max, round, cos, sin, PI, hypot, abs, sqrt } = Math, TAU = 2 * PI, 
 // a rock adrift: snow on it, broken blocks under it, ice round its rim
 export function islet(k, p, r, D, seed = p[0], long = 1, a = 0) {
   const N = max(10, round(r * 2.2)), R = Array.from({ length: N }, (_, i) => { const t = (i / N) * TAU, g = r * (0.78 + 0.4 * value(cos(t) * 1.7 + seed, sin(t) * 1.7, 4)); return at(p, a, cos(t) * g * long, sin(t) * g); }); crags(k, R, p, 0, D, seed);
-  k.sheet([0, 0.4, 0.75, 0.94, 1.03].map((f, i) => R.map((q, j) => { const e = lerp(p, q, f); return [e[0], k.y + [0.55, 0.5, 0.35, 0.16, -0.35][i] + 0.5 * f * (value(e[0] / 3, e[1] / 3, seed) - 0.5) * min(1, r / 6), e[1]]; })), c('snow'), { around: true, flip: true, uv: (i, j, q) => [q[0], q[2]] });
+  k.sheet([0, 0.4, 0.75, 0.94, 1.03].map((f, i) => R.map((q, j) => { const e = lerp(p, q, f); return [e[0], k.y + [0.55, 0.5, 0.35, 0.16, -0.35][i] + 0.5 * f * (value(e[0] / 3, e[1] / 3, seed) - 0.5) * min(1, r / 6) + (i && i < 4 ? min(2.6, r * 0.13) * f * value(e[0] / 5.5, e[1] / 5.5, seed + 2) ** 1.6 * (i === 3 ? 0.5 : 1.2) : 0), e[1]]; })), c('snow'), { around: true, flip: true, uv: (i, j, q) => [q[0], q[2]] });
+  // rocks that stand up through the snow along the rim
+  if (r > 5) for (let i = 0; i < N; i += 2) { const s = pick(i, seed, 6), g = r * (0.05 + 0.09 * s), q = lerp(p, R[i], 0.86 - 0.14 * s); if (s > 0.35) k.lump([q[0], k.y + g * 0.35, q[1]], [g * 1.3, g * (0.8 + s), g], seed + i, c('rock'), { detail: 2, a: s * 6, base: -2, flat: 0.5, rough: 0.2 }); }
   for (let i = 0; i < N; i++) { const q = R[i], s = pick(i, seed); if (s < 0.5) continue; const d = lerp(p, q, 0.96); for (let g = 0; g < 2; g++) k.drip([d[0] + g * 0.6, k.y - 0.3, d[1] + g * 0.4], 0.25 + r * 0.018, (1 + r * 0.32) * (0.5 + s) * (g ? 0.5 : 1), [0, 0], 5); if (s > 0.8) k.spar([d[0], k.y - 0.2, d[1]], [0, -1, 0], 0.4 + r * 0.05, 1 + r * 0.34, ICE, i, 0.5); }
 }
 // A choir split down the middle: five tall bays round an apse, two storeys of them, half a vault, a tower at either end of the cut. Front is +z
@@ -36,7 +38,11 @@ const BELFRY = (k) => { k.layer = 'surrounds'; let w = 7, y = 0; for (let i = 0;
 // three arches and a broken pier on a small rock
 const RUIN = (k) => { k.layer = 'surrounds'; WORKS.arcade(k, [[-9, 0], [-3, 0], [3, 0], [9, 0]], 13, { w: 2, spires: true, breach: 2 }); WORKS.pier(k, [9, -7], 0, 6, 2); WORKS.pier(k, [-9, -7], 0, 9, 2); WORKS.finial(k, [-9, -7], 0, 9, 5, 1.4); };
 export const choir = (k, p, a, s, y) => { stamp(k, 'winter choir', CHOIR, P3(k, p, y), a, s); const was = k.y; k.y += y; islet(k, at(p, a, 0, -1 * s), 22 * s, 26 * s, p[0], 1.16, a); k.y = was; };
-export function ranges(k) { const seed = Number(k.c.lay.visit.number) * 3.7 + 23, o = [0, 0]; k.layer = 'surrounds'; range(k, o, 250, 60, 30, seed + 4, 240, 11); range(k, o, 300, 56, 62, seed, 240, 11); range(k, o, 345, 40, 92, seed + 9, 220, 10); }
+// mountains all round: ridges that run down from sharp heads, a few far higher than the rest
+const ridge = (x, z, s) => { let t = 0, a = 0.56, f = 1, w = 1; for (let i = 0; i < 5; i++) { const n = (1 - abs(2 * value(x * f + s * 7, z * f - s * 3, i + 11) - 1)) ** 1.8 * w; t += a * n; w = min(1, n * 1.7); a *= 0.5; f *= 2.07; } return t; };
+function peaks(k, o, r, w, high, seed, n = 380, m = 17) { k.sheet(Array.from({ length: m + 1 }, (_, i) => { const v = i / m; return Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, R = r + (v - 0.5) * w, x = cos(t) * R, z = sin(t) * R, lift = 0.28 + 1.15 * value(cos(t) * 3.1 + seed, sin(t) * 3.1, 5) ** 2.4, body = max(0, 1 - abs(v * 2 - 1.15) ** 1.15); return [o[0] + x + 7 * (value(x / 9, z / 9, seed) - 0.5), -46 + high * 1.9 * lift * body * (0.16 + 1.1 * ridge(x / 62, z / 62, seed)), o[1] + z + 7 * (value(x / 9, z / 9, seed + 1) - 0.5)]; }); }), c('rock'), { around: true, flip: true, uv: (i, j, p) => [(p[0] + p[2] * 0.4) * 0.3, (p[1] + p[2] * 0.6) * 0.3] }); }
+export function ranges(k) { const seed = Number(k.c.lay.visit.number) * 3.7 + 23, o = [0, 0]; k.layer = 'surrounds'; peaks(k, o, 250, 74, 34, seed + 4); peaks(k, o, 304, 70, 78, seed); peaks(k, o, 352, 50, 118, seed + 9); }
+
 export function beyond(k) {
   const { c: { lay, w, land, low } } = k, { P } = lay, seed = Number(lay.visit.number) * 3.7 + 23, x = [min(...P.map((p) => p.x - p.bound)), max(...P.map((p) => p.x + p.bound))], z = [min(...P.map((p) => p.z - p.bound)), max(...P.map((p) => p.z + p.bound))], o = [(x[0] + x[1]) / 2, (z[0] + z[1]) / 2], R = hypot(x[1] - x[0], z[1] - z[0]) / 2, taken = []; k.layer = 'surrounds';
   const clear = (q, r) => P.every((p) => len(q, [p.x, p.z]) > p.bound + r) && lay.B.every((b) => { const u = b.C[0] - b.A[0], v = b.C[1] - b.A[1], t = max(0, min(1, ((q[0] - b.A[0]) * u + (q[1] - b.A[1]) * v) / (u * u + v * v))); return hypot(q[0] - b.A[0] - u * t, q[1] - b.A[1] - v * t) > b.w + r; }) && taken.every(([e, f]) => len(e, q) > f + r * 0.9);

@@ -1,15 +1,16 @@
-// What each room asks for beyond the usual: how its floor is laid, whether it is let down and how far, what stands round it, which hall is the heart of its level
+// What each room asks for beyond the usual: how its floor is laid, whether it is let down and how far, what stands round it, which hall is the heart of its level.
+// aurora: how much of it there is; gloom: how dark the picture is developed; shelf, cave: a level that is nothing but ice, or lies inside it
 export const LAND = {
-  'fresh-snow': { 'rose-forecourt': { main: true, floor: 'cross', around: 'ruin' }, 'slit-deck': { floor: 'cross', sink: 0 } },
-  'footpath': { 'burial-shelf-court': { main: true, floor: 'cross' } },
-  'keep-it-dark': { gloom: 0.82, 'ember-altar-court': { main: true, floor: 'cross', sink: 0 } },
-  'burial-ground': { 'sexton-court': { main: true, floor: 'lake', dim: true } },
-  'pilgrimage': { 'glacier-chapel': { main: true } },
-  'high-water': { 'icicle-rotunda': { main: true }, 'sunken-ante': {} },
-  'ice-house': { 'bear-court': { main: true } },
-  'last-aisle': { 'last-aisle-court': { main: true } },
-  'the-citadel': { 'yselle-court': { main: true, dim: true } },
-  'the-warrant': { shelf: true, 'skater-court': { main: true, floor: 'shelf', dim: true } },
-  'three-signs': { 'brazier-chapel': { main: true } },
-  'behind-the-veil': { cave: true, 'stranger-court': { main: true, dim: true } },
+  'fresh-snow': { aurora: 1.2, 'rose-forecourt': { main: true, floor: 'cross', around: 'ruin' }, 'slit-deck': { floor: 'cross', sink: 0 }, 'brazier-parvis': { floor: 'cross', around: 'stumps' }, 'north-cloister': { around: 'windows', floor: 'court', square: true }, 'south-buttress': { around: 'ruin', high: 15 } },
+  'the-footpath': { 'burial-shelf-court': { main: true, floor: 'court', square: true, steps: 5, around: 'ruin' }, 'west-pew-walk': { around: 'windows', high: 14, floor: 'flags' }, 'niche-shelf-e': { around: 'stumps', floor: 'court' }, 'blue-window-deck': { around: 'windows', high: 16, floor: 'cross' }, 'empty-niche-hub': { around: 'ruin', floor: 'cross' } },
+  'keep-it-dark': { gloom: 0.9, aurora: 0.5, 'ember-altar-court': { main: true, floor: 'cross', sink: 0, high: 15 }, 'lamp-cloister-w': { around: 'ruin', floor: 'court' }, 'ember-step-s': { around: 'stumps', floor: 'cross' }, 'arch-turn-se': { around: 'ruin', high: 16, floor: 'flags' } },
+  'burial-ground': { aurora: 0.3, 'sexton-court': { main: true, floor: 'lake', dim: true, around: 'windows', storey: 7 }, 'grave-yard-s': { around: 'stumps', floor: 'flags', sink: 0 }, 'belfry-north': { around: 'ruin', floor: 'court' }, 'lantern-landing': { around: 'stumps', floor: 'flags' } },
+  'the-pilgrimage': { aurora: 0.7, 'glacier-chapel': { main: true, around: 'ice', floor: 'court' }, 'statue-wall-w': { around: 'windows', floor: 'flags' }, 'upper-rib-n': { around: 'ruin', high: 15, floor: 'cross' }, 'arch-deck-mid': { around: 'stumps', floor: 'court', square: true } },
+  'high-water': { aurora: 1.6, 'icicle-rotunda': { main: true, sink: 1.15, steps: 7, around: 'windows', storey: 7 }, 'sunken-ante': { sink: 1.15, steps: 7, around: 'windows' }, 'window-bay-w': { around: 'windows', high: 18, sink: 1.1, steps: 6, floor: 'court' }, 'glacier-ledge-e': { around: 'ice', floor: 'cross' } },
+  'the-ice-house': { aurora: 0.4, 'bear-court': { main: true, around: 'ruin' }, 'shrine-row-e': { around: 'ice', floor: 'cross' }, 'glacier-spur-s': { around: 'ice', floor: 'court' }, 'brazier-turn': { around: 'stumps', floor: 'flags' } },
+  'the-last-aisle': { aurora: 0.6, 'last-aisle-court': { main: true, around: 'ruin', high: 15, storey: 8, floor: 'court', square: true }, 'broken-pier-yard': { around: 'stumps', floor: 'cross' }, 'congregation-south': { around: 'ruin', storey: 6, floor: 'flags' }, 'aisle-turn': { around: 'windows', floor: 'court', square: true } },
+  'the-citadel': { aurora: 1.1, 'yselle-court': { main: true, dim: true, around: 'windows', storey: 9 }, 'melt-run-se': { around: 'ruin', floor: 'cross' }, 'crack-pier-ne': { around: 'stumps', floor: 'court' }, 'niche-ante-n': { around: 'windows', high: 16, floor: 'flags' } },
+  'the-warrant': { shelf: true, aurora: 2, 'skater-court': { main: true, floor: 'shelf', dim: true } },
+  'three-signs': { aurora: 2.2, 'brazier-chapel': { main: true, around: 'windows', high: 18, floor: 'court' }, 'thumb-wing': { around: 'ruin', floor: 'cross' }, 'palm-wing': { around: 'stumps', floor: 'court' }, 'trident-w-hub': { around: 'ruin', floor: 'flags' } },
+  'behind-the-veil': { cave: true, 'stranger-court': { main: true, dim: true, around: 'windows', storey: 8 }, 'steam-gallery-e': { around: 'ice', floor: 'court' }, 'hearth-vest-n': { around: 'ruin', floor: 'cross' }, 'warm-ante-mid': { around: 'windows' } },
 };
