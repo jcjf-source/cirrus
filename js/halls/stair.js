@@ -64,7 +64,7 @@ export function stairHall(spec, more = {}) {
   }
   function beyond(c) {
     c.base = 0; for (const id of [...c.plan.jobs.keys()]) { c.plan.work(id); close(c, id); } if (c.w.fit) return;
-    heaps(c, more.clouds);
+    heaps(c, more.calm);
   }
   return { fitPlan, view, workshop, room, road, beyond, look: more.look };
 }
@@ -79,14 +79,15 @@ const crowded = (c, e) => [-0.45, -0.2, 0, 0.2, 0.45].some((u) => [0.6, 1.6].som
 const solidAt = (id, o) => ({ type: 'zone', kind: 'architecture', name: 'Solid', notes: '', id, angle: 0, shape: 'rect', solid: true, height: 1.4, draw() {}, ...o });
 
 // Heaps of cloud round every room, their tops in the last light, and rocks that have come adrift between them
-function heaps(c) {
+// calm: places [x, z, r] that no rock drifts over
+function heaps(c, calm = []) {
   const { R, lay } = c, clear = (x, z, d) => lay.P.every((p) => hypot(p.x - x, p.z - z) > p.bound + d) && !lay.shapeOf(x, z); let k = 0;
   // a ring of dark banks far out, so that no way of looking ends in an empty sky
   const X = lay.P.map((p) => p.x), Z = lay.P.map((p) => p.z), mx = (max(...X) + min(...X)) / 2, mz = (max(...Z) + min(...Z)) / 2, far = hypot(max(...X) - mx, max(...Z) - mz) + 130; for (let i = 0; i < 22; i++) { const t = (i / 22) * 2 * Math.PI + R(-0.1, 0.1), d = far * R(0.9, 1.25), h = 90 * R(0.8, 1.35); cloud(c, mx + Math.sin(t) * d, h * 0.5 - 52, mz + Math.cos(t) * d, 230 * R(0.8, 1.3), h, [0x6a5e8a, 0x584d78, 0x7d6c9a][i % 3], 0.75, 405); }
   for (const p of lay.P) {
     for (const [a, d, w, h, tint, o] of [[-0.5, 34, 90, 34, 0xc8b0d6, 0.56], [0.5, 40, 96, 38, 0xbaa0cc, 0.56], [0, 62, 130, 46, 0xa78cbc, 0.55], [-1.25, 30, 76, 28, 0xb49cc8, 0.46], [1.25, 32, 80, 28, 0xb49cc8, 0.46]]) { const t = a + R(-0.2, 0.2), r = p.bound + d, x = p.x + Math.sin(t) * r, z = p.z - Math.cos(t) * r; if (!clear(x, z, 14)) { R(); R(); continue; } const W = w * R(0.7, 0.95), low = min(p.y, ...lay.P.filter((s) => hypot(s.x - x, s.z - z) < s.bound + W * 0.5 + 8).map((s) => s.y)); cloud(c, x, low - h * 0.72 + R(-6, 0), z, W, h, tint, o, 405); }
     mist(c, p.x + R(-20, 20), p.y - 17, p.z + p.bound * 0.4, p.bound * 4, 26, 0x8d78a4, 0.4);
-    for (let i = 0; i < 9; i++) { const t = R(-2.2, 2.2), r = p.bound + R(9, 40), x = p.x + Math.sin(t) * r, z = p.z - Math.cos(t) * r; if (!clear(x, z, 7) || [...Array(12).keys()].some((j) => [6, 11].some((e) => lay.shapeOf(x + Math.sin(j * 0.524) * e, z + Math.cos(j * 0.524) * e)))) continue; const id = 'adrift ' + k++, B = c.plan.bench(id), s = R() < 0.25 ? R(1.5, 2.2) : R(0.5, 1.4); boulder(B, B.at(x, 0, z), s, p.y + R(-9, 13), k * 7); B.flush(); }
+    for (let i = 0; i < 9; i++) { const t = R(-2.2, 2.2), r = p.bound + R(9, 40), x = p.x + Math.sin(t) * r, z = p.z - Math.cos(t) * r; if (!clear(x, z, 7) || calm.some(([a, b, d]) => hypot(a - x, b - z) < d) || [...Array(12).keys()].some((j) => [6, 11].some((e) => lay.shapeOf(x + Math.sin(j * 0.524) * e, z + Math.cos(j * 0.524) * e)))) continue; const id = 'adrift ' + k++, B = c.plan.bench(id), s = R() < 0.25 ? R(1.5, 2.2) : R(0.5, 1.4); boulder(B, B.at(x, 0, z), s, p.y + R(-9, 13), k * 7); B.flush(); }
   }
 }
 
