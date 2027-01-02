@@ -129,7 +129,7 @@ function quarters(c,S,M,y) {
       for (const [r,w,t] of [[3.6,0.6,0.86],[3.15,0.22,0.2]]) S.part('paving',()=>ring(box(x,z,r,r,PI/4),w,t,1.6));
       q([flat(box(x,z,3.05,3.05,PI/4)).map(([a,h,b])=>[a,h+0.004,b])],'flags',look,0.5,PI/4); cover(M,x,y,z,0.9,1);
     } else if (kind===1) { S.part('paving',()=>{ ring(box(x+1,z,5.2,3.1,0),0.6,0.86,1.7); ring(box(x+1,z,4.76,2.66,0),0.2,0.2,2); }); q([flat(box(x+1,z,4.7,2.6,0)).map(([a,h,b])=>[a,h+0.004,b])],'setts',look,1,0); }
-    else if (kind===2) { for (const d of [-3.2,0,3.2]) castingBed(c,M,x+d,y,z-0.4,d>0 ? 2:d ? 1:0); }
+    else if (kind===2) { for (const d of [-3.2,0]) castingBed(c,M,x+d,y,z-0.4,d>0 ? 2:d ? 1:0); }
     else for (let i=0;i<3;i++) c.mark('ledger',x-3.4+i*3.3,z-0.3+0.3*(i%2),2.5,{yaw:0,y:y+0.014,n:[0,2,1][i]});
   }
 }
@@ -162,7 +162,7 @@ export function surface(c,p,S,M) {
       for (const d of [16.61,26.3]) bar(S,[s*d,-311],[s*d,-359],y,0.56,0.56);
       for (const Z of [-357.1,-312.9]) bar(S,[s*5.72,Z],[s*10.24,Z],y,0.3,0.46);
       for (const Z of [-359,-343,-327,-311]) bar(S,[s*16.9,Z],[s*26.02,Z],y,0.56,0.54);
-      for (const [i,Z] of [-352.4,-335,-317.6].entries()) castingBed(c,M,s*8,y,Z,i+(s>0 ? 1:0));
+      for (const [i,Z] of [-352.4,-335].entries()) castingBed(c,M,s*8,y,Z,i+(s>0 ? 1:0));
       for (const j of [-351,-335,-319]) {
         grate(M,s*16.17,y,j,PI/2,2.838,1.041);
         c.mark('ledger',s*23.93,j+s*1.606,2.05,{yaw:H,y:y+0.014});

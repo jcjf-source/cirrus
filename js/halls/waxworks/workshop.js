@@ -7,6 +7,7 @@ import { castingTables, dipping, loft, wicks } from './carpentry.js';
 import { crane, wharf } from './crane.js';
 import { cooling, mouldRoom } from './cold.js';
 import { furniture } from './furniture.js';
+import { isDivider } from './dividers.js';
 
 const iron = [0.21, 0.2, 0.2];
 
@@ -14,6 +15,7 @@ const iron = [0.21, 0.2, 0.2];
 export function equipment(c, p, S, X, M, q) {
   const { x, y: z, w, h, height: high } = q, y = p.y;
   const yaw = -q.angle * Math.PI / 180;
+  if (isDivider(q.id)) return; // dividers.js builds them, all of a room together
   const own = furniture(q.id);
   if (own) {
     own(c, p, S, X, M, q);

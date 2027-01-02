@@ -101,7 +101,7 @@ function taperRack(c,p,S,X,M,q) {
 }
 
 // an iron mould with a hollow for every candle, n by m of them. full: how many of them have been poured
-function mould(c,F,w,d,h,n,m,full,seed=0) {
+export function mould(c,F,w,d,h,n,m,full,seed=0) {
   F.box([0,h/2,0],[w,h,d],iron,0,0.04); for (const y of [0.05,h-0.05]) F.box([0,y,0],[w+0.07,0.07,d+0.07],steel,0,0.015);
   for (const s of sides) F.ring([s*(w/2+0.05),h*0.55,0],0.1,0.025,brass,H,12);
   for (let i=0;i<n;i++) for (let j=0;j<m;j++) {
@@ -110,7 +110,7 @@ function mould(c,F,w,d,h,n,m,full,seed=0) {
   }
 }
 // what was cast, lying side by side and on top of each other
-function laid(F,n,rows,l,r) {
+export function laid(F,n,rows,l,r) {
   for (let j=0;j<rows;j++) for (let i=0;i<n-j;i++) { const z=(i-(n-j-1)/2)*r*2.02, y=r+j*r*1.74; F.rod([-l/2,y,z],[l/2,y,z],r,(i+j)%4===1 ? aged:ivory,9,r*0.94); F.rod([l/2,y,z],[l/2+0.1,y,z],0.014,flax,4); }
 }
 
