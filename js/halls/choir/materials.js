@@ -163,11 +163,14 @@ const made = {};
 const texture = (image, repeat, srgb = true) => { const t = new T.Texture(image); t.needsUpdate = true; if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.repeat.setScalar(1 / repeat); return own(t); };
 // whatever goes down into the cloud takes on its colour, and is gone before it could end in an edge
 const SINK = `#ifdef USE_FOG
-  { float lump=1.9*abs(sin(vFP.x*.21+vFP.z*.17+.8*sin(vFP.x*.09-vFP.z*.13)))+.7*abs(sin(vFP.x*.62-vFP.z*.55)), over=vFP.y+26.2-lump, soft=max(fwidth(vFP.y)*2.5,.001); // it ends along the round heads of a cloud
-  if(vFP.y<-8.){ float e=smoothstep(-9.,-27.,vFP.y+1.1*sin(vFP.x*.11+sin(vFP.z*.09)*1.9)+.6*sin(vFP.z*.17+vFP.x*.07)); if(smoothstep(soft,-soft,over)>fract(52.983*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; outSink=e; } }
+  { float lump=1.9*abs(sin(vFP.x*.21+vFP.z*.17+.8*sin(vFP.x*.09-vFP.z*.13)))+.7*abs(sin(vFP.x*.62-vFP.z*.55)), over=vFP.y+26.2-lump, soft=max(length(vec2(dFdx(over),dFdy(over)))*2.,.001); // it ends along the round heads of a cloud.
+  if(vFP.y<-8.){ float e=smoothstep(-9.,-27.,vFP.y+1.1*sin(vFP.x*.11+sin(vFP.z*.09)*1.9)+.6*sin(vFP.z*.17+vFP.x*.07)); outEnd=clamp(over/soft*.5+.5,0.,1.); if(outEnd<.02) discard; outSink=e; } }
 #endif
 `;
-const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); s.fragmentShader = '#define WHOLE_BEYOND\n' + s.fragmentShader; glowing(s, share, pool); more?.(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float outSink=0.;\n' + SINK + '#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(vec3(1.25,1.15,1.35),vec3(1.02,.94,1.16),smoothstep(.6,1.,outSink)),outSink);\n#endif\n'); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; return own(m); };
+// what is built of these goes down into the cloud: where the picture has several samples to a pixel its end is as soft as any other edge
+// (and a sliver of stone whose light comes out as no number at all, in a joint of a floor, is dark and not a white dot)
+const HANGS = new Set(['wall', 'carved']);
+const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); s.fragmentShader = '#define WHOLE_BEYOND\n' + s.fragmentShader; glowing(s, share, pool); more?.(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float outSink=0., outEnd=1.;\n' + SINK + '#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(vec3(1.25,1.15,1.35),vec3(1.02,.94,1.16),smoothstep(.6,1.,outSink)),outSink); gl_FragColor.a=outEnd; if(!(dot(gl_FragColor.rgb,vec3(1.))<1e4)) gl_FragColor=vec4(.012,.012,.018,1.);\n#endif\n'); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; if (HANGS.has(key)) m.alphaToCoverage = true; return own(m); };
 const painted = (c, size, bump, kind) => { const m = stone(c, bump); for (const t of [m.map, m.normalMap]) t.repeat.setScalar(1 / size); own(m.map); own(m.normalMap); if (kind) { const n = pbr({ map: m.map, normalMap: m.normalMap }, kind); m.dispose(); return n; } return m; };
 const MAKE = {
   wall: () => { const m = painted(ashlar(), 12.5, 1.1); m.roughness = 0.8; return open(m, 'wall', 1); },
