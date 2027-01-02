@@ -1,7 +1,8 @@
 // Behind the Veil: the archive that nobody admits to. Stores of lamps without a number, reading aisles as high as a nave, a yard where the shelves
 // were hoisted up, and a round court of galleries with one lantern in it. Its plan and its fights are those of the approved grey level
 // (cathedral/archive.js).
-import { T } from '../gfx.js';
+import { T, TAU, rng } from '../gfx.js';
+import { lit } from './floor.js';
 import { at as over, box2, polar, rad } from './cathedral/blocks.js';
 import { archiveRooms } from './cathedral/archive.js';
 import { candleRow } from './cathedral/carver.js';
@@ -15,16 +16,16 @@ import { runner } from './ground.js';
 import { cluster, fall, shelfOf } from './vigil/candles.js';
 import { SIDES, line, masonry, parapet } from './vigil/masonry.js';
 import { woods } from './waxworks/forge.js';
-import { chandelier, crate, oak, pine, saintIn, standard, sun } from './vigil/props.js';
+import { bronze, chandelier, crate, oak, pine, saintIn, standard, sun } from './vigil/props.js';
 import { lampFloor } from './roundel.js';
 import { arch, pier } from './cathedral/vault.js';
 import { cast, rings as bands, shades, uplight, warmths } from './trodden.js';
 import { INLAY, courtRings, instrument, rings } from './processional/building.js';
-import { brazier } from './processional/engines.js';
+import { brazier, chain } from './processional/engines.js';
 import { book, papers, stack as books } from './processional/furnishings.js';
 
 const { PI, sin, cos, min, max, abs, round, hypot } = Math, H = PI / 2;
-const parchment = [0.52, 0.43, 0.3], trodden = [0.39, 0.33, 0.23]; woods.add(parchment); woods.add(trodden); // trodden: what has lain on the floor for years, hardly paler than the flags
+const parchment = [0.52, 0.43, 0.3]; woods.add(parchment);
 const look = { 'uncounted-door': 'cool', 'unnamed-lamps': 'warm', 'reading-aisles': 'cool', 'hoisting-loft': 'warm', 'crane-yard': 'pale', 'uncounted-rotunda': 'pale', 'quiet-rooms': 'pale' };
 const stands = (k, list) => { for (const [x, z] of list) { k.stop(box2([x, z], 0.9, 0.9)); standard(k.q, x, z, k.y, true, x); } };
 // the shelves of the grey level, with something on them. kind: by turns, what each one keeps. opt.state(p, y, seed) tells the bays apart: 'lit' from
@@ -48,7 +49,7 @@ function fallen(k, x, z, yaw, { w = 4.4, d = 2, h = 1.1 } = {}) {
   for (let i = 0; i < 9; i++) { const u = R(-0.42, 0.42) * w, v = R(-0.4, 0.2) * d, H0 = max(0.3, on(u, v)), [a, b] = [x + cos(yaw) * u + sin(yaw) * v, z - sin(yaw) * u + cos(yaw) * v]; q.S.block(a, y + H0 / 2, b, R(0.5, 1.1), H0, R(0.45, 0.8), yaw + R(-0.5, 0.5), 0.5 * R(0.85, 1.15), { b: 0.05 }); }
   for (const [f, g, e] of [[0.86, 0.3, 0.9], [0.6, 0.52, 0.66], [0.34, 0.74, 0.44]]) q.S.block(x - sin(yaw) * d * (0.5 - e / 2), y + h * g / 2, z - cos(yaw) * d * (0.5 - e / 2), w * f, h * g, d * e, yaw, 0.4, { b: 0.06 });
   for (let i = 0; i < 46; i++) { const u = R(-0.5, 0.5) * w, v = R(-0.5, 0.5) * d; book(F.child([u, on(u, v) * 0.8 + R(0, 0.05), v], [R(-0.3, 0.3), R(6.28), R(-0.3, 0.3)]), [0, 0, 0], R(0.46, 0.66), R(0.1, 0.17), R(0.34, 0.46), R(9)); }
-  for (let i = 0; i < 20; i++) { const u = R(-0.45, 0.45) * w, v = R(0.34, 0.8) * d, a = R(3.1), Y = 0.09; F.rod([u - cos(a) * 0.34, Y, v - sin(a) * 0.34], [u + cos(a) * 0.34, Y, v + sin(a) * 0.34], 0.085, parchment, 6); } cluster(q, x + cos(yaw) * w * 0.36 + sin(yaw) * d * 0.4, y, z - sin(yaw) * w * 0.36 + cos(yaw) * d * 0.4, { r: 0.5, n: 7, k: 1.1, light: 1.2 }); warmths(k.c.w, y + 0.01, [[x + sin(yaw) * 2, z + cos(yaw) * 2, 10, 9, 1.5]]); papers(q, F, Array.from({ length: 20 }, () => [R(-0.6, 0.6) * w, R(0.45, 1.05) * d]));
+  for (let i = 0; i < 20; i++) { const u = R(-0.45, 0.45) * w, v = R(0.34, 0.8) * d, a = R(3.1), Y = 0.09; F.rod([u - cos(a) * 0.34, Y, v - sin(a) * 0.34], [u + cos(a) * 0.34, Y, v + sin(a) * 0.34], 0.085, parchment, 6); } cluster(q, x + cos(yaw) * w * 0.36 + sin(yaw) * d * 0.4, y, z - sin(yaw) * w * 0.36 + cos(yaw) * d * 0.4, { r: 0.5, n: 7, k: 1.1, light: 1.2 }); warmths(k.c.w, y + 0.01, [[x + sin(yaw) * 2, z + cos(yaw) * 2, 10, 9, 1.5]]); strewn(k, [[x + sin(yaw) * (d * 0.5 + 1.3), z + cos(yaw) * (d * 0.5 + 1.3), 1.5, 4, 1]]);
 }
 // lamps that wait to be counted, on a low table and round it
 function uncounted(k, x, z, yaw) {
@@ -56,10 +57,30 @@ function uncounted(k, x, z, yaw) {
   for (const [u, v, h] of [[-0.85, 0.1, 0.62], [-0.35, -0.15, 0.85], [0.15, 0.2, 0.58], [0.9, -0.05, 0.7]]) lamp(F, [u, 0.71, v], h, R(1)); for (const [u, v, h] of [[-1.35, 0.35, 0.9], [-1.2, -0.3, 0.62], [1.42, 0.25, 0.8], [0.4, 0.72, 0.5], [-0.35, 0.75, 0.6]]) lamp(F, [u, 0, v], h, R(1)); books(q, F, 0.52, 0.1, 0.71, 3); papers(q, F, [[-0.05, 0.95], [1.1, 0.9], [-0.9, 0.95]]);
 }
 
-// Pages that were let fall, and lists that came unrolled, in a few drifts: thin, flat and dull. L: [x, z, how wide, how many]
+// Pages that were let fall: written on, with a corner or an edge that has curled up, and a few rolls that came open. The paper is drawn on one sheet: three
+// leaves, a long roll, and the soft shadow that each of them lies in. They are thin, dull and not many
+let leaves; const written = () => {
+  if (leaves) return leaves; const S = 512, q = document.createElement('canvas'); q.width = q.height = S; const x = q.getContext('2d'), R = rng(83), ink = (a) => `rgba(34,23,15,${a})`, line = (a, y, b) => { let u = a; while (u < b) { const l = R(7, 20); x.fillRect(u, y + R(-0.8, 0.8), Math.min(l, b - u), 4.5); u += l + 5; } };
+  const leaf = (x0, y0, w, h) => { const g = x.createLinearGradient(x0, y0, x0 + w, y0 + h); g.addColorStop(0, '#a8916a'); g.addColorStop(0.55, '#96805b'); g.addColorStop(1, '#7c6747'); x.fillStyle = g; x.fillRect(x0, y0, w, h); for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(60,38,18,${R(0.05, 0.16)})`; x.beginPath(); x.ellipse(x0 + R(w), y0 + R(h), R(8, 26), R(6, 20), R(3), 0, TAU); x.fill(); } x.strokeStyle = 'rgba(52,34,18,.75)'; x.lineWidth = 5; x.strokeRect(x0 + 1, y0 + 1, w - 2, h - 2); };
+  for (let n = 0; n < 3; n++) { const x0 = 6 + n * 126, y0 = 6; leaf(x0, y0, 116, 164); x.fillStyle = ink(0.78); if (n === 1) { line(x0 + 30, y0 + 17, x0 + 88); for (let i = 0; i < 9; i++) for (const e of [0, 1]) line(x0 + 14 + e * 50, y0 + 36 + i * 13, x0 + 54 + e * 46 - R(0, 10)); } else for (let i = 0; i < 10; i++) line(x0 + (i < 3 && !n ? 44 : 15), y0 + 20 + i * 13.5, x0 + 102 - (i === 9 ? 46 : R(0, 9))); if (!n) { x.fillStyle = '#5c2418'; x.fillRect(x0 + 15, y0 + 18, 22, 31); } if (n === 2) { x.fillStyle = '#5c2418'; x.beginPath(); x.arc(x0 + 84, y0 + 141, 10, 0, TAU); x.fill(); } }
+  leaf(6, 182, 496, 110); x.fillStyle = ink(0.74); for (let c = 0; c < 9; c++) { const a = 22 + c * 53; for (let i = 0; i < 7; i++) line(a, 198 + i * 12.6, a + 40 - R(0, 10)); } // the roll: columns of names across it
+  const soft = (x0, y0, w, h) => { x.save(); x.beginPath(); x.rect(x0, y0, w, h); x.clip(); x.filter = 'blur(9px)'; x.fillStyle = '#000'; x.fillRect(x0 + 24, y0 + 24, w - 48, h - 48); x.restore(); }; soft(6, 306, 200, 200);
+  const coat = lit(Object.assign(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: T.DoubleSide }), { map: Object.assign(new T.CanvasTexture(q), { colorSpace: T.SRGBColorSpace, anisotropy: 8 }) }), 'loose leaves'), shade = new T.MeshBasicMaterial({ map: coat.map, color: 0, transparent: true, opacity: 0.8, depthWrite: false }); coat.userData.keep = shade.userData.keep = true; return (leaves = { coat, shade });
+};
+// L: [x, z, how wide, leaves, rolls]
 function strewn(k, L) {
-  const { q, y } = k, R = q.S.R; for (const [x, z, r, n] of L) { const P = Array.from({ length: n }, () => { const a = R(6.28), d = r * R() ** 0.7; return [x + cos(a) * d * 1.3, z + sin(a) * d]; }).filter(([u, v]) => k.c.lay.shapeOf(u, v)); for (const [u, v] of P) { const k = R(0.55, 0.8), g = new T.PlaneGeometry(k * 0.72, k, 3, 3).rotateX(-H), V = g.attributes.position; for (let j = 0; j < V.count; j++) V.setY(j, 0.014 + 0.05 * max(0, V.getX(j) + V.getZ(j) - 0.3)); g.computeVertexNormals(); q.M.child([u, y + R(0.008), v], R(6.28)).put(g, [0, 0, 0], trodden); }
-    for (let i = 0; i < 2; i++) { const a = R(3.1), l = R(1.5, 2.3), u = x + R(-0.7, 0.7) * r, v = z + R(-0.6, 0.6) * r, g = new T.PlaneGeometry(0.42, l, 1, 12).rotateX(-H), V = g.attributes.position; for (let j = 0; j < V.count; j++) { const t = V.getZ(j); V.setX(j, V.getX(j) + 0.1 * sin(t * 2.2 + i)); V.setY(j, 0.016 + 0.012 * sin(t * 7) ** 2); } g.computeVertexNormals(); q.M.child([u, y, v], a).put(g, [0, 0, 0], trodden); } }
+  if (k.c.w.fit) return; const R = k.q.S.R, made = [{ P: [], U: [], C: [], I: [] }, { P: [], U: [], C: [], I: [] }], free = (x, z) => k.c.lay.shapeOf(x, z);
+  // a grid of n by m, its points from f(u, v) with u and v from 0 to 1, and the part [x0, y0, w, h] of the drawing on it, set down at (x, z)
+  const put = (G, n, m, f, [x0, y0, w, h], x, z, yaw, tint) => { const o = G.P.length / 3; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const [a, b, c] = f(i / n, j / m); G.P.push(x + cos(yaw) * a + sin(yaw) * c, k.y + b, z - sin(yaw) * a + cos(yaw) * c); G.U.push((x0 + (w * i) / n) / 512, 1 - (y0 + (h * j) / m) / 512); G.C.push(tint, tint, tint); if (i && j) { const e = o + j * (n + 1) + i; G.I.push(e - n - 2, e - 1, e, e - n - 2, e, e - n - 1); } } };
+  const shadow = (x, z, w, h, yaw) => put(made[1], 1, 1, (u, v) => [(u - 0.5) * w * 1.34 + 0.05, 0.034, (v - 0.5) * h * 1.34 + 0.05], [6, 306, 200, 200], x, z, yaw, 1), pages = [];
+  for (const [x, z, r, n, rolls = 0] of L) {
+    const on = []; for (let i = 0; i < n * 6 && on.length < n; i++) { const a = R(6.28), d = r * R() ** 0.6, p = [x + cos(a) * d, z + sin(a) * d]; if (free(...p) && on.every((e) => hypot(e[0] - p[0], e[1] - p[1]) > 0.72)) on.push(p); }
+    for (const [i, [u, v]] of on.entries()) { const w = R(0.62, 0.76), h = w * 1.42, yaw = R(6.28), s = i % 2 ? 1 : -1, edge = i % 3 === 2, up = R(0.16, 0.3); shadow(u, v, w, h, yaw); pages.push([8, 10, (a, b) => { // a corner that has curled over, or one of the short ends
+      const t = max(0, edge ? (b - 0.74) / 0.26 : ((s > 0 ? a : 1 - a) + b * 1.2 - 1.55) / 0.65), c = (1 - cos(t * 2.2)) * up * 0.5, back = (t - sin(t * 2.2) / 2.2) * up * 0.9; return [(a - 0.5) * w - (edge ? 0 : s * back), 0.045 + 0.012 * sin(a * 5 + i) * (1 - b) + c, (b - 0.5) * h - back]; }, [6 + (i % 3) * 126, 6, 116, 164], u, v, yaw, R(0.72, 1)]); }
+    for (let i = 0; i < rolls; i++) { const a = R(6.28), u = x + cos(a) * r * 0.75, v = z + sin(a) * r * 0.75, l = R(1.5, 2.1), w = 0.56, yaw = R(6.28), bend = R(-0.1, 0.1); if (!free(u, v)) continue; shadow(u, v, l * 1.06, w, yaw); pages.push([44, 1, (a, b) => { // both its ends are still rolled up
+      const e = a < 0.3 ? -1 : a > 0.7 ? 1 : 0, t = e < 0 ? (0.3 - a) / 0.3 : e > 0 ? (a - 0.7) / 0.3 : 0, g = t * 10.5, q = e < 0 ? 0.105 : 0.075, c = q * (1 - t * 0.45), f = (a - 0.3) / 0.4; return [e ? e * (l / 2 + sin(g) * c) : (f - 0.5) * l, e ? 0.045 + q - cos(g) * c : 0.05 + 0.012 * sin(f * PI * 2) ** 2, (b - 0.5) * w + bend * sin((e < 0 ? 0 : e > 0 ? 1 : f) * PI)]; }, [6, 182, 496, 110], u, v, yaw, R(0.78, 0.98)]); }
+  }
+  for (const p of pages) put(made[0], ...p); const { coat, shade } = written(); for (const [i, G] of made.entries()) { if (!G.P.length) continue; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(G.P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(G.U, 2)); g.setAttribute('color', new T.Float32BufferAttribute(G.C, 3)); g.setIndex(G.I); g.computeVertexNormals(); const m = new T.Mesh(g, i ? shade : coat); m.name = i ? 'under the leaves' : 'loose leaves'; m.receiveShadow = !i; k.c.w.g.add(m); }
 }
 
 const lampOnFloor = (k, x, z, h) => { k.stop(box2([x, z], 0.9, 0.9)); floorLamp(k.q, x, z, k.y, h); };
@@ -78,16 +99,20 @@ function store(k, q, c, p) {
   warmths(c.w, y, [[24, 112, 27, 22, 1.9], [62, 112, 27, 22, 1.9], [24, 143, 17, 15, 1.5], [63, 143.4, 17, 15, 1.5], [49, 106.5, 13, 9, 1.3], [76, 138, 12, 14, 1]]);
   // the moon stands in the broken bays of the south wall, and lies over the instrument from there
   for (const [u, v, wide, long, power] of [[46.5, 131, 24, 58, 2.1], [24, 140, 17, 44, 1.9], [66, 134, 15, 42, 1.7]]) cast(c.w, 'moon', u, y, v, wide, long, { yaw: PI + 0.95, colour: 0x9fb4d8, power }); warmths(c.w, y, [[43, 140, 44, 30, 0.8], [18, 134, 26, 26, 0.7], [66, 124, 24, 24, 0.7]], 0x8c9fc4);
-  warmths(c.w, y, [[52.8, 105, 8.5, 8.5, 1.1]]); strewn(k, [[29, 139, 3.4, 22], [58, 135.5, 3, 18], [26, 122.5, 2.6, 12], [60.5, 117, 3, 14], [45, 146, 2.6, 12]]);
+  warmths(c.w, y, [[52.8, 105, 8.5, 8.5, 1.1]]); strewn(k, [[29.5, 138.6, 2, 7, 2], [57.6, 136, 1.7, 5, 1], [60.5, 117, 1.6, 4, 1]]);
   fallen(k, 56.6, 101.9, 0, { w: 5, d: 2 }); fallen(k, 9.2, 107.8, 0.82, { w: 4.6 }); fallen(k, 77.4, 148.4, -2.35, { w: 5 }); fallen(k, 80.2, 117.6, -H, { w: 4.4 }); fallen(k, 29.6, 101.7, 0, { w: 3.4, d: 1.7, h: 0.8 });
 }
 function aisles(k, q, c, p) {
   k.own = filled(k, ['books']); archiveRooms['reading-aisles'](k); k.own = undefined; const W = [[-14, 9], [-6, 32]], E = [[35, 0], [35, 25]], mix = (P, f) => P[0].map((v, i) => v + (P[1][i] - v) * f), opt = { depth: 1.49, band: 1.21 };
   for (const [i, s, f] of [[0, 0, 0.5], [0, 1, 0.42], [1, 1, 0.3], [2, 0, 0.24], [3, 0, 0.42], [3, 1, 0.5]]) { const [x, Y, z] = k.tip(mix(W, i / 3), mix(E, i / 3), 12.1, 22.2, opt, s, f); lampRack(q, x, z, p.y + 9.4 + (i % 2) * 1.2, 1.2 + i * 0.13, Y + 0.3, { lit: i === 2 ? 5 : -1 }); }
   // the light somebody left on the floor, and the long way through
-  lampOnFloor(k, 30.4, 3.6, 1.3); lampOnFloor(k, -8.4, 24.8, 1.1); runner(q.S, [14, -1], [6, 29], 3.4, p.y + 0.012, { tone: 0.5 }); const F = q.M.child([0, p.y, 0], 0); papers(q, F, [[28.6, 5.4], [29.6, 2.6], [12, 8], [3, 14], [-3, 27], [21, 22]]); books(q, F, 32.2, 4.6, 0, 4, 1.2); books(q, F, -9.4, 22.8, 0, 3, 1.2); stands(k, [[2.6, -5.6]]); c.mark('dust', 10, 14, 10);
+  lampOnFloor(k, 30.4, 3.6, 1.3); lampOnFloor(k, -8.4, 24.8, 1.1); sun(q, 10, 14, p.y, 5.6, 12, { bed: true, inks: INLAY }); runner(q.S, [14, -1], [6, 29], 3.4, p.y + 0.012, { tone: 0.5, skip: (x, z) => hypot(x - 10, z - 14) < 8.6 }); const F = q.M.child([0, p.y, 0], 0); papers(q, F, [[28.6, 5.4], [29.6, 2.6], [12, 8], [3, 14], [-3, 27], [21, 22]]); books(q, F, 32.2, 4.6, 0, 4, 1.2); books(q, F, -9.4, 22.8, 0, 3, 1.2); stands(k, [[2.6, -5.6]]); c.mark('dust', 10, 14, 10);
   // behind the row of shelves in the north goes an aisle with an outer wall of its own, half of it fallen. It stands past the edge of the floor
   { const P = [[-3, -5], [6.25, -4.25], [15.5, -3.5], [24.75, -2.75], [34, -2]], z = -10.1; k.ruin([-10, z], [37, z], [4, 8.6, 11.5, 12.6, 11.6, 9.6, 7.2, 4.8, 8.2, 11.8, 12.4, 7], 2.4); P.forEach(([x, n], i) => { pier(k, [x, z + 0.5], 9.7, 1.5); arch(k, [x, n], [x, z + 0.5], 9.7, 3.4, { band: 0.6, depth: 1.1, trim: true, spandrel: i === 3 ? undefined : 13.6, cut: i === 3 ? [0.5, 0.36] : undefined }); }); }
+  // in the one bay that has no shelves the greatest lantern of the archive hangs from the crown of the arch, over the edge of the floor
+  { const A = [15.5, -3.5], B = [24.75, -2.75], a = Math.atan2(0.75, 9.25), e = 1.95 * 0.36, [x, Y, z] = k.tip(over(A, a, e * 0.52, 0), over(B, a, -e * 0.52, 0), 9.7, hypot(9.25, 0.75) * 0.66, { band: e, depth: 1.95 * 0.7, trim: true }, 0, 1), y = p.y + 5.1, s = 0.95;
+    greatLantern(q, x, z, y, s); crowned(q, x, z, y, s); q.M.child([x, y, z], PI / 8).lathe([0, -1.15 * s, 0], [[0, 0], [0.1, 0.06], [0.05, 0.16], [0.2, 0.3], [0.24, 0.42], [0.14, 0.5], [0.7, 0.72], [1.5, 0.94], [2.0, 1.16]].map((v) => v.map((t) => t * s)), bronze, 8); chain(q, [x, y + 7.1 * s, z], [x, Y + 0.1, z], 0.3);
+    cast(c.w, 'lattice', x, p.y + 0.01, z, 56, 56, { yaw: PI / 8 - a, colour: 0xffc07a, power: 5 }); warmths(c.w, p.y + 0.01, [[x - 1, z + 6, 20, 13, 1.4, 0.2]]); }
   for (const [x, z, a] of [[-5, 20, rad(-22)], [23, 6, rad(19)]]) { // the two runs in the middle: an end with a blind window in it, a cornice, and what was left lying on top
     const G = q.M.child([x, p.y, z], -a), B = (u, h0, v, w, h, d, t) => { const [X, Z] = over([x, z], a, u, v); q.S.block(X, p.y + h0 + h / 2, Z, w, h, d, -a, t, { b: 0.04 }); };
     for (const s of SIDES) { B(s * 4.98, 0, 0, 0.5, 0.5, 3.06, 0.46); B(s * 4.96, 0.5, 0, 0.36, 3.3, 2.94, 0.5); for (const v of [-1.34, 0, 1.34]) B(s * 5.16, 0.5, v, 0.16, 3.2, 0.22, 0.64); for (const v of [-0.67, 0.67]) { B(s * 5.15, 2.7, v, 0.1, 0.16, 1.3, 0.64); for (const t of SIDES) { const [X, Z] = over([x, z], a, s * 5.16, v + t * 0.3); q.S.block(X, p.y + 3.1, Z, 0.12, 0.86, 0.14, -a, 0.64, { pitch: -t * 0.72, b: 0.02 }); } B(s * 5.15, 0.62, v, 0.06, 0.2, 1.2, 0.6); } for (const v of [-1.5, 1.5]) { B(s * 5.1, 4.24, v, 0.5, 0.5, 0.5, 0.62); const [X, Z] = over([x, z], a, s * 5.1, v); q.S.add(new T.ConeGeometry(0.34, 0.8, 4).rotateY(PI / 4), [X, p.y + 5.12, Z], { r: [0, -a, 0], tone: 0.66 }); } }
@@ -122,7 +147,7 @@ function rotunda(k, q, c, p) {
   // outside the ring of the fight the floor is laid in long stones and worn in patches, and over all of it lies what the great lantern throws through its eight sides
   const L = c.lay.items.get('rotunda-bronze-lantern'), y = p.y + 0.01; bands(q.S, ...[O[0], O[1]], y, [[19.0, 0.3, 0.3, 2], [20.6, 1.6, 0.64, 2.3], [20.9, 0.3, 0.3, 2], [24.9, 1.0, 0.54, 1.7]], { gone: 0.08, keep: (x, z) => c.lay.shapeOf(x, z)?.id === p.id && hypot(x - L.x, z - L.y) > 5 });
   for (let i = 0; i < 12; i++) { const d = i * 30 + 15, [x0, z0] = polar(O, 21.2, d), [x1, z1] = polar(O, 23.6, d); if (hypot(x1 - L.x, z1 - L.y) > 6) q.S.part('paving', () => q.S.block((x0 + x1) / 2, y - 0.04, (z0 + z1) / 2, 0.7, 0.12, 2.3, -rad(d), 0.6, { b: 0.02 })); }
-  shades(c.w, y, [[-112, -74, 20, 17, 0.9], [-106, -44, 22, 16, 0.9], [-78, -46, 17, 17, 0.8], [-96, -87, 16, 11, 0.7]], 0x3e4250); cast(c.w, 'lattice', L.x, y, L.y, 48, 48, { yaw: PI / 8, colour: 0xffb45a, power: 4.6 }); warmths(c.w, y, [[L.x - 2, L.y + 2, 26, 26, 2], [L.x - 9, L.y + 9, 30, 24, 1.2, 0.8], [-113, -52, 13, 12, 1], [-112.5, -82, 17, 11, 2, 0.8], [-95, -88.6, 20, 9, 1, 0]]);
+  shades(c.w, y, [[-112, -74, 20, 17, 0.9], [-106, -44, 22, 16, 0.9], [-78, -46, 17, 17, 0.8], [-96, -87, 16, 11, 0.7]], 0x3e4250); cast(c.w, 'lattice', L.x, y, L.y, 84, 84, { yaw: PI / 8, colour: 0xffc587, power: 3.4 }); warmths(c.w, y, [[L.x - 2, L.y + 2, 26, 26, 1], [-113, -52, 13, 12, 1], [-112.5, -82, 17, 11, 2, 0.8], [-95, -88.6, 20, 9, 1, 0]]);
   bearings.forEach((d, i) => { const n = [-sin(rad(d)), cos(rad(d))], [x, z] = polar(O, 28.86 - 1.05, d); if (i % 2 === 0) { if (i === 4) cluster(q, x + n[0] * 0.95, p.y, z + n[1] * 0.95, { r: 0.55, n: 8, k: 1, deep: 0.6, yaw: -rad(d), light: 1.3 }); else waxed(q, x, z, p.y, 0, n, 1.5, { burn: i % 4 === 0, high: 2.1 }); uplight(c.w, x - sin(rad(d)) * 1.3, p.y, z + cos(rad(d)) * 1.3, 8, 11, -rad(d), { power: i === 4 ? 2 : 0.6 }); } else bracketLamp(q, x, p.y + 4.6, z, n, 1.3, { light: 1.5 }); if (i % 3 === 1) bracketLamp(q, x, p.y + 11.78 + 4.2, z, n, 1.2, { light: 1.2 }); });
   // hoops of candles from the ribs of the dome that are left
   for (const [i, j] of [[4, 4.6], [6, 5.4], [8, 5.2], [10, 4.4]]) { const t = rad(9 * j), [x, z] = polar(O, 6.8 + 22.06 * cos(t), bearings[i]); chandelier(q, x, z, p.y + 13.5 + (i % 4) * 1.2, 4.2, p.y + 34.95 + 18.8 * sin(t) - 0.1); }
