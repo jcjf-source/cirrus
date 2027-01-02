@@ -53,10 +53,10 @@ for (const slug of choir) test(`stair/${slug} fits together`, async () => {
 // unblocked states must agree in the rendered scene and in collision.
 function cathedralWalk(lay,w,workshop) {
   const [rooms,roads,packs,diameters,boss]={
-    'unlit-nave':[8,9,9,[38,40,36]],
-    'citadel':[8,8,7,[38,28,38],'ignace-drum'],
-    'shadow-play':[8,9,8,[38,28]],
-    'behind-the-veil':[7,7,7,[38,24,38],'uncounted-rotunda'],
+    'unlit-nave':[8,9,15,[38,40,36]],
+    'citadel':[8,8,15,[38,28,38],'ignace-drum'],
+    'shadow-play':[8,9,14,[38,28]],
+    'behind-the-veil':[7,7,14,[38,24,38],'uncounted-rotunda'],
   }[lay.planned];
   const clear=(id,x,z,pad)=>{
     const v=lay.keep({x,z},pad);
@@ -133,7 +133,7 @@ function workshopWalk(lay, fit, slug) {
   assert.equal(lay.P.length,court?11:15);
   assert.equal(lay.B.length,court?12:17);
   assert.equal(lay.chests.length,court?3:4);
-  assert.equal(lay.foes.length,court?9:17);
+  assert.equal(lay.foes.length,court?19:25);
   for (const p of lay.P) {
     const [a,b]=p.enter ?? [0,p.boss?3.5:1.2];
     clear(p.id,p.x+a,p.z+b,0.5);

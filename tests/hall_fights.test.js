@@ -3,18 +3,22 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { decode } from '../js/editor/storage.js';
-import { levelFrom } from '../js/plan_level.js';
-import { plannedStage } from '../js/plan_stages.js';
+import { buildPlanned, plannedStage } from '../js/plan_stages.js';
 import { FightFloor } from '../js/fight_floor.js';
-import { courtRoom, openRing, playSite, posted, wavesOf } from '../js/hall_plan.js';
+import { courtRoom, mainRoad, openRing, playSite, posted, wavesOf } from '../js/hall_plan.js';
 import { stagesFor } from '../js/realm_stages.js';
 
-const levels = stagesFor('lamps').map(({ slug }) => {
-  const doc = decode(JSON.parse(readFileSync(new URL('../' + plannedStage('lamps', slug).plan, import.meta.url), 'utf8')));
-  const lay = levelFrom(doc, { realm: 'lamps' });
-  lay.planned = slug;
-  return { slug, lay, paths: new FightFloor(lay), item: (type) => doc.items.find((i) => i.type === type) };
-});
+// The painter's canvas is not needed to see where somebody stands
+const nothing = () => new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 100 : k === 'data' ? new Uint8ClampedArray(4) : nothing()), apply: () => nothing(), set: () => true });
+globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => nothing(), style: {} }) };
+
+// as the game builds them: a hall may narrow or move a room of its plan
+const levels = [];
+for (const { slug } of stagesFor('lamps')) {
+  const stage = plannedStage('lamps', slug), doc = decode(JSON.parse(readFileSync(new URL('../' + stage.plan, import.meta.url), 'utf8')));
+  const lay = buildPlanned(doc, await stage.hall(), { seed: 1321, realm: 'lamps', stage: slug });
+  levels.push({ slug, lay, paths: new FightFloor(lay), item: (type) => lay.plan.items.find((i) => i.type === type) });
+}
 
 test('the floor of a fight lies as high as the floor of the level', () => {
   for (const { slug, lay, paths } of levels)
@@ -37,12 +41,20 @@ test('there is a way from the start to the court, and from the court to the way 
   }
 });
 
+test('the main route of each plan leads from its start to its court', () => {
+  for (const { slug, lay, item } of levels) {
+    const road = mainRoad(lay, lay.room(item('start').x, item('start').y), courtRoom(lay));
+    assert.ok(road.length > 2, slug);
+    for (let k = 1; k < road.length; k++) assert.ok(lay.B.some((b) => b.way === 'main' && [b.a, b.b].includes(road[k - 1]) && [b.a, b.b].includes(road[k])), slug);
+  }
+});
+
 test('the court of a duel is the room its boss stands in, with room for the ring', () => {
   for (const { slug, lay, paths, item } of levels) {
     const boss = item('boss'), i = courtRoom(lay);
     if (!boss) continue;
     assert.equal(lay.P[i].id, boss.parent, slug);
-    const ring = openRing(paths, lay, i, { x: boss.x, z: boss.y });
+    const ring = openRing(paths, lay, i, lay.P[i]);
     assert.ok(ring.r > 15, slug + ' ring ' + ring.r);
   }
 });

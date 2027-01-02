@@ -79,7 +79,7 @@
       "id": "weeping-saint",
       "type": "room",
       "name": "The weeping saint",
-      "notes": "No enemies. Long straight cathedral side-cloister running east, lined along the north wall with pointed Gothic alcoves housing hooded weeping stone saints whose outstretched hands drip frozen curtains of pale ivory wax.",
+      "notes": "A small fight on the way. Long straight cathedral side-cloister running east, lined along the north wall with pointed Gothic alcoves housing hooded weeping stone saints whose outstretched hands drip frozen curtains of pale ivory wax.",
       "refs": [
         {
           "file": "02_weeping_saint_and_lantern_walk.jpg"
@@ -128,7 +128,7 @@
       "id": "lantern-walk",
       "type": "room",
       "name": "The lantern walk",
-      "notes": "No enemies. Breezy open-sided Gothic colonnade hanging south above the starry cloud sea with iron ring chandeliers swaying on heavy chains and floating ruined islets drifting below.",
+      "notes": "A small fight on the way. Breezy open-sided Gothic colonnade hanging south above the starry cloud sea with iron ring chandeliers swaying on heavy chains and floating ruined islets drifting below.",
       "refs": [
         {
           "file": "02_weeping_saint_and_lantern_walk.jpg"
@@ -1262,6 +1262,97 @@
       "enemy": "votary",
       "count": 3,
       "radius": 5
+    },
+    {
+      "id": "unspoken-names-crowd-2",
+      "type": "enemy",
+      "name": "Unnamed mourners",
+      "notes": "They keep the vigil with the others until you come near.",
+      "refs": [],
+      "x": -116.4,
+      "y": 5.3,
+      "parent": "unspoken-names",
+      "enemy": "pilgrim",
+      "count": 10,
+      "radius": 4
+    },
+    {
+      "id": "weeping-saint-lampthief-2",
+      "type": "enemy",
+      "name": "At the saint",
+      "notes": "A Thief who came for the lamp of the saint.",
+      "refs": [],
+      "x": 23.6,
+      "y": -16.4,
+      "parent": "weeping-saint",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "weeping-saint-votary-2",
+      "type": "enemy",
+      "name": "At the saint",
+      "notes": "A Thief who came for the lamp of the saint.",
+      "refs": [],
+      "x": 23.6,
+      "y": -16.4,
+      "parent": "weeping-saint",
+      "enemy": "votary",
+      "count": 3,
+      "radius": 2.5
+    },
+    {
+      "id": "lantern-walk-crowd-2",
+      "type": "enemy",
+      "name": "Lantern bearers",
+      "notes": "A crowd with one Runner in it.",
+      "refs": [],
+      "x": -16.1,
+      "y": 69.6,
+      "parent": "lantern-walk",
+      "enemy": "pilgrim",
+      "count": 9,
+      "radius": 4
+    },
+    {
+      "id": "lantern-walk-wickrunner-2",
+      "type": "enemy",
+      "name": "Lantern bearers",
+      "notes": "A crowd with one Runner in it.",
+      "refs": [],
+      "x": -17.2,
+      "y": 72.9,
+      "parent": "lantern-walk",
+      "enemy": "wickrunner",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "thousand-flames-crowd-2",
+      "type": "enemy",
+      "name": "Flame keepers",
+      "notes": "The second group of the hall.",
+      "refs": [],
+      "x": 86.2,
+      "y": -32,
+      "parent": "thousand-flames",
+      "enemy": "pilgrim",
+      "count": 10,
+      "radius": 4
+    },
+    {
+      "id": "thousand-flames-votary-2",
+      "type": "enemy",
+      "name": "Flame keepers",
+      "notes": "The second group of the hall.",
+      "refs": [],
+      "x": 83.5,
+      "y": -30.1,
+      "parent": "thousand-flames",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 2
     },
     {
       "id": "chest-chapel",

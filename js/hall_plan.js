@@ -24,6 +24,17 @@ export function courtRoom(lay) {
   const j = trigger ? at(trigger.parent) : lay.P.findIndex((p) => p.id.replace(/^the-/, '') === lay.planned);
   return j >= 0 ? j : lay.P.reduce((a, p, k) => (p.r > lay.P[a].r ? k : a), 0);
 }
+// The rooms from one to another along the main route that the plan draws, both ends included. Empty if the plan has no such route
+export function mainRoad(lay, from, to) {
+  const came = new Map([[from, -1]]), open = [from];
+  for (const i of open) for (const b of lay.B) {
+    const j = b.way !== 'main' ? -1 : b.a === i ? b.b : b.b === i ? b.a : -1;
+    if (j >= 0 && !came.has(j)) came.set(j, i), open.push(j);
+  }
+  const road = [];
+  if (came.has(to)) for (let i = to; i >= 0; i = came.get(i)) road.unshift(i);
+  return road;
+}
 // The widest circle of open floor in a room, not far from a place in it
 export function openRing(paths, lay, i, from, far = 14) {
   const P = lay.P[i], R = P.bound + 1, n = Math.ceil(R / paths.cell), rim = [], inside = (k) => { const m = paths.middle(k); return lay.room(m.x, m.z) === i && paths.free(k); };

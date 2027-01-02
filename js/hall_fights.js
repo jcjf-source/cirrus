@@ -7,7 +7,7 @@ import { FightFloor } from './fight_floor.js';
 import { LOST_AFTER } from './foe_range.js';
 import { rand } from './gfx.js';
 import { floorAt, stand } from './lift.js';
-import { altarOf, courtRoom, openRing, posted, wavesOf, WIDEST, within } from './hall_plan.js';
+import { altarOf, courtRoom, mainRoad, openRing, posted, wavesOf, WIDEST, within } from './hall_plan.js';
 import { hole } from './props.js';
 import { chestMesh } from './scenery.js';
 
@@ -32,7 +32,8 @@ export const HallFights = (Base) =>
       // the court, as an island of the old kind: a middle and a radius
       const c = (this.bossAt = courtRoom(lay)), P = lay.P[c];
       for (const p of lay.P) delete p.boss;
-      const mark = items.find((i) => i.type === 'boss') ?? items.find((i) => i.type === 'zone' && (i.id === 'bowl' || altarOf(lay, P) === i)) ?? { x: P.x, y: P.z };
+      // the floor of a duel is painted round the middle of its room
+      const duel = items.some((i) => i.type === 'boss'), mark = (!duel && items.find((i) => i.type === 'zone' && (i.id === 'bowl' || altarOf(lay, P) === i))) || { x: P.x, y: P.z };
       const ring = openRing(this.paths, lay, c, { x: mark.x, z: mark.y });
       // with an altar or a screen in its middle there is no open ring, and the room itself is the court
       const B = (lay.P[c] = { ...P, ...(ring.r > 11 ? { ...ring, r: min(WIDEST, ring.r + 0.3) } : { x: mark.x, z: mark.y, r: P.r }), boss: true, hall: true });
@@ -58,6 +59,9 @@ export const HallFights = (Base) =>
       });
       this.paths.changed();
       // the way to the court and the way out are looked up once, before anybody is playing
+      const start = items.find((i) => i.type === 'start');
+      this.road = mainRoad(lay, start ? lay.room(start.x, start.y) : 0, c);
+      for (const i of this.road) this.towards(lay.P[i]);
       this.towards(B);
       this.towards({ x: this.out.x, z: this.out.y });
     }
@@ -79,17 +83,21 @@ export const HallFights = (Base) =>
       this.enter(this.here);
     }
     heading(p) {
-      const w = this.towards(this.world.lay.P[this.bossAt]).step(p.x, p.z) ?? { x: p.x, z: p.z - 1 };
+      const w = this.towards(this.ahead).step(p.x, p.z) ?? { x: p.x, z: p.z - 1 };
       return [w.x - p.x, w.z - p.z];
     }
 
     /* ---------- finding the way ---------- */
+    // The next room on the way to the court: along the main route, past whoever waits there. Who takes a short cut is not sent back
+    get ahead() {
+      return this.world.lay.P[this.road[this.road.findLastIndex((i) => this.seen[i]) + 1] ?? this.bossAt];
+    }
     // The field that leads to a place from anywhere in the level
     towards(q) {
       const key = Math.round(q.x / 2) + ',' + Math.round(q.z / 2), M = this.hauled;
       let f = M.get(key);
       if (!f) {
-        if (M.size > 12) M.delete([...M.keys()][2]);
+        if (M.size > 24) M.delete([...M.keys()][2]);
         M.set(key, (f = this.paths.field(q.x, q.z, 2000)));
       }
       return f;
@@ -137,7 +145,7 @@ export const HallFights = (Base) =>
       const p = this.p;
       if (this.bossDead ? !this.s.finished || this.atShip : this.fighting()) return null;
       if (this.boss) return null;
-      const g = this.bossDead ? { x: this.out.x, z: this.out.y } : this.objective ? this.errand() : this.world.lay.P[this.bossAt];
+      const g = this.bossDead ? { x: this.out.x, z: this.out.y } : this.objective ? this.errand() : this.ahead;
       if (!g) return null;
       if (hypot(g.x - p.x, g.z - p.z) < 30 && this.paths.clear(p.x, p.z, g.x, g.z, 2.2)) return g;
       if ((this.signT = (this.signT || 0) - 1) < 0 || this.sign?.of !== g) {
@@ -196,6 +204,7 @@ export const HallFights = (Base) =>
       if (this.paths) this.chest = near || null;
       super.updatePlayer(dt);
       if (!this.paths) return;
+      this.unwedge(dt);
       const { lay } = this.world, n = lay.doors().length;
       if (n !== this.doorsLeft) {
         // a hidden door has opened
@@ -209,6 +218,18 @@ export const HallFights = (Base) =>
         if (!this.atShip) this.fx.beam(this.out.x, this.out.y, 0.9, 0xffd070, 1.5, 6);
         this.fx.ring(this.out.x, this.out.y, 2.4, 0xffd070, 1.3);
       }
+    }
+    // A blow or a leap can leave you in a niche between two pieces of scenery that is too narrow to walk out of
+    unwedge(dt) {
+      const p = this.p, at = (this.wedge ??= { x: p.x, z: p.z, t: 0 });
+      if (p.dead || this.cine || !(this.in.mx || this.in.my) || hypot(p.x - at.x, p.z - at.z) > 0.4) return void (this.wedge = null);
+      if ((at.t += dt) < 0.7) return;
+      this.wedge = null;
+      const f = this.towards(this.world.lay.P[this.bossAt]), q = f.cost.has(this.paths.square(p.x, p.z)) ? null : f.beside(p.x, p.z);
+      if (!q?.shut) return;
+      const m = this.paths.middle(q.k);
+      p.x = m.x;
+      p.z = m.z;
     }
     courtWave() {
       const list = this.paths && this.courtWaves[this.objective.wave];

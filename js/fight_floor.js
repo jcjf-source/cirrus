@@ -36,7 +36,7 @@ export class FightFloor {
       for (let j = max(0, floor((b.y0 - z0) / CELL)); j < min(h, (b.y1 - z0) / CELL + 1); j++)
         for (let i = max(0, floor((b.x0 - x0) / CELL)); i < min(w, (b.x1 - x0) / CELL + 1); i++) {
           const p = { x: x0 + (i + 0.5) * CELL, y: z0 + (j + 0.5) * CELL };
-          if (within(c.poly, p)) Y[j * w + i] = c.heightAt(p);
+          if (within(c.poly, p)) Y[j * w + i] = this.lay.ground?.(p.x, p.y) ?? c.heightAt(p); // a hall may have steps of its own
         }
     }
     for (let ring = 0; ring < 5; ring++) {
@@ -84,6 +84,17 @@ export class FightFloor {
       if (!this.free(this.square(ax + (bx - ax) * t, az + (bz - az) * t))) return false;
     }
     return true;
+  }
+  // Does a straight walk from a place end in this square, with the walls where they really are?
+  walks(x, z, k) {
+    const m = this.middle(k), d = hypot(m.x - x, m.z - z), n = Math.ceil(d / 0.25), o = { x, z };
+    for (let i = 0; i < n; i++) {
+      o.x += (m.x - x) / n;
+      o.z += (m.z - z) / n;
+      if (this.world) this.world.clampPos(o, BODY);
+      else this.lay.keep(o, BODY);
+    }
+    return hypot(m.x - o.x, m.z - o.z) < 0.4;
   }
   // as far from a towards b as the way is clear
   reach(ax, az, bx, bz) {
@@ -161,16 +172,37 @@ class Field {
       }
     }
   }
+  // The square to set out from. Somebody can squeeze into a gap that is too narrow for the squares: then it is the nearest one they can walk to
+  from(x, z) {
+    const own = this.ground.square(x, z);
+    return this.cost.has(own) ? own : this.beside(x, z)?.k ?? -1;
+  }
+  // that square, and whether they are shut in: thrown into a niche that they can't walk out of
+  beside(x, z) {
+    const G = this.ground;
+    const near = [];
+    for (let b = -8; b <= 8; b++) for (let a = -8; a <= 8; a++) {
+      const k = G.square(x + a * CELL, z + b * CELL);
+      if (this.cost.has(k)) near.push([a * a + b * b, k]);
+    }
+    near.sort((p, q) => p[0] - q[0]);
+    const way = near.slice(0, 40).find(([, k]) => G.walks(x, z, k)), to = way ?? near[0];
+    return to ? { k: to[1], shut: !way } : null;
+  }
   // metres to walk from a place, or Infinity when there is no way within reach
   far(x, z) {
-    const k = this.ground.foothold(x, z), d = k < 0 ? undefined : this.cost.get(k);
+    const k = this.from(x, z), d = k < 0 ? undefined : this.cost.get(k);
     return d === undefined ? Infinity : (d / 5) * CELL;
   }
   // The next place to walk to from here: the furthest one along the way that lies in plain sight
   step(x, z, look = 9) {
     const G = this.ground;
-    let k = G.foothold(x, z), best = null;
-    if (!this.cost.has(k)) return null;
+    let k = this.from(x, z), best = null;
+    if (k < 0) return null;
+    if (k !== G.square(x, z)) {
+      const m = G.middle(k);
+      if (hypot(m.x - x, m.z - z) > 0.5) return m;
+    }
     for (let n = 0; n < look / CELL; n++) {
       let to = -1, d = this.cost.get(k);
       for (const [a, b] of NEXT) {

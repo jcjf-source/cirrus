@@ -75,7 +75,7 @@
       "id": "veiled-saint",
       "type": "room",
       "name": "Veiled saint",
-      "notes": "No enemies. A hushed vaulted chantry along the inner flank of the cathedral where a veiled marble saint holds a cold bronze dish. A cracked panel in the south wall hides the secret Kept light chamber.",
+      "notes": "A small fight on the way. A hushed vaulted chantry along the inner flank of the cathedral where a veiled marble saint holds a cold bronze dish. A cracked panel in the south wall hides the secret Kept light chamber.",
       "refs": [
         {
           "file": "02_inner_gallery_and_bronze_screen.jpg"
@@ -802,6 +802,84 @@
       "enemy": "waxknight",
       "count": 1,
       "radius": 2
+    },
+    {
+      "id": "aisle-of-unlit-crowd-2",
+      "type": "enemy",
+      "name": "Unlit congregation",
+      "notes": "A crowd in the dark of the aisle.",
+      "refs": [],
+      "x": -121.8,
+      "y": 86.2,
+      "parent": "aisle-of-unlit",
+      "enemy": "pilgrim",
+      "count": 10,
+      "radius": 4
+    },
+    {
+      "id": "aisle-of-unlit-votary-2",
+      "type": "enemy",
+      "name": "Unlit congregation",
+      "notes": "A crowd in the dark of the aisle.",
+      "refs": [],
+      "x": -119.8,
+      "y": 88.4,
+      "parent": "aisle-of-unlit",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "veiled-saint-lampthief-2",
+      "type": "enemy",
+      "name": "Veil keepers",
+      "notes": "Guards the way to the kept light.",
+      "refs": [],
+      "x": 3.9,
+      "y": 86.1,
+      "parent": "veiled-saint",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "veiled-saint-votary-2",
+      "type": "enemy",
+      "name": "Veil keepers",
+      "notes": "Guards the way to the kept light.",
+      "refs": [],
+      "x": 6,
+      "y": 80.7,
+      "parent": "veiled-saint",
+      "enemy": "votary",
+      "count": 3,
+      "radius": 2.5
+    },
+    {
+      "id": "inner-threshold-waxknight-2",
+      "type": "enemy",
+      "name": "Threshold guard",
+      "notes": "The Knight stands in the crowd.",
+      "refs": [],
+      "x": 54.7,
+      "y": -16.5,
+      "parent": "inner-threshold",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "inner-threshold-crowd-2",
+      "type": "enemy",
+      "name": "Threshold guard",
+      "notes": "The Knight stands in the crowd.",
+      "refs": [],
+      "x": 52.6,
+      "y": -14.4,
+      "parent": "inner-threshold",
+      "enemy": "pilgrim",
+      "count": 9,
+      "radius": 4
     },
     {
       "id": "chest-kept",
