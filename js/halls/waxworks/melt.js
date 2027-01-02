@@ -2,7 +2,7 @@
 // and nothing else; and down some of the piers it has come all the way, one body of it, from the capital to the flags.
 import { bank as heap } from '../wax.js';
 const { sin, cos, PI, min, max, abs, round } = Math, TAU = PI * 2;
-export const OLD = 2.3; // heat above 2: thick old wax, amber in its hollows and cream where it swells (waxen, ../wax.js)
+export const OLD = 3.3; // heat above 3: thick old wax, pale all through (waxen, ../wax.js)
 
 // a few long ones close together, short ones beside them, and then nothing: [where, how long, how thick]
 export function drips(R, w, long, n = 5) {
@@ -12,16 +12,21 @@ export function drips(R, w, long, n = 5) {
 export const spillOver = (X, x, y, z, n, w, long, more = {}) => X.run(x, y, z, n, w, drips(X.R, w, long, more.n ?? 5), { join: 0.48, deep: 0.5, out: 0.13, h: OLD, wide: 0.2, cap: 1.1, ...more });
 
 // One body of wax down a round shaft. (x, z): its middle, r: how thick it is, y0 - y1: from the floor to where the wax begins, a: which way it faces, half:
-// how far round it reaches, foot: how far it has run out below
-export function cascade(X, x, z, r, y0, y1, a, { half = 1.25, foot = 0.7, short = 0.35, thick = 0.16, lip = 0.3 } = {}) {
-  const R = X.R, H = y1 - y0, s0 = R(TAU), s1 = R(TAU), s2 = R(TAU), mid = R(-0.25, 0.25);
-  const long = (s) => { const near = 1 - min(1, abs(s - mid) / 0.62), tongue = 0.5 + 0.5 * sin(s * 9 + s0) * sin(s * 5.3 + s1); return min(1.3, short + 1.5 * near + 0.42 * tongue); }; // which of its streams have reached the floor
-  X.grid(44, 42, (t, u) => {
-    const s = u * 2 - 1, d = a + half * s + 0.05 * sin(t * 7 + s0), L = long(s), side = (1 - s ** 6), k = 1 - t, low = max(0, 1 - (k * H) / (0.5 + foot)), high = max(0, 1 - (t * H) / 0.8);
-    const wr = s + 0.1 * sin(s * 7 + s1) + 0.05 * sin(t * 6 + s2), q = wr * 7.4 + 0.8 * sin(wr * 4 + s0) + 0.3 * sin(t * 11 + s2), rope = (0.5 + 0.5 * sin(q * 2)) ** 1.4 * (0.55 + 0.45 * sin(wr * 5.7 + s1) ** 2), bead = (0.5 + 0.5 * sin(t * H * 2.1 + 4 * sin(wr * 5 + s2))) * (0.5 + 0.5 * sin(t * H * 0.9 + wr * 9)), end = min(1, max(-1.4, (L - t) * H / 0.5));
-    let T = (thick * (0.3 + 1.5 * rope) + 0.16 * bead) * side; T = L >= 1 ? T : T * max(0, end) - 0.2 * max(0, -end); T += lip * high ** 1.5 * side; if (L >= 0.98) T += foot * low ** 2.2 * (0.72 + 0.28 * sin(s * 11 + s0)) * side;
-    if (!lip) T -= 0.5 * max(0, 1 - (t * H) / (0.5 + 1.3 * (0.5 + 0.5 * sin(s * 7 + s2)))); // it begins in tongues on the bare shaft
-    T -= 0.14 * (1 - side); return [x + sin(d) * (r + T), y0 + k * H + 0.02, z + cos(d) * (r + T), 1.98 + 0.5 * rope * side + 0.22 * high + 0.24 * bead + 0.12 * low];
+// how far round it reaches, foot: how far it has run out below. It came in many floods, one over the other: each swells towards its lower edge and ends
+// there in drips of every length, and the next one shows from under it
+export function cascade(X, x, z, r, y0, y1, a, { half = 1.25, foot = 0.7, short = 0.62, thick = 0.16, lip = 0.3 } = {}) {
+  const R = X.R, H = y1 - y0, s0 = R(TAU), s1 = R(TAU), s2 = R(TAU), mid = R(-0.25, 0.25), hash = (i, j) => { const v = sin(i * 12.99 + j * 78.23 + s0) * 43758.55; return v - Math.floor(v); };
+  const comb = (q, j) => { const i = Math.floor(q), f = q - i; return sin(PI * f) ** 1.6 * (0.15 + 0.85 * hash(i, j) ** 2); }; // drips side by side, no two as long
+  const long = (s) => min(1.3, short + 1.5 * (1 - min(1, abs(s - mid) / 0.62)) + 0.42 * (0.5 + 0.5 * sin(s * 9 + s0) * sin(s * 5.3 + s1))); // which of its streams have reached the floor
+  const ends = (s) => min(0.97, 0.34 + 0.56 * max(0, 1 - abs(s - mid) * 1.1) ** 1.4 + 0.08 * sin(s * 6 + s1)); // it set before it got there
+  const count = max(3, round(H / 0.85)), floods = Array.from({ length: count }, (_, j) => ({ at: ((j + 0.75 + 0.5 * (hash(j, 5) - 0.5)) / count) * H, big: 0.55 + 0.75 * hash(j, 9), lean: (hash(j, 3) - 0.5) * 1.1, n: 3 + 1.8 * hash(j, 7) }));
+  X.grid(84, 42, (t, u) => {
+    const s = u * 2 - 1, D = t * H, k = 1 - t, d = a + half * s * (1 - 0.3 * (lip ? 0 : max(0, 1 - D / 2.5))) + 0.03 * sin(t * 9 + s0), L = foot ? long(s) : ends(s), side = 1 - s ** 6, low = max(0, 1 - (k * H) / (0.5 + foot)), high = max(0, 1 - D / 0.8), end = min(1, max(-1.4, ((L - t) * H) / 0.5));
+    let swell = 0, pale = 0.35; for (const [j, q] of floods.entries()) { const e = q.at + q.lean * s + 0.16 * sin(s * 5 + j * 2 + s1) + 0.75 * comb(s * q.n + j * 0.37 + 8, j) - D; if (e <= 0) { if (e > -0.3) pale -= 0.1 * (1 + e / 0.3); continue; } const v = q.big * (1 - 0.86 * min(1, e / 1.15)) * sin(min(1, e / 0.3) * PI / 2); if (v > swell) { swell = v; pale = max(pale, 0.42 + 0.45 * v); } }
+    const lump = 0.5 + 0.28 * sin(s * 4.1 + D * 1.9 + s2) + 0.22 * sin(s * 7.7 - D * 3.1 + s1);
+    let T = (thick * (0.3 + 1.9 * swell) + 0.2 * lump) * side; T = L >= 1 ? T : T * max(0, end) - 0.2 * max(0, -end); T += lip * high ** 1.5 * side; if (L >= 0.98) T += foot * low ** 2 * (0.66 + 0.2 * sin(s * 11 + s0) + 0.14 * sin(s * 23 + s2)) * side;
+    if (!lip) T -= 0.55 * max(0, 1 - D / (0.4 + 3.4 * abs(s - mid) ** 1.3 + 0.3 * sin(s * 7 + s2) ** 2)); // it begins as one tongue on the bare shaft, and grows wider
+    T -= 0.14 * (1 - side); return [x + sin(d) * (r + T), y0 + k * H + 0.02, z + cos(d) * (r + T), 3 + min(0.95, pale + 0.3 * lump - 0.08 + 0.1 * low)];
   });
 }
 const ledge = (S, F, w, h, k) => { const [x, y, z] = F.world([0, 0, 0]), n = F.world([0, 0, 1]), yaw = Math.atan2(n[0] - x, n[2] - z); return { x, y, z, yaw, n: [n[0] - x, n[2] - z] }; };

@@ -123,7 +123,7 @@ function quarters(c,S,M,y) {
   const flat=(L)=>L.map(([a,b])=>[a,y+0.006,b]), box=(x,z,w,h,a)=>[[-w,-h],[w,-h],[w,h],[-w,h]].map(([u,v])=>[x+cos(a)*u+sin(a)*v,z-sin(a)*u+cos(a)*v]);
   for (const [sx,sz,kind] of [[-1,-1,0],[1,-1,1],[-1,1,2],[1,1,3]]) {
     const q=c.overlay.bind(c), x=-12+sx*13.6, z=-215+sz*11.2;
-    q([flat(shape(sx,sz,0.3))],kind===0||kind===3 ? 'setts':'flags',look,kind===1 ? 0.62:0.9,kind===3 ? 0:kind===2 ? H:PI/4);
+    q([flat(shape(sx,sz,0.3))],'flags',look,kind===1 ? 0.95:1.1,kind===3 ? 0:kind===2 ? H:PI/4);
     S.part('paving',()=>{ ring(shape(sx,sz,0),0.9,0.92,1.9); ring(shape(sx,sz,0.64),0.26,0.2,2.6); if (kind!==2) ring(shape(sx,sz,1.6),0.2,0.72,2.2); });
     if (kind===0) { // a plate of slate, its corners towards the channels
       for (const [r,w,t] of [[3.6,0.6,0.86],[3.15,0.22,0.2]]) S.part('paving',()=>ring(box(x,z,r,r,PI/4),w,t,1.6));
@@ -182,7 +182,7 @@ export function surface(c,p,S,M) {
       skip:(x,z)=>hot.some(([a,b,w,h])=>Math.abs(x-a)<w+0.95&&Math.abs(z-b)<h+0.75)});
     quarters(c,S,M,y);
     const doors=c.gaps(id).filter(e=>e.L>2).map(e=>{ const a=Math.atan2(e.x+12,e.z+215), t=Math.round((a/PI-0.25)*2)*PI/2+PI/4; return [e.x,e.z,-12+sin(t)*7.5,-215+cos(t)*7.5]; });
-    glaze(c,p,{runs:hot,ways:doors,fields:[[0.84,0.9,1.02],[1.2,1.1,0.98],[1.06,0.95,0.82],[0.82,0.82,0.86]],eye:[-12,-215,4.5],tread:[2.1,1]});
+    glaze(c,p,{runs:hot,ways:doors,fields:[[1.06,1.09,1.16],[1.2,1.13,1.02],[1.18,1.09,0.98],[1.04,1.04,1.08]],eye:[-12,-215,4.5],tread:[2.1,1]});
   } else if (id==='rendering-kilns') {
     panel(S,-67.76,-138,y,16.401,18.61,5.22);
     panel(S,-67.76,-138,y,15.835,17.937,4.991);

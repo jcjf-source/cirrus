@@ -77,27 +77,23 @@ export function trench(c, p, S, X, M, q) {
     const reverse = q.id === 'sluice-canal-n' || q.id === 'sluice-canal-s';
     // White hot below the fall and the cauldrons, amber and half crusted over where it has come furthest
     const ends=HEAT[q.id] ?? [0.6,0.6];
-    flow(c,[x,y+0.055,z],w-0.23,h,yaw,reverse ? -1 : 1,-H,1,ends);
+    flow(c,[x,y+0.055,z],w-0.04,h-0.3,yaw,reverse ? -1 : 1,-H,1,ends);
     for (const t of h > 9 ? [-0.3,0.06,0.38] : [0.1]) { const [a,b,d] = F.world([0,0.2,t*h]); steam(c,[a,b,d],w*0.24,2.7); }
   }
   for (const s of sides) {
     const n = round(h/1.78);
-    F.box([s*(w/2-0.072),0.063,0],[0.16,0.14,h],bronze);
-    F.box([s*(w/2-0.142),0.082,0],[0.032,0.08,h],copper);
+    if (dry) F.box([s*(w/2-0.072),0.063,0],[0.16,0.14,h],bronze);
     for (let i=0; i<n; i++) {
       const t = (i+0.5)*h/n - h/2;
       const [a,b,d] = F.world([s*(w/2+0.168),0.044,t]);
       S.block(a,b,d,0.37,0.16,h/n-0.014,yaw,0.65,{b:0.032});
-      if (!(i%2)) {
-        F.box([s*(w/2-0.045),0.115,t],[0.255,0.064,0.164],iron);
-        F.put(new T.SphereGeometry(0.045,7,4),[s*(w/2-0.05),0.142,t],brass);
-      }
     }
   }
+  // one long stone closes each end
   for (const s of sides) {
     const t = s*h/2;
-    F.box([0,0.069,t],[w+0.68,0.144,0.164],iron);
-    for (let i=0; i<9; i++) F.box([(i-4)*w/10,0.106,t],[0.087,0.078,0.62],steel);
+    const [a,b,d] = F.world([0,0.044,t]);
+    S.block(a,b,d,w+0.71,0.165,0.34,yaw,0.68,{b:0.032});
   }
   for (let i=0; i<h; i+=6.6) {
     const [a,b,d] = F.world([(i%2 ? -1 : 1)*(w/2+0.37),0,i-h/2+1]);
@@ -106,8 +102,7 @@ export function trench(c, p, S, X, M, q) {
   }
 }
 
-// The outlets drop under the floor. Through the slots there is still
-// a line of moving wax where it goes under the cast iron plates.
+// The outlets drop under the floor, beneath one plain cast iron plate.
 export function catchBasin(c,M,x,z,yaw,w,inlet=false) {
   const F=M.child([x,c.base,z],yaw);
   F.box([0,0.024,0.921],[w+0.69,0.097,1.89],iron);
@@ -118,10 +113,7 @@ export function catchBasin(c,M,x,z,yaw,w,inlet=false) {
     for (const k of [0.29,1.672]) F.rod([s*(w/2+0.181),0.12,k],[s*(w/2+0.181),0.21,k],0.082,brass,8);
   }
   flow(c,F.world([0,0.08,0.673]),w-0.254,1.493,yaw,inlet ? 1 : -1);
-  for (let i=-4; i<=4; i++) {
-    F.box([i*w/10,0.14,0.835],[0.115,0.086,1.224],steel);
-    F.rod([i*w/10,0.118,1.644],[i*w/10,0.181,1.644],0.035,brass,6);
-  }
+  F.box([0,0.14,0.9],[w+0.1,0.07,1.5],soot);
   const [a,,b]=F.world([0,0,1.187]);
   c.mark('soot',a,b,4.913);
   c.smoke(a,0.028,b,0.54,0x817366);
@@ -194,13 +186,10 @@ export function gate(c,p,S,X,M,q) {
       F.rod([s*1.94,4.42,0.06],[s*1.94,7.9,0.06],0.18,bronze,12);
     }
     post(0,7.31,-2.23,3.46,6.54,1.62,0.38);
-    // The mouth it comes out of lies well under the gallery: a barrel of bronze let into the wall between two posts, with a brow of voussoirs over it, and
-    // under the wax a tongue with a rolled edge on two iron brackets
+    // It comes out of the wall in an open trough well under the gallery: cheeks with a rolled edge, a broad tongue on two iron brackets, and
+    // nothing over it but the lintel, so that the wax is seen before it falls
     const lip=8.24;
     post(0,10.3,-1.31,3.3,0.84,1.7,0.6); post(0,9.94,-1.05,3.4,0.2,1.9,0.72);
-    F.put(new T.CylinderGeometry(1.5,1.5,1.5,26,1,true,-H,PI),[0,lip,-0.72],soot,[H,0,PI]);
-    for (const [r,t,z,k] of [[1.56,0.16,0.06,bronze],[1.37,0.06,0.12,brass],[1.56,0.1,-0.5,copper]]) F.put(new T.TorusGeometry(r,t,8,30,PI),[0,lip,z],k);
-    for (let i=0;i<9;i++) { const a=((i+0.5)/9-0.5)*PI, [u,v,d]=F.world([sin(a)*1.9,lip+cos(a)*1.9,-0.2]); S.block(u,v,d,0.64,0.42,0.62,yaw,i%2 ? 0.58:0.7,{roll:-a,b:0.04}); }
     F.box([0,lip-0.44,-0.3],[3.3,0.4,3.0],copper);
     for (const s of sides) {
       F.box([s*1.62,lip-0.02,-0.05],[0.22,0.66,2.5],bronze); F.box([s*1.62,lip+0.33,-0.05],[0.36,0.12,2.56],brass); F.lathe([s*1.62,lip-0.36,1.24],[[0,0],[0.24,0],[0.27,0.1],[0.2,0.2],[0.2,0.66],[0.28,0.76],[0.16,0.9],[0.1,1.04],[0,1.12]],brass,14);

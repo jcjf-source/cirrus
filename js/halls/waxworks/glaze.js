@@ -34,10 +34,10 @@ function skin(u) {
   m.onBeforeCompile = (s, r) => { before.call(m, s, r); Object.assign(s.uniforms, u);
     s.vertexShader = 'varying vec2 at;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n at=position.xz;');
     s.fragmentShader = head + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      vec2 sh=shore(); float patch_=smoothstep(.4,.62,eddy(vec2(sh.y*.19,3.))), reach=.02+2.9*patch_*(.25+.75*eddy(vec2(sh.y*.62,8.)))*(.55+.45*eddy(vec2(sh.y*1.9,1.)));
-      float lie=1.-(sh.x-.34)/reach+(.7*(cloudy(at*1.15)-.5)+.3*(eddy(at*5.)-.5))*patch_, body=smoothstep(.42,.95,lie);
-      float edge=smoothstep(.03,.17,lie)*patch_*step(.05,sh.x); // it thins out into the joints
-      diffuseColor.rgb=mix(vec3(.17,.125,.08),vec3(.27,.205,.125),body)*(.7+.55*eddy(at*2.6)); diffuseColor.a=edge*(.3+.5*body)*(.8+.3*eddy(at*7.)); if(diffuseColor.a<.01) discard;`);
+      vec2 sh=shore(); float patch_=smoothstep(.5,.66,eddy(vec2(sh.y*.19,3.))), reach=.02+2.1*patch_*(.25+.75*eddy(vec2(sh.y*.62,8.)))*(.55+.45*eddy(vec2(sh.y*1.9,1.)));
+      float lie=1.-(sh.x-.34)/reach+(1.3*(eddy(at*.95)-.5)+.5*(eddy(at*2.3+4.)-.5))*patch_, body=smoothstep(.42,.95,lie);
+      float edge=smoothstep(.1,.16,lie)*step(.25,patch_)*step(.05,sh.x), rim=smoothstep(.1,.2,lie)*(1.-smoothstep(.2,.42,lie)); // lobes with a round lip
+      diffuseColor.rgb=(mix(vec3(.2,.155,.1),vec3(.31,.25,.165),body)+vec3(.07,.06,.042)*rim)*(.85+.3*eddy(at*1.3)); diffuseColor.a=edge*(.72+.2*body); if(diffuseColor.a<.01) discard;`);
   };
   m.customProgramCacheKey = () => 'wax skins'; return m;
 }

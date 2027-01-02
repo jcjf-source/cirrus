@@ -28,6 +28,7 @@ const noise = `
     f=f*f*(3.-2.*f);
     return mix(mix(grain(i),grain(i+vec2(1.,0.)),f.x),mix(grain(i+vec2(0.,1.)),grain(i+1.),f.x),f.y);
   }
+  vec2 w2(vec2 p) { return vec2(eddy(p*.8),eddy(p*.8+7.3))-.5; }
 `;
 const fragment = noise + `
   uniform vec3 flow; uniform vec2 ends; uniform float c_rolls;
@@ -123,22 +124,35 @@ export function steam(c,[x,y,z],r,h,chimney=false) {
 
 // c.honey: paler, thicker and less fierce, like wax that is about to set. Its edges have turned to cream. Or the words of a level's own wax
 const honey = 'vec3 hot = beeswax(localWax); float rimmed = smoothstep(.72,1.,abs(localWax.x-.5)*2.); totalEmissiveRadiance = mix(vec3(.36,.13,.02) + min(hot, vec3(1.1))*vec3(.5,.42,.3), vec3(.34,.19,.07), rimmed*.75);';
-// The wax of the Waxworks itself (c.honey): thick and slow, like cream that is stirred. A channel is full from wall to wall; along its edges, and in rafts
-// where it has come furthest, lies a paler skin that has cooled. A fall is round strands with amber shade between them
-export const CREAM = `vec2 m=(localWax-.5)*flow.xy; float face=clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.); vec3 o;
-  if(flow.z<-4.) { float fell=(1.-localWax.y)*flow.y, run=waxClock*.9, w=eddy(vec2(m.x*1.1,fell*.3-run*.5))-.5;
-    float a=eddy(vec2(m.x*3.4+w,fell*.34-run))*.6+eddy(vec2(m.x*8.+w*2.,fell*.7-run*1.3))*.4, low=smoothstep(.55,1.,1.-localWax.y);
-    o=mix(vec3(.3,.075,.007),vec3(.8,.34,.06),smoothstep(.2,.56,a)); o=mix(o,vec3(1.02,.66,.27),smoothstep(.5,.74,a)*(.85-.3*low)+.25*smoothstep(.9,1.,localWax.y));
-    o*=.1+.66*pow(face,1.9); o=mix(o,vec3(.36,.19,.06)*(.25+.75*face),.6*smoothstep(.62,.8,eddy(vec2(m.x*2.1+9.,fell*.16-run*.3)))); }
-  else if(flow.z==0.||flow.y<flow.x*1.2) { o=beeswax(localWax); if(c_rolls>.5) o=(o*.55+vec3(.34,.2,.07))*(.3+.75*face*face); }
+// The wax of the Waxworks itself (c.honey). A channel is a stone trench that is full from wall to wall, well below the paving: hot yellow along its middle,
+// deep orange beside that, and a dark crust in broken plates along the walls, some of which have come loose and drift. The eye looks down over the edge:
+// where its line meets a wall before it meets the wax, it sees the courses of that wall, lit from below. The walls lean back a little, so that both of
+// them show even from straight above. A fall is brightest at the lip; further down it tears into ropes
+export const CREAM = `vec2 m=(localWax-.5)*flow.xy; float face=clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.); if(!gl_FrontFacing) face=max(face,.4); vec3 o;
+  if(flow.z<-4.) { float fell=(1.-localWax.y)*flow.y, low=1.-localWax.y, run=waxClock*1.5, w=eddy(vec2(m.x*.9,fell*.35-run*.5))-.5;
+    float a=eddy(vec2(m.x*2.6+w*1.6,fell*.42-run))*.5+eddy(vec2(m.x*6.3+w*3.,fell*.8-run*1.3))*.32+eddy(vec2(m.x*13.,fell*1.5-run*1.7))*.18;
+    if(low>.3&&a<.18+.18*smoothstep(.3,.75,low)*smoothstep(1.,.86,low)) discard; // torn
+    float hot=clamp(.95-1.15*smoothstep(.08,.6,low)+1.5*(a-.42)+.75*smoothstep(.84,1.,low),0.,1.);
+    o=mix(vec3(.55,.11,.008),vec3(1.,.36,.04),smoothstep(.0,.45,hot)); o=mix(o,vec3(1.2,.64,.15),smoothstep(.4,1.,hot)); o*=.5+.5*face; }
+  else if(flow.z==0.) { float d=length(m/flow.xy)*2., a=eddy(m*1.5+vec2(0.,waxClock*.25))*.6+eddy(m*3.9-vec2(0.,waxClock*.4))*.4;
+    if(c_rolls>.5) { o=mix(vec3(.55,.13,.008),vec3(1.1,.54,.11),smoothstep(.25,.7,a+.5*(1.-d))); o*=.45+.6*face; } else o=beeswax(localWax); }
   else if(abs(flow.z)>2.) { o=beeswax(localWax); }
-  else { float h=mix(ends.x,ends.y,localWax.y), D=abs(localWax.x-.5)*2.; vec2 q=vec2(m.x,m.y-flow.z*waxClock*.13), w=vec2(eddy(q*.6),eddy(q*.6+7.3))-.5, e=q*vec2(1.25,.4)+w*1.7;
-    vec2 v=vec2(eddy(e*1.2+3.1),eddy(e*1.2+9.7))-.5; float fold=eddy(e*1.3+v*1.9)*.62+eddy(e*3.1+v*2.4)*.28+eddy(e*7.)*.1;
-    o=mix(vec3(.36,.105,.012),vec3(.74,.31,.05),smoothstep(.22,.5,fold)); o=mix(o,vec3(.95,.62,.27),smoothstep(.46,.74,fold)*(.45+.4*h)); o*=.82+.3*h;
-    float side=m.x>0.?3.:9., torn=D+.3*(eddy(vec2(m.y*.55,side))-.5)+.14*(eddy(vec2(m.y*2.1,side+4.))-.5)+.1*(1.-h), skin=smoothstep(.66,.86,torn);
-    float raft=smoothstep(.6,.72,eddy(q*vec2(1.1,.45)+21.)*.78+eddy(q*3.3)*.22)*(1.-.8*h), fine=eddy(vec2(m.x*9.,m.y*1.6))*.6+eddy(m*6.)*.4;
-    vec3 cool=vec3(.6,.37,.155)*(.66+.55*fine); cool*=1.-.45*smoothstep(.93,1.02,D); // it sags a little from the wall
-    o+=vec3(.16,.075,.014)*smoothstep(.5,.7,torn)*(1.-skin); o=mix(o,cool,max(skin*.94,raft*.7)); o*=vec3(.62,.55,.5); }
+  else { vec2 hf=flow.xy*.5; float deep=flow.y<4.||flow.z*flow.z>1.2 ? 0. : min(.66,flow.x*.28), lean=.24; vec3 ray=waxAt-waxEye; ray/=max(-ray.z,.05);
+    vec2 t2=(hf-sign(ray.xy)*m)/(abs(ray.xy)+lean), t3=(hf+sign(ray.xy)*m)/max(lean-abs(ray.xy),1e-3); vec2 t=min(t2,t3); float hit=min(t.x,t.y);
+    float h=mix(ends.x,ends.y,localWax.y);
+    if(hit<deep) { float low=hit/deep; vec2 on=m+ray.xy*hit; float along=t.x<t.y?on.y:on.x, row=step(.52,low), st=along/1.05+.5*row, joint=max(smoothstep(.465,.49,abs(fract(st)-.5)),1.-smoothstep(.0,.05,abs(low-.52)));
+      vec3 stone=vec3(.17,.125,.09)*(.7+.5*grain(vec2(floor(st),row)))*(.75+.5*eddy(vec2(along*5.,low*3.)))*(1.-.7*joint);
+      o=stone*(vec3(.3)+vec3(3.1,.95,.13)*(.14+low*low)*(.55+.5*h)); o+=vec3(.3,.065,.005)*smoothstep(.8,1.,low)*(.5+.5*h); }
+    else { vec2 at=m+ray.xy*deep, half_=hf-lean*deep; float D=abs(at.x)/half_.x, Y=(half_.y-abs(at.y))/half_.x; vec2 q=vec2(at.x,at.y-flow.z*waxClock*.3);
+      float slow=eddy(q*vec2(.9,.38)+3.)-.5, mid=eddy(q*vec2(2.1,.9)+w2(q)*.8+11.)-.5, fine=eddy(q*vec2(5.5,2.6)+w2(q)*1.5)-.5;
+      float body=1.-smoothstep(.0,1.,abs(at.x/half_.x+slow*.8)), hot=clamp(.04+.66*body*(.62+.5*h)+.72*mid+.34*fine,0.,1.);
+      o=mix(vec3(.25,.04,.003),vec3(.6,.145,.008),smoothstep(.02,.4,hot)); o=mix(o,vec3(.98,.44,.06),smoothstep(.4,.85,hot));
+      // plates: cells of crust, whole against the walls and single ones adrift
+      vec2 g=q*vec2(1.9,1.2)+.5*(vec2(eddy(q*2.3),eddy(q*2.3+9.))-.5)+.16*(vec2(eddy(q*7.),eddy(q*7.+5.))-.5), c=floor(g), f=g-c; float d1=9., d2=9.; vec2 id=c; for(int i=-1;i<2;i++) for(int j=-1;j<2;j++) { vec2 k=vec2(float(i),float(j)), r=k+.15+.7*vec2(grain(c+k+7.),grain(c+k+31.))-f; float l=length(r); if(l<d1) { d2=d1; d1=l; id=c+k; } else if(l<d2) d2=l; }
+      float gap=d2-d1+.1*fine, near=min(D,1.)+.12*slow-(Y<.25?Y*.5-.12:0.), shut=step(.72-.2*grain(id+3.),near+.1*(grain(id)-.5)), loose=step(.93+.05*h,grain(id+57.))*step(D,.8);
+      float rim=smoothstep(.86,.93,D+.3*mid+.16*fine); float plate=max(rim,max(shut*smoothstep(.5,.6,D+.3*mid),loose)*smoothstep(.07,.15,gap));
+      vec3 crustc=vec3(.075,.03,.014)*(.6+1.1*eddy(q*7.)); crustc+=vec3(.42,.085,.006)*(1.-smoothstep(.12,.3,gap))*(.4+.6*h)*(1.-rim);
+      o=mix(o,crustc,plate*.94); } }
   totalEmissiveRadiance=o;`;
 function liquid(c, geometry, at, d, rotation, ends = [0.6, 0.6], rolls = 0) {
   if (c.w.fit) return;
@@ -168,14 +182,14 @@ export function pool(c, [x,y,z], r) {
 export function flow(c, [x,y,z], w, h, yaw, speed = 1, tilt = -H, heat = 1, ends) {
   liquid(c, new T.PlaneGeometry(w,h), [x,y,z], [w,h,speed], [tilt,yaw,0], ends); const hot = (u) => ends ? 0.35 + 0.65*(ends[0] + (ends[1]-ends[0])*(0.5-u/h)) : 1; // u runs the other way from the picture
   if (tilt === -H) {
-    const dim = c.honey===CREAM ? 0.42 : 1; // wax like cream gives less light than wax that glows
+    const sunk = c.honey===CREAM, dim = sunk ? 0.42 : 1;
     const count = Math.ceil(h/1.4);
     for (let i=0; i<count; i++) {
       const u = h*((i+0.5)/count-0.5);
       warm(c,x+sin(yaw)*u,y+0.53,z+cos(yaw)*u,(ends ? 0.55 : 0.8)*w*heat*dim*hot(u));
     }
     const on = c.lay?.shapeOf(x,z) && c.lay.ground(x,z);
-    if (heat===1 && Math.abs(on-y)<0.4) spill(c.w,x,on+0.03,z,6,{size:[w/2,h/2],yaw,colour:0xffa044,power:dim*(ends ? 0.26+0.2*(ends[0]+ends[1]) : 0.62)});
+    if (heat===1 && Math.abs(on-y)<0.4) spill(c.w,x,on+(sunk ? 0.088:0.03),z,6,{size:[w/2,h/2],yaw,colour:sunk ? 0xff8430:0xffa044,power:dim*(ends ? 0.26+0.2*(ends[0]+ends[1]) : 0.62)});
   }
 }
 
@@ -205,9 +219,9 @@ export function strands(c, [x,y,z], w, h, list, R=0.72) {
   const all=0.9+R*1.5708+h-R, pos=[], uv=[], I=[], tube=(M,N,f)=>{ const o=pos.length/3; for(let i=0;i<=M;i++) for(let j=0;j<=N;j++) { const [p,q]=f(i/M,j/N); pos.push(...p); uv.push(...q); } for(let i=0;i<M;i++) for(let j=0;j<N;j++) { const a=o+i*(N+1)+j,b=a+N+1; I.push(a,b,a+1,a+1,b,b+1); } };
   for (const [k,[u0,u1,r,far=1]] of list.entries()) tube(46,12,(t,b)=>{
     const s=all*far*t, [Y,Z,ny,nz]=at(s), q=Math.max(0,(s-1.6)/(all-1.6)), turn=b*6.28318, mid=(u0+u1)*0.5*0.9, X=(1-q)**2*u0+2*q*(1-q)*mid+q*q*u1+0.07*sin(q*9+k*2.1)*q;
-    const thick=r*(1.25-0.88*Math.min(1,q*1.7)+0.55*Math.max(0,q-0.72)*(far<1 ? 0:3))*(1+0.16*sin(q*17+k*1.7)+0.1*sin(q*31+k*4))*(far<1 ? Math.min(1,(1-t)*5)**0.6*(1+0.7*Math.exp(-(((t-0.93)/0.05)**2))):1);
+    const thick=r*(0.95-0.5*Math.min(1,q*1.7)+0.55*Math.max(0,q-0.72)*(far<1 ? 0:3))*(1+0.16*sin(q*17+k*1.7)+0.1*sin(q*31+k*4))*(far<1 ? Math.min(1,(1-t)*5)**0.6*(1+0.7*Math.exp(-(((t-0.93)/0.05)**2))):1);
     const A=sin(turn)*thick*1.15, B=cos(turn)*thick*0.9+0.1; return [[X+A,Y+nz*B,Z+ny*B],[0.5+(X+A)/w,1-s/all]]; });
-  tube(40,22,(t,b)=>{ const s=all*t, [Y,Z,ny,nz]=at(s), q=Math.max(0,(s-1.2)/(all-1.2)), S=b*2-1, half=w*0.42*(1-0.62*q)*(1-0.2*sin(Math.min(1,q*1.15)*2.9)*(0.8+0.2*sin(q*13+(S>0 ? 2:0)))+0.1*sin(q*23+(S>0 ? 1:4))*q), X=S*half, B=-0.1+0.1*sin(S*9+q*4); return [[X,Y+nz*B,Z+ny*B],[0.5+X/w,1-t]]; });
+  tube(40,22,(t,b)=>{ const s=all*t, [Y,Z,ny,nz]=at(s), q=Math.max(0,(s-1.2)/(all-1.2)), S=b*2-1, half=w*0.5*(1-0.5*q)*(1-0.2*sin(Math.min(1,q*1.15)*2.9)*(0.8+0.2*sin(q*13+(S>0 ? 2:0)))+0.1*sin(q*23+(S>0 ? 1:4))*q), X=S*half, B=0.3*Math.max(0,1-q*3)-0.1+(0.05+0.07*q)*sin(S*7+q*4+1.3*sin(S*3)); return [[X,Y+nz*B,Z+ny*B],[0.5+X/w,1-t]]; });
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(I); g.computeVertexNormals();
   liquid(c,g,[x,y,z],[w,h,-6.5],[0,0,0]);
 }
