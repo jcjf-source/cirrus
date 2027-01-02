@@ -97,9 +97,22 @@ export function drip(q, x, y, z, n, w, { drop = 1.2, warm = 0.2, near = false, o
   for (const [u, h, b] of runs) { if (h < 0.24) continue; const from = long(u) * 0.55, r = b * 0.58, d = out * 0.72; X.strand([0, 0.3, 0.6, 0.8, 0.91, 0.97, 1].map((k) => [x + t[0] * (u + 0.03 * sin(k * 4 + u * 9)) + n[0] * d, y - from - (h - from * 0.5) * k, z + t[1] * (u + 0.03 * sin(k * 4 + u * 9)) + n[1] * d]), (k) => r * (1.25 * (1 - k) ** 0.8 + 0.34 + (k > 0.85 && k < 0.99 ? 0.22 : 0)) * (k > 0.99 ? 0.15 : 1), warm, 6); }
 }
 
+// The wax of years over an edge: a few thick runs that have grown together into one body, full and cream where they swell and amber in the hollows
+// between them, each round at its end. (x, z) lies on the edge and n points outwards
+export function fall(q, x, y, z, n, w, { drop = 2, out = 0.1, deep = 0.34, each = 0.62 } = {}) {
+  const { X } = q, R = X.R, t = [n[1], -n[0]], m = max(2, round(w / each)), main = R(-0.28, 0.28) * w, seed = R(TAU);
+  const runs = Array.from({ length: m }, (_, i) => { const u = ((i + R(0.3, 0.7)) / m - 0.5) * w * 0.84, f = 1 - 0.7 * min(1, Math.abs(u - main) / (w * 0.55)); return [u, drop * f * R(0.5, 1), (w / m) * R(0.5, 0.95)]; });
+  const side = (u) => sqrt(max(0, 1 - Math.abs((2 * u) / w) ** 5)), at = (u) => { let l = drop * (0.12 + 0.4 * Math.exp(-(((u - main) / (w * 0.36)) ** 2))) + 0.07 * sin(u * 5 + seed), g = 0; for (const [a, h, b] of runs) { const d = Math.abs((u - a) / b); l = max(l, h * Math.exp(-(d ** 2) * 1.3)); g = max(g, Math.exp(-d * d * 1.5)); } return [l * side(u), g]; };
+  X.grid(10, max(12, round(w / 0.075)), (_, s, i) => {
+    const u = (s - 0.5) * w, [l, g] = at(u), b = 0.025 * sin(u * 9 + seed) + 0.03 * sin(i * 0.9 + u * 3 + seed), f = (0.05 + 0.17 * g) * side(u); if (i < 3) { const [v, h] = [[-deep * side(u), 0], [-deep * 0.45, 0.05], [out * 0.5, 0.07]][i]; return [x + t[0] * u + n[0] * (v + b), y + h + (i ? b * 0.5 : 0), z + t[1] * u + n[1] * (v + b), 2.38 + 0.25 * g]; }
+    const k = (i - 3) / 7, v = out + f * (i > 9 ? 0.15 : 0.75 + 0.45 * sin(k * 5 + seed) * k) + b * 0.7; return [x + t[0] * u + n[0] * v, y + 0.03 - l * k ** 0.85, z + t[1] * u + n[1] * v, 2.1 + 0.5 * g - 0.2 * k];
+  });
+}
+
 // Wax that ran out over the flags and set there: low, dull and thick at its rim, one flow over another
 export function puddle(q, x, y, z, r, yaw = 0) {
-  const { X, c } = q, R = X.R; if (c.lay.shapeOf(x, z)) while (r > 0.3 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => !c.lay.shapeOf(x + cos((i / 8) * TAU) * r, z + sin((i / 8) * TAU) * r))) r *= 0.8;
+  const { X, c } = q, R = X.R; if (c.stain && c.lay.shapeOf(x, z) && Math.abs(c.lay.ground(x, z) - y) < 0.1) { c.stain(x, z, r * 1.1, y); return; } // on the floor it is painted: thin, with no edge (wax.js)
+  if (c.lay.shapeOf(x, z)) while (r > 0.3 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => !c.lay.shapeOf(x + cos((i / 8) * TAU) * r, z + sin((i / 8) * TAU) * r))) r *= 0.8;
   for (let k = 0; k < 2; k++) {
     const s = R(TAU), f = r * (k ? 0.6 : 1), dx = k * R(-0.2, 0.2) * r, dz = k * R(-0.2, 0.2) * r, edge = (a) => f * (0.68 + 0.15 * sin(a * 2 + s) + 0.11 * sin(a * 3 + s * 2) + 0.07 * sin(a * 5 + s * 3));
     X.grid(4, 40, (_, u, i) => { const a = u * TAU, [t, h] = [[0, 0.03], [0.6, 0.032], [0.88, 0.046], [0.97, 0.034], [1, -0.01]][i], e = edge(a) * t, A = cos(a) * e + dx, B = sin(a) * e * 0.8 + dz; return [x + cos(yaw) * A + sin(yaw) * B, y + 0.012 + h * (1 + k * 0.8), z - sin(yaw) * A + cos(yaw) * B, 0.12 + 0.03 * k - (i > 2 ? 0.03 : 0)]; });
@@ -107,12 +120,13 @@ export function puddle(q, x, y, z, r, yaw = 0) {
 }
 
 // A row of candles along a ledge with the wax they have let down over its front. at(u, v): u along it, v outwards
-export function shelfOf(q, at, y, n, L, { v = 0, lit = 0.8, each = 0.9, drop = 1, k = 1, light = 0.8, wax = 0.7 } = {}) {
+export function shelfOf(q, at, y, n, L, { v = 0, lit = 0.8, each = 0.9, drop = 1, k = 1, light = 0.8, wax = 0.7, full = false } = {}) { // full: what hangs from it has run together (fall)
   const { X, group = 1 } = q, R = X.R; each *= group; k *= group ** 0.4; drop *= group ** 0.5; // group: fewer and larger heaps
   for (let u = -L / 2 + R(0.2, 0.6); u < L / 2 - 0.15; u += each * R(0.7, 1.5)) {
     const [x, z] = at(u, v), m = 2 + (R(4) | 0) + round((group - 1) * 3); mound(q, x, y, z, 0.5 + m * 0.11, 0.42, 0.09 * k, { yaw: Math.atan2(n[0], n[1]) });
-    for (let i = 0; i < m; i++) { const [a, b] = at(max(-L / 2 + 0.12, min(L / 2 - 0.12, u + (i - (m - 1) / 2) * 0.17 + R(-0.04, 0.04))), v + R(-0.1, 0.1)), r = R(0.045, 0.085) * k; taper(q, a, y + 0.02, b, r, R(0.16, 0.58) * k, { lit: R() < lit, halo: i === 0 && lit > 0.3 }); }
-    if (R() < wax) { const [a, b] = at(u, v + 0.2); drip(q, a, y + 0.012, b, n, 0.55 + m * 0.16 * group, { drop: drop * R(0.5, 1.2), warm: lit > 0.3 ? 0.17 : 0.08 }); }
+    // a large heap is highest in its middle
+    for (let i = 0; i < m; i++) { const [a, b] = at(max(-L / 2 + 0.12, min(L / 2 - 0.12, u + (i - (m - 1) / 2) * 0.17 + R(-0.04, 0.04))), v + R(-0.1, 0.1)), r = R(0.045, 0.085) * k; taper(q, a, y + 0.02, b, r, R(0.16, 0.58) * k * (group > 2 ? 1.6 - (1.9 * Math.abs(i - (m - 1) / 2)) / m : 1), { lit: R() < lit, halo: i === 0 && lit > 0.3 }); }
+    if (R() < wax && full) { const [a, b] = at(u, v + 0.2); fall(q, a, y + 0.012, b, n, 0.7 + m * 0.2 * group, { drop: drop * R(0.5, 1) }); } else if (!full && R() < wax) { const [a, b] = at(u, v + 0.2); drip(q, a, y + 0.012, b, n, 0.55 + m * 0.16 * group, { drop: drop * R(0.5, 1.2), warm: lit > 0.3 ? 0.17 : 0.08 }); }
     if (light && R() < 0.55 && lit > 0.3) glow(q, x + n[0] * 0.3, y + 0.5, z + n[1] * 0.3, light, 4, 1.7);
   }
 }

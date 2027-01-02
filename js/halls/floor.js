@@ -13,6 +13,15 @@ export const lit = (m, key) => {
   m.customProgramCacheKey = () => key;
   return m;
 };
+// A floor is never of one tone: over the flags lie fields of ten metres and more, a little darker where it stays damp and paler where it is trodden
+const mottled = (m, key) => {
+  const before = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => { before.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    { vec2 g = vCandle.xz; float much = sin(g.x*.29+1.7*sin(g.y*.17))*sin(g.y*.25+1.3*sin(g.x*.19+2.)) + .45*sin(g.x*.71+g.y*.53+2.*sin(g.y*.37))*sin(g.y*.61-g.x*.33);
+      diffuseColor.rgb *= (.95+.2*much) * mix(vec3(.95,.99,1.06), vec3(1.05,1.,.93), .5+.4*much); }`); };
+  m.customProgramCacheKey = () => key;
+  return m;
+};
 const grey = (R, k = 1, a = 1, vary = 1) => { const v = R(-7, 7) * vary, h = R(-0.07, 0.07) * vary; return `rgba(${(146 * k * (1 + h) + v) | 0},${(135 * k + v * 0.95) | 0},${(123 * k * (1 - h * 1.3) + v * 0.8) | 0},${a})`; };
 // soot and the tread of feet, over whatever is there. Drawn again past every edge, so that the painting repeats without a seam
 function wear(c, R, S, n, wrap = true) {
@@ -85,9 +94,9 @@ export function paving() {
       c.restore();
     }
   };
-  const rows = []; let y = 0; while (y < S) { let h = R(0.62, 1.3) * M; if (S - y - h < 0.6 * M) h = S - y; rows.push([y, h]); y += h; }
+  const rows = []; let y = 0; while (y < S) { let h = (R() < 0.24 ? R(0.38, 0.55) : R() < 0.3 ? R(1.35, 1.75) : R(0.66, 1.15)) * M; if (S - y - h < 0.38 * M) h = S - y; rows.push([y, h]); y += h; }
   for (const [y0, h] of rows) {
-    const cuts = []; { let x = 0; while (x < S) { let w = R(0.7, 1.9) * M; if (S - x - w < 0.7 * M) w = S - x; cuts.push([x, w, R(-0.13, 0.13) * M, R(-0.13, 0.13) * M]); x += w; } } const x0 = R(S);
+    const cuts = []; { let x = 0; const q = h < 0.6 * M ? 0.62 : h > 1.3 * M ? 1.3 : 1; while (x < S) { let w = R(0.7, 1.9) * q * M; if (S - x - w < 0.7 * M) w = S - x; cuts.push([x, w, R(-0.13, 0.13) * M, R(-0.13, 0.13) * M]); x += w; } } const x0 = R(S);
     cuts.forEach(([x, w, t0, b0], i) => { // neighbours share their leaning joint
       const [, , t1, b1] = cuts[(i + 1) % cuts.length], at = (x0 + x) % S, l = at, r = at + w, Y0 = (X) => y0 + wob(y0, X), Y1 = (X) => y0 + h + wob(y0 + h, X);
       const P = [[l + t0, Y0(l + t0)], [r + t1, Y0(r + t1)], [r + b1, Y1(r + b1)], [l + b0, Y1(l + b0)]];
@@ -95,14 +104,33 @@ export function paving() {
     });
   }
   wear(c, R, S, 46); grain(c, R, S, 60000);
-  flags = lit(stone(c, 1.9), 'hall flags'); for (const t of [flags.map, flags.normalMap]) t.repeat.setScalar(TILE / FINE); flags.userData.keep = true; flags.roughness = 0.7; flags.color.setRGB(0.92, 0.87, 0.81);
+  flags = mottled(lit(stone(c, 1.9), 'hall flags'), 'hall flags mottled'); for (const t of [flags.map, flags.normalMap]) t.repeat.setScalar(TILE / FINE); flags.userData.keep = true; flags.roughness = 0.7; flags.color.setRGB(0.92, 0.87, 0.81);
   return flags;
 }
 
-export function slabs(polys) {
+// The second pattern: small squared setts, trodden round, in courses that wander. They lie along walls and in the fields between the great flags
+const CUBES = 4.5; let cubes;
+export function setts() {
+  if (cubes) return cubes;
+  const S = 1024, M = S / CUBES, R = rng(5113), c = paint(S), n = 12, h = S / n; c.fillStyle = '#211a14'; c.fillRect(0, 0, S, S);
+  for (let j = 0; j < n; j++) {
+    const cuts = []; let x = 0; while (x < S) { let w = R(0.28, 0.52) * M; if (S - x - w < 0.28 * M) w = S - x; cuts.push([x, w]); x += w; } const x0 = R(S);
+    for (const [a, w] of cuts) { const seed = R(1e6) | 0, l = (x0 + a) % S, k = R(0.78, 0.98), lost = R() < 0.003; for (const u of l + w > S ? [0, -S] : [0]) for (const v of j === n - 1 ? [0, -S] : j ? [0] : [0, S]) {
+      const Q = rng(seed), wob = (X) => 0.03 * M * sin(((X + x0) / S) * TAU * 2 + j), P = []; c.save(); c.translate(u, v); for (const [px, py] of [[l + 3, 3], [l + w / 2, 1], [l + w - 3, 3], [l + w - 1, h / 2], [l + w - 4, h - 4], [l + w / 2, h - 2], [l + 4, h - 3], [l + 1, h / 2]]) P.push([px + Q(-2, 2), j * h + py + wob(px % S) + Q(-2, 2)]);
+      c.beginPath(); P.forEach(([X, Y], i) => (i ? c.lineTo(X, Y) : c.moveTo(X, Y))); c.closePath(); c.fillStyle = lost ? '#1a1510' : grey(Q, k, 1, 0.6); c.fill(); if (!lost) { c.save(); c.clip(); const g = c.createRadialGradient(l + w * 0.45, (j + 0.42) * h, 0, l + w * 0.5, (j + 0.5) * h, 0.62 * w); g.addColorStop(0, 'rgba(216,198,168,.13)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(14,10,8,.42)'); c.fillStyle = g; c.fillRect(l - 4, (j - 0.3) * h, w + 8, h * 1.6); c.restore(); worn(c, P, Q, M, 0.3); } c.restore();
+    } }
+  }
+  wear(c, R, S, 26); grain(c, R, S, 16000);
+  cubes = mottled(lit(stone(c, 2.1), 'hall flags'), 'hall flags mottled'); for (const t of [cubes.map, cubes.normalMap]) t.repeat.setScalar(TILE / CUBES); cubes.userData.keep = true; cubes.roughness = 0.74; cubes.color.setRGB(0.84, 0.79, 0.74);
+  return cubes;
+}
+
+// turn: how far the courses are turned against those of the floor, k: how much smaller the stones are
+export function slabs(polys, turn = 0, k = 1) {
+  const C = cos(turn) * k, N = sin(turn) * k;
   const pos = [], uv = [], ix = [];
   for (const Q of polys) {
-    const n = pos.length / 3; for (const [x, y, z] of Q) { pos.push(x, y, z); uv.push(x / TILE, -z / TILE); }
+    const n = pos.length / 3; for (const [x, y, z] of Q) { pos.push(x, y, z); uv.push((x * C + z * N) / TILE, (x * N - z * C) / TILE); }
     const flat = Q.map(([x, , z]) => new T.Vector2(x, z));
     for (const [i, j, k] of T.ShapeUtils.triangulateShape(flat, [])) (flat[j].x - flat[i].x) * (flat[k].y - flat[i].y) - (flat[j].y - flat[i].y) * (flat[k].x - flat[i].x) > 0 ? ix.push(n + i, n + k, n + j) : ix.push(n + i, n + j, n + k);
   }

@@ -3,7 +3,7 @@
 import { T, TAU, rng } from '../gfx.js';
 import { blocksSight } from '../realm_stone.js';
 import { NIGHT_RECORDS } from '../realmprops.js';
-import { paving, slabs } from './floor.js';
+import { paving, setts, slabs } from './floor.js';
 import { apron, boulder, quarry } from './stone.js';
 import { marks } from './ground.js';
 import { contains } from '../editor/geometry.js';
@@ -14,7 +14,7 @@ const { sin, cos, PI, abs, max, min, hypot, atan2, round } = Math;
 export const H = PI / 2, SIDES = [-1, 1];
 
 export function mason(w) {
-  const { lay } = w, R = rng(lay.seed * 97 + 3), mats = [], spills = [[], []], far = [], areas = new Map();
+  const { lay } = w, R = rng(lay.seed * 97 + 3), mats = [], spills = [[], [], [], []], far = [], areas = new Map();
   let base = 0;
   // Models. y is above c.base, the floor that is being worked on
   const put = (kind, x, z, yaw = 0, k = 1, y = 0, wide = k) => {
@@ -35,8 +35,13 @@ export function mason(w) {
   const halo = (x, y, z, k, colour = 0xffb050) => w.halos.push([x, y + base, z, k, colour]);
   const smoke = (x, y, z, k = 2, colour = 0x8d8074) => w.smokes.push([x, y + base, z, k, colour]);
   const spill = (x, z, k = 1, y = 0) => { let s = k * R(0.8, 1.25); const n = R() < 0.5 ? 0 : 1, a = R(TAU); if (lay.shapeOf(x, z)) while (s > 0.25 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => !lay.shapeOf(x + cos((i / 8) * TAU) * s * 1.15, z + sin((i / 8) * TAU) * s * 1.15))) s *= 0.8; spills[n].push([x, z, a, s, base + y]); };
+  // what has run out and set, exactly as wide as it is told to be unless the floor ends before that. y: in the world
+  const Q = rng(lay.seed * 31 + 7), stain = (x, z, r, y) => { if (w.fit) return; const a = Q(TAU); let s = r * 0.52; while (s > 0.12 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => !lay.shapeOf(x + cos((i / 8) * TAU) * s * 1.5, z + sin((i / 8) * TAU) * s * 1.5))) s *= 0.85; if (s > 0.12) spills[(Q(4)) | 0].push([x, z, a, s, y]); };
   const heap = (x, z, k = 1, y = 0) => { put(R() < 0.4 ? 'hallHeapBig' : 'hallHeap', x, z, R(TAU), k * R(0.9, 1.15), y); if (R() < 0.7) spill(x + R(-0.5, 0.5), z + R(-0.2, 0.8), k, y); };
-  const c = { w, lay, R, H, SIDES, put, solid, has, add, size, lamp, halo, smoke, spill, heap, far, mats, get base() { return base; }, set base(y) { base = y; } };
+  const c = { w, lay, R, H, SIDES, put, solid, has, add, size, lamp, halo, smoke, spill, stain, heap, far, mats, get base() { return base; }, set base(y) { base = y; } };
+  // c.washes: light without a flame of its own, [x, y, z, strength], where a fire that stands further off lights a wall. c.aloft: flames that light
+  // nothing below them. The night asks for both before c.finish is called
+  w.near ??= (flames) => flames.filter((f) => !c.aloft?.(f)).concat(c.washes ?? []);
   // Cut stone (S) and wax (X) of one part of the level. Each part is a mesh of its own, so that the camera can leave out what lies behind it.
   c.calm = new Set(); // the parts that throw no shadow: what hangs over the floor of a fight
   c.made = {}; // the meshes of each part, once finished
@@ -97,6 +102,11 @@ export function mason(w) {
   tint('pale', 0.95, 1.0, 1.06, 0.78); tint('cool', 0.86, 0.92, 1.02, 0.6); tint('dim', 0.72, 0.74, 0.79, 0.8);
   // corners as [x, y, z]
   c.deck = (Q, look = 'warm') => { w.fit?.decks.push({ y: Q[0][1], P: Q.map((p) => [p[0], p[2]]) }); (decks[look] ??= []).push(Q); };
+  // a second paving over the first, in one mesh. kind: 'setts', 'broken' (stone.js) or 'flags', in the light of the room; k: how bright
+  const LIGHT = { warm: [0.92, 0.87, 0.81], pale: [0.95, 1.0, 1.06], cool: [0.86, 0.92, 1.02], dim: [0.72, 0.74, 0.79] }, over = [];
+  c.overlay = (polys, kind, look = 'warm', k = 1, turn = 0) => { if (!w.fit && polys.length) over.push([polys, kind, LIGHT[look] ? look : 'warm', k, turn]); };
+  const overlaid = (kind, look, k) => { const key = [kind, look, k].join(); if (flags[key]) return flags[key]; const src = kind === 'setts' ? setts() : kind === 'broken' ? apron() : paving(), m = src.clone(), [r, g, b] = LIGHT[look], dull = kind === 'setts' ? 0.98 : kind === 'broken' ? 0.94 : 1; // a field of setts has more joints, and would be the darker for it
+    m.onBeforeCompile = src.onBeforeCompile; m.customProgramCacheKey = src.customProgramCacheKey; m.color.setRGB(r * k * dull, g * k * dull, b * k * dull); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -0.5; mats.push(m); return (flags[key] = m); };
   c.look = {}; // which paving a room has
   // where a way meets the room at its beginning (end 0) or its end (1), `f` metres to one side of its middle
   c.meets = (b, f, end) => { const t0 = end ? b.s1 : b.s0, d = end ? 1 : -1, room = (t) => lay.P.includes(lay.shapeOf(b.A[0] + b.d[0] * t - b.d[1] * f, b.A[1] + b.d[1] * t + b.d[0] * f)); if (room(t0)) { for (let k = 0; k < 9; k += 0.1) if (!room(t0 - d * k)) return t0 - d * k; return t0; } for (let k = 0; k < 9; k += 0.1) if (room(t0 + d * k)) return t0 + d * k; return t0; };
@@ -173,7 +183,8 @@ export function mason(w) {
   c.finish = () => {
     base = 0;
     for (const [look, L] of Object.entries(decks)) for (const Q of L) { const m = new T.Mesh(slabs([Q]), flags[look]); m.receiveShadow = true; m.name = 'flags'; w.g.add(m); }
-    const pools = [0, 1].map((i) => { return spills[i].length ? pool(i) : null; });
+    for (const [L, kind, look, k, turn] of over) { const m = new T.Mesh(slabs(L, turn, kind === 'broken' ? 1.9 : kind === 'setts' ? 0.7 : 1), overlaid(kind, look, k)); m.receiveShadow = true; m.name = 'flags'; w.g.add(m); }
+    const pools = spills.map((L, i) => (L.length ? pool(i) : null));
     laid();
     const M = new T.Matrix4(), Q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
     spills.forEach((L, i) => { if (!L.length) return; const m = new T.InstancedMesh(new T.PlaneGeometry(4.27, 4.27).rotateX(-H), pools[i], L.length); L.forEach(([x, z, a, k, y], j) => m.setMatrixAt(j, M.compose(new T.Vector3(x, y + 0.03 + (j % 40) * 0.0004, z), Q.setFromAxisAngle(up, a), new T.Vector3(k, 1, k)))); m.receiveShadow = true; m.name = 'spilled wax'; w.g.add(m); });

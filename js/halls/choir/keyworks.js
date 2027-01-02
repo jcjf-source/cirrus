@@ -4,9 +4,10 @@
 import { PRO, shade } from './bench.js';
 import { INK } from './materials.js';
 import { fire, lantern, pierOf } from './dress.js';
-import { casework, circle, crocket, finial, moulding, outline, pipe } from './parts.js';
+import { bellows, greatOrgan, tinPipe } from './organcase.js';
+import { baluster, casework, circle, crocket, finial, moulding, outline, pipe } from './parts.js';
 
-const { sin, cos, PI, abs, max, min, round, hypot, atan2, floor } = Math, H = PI / 2, SIDES = [-1, 1], LOW = -30;
+const { sin, cos, PI, abs, max, min, round, hypot, atan2, floor } = Math, H = PI / 2, SIDES = [-1, 1], LOW = -30, DARK = shade(INK.oak, 0.5), lerp = (a, b, t) => a + (b - a) * t;
 const at = (P, z) => P.map(([x, y]) => [x, y, z]), luck = (a, b = 0) => { const v = sin(a * 12.9898 + b * 78.233 + 4.1) * 43758.5453; return v - floor(v); };
 // what goes down into the clouds ends where nobody looks, and the check for floating stones is told so
 export const sunk = (F, w, d, x = 0, z = 0) => { if (F.fit) F.box([x, LOW, z], [w, 0.3, d], INK.dark); };
@@ -25,10 +26,10 @@ function rods(F, x0, x1, y, top, seed) {
   F.box([m, roll - 2, -0.5], [w - 0.2, 4.6, 0.5], shade(INK.oak, 0.8)); for (let j = 0; j < 7; j++) { const v = roll - 1.7 + j * 0.64, a = x0 + 0.5 + luck(j, seed + 1) * w * 0.3, b = x1 - 0.5 - luck(j, seed + 2) * w * 0.34; F.rod([a, v, 0.64], [b, v, 0.64], 0.13, INK.pine, { n: 8 }); for (const x of [a, b]) { F.rod([x - 0.08, v, 0.64], [x + 0.08, v, 0.64], 0.2, INK.brass, { n: 8 }); F.box([x, v - 0.1, 0.1], [0.12, 0.2, 0.9], INK.iron, { b: 0 }); } }
 }
 // One bay of the largest pipes, in boots of oak on the same chest and strapped to a rail
-function great(F, x0, x1, y, top, ink = INK.silver) {
+function great(F, x0, x1, y, top) {
   const w = x1 - x0, m = (x0 + x1) / 2, n = max(2, round(w / 2.9)), s = (w - 0.9) / n, r = s * 0.46, chest = 2.9, z = 0.35, rail = y + (top - y) * 0.62; casework(F, w, chest, 3, { x: m, y, faces: [0], cap: false }); moulding(F, [m, y + chest, 0], w, 3, 0.34, 0.14, INK.brass);
   F.box([m, y + chest, -1.2], [w, top - y - chest, 0.3], shade(INK.oak, 0.34)); casework(F, w, 1.3, 1.9, { x: m, y: top - 1.3, faces: [0], cap: false, tracery: false });
-  for (let i = 0; i < n; i++) { const x = x0 + 0.45 + (i + 0.5) * s; F.turn([x, y + chest + 0.3, z], [[r * 0.9, 0], [r * 0.9, 0.16], [r * 0.6, 0.3], [r * 0.5, 0.5], [0, 0.5]], INK.oak, { n: 18 }); pipe(F.child([x, 0, z]), r, y + chest + 0.5, top - y - chest - 2.6 - (i % 2) * 1.6, { ink, band: false }); F.draw(Array.from({ length: 9 }, (_, j) => { const a = (j / 8) * PI; return [x + cos(a) * (r + 0.1), rail + 0.3, z + sin(a) * (r + 0.1)]; }), PRO.bar(0.34, 0.14), INK.brass, { face: [0, 1, 0], ends: false }); }
+  for (let i = 0; i < n; i++) { const x = x0 + 0.45 + (i + 0.5) * s; F.turn([x, y + chest + 0.3, z], [[r * 0.9, 0], [r * 0.9, 0.16], [r * 0.6, 0.3], [r * 0.5, 0.5], [0, 0.5]], INK.oak, { n: 18 }); tinPipe(F.child([x, 0, z]), r, y + chest + 0.5, top - y - chest - 2.6 - (i % 2) * 1.6); F.draw(Array.from({ length: 9 }, (_, j) => { const a = (j / 8) * PI; return [x + cos(a) * (r + 0.1), rail + 0.3, z + sin(a) * (r + 0.1)]; }), PRO.bar(0.34, 0.14), INK.brass, { face: [0, 1, 0], ends: false }); }
   F.box([m, rail, -0.5], [w, 0.7, 1.3], INK.oak, { b: 0.06 }); for (let i = 0; i <= n; i++) F.turn([x0 + 0.45 + i * s, rail + 0.35, 0.15], [[0.2, 0], [0.18, 0.1], [0, 0.18]], INK.gold, { a: [H, 0, 0], n: 8 });
 }
 // a stay that springs from a post and bends up to the beam it carries: z looks along the bay
@@ -68,7 +69,7 @@ export const keycrafts = (c, k) => {
         F.draw([[-w / 2, sill - 0.3, 0.6], [w / 2, sill - 0.3, 0.6]], PRO.mould(0.6, 0.9), INK.pale, { joint: 1.8 }); moulding(F, [0, head - 0.1, 0], w + 0.4, 1.3, 0.7, 0.26, INK.pale, { gold: true, coat: 'carved' });
         for (const q of SIDES) for (let j = 0, m = round((sp - sill + rise * 0.5) / 0.95); j < m; j++) { const v = sill + 0.5 + j * 0.95, g = luck(i * 40 + j, q + 2); if (g < 0.16) continue; const slip = g < 0.26 ? (g - 0.21) * 1.6 : 0; F.box([q * w * 0.235, v, 0], [hole + 0.1, 0.09, 0.95], shade(INK.pine, 0.5 + 0.5 * g), { a: [0.62, 0, slip], b: 0 }); } for (const q of SIDES) F.box([q * w * 0.235, sill, -0.45], [0.16, sp - sill + rise * 0.9, 0.16], INK.iron, { b: 0 });
       })); }
-      for (const [u, v, h, r] of [[L * 0.2, 4, 3, 13], [L * 0.5, 4, 4, 13], [L * 0.8, 4, 3, 13]]) { const p = f(u, v); c.fires.push([p.x, y + h, p.y, 1.3, r]); } return true;
+      for (const [u, v, h, r] of [[L * 0.2, 4, 6, 13], [L * 0.5, 4, 6, 13], [L * 0.8, 4, 6, 13]]) { const p = f(u, v); c.fires.push([p.x, y + h, p.y, 1.3, r]); } return true;
     },
     // A case of oak that stands over a way: a tower of pipes on each side of it, an arch between them, a flat of small pipes over the arch and a gable on top
     pipeGate: (f, g, w, y) => stand('gate of pipes', f(0, 0), f(0, 1), (F, Q) => {
@@ -88,16 +89,26 @@ export const keycrafts = (c, k) => {
       const gw = in_ * 1.5, gh = gw * 0.62, Y = T + 0.78; F.plate([[-gw / 2, Y], [gw / 2, Y], [0, Y + gh]], d * 0.3, d * 0.6, INK.oak, { coat: 'wood' }); for (const z of SIDES) { const Z = F.child([0, 0, 0], z > 0 ? 0 : PI).child([0, 0, d * 0.3]); for (const s of SIDES) { Z.draw([[s * (gw / 2 + 0.3), Y + 0.06, 0.1], [0, Y + gh + 0.36, 0.1]], PRO.mould(0.5, 0.56), INK.oak); Z.draw([[s * (gw / 2 - 0.1), Y + 0.1, 0.36], [0, Y + gh + 0.1, 0.36]], PRO.bead(0.07), INK.gold, { ends: false }); } const R = gh * 0.24; Z.draw(circle(0, Y + gh * 0.36, 0.06, R, 20), PRO.mould(0.2, 0.3), INK.gold, { closed: true, ends: false }); for (let i = 0; i < 6; i++) { const a = (i * PI) / 3; Z.turn([cos(a) * R * 0.5, Y + gh * 0.36 + sin(a) * R * 0.5, 0], [[R * 0.24, 0], [R * 0.2, 0.1], [0, 0.18]], INK.brass, { a: [H, 0, 0], n: 8 }); } }
       for (const s of SIDES) for (let i = 1; i < 6; i++) crocket(F, [s * (gw / 2 + 0.3) * (1 - i / 6), Y + gh * (i / 6) + 0.4, 0], 0.7, [0, 0, -s * 0.9], INK.gold); finial(F, [0, Y + gh + 0.4, 0], 1.5, INK.gold);
     }),
-    // Keyboards on both sides of a stair, each five steps deep: white keys a stride wide that follow the slope, a lip of brass where the next one begins, and the black keys on them
-    keystair: (id, { plain = 0.34, each = 5 } = {}) => {
-      const o = k.room(id), half = o.item.width / 2 - 0.5, n = o.steps, run = o.flight / n, rise = o.rise / n, rows = round(n / each), a = k.onPath(o, o.s0), F0 = (s) => k.onPath(o, s), inner = half * plain, w = half - inner, m = 7, kw = w / m;
-      plan.later(F0(o.s0 + o.flight / 2), (Q) => Q.B.as('keystair', () => { const e = F0(o.s0 - 1), yaw = yawOf(a, e), F = Q.B.at(a.x, o.low, a.y, yaw); // z comes down the stair
-        for (const s of SIDES) for (let i = 0; i < rows; i++) { const s0 = (i * n) / rows, s1 = ((i + 1) * n) / rows, l = (s1 - s0) * run, drop = (s1 - s0) * rise, y0 = (s0 + 1) * rise + 0.24, y1 = (s1 + 1) * rise + 0.02 - rise * 0.3, tilt = atan2(y1 - y0, l), z = -s0 * run, len = hypot(l, y1 - y0) - 0.12, G = F.child([s * (inner + w / 2), y0, z], [tilt, 0, 0]); void drop;
-          // in G, x goes across, -z up the slope and y out of the keys
-          F.box([s * (inner + w / 2), y0 - 0.66, z - 0.06], [w, 0.5, 0.3], INK.oak); F.box([s * (inner + w / 2), y0 - 0.2, z + 0.13], [w, 0.07, 0.09], INK.brass, { b: 0.02 });
-          for (let j = 0; j < m; j++) { const u = (j + 0.5) * kw - w / 2, v = luck(i * 11 + j, s), down = v < 0.1 ? 0.12 : 0; G.box([u, -0.34 - down, -len / 2], [kw - 0.06, 0.34, len], shade(INK.ivory, 0.62 + 0.24 * v), { b: 0.07 }); if ((j + i * 5) % 7 !== 2 && (j + i * 5) % 7 !== 6 && j < m - 1) G.loft([u + kw / 2, -0.01, -len * 0.64], kw * 0.52, len * 0.66, [[0, 0], [0, 0.12], [-0.06, 0.27], [-0.1, 0.3]], INK.ebony); }
-          for (const q of SIDES) G.box([q * (w / 2 + 0.1), -0.34, -len / 2], [0.2, 0.44, len + 0.1], INK.oak, { b: 0.04 }); } })); return true;
+    // Keyboards on both sides of a stair, in four long treads that follow the slope: white keys as long as a man with the black ones raised between them. Inside the railing
+    // they lie on the steps that one walks. Beyond it they go on, further out with every tread, on a wall that bends away to both sides with a railing of its own
+    keystair: (id, { plain = 0.34, each = 9 } = {}) => {
+      const o = k.room(id), half = o.item.width / 2 - 0.5, n = o.steps, run = o.flight / n, rise = o.rise / n, rows = round(n / each), a = k.onPath(o, o.s0), F0 = (s) => k.onPath(o, s), inner = half * plain, edge = half + 0.9, m = 14;
+      plan.later(F0(o.s0 + o.flight / 2), (Q) => Q.B.as('keystair', () => { const e = F0(o.s0 - 1), yaw = yawOf(a, e), F = Q.B.at(a.x, o.low, a.y, yaw), wide = (z) => edge + 0.5 + 4.8 * max(0, min(1, 1 + z / o.flight)) ** 1.7; // z comes down the stair, from -flight to 0
+        for (const s of SIDES) { const outer = [];
+          for (let i = 0; i < rows; i++) { const s0 = (i * n) / rows, s1 = ((i + 1) * n) / rows, l = (s1 - s0) * run, y0 = (s0 + 1) * rise + 0.24, y1 = (s1 + 1) * rise + 0.02 - rise * 0.3, tilt = atan2(y1 - y0, l), z = -s0 * run, len = hypot(l, y1 - y0) - 0.14, G = F.child([0, y0, z], [tilt - H, 0, 0]), W = (v) => wide(z - (v / len) * l), X = (j, v) => s * (inner + 0.06 + ((W(v) - 0.3 - inner) * j) / m);
+            // in G, x goes across, y up the slope and z out of the keys
+            for (let j = 0; j < m; j++) { const v = luck(i * 11 + j, s), down = v < 0.08 ? 0.1 : 0, g = s * 0.035, P = [[X(j, 0) + g, 0], [X(j + 1, 0) - g, 0], [X(j + 1, len) - g, len], [X(j, len) + g, len]]; G.plate(s > 0 ? P : P.reverse(), -down, 0.34, shade(INK.ivory, 0.7 + 0.2 * v), { bevel: 0.05 }); const c = j % 7; if (c === 2 || c === 6 || j === m - 1) continue; const q = (X(j + 1, 0) - X(j, 0)) * 0.27, v0 = len * 0.36, v1 = len - 0.03, B = [[X(j + 1, v0) - q, v0], [X(j + 1, v0) + q, v0], [X(j + 1, v1) + q, v1], [X(j + 1, v1) - q, v1]]; G.plate(s > 0 ? B : B.reverse(), 0.3, 0.34, INK.ebony, { bevel: 0.07 }); }
+            G.box([s * (inner - 0.06), len / 2, -0.34], [0.2, len + 0.06, 0.44], INK.oak, { a: [0.0001, 0, 0], b: 0.04 }); const w0 = W(0); F.box([s * (inner + w0) / 2, y0 - 0.72, z - 0.1], [w0 - inner, 0.5, 0.3], DARK); F.box([s * (inner + w0) / 2, y0 - 0.26, z + 0.07], [w0 - inner, 0.09, 0.1], INK.gold, { b: 0.02 });
+            for (let q = 0; q < 4; q++) { const za = z - (q / 4) * l, zb = z - ((q + 1) / 4) * l, v = lerp(y0, y1, q / 4) - 0.42, L = [[edge - 0.5, za], [wide(za), za], [wide(zb), zb], [edge - 0.5, zb]].map(([x, v_]) => [s * x, -v_]); F.child([0, v, 0], [-H, 0, 0]).plate(s > 0 ? L : L.reverse(), 0, v + o.low - LOW, INK.stone, { coat: 'wall' }); outer.push([s * wide(za), lerp(y0, y1, q / 4), za]); if (i === rows - 1 && q === 3) outer.push([s * wide(zb), y1, zb]); } }
+          if (F.fit) Q.B.as('adrift', () => F.box([s * (edge + 1), LOW - o.low, -o.flight / 2], [3, 0.3, o.flight], INK.dark));
+          const L = s > 0 ? outer : [...outer].reverse(), up = (d, x = 0) => L.map(([u, v, z]) => [u + s * x, v + d, z]), side = [s, 0, 0.3]; F.draw(up(-0.05), PRO.mould(0.6, 0.6), INK.pale, { face: side, joint: 1.6 }); F.draw(up(-0.44, 0.24), PRO.bead(0.06), INK.gold, { face: side, ends: false }); F.draw(up(-1.1, 0), PRO.mould(0.5, 0.5), INK.pale, { face: side, joint: 1.6 });
+          F.draw(up(1.16), PRO.bar(0.2, 0.36), INK.pale, { face: side, joint: 1.6 }); F.draw(up(1.05, 0.17), PRO.bead(0.03), INK.gold, { face: side, ends: false }); for (let i = 1; i < outer.length; i++) for (const t of [0.17, 0.5, 0.83]) { const p = outer[i - 1], q = outer[i]; baluster(F, [lerp(p[0], q[0], t), lerp(p[1], q[1], t) + 0.2, lerp(p[2], q[2], t)], 0.88, 1.3); }
+          for (const p of [outer[0], outer.at(-1)]) { F.loft([p[0], p[1] - 0.5, p[2]], 0.8, 0.8, [[0.1, 0], [0.1, 0.5], [0, 0.66], [0, 1.66], [0.12, 1.8], [0.12, 2], [-0.1, 2.14]], INK.pale, { coat: 'carved' }); finial(F, [p[0], p[1] + 1.6, p[2]], 0.9, INK.gold); }
+          // the wall at the foot of the keys looks at the hall: two blind arches under a cornice
+          const x0 = edge - 0.4, x1 = wide(0), mid = (s * (x0 + x1)) / 2, w = x1 - x0, y_ = rise + 0.24 - 0.42; for (const [v, t] of [[-0.3, 0.5], [-7.4, 0.4]]) F.draw([[mid - w / 2, y_ + v, 0.06], [mid + w / 2, y_ + v, 0.06]], PRO.mould(t, 0.5), INK.pale, { joint: 1.6 }); F.draw([[mid - w / 2, y_ - 0.6, 0.2], [mid + w / 2, y_ - 0.6, 0.2]], PRO.bead(0.05), INK.gold, { ends: false }); for (const q of SIDES) { const A = outline(w * 0.34, y_ - 6.9, y_ - 2.9, w * 0.34, 0, 6).map(([x, v]) => [x + mid + q * w * 0.24, v]); F.pane(A, 0.02, 'chalk', (x, v) => [x, v], shade(INK.dark, 0.34)); F.draw(at(A, 0.06), PRO.mould(0.3, 0.34), INK.pale, { ends: false, joint: 0.9 }); } } })); return true;
     },
+    greatOrgan: (f, y) => stand('great organ', f(0, 0), f(0, 1), (F, Q) => greatOrgan(F, Q, y)),
+    windChest: (p, y, w, h, { angle = 0, top = true } = {}) => { const q = k.piece('great bellows'), a = (angle * PI) / 180; stand('great bellows', p, { x: p.x - sin(a), y: p.y + cos(a) }, (F, Q) => bellows(F, Q, y, w, h, { top })); return q; },
     // The great console on its dais: three manuals between jambs of ivory stops, a desk with music, a screen of gilt tracery behind, and a fire at each end
     greatConsole: (i, y) => { const p = { x: i.x, y: i.y }; plan.later(p, (Q) => Q.B.as('great console', () => { const F = Q.B.at(p.x, 0, p.y, 0);
       for (const [w, d, v, h] of [[12.4, 6.6, 0, 0.13], [10, 5, 0.12, 0.13]]) { F.loft([0, y - 0.1 + v, 0.1], w, d, [[0.06, 0], [0.06, h + 0.05], [0, h + 0.1]], INK.pale, { coat: 'carved' }); F.loft([0, y + v, 0.1], w, d, [[0.06, 0], [0.085, 0.015], [0.085, 0.045], [0.06, 0.06]], INK.gold, { top: false }); } const Y = y + 0.24;

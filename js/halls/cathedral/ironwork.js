@@ -48,8 +48,11 @@ export function halo(q, x, z, y, top, r = 3.05) {
 const smooth = (a, b, v) => { const t = max(0, min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, OLD = 2; // a heat of OLD and more: thick wax that has long set (wax.js)
 // bars over a pit of embers in the floor
 export function firegrate(q, x, z, y, yaw, w = 2.2, d = 1.3) {
-  const { M, S, c } = q, F = M.child([x, y, z], yaw); S.add(new T.PlaneGeometry(w - 0.1, d - 0.1).rotateX(-H), [x, y + 0.014, z], { r: [0, yaw, 0], tone: ember, glow: true, jit: 0.2 }); for (const s of SIDES) { F.box([(s * w) / 2, 0.05, 0], [0.16, 0.1, d + 0.16], iron, 0, 0.02); F.box([0, 0.05, (s * d) / 2], [w, 0.1, 0.16], iron, 0, 0.02); } const n = round(w / 0.2); for (let i = 1; i < n; i++) F.box([(i / n - 0.5) * w, 0.05, 0], [0.07, 0.06, d], steel, 0, 0.01);
-  c.w.halos.push([x, y + 0.3, z, w * 1.25, 0xd8561c]); c.w.lamps.push([x, y + 0.7, z, 1.9, y, 0xff7a2a, 4.6]);
+  const { M, S, c } = q, F = M.child([x, y, z], yaw); S.add(new T.PlaneGeometry(w - 0.1, d - 0.1).rotateX(-H), [x, y + 0.008, z], { r: [0, yaw, 0], tone: [0.3, 0.045, 0.004], glow: true, jit: 0 });
+  // coals, burnt black on top, white at the heart of the heap and orange round that
+  const nx = round(w / 0.26), nz = round(d / 0.26); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const u = ((i + S.R(0.2, 0.8)) / nx - 0.5) * (w - 0.2), v = ((j + S.R(0.2, 0.8)) / nz - 0.5) * (d - 0.2), heat = max(0, 1 - Math.hypot(u / w, v / d) * 1.9) * S.R(0.5, 1.4), [a, , b] = F.world([u, 0, v]), glows = S.R() < 0.3 + heat * 0.5; S.add(new T.IcosahedronGeometry(S.R(0.1, 0.17), 0).scale(1, 0.24, 1), [a, y + 0.022, b], { r: [0, S.R(3), 0], tone: glows ? [0.55 + 1.3 * heat, 0.12 + 0.62 * heat, 0.008 + 0.16 * heat] : 0.1, glow: glows, jit: 0.1 }); }
+  c.mark('soot', x, z, w * 2.3, { y: y + 0.01 }); for (const s of SIDES) { F.box([(s * w) / 2, 0.05, 0], [0.16, 0.1, d + 0.16], iron, 0, 0.02); F.box([0, 0.05, (s * d) / 2], [w, 0.1, 0.16], iron, 0, 0.02); } const n = round(w / 0.2); for (let i = 1; i < n; i++) F.box([(i / n - 0.5) * w, 0.05, 0], [0.07, 0.06, d], steel, 0, 0.01);
+  c.w.halos.push([x, y + 0.3, z, w, 0xa85a20]); c.w.lamps.push([x, y + 0.7, z, 1.3, y, 0xff9a4a, 5.2]);
 }
 // The furnace of spent ash: a round door of bars, 2.2 m across, in an arch of stone. n: which way it looks
 export function furnaceMouth(q, x, z, y, n, { w = 3.6, d = 3.6, h = 4.4 } = {}) {
@@ -67,14 +70,8 @@ export function pipe(q, x, z, y, n, top, { r = 0.3, end = 2.3 } = {}) {
   let was = [0, end + 0.8, o]; for (let i = 1; i <= 4; i++) { const a = (i / 4) * 1.15, b = [0, end + 0.8 - sin(a) * 0.75, o + (1 - cos(a)) * 0.9]; F.rod(was, b, r * (1 + i * 0.02), rust, 14); was = b; } const t = [0, was[1] - 0.1, was[2] + 0.12]; F.rod(was, t, r * 1.18, iron, 14);
   const m = F.world(t); q.c.w.wicks.push([m[0], m[1], m[2], 0.3]); q.X.strand([0, 0.25, 0.5, 0.75, 1].map((f) => [m[0], m[1] - f * (m[1] - y), m[2]]), (f) => 0.09 * (1 - f * 0.3), 0.2, 6); mound(q, m[0], y, m[2], 1.5, 1.3, 0.26, { heat: 0.2 }); puddle(q, m[0], y, m[2], 1.3); glow(q, m[0], y + 1.6, m[2], 0.8, 4.5);
 }
-// Wax that ran out over the flags in round lobes that have grown together: dull where it is cold, with a thicker rim, and no higher than a finger, so
-// nobody has to walk round it
-export function sprawl(q, x, y, z, r) {
-  const { X, c } = q, R = X.R, on = (a, d) => c.lay.shapeOf(x + cos(a) * d, z + sin(a) * d), arms = Array.from({ length: 7 }, (_, i) => [((i + R(0.1, 0.9)) / 7) * TAU, R(0.1, 0.42), R(0.26, 0.5)]), s = R(TAU); if (!on(0, 0)) return;
-  const edge = (a) => { let e = 0.34 + 0.05 * sin(a * 2 + s) + 0.02 * sin(a * 5 + s * 2); for (const [b, l, w] of arms) { const d = Math.atan2(sin(a - b), cos(a - b)) / w; e += l * Math.exp(-d * d); } return e * r; }, M = 64, far = Array.from({ length: M }, (_, i) => { const a = (i / M) * TAU; let e = edge(a); while (e > 0.15 && !on(a, e + 0.15)) e *= 0.8; return e; });
-  for (let n = 0; n < 5; n++) for (let i = 0; i < M; i++) far[i] = Math.min(far[i], (far[(i + 1) % M] + far[(i + M - 1) % M]) / 2 + 0.02 * r); // where it was held back at an edge it is round too
-  X.grid(4, M, (_, u, i, j) => { const a = u * TAU, e = far[j % M], t = [0, 0.6, 0.88, 0.97, 1][i], h = [0.022, 0.024, 0.046, 0.032, -0.01][i]; return [x + cos(a) * e * t, y + 0.012 + h, z + sin(a) * e * t, OLD + 0.4 + (i === 2 ? 0.2 : 0) - (i > 3 ? 0.2 : 0) + 0.06 * sin(a * 5 + s)]; });
-}
+// Wax that ran out over the flags and set there (wax.js)
+export function sprawl(q, x, y, z, r) { const { X, c } = q; for (let i = 0; i < 22; i++) X.R(); if (c.lay.shapeOf(x, z)) c.stain(x, z, r * 0.95, y); }
 // Wax that has run down a pier for years: thick runs that cling to its shafts, each swollen where it stopped for a while, heaped over the steps of
 // its base and spread in round lobes on the floor. (x, z) lies `back` before the middle of the pier; y0: the floor, y1: the ledge it came over.
 // No two are alike: some are all runs, some a stepped heap, some a low bank with the stubs of great candles

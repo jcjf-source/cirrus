@@ -14,6 +14,7 @@ import { age, border, hole, runner } from './ground.js';
 import { bell, column, islet, lying, queue, seat, statue, vaulted } from './ruins.js';
 import { prop } from '../realmprops.js';
 import { chestMesh } from '../scenery.js';
+import { cast, frame, rings, shades, uplight, warmths, wheel } from './trodden.js';
 import { brass, cluster, moved, parapet, poured, waxed } from './tithe-court.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round, sqrt } = Math;
@@ -301,7 +302,7 @@ function stump(S, x, z, y, { w = 6.4, arms = [0.8, 0.8], R = 6.2, deep = 4, seed
         if (!road) continue;
         for (let h = spring + 0.33, i = 0; h < y - 0.5; h += 0.64, i++) { const a = Math.asin(min(1, (h - spring) / (R + 0.7))), from = D / 2, to = D / 2 + R - (R + 0.7) * cos(a); if (to - from > 0.12) S.block(X, h, z + s * ((from + to) / 2), w / n - 0.02, 0.63, to - from, 0, tone(rim ? 1 : 0.8), { b: 0.04 }); } // and what lies on their backs
         const far = out(ends[j]) - 0.1 + V(-0.1, 0.35); for (let q = D / 2 + 0.05; q < far; q += 1.1) { const l = min(1.1, far - q); if (l < 0.3) continue; S.block(X, y - 0.3, z + s * (q + l / 2), w / n - 0.03, 0.34, l - 0.03, 0, tone(1.15), { b: 0.05 }); } }
-      if (road) { const far = out(a1) - 0.2; for (const q of SIDES) for (let u = D / 2, i = 0; u < far - 0.3; u += 0.9, i++) S.block(x + q * (w / 2 - 0.28), y + 0.3 - 0.1 * i, z + s * (u + 0.42), 0.5, 0.92 - 0.2 * i, 0.86, 0, tone(1.1), { b: 0.05 }); }
+      if (road) { const far = out(a1) - 0.2; for (const q of SIDES) for (let u = D / 2; u < far - 0.3; u += 0.9) { const h = u + 1.8 < far ? 1.0 : 0.56; S.block(x + q * (w / 2 - 0.28), y - 0.12 + h / 2, z + s * (u + 0.42), 0.5, h, 0.86, 0, tone(1.1), { b: 0.05 }); if (h > 0.9) S.block(x + q * (w / 2 - 0.28), y + 0.97, z + s * (u + 0.42), 0.72, 0.2, 0.88, 0, tone(1.35), { b: 0.05 }); } }
     }
     if (!road) return;
     for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) S.block(x + ((j + 0.5) / 5 - 0.5) * w, y - 0.16, z + (i - 1) * (D / 3), w / 5 - 0.03, 0.34, D / 3 - 0.03, 0, tone(1.15), { b: 0.05 });
@@ -321,8 +322,19 @@ export function nave(c, p) {
     border(S, e, { y, tone: 0.66 }); if (e.L < 1.2) { S.under(e, { y: y - 0.1, v: 0, down: 4, tone: 0.42, h: 0.86, w: 1.6 }); continue; }
     parapet(c, S, X, e, { tone: FRONT, down: 6, wax: e.L < 6 ? null : { every: 6.4, big: 1.05 } });
   }
-  lampFloor(c, 0, y, -222, 12, 'names', 1.15); // candles at the eight points of the floor, and their light on it
-  for (let i = 0; i < 8; i++) { const a = (i + 0.5 + [0.12, -0.2, 0.05, 0.22, -0.1, 0.16, -0.24, 0][i]) * PI / 4, d = 14.3 + [1.4, 0, 2.6, 0.4, 1.8, 0.2, 3, 0.9][i], x = sin(a) * d, z = -222 + cos(a) * d, k = [1, 0.7, 1.3, 0.6, 1.1, 0.8, 1.35, 0.65][i]; if (!c.lay.shapeOf(x, z)) continue; cluster(c, X, x, z, y, { n: 4 + round(k * 6), size: 0.7 + k * 0.45, pool: k }); if (k > 1) cluster(c, X, x + 1.7, z - 0.9, y, { n: 4, size: 0.8, pool: 0.9 }); spill(c.w, x, y, z, 7, { colour: 0xffb45c, power: 0.8 }); } spill(c.w, 0, y, -222, 15, { colour: 0xffbe70, power: 0.4 }); brass(S, [0, -195.2], [0, -211.5], y, 0.86); brass(S, [0, -232.5], [0, -252.2], y, 0.86); for (const s of SIDES) for (let z = -196; z > -251; z -= 1.9) if (abs(z + 222) > 12.6) S.block(s * 3.6, 0.0, z, 0.5, 0.04, 1.86, 0, 0.62 * R(0.9, 1.1), { b: 0.01 });
+  lampFloor(c, 0, y, -222, 12, 'names', 1.15); const K0 = zone(c, 'keystone');
+  // they stand in a few large groups at the steps and along the rim, where nobody fights, and what they give lies on the floor further in
+  for (const [x, z, k, far, u, v] of [[-18.6, -227.2, 1.35, 11, 3, 0], [28.4, -219.2, 1.3, 11, -4, 0], [9.6, -250.6, 1.25, 9, -1, 4], [-7.6, -199.4, 1.1, 9, 1, -3], [27.6, -238.2, 1.1, 9, -3, 2]]) { for (const [a, b, n] of [[0, 0, 9], [1.9, 0.7, 5], [-1.5, 1.1, 5], [0.4, -1.5, 4]]) if (c.lay.shapeOf(x + a * k, z + b * k) === p) cluster(c, X, x + a * k, z + b * k, y, { n: n - 2, size: k * (n > 5 ? 1 : 0.8), pool: n > 5 ? 1 : 0.7 }); spill(c.w, x, y, z, far * 0.7, { colour: 0xffb45c, power: 0.5 }); warmths(c.w, y, [[x + u, z + v, far * 2.1, far * 1.7, 0.75]]); }
+  spill(c.w, 0, y, -222, 15, { colour: 0xffbe70, power: 0.4 });
+  // a square of long stones round the carved one, ways from it to the stairs, and the parts of the floor that feet, water and smoke have made darker
+  frame(S, 0, -222, y, [[12.2, 0.34, 0.36, 2.2], [13.9, 1.5, 0.74, 2.3], [14.3, 0.34, 0.36, 2.2], [15.9, 1.5, 0.52, 1.9]], { keep: (x, z) => c.lay.shapeOf(x, z) === p && abs(x) > 1 && hypot(x - K0.x, z - K0.y) > 4.6, gone: 0.07 });
+  for (const [x, z] of [[19.6, -212.4], [19.6, -225.9]]) runner(S, [16.2, z], [29.4, z], 3.4, y, { tone: 0.56 }); runner(S, [-16.2, -233.8], [-19.4, -233.8], 3.4, y, { tone: 0.56 });
+  shades(c.w, y, [[21, -234, 21, 15, 0.95], [-13, -238, 17, 15, 1], [20, -203.6, 19, 15, 0.9], [-12, -204, 17, 14, 0.9], [4, -246.5, 20, 9, 0.7, 0.1]]);
+  // the Tithe Door itself is far off in the north, but its light comes this far, and the shadow of its bars with it
+  cast(c.w, 'gate', 0, y, -243.4, 15, 19.6, { colour: 0xffc06a, power: 2.3 }); cast(c.w, 'way', 0, y, -236, 19, 34, { colour: 0xffb45c, power: 0.5 });
+  // the wheel of the west window came down on the rim. Candles stand behind it, and it lies on the floor again in light
+  wheel(S, -12.0, y, -247.5, 0.855, { r: 3.5, up: 1.5 }); rubble(S, -14.6, -244.9, 2, 1.4, 0.7, y, { n: 6, tone: 0.62 }); rubble(S, -10.2, -249.2, 1.6, 1.2, 0.5, y, { n: 5, tone: 0.62 }); cluster(c, X, -14.2, -245.6, y, { n: 5, size: 0.9, pool: 0.7 }); cast(c.w, 'wheel', -8.4, y, -243.2, 7.6, 11, { yaw: 0.855, colour: 0xffbe68, power: 3 }); c.w.lamps.push([-10.6, y + 2.2, -245.6, 1.5, y, 0xffb060, 9]);
+  brass(S, [0, -195.2], [0, -211.5], y, 0.86); brass(S, [0, -232.5], [0, -252.2], y, 0.86); for (const s of SIDES) for (let z = -196; z > -251; z -= 1.9) if (abs(z + 222) > 16) S.block(s * 3.6, 0.0, z, 0.5, 0.04, 1.86, 0, 0.62 * R(0.9, 1.1), { b: 0.01 });
   // the boss of the vault: a face with its eyes shut, sunk into the floor that it broke
   const K = zone(c, 'keystone'), a = PI * 0.3; if (!c.w.fit) fallenFace(c, K.x, K.y, 0.62, y); c.mark('pit', K.x + 0.4, K.y + 0.8, 9, { y }); c.mark('crack', K.x + 1, K.y + 1, 13, { y, n: 0 }); c.mark('crack', K.x + 3, K.y + 3, 10, { y, n: 2 });
   rubble(S, K.x - 1.7, K.y - 1.9, 4.6, 2.4, 2.2, y, { yaw: a, n: 14, tone: 0.66 }); rubble(S, K.x + 1.7, K.y + 1.5, 6.4, 1.8, 0.8, y, { yaw: a, n: 14, tone: 0.7 }); c.w.lamps.push([K.x + 4.4, y + 2.4, K.y + 3.2, 1.2, y, 0xffd6a8, 9]); rubble(S, K.x + 3.4, K.y - 1.6, 2, 4, 0.5, y, { n: 5, tone: 0.62 }); for (let i = 0; i < 12; i++) { const q = (i / 12) * TAU, d = R(3.1, 4.4); S.block(K.x + sin(q) * d, y + 0.1, K.y + cos(q) * d, R(0.8, 1.5), 0.24, R(0.7, 1.2), q, 0.66, { pitch: R(-0.32, -0.1), b: 0.05 }); }
@@ -338,14 +350,14 @@ export function nave(c, p) {
   for (const [x, z, w, d, h] of [[31.4, -221.6, 3, 2.6, 1.3], [-21.6, -229.4, 2.6, 2.6, 1.2], [25, -242, 4, 2, 1.2], [-14.6, -244.2, 3.6, 2, 1.1], [31.6, -235, 2.6, 2.4, 1.1], [-21.8, -212.8, 2.4, 2, 0.9]]) rubble(S, x, z, w, d, h, y, { tone: 0.62, n: round(w * d * 1.3) }); for (const [x, z, a] of [[31.6, -217.4, 0.5], [22.6, -244.4, 2], [-17, -242.4, 1]]) put(c, 'hallBlocks', x, z, a, 0.7, y);
   for (let i = 0; i < 26; i++) { const [x, z] = [[26, -217], [22, -240], [-12, -241], [22, -203]][i % 4], u = x + R(-3.4, 3.4), v = z + R(-2.6, 2.6); if (c.lay.shapeOf(u, v) === p) S.block(u, y + 0.06, v, R(0.8, 1.6), 0.16, R(0.7, 1.1), R(TAU), 0.66 * R(0.85, 1.1), { roll: R(-0.09, 0.09), pitch: R(-0.09, 0.09), b: 0.05 }); }
   // few candles, and those beside the stairs and the face: the rest is moonlight
-  scatter(c, X, [[K.x + 0.9, K.y + 4.1, 5, 1.1], [K.x - 1.4, K.y + 5.2, 4], [-21.6, -225.4, 5, 1.1], [-18.6, -217.2, 3], [-18.6, -237.4, 4], [28.6, -222.2, 4, 1.1], [31.6, -230.4, 4], [28.4, -209, 3], [-10.6, -199.4, 4, 1.1]], y);
+  scatter(c, X, [[K.x + 0.9, K.y + 4.1, 5, 1.1], [K.x - 1.4, K.y + 5.2, 4], [-21.6, -225.4, 5, 1.1], [31.6, -230.4, 4], [28.4, -209, 3]], y);
   put(c, 'hallCandelabra', -22.2, -216.6, 0.4, 1.25, y); put(c, 'hallAltar', 31.2, -219.4, -H, 0.95, y); put(c, 'hallTable', -22.2, -227.2, H, 0.95, y);
   age(c, p, { each: 95 }); c.rock(S, 5, -223, 24, y - 6, 25, 0.8); c.rock(S, -14, -230, 15, y - 5, 26, 1.0); c.rock(S, 26, -220, 15, y - 5, 27, 1.0);
   S.part('adrift', () => { for (const [x, h, z, r] of [[-17, 3, -292, 3.4], [13, 9, -300, 1.6], [22, -2, -276, 2.6], [16, -9, -286, 4], [-30, -6, -282, 2.2], [82, 6, -232, 5], [68, -6, -212, 3], [60, 4, -226, 1.8], [56, -3, -240, 2.6]]) boulder(S, [x, h, z], [r, r * 0.8, r * 0.8], (R(900) | 0) + 9, [0.4, 0.42, 0.46]); });
   // the way to the step went straight on from here. Of its bridge there are the first stones, and the piers one behind the other on the line of brass, each a little higher than the last
-  S.part('adrift', () => { const V = (k) => { const q = 1.25 * k * R(0.86, 1.1); return NIGHT.map((v) => v * q); }; for (let j = 0; j < 6; j++) for (let h = 0; h < 9; h++) { const far = -253.4 - 2.6 * max(0, 1 - h / 8) ** 1.6 - R(0, 0.5); S.block((j - 2.5) * 1.07, -0.34 - h * 0.66 - (h ? 0.1 : 0), (far - 250.6) / 2, 1.05, h ? 0.65 : 0.5, -250.6 - far, 0, V(h ? 0.8 : 1.15), { b: 0.05 }); }
-    for (const s of SIDES) for (let i = 0; i < 4; i++) S.block(s * 2.92, 0.4 - i * 0.13, -252.4 - i * 0.85, 0.5, 0.98 - i * 0.26, 0.82, 0, V(1.1), { b: 0.05 }); S.block(0, 0.0, -254, 0.8, 0.05, 2.6, 0, [0.95, 0.68, 0.28], { b: 0.01 }); });
-  stump(S, 0, -264.6, 0.3, { arms: [1.0, 1.28], seed: 1 }); stump(S, 0, -283.4, 2, { arms: [1.12, 0.84], seed: 2 }); stump(S, 0, -303, 3.9, { arms: [0.8, 1.1], seed: 3 });
+  stump(S, 0, -255.2, 0, { arms: [0.9, 0], seed: 4 }); for (const s of SIDES) { S.post(s * 3.5, -254.6, { y: y - 0.3, h: 2.5, w: 0.95, yaw: 0, tone: FRONT }); for (let i = 0; i < 4; i++) { const r = R(0.1, 0.17); X.candle(s * 3.5 + [-0.24, 0.22, 0.02, 0.2][i], y + 2.2, -254.6 + [0.1, 0.2, -0.24, -0.16][i], r, r * R(3, 6)); } X.run(s * 3.5, y + 2.22, -254.04, [0, 1], 1.1, Array.from({ length: 5 }, (_, i) => [(i - 2) * 0.22, R(0.3, 1.1), 0.07]), { h: 0.16, deep: 0.5, out: 0.1, skin: 0.07, wide: 0.11, join: 0.62, cap: 1 }); c.w.halos.push([s * 3.5, y + 2.8, -254.6, 2.4, 0xffb050]); }
+  c.w.lamps.push([0, y + 3, -255, 1.5, y, 0xffb060, 11]); lying(c, S, 0.6, -251.6, 1.5, y, { r: 3, n: 4, tone: 0.62 });
+  stump(S, 0, -264.6, 0.3, { arms: [1.0, 0.82], seed: 1 }); stump(S, 0, -283.4, 2, { arms: [1.12, 0.84], seed: 2 }); stump(S, 0, -303, 3.9, { arms: [0.8, 1.1], seed: 3 });
   for (const [x, h, z, q, o] of [[-24, 1, -288, 0.5, { w: 9, h: 11, seed: 6 }], [76, -3, -240, -0.8, { w: 9, h: 8, seed: 5 }], [-74, -2, -236, 1.1, { w: 12, h: 13, seed: 9 }]]) islet(c, S, x, h, z, q, o);
 }
 // The aisles stayed up when the nave fell. An arcade stands along the edge of each, and its stairs go down between the piers.
@@ -413,13 +425,20 @@ export function benches(c, p) {
     for (const [, x, z, h] of seat(c, S, e, { v: 0.1, gone: 0, wide: 2 })) if (X.R() < 0.65) cluster(c, X, x + X.R(-0.5, 0.5), z, h + 0.01, { n: 2, wide: 0.24, size: 0.7, pool: 0.32, tall: 0.6 }); for (let i = 0; i < 4; i++) cluster(c, X, ...e.at(X.R(-0.48, 0.48) * long, -1.75), y, { n: 2 + (X.R(3) | 0), size: 0.95 }); }
   // where they stood in line, from one bridge to the other
   const way = (P, off) => P.map(([x, z], i) => { const [a, b] = [P[max(0, i - 1)], P[min(P.length - 1, i + 1)]], l = hypot(b[0] - a[0], b[1] - a[1]); return [x + ((b[1] - a[1]) / l) * off, z - ((b[0] - a[0]) / l) * off]; }), P = [[60, -279.6], [63.6, -283], [66.6, -287], [68.6, -291.4], [69, -296], [68, -300.4]];
-  for (const off of [-3.1, 3.1]) for (const [a, b] of [[0, 2], [4, 6]]) queue(c, S, way(P, off).slice(a, b), y, { gone: 0 }); course(S, [[54.6, -273.9], [60.6, -280.4], [64.6, -285.8], [66.7, -291], [66.9, -296.4], [65.4, -301.6], [61.2, -306.2], [51.6, -312.2]], 4.2, y);
+  for (const off of [-3.1, 3.1]) for (const [a, b] of [[0, 2], [4, 6]]) queue(c, S, way(P, off).slice(a, b), y, { gone: 0 }); course(S, [[55.2, -274.5], [60.6, -280.4], [64.6, -285.8], [66.7, -291], [66.9, -296.4], [65.4, -301.6], [61.2, -306.2], [51.6, -312.2]], 4.2, y);
   graves(c, y, [[77, -276.4, 0.2], [80.6, -275.8, 0.2, 0], [84.2, -275.2, 0.2, 2], [86.6, -313, -0.1], [83, -313.4, -0.1, 1], [79.4, -313.6, -0.1], [75.8, -313.8, -0.1], [90, -290, 0.1], [90, -302, 0, 3], [59.4, -298, 0.6, 0], [56.6, -302, 0.6]]);
   hole(c, S, 74.6, -306.4, 1.6, y); hole(c, S, 88.6, -282.6, 1.7, y); hole(c, S, 62.4, -311.6, 1.4, y); for (const [x, z, k] of [[76, -288, 9], [86, -304, 8], [72, -312, 8], [82, -283, 7]]) c.mark('crack', x, z, k, { y });
   column(c, S, 93.2, -312.6, -2.2, y, { n: 4, r: 0.72 }); column(c, S, 71.4, -272.4, 1.2, y, { n: 3, r: 0.7 }); lying(c, S, 86.4, -270.6, 0.9, y, { r: 6, n: 5 }); lying(c, S, 64.4, -318.6, 0.5, y, { r: 6, n: 6 });
   rubble(S, 57, -273.4, 4, 2, 0.8, y, { n: 6 }); rubble(S, 93.6, -288.4, 2.4, 4, 1.2, y, { n: 9 }); rubble(S, 75.4, -319, 3.6, 2, 1.1, y, { n: 8 }); rubble(S, 80.2, -268.8, 4, 1.8, 0.9, y, { n: 7 });
   for (const [k, x, z, a, m] of [['hallCandelabra', 92.4, -283.6, 0.2, 1.15], ['hallCandelabra', 92.6, -307.6, 0.2, 1.15], ['hallCandelabra', 69.4, -320.6, 0.2, 1.15], ['hallTable', 65.6, -270.8, 0.3, 1], ['hallWorksTree', 90.4, -273.2, -0.7, 1.1], ['hallWorksTree', 57.4, -313.8, 0.8, 1.1], ['hallAltar', 91.6, -317.2, -0.7, 1], ['hallWickCandles', 52.8, -297, 1, 1.1], ['hallHeapBig', 87.4, -318.6, 0.4, 1], ['hallBasin', 73.4, -324.2, 0, 0.9]]) if (k !== 'hallBasin') put(c, k, x, z, a, m, y);
-  scatter(c, X, [[55, -277, 4], [67.4, -273, 5], [93, -275, 5], [90, -320, 6], [51.4, -303, 5], [79, -305.8, 3], [90.2, -292, 4], [60.6, -291, 3]], y); void R;
+  scatter(c, X, [[55, -277, 4], [67.4, -273, 5], [93, -275, 5], [90, -320, 6], [51.4, -303, 5], [90.2, -292, 4]], y); void R;
+  // what the line of those who waited comes from and goes to: the landings of both bridges, as wide as these are, and the carved floor beside it
+  { const on = (x, z) => c.lay.shapeOf(x, z) === p; for (const [x, z, a] of [[55.4, -274.6, -0.751], [52.6, -312.8, 0.508 + PI]]) S.part('paving', () => { const d = [-sin(a), -cos(a)], t = [d[1], -d[0]]; for (const [v, long, k, n, W] of [[0.3, 0.9, 0.82, 7, 11], [1.02, 0.32, 0.34, 6, 11], [1.95, 1.3, 0.62, 6, 10.4], [2.8, 0.32, 0.34, 5, 9.6]]) for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n - 0.5) * W, X0 = x - d[0] * v + t[0] * u, Z0 = z - d[1] * v + t[1] * u; if (on(X0, Z0)) S.block(X0, y - 0.03, Z0, W / n - 0.03, 0.12, long - 0.03, a, k * R(0.88, 1.1), { b: 0.02, jit: 0.1 }); } }); }
+  rings(S, 79, -294, y, [[10.1, 0.34, 0.34, 1.8], [11.8, 1.6, 0.7, 1.9], [12.2, 0.34, 0.34, 1.8]], { keep: (x, z) => c.lay.shapeOf(x, z) === p && hypot(x - 64, z + 294) > 5, gone: 0.07 }); runner(S, [88.9 + 2.5, -294], [94.6, -294], 3.6, y, { tone: 0.56 }); runner(S, [79, -306.4], [79, -318.6], 3.6, y, { tone: 0.56 }); runner(S, [79, -281.6], [79, -269.2], 3.6, y, { tone: 0.56 });
+  shades(c.w, y, [[89, -311, 20, 15, 1], [90, -279, 17, 14, 0.95], [64, -312, 17, 13, 0.9], [57.5, -290, 15, 17, 0.85], [70, -273.4, 14, 9, 0.8]]); warmths(c.w, y, [[86, -317, 22, 9, 1.3, 0.25], [91, -286, 11, 16, 1.1], [57, -277, 13, 10, 1.2], [56, -309, 13, 10, 1.2]]);
+  for (const [x, z, a, w, h, k] of [[66.6, -325.6, 0.123, 7, 11, 2.4], [82.6, -323.7, 0.123, 8, 15, 3], [94.9, -318.2, -1.27, 7, 10, 2.2], [98.9, -305.4, -1.27, 7, 9, 2.6]]) uplight(c.w, x, y, z, w, h, a, { power: k });
+  // light from below on some of the piers of the arcade; the bays between them stay dark
+  for (const [x, z] of [[67, -322.6], [83, -321], [93.4, -309]]) { c.w.lamps.push([x, y + 1.6, z, 2.1, y, 0xffa850, 10]); cluster(c, X, x, z - 0.2, y, { n: 8, size: 1.2, pool: 1.1 }); }
   lampFloor(c, 79, y, -294, 9, 'alms', 1.15); age(c, p, { each: 85, keep: [[79, -294, 9]] }); c.rock(S, 74, -296, 27, y - 6, 28, 0.9); c.rock(S, 88, -304, 15, y - 6, 29, 1.2); islet(c, S, 112, -4, -322, -0.7, { w: 11, h: 12, seed: 8, kind: 3 }); islet(c, S, 78, -6, -346, 0.1, { w: 10, h: 10, seed: 13 });
 }
 
