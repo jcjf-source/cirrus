@@ -1,5 +1,7 @@
 // The way to The Tithe Door: the landing, the broken porch, the wall of names, the fallen nave, the long wait and the ledges round it.
 // Everything stands on the edges of the plan's floor, or past them. What stands on the floor itself is on the plan too.
+import { spill } from './spill.js';
+import { lampFloor } from './roundel.js';
 import { CASTER, T, TAU, cyl } from '../gfx.js';
 import { paint, stone } from '../terrace_parts.js';
 import { lit } from './floor.js';
@@ -246,7 +248,8 @@ function vault(c, S, S0, y, eastAt) {
     const whole = B.every(stood), n = 16, m = 8, pos = [], P = (a, b) => { const x = (B[0][0] * (1 - a) + B[1][0] * a) * (1 - b) + (B[3][0] * (1 - a) + B[2][0] * a) * b, z = (B[0][1] * (1 - a) + B[1][1] * a) * (1 - b) + (B[3][1] * (1 - a) + B[2][1] * a) * b; return [x, Y + max(f(a), g(b) * K) * PEAK, z]; };
     const gone = (a, b) => (!whole ? a > 0.2 + 0.05 * sin(b * 17 + i) : i === 1 ? hypot(a - 0.83, (b - 0.5) * 0.55) < 0.13 + 0.025 * sin(a * 50 + b * 31) : i === 9 ? hypot(a - 0.8, (b - 0.5) * 0.6) < 0.12 + 0.03 * sin(b * 40) : false);
     for (let j = 0; j < n; j++) for (let q = 0; q < m; q++) { if (gone((j + 0.5) / n, (q + 0.5) / m)) continue; const [A, Q, C, D] = [P(j / n, q / m), P((j + 1) / n, q / m), P((j + 1) / n, (q + 1) / m), P(j / n, (q + 1) / m)]; pos.push(...A, ...C, ...Q, ...A, ...D, ...C); }
-    const G = new T.BufferGeometry(), set = () => { G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.computeVertexNormals(); }; set(); { const N = G.attributes.normal; let down = 0; for (let j = 1; j < N.array.length; j += 3) down += N.array[j]; if (down > 0) { for (let t = 0; t < pos.length; t += 9) for (let q = 0; q < 3; q++) [pos[t + q], pos[t + 3 + q]] = [pos[t + 3 + q], pos[t + q]]; set(); } } S.part('web', () => S.add(G, [0, 0, 0], { tone: 0.7, jit: 0 }));
+    const G = new T.BufferGeometry(), set = () => { G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.computeVertexNormals(); }; set(); { const N = G.attributes.normal; let down = 0; for (let j = 1; j < N.array.length; j += 3) down += N.array[j]; if (down > 0) { for (let t = 0; t < pos.length; t += 9) for (let q = 0; q < 3; q++) [pos[t + q], pos[t + 3 + q]] = [pos[t + 3 + q], pos[t + q]]; set(); } } { // its back, a foot thick, for whoever sees over it
+      const up = []; for (let t = 0; t < pos.length; t += 9) for (const q of [0, 6, 3]) up.push(pos[t + q], pos[t + q + 1] + 0.3, pos[t + q + 2]); const B_ = new T.BufferGeometry(); B_.setAttribute('position', new T.Float32BufferAttribute(up, 3)); B_.computeVertexNormals(); S.part('web', () => { S.add(G, [0, 0, 0], { tone: 0.7, jit: 0 }); S.add(B_, [0, 0, 0], { tone: 0.5, jit: 0 }); }); }
     // across, once for each line, from corner to corner, and along the row in the middle
     if (stood(B[1])) bow(B[0], B[1], wide); else bow(B[0], B[1], { ...wide, to: 0.24 }); if (i === 2 || i === bays.length - 1) bow(B[3], B[2], wide);
     if (stood(B[2])) bow(B[0], B[2], thin); else bow(B[0], B[2], { ...thin, to: 0.27 }); if (stood(B[1])) bow(B[3], B[1], thin); else bow(B[3], B[1], { ...thin, to: 0.2 });
@@ -281,6 +284,31 @@ function sunken(c, S, x, z, r, y, tone = 0.62) {
   const R = S.R; c.mark('crack', x, z, r * 3.4, { y }); c.mark('crack', x + r, z - r * 0.6, r * 2.6, { y }); c.mark('grit', x, z, r * 1.8, { y });
   S.part('paving', () => { for (let i = 0, n = round(r * r * 1.5); i < n; i++) { const a = R(TAU), d = r * sqrt(R()), k = 1 - d / (r * 1.3); S.block(x + cos(a) * d, y - 0.03, z + sin(a) * d * 0.8, R(0.9, 1.9), 0.15, R(0.7, 1.4), R(-0.25, 0.25) + (i % 2) * H, tone * R(0.72, 1.02), { roll: R(-0.075, 0.075) * (0.5 + k), pitch: R(-0.075, 0.075) * (0.5 + k), b: 0.04 }); } });
 }
+// One pier of the bridge that once went straight on from here, on the rock that it was built on. Its floor lies at y; an arm of the arch on either side is so many
+// radians long before it breaks off, and as far as an arm goes the road lies on it, with its flags, its line of brass and some of its parapet
+function stump(S, x, z, y, { w = 6.4, arms = [0.8, 0.8], R = 6.2, deep = 4, seed = 1, road = true } = {}) {
+  const V = S.R, D = 3.2, spring = y - R - 1.15, foot = spring - deep, tone = (k = 1) => { const q = 1.25 * k * V(0.86, 1.1); return NIGHT.map((v) => v * q); };
+  S.part('adrift', () => {
+    boulder(S, [x, foot - 5.2, z], [w * 0.95, 7, w * 0.78], 400 + seed, [0.36, 0.38, 0.42], { detail: 8 }); boulder(S, [x + w * 0.5, foot - 3.6, z + 2.2], [3.4, 4.6, 3], 420 + seed, [0.34, 0.36, 0.4], { detail: 6 });
+    for (const [h, a] of [[0.5, 1.5], [1.1, 0.8]]) S.block(x, foot + h - 0.4, z, w + a, 0.9, D + a, 0, tone(0.9), { b: 0.1 });
+    const top = road ? y - 0.3 : spring + R * 0.62; // in courses, with a cutwater on either end, and a string where the arches start
+    for (let h = foot + 0.9, i = 0; h < top - 0.1; h += 0.66, i++) { const t = min(0.66, top - h), end = !road && h > top - 2; for (let j = 0, n = 4 + (i % 2); j < n; j++) if (!end || V() > 0.35) S.block(x + ((j + 0.5) / n - 0.5) * w, h + t / 2, z, w / n - 0.02, t - 0.015, D + V(-0.05, 0.05), 0, tone(), { b: 0.05 }); if (h < spring + 1.4) for (const s of SIDES) S.block(x + s * w * 0.5, h + t / 2, z, 2.2, t - 0.015, 2.2, PI / 4, tone(1.05), { b: 0.05 }); }
+    for (const s of SIDES) S.add(turned([[1.62, 0], [1.66, 0.2], [0.1, 1.7], [0, 1.72]], 4), [x + s * w * 0.5, spring + 1.4, z], { r: [0, 0, 0], tone: tone(1.1) }); S.block(x, spring - 0.1, z, w + 0.5, 0.3, D + 0.5, 0, tone(1.25), { b: 0.05 });
+    for (const [k, s] of SIDES.entries()) { const a1 = arms[k], n = 5, out = (a) => D / 2 + R * (1 - cos(a)); if (!a1) continue;
+      const ends = Array.from({ length: n }, (_, j) => a1 * (0.78 + 0.34 * ((sin((j + 1) * 12.9 + seed * 7.1 + k * 3) * 437.5) % 1 + 1) / 2)), step = 0.68 / R;
+      for (let j = 0; j < n; j++) { const X = x + ((j + 0.5) / n - 0.5) * w, rim = j === 0 || j === n - 1;
+        for (let a = step / 2; a < ends[j]; a += step) { const r = R + 0.36; S.block(X, spring + r * sin(a), z + s * (D / 2 + R - r * cos(a)), w / n - 0.02, 0.72, 0.66, 0, tone(rim ? 1.2 : 0.95), { pitch: s * (a - H), b: 0.05 }); } // the wedges of the arch
+        if (!road) continue;
+        for (let h = spring + 0.33, i = 0; h < y - 0.5; h += 0.64, i++) { const a = Math.asin(min(1, (h - spring) / (R + 0.7))), from = D / 2, to = D / 2 + R - (R + 0.7) * cos(a); if (to - from > 0.12) S.block(X, h, z + s * ((from + to) / 2), w / n - 0.02, 0.63, to - from, 0, tone(rim ? 1 : 0.8), { b: 0.04 }); } // and what lies on their backs
+        const far = out(ends[j]) - 0.1 + V(-0.1, 0.35); for (let q = D / 2 + 0.05; q < far; q += 1.1) { const l = min(1.1, far - q); if (l < 0.3) continue; S.block(X, y - 0.3, z + s * (q + l / 2), w / n - 0.03, 0.34, l - 0.03, 0, tone(1.15), { b: 0.05 }); } }
+      if (road) { const far = out(a1) - 0.2; for (const q of SIDES) for (let u = D / 2, i = 0; u < far - 0.3; u += 0.9, i++) S.block(x + q * (w / 2 - 0.28), y + 0.3 - 0.1 * i, z + s * (u + 0.42), 0.5, 0.92 - 0.2 * i, 0.86, 0, tone(1.1), { b: 0.05 }); }
+    }
+    if (!road) return;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) S.block(x + ((j + 0.5) / 5 - 0.5) * w, y - 0.16, z + (i - 1) * (D / 3), w / 5 - 0.03, 0.34, D / 3 - 0.03, 0, tone(1.15), { b: 0.05 });
+    for (const q of SIDES) { S.block(x + q * (w / 2 - 0.28), y + 0.5, z, 0.56, 1.1, D - 0.1, 0, tone(1.1), { b: 0.05 }); S.block(x + q * (w / 2 - 0.28), y + 1.12, z, 0.78, 0.2, D + 0.1, 0, tone(1.3), { b: 0.05 }); }
+    S.block(x, y + 0.02, z, 0.8, 0.05, D + 3, 0, [0.95, 0.68, 0.28], { b: 0.01 });
+  });
+}
 export function nave(c, p) {
   const { S, X } = c.area('nave'), y = 0, R = S.R;
   for (const e of c.edges(p.id)) {
@@ -293,7 +321,8 @@ export function nave(c, p) {
     border(S, e, { y, tone: 0.66 }); if (e.L < 1.2) { S.under(e, { y: y - 0.1, v: 0, down: 4, tone: 0.42, h: 0.86, w: 1.6 }); continue; }
     parapet(c, S, X, e, { tone: FRONT, down: 6, wax: e.L < 6 ? null : { every: 6.4, big: 1.05 } });
   }
-  brass(S, [0, -195.2], [0, -252.2], y, 0.86); for (const s of SIDES) for (let z = -196; z > -251; z -= 1.9) S.block(s * 3.6, 0.0, z, 0.5, 0.04, 1.86, 0, 0.62 * R(0.9, 1.1), { b: 0.01 });
+  lampFloor(c, 0, y, -222, 12, 'names', 1.15); // candles at the eight points of the floor, and their light on it
+  for (let i = 0; i < 8; i++) { const a = (i + 0.5 + [0.12, -0.2, 0.05, 0.22, -0.1, 0.16, -0.24, 0][i]) * PI / 4, d = 14.3 + [1.4, 0, 2.6, 0.4, 1.8, 0.2, 3, 0.9][i], x = sin(a) * d, z = -222 + cos(a) * d, k = [1, 0.7, 1.3, 0.6, 1.1, 0.8, 1.35, 0.65][i]; if (!c.lay.shapeOf(x, z)) continue; cluster(c, X, x, z, y, { n: 4 + round(k * 6), size: 0.7 + k * 0.45, pool: k }); if (k > 1) cluster(c, X, x + 1.7, z - 0.9, y, { n: 4, size: 0.8, pool: 0.9 }); spill(c.w, x, y, z, 7, { colour: 0xffb45c, power: 0.8 }); } spill(c.w, 0, y, -222, 15, { colour: 0xffbe70, power: 0.4 }); brass(S, [0, -195.2], [0, -211.5], y, 0.86); brass(S, [0, -232.5], [0, -252.2], y, 0.86); for (const s of SIDES) for (let z = -196; z > -251; z -= 1.9) if (abs(z + 222) > 12.6) S.block(s * 3.6, 0.0, z, 0.5, 0.04, 1.86, 0, 0.62 * R(0.9, 1.1), { b: 0.01 });
   // the boss of the vault: a face with its eyes shut, sunk into the floor that it broke
   const K = zone(c, 'keystone'), a = PI * 0.3; if (!c.w.fit) fallenFace(c, K.x, K.y, 0.62, y); c.mark('pit', K.x + 0.4, K.y + 0.8, 9, { y }); c.mark('crack', K.x + 1, K.y + 1, 13, { y, n: 0 }); c.mark('crack', K.x + 3, K.y + 3, 10, { y, n: 2 });
   rubble(S, K.x - 1.7, K.y - 1.9, 4.6, 2.4, 2.2, y, { yaw: a, n: 14, tone: 0.66 }); rubble(S, K.x + 1.7, K.y + 1.5, 6.4, 1.8, 0.8, y, { yaw: a, n: 14, tone: 0.7 }); c.w.lamps.push([K.x + 4.4, y + 2.4, K.y + 3.2, 1.2, y, 0xffd6a8, 9]); rubble(S, K.x + 3.4, K.y - 1.6, 2, 4, 0.5, y, { n: 5, tone: 0.62 }); for (let i = 0; i < 12; i++) { const q = (i / 12) * TAU, d = R(3.1, 4.4); S.block(K.x + sin(q) * d, y + 0.1, K.y + cos(q) * d, R(0.8, 1.5), 0.24, R(0.7, 1.2), q, 0.66, { pitch: R(-0.32, -0.1), b: 0.05 }); }
@@ -301,7 +330,7 @@ export function nave(c, p) {
   graves(c, y, [[8, -201.6], [11.4, -201.6, 0, 2], [-8.6, -240], [-12, -240, 0, 1], [25.6, -219.4, H], [25.6, -231.6, H, 0], [9.4, -246.4, 0, 1], [12.8, -246.4]]);
   hole(c, S, 16.4, -240.4, 1.9, y); hole(c, S, -7.4, -245.4, 1.6, y); hole(c, S, 20.6, -205.6, 1.4, y);
   for (const [x, z, k, n] of [[12, -213, 9, 0], [-9, -229, 9, 1], [20, -224, 10, 2], [7, -234, 8, 3], [24, -214, 8, 1], [-6, -207, 7, 2], [6, -222, 9, 1], [-14, -227, 7, 3], [15, -200, 8, 0]]) c.mark('crack', x, z, k, { y, n });
-  for (const [x, z, r] of [[8, -208, 2.6], [15, -231, 3.2], [-8, -234, 2.4], [20.6, -217, 2.4], [8.4, -242.6, 2.6], [23, -236, 2.2], [-9.4, -222, 2.2], [12, -221, 2]]) sunken(c, S, x, z, r, y);
+  for (const [x, z, r] of [[8, -208, 2.6], [15, -231, 3.2], [-8, -234, 2.4], [20.6, -217, 2.4], [8.4, -242.6, 2.6], [23, -236, 2.2]]) sunken(c, S, x, z, r, y);
   // the last of the light behind the clouds, far out in the north-east. It is gone once one has come nearer
   if (!c.w.fit) mist(c, 118, 10, -430, 190, 46, 0xb8703a, 0.34, 5, -322);
   // what came down: a pier of the arcade, lengths of its ribs, and heaps in the corners
@@ -312,8 +341,12 @@ export function nave(c, p) {
   scatter(c, X, [[K.x + 0.9, K.y + 4.1, 5, 1.1], [K.x - 1.4, K.y + 5.2, 4], [-21.6, -225.4, 5, 1.1], [-18.6, -217.2, 3], [-18.6, -237.4, 4], [28.6, -222.2, 4, 1.1], [31.6, -230.4, 4], [28.4, -209, 3], [-10.6, -199.4, 4, 1.1]], y);
   put(c, 'hallCandelabra', -22.2, -216.6, 0.4, 1.25, y); put(c, 'hallAltar', 31.2, -219.4, -H, 0.95, y); put(c, 'hallTable', -22.2, -227.2, H, 0.95, y);
   age(c, p, { each: 95 }); c.rock(S, 5, -223, 24, y - 6, 25, 0.8); c.rock(S, -14, -230, 15, y - 5, 26, 1.0); c.rock(S, 26, -220, 15, y - 5, 27, 1.0);
-  S.part('adrift', () => { for (const [x, h, z, r] of [[-6, 3, -290, 3.4], [6, 9, -300, 1.6], [22, -2, -276, 2.6], [14, -9, -284, 4], [-30, -6, -282, 2.2], [2, -12, -268, 2.4], [82, 6, -232, 5], [68, -6, -212, 3], [60, 4, -226, 1.8], [56, -3, -240, 2.6]]) boulder(S, [x, h, z], [r, r * 0.8, r * 0.8], (R(900) | 0) + 9, [0.4, 0.42, 0.46]); });
-  for (const [x, h, z, q, o] of [[14, -4, -276, 0.2, { w: 11, h: 10, seed: 4 }], [-20, 1, -288, 0.5, { w: 9, h: 11, seed: 6 }], [76, -3, -240, -0.8, { w: 9, h: 8, seed: 5 }], [-74, -2, -236, 1.1, { w: 12, h: 13, seed: 9 }]]) islet(c, S, x, h, z, q, o);
+  S.part('adrift', () => { for (const [x, h, z, r] of [[-17, 3, -292, 3.4], [13, 9, -300, 1.6], [22, -2, -276, 2.6], [16, -9, -286, 4], [-30, -6, -282, 2.2], [82, 6, -232, 5], [68, -6, -212, 3], [60, 4, -226, 1.8], [56, -3, -240, 2.6]]) boulder(S, [x, h, z], [r, r * 0.8, r * 0.8], (R(900) | 0) + 9, [0.4, 0.42, 0.46]); });
+  // the way to the step went straight on from here. Of its bridge there are the first stones, and the piers one behind the other on the line of brass, each a little higher than the last
+  S.part('adrift', () => { const V = (k) => { const q = 1.25 * k * R(0.86, 1.1); return NIGHT.map((v) => v * q); }; for (let j = 0; j < 6; j++) for (let h = 0; h < 9; h++) { const far = -253.4 - 2.6 * max(0, 1 - h / 8) ** 1.6 - R(0, 0.5); S.block((j - 2.5) * 1.07, -0.34 - h * 0.66 - (h ? 0.1 : 0), (far - 250.6) / 2, 1.05, h ? 0.65 : 0.5, -250.6 - far, 0, V(h ? 0.8 : 1.15), { b: 0.05 }); }
+    for (const s of SIDES) for (let i = 0; i < 4; i++) S.block(s * 2.92, 0.4 - i * 0.13, -252.4 - i * 0.85, 0.5, 0.98 - i * 0.26, 0.82, 0, V(1.1), { b: 0.05 }); S.block(0, 0.0, -254, 0.8, 0.05, 2.6, 0, [0.95, 0.68, 0.28], { b: 0.01 }); });
+  stump(S, 0, -264.6, 0.3, { arms: [1.0, 1.28], seed: 1 }); stump(S, 0, -283.4, 2, { arms: [1.12, 0.84], seed: 2 }); stump(S, 0, -303, 3.9, { arms: [0.8, 1.1], seed: 3 });
+  for (const [x, h, z, q, o] of [[-24, 1, -288, 0.5, { w: 9, h: 11, seed: 6 }], [76, -3, -240, -0.8, { w: 9, h: 8, seed: 5 }], [-74, -2, -236, 1.1, { w: 12, h: 13, seed: 9 }]]) islet(c, S, x, h, z, q, o);
 }
 // The aisles stayed up when the nave fell. An arcade stands along the edge of each, and its stairs go down between the piers.
 // s is the side: the west one still has its outer wall, of the east one little is left
@@ -343,12 +376,34 @@ export function naveAisle(c, p) {
 }
 
 /* ---------- the long wait ---------- */
+// The far side of a covered walk, behind the arcade on the edge e: a floor out to it, a second row of piers and arches as high as they still stand, and the ribs that went across
+function walk(c, S, X, e, { bay, h, r, tone, back, v = 6.4, front = 1.4 }) {
+  const y = e.y, n = max(1, round(e.L / bay)), w = e.L / n, half = e.L / 2 + 1.4, [a, b] = [e.at(-half, v + 1.6), e.at(half, v + 1.6)], far = c.edge(a, b, [-e.n[0], -e.n[1]], { y }), ends = SIDES.map((s) => c.edge(e.at(s * half, front), e.at(s * half, v + 1.6), [-s * e.t[0], -s * e.t[1]], { y }));
+  c.deck([e.at(-half, 0.2), e.at(half, 0.2), b, a].map(([x, z]) => [x, y - 0.012, z]), 'warm'); for (const f of [far, ...ends]) { S.along(f, 0, y - 0.26, 0.3, 0.7, { tone: 0.56 }); S.under(f, { y: y - 0.3, v: 0, down: 3.4, tone: 0.42, h: 0.86, w: 1.6 }); } c.crag(S, far, y - 1.2, 1.1);
+  storeys(c, S, X, e, { bay, h1: h, h2: 4, v, r, deep: 1.4, tone, top: back, upper: () => 'blank', wax: 0, rails: true, foot: false, seed: 7 });
+  for (let i = 0; i <= n; i++) { const u = -e.L / 2 + i * w, whole = back(u) > y + h - 0.2, [p, q] = [e.at(u, front), e.at(u, v)]; rib(S, [p[0], y + h - 0.5, p[1]], [q[0], y + h - 0.5, q[1]], { peak: y + h + 1.9, n: 9, w: 0.62, d: 0.6, tone: tone * 1.15, to: whole ? 1 : 0.34, stub: !whole }); }
+}
+// The way from one bridge to the other, worn by those who waited: one band of stones through the points P, which bends with them. Kerbs, a dark line inside each, and broad stones and lozenges by turns
+function course(S, P, w, y, tone = 0.58) {
+  const Q = []; for (let i = 0; i < P.length - 1; i++) { const [a, b, d, e] = [P[max(0, i - 1)], P[i], P[i + 1], P[min(P.length - 1, i + 2)]]; for (let k = 0; k < 12; k++) { const t = k / 12, f = (j) => 0.5 * (2 * b[j] + (d[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * d[j] + e[j]) * t ** 3); Q.push([f(0), f(1)]); } } Q.push(P.at(-1));
+  const far = [0]; for (let i = 1; i < Q.length; i++) far.push(far[i - 1] + hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1])); const L = far.at(-1), n = round(L / 1.9), l = L / n;
+  const on = (t) => { let i = 1; while (i < Q.length - 1 && far[i] < t) i++; const k = (t - far[i - 1]) / (far[i] - far[i - 1]); return [0, 1].map((j) => Q[i - 1][j] + (Q[i][j] - Q[i - 1][j]) * k); };
+  const line = (t) => { const a = on(max(0, t - 0.8)), b = on(min(L, t + 0.8)), k = hypot(b[0] - a[0], b[1] - a[1]), o = on(t), d = [(b[0] - a[0]) / k, (b[1] - a[1]) / k]; return (u) => [o[0] + d[1] * u, o[1] - d[0] * u]; };
+  // a flag between two lines across the way: its joints run square to the bend, so that no wedge is left open
+  const flag = (t0, t1, u0, u1, k) => { const A = line(t0 + 0.012), B = line(t1 - 0.012), g = new T.BoxGeometry(1, 0.12, 1), v = g.attributes.position; for (let i = 0; i < v.count; i++) { const f = v.getX(i) + 0.5, q = (v.getZ(i) > 0 ? B : A)(u0 + 0.012 + (u1 - u0 - 0.024) * f); v.setXYZ(i, q[0], v.getY(i), q[1]); } g.computeVertexNormals(); S.add(g, [0, y - 0.052 + S.R(-0.006, 0.006), 0], { tone: tone * k * S.R(0.88, 1.1), jit: 0.1 }); };
+  const kerb = w * 0.16, dark = kerb * 0.55, mid = w / 2 - kerb - dark; S.part('paving', () => { for (let i = 0; i < n; i++) { const a = i * l, b = a + l, h = a + l / 2; for (const s of SIDES) { const F = (t0, t1, u, v, k) => flag(t0, t1, min(s * u, s * v), max(s * u, s * v), k); F(a, h, w / 2 - kerb, w / 2, 1.32); F(h, b, w / 2 - kerb, w / 2, 1.32); F(a, b, mid, mid + dark, 0.5); F(a, b, w / 2, w / 2 + 0.22, 0.5); if (i % 2) F(a, b, 0, mid, 0.96); }
+    if (i % 2) continue; flag(a, b, -mid, mid, 0.62); const [x, z] = on(h), e = on(h + 0.3), q = min(2 * mid, l) * 0.66; S.block(x, y - 0.04, z, q, 0.12, q, atan2(e[0] - x, e[1] - z) + PI / 4, tone * 1.3, { b: 0.02, jit: 0.1 }); } });
+}
 export function benches(c, p) {
   const { S, X } = c.area('benches'), y = p.y, R = S.R;
   for (const e of c.edges(p.id)) {
     border(S, e, { y, tone: 0.6 }); if (e.L > 5 && !(e.x > 92 && e.n[0] > 0.6)) for (const [u, x, z, h] of seat(c, S, e, { from: -e.L / 2 + 1.6, to: e.L / 2 - 1.6, v: e.n[1] > 0.6 || e.n[0] < -0.6 ? -1.25 : -1.15 })) if (X.R() < 0.6) cluster(c, X, x + X.R(-0.5, 0.5), z, h + 0.01, { n: 2, wide: 0.2, size: 0.62, pool: 0, tall: 0.6 });
-    if (e.n[1] < -0.7 && e.L > 8) { c.crag(S, e, y - 0.4, 1.1); storeys(c, S, X, e, { bay: 6.4, h1: 10, h2: 3, v: 1.4, r: 0.75, tone: 0.48, top: ((f) => (u) => y + 11.4 + f(u))(broken(-1.6, 1.8, 31)), upper: () => 'blank', wax: 0.6 }); const n = max(1, round(e.L / 6.4)); for (let i = 0; i < n; i++) { const w = e.L / n, o = w - 2.2; tracery(S, e, { u: -e.L / 2 + (i + 0.5) * w, y, w: o, spring: 10 - rise(o, 0.8) - 1.1, q: 0.8, foot: 0, v: 1.4, bar: 0.19, tone: 0.62, gone: i % 3 === 1 ? 0.5 : i % 3 === 2 ? 0.2 : 0 }); } continue; }
-    if (e.n[0] > 0.6) { c.crag(S, e, y - 0.4, 1.1); storeys(c, S, X, e, { bay: 6.8, h1: 8.4, h2: 2.4, v: 1.4, r: 0.72, tone: 0.48, top: ((f) => (u) => y + 9 + f(u))(broken(-2.4, 1.6, 33)), upper: () => 'blank', wax: 0.8, statues: (i) => i % 3 === 1 }); continue; }
+    if (e.n[1] < -0.7 && e.L > 8) { // two storeys, highest at the corner, and behind them the other side of the walk that they belonged to
+      c.crag(S, e, y - 0.4, 1.1); const hi = (u) => (e.at(u)[0] - e.x) / (e.L / 2), crest = broken(-1.3, 1.5, 31, 1.5), peak = (u) => y + (hi(u) > 0.18 ? 20.4 : hi(u) > -0.22 ? 17.4 : hi(u) > -0.6 ? 13.6 : 11.3) + crest(u);
+      storeys(c, S, X, e, { bay: 6.4, h1: 10, h2: 9.4, v: 1.4, r: 0.75, deep: 1.9, tone: 0.48, seed: 4, top: peak, upper: () => 'window', wax: 0.8 }); walk(c, S, X, e, { bay: 6.4, h: 10, r: 0.75, tone: 0.44, back: (u) => y + (hi(u) > 0.2 ? 12.4 : hi(u) > -0.2 ? 10.6 : hi(u) > -0.6 ? 6 : 3.2) + 0.7 * crest(u + 3) });
+      const n = max(1, round(e.L / 6.4)); for (let i = 0; i < n; i++) { const w = e.L / n, o = w - 2.2; tracery(S, e, { u: -e.L / 2 + (i + 0.5) * w, y, w: o, spring: 10 - rise(o, 0.8) - 1.1, q: 0.8, foot: 0, v: 1.4, bar: 0.19, tone: 0.62, gone: i % 3 === 1 ? 0.5 : i % 3 === 2 ? 0.2 : 0 }); } continue; }
+    if (e.n[0] > 0.6) { c.crag(S, e, y - 0.4, 1.1); const near = e.z < -305, hi = (u) => (-e.at(u)[1] + e.z) / (e.L / 2), crest = broken(-1.5, 1.5, 33, 1.5), peak = (u) => y + (near ? (hi(u) > 0.1 ? 17.6 : hi(u) > -0.45 ? 13.4 : 10) : 9.4) + crest(u);
+      storeys(c, S, X, e, { bay: 6.8, h1: 8.4, h2: 8.6, v: 1.4, r: 0.72, deep: 1.9, tone: 0.48, seed: 2, top: peak, upper: () => 'window', wax: 0.8, statues: (i) => i % 3 === 1 }); if (near) walk(c, S, X, e, { bay: 6.8, h: 8.4, r: 0.72, tone: 0.44, back: (u) => y + (hi(u) > 0 ? 9.6 : 4.4) + 0.7 * crest(u + 3) }); continue; }
     if (e.n[1] > 0.6) { c.sole(S, e, 1.3, { y }); c.crag(S, e, y - 0.4, 1.1); wall(S, e, { y, v: 0.55, d: 0.9, tone: 0.5, top: ((f) => (u) => y + f(u))(broken(0.5, 2.0, 35, 2.2)) }); for (let i = 0, n = round(e.L / 8); i <= n; i++) { const [x, z] = e.at((i / max(1, n) - 0.5) * (e.L - 0.2), 0.4); if (c.once(x, z, 2)) pier(S, x, z, { y, h: i % 2 ? 1.6 : 2.3, r: 0.62, yaw: e.yaw, tone: 0.56, snapped: true, capital: false }); } continue; }
     plain(c, S, X, e, { tone: FRONT, wax: { every: 5 } });
   }
@@ -358,14 +413,14 @@ export function benches(c, p) {
     for (const [, x, z, h] of seat(c, S, e, { v: 0.1, gone: 0, wide: 2 })) if (X.R() < 0.65) cluster(c, X, x + X.R(-0.5, 0.5), z, h + 0.01, { n: 2, wide: 0.24, size: 0.7, pool: 0.32, tall: 0.6 }); for (let i = 0; i < 4; i++) cluster(c, X, ...e.at(X.R(-0.48, 0.48) * long, -1.75), y, { n: 2 + (X.R(3) | 0), size: 0.95 }); }
   // where they stood in line, from one bridge to the other
   const way = (P, off) => P.map(([x, z], i) => { const [a, b] = [P[max(0, i - 1)], P[min(P.length - 1, i + 1)]], l = hypot(b[0] - a[0], b[1] - a[1]); return [x + ((b[1] - a[1]) / l) * off, z - ((b[0] - a[0]) / l) * off]; }), P = [[60, -279.6], [63.6, -283], [66.6, -287], [68.6, -291.4], [69, -296], [68, -300.4]];
-  for (const off of [-3.1, 3.1]) for (const [a, b] of [[0, 2], [4, 6]]) queue(c, S, way(P, off).slice(a, b), y, { gone: 0 }); runner(S, [57, -276.6], [67.4, -289.4], 4.2, y, { tone: 0.58 }); runner(S, [68.6, -291], [67, -303], 4.2, y, { tone: 0.58 });
+  for (const off of [-3.1, 3.1]) for (const [a, b] of [[0, 2], [4, 6]]) queue(c, S, way(P, off).slice(a, b), y, { gone: 0 }); course(S, [[54.6, -273.9], [60.6, -280.4], [64.6, -285.8], [66.7, -291], [66.9, -296.4], [65.4, -301.6], [61.2, -306.2], [51.6, -312.2]], 4.2, y);
   graves(c, y, [[77, -276.4, 0.2], [80.6, -275.8, 0.2, 0], [84.2, -275.2, 0.2, 2], [86.6, -313, -0.1], [83, -313.4, -0.1, 1], [79.4, -313.6, -0.1], [75.8, -313.8, -0.1], [90, -290, 0.1], [90, -302, 0, 3], [59.4, -298, 0.6, 0], [56.6, -302, 0.6]]);
   hole(c, S, 74.6, -306.4, 1.6, y); hole(c, S, 88.6, -282.6, 1.7, y); hole(c, S, 62.4, -311.6, 1.4, y); for (const [x, z, k] of [[76, -288, 9], [86, -304, 8], [72, -312, 8], [82, -283, 7]]) c.mark('crack', x, z, k, { y });
   column(c, S, 93.2, -312.6, -2.2, y, { n: 4, r: 0.72 }); column(c, S, 71.4, -272.4, 1.2, y, { n: 3, r: 0.7 }); lying(c, S, 86.4, -270.6, 0.9, y, { r: 6, n: 5 }); lying(c, S, 64.4, -318.6, 0.5, y, { r: 6, n: 6 });
   rubble(S, 57, -273.4, 4, 2, 0.8, y, { n: 6 }); rubble(S, 93.6, -288.4, 2.4, 4, 1.2, y, { n: 9 }); rubble(S, 75.4, -319, 3.6, 2, 1.1, y, { n: 8 }); rubble(S, 80.2, -268.8, 4, 1.8, 0.9, y, { n: 7 });
   for (const [k, x, z, a, m] of [['hallCandelabra', 92.4, -283.6, 0.2, 1.15], ['hallCandelabra', 92.6, -307.6, 0.2, 1.15], ['hallCandelabra', 69.4, -320.6, 0.2, 1.15], ['hallTable', 65.6, -270.8, 0.3, 1], ['hallWorksTree', 90.4, -273.2, -0.7, 1.1], ['hallWorksTree', 57.4, -313.8, 0.8, 1.1], ['hallAltar', 91.6, -317.2, -0.7, 1], ['hallWickCandles', 52.8, -297, 1, 1.1], ['hallHeapBig', 87.4, -318.6, 0.4, 1], ['hallBasin', 73.4, -324.2, 0, 0.9]]) if (k !== 'hallBasin') put(c, k, x, z, a, m, y);
-  scatter(c, X, [[55, -277, 4], [67.4, -273, 5], [93, -275, 5], [90, -320, 6], [51.4, -303, 5], [79, -304, 3], [84.6, -291, 3], [60.6, -291, 3]], y); void R;
-  age(c, p, { each: 85, keep: [[81, -298, 6]] }); c.rock(S, 74, -296, 27, y - 6, 28, 0.9); c.rock(S, 88, -304, 15, y - 6, 29, 1.2); islet(c, S, 112, -4, -322, -0.7, { w: 11, h: 12, seed: 8 }); islet(c, S, 78, -6, -346, 0.1, { w: 10, h: 10, seed: 13 });
+  scatter(c, X, [[55, -277, 4], [67.4, -273, 5], [93, -275, 5], [90, -320, 6], [51.4, -303, 5], [79, -305.8, 3], [90.2, -292, 4], [60.6, -291, 3]], y); void R;
+  lampFloor(c, 79, y, -294, 9, 'alms', 1.15); age(c, p, { each: 85, keep: [[79, -294, 9]] }); c.rock(S, 74, -296, 27, y - 6, 28, 0.9); c.rock(S, 88, -304, 15, y - 6, 29, 1.2); islet(c, S, 112, -4, -322, -0.7, { w: 11, h: 12, seed: 8, kind: 3 }); islet(c, S, 78, -6, -346, 0.1, { w: 10, h: 10, seed: 13 });
 }
 
 /* ---------- the ledges outside, and the way that costs nothing ---------- */
@@ -402,7 +457,7 @@ export function step(c, p) {
   for (const s of SIDES) for (let i = 0; i < 9; i++) for (const q of SIDES) S.add(new T.CircleGeometry(0.24, 14).rotateX(-H).scale(0.8, 1, 1.35), [s * 2.3 + q * 0.29, y + 0.03, -329 - i * 2.2], { tone: 0.44, jit: 0.04 });
   for (const s of SIDES) { put(c, 'hallCandelabra', s * 6.8, -348.2, 0, 1.2, y); pier(S, s * 12.2, -331.6, { y, h: s < 0 ? 3.4 : 1.6, r: 0.8, tone: 0.62, snapped: true, capital: false }); pier(S, s * 12.4, -344.6, { y, h: 2.6, r: 0.8, tone: 0.62, snapped: true, capital: false }); put(c, s < 0 ? 'hallAltar' : 'hallTable', s * 12.2, -338, -s * H, 1, y); } column(c, S, 10.4, -331.4, -2.0, y, { n: 2, r: 0.65, head: false });
   scatter(c, X, [[-8.4, -347, 6, 1.1], [8.4, -347, 6, 1.1], [-10.4, -335, 4], [10.6, -341, 4], [-6.6, -328.6, 4], [7, -327.6, 4]], y); graves(c, y, [[-6.6, -333], [6.6, -334], [-6.6, -341.6], [6.6, -342.4]]); hole(c, S, -9.8, -342.8, 1.2, y); age(c, p, { each: 60 });
-  c.rock(S, p.x, p.z, 14.5, y - 5.4, 75, 1.2); islet(c, S, 40, -2, -352, -0.5, { w: 10, h: 12, seed: 11 }); islet(c, S, -44, 0, -356, 0.5, { w: 11, h: 11, seed: 16 });
+  c.rock(S, p.x, p.z, 14.5, y - 5.4, 75, 1.2); islet(c, S, 40, -2, -352, -0.5, { w: 10, h: 12, seed: 11 }); islet(c, S, -44, 0, -356, 0.5, { w: 11, h: 11, seed: 16, kind: 1 });
 }
 export function paupers(c, p) {
   const { S, X } = c.area('paupers'), y = p.y, R = S.R;

@@ -3,10 +3,14 @@
 import { at,rad,rod } from '../hours/kit.js';
 import { C,S,origin,vec,sheet,plinth,root,leaf,bowl } from './flora.js';
 import { departure,screen,dome } from './glass.js';
+import { parasol, stockBed } from './made/umbels.js';
+import { shards } from './made/inlays.js';
+import { ridgeGarden, hangingLamp, shadeHouse, threshold } from './made/bracts.js';
 
 // Each petal bends up to a crest and folds back down over the opening.
 // Split it down the midrib so the face and rolled edge catch both suns.
 function corolla(k,p,y,r,phase=0) {
+  if(k.finished)return parasol(k,p,y,r,phase);
   for(let ring=0;ring<2;ring++){
     const n=ring?7:10;
     for(let i=0;i<n;i++){
@@ -38,7 +42,8 @@ function corolla(k,p,y,r,phase=0) {
 export function stock(k,p,h,r,a=0) {
   const w=r*.82;
   plinth(k,p,w,w,1.23,a);
-  const y=h-r*.58;
+  if(k.finished)stockBed(k,p,r,a);
+  const y=h-r*(k.finished&&k.part.id==='umbel-court'?.745:.58);
   for(let j=0;j<3;j++) {
     const t=a+j*2*Math.PI/3;
     root(k,p,t,[[.26*r,1.22,0,.076*r],[.134*r,y*.19,.085*r,.079*r],
@@ -50,7 +55,9 @@ export function stock(k,p,h,r,a=0) {
 }
 
 export function cloche(k,p,r) {
-  dome(k,p,r,r*1.53,10,C.ice,{w:r*.212,tall:1.11,eye:.21});
+  const burst=k.finished&&['bell-entry-sw','cloche-vault','umbel-court'].includes(k.part.id);
+  dome(k,p,r,r*1.53,10,C.ice,{w:r*.212,tall:1.11,eye:.21,burst});
+  if(burst)shards(k,p,r,p[0]+p[1]);
 }
 
 export const rooms={
@@ -65,6 +72,7 @@ export const rooms={
       stock(k,at(p,0,19*s,11),23,8,s<0?.33:0);
       bowl(k,at(p,0,8*s,19),4,C.pearl);
     }
+    if(k.finished)ridgeGarden(k,p);
   },
   'umbel-switchback'(k){
     const p=origin(k);
@@ -72,6 +80,7 @@ export const rooms={
     for(const s of S) {
       const q=at(p,0,s*13,-15);
       cloche(k,q,4.99);
+      if(k.finished)hangingLamp(k,q,4.43,13.03,.89);
     }
   },
   'cloche-vault'(k) {
@@ -81,11 +90,13 @@ export const rooms={
       cloche(k,q,4.44);
       bowl(k,q,2.57,C.pearl);
     }
+    if(k.finished)shadeHouse(k,p);
   },
   'canopy-ante'(k) {
     const p=origin(k);
     stock(k,at(p,0,4,-14),26,10);
     for(const s of S)bowl(k,at(p,0,13.83*s,15.67),3.79,C.pearl);
+    if(k.finished)threshold(k,at(p,0,4,-14));
   },
   'umbel-court'(k) {
     const p=at(origin(k),0,28.9);
@@ -103,10 +114,10 @@ export const rooms={
 };
 export const views={
   'bell-entry-sw':[[0,0,-75,9,10],[-92,18,[-169,12,148],43,56]],
-  'petal-ridge-se':[[2,-8,149,7,9],[175,12,[-26,16,152],50,58]],
-  'umbel-switchback':[[7,8,20,7,9],[12,13,[-106,19,8],46,57]],
+  'petal-ridge-se':[[2,-8,149,-4,11],[175,12,[-26,16,152],50,58]],
+  'umbel-switchback':[[7,8,20,-4,11],[12,13,[-106,19,8],46,57]],
   'cloche-vault':[[8,0,90,8,7],[90,17,[-176,15,8],29,52]],
-  'canopy-ante':[[1,9,-19,6,9],[-29,10,[-8,21,-85],46,58]],
-  'umbel-court':[[-10,2,-87,6,10],[-85,4,[130,21,-62],42,58]],
+  'canopy-ante':[[3,11.3,-21,-4,11],[-29,10,[-8,21,-85],46,58]],
+  'umbel-court':[[-10,2,-87,-4,11],[-85,4,[130,21,-62],42,58]],
   'umbel-exit-n':[[0,9,0,7,9],[0,9,[122,17,-172],30,58]],
 };

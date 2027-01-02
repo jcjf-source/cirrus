@@ -247,3 +247,19 @@ curtain or strike the flue panel before taking pictures. Omit `--verify` to chec
 The grid run saves pictures wherever it detects the green outline of an obscured player. Check those by eye, starting with the largest
 `occluded` counts in `shots.json`. A few pixels at a boot can be a stair tread. Pictures and measurements go under `handover/<stage>/`.
 Set `CAPTURE_DIR` to keep comparisons in separate folders and `CAPTURE_WIDTH` and `CAPTURE_HEIGHT` to check another screen shape.
+
+### Review the Garden of Eclipses in Explore
+
+The twelve walks use the same plans and collision shapes as the editor. Explore adds the finished models in
+[`js/halls/garden/made/`](../js/halls/garden/made/). The editor and the model exports keep the survey geometry.
+
+    node --test tests/garden_made.test.js
+    node tools/hall-review.mjs --realm=garden --stage=sundial --pair --desktop 8 9
+    node tools/hall-review.mjs --realm=garden --stage=cuttings --route --verify
+    node tools/hall-review.mjs --realm=garden --stage=behind-the-veil --pair --desktop 7
+
+Check that the two shadow tips meet on the dial in the play view. From the next stop, look through the arch towards
+the Citadel. In the Cuttings, the grille should be visible from below and clear the camera above the crossing.
+In the last court, look for the iris in the pool. Paired shots use touch settings by default. Add `--desktop` to see
+live reflections on supported hardware. Use `--verify` with `--route` or `--grid` to strike the secret gate and walk
+through it before taking pictures. The lock should disappear with the doors and leave the stonework standing.

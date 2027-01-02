@@ -1,8 +1,9 @@
 // In a fresh /?explore=shelf tab, run
 // await (await import('./tools/realm-playtest.mjs')).realmPlaytest()
-// Each transition uses the player's picker. Walking uses the game's own
+// It visits each realm's long walk, which Explore no longer lists, and its
+// five arenas. Stops use the player's map. Walking uses the game's own
 // movement step and collisions, including the two ends of every link.
-import { walksInOrder } from '../js/explore.js';
+import { walksInOrder, walkVoyage } from '../js/explore.js';
 import { REGIONS } from '../js/atlas.js';
 import { bendAt } from '../js/promenade.js';
 import { onFloor, onCrossing, floorAt } from '../js/footprint.js';
@@ -25,6 +26,11 @@ async function land(g, node) {
   } while (g.leaving);
   check(g.s.node === node.id && g.mode === 'play' && !g.paused && !g.world.lock, 'Arrival ' + node.id);
   check(g.s.walk && !g.foes.length && !g.loot.length && !g.boss, 'Encounter at ' + node.id);
+}
+
+async function visitWalk(g, node) {
+  check(await g.depart(walkVoyage(g.account, node)), 'Departure for ' + node.id);
+  await land(g, node);
 }
 
 function stop(index) {
@@ -119,13 +125,8 @@ export async function realmPlaytest({ realms, arenas = true, walk = true, visit 
       click('#walk-name');
       const buttons = document.querySelectorAll('#walk-book [data-realm]');
       check(buttons.length === walksInOrder.length, 'Incomplete picker');
-      const current = id === g.s.realm, ruler = REGIONS[id].find(n => n.key === 'ruler');
-      click('#walk-book [data-realm="' + id + '"]');
-      if (current && g.s.node !== ruler.id) {
-        click('#walk-chart');
-        click('#walk-book [data-court="' + ruler.boss + '"]');
-      }
-      await land(g, ruler);
+      click('#walk-close');
+      await visitWalk(g, REGIONS[id].find(n => n.key === 'ruler'));
       const { P, B } = g.world.lay;
       const row = { id, stops: P.length, paths: B.length, frames: 0, arenas: 0 };
       if (walk) {
@@ -147,9 +148,8 @@ export async function realmPlaytest({ realms, arenas = true, walk = true, visit 
       }
       const sites = REGIONS[id].filter(n => n.boss && (arenas || n.key === 'ruler'));
       for (const site of sites.sort((a, b) => Number(b.key === 'ruler') - Number(a.key === 'ruler'))) {
-        click('#walk-chart');
-        click('#walk-book [data-court="' + site.boss + '"]');
-        await land(g, site);
+        await visitWalk(g, site);
+        stop(g.bossAt);
         inspectCourt(g, site.id);
         for (let i = 0; i < 6; i++) g.step(1 / 30);
         g.view();

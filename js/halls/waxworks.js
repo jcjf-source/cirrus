@@ -44,7 +44,7 @@ export function view(lay) {
     ['receiving-hearth', 1.709, 0.165, 15], ['rendering-kilns', 0.846, 0.138, 15],
     ['dipping-arcade', 0.757, 0.124, 13], ['wick-store', -0.627, 0.168, 12],
   ]) lay.at(id).focus.narrow = { yaw, pitch, radius };
-  return { room: lay.P.indexOf(hall), pitch: 0.32, radius: 27, aperture: 1.496, outerClouds: true, tone: { expo: 0.98 },
+  return { room: lay.P.indexOf(hall), pitch: 0.32, radius: 27, aperture: 1.496, outerClouds: true, tone: { expo: 1.1 },
     narrow: { yaw: 0.393, pitch: 0.157, radius: 15 },
     shot: { yaw: 0.222, eye: { x: -20.5, y: 10.86, z: -291.5 }, fov: 57, shift: 0.15 } };
 }

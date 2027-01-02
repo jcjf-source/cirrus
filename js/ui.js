@@ -4,6 +4,7 @@ import { DODGE_TIME } from './skill_rules.js';
 import { finishing } from './star_combat.js';
 import { canSever, thirdBlow, TimeCue } from './star_cues.js';
 import { playFrame } from './framing.js';
+import { isResting, restingView, saveView, tiltBy, twoFingers, zoomBy } from './camera_view.js';
 import { placeLoot } from './loot_labels.js';
 import { championCrest, drawChampions, numberRow, repaintChampions, warmChampions } from './champion_plates.js';
 import { brief, hitText, showNumber, HIT_GLYPHS, numericHit } from './comfort.js';
@@ -438,6 +439,7 @@ export class UI {
     if (this.i.touch !== t) this._ls = undefined;
     this.i.touch = t;
     document.body.classList.toggle('touch', t);
+    this.sightButton();
     this.frameBounds();
   }
 
@@ -545,6 +547,35 @@ export class UI {
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, off);
     b.addEventListener('contextmenu', (e) => e.preventDefault());
   }
+  // the player's own camera. Explore and the wide view of Practice have theirs
+  get steers() {
+    const g = this.g;
+    return g.mode === 'play' && !g.exploring && !g.practice?.wide && !g.paused && !g.leaving && !g.cine && !this.covered;
+  }
+  sight(view) {
+    this.g.sight = view;
+    this.sightButton();
+    clearTimeout(this.sightT);
+    this.sightT = setTimeout(() => saveView(view), 300);
+  }
+  sightButton() {
+    const g = this.g;
+    $('#view-reset').hidden = !this.i.touch || !g?.sight || isResting(g.sight) || !!g.exploring || !!g.practice?.wide;
+  }
+  bindSight(v) {
+    v.addEventListener('wheel', (e) => {
+      // Ctrl and a pinch on a trackpad belong to the browser's own zoom.
+      if (!this.steers || e.ctrlKey) return;
+      const d = clamp((e.shiftKey ? e.deltaY || e.deltaX : e.deltaY) * (e.deltaMode ? 18 : 1), -200, 200);
+      if (!d) return;
+      e.preventDefault();
+      this.sight(e.shiftKey ? tiltBy(this.g.sight, -d * 0.0012) : zoomBy(this.g.sight, Math.exp(d * 0.0009)));
+    }, { passive: false });
+    // the middle button would start the browser's own scrolling
+    v.addEventListener('mousedown', (e) => e.button === 1 && e.preventDefault());
+    $('#view-reset').onclick = () => this.sight(restingView());
+    this.sightButton();
+  }
   bind() {
     const i = this.i,
       v = $('#view'),
@@ -556,6 +587,11 @@ export class UI {
     // Pointer events send down/up for the first/last mouse button only.
     // The edges of a chord arrive as moves, with button naming the change.
     let canvasPointer = null;
+    // the middle button tilts the camera, whatever the other two are doing
+    let lens = null;
+    const pair = twoFingers();
+    const tilt = (dy) => dy && this.sight(tiltBy(this.g.sight, -dy / (0.6 * innerHeight)));
+    this.bindSight(v);
     const edge = (button, pressed) => {
       if (button === 0) {
         if (pressed) this.down('attack', 'mouse');
@@ -576,7 +612,12 @@ export class UI {
       if (this.walk?.camera.grab(e)) return;
       if (e.pointerType === 'touch') {
         this.setTouch(true);
-        if (sid === null && this.g.mode === 'play') {
+        if (this.steers && pair.down(e.pointerId, e.clientX, e.clientY, e.timeStamp)) {
+          sid = null;
+          st.hidden = true;
+          i.mx = i.my = 0;
+        }
+        if (sid === null && !pair.active && this.g.mode === 'play') {
           sid = e.pointerId;
           ox = clamp(e.clientX, 66, innerWidth - 66);
           oy = clamp(e.clientY, 66, innerHeight - 66);
@@ -589,10 +630,19 @@ export class UI {
         this.setTouch(false);
         updateMouse(i, this.g, e, v);
         canvasPointer = e.pointerId;
+        if (e.button === 1 && this.steers) lens = e.clientY;
         edge(e.button, true);
       }
     });
     addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') {
+        const change = pair.move(e.pointerId, e.clientX, e.clientY);
+        if (change && !this.steers) pair.drop();
+        else if (change) {
+          tilt(change.tilt);
+          if (change.zoom !== 1) this.sight(zoomBy(this.g.sight, change.zoom));
+        }
+      }
       if (e.pointerId === sid) {
         let dx = e.clientX - ox,
           dy = e.clientY - oy;
@@ -616,6 +666,11 @@ export class UI {
         this.walk?.camera.align();
       } else if (e.pointerType !== 'touch') {
         updateMouse(i, this.g, e, v);
+        if (!(e.buttons & 4) || !this.steers) lens = null;
+        else if (lens !== null) {
+          tilt(e.clientY - lens);
+          lens = e.clientY;
+        } else if (e.button === 1 && e.target === v) lens = e.clientY;
         if (e.pointerId === canvasPointer && (e.button === 0 || e.button === 2)) {
           const pressed = !!(e.buttons & (e.button === 0 ? 1 : 2));
           if (!pressed || e.target === v) edge(e.button, pressed);
@@ -623,13 +678,14 @@ export class UI {
       }
     });
     const end = (e) => {
+      pair.up(e.pointerId);
       if (e.pointerId === sid) {
         sid = null;
         st.hidden = true;
         i.mx = i.my = 0;
       }
       if (e.pointerId === canvasPointer) {
-        canvasPointer = null;
+        canvasPointer = lens = null;
         edge(0, false);
         edge(2, false);
       }
@@ -659,6 +715,11 @@ export class UI {
       }
       if (e.target?.matches?.('input, textarea, select, [contenteditable=true]') && e.code !== 'Escape') return;
       if (e.code === 'Space' && e.target?.closest?.('#lab-tools button')) return;
+      // None of these can be assigned to an action, so they are always free.
+      if (this.steers && ['PageUp', 'PageDown', 'Home'].includes(e.code)) {
+        e.preventDefault();
+        return this.sight(e.code === 'Home' ? restingView() : tiltBy(this.g.sight, e.code === 'PageUp' ? 0.125 : -0.125));
+      }
       if (e.repeat || i.keys[e.code]) {
         if (i.keys[e.code]) e.preventDefault();
         return;
@@ -692,6 +753,7 @@ export class UI {
       if (action === 'wide') {
         if (this.walk) return this.walk.toggleView();
         if (this.g.dev && !this.covered) this.g.practice.wide = !this.g.practice.wide;
+        this.sightButton();
         return;
       }
       if (action === 'chart') {
@@ -728,7 +790,8 @@ export class UI {
       this.walk?.camera.stop();
       i.keys = {};
       i.mx = i.my = 0;
-      canvasPointer = this.rightAction = null;
+      canvasPointer = this.rightAction = lens = null;
+      pair.drop();
       i.attack = i.whirl = i.secondary = false;
       clearActions(this.g.p);
       if (this.g.labClock) {

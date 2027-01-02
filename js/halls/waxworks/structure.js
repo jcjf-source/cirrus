@@ -1,7 +1,8 @@
 // A pier belongs to one bay grid, including its counterpart on the other wall.
 // Apertures and the ends of parapets come from the compiled floor, never a map image.
 import { closeArea } from '../pack.js';
-import { arch, jambs, pier, rib, wall, within, tracery } from '../gothic.js';
+import { arch, broken, jambs, pier, rib, wall, within, tracery } from '../gothic.js';
+import { spire } from '../choir-kit.js';
 import { border } from '../ground.js';
 import { CASTER, T } from '../../gfx.js';
 import { crown } from '../wax.js';
@@ -28,11 +29,12 @@ export function rail(c, S, e, low) {
 }
 
 // One or two storeys with a continuous string course that carries the upper piers.
-export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false, solid = false, screen=false, tone=1 } = {}) {
+export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false, solid = false, screen=false, tone=1, open=false } = {}) {
   const storey = h + (lines[1] - lines[0]) * 0.8 + 0.8;
   const count = upper ? 2 : 1;
   const first = lines[0], last = lines.at(-1);
   for (let j = 0; j < count; j++) {
+    const shut = solid && !j; // over a closed wall the gallery stands open
     const y = e.y + storey * j, radius = r * (j ? 0.78 : 1), spring = h;
     for (const u of lines) {
       const [x, z] = e.at(u, v);
@@ -48,15 +50,44 @@ export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false
       arch(S, e, o);
       if (j && screen) tracery(S,e,{...o,tone:0.562,bar:0.226,shaft:true});
       const open = within(w, spring, o.q, 0.25);
-      wall(S, e, { from: u - step / 2, to: u + step / 2, y: solid ? y : y + spring, top: y + storey - 0.39,
-        hole: solid ? undefined : (t, Y) => open(t - u, Y - y), h: 0.74, w: 1.6,
-        d: solid ? 2.12 : 1.32, v: solid ? v + 0.91 : v + 0.08, tone: solid ? 0.38 : 0.52, rough: 0.36 });
+      wall(S, e, { from: u - step / 2, to: u + step / 2, y: shut ? y : y + spring, top: y + storey - 0.39,
+        hole: shut ? undefined : (t, Y) => open(t - u, Y - y), h: 0.74, w: 1.6,
+        d: shut ? 2.12 : 1.32, v: shut ? v + 0.91 : v + 0.08, tone: shut ? 0.38 : 0.52, rough: 0.36 });
     }
     const [x, z] = e.at((first + last) / 2, v);
+    if (open && j === count - 1) continue; // the weather has been at the top of this one: see skyline
     S.block(x, y + storey - 0.32, z, last - first + 2.3 * r, 0.66, 2.68, e.yaw, 0.66);
     S.block(x, y + storey - 0.79, z, last - first + 2.1 * r, 0.28, 2.25, e.yaw, 0.42);
   }
   return storey;
+}
+
+// The top of a wall that has lost its roof. Its cornice is in pieces and some of them have gone; over it stand what is left of the next storey, two
+// stones thick, the stumps of its piers with a pinnacle here and there, and the first stones of the vault that leant on them.
+// y: the top of the wall, heart: how much is left (metres)
+export function skyline(S, e, lines, y, { v=back, heart=3, seed=1, r=0.69 } = {}) {
+  const [a,b]=S.span(e,v+1.07), L=b-a, teeth=broken(0,1,seed,1.5), slow=broken(0,1,seed+7,4.6), chip=broken(-0.35,0.35,seed+3,0.8);
+  const wave=u=>0.45+0.55*Math.sin(u*0.34+seed*1.7)*Math.cos(u*0.13+seed), high=u=>max(0.16,heart*(0.12+0.5*max(0,wave(u))+0.42*slow(u)*teeth(u))+chip(u)*0.7);
+  S.part('wall',()=>{
+    for (const [h,t,d,tone,long] of [[-0.79,0.28,2.35,0.44,1.9],[-0.32,0.64,2.72,0.64,1.45]]) {
+      const n=max(1,round(L/long)); for(let i=0;i<n;i++) {
+        const u=a+(i+0.5)*L/n, gone=h>-0.5 && high(u)<heart*0.24 && S.R()<0.6, [x,z]=e.at(u,v+(gone ? 0.28:0)+S.R(-0.035,0.035));
+        S.block(x,y+h-(gone ? 0.03:0),z,L/n-0.016,gone ? t*0.9:t,gone ? d*0.78:d+S.R(-0.05,0.05),e.yaw+S.R(-0.008,0.008),tone*S.R(0.9,1.1),{b:0.06});
+      }
+    }
+  });
+  wall(S,e,{from:a,to:b,y:y-0.02,top:u=>y+high(u),v:v-0.36,d:1.06,w:1.35,h:0.52,tone:0.5,rough:1.4});
+  wall(S,e,{from:a,to:b,y:y-0.02,top:u=>y+high(u)*0.72+chip(u+3)*0.8,v:v+0.62,d:0.94,w:1.5,h:0.56,tone:0.42,rough:1.4});
+  for (const [i,u] of lines.entries()) {
+    const [x,z]=e.at(u,v-0.1), h=high(u), tall=(i*5+seed)%3===0;
+    spire(S,x,z,{y0:y-0.05,top:y+max(1.1,h+(tall ? 1.5:0.35)),w:r*1.75,yaw:e.yaw,tone:0.52,tall:r*4.2,snapped:!tall});
+    // a springer of the vault, broken off after its third or fourth stone
+    const n=2+(i+seed)%3; for(let k=0;k<n;k++) {
+      const t=(k+0.5)*0.25, [p,q]=e.at(u,v-1.15-0.62*Math.sin(t)*1.5);
+      S.part('pier',()=>S.block(p,y-1.0+1.9*Math.sin(t*1.15)*0.95,q,0.62,0.56,0.95-k*0.06,e.yaw,0.56*S.R(0.9,1.1),{pitch:1.05-t*0.85,b:0.07}));
+    }
+    S.part('corbel',()=>{ const [p,q]=e.at(u,v-1.12); S.block(p,y-1.5,q,0.82,0.5,0.72,e.yaw,0.62,{b:0.08}); S.block(...e.at(u,v-0.98).toSpliced(1,0,y-1.92),0.6,0.42,0.5,e.yaw,0.54,{b:0.1}); });
+  }
 }
 
 // An infill returns round the corner to the next wall. All three courses
@@ -71,7 +102,15 @@ export function returns(S, e, lo, hi, height, v, depth = 2.15) {
       for (const h of [0.3,1.83,height-0.58,height-0.2]) {
         S.block(x,e.y+h,z,L+0.045,0.305,depth+0.23,e.yaw,0.54);
       }
+      for (let h=6.2; h<height-3; h+=5.6) S.block(x,e.y+h,z,L+0.045,0.3,depth+0.2,e.yaw,0.6,{b:0.05});
     });
+    // The bare core is faced with courses, and a wide one has blind arches in it, a row to each storey
+    wall(S,e,{from,to,y:e.y+1.95,top:e.y+height-0.75,h:0.74,w:1.5,d:0.24,v:v-depth/2-0.03,tone:0.47,rough:0.5});
+    const n=Math.floor(L/3.6); if (!n) continue;
+    for (let h=0.45; h<height-7; h+=5.6) for (let i=0;i<n;i++) {
+      const u=from+(i+0.5)*(to-from)/n, w=min(3.1,(to-from)/n-1.1), o={u,w,y:e.y+h+(h>1?0.18:0),q:0.78,spring:2.5,orders:2,t:0.26,deep:0.5,back:0.1,v:v-depth/2-0.2,tone:0.6,hood:false};
+      arch(S,e,o); jambs(S,e,o);
+    }
   }
 }
 
@@ -141,10 +180,11 @@ export function perimeter(c, p, S, X, M) {
       const lines = Array.from({ length: n + 1 }, (_, i) => (i / n - 0.5) * (e.L - 2.8));
       const tall = kind === 'screen';
       const high = tall ? 7.4 : p.id === 'dipping-arcade' ? 6.5 : 4.3;
-      const upper = tall || p.id === 'east-gallery';
-      const storey = arcade(S, e, lines, { solid: kind === 'wall', upper, h: high, r: tall ? 0.99 : 0.69, screen:tall });
+      const upper = tall || p.id === 'east-gallery' || p.id === 'sluice-crossing', open = !tall && !/kilns|wick/.test(p.id);
+      const storey = arcade(S, e, lines, { solid: kind === 'wall', upper, h: high, r: tall ? 0.99 : 0.69, screen:tall, open });
       ledgeLights(c,p,S,X,M,e,lines,high,tall ? 0.99 : 0.69,storey,kind==='wall');
       returns(S,e,lines[0],lines.at(-1),storey * (upper ? 2 : 1),back);
+      if (open) skyline(S,e,lines,p.y+storey*(upper ? 2:1),{heart:upper ? 3.4:2.4,seed:round(abs(e.x*3+e.z))%17});
       if (kind === 'wall') {
         // The plinth closes the gap under the recessed stonework.
         S.along(e, 0.82, p.y, 0.48, 2.1, { tone: 0.5 });

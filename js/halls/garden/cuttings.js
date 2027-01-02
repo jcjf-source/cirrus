@@ -5,9 +5,13 @@ import { C,S,origin,layer,root,plinth,roundel,bowl,lily,cut,sprays,glow } from '
 import { arch,screen,barrel } from './glass.js';
 import { waterline } from './horizon.js';
 import { junction } from './junction.js';
+import { gallery, pottingBench, willowBasket, outlet } from './made/propagation.js';
+import { cataract, mistGallery } from './made/cataract.js';
+import { flowerHouse } from './made/canals.js';
 
 export function bench(k,p,a,c) {
   plinth(k,p,7.06,2.04,1.09,a,C.iron);
+  if(k.finished)return pottingBench(k,p,a,c);
   k.box(p,6.72,1.68,1.09,.27,C.copper,a);
   k.box(p,6.61,1.51,1.36,.12,C.pool,a);
   for(let j=-1;j<=1;j++) {
@@ -22,9 +26,10 @@ function bay(k,p,a,c) {
   barrel(k,p,a,7.44,5,18,1,c||C.slate,0,1.14);
   screen(k,at(p,a,0,-2.3),a,6.9,11.47,2,c||C.slate);
   bench(k,at(p,a,0,-.43),a,c);
+  if(k.finished)gallery(k,p,a,c);
   if(c) {
     for(const s of S)sprays(k,at(p,a,s*2,2.5),17.39,6.13,a,c);
-    glow(k,()=>k.box(at(p,a,0,-2.09),6.72,.08,6.69,.133,c,a));
+    if(!k.finished)glow(k,()=>k.box(at(p,a,0,-2.09),6.72,.08,6.69,.133,c,a));
   }else{
     for(let i=0;i<9;i++)k.box(at(p,a,0,-2.09),6.66,.17,1.41+i*.94,.82,C.ink,a);
   }
@@ -35,6 +40,7 @@ function basket(k,p,y,h,c) {
   for(let j=0;j<3;j++)rod(k,p,polar(p,1.41,j*120),y,q,.098,C.bronze);
   k.drum(p,1.09,q-.72,.78,C.iron,10,1.5);
   k.drum(p,1.54,q-.23,.31,C.bronze,10);
+  if(k.finished)willowBasket(k,p,q);
   lily(k,p,q+.08,1.92,c);
   sprays(k,p,q-.54,2.04,0,c);
 }
@@ -69,6 +75,7 @@ export const rooms={
     arch(k,at(p,0,-19,2),Math.PI/2,22,18,2.26,0,true);
     for(const s of S)bowl(k,at(p,0,9*s,18),4.54,C.pearl);
     roundel(k,p,12);
+    if(k.finished)mistGallery(k,p);
   },
   'dark-bay-n'(k) {
     const p=origin(k);
@@ -94,6 +101,7 @@ export const rooms={
       arch(k,q,Math.PI/2,19,17.1,1.95);
       basket(k,q,17.23,6.47,s<0?C.lilac:C.cream);
     }
+    if(k.finished)flowerHouse(k,p);
     roundel(k,p,12);
   },
   'cuttings-court'(k) {
@@ -101,9 +109,11 @@ export const rooms={
     for(const [t,c] of [[24,C.cream],[46,null],[68,C.lilac]])bay(k,polar(p,24.23,t),rad(t),c);
     for(const t of [153,211,270])bowl(k,polar(p,23.5,t),3.78,t===211?C.lilac:C.pearl);
     roundel(k,p,17);
+    if(k.finished)cataract(k,p);
   },
   'water-beds-exit'(k) {
     const p=origin(k);
+    if(k.finished)outlet(k,p);
     for(const s of S) {
       bench(k,at(p,0,s*15,-5),s*Math.PI/2,s<0?C.pearl:C.lilac);
       bowl(k,at(p,0,0,s*13),4.61,s<0?C.cream:C.lilac);
@@ -111,11 +121,11 @@ export const rooms={
   }
 };
 export const views={
-  'root-under-nw':[[0,0,-90,4,8],[-96,-2,[-196,5.93,-128.6],19,58]],
+  'root-under-nw':[[0,0,-152,-8,5.61],[-96,-2,[-196,5.93,-128.6],19,58]],
   'waterfall-bay-w':[[10,2,90,7,9],[97,12,[-111,5,-42],39,56]],
   'dark-bay-n':[[4,10,27,8,10],[17,15,[-51,9,-139],47,54]],
   'cutting-vault':[[0,8,0,8,7],[0,16,[-48,7,-204],28,53]],
-  'trough-landing':[[0,9,-21,8,9],[43,21,[-6,4,-4],51,54]],
+  'trough-landing':[[20,-15,-76,3,8.5],[43,21,[-6,4,-4],51,54]],
   'cuttings-court':[[-9,8,-48,6,10],[-45,12,[105,6,71],44,56]],
-  'water-beds-exit':[[-6,-4,-119,8,9],[-126,23,[194,3,134],43,50]],
+  'water-beds-exit':[[-6,-4,-126,-4,8.7],[-126,23,[194,3,134],43,50]],
 };

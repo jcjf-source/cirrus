@@ -1,7 +1,8 @@
 import { T, TAU } from '../../gfx.js';
 import { links } from '../wax.js';
 import { H, sides, iron, steel, brass, bronze, copper, soot } from './forge.js';
-import { flow, pour, waterfall, warm } from './molten.js';
+import { lampFloor } from '../roundel.js';
+import { flow, pour, splash, steam, waterfall, warm } from './molten.js';
 
 const { sin, cos, PI, round, max } = Math;
 
@@ -17,6 +18,7 @@ export function studs(F, r, y, count, size = 0.064, colour = brass, offset = 0) 
 
 export function medallion(c, p, S, M, q) {
   const { x, y: z } = q, r = q.w/2, y = p.y, sluice = p.id === 'sluice-crossing';
+  if (!c.w.fit) { lampFloor(c,x,y+0.03,z,r*1.02,'tallow',1.15); return; }
   const F = M.child([x,y,z]), metal = sluice ? brass : bronze;
   // The stones are voussoirs, with the joint between successive rings offset.
   S.add(new T.CylinderGeometry(r,r,0.07,80),[x,y+0.018,z],{ tone: 0.28 });
@@ -70,6 +72,7 @@ export function trench(c, p, S, X, M, q) {
     // the crossing. South and east carry it on towards the lower levels.
     const reverse = q.id === 'sluice-canal-n' || q.id === 'sluice-canal-s';
     flow(c,[x,y+0.055,z],w-0.23,h,yaw,reverse ? -1 : 1);
+    for (const t of h > 9 ? [-0.3,0.06,0.38] : [0.1]) { const [a,b,d] = F.world([0,0.2,t*h]); steam(c,[a,b,d],w*0.24,2.7); }
   }
   for (const s of sides) {
     const n = round(h/1.78);
@@ -158,21 +161,24 @@ export function gate(c,p,S,X,M,q) {
     }
     F.rod([s*1.56,3.14,0.67],[s*1.56,3.14,1.24],0.125,iron);
     F.ring([s*1.56,3.16,1.09],0.167,0.054,brass,0);
+    if (north) { wheel(F.child([s*2.52,2.5,1.16]),0.56,true); F.rod([s*2.52,2.5,0.7],[s*2.52,2.5,1.2],0.1,steel); continue; } // here the wax itself comes down over the leaf
     F.rod([s*0.87,4.29,0.61],[s*0.87,4.29,1.32],0.117,bronze);
     links(S,F.world([s*1.56,3.14,1.15]),F.world([s*0.87,4.29,1.22]),0.08,0.218);
   }
   F.box([0,4.21,0],[4.6,0.49,1.54],iron);
   F.box([0,3.12,0.76],[3.88,0.26,0.54],iron);
-  F.rod([0,4.29,-0.47],[0,4.29,1.47],0.26,bronze,16);
-  wheel(F.child([0,4.29,1.29]),1.19,true);
-  links(S,F.world([0,3.1,0.64]),F.world([0,4.28,0.7]),0,0.21);
+  if (!north) {
+    F.rod([0,4.29,-0.47],[0,4.29,1.47],0.26,bronze,16);
+    wheel(F.child([0,4.29,1.29]),1.19,true);
+    links(S,F.world([0,3.1,0.64]),F.world([0,4.28,0.7]),0,0.21);
+  }
   // A grating behind the leaf keeps the sluice a solid object when seen side-on.
   F.box([0,1.94,-0.33],[4.3,3.86,0.66],iron);
   const end = north ? 2.5 : 3;
   flow(c,F.world([0,0.075,end/2]),2.19,end,yaw,-1.7);
   for (const s of sides) {
     F.box([s*1.22,0.103,end/2],[0.266,0.215,end],bronze);
-    pour(c,F.world([s*0.92,0.89,0.7]),F.world([s*0.93,0.07,1.23]),0.086);
+    if (!north) pour(c,F.world([s*0.92,0.89,0.7]),F.world([s*0.93,0.07,1.23]),0.086);
   }
   if (north) {
     // Upper weir, built into the centre of the blind north arcade.
@@ -182,14 +188,27 @@ export function gate(c,p,S,X,M,q) {
       F.rod([s*1.94,4.42,0.06],[s*1.94,10.63,0.06],0.18,bronze,12);
     }
     post(0,7.31,-2.23,3.46,6.54,1.62,0.38);
-    F.box([0,10.32,-1.09],[3.55,0.51,2.09],copper);
-    flow(c,F.world([0,10.6,-1.1]),3.1,2.33,0,-1.7);
-    waterfall(c,F.world([0,10.61,-0.01]),3.09,7.16);
-    for (const u of [-1.45,-1.22,0.83,1.37]) {
-      pour(c,F.world([u,10.57,0]),F.world([u*0.85,3.69,0.27]),c.R(0.047,0.093));
+    // The trough that brings it, and its lip: a tongue of cast bronze with a rolled edge, on two iron brackets
+    F.box([0,10.18,-1.16],[3.55,0.4,2.09],copper);
+    for (const s of sides) {
+      F.box([s*1.66,10.58,-1.0],[0.24,0.62,2.3],bronze); F.box([s*1.66,10.91,-1.0],[0.36,0.1,2.36],brass);
+      F.lathe([s*1.66,10.38,0.2],[[0,0],[0.2,0],[0.24,0.1],[0.2,0.56],[0.28,0.62],[0.1,0.72],[0,0.9]],brass,12);
+      F.beam([s*1.2,9.1,-0.42],[s*1.2,10.05,0.2],0.2,0.24,iron,0.03); F.box([s*1.2,9.3,-0.42],[0.3,1.1,0.14],iron,0,0.03);
     }
+    F.box([0,10.2,0.0],[3.3,0.3,0.5],bronze,0,0.06); F.rod([-1.62,10.2,0.24],[1.62,10.2,0.24],0.17,brass,16);
+    flow(c,F.world([0,10.66,-1.3]),3.06,1.9,0,-1.7);
+    waterfall(c,F.world([0,10.62,-0.06]),2.86,5.72);
+    // It lands in a basin on the head of the gate: staves of copper in iron hoops over a stone corbel. In front the rim is low, and there it
+    // goes over a second time, down the leaf of the gate and into the channel
+    for (const [h,w,d,k] of [[4.62,3.96,1.9,bronze],[4.78,4.2,2.16,iron]]) F.box([0,h,0.02],[w,0.18,d],k,0,0.04);
+    for (const s of sides) { F.box([s*2.0,5.12,0.02],[0.16,0.62,2.1],copper,0,0.03); F.box([s*2.0,5.45,0.02],[0.28,0.12,2.24],brass,0,0.04); }
+    for (const d of [-1.0,1.06]) { const low=i=>d>0 && Math.abs(i-4)<3; for (let i=0;i<9;i++) F.box([(i-4)*0.44,low(i) ? 4.95:5.12,d],[0.42,low(i) ? 0.28:0.62,0.15],i%2 ? copper:bronze,0,0.03); F.box([0,4.9,d*1.06],[4.24,0.11,0.1],iron,0,0.02); }
+    F.box([0,5.45,-1.0],[4.24,0.12,0.27],brass,0,0.04); for (const s of sides) { F.box([s*1.63,5.45,1.06],[0.98,0.12,0.27],brass,0,0.04); F.lathe([s*1.16,4.86,1.1],[[0,0],[0.13,0],[0.15,0.08],[0.12,0.5],[0.19,0.58],[0.08,0.68],[0,0.8]],brass,12); } F.rod([-1.1,5.08,1.14],[1.1,5.08,1.14],0.11,brass,14);
+    splash(c,F.world([0,5.2,0.04]),[1.93,0.98]);
+    waterfall(c,F.world([0,5.2,0.72]),2.16,5.02);
+    splash(c,F.world([0,0.1,1.72]),[1.34,0.82]);
     for (let i=0; i<5; i++) {
-      const [a,b,d] = F.world([c.R(-1.42,1.42),4.47,c.R(0.75)]);
+      const [a,b,d] = F.world([c.R(-1.42,1.42),5.5,c.R(0.75)]);
       c.smoke(a,b-c.base,d,c.R(1,2));
     }
     warm(c,q.x,p.y+6.1,q.y,2.5);

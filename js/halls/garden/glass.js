@@ -3,8 +3,10 @@
 import { at,angle,lerp,len,polar,rad,rod,hoop } from '../hours/kit.js';
 import { roadFrame } from '../hours/west-arcades.js';
 import { C,S,vec,pane,plinth,sprays,lantern } from './flora.js';
+import { archivolt,fanlight,lanternRoof,roof } from './made/ironhouse.js';
 
 export function pier(k,p,h,w,a=0,y=0) {
+  if(k.finished)return k.made.pier(k,p,h,w,a,y);
   const f=Math.min(.2*h,w*1.25);
   plinth(k,p,w,w,f,a,C.stone,y);
   k.box(p,w*.69,w*.69,y+f,h-f*1.58,C.lime,a,'pier');
@@ -21,6 +23,7 @@ export function arch(k,p,a,span,h,w=1.6,y=0,vine=false) {
   hoop(k,p,y+s,r+.3*w,.137*w,.81*w,C.brass,a,-90,90,18);
   hoop(k,p,y+s,r-.24*w,.146*w,.83*w,C.bronze,a,-90,90,18);
   k.box(p,.61*w,.98*w,y+h-.55*w,.79*w,C.bronze,a);
+  if(k.finished)archivolt(k,p,a,r,y+s,w);
   if(vine) {
     for(const s of S) for(const t of [.36,.91])sprays(k,at(p,a,s*r*Math.sin(t)),y+h-r*(1-Math.cos(t)),
       r*(.47+.19*t),a,vine===true?C.lilac:vine);
@@ -66,6 +69,7 @@ export function screen(k,p,a,l,h,n,col=C.ice,y=0) {
     }
     k.box(q,w*.19,w*.31,y+w*.76,h-r-w*.76,C.bronze,a);
     hoop(k,q,y+h-r*.437,.306*r,.08*r,.263*w,C.bronze,a,0,360,12);
+    if(k.finished)fanlight(k,q,a,r,y+h-r,w,y+w*.77);
   }
   k.box(p,l+w*.66,w*.71,y+h-.1,w*.36,C.bronze,a);
 }
@@ -96,6 +100,10 @@ export function barrel(k,p,a,span,d,h,n,col=C.ice,y=0,w=1.65,festoon=false,door=
     }
     rib(k,q,a,r,b,.32*w,C.iron);
     if(j===n)continue;
+    if(k.finished) {
+      roof(k,q,pt(j+1),a,r,b,w,col,j);
+      continue;
+    }
     for(let i=0;i<=10;i++){
       const t=(i-5)*Math.PI/10,[u,Y]=ring(j,t),[v]=ring(j+1,t);
       k.bar(u,v,i%5?.127:.33,Y-.107,.214,i%5?C.bronze:C.iron);
@@ -106,7 +114,7 @@ export function barrel(k,p,a,span,d,h,n,col=C.ice,y=0,w=1.65,festoon=false,door=
   }
 }
 
-export function dome(k,p,r,s,n,col=C.ice,{omit=[],y=0,w=2.2,tall=1,eye=.23}={}) {
+export function dome(k,p,r,s,n,col=C.ice,{omit=[],y=0,w=2.2,tall=1,eye=.23,burst=false}={}) {
   const b=y+s,bays=360/n,small=k.layer==='surrounds',m=small?5:8;
   const peak=b+r*tall*Math.sqrt(1-eye*eye);
   const pt=(j,l)=>polar(p,r*l,j*bays);
@@ -119,12 +127,19 @@ export function dome(k,p,r,s,n,col=C.ice,{omit=[],y=0,w=2.2,tall=1,eye=.23}={}) 
       hoop(k,lerp(q,v,.5),b-R-.46*w,R,.35*w,.74*w,C.bronze,angle(q,v),-90,90,10);
     const f=i=>Math.acos(eye)*i/m;
     const hi=i=>b+r*tall*Math.sin(f(i)),u=(j,i)=>pt(j,Math.cos(f(i)));
+    if(k.finished)lanternRoof(k,u,hi,j,m,w,col,small);
     for(let i=0;i<m;i++) {
       const l=u(j,i),e=u(j,i+1),h=hi(i),H=hi(i+1),v=u(j+1,i);
       rod(k,l,e,h,H,.266*w,C.iron,.363*w);
       if(!small)rod(k,l,e,h,H,.092*w,C.brass,.391*w);
       if(i)k.bar(l,v,.123*w,h-.084*w,.174*w,C.bronze);
-      if(!small)pane(k,[vec(l,h),vec(e,H),vec(u(j+1,i+1),H),vec(v,h)],col);
+      if(small)continue;
+      if(burst&&(i+2*j)%7<3) {
+        if((i+2*j)%7===0)continue;
+        const tip=lerp(lerp(l,e,.54),lerp(v,u(j+1,i+1),.54),.67);
+        pane(k,[vec(l,h),vec(e,H),vec(tip,h+.54*(H-h))],col);
+        rod(k,l,tip,h,h+.54*(H-h),.049,k.paint('metal',C.ice));
+      } else pane(k,[vec(l,h),vec(e,H),vec(u(j+1,i+1),H),vec(v,h)],col);
     }
   }
   k.ring(p,r*eye+.25*w,.53*w,peak-.19*w,.444*w,C.iron,0,360,n);

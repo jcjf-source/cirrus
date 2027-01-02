@@ -466,7 +466,7 @@ PALETTES.regalia = {
 // The Foundry of Wings as it is walked in Explore: storm cloud over the crags, a low pale sun through its rents, and the light of the furnaces
 PALETTES.smelter = {
   ...PALETTES.regalia,
-  mist: 60,
+  mist: 60, drowned: true,
   sky: [0x343b41, 0x9a9c96, 0x5b6265],
   fog: 0x61696d,
   sea: 0x61696d,

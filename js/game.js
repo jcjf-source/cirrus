@@ -3,6 +3,7 @@ import * as LIFT from './lift.js';
 import { recordOutfit } from './set_effects.js';
 import { combatTime } from './combat_timing.js';
 import { feedback, readComfort } from './comfort.js';
+import { leaning, readView, roomier } from './camera_view.js';
 import { boardingFrame, courtDistance, filmFrame, framePlayer, SIGHT } from './framing.js';
 import { T, DAY, DIRECT, glowMat, pbr, mirror, releaseMeshes, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh, loadSetting } from './world.js';
@@ -63,8 +64,8 @@ import { Penance } from './penance.js';
 import { BellView } from './bell_view.js';
 import { ArrowView } from './arrow_view.js';
 import { swingTargets, strikeScenery } from './partitions.js';
-import { walkSite, walkVoyage } from './explore.js';
-import { stageNow, stageVoyage } from './realm_stages.js';
+import { walkSite } from './explore.js';
+import { arrivalStage, stageNow, stageVoyage } from './realm_stages.js';
 import { fetchPlanned, plannedLayout, plannedStage } from './plan_stages.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
@@ -112,6 +113,9 @@ class Core {
     this.cam = new T.PerspectiveCamera(42, 1, 0.5, 420);
     this.cam.layers.enable(DIRECT);
     this.look = new T.Vector3();
+    this.sight = readView(); // the player's own tilt and zoom, and where the camera has got to on its way there
+    this.lean = this.sight.tilt;
+    this.span = this.sight.zoom;
     this._c = new T.Vector3();
     this._t = new T.Vector3();
     this._d = new T.Vector3();
@@ -171,7 +175,8 @@ class Core {
       if (walk) {
         this.practice = { ...practiceCrew(walk.boss, new URLSearchParams({ class: params.get('class') || '' })), safe: true, wide: params.has('wide') };
         const { account } = this.practice;
-        Object.assign(account.heroes[account.active], stageVoyage(account, walk.realm, params.get('stage')) ?? walkVoyage(account, walk));
+        const arrival = arrivalStage(walk.realm, params.get('court')).slug;
+        Object.assign(account.heroes[account.active], stageVoyage(account, walk.realm, params.get('stage')) ?? stageVoyage(account, walk.realm, arrival));
       } else if (this.dev) this.practice = { ...practiceCrew(params.get('dev'), params), wide: params.has('wide') };
       if (this.practice) this.account = this.practice.account;
       else {
@@ -326,7 +331,7 @@ class Core {
     w.show();
     this.stain.enter(w);
     this.mirror.on = !!(w.glaze || w.setting?.glaze || w.setting?.ocean);
-    if (this.mirror.on) this.mirror.light(w.pal, GAIN);
+    if (this.mirror.on) this.mirror.light(w.pal, GAIN, w.setting?.ocean?.sharp);
     LIFT.raise(w.zone && w.lay);
     const lay = w.lay,
       pal = w.pal;
@@ -1149,13 +1154,19 @@ class Core {
         V = this.hang,
         // from further off everyone is smaller: a phone on its side cannot afford that, and a duel does not need it
         near = V ? Math.max(this.in.touch ? clamp((620 - innerHeight) / 260, 0, 1) * 0.24 : 0, this.boss ? 0.22 : 0) : 0,
-        D0 = (V ? V.dist * (1 - near) + port * ((this.boss && V.duel) || 3.5) : 15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : this.outro ? 1.14 : 1),
-        pitch = V ? V.pitch : 0.9;
+        // Explore has an orbit of its own, and always sets out from the realm's view.
+        own = !this.exploring,
+        late = clamp((this.rt || 0) - (this.camAt ?? (this.rt || 0)), 0, 0.15),
+        lean = (this.lean = damp(this.lean, own ? this.sight.tilt : 0, 12, late)),
+        span = (this.span = damp(this.span, own ? this.sight.zoom : 1, 12, late)),
+        // from above less of the way ahead fits in, so it rises a little as it leans
+        D0 = span * (1 + 0.15 * lean) * roomier(this.in.touch, innerHeight) * (V ? V.dist * (1 - near) + port * ((this.boss && V.duel) || 3.5) : 15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : this.outro ? 1.14 : 1),
+        pitch = leaning(V ? V.pitch : 0.9, lean);
       c.fov = (V ? V.fov : 42) + port * 9;
       // Match the old 60 Hz easing at any refresh rate. A turn from
       // landscape to portrait needs the new distance immediately.
       const now = this.rt || 0;
-      const elapsed = clamp(now - (this.camAt ?? now), 0, 0.15);
+      const elapsed = late;
       const play = this.ui?.playFrame;
       const frame = this.boss?.fight && !this.boss.cycle && this.boss.phase === 1 ? play?.entrance || play : play;
       const room = 1 + (this.crowd || 0) * (V ? 0.4 : 1);
@@ -1165,8 +1176,10 @@ class Core {
       // Track a wider shot while a mark is active so its release eases
       // from the distance the player was actually seeing.
       const desired = Math.max(base, actor / room, minD / ((this.calm ?? 1) * room));
-      const ease = desired > base && desired > this.camD ? 5.6 : 3.08;
-      this.camD = this.lastAspect === asp ? damp(this.camD, desired, ease, elapsed) : desired;
+      // The player's zoom has its own, quicker easing above: keep it out of this one.
+      const wanted = desired / span;
+      const ease = desired > base && wanted > this.camD ? 5.6 : 3.08;
+      this.camD = this.lastAspect === asp ? damp(this.camD, wanted, ease, elapsed) : wanted;
       this.camAt = now;
       this.lastAspect = asp;
       c.updateProjectionMatrix();
@@ -1177,7 +1190,7 @@ class Core {
         sy = (Math.sin(T1 * 1.4 + 2) + Math.sin(T1 * 2.7)) * 0.5 * q,
         sz = steady ? 0 : this.kickZ || 0,
         punch = steady ? 1 : (1 + (this.zp || 0)) * (1 - (this.close || 0)),
-        D = Math.max(minD, this.camD * punch * (this.calm ?? 1) * room);
+        D = Math.max(minD, this.camD * span * punch * (this.calm ?? 1) * room);
       // Ease out to the same safe framing used on the first playable frame.
       if (this.p && !this.p.dead && !this.practice?.wide && frame) {
         framePlayer(this.look, this.p, frame, D, pitch, c.fov, asp);
@@ -1186,7 +1199,8 @@ class Core {
       c.lookAt(this.look.x + sx * 0.75, SIGHT + rise, this.look.z + sz * 0.75);
       c.rotateZ(Math.sin(T1 * 0.9) * q * 0.035);
       // a drawn stage can have the camera sink behind him on the way to something worth seeing
-      const low = this.p && !this.practice?.wide ? this.world.lay.film?.(this.p) || 0 : 0;
+      // (whoever looks straight down has chosen to, and stays there)
+      const low = (this.p && !this.practice?.wide ? this.world.lay.film?.(this.p) || 0 : 0) * (1 - lean);
       if (low) {
         const a = lerp(pitch, 0.24, low), d = D * (1 + 0.1 * low);
         c.position.set(this.look.x + sx, Math.sin(a) * d + sy + rise + 1.2 * low, this.look.z + Math.cos(a) * d + sz);

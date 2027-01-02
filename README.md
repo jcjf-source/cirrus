@@ -38,30 +38,41 @@ The title tracks game files, islands and scenery, characters, and lighting and e
 
 The title music starts when the menu is ready. If the browser needs a gesture, choose **Play theme** beside the speaker. The speaker and the Music slider keep their saved settings.
 
+## Move the camera
+
+Each realm has its own resting angle. From there you can lean the camera over until it looks almost straight down, and zoom in or out. The view is saved on the device.
+
+| | Tilt | Zoom | Reset |
+| --- | --- | --- | --- |
+| Mouse and keyboard | Hold the middle button and drag up, Shift and scroll, or **Page Up** and **Page Down** | Scroll | **Home** |
+| Touchscreen | Slide two fingers up | Pinch | The round arrow, shown once you have moved the camera |
+
+**Menu → Camera** has a slider for each. Put both fingers down together: a second finger that lands while you walk is ignored, so it cannot stop you in a fight. Explore and the wide view of Practice keep their own cameras.
+
 ## Explore the twelve realms
 
-Choose **Explore realms** on the title screen to walk through any of the twelve landscapes. Explore uses a temporary character. There are no enemies, locked gates, rewards or changes to your crew. The campaign still ends in the Painted Orchards.
+Choose **Explore realms** on the title screen to walk through the stages of any of the twelve realms. A realm opens at the first stage on its chart. Choose another from the list beside its name. Explore uses a temporary character. There are no enemies, locked gates, rewards or changes to your crew. The campaign still ends in the Painted Orchards.
 
 Move with **WASD** or the **arrow keys** and roll with **Space**. Drag to turn and tilt the camera, then scroll to zoom. The **eye** or **L** switches between a low view and the usual camera. **O** switches between wide and close views. On a touchscreen, drag to move and tap the eye to look around with the other thumb. The steering side follows your control settings.
 
-Open **Map** with **G**. Choose a numbered stop or any of the five boss arenas. The blue marker shows your position and viewing direction. **Hide controls** or **H** clears the screen for a screenshot. Click, tap or press **H** to bring the controls back. Select the realm name or press **Esc** to change realms or return to the main menu.
+Open **Map** with **G**. Choose a numbered stop, one of the five boss arenas or another stage. The blue marker shows your position and viewing direction. **Hide controls** or **H** clears the screen for a screenshot. Click, tap or press **H** to bring the controls back. Select the realm name or press **Esc** to change realms or return to the main menu.
 
-The address updates when you select a stop, arena or view. Try [the ship graveyard](http://localhost:8000/?explore=sea&at=5), [the Anchorite’s circle from above](http://localhost:8000/?explore=sea&court=anchorite&at=arena&wide) or [the Lighthouse from ground level](http://localhost:8000/?explore=sea&court=lighthouse&at=arena&look). The link recalls the camera mode. You can drag and zoom again after opening it. Use the same query on a deployed copy. The [realm concept index](docs/realms/REALMS.md) lists the chosen paintings.
+The address updates when you select a stop, arena or view. Try [the Salt Harbour](http://localhost:8000/?explore=sea&stage=salt-harbour), [the Anchorite’s circle from above](http://localhost:8000/?explore=sea&court=anchorite&at=arena&wide) or [the Lighthouse from ground level](http://localhost:8000/?explore=sea&court=lighthouse&at=arena&look). The link recalls the camera mode. You can drag and zoom again after opening it. Use the same query on a deployed copy. The [realm concept index](docs/realms/REALMS.md) lists the chosen paintings.
 
-| Local walk | Look for |
+| Realm | Opens at |
 | --- | --- |
-| [The Halcyon Shelf](http://localhost:8000/?explore=shelf) | Staggered quays, porticoes and projecting gardens |
-| [The Painted Orchards](http://localhost:8000/?explore=orchards) | Two paths through the blossom trellises |
-| [The Thousand Lamps](http://localhost:8000/?explore=lamps) | A continuous candlelit nave with a side chapel |
-| [The Choir Stair](http://localhost:8000/?explore=stair) | A pipe organ climbing towards a broken rose window |
-| [The Silent Sea](http://localhost:8000/?explore=sea) | Tidal pools, stranded ships and exposed salt flats |
-| [The Court of Hours](http://localhost:8000/?explore=hours) | A clockwork plaza, a choice of routes past the pendulum, and a landmark of its own round the last floor of each of the twelve stages |
-| [The Ivory Throne](http://localhost:8000/?explore=ivory) | Kneeling armour, the scales and a tiled verdict board |
-| [The Foundry of Wings](http://localhost:8000/?explore=foundry) | A network of hot and cold channels beneath iron gratings |
-| [The Archive of Names](http://localhost:8000/?explore=archive) | Stacks of books, a working press and pools of ink |
-| [The Winter Basilica](http://localhost:8000/?explore=winter) | A frozen nave with two transepts and a hidden ember |
-| [The Garden of Eclipses](http://localhost:8000/?explore=garden) | Curved paths around a central glasshouse |
-| [The Unsetting](http://localhost:8000/?explore=unsetting) | Split approaches to a scorched solar ring |
+| [The Halcyon Shelf](http://localhost:8000/?explore=shelf) | Halcyon Steps |
+| [The Painted Orchards](http://localhost:8000/?explore=orchards) | First Harvest |
+| [The Thousand Lamps](http://localhost:8000/?explore=lamps) | The Tithe Door |
+| [The Choir Stair](http://localhost:8000/?explore=stair) | First Breath |
+| [The Silent Sea](http://localhost:8000/?explore=sea) | Salt Harbour |
+| [The Court of Hours](http://localhost:8000/?explore=hours) | The First Dial |
+| [The Ivory Throne](http://localhost:8000/?explore=ivory) | The Causeway |
+| [The Foundry of Wings](http://localhost:8000/?explore=foundry) | Iron Apron |
+| [The Archive of Names](http://localhost:8000/?explore=archive) | Admissions |
+| [The Winter Basilica](http://localhost:8000/?explore=winter) | Fresh Snow |
+| [The Garden of Eclipses](http://localhost:8000/?explore=garden) | Two Shadows |
+| [The Unsetting](http://localhost:8000/?explore=unsetting) | The Last Port |
 
 ### Try the Thousand Lamps walk prototype
 
@@ -511,6 +522,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/scenery_load.js` | Shared scenery downloads and per-file progress before the island is assembled |
 | `js/realms.js`, `js/atlas.js` | Realms, omens, scaling, persistent sites, unlock conditions and clear records |
 | `js/firmament.js`, `js/chart_routes.js`, `firmament.css` | Chart navigation, unlock previews, boss shortcuts and patron selection |
+| `js/camera_view.js` | The player's own tilt and zoom, the two-finger gesture and where they are stored |
 | `js/framing.js` | Camera framing for touch controls, arena entrances and boarding |
 | `js/roster.js`, `js/bosses.js` | Encounter IDs, portraits, temporary bodies and lazy model loaders |
 | `js/boss_court.js`, `js/court_moves.js`, `js/court_patterns.js` | Shared boss behaviour, attack cues and individual encounter scripts |
@@ -682,7 +694,7 @@ Run `node --test "tests/*.test.js"` from the root to check routes, unlocks, save
 
 After changing `charMat`, `paints` or `rags`, open **Gear** and select **Inspect**. Check the armour, cloth and Blade view, then close the panel and check the world lighting. The portrait renderer extends these shaders when it first draws the mannequin. A missing shader line raises a `darkroom` error in the browser console.
 
-For the scenery check, open a fresh local [Explore session](http://localhost:8000/?explore=shelf) and run the following in the browser console after `window.cirrus` is ready. It jumps to every stop, walks each link both ways and visits all 60 arenas. It also checks that the crew and chart are unchanged. Pass `{ realms: ['garden', 'winter'] }` to check specific realms.
+For the scenery check, open a fresh local [Explore session](http://localhost:8000/?explore=shelf) and run the following in the browser console after `window.cirrus` is ready. It loads each realm’s long walk, which Explore itself no longer lists, then jumps to every stop, walks each link both ways and visits all 60 arenas. It also checks that the crew and chart are unchanged. Pass `{ realms: ['garden', 'winter'] }` to check specific realms.
 
 ```js
 console.table(await (await import('./tools/realm-playtest.mjs')).realmPlaytest())

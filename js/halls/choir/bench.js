@@ -10,7 +10,7 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add3 = (a, b, k =
 export const vec = { sub, add3, cross, dot, unit };
 const COATS = { carved: 1, wall: 1, chalk: 1, wood: 1, metal: 1, pipe: 1 };
 // what each ink is made of, when nobody says
-const COAT = new Map(Object.entries({ stone: 'wall', dark: 'wall', pale: 'carved', rock: 'carved', silver: 'pipe', dull: 'pipe', brass: 'metal', gold: 'metal', bronze: 'metal', iron: 'metal', steel: 'metal', verdigris: 'metal', aged: 'metal', oak: 'wood', pine: 'wood', black: 'wood', bark: 'wood', ivory: 'chalk', ebony: 'chalk', page: 'chalk', leather: 'chalk', cloth: 'chalk', wax: 'chalk', soot: 'chalk', leaf: 'chalk', bloom: 'blossom', lilac: 'blossom', ruby: 'lancet', glass: 'metal' }).map(([k, v]) => [INK[k], v]));
+const COAT = new Map(Object.entries({ stone: 'wall', dark: 'wall', pale: 'carved', rock: 'carved', silver: 'pipe', dull: 'pipe', brass: 'metal', gold: 'metal', bronze: 'metal', bell: 'metal', iron: 'metal', steel: 'metal', verdigris: 'metal', aged: 'metal', oak: 'wood', pine: 'wood', black: 'wood', bark: 'wood', ivory: 'chalk', ebony: 'chalk', page: 'chalk', leather: 'chalk', cloth: 'chalk', wax: 'chalk', soot: 'chalk', leaf: 'chalk', bloom: 'blossom', lilac: 'blossom', ruby: 'lancet', glass: 'metal' }).map(([k, v]) => [INK[k], v]));
 export const coatOf = (ink) => COAT.get(ink) ?? 'carved';
 export const shade = (ink, k) => { const o = ink.map((v) => v * k); COAT.set(o, coatOf(ink)); return o; };
 
@@ -26,10 +26,10 @@ export function bench(c, S, name) {
   }
   const tell = (P) => { if (!S.fit || what === null) return; const lo = [0, 1, 2].map((k) => { let a = Infinity; for (let i = k; i < P.length; i += 3) a = min(a, P[i]); return a; }), hi = [0, 1, 2].map((k) => { let a = -Infinity; for (let i = k; i < P.length; i += 3) a = max(a, P[i]); return a; }); S.part(what, (of) => note(S.fit, lo, hi, new T.Matrix4().elements, [0, 0, 0], { what, of })); };
   // a geometry of three.js, put into place by a matrix. Boards run their grain along their longest side
-  function solid(g, M, ink, { coat = coatOf(ink), grain = coat === 'wood', ...more } = {}) {
+  function solid(g, M, ink, { coat = coatOf(ink), grain = coat === 'wood', wrapped = false, ...more } = {}) {
     if (S.fit) { if (more.mute) return; g.computeBoundingBox(); const { min: a, max: b } = g.boundingBox; if (what !== null) S.part(what, (of) => note(S.fit, a.toArray(), b.toArray(), new T.Matrix4().extractRotation(M).elements, M.elements.slice(12, 15), { what, of })); return; }
     const A = g.attributes.position, B = g.attributes.normal, u = g.attributes.uv, P = [], N = [], U = []; Nm.getNormalMatrix(M); let long = 1; if (grain) { g.computeBoundingBox(); const s = g.boundingBox.getSize(v).toArray(); long = s.indexOf(max(...s)); }
-    for (let i = 0; i < A.count; i++) { v.fromBufferAttribute(A, i); n.fromBufferAttribute(B, i); if (grain) { const m = [abs(n.x), abs(n.y), abs(n.z)], side = m.indexOf(max(...m)), a = side === long ? (side + 1) % 3 : long, q = 3 - side - a, L = v.toArray(); U.push(L[q], L[a]); } else if (!(coat in COATS) && u) U.push(u.getX(i), u.getY(i)); v.applyMatrix4(M); n.applyMatrix3(Nm).normalize(); P.push(v.x, v.y, v.z); N.push(n.x, n.y, n.z); }
+    for (let i = 0; i < A.count; i++) { v.fromBufferAttribute(A, i); n.fromBufferAttribute(B, i); if (grain) { const m = [abs(n.x), abs(n.y), abs(n.z)], side = m.indexOf(max(...m)), a = side === long ? (side + 1) % 3 : long, q = 3 - side - a, L = v.toArray(); U.push(L[q], L[a]); } else if ((wrapped || !(coat in COATS)) && u) U.push(u.getX(i), u.getY(i)); v.applyMatrix4(M); n.applyMatrix3(Nm).normalize(); P.push(v.x, v.y, v.z); N.push(n.x, n.y, n.z); }
     push(coat, ink, P, N, g.index ? g.index.array : Array.from({ length: A.count }, (_, i) => i), U.length ? U : undefined, more);
   }
 
@@ -65,11 +65,11 @@ export function bench(c, S, name) {
       push(more.coat ?? coatOf(ink), ink, V, N, I, undefined, more);
     };
     // round things. flat: that many sides, each of them plain
-    const turn = (p, P, ink, { n: k = 16, a = 0, flat = false, soft = false, ...more } = {}) => { let g = new T.LatheGeometry(P.map(([r, y]) => new T.Vector2(max(0, r), y)), k); if (flat) { g = g.toNonIndexed(); g.computeVertexNormals(); g.rotateY(PI / k); } else if (soft) g.deleteAttribute('uv'); else crease(g, P, k); solid(g, at(p, a), ink, { grain: false, ...more }); };
+    const turn = (p, P, ink, { n: k = 16, a = 0, flat = false, soft = false, ...more } = {}) => { let g = new T.LatheGeometry(P.map(([r, y]) => new T.Vector2(max(0, r), y)), k); if (flat) { g = g.toNonIndexed(); g.computeVertexNormals(); g.rotateY(PI / k); } else if (soft) around(g, max(...P.map((q) => q[0])) * PI, P.reduce((t, q, i) => t + (i ? hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) : 0), 0)); else crease(g, P, k); solid(g, at(p, a), ink, { grain: false, wrapped: !flat, ...more }); };
     const span = (a, b, make, ink, more) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), d = B.clone().sub(A), l = d.length(); if (l < 1e-4) return; const m = new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(UP, d.normalize())).setPosition(A.lerp(B, 0.5)); solid(make(l), M.clone().multiply(m), ink, more); };
-    const rod = (a, b, r, ink, { n: k = r > 0.12 ? 12 : 7, end = r, ...more } = {}) => span(a, b, (l) => new T.CylinderGeometry(end, r, l, k, 1), ink, more);
+    const rod = (a, b, r, ink, { n: k = r > 0.12 ? 12 : 7, end = r, ...more } = {}) => span(a, b, (l) => around(new T.CylinderGeometry(end, r, l, k, 1), max(r, end) * PI, l, 2 * r), ink, { wrapped: true, ...more });
     const beam = (a, b, w, d, ink, { bevel = min(0.035, 0.16 * min(w, d)), ...more } = {}) => span(a, b, (l) => cube(w, l, d, bevel), ink, more);
-    const ring = (p, r, t, ink, { a = [PI / 2, 0, 0], n: k = max(12, round(r * 22)), m = 6, ...more } = {}) => solid(new T.TorusGeometry(r, t, m, min(56, k)), at(p, a), ink, { grain: false, ...more });
+    const ring = (p, r, t, ink, { a = [PI / 2, 0, 0], n: k = max(12, round(r * 22)), m = 6, ...more } = {}) => solid(around(new T.TorusGeometry(r, t, m, min(56, k)), r * PI, t * TAU), at(p, a), ink, { grain: false, wrapped: true, ...more });
     // a line in this frame
     const draw = (path, profile, ink, { face = [0, 0, 1], ...more } = {}) => { const f = typeof face === 'function' ? (t) => way(face(t)) : way(face); sweep(path.map(world), profile, f, ink, more); };
     const tube = (path, r, ink, { n: k = 8, fat, ...more } = {}) => { if (S.fit) { for (let i = 1; i < path.length; i++) beam(path[i - 1], path[i], 1.5 * r, 1.5 * r, ink); return; } const P = path.map(world), g = new Tube(P, r, k, fat); solid(g, new T.Matrix4(), ink, { grain: false, ...more }); };
@@ -79,8 +79,10 @@ export function bench(c, S, name) {
     const pane = (P, z, coat, uv, ink = INK.ruby) => { if (S.fit) return; const V = P.map((q) => new T.Vector2(...q)), I = T.ShapeUtils.triangulateShape(V, []).flat(), W = [], N = [], U = [], f = way([0, 0, 1]); for (const q of P) { W.push(...world([q[0], q[1], z])); N.push(...f); U.push(...uv(q[0], q[1])); } push(coat, ink, W, N, I, U, { jit: 0.02 }); };
     // a sheet of glass made of many corners. tone(x, y): how bright it is there
     const mesh = (P, I, z, coat, uv, tone, ink = INK.ruby) => { if (S.fit) return; const W = [], N = [], U = [], f = way([0, 0, 1]); for (const q of P) { W.push(...world([q[0], q[1], z])); N.push(...f); U.push(...uv(q[0], q[1])); } push(coat, ink, W, N, I, U, { jit: 0.02, tone: P.map((q) => tone(q[0], q[1])) }); };
+    // corners and sides of one's own making, in this frame
+    const raw = (coat, ink, P, N, I, more) => { if (S.fit) return; const V = [], W = []; for (let i = 0; i < P.length; i += 3) { V.push(...world([P[i], P[i + 1], P[i + 2]])); W.push(...way([N[i], N[i + 1], N[i + 2]])); } push(coat, ink, V, W, I, more?.uv, more); };
     const child = (p, a = 0) => frame(at(p, a));
-    return { M, world, way, put, box, loft, turn, rod, beam, ring, draw, tube, plate, pane, mesh, child, R };
+    return { fit: S.fit, raw, M, world, way, put, box, loft, turn, rod, beam, ring, draw, tube, plate, pane, mesh, child, R };
   }
 
   function flush() {
@@ -101,10 +103,14 @@ function cube(w, h, d, b) {
   for (let k = 0; k < 3; k++) for (const s of [-1, 1]) { const i = (k + 1) % 3, j = (k + 2) % 3, at = (p, q, on) => { const o = [0, 0, 0]; o[k] = s * (L[k] - (on === k ? 0 : b)); o[i] = p * (L[i] - (on === i ? 0 : b)); o[j] = q * (L[j] - (on === j ? 0 : b)); return o; }, m = [0, 0, 0]; m[k] = s; quad([at(-1, -1, k), at(1, -1, k), at(1, 1, k), at(-1, 1, k)], m); if (b) for (const t of [-1, 1]) { const e = [0, 0, 0]; e[k] = s * 0.7071; e[i] = t * 0.7071; quad([at(t, -1, k), at(t, 1, k), at(t, 1, i), at(t, -1, i)], e); } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setIndex(I); if (cubes.size < 4000) cubes.set(key, g); return g;
 }
+// The picture on a round thing goes round it, there and back, so that it has no seam, and is never drawn out into grain. half: half its girth, long: how
+// far it runs, cap: how wide its ends are
+const there = (u) => 1 - abs(2 * u - 1);
+function around(g, half, long, cap) { const u = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < u.count; i++) { if (cap && abs(n.getY(i)) > 0.95) u.setXY(i, u.getX(i) * cap, u.getY(i) * cap); else u.setXY(i, there(u.getX(i)) * half, u.getY(i) * long); } return g; }
 // A turned profile keeps its sharp edges: where it bends by much, the two sides have a normal each
 function crease(g, P, k) {
-  const A = g.attributes.position, V = [], N = [], I = [], m = P.length; for (let j = 0; j < m - 1; j++) { const [r0, y0] = P[j], [r1, y1] = P[j + 1], l = hypot(r1 - r0, y1 - y0) || 1, own = [(y1 - y0) / l, -(r1 - r0) / l], soft = (q) => { const o = P[j + (q ? 2 : -1)], e = P[j + (q ? 1 : 0)]; if (!o) return own; const f = q ? [o[0] - e[0], o[1] - e[1]] : [e[0] - o[0], e[1] - o[1]], w = hypot(...f) || 1, s = [f[1] / w, -f[0] / w]; if (s[0] * own[0] + s[1] * own[1] < 0.72) return own; const t = [s[0] + own[0], s[1] + own[1]], z = hypot(...t); return [t[0] / z, t[1] / z]; }, a = soft(0), b = soft(1), at = V.length / 3; for (let i = 0; i <= k; i++) { const t = (i / k) * TAU, S_ = sin(t), C = cos(t); V.push(r0 * S_, y0, r0 * C, r1 * S_, y1, r1 * C); N.push(a[0] * S_, a[1], a[0] * C, b[0] * S_, b[1], b[0] * C); if (i < k) { const q = at + i * 2; I.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); } } }
-  void A; g.setAttribute('position', new T.Float32BufferAttribute(V, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.deleteAttribute('uv'); g.setIndex(I); return g;
+  const V = [], N = [], I = [], U = [], m = P.length, girth = max(...P.map((q) => q[0])) * PI; let run = 0; for (let j = 0; j < m - 1; j++) { const [r0, y0] = P[j], [r1, y1] = P[j + 1], l = hypot(r1 - r0, y1 - y0) || 1, own = [(y1 - y0) / l, -(r1 - r0) / l], soft = (q) => { const o = P[j + (q ? 2 : -1)], e = P[j + (q ? 1 : 0)]; if (!o) return own; const f = q ? [o[0] - e[0], o[1] - e[1]] : [e[0] - o[0], e[1] - o[1]], w = hypot(...f) || 1, s = [f[1] / w, -f[0] / w]; if (s[0] * own[0] + s[1] * own[1] < 0.72) return own; const t = [s[0] + own[0], s[1] + own[1]], z = hypot(...t); return [t[0] / z, t[1] / z]; }, a = soft(0), b = soft(1), at = V.length / 3; for (let i = 0; i <= k; i++) { const t = (i / k) * TAU, S_ = sin(t), C = cos(t); V.push(r0 * S_, y0, r0 * C, r1 * S_, y1, r1 * C); N.push(a[0] * S_, a[1], a[0] * C, b[0] * S_, b[1], b[0] * C); if (abs(own[1]) > 0.8) U.push(r0 * S_, r0 * C, r1 * S_, r1 * C); else U.push(there(i / k) * girth, run, there(i / k) * girth, run + l); if (i < k) { const q = at + i * 2; I.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); } } run += l; }
+  g.setAttribute('position', new T.Float32BufferAttribute(V, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
 }
 // a pipe along a line. fat(t): how thick it is on its way
 class Tube extends T.BufferGeometry { constructor(P, r, k, fat = () => 1) { super(); const V = [], N = [], I = [], L = P.length; let s = null; P.forEach((p, i) => { const t = unit(sub(P[min(L - 1, i + 1)], P[max(0, i - 1)])); s = unit(s ? sub(s, t.map((q) => q * dot(s, t))) : cross(t, abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])); const b = cross(t, s), R = r * fat(i / (L - 1)); for (let j = 0; j <= k; j++) { const a = (j / k) * TAU, m = [0, 1, 2].map((q) => s[q] * cos(a) + b[q] * sin(a)); V.push(...add3(p, m, R)); N.push(...m); if (i && j < k) { const q = i * (k + 1) + j; I.push(q - k - 1, q, q - k, q - k, q, q + 1); } } }); this.setAttribute('position', new T.Float32BufferAttribute(V, 3)); this.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); this.setIndex(I); } }

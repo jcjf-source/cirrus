@@ -1,34 +1,11 @@
 // The trades have left their mark on the stone. The works use drains
 // and brass access plates, the galleries use ledger stones and the late rose.
+import { lampFloor } from '../roundel.js';
 import { T, TAU } from '../../gfx.js';
 import { age } from '../ground.js';
 import { H, sides, steel, iron, bronze } from './forge.js';
 
 const { atan2, cos, sin, PI, hypot, round } = Math;
-
-// Endpoints for paths of worn flags in the clear parts of the plan. The
-// centre of each of the casting discs is intentionally left free of joints.
-const paths = {
-  'tallow-loft': [[-14,12.8,-14,0.4,4.22],[-19.86,-0.2,-19.86,-10.81,2.67]],
-  'receiving-hearth': [[-14,-42,-14,-60,5.58],[-17.7,-68.4,-34.11,-81.33,5.7],
-    [1.28,-58.35,10.78,-76.94,3.89],[-35.4,-63.4,-29,-59.08,4.5]],
-  'rendering-kilns': [[-55,-112,-66.16,-132.77,6.16],[-64.79,-144.58,-51.76,-160.16,5.84],
-    [-93.8,-138,-74.01,-138,3.68],[-60.94,-138,-42.75,-138,3.56]],
-  'uncounted-moulds': [[-118.98,-138,-126.67,-138,2.83]],
-  'dipping-arcade': [[42,-104.72,42.99,-116.04,4.68],
-    [43.45,-122.36,44,-134.81,4.57],[44,-143,44.79,-152,4.87]],
-  'cooling-terrace': [[44.03,-167.2,44,-179.84,4.13],[40.67,-186.91,29.89,-193,3.57]],
-  'sluice-crossing': [[-29.46,-187.01,-16.66,-210.34,4.07],[-16.66,-219.66,-34.19,-238.901,4.96],
-    [-7.34,-210.34,16.39,-201.94,4.78],[-7.34,-219.66,13.06,-234.87,4.23]],
-  'wick-store': [[-48.77,-259,-51.73,-274.33,3.2],[-53.77,-281.89,-42.97,-292.84,3.74]],
-  'casting-hall': [[0,-306,0,-322.09,6.43],[0,-331.84,0,-338.16,6.43],[0,-347.86,0,-364,6.43],
-    [-21.2,-306,-21.2,-360.2,3.38],[21.2,-309.69,21.2,-360.7,3.38]],
-  'mid-landing': [[0,-379,0,-384.15,5.81],[-14,-386,-3.78,-386,4.18],[3.78,-386,14,-386,4.18]],
-  'east-gallery': [[27,-386,33.49,-386,4.07],[36.02,-390.09,31.67,-398.71,3.68]],
-  'west-gallery': [[-27,-386,-33.49,-386,4.07],[-36.02,-390.09,-31.67,-398.71,3.68]],
-  'first-lights': [[-22.89,-413.09,-4.38,-422.63,5.61],[22.89,-413.09,4.38,-422.63,5.61],[0,-430.33,0,-437,4.03]],
-  'taper-threshold': [[0,-457,0,-465.8,3.55],[0,-470.42,0,-475.2,2.98]],
-};
 
 const centres = {
   'tallow-loft': [[-14,4.17,5.33]],
@@ -123,53 +100,14 @@ export function stamp(S,x,y,z,D,n) {
   }
 }
 
-// A cartway made of unequal, close-laid stretchers. The worn strip
-// changes tone gradually over a cart's length. It should never look like
-// a second, brighter stair laid over the paving.
-export function cartway(S,[x,z],[X,Z],width,y,{tone=0.53,skip=()=>false,line=true}={}) {
-  const L=hypot(X-x,Z-z), yaw=atan2(X-x,Z-z), r=cos(yaw), s=sin(yaw);
-  const at=(u,v)=>[x+r*u+s*v,z-s*u+r*v];
-  S.part('paving',()=>{
-    const R=S.R;
-    let v=0;
-    while (L-v>0.1) {
-      let l=R(0.805,1.612);
-      if (L-v<l+0.613) l=L-v;
-      const n=Math.max(2,round(width/R(1.42,2.312)));
-      const end=v+l/2, wear=0.96+0.045*sin(end*0.479+z)+0.039*cos(end*0.606+x);
-      let a=-width/2;
-      for (let i=0;i<n;i++) {
-        const b=i+1===n ? width/2 : width*((i+1+R(-0.28,0.28))/n-0.5);
-        const [u,w]=at((a+b)/2,end);
-        if (!skip(u,w)) {
-          // Only the last few millimetres stand proud. A sharp vertical
-          // arris keeps the tiny seam in shadow at the game camera.
-          const g=new T.BoxGeometry(b-a-R(0.016,0.03),0.067,l-R(0.02,0.037));
-          S.add(g,[u,y-0.016+R(-0.004,0.004),w],
-            {r:[0,yaw,0],tone:tone*wear*R(0.818,1.116),jit:0.061,size:3.16});
-        }
-        a=b;
-      }
-      if (line) for (const d of sides) {
-        const [u,w]=at((width/2+0.126)*d,end);
-        if (!skip(u,w)) S.block(u,y-0.049,w,0.211,0.128,l-0.022,yaw,tone*0.704,{b:0.007});
-      }
-      v+=l;
-    }
-  });
-}
-
 export function surface(c,p,S,M) {
   const { id,y }=p, middle=centres[id] ?? [];
   const coins = c.lay.plan.items.filter(q=>q.type==='zone' && q.parent===id && q.id.includes('medallion'));
-  const skip = (x,z) => middle.some(([a,b,w])=>hypot(x-a,z-b)<w*0.5+0.32);
-  for (const [a,b,x,z,w] of paths[id] ?? []) {
-    cartway(S,[a,b],[x,z],w,y,{tone:id==='casting-hall' ? 0.494 : 0.587,skip});
-  }
   if (id==='crane-perch') return;
   age(c,p,{each:67,much:0.86,keep:middle.map(([x,z,w])=>[x,z,w*0.51])});
   for (const [i,[x,z,size]] of middle.entries()) {
     if (coins.length) continue;
+    if (size>7.5) { lampFloor(c,x,y,z,size*0.5+0.3,'tallow'); if (!c.w.fit) continue; }
     if (i===0 && !['tallow-loft','receiving-hearth','rendering-kilns','wick-store'].includes(id))
       c.mark('rose',x,z,size*0.907,{y:y+0.028,yaw:0.241*size});
     else cover(M,x,y,z,0.171*size,i);
@@ -203,7 +141,6 @@ export function surface(c,p,S,M) {
       panel(S,x,z,y,9.851,8.112,3.003);
       c.mark('ledger',x,z,2.478,{y:y+0.013,yaw:0.5*H*(s+t)});
       c.mark('grit',x+1,z,3.119);
-      grate(M,-12+s*4.136,y,-215+t*4.126,0.7854*s*t,3.851,1.55);
       cover(M,x+s*6.31,y,z-t*4,0.69,s);
     }
   } else if (id==='rendering-kilns') {

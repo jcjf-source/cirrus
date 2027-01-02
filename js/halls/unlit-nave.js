@@ -1,5 +1,6 @@
 // The Unlit Nave: the first of the inner stages of the Thousand Lamps. A nave whose roof has come down lies between a bronze choir screen and the
 // Candle Tower. Its plan, its fights and its bays are those of the approved grey level (cathedral/nave.js).
+import { lampFloor } from './roundel.js';
 import { arcade, arch, chapel, crossing, portal, radialBays, web } from './cathedral/vault.js';
 import { partition } from './cathedral/decks.js';
 import { box2, polar, rad } from './cathedral/blocks.js';
@@ -34,7 +35,7 @@ const rooms = {
     const n = arcade(k, [-128, 65], [-71, 65], 3, { spring: 11, width: 3, depth: 3.2, trim: true, breaks: { 1: [0.24, 0.52] } }), s = arcade(k, [-128, 109], [-71, 109], 3, { spring: 11, width: 3, depth: 3.2, trim: true, heights: [11, 11, 4.4, 11] });
     crossing(k, n, s, 11, [[0, [0.71, 0.22]], [1, [0.34, 0.41]], [2, [0.22, 0]], [3, [1, 1]]], { rise: 22.5, band: 1.7 });
     crowns(k, n, s, 11, 22.5, { band: 1.7, depth: 1.12 }, [[0, 0, 0.33, 7.5, 4.2], [1, 0, 0.3, 8.5, 3.6], [1, 1, 0.3, 7.2, 4], [3, 0, 0.34, 8, 4.2]]);
-    ruins['aisle-of-unlit'](k); for (const s of SIDES) for (const [a, b] of [[-133, -120], [-78, -65]]) candleRow(k, [a, 87 + s * 3.4], [b, 87 + s * 3.4]); sun(q, p.x, p.z, p.y, 9, 16, { inks: INLAY }); runner(q.S, [-134, 87], [-107, 87], 4.6, p.y + 0.012, { tone: 0.62 }); runner(q.S, [-91, 87], [-64, 87], 4.6, p.y + 0.012, { tone: 0.62 });
+    ruins['aisle-of-unlit'](k); for (const s of SIDES) for (const [a, b] of [[-133, -120], [-78, -65]]) candleRow(k, [a, 87 + s * 3.4], [b, 87 + s * 3.4]); lampFloor(c, p.x, p.y, p.z, 10.5, 'nave', 1.5); runner(q.S, [-134, 87], [-107, 87], 4.6, p.y + 0.012, { tone: 0.62 }); runner(q.S, [-91, 87], [-64, 87], 4.6, p.y + 0.012, { tone: 0.62 });
     stands(k, [[-120, 68.4], [-78.6, 68.4], [-111, 106], [-78.6, 105.6]]);
   },
   'veiled-saint'(k, q, c, p) {
@@ -61,7 +62,7 @@ const rooms = {
     through(c, -56, -12, p.y, [0, 1], 4, 37);
   },
   'inner-threshold'(k, q, c, p) {
-    const o = [36, 4]; sun(q, o[0], o[1], p.y, 12.3, 16, { inks: INLAY }); for (let i = 0; i < 8; i++) candleRow(k, polar(o, 13.4, i * 45 + 22.5), polar(o, 20.6, i * 45 + 22.5), { size: 1.25, light: 1.1 });
+    const o = [36, 4]; lampFloor(c, o[0], p.y, o[1], 13.2, 'threshold', 1.7); for (let i = 0; i < 8; i++) candleRow(k, polar(o, 13.4, i * 45 + 22.5), polar(o, 20.6, i * 45 + 22.5), { size: 1.25, light: 1.1 });
     ruins['inner-threshold'](k); for (const [x, z] of [[6, -6], [6, 13], [65, -6], [65, 13], [21, -18], [50, 25]]) { k.stop(box2([x, z], 2.6, 2.6)); brazier(q, x, z, p.y, { r: 1.15, h: 1.55 }); }
   },
   'unlit-nave'(k, q, c, p) {
@@ -70,7 +71,7 @@ const rooms = {
     ruins['unlit-nave'](k, { west, east }); crowns(k, west, east, 12.3, 23, big, [[0, 1, 0.16, 8.5, 4], [1, 0, 0.33, 9, 4.6], [1, 1, 0.37, 7.4, 4.2], [2, 0, 0.3, 9.5, 4.6], [3, 1, 0.4, 8, 4.2], [4, 0, 0.3, 8, 4.4], [4, 1, 0.33, 9.5, 4]]);
     for (const s of ['w', 'e']) { const row = c.lay.items.get('nave-candles-' + s), l = c.lay.items.get('nave-lamp-' + s); for (const [a, b] of [[-31, -12], [-9, 9], [12, 31]]) candleRow(k, [row.x, row.y + a], [row.x, row.y + b], { size: 1.15, light: 0.95 }); k.stop(box2([l.x, l.y], 1.6, 1.6)); naveLamp(q, l.x, l.y, p.y); }
     const dish = c.lay.items.get('nave-flame-dish'); k.stop(box2([dish.x, dish.y], 1.8, 1.8)); brazier(q, dish.x, dish.y, p.y, { r: 1, h: 1.35 });
-    runner(q.S, [48, -68.4], [48, -98.4], 6.4, p.y + 0.012, { tone: 0.64 }); runner(q.S, [48, -113.6], [48, -144], 6.4, p.y + 0.012, { tone: 0.64 }); sun(q, 48, -106, p.y, 7.2, 12, { bed: true, inks: INLAY }); for (const z of [-84, -128]) for (const x of [32, 64]) c.mark('rose', x, z, 7);
+    runner(q.S, [48, -68.4], [48, -96.4], 6.4, p.y + 0.012, { tone: 0.64 }); runner(q.S, [48, -115.6], [48, -144], 6.4, p.y + 0.012, { tone: 0.64 }); lampFloor(c, 48, p.y, -106, 9.4, 'nave', 1.6); for (const z of [-84, -128]) for (const x of [32, 64]) c.mark('rose', x, z, 7);
     for (const z of [-99, -113, -126]) altar(k, 24.2, z, H, { w: 3.1, d: 1.2 }); stands(k, [[24.2, -106.2], [24.2, -119.5], [71.4, -122], [71.6, -88]]); through(c, 21.5, -114, p.y, [1, 0], 8, 52);
   },
   'towers-foot'(k, q, c, p) { towerGate(k, [48, -204], 0); sun(q, p.x, p.z, p.y, 6.2, 12, { bed: true, inks: INLAY }); for (const s of SIDES) { candleRow(k, [48 + s * 4.6, -184], [48 + s * 4.6, -202], { size: 1.2 }); cluster(q, 48 + s * 9.4, p.y, -200, { r: 0.8, n: 14, k: 1.3, light: 1.4 }); } },

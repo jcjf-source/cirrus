@@ -899,7 +899,8 @@ export const Tide = (Base) =>
       const H = this.horde,
         cx = this.look.x,
         cz = this.look.z,
-        t = this.time;
+        t = this.time,
+        back = Math.max(1, this.span || 1) * 1.1; // a camera that stands further off sees more of the crowd
       // A live marble reflection has a second view of the crowd.
       const trim = this.mode === 'play' && !(this.mirror.on && this.mirror.rt) && (this.mob.length || this.husks.length);
       H.begin(trim ? this.cam : null, this.look);
@@ -907,7 +908,7 @@ export const Tide = (Base) =>
         if (!e.horde || e.dead || (e.enter && e.et <= 0)) continue;
         const X = abs(e.x - cx),
           Z = e.z - cz;
-        if (X > 26 || Z < -40 || Z > 16) continue;
+        if (X > 26 * back || Z < -40 * back || Z > 16 * back) continue;
         const wind = e.st === 'wind',
           k = wind ? 1 - e.w / e.w0 : 0,
           fly = e.kind === 'fledge',

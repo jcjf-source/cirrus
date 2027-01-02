@@ -72,7 +72,7 @@ const DRESS = {
   'the-crossing'(c, p, q) {
     paved(q, p, [[[-32, 0], [-7.4, 0]], [[7.4, 0], [32, 0]], [[0, 7.4], [0, 32]], [[0, -7.4], [0, -32]]], 4.6);
     // the two wicks that burn across the floor
-    for (const id of ['wick-line-ns', 'wick-line-ew']) { const i = c.lay.items.get(id); if (!i) continue; const a = (i.angle * PI) / 180, L = max(i.w, i.h), t = i.h > i.w ? [-sin(a), cos(a)] : [cos(a), sin(a)], on = (d) => [i.x + t[0] * d, p.y + (id.endsWith('ns') ? 0.11 : 0.15), i.y + t[1] * d]; wick(q, on(-L / 2), on(L / 2), 0.13, { burn: 0.72, light: 0.9 }); for (let d = -L / 2; d < L / 2; d += 3.4) { const o = on(d + c.R(-1, 1)); c.mark('soot', o[0], o[2], c.R(2.4, 4.2)); } }
+    for (const id of ['wick-line-ns', 'wick-line-ew']) { const i = c.lay.items.get(id); if (!i) continue; const a = (i.angle * PI) / 180, L = max(i.w, i.h), t = i.h > i.w ? [-sin(a), cos(a)] : [cos(a), sin(a)], on = (d) => [i.x + t[0] * d, p.y + (id.endsWith('ns') ? 0.11 : 0.15), i.y + t[1] * d]; wick(q, on(-L / 2), on(L / 2), 0.13, { burn: id.endsWith('ns') ? 0.8 : 0.2, light: 0.9 }); for (let d = -L / 2; d < L / 2; d += 3.4) { const o = on(d + c.R(-1, 1)); c.mark('soot', o[0], o[2], c.R(2.4, 4.2)); } }
     // wax has run in from the parapets, and round the seal the flags are broken
     for (const e of c.edges(p.id)) for (const [u] of c.modules(e.L, 5.5)) { const s = u + c.R(-1.2, 1.2), [x, z] = e.at(s, -0.75), o = c.lay.keep({ x, z }, 0.3); if (hypot(o.x - x, o.z - z) > 0.02 || !c.lay.shapeOf(x, z)) continue; cluster(q, x, p.y, z, { r: 0.4, n: 5, k: 0.55, deep: 0.6, yaw: e.yaw, light: 0.9, spill: 2.2 }); }
     girdle(q, p.x, p.z, p.y, 23.2); for (const u of SIDE) for (const v of SIDE) roundel(q, p.x + u * 14.5, p.z + v * 14.5, p.y, 3.4);
@@ -83,8 +83,8 @@ const DRESS = {
   },
   'spinners-yard'(c, p, q) {
     // more racks stand behind the wall on the north side, and yarn is slung between them
-    const tops = []; for (const u of [-31, -26.5, -19.5]) outside(c, p, q, p.x + u, p.z - 24, 1.25, 2.9, (x, z, e) => { const yaw = atan2(-e.n[0], -e.n[1]), F = q.M.child([x, p.y - 0.03, z], yaw); F.yaw = yaw; bobbinRack(q, F, { w: 2.9, d: 1.2, h: 3.3 }); tops.push([x, p.y + 3.2, z]); c.w.lamps.push([x - e.n[0] * 1.6, p.y + 2.4, z - e.n[1] * 1.6, 0.9, p.y, 0xffb768, 6]); });
-    const i = c.lay.items.get('yard-spool-w'); if (i) for (const v of [-6.4, -3.2, 0, 3.2, 6.4]) { tops.push([i.x, p.y + 2.95, i.y + v]); c.w.lamps.push([i.x + 1.8, p.y + 2.2, i.y + v, 0.8, p.y, 0xffb768, 4.5]); }
+    const tops = []; for (const u of [-31, -26.5, -19.5]) outside(c, p, q, p.x + u, p.z - 24, 1.25, 2.9, (x, z, e) => { const yaw = atan2(-e.n[0], -e.n[1]), F = q.M.child([x, p.y - 0.03, z], yaw); F.yaw = yaw; bobbinRack(q, F, { w: 2.9, d: 1.2, h: 4.9 }); tops.push([x, p.y + 4.85, z]); c.w.lamps.push([x - e.n[0] * 1.6, p.y + 2.4, z - e.n[1] * 1.6, 0.9, p.y, 0xffb768, 6]); });
+    const i = c.lay.items.get('yard-spool-w'); if (i) for (const v of [-6.4, -3.2, 0, 3.2, 6.4]) { tops.push([i.x, p.y + 4.6, i.y + v]); c.w.lamps.push([i.x + 1.8, p.y + 2.2, i.y + v, 0.8, p.y, 0xffb768, 4.5]); }
     tops.sort((a, b) => a[2] - b[2]); if (!q.S.fit) tops.forEach((a, j) => { const b = tops[j + 1]; if (!b || hypot(b[0] - a[0], b[2] - a[2]) > 9) return; for (const d of [-0.3, 0.25]) ease(q.M, [a[0] + d, a[1], a[2]], [b[0] + d, b[1], b[2]], 0.5 + abs(d), 0.045, d > 0 ? yarn : dyed); });
     for (const [u, v] of [[-14, 25], [14, 25], [30, 12]]) outside(c, p, q, p.x + u, p.z + v, 0.95, 1.1, (x, z) => candelabrum(q, x, z, p.y - 0.03)); outside(c, p, q, p.x + 26, p.z + 20, 1, 1.5, (x, z, e) => jib(q, x, z, p.y - 0.03, atan2(-e.n[1], e.n[0]), { hold: 'ring', h: 3.6, reach: 2.8 })); },
   // The floor under the last drum: an inlaid ring round the fight, soot where its wick has lain and the scrape of what was hauled along it, and wax from the parapets

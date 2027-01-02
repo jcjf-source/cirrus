@@ -2,9 +2,11 @@
 // relative to the centre of each arena, including the broken SW pin.
 import { at,polar,rad } from '../hours/kit.js';
 import { C,S } from './flora.js';
+import { hub, irisLeaf } from './made/iris.js';
 
 const hinge=16*Math.SQRT2;
 function plates(k,p,j,y,under) {
+  if(k.finished)return irisLeaf(k,p,j,y,under,hinge);
   const angle=225+j*30,radii=[1.93,5.86,10.18,15.68,19.39,hinge-1.34];
   const point=(i,v)=>polar(p,radii[i],angle+v+(radii.length-1-i)*14.4);
   for(let i=0;i<radii.length-1;i++) {
@@ -42,9 +44,10 @@ export function iris(k,p,under=false) {
   } else {
     k.ring(p,24.61,3.6,y-.003,.01,C.stone,0,360,72);
     k.ring(p,24.74,.68,y,.014,C.bronze,0,360,72);
-    k.drum(p,2.16,y,.013,C.bronze,24);
+    if(k.finished)hub(k,p,y);
+    else k.drum(p,2.16,y,.013,C.bronze,24);
   }
   for(let j=0;j<12;j++)plates(k,p,j,y,under);
   k.ring(p,21.67,.47,y-(under?1:0),under?1.01:.015,C.brass,0,360,72);
-  k.ring(p,2.52,.731,y-(under?1.22:0),under?1.24:.021,C.lime,0,360,36);
+  if(under||!k.finished)k.ring(p,2.52,.731,y-(under?1.22:0),under?1.24:.021,C.lime,0,360,36);
 }

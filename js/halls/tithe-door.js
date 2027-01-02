@@ -17,7 +17,7 @@ export function view(lay) {
   // On the last bridge the camera sinks behind him until the whole gate stands over it, and it is back before the bowl
   const part = (a, b, v) => { const f = Math.min(1, Math.max(0, (v - a) / (b - a))); return f * f * (3 - 2 * f); };
   lay.film = (p) => Math.abs(p.x) < 9 && p.z < -338 && p.z > -391 ? part(-338, -353, p.z) * part(-391, -379, p.z) : 0;
-  return { room: lay.start, pitch: 0.36, radius: 22, tone: { expo: 0.95 }, shot: { yaw: 0, eye: { x: 0, y: 18.6, z: -363.5 }, fov: (Math.atan(W / 2 / f) * 360) / Math.PI, shift: 1 - (2 * yh) / W } };
+  return { room: lay.start, pitch: 0.36, radius: 22, tone: { expo: 1.08 }, shot: { yaw: 0, eye: { x: 0, y: 18.6, z: -363.5 }, fov: (Math.atan(W / 2 / f) * 360) / Math.PI, shift: 1 - (2 * yh) / W } };
 }
 
 const rooms = {

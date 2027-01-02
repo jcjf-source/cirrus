@@ -16,10 +16,12 @@ import { backing, column, parapet, post, steep } from './vigil/masonry.js';
 import { saintIn, standard, sun } from './vigil/props.js';
 import { clearCircles, sizeOf, survey, workplan } from './vigil/layout.js';
 import { plinth } from './waxworks/structure.js';
-import { INLAY, buttress, rings } from './processional/building.js';
+import { INLAY, buttress } from './processional/building.js';
+import { lampFloor } from './roundel.js';
 import { brazier, chain } from './processional/engines.js';
 import { SETS as OLD } from './processional/furnishings.js';
-import { SETS, colossus, courtBay, courtPier, crane, girder, hands, lastArcade, lastFire, snufferBell, windowBay } from './warrant/engines.js';
+import { ruinPlan, ruined } from './warrant/ruin.js';
+import { SETS, colossus, courtBay, courtEnd, courtPier, crane, girder, hands, lastArcade, lastFire, snufferBell, windowBay } from './warrant/engines.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round } = Math, COURT = 'snuffer-court', STORE = 'dead-candle-store', Y = 5;
 const grey = greybox(spec);
@@ -38,25 +40,32 @@ export function workshop(w) {
 function kit(c, k, over) {
   k.crusted = 0.3; const { later } = c.plan, court = (p, fn) => later(p, fn, COURT), out = (p) => { const d = [p.x - 112, p.y + 32], l = hypot(...d); return d.map((v) => v / l); };
   const crowns = [], hold = (p, top) => crowns.find(([m]) => hypot(m.x - p.x, m.y - p.y) < 0.6)?.[1] ?? top;
+  const piers = [], bays = []; // of the court, to find where its ring of arches stops
   return {
+    // The great arcades are one wall, fallen in some bays and whole in the others
+    arcade: (id, sides, o = {}) => {
+      const { h = 9, every = 7.5, w = 1.5, broken = 0 } = o; if (![STORE, 'aisle-of-saints'].includes(id)) { over.arcade(id, sides, o); return; } const { edges } = c.plan, { chance } = k, y = k.level(id); (edges.get(id) ?? edges.set(id, []).get(id)).push({ on: k.side(sides), out: 2.9 });
+      for (const run of k.rim(id, k.side(sides))) { const P = k.places(run, every, w * 0.5 + 0.4).map((p) => (k.free(p, w * 0.5 + 0.39) ? { ...p, strut: chance(p.x, p.y, 2) < 0.6 ? 0.1 + chance(p.x, p.y, 12) * 0.9 : 0 } : null)); if (!P.some(Boolean)) continue; ((k.whole ??= {})[id] ??= []).push(...P.filter(Boolean)); const plan = ruinPlan(k, P, { every, seed: abs(round(run[0].a.x)) % 17, fell: (i, p) => broken > 0 && (i % broken === broken - 2 || chance(p.x, p.y, 5) < 0.1) }); later(k.at(id), (q) => { q.X.R(); /* luck, moved on by one: else a ladder of the shelves stands in the way */ ruined(q, P, plan, { y, h, w, storey: h > 12 ? 2.9 : 0 }); }, id); }
+    },
     // where the crown of a rib is, so that what hangs from it does
     span: (a, b, y, top, w = 0.8, sound) => { const th = min(0.3, w * 0.3), l = hypot(a.x - b.x, a.y - b.y) - 6 * th; crowns.push([k.mix(a, b, 0.5), y + rise(l, steep(l, top - y - 3 * th))]); over.span(a, b, y, top, w, sound); },
     facade: (p, ...o) => over.facade({ x: p.x + 1.3, y: p.y }, ...o),
     // the nave behind the court has fallen further, so that the bell hangs before the sky
     nave: (p, w, l, top, o) => over.nave(p, w, l, p.x === 112 ? 14 : top, o),
     band() {}, disc() {},
-    rose: (p, r, y, { points = 12 } = {}) => later(p, (q) => sun(q, p.x, p.y, y, r, points, { inks: INLAY })), bowl: (p, y, o) => later(p, (q) => brazier(q, p.x, p.y, y, o)),
+    rose: (p, r, y, { points = 12 } = {}) => later(p, (q) => r >= 8 ? lampFloor(c, p.x, y, p.y, r, 'saints', 1.3) : sun(q, p.x, p.y, y, r, points, { inks: INLAY })), bowl: (p, y, o) => later(p, (q) => brazier(q, p.x, p.y, y, o)),
     buttress: (p, n, y, h, reach = 8) => { const o = k.add(p, k.mul(n, reach)); if (k.free(o, 2.4)) later(p, (q) => buttress(q, k.add(p, k.mul(n, -0.6)), n, y, h, reach)); },
     make: {
       window: ({ p, w, y, h, n }) => later(p, (q) => windowBay(q, p, w, y, h, n, (S, e, o) => { arch(S, e, o); jambs(S, e, o); tracery(S, e, { ...o, bar: 0.2, gone: S.R() * 0.5, tone: 0.62 }); })),
       dead: (p, top, y, s) => later(p, (q) => { const F = q.M.child([p.x, y, p.y], p.x), h = 1.9 * s; lamp(F, [0, 0, 0], h, 0); chain(q, [p.x, y + h * 1.08, p.y], [p.x, hold(p, top) + 0.18, p.y], 0.1 + 0.05 * s); }),
-      pool: (p, r, y) => later(p, (q) => { puddle(q, p.x, y, p.y, r * 0.42, p.x); c.mark('drops', p.x, p.y, r * 2.2, { y: y + 0.01 }); }),
+      pool: (p, r, y) => later(p, (q) => { if (c.lay.P.some((o) => [STORE, COURT].includes(o.id) && hypot(o.x - p.x, o.z - p.y) < 20)) return; puddle(q, p.x, y, p.y, r * 0.42, p.x); c.mark('drops', p.x, p.y, r * 2.2, { y: y + 0.01 }); }),
       row: (f, a, u0, u1, v, y) => { const m = f((u0 + u1) / 2, v), d = f((u0 + u1) / 2, v + 1), n = [d.x - m.x, d.y - m.y]; later(m, (q) => shelfOf(q, (u, t) => { const p = f((u0 + u1) / 2 + u, v); return [p.x + n[0] * t, p.y + n[1] * t]; }, y, n, u1 - u0, { v: 0.1, each: 1.1, k: 1.2, drop: 1.7, light: 1.1, wax: 0.9 })); },
       crane: (p, e, y) => later(p, (q) => crane(q, p, e, y)),
       colossus: (p, a, s) => later(p, (q) => colossus(q, p.x, p.y, 2, toward(c, 'aisle-of-saints', p), s)),
-      courtPier: ({ p, a, tall }) => court(p, (q) => courtPier(q, p.x, p.y, Y, out(p), tall, round(a))),
-      courtBay: (b) => { const o = out(b.at(b.r)); court(b.p, (q) => { courtBay(q, b.p, b.t, Y, o, { back: b.back, deep: b.deep, seed: b.i, saint: b.saint }); if (b.saint) { const s = b.at(b.r + 3.2); saintIn(q, s.x, s.y, Y, atan2(-o[0], -o[1])); } }); const { tall, next, u, v } = b; if (tall > 8) { const whole = next > 8, n = whole ? min(tall, next) : tall, d = { x: (v.x - u.x) / b.L, y: (v.y - u.y) / b.L }, A = { x: u.x + d.x, y: u.y + d.y }, B = { x: v.x - d.x, y: v.y - d.y }; over.span(A, B, Y + 10 + n * 0.5, Y + 10 + n * 0.86, 1.1, whole); } },
-      lastArcade: ({ z, X }) => court({ x: 112, y: z }, (q) => lastArcade(q, 112, z, Y, X)),
+      courtPier: ({ p, a, tall }) => { piers.push({ p, a }); court(p, (q) => courtPier(q, p.x, p.y, Y, out(p), tall, round(a))); },
+      courtBay: (b) => { const o = out(b.at(b.r)); bays.push(b); court(b.p, (q) => { courtBay(q, b.p, b.t, Y, o, { back: b.back, deep: b.deep, seed: b.i, saint: b.saint }); if (b.saint) { const s = b.at(b.r + 3.2); saintIn(q, s.x, s.y, Y, atan2(-o[0], -o[1])); } }); const { tall, next, u, v } = b; if (tall > 8) { const whole = next > 8, n = whole ? min(tall, next) : tall, d = { x: (v.x - u.x) / b.L, y: (v.y - u.y) / b.L }, A = { x: u.x + d.x, y: u.y + d.y }, B = { x: v.x - d.x, y: v.y - d.y }; over.span(A, B, Y + 10 + n * 0.5, Y + 10 + n * 0.86, 1.1, whole); } },
+      lastArcade: ({ z, X }) => { for (const { p, a } of piers) for (const s of [-1, 1]) { const has = bays.find((b) => b[s < 0 ? 't' : 'p'] === p || hypot(b[s < 0 ? 't' : 'p'].x - p.x, b[s < 0 ? 't' : 'p'].y - p.y) < 0.1), b = bays.find((n) => hypot(n[s < 0 ? 'p' : 't'].x - p.x, n[s < 0 ? 'p' : 't'].y - p.y) < 0.1), o = out(p), t = [-o[1] * s, o[0] * s]; if (has || !b) continue; let room = 0; while (room < 4.4 && k.free({ x: p.x + t[0] * (room + 0.6), y: p.y + t[1] * (room + 0.6) }, 0.9)) room += 0.4; if (room > 1.5) court(p, (q) => courtEnd(q, p, t, Y, o, { room, back: b.back, deep: b.deep, seed: round(a) })); }
+        court({ x: 112, y: z }, (q) => lastArcade(q, 112, z, Y, X)); },
       bell: ({ Z, W }) => court({ x: 112, y: Z }, (q) => { girder(q, 112, Z, Y, W); snufferBell(q, 112, Z, Y + 10.4, Y + 27.6 - 1.1); }),
       fire: (i, h) => court(i, (q) => lastFire(q, i.x, i.y, h, 14, i.w)),
     },
@@ -89,13 +98,12 @@ export function room(c, p) {
   age(c, p, { each: 85, S, keep: item.clear ? [[p.x, p.z, id === COURT ? 19 : item.clear * 0.5]] : [] }); strongboxes(c, p); DRESS[id]?.(c, p, q);
   c.plan.done(id); closeArea(c, id); closeArea(c, 'foot ' + id);
 }
-const FLAGS = [[0.08, 1], [0.15, 8], [0.22, 13], [0.29, 18], [0.32, 40], [0.4, 26], [0.48, 32], [0.55, 36], [0.585, 64], [0.67, 44], [0.76, 50], [0.84, 56], [0.94, 62], [1, 84]];
 const DRESS = {
   'dead-lanterns'(c, p, q) { sun(q, p.x, p.z, p.y, 6, 16, { bed: true, inks: INLAY }); },
   'silent-passage'(c, p) { c.mark('rose', p.x + 6, p.z - 6, 12); c.mark('crack', p.x + 4, p.z + 18, 8); },
-  [STORE](c, p, q) { rings(q, p.x, p.z, p.y, 19.2, FLAGS, { tone: 0.62 }); },
+  [STORE](c, p) { lampFloor(c, p.x, p.y, p.z, 19.2, 'store', 1.35); },
   'brass-hands-niche'(c, p, q) { sun(q, p.x, p.z, p.y, 5, 12, { bed: true, inks: INLAY }); },
-  [COURT](c, p, q) { rings(q, p.x, p.z, p.y, 19, FLAGS, { tone: 0.72 }); for (const [a, r] of [[118, 24], [62, 24], [206, 24]]) { const x = p.x + cos((a * PI) / 180) * r, z = p.z + sin((a * PI) / 180) * r; if (c.lay.shapeOf(x, z)?.id === p.id) cluster(q, x, p.y, z, { r: 0.7, n: 11, k: 1.2, light: 1.4, spill: 1.6 }); } },
+  [COURT](c, p, q) { lampFloor(c, p.x, p.y, p.z, 19, 'snuffed', 1.35); for (const [a, r] of [[118, 24], [62, 24], [206, 24]]) { const x = p.x + cos((a * PI) / 180) * r, z = p.z + sin((a * PI) / 180) * r; if (c.lay.shapeOf(x, z)?.id === p.id) cluster(q, x, p.y, z, { r: 0.7, n: 11, k: 1.2, light: 1.4, spill: 1.6 }); } },
 };
 
 export function road(c, b) {

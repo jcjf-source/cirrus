@@ -56,7 +56,7 @@ export function organ(k) {
     for (const s of [-1, 1]) {
       if (wings) { q.box(f(s * w * 0.33, -d / 2 - 0.6), w * 0.24, d - 1.2, base, y + h * 0.56 - base, C.stone, angle); glass(q, f, angle, s * w * 0.4, -1.2, w * 0.055, y + h * 0.05, h * 0.2, { rose: false }); }
       // the tower: a waist of oak, brass above and below, five great pipes
-      const t = s * w * 0.185, r = big, ty = y + h * 0.3, th = h * 0.6; q.drum(f(t, 0.7), r * 1.2, y + h * 0.18, h * 0.1, S.oak, 8, r * 3.6).drum(f(t, 0.7), r * 3.9, y + h * 0.28, h * 0.025, S.brass, 8);
+      const t = s * w * 0.185, r = big, ty = y + h * 0.3, th = h * 0.6; q.box(f(t, 0.7), r * 1.9, r * 1.9, base, y + h * 0.18 - base + 0.1, C.stone, angle).box(f(t, 0.7), r * 2.5, r * 2.5, y + h * 0.172, h * 0.014, C.pale, angle); q.drum(f(t, 0.7), r * 1.2, y + h * 0.18, h * 0.1, S.oak, 8, r * 3.6).drum(f(t, 0.7), r * 3.9, y + h * 0.28, h * 0.025, S.brass, 8);
       for (const [u, v, l] of [[0, r * 2, 1], [-1.9, 1, 0.97], [1.9, 1, 0.97], [-2.4, -r, 0.94], [2.4, -r, 0.94]]) pipe(q, f, angle, t + u * r, 0.7 + v, r, ty, th * l);
       q.drum(f(t, 0.7), r * 3.7, ty + th * 0.86, h * 0.022, S.brass, 8);
       pinnacle(q, f(s * w * 0.225, -1), w * 0.035, y + h * 0.7, y + h * 1.06, angle);
@@ -127,7 +127,7 @@ export function organ(k) {
     const P = (t) => { const e = t < 0.5 ? t * 2 : 2 - t * 2, m = mix(L, R, t); return [m.x, y + h * 0.54 + h * 0.46 * e ** 0.6, m.y]; }, n = 10, cut = broken ? 6 + round(chance(L.x, L.y) * 2) : n; for (let i = 0; i < n; i++) if (i < cut || i > 8) q.bar(P(i / n), P((i + 1) / n), w * 0.85, C.pale, w * 0.7);
   });
   // Petals of thin brass laid into a floor, as in the painting of the upper court
-  const petals = (p, r, y, n = 8) => { for (let i = 0; i < n; i++) k.band(add(p, mul(dir((i * 360) / n), r / 2)), r / 2, 0.12, y + 0.05, S.brass); k.band(p, r, 0.2, y + 0.05, S.brass); k.band(p, r * 0.22, 0.14, y + 0.055, S.brass); };
+  const petals = own('petals', (p, r, y, n = 8) => { for (let i = 0; i < n; i++) k.band(add(p, mul(dir((i * 360) / n), r / 2)), r / 2, 0.12, y + 0.05, S.brass); k.band(p, r, 0.2, y + 0.05, S.brass); k.band(p, r * 0.22, 0.14, y + 0.055, S.brass); });
   // two lines of brass that run up a way beside each other
   const runner = (id, { w = 0.18, d = [-1.6, 1.6], tint = S.brass } = {}) => { const c = room(id), cut = [c.entry, c.s0, c.s0 + c.flight, c.leave]; for (let i = 1; i < 4; i++) { const [a, b] = [cut[i - 1], cut[i]]; if (b - a < 0.1) continue; if (i === 2 && c.rise) { const n = round(abs(c.rise) / 0.17); for (let j = 0; j < n; j++) for (const e of d) { const s = a + ((b - a) * (j + 0.5)) / n, half_ = abs(c.rise) / n / 2, y = c.heightAt(onPath(c, s)) + half_, [p, q] = [a + ((b - a) * j) / n, a + ((b - a) * (j + 1)) / n], [f, g] = c.rise > 0 ? [p - 0.03, q] : [q + 0.03, p]; if (w > 1) k.riser(onPath(c, f, e), onPath(c, g, e), w, y - half_ * 2, y + 0.065, tint); k.line(onPath(c, a + ((b - a) * j) / n + 0.02, e), onPath(c, a + ((b - a) * (j + 1)) / n - 0.02, e), w, y, tint); } } else for (const e of d) k.line(onPath(c, a, e), onPath(c, b, e), w, c.heightAt(onPath(c, (a + b) / 2)), tint); } };
   // A balcony of oak high on a wall, with bells: brackets below, posts and a beam above. The wall is behind it, at v = 0
@@ -141,7 +141,9 @@ export function organ(k) {
   // A broken apse out of reach: a floor on rock, five sides of ruined wall with ruby windows, a dais and a seat, and ranks of pipes at the back of it.
   // It opens along `angle` + 90, towards v
   const apse = (p, r, y, h, { angle = 0, seat = 'throne', pipes = true, open = 0 } = {}) => {
-    const f = frame(p, angle); rock(p, r * 1.12, y - 1); piece('aisle').drum(p, r * 1.1, y - 1.2, 1.2, C.stone, 10);
+    const f = frame(p, angle); rock(p, r * 1.12, y - 2.6); piece('aisle').drum(p, r * 1.1, y - 1.2, 1.2, C.stone, 10).drum(p, r * 1.02, y - 2.8, 1.6, C.pale, 10); k.craft?.petals?.(p, min(14, r * 0.78), y + 0.02);
+    // on its open side a rail, and brackets under the slab
+    if (k.craft?.rail) { const e = (a) => f(cos((a * PI) / 180) * r * 1.05, sin((a * PI) / 180) * r * 1.05); for (const [a, b] of [[-4, 20], [20, 44], [44, 68], [112, 136], [136, 160], [160, 184]]) k.craft.rail(e(a), e(b), y, p); const b_ = piece('aisle'); for (let a = 10; a < 180; a += 20) { const o = e(a); b_.box(o, 1, 1.6, y - 5.4, 4.3, C.stone, angle + a + 90).box(o, 1.3, 2, y - 1.5, 0.5, C.pale, angle + a + 90); } }
     for (let i = 0; i < 5; i++) { if (i === open - 1) continue; const a = -170 + i * 40, o = f(cos((a * PI) / 180) * r, sin((a * PI) / 180) * r), H = h * [0.62, 0.8, 1, 0.86, 0.55][i]; window_(o, r * 0.71, H, y, { angle: angle + a + 90, base: y - 6, worn: i === 0 || i === 4 ? 0.85 : 0.45, pins: i === 2, d: 1.6 }); }
     if (pipes) for (const s of [-1, 1]) { const o = f(s * r * 1.12, -r * 0.62), q = piece('organ case'), g = frame(o, angle); q.box(o, r * 0.5, 2, y - 8, 10, S.oak, angle); rank(q, g, angle, -r * 0.25, r * 0.25, 0, 0.42, y + 2, (t) => h * (0.55 + 0.4 * (s < 0 ? t : 1 - t))); }
     const q = piece('dais'); q.drum(f(0, -r * 0.35), r * 0.5, y, 0.4, C.pale, 8).drum(f(0, -r * 0.4), r * 0.36, y + 0.4, 0.4, C.stone, 8); if (seat === 'throne') q.box(f(0, -r * 0.45), 1.8, 1.4, y + 0.8, 0.8, S.oak, angle).box(f(0, -r * 0.45 - 0.6), 1.9, 0.3, y + 0.8, 3.4, S.oak, angle).drum(f(0, -r * 0.45 - 0.6), 1.1, y + 4.2, 1.5, S.gold, 4, 0.05); else q.box(f(0, -r * 0.45), 3.6, 1.6, y + 0.8, 1.1, C.pale, angle).box(f(0, -r * 0.45), 0.5, 0.4, y + 1.9, 0.8, S.gold, angle);

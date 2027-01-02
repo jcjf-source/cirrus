@@ -3,7 +3,7 @@
 import { arch, rise, rib } from '../gothic.js';
 import { vaulted } from '../ruins.js';
 import { links } from '../wax.js';
-import { cartway, grate, cover } from '../waxworks/paving.js';
+import { grate, cover } from '../waxworks/paving.js';
 import { gateway, stairLights, brassRail } from '../waxworks/passages.js';
 import { forge, sides, iron, steel, bronze, oak, tar, flax } from '../waxworks/forge.js';
 import { bank } from '../waxworks/lights.js';
@@ -18,7 +18,7 @@ const east='tower-to-court', west='winder-to-court';
 // The outer face of each canopy is visible from at least one other
 // island. Lay staggered slates along the curvature of the vault, cut
 // flush to the transverse ribs. The stepped eave carries the first row.
-function roof(S,b,f,span,h) {
+export function roof(S,b,f,span,h,lift=0) {
   const yaw=atan2(b.d[0],b.d[1]), count=22, n=max(3,round(span/1.764));
   for(let i=0;i<count;i++) {
     const t=j=>.5-.5*cos(PI*j/count), a=f(t(i)), d=f(t(i+1));
@@ -29,7 +29,7 @@ function roof(S,b,f,span,h) {
       if(end-start<.01) continue;
       const u=(start+end)/2, v=(u-1)*span;
       const x=(a[0]+d[0])/2+v*b.d[0],z=(a[2]+d[2])/2+v*b.d[1];
-      const y=(a[1]+d[1])/2+.663+.425*sin(u*PI);
+      const y=(a[1]+d[1])/2+lift+.663+.425*sin(u*PI);
       S.block(x,y,z,width-.008,.248,(end-start)*span-.018,yaw,.398,{roll,b:.025,jit:.18});
     }
   }
@@ -99,14 +99,12 @@ function run(c,b,S,M) {
     }
     const L=d-a, start=at(b,a), end=at(b,d);
     if(L<1.11) continue;
-    const w=hidden?1.63:grand?4.869:3.161;
-    cartway(S,start,end,w,y,{tone:hidden?.416:grand?.535:.468});
     if(name!=='court-to-exit') {
       groove(M,start,end,y,hidden?.117:grand?.24:.43,offset);
       if(grand) groove(M,start,end,y,.24,-offset);
       else {
         const r=hidden?.047:.087;
-        cord(F,[[offset,y+.054,a],[offset,y+.054,d]],r,hidden?flax:tar,{plain:hidden});
+        cord(F,[[offset,y+.054,a],[offset,y+.054,d]],r,flax,{plain:hidden});
       }
     }
     const n=ceil(L/12.3);

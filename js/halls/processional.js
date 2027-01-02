@@ -12,12 +12,13 @@ import { strongboxes } from './waxworks/workshop.js';
 import { sunken, steps } from './vigil.js';
 import { glow } from './vigil/candles.js';
 import { sun } from './vigil/props.js';
-import { backing, column, masonry, parapet, post } from './vigil/masonry.js';
+import { backing, column, line, masonry, parapet, post } from './vigil/masonry.js';
 import { HAND, clearCircles, sizeOf, survey, workplan } from './vigil/layout.js';
 import { pier } from './gothic.js';
 import { SETS, cabinet, desk } from './processional/furnishings.js';
-import { bell, brazier, chain, crane, millwheel, pan, press, vat, weighbeam } from './processional/engines.js';
-import { INLAY, NAVE, archTop, buttress, channel, courtRings, galleryBay, greatArch, greatPier, house, instrument, pit, sconce, sunkFloor, vaultAt, vaults, wallShaft } from './processional/building.js';
+import { bell, brazier, chain, basin, crane, millwheel, pan, press, vat, weighbeam } from './processional/engines.js';
+import { lampFloor } from './roundel.js';
+import { INLAY, NAVE, archTop, broke, buttress, channel, courtRings, galleryBay, greatArch, greatPier, house, instrument, pit, sconce, sunkFloor, vaultAt, vaults, wallShaft } from './processional/building.js';
 import { C } from '../../greybox/kit.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round } = Math, SIDE = [-1, 1];
@@ -61,16 +62,17 @@ function kit(c, k, over) {
     pans: (p, y, angle, s = 1) => { if (housed(p) && nave(p)) inHouse(p, (q) => pan(q, p.x, p.y, y - 2.8, { r: 1.25, drop: 2.5, top: nave(p), load: 'none' })); },
     chandelier: (p, y, d, top) => { if (housed(p)) over.chandelier(p, y, d, nave(p) - 0.05); else if (courtly(p)) { const [a, b] = p.x < 100 && p.y > 0 ? [150, 200] : [-32, 5], at = (g) => k.add(k.at(COURT), k.mul(k.dir(g), 32.2)); over.chandelier(p, y, d, archTop(at(a), at(b), 22, 33, 0) + 0.2); } else over.chandelier(p, y, d, top); },
     bell: (p, y, o) => later(p, (q) => { const at = (g) => k.add(k.at(COURT), k.mul(k.dir(g), 31)), a = at(200), b = at(-67), u = hypot(p.x - (a.x + b.x) / 2, p.y - (a.y + b.y) / 2); bell(q, p.x, p.y, y, { h: o.h, top: archTop(a, b, 22, 34, u) + 0.25 }); }, COURT),
-    tank: (p, w, d, y, h, { angle = 0, fill = C.wax } = {}) => later(p, (q) => vat(q, p.x, p.y, y, w, d, h, down(angle), { fill: fill === C.molten ? 'molten' : fill === C.dark ? 'water' : p.x < -190 ? 'plate' : 'wax' })),
+    tank: (p, w, d, y, h, { angle = 0, fill = C.wax } = {}) => later(p, (q) => fill === C.molten ? basin(q, p.x, -26.72, y, w + 0.7, 3.9, h - 0.42, { spouts: SPOUTS }) : vat(q, p.x, p.y, y, w, d, h, down(angle), { fill: fill === C.dark ? 'water' : p.x < -190 ? 'plate' : 'wax' })),
     rose: (p, r, y, { points = 12 } = {}) => { if (!(p.x < -110 && p.y > -10)) later(p, (q) => sun(q, p.x, p.y, y, r, points, { inks: INLAY })); }, // the hall of measures has a floor of its own
     bowl: (p, y, o) => later(p, (q) => brazier(q, p.x, p.y, y, o)),
     buttress: (p, n, y, h, reach = 8) => { const o = k.add(p, k.mul(n, reach)); if (k.free(o, 2.4)) later(p, (q) => buttress(q, p, n, y, h, reach), COURT); },
   };
 }
+const SPOUTS = [[-4.1, 0.78], [4.1, 0.78]]; // where the great vat runs over: metres from its middle, and how wide
 const facing = (q, x, y, z, n) => { const yaw = atan2(n[0], n[1]), F = q.M.child([x, y, z], yaw); F.yaw = yaw; F.n = n; return F; };
 const no = () => {};
 const HANDS = {
-  roof: no, column: no, 'long chain': no, 'gallery wall': no, 'stair wall': no, 'broken arch': HAND['broken rib'],
+  roof: no, column: no, 'long chain': no, 'gallery wall': no, 'stair wall': no, 'broken arch': no,
   cabinet: (q, p) => { const o = sizeOf(p.boxes[0]), room = q.c.lay.at(HOUSE), n = [cos(o.yaw), -sin(o.yaw)], s = n[0] * (room.x - o.x) + n[1] * (room.z - o.z) > 0 ? 1 : -1; if (o.z > -130 && o.z < -98) return; cabinet(q, facing(q, o.x, o.y, o.z, n.map((v) => v * s)), 5.3, 5.6, 1.25, { second: 4.7 }); },
   // the plan keeps the hero out of these; one of the two runs hides the way to the cellar
   'False ledger cabinet': (q, p) => { const o = sizeOf(p.boxes[0]), L = max(o.w, o.d), m = round(L / 6); for (let i = 0; i < m; i++) cabinet(q, facing(q, o.x, o.y, o.z + ((i + 0.5) / m - 0.5) * L, [1, 0]), L / m - 0.1, 5.6, 0.9, { second: i % 2 ? 0 : 4.2 }); },
@@ -111,11 +113,11 @@ const DRESS = {
   [HOUSE](c, p, q) { for (const z of [-140, -127, -101, -88]) glow(q, -159.5, p.y + 2.6, z, 1.5, 5.5); for (const z of [-126.6, -101.2]) c.mark('ledger', -143, z, 2.1, { yaw: 0.02, y: p.y + 0.01 }); runner(q.S, [-145, -146], [-145, -79], 4.6, p.y + 0.01, { tone: 0.58 }); },
   [MEASURES](c, p, q) {
     const y = c.lay.ground(p.x, p.z), inVat = (x, z) => x > -115.7 && x < -100.3 && z < -24.6; pit(c, q, p, inVat); instrument(q, p.x, p.z, y, 19);
-    channel(c, q, -108, -22.8, y, 13.6, 2.2, { y: 2.3, z: -24.86 });
+    channel(c, q, -108, -22.8, y, 13.6, 2.2, { y: 1.64, z: -23.98, spouts: SPOUTS.map(([u, W]) => [u / 13.6, W]) });
     for (const s of SIDE) post(q, -108 + s * 7.95, -25.2, y, 3.6, 0.9, 0, { candles: 5, k: 1.2 });
   },
   'bell-gantry'(c, p) { c.mark('rose', p.x, p.z, 10); },
-  [COURT](c, p, q) { courtRings(q, p.x, p.z, p.y, [19.5, 14, 8.5, 3.5]); const at = (d, r) => [p.x + cos((d * PI) / 180) * r, p.z + sin((d * PI) / 180) * r]; for (const [a, b, y0, y1] of [[-113, -67, 20, 20]]) { const [x, z] = at(a, 31), [u, v] = at(b, 31); chain(q, [x, y0, z], [u, y1, v], 0.42, 4.6); } },
+  [COURT](c, p, q) { { const P = [-113, -67].map((d) => ({ x: p.x + cos((d * PI) / 180) * 32.2, y: p.z + sin((d * PI) / 180) * 32.2 })), e = line(c, P[0], P[1], { x: 0, y: -1 }, 22); broke(q, e, 22, 36, 1.8, [0.36, 0.3], 5); } courtRings(q, p.x, p.z, p.y, [19.5, 14, 8.5, 3.5]); lampFloor(c, p.x, p.y + 0.03, p.z, 13, 'march', 1.5); const at = (d, r) => [p.x + cos((d * PI) / 180) * r, p.z + sin((d * PI) / 180) * r]; for (const [a, b, y0, y1] of [[-113, -67, 20, 20]]) { const [x, z] = at(a, 31), [u, v] = at(b, 31); chain(q, [x, y0, z], [u, y1, v], 0.42, 4.6); } },
 };
 
 export function road(c, b) {
