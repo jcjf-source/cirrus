@@ -105,10 +105,10 @@ function chute(c,S,F,length,h,drop) {
 // by an oak bracket keyed into the masonry above each vessel.
 export function cauldron(c,p,S,X,M,q) {
   const r = q.w/2, h = q.height, hall = p.id === 'casting-hall', { x, y:z } = q;
-  const F = M.child([x,p.y,z],H);
+  const F = M.child([x,p.y,z],q.yaw ?? H); // yaw: which way it faces, if its chute does not come from the west
   firebed(c,F,r*0.87,0.16);
   kettle(c,F,r,h);
-  const height = h+1.95, length = hall ? 6.83 : 4.95, rise = hall ? 1.72 : 1.28, top = height+rise+2.87;
+  const height = h+1.95, length = q.length ?? (hall ? 6.83 : 4.95), rise = hall ? 1.72 : 1.28, top = height+rise+2.87;
   const arm = F.child([0,0,-0.66]);
   arm.box([0,top,-length/2],[0.54,0.49,length+1],oak);
   arm.box([0,top-0.24,-length/2],[0.58,0.094,length+1],steel);

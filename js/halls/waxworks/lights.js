@@ -82,7 +82,7 @@ function wallRack(c,F,w) {
   }
 }
 
-export function ledgeLights(c,p,S,X,M,e,lines,h,r,storey,solid) {
+export function ledgeLights(c,p,S,X,M,e,lines,h,r,storey,solid,behind) { // behind: what one sees through the lower arches, bay by bay (furnacehall.js)
   const casting=p.id==='casting-hall', dip=p.id==='dipping-arcade';
   const loft=p.id==='tallow-loft', gallery=p.id==='east-gallery';
   const hang = dip || gallery || p.id==='first-lights';
@@ -98,6 +98,7 @@ export function ledgeLights(c,p,S,X,M,e,lines,h,r,storey,solid) {
       // Slack side chains span one opening. Both end on the adjacent piers.
       for (const side of sides) links(S,F.world([0,h+1.17,0]),F.world([step*0.496*side,h+1.82,0]),0.74,0.159);
     }
+    if (p.id==='sluice-crossing' && solid) shelf(c,S,X,F.child([0,0,1.48]),step*(i%2 ? 0.8:0.62),storey-0.15,1.118,7+(i%3)*2);
     if (casting || gallery) {
       // A shelf let into the first-storey string course.
       shelf(c,S,X,F.child([0,0,1.48]),step*0.81,storey-0.15,1.118,6+(i%3)*2);
@@ -106,7 +107,8 @@ export function ledgeLights(c,p,S,X,M,e,lines,h,r,storey,solid) {
         S.block(pin[0],pin[1],pin[2],0.699,0.539,1.73,e.yaw,0.553);
         lantern(c,S,X,M,e,u,1.45,7.82,pin);
       }
-    } else if (p.id==='sluice-crossing' && solid && !(i%2)) {
+    } else if (behind?.[i-1]) continue;
+    else if (p.id==='sluice-crossing' && solid && !(i%2)) {
       if (Math.abs(x+12)>=4 && Math.abs(z+215)>=5) wallRack(c,M.child(e.at(u,1.23).toSpliced(1,0,p.y),e.yaw),Math.min(3.9,step*0.6));
     } else if (solid && !loft && (i%2 || p.id==='rendering-kilns')) {
       if (p.id==='sluice-crossing' && (Math.abs(x+12)<4 || Math.abs(z+215)<5)) continue;
