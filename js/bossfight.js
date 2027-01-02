@@ -586,7 +586,7 @@ export const BossFight = (Base) =>
         });
       end((n - 1) * beat + t + 0.6 / q, 1.3);
     }
-    // the robes open and everything inside looks at you
+    // everything is drawn back and all her eyes look at you
     beamMove(e, { at, end, pose, mark, live, p, dm, B }) {
       e.fix = true;
       pose('reveal');
