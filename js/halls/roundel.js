@@ -18,7 +18,7 @@ const DESIGNS = {
   pipes: [['stones', 1, 0.93, 48, DARK], ['arches', 0.92, 0.74, 32], ['stones', 0.73, 0.68, 40, PALE], ['stones', 0.67, 0.3, 16, SLATE], ['star', 0.66, 0.3, 8], ['stones', 0.3, 0.25, 24, PALE], ['petals', 0.24, 0.03, 8]],
   // five lines and the notes on them
   staves: [['stones', 1, 0.92, 44, PALE], ['staves', 0.91, 0.71, 36], ['stones', 0.7, 0.66, 40, DARK], ['stones', 0.66, 0.34, 18, SLATE], ['loops', 0.65, 0.35, 6], ['stones', 0.33, 0.28, 24, PALE], ['petals', 0.27, 0.03, 6]],
-  book: [['stones', 1, 0.94, 48, DARK], ['script', 0.93, 0.83, 3], ['stones', 0.82, 0.76, 36, PALE], ['stones', 0.75, 0.42, 16, SLATE], ['star', 0.75, 0.42, 16], ['script', 0.41, 0.33, 2], ['stones', 0.32, 0.03, 12, DARK], ['petals', 0.31, 0.06, 8]],
+  book: [['stones', 1, 0.94, 48, DARK], ['letters', 0.93, 0.83, 48], ['stones', 0.82, 0.76, 36, PALE], ['stones', 0.75, 0.42, 16, SLATE], ['star', 0.75, 0.42, 16], ['stones', 0.41, 0.33, 24, DARK], ['stones', 0.32, 0.03, 12, DARK], ['petals', 0.31, 0.06, 8]],
   // the rays of the sun behind the conductor
   rays: [['stones', 1, 0.93, 48, DARK], ['staves', 0.92, 0.76, 24], ['stones', 0.75, 0.7, 40, PALE], ['stones', 0.69, 0.3, 24, SLATE], ['rays', 0.69, 0.3, 24], ['stones', 0.29, 0.24, 24, PALE], ['star', 0.23, 0.05, 8]],
   bells: [['stones', 1, 0.93, 44, PALE], ['stones', 0.92, 0.68, 20, SLATE], ['bells', 0.92, 0.68, 10], ['stones', 0.67, 0.62, 36, DARK], ['stones', 0.61, 0.28, 16, SLATE], ['loops', 0.61, 0.28, 8], ['stones', 0.27, 0.22, 20, PALE], ['petals', 0.21, 0.03, 8]],
@@ -40,7 +40,7 @@ const DESIGNS = {
   vaults: [['stones', 1, 0.93, 44, SLATE], ['arches', 0.92, 0.74, 28], ['stones', 0.73, 0.69, 40, PALE], ['stones', 0.68, 0.3, 18, SLATE], ['loops', 0.68, 0.3, 6], ['stones', 0.29, 0.24, 24, DARK], ['petals', 0.23, 0.04, 6]],
   names: [['stones', 1, 0.94, 48, DARK], ['script', 0.93, 0.83, 3], ['stones', 0.82, 0.77, 40, PALE], ['stones', 0.76, 0.42, 18, SLATE], ['star', 0.76, 0.42, 8], ['script', 0.41, 0.33, 2], ['stones', 0.32, 0.05, 12, DARK], ['petals', 0.31, 0.06, 8]],
   stage: [['stones', 1, 0.94, 48, DARK], ['ticks', 0.93, 0.87, 72], ['stones', 0.86, 0.82, 44, PALE], ['stones', 0.81, 0.34, 24, SLATE], ['rays', 0.81, 0.34, 32], ['stones', 0.33, 0.28, 24, PALE], ['petals', 0.27, 0.04, 12]],
-  shade: [['stones', 1, 0.94, 52, PALE], ['stones', 0.93, 0.38, 22, SLATE], ['trees', 0.92, 0.4, 7], ['stones', 0.37, 0.31, 28, DARK], ['rays', 0.3, 0.05, 16]],
+  shade: [['stones', 1, 0.94, 52, PALE], ['stones', 0.93, 0.38, 22, SLATE], ['trees', 0.92, 0.4, 8], ['stones', 0.37, 0.31, 28, DARK], ['rays', 0.3, 0.05, 16]],
   // a whorl with the threads that are drawn from it
   saints: [['stones', 1, 0.94, 44, DARK], ['arches', 0.93, 0.68, 24], ['stones', 0.67, 0.62, 36, PALE], ['stones', 0.61, 0.28, 16, SLATE], ['star', 0.61, 0.28, 12], ['stones', 0.27, 0.22, 24, PALE], ['petals', 0.21, 0.03, 8]],
   reel: [['stones', 1, 0.94, 48, SLATE], ['teeth', 0.95, 0.85, 44], ['stones', 0.84, 0.3, 20, SLATE], ['loops', 0.84, 0.56, 12], ['rope', 0.55, 0.48, 22], ['rays', 0.47, 0.3, 32], ['stones', 0.29, 0.24, 24, PALE], ['star', 0.23, 0.03, 8]],
@@ -63,7 +63,7 @@ const DESIGNS = {
   // the second halls of the Choir Stair: fewer rings, drawn larger
   pipes2: [['stones', 1, 0.93, 32, DARK], ['arches', 0.92, 0.56, 18], ['stones', 0.55, 0.48, 24, PALE], ['stones', 0.47, 0, 10, SLATE], ['star', 0.47, 0.08, 6]],
   staves2: [['stones', 1, 0.92, 32, PALE], ['staves', 0.91, 0.55, 24], ['stones', 0.54, 0.46, 24, DARK], ['petals', 0.45, 0.05, 5]],
-  book2: [['stones', 1, 0.93, 32, DARK], ['script', 0.92, 0.62, 5], ['stones', 0.61, 0.53, 24, PALE], ['stones', 0.52, 0, 10, SLATE], ['star', 0.52, 0.06, 4]],
+  book2: [['stones', 1, 0.93, 32, DARK], ['letters', 0.92, 0.77, 36], ['stones', 0.76, 0.62, 20, SLATE], ['stones', 0.61, 0.53, 24, PALE], ['stones', 0.52, 0, 10, SLATE], ['star', 0.52, 0.06, 4]],
   rays2: [['stones', 1, 0.9, 32, DARK], ['stones', 0.89, 0.28, 16, SLATE], ['rays', 0.89, 0.28, 16], ['petals', 0.27, 0.04, 8]],
   bells2: [['stones', 1, 0.92, 28, PALE], ['stones', 0.91, 0.48, 12, SLATE], ['bells', 0.91, 0.48, 6], ['stones', 0.47, 0.4, 20, DARK], ['petals', 0.39, 0.05, 6]],
   hours2: [['ticks', 1, 0.86, 60], ['stones', 0.85, 0.78, 28, PALE], ['stones', 0.77, 0.2, 14, SLATE], ['star', 0.77, 0.12, 4], ['petals', 0.19, 0.03, 6]],
@@ -83,7 +83,7 @@ const cut = (n, half, far, o = 0) => (a) => min(far, half / cos(near(a, n, o))),
 const OUTLINES = {
   pipes: foil(8, 0.12), staves: cut(8, 0.95, 1.03), book: cut(4, 0.86, 1.13), rays: burst(24, 0.07), bells: foil(10, 0.1), hours: disc, ringing: cut(6, 0.9, 1.04), refrain: foil(4, 0.2), rose: foil(12, 0.08), compass: cross(0.82, 1.12), keys: cut(4, 0.84, 1.16, PI / 4), drum: cog(28, 0.05),
   pipes2: cut(6, 0.9, 1.04), staves2: disc, book2: cut(4, 0.84, 1.16, PI / 4), rays2: burst(16, 0.12), bells2: foil(6, 0.14), hours2: cut(12, 0.97, 1), ringing2: foil(7, 0.13), refrain2: cut(8, 0.94, 1.02), rose2: foil(6, 0.1), compass2: cross(0.82, 1.12), keys2: cut(4, 0.86, 1.12), drum2: cog(20, 0.07),
-  flames: foil(16, 0.07), index: cut(10, 0.95, 1.02), march: foil(12, 0.08), snuffed: cross(0.84, 1.1), store: cut(4, 0.86, 1.14), tallow: foil(6, 0.15), cords: disc, spools: foil(4, 0.18), vaults: cut(6, 0.9, 1.04), names: cut(4, 0.86, 1.14), stage: cut(16, 0.98, 1), shade: cut(7, 0.93, 1.02), whorl: burst(12, 0.1), reel: disc, saints: cut(12, 0.97, 1), lantern: foil(8, 0.1), crown: foil(24, 0.05), alms: cut(5, 0.88, 1.03), ash: cut(12, 0.97, 1), nave: cut(8, 0.95, 1.03), threshold: burst(20, 0.08), taper: disc,
+  flames: foil(16, 0.07), index: cut(10, 0.95, 1.02), march: foil(12, 0.08), snuffed: cross(0.84, 1.1), store: cut(4, 0.86, 1.14), tallow: foil(6, 0.15), cords: disc, spools: foil(4, 0.18), vaults: cut(6, 0.9, 1.04), names: cut(4, 0.86, 1.14), stage: cut(16, 0.98, 1), shade: cut(16, 0.98, 1), whorl: burst(12, 0.1), reel: disc, saints: cut(12, 0.97, 1), lantern: foil(8, 0.1), crown: foil(24, 0.05), alms: disc, ash: cut(12, 0.97, 1), nave: cut(8, 0.95, 1.03), threshold: burst(20, 0.08), taper: disc,
 };
 const SMALL = new Set(Object.keys(OUTLINES).filter((k) => k.endsWith('2')));
 const extent = (name) => { let lo = 9, hi = 0; for (let i = 0; i < 720; i++) { const q = OUTLINES[name]((i / 720) * TAU); lo = min(lo, q); hi = max(hi, q); } return [lo, hi]; };
@@ -128,6 +128,9 @@ export function picture(name, seed, place = 'choir', S = SMALL.has(name) ? 1280 
     keys: (r1, r0, n) => { each(n, (a, i) => slab(sector(r1, r0, a - PI / n, a + PI / n), IVORY, 0.9)); each(n, (a, i) => { if (i % 7 === 2 || i % 7 === 6) return; const P = sector(r1, r0 + (r1 - r0) * 0.4, a + (PI / n) * 0.44, a + (PI / n) * 1.56); slab(P, EBONY); }); ring(r1, 7); ring(r0, 7); },
     feathers: (r1, r0, n) => { course(r1, r0, n * 0.7, DARK, 0.95); for (const k of [0, 1]) each(n / 2, (a, i) => { const P = leaf(r1 * (k ? 0.985 : 0.94), r0, a + (k ? 0 : TAU / n), (TAU / n) * 0.98, 0.9); slab(P, (i + k) % 3 ? SLATE : WINE, 1.02); brass(P, 4, true); brass([at(r0, a + (k ? 0 : TAU / n)), at(r1 * (k ? 0.96 : 0.9), a + (k ? 0 : TAU / n))], 3); }); },
     script: (r1, r0, rows) => { course(r1, r0, 36, PALE, 0.88); for (let j = 0; j < rows; j++) { const r = r0 + ((r1 - r0) * (j + 0.5)) / rows, h = ((r1 - r0) / rows) * 0.3; let a = 0; while (a < TAU - 0.02) { const w = R(0.008, 0.02) / r, q = R(); brass(q < 0.5 ? [at(r - h, a), at(r + h, a + w * 0.3), at(r - h * 0.2, a + w)] : q < 0.8 ? [at(r + h, a), at(r - h, a), at(r - h, a + w)] : [at(r, a), at(r + h, a + w * 0.5), at(r, a + w), at(r - h, a + w * 0.5)], 3.2); a += w * 1.25 + (R() < 0.18 ? 0.02 / r : 0); } } ring(r1, 5); ring(r0, 5); },
+    // one line of large letters round the floor, in words with a dot between them. Each is a stem and a bow or two, in a box 1 wide and 1 high
+    letters: (r1, r0, n) => { course(r1, r0, 30, DARK, 0.95); const bow = (x, y, w, h, s = 1) => Array.from({ length: 9 }, (_, i) => [x + s * w * sin((i / 8) * PI), y + h * cos((i / 8) * PI)]), A = [[[[0, 0], [0, 1]], bow(0, 0.74, 0.8, 0.26)], [[[0, 0], [0, 1]], bow(0, 0.27, 0.85, 0.27)], [[[0, 0], [0.45, 1], [0.9, 0]], [[0.2, 0.4], [0.7, 0.4]]], [bow(0.8, 0.5, 0.8, 0.5, -1), [[0.1, 0.5], [0.66, 0.5]]], [[[0, 0], [0, 1]], [[0.8, 0], [0.8, 1]], [[0, 0.5], [0.8, 0.5]]], [[[0.45, 0], [0.45, 1]], [[0, 1], [0.9, 1]]], [[[0, 1], [0, 0], [0.75, 0]]], [[[0, 0], [0, 1], [0.85, 0], [0.85, 1]]], [bow(0.45, 0.5, 0.45, 0.5), bow(0.45, 0.5, 0.45, 0.5, -1)]];
+      const d = r1 - r0, h = d * 0.56, w = min(h * 0.72, (TAU * r0) / n * 0.6), lo = r0 + d * 0.22; let left = 4; each(n, (a, i) => { if (!left--) { dot(lo + h / 2, a, 7); left = 3 + ((R() * 4) | 0); return; } for (const P of A[(R() * A.length) | 0]) brass(P.map(([x, y]) => { const r = lo + y * h; return at(r, a + ((x - 0.43) * w) / r); }), 6.5); }); ring(r1, 5); ring(r0, 5); },
     // a taper with its flame, standing outwards
     candles: (r1, r0, n) => { course(r1, r0, n * 0.7, DARK, 0.95); const d = r1 - r0; each(n, (a, i) => { const h = (PI / n) * (i % 2 ? 0.3 : 0.4), t = i % 2 ? 0.44 : 0.58; const P = [at(r0 + d * 0.04, a - h * 1.5), at(r0 + d * 0.1, a - h), at(r0 + d * t, a - h * 0.94), at(r0 + d * t, a + h * 0.94), at(r0 + d * 0.1, a + h), at(r0 + d * 0.04, a + h * 1.5)]; slab(P, IVORY, 0.86); brass(P, 3.4, true); const F = leaf(r0 + d * (t + 0.36), r0 + d * (t + 0.05), a, h * 1.15, 1.5); filled(F); }); },
     drops: (r1, r0, n) => { course(r1, r0 < 0.1 ? 0 : r0, n * 0.8, DARK, 0.95); each(n, (a, i) => { const P = leaf(r1 * 0.98, r0 + (r1 - r0) * (i % 2 ? 0.3 : 0.04), a, (PI / n) * 0.86, 1.9); slab(P, i % 2 ? WINE : IVORY, 0.9); brass(P, 4.6, true); }); },
@@ -159,5 +162,7 @@ export function roundel(w, p, r, name, { place = 'choir', coat = old, y = 0.012 
 const old = (m) => { const o = lit(m, 'hall flags'); o.roughness = 0.62; o.color.setRGB(1, 0.95, 0.89); return o; };
 // In the lamps: on (x, y, z), over the flags
 // bright: how much more light its stone gives back, for halls that have only candles
-export const lampFloor = (c, x, y, z, r, name, bright = 1, polish = 0) => { if (!c.w.fit) roundel(c.w, { x, y, z }, r, name, { place: 'lamps', coat: (m) => { const o = old(m); o.color.multiplyScalar(bright); if (polish) { o.roughness = 0.62 - polish; o.color.b *= 0.72; } return o; }, y: 0.034 }); };
+export const lampFloor = (c, x, y, z, r, name, bright = 1, polish = 0) => { (c.medals ??= []).push([x, z, r * (extent(name)[1] ?? 1), y]); if (!c.w.fit) roundel(c.w, { x, y, z }, r, name, { place: 'lamps', coat: (m) => { const o = old(m); o.color.multiplyScalar(bright); if (polish) { o.roughness = 0.62 - polish; o.color.b *= 0.72; } return o; }, y: 0.034 }); };
+// how far the outline of a design goes beyond its radius
+export const farthest = (name) => extent(name)[1];
 export const designs = Object.keys(DESIGNS);

@@ -118,7 +118,11 @@ const fragmentShader = `
       h=h*2.2+.5;
       #endif
       vec4 thick=ichor(detail,p,look,bend,h,t);
-      vec3 below=thick.rgb; light*=vec3(.42,.5,.62);
+      // A thin tide over chalk picks up the muted jade of the salt
+      // underneath it. Keep the troughs blue and the gold on top.
+      float shoalLight=smoothstep(.055,.88,shoal+.14*(l.r-.5));
+      vec3 below=mix(thick.rgb,bed,shoalLight*(.36+.28*swell.g));
+      light*=vec3(.42,.5,.62);
       // each ripple shows the sky on the side turned to it, and the bed on the other
       vec3 face=normalize(vec3(bend.x*1.5,1.,bend.y*1.5));
       float skin=.03+.97*pow(1.-clamp(dot(look,face),0.,1.),4.);
@@ -143,7 +147,7 @@ const fragmentShader = `
     float crest=shoal+.16*(g.r-.5)+.033*sin(t*2.4+f.r*7.);
     #ifdef CHOP
     // no foam: the gold is left behind along the edge as it draws back
-    float rim=(1.-smoothstep(.02,.16,abs(crest-.8)))*smoothstep(.42,.66,swell.g*.5+f.b*.5);
+    float rim=(1.-smoothstep(.012,.085,abs(crest-.8)))*smoothstep(.46,.67,swell.g*.5+f.b*.5);
     #ifdef GALE
     rim=max(rim,smoothstep(.56,.72,swell.g*.45+f.r*.55)*smoothstep(.45,.68,l.g*.6+g.g*.4)*.7); // and a storm whips it up along the crests
     #endif
@@ -255,7 +259,7 @@ export function ocean(w) {
         if(d>.98) discard;
         float line=.68+.014*sin(t*1.2+p.x*.9+bed.g);
         #ifdef CHOP
-        float deep=1.-smoothstep(line-.022,line,d);
+        float deep=1.-smoothstep(line-.074,line,d);
         #else
         float deep=1.-smoothstep(line-.08,line,d);
         #endif
@@ -279,11 +283,17 @@ export function ocean(w) {
         #endif
         vec3 col=mix(vec3(.158,.143,.125),light,deep);
         #ifdef CHOP
-        { vec3 look=normalize(cameraPosition-sea); float h=.02+.95*smoothstep(line,.05,d);
-          vec4 thick=ichor(detail,p*1.6,look,n*.3,h,t); vec3 below=mix(thick.rgb,leaf(.35+n.y),thick.a), sky=light*vec3(.6,.78,1.05);
+        { vec3 look=normalize(cameraPosition-sea); float h=.02+.95*(1.-smoothstep(.05,line,d));
+          vec4 thick=ichor(detail,p*1.6,look,n*.3,h,t);
+          // The bed of a tidal pool is visible from above, even where
+          // there is little sky reflected from its surface.
+          float shallow=smoothstep(.29,line,d+.046*n.y)*(.45+.3*grit.g);
+          vec3 below=mix(thick.rgb,brine*vec3(.52,.82,.84),shallow);
+          below=mix(below,leaf(.35+n.y),thick.a);
+          vec3 sky=light*vec3(.6,.78,1.05);
           float skin=.04+.96*pow(1.-clamp(dot(look,normalize(vec3(n.x*.6,1.,n.y*.6))),0.,1.),4.);
-          light=mix(below,sky*1.25,clamp(skin*1.2,.04,.85)); } 
-        col=mix(mix(vec3(.05,.055,.085),leaf(.4+.5*grit.g),smoothstep(.09,.0,abs(d-line-.03))*smoothstep(.35,.7,grit.r)*.8),light,deep);
+          light=mix(below,sky*1.25,clamp(skin*1.2,.04,.85)); }
+        col=mix(mix(vec3(.05,.055,.085),leaf(.4+.5*grit.g),(1.-smoothstep(.0,.055,abs(d-line-.018)))*smoothstep(.43,.72,grit.r)*.69),light,deep);
         // the margin is soaked, and dark for it
         #endif
         #ifndef CHOP

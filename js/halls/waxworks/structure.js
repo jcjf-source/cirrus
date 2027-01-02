@@ -8,7 +8,7 @@ import { CASTER, T } from '../../gfx.js';
 import { crown } from '../wax.js';
 import { ledgeLights } from './lights.js';
 
-const { abs, max, min, round } = Math;
+const { abs, max, min, round, sin, cos } = Math;
 const SIDES = [-1, 1];
 export const bays = [-355, -347, -339, -331, -323, -315];
 const back = 1.45;
@@ -294,6 +294,27 @@ export function nave(c, p, M) {
     const [x,y]=top[j-2],[u,v]=top[j];
     deck.block((x+u)/2,(y+v)/2,-365.558,Math.hypot(u-x,v-y)+0.086,0.884,2.694,0,0.614,
       {roll:Math.atan2(v-y,u-x),b:0.078});
+  }
+  // Seen from the galleries of the east the vault stands open to the south. It ends there in an arch of two orders with a broken crest, ribs run along
+  // its back and its belly from there to the gable, and each transverse rib shows on the roof, so that it reads as the vault of a nave
+  const south=-305.72;
+  for (const [n,up,w,d,t,z] of [[44,0.3,2.1,1.5,0.92,south],[44,1.6,0.6,2.2,0.62,south]]) for (let j=0;j<n;j++) {
+    const a=ribs[0](j/n), b=ribs[0]((j+1)/n), l=Math.hypot(b[0]-a[0],b[1]-a[1]), roll=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    deck.block((a[0]+b[0])/2-Math.sin(roll)*up,(a[1]+b[1])/2+Math.cos(roll)*up,z,l+0.06,w,d,0,t*(j%2 ? 1.06:0.94),{roll,b:0.06});
+  }
+  for (let j=1;j<12;j++) {
+    const a=ribs[0](j/12), b=ribs[0](j/12+0.01), roll=Math.atan2(b[1]-a[1],b[0]-a[0]), L=south+365.45;
+    for (const [up,w,h,t] of [[-0.15,0.7,1,0.84],[1.36,0.44,0.6,0.52]]) deck.block(a[0]-Math.sin(roll)*up,a[1]+Math.cos(roll)*up,south-L/2,w,h,L,0,t,{roll,b:0.05});
+    if (j%2===0) { const k=1.6+1.3*Math.abs(Math.sin(j*2.3)); deck.block(a[0],a[1]+1.4+k/2,south,0.9,k,1.1,0,0.56,{b:0.07}); deck.block(a[0],a[1]+1.5+k,south,1.15,0.24,1.35,0,0.68,{b:0.05}); }
+  }
+  // The gable it runs up to is a fan of ribs over a sill, with a ring of stone in its middle
+  const hub=[0,p.y+27.6], gz=-364.1, spoke=(a,b,w,t)=>{ const u=b[0]-a[0], v=b[1]-a[1]; deck.block((a[0]+b[0])/2,(a[1]+b[1])/2,gz,Math.hypot(u,v)+0.1,w,0.9,0,t,{roll:Math.atan2(v,u),b:0.08}); };
+  for (let j=2;j<top.length-2;j+=Math.floor((top.length-5)/8)) { const [x,h]=top[j], l=Math.hypot(x-hub[0],h-hub[1]); if (l>5) spoke([hub[0]+(x-hub[0])*3.2/l,hub[1]+(h-hub[1])*3.2/l],[x,h-0.5],1.9,1.5); }
+  for (const [r,w] of [[3.2,1.9]]) for (let j=0;j<12;j++) { const a=j/12*Math.PI, b=(j+1)/12*Math.PI; spoke([cos(a)*r,hub[1]+sin(a)*r],[cos(b)*r,hub[1]+sin(b)*r],w,1.6); }
+  spoke([top[0][0]+0.6,hub[1]-0.1],[top.at(-1)[0]-0.6,hub[1]-0.1],1.7,1.4);
+  for (const z of bays) for (let j=0;j<30;j++) {
+    const a=ribs[0](j/30), b=ribs[0]((j+1)/30), roll=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    deck.block((a[0]+b[0])/2-Math.sin(roll)*1.42,(a[1]+b[1])/2+Math.cos(roll)*1.42,z,Math.hypot(b[0]-a[0],b[1]-a[1])+0.05,0.5,0.8,0,0.56,{roll,b:0.05});
   }
   // The near crown hangs off the south end, outside the combat floor.
   // The lantern at each cheek of the stair is carried by a separate corbel.

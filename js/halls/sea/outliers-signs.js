@@ -49,12 +49,19 @@ function disc(k,p,a,y,r,d,c,n=16) {
   k.record(p,2*r,d,y-r,2*r,a,c,'survey drum');
 }
 
-function signal(k,id) {
+function signal(k,id,order) {
   const zone=k.c.lay.items.get('z-lamp-'+id), p=[zone.x,zone.y], o=[-92,-32];
   const a=angle(p,o)-rad(90);
   const q=(u,v=0)=>at(p,a,u,v);
   // The octagonal stone sits inside the plan's circular reservation.
   k.drum(p,1.18,0,.17,S.stone,12);
+  if(k.finished) {
+    // Raise the three sights together. The fixed socket and the mark
+    // on the table stay on their shared bearing and the hand crank
+    // stays inside the 2.4 m pad.
+    k.fittings??=[];
+    k=k.warp({o:[p[0],-.017,p[1]],scale:[1.055,1.126,1.055]});
+  }
   for(const [r,h,H,c,t] of [
     [.85,.14,.14,S.brass,.78],[.76,.28,.22,S.iron,.62],[.62,.48,.76,S.shoal,.43],
     [.62,.47,.09,S.brass,.62],[.52,1.23,.14,S.brass,.52],[.42,1.35,.18,S.iron,.4],
@@ -72,11 +79,14 @@ function signal(k,id) {
     disc(k,q(0,s*.68),a,2.29,.51,.05,S.amber,20);
     emblem(id,P=>k.section(q(0,s*.712),a,P.map(([x,y])=>[x*.51,2.29+y*.51]),.026,S.tar));
   }
+  if(k.finished) WORKS.surveyLamp(k,p,a,order);
+  return {a,distance:len(p,o)};
 }
 
-function projection(k,id,d,order) {
-  const a=rad(d), o=[-92,-32], p=polar(o,6,d);
-  for(const side of [-1,1]) k.bar(at(p,a,side*.18,-2.11),at(p,a,side*.18,-16.92),.1,.022,.004,S.brass);
+function projection(k,id,{a,distance},order) {
+  const o=[-92,-32], p=at(o,a,0,-6);
+  const end=distance-6-1.18;
+  for(const side of [-1,1]) k.bar(at(p,a,side*.18,-2.11),at(p,a,side*.18,-end),.1,.022,.004,S.brass);
   k.drum(p,2.13,.017,.01,S.iron,32);
   k.drum(p,2.01,.026,.003,S.brass,32);
   k.drum(p,1.77,.028,.003,S.chalk,32);
@@ -107,9 +117,9 @@ function table(k) {
   k.drum(o,1.48,.019,.003,S.iron,32);
   k.drum(o,1.24,.021,.003,S.sand,32);
   k.ring(o,.9,.17,.023,.003,S.brass,0,360,32);
-  for(const [id,d,order] of [['fluke',0,2],['shell',119.745,1],['ray',240.255,3]]){
-    signal(k,id);
-    projection(k,id,d,order);
+  for(const [id,order] of [['fluke',2],['shell',1],['ray',3]]){
+    const sight=signal(k,id,order);
+    projection(k,id,sight,order);
   }
   // Courses stop on either side of the two walks and the rising stair.
   for(const [lo,hi] of [[-27,59],[96,134],[176,293]]) {
@@ -117,8 +127,10 @@ function table(k) {
     for(let i=0;i<n;i++){
       const t=lo+(hi-lo)*(i+.5)/n, q=polar(o,29.23,t);
       const w=2*28.83*Math.tan(rad((hi-lo)/n*.5));
-      k.box(q,w,1.6,0,.39,S.stone,rad(t));
-      k.box(q,w,1.48,.388,.1,S.pale,rad(t));
+      // The coping is a step and has no parapet above it.
+      const h=k.finished?.217:.39;
+      k.box(q,w,1.6,0,h,S.stone,rad(t));
+      k.box(q,w,1.48,h-.002,.1,S.pale,rad(t));
     }
   }
   for(const t of [13,52,107,195,269,287]) bollard(k,polar(o,27.94,t),rad(t),1.09);
@@ -162,6 +174,24 @@ function tripod(k,p,s=1) {
 
 function dial(k,p,r) {
   const a=bearing(p);
+  if(k.finished) {
+    // Expose the full inlay. The lead line also has two long sights
+    // and a starting position directly behind the eastern sight.
+    const pad=k.part.id==='lead-line' ? 10.7 : r+.92;
+    k.heavy.push([...p,pad]);
+    (k.fittings??=[]).push([...p,r+.45]);
+    (k.inlays??=[]).push([...p,r+.4]);
+    if(k.part.surface==='wood') {
+      // The chart is inlaid in timber. Use bone for the outer scale,
+      // with the same north mark as its three counterparts on salt.
+      k.ring(p,r*.992,.049*r,.02,.008,S.pale,0,360,88);
+      k.ring(p,r*.605,.031*r,.02,.008,S.brass,0,360,72);
+      for(let i=0;i<16;i++) {
+        const q=at(p,a+rad(i*22.5),r*.881);
+        k.box(q,.29,.072,.027,.008,i%4===0 ? S.pale : S.brass,a+rad(i*22.5));
+      }
+    }
+  }
   for(const [R,w,c] of [[1,.041,S.iron],[.81,.025,S.brass],[.59,.014,S.shoal]]) k.ring(p,R*r,w*r,.012,.005,c,0,360,64);
   for(let i=0;i<48;i++) k.box(at(p,a+rad(7.5*i),r*.88),r*(i%4 ? .058 : .121),.1,.013,.005,S.shoal,a+rad(7.5*i));
   const far=at(p,a,0,-r*.91);
@@ -169,22 +199,46 @@ function dial(k,p,r) {
   for(const sign of [-1,1]) k.slab([far,at(p,a,sign*r*.15,-r*.32),p],.017,.004,sign<0?S.iron:S.brass);
 }
 
+// The fixed lamps are smaller than the shuttered sights at the table.
+// All three share a centreline and face back along it towards the quay.
+function pilot(k,p,a) {
+  k.stop(box2(p,1.34,1.34,a));
+  if(k.finished) k.heavy.push([...p,1.61]);
+  k.drum(p,.78,0,.14,S.stone,10);
+  for(const [r,y,h,top,ink] of [
+    [.59,.14,.14,.58,S.brass],[.47,.28,.3,.32,S.iron],
+    [.31,.58,.7,.24,S.brass],[.37,1.23,.12,.35,S.iron],
+    [.28,1.35,.26,.2,S.brass],[.19,2.54,.16,.11,S.brass],
+  ])k.drum(p,r,y,h,ink,12,top);
+  disc(k,p,a,2.03,.57,.67,S.brass,20);
+  for(const side of [-1,1]) {
+    const atDepth=d=>at(p,a,0,d*side);
+    disc(k,atDepth(.35),a,2.03,.49,.06,S.tar);
+    disc(k,atDepth(.4),a,2.03,.407,.055,S.amber,20);
+    const q=at(p,a,side*.63);
+    plank(k,at(p,a,side*.18),q,.11,1.25,1.8,.15,S.iron);
+    k.box(q,.13,.16,1.77,.35,S.iron,a);
+    disc(k,at(p,a,side*.59),a+rad(90),2.03,.13,.32,S.brass,10);
+  }
+  if(k.finished)WORKS.pilotLens(k,p,a);
+}
+
 function lead(k) {
   line(k,[205,39],[184,35],3,2.92,1.3);
   line(k,[206,57],[183,62],4);
   tripod(k,[190,42],1.23);
   dial(k,[194,48],4.4);
+  const o=[194,48],a=bearing(o);
   for(const v of [-5.15,5.15]) {
-    const a=bearing([194,48]);
-    const p=at([194,48],a,v);
+    const p=at(o,a,v);
     k.box(p,18,.15,.012,.014,S.timber,a+rad(90));
   }
-  coils(k,[198,55],1.13);
+  for(const t of [-7.5,0,7.5]) pilot(k,at(o,a,-5.15,t),a);
+  coils(k,[203,54.5],1.13);
   wreck(k,[211,38],rad(124),1.06);
   crate(k,[207,39],-.11,1.16);
   bollard(k,[176,48]);
   rock(k,[179,54],.05,3.7,2.6,1.41);
-  lamp(k,[185,58],3.47);
 }
 
 function first(k) {
@@ -254,6 +308,10 @@ function chartDeck(k) {
 }
 
 function last(k) {
+  if(k.finished){
+    const {x,z,enter}=k.part;
+    k.heavy.push([x+enter[0],z+enter[1],2.7]);
+  }
   dial(k,[-42,108],5.87);
   const p=[-57,97], a=bearing(p);
   const l=at(p,a,-6),r=at(p,a,6);
@@ -326,5 +384,8 @@ export function horizon(k) {
     wreck(k,p,rad(d),s);
     spar(k,p,rad(d),s*11,19);
   }
-  for(const p of [[-116,-65],[-127,-18],[-54,-11],[-99,31],[37,61],[140,58]]) buoy(k,p);
+  for(const p of [[-116,-65],[-127,-18],[-54,-11],[-99,31],[37,61],[140,58]]) {
+    if(k.finished && p[0]===-54) WORKS.soundingBoat(k);
+    else buoy(k,p);
+  }
 }

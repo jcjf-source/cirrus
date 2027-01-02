@@ -16,10 +16,11 @@ import { boulder, choirplan, crag, survey } from './choir/dress.js';
 import { arches, balustrade, cornice, undercroft } from './choir/edges.js';
 import { SETS } from './choir/furnishings.js';
 import { WORKS } from './choir/workshops.js';
-import { INK, flagstones, floorCoat, material, quarried } from './choir/materials.js';
+import { INK, flagstones, floorCoat, material, paved, quarried } from './choir/materials.js';
 import { goldwork } from './choir/patterns.js';
+import { pave } from './choir/paving.js';
 import { layGlow } from './choir/light.js';
-import { reach, roundel } from './roundel.js';
+import { farthest, reach, roundel } from './roundel.js';
 
 const { abs, max, min, round, hypot } = Math;
 
@@ -28,7 +29,7 @@ const first = (c, spec) => { const [x, z] = spec.views[0].stand, far = (p) => Ma
 
 // how large the round floor of the main hall is: as far as the lines of gold that run in to it
 const round_ = (c, p) => { const { clear } = c.lay.items.get(p.id); return min((clear ? min(clear / 2, p.bound * 0.62) : p.bound * 0.55) + 0.5, reach(p, 99) - 2.7); };
-// more: { floor: which of the round floors (roundel.js) its main hall has, tone, craft, kit, hand, sets, dress: { room id: (c, p, q) => }, clouds, calm }
+// more: { floor: which of the round floors (roundel.js) its main hall has, wide: how large it is in another, boards: floors of boards (paving.js), tone, craft, kit, hand, sets, dress: { room id: (c, p, q) => }, clouds, calm }
 export function stairHall(spec, more = {}) {
   const grey = greybox(spec), solids = more.solids ?? [], dress = more.dress ?? {};
   const fitPlan = (doc) => { const plan = grey.fitPlan(doc); // the wall that a secret door stands in closes the rest of its way
@@ -39,9 +40,16 @@ export function stairHall(spec, more = {}) {
   const view = (lay) => { const v = grey.view(lay); safe(lay); return { ...v, tone: { expo: 1.13, sat: 0.95, con: 1.09, high: [1.01, 1, 0.97], ...more.tone } }; };
   function workshop(w) {
     const c = mason(w), floors = c.ground, finish = c.finish; c.plan = choirplan(c);
-    c.ground = () => { floors(); if (more.floor && !w.fit) c.seconds = []; const drawn = survey(c, spec, { ...more, sets: { ...SETS, ...WORKS, ...more.sets } }); c.inlay = drawn.flats; c.standing = drawn.pieces.filter((p) => p.set && p.at); };
-    c.finish = () => { finish(); for (const m of w.g.children) if (m.name === 'flags') m.material = flagstones(); if (w.fit) return; const p = first(c, spec), laid = more.floor ? [{ x: p.x, y: p.y, z: p.z, r: round_(c, p) }] : []; if (laid.length) { for (const o of [...c.seconds, ...c.lay.P.filter((o) => c.lay.items.get(o.id).clear).map((o) => ({ x: o.x, y: o.y, z: o.z, r: min(round_(c, o), 14) }))]) { for (const q of c.standing) { const d = hypot(q.at.x - o.x, q.at.y - o.z) - 1.9; if (d < o.r && d > o.r * 0.62 && abs(q.at.floor - o.y) < 1) o.r = d; } if (o.r > 5 && laid.every((q) => hypot(q.x - o.x, q.z - o.z) > 2)) laid.push(o); } laid.forEach((o, i) => roundel(w, o, o.r, more.floor + (i ? '2' : ''), { coat: floorCoat })); } inlay(c, laid); layGlow(w, { ruby: c.ruby, fire: c.fires, pool: c.lay.P.map((p) => [p.x, p.y + 12, p.z, p === first(c, spec) ? 0.56 : c.lay.items.get(p.id).clear ? 0.34 : 0.44, p.bound * 0.95]).concat([[p.x, p.y + 12, p.z, 0.5, p.bound * 0.5]]) }); thrown(c); heroLight(c); };
+    c.ground = () => { floors(); if (more.floor && !w.fit) c.seconds = []; const drawn = survey(c, spec, { ...more, sets: { ...SETS, ...WORKS, ...more.sets } }); c.inlay = drawn.flats; c.standing = drawn.pieces.filter((p) => p.set && p.at); c.laid = w.fit ? [] : rounds(c); };
+    c.finish = () => { finish(); for (const m of w.g.children) if (m.name === 'flags') m.material = flagstones(); if (w.fit) return; const p = first(c, spec), { laid } = c; laid.forEach((o, i) => roundel(w, o, o.r, more.floor + (i ? '2' : ''), { coat: floorCoat })); inlay(c, laid); layGlow(w, { ruby: c.ruby, fire: c.fires, pool: c.lay.P.map((p) => [p.x, p.y + 12, p.z, p === first(c, spec) ? 0.56 : c.lay.items.get(p.id).clear ? 0.34 : 0.44, p.bound * 0.95]).concat([[p.x, p.y + 12, p.z, 0.5, p.bound * 0.5]]) }); thrown(c); heroLight(c); };
     return c;
+  }
+  // the round floors of a level, the one of its main hall first. Where things stand round the middle of a hall they end before those. wide: { room id: how
+  // large it is there in any case }
+  function rounds(c) {
+    const p = first(c, spec), laid = more.floor ? [{ x: p.x, y: p.y, z: p.z, r: round_(c, p) }] : []; if (laid.length) { for (const o of [...c.seconds, ...c.lay.P.filter((o) => c.lay.items.get(o.id).clear).map((o) => ({ x: o.x, y: o.y, z: o.z, r: min(round_(c, o), 14) }))]) { for (const q of c.standing) { const d = hypot(q.at.x - o.x, q.at.y - o.z) - 1.9; if (d < o.r && d > o.r * 0.62 && abs(q.at.floor - o.y) < 1) o.r = d; } if (o.r > 5 && laid.every((q) => hypot(q.x - o.x, q.z - o.z) > 2)) laid.push(o); } }
+    for (const o of laid) { const q = c.lay.shapeOf(o.x, o.z); if (!c.lay.P.includes(q) || abs(q.y - o.y) > 1 || laid.some((e) => e.room === q.id)) continue; o.r = more.wide?.[q.id] ?? o.r; o.room = q.id; o.far = o.r * farthest(more.floor + (o === laid[0] ? '' : '2')); const { clear } = c.lay.items.get(q.id), most = reach({ outline: q.outline, x: o.x, z: o.z }, 99) - 2.75, ring = min(max(o.far + 1.7, clear ? clear / 2 + 0.8 : 0), most); if (ring > o.r + 0.5) o.ring = ring; }
+    return laid;
   }
   const close = (c, id) => { c.plan.done(id); closeArea(c, id); for (const m of c.made[id] ?? []) if (/^cut stone/.test(m.name)) m.material = quarried(m.material); };
   function room(c, p) {
@@ -52,7 +60,9 @@ export function stairHall(spec, more = {}) {
       const tight = crowded(c, e); if (on.length && e.L > 0.6 && !tight) ledge(c, q, e, 3.2); B.as('balustrade', () => balustrade(q, e, { gone: item.clear ? 0.12 : 0.18 })); if (e.n[1] > -0.5 && !on.length && !tight) B.as('undercroft', () => undercroft(q, e)); else if (tight) B.as('stone', () => B.at(e.x, e.y - 4.4, e.z, e.yaw).loft([0, 0, 0.34], e.L, 0.56, [[0, 0], [0, 4.2]], INK.stone, { coat: 'wall' })); else c.skirt(S, e, { down: on.length ? 1.6 : 5 });
     }
     const E = c.edges(id), wide = ['x', 'z'].map((k) => max(...E.map((e) => abs(e[k] - p[k])))), low = wide.some((v) => v > 44) || [...Array(16).keys()].some((i) => { const a = (i * Math.PI) / 8, x = p.x + Math.cos(a) * wide[0] * 1.35, z = p.z + Math.sin(a) * wide[1] * 1.35; return c.lay.shapeOf(x, z) && c.lay.ground(x, z) < p.y - 5; }), k = low ? 0.46 : 0.6; B.as('rock', () => crag(B, B.at(p.x, 0, p.z), max(...wide) * k, p.y - (low ? 7.5 : 12.5), -40, round(abs(p.x)) + 5, undefined, wide.map((v) => v * k)));
-    goldwork(B, { O: p.outline, x: p.x, z: p.z, y: p.y, from: item.clear ? min(item.clear / 2, p.bound * 0.62) : 0, broad: !!item.clear });
+    const disc = c.laid.find((o) => o.room === id), m = disc?.ring ? disc : p, ways = c.gaps(id).filter((e) => e.L > 2.6).map((e) => { const l = hypot(e.x - m.x, e.z - m.z) || 1, r = disc?.ring ?? 0; return [[m.x + ((e.x - m.x) / l) * r, m.z + ((e.z - m.z) / l) * r], [e.x, e.z], min(e.L - 0.6, 3.2)]; });
+    goldwork(B, { O: p.outline, x: m.x, z: m.z, y: p.y, from: item.clear ? min(item.clear / 2, p.bound * 0.62) : disc?.r ?? 0, broad: !!item.clear || !!disc?.ring, wheel: disc?.ring, ways: disc?.ring ? ways : [] });
+    if (!S.fit) pave(c.w, { x: m.x, z: m.z, y: p.y, outline: p.outline }, { disc, ways, from: disc?.ring, coat: paved(), panels: more.boards?.[id] });
     age(c, p, { each: 120, much: 0.8, S, keep: item.clear ? [[p.x, p.z, item.clear * 0.5]] : [] }); dress[id]?.(c, p, q); close(c, id); close(c, 'foot ' + id);
   }
   function road(c, b) {
@@ -104,7 +114,7 @@ const LAID = [[C.inlay, 'brass'], [O.brass, 'brass'], [O.gold, 'gold'], [0xe8d6a
 function inlay(c, laid) {
   const { positions: P, colours: K } = c.inlay, out = { inlaid: [[], [], []], runner: [[], [], []], chalk: [[], [], []] };
   for (let i = 0; i < P.length; i += 9) {
-    const hit = LAID.find(([t]) => { const r = [K[i] / t.r, K[i + 1] / t.g, K[i + 2] / t.b], m = (r[0] + r[1] + r[2]) / 3; return m > 0.45 && m < 1.06 && r.every((v) => abs(v - m) < 0.035 * m); }); if (!hit) continue; if (laid.some((o) => abs(P[i + 1] - o.y) < 0.3 && hypot((P[i] + P[i + 3] + P[i + 6]) / 3 - o.x, (P[i + 2] + P[i + 5] + P[i + 8]) / 3 - o.z) < o.r + 0.1)) continue;
+    const hit = LAID.find(([t]) => { const r = [K[i] / t.r, K[i + 1] / t.g, K[i + 2] / t.b], m = (r[0] + r[1] + r[2]) / 3; return m > 0.45 && m < 1.06 && r.every((v) => abs(v - m) < 0.035 * m); }); if (!hit) continue; if (laid.some((o) => abs(P[i + 1] - o.y) < 0.3 && hypot((P[i] + P[i + 3] + P[i + 6]) / 3 - o.x, (P[i + 2] + P[i + 5] + P[i + 8]) / 3 - o.z) < (o.ring ?? o.r) + 0.15)) continue;
     const u = [P[i + 3] - P[i], P[i + 4] - P[i + 1], P[i + 5] - P[i + 2]], v = [P[i + 6] - P[i], P[i + 7] - P[i + 1], P[i + 8] - P[i + 2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = hypot(...n); if (l < 1e-9) continue; for (let k = 0; k < 3; k++) n[k] /= l; const turn = n[1] < -0.5; if (turn) for (let k = 0; k < 3; k++) n[k] *= -1;
     const edge = max(hypot(...u), hypot(...v), hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2])), [p, m, col] = out[/brass|gold/.test(hit[1]) ? (l / edge > 0.24 && edge > 1.8 ? 'runner' : 'inlaid') : 'chalk'], flat = n[1] > 0.5; for (const j of turn ? [0, 2, 1] : [0, 1, 2]) { p.push(P[i + j * 3], P[i + j * 3 + 1] - (flat ? 0.022 : 0), P[i + j * 3 + 2]); m.push(...n); col.push(...INK[hit[1]].map((q) => q * (/ivory/.test(hit[1]) ? (flat ? 1.5 : 0.9) : flat ? 1.15 : 0.8))); }
   }

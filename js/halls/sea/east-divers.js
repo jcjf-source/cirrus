@@ -1,7 +1,7 @@
 // Pearl Divers. The procession's pool is hidden behind a pair of
 // listing oak hulls. Green glass marks the way through the wrecks.
 import { at, angle, len, lerp, rad } from '../cathedral/blocks.js';
-import { made } from './made/made.js';
+import { made, WORKS } from './made/made.js';
 import { S, solid, pile, bollard, crate, plank, cable, lamp, rock, rail, shell, drum } from './kit.js';
 import { frames, boards, rib, shoal } from './east-shore.js';
 import { porthole, davit } from './east-bell.js';
@@ -14,7 +14,8 @@ function divingLight(k,p,a,h=4) {
   plank(k,p,at(p,a,.62),.127,h-1.09,h-.31,.16,S.timber);
   k.drum(q,.069,h-.84,.67,S.tar,6);
   k.drum(q,.39,h-.89,.32,S.iron,8,.1);
-  k.drum(q,.31,h-1.62,.74,0x94d3af,8);
+  k.drum(q,.31,h-1.62,.74,k.finished?['ember',[.28,1.65,.99]]:0x94d3af,8);
+  if(k.finished) k.c.w.halos?.push([...k.v(q,h-1.25),1.22,0x7fffc4]);
   k.drum(q,.38,h-1.74,.16,S.brass,8);
   for(let j=0;j<4;j++)k.drum(at(q,j*Math.PI/2,.311),.048,h-1.66,.83,S.iron,5);
 }
@@ -23,7 +24,8 @@ function divingLight(k,p,a,h=4) {
 // rope. Cork floats sit on the same curve. No big plane plugs the net.
 function dryingNet(k,p,q,h,v,n) {
   const t=i=>lerp(p,q,i/n),y=i=>h-.95*i*(n-i)*4/(n*n);
-  for(let i=0;i<n;i++) {
+  if(k.finished) WORKS.fishingNet(k,p,q,h,v,n);
+  else for(let i=0;i<n;i++) {
     const l=t(i),r=t(i+1);
     plank(k,l,r,.12,y(i),y(i+1),.13,S.tar);
     plank(k,l,r,.12,y(i)-v,y(i+1)-v,.12,S.tar);
@@ -165,7 +167,9 @@ function port(k) {
   divingLight(k,[-5,-40],rad(139),3.9);
   crate(k,[-40,-47],.22,1.42);
   crate(k,[-41,-44],.09,1.21);
-  drum(k,[-14,-33],1.17,1.63);
+  // Keep the stores together in the lee of the ribs. The open diagonal
+  // from the middle of the hold leads to the Shell bank crossing.
+  drum(k,[-39.6,-50.1],1.17,1.63);
 }
 
 function starboard(k) {
@@ -201,7 +205,9 @@ function shrine(k) {
   for(const s of [-1,1]) {
     const x=-16+s*9;
     frames(k,[x,174],rad(s*90),[5.6,8.3,7.2],5.46,.28,[[0,4],[1,5]]);
-    rock(k,[-16+s*6.51,166.45],s*.24,4.15,2.9,2.17);
+    // The altar stays centred. Leave room for a person to pass on
+    // either side of the shell, with armour and a weapon drawn.
+    rock(k,[-16+s*7.55,166.45],s*.24,4.15,2.9,2.17);
     rock(k,[-16+s*5.8,181.83],s*.12,5.5,3.7,1.61);
     divingLight(k,[-16+s*6.27,172],s>0?Math.PI:0,3.95);
   }
@@ -251,13 +257,17 @@ function shellBank(k) {
 function poolBed(k) {
   davit(k,'z-davit-w',1);
   davit(k,'z-davit-e',-1);
+  const south=[171,-11], run=-.16;
   for(const [x,z,a,w,d] of [[143,-45,.27,17.1,7.9],[167,-48,.17,19.3,7.1],
-    [181,-32,-.91,12.1,7.5],[171,-11,-.16,10.6,6.1],[148,-8,.23,15.1,6.3],[128,-25,-.39,13.2,9.3]])
+    [181,-32,-.91,12.1,7.5],[...south,run,10.6,6.1],[148,-8,.23,15.1,6.3],[128,-25,-.39,13.2,9.3]])
     pool(k,[x,z],a,w,d);
   // A broken timber route enters the pools from the north and south.
   boards(k,[142,-49],-.31,12.42,7);
   boards(k,[132,-16.9],-.98,10.04,7);
-  boards(k,[173,-7],.36,14.82,7);
+  // The south staging follows the pool towards the east davit.
+  // Put the posts beyond the last joist with a clear gap to the planks.
+  const deck=at(south,run,1.12,3.32);
+  boards(k,deck,run,14.82,7);
   shell(k,[154,-51],rad(14),1.8);
   shell(k,[177,-49],rad(41),1.18);
   shell(k,[189,-26],rad(73),1.85);
@@ -265,13 +275,13 @@ function poolBed(k) {
   for(const [x,z,w] of [[149,-53,4.17],[162,-52,4.51],[167,-53,3.3],[133,-8,4],[144,-5,4.2],
     [189,-34,3.15],[188,-17,4.38]])rock(k,[x,z],rad(x),w,2.7,1.43);
   rail(k,[149,-3],[164,-3]);
-  rail(k,[168,-4],[179,-4]);
+  rail(k,at(deck,run,-5.6,2.86),at(deck,run,5.6,2.86));
   rail(k,[142,-54],[129,-54]);
   divingLight(k,[182,-43],rad(104),4.22);
   pile(k,[126,-31],2.41);
   pile(k,[128,-19],1.75);
   crate(k,[138,-51],.19);
-  crate(k,[185,-14.8],-.09,1.18);
+  crate(k,[185,-15.4],0,1.18);
 }
 
 function tender(k) {
@@ -348,6 +358,7 @@ function hulk(k,p,a,side) {
     cable(k,pos(5+j*14,3),q,22.41+1.55*j,7.61,1.48,.083);
   }
   k.box(pos(5,2.91),4.39,4.14,21.75,.76,S.timber,a);
+  if(k.finished) WORKS.channelHoist(k,p,a,side);
 }
 
 export function wreckChannel(k) {

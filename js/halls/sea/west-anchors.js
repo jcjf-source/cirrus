@@ -1,6 +1,7 @@
 // 03 Keep It Dark. The altar stays low and central. From the causeway
 // the high lantern and its two stocks read over the top of the altar.
 import {at, box2, polar, rad} from '../cathedral/blocks.js';
+import { WORKS } from './made/made.js';
 import {S, bollard, cable, chain, crane, crate, lamp, pile, rail, rock} from './kit.js';
 import {boards, cask, coil, eye, flukes, floatLight, ribs, wheel, windlass} from './west-goods.js';
 
@@ -33,6 +34,7 @@ function anchor(k,p,a,lean,w=1.75) {
 }
 
 function lantern(k,p,a) {
+  if(k.finished) return WORKS.anchorLantern(k,p,a);
   const ring=(r,y,h,col,R=r)=>k.drum(p,r,y,h,col,12,R,a);
   // One continuous pendant through the ceiling rose, the domed
   // cage and the lower finial. The brightest colour is inside the bars.
@@ -64,8 +66,11 @@ function yoke(k) {
     for(const u of [2.67,.87,-1.47,-2.88]){
       k.box(arm(u,.33),.21,.78,9.96-.35*u,.82,S.iron,a);
     }
-    chain(k,top,p,7.42,9.87,2.1,.225);
-    chain(k,q(3.15*sign,-.75),q(3.18*sign,-.82),7.35,5.16,.05,.24);
+    if(k.finished) WORKS.yokeChain(k,p,a,sign);
+    else {
+      chain(k,top,p,7.42,9.87,2.1,.225);
+      chain(k,q(3.15*sign,-.75),q(3.18*sign,-.82),7.35,5.16,.05,.24);
+    }
   }
   wheel(k,p,a,10.46,.59,1.62,S.iron,12);
   wheel(k,p,a,10.46,.32,1.73,S.brass,12);
@@ -76,15 +81,18 @@ function yoke(k) {
 function altar(k) {
   const d=k.c.lay.items.get('z-dark-altar'),p=[d.x,d.y];
   // The altar is only 2.2 m high, with room to circle it on all sides.
-  for(const [r,y,h,col,R=r] of [
-    [1.75,0,.23,S.wall],[1.65,.23,.19,S.stone,1.41],[1.25,.42,.18,S.iron],
-    [1.06,.6,.66,S.pale,.88],[1.08,1.26,.19,S.tar],[1.1,1.45,.27,S.brass,1.36],
-    [1.36,1.72,.15,S.iron],[1.19,1.87,.09,S.brass],[.77,1.96,.24,S.amber,.55]
-  ]) k.drum(p,r,y,h,col,12,R);
-  for(let j=0;j<6;j++) {
-    const a=60*j;
-    k.rake(polar(p,1.24,a),polar(p,1,a),.23,.38,1.49,.22,S.wall);
-    k.drum(polar(p,1.29,a),.12,1.74,.42,S.brass,6,.075);
+  if(k.finished) WORKS.beaconDais(k,p);
+  else {
+    for(const [r,y,h,col,R=r] of [
+      [1.75,0,.23,S.wall],[1.65,.23,.19,S.stone,1.41],[1.25,.42,.18,S.iron],
+      [1.06,.6,.66,S.pale,.88],[1.08,1.26,.19,S.tar],[1.1,1.45,.27,S.brass,1.36],
+      [1.36,1.72,.15,S.iron],[1.19,1.87,.09,S.brass],[.77,1.96,.24,S.amber,.55]
+    ]) k.drum(p,r,y,h,col,12,R);
+    for(let j=0;j<6;j++) {
+      const a=60*j;
+      k.rake(polar(p,1.24,a),polar(p,1,a),.23,.38,1.49,.22,S.wall);
+      k.drum(polar(p,1.29,a),.12,1.74,.42,S.brass,6,.075);
+    }
   }
   k.ring(p,5.57,.32,.004,.018,S.sand,0,360,96);
   for(let j=0;j<12;j++){
@@ -172,6 +180,7 @@ function cellar(k) {
   }
   for(const x of [-181,-176.5])
     eye(k,[x,42],rad(90),3.55,7.46,.43,.47,S.iron,18,0,180);
+  if(k.finished) WORKS.cellarLights(k,[-178.75,42]);
   for(const z of [39.1,44.9]) k.box([-179,z],10,.25,.01,.16,S.rust);
   boards(k,[-178,42],rad(90),5.72,9.95,17);
   crate(k,[-173,48.73],.1,1.1);
@@ -182,9 +191,16 @@ function cape(k) {
   for(const [x,z,w,d,h] of [[-98,-73,9.8,7.1,4.6],[-95,-68,5.6,3.8,2.43],
     [-73,-86,11,6.4,4.23],[-65.31,-88.33,8.54,6.3,3.83],[-56.4,-83,8,4.81,2.08],
     [-45.25,-66.58,4.59,2.67,1.13]]) rock(k,[x,z],.32,w,d,h);
+  // Keep both paths out of the signal mast's guy triangle. The high
+  // shoulder belongs behind the rig, clear of the view round the turn.
+  if(k.finished) {
+    for(const p of [[-79,-70],[-74,-70],[-68,-71],[-57,-70],[-51,-69],[-46,-73],[-40,-77],
+      [-51,-64],[-50,-59]]) k.heavy.push([...p,3.42]);
+  }
   const mast=[-64,-63.3];
   pile(k,mast,10.27,.43);
   k.rake([-69,-63.3],[-59,-63.3],.33,8.89,7.46,.4,S.timber);
+  if(k.finished) WORKS.signalLight(k,mast);
   for(const p of [[-74,-59],[-57,-58],[-61,-73.2]]) {
     pile(k,p,2.22,.35);
     cable(k,mast,p,9.97,2.01,.6,.067);

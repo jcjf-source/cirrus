@@ -4,7 +4,7 @@ import { T, TAU } from '../../gfx.js';
 import { arch, jambs, pier, rise, tracery, wall, within } from '../gothic.js';
 import { flyer, spire, vaultBay } from '../choir-kit.js';
 import { boulder, turned } from '../stone.js';
-import { flow, steam, waterfall } from '../waxworks/molten.js';
+import { flow, splash, steam, waterfall } from '../waxworks/molten.js';
 import { cluster, drip, glow, shelfOf, taper } from '../vigil/candles.js';
 import { SIDES, column, line, masonry, parapet, post, steep } from '../vigil/masonry.js';
 import { bronze, iron } from '../vigil/props.js';
@@ -136,7 +136,7 @@ export function pit(c, q, p, gap) {
 const flat = (F, r, w, h, col, a0 = 0, a1 = TAU, n = max(40, round(r * 8))) => F.put(new T.RingGeometry(r - w / 2, r + w / 2, n, 1, a0, a1 - a0).rotateX(-H), [0, h, 0], col);
 const bar = (F, a, b, w, h, col) => { const l = hypot(b[0] - a[0], b[1] - a[1]); F.box([(a[0] + b[0]) / 2, h - 0.01, (a[1] + b[1]) / 2], [w, 0.02, l], col, atan2(b[0] - a[0], b[1] - a[1]), 0); };
 // flags cut to lie in rings, on a dark bed
-export function rings(q, x, z, y, r, rows, { tone = 0.74, tint } = {}) { const { S } = q, R = S.R; let a = 0.01; rows.forEach(([f, m], j) => { const b = f * r, t = TAU / m; for (let i = 0; i < m; i++) { const d = m === 1 ? 0 : 0.024 / b, s = (i + (j % 2) * 0.5) * t + (m > 1 ? R(-0.04, 0.04) * t : 0); S.add(new T.RingGeometry(a + 0.012, b - 0.014, max(2, round(56 / m)), 1, s + d, t - d * 2).rotateX(-H), [x, y + 0.03 + R(-0.003, 0.003), z], { tone: ((v) => (tint ? tint.map((t) => t * v) : v))(tone * [0.9, 1.05, 0.94, 1.1][j % 4] * R(0.84, 1.14)), size: 9, jit: 0.05 }); } a = b; }); S.add(new T.CircleGeometry(r, 72).rotateX(-H), [x, y + 0.014, z], { tone: 0.16 }); }
+export function rings(q, x, z, y, r, rows, { tone = 0.74, tint, shades = [0.9, 1.05, 0.94, 1.1] } = {}) { const { S } = q, R = S.R; let a = 0.01; rows.forEach(([f, m], j) => { const b = f * r, t = TAU / m; for (let i = 0; i < m; i++) { const d = m === 1 ? 0 : 0.024 / b, s = (i + (j % 2) * 0.5) * t + (m > 1 ? R(-0.04, 0.04) * t : 0); S.add(new T.RingGeometry(a + 0.012, b - 0.014, max(2, round(56 / m)), 1, s + d, t - d * 2).rotateX(-H), [x, y + 0.03 + R(-0.003, 0.003), z], { tone: ((v) => (tint ? tint.map((t) => t * v) : v))(tone * shades[j % shades.length] * R(0.84, 1.14)), size: 9, jit: 0.05 }); } a = b; }); S.add(new T.CircleGeometry(r, 72).rotateX(-H), [x, y + 0.014, z], { tone: 0.16 }); }
 // what is cut into a medallion: scales, a star, a cross, a hand glass
 const GLYPH = [
   (F, r, h, c) => { bar(F, [0, -r * 0.55], [0, r * 0.55], r * 0.09, h, c); bar(F, [-r * 0.6, -r * 0.35], [r * 0.6, -r * 0.35], r * 0.09, h, c); for (const s of SIDES) { bar(F, [s * r * 0.55, -r * 0.35], [s * r * 0.35, r * 0.12], r * 0.05, h, c); bar(F, [s * r * 0.55, -r * 0.35], [s * r * 0.72, r * 0.12], r * 0.05, h, c); bar(F, [s * r * 0.3, r * 0.14], [s * r * 0.76, r * 0.14], r * 0.1, h, c); } },
@@ -146,7 +146,7 @@ const GLYPH = [
 ];
 // The floor of the hall: seven rings with medallions where they cross the spokes, and rules marked off along them, as if to measure with
 export function instrument(q, x, z, y, r, { tint } = {}) {
-  const F = q.M.child([x, y, z], 0), h = 0.052; rings(q, x, z, y, r + 0.7, [[0.04, 1], [0.1, 8], [0.16, 13], [0.22, 18], [0.29, 24], [0.36, 28], [0.43, 34], [0.5, 40], [0.57, 44], [0.64, 50], [0.72, 56], [0.8, 62], [0.88, 68], [0.94, 72], [1, 76]], { tone: 0.68, tint });
+  (q.c.medals ??= []).push([x, z, r + 0.7, y]); const F = q.M.child([x, y, z], 0), h = 0.052; rings(q, x, z, y, r + 0.7, [[0.04, 1], [0.1, 8], [0.16, 13], [0.22, 18], [0.29, 24], [0.36, 28], [0.43, 34], [0.5, 40], [0.57, 44], [0.64, 50], [0.72, 56], [0.8, 62], [0.88, 68], [0.94, 72], [1, 76]], { tone: 0.68, tint, shades: [1.3, 1.2, 0.62, 0.66, 1.16, 1.1, 0.6, 0.64, 1.12, 1.18, 0.62, 0.66, 1.02, 0.5, 1.2] }); // pale and dark bands by turns
   for (const [f, w, c] of [[1, 0.22, sunk], [0.95, 0.1, worn], [0.8, 0.1, worn], [0.64, 0.17, sunk], [0.5, 0.09, worn], [0.36, 0.14, sunk], [0.22, 0.09, worn], [0.1, 0.12, sunk]]) flat(F, f * r, w, h, c);
   for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, G = F.child([0, 0, 0], a), long = i % 3 === 0; bar(G, [0, 0.1 * r], [0, (long ? 1 : i % 2 ? 0.8 : 0.955) * r], 0.085, h, worn); for (let j = 0; j < 9; j++) { const v = (0.66 + j * 0.0155) * r; if (i % 2) bar(G, [-(j % 4 ? 0.12 : 0.26), v], [j % 4 ? 0.12 : 0.26, v], 0.05, h, worn); else bar(G, [-(j % 4 ? 0.1 : 0.22), v - 0.28 * r], [j % 4 ? 0.1 : 0.22, v - 0.28 * r], 0.05, h, worn); } }
   const disc = (a, f, R_, g) => { const G = F.child([sin(a) * f * r, 0.004, cos(a) * f * r], a); q.S.add(new T.CircleGeometry(R_, 28).rotateX(-H), [x + sin(a) * f * r, y + 0.056, z + cos(a) * f * r], { tone: 0.42 }); flat(G, R_, 0.1, h + 0.008, sunk, 0, TAU, 36); if (R_ > 0.6) flat(G, R_ * 0.83, 0.035, h + 0.008, worn, 0, TAU, 32); GLYPH[g](G, R_ * 0.76, h + 0.012, sunk); };
@@ -155,7 +155,7 @@ export function instrument(q, x, z, y, r, { tint } = {}) {
 }
 // The floor of the court: a wide border of letters between two bands of bronze, two rings, and a rose in the middle
 export function courtRings(q, x, z, y, radii) {
-  const F = q.M.child([x, y, z], 0), h = 0.052, [r] = radii; rings(q, x, z, y, r + 0.75, [[0.07, 1], [0.14, 9], [0.21, 14], [0.29, 20], [0.37, 26], [0.46, 32], [0.55, 38], [0.64, 44], [0.735, 50], [0.83, 56], [0.92, 62], [1, 68]], { tone: 0.72 });
+  (q.c.medals ??= []).push([x, z, radii[0] + 0.75, y]); const F = q.M.child([x, y, z], 0), h = 0.052, [r] = radii; rings(q, x, z, y, r + 0.75, [[0.07, 1], [0.14, 9], [0.21, 14], [0.29, 20], [0.37, 26], [0.46, 32], [0.55, 38], [0.64, 44], [0.735, 50], [0.83, 56], [0.92, 62], [1, 68]], { tone: 0.72 });
   const band = (a, w) => { q.S.add(new T.RingGeometry(a - w / 2, a + w / 2, 120).rotateX(-H), [x, y + 0.042, z], { tone: 0.32 }); for (const s of SIDES) flat(F, a + (s * w) / 2, 0.17, h, sunk); }; radii.forEach((a, i) => band(a, [0.95, 0.62, 0.5, 0.4][i]));
   for (let i = 0; i < 120; i++) { const G = F.child([0, 0, 0], (i / 120) * TAU), k = i % 5; if (k === 4) GLYPH[2](G.child([0, 0, r], 0), 0.26, h, worn); else { bar(G, [-0.1 + 0.05 * k, r - 0.26], [0.12 - 0.07 * k, r + 0.26], 0.05, h, worn); if (k % 2) bar(G, [-0.16, r + 0.1 * (k - 2)], [0.16, r - 0.1], 0.045, h, worn); } }
   for (let i = 0; i < 64; i++) { const G = F.child([0, 0, 0], (i / 64) * TAU), [, a] = radii; flat(G.child([0, 0, a], 0), 0.13, 0.04, h, worn, 0, TAU, 12); }
@@ -165,7 +165,7 @@ export function courtRings(q, x, z, y, radii) {
 // Wax that runs out of the great vat in two sheets and lies in a channel at its foot
 export function channel(c, q, x, z, y, w, d, vat) {
   const { S } = q; for (const s of SIDES) { const m = round(w / 1.3); for (let i = 0; i < m; i++) S.block(x + ((i + 0.5) / m - 0.5) * w, y + 0.02, z + s * (d / 2 + 0.16), w / m - 0.012, 0.16, 0.34, 0, 0.5, { b: 0.04 }); S.block(x + s * (w / 2 + 0.17), y + 0.02, z, 0.34, 0.16, d + 0.66, 0, 0.5, { b: 0.04 }); }
-  flow(c, [x, y + 0.06, z], d, w, H, 0.5, undefined, 0.35); for (const [u, W] of vat.spouts) { waterfall(c, [x + u * w, vat.y, vat.z], W, vat.y - y - 0.05); steam(c, [x + u * w, y + 0.2, z - 0.4], 0.9, 3.2); c.w.halos.push([x + u * w, y + 1, z, 2.6, 0xffa850]); } for (let i = 0; i < 5; i++) c.w.lamps.push([x + ((i + 0.5) / 5 - 0.5) * w, y + 0.9, z + 0.5, 0.9, y, 0xffa040, 9]);
+  flow(c, [x, y + 0.06, z], d, w, H, 0.5, undefined, 0.35); for (const [u, W] of vat.spouts) { waterfall(c, [x + u * w, vat.y, vat.z], W, vat.y - y - 0.05); splash(c, [x + u * w, y + 0.07, z - 0.1], [W * 0.95, d * 0.46]); steam(c, [x + u * w, y + 0.2, z - 0.4], 1.1, 4); c.w.halos.push([x + u * w, y + 1, z, 2.6, 0xffa850]); } for (let i = 0; i < 5; i++) c.w.lamps.push([x + ((i + 0.5) / 5 - 0.5) * w, y + 0.9, z + 0.5, 0.9, y, 0xffa040, 9]);
 }
 
 /* ---------- the court ---------- */

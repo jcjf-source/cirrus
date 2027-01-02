@@ -78,7 +78,7 @@ export default {
     arcade('cross-passage', 'e', { h: 13, every: 8, w: 1.8, broken: 3 }); o.window({ x: 47, y: 25.6 }, 16, 30, 8, { worn: 0.35 }); o.case_({ x: 84.6, y: 25.4 }, 9, 22, 8, { base: DEEP });
     o.window({ x: -62, y: 9.6 }, 20, 25, 8, { worn: 0.5 }); o.window({ x: -96.2, y: 40 }, 18, 22, 8, { angle: -90, worn: 0.7 }); o.petals(at('double-aisle'), 12.4, 8, 6); arcade('double-aisle', 'e', { h: 9 });
     // between them, the wall of the great church: three tall windows, organ cases, balconies of stalls with bells
-    for (const [x, w, h] of [[-28, 24, 44], [2, 26, 52], [32, 24, 46]]) o.window({ x, y: -9 }, w, h, 8, { worn: 0.3, sill: h * 0.24, d: 3 });
+    for (const [x, w, h, gw, worn, sill] of [[-28, 24, 38, 8, 0.55, 15], [2, 26, 60, 14.5, 0.16, 11], [32, 24, 45, 9.5, 0.4, 19]]) o.window({ x, y: -9 }, w, h, 8, { worn, sill, gw, d: 3 });
     for (const x of [-13, 17]) { o.case_({ x, y: -4.6 }, 9, 30, 8, { base: DEEP, d: 4 }); } { const q = piece('stall balcony'), f = o.frame({ x: 2, y: -7.4 }, 0); for (const u of [-26, 26]) o.balcony(q, f, 0, u, 15, 8, 2); o.balcony(q, f, 0, 0, 15, 7, 2); }
     o.works({ x: -73, y: 71 }, 13, 11, 40, 4, { angle: 4 }); o.works({ x: -128, y: 56 }, 20, 14, 46, 4, { angle: -8 }); o.works({ x: -122, y: 8 }, 15, 12, 44, 8, { angle: 6 });
 
@@ -89,6 +89,8 @@ export default {
     // The hall. Windows behind the stalls on both sides, the organ and its red rose in the north, a ruined low wall on the side of the camera
     const c = at('rehearsal-hall'); for (const y of [-86.5, -61.5]) o.window({ x: -19.2, y }, 12.5, 24, 12, { angle: -90, worn: 0.45, sill: 6 }); for (const y of [-86, -73.4, -60.8]) o.window({ x: 67.2, y }, 12.4, 25, 12, { angle: 90, worn: 0.4, sill: 6 });
     o.front({ x: 24, y: -106.4 }, 32, 46, 12, { d: 4.6, flyers: false, door: false, name: 'hall organ', big: 0.85 });
+    // its lower case comes down to the edge of the floor: two lit windows and ranks of small pipes, low enough to be seen from there
+    { const p = { x: 24, y: -106.4 }, f = o.frame(p, 0), q = piece('lower organ'); for (const s of [-1, 1]) { const a = s > 0 ? 7.2 : -12.6, b = s > 0 ? 12.6 : -7.2, m = s * 9.9; q.box(f(m, -0.3), 5.6, 1.9, DEEP, 13.4 - DEEP, S.oak).box(f(m, -0.9), 5.4, 0.7, 13.2, 8.4, S.dark).box(f(m, -0.2), 5.9, 2.2, 13.3, 0.3, S.brass); o.rank(q, f, 0, a, b, 0.05, 0.3, 14, (t) => 5 + 2.6 * (s > 0 ? 1 - t : t), { foot: 0.4 }); o.rank(q, f, 0, s > 0 ? 0.5 : -2.3, s > 0 ? 2.3 : -0.5, 0.7, 0.28, 15, (t) => 4.4 + 2.2 * (s > 0 ? 1 - t : t), { foot: 1.4 }); q.box(f(s * 1.4, 0.7), 2, 0.9, DEEP, 13.7 - DEEP, S.oak); o.glass(q, f, 0, s * 3.7, 0.1, 2.3, 12.6, 7.6); } }
     for (const y of [-93, -79, -53.5]) { const q = piece('great buttress'); o.pinnacle(q, { x: 78, y }, 3.2, DEEP, 28); o.pinnacle(q, { x: 90, y }, 2.8, DEEP, 16); o.flyer(q, [78, 22, y], [68, 30, y + 1], 1.4); o.flyer(q, [90, 10, y], [78, 20, y], 1.4); }
     for (const y of [-54, -94.6]) { const q = piece('great buttress'); o.pinnacle(q, { x: -31, y }, 3, DEEP, 26); o.flyer(q, [-31, 20, y], [-19.4, 28, y + (y > -70 ? -2.4 : 3)], 1.4); }
     k.rose(c, 17, 12, { points: 12 }); k.band(c, 19.6, 0.5, 12.05, C.pale); k.band(c, 7.4, 0.16, 12.06, S.brass); for (let i = 0; i < 6; i++) for (const d of [-1.1, 1.1]) { const a = i * 60 + 30, u = k.dir(a), n = { x: -u.y * d, y: u.x * d }; k.line(add(add(c, mul(u, 7.6)), n), add(add(c, mul(u, 16.8)), n), 0.14, 12, S.brass); }

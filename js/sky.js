@@ -64,7 +64,7 @@ export function skyDome(pal, time, rich) {
       fog: false,
       uniforms: { ...paints(pal), pic: { value: pic.texture }, ...((pal.milky || pal.overcast) && { N: NOISE }), ...(pal.orb.moon && { tile: { value: seaTile(rich).texture } }), t: time, zen: col(pal.sky[0], k), mid: col(pal.sky[2], k), size: { value: pal.orb.size } },
       // the painted halls have a quieter sky: half as many stars, smaller, over a greyer blue
-      defines: { ...flags(pal), ...(pal.style === 'hall' ? { FEW: '.1', DIM: '.58', FINE: '.72', ...(misty(pal) && { HALL: 1 }) } : { FEW: '0.', DIM: '1.', FINE: '1.' }) },
+      defines: { ...flags(pal), ...(pal.style === 'salt' && pal.overcast && { BRINE: 1 }), ...(pal.style === 'hall' ? { FEW: '.1', DIM: '.58', FINE: '.72', ...(misty(pal) && { HALL: 1 }) } : { FEW: '0.', DIM: '1.', FINE: '1.' }) },
       vertexShader: NOLIFT + 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
       fragmentShader: `varying vec3 v; uniform sampler2D pic,tile,N; uniform float t,size; uniform vec3 zen,mid; ${PAINT}${PANO}
       #if defined(MOON) || defined(STARS)
@@ -79,8 +79,19 @@ export function skyDome(pal, time, rich) {
           // the rolls that hang out of it, painted
           vec2 u=panoOf(normalize(vec3(d.x,max(h*.8,.0),d.z))); u.x+=t*.0002; vec4 p=textureLod(pic,u,0.); float S=p.r*p.r*2., A=p.g*p.g;
           vec3 roll=mix(mix(deep,shade,A*1.1),lit,min(1.,S*.62)); c=mix(c,roll*(.86+.28*a),p.a*smoothstep(.62,.2,h)*.85);
+          #ifdef BRINE
+            // A ragged lower edge to the banks of cloud. The gap under
+            // them dissolves into exactly the air reflected by the sea.
+            float edge=.023+.046*smoothstep(.26,.68,b*.73+e*.27)+.032*(a-.5);
+            vec3 air=airAt(d);
+            c+=sun*pow(max(dot(d,G),0.),7.)*.12*smoothstep(.45,.65,n);
+            float openSky=smoothstep(.0,edge,h);
+            return mix(air,c,openSky*(1.-.23*exp(-h*18.)));
+          #else
           float low=exp(-h*12.), way=.5+.5*dot(normalize(d.xz),normalize(G.xz)); c=mix(c,hor*(.82+.2*way),clamp(low*(1.05-.55*p.a)+.1*low,0.,1.));
-          c+=sun*pow(max(dot(d,G),0.),7.)*.12*smoothstep(.45,.65,n); return mix(hor*(.84+.18*way),c,smoothstep(-.01,.045,d.y)); }
+          c+=sun*pow(max(dot(d,G),0.),7.)*.12*smoothstep(.45,.65,n); return mix(hor*(.84+.18*way),c,smoothstep(-.01,.045,d.y));
+          #endif
+        }
       #endif
       void main(){
         vec3 d=normalize(v); float h=d.y, near=max(dot(d,G),0.);

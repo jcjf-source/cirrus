@@ -10,7 +10,11 @@ const fragmentShader=`
   uniform sampler2D colour, depth;
   uniform mat4 viewFromClip;
   uniform vec2 pixel;
-  uniform float lens;
+  uniform float lens, exposure, saturation, contrast, contact;
+  uniform vec3 darkTone, lightTone;
+  #ifndef TONE_MAPPING
+    #include <tonemapping_pars_fragment>
+  #endif
   vec3 point(vec2 uv) {
     vec4 q=viewFromClip*vec4(uv*2.-1.,texture2D(depth,uv).r*2.-1.,1.);
     return q.xyz/q.w;
@@ -23,7 +27,7 @@ const fragmentShader=`
     vec3 p=point(st);
     vec3 rgb=texture2D(colour,st).rgb;
     float occlusion=0.;
-    if(p.z>-190.) {
+    if(p.z>-190. && contact>0.) {
       vec3 normal=normalize(cross(tangent(p,vec2(pixel.x,0.)),tangent(p,vec2(0.,pixel.y))));
       float radius=clamp(-p.z*.049,.87,2.9);
       float spread=clamp(lens*radius/-p.z,3.,90.);
@@ -40,24 +44,49 @@ const fragmentShader=`
         along=mat2(-.73737,.67549,-.67549,-.73737)*along;
       }
       occlusion*=.050*(1.-smoothstep(75.,190.,-p.z));
-      rgb*=1.-min(.64,occlusion*2.24);
+      rgb*=1.-min(.64,occlusion*2.24*contact);
     }
     float corner=length((st-.5)*vec2(1.,.88));
     rgb*=1.035-.15*smoothstep(.2,.78,corner);
+    // Explore's ACES curve, cool shadows and warm highlights. The
+    // viewer renders to eight bits, so keep the tops of clipped lamps.
+    if(exposure>0.) {
+      vec3 shoulder=smoothstep(vec3(.82),vec3(1.),rgb);
+      rgb=mix(ACESFilmicToneMapping(rgb*exposure),rgb,shoulder);
+    }
     gl_FragColor=vec4(rgb,1.);
     #include <colorspace_fragment>
+    if(exposure>0.) {
+      vec3 c=gl_FragColor.rgb;
+      float l=dot(c,vec3(.3,.59,.11)), high=max(c.r,max(c.g,c.b));
+      float hue=(high-min(c.r,min(c.g,c.b)))/max(.001,high);
+      c=mix(vec3(l),c,mix(saturation,1.06,smoothstep(.68,.84,hue)*smoothstep(.25,.5,l+hue*.2)));
+      c=max((c-.42)*contrast+.42,c*.8);
+      c+=vec3(.024,.026,.035)*pow(1.-clamp(dot(c,vec3(.3,.59,.11)),0.,1.),5.);
+      gl_FragColor.rgb=c*mix(darkTone,lightTone,smoothstep(.08,.72,dot(c,vec3(.3,.59,.11))));
+    }
   }`;
 export function contacts(renderer,camera){
   const tex=new T.DepthTexture(1,1,T.UnsignedIntType);
   const target=new T.WebGLRenderTarget(1,1,{samples:4,depthTexture:tex});
   const u={colour:{value:target.texture},depth:{value:tex},pixel:{value:new T.Vector2()},
-    viewFromClip:{value:camera.projectionMatrixInverse},lens:{value:0}};
+    viewFromClip:{value:camera.projectionMatrixInverse},lens:{value:0},
+    contact:{value:1},exposure:{value:0},saturation:{value:1},contrast:{value:1},
+    darkTone:{value:new T.Vector3()},lightTone:{value:new T.Vector3()}};
   const scene=new T.Scene(), ortho=new T.OrthographicCamera(-1,1,1,-1,0,1);
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms:u,vertexShader,fragmentShader,depthTest:false,depthWrite:false
   }));
   quad.frustumCulled=false;scene.add(quad);
-  return world=>{
+  return (world,grade,fast)=>{
+    u.exposure.value=grade?.expo??0;
+    u.contact.value=fast?0:grade?.ao??1;
+    if(grade) {
+      u.saturation.value=grade.sat;
+      u.contrast.value=grade.con;
+      u.darkTone.value.fromArray(grade.low);
+      u.lightTone.value.fromArray(grade.high);
+    }
     const {width:w,height:h}=renderer.domElement;
     target.setSize(w,h);
     u.pixel.value.set(1/w,1/h);

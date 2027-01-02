@@ -3,7 +3,7 @@
 import { at, angle, box2, len, lerp, polar, rad } from '../cathedral/blocks.js';
 import { S, rock, pile, crate, wreck, bollard, rail, lamp, cable, plank, drum } from './kit.js';
 import { solid, ribs, arc, spar, skid, coils, keelbed } from './outliers-rig.js';
-import { made } from './made/made.js';
+import { made, WORKS } from './made/made.js';
 import { tower, fresnel } from './outliers-lantern.js';
 
 function wall(k,p,q,h,d=1.36) {
@@ -36,6 +36,9 @@ function landing(k) {
 }
 
 function gauge(k,p,a,h) {
+  // Cut a level seat for the stone, including the grid cells beneath
+  // its corners. The graduated post and collar must stay on one datum.
+  if(k.finished)k.heavy.push([...p,2]);
   const q=(x,z=0)=>at(p,a,x,z);
   solid(k,p,1.89,1.72,.62,S.wall,a);
   k.drum(p,.72,.57,.6,S.rust,8,.4);
@@ -148,6 +151,18 @@ function vault(k) {
 }
 
 function gaugeShoal(k) {
+  if(k.finished) {
+    // The sighting marks and the timber bridge carry the same open
+    // line from the landing. Let the salt rise behind the gauges.
+    const road=k.c.lay.B.find(b=>b.id==='p-shoal-raft');
+    const lip=lerp(road.A,road.C,road.s0/road.L);
+    const start=[k.part.x+k.part.enter[0],k.part.z+k.part.enter[1]];
+    for(let i=0;i<=10;i++) {
+      const q=lerp(start,lip,i/10);
+      k.heavy.push([...q,5.7]);
+      (k.fittings??=[]).push([...q,2.3]);
+    }
+  }
   const bank=[[-4,.85,5.9],[9,1.5,8.88],[20,2.05,10.51]];
   for(let i=0;i<bank.length;i++) {
     const [x,z,h]=bank[i];
@@ -175,6 +190,10 @@ function basalt(k,p,a,h) {
     const q=at(p,a,x,z), R=w*.95;
     if(k.layer==='surrounds') k.footing(q,w*1.61,w*1.61,3.51,a);
     else k.stop(box2(q,w*2,w*2,a));
+    if(k.finished) {
+      WORKS.basalt(k,q,a,w,h*d,i);
+      continue;
+    }
     k.drum(q,w,0,h*d,S.wall,6,R,a);
     k.drum(q,R,h*d-.028,.16,i%3?S.stone:S.shoal,6,R*.95,a);
     k.drum(q,w+.06,.19,.16,S.shoal,6,w,a);
@@ -256,10 +275,14 @@ export function shoals(k) {
   for(const [x,z,d,s] of [[-170,-30,32,1.41],[-47,34,44,1.49],[177,16,139,1.76],
     [79,70,-41,1.38],[96,-45,-37,1.14],[171,-91,11,1.28]]){
     const p=[x,z], a=rad(d);
+    if(k.finished && x===96) {
+      WORKS.lightship(k,p);
+      continue;
+    }
     skid(k,p,a,s,z>0);
     ribs(k,p,a,7,s,22);
   }
-  for(const [x,z,d,s] of [[-161,58,41,1.49],[126,46,-36,1.36],[190,-71,75,1.86],[-92,-78,-74,1.65]]){
+  for(const [x,z,d,s] of [[-161,58,41,1.49],[132,46,-36,1.36],[203,-71,75,1.86],[-92,-78,-74,1.65]]){
     const p=[x,z];
     keelbed(k,p,rad(d),s);
     wreck(k,p,rad(d),s);

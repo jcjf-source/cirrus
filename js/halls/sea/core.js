@@ -5,14 +5,8 @@ import { Blocks, at, rad, angle, polar } from '../cathedral/blocks.js';
 import { ports, labelSeaItem } from './stages.js';
 import { WATER, S, solid } from './kit.js';
 import { deck, crossing } from './ground.js';
-import { Finished } from './made/bench.js';
-import { around, dress } from './made/dress.js';
-import { ABOARD, aboard } from './made/crossings.js';
-import { Relief } from './made/relief.js';
-import { brink, ledges } from './made/debris.js';
-import { floorOf } from './made/shore.js';
 
-export function layout({rooms,views,edits,back,skyline}) {
+export function layout({rooms,views,edits,back,skyline}, finish) {
   function fitPlan(doc) {
     const items=doc.items.map(q=>labelSeaItem(Object.hasOwn(edits,q.id)?{...q,...edits[q.id]}:q));
     const fitted={...doc,items};
@@ -39,7 +33,7 @@ export function layout({rooms,views,edits,back,skyline}) {
     const quay=lay.P[0],s=quay.x>0?1:-1;
     const x=s*(Math.max(...quay.outline.map(q=>s*q[0]))+8.5);
     const berth=[x,1.2,quay.z+4,0];
-    return {...quay.focus,berth,aperture:1.48,tone:{expo:1.02,sat:.74,glow:.08}};
+    return {...quay.focus,berth,aperture:1.48,tone:{expo:1.02,sat:.80,glow:.08}};
   }
   function workshop(w,seeThrough,sea) {
     const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.97});
@@ -47,45 +41,46 @@ export function layout({rooms,views,edits,back,skyline}) {
     if(seeThrough) material.onBeforeCompile=seeThrough;
     // where water stands on a floor, so that the floor stays level there
     const laid=[];
-    const finished=!w.fit&&!!seeThrough;
+    const finished=!!finish&&!w.fit&&!!seeThrough;
     return {
-      w,lay:w.lay,laid,relief:finished?new Relief(w.lay):null,look:{},watching:[],material:()=>material,water:WATER,sea:!sea||!finished?sea:Object.assign(Object.create(sea),{pool(x,z,rx,rz,a,y){laid.push([x,z,Math.max(rx,rz)]);sea.pool(x,z,rx,rz,a,y);}}),
-      // The review, the exports and the tests measure the grey model. A visitor walks through the finished level.
+      w,lay:w.lay,laid,relief:finished?new finish.Relief(w.lay):null,look:{},watching:[],material:()=>material,water:WATER,sea:!sea||!finished?sea:Object.assign(Object.create(sea),{pool(x,z,rx,rz,a,y){laid.push([x,z,Math.max(rx,rz)]);sea.pool(x,z,rx,rz,a,y);}}),
+      // The survey and model exports use the grey geometry. Explore and the art viewer add relief and dressing.
       finished,fires:[],panel:null,
-      ground(){},finish(){},dispose(){material.dispose();}
+      ground(){},finish(){},dispose(){this.watching.length=0;material.dispose();}
     };
   }
-  const bench=(c,part,y)=>c.finished?new Finished(c,part,y):new Blocks(c,part,y);
+  const bench=(c,part,y)=>c.finished?new finish.Finished(c,part,y):new Blocks(c,part,y);
   function room(c,p) {
     const k=bench(c,p);
     deck(k); k.layer='structure';
     rooms[p.id](k);
     marks(k);
     if(c.finished) {
-      dress(k);
+      finish.dress(k);
       // Decks have hogged, paving has sunk a little, and the salt has drifted.
-      const kind=floorOf(k),high=kind==='rings'?0:kind==='slate'?.45:p.surface==='wood'?.6:kind==='salt'?(k.masonry?2.4:3.7):k.masonry?.4:3.7;
+      const kind=finish.floorOf(k),high=kind==='rings'?0:kind==='slate'?.45:p.surface==='wood'?.6:kind==='salt'?(k.masonry?2.4:3.7):k.masonry?.4:3.7;
       const pools=c.laid;
       if(high) c.relief.shape(p,{high,heavy:[...k.heavy,...pools],clear:(c.lay.items.get(p.id).clear??0)/2});
-      if(high>1.5) ledges(k);
+      if(high>1.5) finish.ledges(k);
     }
     k.flush();
   }
   function road(c,b) {
     const k=bench(c,b,0);
     crossing(k,b);
-    if(b.way==='secret') shutter(k,b);
-    if(k.finished) brink(k,b);
+    if(b.way==='secret') shutter(k,b,finish);
+    if(k.finished) finish.brink(k,b);
     k.flush();
-    if(k.finished&&ABOARD[b.id]) { const ship=bench(c,b,0); ship.level=true; aboard(ship,b); ship.flush(); }
+    if(k.finished&&finish.ABOARD[b.id]) { const ship=bench(c,b,0); ship.level=true; finish.aboard(ship,b); ship.flush(); }
   }
   function beyond(c) {
     const folder=c.lay.port.folder;
     const k=bench(c,{id:'Outer shoals'},0);
     k.layer='surrounds';back[folder]?.(k);
+    if(c.finished)k.reserveShoals();
     k.flush();
     skyline?.(c,bench);
-    if(c.finished){const far=bench(c,{id:'Salt flats'},0);around(far);far.flush();}
+    if(c.finished){const far=bench(c,{id:'Salt flats'},0);finish.around(far);far.flush();}
   }
   return {fitPlan,view,workshop,room,road,beyond};
 }
@@ -117,7 +112,7 @@ function marks(k) {
 
 // The two cheeks and overhead beam stay in place after the shutter
 // opens. Only the central leaves and their single collider disappear.
-function shutter(k,b) {
+function shutter(k,b,finish) {
   const {lay}=k.c, d=lay.plan.items.find(q=>q.type==='door'), p=[d.x,d.y];
   const a=angle(b.A,b.C)+Math.PI/2, y=lay.ground(...p);
   k.layer='structure';
@@ -131,12 +126,15 @@ function shutter(k,b) {
   k.box(p,b.w*2+.81,1.16,y+3.88,.57,S.tar,a);
   k.layer='panel';
   if(k.finished) k.c.panel={parts:[],set visible(v){for(const m of this.parts)m.visible=v;}};
-  const iron=['d-chain-locker','d-powder-hulk'].includes(d.id);
-  const tint=d.id==='d-pearl-fissure'?S.pearl:d.id==='d-chart-shack'?S.salt:iron?S.iron:S.oak;
-  k.box(p,d.w,.54,y,3.91,S.tar,a,'door');
-  for(let i=0;i<8;i++) k.box(at(p,a,(i-3.5)*.5),.462,.61,y,3.91,tint,a,'door');
-  for(const h of [.33,3.18]) k.box(p,d.w,.71,y+h,.27,S.iron,a);
-  k.box(p,.095,.75,y+.6,2.59,S.brass,a);
+  if(k.finished) finish.partition(k,p,a,y,d);
+  else {
+    const iron=['d-chain-locker','d-powder-hulk'].includes(d.id);
+    const tint=d.id==='d-pearl-fissure'?S.pearl:d.id==='d-chart-shack'?S.salt:iron?S.iron:S.oak;
+    k.box(p,d.w,.54,y,3.91,S.tar,a,'door');
+    for(let i=0;i<8;i++) k.box(at(p,a,(i-3.5)*.5),.462,.61,y,3.91,tint,a,'door');
+    for(const h of [.33,3.18]) k.box(p,d.w,.71,y+h,.27,S.iron,a);
+    k.box(p,.095,.75,y+.6,2.59,S.brass,a);
+  }
   lay.canStrike=({x,z})=>lay.doors().length>0 && Math.hypot(x-d.x,z-d.y)<4;
   lay.unseal=()=>{lay.open(d.id);k.c.panel.visible=false;};
   k.c.watching.push(({p})=>{
