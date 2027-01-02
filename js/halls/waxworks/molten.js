@@ -54,14 +54,14 @@ const fragment = noise + `
       vec2 f = vec2((uv.x-.5)*flow.x, (1.-uv.y)*flow.y); float fell = f.y/flow.y, run = t*(3.4+1.6*fell);
       f.x += .22*(eddy(vec2(f.x*.8,f.y*.5-run*.6))-.5)*(.4+fell);
       float strand = eddy(vec2(f.x*3.3,f.y*.2-run))*.48 + eddy(vec2(f.x*7.3+3.,f.y*.6-run*1.25))*.32 + eddy(vec2(f.x*11.,f.y*1.1-run*1.5))*.16;
-      float gap = smoothstep(.34,.24,strand)*(.35+.65*fell), rim = smoothstep(.8,1.02,d + .3*(eddy(vec2(3.,f.y*1.3-run*.4))-.5)), lump = smoothstep(.6,.85,eddy(vec2(f.x*5.,f.y*.32-run*1.1)));
-      vec3 sheet = mix(vec3(.5,.1,.006), vec3(1.,.36,.035), smoothstep(.28,.52,strand)); sheet = mix(sheet, vec3(1.7,1.02,.36), max(smoothstep(.56,.74,strand),lump*.7)*(1.-.55*fell)+.3*smoothstep(.16,0.,fell));
+      float gap = smoothstep(.32,.2,strand)*(.12+.4*fell), rim = smoothstep(.8,1.02,d + .3*(eddy(vec2(3.,f.y*1.3-run*.4))-.5)), lump = smoothstep(.6,.85,eddy(vec2(f.x*5.,f.y*.32-run*1.1)));
+      vec3 sheet = mix(vec3(.5,.1,.006), vec3(1.,.36,.035), smoothstep(.28,.52,strand)); float heart = 1.-smoothstep(.1,.8,d); sheet = mix(sheet, vec3(1.7,1.02,.36), clamp(max(smoothstep(.54,.74,strand),lump*.6)*(.9-.35*fell)+.3*heart+.1*smoothstep(.2,0.,fell)+.4*smoothstep(.86,1.,fell),0.,1.));
       return mix(mix(sheet, vec3(.24,.05,.005), gap), vec3(.3,.1,.02)*(.5+.6*eddy(f*3.)), rim*.75);
     }
     if (roundPool || flow.y < flow.x*1.2 || abs(flow.z) > 2.) return gold * vec3(.53,.31,.19) * (1.-.79*smoothstep(.69,1.,d)) + vec3(.104,.016,0.);
     // A channel is sunk in the floor. The eye looks down over its lip: where the line of sight meets the far wall before it meets the wax one
     // sees the wall, courses of stone black with old wax, lit from below. ends: how hot the wax is at either end, 1 where it comes in, 0 where it sets
-    vec2 half_ = flow.xy*.5; float deep = min(.46, flow.x*.2); vec3 ray = waxAt - waxEye; ray /= max(-ray.z, .05);
+    vec2 half_ = flow.xy*.5; float deep = min(.62, flow.x*.27); vec3 ray = waxAt - waxEye; ray /= max(-ray.z, .05);
     vec2 at = waxAt.xy + ray.xy*deep; vec2 over = (abs(at) - half_) / max(abs(ray.xy), vec2(1e-4)); float back = max(max(over.x, over.y), 0.);
     if (flow.z*flow.z > 1.2 || flow.y < 4.) { at = waxAt.xy; back = 0.; }
     float h = mix(ends.x, ends.y, clamp(at.y/flow.y+.5,0.,1.)), D = abs(at.x)/half_.x;
@@ -71,15 +71,20 @@ const fragment = noise + `
       float clot = smoothstep(.34,.62,low + .34*(eddy(vec2(along*1.9,2.))-.5));
       return mix(wallStone, vec3(.022,.012,.007), clot*.8) + mix(vec3(.3,.055,.004),vec3(.75,.3,.06),h)*low*low*(.45+.55*h);
     }
-    // One glowing body: broad folds of amber that drift and turn, a hot core along its middle, fine bright threads where two folds meet, and a thin
-    // brown skin that clings to the sides only. It cools to dark amber, and nowhere does it break open
-    vec2 q = vec2(at.x, at.y - flow.z*t*.6), w = vec2(eddy(q*.55), eddy(q*.55+7.3))-.5, e = q*vec2(1.15,.5) + w*2.1;
-    vec2 v = vec2(eddy(e*1.1+3.1), eddy(e*1.1+9.7))-.5; float fold = eddy(e*1.2+v*2.6)*.68 + eddy(e*2.9+v*3.4)*.32;
-    float core = (1.-smoothstep(.0,.85,D+.35*w.x))*(.45+.55*h), thread = (1.-smoothstep(.0,.07,abs(fold-.52)))*(1.-D*D);
-    float heat = clamp(.16 + .95*smoothstep(.22,.78,fold)*(.5+.5*h) + .34*core - .22*D*D, 0., 1.);
-    vec3 molten = mix(vec3(.3,.055,.004), vec3(.72,.18,.012), smoothstep(.0,.55,heat)); molten = mix(molten, vec3(1.2,.5,.085), smoothstep(.52,1.,heat)*(.45+.55*h)) + vec3(.45,.24,.06)*thread*(.25+.5*h);
-    float skin = smoothstep(.8,.97, D + .2*(eddy(vec2(at.y*1.1,at.x>0.?3.:9.))-.5) + .07*(1.-h));
-    return mix(molten, vec3(.13,.036,.007)*(.7+.6*eddy(q*6.)), skin*.86);
+    // One glowing body, hottest along its middle: fine folds that are drawn out with the stream and turn slowly, and a few bright threads between them.
+    // Towards the walls it has set: a brown crust in plates, with a torn edge that glows from below and cracks that still do. Where it is colder
+    // thin skins float on it
+    vec2 q = vec2(at.x, at.y - flow.z*t*.6), w = vec2(eddy(q*.8), eddy(q*.8+7.3))-.5, e = q*vec2(2.1,.62) + w*1.9;
+    vec2 v = vec2(eddy(e*1.3+3.1), eddy(e*1.3+9.7))-.5; float fold = eddy(e*1.5+v*2.2)*.52 + eddy(e*3.7+v*3.)*.3 + eddy(e*8.5+v*4.)*.18;
+    float core = 1.-smoothstep(.05,.8,D+.5*w.x), thread = (1.-smoothstep(.0,.03,abs(fold-.5)))*(1.-D*D)*core;
+    float heat = clamp(.08 + .62*smoothstep(.28,.72,fold)*(.5+.5*h) + .5*core*(.4+.6*h) - .2*D*D, 0., 1.);
+    vec3 molten = mix(vec3(.3,.055,.004), vec3(.78,.2,.014), smoothstep(.0,.5,heat)); molten = mix(molten, vec3(1.25,.56,.1), smoothstep(.5,1.,heat)*(.45+.55*h)) + vec3(.34,.2,.05)*thread*(.3+.5*h);
+    float side = at.x>0.?3.:9., torn = D + .34*(eddy(vec2(at.y*.75,side))-.5) + .16*(eddy(vec2(at.y*2.9,side+4.))-.5) + .07*(eddy(at*7.)-.5) + .1*(1.-h), skin = smoothstep(.74,.79,torn);
+    float crack = 1.-smoothstep(.0,.05,abs(eddy(vec2(at.x*2.6+side,at.y*1.5))*.7+eddy(at*5.)*.3-.5));
+    vec3 set = vec3(.085,.034,.013)*(.55+.9*eddy(at*9.)) + vec3(.5,.11,.008)*crack*(1.-smoothstep(.8,1.02,torn))*(.4+.6*h);
+    float float_ = smoothstep(.66,.72,eddy(q*vec2(1.5,.55)+21.)*.8+eddy(q*4.)*.2)*(1.-.75*h)*(1.-skin); molten = mix(molten, vec3(.2,.055,.009), float_*.75);
+    molten += vec3(.5,.17,.02)*smoothstep(.64,.74,torn)*(1.-skin);
+    return mix(molten, set, skin);
   }
 `;
 
@@ -157,15 +162,15 @@ export function flow(c, [x,y,z], w, h, yaw, speed = 1, tilt = -H, heat = 1, ends
 
 // A heavy fall over the weir. It comes level over the lip, bends down there as one thick body and
 // spreads as it falls. Ropes of it stand out from the front; it has a back, and sides as thick as an arm
-export function waterfall(c, [x,y,z], w, h) {
-  const N=64, M=34, R=0.42, flat=0.9, all=flat+R*1.57+h-R, pos=[], uv=[], I=[];
+export function waterfall(c, [x,y,z], w, h, R=0.42) { // R: how wide the bend is over the lip
+  const N=64, M=48, flat=0.9, all=flat+R*1.57+h-R, pos=[], uv=[], I=[];
   for (let i=0;i<=M;i++) {
     const s=all*(i/M), t=Math.max(0,(s-flat)/(all-flat)), a=Math.max(0,Math.min(1.5708,(s-flat)/R)), down=Math.max(0,s-flat-R*1.5708);
     const Y=-R*(1-cos(a))-down, Z=s<flat ? s-flat : R*sin(a)+0.3*Math.sqrt(down/h), n=[sin(a),cos(a)]; // n: out of the front, forwards and up
-    const wide=w/2*(0.94+0.3*t), thick=0.26+0.13*sin(a)+0.12*t;
+    const wide=w/2*(R<0.5 ? 0.94+0.3*t : 1-0.2*Math.sin(Math.min(1,t*1.25)*Math.PI*0.8)+0.42*t**5+0.025*sin(t*11)), thick=0.26+0.13*sin(a)+0.12*t;
     for (let j=0;j<=N;j++) {
       const b=j/N*6.28318, u=-cos(b), front=sin(b), side=Math.sign(u)*Math.abs(u)**0.62;
-      const rope=front>0 ? 0.3*Math.sqrt(Math.abs(sin(u*4.6+0.9+0.25*sin(t*3))))-0.12+0.05*sin(t*17+3*sin(u*4.6))*t : 0;
+      const rope=front>0 ? (R<0.5 ? 0.3:0.2+0.12*t)*Math.sqrt(Math.abs(sin(u*4.6+0.9+0.25*sin(t*3))))-0.12+0.05*sin(t*17+3*sin(u*4.6))*t : 0;
       const k=(Math.sign(front)*Math.abs(front)**0.7)*thick+rope*Math.min(1,0.35+t*2)*Math.abs(front)**0.5;
       pos.push(side*wide+0.03*sin(t*13+u*2)*t,Y+n[1]*k,Z+n[0]*k); uv.push(0.5+side*0.5*0.94,1-t);
     }

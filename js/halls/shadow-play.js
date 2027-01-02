@@ -22,6 +22,9 @@ import { papers } from './processional/furnishings.js';
 import { boulder } from './stone.js';
 import { closeArea } from './pack.js';
 import { OPENING, hero, hole, thin } from '../props.js';
+import { banister, cheek, fallen, vomitory } from './shadow-play/seating.js';
+import { loft } from './shadow-play/loft.js';
+import { raking, screen } from './shadow-play/screen.js';
 
 const { PI, sin, cos, atan2, hypot, abs, max, min, round } = Math, H = PI / 2, TAU = PI * 2;
 const look = { 'latecomers-landing': 'cool', 'empty-benches': 'cool', 'cutting-room': 'warm', 'lens-closet': 'warm', 'lamp-hoist': 'pale', 'stage-foot': 'cool', 'shadow-play': 'warm', 'behind-the-cloth': 'pale' };
@@ -89,7 +92,9 @@ function apse(q, P, d, n, y) {
 const O = [-86, 63], oval = (r, d) => [O[0] + (r + 6) * sin(rad(d)), O[1] - r * cos(rad(d))];
 // BROKEN: where seats have come down, [degrees, how far to either side, which tiers]
 // The blocks of seats, from one aisle to the next (degrees of the oval). Each has a stair up its middle
-const SEATS = [[-109, -78], [-74, -48], [-17, 16], [21, 53], [57, 77], [112, 139]], BROKEN = [[-93.5 - 7.6, 3.6, [1, 2, 3]], [-54.5, 3.1, [1, 2, 3]], [-9.5, 3.9, [1, 2, 3]], [10.5, 2.4, [1]], [28.5, 3.9, [1, 2, 3]], [46.5, 2.9, [3, 4]], [132.5, 3.8, [1, 2, 3]]], FRONT = 20.42, BACK = 26.78, TOP = 3.91;
+const SEATS = [[-109, -78], [-74, -48], [-17, 16], [21, 53], [57, 77], [112, 139]], BROKEN = [[-93.5 - 7.6, 3.6, [1, 2, 3]], [-54.5, 3.1, [1, 2, 3]], [-9.5, 3.9, [1, 2, 3]], [10.5, 2.4, [1]], [28.5, 3.9, [1, 2, 3]], [132.5, 3.8, [1, 2, 3]]], FRONT = 20.42, BACK = 26.78, TOP = 3.91;
+// and the block whose vault gave way: from which angle to which on the tier i. NARROW: the ways between two blocks that have a gatehouse
+const LOST = { block: 21, lo: (i) => 42.4 - 0.75 * i, hi: (i) => 49.7 + 0.2 * i }, NARROW = [[16, 21], [53, 57], [-78, -74]], sunk = (d, i) => d > LOST.lo(i) && d < LOST.hi(i);
 function benches(k, q, c, p) {
   const { S } = q, per = (r, d) => { const a = oval(r, d - 0.5), b = oval(r, d + 0.5); return hypot(a[0] - b[0], a[1] - b[1]); }, out = (P, Q) => { const t = [Q[0] - P[0], Q[1] - P[1]], l = hypot(...t), n = [-t[1] / l, t[0] / l], s = n[0] * (P[0] - O[0]) + n[1] * (P[1] - O[1]) > 0 ? 1 : -1; return [n[0] * s, n[1] * s, l]; };
   // stones in a ring, each as long as its chord: between two angles, `d` deep outwards from the radius r, from the height y0 up to y1
@@ -100,14 +105,16 @@ function benches(k, q, c, p) {
       const [s] = SEATS.find(([s, e]) => a >= s - 0.01 && b <= e + 0.01), low = abs(a - s) < 0.01, cut = (R0) => 0.98 / per(R0, low ? b : a), [u, v] = low ? [a, b - cut(r + 0.6)] : [a + cut(r + 0.6), b]; S.part('step', () => {
         // where the seat has gone its bed lies open, and pieces of it lie on the tier below
         for (const [m, w, n] of BROKEN) if (!gone && n.includes(i) && m > u && m < v) for (let j = 0; j < 5; j++) { const P = oval(r + 0.25 + 0.5 * abs(sin(j * 2.3)), m + (j / 4 - 0.5) * 1.7 * w), d = i === n[0] ? 0.02 : 0; S.block(P[0], p.y + h + 0.08 + d, P[1], S.R(0.6, 1.25), 0.24, S.R(0.4, 0.7), S.R(TAU), 0.7 * S.R(0.85, 1.15), { roll: S.R(-0.3, 0.3), pitch: S.R(-0.2, 0.2), b: 0.05 }); }
-        for (let Y = 0; Y < h - 0.02; Y += 0.72) row(u, v, r + 0.03, 1.25, Y, min(h, Y + 0.72), 0.44, { long: 1.5, o: { b: 0.02 } });
-        const bad = BROKEN.find(([m, w, n]) => n.includes(i) && abs(m - (a + b) / 2) < (b - a) / 2 + w), skip = gone ? (t) => (low ? t < 0.66 : t > 0.34) : bad && ((t) => abs(u + (v - u) * t - bad[0]) < bad[1] - 0.5 * abs(i - bad[2][0])); row(u, v, r - 0.02, 0.5, h - 0.13, h, 0.5, { skip }); row(u, v, r - 0.08, 1.38, h, h + 0.19, 0.64, { skip, o: { b: 0.06 } });
+        const down = s === LOST.block ? (t) => sunk(u + (v - u) * t, i) : undefined, either = (f) => (down ? (t) => down(t) || f?.(t) : f); for (let Y = 0; Y < h - 0.02; Y += 0.72) row(u, v, r + 0.03, 1.25, Y, min(h, Y + 0.72), 0.44, { long: 1.5, o: { b: 0.02 }, skip: down });
+        // the face of the first tier: a foot, and flat pilasters under the lip
+        if (!i) { row(u, v, r - 0.07, 0.14, 0, 0.2, 0.56, { long: 1.5, skip: down, o: { b: 0.03 } }); const n = max(1, round(((v - u) * per(r, (u + v) / 2)) / 1.25)); for (let j = 0; j <= n; j++) { const d = u + ((v - u) * j) / n; if (down && sunk(d, 0)) continue; const P = oval(r - 0.02, d), Q = oval(r + 1, d); S.block(P[0], p.y + 0.52, P[1], 0.26, 0.66, 0.13, atan2(Q[0] - P[0], Q[1] - P[1]), 0.62, { b: 0.03 }); } }
+        const bad = BROKEN.find(([m, w, n]) => n.includes(i) && abs(m - (a + b) / 2) < (b - a) / 2 + w), skip = gone ? (t) => (low ? t < 0.66 : t > 0.34) : bad && ((t) => abs(u + (v - u) * t - bad[0]) < bad[1] - 0.5 * abs(i - bad[2][0])); row(u, v, r - 0.02, 0.5, h - 0.13, h, 0.5, { skip: either(skip) }); row(u, v, r - 0.08, 1.38, h, h + 0.19, 0.64, { skip: either(skip), o: { b: 0.06 } });
       });
       // who stayed longest sat together: each block has one place where the candles run down over the tiers, and hardly one elsewhere
       const [s0, e0] = SEATS.find(([s, e]) => a >= s - 0.01 && b <= e + 0.01), hot = s0 + (e0 - s0) * (0.2 + 0.6 * abs(sin(s0 * 1.7))) + (i - 2) * 1.4 * (s0 % 2 ? 1 : -1);
-      for (let d = u + 1 + R_(q); d < v - 1.2; d += 1.9) { const near = abs(d - hot) < 3.4 - 0.3 * i; if (gone) break; if (BROKEN.some(([m, w, l]) => l.includes(i) && abs(m - d) < w + 1.7)) continue; if (R_(q) > (near ? 0.86 : 0.035)) continue; const s_ = oval(r + 0.36, d), e_ = oval(r - 0.08, d), m = [e_[0] - s_[0], e_[1] - s_[1]], l = hypot(...m), N = [m[0] / l, m[1] / l], yaw = atan2(...N); cluster(q, s_[0], p.y + h + 0.19, s_[1], { r: near ? 0.42 : 0.3, n: near ? 7 : 4, k: near ? 0.95 : 0.6, deep: 0.7, yaw, light: near ? 1 : 0.6 }); drip(q, e_[0], p.y + h + 0.19, e_[1], N, 0.95, { drop: i ? 0.5 : 0.8, near: true, deep: 0.4 }); }
+      for (let d = u + 1 + R_(q); d < v - 1.2; d += 1.9) { const near = abs(d - hot) < 3.4 - 0.3 * i; if (gone) break; if (s0 === LOST.block && d > LOST.lo(i) - 1.5) continue; if (BROKEN.some(([m, w, l]) => l.includes(i) && abs(m - d) < w + 1.7)) continue; if (R_(q) > (near ? 0.86 : 0.035)) continue; const s_ = oval(r + 0.36, d), e_ = oval(r - 0.08, d), m = [e_[0] - s_[0], e_[1] - s_[1]], l = hypot(...m), N = [m[0] / l, m[1] / l], yaw = atan2(...N); cluster(q, s_[0], p.y + h + 0.19, s_[1], { r: near ? 0.42 : 0.3, n: near ? 7 : 4, k: near ? 0.95 : 0.6, deep: 0.7, yaw, light: near ? 1 : 0.6 }); drip(q, e_[0], p.y + h + 0.19, e_[1], N, 0.95, { drop: i ? 0.5 : 0.8, near: true, deep: 0.4 }); }
     },
-  }; theatreRooms['empty-benches'](k); lampFloor(c, O[0], p.y, O[1], 13, 'stage', 1.6);
+  }; theatreRooms['empty-benches'](k); lampFloor(c, O[0], p.y, O[1], 13, 'stage', 1.4);
   for (const [n, [s, e]] of SEATS.entries()) {
     const m = (s + e) / 2, radial = (d, r, w, y0, y1, l, tone, o) => { const P = oval(r, d), Q = oval(r + 0.1, d), yaw = atan2(Q[0] - P[0], Q[1] - P[1]), f = [sin(yaw), cos(yaw)]; S.block(P[0] + f[0] * l * 0.5 + f[1] * (w[1] ?? 0), p.y + (y0 + y1) / 2, P[1] + f[1] * l * 0.5 - f[0] * (w[1] ?? 0), w[0], y1 - y0, l, yaw, tone, { b: 0.035, ...o }); };
     // the stair: fourteen steps, worn in the middle, between two strings that go up with the tiers
@@ -118,33 +125,34 @@ function benches(k, q, c, p) {
       drip(q, P[0] - N2[1] * off, p.y + (TOP * (i + 1)) / N + 0.006, P[1] + N2[0] * off, N2, w, { drop: 0.27, near: true, deep: 0.43, out: 0.05, warm: 0.2 });
       if (!i) c.stain(P[0] + N2[0] * 0.75, P[1] + N2[1] * 0.75, 1.5, p.y);
     }
-    const string = (d, side, h0) => S.part('step', () => { for (let i = 0; i < 5; i++) { const h = 0.84 + i * 0.72 + 0.19 + h0; radial(d, 20.4 + 1.26 * i, [0.32, side], 0, h, 1.27, 0.5 * S.R(0.94, 1.06), { b: 0.02 }); radial(d, 20.36 + 1.26 * i, [0.44, side], h, h + 0.13, 1.33, 0.7 * S.R(0.95, 1.06), { b: 0.04 }); } });
-    for (const t of SIDES) { string(m, t * 0.92, 0.1); string(t < 0 ? s : e, -t * 0.2 * (oval(20, 0)[1] < O[1] ? 1 : -1), 0.3); }
+    for (const t of SIDES) banister(q, c, oval, m, t * 0.92, p.y); cheek(q, c, oval, s, m, p.y, { lit: n % 2 === 0 }); cheek(q, c, oval, e, m, p.y, { lit: n % 2 === 1 || n === 2 });
     // the wall behind the highest seats: small blind arches between shafts, a coping, and here and there a stretch that has come down
     const broke = [0, 0.3, 0, 0, 0.72, 0][n]; S.part('wall', () => {
-      const w = abs(e - s) * per(26.5, m), N = round(w / 1.25), at = (i) => s + ((e - s) * i) / N, lost = (i) => (n === 1 && i / N < broke) || (n === 4 && i / N > broke), hi = (i) => (lost(i) ? 4.3 + 0.9 * abs(sin(i * 2.7)) : 6.1);
-      for (let i = 0; i < N; i++) { const a = at(i), b = at(i + 1), h = hi(i), d = (b - a) / 2; for (let Y = 0; Y < 3.9; Y += 0.98) row(a, b, 26.34, 0.44, Y, min(3.95, Y + 0.98), 0.42, { long: 9, o: { b: 0.02 } }); row(a, b, 26.46, 0.32, 3.95, h, 0.36, { long: 9, o: { b: 0.02 } }); row(a, b, 26.24, 0.5, 3.9, 4.14, 0.6, { long: 9 });
-        if (lost(i)) continue; row(a, b, 26.22, 0.6, 6.1, 6.3, 0.72, { long: 9, o: { b: 0.05 } }); row(a, b, 26.3, 0.46, 5.94, 6.1, 0.54, { long: 9 });
+      const w = abs(e - s) * per(26.5, m), N = round(w / 1.25), at = (i) => s + ((e - s) * i) / N, lost = (i) => (n === 1 && i / N < broke) || (n === 4 && i / N > broke), pit = (i) => s === LOST.block && sunk(at(i + 0.5), 4), hi = (i) => (pit(i) ? 1 + 1.1 * abs(sin(i * 2.7)) : lost(i) || (s === LOST.block && (pit(i - 1) || pit(i + 1))) ? 4.3 + 0.9 * abs(sin(i * 2.7)) : 6.1);
+      for (let i = 0; i < N; i++) { const a = at(i), b = at(i + 1), h = hi(i), d = (b - a) / 2; for (let Y = 0; Y < min(3.9, h); Y += 0.98) row(a, b, 26.34, 0.44, Y, min(3.95, Y + 0.98), 0.42, { long: 9, o: { b: 0.02 } }); if (h < 4) continue; row(a, b, 26.46, 0.32, 3.95, h, 0.36, { long: 9, o: { b: 0.02 } }); row(a, b, 26.24, 0.5, 3.9, 4.14, 0.6, { long: 9 });
+        if (h < 6) continue; row(a, b, 26.22, 0.6, 6.1, 6.3, 0.72, { long: 9, o: { b: 0.05 } }); row(a, b, 26.3, 0.46, 5.94, 6.1, 0.54, { long: 9 });
         const P = oval(26.38, a + d), Q = oval(26.38, b), [u, v] = [P[0] - O[0], P[1] - O[1]], l = hypot(u, v), yaw = atan2(-u / l, -v / l), W = hypot(P[0] - Q[0], P[1] - Q[1]) - 0.1; for (const g of SIDES) S.block(P[0] + cos(yaw) * g * W * 0.5, p.y + 5.52, P[1] - sin(yaw) * g * W * 0.5, W * 1.12, 0.17, 0.2, yaw, 0.66, { roll: -g * 0.86, b: 0.03 }); }
-      for (let i = 0; i <= N; i++) { const [x, z] = oval(26.36, at(i)), h = min(hi(max(0, i - 1)), hi(min(N - 1, i))); S.add(new T.CylinderGeometry(0.1, 0.1, min(h, 5.2) - 4.1, 8), [x, p.y + (min(h, 5.2) + 4.1) / 2, z], { tone: 0.64 }); if (h > 6) S.add(new T.CylinderGeometry(0.19, 0.1, 0.16, 8), [x, p.y + 5.24, z], { tone: 0.7 }); }
+      for (let i = 0; i <= N; i++) { const [x, z] = oval(26.36, at(i)), h = min(hi(max(0, i - 1)), hi(min(N - 1, i))); if (h < 4.3) continue; S.add(new T.CylinderGeometry(0.1, 0.1, min(h, 5.2) - 4.1, 8), [x, p.y + (min(h, 5.2) + 4.1) / 2, z], { tone: 0.64 }); if (h > 6) S.add(new T.CylinderGeometry(0.19, 0.1, 0.16, 8), [x, p.y + 5.24, z], { tone: 0.7 }); }
     });
     // along the lip of the first tier stand candles
-    for (const t of SIDES) { const a = oval(FRONT, t < 0 ? s : m), b = oval(FRONT, t < 0 ? m : e), g = [(a[0] + b[0]) / 2 - O[0], (a[1] + b[1]) / 2 - O[1]], l = hypot(...g), E = line(c, { x: a[0], y: a[1] }, { x: b[0], y: b[1] }, { x: g[0] / l, y: g[1] / l }, p.y), mid = oval(FRONT, m), off = Math.sign((mid[0] - E.x) * E.t[0] + (mid[1] - E.z) * E.t[1]); shelfOf(q, (u, v) => { const [x, z] = E.at(u - off * 0.35, 0.42 - v); return [x, z]; }, p.y + 1.03, [-g[0] / l, -g[1] / l], E.L - 2.9, { v: 0, each: 4.6, k: 1.3, drop: 0.9, light: 1.3, wax: 0 }); }
+    for (const t of SIDES) { if (t > 0 && s === LOST.block) continue; const a = oval(FRONT, t < 0 ? s : m), b = oval(FRONT, t < 0 ? m : e), g = [(a[0] + b[0]) / 2 - O[0], (a[1] + b[1]) / 2 - O[1]], l = hypot(...g), E = line(c, { x: a[0], y: a[1] }, { x: b[0], y: b[1] }, { x: g[0] / l, y: g[1] / l }, p.y), mid = oval(FRONT, m), off = Math.sign((mid[0] - E.x) * E.t[0] + (mid[1] - E.z) * E.t[1]); shelfOf(q, (u, v) => { const [x, z] = E.at(u - off * 0.35, 0.42 - v); return [x, z]; }, p.y + 1.03, [-g[0] / l, -g[1] / l], E.L - 2.9, { v: 0, each: 4.6, k: 1.3, drop: 0.9, light: 1.3, wax: 0 }); }
     for (const d of [s, e]) { const w = oval(19.2, d); if (c.lay.shapeOf(...w)?.id === p.id && hypot(w[0] - O[0], w[1] - O[1]) > 20.7) stands(k, [w]); }
   }
-  // the night comes in between the arches and lies pale across one side of the round
-  spill(c.w, O[0] + 8, p.y, O[1] - 7, 15, { colour: 0x9fb2dc, power: 0.55 });
+  fallen(q, c, oval, LOST.lo, LOST.hi, p.y); for (const [a, b] of NARROW) vomitory(q, c, oval, a, b, p.y);
+  // the night comes in between the arches and lies pale across the round, with the shadow of a tree that stood outside
+  raking(c, O[0] + 6, p.y, O[1] + 2, 18, 48, -0.84, LIMBS, 2.3);
+  spill(c.w, O[0] + 8, p.y, O[1] - 7, 15, { colour: 0x9fb2dc, power: 0.3 });
   for (const [d, r, w] of [[-62, 18, 2], [66, 18, 1.8], [122, 18, 2]]) c.stain(...oval(r, d), w, p.y);
   // the whole round is drawn on the floor too: a band of pale flags that runs on past the aisles and the ways in
   S.part('paving', () => { for (const [r, d, t] of [[18.9, 0.5, 0.44], [19.42, 0.95, 0.7]]) for (let a = -180; a < 180; a += 4) { const P = oval(r + d / 2, a + 2); if (c.lay.shapeOf(...P)?.id === p.id && c.lay.shapeOf(...oval(r + d + 0.3, a + 2))?.id === p.id) row(a, a + 4, r, d, -0.1, 0.016, t, { long: 3, o: { b: 0.015 } }); } });
 }
 const R_ = (q) => q.S.R();
 function cutting(k, q, c, p) {
-  k.skin = new Map([[0x687179, oak]]); let n = 0;
+  k.skin = new Map([[0x687179, oak]]); let n = 0; const plain = k.linen; k.linen = (P, a, w, low, high) => plain.call(k, [P[0] - 1.9, P[1]], a, 7, low, high - 0.5); // narrower, so that one sees what is behind it
   k.own = {
     tree(P, a, y, scale, mirror) { if (scale === 1.15) tree(q, P[0], P[1], p.y + y, -a, scale, mirror, shade, 0.05); },
     flat([x, z]) { flat(q, x + 0.15, z, p.y, H, 5.5, 5.1, n++ % 2 ? 1 : -1); }, 'bench table': ([x, z]) => workbench(q, x, z, p.y, -0.04, 8.4, 2.15, 1.12),
-  }; theatreRooms['cutting-room'](k); k.skin = undefined; const F = q.M.child([0, p.y, 0], 0);
+  }; theatreRooms['cutting-room'](k); k.skin = undefined; delete k.linen; loft(k, q, c, c.edges(p.id).reduce((a, b) => (b.z < a.z ? b : a)), tree, shade); const F = q.M.child([0, p.y, 0], 0);
   // ropes and lanterns from the working gallery, and what stands under it
   for (const [x, s] of [[-136, 1], [-94, -1]]) for (const [i, z] of [-50, -41, -33, -23].entries()) { const X = x + s * 1.6, Z = z + (x > -100 ? 2 : 0); if (i % 2) glass(q, [X, p.y + 5.9, Z], 1.2), F.rod([X, 6.7, Z], [X, 7.55, Z], 0.025, iron, 6), glow(q, X, p.y + 5.4, Z, 1.9, 8); else { sheave(F, [X, 7.1, Z], 0.24); rope(F, [X + 0.2, 7.1, Z], [X + 0.22, 3.4, Z]); rope(F, [X - 0.2, 7.1, Z], [X - 0.24, 4.6, Z]); F.lathe([X + 0.22, 2.9, Z], [[0, 0], [0.12, 0.03], [0.13, 0.42], [0.05, 0.52], [0, 0.56]], iron, 10); } }
   k.stop(box2([-92.6, -22], 2.2, 5.6)); scaffold(q, -92.9, -44, p.y, H, 6.4, 1.8); k.stop(box2([-92.9, -44], 1.9, 6.6));
@@ -171,18 +179,15 @@ function together(meshes, lamps, y) {
 function projectorOnStool(q, x, z, y, to) { const F = q.M.child([x, y, z], 0.2); for (const [s, v] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { F.beam([s * 0.62, 0, v * 0.62], [s * 0.42, 1.2, v * 0.42], 0.13, 0.13, oak, 0.02); F.beam([s * 0.58, 0.25, v * 0.58], [-s * 0.47, 1.0, v * 0.47], 0.07, 0.05, tar, 0.01); } F.box([0, 1.24, 0], [1.2, 0.1, 1.2], oak, 0, 0.02); projector(q, x, z, y + 1.29, to, { plinth: false }); }
 function stage(k, q, c, p) {
   const cloth = [34, -105]; k.own = {
-    tree(P, a, y, scale, mirror) { tree(q, P[0], P[1] + 0.55, p.y + y, -a, scale, mirror, shade, 0.012); },
+tree() {}, // the wood is in what is thrown on the cloth
     projector(P, a, y, to) { projector(q, P[0], P[1], p.y + y, [to[0] + (P[0] - 34) * 0.62, p.y + 6.1, to[1] + 0.5]); },
-    cloth(P, h) { sheetOf(q, P[0], P[1], p.y + 0.95, 0, 14.7, h - 1.1, { sag: 0.75, folds: 5, torn: 0.5, k: 0.7 }); for (const s of SIDES) for (const Y of [h - 0.2, h * 0.5, 1.3]) { const F = q.M.child([P[0], p.y, P[1]], 0); rope(F, [s * 7.3, Y, 0], [s * 7.55, Y + 0.05, 0]); } const F = q.M.child([P[0], p.y, P[1]], 0); rope(F, [-7.5, h + 0.1, 0], [7.5, h + 0.1, 0], { sag: 0.7, r: 0.035 }); },
+    cloth(P, h) { const F = q.M.child([0, p.y, 0], 0); screen(q, P[0], P[1] + 0.1, p.y + 0.95, h - 1.0, LIMBS); for (const s of SIDES) { rope(F, [34 + s * 7.5, h + 0.9, P[1]], [34 + s * 12.2, 10.6, -102.6], { sag: 0.5, r: 0.045 }); rope(F, [34 + s * 7.5, h * 0.55, P[1]], [34 + s * 11.9, 7.2, -103.2], { sag: 0.35, r: 0.035 }); } },
     pedestal(f) { const { S } = q; for (const [Y, w, h, t] of [[0, 1.6, 0.2, 0.5], [0.2, 1.16, 0.7, 0.6], [0.9, 1.45, 0.18, 0.74]]) S.block(f[0], p.y + Y + h / 2, f[1], w, h, w, 0, t, { b: 0.05 }); cluster(q, f[0], p.y + 1.08, f[1], { r: 0.55, n: 11, k: 1.3, light: 2 }); for (const s of SIDES) drip(q, f[0] + s * 0.72, p.y + 1.08, f[1], [s, 0], 1.2, { drop: 0.95, near: true }); },
     rail(P) { k.stop(box2(P, 24, 1.1)); parapet(q, line(c, { x: P[0] - 12, y: P[1] }, { x: P[0] + 12, y: P[1] }, { x: 0, y: 1 }, p.y), { v: 0.1, wax: 0.95, gone: 0.05, tone: 0.62 }); },
   }; theatreRooms['shadow-play'](k); const y = p.y; k.layer = 'structure';
   // the light on the cloth, and what it gives back to the floor
-  // white where the three beams meet, and brown before one comes to the hem
-  spot(c, [34, y + 5.4, cloth[1] + 0.5], [0, 1], 19, 14, { k: 0.34, colour: 0xffb860 }); spot(c, [34, y + 5.6, cloth[1] + 0.55], [0, 1], 13, 10, { k: 0.55 }); spot(c, [34, y + 5.8, cloth[1] + 0.6], [0, 1], 7.5, 7, { k: 0.75, colour: 0xfff2d0 }); for (const s of SIDES) spot(c, [34 + s * 3.9, y + 6.2, cloth[1] + 0.62], [0, 1], 6.4, 7.4, { k: 0.13, colour: 0xffd898 }); // and where each of the two outer ones falls
-  // the shadow that is acted there tonight: somebody in a long coat holds up a lantern among the trees, as large as a house
-  if (!c.w.fit) { const F = q.M.child([34, y + 1.15, cloth[1] + 0.72], 0), b = (a, e, w) => F.beam([...a, 0], [...e, 0], w, 0.03, shade, 0.005); b([-0.15, 0], [-0.1, 3.3], 1.5); b([-0.85, 0], [-0.35, 3.2], 0.8); b([0.6, 0], [0.15, 3.2], 0.8); b([-0.1, 3.1], [-0.1, 3.75], 1.05); b([-0.1, 3.6], [-0.08, 4.5], 0.62); b([-0.5, 4.42], [0.36, 4.46], 0.16); b([-0.08, 4.4], [0.02, 5.2], 0.44); b([0.25, 3.5], [1.35, 4.05], 0.34); b([1.3, 4], [2.0, 5.2], 0.28); b([2, 5.1], [2, 4.6], 0.05); b([1.72, 4.55], [2.28, 4.55], 0.1); b([1.8, 4.5], [1.8, 3.75], 0.07); b([2.2, 4.5], [2.2, 3.75], 0.07); b([2, 4.5], [2, 3.8], 0.05); b([1.68, 3.72], [2.32, 3.72], 0.12); b([-0.4, 3.4], [-1.15, 2.2], 0.3); b([-1.15, 2.3], [-1.35, 0], 0.1); }
-  spill(c.w, 34, y, cloth[1] + 7, 15, { size: [6, 0], colour: 0xffc880, power: 0.34 }); spill(c.w, 34, y, cloth[1] + 3.4, 8, { size: [5, 0], colour: 0xffd898, power: 0.22 }); for (const x of [28, 34, 40]) c.w.lamps.push([x, y + 3.6, -99.5, 1.5, y, 0xffd9a0, 15]); c.w.halos.push([34, y + 5.6, -104, 9, 0x4a3818]);
+  for (const u of SIDES) { c.w.lamps.push([34 + u * 9.6, y + 4, -100.4, 2.6, y, 0xffc27a, 11]); spot(c, [34 + u * 7.7, y + 5, cloth[1] - 1.2], [0, 1], 7, 11, { k: 0.1, colour: 0xffb860 }); } spill(c.w, 34, y + 0.7, cloth[1] + 1.3, 3.4, { size: [6.2, 0.6], colour: 0xffd898, power: 0.5 }); // the steps and the piers at its sides have some of it
+  spill(c.w, 34, y, cloth[1] + 7, 17, { size: [6, 0], colour: 0xffc880, power: 0.5 }); spill(c.w, 34, y, cloth[1] + 3.4, 8, { size: [5, 0], colour: 0xffd898, power: 0.22 }); for (const x of [28, 34, 40]) c.w.lamps.push([x, y + 3.6, -99.5, 1.5, y, 0xffd9a0, 15]); c.w.halos.push([34, y + 5.6, -104, 9, 0x4a3818]);
   lampFloor(c, 34, y, -84, 11.5, 'shade', 1.6); for (const s of SIDES) { for (const [u, v, n] of [[8.3, 2.5, 9], [9.8, 0.4, 8]]) cluster(q, 34 + s * u, y, cloth[1] + 1.4 + v, { r: 0.5, n, k: 1.1, light: 0.5 }); /* few, and at the ends: on the steps before the cloth they would burn out the light of the lamps */ for (let i = 0; i < 4; i++) drip(q, 34 + s * (1.4 + i * 1.65), y + 0.7, cloth[1] + 1.25, [0, 1], 1.1, { drop: 0.6, near: true, deep: 0.5, crest: true }); }
   // what fed the lamps: cables that lie along the flags to a board on either side, wax that ran from the plinths, and the gear of the last night
   const F = q.M.child([0, y, 0], 0), cable = (P) => F.put(new T.TubeGeometry(new T.CatmullRomCurve3(P.map(([a, b]) => new T.Vector3(a, 0.05, b))), P.length * 9, 0.05, 5), [0, 0, 0], tar);
