@@ -194,6 +194,16 @@ class Field {
     const k = this.from(x, z), d = k < 0 ? undefined : this.cost.get(k);
     return d === undefined ? Infinity : (d / 5) * CELL;
   }
+  // the neighbouring square that is closest to the goal, or the same one when none is
+  next(k) {
+    const G = this.ground;
+    let to = k, d = this.cost.get(k);
+    for (const [a, b] of NEXT) {
+      const q = k + b * G.w + a, c = this.cost.get(q);
+      if (c < d && (!a || !b || (G.free(k + a) && G.free(k + b * G.w)))) (d = c), (to = q);
+    }
+    return to;
+  }
   // The next place to walk to from here: the furthest one along the way that lies in plain sight
   step(x, z, look = 9) {
     const G = this.ground;
@@ -201,15 +211,15 @@ class Field {
     if (k < 0) return null;
     if (k !== G.square(x, z)) {
       const m = G.middle(k);
-      if (hypot(m.x - x, m.z - z) > 0.5) return m;
+      if (hypot(m.x - x, m.z - z) > 0.5) {
+        // a little further on if you can walk there, or a corner would send you to and fro
+        const on = this.next(this.next(k));
+        return G.walks(x, z, on) ? G.middle(on) : m;
+      }
     }
     for (let n = 0; n < look / CELL; n++) {
-      let to = -1, d = this.cost.get(k);
-      for (const [a, b] of NEXT) {
-        const q = k + b * G.w + a, c = this.cost.get(q);
-        if (c < d && (!a || !b || (G.free(k + a) && G.free(k + b * G.w)))) (d = c), (to = q);
-      }
-      if (to < 0) break;
+      const to = this.next(k);
+      if (to === k) break;
       k = to;
       const m = G.middle(k);
       if (best && !G.clear(x, z, m.x, m.z)) break;
