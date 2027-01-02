@@ -59,7 +59,7 @@ export function posted(lay) {
   const list = [], groups = [];
   for (const q of lay.foes) {
     if (q.trigger) continue;
-    const room = lay.P.findIndex((p) => p.id === q.parent), i = room >= 0 ? room : lay.room(q.x, q.y);
+    const room = lay.P.findIndex((p) => p.id === q.parent), i = room >= 0 ? room : lay.room(q.x, q.y) >= 0 ? lay.room(q.x, q.y) : nearest(lay, q); // on a road they belong to the closer of its rooms
     let g = groups.find((k) => k.room === i && k.at.some((a) => hypot(a.x - q.x, a.y - q.y) < PACK));
     if (!g) groups.push((g = { room: i, at: [], id: 'hall' + groups.length }));
     g.at.push(q);
@@ -67,6 +67,7 @@ export function posted(lay) {
   }
   return list;
 }
+const nearest = (lay, q) => lay.P.reduce((a, p, k) => (hypot(p.x - q.x, p.z - q.y) < hypot(lay.P[a].x - q.x, lay.P[a].z - q.y) ? k : a), 0);
 function scattered(q) {
   const n = q.count || 1, r = n > 1 ? q.radius || 2 : 0;
   return Array.from({ length: n }, (_, k) => ({ kind: q.enemy, champion: !!q.champion, x: q.x + sin(k * 2.39996) * r * sqrt((k + 0.5) / n), z: q.y + cos(k * 2.39996) * r * sqrt((k + 0.5) / n) }));
