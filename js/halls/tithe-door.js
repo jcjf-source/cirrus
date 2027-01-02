@@ -1,6 +1,7 @@
 // The Tithe Door, built on its plan (plans/03-thousand-lamps/the-tithe-door): from the pilgrims' landing to the gate that never opens.
 import { arcadeSteps, beyond as horizon, forecourt, gate, gateSteps, terrace } from './tithe-court.js';
 import * as R from './tithe-rooms.js';
+import { divide } from './tithe-ruins.js';
 
 export const beyond = (c) => { R.chests(c); horizon(c); };
 export const look = { landing: 'dim', names: 'cool', spare: 'cool', paupers: 'dim', fragment: 'dim', nave: 'pale', 'nave-west': 'pale', 'nave-east': 'pale' };
@@ -25,7 +26,7 @@ const rooms = {
   buttress: R.buttress, perch: R.perch, step: R.step, spare: R.spare, 'west-lookout': R.lookout, 'east-lookout': R.lookout, 'west-door': R.door, 'east-door': R.door,
   forecourt, 'west-terrace': terrace, 'east-terrace': terrace, gate,
 };
-export const room = (c, p) => rooms[p.id](c, p);
+export const room = (c, p) => { rooms[p.id](c, p); divide(c, p); };
 const roads = {
   'landing-to-porch': R.pilgrims, 'names-to-nave': R.fallen, 'paupers-to-fragment': R.fallen, 'fragment-to-nave': R.fallen, 'step-to-forecourt': R.bridge, 'forecourt-to-gate': gateSteps,
   'forecourt-to-west-terrace': arcadeSteps, 'forecourt-to-east-terrace': arcadeSteps,
