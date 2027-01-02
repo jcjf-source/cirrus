@@ -5,11 +5,12 @@ import { T, TAU, cyl } from '../gfx.js';
 import { H, SIDES } from './mason.js';
 import { turned } from './stone.js';
 import { bank } from './wax.js';
-import { broken, pier, wall } from './gothic.js';
+import { arch, broken, pier, wall, within } from './gothic.js';
 import { statue } from './ruins.js';
 import { cluster } from './tithe-court.js';
 import { rubble } from './tithe-rooms.js';
 import { warmths } from './trodden.js';
+import { breast, colonnade, drowned, fall, hoard, pile, spur } from './tithe-mass.js';
 
 const { sin, cos, PI, abs, min, max, round, asin } = Math;
 const PALE = [0.6, 0.62, 0.66], OAK = [0.33, 0.24, 0.16], IRON = [0.27, 0.25, 0.24], GOLD = [0.6, 0.44, 0.2];
@@ -47,7 +48,7 @@ function ledge(f) {
   f.mark('crack', -L * 0.2, 1.2, 8); f.mark('crack', L * 0.3, -1, 7); f.mark('grit', 0, D * 0.6, L * 0.7);
 }
 // one length of a pier that lies on its side: a core, and eight shafts round it
-function length(f, u, v, l, r, turn, tone) {
+export function length(f, u, v, l, r, turn, tone) {
   f.S.part('drum', () => {
     f.add(new T.CylinderGeometry(r * 0.86, r * 0.86, l, 14).rotateZ(H), u, r, v, { r: [0, turn, 0], tone: mul(tone, 0.82), jit: 0.1 });
     for (let k = 0; k < 8; k++) { const a = (k / 8) * TAU + 0.2, t = k % 2 ? 0.25 : 0.32, d = r * (1 - t); if (sin(a) < -0.8) continue; f.add(cyl(r * t, r * t, l + 0.02, 7).rotateZ(H), u + sin(turn) * cos(a) * d, r + sin(a) * d, v + cos(turn) * cos(a) * d, { r: [0, turn, 0], tone, jit: 0.1 }); }
@@ -114,8 +115,8 @@ function jamb(f) {
   f.cluster(u0 + 0.9, D / 2 - 0.1, 4, 1); f.light(u0 + 1, 1.6, D / 2 + 0.6, 1.2, 8); f.mark('crack', 1, 1, 8); f.mark('grit', 1, D * 0.6, 7);
 }
 // The first stones of an arch on the head of a pier at u, as far as they still hold each other. to: which way along the zone it went
-function springer(f, u, h, to, r, n, deep = 1.15) {
-  h += 0.56; f.S.part('fallen', () => { f.block(u, h - 0.28, 0, 1.86, 0.56, 1.8, 0, mul(PALE, 1.0), { b: 0.07 }); f.block(u - to * 0.5, h + 0.24, 0.06, 0.84, 0.5, deep * 1.1, 0.04, mul(PALE, 0.92), { b: 0.06 }); for (let i = 0; i < n; i++) { const a = (i + 0.5) * (0.62 / r), last = i === n - 1; for (const [o, t, d, k] of [[0, 0.5, deep, 1.05], [0.46, 0.42, deep * 0.78, 0.92]]) { if (last && o) continue; const R = r + o; f.block(u + to * (r + 0.2 - R * cos(a)), h - 0.04 + R * sin(a), 0, t, 0.62 * (R / r) + 0.01, d, 0, mul(PALE, k * f.R(0.94, 1.1)), { roll: -to * a, b: 0.05 }); } } });
+export function springer(f, u, h, to, r, n, deep = 1.15, v = 0) {
+  h += 0.56; f.S.part('fallen', () => { f.block(u, h - 0.28, v, 1.86, 0.56, 1.8, 0, mul(PALE, 1.0), { b: 0.07 }); f.block(u - to * 0.5, h + 0.24, v + 0.06, 0.84, 0.5, deep * 1.1, 0.04, mul(PALE, 0.92), { b: 0.06 }); for (let i = 0; i < n; i++) { const a = (i + 0.5) * (0.62 / r), last = i === n - 1; for (const [o, t, d, k] of [[0, 0.5, deep, 1.05], [0.46, 0.42, deep * 0.78, 0.92]]) { if (last && o) continue; const R = r + o; f.block(u + to * (r + 0.2 - R * cos(a)), h - 0.04 + R * sin(a), v, t, 0.62 * (R / r) + 0.01, d, 0, mul(PALE, k * f.R(0.94, 1.1)), { roll: -to * a, b: 0.05 }); } } });
 }
 
 /* ---------- what still stands ---------- */
@@ -138,11 +139,12 @@ function screen(f) {
   const { S, L, D, q } = f, n = round(L / 1.6), w = L / n, up = q.height > 1.5;
   f.block(0, 0.11, 0, L, 0.22, D, 0, mul(PALE, 0.85)); S.part('screen', () => {
     f.block(0, 0.3, 0, L - 0.1, 0.18, 0.72, 0, PALE);
-    for (let i = 0; i <= n; i++) { const u = (i / n - 0.5) * (L - 0.4), h = up ? [2.3, 1.9, 1.2, 1.25, 0.9][i % 5] : i % 3 === 2 ? 0.95 : 1.2; f.block(u, 0.2 + h / 2, 0, 0.3, h, 0.5, 0, mul(PALE, 1.06)); f.block(u, 0.2 + h, 0, 0.4, 0.13, 0.6, 0, mul(PALE, 1.18)); for (const s of SIDES) f.add(cyl(0.07, 0.07, h - 0.1, 6), u, 0.2 + h / 2, s * 0.27, { tone: mul(PALE, 1.15) }); }
+    for (let i = 0; i <= n; i++) { const u = (i / n - 0.5) * (L - 0.4), h = up ? [3.9, 3.9, 3.9, 2.4, 1.3][i % 5] : i % 3 === 2 ? 0.95 : 1.2; f.block(u, 0.2 + h / 2, 0, 0.3, h, 0.5, 0, mul(PALE, 1.06)); f.block(u, 0.2 + h, 0, 0.4, 0.13, 0.6, 0, mul(PALE, 1.18)); for (const s of SIDES) f.add(cyl(0.07, 0.07, h - 0.1, 6), u, 0.2 + h / 2, s * 0.27, { tone: mul(PALE, 1.15) }); }
     for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n - 0.5) * (L - 0.4), gone = i === n - 2; f.block(u, 0.56, 0, w - 0.36, 0.4, 0.26, 0, mul(PALE, 0.82)); for (const s of SIDES) for (const t of SIDES) f.add(new T.TorusGeometry(0.15, 0.035, 5, 12), u + t * w * 0.18, 0.56, s * 0.13, { tone: mul(PALE, 1.15) }); if (gone) continue;
       f.block(u, 0.79, 0, w - 0.34, 0.08, 0.34, 0, mul(PALE, 1.1)); for (const t of [-1, 0, 1]) f.add(cyl(0.05, 0.06, 0.36, 6), u + t * w * 0.24, 0.98, 0, { tone: mul(PALE, 1.15) }); f.block(u, 1.2, 0, w - 0.32, 0.12, 0.4, 0, mul(PALE, 1.12)); }
   });
-  for (const [k, l] of [[-0.3, 4], [0.34, 3]]) f.cluster(k * L, D * 0.34, l, 0.75, 0.22); f.run(-L * 0.3, 1.27, 0.2, 1.1, 0.5); f.light(-L * 0.3, 1.5, 0.9, 1, 8); f.mark('grit', 0, D, 5);
+  if (up) for (let i = 0; i < 2; i++) { const e = f.edge(-L / 2, L / 2), u = ((i + 0.5) / n - 0.5) * (L - 0.4), o = { u, y: f.y, w: w - 0.42, spring: 3.3, q: 0.8 }; arch(S, e, { ...o, orders: 1, t: 0.2, deep: 0.5, tone: mul(PALE, 1.12), hood: false }); wall(S, e, { y: f.y + 3.9, from: u - w / 2, to: u + w / 2, d: 0.42, h: 0.3, w: 0.7, tone: mul(PALE, 0.95), top: f.y + 4.9 - i * 0.3, hole: ((g) => (a, b) => g(a - u, b - f.y))(within(o.w, o.spring, 0.8, 0.15)) }); }
+  for (const [k, l] of [[-0.3, 4], [0.34, 3]]) f.cluster(k * L, D * 0.34, l, 0.75, 0.22); f.run(-L * 0.3, 1.27, 0.2, 1.1, 0.5); f.light(-L * 0.3, 1.5, 0.9, 1, 8); f.mark('grit', 0, D, 5); if (q.id === 'names-screen-north') { f.cluster(0.2, D / 2 + 0.2, 7, 1.1); f.light(0.2, 1.9, 1.4, 1.9, 11); warmths(f.c.w, f.y, [[...f.at(0, 2), 11, 8, 1]]); }
 }
 // Benches of oak with ends of stone, one behind the other. One of them has come apart
 function pews(f) {
@@ -200,7 +202,7 @@ function font(f) {
   const [x, z] = f.at(0, 0); bank(X, x, f.y + 1.03, z, 1.15, 1.15, 0.2, 7, { size: 0.1 }); f.run(0.1, 1.31, 0.86, 0.8, 0.6); f.cluster(-1.25, 0.5, 4, 0.9); f.light(0.1, 2.1, 1.0, 1.8, 10); f.mark('drops', 0.2, 1.3, 3.4);
 }
 
-const made = [[/ledge/, ledge], [/shaft/, shaft], [/arch-/, fallenArch], [/arcade/, arcade], [/gable/, gable], [/stump/, stub], [/buttress-/, buttress], [/jamb/, jamb], [/screen|rail/, screen], [/pews/, pews], [/canopy/, desk], [/tomb/, tomb], [/font/, font]];
+const made = [[/porch-wall|porch-buttress-east/, breast], [/-fall-/, fall], [/-pile-/, pile], [/-hoard-/, hoard], [/-drowned-/, drowned], [/porch-arcade/, spur], [/porch-buttress-west|nave-arcade-north/, colonnade], [/ledge/, ledge], [/shaft/, shaft], [/arch-/, fallenArch], [/arcade/, arcade], [/gable/, gable], [/stump/, stub], [/buttress-/, buttress], [/jamb/, jamb], [/screen|rail/, screen], [/pews/, pews], [/canopy/, desk], [/tomb/, tomb], [/font/, font]];
 // everything of that kind in one room. They are in a mesh of their own, with dice of their own, so that what was there before stays as it was
 export function divide(c, p) {
   const { S, X } = c.area(p.id + ' ruins'); for (const q of c.lay.items.values()) { if (q.type !== 'zone' || q.parent !== p.id || !q.solid) continue; const build = made.find(([k]) => k.test(q.id))?.[1]; if (build && !OLD.has(q.id)) build(site(c, S, X, q, p.y)); }

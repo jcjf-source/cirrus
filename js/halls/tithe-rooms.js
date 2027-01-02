@@ -221,6 +221,8 @@ export function aisle(c, p) {
   runner(S, [-54.4, -101.5], [-54.4, -137.5], 3.4, y, { tone: 0.6 }); runner(S, [-61.4, -146.5], [-61.4, -191], 3.4, y, { tone: 0.6 });
   // the dead lie in rows in the part that has no roof
   for (const [x, z0, n] of [[-44.6, -119.6, 4], [-41.6, -119.6, 4], [-52.2, -154.8, 3], [-49.2, -154.8, 4]]) for (let i = 0; i < n; i++) c.mark('ledger', x + R(-0.1, 0.1), z0 - i * 5.6 + R(-0.3, 0.3), 2.1, { yaw: R(-0.03, 0.03), y });
+  // the far half lies in the shadow of its own piers: candles under the two trees and beside the saint give it a floor to see by
+  for (const [x, z, n, u, v] of [[-47.9, -161.8, 7, -3.4, -0.6], [-47.6, -156.6, 6, -3, -1], [-58.2, -169.2, 6, 2.6, 1]]) { cluster(c, X, x, z, y, { n, size: 1.15 }); warmths(c.w, y, [[x + u, z + v, 12, 10, 1.3]]); }
   hole(c, S, -53.4, -111.6, 1.6, y); hole(c, S, -57.6, -172.4, 1.7, y); hole(c, S, -40.4, -136.4, 1.3, y); hole(c, S, -48.6, -159.6, 1.3, y);
   rubble(S, -56.6, -107.4, 4.6, 3, 1.5, y, { n: 14, tone: 0.62, yaw: 0.4 }); rubble(S, -50.4, -103.2, 3, 2, 0.8, y, { n: 7, tone: 0.62 }); rubble(S, -62.6, -174.6, 3.6, 2.6, 1.3, y, { n: 11, tone: 0.62, yaw: 1 }); rubble(S, -47.2, -166.6, 3.2, 2.2, 0.9, y, { n: 8, tone: 0.62 });
   for (const [x, z, a] of [[-57.6, -104.8, 0.7], [-60.4, -176.6, 2.1]]) put(c, 'hallBlocks', x, z, a, 0.5, y);
