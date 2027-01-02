@@ -3,9 +3,11 @@
 // swung out straight to the sides at the end, which is how js/bossmodel.js wants them.
 //   python tools/saint.py && node tools/boss.mjs
 import fs from 'fs';
-import { sculpt, meshPart, ell, cap, cyl, field, solid, sphere } from './sculpt.mjs';
+import { sculpt, meshPart, pack, save, ell, cap, cyl, field, solid, sphere } from './sculpt.mjs';
 import { Raw, add, chain, engraved, mix as blend, rgb, shade, sub, unit } from './raw.mjs';
 import { span, wing } from './wings.mjs';
+import { unmasked } from './unmasked.mjs';
+import { FIRST, WING } from '../js/saint_eyes.js';
 
 const { hypot, max, min, abs, sin, cos, atan2, sqrt, PI } = Math,
   TAU = PI * 2,
@@ -588,11 +590,7 @@ function wheel() {
   }
   return R;
 }
-const WINGS = [
-  { at: [0.2, 3.05, -0.2], size: 0.82, seed: 0 },
-  { at: [0.2, 3.47, -0.22], size: 0.86, seed: 1 },
-  { at: [0.17, 3.8, -0.2], size: 0.84, seed: 2 },
-];
+const WINGS = WING.map(([x, y, z, size], seed) => ({ at: [x, y, z], size, seed }));
 
 /* ---------- from the painted pose to the one she is posed from ---------- */
 // arms straight out along x, palms down. Lengths as in js/bossmodel.js
@@ -661,6 +659,14 @@ const LAY = {
 };
 const done = (L, after = (m) => m) => L.map(([f, how]) => after(LAY[how](f())));
 const raw = (R) => bare(R.mesh);
+// what the mask hides, in a file of its own. `node tools/boss.mjs unmasked` makes only that
+{
+  const t = Date.now(),
+    M = unmasked({ part, bare, lay, join, B, faceD, skullD, porc, FIRST });
+  save('boss_unmasked', Object.fromEntries(Object.entries(M).map(([k, m]) => [k, pack(m, k === 'face' || k === 'fire')])), t);
+  for (const [k, m] of Object.entries(M)) console.log(k, m.i.length / 3);
+}
+if (process.argv[2] === 'unmasked') process.exit();
 const body = join([
   ...done(trunkParts),
   ...done(hips),

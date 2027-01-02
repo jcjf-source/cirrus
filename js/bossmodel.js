@@ -4,6 +4,8 @@ import { T, Geo, TAU, clamp, lerp, damp, sph, cone, box } from './gfx.js';
 import { unpack } from './mesh.js';
 import { PAINT, PORCELAIN, sheet } from './painted.js';
 import boss from './mesh/boss.js';
+import under from './mesh/boss_unmasked.js';
+import { EYES, FIRST, WING } from './saint_eyes.js';
 
 // name, parent, where it sits in the sculpture (her left; the right is mirrored)
 const BONES = [
@@ -27,14 +29,10 @@ pairs('fore', 7, SHOULDER[0] + UPPER, SHOULDER[1], 0); // 9
 pairs('hand', 9, AT_HAND, SHOULDER[1], 0); // 11
 pairs('finger', 11, AT_HAND + 0.2, SHOULDER[1], 0); // 13
 pairs('robe', 0, 0.11, 2.4, 0.27); // 15: the panel in front, in two halves hung like doors
-const WING = [
-  [0.2, 3.05, -0.2, 0.82],
-  [0.2, 3.47, -0.22, 0.86],
-  [0.17, 3.8, -0.2, 0.84],
-];
 WING.forEach(([x, y, z], i) => pairs('wing' + i, 2, x, y, z)); // 17
 WING.forEach(([x, y, z, s], i) => pairs('tip' + i, 17 + i * 2, x + 1.1 * s, y + 0.42 * s, z)); // 23
 pairs('nail', 13, AT_HAND + 0.29, SHOULDER[1], 0); // 29: the fingers past the first joint
+EYES.forEach(({ wing, tip, at }, i) => pairs('eye' + i, (tip ? 23 : 17) + wing * 2, ...at)); // FIRST: shut until the mask breaks
 
 /* ---------- poses ----------
    Written for longer arms than hers; arm() fits them.
@@ -223,7 +221,7 @@ const POSES = {
     halo: 0.85,
     k: 5,
   },
-  // robes drawn wide, for what is inside to look out
+  // everything drawn back, for all her eyes to look out
   reveal: {
     h: [1.5, 2.3, 0.75],
     f: [0.5, -0.5, 0.6],
@@ -237,7 +235,7 @@ const POSES = {
     lean: -0.24,
     nod: 0.2,
     y: 0.3,
-    robe: 1.5,
+    robe: 0.5,
     halo: 1.15,
     k: 7,
   },
@@ -306,7 +304,7 @@ const POSES = {
     nod: 0.05,
     tilt: 0.2,
     y: -0.45,
-    robe: 1.1,
+    robe: 0.4,
     shiver: 0.35,
     halo: 0.5,
     k: 2.6,
@@ -325,14 +323,18 @@ const flat = (o, flip) => {
 const POSE = Object.fromEntries(Object.entries(POSES).map(([k, o]) => [k, [flat(o), flat(o, 1)]]));
 
 // the painting she is made from, and porcelain that repeats (tools/saint.py). They have to be here before she is
-const SKIN = 'art/boss/aurelienne.webp';
-export const painted = () => Promise.all([sheet(SKIN), sheet(PORCELAIN, 1)]);
+const SKIN = 'art/boss/aurelienne.webp',
+  EYE = 'art/boss/aurelienne-eye.webp',
+  FIRE = 'art/boss/porcelain-fire.webp'; // the cracks in the porcelain, for the light to come through
+export const painted = () => Promise.all([sheet(SKIN), sheet(PORCELAIN, 1), sheet(EYE), sheet(FIRE, 1)]);
 
 // carries the painting, the cracks and the embers into the shared material
 function crackle(mat) {
   const u = mat.userData.u;
   u.uArt = { value: sheet.now(SKIN) };
   u.uWeb = { value: sheet.now(PORCELAIN) };
+  u.uFire = { value: sheet.now(FIRE) };
+  u.uBeat = { value: 0 };
   u.uCrack = { value: 0 };
   u.uEmber = { value: 0 };
   const base = mat.onBeforeCompile;
@@ -341,7 +343,7 @@ function crackle(mat) {
     s.vertexShader = PAINT.vs + s.vertexShader.replace('#include <begin_vertex>', PAINT.vsMain);
     s.fragmentShader =
       PAINT.fs +
-      `uniform float uCrack,uEmber; float tw(float x){return abs(fract(x)-.5);}\n` +
+      `uniform float uCrack,uEmber,uBeat; uniform sampler2D uFire;\n` +
       s.fragmentShader
         .replace(
           '#include <roughnessmap_fragment>',
@@ -352,13 +354,26 @@ function crackle(mat) {
         )
         .replace(
         'outgoingLight=mix(outgoingLight,FLASH,uFlash);',
-        `if(uEmber>0.) outgoingLight*=mix(vec3(1.),vec3(1.2,.58,.42),uEmber*smoothstep(1.3,3.3,abs(vB.x)));
-         if(uCrack>0.){ vec3 q=vB*vec3(.85,.62,.85);
-           float a=tw(q.x+.95*tw(q.y*1.3+q.z*.7)+.3*tw(q.y*4.3+q.x*2.3)), b=tw(q.y*.8+1.1*tw(q.x*1.5-q.z*.9)+.28*tw(q.x*4.7+q.y*2.1));
-           float n=min(a,b); n/=clamp(length(vec2(dFdx(n),dFdy(n)))/max(length(vec2(length(dFdx(vB)),length(dFdy(vB)))),1e-5),.12,1.); // as wide where the pattern is flat as where it is steep
-           float rv=smoothstep(0.,.5,uCrack*4.6-length((vB-vec3(0.,4.1,.16))*vec3(1.,.95,1.)))*(1.-.92*smoothstep(1.1,1.9,abs(vB.x))*step(vB.z,-.3)), w=.008+.026*rv;
-           outgoingLight+=vec3(.3,.05,.0)*(1.-smoothstep(w,w*4.,n))*rv;
-           outgoingLight=mix(outgoingLight,vec3(2.1,.62,.1),(1.-smoothstep(w*.45,w,n))*rv); }
+        `if(uCrack>0.){
+           // her cracks are the ones in the porcelain and in the painting. They light up from the face outwards, and breathe
+           float reach=smoothstep(0.,.7,uCrack*4.6-length((vB-vec3(0.,4.35,.16))*vec3(1.,.9,1.))), beat=.72+.28*sin(uBeat*2.1-length(vB-vec3(0.,4.35,0.))*1.9);
+           vec3 n=pow(abs(vBn)+.01,vec3(6.)); n/=n.x+n.y+n.z; vec3 q=vB*.78;
+           float f=(texture2D(uFire,q.xy).r*n.z+texture2D(uFire,q.zy+.37).r*n.x+texture2D(uFire,q.xz+.61).r*n.y)*(1.-laid)*smoothstep(.5,1.,vPaint.w);
+           float gilt=smoothstep(.4,.62,(art.r-art.b)/max(art.r,.001))*smoothstep(.05,.2,high)*laid;
+           f=max(f,gilt*smoothstep(.3,.9,vPaint.w)*(1.-.75*step(4.05,vB.y)*step(abs(vB.x),.3)))*reach; // her lips and the sides of her jaw are only gilded
+           vec3 hot=vec3(2.6,.62,.06)*smoothstep(.4,.9,f)+vec3(.85,.1,.006)*f*f;
+           if(uEmber>0.){
+             float drift=.5+.5*sin(vB.x*5.+vB.y*3.7+uBeat*.9)*sin(vB.y*6.1-vB.x*2.3-uBeat*1.3);
+             // the gold leaf in her feathers smoulders, most at the tips
+             float plume=step(.63,vPaint.x)*laid, far=smoothstep(.12,.35,vPaint.y-.357*step(.357,vPaint.y));
+             hot+=vec3(1.9,.46,.05)*gilt*plume*far*(.25+.75*drift)*uEmber;
+             // and the rags of her skirt burn upwards from the hem
+             float rag=(1.-laid)*step(vPaint.w,.01)*(1.-plate), low2=vB.y+.16*sin(vB.x*11.+vB.z*7.)+.07*sin(vB.x*29.-vB.z*17.);
+             float y=low2-.62; hot+=rag*uEmber*(vec3(1.5,.4,.05)*exp(-y*y*900.)*(.5+.5*drift)+vec3(.35,.05,.004)*smoothstep(.5,-.1,y)*(.4+.6*drift));
+             outgoingLight*=1.-.75*rag*uEmber*smoothstep(.03,-.12,y);
+           }
+           outgoingLight+=hot*beat;
+         }
          outgoingLight=mix(outgoingLight,FLASH,uFlash);`,
       );
   };
@@ -366,35 +381,48 @@ function crackle(mat) {
   return u;
 }
 
+// What looks out of her, and what is molten: paint is a place on the eye, which eye, and 1 for an eye or 0 for fire (tools/unmasked.mjs)
+function burning(shared) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.16, metalness: 0, side: T.DoubleSide }),
+    u = { uEye: { value: sheet.now(EYE) }, uGaze: { value: new T.Vector2() }, uOpen: { value: 0 }, uWide: { value: 0 }, uBeat: shared.uBeat, uFlash: shared.uFlash, uFlashC: shared.uFlashC };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = 'attribute vec4 paint; varying vec4 vPaint;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPaint=paint;');
+    s.fragmentShader =
+      'varying vec4 vPaint; uniform sampler2D uEye; uniform vec2 uGaze; uniform float uOpen,uWide,uBeat,uFlash; uniform vec3 uFlashC; vec3 blaze;\n' +
+      s.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `float id=floor(vPaint.z*32.+.5); vec2 e=vPaint.xy*2.-1.;
+          if(vPaint.w>.5){
+            // the small ones are restless, the great one only watches
+            float small=step(.5,id), k=floor(uBeat*.8+id*.37), dart=fract(sin(k*12.9898+id*78.233)*43758.5453)-.5;
+            vec2 d=(e-uGaze-vec2(dart*.22,0.)*small)/mix(1.02,1.16,small);
+            vec3 c=texture2D(uEye,clamp(d*.5+.5,0.,1.)).rgb; float r=length(d);
+            float slit=(.085+.05*uWide)*sqrt(max(0.,1.-pow2(d.y/.43))), pupil=smoothstep(slit+.02,slit-.01,abs(d.x))*step(abs(d.y),.43);
+            // lids: they part as she wakes, and now and then one blinks
+            float wink=fract(uBeat*.11+id*.317+.5), open=clamp(uOpen*2.2-id*.05*small,0.,1.)*(1.-.95*smoothstep(.02,0.,abs(wink-.5)-.012));
+            float lid=max(e.y/(.66*open+.001),-e.y/(.56*open+.001))-sqrt(max(0.,1.-e.x*e.x*.8)), shut=smoothstep(-.02,.02,lid);
+            float shade=smoothstep(.02,-.5,lid)*.75+.25;
+            c*=1.-.98*pupil; diffuseColor.rgb=mix(c*shade,vec3(.17,.09,.03),shut);
+            blaze=c*mix(.08,mix(2.2,1.3,small),smoothstep(.52,.44,r))*(1.-shut)*(.9+.1*sin(uBeat*3.+id));
+            // shut, there is a line of light between the lids
+            float seam=e.y+.12-.16*e.x*e.x; blaze+=vec3(1.7,.42,.04)*exp(-seam*seam*1600.)*shut*(1.-open)*(1.-e.x*e.x); diffuseColor.rgb*=mix(1.,1.-.6*exp(-seam*seam*90.),shut*(1.-open));
+          } else { blaze=vColor*(1.05+.45*sin(uBeat*2.3+vViewPosition.y*9.)); diffuseColor.rgb=vec3(.02,.008,.004); }`,
+        )
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if(vPaint.w<.5) roughnessFactor=.7;')
+        .replace('#include <opaque_fragment>', 'if(vPaint.w<.5){ float to=abs(dot(normal,normalize(vViewPosition))); blaze*=mix(vec3(.4,.16,.1),vec3(1.05),to*to); } // white-hot down the middle, red at its edges\noutgoingLight=mix(outgoingLight+blaze,uFlashC,uFlash*.7);\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => 'boss-fire';
+  m.userData.u = u;
+  return m;
+}
+
 function lamps() {
-  // everything that burns: the eye, what the robes hide, the heart and the halos
-  const eye = new Geo(),
-    pupil = new Geo(),
-    inner = new Geo(),
-    sun = new Geo(),
+  // what burns behind her head while she is whole
+  const sun = new Geo(),
     ring = new Geo(),
     beads = new Geo();
-  eye.add(sph(0.27, 14), [0x8a1204, 0xe8741c], { s: [1.12, 1, 0.62] });
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * TAU;
-    eye.add(cone(0.05, i % 2 ? 0.2 : 0.34, 3), 0xe06a14, { p: [Math.sin(a) * 0.36, Math.cos(a) * 0.34, -0.03], r: [0, 0, -a] });
-  }
-  pupil
-    .add(sph(0.15, 12), 0xffc23a, { s: [1, 1, 0.4] })
-    .add(sph(0.12, 10), 0x1c0208, { p: [0, 0, 0.03], s: [0.4, 1.2, 0.5] })
-    .add(sph(0.025, 5), 0xffffff, { p: [0.05, 0.07, 0.085] });
-  // behind the panel, beside the leg she puts forward: a column of eyes
-  for (const [x, y, z, s] of [
-    [-0.03, 2.02, 0.3, 0.62],
-    [-0.13, 1.68, 0.32, 0.6],
-    [-0.16, 1.36, 0.36, 0.78],
-    [-0.22, 0.98, 0.38, 0.9],
-    [-0.17, 0.66, 0.42, 0.65],
-  ])
-    inner
-      .add(sph(0.17, 8), [0x8a1204, 0xe8741c], { p: [x, y, z], s: [s * 1.3, s * 0.75, s * 0.5] })
-      .add(sph(0.09, 6), 0xffc23a, { p: [x, y, z + 0.045 * s], s: [s, s, s * 0.5] })
-      .add(sph(0.07, 5), 0x1c0208, { p: [x, y, z + 0.07 * s], s: [s * 0.4, s * 1.2, s * 0.5] });
   const rim = (r, w, n) => new T.TorusGeometry(r, w, 3, n);
   sun.add(rim(1.0, 0.009, 40), 0xb8701c).add(rim(0.5, 0.008, 28), 0xb8701c);
   for (let i = 0; i < 12; i++) {
@@ -413,8 +441,27 @@ function lamps() {
     beads.add(cone(0.07, 0.26, 3), 0xe8a03a, { p: [Math.sin(a) * 1.5, Math.cos(a) * 1.5, 0], r: [0, 0, -a], s: [1, 1, 0.4] });
     beads.add(cone(0.07, 0.2, 3), 0xe8a03a, { p: [Math.sin(a) * 1.36, Math.cos(a) * 1.36, 0], r: [0, 0, Math.PI - a], s: [1, 1, 0.4] });
   }
-  return { eye, pupil, inner, sun, ring, beads };
+  return { sun, ring, beads };
 }
+
+// How much of each wing's eyes there is room for, 0 to 1: none where a fold of the wing lays one on her body or across her face.
+// Measured from her chest, through the wing's two joints
+function lidsClear(bones) {
+  const v = new T.Vector3(),
+    near = (a, b, x) => ((x = clamp((x - a) / (b - a), 0, 1)), x * x * (3 - 2 * x));
+  return (i) => {
+    const lid = bones[FIRST + i];
+    v.copy(lid.position);
+    for (let b = lid.parent; b !== bones[2]; b = b.parent) v.applyQuaternion(b.quaternion).add(b.position);
+    const { w } = EYES[i >> 1],
+      x = Math.abs(v.x) - w,
+      head = v.y > 1.15;
+    return 1 - near(head ? -0.3 : -0.25, head ? -0.05 : 0.05, v.z) * (1 - (head ? near(0.2, 0.34, x) : near(0.45, 0.62, x)));
+  };
+}
+
+// out quickly, a little too far, and back
+const grow = (v) => ((v = clamp(v, 0, 1)), Math.max(0.001, 1 + 2.4 * (v - 1) ** 3 + 1.4 * (v - 1) ** 2));
 
 const X = new T.Vector3(),
   Y = new T.Vector3(),
@@ -453,9 +500,6 @@ export function bossModel({ M, body, add, lit }) {
       m.position.set(x, y, z);
       return m;
     },
-    eye = lamp('eye', head, 0, 0.4, 0.08),
-    pupil = lamp('pupil', eye, 0, 0, 0.14),
-    inner = lamp('inner', root, 0, 0, 0),
     halos = new T.Group();
   head.add(halos);
   halos.position.set(0, 0.52, -0.3);
@@ -463,16 +507,40 @@ export function bossModel({ M, body, add, lit }) {
     ring = lamp('ring', halos, 0, 0, 0.06),
     beads = lamp('beads', halos, 0, 0, -0.08),
     wheel = add(unpack(boss.wheel), halos); // cast in tools/boss.mjs
-  eye.visible = inner.visible = false;
+  // what the mask hides: it is all here from the start, and seen once that breaks
+  const fire = burning(u),
+    see = fire.userData.u,
+    lurk = [],
+    hide = (m) => (lurk.push(m), (m.visible = false), m),
+    bare = (k, mat) => {
+      const m = new T.SkinnedMesh(unpack(under[k]), mat);
+      m.frustumCulled = false;
+      body.add(m);
+      m.bind(skel, skin.matrixWorld);
+      return hide(m);
+    },
+    pair = (gold, hot, on) => {
+      const m = hide(add(unpack(under[gold]), on));
+      m.add(new T.Mesh(unpack(under[hot]), fire));
+      return m;
+    };
+  bare('face', M.mat); // no shadow of its own: it lies inside her hair's and her wings'
+  bare('fire', fire);
+  const watch = pair('watch', 'watchFire', wheel),
+    hoopA = pair('ringA', 'fireA', halos),
+    hoopB = pair('ringB', 'fireB', halos),
+    clear = lidsClear(bones),
+    lids = bones.slice(FIRST);
+  watch.castShadow = hoopB.castShadow = false;
+  for (const b of lids) b.scale.setScalar(0.001);
 
   const cur = POSE.rest[0].v.slice();
   let want = POSE.rest[0],
     crack = 0,
     ember = 0,
-    lid = 0,
+    wake = 0,
     sway = 0;
   M.h = 6;
-  M.eye = eye;
   M.broken = 0; // raised above 0 when the mask gives way
   M.crack = 0; // how far the cracks have run, 0 to 1
   M.fall = 0; // 0 to 1: the halos come down
@@ -569,25 +637,37 @@ export function bossModel({ M, body, add, lit }) {
     if (M.broken) {
       M.broken = Math.min(1, M.broken + dt * 1.1);
       const q = M.broken,
+        jerk = 1 - Math.exp(-q * 40), // they are well clear of her real face before anybody sees two
         fall = q * 0.5 - q * q * 6.5;
       for (const [b, s] of [
         [mL, 1],
         [mR, -1],
       ]) {
-        b.position.set(b.userData.p.x + s * q * 1.7, b.userData.p.y + fall, b.userData.p.z + q * 0.9);
+        b.position.set(b.userData.p.x + s * (q * 1.5 + jerk * 0.2), b.userData.p.y + fall, b.userData.p.z + q * 0.7 + jerk * 0.2);
         b.rotation.set(q * 2.4, s * q * 1.8, -s * q * 2.6);
         b.scale.setScalar(q >= 1 ? 0.0001 : 1);
       }
       ember = damp(ember, 1, 1.6, dt);
-      lid = damp(lid, 1, 5, dt);
-      eye.visible = inner.visible = true;
-      const bl = lid * (Math.sin(t * 0.9) > 0.985 ? 0.15 : 1);
-      eye.scale.set(0.45 + lid * 0.12, Math.max(0.017, bl * (0.58 + Math.sin(t * 6) * 0.02)), 0.6);
-      pupil.position.x = clamp(M.look, -0.8, 0.8) * 0.1;
-      pupil.position.y = -0.03;
+      wake = Math.min(1, wake + dt / 1.9);
+      for (const m of lurk) m.visible = true;
+      sun.visible = ring.visible = beads.visible = false; // the hoops take their place
+      // the eyes push out between her feathers, those nearest her back first
+      // and shut again wherever a wing folds them against her
+      lids.forEach((b, i) => b.scale.setScalar(Math.max(0.001, grow(wake * 2.6 - 0.35 - (i >> 1) * 0.13) * clear(i))));
+      watch.scale.setScalar(grow(wake * 1.9 - 0.05));
+      see.uOpen.value = clamp(wake * 1.5 - 0.15, 0, 1);
+      see.uWide.value = cur[AT.shiver] * 1.5 + 0.35 * Math.sin(t * 0.7);
+      see.uGaze.value.set(clamp(M.look, -0.8, 0.8) * 0.28, -0.05 - cur[AT.nod] * 0.05);
+      // two hoops lean and wander about the wheel, one against the other. They lean back from her face
+      const s = grow(wake * 1.8 - 0.05);
+      hoopA.scale.setScalar(s);
+      hoopB.scale.setScalar(s);
+      hoopA.rotation.set(0.3 + 0.1 * Math.sin(t * 0.5), 0.2 * Math.sin(t * 0.37), t * 0.16);
+      hoopB.rotation.set(0.42 + 0.1 * Math.sin(t * 0.43 + 2), 0.34 * Math.cos(t * 0.31), -t * 0.27);
     }
+    u.uBeat.value = t % 1000;
     u.uEmber.value = ember;
-    const rb = cur[AT.robe] + br * ember * (0.62 + Math.sin(t * 1.4) * 0.07);
+    const rb = cur[AT.robe] + br * ember * (0.16 + Math.sin(t * 1.4) * 0.05);
     bones[15].rotation.y = Math.min(1.9, rb);
     bones[16].rotation.y = -Math.min(1.9, rb);
     const f = M.fall,
@@ -603,7 +683,10 @@ export function bossModel({ M, body, add, lit }) {
     beads.scale.setScalar(lerp(0.88, 1.12, ember) + (cur[AT.halo] - 1) * 0.4);
   };
   // the shape that shatters: the same body, frozen as she was at the end
-  M.drop = () => skel.dispose();
+  M.drop = () => {
+    skel.dispose();
+    fire.dispose();
+  };
   M.bake = () => {
     M.broken = 1;
     M.crack = M.fall = 1;
