@@ -141,11 +141,11 @@ const DRESS = {
     for (const [u, v, w, l] of [[-8, -20, 46, 22], [28, 0, 24, 34], [-28, -6, 22, 30], [0, 19, 40, 18]]) cast(c, 'pool', p.x + u, p.y, p.z + v, w, l, { colour: 0xc88a4c });
     ran(c, q, p, [[-15, -19, 2], [1, -20.5, 2.2], [26, -9, 2], [27, 8, 1.8], [-26, -8, 2], [-24, 10, 1.8], [-10, 19, 2]].map(([u, v, r]) => [p.x + u, p.z + v, r]));
     // round the medallion the flags have been walked to pieces: bands of long stones to the walls, and between them fields of small setts that have sunk and broken
-    yard(c, q, p, { r0: 13.6, r1: 34, seed: 6, bands: [[0, 2.2], [90, 2], [180, 2.2], [270, 2], [45, 1.6], [135, 1.6], [225, 1.6], [315, 1.6]], fields: [[6, 40, 14.6, 24, 0.9, 0.68], [-40, -6, 14.8, 25, 0.9, 1.16], [50, 82, 17, 27, 0.8, 0.88], [-84, -52, 17, 26, 0.8, 0.9], [100, 128, 16, 25, 0.8, 0.82], [-170, -140, 15.5, 21, 0.8, 0.86]] });
+    yard(c, q, p, { r0: 13.6, r1: 34, seed: 6, bands: [[0, 2.2], [90, 2], [180, 2.2], [270, 2], [45, 1.6], [135, 1.6], [225, 1.6], [315, 1.6]], fields: [[6, 40, 14.6, 24, 0.9, 0.84], [-40, -6, 14.8, 25, 0.9, 1.5], [50, 82, 17, 27, 0.8, 0.88], [-84, -52, 17, 26, 0.8, 0.9], [100, 128, 16, 25, 0.8, 0.82], [-170, -140, 15.5, 21, 0.8, 0.86]] });
     for (const [u, v, s, k] of [[9, 18, 7, 'crack'], [-13, 15, 8, 'crack'], [18, 6, 6, 'crack'], [-19, -3, 7, 'crack'], [5, -17, 6, 'crack'], [-6, 19, 3.2, 'pit'], [20, -10, 3, 'pit'], [-21, 8, 9, 'soot'], [14, 15, 9, 'soot']]) c.mark(k, p.x + u, p.z + v, s, { y: p.y + 0.045 });
     // a lantern's chain came down with what it held and lies along the foot of the wall
     if (!c.w.fit) { const P = Array.from({ length: 23 }, (_, i) => [p.x - 9 + i * 0.92 + 0.5 * sin(i * 0.9), p.y + 0.09, p.z + 22.2 + 0.9 * sin(i * 0.47) + 0.3 * sin(i * 1.7)]); for (let i = 1; i < P.length; i++) chain(q, P[i - 1], P[i], 0.3); }
-    for (const [u, v, w, l] of [[-9, 15, 26, 20], [14, 19, 22, 16]]) cast(c, 'pool', p.x + u, p.y, p.z + v, w, l, { colour: 0xffb060 }); for (const [u, v] of [[-9, 20], [13, 20]]) c.w.lamps.push([p.x + u, p.y + 2.2, p.z + v, 2.2, p.y, 0xffb060, 13]);
+    for (const [u, v, w, l] of [[-9, 14, 36, 28], [-7, 18, 26, 20], [15, 18, 32, 26]]) cast(c, 'pool', p.x + u, p.y, p.z + v, w, l, { colour: 0xffb060 }); for (const [u, v] of [[-9, 20], [13, 20]]) c.w.lamps.push([p.x + u, p.y + 2.2, p.z + v, 2.2, p.y, 0xffb060, 13]);
   },
   [COURT](c, p, q) {
     lampFloor(c, p.x, p.y, p.z, 19, 'snuffed', 1.35);
