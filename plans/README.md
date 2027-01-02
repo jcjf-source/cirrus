@@ -112,25 +112,40 @@ Start with the level's own realm, then **Any realm** (and **The Tide, in crowds*
 
 ## Pack sizes
 
-These come from the fights in the game now. Start from them, and say in the notes why a fight needs more or fewer.
+These numbers come from the twelve Thousand Lamps levels, the first to be filled properly. They are still being playtested, so they may change. Start from them, and say in the notes why a fight needs more or fewer. **The game places what the plan says**, so the counts are the real fight, not a sketch of it.
 
-- **A group is 3 to 6 enemies, usually 4 or 5.** A few of the lightest reach 7 to 9, such as six Lumen Wisps round a Choirling. Two or three is enough when they are big ones.
-- **Mix them.** Put one or two of the realm's own enemies with two to four lighter ones. A pack in a plan holds one kind, so place two or three packs close together to make a mixed group.
-- **A fighting space starts with one or two groups**, so 4 to 11 enemies. Use a wave trigger to bring one or two more groups after that.
-- **Two champions** are a whole fight on their own.
-- **Swarms are extra.** The Tide's small creatures come 30 to 60 at a time and fall in a hit or two. A pack stops at 12, so place a few and give the full number in the notes.
-- **Leave some rooms empty.** A quiet room makes the next fight count.
+A full-length level holds **about 150 to 280 enemies** in 25 to 55 groups. Six in ten are Candle Pilgrims, which fall in a hit or two.
 
-The Halcyon Shelf as an example:
+There are two kinds of group. Use about five small groups for every three crowds.
 
-| Place | Fight |
-| --- | --- |
-| Islands on the way | 6 Lumen Wisps and 1 Choirling, or 4 Gilded Votaries, or 1 Dawnhart and 4 Wisps, or 1 Weeping Sentinel and 3 Wisps, or 1 Halo Weaver and 2 Votaries |
-| Halcyon Steps | 2 Marble Ushers and 4 Wisps |
-| Fountain Court | Wave 1: 1 Basin Keeper and 2 Votaries. Wave 2: 1 Keeper, 1 Usher and 2 Choirlings |
-| The Last Fountain | Groups of 3 to 5 come for the altar |
-| The Stair of Guests | 2 champions: a Basin Keeper and a Fountain Mason |
-| Still Water | 1 Mason, 1 Keeper and 2 Ushers |
+- **A small group is 1 to 4 enemies** with some weight to them: a pair of Wick Runners, a Wax Knight alone, or a Porter with a Votary and a Knight.
+- **A crowd is 8 to 10 enemies:** one pack of 7 or 8 Candle Pilgrims, often with one or two Votaries, Wick Runners or a Wax Knight among them.
+
+How to place them:
+
+- **One kind to a pack.** For a mixed group, place two or three packs close together. Packs in the same room that are less than 11 m apart wake together and fight as one group.
+- **Keep separate groups apart.** The next one is usually 13 to 17 m away.
+- **Fill the whole main way**, with a group about every 20 m. That includes the corridors, bridges and stairs between rooms, not only the rooms.
+- **Fill rooms by their size:** about one enemy for every 120 m² of floor, and as many as one for every 85 m² where it should feel crowded. A room of 60 by 60 m takes about 30.
+- **Few heavy ones.** Place heavy or special enemies, such as Porters, Wax Knights, Lamp Thieves and Candlemothers, one at a time and rarely in twos. Votaries and Wick Runners come in ones and twos.
+- **Spread them out.** A `radius` of 1.5 suits one or two enemies, and about 3 suits a crowd.
+- **Waves are smaller:** 2 to 6 enemies each, usually in two or three waves. Where the waves are the whole fight, as in The Spindle, each has 12 Pilgrims and one or two others.
+- **Leave some rooms empty.** The secret room, the boss’s court and the room with the exit have nobody in them. The first enemy stands 20 to 25 m from the start.
+
+Rooms to copy from:
+
+| Room | Size | Who is there |
+| --- | --- | --- |
+| Waxworks, The receiving hearth | 62 × 46 m | 15 Pilgrims, 7 Votaries, 4 Porters, 3 Wick Runners, 1 Wax Knight, 1 Lamp Thief |
+| The Vigil, Unspoken names | 78 × 46 m | 16 Pilgrims, 6 Votaries, 4 Wick Runners, 1 Porter, 1 Wax Knight, 1 Lamp Thief, 1 Candlemother |
+| Waxworks, The wick store | 32 × 40 m | 8 Pilgrims, 3 Votaries, 2 Wick Runners, 1 Wax Knight, 1 Lamp Thief |
+| Waxworks, The crane perch (side room) | 26 × 26 m | 8 Pilgrims, 1 Votary |
+| The Vigil, Vigil terrace (a quieter room) | 36 × 36 m | 2 Votaries, 1 Porter, 1 Candlemother |
+| Waxworks, The Great Casting Hall | 70 × 58 m | Wave 1: 1 Wax Knight, 1 Porter, 1 Wick Runner. Wave 2: 2 Wax Knights, 1 Lamp Thief, 1 Wick Runner |
+
+In another realm, keep these numbers and change who fills them: the realm’s own four for the heavy and special places, lighter ones from **Any realm** beside them, and a small creature from **The Tide** for the crowds.
+
+**Do not copy the counts from the plans for realms 4 to 12.** They were drawn before the Thousand Lamps were filled and hold far fewer enemies, most of them under 25.
 
 ## Limits
 
