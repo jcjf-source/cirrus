@@ -138,7 +138,7 @@ export function porch(c, p) {
   // stumps of the vault that went from this front to the south
   for (const [x, z, h] of [[-27.4, -70.4, 4.6], [-21.4, -51.6, 3.2], [27.4, -71, 2.0], [22, -52.6, 1.5]]) { pier(S, x, z, { y, h, r: 0.85, tone: 0.62, snapped: true, capital: false }); rubble(S, x + (x < 0 ? 2 : -2), z + 1.2, 2.2, 1.6, 0.55, y, { n: 5 }); cluster(c, X, x + (x < 0 ? 1.5 : -1.5), z - 1, y, { n: 4 }); } column(c, S, -24.6, -52.8, 2.2, y, { n: 4, r: 0.72 });
   // where the collectors sit
-  for (const [k, x, z, a] of [['hallTable', 17.4, -74.2, -0.5], ['hallTable', -16.4, -60.2, H], ['hallAltar', 25.6, -76.4, -0.9], ['hallWickCandles', -11.6, -44.8, 0.4], ['hallHeapBig', 14.6, -45.6, 1]]) put(c, k, x, z, a, 1, y);
+  for (const [k, x, z, a] of [['hallTable', 17.4, -74.2, -0.5], ['hallTable', -15.9, -52.9, H + 0.12], ['hallAltar', 25.6, -76.4, -0.9], ['hallWickCandles', -11.6, -44.8, 0.4], ['hallHeapBig', 14.6, -45.6, 1]]) put(c, k, x, z, a, 1, y);
   // the first flame, and the lamp that it lit
   const B = zone(c, 'porch-bowl'), A = zone(c, 'porch-lamp'); c.base = y; put(c, 'hallTitheBowl', B.x, B.y, 0.4, 0.56, y); put(c, 'hallTitheLamp', A.x, A.y, 0.3, 1, y); c.lamp(B.x, 1.6, B.y, 1.1, 0xffb765, 7); c.halo(B.x, 1.2, B.y, 1.6, 0xffc878); c.base = 0; c.mark('soot', B.x, B.y, 7, { y });
   for (const [a, b, h, k] of [[0, 0, 0, 0.85], [0.24, 0.1, -0.05, 0.6], [-0.24, 0.12, -0.05, 0.62], [0.05, -0.25, -0.04, 0.55]]) (c.w.flames ??= []).push([B.x + a, y + 0.86 + h, B.y + b, k]);
@@ -339,7 +339,7 @@ export function nave(c, p) {
   const K = zone(c, 'keystone'), a = PI * 0.3; if (!c.w.fit) fallenFace(c, K.x, K.y, 0.62, y); c.mark('pit', K.x + 0.4, K.y + 0.8, 9, { y }); c.mark('crack', K.x + 1, K.y + 1, 13, { y, n: 0 }); c.mark('crack', K.x + 3, K.y + 3, 10, { y, n: 2 });
   rubble(S, K.x - 1.7, K.y - 1.9, 4.6, 2.4, 2.2, y, { yaw: a, n: 14, tone: 0.66 }); rubble(S, K.x + 1.7, K.y + 1.5, 6.4, 1.8, 0.8, y, { yaw: a, n: 14, tone: 0.7 }); c.w.lamps.push([K.x + 4.4, y + 2.4, K.y + 3.2, 1.2, y, 0xffd6a8, 9]); rubble(S, K.x + 3.4, K.y - 1.6, 2, 4, 0.5, y, { n: 5, tone: 0.62 }); for (let i = 0; i < 12; i++) { const q = (i / 12) * TAU, d = R(3.1, 4.4); S.block(K.x + sin(q) * d, y + 0.1, K.y + cos(q) * d, R(0.8, 1.5), 0.24, R(0.7, 1.2), q, 0.66, { pitch: R(-0.32, -0.1), b: 0.05 }); }
   // the dead lie along the walls, and the floor between them has cracked and sunk
-  graves(c, y, [[8, -201.6], [11.4, -201.6, 0, 2], [-8.6, -240], [-12, -240, 0, 1], [25.6, -219.4, H], [25.6, -231.6, H, 0], [9.4, -246.4, 0, 1], [12.8, -246.4]]);
+  graves(c, y, [[8, -201.6], [11.4, -201.6, 0, 2], [-12.8, -235.4, H, 1], [25.6, -219.4, H], [25.6, -231.6, H, 0], [9.4, -246.4, 0, 1], [12.8, -246.4]]);
   hole(c, S, 16.4, -240.4, 1.9, y); hole(c, S, -7.4, -245.4, 1.6, y); hole(c, S, 20.6, -205.6, 1.4, y);
   for (const [x, z, k, n] of [[12, -213, 9, 0], [-9, -229, 9, 1], [20, -224, 10, 2], [7, -234, 8, 3], [24, -214, 8, 1], [-6, -207, 7, 2], [6, -222, 9, 1], [-14, -227, 7, 3], [15, -200, 8, 0]]) c.mark('crack', x, z, k, { y, n });
   for (const [x, z, r] of [[8, -208, 2.6], [15, -231, 3.2], [-8, -234, 2.4], [20.6, -217, 2.4], [8.4, -242.6, 2.6], [23, -236, 2.2]]) sunken(c, S, x, z, r, y);
@@ -425,7 +425,7 @@ export function benches(c, p) {
     for (const [, x, z, h] of seat(c, S, e, { v: 0.1, gone: 0, wide: 2 })) if (X.R() < 0.65) cluster(c, X, x + X.R(-0.5, 0.5), z, h + 0.01, { n: 2, wide: 0.24, size: 0.7, pool: 0.32, tall: 0.6 }); for (let i = 0; i < 4; i++) cluster(c, X, ...e.at(X.R(-0.48, 0.48) * long, -1.75), y, { n: 2 + (X.R(3) | 0), size: 0.95 }); }
   // where they stood in line, from one bridge to the other
   const way = (P, off) => P.map(([x, z], i) => { const [a, b] = [P[max(0, i - 1)], P[min(P.length - 1, i + 1)]], l = hypot(b[0] - a[0], b[1] - a[1]); return [x + ((b[1] - a[1]) / l) * off, z - ((b[0] - a[0]) / l) * off]; }), P = [[60, -279.6], [63.6, -283], [66.6, -287], [68.6, -291.4], [69, -296], [68, -300.4]];
-  for (const off of [-3.1, 3.1]) for (const [a, b] of [[0, 2], [4, 6]]) queue(c, S, way(P, off).slice(a, b), y, { gone: 0 }); course(S, [[55.2, -274.5], [60.6, -280.4], [64.6, -285.8], [66.7, -291], [66.9, -296.4], [65.4, -301.6], [61.2, -306.2], [51.6, -312.2]], 4.2, y);
+  for (const [off, a, b] of [[3.1, 0, 2], [3.1, 4, 6]]) queue(c, S, way(P, off).slice(a, b), y, { gone: 0 }); course(S, [[55.2, -274.5], [60.6, -280.4], [64.6, -285.8], [66.7, -291], [66.9, -296.4], [65.4, -301.6], [61.2, -306.2], [51.6, -312.2]], 4.2, y);
   graves(c, y, [[77, -276.4, 0.2], [80.6, -275.8, 0.2, 0], [84.2, -275.2, 0.2, 2], [86.6, -313, -0.1], [83, -313.4, -0.1, 1], [79.4, -313.6, -0.1], [75.8, -313.8, -0.1], [90, -290, 0.1], [90, -302, 0, 3], [59.4, -298, 0.6, 0], [56.6, -302, 0.6]]);
   hole(c, S, 74.6, -306.4, 1.6, y); hole(c, S, 88.6, -282.6, 1.7, y); hole(c, S, 62.4, -311.6, 1.4, y); for (const [x, z, k] of [[76, -288, 9], [86, -304, 8], [72, -312, 8], [82, -283, 7]]) c.mark('crack', x, z, k, { y });
   column(c, S, 93.2, -312.6, -2.2, y, { n: 4, r: 0.72 }); column(c, S, 71.4, -272.4, 1.2, y, { n: 3, r: 0.7 }); lying(c, S, 86.4, -270.6, 0.9, y, { r: 6, n: 5 }); lying(c, S, 64.4, -318.6, 0.5, y, { r: 6, n: 6 });
