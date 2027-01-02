@@ -20,6 +20,7 @@ export function cascade(X, x, z, r, y0, y1, a, { half = 1.25, foot = 0.7, short 
     const s = u * 2 - 1, d = a + half * s + 0.05 * sin(t * 7 + s0), L = long(s), side = (1 - s ** 6), k = 1 - t, low = max(0, 1 - (k * H) / (0.5 + foot)), high = max(0, 1 - (t * H) / 0.8);
     const wr = s + 0.1 * sin(s * 7 + s1) + 0.05 * sin(t * 6 + s2), q = wr * 7.4 + 0.8 * sin(wr * 4 + s0) + 0.3 * sin(t * 11 + s2), rope = (0.5 + 0.5 * sin(q * 2)) ** 1.4 * (0.55 + 0.45 * sin(wr * 5.7 + s1) ** 2), bead = (0.5 + 0.5 * sin(t * H * 2.1 + 4 * sin(wr * 5 + s2))) * (0.5 + 0.5 * sin(t * H * 0.9 + wr * 9)), end = min(1, max(-1.4, (L - t) * H / 0.5));
     let T = (thick * (0.3 + 1.5 * rope) + 0.16 * bead) * side; T = L >= 1 ? T : T * max(0, end) - 0.2 * max(0, -end); T += lip * high ** 1.5 * side; if (L >= 0.98) T += foot * low ** 2.2 * (0.72 + 0.28 * sin(s * 11 + s0)) * side;
+    if (!lip) T -= 0.5 * max(0, 1 - (t * H) / (0.5 + 1.3 * (0.5 + 0.5 * sin(s * 7 + s2)))); // it begins in tongues on the bare shaft
     T -= 0.14 * (1 - side); return [x + sin(d) * (r + T), y0 + k * H + 0.02, z + cos(d) * (r + T), 1.98 + 0.5 * rope * side + 0.22 * high + 0.24 * bead + 0.12 * low];
   });
 }

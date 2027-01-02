@@ -57,14 +57,27 @@ let pale;
 // A broad bar of moonlight with the shadow of a dead tree in it. It multiplies what is drawn on the floor, as spill.js does. w, l: metres; it runs along z, turned by yaw
 export function raking(c, x, y, z, w, l, yaw, limbs, power = 1) {
   if (c.w.fit) return;
-  if (!pale) {
-    const Y = 1024, X = 512, big = sheet(X / 4, Y / 4, (q) => { q.scale(0.25, 0.25); branches(q, limbs, ([a, b]) => [X * 0.36 + a * 74, Y * 1.0 - b * 128], 135, rng(5)); branches(q, limbs, ([a, b]) => [X * 0.98 - a * 60, Y * 0.72 - b * 96], 100, rng(9)); });
-    const t = new T.CanvasTexture(sheet(X, Y, (q) => {
-      q.fillStyle = '#000'; q.fillRect(0, 0, X, Y); const g = q.createLinearGradient(0, 0, X, 0); for (const [u, v] of [[0, 0], [0.13, 0.02], [0.19, 0.85], [0.3, 1], [0.6, 0.94], [0.64, 0.2], [0.69, 0.16], [0.73, 0.66], [0.86, 0.6], [0.91, 0.04], [1, 0]]) g.addColorStop(u, `rgba(255,255,255,${v})`); q.fillStyle = g; q.fillRect(0, 0, X, Y);
-      q.globalAlpha = 0.94; q.imageSmoothingQuality = 'high'; q.drawImage(big, 0, 0, X, Y); q.globalAlpha = 1; q.globalCompositeOperation = 'multiply'; const f = q.createLinearGradient(0, 0, 0, Y); for (const [u, v] of [[0, 0], [0.12, 180], [0.3, 255], [0.66, 220], [0.9, 60], [1, 0]]) f.addColorStop(u, `rgb(${v},${v},${v})`); q.fillStyle = f; q.fillRect(0, 0, X, Y);
-    })); t.anisotropy = 4;
-    pale = new T.ShaderMaterial({ uniforms: { map: { value: t }, hue: { value: new T.Color(0xb9c4e4).multiplyScalar(power) } }, transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.DstColorFactor, blendDst: T.OneFactor, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-      vertexShader: 'varying vec2 at; void main(){ at=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform sampler2D map; uniform vec3 hue; varying vec2 at; void main(){ gl_FragColor=vec4(hue*texture2D(map,at).r,1.); }' }); pale.userData.keep = true;
-  }
+  pale ??= burn(0xb9c4e4, power, (() => {
+    const Y = 1024, X = 704, half = sheet(X / 2, Y / 2, (q) => { q.scale(0.5, 0.5); branches(q, limbs.map(([L, v]) => [L, v * 0.8]), ([a, b]) => [X * 0.44 + a * 82, Y * 1.0 - b * 122], 140, rng(5)); });
+    return sheet(X, Y, (q) => { // one bar of light, as wide as two thirds of the medallion, and the crown of the tree lies in its middle
+      q.fillStyle = '#000'; q.fillRect(0, 0, X, Y); const g = q.createLinearGradient(0, 0, X, 0); for (const [u, v] of [[0, 0], [0.1, 0.02], [0.17, 0.9], [0.5, 1], [0.83, 0.9], [0.9, 0.02], [1, 0]]) g.addColorStop(u, `rgba(255,255,255,${v})`); q.fillStyle = g; q.fillRect(0, 0, X, Y);
+      q.globalAlpha = 0.97; q.imageSmoothingQuality = 'high'; q.drawImage(half, 0, 0, X, Y); q.globalAlpha = 1; q.globalCompositeOperation = 'multiply'; const f = q.createLinearGradient(0, 0, 0, Y); for (const [u, v] of [[0, 0], [0.1, 170], [0.28, 255], [0.72, 255], [0.92, 90], [1, 0]]) f.addColorStop(u, `rgb(${v},${v},${v})`); q.fillStyle = f; q.fillRect(0, 0, X, Y);
+    });
+  })(), 0.5);
   const m = new T.Mesh(new T.PlaneGeometry(w, l).rotateX(-PI / 2), pale); m.position.set(x, y + 0.05, z); m.rotation.y = yaw; m.renderOrder = 2; m.name = 'spilled light'; c.w.g.add(m);
+}
+// light on whatever lies behind it: it multiplies what is drawn there, so the stones and the threads stay in it
+// dim: how much darker everything in its frame gets first, so that a shadow on a pale floor is one
+function burn(colour, power, picture, dim = 0) {
+  const t = new T.CanvasTexture(picture); t.anisotropy = 4;
+  const m = new T.ShaderMaterial({ uniforms: { dim: { value: dim }, map: { value: t }, hue: { value: new T.Color(colour).multiplyScalar(power) } }, transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.DstColorFactor, blendDst: T.SrcAlphaFactor, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    vertexShader: 'varying vec2 at; void main(){ at=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform sampler2D map; uniform vec3 hue; uniform float dim; varying vec2 at; void main(){ vec2 e=smoothstep(vec2(.02),vec2(.2),.5-abs(at-.5)); gl_FragColor=vec4(hue*texture2D(map,at).r,1.-dim*e.x*e.y); }' }); m.userData.keep = true; return m;
+}
+// What the lamp in the cutting room throws on a cloth: a round of light, and in it a tree as tall as the cloth. (x, y, z): its middle, it faces +z
+let cast;
+export function thrownTree(c, x, y, z, w, h, limbs) {
+  if (c.w.fit) return; cast ??= burn(0xffcf86, 3.4, sheet(640, 640, (q) => {
+    const g = q.createRadialGradient(320, 320, 0, 320, 320, 316); for (const [u, v] of [[0, 255], [0.62, 225], [0.86, 130], [0.93, 26], [1, 0]]) g.addColorStop(u, `rgb(${v},${v},${v})`); q.fillStyle = g; q.fillRect(0, 0, 640, 640);
+    const soft = sheet(320, 320, (s) => { s.scale(0.5, 0.5); branches(s, limbs, ([a, b]) => [252 + a * 82, 622 - b * 92], 96, rng(5)); }); q.imageSmoothingQuality = 'high'; q.globalAlpha = 0.95; q.drawImage(soft, 0, 0, 640, 640); q.globalAlpha = 0.3; q.drawImage(soft, 12, -8, 650, 650);
+  })); const m = new T.Mesh(new T.PlaneGeometry(w, h), cast); m.position.set(x, y, z); m.renderOrder = 2; m.name = 'spilled light'; c.w.g.add(m);
 }
