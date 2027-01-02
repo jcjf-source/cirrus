@@ -1,5 +1,5 @@
 import { mist } from '../air.js';
-import { H, sides, iron, bronze, brass } from './forge.js';
+import { H, sides, iron, bronze, brass, oak, ivory, flax } from './forge.js';
 import { links, bank as wax } from '../wax.js';
 import { arch, jambs, pier, rise } from '../gothic.js';
 
@@ -56,10 +56,37 @@ export function shelf(c,S,X,F,w,h,k,n) {
   X.run(U,V,W,[a,d],w*0.603,spikes(c.R,w*0.538,Math.min(h,2.1),9),{out:0.118,deep:0.35,join:0.674});
 }
 
+// The crossing was never swept. Wax from the gallery has run over the heads of its piers and lies in heaps on the plinth, and in the blind bays between
+// the shelves new tapers hang from rails on the wall, two rows of them, on their wicks. All of it stays behind the edge of the floor
+function crusted(c,S,X,M,e,lines,h) {
+  for (const [i,u] of lines.entries()) {
+    const [x,z]=e.at(u,1.45), n=[-e.n[0],-e.n[1]], a=Math.atan2(n[0],n[1]), r=0.69;
+    for (const [b,w] of [[a,1.9],[a+H,1.25],[a-H,1.25]]) {
+      const d=r*1.42;
+      X.run(x+sin(b)*d,e.y+h+0.03,z+cos(b)*d,[sin(b),cos(b)],w,spikes(c.R,w*0.86,b===a ? 3.1:1.7,b===a ? 11:7),{join:0.82,deep:0.6,out:0.13,h:0.13});
+    }
+    const [A,D]=e.at(u,0.34); wax(X,A,e.y+0.6,D,1.9,0.95,0.5+0.16*(i%3),i%2 ? 8:5,{yaw:a,size:0.12});
+    const [U,W]=e.at(u,-0.03); X.run(U,e.y+0.62,W,n,1.7,spikes(c.R,1.5,0.5,8),{join:0.7,deep:0.5,out:0.1,h:0.13});
+  }
+}
+function wallRack(c,F,w) {
+  for (const s of sides) { F.box([s*w*0.5,2.3,0],[0.17,3.1,0.15],oak); for (const Y of [0.95,3.6]) F.box([s*w*0.5,Y,0.01],[0.25,0.16,0.19],iron); }
+  for (const Y of [3.66,2.26]) {
+    F.box([0,Y,0.14],[w+0.3,0.13,0.11],oak); F.box([0,Y+0.075,0.14],[w+0.34,0.03,0.14],bronze);
+    const n=Math.round(w/0.19);
+    for (let i=0;i<n;i++) {
+      if ((i*7+Math.round(Y))%9===0) continue;
+      const u=((i+0.5)/n-0.5)*(w-0.3), l=0.74+0.16*sin(i*2.1+Y);
+      F.rod([u,Y-0.05,0.17],[u,Y-0.24,0.17],0.011,flax,4); F.rod([u,Y-0.24,0.17],[u,Y-0.24-l,0.17],0.036,ivory,7,0.058);
+    }
+  }
+}
+
 export function ledgeLights(c,p,S,X,M,e,lines,h,r,storey,solid) {
   const casting=p.id==='casting-hall', dip=p.id==='dipping-arcade';
   const loft=p.id==='tallow-loft', gallery=p.id==='east-gallery';
   const hang = dip || gallery || p.id==='first-lights';
+  if (p.id==='sluice-crossing' && solid) crusted(c,S,X,M,e,lines,h);
   for (let i=1; i<lines.length; i++) {
     const u=(lines[i]+lines[i-1])/2, step=lines[i]-lines[i-1];
     const [x,z]=e.at(u,1.45), F=M.child([x,p.y,z],e.yaw);
@@ -79,6 +106,8 @@ export function ledgeLights(c,p,S,X,M,e,lines,h,r,storey,solid) {
         S.block(pin[0],pin[1],pin[2],0.699,0.539,1.73,e.yaw,0.553);
         lantern(c,S,X,M,e,u,1.45,7.82,pin);
       }
+    } else if (p.id==='sluice-crossing' && solid && !(i%2)) {
+      if (Math.abs(x+12)>=4 && Math.abs(z+215)>=5) wallRack(c,M.child(e.at(u,1.23).toSpliced(1,0,p.y),e.yaw),Math.min(3.9,step*0.6));
     } else if (solid && !loft && (i%2 || p.id==='rendering-kilns')) {
       if (p.id==='sluice-crossing' && (Math.abs(x+12)<4 || Math.abs(z+215)<5)) continue;
       shelf(c,S,X,F.child([0,0,0.43]),Math.min(4.21,step*0.692),2.01,1.27,5+(i%2));

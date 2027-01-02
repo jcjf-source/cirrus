@@ -7,6 +7,7 @@ import { drapedPier, shelf, bank, fumes } from './lights.js';
 import { pier, rib } from '../gothic.js';
 import { wheel, catchBasin } from './sluice.js';
 import { warmer } from './furnaces.js';
+import { warmths } from '../trodden.js';
 
 const { PI, sin, cos } = Math;
 
@@ -223,6 +224,8 @@ function stairLights(c,p,S,X,M,s) {
 function casting(c,p,S,X,M) {
   const y=p.y;
   fumes(c,p,S,X);
+  // The fires and the candles on the string course light the long walls too, from the plinth up to where the soot begins
+  for (const s of sides) for (let i=0;i<17;i++) (c.washes ??= []).push([s*34.9,y+(i%4===1 ? 6.8:5.4),-361+i*3.2,i%4===1 ? 6:3.2]);
   for (const s of sides) {
     stairLights(c,p,S,X,M,s);
     catchBasin(c,M,12*s,-312,0,2.8,true);
@@ -263,6 +266,27 @@ function casting(c,p,S,X,M) {
   c.put('hallTable',32.75,-316.134,-H,1.036);
   c.put('hallDip',32.595,-356.209,-1.964,1.014);
   c.put('hallBarrel',33.782,-321.814,-1.164,1.11);
+  // The finished tapers stand in tiers along the open side, behind the rail and between the piers, where the whole hall sees them burn. Their light
+  // lies over the floor as far as the channel
+  const clipped=c.edge([29,-364],[35,-357],[-0.76,0.65]);
+  for (const [i,[a,b,yaw]] of [[35,-351,-H],[35,-335,-H],[35,-319,-H]].entries()) {
+    const F=M.child([a,y,b],yaw), n0=[sin(yaw),cos(yaw)];
+    for (const [j,[v,h]] of [[0.75,1.3],[1.45,2.05],[2.15,2.8]].entries()) {
+      const w=4.1-j*0.3, n=8-j, [x,,z]=F.world([0,0,-v]);
+      S.block(x,y+h/2-0.02,z,w,h-0.1,0.72,yaw,0.42); S.block(x,y+h-0.04,z,w+0.14,0.12,0.82,yaw,0.64,{b:0.03});
+      for (let k=0;k<n;k++) X.candle(...F.world([((k+c.R(0.3,0.7))/n-0.5)*(w-0.2),h+0.02,-v+c.R(-0.12,0.16)]),c.R(0.1,0.18),c.R(0.3,0.8)*(k%3===i%3 ? 1.5:1),{fire:1.1});
+      const [u,,d]=F.world([(i-1.5)*0.3,0,-v+0.41]); X.run(u,y+h+0.03,d,n0,w*0.72,Array.from({length:9},(_,k)=>[w*0.62*(k/8-0.5),c.R(0.25,0.62),c.R(0.05,0.1)]),{deep:0.5,out:0.1,join:0.7});
+    }
+    const [x,,z]=F.world([0,0,2.4]); c.lamp(x,3.1,z,3.8,0xffbd70,13);
+  }
+  // In the blind corner the wall comes down close behind the rail. Three shelves stand out from it there, over the head of whoever walks by
+  for (const [u,h,w] of [[-3,2.45,2.5],[0,3.75,2.7],[3,2.45,2.5]]) {
+    const [x,z]=clipped.at(u,0.12); shelf(c,S,X,M.child([x,y,z],clipped.yaw),w,h,1.1,9); c.lamp(x-0.7,h+0.7,z+0.6,2.2,0xffbd70,8);
+  }
+  for (const [x,z,k] of [[30,-335,5],[28.6,-357,7],[24,-352,5],[22.5,-343,4.4],[22.5,-330,4],[29,-322,5],[21,-359.5,5]]) (c.washes ??= []).push([x,y+2.7,z,k]);
+  // and it climbs the blind wall of the corner behind them
+  for (const [u,h,k] of [[-2,4.6,6],[2,4.6,6],[0,7.4,5]]) { const [x,z]=clipped.at(u,0.2); (c.washes ??= []).push([x,y+h,z,k]); }
+  warmths(c.w,y,[[27.5,-335,17,46,0.8,0],[23,-351,17,20,0.7],[21,-322,14,18,0.5]],0xffa850);
   // Cold moulds on the southern rim. Nothing here rises above 70 cm.
   for (let i=0;i<3;i++) {
     const F=M.child([-(14.597+i*1.957),y,-307.284-i*0.067],c.R(-0.13,0.15));

@@ -16,6 +16,7 @@ export function build(doc,geometry=true,hall=shell,water) {
   const lay=levelFrom(hall.fitPlan(doc),{realm});
   lay.view=hall.view(lay);
   if(!geometry) return {lay};
+  if(water?.build)return water.build(lay,hall,doc);
   const g=new T.Group();
   const sea=water?.(lay);
   const work=hall.workshop({lay,g},null,sea);
@@ -123,7 +124,7 @@ export function studio(canvas, figureColour) {
     vertexShader:skyVertex,fragmentShader:skyFragment,side:T.BackSide,depthWrite:false
   }));
   sky.frustumCulled=false; sky.renderOrder=-1; world.add(sky);
-  world.fog=new T.FogExp2(0x8799b1,.0048);
+  const mist=world.fog=new T.FogExp2(0x8799b1,.0048);
   const rulers={value:0}, ceiling={value:9999},time={value:0};
   const standardSky=sky.material,decorated=new WeakSet();
   let vault;
@@ -132,7 +133,11 @@ export function studio(canvas, figureColour) {
   world.add(man);
   const change=model=>{
     if(current) world.remove(current.g);
-    if(current?.sea) world.remove(current.sea.mesh);
+    if(current?.sea)world.remove(current.sea.mesh);
+    if(current?.sea?.art)world.remove(current.sea.art.dome);
+    const art=model.sea?.art;
+    world.fog=art?.fog??mist;
+    sky.visible=!art;
     model.work.packForDisplay?.();
     const hours=!!model.lay.hour;
     let ready;
@@ -189,7 +194,12 @@ export function studio(canvas, figureColour) {
       bounce.position.fromArray(pal.light.dir).multiplyScalar(-1);
       bounce.position.y=16;
     }
-    if(model.sea) {
+    if(art){
+      world.add(art.dome,model.sea.mesh);
+      ready=art.ready;
+      model.light=art.pal.light;
+      art.climate({sun,hemi,bounce},art.pal);
+    }else if(model.sea) {
       world.add(model.sea.mesh);
       sky.material.uniforms.coastal.value=true;
       sky.material.uniforms.air.value=model.sea.noise;
@@ -199,14 +209,21 @@ export function studio(canvas, figureColour) {
       hemi.color.setHex(0xc9dcdf);
     }
     current=model;
-    for(const m of new Set([model.work.material(),model.work.light,...model.g.children
+    const surfaces=art?[...art.materials,man.children[0].material]:
+      [model.work.material(),model.work.light,...model.g.children
       .filter(m=>['steam','water','ice','mirror'].includes(m.userData.layer)||
-        (m.userData.layer==='deck'&&m.material?.transparent)).map(m=>m.material)].filter(Boolean))){
+        (m.userData.layer==='deck'&&m.material?.transparent)).map(m=>m.material)].filter(Boolean);
+    const applySurface=art?.surface;
+    // Follow the slope of a weathered deck while keeping walls clear.
+    const horizontal=art?'abs(normalize(cross(dFdx(P),dFdy(P))).y)>.78':
+      'abs(dFdx(P.y))+abs(dFdy(P.y))<.001';
+    for(const m of new Set(surfaces)){
       if(decorated.has(m))continue;
       decorated.add(m);
       const finish=m.onBeforeCompile;
       m.onBeforeCompile=(s,renderer)=>{
-        if(m.defines?.COURT_STONE||m.defines?.COURT_GLASS||m.defines?.COURT_FIRE)finish.call(m,s,renderer);
+        if(applySurface||m.defines?.COURT_STONE||m.defines?.COURT_GLASS||m.defines?.COURT_FIRE)finish.call(m,s,renderer);
+        applySurface?.(s);
         s.uniforms.uGrid=rulers;
         s.uniforms.uCut=ceiling;
         s.vertexShader='varying vec3 P;\n'+s.vertexShader.replace('#include <worldpos_vertex>',
@@ -215,7 +232,7 @@ export function studio(canvas, figureColour) {
           .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
             if(P.y>uCut)discard;`)
           .replace('#include <color_fragment>',`#include <color_fragment>
-            if (uGrid>0. && abs(dFdx(P.y))+abs(dFdy(P.y))<.001 && P.y<13.) {
+            if (uGrid>0. && ${horizontal} && P.y<13.) {
               vec2 g=abs(fract(P.xz-.5)-.5)/max(fwidth(P.xz),vec2(.0001));
               vec2 v=abs(fract(P.xz*.2-.5)-.5)/max(fwidth(P.xz*.2),vec2(.0001));
               float thin=1.-smoothstep(.12,.88,min(g.x,g.y));
@@ -287,14 +304,17 @@ export function studio(canvas, figureColour) {
     if(vault)vault.cloudlets.visible=!cut&&view.surrounds!==false;
     sky.position.copy(camera.position);
     const density=lighting[current.lay.theme]?.density??(current.lay.hour ? .00312 : current.sea ? .00399 : .00495);
-    world.fog.density=density/(1+Math.max(0,radius-58)*.018);
+    mist.density=density/(1+Math.max(0,radius-58)*.018);
     time.value=view.time??0;
     current.work.update?.(time.value);
     if(current.work.motions?.length && !view.fast)renderer.shadowMap.needsUpdate=true;
     if(marker) { man.position.copy(marker);man.rotation.y=yaw; }
     man.visible=!walk && !!marker && radius<152;
-    for(const mesh of current.g.children) if(mesh.userData.layer==='surrounds')
-      mesh.visible=!cut && view.surrounds!==false;
+    for(const mesh of current.g.children)if(mesh.userData.layer==='surrounds'){
+      const visible=!cut&&view.surrounds!==false;
+      if(mesh.castShadow&&mesh.visible!==visible)renderer.shadowMap.needsUpdate=true;
+      mesh.visible=visible;
+    }
     rulers.value=+grid;
     ceiling.value=cut?view.floor+3.8:9999;
     if(cut) { sun.castShadow=false; renderer.shadowMap.enabled=false; }
@@ -302,8 +322,9 @@ export function studio(canvas, figureColour) {
     light(target,radius);
     current.sea?.reflect(renderer,camera,world,sky,view);
     current.ice?.reflect(renderer,camera,world,sky,view);
-    if(view.fast || cut) renderer.render(world,camera);
-    else shaded(world);
+    const grade=current.sea?.art?.grade;
+    if((view.fast&&!grade)||cut)renderer.render(world,camera);
+    else shaded(world,grade,view.fast);
   }
   const resize=(w=innerWidth,h=innerHeight)=>{
     const scale=Math.min(devicePixelRatio||1,1.8,Math.sqrt(3400000/(w*h)));
@@ -314,7 +335,7 @@ export function studio(canvas, figureColour) {
     const caster=new T.Raycaster();
     const rect=canvas.getBoundingClientRect();
     caster.setFromCamera({x:(x-rect.left)/rect.width*2-1,y:1-(y-rect.top)/rect.height*2},camera);
-    const parts=current.g.children.filter(m=>m.visible&&(!deckOnly||m.userData.layer==='deck'));
+    const parts=current.g.children.filter(m=>m.visible&&m.userData.layer!=='glow'&&(!deckOnly||m.userData.layer==='deck'));
     // A visible ocean is a measurable surface. Hide it with T to pick
     // the footings instead of selecting them through the water.
     if(!deckOnly&&current.sea?.mesh.visible)parts.push(current.sea.mesh);
@@ -386,7 +407,7 @@ const preset={
 };
 export function focus(p){
   const [a,b,t,radius,fov=54]=p.preset??preset[p.id];
-  const marker=new V(p.x+p.enter[0],p.y,p.z+p.enter[1]);
+  const marker=new V(p.x+p.enter[0],p.stance??p.y,p.z+p.enter[1]);
   return {target:new V(...t),radius,fov,yaw:rad(a),pitch:rad(b),marker,floor:p.y,grid:false,cut:false,walk:false};
 }
 
@@ -449,7 +470,9 @@ function routeView(model,aspect,yaw){
   const projected=new T.Box3(),pts=[];
   for(const mesh of model.g.children) {
     if(mesh.userData.layer==='surrounds'||mesh.userData.part==='Horizon')continue;
+    if(model.sea?.art&&['glow','water'].includes(mesh.userData.layer))continue;
     const g=mesh.geometry;
+    if(!g)continue;
     if(!g.boundingBox)g.computeBoundingBox();
     const b=g.boundingBox;
     for(let j=0;j<8;j++) {

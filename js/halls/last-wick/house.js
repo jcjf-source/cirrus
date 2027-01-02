@@ -4,11 +4,12 @@ import { CASTER, T } from '../../gfx.js';
 import { closeArea } from '../pack.js';
 import { border } from '../ground.js';
 import { links } from '../wax.js';
+import { roof } from './ways.js';
 import { arch, pier, rib, wall, within, tracery } from '../gothic.js';
 import { arcade, rail, plinth, returns } from '../waxworks/structure.js';
 import { roundHall } from './court.js';
 
-const { abs, min, max, ceil, round, PI, sin }=Math;
+const { abs, min, max, ceil, round, PI, sin, cos, hypot, atan2 }=Math;
 const sides=[-1,1];
 const walk=Array.from({length:10},(_,i)=>-98.5+9*i);
 const passage='rope-gallery';
@@ -143,18 +144,22 @@ export function house(c,p,S,X,M) {
 
 // A closed, double-skinned vault over each pair of transverse ribs.
 // The two cross sections may be different lengths and face different ways.
-export function web(S,from,to,depth=.56,light=0) {
-  const v=[], n=42, m=6;
+// lift(s,t): how high the shell has to stand at least, s across the span and t
+// along it. It makes room for the heads of the side arches.
+export function web(S,from,to,depth=.56,light=0,{m=6,lift,tone=.489}={}) {
+  const v=[], n=42, across=i=>lift ? .5-.5*cos(PI*i/n) : i/n;
   function point(i,j,u) {
-    const a=from(i/n), b=to(i/n), t=j/m;
+    const a=from(across(i)), b=to(across(i)), t=j/m;
     const p=a.map((q,k)=>q+(b[k]-q)*t);
-    p[1]+=0.222+u*depth+0.421*sin(t*PI);
+    p[1]+=0.222+0.421*sin(t*PI);
+    if(lift) p[1]=max(p[1],lift(across(i),t));
+    p[1]+=u*depth;
     return p;
   }
   const quad=(a,b,c,d)=>v.push(...a,...b,...c,...a,...c,...d);
   // Open roof lights on the south pitch of the long walk. Close all
   // four reveals, plus the eaves at both ends of every panel.
-  const hole=(i,j)=>i>=1 && i<light && j>=1 && j<m-1;
+  const hole=(i,j)=>lift ? across(i)>.07 && across(i+1)<light/n && j>=2 && j<m-2 : i>=1 && i<light && j>=1 && j<m-1;
   const side=(i,j,a,b)=>quad(point(a,b,0),point(i,j,0),point(i,j,1),point(a,b,1));
   for(let i=0;i<n;i++) for(let j=0;j<m;j++) {
     if(hole(i,j)) continue;
@@ -168,7 +173,7 @@ export function web(S,from,to,depth=.56,light=0) {
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(v,3));
   g.computeVertexNormals();
-  S.part('web',()=>S.add(g,[0,0,0],{tone:0.489,size:6.275,jit:0}));
+  S.part('web',()=>S.add(g,[0,0,0],{tone,size:lift?3.4:6.275,jit:0}));
 }
 
 export function cutaway(c,id,inside) {
@@ -214,9 +219,28 @@ function aisle(c,p,S) {
   const name='walking vault', deck=c.area(name).S;
   const peak=p.y+24.86;
   const ribs=walk.map(x=>rib(deck,[x,p.y+south,-14.55],[x,p.y+h,-47.988],
-    {peak,w:1.089,d:1.172,q:0.607,n:42,tone:0.773}));
+    {peak,w:1.089,d:1.172,q:0.607,n:42,tone:[1.8,1.5,1.24]}));
+  // The heads of the side arches cut into the barrel. A groin follows each
+  // cut from capital to capital, and a lighter rib crosses between them.
+  const span=7.5, R=span*.74;
+  const head=u=>Math.sqrt(max(0,R*R-(abs(u)-span/2+R)**2));
+  const lift=(s,t)=>{const u=(t-.5)*9;return abs(u)<span/2 ? p.y+(s<.5?south:h)+.2+head(u) : -1e3;};
   for(let i=1;i<ribs.length;i++) {
-    web(deck,ribs[i-1],ribs[i],.56,i%2?9:6);
+    const a=ribs[i-1], b=ribs[i];
+    web(deck,a,b,.56,i%2?9:6,{m:12,lift,tone:[1.5,1.34,1.2]});
+    const on=(s,t)=>a(s).map((q,k)=>q+(b(s)[k]-q)*t+(k===1?.222+.421*sin(t*PI):0));
+    const line=(P,w,d,tone)=>deck.part('rib',()=>P.slice(1).forEach((q,k)=>{
+      const o=P[k], l=hypot(...q.map((e,j)=>e-o[j]));
+      deck.block(...q.map((e,j)=>(e+o[j])/2),w,d,l+.05,atan2(q[0]-o[0],q[2]-o[2]),tone,
+        {pitch:-Math.asin((q[1]-o[1])/l),b:.05});
+    }));
+    const ends=sides.map(side=>{
+      const cut=t=>{let lo=0,hi=.3;for(let k=0;k<22;k++){const g=(lo+hi)/2;if(on(side<0?g:1-g,t)[1]<lift(side<0?0:1,t)) lo=g;else hi=g;}return side<0?lo:1-lo;};
+      const t0=.5-span/18+.006;
+      line(Array.from({length:13},(_,k)=>{const t=t0+(1-2*t0)*k/12;return on(cut(t),t);}),.42,.46,[1.8,1.5,1.24]);
+      return cut(.5);
+    });
+    line(Array.from({length:19},(_,k)=>on(ends[0]+(ends[1]-ends[0])*k/18,.5)),.46,.42,[1.7,1.42,1.18]);
     deck.block(walk[i]-4.5,peak,-31.269,9.074,1.12,0.82,0,0.56);
   }
   cutaway(c,name,o=>o.y>p.y+11 && o.z<-6 && o.z>-54 && o.x>-119 && o.x<-8);
@@ -247,12 +271,30 @@ function winder(c,p,S) {
     }
   }
   let prev;
+  const above=o=>o.y>p.y+10.1 && abs(o.z-p.z)<23 && abs(o.x-p.x)<24;
   for (const x of [-111,-98,-85]) {
     const a=[x,p.y+h,-201.2], b=[x,p.y+h,-228.198];
     for(const [u,,v] of [a,b]) pier(S,u,v,{y:p.y,h,r:1.079,n:8});
     const f=rib(deck,a,b,{peak,q:0.563,w:1.077,d:1.131,n:34});
-    if(prev) web(deck,prev,f);
+    // Slates on battens, a raised coping over every transverse rib, and a
+    // crested ridge: the yard looks across at this roof from the south.
+    rib(deck,a,b,{peak:peak+1.02,q:.563,w:1.18,d:1.74,n:34,tone:.6});
+    rib(deck,a,b,{peak:peak+1.94,q:.563,w:1.5,d:.3,n:34,tone:.72});
+    deck.part('finial',()=>{
+      deck.block(x,peak+2.05,-214.7,1.35,1.5,1.35,0,.62,{b:.06});
+      deck.block(x,peak+2.9,-214.7,1.7,.3,1.7,0,.74,{b:.05});
+      deck.add(new T.CylinderGeometry(.07,.86,2.7,4),[x,peak+4.35,-214.7],{r:[0,PI/4,0],tone:.6});
+    });
+    if(prev) {
+      web(deck,prev,f);
+      // A mesh of its own for each bay, small enough to keep every slate from afar
+      const slates='winder slates '+x, tiles=c.area(slates).S;
+      roof({block:(u,v,w,a,b,d,yaw,tone,o={})=>tiles.part('slate',()=>
+        tiles.add(new T.BoxGeometry(a,b,d),[u,v,w],{r:[0,yaw,o.roll??0],tone,jit:o.jit}))},{d:[1,0]},f,13,p.y+h+.5,.52);
+      cutaway(c,slates,above);
+      for(let k=0;k<12;k++) deck.block(x-13+(k+.5)*13/12,peak+1.66+(k%2)*.16,-214.7,1.06,.62+(k%2)*.32,.56,0,.62,{b:.06});
+    }
     prev=f;
   }
-  cutaway(c,id,o=>o.y>p.y+10.1 && abs(o.z-p.z)<23 && abs(o.x-p.x)<24);
+  cutaway(c,id,above);
 }

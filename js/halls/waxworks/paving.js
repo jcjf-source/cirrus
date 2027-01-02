@@ -2,8 +2,8 @@
 // and brass access plates, the galleries use ledger stones and the late rose.
 import { lampFloor } from '../roundel.js';
 import { T, TAU } from '../../gfx.js';
-import { age } from '../ground.js';
-import { H, sides, steel, iron, bronze } from './forge.js';
+import { age, fields } from '../ground.js';
+import { H, sides, steel, iron, bronze, copper, ivory, soot } from './forge.js';
 
 const { atan2, cos, sin, PI, hypot, round } = Math;
 
@@ -87,6 +87,19 @@ export function grate(M,x,y,z,yaw,w,d) {
   for (let i=0; i<13; i++) F.box([(i-6)*w/15,0.071,0],[0.07,0.043,d-0.17],steel,0,0.012);
 }
 
+// A bed of cast iron let into the floor, level with it, with a hollow for every taper. In some of them the wax was never taken out
+function castingBed(c,M,x,y,z,k) {
+  const F=M.child([x,y,z],0), n=15, L=5.6;
+  F.box([0,0.012,0],[2.5,0.05,L],iron);
+  for (const s of sides) { F.box([s*1.2,0.04,0],[0.14,0.07,L],bronze); F.box([0,0.04,s*(L/2-0.07)],[2.5,0.07,0.14],bronze); F.box([s*0.86,0.038,0],[0.07,0.05,L-0.3],copper); }
+  for (let i=0;i<n;i++) {
+    const v=((i+0.5)/n-0.5)*(L-0.5), full=(i*7+k*3)%5>1;
+    F.box([0,0.036,v],[1.58,0.02,0.21],soot,0,0.006);
+    if (full) F.box([((i+k)%3-1)*0.03,0.046,v],[1.44,0.03,0.14],ivory.map(t=>t*0.5),0,0.012);
+  }
+  c.mark('drops',x,z-2.4,3.4,{y:y+0.014}); c.mark('soot',x,z,6.5,{y});
+}
+
 // These are maintenance covers, not warning rings. The hot metal and fire
 // are always the brightest parts of the floor.
 export function stamp(S,x,y,z,D,n) {
@@ -104,7 +117,9 @@ export function surface(c,p,S,M) {
   const { id,y }=p, middle=centres[id] ?? [];
   const coins = c.lay.plan.items.filter(q=>q.type==='zone' && q.parent===id && q.id.includes('medallion'));
   if (id==='crane-perch') return;
-  age(c,p,{each:67,much:0.86,keep:middle.map(([x,z,w])=>[x,z,w*0.51])});
+  // no grit and no cracks over a channel: nothing lies on wax that runs
+  const hot=c.lay.plan.items.filter(q=>q.parent===id && q.kind==='hazard').flatMap(q=>{ const L=Math.max(q.w,q.h), n=Math.ceil(L/3), side=(q.w>q.h)!==(q.angle===90); return Array.from({length:n},(_,i)=>{ const u=((i+0.5)/n-0.5)*L; return [q.x+(side ? u:0),q.y+(side ? 0:u),3.4]; }); });
+  age(c,p,{each:67,much:0.86,keep:[...middle.map(([x,z,w])=>[x,z,w*0.51]),...hot]});
   for (const [i,[x,z,size]] of middle.entries()) {
     if (coins.length) continue;
     if (size>7.5) { lampFloor(c,x,y,z,size*0.5+0.3,'tallow'); if (!c.w.fit) continue; }
@@ -115,13 +130,18 @@ export function surface(c,p,S,M) {
   }
 
   if (id==='casting-hall') {
-    // Each line ends in the paving just before the lips of the channels.
+    // The nave between the channels: a trodden way down its middle and, on both sides of that, setts in a frame with the beds the tapers were cast in.
+    // Beyond the channels the floor lies in three great panels, and the middle one on both sides is turned. Every course ends against another one
+    const rect=(x0,x1,z0,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([a,b])=>[a,y+0.004,b]), look=c.look[id];
+    fields(c,p,S,{centre:[0,-335,0.5],band:3.4,ring:0,rays:0,others:{},sunk:[],tone:0.46,skip:(x,z)=>Math.abs(Math.abs(x)-12)<2.4&&z<-310&&z>-361});
+    c.overlay(sides.map(s=>rect(s*5.9,s*10.1,-357,-313)),'setts',look,0.94);
+    c.overlay(sides.map(s=>rect(s<0 ? -26.2:16.7,s<0 ? -16.7:26.2,-343,-327)),'flags',look,0.84,H);
     for (const s of sides) {
-      for (const d of [6.14,16.61,26.3]) bar(S,[s*d,-312],[s*d,-358],y,d===6.14 ? 0.193 : 0.31,0.481);
-      for (const Z of [-359,-343,-327,-311]) {
-        bar(S,[s*15.34,Z],[s*27.3,Z],y,0.271,0.427);
-        if (Z<-312&&Z>-358) bar(S,[s*5.42,Z],[s*10.23,Z],y,0.212,0.426);
-      }
+      for (const d of [5.72,10.24]) bar(S,[s*d,-312.9],[s*d,-357.1],y,d<6 ? 0.42 : 0.26,d<6 ? 0.56 : 0.42);
+      for (const d of [16.61,26.3]) bar(S,[s*d,-311],[s*d,-359],y,0.56,0.56);
+      for (const Z of [-357.1,-312.9]) bar(S,[s*5.72,Z],[s*10.24,Z],y,0.3,0.46);
+      for (const Z of [-359,-343,-327,-311]) bar(S,[s*16.9,Z],[s*26.02,Z],y,0.56,0.54);
+      for (const [i,Z] of [-352.4,-335,-317.6].entries()) castingBed(c,M,s*8,y,Z,i+(s>0 ? 1:0));
       for (const j of [-351,-335,-319]) {
         grate(M,s*16.17,y,j,PI/2,2.838,1.041);
         c.mark('ledger',s*23.93,j+s*1.606,2.05,{yaw:H,y:y+0.014});
@@ -130,16 +150,16 @@ export function surface(c,p,S,M) {
       for (const z of [-358.11,-311.91]) cover(M,s*9.091,y,z,0.884,1);
     }
     for (const z of [-315.62,-335,-354.2]) {
-      c.mark('ledger',0,z,2.248,{yaw:H,y:y+0.027});
       c.mark('grit',1.36,z-0.31,2.3);
       c.mark('crack',-1.63,z+0.908,4.721);
     }
   } else if (id==='sluice-crossing') {
+    // Four fields round the medallion, one of them sunk, each from the ring to the course along the walls, and never over a canal
+    const hot=c.lay.plan.items.filter(q=>q.parent===id&&q.kind==='hazard').map(q=>q.angle ? [q.x,q.y,q.h/2,q.w/2]:[q.x,q.y,q.w/2,q.h/2]);
+    fields(c,p,S,{centre:[-12,-215,4.45],ring:0.85,turn:PI/8,others:{0:'setts',2:'broken',4:'setts',6:'setts'},tone:0.54,
+      skip:(x,z)=>hot.some(([a,b,w,h])=>Math.abs(x-a)<w+0.95&&Math.abs(z-b)<h+0.75)});
     for (const s of sides) for (const t of sides) {
       const x=-12+s*14.77,z=-215+t*12.49;
-      panel(S,x,z,y,10.38,8.69,3.305);
-      panel(S,x,z,y,9.851,8.112,3.003);
-      c.mark('ledger',x,z,2.478,{y:y+0.013,yaw:0.5*H*(s+t)});
       c.mark('grit',x+1,z,3.119);
       cover(M,x+s*6.31,y,z-t*4,0.69,s);
     }

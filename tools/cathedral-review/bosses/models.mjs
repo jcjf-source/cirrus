@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as T from '../../../js/three.js';
-import * as hall from '../../../js/halls/sea.js';
+import * as hall from '../../../js/halls/sea/survey.js';
 import { glbWriter } from '../glb.mjs';
 import { build, scaleFigure } from '../scene.js';
 import { placements } from './placement.js';

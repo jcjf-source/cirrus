@@ -47,6 +47,8 @@ function metalSkin() { const S = 512, c = paint(S), R = rng(421); c.fillStyle = 
 /* ---------- ruby glass ---------- */
 const REDS = ['#f0182c', '#c80a20', '#ff3a3c', '#98061c', '#ff4a48', '#e0142a', '#b40a26', '#ff6a54', '#7a0420', '#f42836'];
 // lead between pieces of glass, each brighter in its middle. The picture is the light itself
+// the skin of an organ pipe: drawn metal, smooth, with long faint streaks from foot to mouth
+function pipeSkin() { const S = 512, c = paint(S), R = rng(877); c.fillStyle = '#d6d7dc'; c.fillRect(0, 0, S, S); for (let i = 0; i < 240; i++) { const x = R(S), w = R(2, 26), a = R(0.02, 0.09), k = R() < 0.55 ? '92,92,108' : '255,255,255'; for (const u of [-S, 0, S]) { const g = c.createLinearGradient(x + u - w, 0, x + u + w, 0); g.addColorStop(0, `rgba(${k},0)`); g.addColorStop(0.5, `rgba(${k},${a})`); g.addColorStop(1, `rgba(${k},0)`); c.fillStyle = g; c.fillRect(x + u - w, 0, 2 * w, S); } } return c; }
 const shard = (c, R, P, col = REDS[(R(REDS.length)) | 0]) => { const mx = P.reduce((a, p) => a + p[0], 0) / P.length, my = P.reduce((a, p) => a + p[1], 0) / P.length, r = max(...P.map((p) => hypot(p[0] - mx, p[1] - my))); c.beginPath(); P.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.closePath(); c.fillStyle = col; c.fill(); c.save(); c.clip(); haze(c, mx, my, r, '255,150,130', R(0.08, 0.36)); for (let i = 0; i < 3; i++) haze(c, mx + R(-r, r), my + R(-r, r), r * 0.7, R() < 0.6 ? '60,0,14' : '255,90,90', R(0.08, 0.3)); c.restore(); c.stroke(); };
 // two lights of a window side by side, each four squares high, and no two squares alike: some are leaves of glass and nothing else, some hold a
 // flower, a lozenge or a tall figure. Hotter towards the middle of a light
@@ -132,6 +134,23 @@ function slate() {
   for (let i = 0; i < 90; i++) { c.lineWidth = R(0.6, 1.7); vein(R(S), R(S), R(90, 380), R(TAU), R() < 0.7 ? `rgba(236,238,246,${R(0.1, 0.28)})` : `rgba(30,32,42,${R(0.1, 0.3)})`); }
   for (let i = 0; i < 60; i++) { const x = R(S), q = R(S), r = R(60, 230), k = R() < 0.6 ? '26,28,38' : '220,214,214', a = R(0.04, 0.12); wrap(c, S, x, q, r, () => haze(c, x, q, r, k, a)); } speck(c, R, S, 60000, '24,26,34', '248,246,244'); return c;
 }
+// The stones that are laid about the round floors (paving.js), sixteen cells of them: two rows of square ones, whole and broken, one of long ones, and
+// at the foot two beds of mortar and grit where a stone has gone, and four old boards
+function stones() {
+  const S = 2048, Q = S / 4, c = paint(S), R = rng(6203); c.fillStyle = '#34363e'; c.fillRect(0, 0, S, S);
+  const face = (x, y, w, h, broken) => {
+    const v = R(178, 206), k = R(-4, 4), P = [], jag = (x0, y0, x1, y1) => { for (let i = 0; i < 12; i++) P.push([x0 + ((x1 - x0) * i) / 12 + R(-3, 3) * (i > 0), y0 + ((y1 - y0) * i) / 12 + R(-3, 3) * (i > 0)]); }, i = 7, r = () => R(0, 12); const a = r(), b = r(); jag(x + i + a, y + i + b, x + w - i - b, y + i + a); jag(x + w - i - b, y + i + a, x + w - i - a, y + h - i - b); jag(x + w - i - a, y + h - i - b, x + i + b, y + h - i - a); jag(x + i + b, y + h - i - a, x + i + a, y + i + b);
+    c.save(); c.beginPath(); P.forEach((p) => c.lineTo(...p)); c.closePath(); c.fillStyle = `rgb(${v + k | 0},${v + 1 | 0},${v - k + 5 | 0})`; c.fill(); c.clip(); for (let j = 0; j < 16; j++) haze(c, x + R(w), y + R(h), R(50, 230), R() < 0.58 ? '52,56,70' : '238,236,240', R(0.05, 0.2));
+    for (const [l, col] of [[44, 'rgba(26,28,36,.16)'], [22, 'rgba(22,24,32,.3)'], [9, 'rgba(238,238,246,.22)']]) { c.lineWidth = l; c.strokeStyle = col; c.stroke(); }
+    for (let j = broken ? 2 + R(2) : R() < 0.4 ? 1 : 0; j > 0; j--) { const e = R() < 0.5; let px = e ? x + R(w) : x, py = e ? y : y + R(h), g = e ? R(1, 2.1) : R(-0.6, 0.6); const L = [[px, py]]; while (px > x - 9 && px < x + w + 9 && py > y - 9 && py < y + h + 9) { g += R(-0.45, 0.45); px += cos(g) * 22; py += sin(g) * 22; L.push([px, py]); } for (const [d, l, col] of [[2.5, 3, 'rgba(236,236,246,.3)'], [0, broken ? 6 : 3, 'rgba(18,20,28,.85)']]) { c.lineWidth = l; c.strokeStyle = col; c.beginPath(); L.forEach(([u, q]) => c.lineTo(u + d, q + d)); c.stroke(); } }
+    if (broken) for (let j = 1 + R(3); j > 0; j--) { const [u, q] = P[R(P.length) | 0], z = R(26, 88); c.fillStyle = '#3c3e48'; c.beginPath(); for (let n = 0; n < 11; n++) c.lineTo(u + cos((n / 11) * TAU) * z * R(0.6, 1.15), q + sin((n / 11) * TAU) * z * R(0.6, 1.15)); c.closePath(); c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(232,232,244,.28)'; c.stroke(); }
+    for (let j = 0; j < 90; j++) { c.fillStyle = `rgba(24,26,34,${R(0.1, 0.4)})`; c.beginPath(); c.arc(x + R(w), y + R(h), R(1, 4), 0, TAU); c.fill(); } c.restore();
+  };
+  for (let i = 0; i < 4; i++) { face(i * Q, 0, Q, Q, false); face(i * Q, Q, Q, Q, true); } for (const i of [0, 2]) face(i * Q, 2 * Q, 2 * Q, Q, i > 0);
+  for (const i of [0, 1]) { c.save(); c.beginPath(); c.rect(i * Q, 3 * Q, Q, Q); c.clip(); c.fillStyle = '#54545a'; c.fillRect(i * Q, 3 * Q, Q, Q); for (let j = 0; j < 260; j++) { const x = i * Q + R(Q), y = 3 * Q + R(Q), r = R(4, 34) * (R() < 0.4 ? 1 : 0.5), v = R(84, 158) | 0; for (const [d, col] of [[r * 0.25, 'rgba(14,14,20,.7)'], [0, `rgb(${v},${v},${v + 6})`]]) { c.fillStyle = col; c.beginPath(); for (let n = 0; n < 7; n++) c.lineTo(x + d + cos((n / 7) * TAU) * r * R(0.65, 1.1), y + d + sin((n / 7) * TAU) * r * R(0.65, 1.1)); c.fill(); } } for (const [l, col] of [[120, 'rgba(10,10,16,.22)'], [56, 'rgba(8,8,14,.34)'], [16, 'rgba(6,6,10,.7)']]) { c.lineWidth = l; c.strokeStyle = col; c.strokeRect(i * Q, 3 * Q, Q, Q); } c.restore(); }
+  for (let i = 0; i < 4; i++) { const x = 2 * Q, y = 3 * Q + (i * Q) / 4, h = Q / 4, v = R(150, 190); c.save(); c.beginPath(); c.rect(x, y, 2 * Q, h); c.clip(); c.fillStyle = `rgb(${v | 0},${v * 0.97 | 0},${v * 0.94 | 0})`; c.fillRect(x, y, 2 * Q, h); for (let j = 0; j < 46; j++) { const q = y + R(h), a = R(-5, 5), f = R(1, 4), s = R(TAU); c.lineWidth = R(1, 3.4); c.strokeStyle = R() < 0.72 ? `rgba(30,24,22,${R(0.12, 0.44)})` : `rgba(246,236,222,${R(0.06, 0.22)})`; c.beginPath(); for (let u = 0; u <= 2 * Q; u += 32) c.lineTo(x + u, q + a * sin((u / Q) * f + s)); c.stroke(); } for (const u of [22, 2 * Q - 22]) for (const e of [0.28, 0.72]) { c.fillStyle = 'rgba(12,12,16,.9)'; c.beginPath(); c.arc(x + u, y + h * e, 5, 0, TAU); c.fill(); } c.lineWidth = 11; c.strokeStyle = 'rgba(8,8,12,.9)'; c.strokeRect(x, y, 2 * Q, h); c.restore(); }
+  speck(c, R, S, 50000, '24,26,34', '248,246,244'); return c;
+}
 // a runner of beaten brass: knots in lozenges, and a border along each of its sides
 function runner() {
   const S = 512, q = document.createElement('canvas'); q.width = q.height = S; const c = q.getContext('2d', { willReadFrequently: true }), R = rng(88); c.fillStyle = '#4a3a22'; c.fillRect(0, 0, S, S); const line = (w, k, f) => { c.lineWidth = w; c.strokeStyle = k; c.beginPath(); f(); c.stroke(); };
@@ -144,18 +163,23 @@ const made = {};
 const texture = (image, repeat, srgb = true) => { const t = new T.Texture(image); t.needsUpdate = true; if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.repeat.setScalar(1 / repeat); return own(t); };
 // whatever goes down into the cloud takes on its colour, and is gone before it could end in an edge
 const SINK = `#ifdef USE_FOG
-  if(vFP.y<-8.){ float e=smoothstep(-9.,-27.,vFP.y+1.1*sin(vFP.x*.11+sin(vFP.z*.09)*1.9)+.6*sin(vFP.z*.17+vFP.x*.07)); if(e>.995) discard; outSink=e; }
+  { float lump=1.9*abs(sin(vFP.x*.21+vFP.z*.17+.8*sin(vFP.x*.09-vFP.z*.13)))+.7*abs(sin(vFP.x*.62-vFP.z*.55)), over=vFP.y+26.2-lump, soft=max(length(vec2(dFdx(over),dFdy(over)))*2.,.001); // it ends along the round heads of a cloud.
+  if(vFP.y<-8.){ float e=smoothstep(-9.,-27.,vFP.y+1.1*sin(vFP.x*.11+sin(vFP.z*.09)*1.9)+.6*sin(vFP.z*.17+vFP.x*.07)); outEnd=clamp(over/soft*.5+.5,0.,1.); if(outEnd<.02) discard; outSink=e; } }
 #endif
 `;
-const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); glowing(s, share, pool); more?.(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float outSink=0.;\n' + SINK + '#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*vec3(1.7,1.55,1.75),outSink);\n#endif\n'); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; return own(m); };
+// what is built of these goes down into the cloud: where the picture has several samples to a pixel its end is as soft as any other edge
+// (and a sliver of stone whose light comes out as no number at all, in a joint of a floor, is dark and not a white dot)
+const HANGS = new Set(['wall', 'carved']);
+const open = (m, key, share, more, pool) => { const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before.call(m, s, r); seeThrough(s); s.fragmentShader = '#define WHOLE_BEYOND\n' + s.fragmentShader; glowing(s, share, pool); more?.(s); s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float outSink=0., outEnd=1.;\n' + SINK + '#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*mix(vec3(1.25,1.15,1.35),vec3(1.02,.94,1.16),smoothstep(.6,1.,outSink)),outSink); gl_FragColor.a=outEnd; if(!(dot(gl_FragColor.rgb,vec3(1.))<1e4)) gl_FragColor=vec4(.012,.012,.018,1.);\n#endif\n'); }; m.customProgramCacheKey = () => 'choir ' + key; m.name = 'Choir ' + key; if (HANGS.has(key)) m.alphaToCoverage = true; return own(m); };
 const painted = (c, size, bump, kind) => { const m = stone(c, bump); for (const t of [m.map, m.normalMap]) t.repeat.setScalar(1 / size); own(m.map); own(m.normalMap); if (kind) { const n = pbr({ map: m.map, normalMap: m.normalMap }, kind); m.dispose(); return n; } return m; };
 const MAKE = {
   wall: () => { const m = painted(ashlar(), 12.5, 1.1); m.roughness = 0.8; return open(m, 'wall', 1); },
   carved: () => { const m = painted(plainStone(), 2.6, 0.9); m.roughness = 0.82; return open(m, 'carved', 1); },
   wood: () => { const m = painted(boards(), 1.5, 1.2, 'soft'); m.roughness = 0.62; return open(m, 'wood', 0.5); },
   metal: () => { const c = metalSkin(), m = painted(c, 1.7, 0.45, 'soft'); m.metalness = 0.8; m.roughness = 0.42; m.envMapIntensity = 1.25; return open(m, 'metal', 0.8); },
-  pipe: () => { const c = metalSkin(), m = painted(c, 3.1, 0.25, 'soft'); m.metalness = 0.86; m.roughness = 0.34; m.envMapIntensity = 1.15; return open(m, 'pipe', 0.42); },
+  pipe: () => { const m = painted(pipeSkin(), 3.1, 0.12, 'soft'); m.metalness = 0.86; m.roughness = 0.3; m.envMapIntensity = 1.25; return open(m, 'pipe', 0.42); },
   chalk: () => { const m = painted(plainStone(), 1.3, 0.35, 'soft'); m.roughness = 0.6; return open(m, 'chalk', 1); },
+  vellum: () => { const m = painted(plainStone(), 7, 0.08, 'soft'); m.roughness = 0.7; return open(m, 'vellum', 1); }, // the leaves of a great book: hardly a mark on them
   runner: () => { const m = painted(runner(), 2.2, 1.1, 'soft'); m.metalness = 0.6; m.roughness = 0.42; return open(m, 'runner', 0.8, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.12;\n#include <opaque_fragment>'); }); },
   // brass let into a floor: walked bright, so it shows from above under any sky
   inlaid: () => { const m = painted(metalSkin(), 1.7, 0.3, 'soft'); m.metalness = 0.55; m.roughness = 0.4; return open(m, 'inlaid', 0.8, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.1;\n#include <opaque_fragment>'); }); },
@@ -172,6 +196,7 @@ export const material = (key) => (made[key] ??= MAKE[key]());
 // The flags of the floor and the stones laid by the quarry are those of the lamps, in the blue of this place
 let flags, laid;
 export function flagstones() { if (flags) return flags; flags = painted(slate(), 1, 1.3, 'inlay'); for (const t of [flags.map, flags.normalMap]) t.repeat.setScalar(TILE / SPREAD); flags.roughness = 0.5; flags.color.setRGB(0.122, 0.124, 0.136); return open(flags, 'flags', 2.3, undefined, true); }
+let laidOut; export function paved() { if (laidOut) return laidOut; laidOut = painted(stones(), 1, 1.5, 'inlay'); for (const t of [laidOut.map, laidOut.normalMap]) t.wrapS = t.wrapT = T.ClampToEdgeWrapping; laidOut.roughness = 0.56; laidOut.color.setRGB(0.122, 0.124, 0.136); laidOut.polygonOffset = true; laidOut.polygonOffsetFactor = laidOut.polygonOffsetUnits = -0.5; return open(laidOut, 'flags', 2.3, undefined, true); }
 // a floor painted for one hall alone (roundel.js). It takes the light as the flags round it do
 export const floorCoat = (m) => { m.roughness = 0.52; m.color.setRGB(0.37, 0.37, 0.38); const o = open(m, 'medallion', 1.9, undefined, true); delete o.userData.keep; return o; };
 export function quarried(o) { if (laid) return laid; laid = pbr({ map: o.map, normalMap: o.normalMap, roughness: 0.86 }, 'inlay'); laid.color.setRGB(0.62, 0.67, 0.8); return open(laid, 'quarried', 1); }

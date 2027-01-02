@@ -2,7 +2,7 @@
 // towards the open water. The bell has a flared mouth, a dark hollow
 // and a separate green bull's-eye on a riveted bronze collar.
 import { at, rad } from '../cathedral/blocks.js';
-import { made } from './made/made.js';
+import { made, WORKS } from './made/made.js';
 import { S, cable, chain, plank } from './kit.js';
 
 const bronze=0xa68660, patina=0x708984, lens=0x9cdbbc;
@@ -67,8 +67,12 @@ function windlass(k,p,a) {
 export function davit(k,id,sign) {
   const z=k.c.lay.items.get(id), p=[z.x,z.y],a=rad(sign*90);
   const pos=(x,v=0)=>at(p,a,x,v);
-  k.box(p,z.h,z.w,0,.31,S.tar,a);
-  for(let j=-5;j<=5;j++)k.box(pos(0,j*.542),7.94,.514,.28,.16,S.oak,a);
+  const foot=pos(-1.16), gear=pos(-2.83),drop=pos(1.85);
+  if(k.finished) WORKS.bellWell(k,p,a,drop);
+  else {
+    k.box(p,z.h,z.w,0,.31,S.tar,a);
+    for(let j=-5;j<=5;j++)k.box(pos(0,j*.542),7.94,.514,.28,.16,S.oak,a);
+  }
   for(const v of [-1,1]) {
     for(const u of [-1,1]) {
       const q=pos(u*3.61,v*2.63);
@@ -77,7 +81,6 @@ export function davit(k,id,sign) {
     }
     cable(k,pos(-3.61,2.63*v),pos(3.61,2.63*v),1.37,1.37,.34,.055);
   }
-  const foot=pos(-1.16), gear=pos(-2.83),drop=pos(1.85);
   k.box(foot,1.38,4.44,.43,.37,S.timber,a);
   k.box(foot,.78,.78,.78,7.22,S.timber,a);
   for(const s of [-1,1])plank(k,pos(-1.16,s*2.09),foot,.46,.73,3.55,.39,S.oak);

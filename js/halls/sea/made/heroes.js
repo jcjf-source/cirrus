@@ -1,13 +1,12 @@
 // The carved and gilded things of the fleet, and the fences and broken walls along the edges of the pans.
 import { TAU } from '../../../gfx.js';
-import { angle, at, len, lerp, rad } from '../../cathedral/blocks.js';
+import { at, len, lerp } from '../../cathedral/blocks.js';
 import { WORKS } from './made.js';
-import { add, cross, mix3, pick, sub, unit } from './bench.js';
-import { INK } from './materials.js';
-import { B, Ch, F, OLD, ROPE, St, W, curve, pearl, place, shade } from './parts.js';
+import { cross, mix3, pick, sub, unit } from './bench.js';
+import { B, Ch, F, St, W, curve, pearl, place, shade } from './parts.js';
 import { drift } from './shore.js';
 
-const { sin, cos, max, min, abs, floor, hypot, round, PI } = Math;
+const { sin, cos, max, min, abs, round, PI } = Math;
 const GOLD = B(), DULL = B('aged');
 // a body bent through points: [x, y, z, half its width, half its height]
 export function body(k, P, c, { n = 14, per = 5, tone, ridge = 0, side } = {}) { const Q = curve(P, per), m = Q.length, rows = Q.map((p, i) => { const d = unit(sub(Q[min(m - 1, i + 1)].slice(0, 3), Q[max(0, i - 1)].slice(0, 3))), s = side ?? unit(cross([0, 1, 0], d)), u = cross(d, s); return Array.from({ length: n }, (_, j) => { const t = (j / n) * TAU, r = 1 + ridge * max(0, cos(t - PI / 2)) ** 6, a = cos(t) * p[3], b = sin(t) * p[4] * r; return [0, 1, 2].map((q) => p[q] + s[q] * a + u[q] * b); }); }); k.sheet(rows, c, { around: true, along: true, tone }); return Q; }
@@ -38,13 +37,170 @@ WORKS.wingedBust = (k, p, a, s) => {
 };
 
 /* ---------- along the edges of a pan ---------- */
-// A run of broken fence from p to q, just outside the floor. n: the way out
-export function fence(k, p, q, seed = 0) {
-  const L = len(p, q), n = max(1, round(L / 2.5)), a = angle(p, q), on = (t) => lerp(p, q, t); let last; for (let i = 0; i <= n; i++) { const r = pick(i, seed, 1), c = on(i / n), h = 0.75 + 0.55 * r, lean = (pick(i, seed, 2) - 0.5) * 0.22; if (r < 0.08) { last = null; continue; } const w = 0.13 + 0.05 * pick(i, seed, 3), foot = [-1, 1, 1, -1].map((u, j) => { const [x, z] = at(c, a, u * w, (j < 2 ? -1 : 1) * w); return [x, k.y - 0.6, z]; }), top = foot.map(([x, , z], j) => [x + lean, k.y + h + 0.06 * (j % 2), z + lean * 0.5]); k.prism(foot, top, shade(W('timber'), 0.8 + 0.5 * r), { b: 0.03 });
-    if (last) for (const [f, th] of [[0.82, 0.2], [0.5, 0.17], [0.22, 0.17]]) { const m = pick(i, f, seed); if (m < 0.22) continue; const cut = m < 0.4 ? 0.45 + 0.3 * r : 1.06, drop = m < 0.4 ? -0.3 : 0, y = (e, H) => k.y + H * f + (pick(e, f, seed) - 0.5) * 0.12, A = [last[0], y(i, last[2]), last[1]], Z = [c[0], y(i + 9, h) + drop, c[1]], s = [-sin(a) * 0.19, 0, cos(a) * 0.19], o = pick(i, f) < 0.5 ? 1 : -1; k.beam([-0.05, 0.5 * cut, cut].map((t) => add(mix3(A, Z, t), s, o)), 0.075, th, shade(W(m > 0.7 ? 'oak' : 'timber'), 0.75 + 0.5 * m)); } last = [...c, h]; }
+// One station on each corner and at the ends, with evenly spaced posts
+// between. The two offsets at a turn intersect on its bisector. Thus both
+// runs use the same cut for a cap or a course of stone, even on the curves.
+// The whole balustrade (including hardware) fits in the plan's .32 m rim.
+function stations(path, spacing = Infinity) {
+  const joints = [];
+  for (const { a, b, n } of path) {
+    const count = max(1, round(len(a, b) / spacing));
+    for (let i = 0; i < count; i++) joints.push({ p: lerp(a, b, i/count), n });
+  }
+  const last = path.at(-1);
+  joints.push({ p: last.b, n: last.n });
+  for (const [i, q] of joints.entries()) {
+    const { p, n } = q, prev = joints[i-1], m = prev?.n ?? n;
+    const x = m.x + n.x, z = m.y + n.y, width = Math.hypot(x, z);
+    const reflex = prev && (p[0]-prev.p[0])*n.x + (p[1]-prev.p[1])*n.y > .0001;
+    // On a return into the floor the closest point is the corner itself.
+    // Splay the joint there and limit the outer horn at a sharp prow.
+    const mitre = min(Math.SQRT2, 2 / (width || 2));
+    q.angle = Math.atan2(-x, z);
+    q.side = v => at(p, q.angle, 0, v > 0 && reflex ? v : v*mitre);
+    q.end = !i || i === joints.length - 1 || width < 1.98;
+    q.low = min(m.y, n.y) < -.35;
+  }
+  return joints;
 }
-// The side of a deck, chest high, shot through in places
-export function bulwark(k, p, q, seed = 0, h = 1.25) { const L = len(p, q), n = max(2, round(L / 1.5)), a = angle(p, q); for (let i = 0; i <= n; i++) { const r = pick(i, seed); if (r < 0.1) continue; k.box(lerp(p, q, i / n), 0.24 + 0.05 * h, 0.3 + 0.06 * h, -0.2, h * (0.9 + 0.35 * r) + 0.2, shade(W('timber'), 0.7 + 0.4 * r), a + 0.06 * (r - 0.5)); } const m = max(1, round(h / 0.32)); for (let j = 0; j < m; j++) { let u = 0, i = 0; while (u < L - 0.4) { const l = min(L - u, 1.5 + 2.2 * pick(i, j, seed)), hole = drift((u + l / 2) * 0.35, seed, 3) > 0.62 - 0.1 * (j / m); if (!hole) k.box(lerp(p, q, (u + l / 2) / L), l - 0.03, 0.12, 0.06 + (j * h) / m, h / m - 0.02, shade(W(pick(i, j) < 0.5 ? 'oak' : 'timber'), 0.7 + 0.4 * pick(j, i, seed)), a); u += l; i++; } } let u = 0; for (let i = 0; u < L - 0.5; i++) { const l = min(L - u, 2.4 + 2 * pick(i, seed, 7)); if (drift((u + l / 2) * 0.35, seed, 3) < 0.6) k.box(lerp(p, q, (u + l / 2) / L), l, 0.42 + 0.1 * h, h + 0.05, 0.1 + 0.06 * h, shade(W('oak'), 0.85), a); u += l; } }
-// A low wall of rough stones, half fallen
-export function rubble(k, p, q, seed = 0, high = 0.9) { const L = len(p, q), a = angle(p, q); for (let c = 0; c < 4; c++) { let x = pick(c, seed) * 0.3; for (let i = 0; x < L; i++) { const w = 0.45 + 0.55 * pick(i, c, seed), t = (x + w / 2) / L, top = high * (0.45 + 0.75 * drift(t * L * 0.32, seed, 6)) * sin(PI * min(1, max(0, t))) ** 0.35, y = c * 0.27; if (y < top) { const o = at(lerp(p, q, t), a, 0, 0.05 * (pick(i, c) - 0.5)), loose = y + 0.3 > top ? 0.35 : 0.08; k.box(o, w - 0.03, 0.62 - c * 0.05 + 0.1 * pick(c, i), y - 0.06, 0.26 + 0.03 * pick(i, seed), shade(pick(i, c, 4) < 0.35 ? Ch('pale') : St('stone'), 0.8 + 0.4 * pick(i, c, 5)), a + (pick(i, c, 6) - 0.5) * loose); } x += w; } } for (let i = 0; i < L * 0.9; i++) { const o = at(lerp(p, q, pick(i, seed, 7)), a, 0, (pick(i, seed, 8) - 0.4) * 1.5), r = 0.1 + 0.2 * pick(i, seed, 9); if (!k.c.lay.shapeOf(...o)) k.lump([o[0], k.y - 0.05, o[1]], [r * 1.3, r, r], i, i % 2 ? St('stone') : Ch('pale'), { detail: 2, a: i }); } }
-void OLD; void ROPE; void INK; void floor; void hypot; void rad;
+
+// Wrought straps with a bolt head on the walker's side.
+function strap(k, p, a, w, y, metal, pin) {
+  k.box(p, w, w, y - .045, .09, metal, a);
+  const face = v => k.v(at(p, a, 0, w/2 + v), y);
+  k.spindle(face(-.009), face(.032), [[.041,0],[.041,.66],[.028,1],[0,1]], pin, { n: 6 });
+}
+
+// Broken hurdle on a bank of salt. A post may cant along the rail.
+// Even a snapped board has one end fast in a mortise.
+export function fence(k, path, { seed }) {
+  const posts = stations(path, 2.45);
+  for (const [i, q] of posts.entries()) {
+    const { p, angle: a } = q, r = pick(i, seed, 1), w = .235 + .062*pick(i, seed, 2);
+    const h = q.low ? .45 + .1*r : .82 + .48*r, lean = q.end ? 0 : .17*(pick(i, seed, 3) - .5);
+    const corners = [[-1,-1],[1,-1],[1,1],[-1,1]];
+    const foot = corners.map(([u,v]) => k.v(at(p, a, u*w/2, v*w/2), -.38));
+    const head = corners.map(([u,v]) => k.v(at(p, a, u*w*.45 + lean, v*w*.45), h + u*.036));
+    k.prism(foot, head, shade(W('timber'), .76 + .5*r), { b: .022 });
+    const seat = f => at(p, a, lean*(h*f + .38)/(h + .38));
+    q.rail = f => k.v(seat(f), h*f);
+    if (q.end || r > .58) strap(k, seat(.79), a, w + .019, .79*h, F('black'), F('rust'));
+  }
+  for (let i = 1; i < posts.length; i++) {
+    const a = posts[i-1], b = posts[i], low = a.low || b.low;
+    for (const f of low ? [.79,.5] : [.79,.5,.22]) {
+      const r = pick(i, f, seed);
+      if (r < .2 && f !== .79) continue;
+      const from = a.rail(f), to = b.rail(f), broken = r < .34;
+      const end = broken ? mix3(from, to, .42 + .33*pick(i, seed, f)) : to;
+      if (broken) end[1] -= low ? .05 : .17;
+      k.beam([from, end], .09, low ? .104 : .17,
+        shade(W(r > .7 ? 'oak' : 'timber'), .75 + .5*r), { taper: t => broken ? 1 - .47*t : 1 });
+    }
+  }
+}
+
+// Storm boards fit between the uprights, leaving scuppers over the
+// coping and the heads of the wharf piles. The cap turns on the post.
+export function bulwark(k, path, { seed, chief }) {
+  const posts = stations(path, 1.65);
+  for (const q of posts) q.h = q.low ? .48 : chief ? (q.n.y > .35 ? 2.2 : 1.9) : 1.2;
+  for (const [i, q] of posts.entries()) {
+    const { p, angle: a } = q, r = pick(i, seed), w = .3 + .03*r;
+    const h = min(q.h, max(posts[i-1]?.h ?? 0, posts[i+1]?.h ?? 0));
+    // Tenon through the coping into the edge beam, even at a joint.
+    k.box(p, w, w, -.16, h + .18, shade(W('timber'), .72 + .4*r), a);
+    if (q.end) k.box(p, w + .052, w + .052, .136, .13, F('black'), a);
+    if (q.end || r > .54) strap(k, p, a, w + .038, h - .075, F('black'), chief ? GOLD : DULL);
+  }
+  for (let i = 1; i < posts.length; i++) {
+    const a = posts[i-1], b = posts[i], h = min(a.h, b.h);
+    const rows = max(1, round((h - .404)/.285)), damaged = drift(i*.72, seed, 3);
+    const step = (h - .404)/rows;
+    for (let j = 0; j < rows; j++) {
+      const r = pick(i, j, seed);
+      if (j && r < damaged * .55) continue;
+      const p = k.v(a.p, .404 + (j+.5)*step), q = k.v(b.p, .404 + (j+.5)*step);
+      const torn = j && r < damaged * .8;
+      const colour = shade(W(r > .6 ? 'oak' : 'timber'), .68 + .45*pick(j, seed, i));
+      k.beam([p, torn ? mix3(p, q, .43 + .31*r) : q], .124, step - .022, colour,
+        { taper: t => torn ? 1 - .56*t : 1 });
+    }
+    if (damaged < .69 || rows === 1) {
+      const w = .213 + .018*h, gap = .008 / len(a.p, b.p);
+      const strip = (u, v) => [lerp(a.side(u), b.side(u), gap), lerp(b.side(u), a.side(u), gap),
+        lerp(b.side(v), a.side(v), gap), lerp(a.side(v), b.side(v), gap)];
+      k.slab(strip(-w, w), h, .094 + .043*h, shade(W('oak'), .81 + .22*pick(i, seed, 7)));
+      if (chief && h > 1) k.slab(strip(w-.008, w+.014), h+.046, .043, DULL);
+    }
+  }
+}
+
+// Rough bonded courses. Use the existing coping as the bed on high quays,
+// and bury the foot of the lowest course in the crust on a salt pan.
+export function rubble(k, path, { seed, chief, slate, timber }) {
+  const joints = stations(path), bed = slate ? (timber ? .19 : .26) : -.074;
+  const length = path.reduce((s, e) => s + len(e.a, e.b), 0);
+  let start = 0;
+  for (let i = 1; i < joints.length; i++) {
+    const a = joints[i-1], b = joints[i], { p, n } = a, l = len(p, b.p);
+    const dx = (b.p[0]-p[0])/l, dz = (b.p[1]-p[1])/l;
+    const point = (s, v, gap) => {
+      const q = s === 0 ? a.side(v) : s === l ? b.side(v) : [p[0]+s*dx+v*n.x, p[1]+s*dz+v*n.y];
+      return [q[0]+gap*dx, q[1]+gap*dz];
+    };
+    const high = n.y < -.35 ? .55 : chief ? 1.4 : slate ? 1.04 : .88;
+    const courses = [];
+    for (let c = 0; c < 5; c++) {
+      const y = bed + .26*c;
+      if (y + .2 > high) break;
+      const count = max(1, round(l / (.69 + .14*pick(seed, c, i))));
+      const row = [], support = courses.at(-1);
+      let x = 0;
+      for (let j = 1; j <= count; j++) {
+        const r = pick(i*17+j, c, seed), u = x;
+        x = j === count ? l : l*(j + (c%2 ? .16 : -.16) + .19*(r-.5))/count;
+        const t = start + (u+x)/2, fade = min(1, .36 + .48*min(t, length-t));
+        const top = bed + (high-bed)*fade*(.57 + .65*drift(t*.58, seed, 6));
+        if (c && y + .115 > top) continue;
+        // A displaced header may bridge a joint, but needs a real bed.
+        if (support && support.reduce((s, q) => s + max(0, min(x, q.x) - max(u, q.u)), 0) < .68*(x-u)) continue;
+        row.push({ u, x, r, j });
+      }
+      if (!row.length) break;
+      courses.push(row);
+    }
+    for (const [c, row] of courses.entries()) {
+      const y = bed + .26*c;
+      for (const { u, x, r, j } of row) {
+        const width = min(.276 - c*.015, l*.38), inside = width + .022*r, outside = width + .024*pick(j, i, seed);
+        const P = [point(u,-outside,.009), point(x,-outside,-.009), point(x,inside,-.009), point(u,inside,.009)];
+        // A spalled arris on the exposed face, with intact bearing surfaces.
+        if (r < .35) P.splice(3, 1, lerp(P[3],P[2],.18), lerp(P[3],P[0],.24));
+        const ink = pick(c, i*11+j, seed) < .31 ? Ch('pale') : St(slate ? 'wall' : 'stone');
+        const colour = shade(ink, .78 + .39*r);
+        const covered = courses[c+1]?.some(q => q.u < x && q.x > u);
+        if (covered) {
+          k.slab(P, y, .26, colour);
+          continue;
+        }
+        // Only exposed stones can slope or be broken down to a stump.
+        // The loose chip rests on that stump, even above deep water.
+        const centre = point((u+x)/2, 0, 0);
+        if (r < .36) {
+          const size = min(.15, .19*(x-u));
+          k.slab(P, y, .16, colour);
+          k.lump(k.v(centre, y + .16 + size*.33), [size*1.18, size*.8, size], seed + i + j,
+            r < .17 ? Ch('pale') : colour, { detail: 2, a: r*TAU, base: -.53 });
+        } else {
+          const slope = .1*(pick(c, j, seed)-.5);
+          k.prism(P.map(q => k.v(q, y)), P.map(q => {
+            const v = lerp(q, centre, .08);
+            return k.v(v, y + .18 + .09*r + slope*((v[0]-centre[0])*dx + (v[1]-centre[1])*dz));
+          }), colour);
+        }
+      }
+    }
+    start += l;
+  }
+}

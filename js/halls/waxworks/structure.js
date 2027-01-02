@@ -1,13 +1,14 @@
 // A pier belongs to one bay grid, including its counterpart on the other wall.
 // Apertures and the ends of parapets come from the compiled floor, never a map image.
 import { closeArea } from '../pack.js';
-import { arch, jambs, pier, rib, wall, within, tracery } from '../gothic.js';
+import { arch, broken, jambs, pier, rib, wall, within, tracery } from '../gothic.js';
+import { spire } from '../choir-kit.js';
 import { border } from '../ground.js';
 import { CASTER, T } from '../../gfx.js';
 import { crown } from '../wax.js';
 import { ledgeLights } from './lights.js';
 
-const { abs, max, min, round } = Math;
+const { abs, max, min, round, sin, cos } = Math;
 const SIDES = [-1, 1];
 export const bays = [-355, -347, -339, -331, -323, -315];
 const back = 1.45;
@@ -28,7 +29,7 @@ export function rail(c, S, e, low) {
 }
 
 // One or two storeys with a continuous string course that carries the upper piers.
-export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false, solid = false, screen=false, tone=1 } = {}) {
+export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false, solid = false, screen=false, tone=1, open=false } = {}) {
   const storey = h + (lines[1] - lines[0]) * 0.8 + 0.8;
   const count = upper ? 2 : 1;
   const first = lines[0], last = lines.at(-1);
@@ -54,10 +55,39 @@ export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false
         d: shut ? 2.12 : 1.32, v: shut ? v + 0.91 : v + 0.08, tone: shut ? 0.38 : 0.52, rough: 0.36 });
     }
     const [x, z] = e.at((first + last) / 2, v);
+    if (open && j === count - 1) continue; // the weather has been at the top of this one: see skyline
     S.block(x, y + storey - 0.32, z, last - first + 2.3 * r, 0.66, 2.68, e.yaw, 0.66);
     S.block(x, y + storey - 0.79, z, last - first + 2.1 * r, 0.28, 2.25, e.yaw, 0.42);
   }
   return storey;
+}
+
+// The top of a wall that has lost its roof. Its cornice is in pieces and some of them have gone; over it stand what is left of the next storey, two
+// stones thick, the stumps of its piers with a pinnacle here and there, and the first stones of the vault that leant on them.
+// y: the top of the wall, heart: how much is left (metres)
+export function skyline(S, e, lines, y, { v=back, heart=3, seed=1, r=0.69 } = {}) {
+  const [a,b]=S.span(e,v+1.07), L=b-a, teeth=broken(0,1,seed,1.5), slow=broken(0,1,seed+7,4.6), chip=broken(-0.35,0.35,seed+3,0.8);
+  const wave=u=>0.45+0.55*Math.sin(u*0.34+seed*1.7)*Math.cos(u*0.13+seed), high=u=>max(0.16,heart*(0.12+0.5*max(0,wave(u))+0.42*slow(u)*teeth(u))+chip(u)*0.7);
+  S.part('wall',()=>{
+    for (const [h,t,d,tone,long] of [[-0.79,0.28,2.35,0.44,1.9],[-0.32,0.64,2.72,0.64,1.45]]) {
+      const n=max(1,round(L/long)); for(let i=0;i<n;i++) {
+        const u=a+(i+0.5)*L/n, gone=h>-0.5 && high(u)<heart*0.24 && S.R()<0.6, [x,z]=e.at(u,v+(gone ? 0.28:0)+S.R(-0.035,0.035));
+        S.block(x,y+h-(gone ? 0.03:0),z,L/n-0.016,gone ? t*0.9:t,gone ? d*0.78:d+S.R(-0.05,0.05),e.yaw+S.R(-0.008,0.008),tone*S.R(0.9,1.1),{b:0.06});
+      }
+    }
+  });
+  wall(S,e,{from:a,to:b,y:y-0.02,top:u=>y+high(u),v:v-0.36,d:1.06,w:1.35,h:0.52,tone:0.5,rough:1.4});
+  wall(S,e,{from:a,to:b,y:y-0.02,top:u=>y+high(u)*0.72+chip(u+3)*0.8,v:v+0.62,d:0.94,w:1.5,h:0.56,tone:0.42,rough:1.4});
+  for (const [i,u] of lines.entries()) {
+    const [x,z]=e.at(u,v-0.1), h=high(u), tall=(i*5+seed)%3===0;
+    spire(S,x,z,{y0:y-0.05,top:y+max(1.1,h+(tall ? 1.5:0.35)),w:r*1.75,yaw:e.yaw,tone:0.52,tall:r*4.2,snapped:!tall});
+    // a springer of the vault, broken off after its third or fourth stone
+    const n=2+(i+seed)%3; for(let k=0;k<n;k++) {
+      const t=(k+0.5)*0.25, [p,q]=e.at(u,v-1.15-0.62*Math.sin(t)*1.5);
+      S.part('pier',()=>S.block(p,y-1.0+1.9*Math.sin(t*1.15)*0.95,q,0.62,0.56,0.95-k*0.06,e.yaw,0.56*S.R(0.9,1.1),{pitch:1.05-t*0.85,b:0.07}));
+    }
+    S.part('corbel',()=>{ const [p,q]=e.at(u,v-1.12); S.block(p,y-1.5,q,0.82,0.5,0.72,e.yaw,0.62,{b:0.08}); S.block(...e.at(u,v-0.98).toSpliced(1,0,y-1.92),0.6,0.42,0.5,e.yaw,0.54,{b:0.1}); });
+  }
 }
 
 // An infill returns round the corner to the next wall. All three courses
@@ -150,10 +180,11 @@ export function perimeter(c, p, S, X, M) {
       const lines = Array.from({ length: n + 1 }, (_, i) => (i / n - 0.5) * (e.L - 2.8));
       const tall = kind === 'screen';
       const high = tall ? 7.4 : p.id === 'dipping-arcade' ? 6.5 : 4.3;
-      const upper = tall || p.id === 'east-gallery' || p.id === 'sluice-crossing';
-      const storey = arcade(S, e, lines, { solid: kind === 'wall', upper, h: high, r: tall ? 0.99 : 0.69, screen:tall });
+      const upper = tall || p.id === 'east-gallery' || p.id === 'sluice-crossing', open = !tall && !/kilns|wick/.test(p.id);
+      const storey = arcade(S, e, lines, { solid: kind === 'wall', upper, h: high, r: tall ? 0.99 : 0.69, screen:tall, open });
       ledgeLights(c,p,S,X,M,e,lines,high,tall ? 0.99 : 0.69,storey,kind==='wall');
       returns(S,e,lines[0],lines.at(-1),storey * (upper ? 2 : 1),back);
+      if (open) skyline(S,e,lines,p.y+storey*(upper ? 2:1),{heart:upper ? 3.4:2.4,seed:round(abs(e.x*3+e.z))%17});
       if (kind === 'wall') {
         // The plinth closes the gap under the recessed stonework.
         S.along(e, 0.82, p.y, 0.48, 2.1, { tone: 0.5 });
@@ -263,6 +294,27 @@ export function nave(c, p, M) {
     const [x,y]=top[j-2],[u,v]=top[j];
     deck.block((x+u)/2,(y+v)/2,-365.558,Math.hypot(u-x,v-y)+0.086,0.884,2.694,0,0.614,
       {roll:Math.atan2(v-y,u-x),b:0.078});
+  }
+  // Seen from the galleries of the east the vault stands open to the south. It ends there in an arch of two orders with a broken crest, ribs run along
+  // its back and its belly from there to the gable, and each transverse rib shows on the roof, so that it reads as the vault of a nave
+  const south=-305.72;
+  for (const [n,up,w,d,t,z] of [[44,0.3,2.1,1.5,0.92,south],[44,1.6,0.6,2.2,0.62,south]]) for (let j=0;j<n;j++) {
+    const a=ribs[0](j/n), b=ribs[0]((j+1)/n), l=Math.hypot(b[0]-a[0],b[1]-a[1]), roll=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    deck.block((a[0]+b[0])/2-Math.sin(roll)*up,(a[1]+b[1])/2+Math.cos(roll)*up,z,l+0.06,w,d,0,t*(j%2 ? 1.06:0.94),{roll,b:0.06});
+  }
+  for (let j=1;j<12;j++) {
+    const a=ribs[0](j/12), b=ribs[0](j/12+0.01), roll=Math.atan2(b[1]-a[1],b[0]-a[0]), L=south+365.45;
+    for (const [up,w,h,t] of [[-0.15,0.7,1,0.84],[1.36,0.44,0.6,0.52]]) deck.block(a[0]-Math.sin(roll)*up,a[1]+Math.cos(roll)*up,south-L/2,w,h,L,0,t,{roll,b:0.05});
+    if (j%2===0) { const k=1.6+1.3*Math.abs(Math.sin(j*2.3)); deck.block(a[0],a[1]+1.4+k/2,south,0.9,k,1.1,0,0.56,{b:0.07}); deck.block(a[0],a[1]+1.5+k,south,1.15,0.24,1.35,0,0.68,{b:0.05}); }
+  }
+  // The gable it runs up to is a fan of ribs over a sill, with a ring of stone in its middle
+  const hub=[0,p.y+27.6], gz=-364.1, spoke=(a,b,w,t)=>{ const u=b[0]-a[0], v=b[1]-a[1]; deck.block((a[0]+b[0])/2,(a[1]+b[1])/2,gz,Math.hypot(u,v)+0.1,w,0.9,0,t,{roll:Math.atan2(v,u),b:0.08}); };
+  for (let j=2;j<top.length-2;j+=Math.floor((top.length-5)/8)) { const [x,h]=top[j], l=Math.hypot(x-hub[0],h-hub[1]); if (l>5) spoke([hub[0]+(x-hub[0])*3.2/l,hub[1]+(h-hub[1])*3.2/l],[x,h-0.5],1.9,1.5); }
+  for (const [r,w] of [[3.2,1.9]]) for (let j=0;j<12;j++) { const a=j/12*Math.PI, b=(j+1)/12*Math.PI; spoke([cos(a)*r,hub[1]+sin(a)*r],[cos(b)*r,hub[1]+sin(b)*r],w,1.6); }
+  spoke([top[0][0]+0.6,hub[1]-0.1],[top.at(-1)[0]-0.6,hub[1]-0.1],1.7,1.4);
+  for (const z of bays) for (let j=0;j<30;j++) {
+    const a=ribs[0](j/30), b=ribs[0]((j+1)/30), roll=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    deck.block((a[0]+b[0])/2-Math.sin(roll)*1.42,(a[1]+b[1])/2+Math.cos(roll)*1.42,z,Math.hypot(b[0]-a[0],b[1]-a[1])+0.05,0.5,0.8,0,0.56,{roll,b:0.05});
   }
   // The near crown hangs off the south end, outside the combat floor.
   // The lantern at each cheek of the stair is carried by a separate corbel.

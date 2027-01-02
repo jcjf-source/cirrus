@@ -18,5 +18,7 @@ async function read(id){
 const query=new URLSearchParams(location.search);
 export const collection=await read(query.get('realm'));
 export const pair=collection?.id??(query.has('hours')?'hours':query.has('sea')?'sea':query.has('finale')?'finale':'inner');
+export const seaArt=pair==='sea'&&query.has('art')?(await import('./sea-art.js')).seaArt:null;
 export const hall=collection?.hall??(pair==='hours'?await import('../../js/halls/hours.js'):
-  pair==='sea'?await import('../../js/halls/sea.js'):undefined);
+  seaArt?await import('../../js/halls/sea.js'):
+  pair==='sea'?await import('../../js/halls/sea/survey.js'):undefined);

@@ -56,7 +56,7 @@ export function organ(k) {
     for (const s of [-1, 1]) {
       if (wings) { q.box(f(s * w * 0.33, -d / 2 - 0.6), w * 0.24, d - 1.2, base, y + h * 0.56 - base, C.stone, angle); glass(q, f, angle, s * w * 0.4, -1.2, w * 0.055, y + h * 0.05, h * 0.2, { rose: false }); }
       // the tower: a waist of oak, brass above and below, five great pipes
-      const t = s * w * 0.185, r = big, ty = y + h * 0.3, th = h * 0.6; q.drum(f(t, 0.7), r * 1.2, y + h * 0.18, h * 0.1, S.oak, 8, r * 3.6).drum(f(t, 0.7), r * 3.9, y + h * 0.28, h * 0.025, S.brass, 8);
+      const t = s * w * 0.185, r = big, ty = y + h * 0.3, th = h * 0.6; q.box(f(t, 0.7), r * 1.9, r * 1.9, base, y + h * 0.18 - base + 0.1, C.stone, angle).box(f(t, 0.7), r * 2.5, r * 2.5, y + h * 0.172, h * 0.014, C.pale, angle); q.drum(f(t, 0.7), r * 1.2, y + h * 0.18, h * 0.1, S.oak, 8, r * 3.6).drum(f(t, 0.7), r * 3.9, y + h * 0.28, h * 0.025, S.brass, 8);
       for (const [u, v, l] of [[0, r * 2, 1], [-1.9, 1, 0.97], [1.9, 1, 0.97], [-2.4, -r, 0.94], [2.4, -r, 0.94]]) pipe(q, f, angle, t + u * r, 0.7 + v, r, ty, th * l);
       q.drum(f(t, 0.7), r * 3.7, ty + th * 0.86, h * 0.022, S.brass, 8);
       pinnacle(q, f(s * w * 0.225, -1), w * 0.035, y + h * 0.7, y + h * 1.06, angle);

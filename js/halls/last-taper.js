@@ -13,8 +13,9 @@ import { bell, column, islet, lying } from './ruins.js';
 import { cluster, moved, parapet, waxed } from './tithe-court.js';
 import { arches, chests, crumble, put, rubble, shelf, storeys } from './tithe-rooms.js';
 import { craft } from './craft.js';
+import { cast, yard } from './yard.js';
 import { saint } from './saint.js';
-import { altar, climb, course, drift, pour, stream } from './taper.js';
+import { altar, candle, climb, course, drift, pour, stream } from './taper.js';
 import { apronOf, braced, brazier, chord, coil, compass, dead, drier, flyer, inlay, jar, minster, niche, nicheHole, oilLamp, prop, rack, ring, spire, stall, vat, vaultBay, web, windlass } from './choir-kit.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round, sqrt } = Math;
@@ -196,12 +197,19 @@ function transept(c, p, B) {
     rubble(S, ...at(0.4, 3.6), 3, 3, 1.3, y, { n: 14, tone: 0.6 }); rubble(S, ...at(0.6, -3.8), 3, 2.8, 1.2, y, { n: 13, tone: 0.6 }); rubble(S, ...at(2.6, 0), 1.8, 3, 0.5, y, { n: 9, tone: 0.6 }); ashes(c, X, [[...at(2.3, 2.7), 7, 1.1, 1], [...at(2.2, -2.9), 6, 1.1], [...at(3.6, -0.4), 5]], y); embers(c, X, [[...at(1.9, 0.6), 5, 1.1]], y);
     const [x, z] = at(4.4, 0.4); drift(B, x - 0.8, y, z, 2.4, 1.2, { seed: 7, yaw: 1.2 }); stream(B, [[x, z + 0.6], [x + 2, z + 2], [x + 4.4, z + 2.2], [x + 7, z + 1]], y, { wide: 0.45, seed: 5 }); stream(B, [[x - 0.6, z + 1.6], [x + 0.2, z + 4], [x - 1.4, z + 6]], y, { wide: 0.45, seed: 6 }); }
   // candles that somebody stood in the cold wax, and the light they still give
-  for (const [x, z, n, k] of [[20.9, -188.9, 6, 1], [25.6, -183.2, 8, 1.15], [30, -180, 5, 0.9], [22, -182, 4, 0.8], [32.6, -175.6, 9, 1.2], [-9.5, -199, 9, 1.2], [-8, -182, 7, 1], [34, -201, 7, 1.1]]) if (c.lay.shapeOf(x, z)) { cluster(c, X, x, z, y, { n, size: k, pool: k, tall: 1.15 }); spill(c.w, x, y, z, 5.5 * k, { power: 0.8 }); }
-  stream(B, [[17.4, -193.6], [20.4, -189.4], [24, -186.6], [25.8, -182.2], [30.4, -179.6], [33.2, -174.6]], y, { wide: 0.62, seed: 8 }); stream(B, [[24, -186.6], [21.6, -184], [21.4, -181.6]], y, { wide: 0.36, seed: 13 }); stream(B, [[25.8, -182.2], [29, -183.6], [31.6, -183]], y, { wide: 0.36, seed: 14 }); drift(B, 32.8, y, -175.8, 2, 1.1, { seed: 9, yaw: 0.7 }); drift(B, 12, y, -169, 3.6, 1.6, { seed: 10 }); drift(B, 36.4, y, -187.6, 1.9, 3.6, { seed: 11 }); drift(B, 12, y, -210.4, 4.6, 1.5, { seed: 12 });
+  for (const [x, z, n, k] of [[20.9, -188.9, 6, 1], [25.6, -183.2, 8, 1.15], [30, -180, 5, 0.9], [22, -182, 4, 0.8], [32.6, -175.6, 9, 1.2], [-9.5, -199, 9, 1.2], [-8, -182, 7, 1], [34, -201, 7, 1.1]]) if (c.lay.shapeOf(x, z)) { cluster(c, X, x, z, y, { n, size: k, pool: k * 0.55, tall: 1.15 }); spill(c.w, x, y, z, 5.5 * k, { power: 0.8 }); }
+  // the river of cold wax comes from a great candle that broke over a fallen column. It went round by the wall, into the circle, and set there
+  for (const [x, z, r, h, seed] of [[35.8, -187.8, 0.47, 1.9, 12], [36.3, -189.1, 0.42, 0.84, 15], [35, -186.6, 0.36, 0.6, 16]]) candle(B, x, y + 0.05, z, { r, h, seed, runs: 13, foot: 0.1, cool: 0.5, reach: 1, hot: 0.07, deep: 1.6 }); drift(B, 35.4, y, -186.8, 1.5, 2.4, { seed: 11, thick: 0.34 });
+  stream(B, [[35, -185.8], [32.8, -183.2], [29.6, -180.5], [25.8, -182.2], [24, -186.6], [20.6, -189.4], [18, -192.6]], y, { wide: 0.72, seed: 8 }); stream(B, [[24.4, -185.4], [21.8, -184], [20.8, -181.8]], y, { wide: 0.42, seed: 13 }); stream(B, [[30.2, -180.8], [32.2, -178.4], [32.8, -176.2]], y, { wide: 0.5, seed: 14 }); drift(B, 32.8, y, -175.4, 2, 1.1, { seed: 9, yaw: 0.7 }); drift(B, 12, y, -169, 3.6, 1.6, { seed: 10 }); drift(B, 12, y, -210.4, 4.6, 1.5, { seed: 12 });
   for (const id of ['transept-brazier-nw', 'transept-brazier-ne']) { const b = zone(c, id); brazier(c, B, b.x, b.y, y, { yaw: b.x * 0.1 }); }
   ashes(c, X, [[8.6, -210.6, 8, 1.2, 1], [15.4, -210.2, 7, 1.1], [35.8, -199.6, 7, 1.1, 1], [37.6, -186.4, 6, 1.1], [37.4, -181, 6, 1, 0.9], [-13.6, -186.4, 7, 1.2], [-13.4, -200.8, 5], [24.4, -168.6, 6, 1.1], [2.6, -168.4, 6, 1.1, 0.9], [9.6, -168.6, 6], [31.6, -174.4, 5], [-6.6, -170.4, 4]], y); embers(c, X, [[5.2, -210.2, 4, 0.9], [18.8, -210.2, 4, 0.9], [-0.4, -209.6, 3, 0.9], [24.4, -209.6, 3, 0.9]], y);
   // the floor of the fight: rings and circles that cross, let into the flags
-  lampFloor(c, 12, y, -188.6, 11, 'vaults'); inlay(B, y, [[10.2, -166.9, -177.4], [13.8, -166.9, -177.4], [10.2, -199.8, -210], [13.8, -199.8, -210]].map(([x, a, b]) => [[x, a], [x, b]]), { w: 0.1 });
+  lampFloor(c, 12, y, -188.6, 11, 'vaults');
+  // round it a kerb, and bands of long stones that go on to the walls; between them some quarters are laid in setts, others in great slabs, and feet have worn paths
+  yard(c, { S }, p, { x: 12, z: -188.6, y, r0: 13.9, r1: 30, tone: 0.5, bands: [30, 60, 90, 120, 150, 210, 240, 270, 300, 330].map((a) => [a, 1.5]), rings: [[13, 0.9], [19.6, 0.8]], fields: [[32, 58, 14, 19], [122, 148, 14, 19], [212, 238, 14, 19], [302, 328, 14, 19], [62, 88, 20, 27, 1.25, 1.25], [92, 118, 20, 27], [242, 268, 20, 27], [272, 298, 20, 27, 1.25, 1.25], [152, 208, 20.2, 27, 0.7]], keep: (x, z) => hypot(x - 28.6, z + 202) < 2 });
+  for (const [x, z, s, k] of [[2, -180, 11, 'soot'], [25, -195, 12, 'soot'], [-5, -190, 10, 'soot'], [15, -205, 11, 'dust'], [22, -177, 10, 'dust'], [0, -200, 10, 'dust'], [12, -174, 10, 'soot']]) c.mark(k, x, z, s, { y: y + 0.03 });
+  // the two fires shine up the piers, the arches and the saints over them
+  for (const id of ['transept-brazier-nw', 'transept-brazier-ne']) { const b = zone(c, id); for (const [h, v, k] of [[3.4, 1.6, 4], [7.5, 2.6, 5.5], [12, 3.4, 4.5]]) c.w.lamps.push([b.x, y + h, b.y + v, k, y, 0xffb765, 16]); c.w.halos.push([b.x, y + 5, b.y - 1.4, 9, 0x6a3a14]); cast(c, 'pool', b.x, y, b.y + 3, 17, 15, { colour: 0x94703c }); } inlay(B, y, [[10.2, -166.9, -177.4], [13.8, -166.9, -177.4], [10.2, -199.8, -210], [13.8, -199.8, -210]].map(([x, a, b]) => [[x, a], [x, b]]), { w: 0.1 });
   graves(c, y, [[-4, -172.6, 0.6], [30.4, -205.6, 0.7, 1], [-4.8, -207.6, -0.7, 2], [32, -194.8, 0, 0], [32, -189, 0, 1]]); hole(c, S, 28.6, -202, 1.4, y); rubble(S, 33.4, -205, 2.6, 2, 0.9, y, { n: 8, tone: 0.56 }); rubble(S, 26.6, -169, 3, 1.8, 0.8, y, { n: 8, tone: 0.56 }); column(c, S, 33.8, -184.4, 2.7, y, { n: 3, r: 0.8, tone: 0.56 }); column(c, S, 1.6, -173.6, 0.5, y, { n: 3, r: 0.75, tone: 0.56 }); rubble(S, 24, -174.4, 3, 1.6, 0.9, y, { n: 9, tone: 0.56 }); ashes(c, X, [[4.4, -172.2, 6, 1.1, 0.8], [21.6, -172.4, 7, 1.1], [26.6, -175.6, 4]], y); embers(c, X, [[22.8, -173.2, 3, 0.9]], y);
   age(c, p, { each: 85, keep: [[12, -188.6, 5]] }); c.rock(S, 12, -190, 24, y - 6, 101, 0.9); c.rock(S, -4, -190, 13, y - 6, 102, 1.2); c.rock(S, 29, -190, 13, y - 6, 103, 1.2); islet(c, S, 66, -2, -200, -1.0, { w: 12, h: 13, seed: 25 }); islet(c, S, -42, -3, -196, 1.0, { w: 12, h: 11, seed: 28 });
 }
@@ -276,8 +284,9 @@ function round_choir(c, p, B) {
   for (const d of [215, 146, 62, -62, 0]) { const [x, z] = compass(p, d, 16.6); c.mark('rose', x, z, 4.4, { y, yaw: d }); } hole(c, S, ...compass(p, 118, 17.6), 1.5, y); hole(c, S, ...compass(p, -150, 13.6), 1.2, y); for (const [d, r, k] of [[150, 19, 8], [100, 19, 8], [190, 15, 7], [-120, 16, 7], [30, 17, 6]]) c.mark('crack', ...compass(p, d, r), k, { y });
   /* fire */
   for (const id of ['west-side-lamp', 'east-side-lamp']) { const b = zone(c, id); brazier(c, B, b.x, b.y, y, { k: 1.08, yaw: 0.3 }); }
-  for (const [d, r, n, k] of [[-124, 21, 7, 1.2], [-108, 20.8, 5, 1.1], [-89, 20.4, 6, 1.1], [-63, 20.8, 7, 1.2], [-42, 21, 5, 1.1], [-6, 20.8, 6, 1.1], [13, 20.6, 6, 1.1], [34, 20.8, 7, 1.2], [66, 20.2, 6, 1.1], [84, 20.6, 6, 1.2], [112, 20.6, 6, 1.2], [152, 20.6, 7, 1.2], [168, 20.8, 5, 1.1], [190, 20.8, 6, 1.2], [-52, 19.4, 3, 1]]) { cluster(c, X, ...compass(p, d, r), y, { n, size: k, wide: 0.9, pool: 1.2 }); }
+  for (const [d, r, n, k] of [[-120, 21, 8, 1.35], [-115, 20.2, 5, 1], [-121, 19.3, 3, 0.8], [-70, 20.9, 8, 1.4], [-65, 20, 5, 1], [-74.5, 20.1, 4, 0.9], [14, 20.8, 8, 1.35], [19.5, 20.4, 5, 1], [10, 19.8, 3, 0.8], [70, 20.4, 7, 1.3], [75, 20.6, 5, 1], [108, 20.6, 8, 1.4], [113.5, 20.4, 6, 1.1], [110, 19.1, 4, 0.9], [158, 20.6, 8, 1.35], [163, 20.3, 5, 1], [-166, 20.7, 6, 1.2]]) { cluster(c, X, ...compass(p, d, r), y, { n, size: k, wide: 0.9, pool: 0.75 }); }
   c.w.lamps.push([p.x - 3, y + 17.5, p.z - 5, 1.5, y, 0xffb878, 24]); altar(c, S, X, B, [p.x, p.z], y); for (const [d, h] of [[-95, 5], [-68, 7], [20, 8]]) wisp(c, ...((q) => [q[0], y + h, q[1]])(compass(p, d, 17)), 4, 9, 0.2, 0.1);
+  yard(c, { S }, p, { y, r0: 12.4, r1: 21, tone: 0.5, bands: [22, 68, 112, 158, 202, 248, 292, 338].map((a) => [a, 1.3]), fields: [[26, 64, 12.6, 16.3], [116, 154, 12.6, 16.3], [206, 244, 12.6, 16.3], [296, 334, 12.6, 16.3], [72, 108, 17, 21], [252, 288, 17, 21]], keep: (x, z) => [215, 146, 62, -62, 0].some((d) => ((q) => hypot(q[0] - x, q[1] - z) < 2.4)(compass(p, d, 16.6))) || [[118, 17.6], [-150, 13.6]].some(([d, r]) => ((q) => hypot(q[0] - x, q[1] - z) < 1.8)(compass(p, d, r))) });
   age(c, p, { each: 80, keep: [[p.x, p.z, 7]] }); c.rock(S, p.x, p.z, 25, y - 9, 151, 0.9); for (const d of [60, 100, 150, 190]) c.rock(S, ...compass(p, d, 13), 12, y - 10, 152 + d, 1.4);
 }
 const sign = (e, p) => ((e.at(1)[0] - e.at(-1)[0]) * (e.x - p.x) > 0 ? -1 : 1);
@@ -313,7 +322,9 @@ export function room(c, p) { const B = craft(c); rooms[p.id](c, p, B); B.mesh();
 
 /* ---------- past the edge ---------- */
 export function beyond(c) {
-  chests(c); c.base = 0; const { S } = c.area('islands'); minster(S, 101, 7, -424, 1.6, 201, [0.42, 0.5, 0.66]); minster(S, -58, -4, -444, 1.1, 211, [0.36, 0.43, 0.58]);
+  chests(c); c.base = 0; const { S } = c.area('islands'); minster(S, 101, 7, -424, 1.6, 201, [0.42, 0.5, 0.66]); minster(S, 76, 3, -436, 0.95, 205, [0.36, 0.43, 0.58]); minster(S, 124, 9, -432, 1.1, 207, [0.38, 0.45, 0.6]);
+  // somebody still keeps a light in some of its windows
+  if (!c.w.fit) for (const [u, h, v, k] of [[-6, 7, 5.6, 1], [-1.6, 7, 5.6, 1.2], [3, 6.4, 5.6, 1], [8, 7, 5.6, 1.1], [-1.6, 18, 4, 1.2], [-16, 12, 3.4, 1], [16, 9, 3.4, 0.9], [-16, 4, 3.4, 0.8]]) { S.block(101 + u, 7 + h, -424 + v, 0.75 * k, 2.3 * k, 0.3, 0, [0.9, 0.42, 0.12], { glow: true, b: 0.02 }); c.w.halos.push([101 + u, 7 + h, -424 + v + 1, 3.2 * k, 0x8a5020]); } minster(S, -58, -4, -444, 1.1, 211, [0.36, 0.43, 0.58]);
   for (const [x, h, z, a, o] of [[52, -8, -272, -0.9, { w: 10, h: 10, seed: 32 }], [-46, -5, -318, 0.9, { w: 12, h: 13, seed: 33 }], [58, -6, -350, -0.6, { w: 11, h: 11, seed: 31 }], [40, -7, -22, -0.8, { w: 12, h: 12, seed: 30 }], [-44, -6, -30, 0.8, { w: 12, h: 11, seed: 34 }], [-6, -6, -128, 0.1, { w: 11, h: 11, seed: 36 }], [6, -7, -238, 0.2, { w: 12, h: 11, seed: 37 }], [18, -4, -262, -0.2, { w: 9, h: 9, seed: 39 }]]) islet(c, S, x, h, z, a, o);
   for (const [x, h, z, w, t, o] of [[70, 0, -380, 120, 40, 0.5], [120, -6, -410, 130, 40, 0.55], [-70, 2, -400, 120, 46, 0.45], [30, -8, -372, 110, 34, 0.45], [150, 12, -470, 160, 60, 0.4]]) cloud(c, x, h, z, w, t, 0x6d7c92, o); mist(c, 0, FLOOR + 6, Z0 - 21, 40, 18, 0x8a5a30, 0.16);
 }
