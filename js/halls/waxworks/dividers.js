@@ -10,6 +10,7 @@ import { flow, blaze, steam, warm } from './molten.js';
 import { spillOver, votives } from './melt.js';
 import { mould, laid } from './furniture.js';
 import { wheel, studs } from './sluice.js';
+import { heavy } from './masses.js';
 
 const { sin, cos, PI, max, min, round, abs, hypot, ceil } = Math;
 const red = copper.map((v,i)=>v*[1.25,1.22,1.2][i]), tallow = ivory.map((v,i)=>v*[0.78,0.77,0.76][i]), brick = [0.47,0.29,0.21];
@@ -17,20 +18,20 @@ const kind = (id) => made[/^(?:hall|sluice|kilns|hearth|arcade|lights)-([a-z]+)-
 export const isDivider = (id) => !!kind(id);
 
 // Everything a piece is built with. B: a block of stone in the frame of the piece, +X along it, +Z to the south when it is not turned
-function bench(c,p,q,A,M) {
+export function bench(c,p,q,A,M) {
   const yaw=-q.angle*PI/180, F=M.child([q.x,p.y,q.y],yaw), R=rng(round(abs(q.x*731+q.y*97))+11), { S,X }=A;
   const B=(u,y,v,w,h,d,tone=0.5,turn=0,more)=>{ const [x,Y,z]=F.world([u,y,v]); S.block(x,Y,z,w,h,d,yaw+turn,typeof tone==='number' ? tone*R(0.88,1.12):tone.map(t=>t*R(0.85,1.15)),more); };
   const out=(v)=>{ const a=F.world([0,0,0]), b=F.world([0,0,v]); return [b[0]-a[0],b[2]-a[2]]; }; // the way out on that side, on the plan
   const over=(u,y,v,w,l,more)=>spillOver(X,...F.world([u,y,v]),out(Math.sign(v)),w,l,{h:2.72,n:5,deep:0.3,out:0.08,...more});
   const light=(u,y,v,power,colour=0xffb25e,reach=7)=>{ const [x,Y,z]=F.world([u,y,v]); c.lamp(x,Y-c.base,z,power,colour,reach); };
   const candle=(u,y,v,r,l,o)=>X.candle(...F.world([u,y,v]),r,l,o);
-  return { c,p,q,S,X,F,B,R,yaw,over,light,candle, W:q.w, D:q.h, T:q.height };
+  return { c,p,q,A,M,S,X,F,B,R,yaw,over,light,candle, W:q.w, D:q.h, T:q.height };
 }
-const shade = (t,k) => (typeof t==='number' ? t*k:t.map(v=>v*k));
-const few = (k,L) => { for (const [u,y,v,r,l,o] of L) k.candle(u,y,v,r,l,o); };
+export const shade = (t,k) => (typeof t==='number' ? t*k:t.map(v=>v*k));
+export const few = (k,L) => { for (const [u,y,v,r,l,o] of L) k.candle(u,y,v,r,l,o); };
 
 // courses of stone from one end to the other, as high at each place as top(u) says. It is only ever broken from the top down
-function courses(k,top,{ w=k.W, d=k.D, u0=-w/2, each=0.34, long=1.05, tone=0.44, cap=0.17, b=0.035, v=0 }={}) {
+export function courses(k,top,{ w=k.W, d=k.D, u0=-w/2, each=0.34, long=1.05, tone=0.44, cap=0.17, b=0.035, v=0 }={}) {
   const { B,R }=k, high=[], n=ceil(max(...Array.from({length:60},(_,i)=>top(u0+w*(i+0.5)/60)))/each+0.01);
   for (let j=0;j<n;j++) {
     const m=max(1,round(w/long)), off=j%2 ? 0.5:0; for (let i=0;i<m+(off ? 1:0);i++) {
@@ -62,7 +63,7 @@ function kerb(k,tall=k.q.x%2>-0.2 ? 2.5:2.0) {
 function leg(k) { k.turned=k.F.world([1,0,0])[2]>k.F.world([0,0,0])[2] ? -1:1; kerb(k,2.9); }
 
 // Racks of moulds, open on both sides, three boards high
-function shelf(k) {
+export function shelf(k) {
   const { W,D,T,F,R,X }=k, n=W>4 ? 3:2, bay=(W-0.24)/n;
   for (let i=0;i<=n;i++) for (const t of sides) { const u=(i-n/2)*bay, v=t*(D/2-0.16); F.box([u,T/2,v],[0.18,T,0.18],oak); F.box([u,0.12,v],[0.27,0.24,0.27],iron); F.box([u,T-0.22,v],[0.24,0.12,0.24],iron); }
   for (let i=0;i<=n;i++) { const u=(i-n/2)*bay; F.box([u,T-0.08,0],[0.16,0.16,D-0.1],oak); F.beam([u,0.4,-D/2+0.16],[u,T-0.3,D/2-0.16],0.1,0.1,tar); }
@@ -80,7 +81,7 @@ function shelf(k) {
 }
 
 // Crates of tallow in iron frames. They stand close together, no two filled as high
-function crates(k) {
+export function crates(k) {
   const { W,D,T,F,R }=k, n=max(1,round(W/1.75)), step=W/n, lit=k.q.x>0===n>1 ? 0:n-1;
   for (let i=0;i<n;i++) {
     const w=step-0.1, d=D-0.12, h=i===(n>1 ? round(n/2):0) ? T-0.25:max(0.72,(T-0.25)*R(0.55,0.82)), A=F.child([(i-(n-1)/2)*step,0,0],0), rows=max(2,round(h/0.4)), tint=i%2 ? oak:pine;
@@ -165,19 +166,19 @@ function stack(k) {
 }
 
 // split logs between two posts, sawn ends outwards
-function logs(k) {
-  const { W,D,T,F,R,c }=k, r=0.17, n=Math.floor((W-0.6)/(r*2.02)), rows=Math.floor((T-0.3)/(r*1.76));
+export function logs(k) {
+  const { W,D,T,F,R,c }=k, r=k.log ?? 0.17, n=Math.floor((W-0.6)/(r*2.02)), rows=Math.floor((T-0.3)/(r*1.76));
   for (const s of sides) { for (const t of sides) { F.box([s*(W/2-0.12),T/2,t*(D/2-0.25)],[0.17,T,0.17],oak); F.box([s*(W/2-0.12),0.13,t*(D/2-0.25)],[0.24,0.26,0.24],iron); } F.box([s*(W/2-0.12),T-0.14,0],[0.13,0.14,D-0.3],oak); F.box([0,0.1,s*(D/2-0.35)],[W-0.1,0.2,0.2],tar); }
   const fall=(u)=>1-0.45*max(0,(u-0.1)*1.6); // it has been taken from at one end
   for (let j=0;j<rows;j++) for (let i=0;i<n-j%2;i++) {
     const u=(i-(n-1-j%2)/2)*r*2.03; if (j>=rows*fall(u/W) ) continue; const y=0.2+r+j*r*1.76, a=R(-0.06,0.1), q=r*R(0.9,1.02);
     F.rod([u,y,-D/2+0.08+a],[u,y,D/2-0.1+a*0.5],q,tar,8); for (const e of [[-D/2+0.07+a,-0.02],[D/2-0.1+a*0.5,0.02]]) { F.rod([u,y,e[0]],[u,y,e[0]+e[1]],q*0.86,pine,8); F.rod([u,y,e[0]+e[1]],[u,y,e[0]+e[1]*1.4],q*0.45,oak,7); }
   }
-  c.mark('grit',k.q.x,k.q.y,W*0.9); for (const t of sides) k.light(0,1.8,t*(D/2+1.1),1.6,0xffa058,8);
+  c.mark('grit',k.q.x,k.q.y,W*0.9); if (!k.dark) for (const t of sides) k.light(0,1.8,t*(D/2+1.1),1.6,0xffa058,8);
 }
 
 // A wide pan of tallow over a brick hearth
-function pan(k) {
+export function pan(k) {
   const { W,D,T,F,B,c }=k, h=T-0.34, each=h/2, a=W/2-0.04, b=D/2-0.04;
   for (let j=0;j<2;j++) for (const s of sides) { const n=round(W/0.62); for (let i=0;i<n;i++) { const u=((i+0.5)/n-0.5)*2*a; if (j===0 && s>0 && abs(abs(u)-W*0.22)<0.32) continue; B(u,(j+0.5)*each,s*(b-0.17),2*a/n-0.012,each-0.008,0.32,brick,0,{b:0.03}); } const m=round(D/0.6); for (let i=0;i<m;i++) B(s*(a-0.17),(j+0.5)*each,((i+0.5)/m-0.5)*(2*b-0.68),0.32,each-0.008,(2*b-0.68)/m-0.012,brick,0,{b:0.03}); }
   F.box([0,h*0.45,0],[W-0.7,h*0.86,D-0.7],soot,0,0);
@@ -248,7 +249,7 @@ function screen(k) {
   for (const s of sides) { k.over(s*W*0.22,y+0.01,s*(D/2-0.02),1.2,0.5); k.light(s*W*0.25,1.9,s*1.1,1.5,0xffc98a,7.5); }
 }
 
-const made = { oven,kerb,leg,shelf,crates,tank,weir,pipes,stack,logs,pan,bricks,scale,arch,lights,screen };
+const made = { oven,kerb,leg,shelf,crates,tank,weir,pipes,stack,logs,pan,bricks,scale,arch,lights,screen,...heavy() };
 
 export function dividers(c,p) {
   const list=c.lay.plan.items.filter(q=>q.type==='zone' && q.parent===p.id && kind(q.id)); if (!list.length) return;
