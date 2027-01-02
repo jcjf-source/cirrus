@@ -61,12 +61,27 @@ export function wax() {
 #include <opaque_fragment>`); };
   tallow.customProgramCacheKey = () => 'hall wax opens'; return tallow;
 }
-// The same wax where it lies thin on a floor. Here `heat` is how thick it lies: at 0 the flags show through, and its rim is as uneven as they are
+// The same wax where it lies thin on a floor. Here `heat` is how deep it lies: 0 where it would end on a smooth floor, 1 where it is thick and ivory, and below
+// that the mesh goes on for a little, because the flags break its edge. It lies in three skins, one on another: a milky film that the stone shows
+// through, worn off in patches; a second run; and the thick wax near where it came from
 export function film() {
   if (melt) return melt; melt = own(Object.assign(wax().clone(), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.FrontSide })); const { onBeforeCompile: before } = wax();
-  // smooth, so that flames shine on it; its rim stands up and is pale, with a thin dark line where it meets the floor, and where it lies thin one sees the joints through it
-  melt.onBeforeCompile = (s, r) => { before.call(melt, s, r); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float grain=diffuseColor.g; diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.74,.63,.46), .66);').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor*=.5;').replace('k=clamp(vHeat,0.,1.);', 'k=.05, thick=vHeat+(grain-.42)*.1, rim=smoothstep(.1,.13,thick), body=smoothstep(.3,.6,thick); diffuseColor.a=rim*(.95-.12*smoothstep(.24,.38,thick)+.11*body); if(diffuseColor.a<.01) discard; outgoingLight*=mix(.55,1.,smoothstep(.11,.18,thick))*(1.+.2*smoothstep(.13,.2,thick)*(1.-smoothstep(.24,.36,thick)))*(1.-.12*body);'); };
-  melt.customProgramCacheKey = () => 'hall wax film opens'; return melt;
+  melt.onBeforeCompile = (s, r) => { before.call(melt, s, r);
+    s.vertexShader = 'varying vec3 vLies;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLies=(modelMatrix*vec4(position,1.)).xyz;');
+    s.fragmentShader = `varying vec3 vLies;
+float wh(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float wn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+1.),f.x),f.y); }
+` + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+ vec2 wq=vLies.xz+300.; float w1=wn(wq*1.15), w2=wn(wq*2.7+7.), w3=wn(wq*6.1+3.), w4=wn(wq*11.), fray=(w1-.5)*.34+(w2-.5)*.44+(w3-.5)*.34+(w4-.5)*.1;
+ float lies=vHeat+fray*(1.-.5*smoothstep(.45,1.,vHeat)), skin=smoothstep(0.,.05,lies), over=smoothstep(.24,.31,lies+.1*(w4-.5)), body=smoothstep(.46,.66,lies);
+ float worn=smoothstep(.5,.62,.6*wn(wq*vec2(1.5,2.3)+40.)+.4*w4)*(1.-body), fold=wn(wq*1.9+vec2(w1,w2)*2.6+70.), late=smoothstep(.5,.56,fold)*body, high=.006*skin+.012*over+.03*body*(.7+.5*w3)+.016*late;
+ diffuseColor.a=(.36*skin+.3*over+.29*body)*(1.-.72*worn); if(diffuseColor.a<.015) discard;
+ diffuseColor.rgb=mix(mix(vec3(.5,.47,.41),vec3(.62,.55,.43),over),mix(vec3(.6,.47,.3),vec3(.8,.69,.5),.35*late+.65*smoothstep(.25,.75,w2*.6+w3*.4)),body)*(.86+.28*diffuseColor.g)*(.84+.3*w1);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(.62,.3,body);')
+      .replace('#include <emissivemap_fragment>', `{ vec3 a=dFdx(vViewPosition), b=dFdy(vViewPosition), n=normalize(vNormal), u=cross(b,n), v=cross(n,a); float d=dot(a,u); vec3 g=sign(d)*(dFdx(high)*u+dFdy(high)*v); normal=normalize(abs(d)*n+g*1.2); }
+#include <emissivemap_fragment>`)
+      .replace('k=clamp(vHeat,0.,1.);', 'k=.06+.16*body;'); };
+  melt.customProgramCacheKey = () => 'hall wax film lies'; return melt;
 }
 let bell; export function glass() {
   if (bell) return bell; bell = own(pbr({ color: 0xbfd2dc, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide, vertexColors: false }, 'soft'));
