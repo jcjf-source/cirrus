@@ -11,7 +11,7 @@ import { wheel } from './sluice.js';
 
 const { sin, PI, atan2, hypot, min, max } = Math;
 // a stone that lies between two places
-const slant = (S,a,b,w,h,tone,bevel=0.05) => { const [x,y,z]=b.map((v,i)=>v-a[i]), f=hypot(x,z); S.block((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,w,h,hypot(f,y),atan2(x,z),tone,{pitch:-atan2(y,f),b:bevel}); };
+export const slant = (S,a,b,w,h,tone,bevel=0.05) => { const [x,y,z]=b.map((v,i)=>v-a[i]), f=hypot(x,z); S.block((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,w,h,hypot(f,y),atan2(x,z),tone,{pitch:-atan2(y,f),b:bevel}); };
 
 // e: the edge of the floor, lines: where the piers of its arcade stand, bays: what is in each bay ('kettle', 'stair' or nothing), high: how high the
 // gallery lies over it, deep: how far back it goes

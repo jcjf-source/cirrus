@@ -7,7 +7,7 @@ import { border } from '../ground.js';
 import { CASTER, T } from '../../gfx.js';
 import { crown } from '../wax.js';
 import { ledgeLights } from './lights.js';
-import { furnaceHall, roofCrane } from './furnacehall.js';
+import { furnaceHall, roofCrane, slant } from './furnacehall.js';
 
 const { abs, max, min, round, sin, cos } = Math;
 const SIDES = [-1, 1];
@@ -117,6 +117,17 @@ export function returns(S, e, lo, hi, height, v, depth = 2.15) {
   }
 }
 
+// The crossing was vaulted once. From the cornice over the lower arches a stepped buttress goes up in front of every pier, with a course round it at each
+// step, and from its head the first stones of a great rib still reach out over the room, each broken off at another length. up: how high each storey is
+function springers(S, e, lines, up) {
+  const at=(u,v,h)=>{ const [x,z]=e.at(u,v); return [x,e.y+h,z]; };
+  for (const [i,u] of lines.entries()) S.part('pier',()=>{
+    let h=up-0.02; for (const [w,d,t,tone] of [[1.7,0.95,0.5,0.6],[1.36,0.8,1.9,0.47],[1.5,0.9,0.2,0.68],[1.16,0.68,2.0,0.5],[1.46,0.9,0.24,0.66],[1.7,1.05,0.34,0.7]]) { S.block(...at(u,0.98-d/2+0.1,h+t/2),w,t+0.02,d,e.yaw,tone,{b:0.05}); h+=t; }
+    const r=4.6, n=4+(i*3+1)%4, P=a=>at(u,0.55-r*(1-cos(a)),h-0.1+r*sin(a)); let was=P(0);
+    for (let k=1;k<=n;k++) { const q=P(k*0.15); slant(S,was,q,k===n ? 0.66:0.86,0.8,0.6*S.R(0.9,1.1),0.07); if (k<n) for (const s of SIDES) { const [x,z]=e.at(s,0), [a,b]=e.at(0,0), m=v=>[v[0]+(x-a)*0.4,v[1]-0.3,v[2]+(z-b)*0.4]; slant(S,m(was),m(q),0.24,0.28,0.7,0.05); } was=q; }
+  });
+}
+
 function side(p, e) {
   const north = e.n[1] < -0.56, west = e.n[0] < -0.65;
   switch (p.id) {
@@ -197,6 +208,7 @@ export function perimeter(c, p, S, X, M) {
         c.watching.push(({cam})=>{ const near=Math.abs(cam.position.x+12)<42 && cam.position.z>-262 && cam.position.z<-176 && cam.position.y<p.y+45; for (const m of c.made['foundry vault'] ?? []) m.visible=!near; });
       }
       if (behind) { furnaceHall(c,p,S,X,M,e,lines,behind,storey-0.3); if (fell) { const [x,z]=e.at((lines[fell]+lines[fell-1])/2-(fell===4 ? -2.5:2.5),6.2); roofCrane(c,S,M,[x,p.y+storey-0.7,z],-0.1,6.6); } }
+      if (sluice) springers(S,e,fell ? lines.filter((_,i)=>i!==(fell===4 ? 4:0)):lines,storey);
       returns(S,e,lines[0],lines.at(-1),storey * (upper ? 2 : 1),back);
       const seed=round(abs(e.x*3+e.z))%17;
       if (fell) { // what stands of the gallery on either side ends in torn stone, and the floor between lies bare

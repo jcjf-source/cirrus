@@ -9,6 +9,7 @@ import { CREAM } from './waxworks/molten.js';
 import { surface } from './waxworks/paving.js';
 import { dressRoad } from './waxworks/passages.js';
 import { stock } from './waxworks/stock.js';
+import { dividers } from './waxworks/dividers.js';
 import { watchtower } from './waxworks/outlook.js';
 export { horizon as beyond } from './waxworks/outlook.js';
 
@@ -25,6 +26,7 @@ export function view(lay) {
   const hall = lay.at('casting-hall');
   hall.enter = [-15.55, 23];
   lay.at('receiving-hearth').enter = [0,3.45]; // Dry flags beside the molten channel.
+  lay.at('rendering-kilns').enter = [8,10]; // beside the chimney stack
   lay.at('uncounted-moulds').enter = [2.56,3.32];
   lay.at('dipping-arcade').enter = [0,-2];
   lay.at('crane-perch').enter = [-6.43,-8.282];
@@ -68,6 +70,7 @@ export function room(c, p) {
   stock(c,p,S,X,M);
   M.flush();
   closeArea(c,p.id);
+  dividers(c,p);
   closeArea(c,'foot ' + p.id);
   if (p.id === 'casting-hall') {
     for (const id of ['foundry walls','foundry vault','foundry pendants']) closeArea(c,id);

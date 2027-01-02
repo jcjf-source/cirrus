@@ -28,7 +28,13 @@ const noise = `
     f=f*f*(3.-2.*f);
     return mix(mix(grain(i),grain(i+vec2(1.,0.)),f.x),mix(grain(i+vec2(0.,1.)),grain(i+1.),f.x),f.y);
   }
-  vec2 w2(vec2 p) { return vec2(eddy(p*.8),eddy(p*.8+7.3))-.5; }
+  // wax from a dark ember red (0) over orange to a hot yellow (1)
+  vec3 honeyed(float k) { k=clamp(k,0.,1.); return mix(mix(vec3(.13,.022,.002),vec3(.66,.17,.012),smoothstep(0.,.5,k)),vec3(1.12,.5,.085),smoothstep(.5,1.,k)); }
+  // thin white hot veins that the stream draws out and folds
+  float veins(vec2 q) { vec2 w=vec2(eddy(q*.9+waxClock*.06),eddy(q*.9+7.3))-.5; vec2 e=q*vec2(1.5,.6)+w*2.4; float a=eddy(e)*.6+eddy(e*2.3+4.)*.28+eddy(e*5.+9.)*.12; float on=smoothstep(.35,.65,eddy(q*.7+21.)); return ((1.-smoothstep(.0,.07,abs(a-.5)))*.8+.35*(1.-smoothstep(.0,.05,abs(a-.64))))*on; }
+  // broad slow swells. x: how high, y: how far it slopes towards the light, z: which way it drifts
+  float swell(vec2 q) { vec2 w=vec2(eddy(q*.45+vec2(waxClock*.05,0.)),eddy(q*.45+7.3))-.5; return eddy(q*vec2(.95,.5)+w*2.6)*.72+eddy(q*vec2(1.9,1.1)+w*3.4+5.)*.28; }
+  vec3 silk(vec2 q) { float a=swell(q), b=swell(q+vec2(.12,-.16)); return vec3(smoothstep(.2,.8,a),(a-b)*5.,eddy(q*.4+3.)); }
 `;
 const fragment = noise + `
   uniform vec3 flow; uniform vec2 ends; uniform float c_rolls;
@@ -124,39 +130,34 @@ export function steam(c,[x,y,z],r,h,chimney=false) {
 
 // c.honey: paler, thicker and less fierce, like wax that is about to set. Its edges have turned to cream. Or the words of a level's own wax
 const honey = 'vec3 hot = beeswax(localWax); float rimmed = smoothstep(.72,1.,abs(localWax.x-.5)*2.); totalEmissiveRadiance = mix(vec3(.36,.13,.02) + min(hot, vec3(1.1))*vec3(.5,.42,.3), vec3(.34,.19,.07), rimmed*.75);';
-// The wax of the Waxworks itself (c.honey). A channel is a stone trench that is full from wall to wall, well below the paving: hot yellow along its middle,
-// deep orange beside that, and a dark crust in broken plates along the walls, some of which have come loose and drift. The eye looks down over the edge:
-// where its line meets a wall before it meets the wax, it sees the courses of that wall, lit from below. The walls lean back a little, so that both of
-// them show even from straight above. A fall is brightest at the lip; further down it tears into ropes
+// The wax of the Waxworks itself (c.honey). A channel is a stone trench that is full from wall to wall, well below the paving: honey and cream gold that
+// turns over in a few slow, broad swells, amber where it is deep, brighter towards the fall. Along the walls it has begun to set, in a paler soft skin.
+// The eye looks down over the edge: where its line meets a wall before it meets the wax, it sees the courses of that wall, lit from below. The walls lean
+// back a little, so that both of them show even from straight above. A fall is brightest at the lip; further down it tears into ropes
 export const CREAM = `vec2 m=(localWax-.5)*flow.xy; float face=clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.); if(!gl_FrontFacing) face=max(face,.4); vec3 o;
   if(flow.z<-4.) { float fell=(1.-localWax.y)*flow.y, low=1.-localWax.y, run=waxClock*1.5, w=eddy(vec2(m.x*.9,fell*.35-run*.5))-.5;
-    float a=eddy(vec2(m.x*2.6+w*1.6,fell*.42-run))*.5+eddy(vec2(m.x*6.3+w*3.,fell*.8-run*1.3))*.32+eddy(vec2(m.x*13.,fell*1.5-run*1.7))*.18;
-    if(low>.3&&a<.18+.18*smoothstep(.3,.75,low)*smoothstep(1.,.86,low)) discard; // torn
-    float hot=clamp(.95-1.15*smoothstep(.08,.6,low)+1.5*(a-.42)+.75*smoothstep(.84,1.,low),0.,1.);
-    o=mix(vec3(.55,.11,.008),vec3(1.,.36,.04),smoothstep(.0,.45,hot)); o=mix(o,vec3(1.2,.64,.15),smoothstep(.4,1.,hot)); o*=.5+.5*face; }
-  else if(flow.z==0.) { float d=length(m/flow.xy)*2., a=eddy(m*1.5+vec2(0.,waxClock*.25))*.6+eddy(m*3.9-vec2(0.,waxClock*.4))*.4;
-    if(c_rolls>.5) { o=mix(vec3(.55,.13,.008),vec3(1.1,.54,.11),smoothstep(.25,.7,a+.5*(1.-d))); o*=.45+.6*face; } else o=beeswax(localWax); }
-  else if(abs(flow.z)>2.) { o=beeswax(localWax); }
+    float a=eddy(vec2(m.x*2.2+w*1.4,fell*.22-run))*.62+eddy(vec2(m.x*5.3+w*2.,fell*.4-run*1.3))*.38;
+    if(low>.3&&a<.16+.16*smoothstep(.3,.75,low)*smoothstep(1.,.86,low)) discard; // torn
+    float hot=clamp(.9-.55*smoothstep(.08,.6,low)+1.1*(a-.45)+.5*smoothstep(.84,1.,low),0.,1.);
+    o=honeyed(hot)*(.42+.62*face)+vec3(.2,.14,.07)*pow(face,9.)*smoothstep(.45,.75,a); }
+  else if(flow.z==0.||abs(flow.z)>2.) { bool still=flow.z==0.; float d=still?length(m/flow.xy)*2.:abs(localWax.x-.5)*2.; vec2 q=m; if(still) { float a=waxClock*.1-d*1.9; q=mat2(cos(a),sin(a),-sin(a),cos(a))*m; } else q.y-=flow.z*waxClock*.5;
+    vec3 v=silk(q*(still?1.1:1.6)); o=honeyed(.34+.55*v.x+.2*(1.-d))+vec3(.14,.1,.05)*smoothstep(.1,.5,v.y); if(still&&c_rolls<.5) o=mix(o,vec3(.4,.26,.12),.75*smoothstep(.8,.9,d+.1*(v.x-.5))); o*=still&&c_rolls<.5?1.:.5+.55*face; }
   else { vec2 hf=flow.xy*.5; float deep=flow.y<4.||flow.z*flow.z>1.2 ? 0. : min(.66,flow.x*.28), lean=.24; vec3 ray=waxAt-waxEye; ray/=max(-ray.z,.05);
     vec2 t2=(hf-sign(ray.xy)*m)/(abs(ray.xy)+lean), t3=(hf+sign(ray.xy)*m)/max(lean-abs(ray.xy),1e-3); vec2 t=min(t2,t3); float hit=min(t.x,t.y);
     float h=mix(ends.x,ends.y,localWax.y);
     if(hit<deep) { float low=hit/deep; vec2 on=m+ray.xy*hit; float along=t.x<t.y?on.y:on.x, row=step(.52,low), st=along/1.05+.5*row, joint=max(smoothstep(.465,.49,abs(fract(st)-.5)),1.-smoothstep(.0,.05,abs(low-.52)));
-      vec3 stone=vec3(.17,.125,.09)*(.7+.5*grain(vec2(floor(st),row)))*(.75+.5*eddy(vec2(along*5.,low*3.)))*(1.-.7*joint);
-      o=stone*(vec3(.3)+vec3(3.1,.95,.13)*(.14+low*low)*(.55+.5*h)); o+=vec3(.3,.065,.005)*smoothstep(.8,1.,low)*(.5+.5*h); }
-    else { vec2 at=m+ray.xy*deep, half_=hf-lean*deep; float D=abs(at.x)/half_.x, Y=(half_.y-abs(at.y))/half_.x; vec2 q=vec2(at.x,at.y-flow.z*waxClock*.3);
-      float slow=eddy(q*vec2(.9,.38)+3.)-.5, mid=eddy(q*vec2(2.1,.9)+w2(q)*.8+11.)-.5, fine=eddy(q*vec2(5.5,2.6)+w2(q)*1.5)-.5;
-      float body=1.-smoothstep(.0,1.,abs(at.x/half_.x+slow*.8)), hot=clamp(.04+.66*body*(.62+.5*h)+.72*mid+.34*fine,0.,1.);
-      o=mix(vec3(.25,.04,.003),vec3(.6,.145,.008),smoothstep(.02,.4,hot)); o=mix(o,vec3(.98,.44,.06),smoothstep(.4,.85,hot));
-      // plates: cells of crust, whole against the walls and single ones adrift
-      vec2 g=q*vec2(1.9,1.2)+.5*(vec2(eddy(q*2.3),eddy(q*2.3+9.))-.5)+.16*(vec2(eddy(q*7.),eddy(q*7.+5.))-.5), c=floor(g), f=g-c; float d1=9., d2=9.; vec2 id=c; for(int i=-1;i<2;i++) for(int j=-1;j<2;j++) { vec2 k=vec2(float(i),float(j)), r=k+.15+.7*vec2(grain(c+k+7.),grain(c+k+31.))-f; float l=length(r); if(l<d1) { d2=d1; d1=l; id=c+k; } else if(l<d2) d2=l; }
-      float gap=d2-d1+.1*fine, near=min(D,1.)+.12*slow-(Y<.25?Y*.5-.12:0.), shut=step(.72-.2*grain(id+3.),near+.1*(grain(id)-.5)), loose=step(.93+.05*h,grain(id+57.))*step(D,.8);
-      float rim=smoothstep(.86,.93,D+.3*mid+.16*fine); float plate=max(rim,max(shut*smoothstep(.5,.6,D+.3*mid),loose)*smoothstep(.07,.15,gap));
-      vec3 crustc=vec3(.075,.03,.014)*(.6+1.1*eddy(q*7.)); crustc+=vec3(.42,.085,.006)*(1.-smoothstep(.12,.3,gap))*(.4+.6*h)*(1.-rim);
-      o=mix(o,crustc,plate*.94); } }
+      vec3 stone=vec3(.17,.135,.1)*(.7+.5*grain(vec2(floor(st),row)))*(.75+.5*eddy(vec2(along*5.,low*3.)))*(1.-.7*joint);
+      o=stone*(vec3(.3)+vec3(2.3,1.2,.42)*(.14+low*low)*(.55+.5*h));
+      o=mix(o,vec3(.36,.25,.13),smoothstep(.74,.86,low+.3*(eddy(vec2(along*.8,2.))-.5))*.85); } // the line it has left on the wall
+    else { vec2 at=m+ray.xy*deep, half_=hf-lean*deep; float D=max(abs(at.x)/half_.x,1.-(half_.y-abs(at.y))/half_.x); vec2 q=vec2(at.x,at.y-flow.z*waxClock*.22);
+      vec3 v=silk(q); float heart=1.-smoothstep(.1,1.,abs(at.x/half_.x+.5*(v.z-.5)));
+      o=honeyed(-.16+.66*v.x+.2*heart+.3*h)+vec3(.95,.62,.22)*veins(q)*(.25+.75*heart)*(.4+.6*h)+vec3(.12,.06,.015)*smoothstep(.12,.55,v.y)*(.5+.6*h);
+      float edge=D+.34*(eddy(vec2(q.y*.55,at.x>0.?3.:9.))-.5), skin=smoothstep(.72,.8,edge); // it lies on the wax as a soft lip, with a shadow before it
+      o*=1.-.3*smoothstep(.6,.73,edge)*(1.-skin); o=mix(o,mix(vec3(.16,.06,.014),vec3(.07,.035,.014),smoothstep(.76,.95,edge))*(.6+.8*eddy(at*6.)),skin*.94); } }
   totalEmissiveRadiance=o;`;
 function liquid(c, geometry, at, d, rotation, ends = [0.6, 0.6], rolls = 0) {
   if (c.w.fit) return;
-  const m = new T.MeshStandardMaterial({ side:T.DoubleSide, color:0, roughness:0.66 });
+  const m = new T.MeshStandardMaterial({ side:T.DoubleSide, color:0, roughness:c.honey===CREAM ? 0.3:0.66 });
   m.onBeforeCompile = s => {
     s.uniforms.waxClock = c.w.time;
     s.uniforms.flow = { value: new T.Vector3(...d) };
@@ -189,7 +190,7 @@ export function flow(c, [x,y,z], w, h, yaw, speed = 1, tilt = -H, heat = 1, ends
       warm(c,x+sin(yaw)*u,y+0.53,z+cos(yaw)*u,(ends ? 0.55 : 0.8)*w*heat*dim*hot(u));
     }
     const on = c.lay?.shapeOf(x,z) && c.lay.ground(x,z);
-    if (heat===1 && Math.abs(on-y)<0.4) spill(c.w,x,on+(sunk ? 0.088:0.03),z,6,{size:[w/2,h/2],yaw,colour:sunk ? 0xff8430:0xffa044,power:dim*(ends ? 0.26+0.2*(ends[0]+ends[1]) : 0.62)});
+    if (heat===1 && Math.abs(on-y)<0.4) spill(c.w,x,on+(sunk ? 0.088:0.03),z,6,{size:[w/2,h/2],yaw,colour:sunk ? 0xff8a33:0xffa044,power:(sunk ? 0.62 : dim)*(ends ? 0.26+0.2*(ends[0]+ends[1]) : 0.62)});
   }
 }
 

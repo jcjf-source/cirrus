@@ -6,6 +6,8 @@ import { cauldron, kiln } from './furnaces.js';
 import { castingTables, dipping, loft, wicks } from './carpentry.js';
 import { crane, wharf } from './crane.js';
 import { cooling, mouldRoom } from './cold.js';
+import { furniture } from './furniture.js';
+import { isDivider } from './dividers.js';
 
 const iron = [0.21, 0.2, 0.2];
 
@@ -13,7 +15,11 @@ const iron = [0.21, 0.2, 0.2];
 export function equipment(c, p, S, X, M, q) {
   const { x, y: z, w, h, height: high } = q, y = p.y;
   const yaw = -q.angle * Math.PI / 180;
-  if (q.kind === 'hazard' || q.id === 'dry-trough-loft') {
+  if (isDivider(q.id)) return; // dividers.js builds them, all of a room together
+  const own = furniture(q.id);
+  if (own) {
+    own(c, p, S, X, M, q);
+  } else if (q.kind === 'hazard' || q.id === 'dry-trough-loft') {
     trench(c, p, S, X, M, q);
   } else if (q.id.includes('medallion')) {
     medallion(c, p, S, M, q);
@@ -71,14 +77,14 @@ function flue(c, p, S) {
       [1.6,1.44,1.06],{pitch:-Math.atan2(k-h,b-a),b:0.012,glow:true});
   }
   let t = -1;
-  c.lay.canStrike = player => t < 0 && Math.abs(player.z-z) < 2.65 && Math.hypot(player.x-x,player.z-z) < 3.83;
+  c.lay.canStrike = player => t < 0 && Math.hypot(player.x-x,player.z-z) < 4.6;
   c.watching.push((g,dt) => {
     const { act } = g.p;
     if (t < 0) {
       // Visitors on a stick or touch screen can also shoulder the cracked
       // mortar with a roll. Passing along the wall leaves the panel alone.
       const roll = g.exploring && act?.id==='dodge' && Math.abs(g.p.x-x)<1.47 && Math.abs(g.p.z-z)<1.58;
-      if (!c.lay.canStrike(g.p) || !(roll || act?.id==='attack' && act.t>=0.16)) return;
+      if (!c.lay.canStrike(g.p) || !(roll || act && act.id!=='dodge' && act.id!=='arrive' && act.t>=0.16)) return;
       g.shake?.(0.2);
       import('../../audio.js').then(({sfx})=>sfx('fissure'));
       t=0;

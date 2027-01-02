@@ -11,6 +11,7 @@ import { stagesFor } from '../js/realm_stages.js';
 // The painter's canvas is not needed to see where somebody stands
 const nothing = () => new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 100 : k === 'data' ? new Uint8ClampedArray(4) : nothing()), apply: () => nothing(), set: () => true });
 globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => nothing(), style: {} }) };
+const { HallFights } = await import('../js/hall_fights.js'); // it wants that canvas
 
 // as the game builds them: a hall may narrow or move a room of its plan
 const levels = [];
@@ -73,4 +74,31 @@ test('only a planned level can be opened for play', () => {
   assert.equal(playSite(new URLSearchParams('play=lamps&stage=warrant')).boss, 'snuffer');
   assert.equal(playSite(new URLSearchParams('play=lamps&stage=nowhere')), null);
   assert.equal(playSite(new URLSearchParams('explore=lamps&stage=warrant')), null);
+});
+
+test('every chest can be walked up to once the secret doors are open', () => {
+  for (const { slug, lay, item } of levels) {
+    assert.ok(lay.chests.length > 0, slug);
+    for (const d of lay.doors()) lay.open(d.door);
+    const paths = new FightFloor(lay), start = item('start'), field = paths.field(start.x, start.y, 3000);
+    for (const q of lay.chests) {
+      let near = Infinity;
+      for (const k of field.cost.keys()) { const m = paths.middle(k); near = Math.min(near, Math.hypot(m.x - q.x, m.z - q.y)); }
+      assert.ok(near < 1.9, `${slug} ${q.id} ${near}`); // it opens at 2.2 m
+    }
+  }
+});
+
+test('only a fight right beside a chest keeps it shut', () => {
+  const said = [], g = Object.create(HallFights(class { active(e) { return !e.dead && e.st !== 'idle'; } }).prototype);
+  Object.assign(g, { paths: { clear: () => true }, ui: { toast: (t) => said.push(t) } });
+  const chest = { x: 0, z: 0, v: 1 }, guard = { x: 4, z: 0, plat: 1, st: 'chase' };
+  g.foes = [{ x: 4, z: 0, plat: 1, st: 'idle' }, { x: 30, z: 0, plat: 1, st: 'chase' }];
+  assert.equal(g.guarded(chest), false);
+  g.foes.push(guard);
+  assert.equal(g.guarded(chest), true);
+  assert.equal(g.guarded(chest), true);
+  assert.equal(said.length, 1); // told once, not every frame
+  guard.dead = true;
+  assert.equal(g.guarded(chest), false);
 });

@@ -9,6 +9,7 @@ import { wheel, catchBasin } from './sluice.js';
 import { warmer } from './furnaces.js';
 import { warmths } from '../trodden.js';
 import { votives } from './melt.js';
+import { covered } from './masses.js';
 
 const { PI, sin, cos } = Math;
 
@@ -92,6 +93,7 @@ function furnaceFloor(c,p,S,X,M) {
     [[-36.714,-55.426,1.32],[-40.318,-71.748,0.96],[15.573,-60.932,-1.56],[-21.762,-43.824,PI],[-11.907,-86.478,0]] :
     [[-74.33,-164.583,0.13],[-95.713,-126.341,1.51],[-84.63,-111.689,PI],[-41.63,-133.29,-1.71],[-59.684,-112.352,-2.166]];
   for (const [i,[x,z,a]] of piles.entries()) {
+    if (covered(c,x,z)) continue;
     const F=M.child([x,p.y,z],a);
     if (!i || i===2) {
       // The logs have cut ends, dark bark and a retaining frame.
@@ -122,6 +124,7 @@ function furnaceFloor(c,p,S,X,M) {
     [[-3.341,-43.55,PI],[-41.452,-68.57,1.234],[12.88,-55.65,-1.78],[-16.2,-86.716,0]] :
     [[-83.64,-161.77,0.013],[-94.94,-145.69,H],[-95.149,-131.204,H],[-61.43,-110.064,PI],[-46.819,-155.064,-0.86]];
   for (const [i,[x,z,a]] of racks.entries()) {
+    if (covered(c,x,z)) continue;
     if (i%2===0) c.put('hallCandelabra',x,z,a,1.098);
     else c.put('hallRack',x,z,a,1.167);
     const F=M.child([x,p.y,z],a);

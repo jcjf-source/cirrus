@@ -1552,7 +1552,7 @@ export const Combat = (Base) =>
         this.chest &&
         !this.chest.open &&
         Math.hypot(p.x - this.chest.x, p.z - this.chest.z) < 2.2 &&
-        !this.foes.some((e) => e.plat === this.chest.v && !e.dead)
+        !this.guarded(this.chest)
       )
         this.openChest();
       this.atShip = this.bossDead && Math.hypot(p.x - w.shipAt[0], p.z - w.shipAt[2]) < 7.5;
@@ -1644,6 +1644,10 @@ export const Combat = (Base) =>
           }
         });
       });
+    }
+    // whoever has to fall before a chest opens: everybody on its island
+    guarded(c) {
+      return this.foes.some((e) => e.plat === c.v && !e.dead);
     }
     openChest() {
       const c = this.chest;

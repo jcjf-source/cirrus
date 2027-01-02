@@ -2,7 +2,7 @@ import { mist } from '../air.js';
 import { H, sides, iron, bronze, brass, oak, ivory, flax } from './forge.js';
 import { links, bank as wax } from '../wax.js';
 import { arch, jambs, pier, rise } from '../gothic.js';
-import { cascade, spillOver, votives } from './melt.js';
+import { runs, spillOver, votives } from './melt.js';
 
 const { sin, cos, PI } = Math;
 
@@ -73,7 +73,7 @@ function crusted(c,S,X,M,e,lines,h) {
 // kind 0: the whole shaft, 1: the upper half, 2: none. Candles stand on the capital it began at
 export function pour(c,X,x,z,y,h,r,a,kind) {
   if (kind===2) return;
-  cascade(X,x,z,r*1.2,y+(kind ? h*0.42:0.3),y+h-0.05,a,kind ? {half:0.95,foot:0,short:0.25,thick:0.13,lip:r*0.3}:{half:1.35,foot:r*0.9,thick:0.2,lip:r*0.42});
+  runs(X,x,z,r*1.2,y+(kind ? h*0.42:0.3),y+h-0.05,a,kind ? {half:0.95,foot:0,thick:0.13,lip:r*0.3}:{half:1.35,foot:r*0.9,thick:0.2,lip:r*0.42});
   for (let i=0;i<(kind ? 3:5);i++) { const t=(i-(kind ? 1:2))*0.3*r, d=r*1.26; X.candle(x+sin(a)*d+cos(a)*t,y+h+0.02,z+cos(a)*d-sin(a)*t,c.R(0.06,0.1),c.R(0.18,0.55),{flow:false}); }
 }
 function wallRack(c,F,w) {
@@ -143,7 +143,7 @@ export function ledgeLights(c,p,S,X,M,e,lines,h,r,storey,solid,behind) { // behi
 // One body of wax from the head of a pier to its foot, and a broad bank there with the shorter candles, that fans onto the flags.
 export function drapedPier(c,S,X,x,y,z,h,r,angle) {
   pour(c,X,x,z,y,h,r,angle,0);
-  cascade(X,x,z,r*1.22,y+h*0.3,y+h-0.05,angle+2.5,{half:0.8,foot:0,short:0.3,thick:0.12,lip:r*0.35});
+  runs(X,x,z,r*1.22,y+h*0.3,y+h-0.05,angle+2.5,{half:0.8,foot:0,thick:0.12,lip:r*0.35});
   bank(X,x+sin(angle)*r*1.3,y,z+cos(angle)*r*1.3,2.79*r,1.96*r,0.761*r,9,{yaw:angle});
   c.spill(x+sin(angle)*r,z+cos(angle)*r,1.793*r,y-c.base);
 }

@@ -38,7 +38,7 @@
       "h": 46,
       "shape": "polygon",
       "role": "arena",
-      "clear": 38,
+      "clear": 6,
       "level": 8,
       "points": [
         {
@@ -92,7 +92,7 @@
       "h": 60,
       "shape": "polygon",
       "role": "arena",
-      "clear": 44,
+      "clear": 0,
       "level": 8,
       "points": [
         {
@@ -258,7 +258,7 @@
       "h": 60,
       "shape": "polygon",
       "role": "arena",
-      "clear": 46,
+      "clear": 28,
       "level": 2,
       "points": [
         {
@@ -381,7 +381,7 @@
       "h": 58,
       "shape": "polygon",
       "role": "arena",
-      "clear": 44,
+      "clear": 34,
       "level": 0,
       "points": [
         {
@@ -1575,6 +1575,1917 @@
       "kind": "objective",
       "shape": "round",
       "height": 2.4
+    },
+    {
+      "id": "hall-kettle",
+      "type": "zone",
+      "name": "Copper kettle and trough",
+      "notes": "A full-size copper kettle on its own hearth in the west aisle. An open trough carries its wax over the heads of whoever walks by and pours it into the west channel.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -21.4,
+      "y": -345,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 3.1
+    },
+    {
+      "id": "hall-kettle-post",
+      "type": "zone",
+      "name": "Trough post",
+      "notes": "The one post that holds up the far end of the trough, on the bank of the west channel.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -14.5,
+      "y": -345,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 0.8,
+      "h": 0.8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.4
+    },
+    {
+      "id": "hall-dipping",
+      "type": "zone",
+      "name": "Dipping bath",
+      "notes": "A long bath of hot wax under a timber frame. Rods of pale tapers lie across the frame; some have been let down into the bath.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -21.6,
+      "y": -331,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 2.3,
+      "h": 6.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.2
+    },
+    {
+      "id": "hall-mould-table",
+      "type": "zone",
+      "name": "Mould table",
+      "notes": "A heavy oak table with iron mould trays, half of them poured, bundles of finished tapers and a candle to work by.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 20.9,
+      "y": -340,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 6,
+      "h": 2.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.7
+    },
+    {
+      "id": "hall-vat-cart",
+      "type": "zone",
+      "name": "Wheeled vat",
+      "notes": "A hooped vat of set wax on four iron wheels, left beside a pile of moulds.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 24.4,
+      "y": -351.8,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 6,
+      "h": 3.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.9
+    },
+    {
+      "id": "hall-mould-stack",
+      "type": "zone",
+      "name": "Stacked moulds",
+      "notes": "Low iron moulds stacked for cooling. They stay under 1.3 m, so the camera sees over them.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 20.6,
+      "y": -325,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 3.6,
+      "h": 2.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.25
+    },
+    {
+      "id": "sluice-kettle",
+      "type": "zone",
+      "name": "Copper kettle and trough",
+      "notes": "A copper kettle on its hearth north of the west canal, with a trough that feeds it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -33,
+      "y": -223,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 3.1
+    },
+    {
+      "id": "sluice-kettle-post",
+      "type": "zone",
+      "name": "Trough post",
+      "notes": "The post under the far end of the trough, on the bank of the west canal.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -33,
+      "y": -217.5,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 0.8,
+      "h": 0.8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.4
+    },
+    {
+      "id": "sluice-dipping",
+      "type": "zone",
+      "name": "Taper rack",
+      "notes": "A tall double rack of great tapers, hung up to harden where the whole crossing sees them.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 7.6,
+      "y": -222.2,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 6.8,
+      "h": 2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.5
+    },
+    {
+      "id": "sluice-mould-table",
+      "type": "zone",
+      "name": "Mould table",
+      "notes": "A low mould table south of the west canal. It stays under 1.3 m, so the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -29.2,
+      "y": -208.5,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 6,
+      "h": 2.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.25
+    },
+    {
+      "id": "sluice-vat-cart",
+      "type": "zone",
+      "name": "Wheeled vat",
+      "notes": "A hooped vat on iron wheels beside a pile of moulds, waiting for the overflow sluice.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 1.4,
+      "y": -235.8,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 6,
+      "h": 3.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.9
+    },
+    {
+      "id": "hall-crates-1",
+      "type": "zone",
+      "name": "Tallow crates",
+      "notes": "Iron-bound crates with raw tallow in them, not all of them full.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -19.6,
+      "y": -356,
+      "parent": "casting-hall",
+      "angle": 90,
+      "w": 4.6,
+      "h": 1.9,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.9
+    },
+    {
+      "id": "hall-crates-2",
+      "type": "zone",
+      "name": "Tallow crates",
+      "notes": "Iron-bound crates with raw tallow in them, not all of them full.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -21.5,
+      "y": -335.95,
+      "parent": "casting-hall",
+      "angle": 90,
+      "w": 2.5,
+      "h": 2.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.5
+    },
+    {
+      "id": "hall-leg-1",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "The end of the low wall, where it turns into the aisle.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -19.4,
+      "y": -320.2,
+      "parent": "casting-hall",
+      "angle": 90,
+      "w": 4.3,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "hall-kerb-1",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -17.9,
+      "y": -317.2,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 7.2,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "hall-kerb-2",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -6.4,
+      "y": -317.2,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 6.2,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "hall-kerb-3",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 6.2,
+      "y": -317.2,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 5.8,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "hall-kerb-4",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 17.3,
+      "y": -317.2,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 6.2,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "hall-leg-2",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "The end of the low wall, where it turns into the aisle.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 19.7,
+      "y": -319.7,
+      "parent": "casting-hall",
+      "angle": 90,
+      "w": 3.3,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "hall-pan-1",
+      "type": "zone",
+      "name": "Tallow pan",
+      "notes": "A wide copper pan set in a low brick hearth.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 27.2,
+      "y": -320.4,
+      "parent": "casting-hall",
+      "angle": -10,
+      "w": 3.6,
+      "h": 2.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1
+    },
+    {
+      "id": "hall-shelf-1",
+      "type": "zone",
+      "name": "Mould shelves",
+      "notes": "A tall rack of iron moulds, open on both sides, set along the aisle.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 20.5,
+      "y": -331.5,
+      "parent": "casting-hall",
+      "angle": 90,
+      "w": 3.2,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.9
+    },
+    {
+      "id": "hall-crates-3",
+      "type": "zone",
+      "name": "Tallow crates",
+      "notes": "Iron-bound crates with raw tallow in them, not all of them full.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 22.7,
+      "y": -348.45,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 2.6,
+      "h": 1.9,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.4
+    },
+    {
+      "id": "hall-crates-4",
+      "type": "zone",
+      "name": "Tallow crates",
+      "notes": "Iron-bound crates with raw tallow in them, not all of them full.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 22.4,
+      "y": -355.5,
+      "parent": "casting-hall",
+      "angle": 90,
+      "w": 2.6,
+      "h": 1.9,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.2
+    },
+    {
+      "id": "sluice-weir-1",
+      "type": "zone",
+      "name": "Drop gate",
+      "notes": "A chain-driven iron gate let down into the canal between two stone cheeks.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -231.6,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 6.6,
+      "h": 2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.9
+    },
+    {
+      "id": "sluice-kerb-1",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -9.4,
+      "y": -235,
+      "parent": "sluice-crossing",
+      "angle": 90,
+      "w": 4.2,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "sluice-tank-1",
+      "type": "zone",
+      "name": "Settling tank",
+      "notes": "A stone cistern over the canal, where the hot wax drops its dirt. Low enough to see over.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -12,
+      "y": -199.4,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 6.6,
+      "h": 2.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.15
+    },
+    {
+      "id": "sluice-kerb-2",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -14.7,
+      "y": -195.1,
+      "parent": "sluice-crossing",
+      "angle": 90,
+      "w": 6,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "sluice-pipes-1",
+      "type": "zone",
+      "name": "Pipe wall",
+      "notes": "A low coping that carries two copper pipes beside the canal.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 8.8,
+      "y": -212,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 9.6,
+      "h": 1.3,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "sluice-pipes-2",
+      "type": "zone",
+      "name": "Pipe wall",
+      "notes": "A low coping that carries two copper pipes beside the canal.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -29.8,
+      "y": -210.9,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 6.4,
+      "h": 1.3,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "sluice-crates-1",
+      "type": "zone",
+      "name": "Tallow crates",
+      "notes": "Iron-bound crates with raw tallow in them, not all of them full.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -34.5,
+      "y": -208.5,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 3.6,
+      "h": 2.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.3
+    },
+    {
+      "id": "sluice-crates-2",
+      "type": "zone",
+      "name": "Tallow crates",
+      "notes": "Iron-bound crates with raw tallow in them, not all of them full.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 12.8,
+      "y": -222.3,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 2.6,
+      "h": 2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.4
+    },
+    {
+      "id": "sluice-shelf-1",
+      "type": "zone",
+      "name": "Mould shelves",
+      "notes": "A tall rack of iron moulds, open on both sides, set along the aisle.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -1.6,
+      "y": -228.4,
+      "parent": "sluice-crossing",
+      "angle": 38,
+      "w": 4.8,
+      "h": 1.3,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.6
+    },
+    {
+      "id": "sluice-kerb-3",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -0.1,
+      "y": -203.5,
+      "parent": "sluice-crossing",
+      "angle": -45,
+      "w": 7,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "sluice-crates-3",
+      "type": "zone",
+      "name": "Tallow crates",
+      "notes": "Iron-bound crates with raw tallow in them, not all of them full.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -22.6,
+      "y": -225.2,
+      "parent": "sluice-crossing",
+      "angle": -45,
+      "w": 4.4,
+      "h": 1.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.5
+    },
+    {
+      "id": "sluice-kerb-4",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -21.5,
+      "y": -203.6,
+      "parent": "sluice-crossing",
+      "angle": 45,
+      "w": 3.6,
+      "h": 1.4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.2
+    },
+    {
+      "id": "kilns-stack-1",
+      "type": "zone",
+      "name": "Chimney stack",
+      "notes": "One brick chimney with a firebox on each side, in the middle of the floor.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -67.76,
+      "y": -138,
+      "parent": "rendering-kilns",
+      "angle": 0,
+      "w": 4.6,
+      "h": 4.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 9
+    },
+    {
+      "id": "kilns-oven-1",
+      "type": "zone",
+      "name": "Fallen kiln",
+      "notes": "An older beehive kiln whose dome came down. Somebody still keeps a fire in it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -58,
+      "y": -139.8,
+      "parent": "rendering-kilns",
+      "angle": 0,
+      "w": 3.6,
+      "h": 3.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 2.3
+    },
+    {
+      "id": "kilns-bricks-1",
+      "type": "zone",
+      "name": "Low brick wall",
+      "notes": "What is left of an older kiln: a low curved-off wall of fire brick.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -53.6,
+      "y": -139.9,
+      "parent": "rendering-kilns",
+      "angle": 4,
+      "w": 4.8,
+      "h": 1.7,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "kilns-pan-1",
+      "type": "zone",
+      "name": "Tallow pan",
+      "notes": "A wide copper pan set in a low brick hearth.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -44.7,
+      "y": -138.8,
+      "parent": "rendering-kilns",
+      "angle": -4,
+      "w": 4,
+      "h": 2.4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1
+    },
+    {
+      "id": "kilns-logs-1",
+      "type": "zone",
+      "name": "Firewood",
+      "notes": "Split logs for the kilns, stacked between posts.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -75.2,
+      "y": -148.4,
+      "parent": "rendering-kilns",
+      "angle": 86,
+      "w": 6,
+      "h": 1.7,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.2
+    },
+    {
+      "id": "kilns-oven-2",
+      "type": "zone",
+      "name": "Fallen kiln",
+      "notes": "An older beehive kiln whose dome came down. Somebody still keeps a fire in it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -76.8,
+      "y": -158.5,
+      "parent": "rendering-kilns",
+      "angle": 0,
+      "w": 3.6,
+      "h": 3.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 2.3
+    },
+    {
+      "id": "kilns-bricks-2",
+      "type": "zone",
+      "name": "Low brick wall",
+      "notes": "What is left of an older kiln: a low curved-off wall of fire brick.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -75.6,
+      "y": -127.6,
+      "parent": "rendering-kilns",
+      "angle": 94,
+      "w": 6,
+      "h": 1.7,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.1
+    },
+    {
+      "id": "kilns-logs-2",
+      "type": "zone",
+      "name": "Firewood",
+      "notes": "Split logs for the kilns, stacked between posts.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -77,
+      "y": -116.6,
+      "parent": "rendering-kilns",
+      "angle": 90,
+      "w": 4.6,
+      "h": 1.7,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.9
+    },
+    {
+      "id": "hearth-kerb-1",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -28.6,
+      "y": -54.4,
+      "parent": "receiving-hearth",
+      "angle": -28,
+      "w": 5.6,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "hearth-kerb-2",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -19.9,
+      "y": -64.6,
+      "parent": "receiving-hearth",
+      "angle": -30,
+      "w": 7.2,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "hearth-crates-1",
+      "type": "zone",
+      "name": "Tallow crates",
+      "notes": "Iron-bound crates with raw tallow in them, not all of them full.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -8.2,
+      "y": -70.2,
+      "parent": "receiving-hearth",
+      "angle": -28,
+      "w": 6.2,
+      "h": 1.8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.3
+    },
+    {
+      "id": "hearth-kerb-3",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -0.3,
+      "y": -75.6,
+      "parent": "receiving-hearth",
+      "angle": -28,
+      "w": 4.8,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "hearth-crates-2",
+      "type": "zone",
+      "name": "Tallow crates",
+      "notes": "Iron-bound crates with raw tallow in them, not all of them full.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 9.2,
+      "y": -71.7,
+      "parent": "receiving-hearth",
+      "angle": 20,
+      "w": 5,
+      "h": 1.8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.5
+    },
+    {
+      "id": "hearth-pan-1",
+      "type": "zone",
+      "name": "Tallow pan",
+      "notes": "A wide copper pan set in a low brick hearth.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 2.6,
+      "y": -63.6,
+      "parent": "receiving-hearth",
+      "angle": 80,
+      "w": 5,
+      "h": 2.4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1
+    },
+    {
+      "id": "hearth-kerb-4",
+      "type": "zone",
+      "name": "Broken coping wall",
+      "notes": "A low wall of the older hall, broken down to the height of a hip. It parts the floor and the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 3.6,
+      "y": -52.6,
+      "parent": "receiving-hearth",
+      "angle": 84,
+      "w": 6.4,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "hearth-scale-1",
+      "type": "zone",
+      "name": "Weighing beam",
+      "notes": "A great timber balance where the tallow is weighed as it comes in.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -22.6,
+      "y": -71.6,
+      "parent": "receiving-hearth",
+      "angle": 86,
+      "w": 5.4,
+      "h": 2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.4
+    },
+    {
+      "id": "hearth-crates-3",
+      "type": "zone",
+      "name": "Tallow crates",
+      "notes": "Iron-bound crates with raw tallow in them, not all of them full.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -23.4,
+      "y": -81.4,
+      "parent": "receiving-hearth",
+      "angle": 94,
+      "w": 4.6,
+      "h": 1.8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.9
+    },
+    {
+      "id": "arcade-arch-1",
+      "type": "zone",
+      "name": "Fallen arch",
+      "notes": "One bay of the arcade came down here. Its stones lie as they fell, and a stump of the pier still stands.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 41.9,
+      "y": -127.3,
+      "parent": "dipping-arcade",
+      "angle": -9,
+      "w": 4.8,
+      "h": 2.8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2
+    },
+    {
+      "id": "lights-screen-1",
+      "type": "zone",
+      "name": "Broken screen",
+      "notes": "The foot of a traceried stone screen, broken off low.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -10.6,
+      "y": -430,
+      "parent": "first-lights",
+      "angle": 84,
+      "w": 5,
+      "h": 1.4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.7
+    },
+    {
+      "id": "lights-lights-1",
+      "type": "zone",
+      "name": "Bank of altar candles",
+      "notes": "Stone steps crowded with newly cast candles.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -10.4,
+      "y": -419.4,
+      "parent": "first-lights",
+      "angle": 92,
+      "w": 5,
+      "h": 1.9,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.7
+    },
+    {
+      "id": "lights-lights-2",
+      "type": "zone",
+      "name": "Bank of altar candles",
+      "notes": "Stone steps crowded with newly cast candles.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 10.6,
+      "y": -430,
+      "parent": "first-lights",
+      "angle": 95,
+      "w": 5,
+      "h": 1.9,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.7
+    },
+    {
+      "id": "lights-screen-2",
+      "type": "zone",
+      "name": "Broken screen",
+      "notes": "The foot of a traceried stone screen, broken off low.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 10.4,
+      "y": -419.4,
+      "parent": "first-lights",
+      "angle": 88,
+      "w": 5,
+      "h": 1.4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.7
+    },
+    {
+      "id": "hearth-stow-1",
+      "type": "zone",
+      "name": "Stacked crates",
+      "notes": "Crates of tallow as they came off the carts, stacked up the wall on a step of stone: high at the back, one deep in front.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -15,
+      "y": -85,
+      "parent": "receiving-hearth",
+      "angle": 0,
+      "w": 14,
+      "h": 5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.9
+    },
+    {
+      "id": "hearth-racks-1",
+      "type": "zone",
+      "name": "Racks and tables",
+      "notes": "Tall racks of moulds along the wall, with pans, crates and moulds before them on one step of stone.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 13.7,
+      "y": -64,
+      "parent": "receiving-hearth",
+      "angle": 90,
+      "w": 13,
+      "h": 5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.4
+    },
+    {
+      "id": "hearth-fall-1",
+      "type": "zone",
+      "name": "Fallen vault",
+      "notes": "A bay of the old vault that came down against the wall. Candles stand on its stones.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 6.6,
+      "y": -49.9,
+      "parent": "receiving-hearth",
+      "angle": 143,
+      "w": 14,
+      "h": 4.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.7
+    },
+    {
+      "id": "hearth-banks-1",
+      "type": "zone",
+      "name": "Candle banks",
+      "notes": "Steps of stone crowded with candles, rising to a broken screen.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -31.6,
+      "y": -47.8,
+      "parent": "receiving-hearth",
+      "angle": 218.7,
+      "w": 12,
+      "h": 4.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.4
+    },
+    {
+      "id": "hearth-ruin-1",
+      "type": "zone",
+      "name": "End of the old arcade",
+      "notes": "A tall piece of an older screen wall with one pointed window. It hides the floor behind it from view.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -23.1,
+      "y": -66.3,
+      "parent": "receiving-hearth",
+      "angle": 86,
+      "w": 5.4,
+      "h": 1.7,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4.9
+    },
+    {
+      "id": "hearth-ruin-2",
+      "type": "zone",
+      "name": "End of the old arcade",
+      "notes": "A tall piece of an older screen wall with one pointed window. It hides the floor behind it from view.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -9.8,
+      "y": -57.3,
+      "parent": "receiving-hearth",
+      "angle": 82,
+      "w": 6.6,
+      "h": 1.7,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4.8
+    },
+    {
+      "id": "kilns-battery-1",
+      "type": "zone",
+      "name": "Row of furnaces",
+      "notes": "Brick furnaces built one on to the next. Their mouths light the floor before them.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -67.5,
+      "y": -164.8,
+      "parent": "rendering-kilns",
+      "angle": 0,
+      "w": 12,
+      "h": 5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4.6
+    },
+    {
+      "id": "kilns-stow-1",
+      "type": "zone",
+      "name": "Stacked crates",
+      "notes": "Crates of tallow as they came off the carts, stacked up the wall on a step of stone: high at the back, one deep in front.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -81.9,
+      "y": -163.2,
+      "parent": "rendering-kilns",
+      "angle": 0,
+      "w": 7.8,
+      "h": 5.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.9
+    },
+    {
+      "id": "kilns-fall-1",
+      "type": "zone",
+      "name": "Fallen vault",
+      "notes": "A bay of the old vault that came down against the wall. Candles stand on its stones.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -44.1,
+      "y": -149.2,
+      "parent": "rendering-kilns",
+      "angle": 73.3,
+      "w": 12,
+      "h": 5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.4
+    },
+    {
+      "id": "kilns-racks-1",
+      "type": "zone",
+      "name": "Racks and tables",
+      "notes": "Tall racks of moulds along the wall, with pans, crates and moulds before them on one step of stone.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -43.5,
+      "y": -127.2,
+      "parent": "rendering-kilns",
+      "angle": 106.7,
+      "w": 13,
+      "h": 5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.4
+    },
+    {
+      "id": "kilns-cord-1",
+      "type": "zone",
+      "name": "Cordwood",
+      "notes": "Split logs for the kilns, two ricks deep.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -75,
+      "y": -111.9,
+      "parent": "rendering-kilns",
+      "angle": 180,
+      "w": 12,
+      "h": 4.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.4
+    },
+    {
+      "id": "kilns-ruin-1",
+      "type": "zone",
+      "name": "End of the old arcade",
+      "notes": "A tall piece of an older screen wall with one pointed window. It hides the floor behind it from view.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -76,
+      "y": -154,
+      "parent": "rendering-kilns",
+      "angle": 88,
+      "w": 5.2,
+      "h": 1.7,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 5.2
+    },
+    {
+      "id": "kilns-stow-2",
+      "type": "zone",
+      "name": "Stacked crates",
+      "notes": "Crates of tallow as they came off the carts, stacked up the wall on a step of stone: high at the back, one deep in front.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -83.4,
+      "y": -113.4,
+      "parent": "rendering-kilns",
+      "angle": 180,
+      "w": 4.9,
+      "h": 6.4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.7
+    },
+    {
+      "id": "kilns-ruin-2",
+      "type": "zone",
+      "name": "End of the old arcade",
+      "notes": "A tall piece of an older screen wall with one pointed window. It hides the floor behind it from view.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -75.3,
+      "y": -133.2,
+      "parent": "rendering-kilns",
+      "angle": 94,
+      "w": 5,
+      "h": 1.7,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 5
+    },
+    {
+      "id": "kilns-stow-3",
+      "type": "zone",
+      "name": "Stacked crates",
+      "notes": "Crates of tallow as they came off the carts, stacked up the wall on a step of stone: high at the back, one deep in front.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -65,
+      "y": -125.4,
+      "parent": "rendering-kilns",
+      "angle": -12,
+      "w": 5.4,
+      "h": 3.5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.6
+    },
+    {
+      "id": "kilns-kerb-1",
+      "type": "zone",
+      "name": "Broken wall",
+      "notes": "A low stone wall with the stump of a pier. It stays under 1.3 m.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -90,
+      "y": -144.7,
+      "parent": "rendering-kilns",
+      "angle": 0,
+      "w": 11.4,
+      "h": 1.7,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.28
+    },
+    {
+      "id": "sluice-fall-1",
+      "type": "zone",
+      "name": "Fallen vault",
+      "notes": "A bay of the old vault that came down against the wall. Candles stand on its stones.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 8.7,
+      "y": -193.3,
+      "parent": "sluice-crossing",
+      "angle": 135,
+      "w": 14,
+      "h": 4.8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.7
+    },
+    {
+      "id": "sluice-racks-1",
+      "type": "zone",
+      "name": "Racks and tables",
+      "notes": "Tall racks of moulds along the wall, with pans, crates and moulds before them on one step of stone.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -4.3,
+      "y": -187.5,
+      "parent": "sluice-crossing",
+      "angle": 180,
+      "w": 10.6,
+      "h": 4.4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.6
+    },
+    {
+      "id": "sluice-stow-1",
+      "type": "zone",
+      "name": "Stacked crates",
+      "notes": "Crates of tallow as they came off the carts, stacked up the wall on a step of stone: high at the back, one deep in front.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -38.5,
+      "y": -197.9,
+      "parent": "sluice-crossing",
+      "angle": 219.8,
+      "w": 12,
+      "h": 4.8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3
+    },
+    {
+      "id": "sluice-banks-1",
+      "type": "zone",
+      "name": "Candle banks",
+      "notes": "Steps of stone crowded with candles, rising to a broken screen.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -2.6,
+      "y": -242.6,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 11,
+      "h": 4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.6
+    },
+    {
+      "id": "sluice-racks-2",
+      "type": "zone",
+      "name": "Racks and tables",
+      "notes": "Tall racks of moulds along the wall, with pans, crates and moulds before them on one step of stone.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -22,
+      "y": -242.4,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 11,
+      "h": 4.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.6
+    },
+    {
+      "id": "sluice-ruin-1",
+      "type": "zone",
+      "name": "End of the old arcade",
+      "notes": "A tall piece of an older screen wall with one pointed window. It hides the floor behind it from view.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -18,
+      "y": -200.7,
+      "parent": "sluice-crossing",
+      "angle": 30,
+      "w": 5.6,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4.8
+    },
+    {
+      "id": "sluice-ruin-2",
+      "type": "zone",
+      "name": "End of the old arcade",
+      "notes": "A tall piece of an older screen wall with one pointed window. It hides the floor behind it from view.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -5.6,
+      "y": -200.3,
+      "parent": "sluice-crossing",
+      "angle": -12,
+      "w": 5.8,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4.8
+    },
+    {
+      "id": "hall-weir-1",
+      "type": "zone",
+      "name": "Gate in the south wall",
+      "notes": "Where the wall crosses the channel an iron gate closes the gap.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -11.9,
+      "y": -317.2,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 5.4,
+      "h": 2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.9
+    },
+    {
+      "id": "hall-weir-2",
+      "type": "zone",
+      "name": "Gate in the south wall",
+      "notes": "Where the wall crosses the channel an iron gate closes the gap.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 11.65,
+      "y": -317.2,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 5.7,
+      "h": 2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.9
+    },
+    {
+      "id": "hall-post-1",
+      "type": "zone",
+      "name": "Gate pier",
+      "notes": "One of the two tall piers of the gate in the south wall, thick with old wax.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -4.5,
+      "y": -315.2,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 2.3,
+      "h": 2.3,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 5.6
+    },
+    {
+      "id": "hall-post-2",
+      "type": "zone",
+      "name": "Gate pier",
+      "notes": "One of the two tall piers of the gate in the south wall, thick with old wax.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 4.5,
+      "y": -315.2,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 2.3,
+      "h": 2.3,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4.7
+    },
+    {
+      "id": "arcade-ruin-1",
+      "type": "zone",
+      "name": "End of the old arcade",
+      "notes": "A tall piece of an older screen wall with one pointed window. It hides the floor behind it from view.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 46.3,
+      "y": -126.3,
+      "parent": "dipping-arcade",
+      "angle": 18,
+      "w": 4.8,
+      "h": 1.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 4.8
+    },
+    {
+      "id": "arcade-racks-1",
+      "type": "zone",
+      "name": "Racks and tables",
+      "notes": "Tall racks of moulds along the wall, with pans, crates and moulds before them on one step of stone.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 51.6,
+      "y": -109,
+      "parent": "dipping-arcade",
+      "angle": 90,
+      "w": 9.4,
+      "h": 4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3
+    },
+    {
+      "id": "arcade-banks-1",
+      "type": "zone",
+      "name": "Candle banks",
+      "notes": "Steps of stone crowded with candles, rising to a broken screen.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 55.6,
+      "y": -138.4,
+      "parent": "dipping-arcade",
+      "angle": 90,
+      "w": 8,
+      "h": 4,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.4
+    },
+    {
+      "id": "lights-banks-1",
+      "type": "zone",
+      "name": "Candle banks",
+      "notes": "Steps of stone crowded with candles, rising to a broken screen.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -25.2,
+      "y": -432.4,
+      "parent": "first-lights",
+      "angle": -32,
+      "w": 8,
+      "h": 3.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2
+    },
+    {
+      "id": "lights-banks-2",
+      "type": "zone",
+      "name": "Candle banks",
+      "notes": "Steps of stone crowded with candles, rising to a broken screen.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 25.2,
+      "y": -432.4,
+      "parent": "first-lights",
+      "angle": 32,
+      "w": 8,
+      "h": 3.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2
+    },
+    {
+      "id": "lights-banks-3",
+      "type": "zone",
+      "name": "Candle banks",
+      "notes": "Steps of stone crowded with candles, rising to a broken screen.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -5.6,
+      "y": -414.7,
+      "parent": "first-lights",
+      "angle": 180,
+      "w": 5.8,
+      "h": 3,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.25
+    },
+    {
+      "id": "lights-banks-4",
+      "type": "zone",
+      "name": "Candle banks",
+      "notes": "Steps of stone crowded with candles, rising to a broken screen.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 5.6,
+      "y": -414.7,
+      "parent": "first-lights",
+      "angle": 180,
+      "w": 5.8,
+      "h": 3,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.25
     },
     {
       "id": "casting-waves",

@@ -13,6 +13,7 @@ import { chestMesh } from './scenery.js';
 
 const { hypot, atan2, sin, cos, min, max, exp, PI } = Math;
 const COURT = new Set(['court', 'tide', 'parade']);
+const GUARD = 9; // metres round a chest in which a fight keeps it shut
 
 export const HallFights = (Base) =>
   class extends Base {
@@ -198,6 +199,14 @@ export const HallFights = (Base) =>
     arriveAtCourt(B) {
       if (this.paths && this.world.platformAt(this.p.x, this.p.z) !== this.bossAt) return;
       super.arriveAtCourt(B);
+    }
+    // A hall is too wide to be emptied for one chest: only whoever is fighting you right beside it keeps it shut
+    guarded(c) {
+      if (!this.paths) return super.guarded(c);
+      const shut = this.foes.some((e) => this.active(e) && hypot(e.x - c.x, e.z - c.z) < GUARD && this.paths.clear(c.x, c.z, e.x, e.z, 1.6));
+      if (shut && !c.told) this.ui.toast('Beat the guards beside the chest to open it');
+      c.told = shut;
+      return shut;
     }
     updatePlayer(dt) {
       const near = this.paths && this.chests.length && this.chests.reduce((a, c) => (!c.open && (!a || hypot(c.x - this.p.x, c.z - this.p.z) < hypot(a.x - this.p.x, a.z - this.p.z)) ? c : a), null);
