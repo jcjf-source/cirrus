@@ -189,6 +189,13 @@ export function perimeter(c, p, S, X, M) {
       const fell=sluice && n===4 ? (e.at(1)[0]>e.at(0)[0] ? 4:1) : 0;
       const storey = arcade(S, e, lines, { solid: behind ? i=>!behind[i-1] : kind === 'wall', bare: fell ? i=>i===fell : undefined, upper, h: high, r: tall ? 0.99 : 0.69, screen:tall, open });
       ledgeLights(c,p,S,X,M,e,lines,high,tall ? 0.99 : 0.69,storey,kind==='wall',behind);
+      if (behind && fell) { // behind the gallery stands the wall of an upper hall, with slits in it. The great vault of the casting hall would hang over it in the haze, like a net: it is left out from here
+        const a=lines[0]-0.9, b=lines.at(-1)+0.9, back=c.edge(e.at(a,11.6),e.at(b,11.6),[-e.n[0],-e.n[1]],{y:p.y}), low=storey-1.3, top=broken(0,1,5,3.1), slit=within(1.3,3.2,0.86,0.1), W=b-a;
+        wall(S,back,{y:p.y+low-0.55,top:u=>p.y+storey*2+2.2+2.6*top(u),v:0.05,d:1.1,w:1.9,h:0.92,tone:0.36,hole:(u,Y)=>lines.slice(1).some((l,i)=>slit(u-((l+lines[i])/2-(a+b)/2),Y-p.y-storey-2.2))});
+        for (const l of lines) { const [x,z]=e.at(l,10.9); S.part('pier',()=>{ S.block(x,p.y+storey+4.6,z,1.2,11,0.9,e.yaw,0.44,{b:0.08}); S.block(x,p.y+storey+10.2,z,1.6,0.5,1.3,e.yaw,0.56,{b:0.08}); }); }
+        for (const l of [-W*0.3,0.02*W,W*0.3]) { const [x,z]=e.at((a+b)/2+l,8.6); c.lamp(x,storey+2.6,z,4.2,0xff9c4a,12); (c.washes??=[]).push([x,p.y+storey+2.4,z,4]); }
+        c.watching.push(({cam})=>{ const near=Math.abs(cam.position.x+12)<42 && cam.position.z>-262 && cam.position.z<-176 && cam.position.y<p.y+45; for (const m of c.made['foundry vault'] ?? []) m.visible=!near; });
+      }
       if (behind) { furnaceHall(c,p,S,X,M,e,lines,behind,storey-0.3); if (fell) { const [x,z]=e.at((lines[fell]+lines[fell-1])/2-(fell===4 ? -2.5:2.5),6.2); roofCrane(c,S,M,[x,p.y+storey-0.7,z],-0.1,6.6); } }
       returns(S,e,lines[0],lines.at(-1),storey * (upper ? 2 : 1),back);
       const seed=round(abs(e.x*3+e.z))%17;

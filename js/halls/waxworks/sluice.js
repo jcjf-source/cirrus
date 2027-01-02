@@ -2,7 +2,8 @@ import { T, TAU } from '../../gfx.js';
 import { links } from '../wax.js';
 import { H, sides, iron, steel, brass, bronze, copper, soot } from './forge.js';
 import { lampFloor } from '../roundel.js';
-import { flow, pour, splash, steam, waterfall, warm } from './molten.js';
+import { flow, pour, splash, steam, strands, warm } from './molten.js';
+import { OLD, spillOver } from './melt.js';
 
 const { sin, cos, PI, round, max } = Math;
 
@@ -207,22 +208,26 @@ export function gate(c,p,S,X,M,q) {
     }
     F.rod([-1.5,lip-0.5,1.16],[1.5,lip-0.5,1.16],0.24,brass,18);
     flow(c,F.world([0,lip+0.02,-0.5]),2.94,2.2,0,-1.7);
-    // One unbroken body of it: thick over the lip, drawn in as it falls, and wide again where it meets the channel
-    waterfall(c,F.world([0,lip,1.0]),2.86,lip-0.1,0.72);
+    // Strands of it, thick over the lip and drawn out thin as they fall. Two of them do not reach the floor
+    strands(c,F.world([0,lip,1.0]),2.86,lip-0.1,[[-1.14,-0.8,0.27],[-0.66,-0.62,0.34],[-0.14,0.06,0.38],[0.4,0.3,0.33],[0.86,0.86,0.3],[1.2,0.72,0.22],[-1.3,-1.22,0.15,0.5],[1.34,1.3,0.13,0.68]]);
+    // Wax that set on the lip long ago, and what has built up on both sides of the pool inside the cheeks of the gate
+    for (const s of sides) { const [u,v,d]=F.world([s*1.58,lip+0.4,1.2]); spillOver(X,u,v,d,[sin(yaw),cos(yaw)],0.62,s<0 ? 2.6:1.7,{n:5,deep:0.5}); }
+    for (const [u,d,w,l,high,q] of [[-1.62,1.15,0.72,0.62,0.95,1],[1.66,1.2,0.66,0.6,0.7,2],[-1.5,1.9,0.5,0.6,0.34,3],[1.52,2.0,0.5,0.62,0.4,4]]) X.grid(16,34,(t,b)=>{
+      const a=b*TAU, k=t*(1+0.12*sin(a*3+q)+0.07*sin(a*7+q*2)), up=Math.max(0,1-t)**1.25*(0.86+0.14*sin(a*5+t*6+q)); return [...F.world([u+sin(a)*k*w,0.04+high*up*(1+0.1*sin(t*22+a*2)),d+cos(a)*k*l]),OLD-0.1+0.34*(0.5+0.5*sin(t*22+a*2))]; });
     // The head of the gate behind it, and the pool it beats up where it lands
     for (const [h,w,d,k] of [[4.62,3.96,1.5,bronze],[4.78,4.2,1.7,iron]]) F.box([0,h,-0.1],[w,0.18,d],k,0,0.04);
     splash(c,F.world([0,0.1,2.1]),[1.72,1.05]);
     // What it throws up where it lands: a lap of wax over the coping on both sides, set at its rim, drops further out, and vapour
-    for (const s of sides) { c.stain(...((v)=>[v[0],v[2]])(F.world([s*2.3,0,2.5])),1.5,p.y); c.stain(...((v)=>[v[0],v[2]])(F.world([s*1.9,0,3.7])),1.0,p.y); for (const v of [1.9,3.3]) c.mark('drops',...((w)=>[w[0],w[2]])(F.world([s*(2.5+v*0.2),0,v])),3.4,{y:p.y+0.02}); pour(c,F.world([s*1.34,lip-0.1,1.3]),F.world([s*1.36,0.12,2.2]),0.06); }
+    for (const s of sides) { c.stain(...((v)=>[v[0],v[2]])(F.world([s*2.3,0,2.5])),1.5,p.y); c.stain(...((v)=>[v[0],v[2]])(F.world([s*1.9,0,3.7])),1.0,p.y); for (const v of [1.9,3.3]) c.mark('drops',...((w)=>[w[0],w[2]])(F.world([s*(2.5+v*0.2),0,v])),3.4,{y:p.y+0.02});}
     steam(c,F.world([-0.8,0.3,2.0]),0.62,4.4); steam(c,F.world([0.9,0.3,2.3]),0.5,3.3);
     for (const s of sides) steam(c,F.world([s*1.5,0.3,2.8]),0.9,3.6); steam(c,F.world([0,lip+0.2,0.6]),0.9,3.4); steam(c,F.world([0,0.4,2.6]),0.95,5.2);
     for (let i=0; i<5; i++) {
       const [a,b,d] = F.world([c.R(-1.42,1.42),5.5,c.R(0.75)]);
       c.smoke(a,b-c.base,d,c.R(1,2));
     }
-    for (const h of [2.6,5,7]) { const [a,b,d]=F.world([0,h,3.2]); warm(c,a,b,d,1.8); } c.halo(q.x,4.4,q.y+2.4,6.5,0xb8561a); c.lamp(q.x,3.4,q.y+4.2,3.4,0xff8a34,11);
+    for (const h of [2.6,5,7]) { const [a,b,d]=F.world([0,h,3.2]); warm(c,a,b,d,0.9); } c.halo(q.x,4.4,q.y+2.4,6,0x7a3812); c.lamp(q.x,3.4,q.y+4.2,2.4,0xff8a34,11);
   }
-  c.halo(q.x,0.54,q.y,3.75,0xff9633);
+  c.halo(q.x,0.54,q.y,3.75,north ? 0x8a4a18:0xff9633);
   c.lamp(q.x,1.57,q.y,1.82,0xff963b,5.1);
 }
 

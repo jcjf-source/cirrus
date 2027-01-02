@@ -5,6 +5,7 @@ import { perimeter, crossing, nave, recess, canopy } from './waxworks/structure.
 import { equipment, stores } from './waxworks/workshop.js';
 import { forge } from './waxworks/forge.js';
 import { altar } from './waxworks/lights.js';
+import { CREAM } from './waxworks/molten.js';
 import { surface } from './waxworks/paving.js';
 import { dressRoad } from './waxworks/passages.js';
 import { stock } from './waxworks/stock.js';
@@ -50,7 +51,7 @@ export function view(lay) {
 }
 
 export function room(c, p) {
-  c.base = p.y;
+  c.base = p.y; c.honey = CREAM;
   const { S, X } = c.area(p.id);
   const M = forge(c, S, p.id);
   perimeter(c, p, S, X, M);

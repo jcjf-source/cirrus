@@ -30,7 +30,7 @@ const noise = `
   }
 `;
 const fragment = noise + `
-  uniform vec3 flow; uniform vec2 ends;
+  uniform vec3 flow; uniform vec2 ends; uniform float c_rolls;
   varying vec2 localWax; varying vec3 waxAt, waxEye;
   vec3 beeswax(vec2 uv) {
     vec2 p = (uv-.5)*flow.xy;
@@ -123,12 +123,30 @@ export function steam(c,[x,y,z],r,h,chimney=false) {
 
 // c.honey: paler, thicker and less fierce, like wax that is about to set. Its edges have turned to cream. Or the words of a level's own wax
 const honey = 'vec3 hot = beeswax(localWax); float rimmed = smoothstep(.72,1.,abs(localWax.x-.5)*2.); totalEmissiveRadiance = mix(vec3(.36,.13,.02) + min(hot, vec3(1.1))*vec3(.5,.42,.3), vec3(.34,.19,.07), rimmed*.75);';
-function liquid(c, geometry, at, d, rotation, ends = [0.6, 0.6]) {
+// The wax of the Waxworks itself (c.honey): thick and slow, like cream that is stirred. A channel is full from wall to wall; along its edges, and in rafts
+// where it has come furthest, lies a paler skin that has cooled. A fall is round strands with amber shade between them
+export const CREAM = `vec2 m=(localWax-.5)*flow.xy; float face=clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.); vec3 o;
+  if(flow.z<-4.) { float fell=(1.-localWax.y)*flow.y, run=waxClock*.9, w=eddy(vec2(m.x*1.1,fell*.3-run*.5))-.5;
+    float a=eddy(vec2(m.x*3.4+w,fell*.34-run))*.6+eddy(vec2(m.x*8.+w*2.,fell*.7-run*1.3))*.4, low=smoothstep(.55,1.,1.-localWax.y);
+    o=mix(vec3(.3,.075,.007),vec3(.8,.34,.06),smoothstep(.2,.56,a)); o=mix(o,vec3(1.02,.66,.27),smoothstep(.5,.74,a)*(.85-.3*low)+.25*smoothstep(.9,1.,localWax.y));
+    o*=.1+.66*pow(face,1.9); o=mix(o,vec3(.36,.19,.06)*(.25+.75*face),.6*smoothstep(.62,.8,eddy(vec2(m.x*2.1+9.,fell*.16-run*.3)))); }
+  else if(flow.z==0.||flow.y<flow.x*1.2) { o=beeswax(localWax); if(c_rolls>.5) o=(o*.55+vec3(.34,.2,.07))*(.3+.75*face*face); }
+  else if(abs(flow.z)>2.) { o=beeswax(localWax); }
+  else { float h=mix(ends.x,ends.y,localWax.y), D=abs(localWax.x-.5)*2.; vec2 q=vec2(m.x,m.y-flow.z*waxClock*.13), w=vec2(eddy(q*.6),eddy(q*.6+7.3))-.5, e=q*vec2(1.25,.4)+w*1.7;
+    vec2 v=vec2(eddy(e*1.2+3.1),eddy(e*1.2+9.7))-.5; float fold=eddy(e*1.3+v*1.9)*.62+eddy(e*3.1+v*2.4)*.28+eddy(e*7.)*.1;
+    o=mix(vec3(.36,.105,.012),vec3(.74,.31,.05),smoothstep(.22,.5,fold)); o=mix(o,vec3(.95,.62,.27),smoothstep(.46,.74,fold)*(.45+.4*h)); o*=.82+.3*h;
+    float side=m.x>0.?3.:9., torn=D+.3*(eddy(vec2(m.y*.55,side))-.5)+.14*(eddy(vec2(m.y*2.1,side+4.))-.5)+.1*(1.-h), skin=smoothstep(.66,.86,torn);
+    float raft=smoothstep(.6,.72,eddy(q*vec2(1.1,.45)+21.)*.78+eddy(q*3.3)*.22)*(1.-.8*h), fine=eddy(vec2(m.x*9.,m.y*1.6))*.6+eddy(m*6.)*.4;
+    vec3 cool=vec3(.6,.37,.155)*(.66+.55*fine); cool*=1.-.45*smoothstep(.93,1.02,D); // it sags a little from the wall
+    o+=vec3(.16,.075,.014)*smoothstep(.5,.7,torn)*(1.-skin); o=mix(o,cool,max(skin*.94,raft*.7)); o*=vec3(.62,.55,.5); }
+  totalEmissiveRadiance=o;`;
+function liquid(c, geometry, at, d, rotation, ends = [0.6, 0.6], rolls = 0) {
   if (c.w.fit) return;
   const m = new T.MeshStandardMaterial({ side:T.DoubleSide, color:0, roughness:0.66 });
   m.onBeforeCompile = s => {
     s.uniforms.waxClock = c.w.time;
     s.uniforms.flow = { value: new T.Vector3(...d) };
+    s.uniforms.c_rolls = { value: rolls };
     s.uniforms.ends = { value: new T.Vector2(...ends) };
     s.vertexShader = 'varying vec2 localWax; varying vec3 waxAt, waxEye;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n localWax = uv; waxAt = position; waxEye = (inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;');
     s.fragmentShader = fragment + s.fragmentShader.replace('#include <emissivemap_fragment>', c.honey ? (c.honey.length ? c.honey : honey) : 'totalEmissiveRadiance = beeswax(localWax);');
@@ -150,13 +168,14 @@ export function pool(c, [x,y,z], r) {
 export function flow(c, [x,y,z], w, h, yaw, speed = 1, tilt = -H, heat = 1, ends) {
   liquid(c, new T.PlaneGeometry(w,h), [x,y,z], [w,h,speed], [tilt,yaw,0], ends); const hot = (u) => ends ? 0.35 + 0.65*(ends[0] + (ends[1]-ends[0])*(0.5-u/h)) : 1; // u runs the other way from the picture
   if (tilt === -H) {
+    const dim = c.honey===CREAM ? 0.42 : 1; // wax like cream gives less light than wax that glows
     const count = Math.ceil(h/1.4);
     for (let i=0; i<count; i++) {
       const u = h*((i+0.5)/count-0.5);
-      warm(c,x+sin(yaw)*u,y+0.53,z+cos(yaw)*u,(ends ? 0.55 : 0.8)*w*heat*hot(u));
+      warm(c,x+sin(yaw)*u,y+0.53,z+cos(yaw)*u,(ends ? 0.55 : 0.8)*w*heat*dim*hot(u));
     }
     const on = c.lay?.shapeOf(x,z) && c.lay.ground(x,z);
-    if (heat===1 && Math.abs(on-y)<0.4) spill(c.w,x,on+0.03,z,6,{size:[w/2,h/2],yaw,colour:0xffa044,power:ends ? 0.26+0.2*(ends[0]+ends[1]) : 0.62});
+    if (heat===1 && Math.abs(on-y)<0.4) spill(c.w,x,on+0.03,z,6,{size:[w/2,h/2],yaw,colour:0xffa044,power:dim*(ends ? 0.26+0.2*(ends[0]+ends[1]) : 0.62)});
   }
 }
 
@@ -179,11 +198,24 @@ export function waterfall(c, [x,y,z], w, h, R=0.42) { // R: how wide the bend is
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(I); g.computeVertexNormals();
   liquid(c,g,[x,y,z],[w,h*0.83,-6.5],[0,0,0]);
 }
+// The same fall as single strands: [where it leaves the lip, where it lands, how thick, how far down it reaches (1: all the way)], in metres from the
+// middle. They hang together at the lip, part and join again further down, and behind them goes a thin torn sheet
+export function strands(c, [x,y,z], w, h, list, R=0.72) {
+  const at=(s,all)=>{ const down=Math.max(0,s-0.9-R*1.5708), a=Math.max(0,Math.min(1.5708,(s-0.9)/R)); return [-R*(1-cos(a))-down, s<0.9 ? s-0.9 : R*sin(a)+0.3*Math.sqrt(down/h), sin(a), cos(a)]; };
+  const all=0.9+R*1.5708+h-R, pos=[], uv=[], I=[], tube=(M,N,f)=>{ const o=pos.length/3; for(let i=0;i<=M;i++) for(let j=0;j<=N;j++) { const [p,q]=f(i/M,j/N); pos.push(...p); uv.push(...q); } for(let i=0;i<M;i++) for(let j=0;j<N;j++) { const a=o+i*(N+1)+j,b=a+N+1; I.push(a,b,a+1,a+1,b,b+1); } };
+  for (const [k,[u0,u1,r,far=1]] of list.entries()) tube(46,12,(t,b)=>{
+    const s=all*far*t, [Y,Z,ny,nz]=at(s), q=Math.max(0,(s-1.6)/(all-1.6)), turn=b*6.28318, mid=(u0+u1)*0.5*0.9, X=(1-q)**2*u0+2*q*(1-q)*mid+q*q*u1+0.07*sin(q*9+k*2.1)*q;
+    const thick=r*(1.25-0.88*Math.min(1,q*1.7)+0.55*Math.max(0,q-0.72)*(far<1 ? 0:3))*(1+0.16*sin(q*17+k*1.7)+0.1*sin(q*31+k*4))*(far<1 ? Math.min(1,(1-t)*5)**0.6*(1+0.7*Math.exp(-(((t-0.93)/0.05)**2))):1);
+    const A=sin(turn)*thick*1.15, B=cos(turn)*thick*0.9+0.1; return [[X+A,Y+nz*B,Z+ny*B],[0.5+(X+A)/w,1-s/all]]; });
+  tube(40,22,(t,b)=>{ const s=all*t, [Y,Z,ny,nz]=at(s), q=Math.max(0,(s-1.2)/(all-1.2)), S=b*2-1, half=w*0.42*(1-0.62*q)*(1-0.2*sin(Math.min(1,q*1.15)*2.9)*(0.8+0.2*sin(q*13+(S>0 ? 2:0)))+0.1*sin(q*23+(S>0 ? 1:4))*q), X=S*half, B=-0.1+0.1*sin(S*9+q*4); return [[X,Y+nz*B,Z+ny*B],[0.5+X/w,1-t]]; });
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(I); g.computeVertexNormals();
+  liquid(c,g,[x,y,z],[w,h,-6.5],[0,0,0]);
+}
 // Where the fall lands: the pool heaves up round it in rolls. r: [half its width, half its depth]
 export function splash(c, [x,y,z], [a,b]) {
   const g=new T.PlaneGeometry(a*2,b*2,44,26).rotateX(-H), p=g.attributes.position;
   for (let i=0;i<p.count;i++) { const u=p.getX(i)/a, v=p.getZ(i)/b, d=Math.hypot(u*1.05,v+0.1), e=Math.max(0,1-Math.max(Math.abs(u),Math.abs(v))**6); p.setY(i,e*(0.5*Math.exp(-(((d-0.5)/0.19)**2))*(0.7+0.3*sin(u*9+v*5))+0.17*Math.exp(-(((d-0.86)/0.1)**2))+0.2*Math.exp(-((d/0.3)**2)))); }
-  g.computeVertexNormals(); liquid(c,g,[x,y,z],[a*2,a*2.1,0],[0,0,0]);
+  g.computeVertexNormals(); liquid(c,g,[x,y,z],[a*2,a*2.1,0],[0,0,0],undefined,1);
 }
 
 // A full stream, with a round section. The speed increases below the lip.
