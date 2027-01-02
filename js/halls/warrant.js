@@ -25,7 +25,7 @@ import { ruinPlan, ruined } from './warrant/ruin.js';
 import { bellYard, fallenBell } from './warrant/dressing.js';
 import { cast, yard } from './yard.js';
 import { craft } from './craft.js';
-import { pour } from './taper.js';
+import { weep } from './taper.js';
 import { SETS, colossus, courtBay, courtEnd, courtPier, crane, girder, hands, lastArcade, lastFire, snufferBell, windowBay } from './warrant/engines.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round } = Math, COURT = 'snuffer-court', STORE = 'dead-candle-store', Y = 5, GAP = [-83.3, 48.6];
@@ -36,7 +36,7 @@ export function view(lay) { return { ...grey.view(lay), tone: { expo: 1.04, sat:
 
 export function workshop(w) {
   const c = mason(w), lay0 = c.ground; c.plan = workplan(c); c.honey = true; c.sparse = 0.45;
-  c.plan.touch = (q) => { q.group = 1.6; const { grid } = q.X; q.X = { ...q.X, grid: (n, m, f, ...o) => grid(n, m, (...v) => { const p = f(...v); if (p[3] < 0.36) p[3] *= 0.74; return p; }, ...o) }; };
+  c.plan.touch = (q) => { q.melts = true; q.group = 1.6; const { grid } = q.X; q.X = { ...q.X, grid: (n, m, f, ...o) => grid(n, m, (...v) => { const p = f(...v); if (p[3] < 0.36) p[3] *= 0.74; return p; }, ...o) }; };
   c.ground = () => { lay0(); survey(c, spec, c.plan, { kit: (k, over) => kit(c, k, over), hand: HANDS, sets: { ...OLD, ...SETS } }); };
   return c;
 }
@@ -107,17 +107,6 @@ export function room(c, p) {
   age(c, p, { each: 85, S, keep: item.clear ? [[p.x, p.z, id === COURT ? 19 : item.clear * 0.5]] : [] }); strongboxes(c, p); DRESS[id]?.(c, p, q);
   c.plan.done(id); closeArea(c, id); closeArea(c, 'foot ' + id);
 }
-// Wax that ran from somewhere: from a heap of candles on the wall it came down, crossed the border and spread. L: [x, z, about how wide]
-function ran(c, q, p, L) {
-  if (c.w.fit) return; const B = craft(c), E = c.edges(p.id); L.forEach(([x, z, r], i) => {
-    const near = E.map((e) => { const a = x - e.x, b = z - e.z, u = max(-e.L / 2 + 0.6, min(e.L / 2 - 0.6, a * e.t[0] + b * e.t[1])); return { e, u, d: -(a * e.n[0] + b * e.n[1]), far: hypot(a - e.t[0] * u, b - e.t[1] * u) }; }).sort((a, b) => a.far - b.far)[0];
-    const { e, u } = near, [sx, sz] = e.at(u, -0.35), n = [-e.n[0], -e.n[1]], t = e.t, bend = (i % 2 ? 1 : -1) * 0.5 * r, m = [(sx + x) / 2 + t[0] * bend, (sz + z) / 2 + t[1] * bend], off = (a, b) => [x + n[0] * a + t[0] * b, z + n[1] * a + t[1] * b], on = (P) => P.every(([a, b]) => c.lay.shapeOf(a, b)?.id === p.id);
-    const S = [{ P: [[sx, sz], m, [x, z]], w: (k) => r * (0.62 - 0.2 * sin(k * PI) + 0.3 * k * k) }, { P: [off(-r * 0.25, -r * 0.5), off(r * 0.15, r * 0.6)], w: r * 0.84 }, { P: [off(r * 0.2, -r * 0.3), off(r * 0.7, r * 0.1)], w: r * 0.7 }, { P: [[x, z], off(r * 0.8, r * 0.7 * bend / r), off(r * 1.5, r * 1.5 * bend / r)], w: (k) => r * (0.6 - 0.24 * k) }].filter((o) => on(o.P));
-    pour(B, p.y + 0.05, S, { seed: i + 2, thick: 0.07, tone: [0.74, 0.69, 0.63], film: true, step: 0.11, wide: 3 });
-    // the heap it came from leans against the foot of the wall, its stubs burnt low
-    const k = e.at(u, 0.12); q.c.w.lamps.push([sx, p.y + 1, sz, 0.8, p.y, 0xffb060, 5]); cluster(q, k[0], p.y, k[1], { r: 0.62, n: 8, k: 0.8, deep: 0.55, yaw: e.yaw, light: 0, lit: 0.6, heap: 0.4 });
-  }); B.mesh();
-}
 const S_ = (q, x, y, z, w, h, yaw) => q.S.block(x, y, z, w, h, w, yaw, 0.7, { b: 0.06 });
 const DRESS = {
   'dead-lanterns'(c, p, q) { sun(q, p.x, p.z, p.y, 6, 16, { bed: true, inks: INLAY }); },
@@ -127,7 +116,7 @@ const DRESS = {
     // the square of pale stone keeps its border of brass whole; round it the flags go on, with bands of long stones out to the walls
     yard(c, q, p, { r0: 22.4, r1: 40, seed: 2, bands: [[90, 2], [270, 2], [135, 1.8], [225, 1.8], [45, 1.8], [315, 1.8]] });
     // wide flat spills of old wax where the crates stand, a few of them out on the floor
-    { const L = []; for (const [u, v, r] of [[-25, -14, 5], [-13, -21.5, 4.6], [19, -20, 3.6], [27, 3, 5], [-26, 11, 4.8], [21, 18, 5], [-3, 21, 4.4]]) L.push([p.x + u, p.z + v, r * 0.42]); ran(c, q, p, L); }
+    weep(c, p, p.y + 0.05, 3, { r: 1.7, seed: 4, apart: 0.9 });
     for (const [u, v, s, k] of [[-16, -6, 9, 'soot'], [16.5, 7, 8, 'soot'], [5, 16, 8, 'soot'], [-7, -17, 8, 'soot'], [15, -14, 6, 'crack'], [-16, 9, 6, 'crack'], [9, -16, 5, 'crack'], [-17, 1, 3.2, 'pit'], [11, 17, 2.8, 'pit'], [17, -4, 2.6, 'pit']]) c.mark(k, p.x + u, p.z + v, s, { y: p.y + 0.085 });
     // the light of the candles along the walls comes a good way in
     for (const [u, v, w, l] of [[2, -20, 44, 24], [27, -11, 28, 30], [-30, 2, 26, 38], [31, 10, 24, 30]]) cast(c, 'pool', p.x + u, p.y, p.z + v, w, l, { colour: 0xd89a58 });
@@ -139,7 +128,12 @@ const DRESS = {
   'aisle-of-saints'(c, p, q) {
     // the candles at the saints' feet light the floor before them, and their wax has run out on it
     for (const [u, v, w, l] of [[-8, -20, 46, 22], [28, 0, 24, 34], [-28, -6, 22, 30], [0, 19, 40, 18]]) cast(c, 'pool', p.x + u, p.y, p.z + v, w, l, { colour: 0xc88a4c });
-    ran(c, q, p, [[-15, -19, 2], [1, -20.5, 2.2], [26, -9, 2], [27, 8, 1.8], [-26, -8, 2], [-24, 10, 1.8], [-10, 19, 2]].map(([u, v, r]) => [p.x + u, p.z + v, r]));
+    weep(c, p, p.y + 0.05, 3, { r: 1.5, seed: 6, apart: 0.8 });
+    // beyond the edge in the north-east a great fire bowl stands on what is left of a pier and lights the arches from behind and from the side; what fell
+    // from them lies round it on the rock
+    { const x = p.x + 39.5, z = p.z - 18.5, y = p.y, { S } = q, { R } = S; S.part('adrift', () => { c.rock(S, x + 1.5, z, 6.4, y - 2.2, 77, 1.3); c.rock(S, x + 3, z - 11, 5.6, y - 0.8, 78, 1.3); c.rock(S, x + 6.5, z + 1, 6, y - 0.4, 79, 1.3); }); masonry(q, x, y - 3.6, z, 3, 4.4, 3, 0.2, 0.5, { row: 0.72 }); S.block(x, y + 1.0, z, 3.7, 0.44, 3.7, 0.2, 0.68, { b: 0.06 }); brazier(q, x, z, y + 1.2, { r: 1.7, h: 2 });
+      c.w.lamps.push([x - 6, y + 7.5, z + 7, 16, y, 0xffa04c, 34]); c.w.halos.push([x, y + 4, z, 8, 0xb0601c]); cast(c, 'pool', x - 9, y, z + 8, 26, 20, { colour: 0xd08c48 });
+      for (const [u, v, w, h, d, a, t] of [[2.2, -9.2, 3, 2.6, 2.2, 0.3, -0.4], [4.8, -10.6, 2, 1.8, 2, 0.9, 0.3], [3.4, -12.6, 2.4, 4.4, 2.2, -0.2, -0.12], [5.2, 2.6, 2.4, 5.6, 2.2, 0.3, 0.2], [7.6, 0.2, 2.2, 4, 2.1, 0.9, -0.26], [4, 0.2, 2.6, 2, 2, 0.5, 0.5], [5.6, 4.4, 1.9, 2.4, 1.8, 1.3, -0.5]]) S.block(x + u, y - 1.3 + h * 0.4, z + v, w, h, d, a, 0.56 * R(0.9, 1.15), { b: 0.12, roll: t }); }
     // round the medallion the flags have been walked to pieces: bands of long stones to the walls, and between them fields of small setts that have sunk and broken
     yard(c, q, p, { r0: 13.6, r1: 34, seed: 6, bands: [[0, 2.2], [90, 2], [180, 2.2], [270, 2], [45, 1.6], [135, 1.6], [225, 1.6], [315, 1.6]], fields: [[6, 40, 14.6, 24, 0.9, 0.84], [-40, -6, 14.8, 25, 0.9, 1.5], [50, 82, 17, 27, 0.8, 0.88], [-84, -52, 17, 26, 0.8, 0.9], [100, 128, 16, 25, 0.8, 0.82], [-170, -140, 15.5, 21, 0.8, 0.86]] });
     for (const [u, v, s, k] of [[9, 18, 7, 'crack'], [-13, 15, 8, 'crack'], [18, 6, 6, 'crack'], [-19, -3, 7, 'crack'], [5, -17, 6, 'crack'], [-6, 19, 3.2, 'pit'], [20, -10, 3, 'pit'], [-21, 8, 9, 'soot'], [14, 15, 9, 'soot']]) c.mark(k, p.x + u, p.z + v, s, { y: p.y + 0.045 });
@@ -150,7 +144,7 @@ const DRESS = {
   [COURT](c, p, q) {
     lampFloor(c, p.x, p.y, p.z, 19, 'snuffed', 1.35);
     yard(c, q, p, { r0: 21.4, bands: [45, 90, 135, 225, 270, 315].map((a) => [a, 2]) });
-    { const L = []; for (const [a, r, w] of [[146, 25, 4.4], [34, 25, 4.4], [112, 26, 4], [196, 24.5, 4], [226, 25.5, 4.6], [318, 25.5, 4], [342, 24.5, 3.4]]) L.push([p.x + cos((a * PI) / 180) * r, p.z + sin((a * PI) / 180) * r, w * 0.42]); ran(c, q, p, L); }
+    weep(c, p, p.y + 0.05, 3, { r: 1.7, seed: 8, apart: 0.9 });
     // the bell hangs over the head of the picture that the player sees: its shadow lies on the floor before the fire, in the red light that goes round it
     cast(c, 'pool', p.x, p.y, p.z - 13, 44, 30, { colour: 0x9c6230 }); cast(c, 'bell', p.x, p.y, p.z - 13.3, 21.4, 25, { colour: 0x5c3216, blur: 16 }); cast(c, 'bell', p.x, p.y, p.z - 13.4, 18, 21.5, { dark: 0.64, blur: 5, colour: 0x1c1618 }); for (const [a, r] of [[118, 24], [62, 24], [206, 24]]) { const x = p.x + cos((a * PI) / 180) * r, z = p.z + sin((a * PI) / 180) * r; if (c.lay.shapeOf(x, z)?.id === p.id) cluster(q, x, p.y, z, { r: 0.7, n: 11, k: 1.2, light: 1.4, spill: 1.6 }); } },
 };
