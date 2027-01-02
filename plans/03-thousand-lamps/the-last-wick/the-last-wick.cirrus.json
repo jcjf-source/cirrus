@@ -79,7 +79,7 @@
       "id": "rope-gallery",
       "type": "room",
       "name": "The rope gallery",
-      "notes": "No enemies. A genuine cathedral-aisle rope-walk running nearly 100 m east-to-west, lined along the north arcade with towering 5.5 m dark oak drying frames hung with curtains of pale wax-dipped wicks. Halfway west, a dense hung wick curtain along the SOUTH wall hides the secret Waxed spool chamber.",
+      "notes": "A small fight on the way. A genuine cathedral-aisle rope-walk running nearly 100 m east-to-west, lined along the north arcade with towering 5.5 m dark oak drying frames hung with curtains of pale wax-dipped wicks. Halfway west, a dense hung wick curtain along the SOUTH wall hides the secret Waxed spool chamber.",
       "refs": [
         {
           "file": "02_rope_gallery_and_drying_loft.jpg"
@@ -168,7 +168,7 @@
       "id": "drying-balcony",
       "type": "room",
       "name": "The drying balcony",
-      "notes": "No enemies. High open-air east catwalk climbing straight north from The first winding — lets returning or observant players bypass the long western rope-walk while framing the first dramatic side-profile silhouette of Ignace’s burning Candle Tower across the cloud sea.",
+      "notes": "A small fight on the way. High open-air east catwalk climbing straight north from The first winding — lets returning or observant players bypass the long western rope-walk while framing the first dramatic side-profile silhouette of Ignace’s burning Candle Tower across the cloud sea.",
       "refs": [
         {
           "file": "02_rope_gallery_and_drying_loft.jpg"
@@ -295,7 +295,7 @@
       "id": "west-winder-hall",
       "type": "room",
       "name": "West winder hall",
-      "notes": "No enemies. Quiet vaulted pulley-landing coiling north-west out of The rope yard via a short dark corridor to feed the broad west staircase of Sister Wick’s court — lets you enter the duel from the left flank instead of the east tower bridge.",
+      "notes": "A small fight on the way. Quiet vaulted pulley-landing coiling north-west out of The rope yard via a short dark corridor to feed the broad west staircase of Sister Wick’s court — lets you enter the duel from the left flank instead of the east tower bridge.",
       "refs": [
         {
           "file": "01_sister_wick_court_climax.jpg"
@@ -1055,6 +1055,136 @@
       "parent": "rope-yard",
       "enemy": "lampthief",
       "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "first-winding-crowd-2",
+      "type": "enemy",
+      "name": "Winding hands",
+      "notes": "A crowd at the capstans.",
+      "refs": [],
+      "x": 83.9,
+      "y": -33.1,
+      "parent": "first-winding",
+      "enemy": "pilgrim",
+      "count": 9,
+      "radius": 4
+    },
+    {
+      "id": "rope-gallery-lampthief-2",
+      "type": "enemy",
+      "name": "Gallery thief",
+      "notes": "A light fight on the side way.",
+      "refs": [],
+      "x": -86.9,
+      "y": -42.1,
+      "parent": "rope-gallery",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "rope-gallery-votary-2",
+      "type": "enemy",
+      "name": "Gallery thief",
+      "notes": "A light fight on the side way.",
+      "refs": [],
+      "x": -89.1,
+      "y": -38.5,
+      "parent": "rope-gallery",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "drying-balcony-porter-2",
+      "type": "enemy",
+      "name": "Drying crew",
+      "notes": "Wax on the floor and two Runners to light it.",
+      "refs": [],
+      "x": 64.9,
+      "y": -108.9,
+      "parent": "drying-balcony",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "drying-balcony-wickrunner-2",
+      "type": "enemy",
+      "name": "Drying crew",
+      "notes": "Wax on the floor and two Runners to light it.",
+      "refs": [],
+      "x": 65.3,
+      "y": -103.7,
+      "parent": "drying-balcony",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "drying-balcony-votary-2",
+      "type": "enemy",
+      "name": "Drying crew",
+      "notes": "Wax on the floor and two Runners to light it.",
+      "refs": [],
+      "x": 69.6,
+      "y": -106.7,
+      "parent": "drying-balcony",
+      "enemy": "votary",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "rope-yard-crowd-2",
+      "type": "enemy",
+      "name": "Yard hands",
+      "notes": "A crowd on the far side of the yard.",
+      "refs": [],
+      "x": -13.9,
+      "y": -162.9,
+      "parent": "rope-yard",
+      "enemy": "pilgrim",
+      "count": 10,
+      "radius": 4
+    },
+    {
+      "id": "rope-yard-votary-2",
+      "type": "enemy",
+      "name": "Yard hands",
+      "notes": "A crowd on the far side of the yard.",
+      "refs": [],
+      "x": -11,
+      "y": -163.5,
+      "parent": "rope-yard",
+      "enemy": "votary",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "west-winder-hall-waxknight-2",
+      "type": "enemy",
+      "name": "Winder guard",
+      "notes": "Guards the long way round.",
+      "refs": [],
+      "x": -98.5,
+      "y": -217.3,
+      "parent": "west-winder-hall",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "west-winder-hall-wickrunner-2",
+      "type": "enemy",
+      "name": "Winder guard",
+      "notes": "Guards the long way round.",
+      "refs": [],
+      "x": -95.2,
+      "y": -212.3,
+      "parent": "west-winder-hall",
+      "enemy": "wickrunner",
+      "count": 2,
       "radius": 2
     },
     {

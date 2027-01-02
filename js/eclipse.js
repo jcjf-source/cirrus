@@ -30,6 +30,7 @@ export class Eclipse {
     );
     this.m.visible = false;
     this.m.renderOrder = 2;
+    this.m.userData.still = true;
     scene.add(this.m);
   }
   // way: the angle to walk, or null when there is nowhere to be

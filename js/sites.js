@@ -89,6 +89,7 @@ export function freeSpace(B, x, z, solids, reserved = [], r = 1.3) {
     for (let j = 0; j < 24; j++) {
       const t = a + Math.ceil(j / 2) * (j % 2 ? 1 : -1) * Math.PI / 12;
       const spot = { x: B.x + Math.sin(t) * travel, z: B.z + Math.cos(t) * travel, r };
+      if (B.free && !B.free(spot.x, spot.z, r)) continue; // walls and furniture of a hall
       if ([...solids, ...reserved].every(s => Math.hypot(s.x - spot.x, s.z - spot.z) > s.r + r + 0.45)) return spot;
     }
   }

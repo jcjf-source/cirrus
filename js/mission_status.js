@@ -14,12 +14,14 @@ export function openingRetryHint(g, shortcut) {
   return '';
 }
 
+// Has the player left the court? In a hall the court is the whole room, whatever its shape.
+export const outside = (g, B) => B.hall ? g.world.platformAt(g.p.x, g.p.z) !== g.bossAt : Math.hypot(g.p.x - B.x, g.p.z - B.z) > B.r + 1;
+
 // The mandatory defense uses the same court boundary as its hazards and
 // victory check. Optional altars elsewhere on a voyage keep their own rules.
 export function altarPaused(g) {
   const o = g.objective;
-  return !!(o?.local && o.key === 'watch' && g.shrine?.on &&
-    Math.hypot(g.p.x - o.B.x, g.p.z - o.B.z) > o.B.r + 1);
+  return !!(o?.local && o.key === 'watch' && g.shrine?.on && outside(g, o.B));
 }
 
 // The first approach has optional urns or boughs. The required pair is
@@ -53,6 +55,7 @@ export function routeStatus(g) {
       return 'Escaped · Clear the escort to try again';
     return '';
   }
+  if (g.paths) return g.hallStatus();
   // Layout places the dock first, then the numbered approach, then the
   // court. Any optional vault follows it and never counts as an island.
   const total = bossAt - 1;

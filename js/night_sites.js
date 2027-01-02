@@ -4,6 +4,7 @@ import { sfx, loadRituals } from './audio.js';
 import { freeSpace } from './sites.js';
 import { gap } from './orchard.js';
 import { hitsKnot } from './court_rules.js';
+import { outside } from './mission_status.js';
 import { resetSite } from './site_events.js';
 import { soften } from './lamplit_ai.js';
 import { hazards, setSpindles } from './night_traps.js';
@@ -57,7 +58,7 @@ function finish(g, o, q) {
 
 function prepare(g, o) {
   const watch = o.key === 'watch', centre = watch ? g.shrine : o.B;
-  const armed = () => !g.p.dead && (!watch || g.shrine.on) && gap(g.p, o.B) <= o.B.r + 1;
+  const armed = () => !g.p.dead && (!watch || g.shrine.on) && !outside(g, o.B);
   if (o.lamps) {
     carried(g, o);
     if (!watch) {
@@ -151,7 +152,7 @@ function guide(g, o) {
 
 export function update(g, o, dt) {
   const watch = o.key === 'watch';
-  const away = gap(g.p, o.B) > o.B.r + 1;
+  const away = outside(g, o.B);
   if (g.p.dead || away || (watch && !g.shrine.on) || (o.key === 'tide' && !g.tide)) {
     if (o.traps.length) resetSite(g, o);
     o.carry = 0;

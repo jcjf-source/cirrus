@@ -79,7 +79,7 @@
       "id": "counting-house",
       "type": "room",
       "name": "Counting house",
-      "notes": "No enemies. A shadowed ledger-aisle lined with tall wax-encrusted counting desks and hanging bronze balance pans. A heavy false ledger cabinet on the west wall conceals the secret Mould cellar.",
+      "notes": "A small fight on the way. A shadowed ledger-aisle lined with tall wax-encrusted counting desks and hanging bronze balance pans. A heavy false ledger cabinet on the west wall conceals the secret Mould cellar.",
       "refs": [
         {
           "file": "02_counting_house_and_bell_gantry.jpg"
@@ -233,7 +233,7 @@
       "id": "foot-of-press",
       "type": "room",
       "name": "Foot of the press",
-      "notes": "No enemies. A hushed vaulted threshold beneath the massive bronze gearing of the Bailiff’s court. Melted white wax drips steadily down the steps ahead.",
+      "notes": "A small fight on the way. A hushed vaulted threshold beneath the massive bronze gearing of the Bailiff’s court. Melted white wax drips steadily down the steps ahead.",
       "refs": [
         {
           "file": "01_wax_bailiff_court_climax.jpg"
@@ -841,6 +841,123 @@
       "enemy": "lampthief",
       "count": 1,
       "radius": 2
+    },
+    {
+      "id": "the-weighbridge-crowd-2",
+      "type": "enemy",
+      "name": "Waiting to be weighed",
+      "notes": "Debtors in a row, and the Porter who weighs them.",
+      "refs": [],
+      "x": -35.7,
+      "y": -190.2,
+      "parent": "the-weighbridge",
+      "enemy": "pilgrim",
+      "count": 10,
+      "radius": 4
+    },
+    {
+      "id": "the-weighbridge-porter-2",
+      "type": "enemy",
+      "name": "Waiting to be weighed",
+      "notes": "Debtors in a row, and the Porter who weighs them.",
+      "refs": [],
+      "x": -33.8,
+      "y": -192.8,
+      "parent": "the-weighbridge",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "counting-house-lampthief-2",
+      "type": "enemy",
+      "name": "Clerks",
+      "notes": "Guards the counting house.",
+      "refs": [],
+      "x": -140.6,
+      "y": -127.9,
+      "parent": "counting-house",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "counting-house-votary-2",
+      "type": "enemy",
+      "name": "Clerks",
+      "notes": "Guards the counting house.",
+      "refs": [],
+      "x": -137.4,
+      "y": -128.9,
+      "parent": "counting-house",
+      "enemy": "votary",
+      "count": 3,
+      "radius": 2.5
+    },
+    {
+      "id": "hall-of-measures-crowd-2",
+      "type": "enemy",
+      "name": "Measured and found short",
+      "notes": "A crowd between the vats.",
+      "refs": [],
+      "x": -150.5,
+      "y": -24.4,
+      "parent": "hall-of-measures",
+      "enemy": "pilgrim",
+      "count": 10,
+      "radius": 4
+    },
+    {
+      "id": "hall-of-measures-votary-2",
+      "type": "enemy",
+      "name": "Measured and found short",
+      "notes": "A crowd between the vats.",
+      "refs": [],
+      "x": -149.5,
+      "y": -21.3,
+      "parent": "hall-of-measures",
+      "enemy": "votary",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "foot-of-press-waxknight-2",
+      "type": "enemy",
+      "name": "Press crew",
+      "notes": "The Runner can light the wax of the Porter.",
+      "refs": [],
+      "x": 6.3,
+      "y": 21,
+      "parent": "foot-of-press",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "foot-of-press-porter-2",
+      "type": "enemy",
+      "name": "Press crew",
+      "notes": "The Runner can light the wax of the Porter.",
+      "refs": [],
+      "x": 0.7,
+      "y": 17.6,
+      "parent": "foot-of-press",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "foot-of-press-wickrunner-2",
+      "type": "enemy",
+      "name": "Press crew",
+      "notes": "The Runner can light the wax of the Porter.",
+      "refs": [],
+      "x": 3.8,
+      "y": 23.3,
+      "parent": "foot-of-press",
+      "enemy": "wickrunner",
+      "count": 1,
+      "radius": 1.5
     },
     {
       "id": "boss-wax-bailiff",

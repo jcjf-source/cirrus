@@ -182,7 +182,7 @@
       "id": "gate-tower",
       "type": "room",
       "name": "Gate tower",
-      "notes": "No enemies. Matches the tall Gothic gate-tower archway climbing off the upper-left of 06_the_spindle.jpg. Loops west-to-south back down to Spinners’ yard or north-east across the sky span to the shrine, giving a high overlook over the burning red threads.",
+      "notes": "A small fight on the way. Matches the tall Gothic gate-tower archway climbing off the upper-left of 06_the_spindle.jpg. Loops west-to-south back down to Spinners’ yard or north-east across the sky span to the shrine, giving a high overlook over the burning red threads.",
       "refs": [
         {
           "file": "01_the_spindle_climax.jpg"
@@ -225,7 +225,7 @@
       "id": "north-reel",
       "type": "room",
       "name": "North reel",
-      "notes": "No enemies. High northern tensioning drum linking Gate tower and Wax shrine across the cloud drop, completing the outer sky-ring around The crossing.",
+      "notes": "A small fight on the way. High northern tensioning drum linking Gate tower and Wax shrine across the cloud drop, completing the outer sky-ring around The crossing.",
       "refs": [
         {
           "file": "02_outer_spool_sky_walk.jpg"
@@ -989,6 +989,97 @@
       "wave": 3,
       "enemy": "waxknight",
       "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "spinners-yard-crowd-2",
+      "type": "enemy",
+      "name": "Spinners",
+      "notes": "A taste of the crowd that waits at the crossing.",
+      "refs": [],
+      "x": -66.3,
+      "y": 89.8,
+      "parent": "spinners-yard",
+      "enemy": "pilgrim",
+      "count": 10,
+      "radius": 4
+    },
+    {
+      "id": "spinners-yard-lampthief-2",
+      "type": "enemy",
+      "name": "Spinners",
+      "notes": "A taste of the crowd that waits at the crossing.",
+      "refs": [],
+      "x": -68,
+      "y": 87,
+      "parent": "spinners-yard",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "south-spool-crowd-2",
+      "type": "enemy",
+      "name": "Spool hands",
+      "notes": "A crowd round the spool.",
+      "refs": [],
+      "x": 53.5,
+      "y": 116.5,
+      "parent": "south-spool",
+      "enemy": "pilgrim",
+      "count": 8,
+      "radius": 4
+    },
+    {
+      "id": "gate-tower-waxknight-2",
+      "type": "enemy",
+      "name": "Tower watch",
+      "notes": "Guards the tower.",
+      "refs": [],
+      "x": -89,
+      "y": -61.3,
+      "parent": "gate-tower",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "gate-tower-votary-2",
+      "type": "enemy",
+      "name": "Tower watch",
+      "notes": "Guards the tower.",
+      "refs": [],
+      "x": -89,
+      "y": -61.3,
+      "parent": "gate-tower",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "north-reel-candle-2",
+      "type": "enemy",
+      "name": "Reel keepers",
+      "notes": "Guards the chest.",
+      "refs": [],
+      "x": -4.7,
+      "y": -131.2,
+      "parent": "north-reel",
+      "enemy": "candle",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "north-reel-wickrunner-2",
+      "type": "enemy",
+      "name": "Reel keepers",
+      "notes": "Guards the chest.",
+      "refs": [],
+      "x": 0.7,
+      "y": -128.8,
+      "parent": "north-reel",
+      "enemy": "wickrunner",
+      "count": 2,
       "radius": 2
     },
     {

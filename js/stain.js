@@ -122,6 +122,7 @@ class Ground {
     this.m.frustumCulled = false;
     this.m.renderOrder = 2.5; // over the warnings too: red light laid over it made it look like blood, and the marks are too thin to hide one
     this.m.visible = false;
+    this.m.userData.still = true;
     scene.add(this.m);
   }
   size(px) {
@@ -238,6 +239,7 @@ class Drops {
     this.m.frustumCulled = false;
     this.m.renderOrder = 3; // after him, or he would be drawn as if a wall stood in front of him
     this.m.count = 0;
+    this.m.userData.still = true;
     scene.add(this.m);
   }
   // from: writes where it hangs into a vector. Without one it is already on its way

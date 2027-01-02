@@ -3,6 +3,7 @@
 //   await fetchTide()   their painted shapes, after the turnarounds (tools/tide.mjs); until then, or if they never come, plainer ones stand in
 //   horde.repaint()     whoever has a Horde already lets it change over
 import { T, pbr } from './gfx.js';
+import { floorAt } from './lift.js';
 import { unpack } from './mesh.js';
 import { sheet } from './painted.js';
 import { shatterGeo, mend } from './foes.js';
@@ -249,6 +250,7 @@ export class Horde {
           const o = new T.Mesh(g, m);
           o.frustumCulled = o.visible = false;
           o.matrixAutoUpdate = false;
+          o.userData.still = true;
           scene.add(o);
           return o;
         };
@@ -370,6 +372,7 @@ export class Horde {
     for (const k of KINDS) this.L[k].n = 0;
   }
   add(kind, x, y, z, face, size, ph, run, atk, flash, tx, tz, tint) {
+    y += floorAt(x, z);
     // Includes the raised mace, flame, spread wings and tumbling husks.
     if (this.trim && !this.view.sees(x, y, z, 3 * size)) return;
     const L = this.L[kind];
@@ -407,7 +410,7 @@ export class Horde {
       const a = L.bbuf.array,
         o = L.bn++ * 10;
       a[o] = s.x;
-      a[o + 1] = s.y;
+      a[o + 1] = s.y + floorAt(s.x, s.z);
       a[o + 2] = s.z;
       a[o + 3] = s.f;
       a[o + 4] = s.dx;

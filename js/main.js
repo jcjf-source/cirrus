@@ -198,7 +198,7 @@ function showControls() {
   } else if (game.exploring) {
     play();
     ui.walk.start();
-  }
+  } else if (game.playing) play();
 }
 
 function frame(now) {

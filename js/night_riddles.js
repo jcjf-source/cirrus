@@ -3,6 +3,7 @@
 import { sfx } from './audio.js';
 import { hitsKnot } from './court_rules.js';
 import { gap } from './orchard.js';
+import { outside } from './mission_status.js';
 import { focus, keyOrder, KEY_NAMES } from './night_rules.js';
 import { GOLD, SKY, projector, screen, consoleKey } from './ritual_props.js';
 
@@ -19,7 +20,7 @@ function setLenses(g, o) {
     return q;
   });
   o.reflect = (x, z, r, face) => {
-    if (o.solved === 3 || gap(o.B, g.p) > B.r + 1) return;
+    if (o.solved === 3 || outside(g, B)) return;
     // One turn per blow, even if a wide shockwave covers two lenses.
     const q = o.plots.filter(f => !f.done && !f.rest && hitsKnot(f, x, z, r, face))
       .sort((a, b) => gap(a, g.p) - gap(b, g.p))[0];

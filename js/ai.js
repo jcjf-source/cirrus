@@ -88,6 +88,11 @@ export const Ai = (Base) =>
         }
         b.x += b.vx * dt;
         b.z += b.vz * dt;
+        if (this.paths?.stops(b, p)) {
+          b.l = 0;
+          this.fx.sparks(b.x, 1, b.z, 3, [DANGER, 0xffffff], 4);
+          continue;
+        }
         if (this.swatBolt(b.x, b.z)) {
           b.l = 0;
           continue;
@@ -393,7 +398,9 @@ export const Ai = (Base) =>
         e.z += e.vz * dt;
         let mv = 0,
           turn = 7;
-        const ang = Math.atan2(gx - e.x, gz - e.z),
+        // round the corner from you in a hall: it walks, and does nothing else until it sees you
+        const way = this.paths && e.kind !== 'boss' ? this.track(e, gx, gz, d, dt) : null,
+          ang = way ? Math.atan2(way.x - e.x, way.z - e.z) : Math.atan2(gx - e.x, gz - e.z),
           pace = e.emp > 0 ? 1.2 : 1,
           go = (a, v) => {
             e.x += Math.sin(a) * v * pace * dt;
@@ -442,7 +449,7 @@ export const Ai = (Base) =>
             go(e.wa, 0.7);
             e.face += angDiff(e.face, e.wa) * dt * 3;
           } else if (e.t < 1) e.wa = Math.atan2(e.hx - e.x, e.hz - e.z);
-          if (e.pd < (e.sense ?? 10.5) && !p.dead) this.alert(e);
+          if (e.pd < (e.sense ?? 10.5) && !p.dead && !way) this.alert(e);
         } else if ((e.pd > CHASE_RANGE && e.leader?.kind !== 'boss') || p.dead || this.lostYou(e, dt)) {
           e.st = 'idle';
           this.cancel(e);
@@ -451,6 +458,7 @@ export const Ai = (Base) =>
           e.m.atk = damp(e.m.atk, 0, 7, dt);
           turn = 1.5;
         } else if (e.fear > 0 && e.st === 'chase') go(ang + Math.PI + Math.sin(e.ph) * 0.6, e.d.spd * 0.95);
+        else if (way && e.st === 'chase') go(ang, e.d.spd * e.sp * 1.1);
         else this.think(e, dt, d, ang, go);
         if (e.st === 'wind') {
           syncWindup(e, e.tele);

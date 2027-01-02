@@ -4,6 +4,7 @@ import { BOSSES } from './bosses.js';
 import { NODES } from './atlas.js';
 import { bendAt } from './promenade.js';
 import { walksInOrder, walkRealm, walkSite, walkUrl, walkStop, stopName } from './explore.js';
+import { playUrl } from './hall_plan.js';
 import { lookout } from './lookout.js';
 import { hole } from './props.js';
 import { arrivalStage, labelOf, roomName, stageNow, stageOf, stagesFor, stageVoyage } from './realm_stages.js';
@@ -192,6 +193,8 @@ export function explorePanel(g, ui) {
     if (outside) camera.overlook(true);
     setUrl(index);
   }
+  // The drawn levels whose enemies have been placed and played. They open with a crew for the occasion, and nothing is saved
+  const manned = s => s && g.s.realm === 'lamps' && !!g.world.lay.foes?.length;
   function realms() {
     const active = g.exploring && !atTitle();
     return `<div class="walk-grid">${walksInOrder.map((r, i) => `<button data-realm="${r.id}"
@@ -235,6 +238,7 @@ export function explorePanel(g, ui) {
       </div>
       <footer><span class="walk-tip">Choose a stop to jump there. The blue dot is you.</span>
         <button data-hide>Hide controls${hideKey && !ui.i.touch ? ' · H' : ''}</button>
+        ${manned(stageNow(g.s)) ? `<a href="${playUrl(g.s.realm, stageNow(g.s).slug)}">Play with enemies</a>` : ''}
         <button data-realms>All realms</button></footer>`;
   }
   function open(page = 'realms') {

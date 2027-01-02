@@ -852,7 +852,8 @@ export const Combat = (Base) =>
         }
         const d = Math.hypot(tx - p.x, tz - p.z),
           q = Math.min(1, R / (d || 1)),
-          g = this.world.clampPos({ x: p.x + (tx - p.x) * q, z: p.z + (tz - p.z) * q });
+          to = { x: p.x + (tx - p.x) * q, z: p.z + (tz - p.z) * q },
+          g = this.world.clampPos(this.paths ? this.paths.reach(p.x, p.z, to.x, to.z) : to); // over heads, but not over walls
         p.act = { id, t: 0, dur: 0.72, x0: p.x, z0: p.z, x1: g.x, z1: g.z };
         h.play('leap', 0.78);
         p.inv = Math.max(p.inv, 0.55);
@@ -1525,7 +1526,7 @@ export const Combat = (Base) =>
       const la = Math.atan2(i.mx, i.my) - h.face - h.spin;
       // Cloak and waistcloth simulate in world space. Put them on a
       // raised walk before the animation samples the bones.
-      const floor = w.lay?.ground?.(p.x, p.z) ?? 0;
+      const floor = this.paths ? 0 : w.lay?.ground?.(p.x, p.z) ?? 0;
       h.root.position.set(p.x, floor, p.z);
       if (h.bowAction && h.bowAction !== p.act) h.bowAction = null;
       h.update(dt, this.time, p.moving, { x: ml ? Math.sin(la) : 0, z: ml ? Math.cos(la) : 1 });
