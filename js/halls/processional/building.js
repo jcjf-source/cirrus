@@ -160,7 +160,7 @@ export function courtRings(q, x, z, y, radii) {
   for (let i = 0; i < 120; i++) { const G = F.child([0, 0, 0], (i / 120) * TAU), k = i % 5; if (k === 4) GLYPH[2](G.child([0, 0, r], 0), 0.26, h, worn); else { bar(G, [-0.1 + 0.05 * k, r - 0.26], [0.12 - 0.07 * k, r + 0.26], 0.05, h, worn); if (k % 2) bar(G, [-0.16, r + 0.1 * (k - 2)], [0.16, r - 0.1], 0.045, h, worn); } }
   for (let i = 0; i < 64; i++) { const G = F.child([0, 0, 0], (i / 64) * TAU), [, a] = radii; flat(G.child([0, 0, a], 0), 0.13, 0.04, h, worn, 0, TAU, 12); }
   for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + PI / 8, m = (radii[1] + radii[2]) / 2, G = F.child([sin(a) * m, 0, cos(a) * m], a); q.S.add(new T.CircleGeometry(1.2, 32).rotateX(-H), [x + sin(a) * m, y + 0.045, z + cos(a) * m], { tone: 0.46 }); flat(G, 1.2, 0.09, h + 0.004, worn, 0, TAU, 36); GLYPH[i % 4](G, 0.92, h + 0.004, worn); }
-  for (let i = 0; i < 4; i++) bar(F.child([0, 0, 0], i * H), [0, radii[2] + 0.3], [0, radii[0] - 0.5], 0.05, h, worn); for (let i = 0; i < 12; i++) { const G = F.child([0, 0, 0], (i / 12) * TAU); flat(G.child([0, 0, 0.62 * radii[3]], 0), 0.42 * radii[3] * 0.5, 0.05, h, i % 2 ? worn : sunk, 0, TAU, 20); }
+  for (let i = 0; i < 12; i++) { const G = F.child([0, 0, 0], (i / 12) * TAU); flat(G.child([0, 0, 0.62 * radii[3]], 0), 0.42 * radii[3] * 0.5, 0.05, h, i % 2 ? worn : sunk, 0, TAU, 20); }
 }
 // Wax that runs out of the great vat in two sheets and lies in a channel at its foot
 export function channel(c, q, x, z, y, w, d, vat) {

@@ -61,11 +61,24 @@ export function wax() {
 #include <opaque_fragment>`); };
   tallow.customProgramCacheKey = () => 'hall wax opens'; return tallow;
 }
-// The same wax where it lies thin on a floor. Here `heat` is how thick it lies: at 0 the flags show through, and its rim is as uneven as they are
+// The same wax where it ran out over a floor and set. Here `heat` is how many metres a place lies inside its edge. It is smooth and shuts off the stone under it;
+// its round lip is in the normals (taper.js). Only here and there its outermost hand's breadth thins out, and where it does not it throws a narrow shadow.
+// It has no light of its own: what shines on it is the light that falls there
 export function film() {
-  if (melt) return melt; melt = own(Object.assign(wax().clone(), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.FrontSide })); const { onBeforeCompile: before } = wax();
-  melt.onBeforeCompile = (s, r) => { before.call(melt, s, r); s.fragmentShader = s.fragmentShader.replace('k=clamp(vHeat,0.,1.);', 'k=.05, thick=vHeat+(diffuseColor.g-.42)*.12, rim=smoothstep(.1,.135,thick); diffuseColor.a=rim*(.84+.14*smoothstep(.14,.5,thick)); if(diffuseColor.a<.01) discard; outgoingLight*=mix(.7,1.06,smoothstep(.1,.42,thick))+.3*rim*(1.-smoothstep(.13,.2,thick));'); };
-  melt.customProgramCacheKey = () => 'hall wax film opens'; return melt;
+  if (melt) return melt; melt = own(Object.assign(wax().clone(), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.FrontSide })); melt.normalScale.setScalar(0.12); const { onBeforeCompile: before } = wax();
+  melt.onBeforeCompile = (s, r) => { before.call(melt, s, r);
+    s.vertexShader = 'varying vec3 vLies;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLies=(modelMatrix*vec4(position,1.)).xyz;');
+    s.fragmentShader = `varying vec3 vLies;
+float wh(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float wn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+1.),f.x),f.y); }
+` + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+ vec2 wq=vLies.xz+300.; float w1=wn(wq*.8), w2=wn(wq*1.9+7.), worn=smoothstep(.52,.72,w1*.6+w2*.4), px=fwidth(vHeat)+.004;
+ float cover=smoothstep(-px,px+.13*worn,vHeat), under=.55*(1.-worn)*smoothstep(-.13,0.,vHeat), deep=smoothstep(.02,.3,vHeat);
+ diffuseColor.rgb=mix(vec3(.32,.255,.17),mix(vec3(.42,.36,.265),vec3(.58,.525,.42),smoothstep(.2,.8,w2*.55+w1*.45)),deep)*(.94+.1*diffuseColor.g);
+ diffuseColor.a=cover*mix(1.,.72+.28*deep,worn); float lid=diffuseColor.a+under*(1.-diffuseColor.a); if(lid<.015) discard; float bare=diffuseColor.a/lid; diffuseColor.a=lid;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=.3;')
+      .replace('k=clamp(vHeat,0.,1.);', 'k=0.; { vec3 e=normalize(vViewPosition), up=(viewMatrix*vec4(normalize(vec3(-.35,1.,-.55)),0.)).xyz; outgoingLight*=(.82+1.5*pow(max(0.,dot(normal,normalize(e+up))),26.))*bare; }'); };
+  melt.customProgramCacheKey = () => 'hall wax film lies'; return melt;
 }
 let bell; export function glass() {
   if (bell) return bell; bell = own(pbr({ color: 0xbfd2dc, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide, vertexColors: false }, 'soft'));

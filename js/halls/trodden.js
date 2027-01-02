@@ -15,10 +15,11 @@ const PICTURES = {
     x.strokeStyle = '#000'; x.lineWidth = 19; x.beginPath(); for (let i = 1; i < 6; i++) { const u = 70 + (372 * i) / 6; x.moveTo(u, 0); x.lineTo(u, 610); } x.stroke(); x.lineWidth = 24; x.beginPath(); for (const y of [150, 420, 610]) { x.moveTo(60, y); x.lineTo(452, y); } x.moveTo(256, 0); x.lineTo(256, 640); x.stroke();
     x.lineWidth = 15; x.beginPath(); x.arc(256, 738, 92, 0, TAU); x.stroke(); x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; x.moveTo(256 + cos(a) * 24, 738 + sin(a) * 24); x.lineTo(256 + cos(a) * 92, 738 + sin(a) * 92); } x.stroke(); fade(x, w, h, [[0, 1], [0.34, 0.8], [0.6, 0.3], [0.78, 0.07], [0.9, 0], [1, 0]]); fade(x, w, h, [[0, 0], [0.22, 0.75], [0.5, 1], [0.78, 0.75], [1, 0]], true);
   }),
-  // what a lantern with eight open sides throws round it: a wedge for every side, with the head of its arch far out, and the posts between them
+  // what a lantern with eight open sides throws round it: light on every side, lost little by little as far as the sheet goes, and between the sides the
+  // shadows of its posts, which grow wider and fainter on the way
   lattice: () => sheet(1024, 1024, (x, w) => {
-    const C = w / 2; x.filter = 'blur(5px)'; x.fillStyle = '#fff'; for (let i = 0; i < 8; i++) { x.save(); x.translate(C, C); x.rotate(((i + 0.5) / 8) * TAU); x.beginPath(); x.moveTo(20, -5); x.lineTo(330, -108); x.quadraticCurveTo(440, -92, 486, 0); x.quadraticCurveTo(440, 92, 330, 108); x.lineTo(20, 5); x.closePath(); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 9; x.beginPath(); x.moveTo(60, 0); x.lineTo(345, 0); x.stroke(); x.lineWidth = 8; x.beginPath(); x.arc(385, 0, 40, 0, TAU); x.stroke(); x.lineWidth = 7; x.beginPath(); x.moveTo(250, -90); x.lineTo(250, 90); x.stroke(); x.restore(); }
-    x.filter = 'none'; x.globalCompositeOperation = 'multiply'; const g = x.createRadialGradient(C, C, 0, C, C, C); for (const [k, v] of [[0, 255], [0.3, 235], [0.62, 120], [0.95, 22], [1, 0]]) g.addColorStop(k, `rgb(${v},${v},${v})`); x.fillStyle = g; x.fillRect(0, 0, w, w);
+    const C = w / 2, g = x.createRadialGradient(C, C, 0, C, C, C); for (let i = 0; i <= 20; i++) { const t = i / 20, v = (255 * (1 - t) ** 1.7 * (1 - t * t * 0.4)) | 0; g.addColorStop(t, `rgb(${v},${v},${v})`); } x.fillStyle = g; x.fillRect(0, 0, w, w);
+    for (const [r0, r1, soft, dark] of [[0, 200, 5, 0.8], [170, 340, 11, 0.55], [310, 520, 20, 0.34]]) { x.filter = `blur(${soft}px)`; x.fillStyle = `rgba(0,0,0,${dark})`; for (let i = 0; i < 8; i++) { x.save(); x.translate(C, C); x.rotate((i / 8) * TAU); x.beginPath(); x.moveTo(r0, -4 - r0 * 0.07); x.lineTo(r1, -4 - r1 * 0.07); x.lineTo(r1, 4 + r1 * 0.07); x.lineTo(r0, 4 + r0 * 0.07); x.fill(); x.restore(); } }
   }),
   // the wheel of a fallen window, drawn out along the floor. The top of the picture lies at its foot
   wheel: () => sheet(512, 1024, (x, w, h) => {

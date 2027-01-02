@@ -8,6 +8,7 @@ import { pier, rib } from '../gothic.js';
 import { wheel, catchBasin } from './sluice.js';
 import { warmer } from './furnaces.js';
 import { warmths } from '../trodden.js';
+import { votives } from './melt.js';
 
 const { PI, sin, cos } = Math;
 
@@ -199,13 +200,7 @@ function stairLights(c,p,S,X,M,s) {
     S.block(x,y+h/2,z+d,w,h,1.067,0,0.41);
     S.block(x,y+h-0.181,z+d,w+0.163,0.121,1.128,0,0.56);
     S.block(x,y+h-0.043,z+d,w+0.22,0.126,1.231,0,0.68);
-    const num=10-i*2;
-    for (let j=0;j<num;j++) {
-      const a=(j/(num-1)-0.5)*w*0.845, depth=c.R(-0.169,0.256);
-      X.candle(...F.world([a,h+0.018,d+depth]),c.R(0.104,0.184),c.R(0.216,1.022));
-    }
-    X.run(x,y+h+0.03,z+d+0.608,[0,1],w*0.78,
-      Array.from({length:10},(_,j)=>[w*(j/13-0.34),c.R(0.147,0.718),c.R(0.043,0.109)]),{deep:0.569,out:0.11,join:0.606});
+    votives(c,S,X,F.child([0,0,d]),w,h+0.018,1.2,s<0 ? [4,3,1][i]:[1,2,3][i],{drop:[2,1.3,0.9][i]});
   }
   c.solid(x,z+0.764,2.372,1.391);
   c.put('hallCandelabra',s*14.181,-362.035,0.33*s,1.327);
@@ -214,7 +209,7 @@ function stairLights(c,p,S,X,M,s) {
   c.lamp(s*8.894,2.35,z+0.619,4.1,0xffc177,9);
   // A shallow shrine on the otherwise dark return beyond the outer bay.
   const u=s*(s<0 ? 30.51:25.68);
-  shelf(c,S,X,M.child([u,y,-363.716]),4.57,3.742,1.728,7);
+  shelf(c,S,X,M.child([u,y,-363.716]),4.57,3.742,1.728,7,s<0 ? 2:4);
   for (const v of [-1.445,1.445]) S.block(u+v,y+1.908,-363.687,0.517,3.802,1.442,0,0.45);
   S.block(u,y+1.593,-363.939,3.621,3.214,0.813,0,0.331);
   c.solid(u,-363.687,1.887,0.817);
@@ -270,18 +265,17 @@ function casting(c,p,S,X,M) {
   // lies over the floor as far as the channel
   const clipped=c.edge([29,-364],[35,-357],[-0.76,0.65]);
   for (const [i,[a,b,yaw]] of [[35,-351,-H],[35,-335,-H],[35,-319,-H]].entries()) {
-    const F=M.child([a,y,b],yaw), n0=[sin(yaw),cos(yaw)];
+    const F=M.child([a,y,b],yaw);
     for (const [j,[v,h]] of [[0.75,1.3],[1.45,2.05],[2.15,2.8]].entries()) {
-      const w=4.1-j*0.3, n=8-j, [x,,z]=F.world([0,0,-v]);
+      const w=4.1-j*0.3, [x,,z]=F.world([0,0,-v]);
       S.block(x,y+h/2-0.02,z,w,h-0.1,0.72,yaw,0.42); S.block(x,y+h-0.04,z,w+0.14,0.12,0.82,yaw,0.64,{b:0.03});
-      for (let k=0;k<n;k++) X.candle(...F.world([((k+c.R(0.3,0.7))/n-0.5)*(w-0.2),h+0.02,-v+c.R(-0.12,0.16)]),c.R(0.1,0.18),c.R(0.3,0.8)*(k%3===i%3 ? 1.5:1),{fire:1.1});
-      const [u,,d]=F.world([(i-1.5)*0.3,0,-v+0.41]); X.run(u,y+h+0.03,d,n0,w*0.72,Array.from({length:9},(_,k)=>[w*0.62*(k/8-0.5),c.R(0.25,0.62),c.R(0.05,0.1)]),{deep:0.5,out:0.1,join:0.7});
+      votives(c,S,X,F.child([0,0,-v]),w,h+0.02,0.8,[[1,0,2],[3,4,0],[2,1,3]][i][j],{drop:0.95});
     }
     const [x,,z]=F.world([0,0,2.4]); c.lamp(x,3.1,z,3.8,0xffbd70,13);
   }
   // In the blind corner the wall comes down close behind the rail. Three shelves stand out from it there, over the head of whoever walks by
   for (const [u,h,w] of [[-3,2.45,2.5],[0,3.75,2.7],[3,2.45,2.5]]) {
-    const [x,z]=clipped.at(u,0.12); shelf(c,S,X,M.child([x,y,z],clipped.yaw),w,h,1.1,9); c.lamp(x-0.7,h+0.7,z+0.6,2.2,0xffbd70,8);
+    const [x,z]=clipped.at(u,0.12); shelf(c,S,X,M.child([x,y,z],clipped.yaw),w,h,1.1,9,u ? (u<0 ? 1:3):4); c.lamp(x-0.7,h+0.7,z+0.6,2.2,0xffbd70,8);
   }
   for (const [x,z,k] of [[30,-335,5],[28.6,-357,7],[24,-352,5],[22.5,-343,4.4],[22.5,-330,4],[29,-322,5],[21,-359.5,5]]) (c.washes ??= []).push([x,y+2.7,z,k]);
   // and it climbs the blind wall of the corner behind them

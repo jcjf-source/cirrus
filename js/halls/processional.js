@@ -20,7 +20,7 @@ import { bell, brazier, chain, basin, crane, millwheel, pan, press, vat, weighbe
 import { lampFloor } from './roundel.js';
 import { INLAY, NAVE, archTop, broke, buttress, channel, courtRings, galleryBay, greatArch, greatPier, house, instrument, pit, sconce, sunkFloor, vaultAt, vaults, wallShaft } from './processional/building.js';
 import { cast, yard } from './yard.js';
-import { spilt } from './taper.js';
+import { weep } from './taper.js';
 import { spill } from './spill.js';
 import { T } from '../gfx.js';
 import { linen } from './vigil/props.js';
@@ -45,7 +45,7 @@ const WAX = `vec3 hot = beeswax(localWax); float rimmed = smoothstep(.55,1.,abs(
 export function workshop(w) {
   const c = mason(w), lay0 = c.ground; c.plan = workplan(c); c.honey = WAX;
   // the wax here stands in fewer, larger heaps, and what has set is dimmer than what burns
-  c.plan.touch = (q) => { q.group = [MEASURES, COURT].includes(q.id) ? 3.2 : 2.4; const { grid } = q.X; q.X = { ...q.X, grid: (n, m, f, ...o) => grid(n, m, (...v) => { const p = f(...v); if (p[3] < 0.36) p[3] *= 0.74; return p; }, ...o) }; };
+  c.plan.touch = (q) => { q.melts = true; q.group = [MEASURES, COURT].includes(q.id) ? 3.2 : 2.4; const { grid } = q.X; q.X = { ...q.X, grid: (n, m, f, ...o) => grid(n, m, (...v) => { const p = f(...v); if (p[3] < 0.36) p[3] *= 0.74; return p; }, ...o) }; };
   c.ground = () => {
     sunken(c, () => sunkFloor(c, lay0, MEASURES, look), WEIGH, spec.pits[WEIGH], look);
     survey(c, spec, c.plan, { kit: (k, over) => kit(c, k, over), hand: HANDS, sets: SETS });
@@ -145,13 +145,13 @@ const DRESS = {
     // the corners of the sunken floor are laid in setts, and its spokes go on to the walls as bands of long stones
     yard(c, q, p, { y, r0: 20, bands: [0, 60, 120, 180, 240, 300].map((a) => [a, 1.7]), rings: [[23.4, 0.9]], keep: (x, z) => inVat(x, z) || (abs(x + 108) < 7.4 && z < -21) });
     // the vat lights the floor before it, and what it spilled has set in wide pools along that side and at the steps
-    cast(c, 'pool', -108, y, -14, 40, 26, { colour: 0xb8742e }); { const L = [[-119.5, -22.4, 1.5]]; for (const [a, r, w] of [[-142, 24, 4.4], [-28, 24.5, 4.2], [8, 25, 4.4], [38, 24.5, 4.8], [72, 24, 3.6], [112, 24, 4.4], [146, 24.5, 4.8], [176, 25, 4.2]]) L.push([p.x + cos((a * PI) / 180) * r, p.z + sin((a * PI) / 180) * r, w * 0.42]); spilt(c, L, y + 0.05); }
+    cast(c, 'pool', -108, y, -14, 40, 26, { colour: 0xb8742e }); weep(c, p, y + 0.05, 4, { r: 2.2, seed: 2, keep: (x, z) => inVat(x, z) || (abs(x + 108) < 7.4 && z < -21) });
     for (const [u, v, s, k] of [[-11, 7, 13, 'soot'], [9, 12, 12, 'dust'], [-9, -12, 11, 'dust'], [14, -3, 11, 'soot'], [2, 14, 7, 'crack'], [-15, -3, 6, 'crack'], [12, -12, 9, 'soot'], [-24, 14, 9, 'soot'], [24, 10, 8, 'dust'], [-22, -13, 3.4, 'pit'], [21, 15, 2.8, 'pit']]) c.mark(k, p.x + u, p.z + v, s, { y: y + 0.032 });
   },
   'bell-gantry'(c, p) { c.mark('rose', p.x, p.z, 10); },
   [COURT](c, p, q) {
     yard(c, q, p, { r0: 20.5, bands: [45, 90, 135, 225, 270, 315].map((a) => [a, 2]) });
-    { const L = []; for (const [a, r, w] of [[-146, 26, 4.6], [-36, 26, 4.2], [20, 26, 4.4], [62, 26, 4], [118, 26, 4.4], [160, 26, 4.6], [-120, 24, 3]]) L.push([p.x + cos((a * PI) / 180) * r, p.z + sin((a * PI) / 180) * r, w * 0.42]); spilt(c, L, p.y + 0.05); }
+    weep(c, p, p.y + 0.05, 3, { r: 2.6, seed: 3, apart: 0.7 });
     // press and bell are over the head of the picture that the player sees: the fire behind them throws them on the floor
     cast(c, 'pool', p.x, p.y, -2, 40, 24, { colour: 0x9c6230 }); cast(c, 'press', p.x, p.y, 5.4, 16, 21, { dark: 0.5, blur: 1.5 }); cast(c, 'pool', 88.8, p.y, 13.5, 22, 20, { colour: 0x9a6c40 }); cast(c, 'bell', 88.8, p.y, 13.2, 10, 13, { yaw: 0.12, dark: 0.62, blur: 1.5 });
     for (const [u, h, v, k] of [[-5.6, 5.4, 4, 4], [5.6, 5.4, 4, 4], [0, 9, 7, 2.6], [0, 4, -4, 2.4]]) c.w.lamps.push([p.x + u, p.y + h, -5.3 + v, k, p.y, 0xff9c48, 13]);

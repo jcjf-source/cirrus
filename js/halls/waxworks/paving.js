@@ -3,6 +3,7 @@
 import { lampFloor } from '../roundel.js';
 import { T, TAU } from '../../gfx.js';
 import { age, fields } from '../ground.js';
+import { glaze } from './glaze.js';
 import { H, sides, steel, iron, bronze, copper, ivory, soot } from './forge.js';
 
 const { atan2, cos, sin, PI, hypot, round } = Math;
@@ -113,6 +114,26 @@ export function stamp(S,x,y,z,D,n) {
   }
 }
 
+// The four quarters round the medallion. Each is one great panel in a frame of pale stones with a dark line inside it, which keeps its distance from the
+// channels, and no two are filled alike: setts on the slant round a plate of slate, great flags on the slant, the beds that tapers were cast in, and
+// stones over the dead
+function quarters(c,S,M,y) {
+  const look=c.look['sluice-crossing'], shape=(sx,sz,d)=>{ const k=0.42*d; return [[3.5+d,8.1+k],[8.1+k,3.5+d],[27.8-d,3.5+d],[27.8-d,9.9-k],[14.1-k,23.8-d],[3.5+d,23.8-d]].map(([a,b])=>[-12+sx*a,-215+sz*b]); };
+  const ring=(L,w,tone,piece)=>{ for (let i=0;i<L.length;i++) { const [x,z]=L[i],[X,Z]=L[(i+1)%L.length],l=hypot(X-x,Z-z),n=Math.max(1,round(l/piece)),yaw=atan2(X-x,Z-z); for (let j=0;j<n;j++) { const u=(j+0.5)/n; S.block(x+u*(X-x),y-0.046+S.R(-0.004,0.004),z+u*(Z-z),w,0.129,l/n-0.018,yaw,tone*S.R(0.88,1.12),{b:0.015,jit:0.1}); } } };
+  const flat=(L)=>L.map(([a,b])=>[a,y+0.006,b]), box=(x,z,w,h,a)=>[[-w,-h],[w,-h],[w,h],[-w,h]].map(([u,v])=>[x+cos(a)*u+sin(a)*v,z-sin(a)*u+cos(a)*v]);
+  for (const [sx,sz,kind] of [[-1,-1,0],[1,-1,1],[-1,1,2],[1,1,3]]) {
+    const q=c.overlay.bind(c), x=-12+sx*13.6, z=-215+sz*11.2;
+    q([flat(shape(sx,sz,0.3))],'flags',look,kind===1 ? 0.95:1.1,kind===3 ? 0:kind===2 ? H:PI/4);
+    S.part('paving',()=>{ ring(shape(sx,sz,0),0.9,0.92,1.9); ring(shape(sx,sz,0.64),0.26,0.2,2.6); if (kind!==2) ring(shape(sx,sz,1.6),0.2,0.72,2.2); });
+    if (kind===0) { // a plate of slate, its corners towards the channels
+      for (const [r,w,t] of [[3.6,0.6,0.86],[3.15,0.22,0.2]]) S.part('paving',()=>ring(box(x,z,r,r,PI/4),w,t,1.6));
+      q([flat(box(x,z,3.05,3.05,PI/4)).map(([a,h,b])=>[a,h+0.004,b])],'flags',look,0.5,PI/4); cover(M,x,y,z,0.9,1);
+    } else if (kind===1) { S.part('paving',()=>{ ring(box(x+1,z,5.2,3.1,0),0.6,0.86,1.7); ring(box(x+1,z,4.76,2.66,0),0.2,0.2,2); }); q([flat(box(x+1,z,4.7,2.6,0)).map(([a,h,b])=>[a,h+0.004,b])],'setts',look,1,0); }
+    else if (kind===2) { for (const d of [-3.2,0,3.2]) castingBed(c,M,x+d,y,z-0.4,d>0 ? 2:d ? 1:0); }
+    else for (let i=0;i<3;i++) c.mark('ledger',x-3.4+i*3.3,z-0.3+0.3*(i%2),2.5,{yaw:0,y:y+0.014,n:[0,2,1][i]});
+  }
+}
+
 export function surface(c,p,S,M) {
   const { id,y }=p, middle=centres[id] ?? [];
   const coins = c.lay.plan.items.filter(q=>q.type==='zone' && q.parent===id && q.id.includes('medallion'));
@@ -153,16 +174,15 @@ export function surface(c,p,S,M) {
       c.mark('grit',1.36,z-0.31,2.3);
       c.mark('crack',-1.63,z+0.908,4.721);
     }
+    glaze(c,p,{runs:sides.map(s=>[s*12,-335,1.4,23]),ways:[[0,-308,0,-362],[17.5,-352,22,-314],[-19,-314,-20,-356]],tread:[2.3,0.7]});
   } else if (id==='sluice-crossing') {
     // Four fields round the medallion, one of them sunk, each from the ring to the course along the walls, and never over a canal
     const hot=c.lay.plan.items.filter(q=>q.parent===id&&q.kind==='hazard').map(q=>q.angle ? [q.x,q.y,q.h/2,q.w/2]:[q.x,q.y,q.w/2,q.h/2]);
-    fields(c,p,S,{centre:[-12,-215,4.45],ring:0.85,turn:PI/8,others:{0:'setts',2:'broken',4:'setts',6:'setts'},tone:0.54,
+    fields(c,p,S,{centre:[-12,-215,4.45],ring:0.85,rays:0,others:{},sunk:[],tone:0.54,
       skip:(x,z)=>hot.some(([a,b,w,h])=>Math.abs(x-a)<w+0.95&&Math.abs(z-b)<h+0.75)});
-    for (const s of sides) for (const t of sides) {
-      const x=-12+s*14.77,z=-215+t*12.49;
-      c.mark('grit',x+1,z,3.119);
-      cover(M,x+s*6.31,y,z-t*4,0.69,s);
-    }
+    quarters(c,S,M,y);
+    const doors=c.gaps(id).filter(e=>e.L>2).map(e=>{ const a=Math.atan2(e.x+12,e.z+215), t=Math.round((a/PI-0.25)*2)*PI/2+PI/4; return [e.x,e.z,-12+sin(t)*7.5,-215+cos(t)*7.5]; });
+    glaze(c,p,{runs:hot,ways:doors,fields:[[1.06,1.09,1.16],[1.2,1.13,1.02],[1.18,1.09,0.98],[1.04,1.04,1.08]],eye:[-12,-215,4.5],tread:[2.1,1]});
   } else if (id==='rendering-kilns') {
     panel(S,-67.76,-138,y,16.401,18.61,5.22);
     panel(S,-67.76,-138,y,15.835,17.937,4.991);
@@ -182,6 +202,12 @@ export function surface(c,p,S,M) {
     }
   } else if (id==='dipping-arcade') {
     apron(c,S,p);
+    // On both sides of the middle way the deck is laid in framed beds of setts, and the way itself is trodden pale
+    for (const [x0,x1,z0,z1] of [[32.6,37.4,-112.5,-99],[48.4,52.2,-113,-98],[36,38.6,-148,-127.5],[49.6,54.4,-146.5,-129]]) {
+      const box=d=>[[x0+d,z0+d],[x1-d,z0+d],[x1-d,z1-d],[x0+d,z1-d]]; c.overlay([box(0).map(([a,b])=>[a,y+0.005,b])],'setts',c.look[id],0.95);
+      for (const [d,w,t] of [[0,0.6,0.86],[0.42,0.2,0.22]]) { const L=box(d); S.part('paving',()=>L.forEach((q,i)=>bar(S,q,L[(i+1)%4],y,w,t))); }
+    }
+    glaze(c,p,{runs:[],ways:[[44,-87,43,-119],[43,-119,44,-150]],tread:[2.6,1]});
     for (const [x,z,a] of [[35.51,-93.8,-0.193],[48.67,-109.33,0.001],[36.447,-130.1,0.436],[51.763,-144.14,0.08]]) {
       c.mark('ledger',x,z,2.279,{yaw:a});
       c.mark('drops',x+1,z+0.41,2.806);

@@ -118,7 +118,7 @@ function cutting(k) {
   for(const z of [-50,-44,-38.18,-33.82,-28,-22]) k.box([-138.09,z],.48,.39,0,5.55,C.iron);
   k.box([-138.26,-36],.89,29.7,5.11,.44,C.iron);
   const rear=arcade(k,[-136,-58],[-98,-58],3,{spring:8.2,width:2.1,trim:true});
-  k.bar(rear[0],rear[3],.52,7.82,.48,C.iron);
+  if(!own(k,'cloth rails',rear)) k.bar(rear[0],rear[3],.52,7.82,.48,C.iron);
   for(const i of [0,2]) {
     const p=lerp(rear[i],rear[i+1],.5);
     linen(k,p,0,10.8,.25,8.23);

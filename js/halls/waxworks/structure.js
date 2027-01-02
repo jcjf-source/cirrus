@@ -7,6 +7,7 @@ import { border } from '../ground.js';
 import { CASTER, T } from '../../gfx.js';
 import { crown } from '../wax.js';
 import { ledgeLights } from './lights.js';
+import { furnaceHall, roofCrane } from './furnacehall.js';
 
 const { abs, max, min, round, sin, cos } = Math;
 const SIDES = [-1, 1];
@@ -29,14 +30,14 @@ export function rail(c, S, e, low) {
 }
 
 // One or two storeys with a continuous string course that carries the upper piers.
-export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false, solid = false, screen=false, tone=1, open=false } = {}) {
+export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false, solid = false, screen=false, tone=1, open=false, bare } = {}) { // solid: whether the lower arches are walled up, or which of them. bare: the bays of the upper storey that have come down
   const storey = h + (lines[1] - lines[0]) * 0.8 + 0.8;
   const count = upper ? 2 : 1;
   const first = lines[0], last = lines.at(-1);
   for (let j = 0; j < count; j++) {
-    const shut = solid && !j; // over a closed wall the gallery stands open
     const y = e.y + storey * j, radius = r * (j ? 0.78 : 1), spring = h;
-    for (const u of lines) {
+    for (const [k,u] of lines.entries()) {
+      if (j && bare && (k===0 || bare(k)) && (k===lines.length-1 || bare(k+1))) continue;
       const [x, z] = e.at(u, v);
       pier(S, x, z, { y, h: spring, r: radius, yaw: e.yaw, n: 6, tone: 0.58*tone });
       // The spandrels rise over the capitals to meet the gallery.
@@ -45,6 +46,8 @@ export function arcade(S, e, lines, { h = 5.5, r = 0.75, v = back, upper = false
       });
     }
     for (let i = 1; i < lines.length; i++) {
+      const shut = !j && (typeof solid==='function' ? solid(i):solid); // over a closed wall the gallery stands open
+      if (j && bare?.(i)) continue;
       const step = lines[i] - lines[i - 1], u = (lines[i] + lines[i - 1]) / 2, w = step - 1.65 * radius;
       const o = { u, w, y, q: 0.74, spring, orders: j ? 2 : 3, t: 0.32 * radius, deep: 1.85, back: 0.19, v, tone: tone*(j ? 0.51 : 0.63), piece: 0.78 };
       arch(S, e, o);
@@ -181,10 +184,25 @@ export function perimeter(c, p, S, X, M) {
       const tall = kind === 'screen';
       const high = tall ? 7.4 : p.id === 'dipping-arcade' ? 6.5 : 4.3;
       const upper = tall || p.id === 'east-gallery' || p.id === 'sluice-crossing', open = !tall && !/kilns|wick/.test(p.id);
-      const storey = arcade(S, e, lines, { solid: kind === 'wall', upper, h: high, r: tall ? 0.99 : 0.69, screen:tall, open });
-      ledgeLights(c,p,S,X,M,e,lines,high,tall ? 0.99 : 0.69,storey,kind==='wall');
+      // round the crossing some arches are open: the wax comes from halls behind them. One bay of the gallery has fallen down
+      const sluice=p.id==='sluice-crossing' && kind==='wall', behind=!sluice ? undefined : e.n[1]<-0.99 && n===4 ? ['stair','kettle','kettle','stair'] : e.n[0]<-0.99 && n===3 ? [null,'kettle',null] : undefined;
+      const fell=sluice && n===4 ? (e.at(1)[0]>e.at(0)[0] ? 4:1) : 0;
+      const storey = arcade(S, e, lines, { solid: behind ? i=>!behind[i-1] : kind === 'wall', bare: fell ? i=>i===fell : undefined, upper, h: high, r: tall ? 0.99 : 0.69, screen:tall, open });
+      ledgeLights(c,p,S,X,M,e,lines,high,tall ? 0.99 : 0.69,storey,kind==='wall',behind);
+      if (behind && fell) { // behind the gallery stands the wall of an upper hall, with slits in it. The great vault of the casting hall would hang over it in the haze, like a net: it is left out from here
+        const a=lines[0]-0.9, b=lines.at(-1)+0.9, back=c.edge(e.at(a,11.6),e.at(b,11.6),[-e.n[0],-e.n[1]],{y:p.y}), low=storey-1.3, top=broken(0,1,5,3.1), slit=within(1.3,3.2,0.86,0.1), W=b-a;
+        wall(S,back,{y:p.y+low-0.55,top:u=>p.y+storey*2+2.2+2.6*top(u),v:0.05,d:1.1,w:1.9,h:0.92,tone:0.36,hole:(u,Y)=>lines.slice(1).some((l,i)=>slit(u-((l+lines[i])/2-(a+b)/2),Y-p.y-storey-2.2))});
+        for (const l of lines) { const [x,z]=e.at(l,10.9); S.part('pier',()=>{ S.block(x,p.y+storey+4.6,z,1.2,11,0.9,e.yaw,0.44,{b:0.08}); S.block(x,p.y+storey+10.2,z,1.6,0.5,1.3,e.yaw,0.56,{b:0.08}); }); }
+        for (const l of [-W*0.3,0.02*W,W*0.3]) { const [x,z]=e.at((a+b)/2+l,8.6); c.lamp(x,storey+2.6,z,4.2,0xff9c4a,12); (c.washes??=[]).push([x,p.y+storey+2.4,z,4]); }
+        c.watching.push(({cam})=>{ const near=Math.abs(cam.position.x+12)<42 && cam.position.z>-262 && cam.position.z<-176 && cam.position.y<p.y+45; for (const m of c.made['foundry vault'] ?? []) m.visible=!near; });
+      }
+      if (behind) { furnaceHall(c,p,S,X,M,e,lines,behind,storey-0.3); if (fell) { const [x,z]=e.at((lines[fell]+lines[fell-1])/2-(fell===4 ? -2.5:2.5),6.2); roofCrane(c,S,M,[x,p.y+storey-0.7,z],-0.1,6.6); } }
       returns(S,e,lines[0],lines.at(-1),storey * (upper ? 2 : 1),back);
-      if (open) skyline(S,e,lines,p.y+storey*(upper ? 2:1),{heart:upper ? 3.4:2.4,seed:round(abs(e.x*3+e.z))%17});
+      const seed=round(abs(e.x*3+e.z))%17;
+      if (fell) { // what stands of the gallery on either side ends in torn stone, and the floor between lies bare
+        const m=lines[fell===4 ? 3:1], whole=c.part(e,...(fell===4 ? [-e.L/2,m+0.6]:[m-0.6,e.L/2])), low=c.part(e,...(fell===4 ? [m+0.5,e.L/2]:[-e.L/2,m-0.5])), off=(k)=>lines.map(u=>{ const [x,z]=e.at(u), [a,b]=k.at(0), [d,f]=k.at(1); return (x-a)*(d-a)+(z-b)*(f-b); });
+        skyline(S,whole,off(whole).filter(u=>abs(u)<whole.L/2),p.y+storey*2,{heart:4.6,seed}); skyline(S,low,off(low).filter(u=>abs(u)<low.L/2),p.y+storey,{heart:3.2,seed:seed+4});
+      } else if (open) skyline(S,e,lines,p.y+storey*(upper ? 2:1),{heart:sluice ? 5.4:upper ? 3.4:2.4,seed});
       if (kind === 'wall') {
         // The plinth closes the gap under the recessed stonework.
         S.along(e, 0.82, p.y, 0.48, 2.1, { tone: 0.5 });
