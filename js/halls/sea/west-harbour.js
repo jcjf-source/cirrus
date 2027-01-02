@@ -4,6 +4,7 @@
 import {at, angle, box2, lerp, rad} from '../cathedral/blocks.js';
 import {S, bollard, cable, chain, crane, crate, lamp, pile, rail, rock, wreck} from './kit.js';
 import {boards, buriedChain, cask, coil, eye, floatLight, ribs, windlass} from './west-goods.js';
+import { WORKS } from './made/made.js';
 
 function stall(k,p,a,cloth) {
   const q=(u,v)=>at(p,a,u,v);
@@ -39,13 +40,18 @@ function market(k) {
   rail(k,[8.9,183],[8.9,191]);
   // Ring stone and weathered parapet. The standing part of the chain
   // falls from the +4 m bluff into the cut below.
-  const p=[-26,173], a=rad(-29);
-  for(let j=0;j<4;j++)
-    k.box(p,4.6-j*.22,4.6-j*.22,.78*j,.78,j%2?S.wall:S.stone,a);
-  k.box(p,4.34,4.34,3.12,.41,S.sand,a);
+  const p=[-26,173], end=[-22.7,134], a=angle(p,end)+rad(90);
+  if(k.finished) WORKS.marketStone(k,p,a);
+  else {
+    for(let j=0;j<4;j++)
+      k.box(p,4.6-j*.22,4.6-j*.22,.78*j,.78,j%2?S.wall:S.stone,a);
+    k.box(p,4.34,4.34,3.12,.41,S.sand,a);
+    eye(k,p,a,4.26,1.29,.38,.44,S.iron,18);
+  }
   k.stop(box2(p,4.6,4.6,a));
-  eye(k,p,a,4.26,1.29,.38,.44,S.iron,18);
-  chain(k,p,[-44,141],4.42,-5.04,1.76);
+  // The first link passes through the eye above the cap. Keep the far
+  // end submerged outside the west stringer of the market bridge.
+  chain(k,p,end,4.89,-5.4,.29,.83);
   for(const side of [-1,1]) {
     const x=-12+side*8.45;
     k.box([x,174.38],1.65,6.24,0,.77,S.stone);
@@ -67,6 +73,9 @@ function keelBlock(k,p,a,h) {
 }
 
 function dryDock(k) {
+  // Preserve the view from the market apron to the ferry bridge
+  // between the two bollards at the eastern lip.
+  if(k.finished) k.heavy.push([5,106,1.8],[8,103,2.25]);
   for(const [x,z,a] of [[-29,90,0],[-8,90,0],[-42,109,82],[10.5,113,97]]) {
     for(let i=-1;i<=1;i++) keelBlock(k,at([x,z],rad(a),3.4*i),rad(a),1.64+i*.17);
   }
@@ -84,6 +93,8 @@ function dryDock(k) {
 // The split is a clear 8 m lane, with two 4 m shoulders. One has a
 // staggered masonry bond. On the other, the winch stands on open trestles.
 function slip(k) {
+  // Grade the landing between the dock bridge and the winch.
+  if(k.finished) k.heavy.push([-78.8,29,2.8],[-74.3,32.5,1.6]);
   const item=k.c.lay.items.get('z-split-slip'), p=[item.x,item.y], a=rad(item.angle-90);
   const q=(x,z)=>at(p,a,x,z);
   for(const s of [-1,1]) k.stop(box2(q(s*6,0),4,8,a));
@@ -116,8 +127,9 @@ function slip(k) {
   k.box(p,7.96,11,.002,.024,S.chalk,a);
   for(const x of [-1.9,1.9]) k.box(q(x,1.2),.28,13,.026,.117,S.timber,a);
   for(let i=-1;i<=3;i++) k.box(q(0,2.1*i),3.78,.23,.026,.09,S.oak,a);
-  // The alternating links only just break through the salt here.
-  buriedChain(k,[-116,15],[-72,11]);
+  if(k.finished) WORKS.fairwayGear(k,p,a);
+  // The iron goes underground for the full width of the slipway.
+  buriedChain(k,[-116,15],[-72,11],{centre:p,bearing:a,half:4});
   crane(k,[-110,8],.62,.97);
   for(const pos of [[-114,12],[-106,31],[-83,32],[-66,23]]) bollard(k,pos,.17,1.3);
   boards(k,[-108,30],rad(13),11.94,6.2,10);
@@ -143,7 +155,7 @@ function ferry(k) {
     pile(k,q,4.56,.42);
     cable(k,p,q,14.71,4.22,.82,.097);
   }
-  for(const x of [68,73.9,79.8]) boards(k,[x,32],0,5.96,31,47);
+  for(const x of [68,73.9,79.8]) boards(k,[x,32],0,5.9,31,47,true);
   for(const [x,z,w] of [[54,27,11.8],[93.2,36.7,14]]) {
     boards(k,[x,z],0,w,10,16);
     for(let i=0;i<2;i++)
@@ -194,6 +206,7 @@ function saltBar(k) {
 }
 
 function launchBed(k) {
+  if(k.finished) WORKS.harbourFenders(k);
   const winch=k.c.lay.items.get('z-harbour-winch'), p=[winch.x,winch.y];
   k.box(p,8,4,0,.26,S.wall);
   k.box(p,7.9,3.8,.26,.24,S.timber);
@@ -215,12 +228,13 @@ function launchBed(k) {
   cask(k,[5.5,-110.6],1.09);
   cask(k,[4.4,-112.1]);
   coil(k,[31.9,-130],.16);
-  lamp(k,[42.5,-118.3],5.03,1.33);
+  lamp(k,[44.38,-115.9],5.03,1.33);
   lamp(k,[-3.73,-106.44],4.64,1.2);
   rail(k,[12,-81.5],[20.5,-81.5],.88);
 }
 
 function tongue(k) {
+  if(k.finished) WORKS.launchChain(k);
   const p=[102,-170.4],a=rad(-36), q=(u,v)=>at(p,a,u,v);
   boards(k,p,a+rad(90),11,31,49);
   // A missing length of each northern runner leaves the exit clear.
@@ -254,6 +268,6 @@ export function harbourWater(k) {
   k.footing(at(p,a,12),26,1.57,4.5,a);
   ribs(k,p,a,h,4);
   for(const [x,z,s] of [[-29,142,1.05],[30,90,.94],[40,66,.88],[-70,-39,.93],[-39,-79,.82],
-    [-15,-117,1.2],[3,-72,1.18],[32,-68,1],[58,-91,1.14],[65,-115,1.36],[81,-184,.9]])
+    [-15,-117,1.2],[3,-72,1.18],[32,-68,1],[58,-91,1.14],[61,-119,1.36],[81,-184,.9]])
     floatLight(k,[x,z],s);
 }

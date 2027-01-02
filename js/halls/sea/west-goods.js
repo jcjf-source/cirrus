@@ -81,9 +81,9 @@ export const buriedChain=made('buriedChain',(k,p,q)=>{
 
 // Last short tongues of boarding, laid over the stone by the landing.
 // Direction is along the long edges of each plank.
-export const boards=made('boards',(k,p,a,w,d,n)=>{
+export const boards=made('boards',(k,p,a,w,d,n,joined=false)=>{
   for(let j=0;j<n;j++){
-    const cut=[.17,.7,0,.39,.08][j%5];
+    const cut=joined?0:[.17,.7,0,.39,.08][j%5];
     const col=[S.oak,S.timber,S.oak,S.timber,S.timber,S.oak][j%6];
     k.box(at(p,a,-cut/2,(j-(n-1)/2)*d/n),w-cut,d/n-.036,.003,.022+(j%3)*.002,col,a);
   }

@@ -1,5 +1,5 @@
 // Optional single-file export. Only the bundling step uses esbuild.
-// With esbuild installed, run node tools/cathedral-review/pack.mjs <out.html> [stills-dir] [--finale | --sea | --hours | --realm=ivory] [--paintings].
+// With esbuild installed, run node tools/cathedral-review/pack.mjs <out.html> [stills-dir] [--finale | --sea [--art] | --hours | --realm=ivory] [--paintings[=Paintings-dir]].
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { inner, finale } from './levels.js';
@@ -11,9 +11,10 @@ import { fileURLToPath } from 'node:url';
 import { selected } from './selection.mjs';
 const chosen=selected();
 const levels=chosen?.levels??(process.argv.includes('--hours')?hours:process.argv.includes('--sea')?sea:process.argv.includes('--finale')?finale:inner);
+const seaArt=levels===sea&&process.argv.includes('--art');
 const review=chosen?.id??(levels===hours?'hours':levels===sea?'sea':levels===finale?'finale':'inner');
 const [target,folder]=process.argv.slice(2).filter(a=>!a.startsWith('--'));
-const out=resolve(target??(chosen?'handover/'+chosen.id+'.html':levels===hours?'handover/Court-of-Hours.html':levels===sea?'handover/Silent-Sea.html':levels===finale?'handover/Thousand-Lamps-Finale.html':'handover/Thousand-Lamps-Greybox.html'));
+const out=resolve(target??(chosen?'handover/'+chosen.id+'.html':levels===hours?'handover/Court-of-Hours.html':seaArt?'handover/Silent-Sea-Art.html':levels===sea?'handover/Silent-Sea.html':levels===finale?'handover/Thousand-Lamps-Finale.html':'handover/Thousand-Lamps-Greybox.html'));
 const stills=folder && resolve(folder),linked=process.argv.includes('--linked');
 const here=dirname(fileURLToPath(import.meta.url));
 const read=name=>readFileSync(resolve(here,name),'utf8');
@@ -21,13 +22,19 @@ const embed=(name,type)=>'data:'+type+';base64,'+readFileSync(resolve(here,name)
 const {build}=createRequire(import.meta.url)('esbuild');
 // Replace the source checkout's asynchronous loader. Keep all other
 // realms out of this file, including their plans and mesh builders.
-const hallId=chosen?.id??(levels===hours?'hours':levels===sea?'sea':null);
+const hallId=chosen?.id??(levels===hours?'hours':seaArt?'sea':levels===sea?'sea/survey':null);
+const finish=seaArt?"import {seaArt} from './sea-art.js'; export {seaArt};":'export const seaArt=null;';
 const geometry=hallId?`import * as hall from '../../js/halls/${hallId}.js'; export {hall};`:'export const hall=undefined;';
-const source=`export const pair=${JSON.stringify(review)};`+geometry+(chosen?
+const source=`export const pair=${JSON.stringify(review)};`+finish+geometry+(chosen?
   `import {catalogue} from './realms.js';
    export const collection=catalogue('${chosen.id}',${JSON.stringify(levels.map(l=>l.doc))},hall);`:
   'export const collection=null;');
 const plugins=[{name:'selected-levels',setup(b){
+  // The sea needs the shared lamp and wind shaders, but no catalogue
+  // of campaign statues, shrines or dynamically imported realm props.
+  if(seaArt)b.onResolve({filter:/\/(stands|halcyon)\.js$/},a=>({
+    path:resolve(a.resolveDir,a.path),sideEffects:false,
+  }));
   b.onLoad({filter:/[/\\]cathedral-review[/\\]source\.js$/},()=>({contents:source,resolveDir:here}));
 }}];
 const {outputFiles}=await build({entryPoints:[resolve(here,'viewer.js')],bundle:true,write:false,minify:true,plugins,
@@ -36,6 +43,7 @@ const js=outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
 const css=read('style.css').replace(/url\(([^)]+\.woff2)\)/g,(_,f)=>'url('+embed(f,'font/woff2')+')')+'\n'+read('paintings.css');
 const licences=['../../js/vendor/three.LICENSE.txt','../../art/fonts/gowun-batang.OFL.txt','../../art/fonts/gowun-dodum.OFL.txt'];
 let fallback='';
+if(seaArt)fallback+='window.silentSeaSky='+JSON.stringify(embed('storm.webp','image/webp'))+';';
 if(levels===hours)fallback+='window.courtClouds='+JSON.stringify(
   ['clouds','vault','banks'].map(n=>embed(n+'.webp','image/webp')))+';';
 if(stills) {
@@ -46,15 +54,17 @@ if(stills) {
     return linked?'Rooms/'+file:embed(resolve(stills,file),'image/jpeg');
   }));
   fallback+='window.roomViews='+JSON.stringify(rows)+';';
-  if(levels===hours){
-    // Optional detail stills follow the regular room fallback. Portable
-    // exports embed them, so the close-up also works without WebGL.
-    const details=levels.map(l=>'Details/'+l.hash+'.jpg');
+  if(levels===hours||seaArt){
+    // Both study cameras can be used in a portable review without WebGL.
     const locate=file=>resolve(linked?dirname(out):dirname(stills),file);
-    if(details.every(f=>existsSync(locate(f)))){
-      const views=linked?details:details.map(f=>embed(locate(f),'image/jpeg'));
-      fallback+='window.detailViews='+JSON.stringify(views)+';';
-    }
+    const studies=(folder,property)=>{
+      const shots=levels.map(l=>folder+'/'+l.hash+'.jpg');
+      if(!shots.every(f=>existsSync(locate(f))))return;
+      const views=linked?shots:shots.map(f=>embed(locate(f),'image/jpeg'));
+      fallback+='window.'+property+'='+JSON.stringify(views)+';';
+    };
+    studies('Details','detailViews');
+    if(seaArt)studies('Keys','keyViews');
   }
   if(linked&&(levels===sea||levels===hours||chosen)) {
     // Keep full resolution for the non-WebGL fallback. A hosted
@@ -62,15 +72,18 @@ if(stills) {
     const covers=rows.map((r,i)=>r[levels[i].start].replace(/^Rooms\//,'Thumbs/'));
     if(covers.every(f=>existsSync(resolve(dirname(out),f))))
       fallback+='window.levelCovers='+JSON.stringify(covers)+';';
-    if(levels===hours&&existsSync(resolve(dirname(out),'compare/index.html')))
-      fallback+='window.roomComparison=true;';
     if(existsSync(resolve(dirname(out),'Views/index.html')))fallback+='window.roomGallery=true;';
   }
 }
+if(linked&&(seaArt||levels===hours&&stills)&&existsSync(resolve(dirname(out),'compare/index.html')))
+  fallback+='window.roomComparison=true;';
 if(chosen&&linked&&process.argv.includes('--index'))fallback+='window.realmIndex=true;';
 // Only an explicit private export gets paintings. Linked builds keep the
 // source pixels. Portable builds carry display copies with a smaller footprint.
-if(process.argv.includes('--paintings')){
+// A previous linked review can supply the private files directly, by
+// catalogue slug, without adding them to the checked-in plans.
+const paintingsDir=process.argv.find(a=>a.startsWith('--paintings='))?.slice('--paintings='.length);
+if(paintingsDir||process.argv.includes('--paintings')){
   const sharp=createRequire(import.meta.url)('sharp'),art={};
   const root=resolve(here,'../..');
   const encode=async(file,width,quality)=>
@@ -79,14 +92,14 @@ if(process.argv.includes('--paintings')){
   const sets=[...levels.map(l=>[l.hash,levelPaintings(l)]),['realm',realmPaintings(levels[0])]];
   for(const [name,items] of sets){
     for(const {src,file} of items){
-      const input=resolve(root,src);
+      const input=paintingsDir?resolve(paintingsDir,name,file):resolve(root,src);
       if(name==='realm'&&!existsSync(input))continue;
       let full;
       if(linked){
         full='Paintings/'+name+'/'+file;
         const target=resolve(dirname(out),full);
         mkdirSync(dirname(target),{recursive:true});
-        copyFileSync(input,target);
+        if(input!==target)copyFileSync(input,target);
       }else full=await encode(input,2048,85);
       art[src]=[full,await encode(input,288,77)];
     }

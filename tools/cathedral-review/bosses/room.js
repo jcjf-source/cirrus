@@ -1,7 +1,7 @@
 // Recreate the signed-off cameras from the same metres and room geometry
 // used by Explore. No saved character, campaign or boss AI is loaded here.
 import * as T from '../../../js/three.js';
-import * as fleet from '../../../js/halls/sea.js';
+import * as fleet from '../../../js/halls/sea/survey.js';
 import { studio, build, scaleFigure } from '../scene.js';
 import { tide } from '../tide.js';
 import { placements, cameraPose } from './placement.js';

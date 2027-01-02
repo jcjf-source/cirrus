@@ -1,3 +1,4 @@
+import { detailPose } from './detail-pose.js';
 import { courts } from '../../js/halls/hours/stages.js';
 import d0 from '../../plans/06-court-of-hours/the-first-dial/the-first-dial.cirrus.json' with {type:'json'};
 import d1 from '../../plans/06-court-of-hours/borrowed-time/borrowed-time.cirrus.json' with {type:'json'};
@@ -41,10 +42,4 @@ export const hours=[d0,d1,d2,d3,d4,d5,d6,d7,d8,d9,d10,d11].map((doc,i)=>{
   return {doc,number,hash:slug,start,rooms,detail,prompt:'Open '+door.name.toLowerCase()};
 });
 
-export function detailView(id,aspect){
-  if(!Object.hasOwn(details,id))return null;
-  const [,azimuth,elevation,target,radius,angle]=details[id];
-  const rad=Math.PI/180,fit=Math.max(1,16/(9*aspect));
-  const fov=Math.min(98,2*Math.atan(Math.tan(angle*rad/2)*fit)/rad);
-  return {target,yaw:azimuth*rad,pitch:elevation*rad,radius,fov};
-}
+export const detailView=(id,aspect)=>detailPose(details,id,aspect);

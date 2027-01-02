@@ -6,6 +6,8 @@ export { T };
 // Every lit surface shares this: drifting cloud shadows, and a haze that swallows whatever hangs below the islands.
 // scene.fog.near carries the clock, so no material needs its own time uniform.
 const K = T.ShaderChunk;
+// A standalone review can share the game materials while still using Three's colour shadow maps.
+export const stockShadow = K.shadowmap_pars_fragment;
 K.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth; varying vec3 vFP;\n#endif';
 K.fog_vertex = `#ifdef USE_FOG
   vFogDepth=-mvPosition.z; vec4 fp4=vec4(transformed,1.);
@@ -30,17 +32,29 @@ K.fog_fragment = `#ifdef USE_FOG
   if(fract(fogFar)>.25&&fract(fogFar)<.85){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,mix(fogColor*.6,fract(fogFar)>.7?vec3(.045,.04,.085):vec3(.055,.06,.08),.75),smoothstep(-9.,-22.,fy)); ff=max(air,smoothstep(-5.,-20.,fy)*.55+smoothstep(-15.,-27.,fy)*.25); }
   // over the Choir Stair whatever goes down ends in white mist before it meets the sheet of cloud
   if(abs(fract(fogFar)-.8)<.02){ float fy=vFP.y+2.2*sin(vFP.x*.11+fogNear*.17+sin(vFP.z*.09)*1.7), m=smoothstep(-7.,-21.,fy); fc=mix(fogColor,vec3(.175,.15,.27),m); ff=max(air,m); }
-  // over the Silent Sea a sea mist: it starts just past the fight, lies thickest on the water, and has closed before the camera stops drawing (420 m)
-  if(abs(fract(fogFar)-.84)<.015){ float low=1.-smoothstep(-1.,16.,vFP.y); ff=1.-exp(-max(vFogDepth-36.,0.)*(.0095+.0055*low)); ff=max(ff,smoothstep(170.,300.,vFogDepth)); float over=normalize(vFP-cameraPosition).y; fc=mix(fogColor,mix(vec3(.334,.393,.388),vec3(.1,.145,.16),smoothstep(.01,.085,over)),smoothstep(40.,200.,vFogDepth));
+  // Leave one more crossing legible in the Silent Sea. Mist still lies thickest at the waterline
+  // and closes before the camera stops drawing (420 m). Spars break the skyline further out.
+  bool harbour=abs(fract(fogFar)-.84)<.015;
+  if(harbour){
+    vec3 V=normalize(vFP-cameraPosition); float over=V.y;
+    float low=1.-smoothstep(-1.,16.,vFP.y);
+    ff=1.-exp(-max(vFogDepth-41.,0.)*(.0065+.0033*low));
+    ff=max(ff,smoothstep(176.,273.,vFogDepth));
+    // brine.sky[1], sun and orb.dir. At the waterline the last
+    // headland must vanish into the same light as the water itself.
+    float n=max(0.,dot(V,normalize(vec3(-.5,.3,-.81))));
+    vec3 horizon=vec3(.2423,.3140,.3278)+vec3(1.,.956,.871)*(.16*pow(n,7.)+.2*pow(n,60.));
+    vec3 storm=mix(horizon,vec3(.1,.145,.16),smoothstep(.006,.064,over));
+    fc=mix(fogColor,storm,smoothstep(45.,222.,vFogDepth));
     // and what is furthest off goes grain by grain, so that nothing is ever cut off or lights up against the clouds
-    if(smoothstep(285.,330.,vFogDepth)+smoothstep(.02,.07,over)*smoothstep(168.,192.,vFogDepth)>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.98+.01) discard; }
+    if(smoothstep(285.,330.,vFogDepth)+smoothstep(.02,.07,over)*smoothstep(202.,236.,vFogDepth)>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.98+.01) discard; }
   // whole metres past 215 say how far below the sky's own floor a level goes (The Winter Basilica).
   // round The Ivory Throne lies cold mist: it starts past the fight, thickens downwards, fills everything under the floors, and has closed before the camera stops drawing
   if(abs(fract(fogFar)-.88)<.008){ float vy=vFP.y+floor(fogFar)-215., fy=vy+2.4*sin(vFP.x*.09+fogNear*.17+sin(vFP.z*.08)*1.7), low=1.-smoothstep(-6.,26.,vy), m=smoothstep(-3.5,-22.,fy); ff=1.-exp(-max(vFogDepth-34.,0.)*(.0052+.0068*low)); ff=max(ff*.94,smoothstep(290.,420.,vFogDepth)); fc=mix(fogColor*.66,fogColor*.98,smoothstep(40.,260.,vFogDepth)); fc=mix(fc,fogColor*1.02,m); ff=max(ff,m*.94); { float bank=1.-smoothstep(-30.,34.,vy+5.*sin(vFP.x*.05+vFP.z*.04)); bank*=smoothstep(60.,170.,vFogDepth); float g=max(dot(normalize(vFP-cameraPosition),vec3(-.623,.362,-.694)),0.); g=g*g*g*g*g*g*g; fc=mix(fc,fogColor*1.36+vec3(1.,.87,.68)*.16*g,bank); ff=max(ff,bank*bank*.97); } fc=mix(fc,fogColor*1.2,smoothstep(250.,390.,vFogDepth));
     if(fract(fogFar)>.883){ float d=smoothstep(-9.,-27.,fy); fc=mix(fc,fogColor*1.25+vec3(.15,.14,.122),d); ff=max(ff,d); } // over the Foundry the cloud is pale: whatever goes down into it takes its colour, so that no foot shows against it
     if(smoothstep(396.,415.,vFogDepth)>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.98+.01) discard; }
   // the air is brighter and warmer on the side where the sun stands (orb.dir in data.js: ahead, and to the right)
-  { float fs=max(dot(normalize(vFP-cameraPosition),vec3(.36,.2,-.91)),0.); fs*=fs; fc*=1.+vec3(.42,.32,.14)*fs*fs*fs; }
+  if(!harbour){ float fs=max(dot(normalize(vFP-cameraPosition),vec3(.36,.2,-.91)),0.); fs*=fs; fc*=1.+vec3(.42,.32,.14)*fs*fs*fs; }
   gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);
 #endif`;
 // a shadow falls where the thing is drawn, not where it stands (lift.js)
