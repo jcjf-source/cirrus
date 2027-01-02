@@ -4,6 +4,7 @@ import { H, sides, iron, steel, brass, bronze, copper, soot } from './forge.js';
 import { lampFloor } from '../roundel.js';
 import { flow, pour, splash, steam, strands, warm } from './molten.js';
 import { OLD, spillOver } from './melt.js';
+import { bank as heap } from '../wax.js';
 
 const { sin, cos, PI, round, max } = Math;
 
@@ -62,6 +63,18 @@ export function crust(X,F,w,L) {
 // how hot it is at the near and at the far end: local +Z, local -Z
 const HEAT = { 'sluice-canal-n':[0.62,1], 'sluice-canal-s':[0.08,0.5], 'sluice-canal-w':[0.95,0.45], 'sluice-canal-e':[0.5,0.08], 'hall-channel-west':[0.16,1], 'hall-channel-east':[0.16,1] };
 
+// Where a channel has boiled over: a low cake of wax that lies across the coping, a second and a third that ran on from it, and a few candles that
+// somebody stood in the soft wax. No two are alike, and none lies where something solid stands
+function lapped(c,X,F,w,h,yaw,q) {
+  const R=X.R, solid=c.lay.plan.items.filter(k=>k.type==='zone' && k.solid && k.parent===q.parent), n=round(h/6.5);
+  for (const s of sides) for (let i=0;i<n;i++) {
+    const t=((i+(s>0 ? 0.3:0.72))/n-0.5)*(h-5)+R(-0.9,0.9), [a,,d]=F.world([s*(w/2+0.9),0,t]);
+    if (solid.some(k=>Math.hypot(k.x-a,k.y-d)<Math.max(k.w,k.h)/2+1.3)) continue;
+    const big=R(0.75,1.2), cake=(u,v,wide,deep,tall,candles)=>{ const [x,y,z]=F.world([s*(w/2+u),0,v]); heap(X,x,y,z,deep,wide,tall,candles,{yaw:yaw+R(-0.3,0.3),size:0.1}); };
+    cake(0.34,t,2.1*big,0.95,0.25,0); cake(0.72,t+R(-0.3,0.3),1.35*big,0.9,0.15,i%2 ? 3:5); cake(0.95,t+R(0.5,0.9)*big*(R()<0.5 ? -1:1),0.8*big,0.65,0.08,0); cake(1.35,t+R(-0.6,0.6),0.36,0.3,0.06,0);
+  }
+}
+
 export function trench(c, p, S, X, M, q) {
   const { x, y:z, w, h } = q, y = p.y, yaw = -q.angle*PI/180;
   const F = M.child([x,y,z],yaw), dry = q.kind === 'guide';
@@ -89,6 +102,7 @@ export function trench(c, p, S, X, M, q) {
       S.block(a,b,d,0.37,0.16,h/n-0.014,yaw,0.65,{b:0.032});
     }
   }
+  if (!dry && h > 9) lapped(c,X,F,w,h,yaw,q);
   // one long stone closes each end
   for (const s of sides) {
     const t = s*h/2;
