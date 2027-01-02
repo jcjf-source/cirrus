@@ -105,7 +105,8 @@ export function mason(w) {
   // a second paving over the first, in one mesh. kind: 'setts', 'broken' (stone.js) or 'flags', in the light of the room; k: how bright
   const LIGHT = { warm: [0.92, 0.87, 0.81], pale: [0.95, 1.0, 1.06], cool: [0.86, 0.92, 1.02], dim: [0.72, 0.74, 0.79] }, over = [];
   c.overlay = (polys, kind, look = 'warm', k = 1, turn = 0) => { if (!w.fit && polys.length) over.push([polys, kind, LIGHT[look] ? look : 'warm', k, turn]); };
-  const overlaid = (kind, look, k) => { const key = [kind, look, k].join(); if (flags[key]) return flags[key]; const src = kind === 'setts' ? setts() : kind === 'broken' ? apron() : paving(), m = src.clone(), [r, g, b] = LIGHT[look], dull = kind === 'setts' ? 0.9 : kind === 'broken' ? 0.94 : 1; m.onBeforeCompile = src.onBeforeCompile; m.customProgramCacheKey = src.customProgramCacheKey; m.color.setRGB(r * k * dull, g * k * dull, b * k * dull); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -0.5; mats.push(m); return (flags[key] = m); };
+  const overlaid = (kind, look, k) => { const key = [kind, look, k].join(); if (flags[key]) return flags[key]; const src = kind === 'setts' ? setts() : kind === 'broken' ? apron() : paving(), m = src.clone(), [r, g, b] = LIGHT[look], dull = kind === 'setts' ? 0.98 : kind === 'broken' ? 0.94 : 1; // a field of setts has more joints, and would be the darker for it
+    m.onBeforeCompile = src.onBeforeCompile; m.customProgramCacheKey = src.customProgramCacheKey; m.color.setRGB(r * k * dull, g * k * dull, b * k * dull); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -0.5; mats.push(m); return (flags[key] = m); };
   c.look = {}; // which paving a room has
   // where a way meets the room at its beginning (end 0) or its end (1), `f` metres to one side of its middle
   c.meets = (b, f, end) => { const t0 = end ? b.s1 : b.s0, d = end ? 1 : -1, room = (t) => lay.P.includes(lay.shapeOf(b.A[0] + b.d[0] * t - b.d[1] * f, b.A[1] + b.d[1] * t + b.d[0] * f)); if (room(t0)) { for (let k = 0; k < 9; k += 0.1) if (!room(t0 - d * k)) return t0 - d * k; return t0; } for (let k = 0; k < 9; k += 0.1) if (room(t0 + d * k)) return t0 + d * k; return t0; };
@@ -182,7 +183,7 @@ export function mason(w) {
   c.finish = () => {
     base = 0;
     for (const [look, L] of Object.entries(decks)) for (const Q of L) { const m = new T.Mesh(slabs([Q]), flags[look]); m.receiveShadow = true; m.name = 'flags'; w.g.add(m); }
-    for (const [L, kind, look, k, turn] of over) { const m = new T.Mesh(slabs(L, turn, kind === 'broken' ? 1.9 : 1), overlaid(kind, look, k)); m.receiveShadow = true; m.name = 'flags'; w.g.add(m); }
+    for (const [L, kind, look, k, turn] of over) { const m = new T.Mesh(slabs(L, turn, kind === 'broken' ? 1.9 : kind === 'setts' ? 0.7 : 1), overlaid(kind, look, k)); m.receiveShadow = true; m.name = 'flags'; w.g.add(m); }
     const pools = spills.map((L, i) => (L.length ? pool(i) : null));
     laid();
     const M = new T.Matrix4(), Q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);

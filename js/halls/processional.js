@@ -20,6 +20,7 @@ import { bell, brazier, chain, basin, crane, millwheel, pan, press, vat, weighbe
 import { lampFloor } from './roundel.js';
 import { INLAY, NAVE, archTop, broke, buttress, channel, courtRings, galleryBay, greatArch, greatPier, house, instrument, pit, sconce, sunkFloor, vaultAt, vaults, wallShaft } from './processional/building.js';
 import { cast, yard } from './yard.js';
+import { spilt } from './taper.js';
 import { spill } from './spill.js';
 import { T } from '../gfx.js';
 import { linen } from './vigil/props.js';
@@ -44,7 +45,7 @@ const WAX = `vec3 hot = beeswax(localWax); float rimmed = smoothstep(.55,1.,abs(
 export function workshop(w) {
   const c = mason(w), lay0 = c.ground; c.plan = workplan(c); c.honey = WAX;
   // the wax here stands in fewer, larger heaps, and what has set is dimmer than what burns
-  c.plan.touch = (q) => { q.group = [MEASURES, COURT].includes(q.id) ? 2.3 : 1.6; const { grid } = q.X; q.X = { ...q.X, grid: (n, m, f, ...o) => grid(n, m, (...v) => { const p = f(...v); if (p[3] < 0.36) p[3] *= 0.74; return p; }, ...o) }; };
+  c.plan.touch = (q) => { q.group = [MEASURES, COURT].includes(q.id) ? 3.2 : 2.4; const { grid } = q.X; q.X = { ...q.X, grid: (n, m, f, ...o) => grid(n, m, (...v) => { const p = f(...v); if (p[3] < 0.36) p[3] *= 0.74; return p; }, ...o) }; };
   c.ground = () => {
     sunken(c, () => sunkFloor(c, lay0, MEASURES, look), WEIGH, spec.pits[WEIGH], look);
     survey(c, spec, c.plan, { kit: (k, over) => kit(c, k, over), hand: HANDS, sets: SETS });
@@ -142,16 +143,21 @@ const DRESS = {
     for (const s of SIDE) column(q, -108 + s * 7.95, -25.2, y, 1.1, 3.6, 0, { n: 8, tone: 0.5, wax: 1, foot: false });
     spill(c.w, -108, y, -22.8, 9, { size: [6.8, 1.1], colour: 0xff9a3c, power: 0.95 }); spill(c.w, -108, p.y, -26.7, 6, { size: [8.6, 2], colour: 0xff9a3c, power: 0.7 });
     // the corners of the sunken floor are laid in setts, and its spokes go on to the walls as bands of long stones
-    yard(c, q, p, { y, r0: 20, bands: [0, 60, 120, 180, 240, 300].map((a) => [a, 1.7]), rings: [[23.4, 0.9]], fields: [[16, 57, 20.4, 30], [122, 166, 20.4, 30], [196, 238, 20.4, 30], [302, 344, 20.4, 30], [66, 114, 24.4, 30, 1.25, 1.35], [246, 294, 24.4, 30, 1.25, 1.35]], keep: (x, z) => inVat(x, z) || (abs(x + 108) < 7.4 && z < -21) });
+    yard(c, q, p, { y, r0: 20, bands: [0, 60, 120, 180, 240, 300].map((a) => [a, 1.7]), rings: [[23.4, 0.9]], keep: (x, z) => inVat(x, z) || (abs(x + 108) < 7.4 && z < -21) });
+    // the vat lights the floor before it, and what it spilled has set in wide pools along that side and at the steps
+    cast(c, 'pool', -108, y, -14, 40, 26, { colour: 0xb8742e }); { const L = [[-119.5, -22.4, 1.5]]; for (const [a, r, w] of [[-142, 24, 4.4], [-28, 24.5, 4.2], [8, 25, 4.4], [38, 24.5, 4.8], [72, 24, 3.6], [112, 24, 4.4], [146, 24.5, 4.8], [176, 25, 4.2]]) L.push([p.x + cos((a * PI) / 180) * r, p.z + sin((a * PI) / 180) * r, w * 0.42]); spilt(c, L, y + 0.05); }
     for (const [u, v, s, k] of [[-11, 7, 13, 'soot'], [9, 12, 12, 'dust'], [-9, -12, 11, 'dust'], [14, -3, 11, 'soot'], [2, 14, 7, 'crack'], [-15, -3, 6, 'crack'], [12, -12, 9, 'soot'], [-24, 14, 9, 'soot'], [24, 10, 8, 'dust'], [-22, -13, 3.4, 'pit'], [21, 15, 2.8, 'pit']]) c.mark(k, p.x + u, p.z + v, s, { y: y + 0.032 });
   },
   'bell-gantry'(c, p) { c.mark('rose', p.x, p.z, 10); },
   [COURT](c, p, q) {
-    yard(c, q, p, { r0: 20.5, bands: [45, 90, 135, 225, 270, 315].map((a) => [a, 2]), fields: [[139, 170, 20.9, 29], [190, 221, 20.9, 29], [49, 86, 20.9, 29], [274, 311, 20.9, 29]] });
+    yard(c, q, p, { r0: 20.5, bands: [45, 90, 135, 225, 270, 315].map((a) => [a, 2]) });
+    { const L = []; for (const [a, r, w] of [[-146, 26, 4.6], [-36, 26, 4.2], [20, 26, 4.4], [62, 26, 4], [118, 26, 4.4], [160, 26, 4.6], [-120, 24, 3]]) L.push([p.x + cos((a * PI) / 180) * r, p.z + sin((a * PI) / 180) * r, w * 0.42]); spilt(c, L, p.y + 0.05); }
     // press and bell are over the head of the picture that the player sees: the fire behind them throws them on the floor
-    cast(c, 'pool', p.x, p.y, -2, 40, 24, { colour: 0x9c6230 }); cast(c, 'press', p.x, p.y, 5.4, 15, 21, { dark: 0.66 }); cast(c, 'bell', 90.6, p.y, 9.4, 9.5, 11, { yaw: 0.12, dark: 0.58, blur: 7 });
-    for (const [u, h, v, k] of [[-5.6, 6.4, 2.6, 2], [5.6, 6.4, 2.6, 2], [0, 11, 6.5, 1.3], [0, 4, -4, 2.4]]) c.w.lamps.push([p.x + u, p.y + h, -5.3 + v, k, p.y, 0xff9c48, 11]);
-    for (const [u, h, v, k, col] of [[-3, 10, -13, 24, 0x6a3210], [5, 7, -11, 17, 0x6a3a16], [0, 5, -4, 11, 0x8a4c1c]]) c.w.halos.push([p.x + u, p.y + h, -5.3 + v, k, col]);
+    cast(c, 'pool', p.x, p.y, -2, 40, 24, { colour: 0x9c6230 }); cast(c, 'press', p.x, p.y, 5.4, 16, 21, { dark: 0.5, blur: 1.5 }); cast(c, 'pool', 88.8, p.y, 13.5, 22, 20, { colour: 0x9a6c40 }); cast(c, 'bell', 88.8, p.y, 13.2, 10, 13, { yaw: 0.12, dark: 0.62, blur: 1.5 });
+    for (const [u, h, v, k] of [[-5.6, 5.4, 4, 4], [5.6, 5.4, 4, 4], [0, 9, 7, 2.6], [0, 4, -4, 2.4]]) c.w.lamps.push([p.x + u, p.y + h, -5.3 + v, k, p.y, 0xff9c48, 13]);
+    // the night comes in over its head and its wheel, and behind it stands pale cloud, so that its outline is clear
+    for (const u of [-7.5, 7.5]) c.w.lamps.push([p.x + u, p.y + 16, -5.3 - 1, 5, p.y, 0x86aef0, 13]); if (!c.w.fit) for (const [u, h, v, w, t, k] of [[0, 9, -21, 40, 30, 0.66], [-9, 4, -19, 34, 20, 0.5], [10, 5, -19.5, 34, 22, 0.5]]) cloud(c, p.x + u, p.y + h, -5.3 + v + 8, w, t, 0x93abd0, k);
+    c.w.halos.push([p.x, p.y + 4, -7.5, 9, 0x8a4c1c]);
     // the rope of the bell comes down to the vat beside the press
     { const F = q.M.child([0, 0, 0], 0), a = [98, 16.4, -2.6], b = [91.9, 5.6, -4.3], P = (t) => a.map((v, i) => v + (b[i] - v) * t - (i === 1 ? 1.5 * sin(PI * t) : 0)); for (let i = 0; i < 14; i++) F.rod(P(i / 14), P((i + 1) / 14), i > 7 && i < 12 ? 0.11 : 0.06, linen, 7); for (let i = 0; i < 4; i++) F.ring([b[0] - 0.1, 5.5 + i * 0.1, b[2]], 0.42 - i * 0.05, 0.065, linen, [PI / 2, 0, 0], 20, 6); }
     { const P = [-113, -67].map((d) => ({ x: p.x + cos((d * PI) / 180) * 32.2, y: p.z + sin((d * PI) / 180) * 32.2 })), e = line(c, P[0], P[1], { x: 0, y: -1 }, 22); broke(q, e, 22, 36, 1.8, [0.36, 0.3], 5); } courtRings(q, p.x, p.z, p.y, [19.5, 14, 8.5, 3.5]); lampFloor(c, p.x, p.y + 0.03, p.z, 13, 'march', 1.5); const at = (d, r) => [p.x + cos((d * PI) / 180) * r, p.z + sin((d * PI) / 180) * r]; for (const [a, b, y0, y1] of [[-113, -67, 20, 20]]) { const [x, z] = at(a, 31), [u, v] = at(b, 31); chain(q, [x, y0, z], [u, y1, v], 0.42, 4.6); } },

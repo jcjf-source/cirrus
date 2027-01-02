@@ -117,7 +117,9 @@ export function surface(c,p,S,M) {
   const { id,y }=p, middle=centres[id] ?? [];
   const coins = c.lay.plan.items.filter(q=>q.type==='zone' && q.parent===id && q.id.includes('medallion'));
   if (id==='crane-perch') return;
-  age(c,p,{each:67,much:0.86,keep:middle.map(([x,z,w])=>[x,z,w*0.51])});
+  // no grit and no cracks over a channel: nothing lies on wax that runs
+  const hot=c.lay.plan.items.filter(q=>q.parent===id && q.kind==='hazard').flatMap(q=>{ const L=Math.max(q.w,q.h), n=Math.ceil(L/3), side=(q.w>q.h)!==(q.angle===90); return Array.from({length:n},(_,i)=>{ const u=((i+0.5)/n-0.5)*L; return [q.x+(side ? u:0),q.y+(side ? 0:u),3.4]; }); });
+  age(c,p,{each:67,much:0.86,keep:[...middle.map(([x,z,w])=>[x,z,w*0.51]),...hot]});
   for (const [i,[x,z,size]] of middle.entries()) {
     if (coins.length) continue;
     if (size>7.5) { lampFloor(c,x,y,z,size*0.5+0.3,'tallow'); if (!c.w.fit) continue; }
@@ -129,17 +131,16 @@ export function surface(c,p,S,M) {
 
   if (id==='casting-hall') {
     // The nave between the channels: a trodden way down its middle and, on both sides of that, setts in a frame with the beds the tapers were cast in.
-    // Beyond the channels the floor lies in three great panels. Every course ends against another one
+    // Beyond the channels the floor lies in three great panels, and the middle one on both sides is turned. Every course ends against another one
     const rect=(x0,x1,z0,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([a,b])=>[a,y+0.004,b]), look=c.look[id];
     fields(c,p,S,{centre:[0,-335,0.5],band:3.4,ring:0,rays:0,others:{},sunk:[],tone:0.46,skip:(x,z)=>Math.abs(Math.abs(x)-12)<2.4&&z<-310&&z>-361});
     c.overlay(sides.map(s=>rect(s*5.9,s*10.1,-357,-313)),'setts',look,0.94);
-    c.overlay([rect(16.7,26.2,-327,-311),rect(-26.2,-16.7,-343,-327)],'setts',look,0.86,0.5);
-    c.overlay([rect(16.7,26.2,-359,-343)],'broken',look,0.9,0.3);
+    c.overlay(sides.map(s=>rect(s<0 ? -26.2:16.7,s<0 ? -16.7:26.2,-343,-327)),'flags',look,0.84,H);
     for (const s of sides) {
       for (const d of [5.72,10.24]) bar(S,[s*d,-312.9],[s*d,-357.1],y,d<6 ? 0.42 : 0.26,d<6 ? 0.56 : 0.42);
-      for (const d of [16.61,26.3]) bar(S,[s*d,-311],[s*d,-359],y,0.36,0.5);
+      for (const d of [16.61,26.3]) bar(S,[s*d,-311],[s*d,-359],y,0.56,0.56);
       for (const Z of [-357.1,-312.9]) bar(S,[s*5.72,Z],[s*10.24,Z],y,0.3,0.46);
-      for (const Z of [-359,-343,-327,-311]) bar(S,[s*16.61,Z],[s*26.3,Z],y,0.36,0.47);
+      for (const Z of [-359,-343,-327,-311]) bar(S,[s*16.9,Z],[s*26.02,Z],y,0.56,0.54);
       for (const [i,Z] of [-352.4,-335,-317.6].entries()) castingBed(c,M,s*8,y,Z,i+(s>0 ? 1:0));
       for (const j of [-351,-335,-319]) {
         grate(M,s*16.17,y,j,PI/2,2.838,1.041);
@@ -153,9 +154,9 @@ export function surface(c,p,S,M) {
       c.mark('crack',-1.63,z+0.908,4.721);
     }
   } else if (id==='sluice-crossing') {
-    // Four fields round the medallion, one of them setts, one broken, each from the ring to the course along the walls, and never over a canal
+    // Four fields round the medallion, one of them sunk, each from the ring to the course along the walls, and never over a canal
     const hot=c.lay.plan.items.filter(q=>q.parent===id&&q.kind==='hazard').map(q=>q.angle ? [q.x,q.y,q.h/2,q.w/2]:[q.x,q.y,q.w/2,q.h/2]);
-    fields(c,p,S,{centre:[-12,-215,4.45],ring:0.85,turn:PI/8,others:{0:'setts',2:'broken',4:'setts'},tone:0.54,
+    fields(c,p,S,{centre:[-12,-215,4.45],ring:0.85,turn:PI/8,others:{0:'setts',2:'broken',4:'setts',6:'setts'},tone:0.54,
       skip:(x,z)=>hot.some(([a,b,w,h])=>Math.abs(x-a)<w+0.95&&Math.abs(z-b)<h+0.75)});
     for (const s of sides) for (const t of sides) {
       const x=-12+s*14.77,z=-215+t*12.49;
