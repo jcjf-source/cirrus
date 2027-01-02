@@ -64,7 +64,7 @@ export function wax() {
 // The same wax where it lies thin on a floor. Here `heat` is how thick it lies: at 0 the flags show through, and its rim is as uneven as they are
 export function film() {
   if (melt) return melt; melt = own(Object.assign(wax().clone(), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.FrontSide })); const { onBeforeCompile: before } = wax();
-  melt.onBeforeCompile = (s, r) => { before.call(melt, s, r); s.fragmentShader = s.fragmentShader.replace('k=clamp(vHeat,0.,1.);', 'k=.05, thick=vHeat+(diffuseColor.g-.42)*.12, rim=smoothstep(.1,.135,thick); diffuseColor.a=rim*(.5+.42*smoothstep(.14,.7,thick)); if(diffuseColor.a<.01) discard; outgoingLight*=mix(.62,1.,smoothstep(.1,.42,thick))+.3*rim*(1.-smoothstep(.13,.2,thick));'); };
+  melt.onBeforeCompile = (s, r) => { before.call(melt, s, r); s.fragmentShader = s.fragmentShader.replace('k=clamp(vHeat,0.,1.);', 'k=.05, thick=vHeat+(diffuseColor.g-.42)*.12, rim=smoothstep(.1,.135,thick); diffuseColor.a=rim*(.84+.14*smoothstep(.14,.5,thick)); if(diffuseColor.a<.01) discard; outgoingLight*=mix(.7,1.06,smoothstep(.1,.42,thick))+.3*rim*(1.-smoothstep(.13,.2,thick));'); };
   melt.customProgramCacheKey = () => 'hall wax film opens'; return melt;
 }
 let bell; export function glass() {
