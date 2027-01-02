@@ -49,7 +49,7 @@ export function steps(q, x, z, y, L) {
 
 // A crown over the great lantern: a gable on each of its sides, and eight ribs that leave the corners, meet high over the dome and carry a spire.
 // (x, y, z) and s are those of the lantern
-export function crowned(q, x, z, y, s) {
+export function crowned(q, x, z, y, s, { spire = true } = {}) {
   const { M, c } = q, N = 8, F = M.child([x, y, z], PI / N), P = (i, r, Y) => { const a = (i / N) * TAU; return [sin(a) * r * s, Y * s, cos(a) * r * s]; }, on = (t) => [0.34 + 1.54 * cos(t * H) ** 0.9, 3.95 + 3.0 * sin(t * H)];
   const L = (Y, prof, m, n = 8) => F.lathe([0, Y * s, 0], prof.map((v) => v.map((t) => t * s)), m, n, n === 8 ? PI / 8 : 0);
   for (let i = 0; i < N; i++) {
@@ -61,7 +61,8 @@ export function crowned(q, x, z, y, s) {
     G.ring([0, 3.92 * s, 0], 0.2 * s, 0.035 * s, brass, 0, 18, 5); for (let j = 0; j < 4; j++) G.ring([sin(j * H) * 0.09 * s, (3.92 + cos(j * H) * 0.09) * s, 0], 0.075 * s, 0.02 * s, old, 0, 10, 4); G.lathe([0, (y1 - 0.04) * s, 0], [[0.05, 0], [0.11, 0.09], [0.04, 0.17], [0.07, 0.24], [0, 0.38]].map((v) => v.map((t) => t * s)), gold, 7);
   }
   // a gallery where the ribs meet, a small open lantern on it, and the spire
-  L(6.78, [[0.2, 0], [0.42, 0.06], [0.5, 0.16], [0.62, 0.2], [0.62, 0.3], [0.5, 0.34], [0, 0.34]], brass); for (let i = 0; i < N; i++) { F.rod(P(i, 0.42, 7.1), P(i, 0.4, 7.9), 0.045 * s, gold, 6); F.lathe(P(i, 0.58, 7.08), [[0.05, 0], [0.06, 0.05], [0.03, 0.12], [0.05, 0.2], [0, 0.34]].map((v) => v.map((t) => t * s)), gold, 6); }
+  L(6.78, [[0.2, 0], [0.42, 0.06], [0.5, 0.16], [0.62, 0.2], [0.62, 0.3], [0.5, 0.34], [0, 0.34]], brass); if (spire) for (let i = 0; i < N; i++) { F.rod(P(i, 0.42, 7.1), P(i, 0.4, 7.9), 0.045 * s, gold, 6); F.lathe(P(i, 0.58, 7.08), [[0.05, 0], [0.06, 0.05], [0.03, 0.12], [0.05, 0.2], [0, 0.34]].map((v) => v.map((t) => t * s)), gold, 6); }
+  if (!spire) { L(7.1, [[0.5, 0], [0.4, 0.12], [0.24, 0.24], [0.16, 0.4], [0, 0.44]], bronze, 12); F.ring([0, 7.66 * s, 0], 0.2 * s, 0.065 * s, brass, 0, 18, 7); return; } // where a chain takes hold of it
   L(7.86, [[0.4, 0], [0.54, 0.05], [0.54, 0.14], [0.4, 0.2], [0.27, 0.5], [0.17, 0.95], [0.1, 1.4], [0.06, 1.7], [0, 1.72]], bronze); for (let i = 0; i < N; i++) F.beam(P(i, 0.42, 8.06), P(i, 0.07, 9.5), 0.05 * s, 0.05 * s, gold, 0.006); L(9.46, [[0.06, 0], [0.17, 0.08], [0.17, 0.14], [0.05, 0.22], [0.13, 0.36], [0.03, 0.5], [0, 0.85]], gold, 10);
   taper(q, x, y + 7.1 * s, z, 0.16, 0.62 * s, { halo: true, size: 1.3, floor: null }); c.w.halos.push([x, y + 7.5 * s, z, 3.4, 0xffa648]);
 }
