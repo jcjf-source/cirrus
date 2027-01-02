@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cirrus · Playtest lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Playtest lab</h1>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="builds">Builds</button>
+    <button role="tab" data-tab="run">New run</button>
+    <button role="tab" data-tab="results">Results</button>
+  </nav>
+</header>
+<div id="progress" hidden></div>
+<p id="notice" role="status" hidden></p>
+<main id="main"><p class="soft">Loading the game. This takes a few seconds.</p></main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
