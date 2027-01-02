@@ -258,7 +258,7 @@
       "h": 60,
       "shape": "polygon",
       "role": "arena",
-      "clear": 46,
+      "clear": 30,
       "level": 2,
       "points": [
         {
@@ -381,7 +381,7 @@
       "h": 58,
       "shape": "polygon",
       "role": "arena",
-      "clear": 44,
+      "clear": 34,
       "level": 0,
       "points": [
         {
@@ -1575,6 +1575,237 @@
       "kind": "objective",
       "shape": "round",
       "height": 2.4
+    },
+    {
+      "id": "hall-kettle",
+      "type": "zone",
+      "name": "Copper kettle and trough",
+      "notes": "A full-size copper kettle on its own hearth in the west aisle. An open trough carries its wax over the heads of whoever walks by and pours it into the west channel.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -21.4,
+      "y": -345,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 3.1
+    },
+    {
+      "id": "hall-kettle-post",
+      "type": "zone",
+      "name": "Trough post",
+      "notes": "The one post that holds up the far end of the trough, on the bank of the west channel.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -14.5,
+      "y": -345,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 0.8,
+      "h": 0.8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.4
+    },
+    {
+      "id": "hall-dipping",
+      "type": "zone",
+      "name": "Dipping bath",
+      "notes": "A long bath of hot wax under a timber frame. Rods of pale tapers lie across the frame; some have been let down into the bath.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -21.6,
+      "y": -331,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 2.3,
+      "h": 6.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.2
+    },
+    {
+      "id": "hall-mould-table",
+      "type": "zone",
+      "name": "Mould table",
+      "notes": "A heavy oak table with iron mould trays, half of them poured, bundles of finished tapers and a candle to work by.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 20.9,
+      "y": -340,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 6,
+      "h": 2.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.7
+    },
+    {
+      "id": "hall-vat-cart",
+      "type": "zone",
+      "name": "Wheeled vat",
+      "notes": "A hooped vat of set wax on four iron wheels, left beside a pile of moulds.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 24.4,
+      "y": -351.8,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 6,
+      "h": 3.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.9
+    },
+    {
+      "id": "hall-mould-stack",
+      "type": "zone",
+      "name": "Stacked moulds",
+      "notes": "Low iron moulds stacked for cooling. They stay under 1.3 m, so the camera sees over them.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 20.6,
+      "y": -325,
+      "parent": "casting-hall",
+      "angle": 0,
+      "w": 3.6,
+      "h": 2.2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.25
+    },
+    {
+      "id": "sluice-kettle",
+      "type": "zone",
+      "name": "Copper kettle and trough",
+      "notes": "A copper kettle on its hearth north of the west canal, with a trough that feeds it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -33,
+      "y": -223,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 5,
+      "h": 5,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "round",
+      "height": 3.1
+    },
+    {
+      "id": "sluice-kettle-post",
+      "type": "zone",
+      "name": "Trough post",
+      "notes": "The post under the far end of the trough, on the bank of the west canal.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -33,
+      "y": -217.5,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 0.8,
+      "h": 0.8,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.4
+    },
+    {
+      "id": "sluice-dipping",
+      "type": "zone",
+      "name": "Taper rack",
+      "notes": "A tall double rack of great tapers, hung up to harden where the whole crossing sees them.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 7.6,
+      "y": -222.2,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 6.8,
+      "h": 2,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 3.5
+    },
+    {
+      "id": "sluice-mould-table",
+      "type": "zone",
+      "name": "Mould table",
+      "notes": "A low mould table south of the west canal. It stays under 1.3 m, so the camera sees over it.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": -29.2,
+      "y": -208.5,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 6,
+      "h": 2.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 1.25
+    },
+    {
+      "id": "sluice-vat-cart",
+      "type": "zone",
+      "name": "Wheeled vat",
+      "notes": "A hooped vat on iron wheels beside a pile of moulds, waiting for the overflow sluice.",
+      "refs": [
+        {
+          "file": "04_waxworks_props_turnaround.jpg"
+        }
+      ],
+      "x": 1.4,
+      "y": -235.8,
+      "parent": "sluice-crossing",
+      "angle": 0,
+      "w": 6,
+      "h": 3.6,
+      "solid": true,
+      "kind": "architecture",
+      "shape": "rect",
+      "height": 2.9
     },
     {
       "id": "casting-waves",

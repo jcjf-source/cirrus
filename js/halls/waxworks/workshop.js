@@ -6,6 +6,7 @@ import { cauldron, kiln } from './furnaces.js';
 import { castingTables, dipping, loft, wicks } from './carpentry.js';
 import { crane, wharf } from './crane.js';
 import { cooling, mouldRoom } from './cold.js';
+import { furniture } from './furniture.js';
 
 const iron = [0.21, 0.2, 0.2];
 
@@ -13,7 +14,10 @@ const iron = [0.21, 0.2, 0.2];
 export function equipment(c, p, S, X, M, q) {
   const { x, y: z, w, h, height: high } = q, y = p.y;
   const yaw = -q.angle * Math.PI / 180;
-  if (q.kind === 'hazard' || q.id === 'dry-trough-loft') {
+  const own = furniture(q.id);
+  if (own) {
+    own(c, p, S, X, M, q);
+  } else if (q.kind === 'hazard' || q.id === 'dry-trough-loft') {
     trench(c, p, S, X, M, q);
   } else if (q.id.includes('medallion')) {
     medallion(c, p, S, M, q);

@@ -1,7 +1,7 @@
 // Wax where it was left to run: no two places alike. A ledge may be empty but for a few stubs, carry one great heap to one side, or two tall candles
 // and nothing else; and down some of the piers it has come all the way, one body of it, from the capital to the flags.
 import { bank as heap } from '../wax.js';
-const { sin, cos, PI, min, max, abs, round } = Math, TAU = PI * 2;
+const { sin, cos, PI, min, max, abs, round, sqrt, exp } = Math, TAU = PI * 2;
 export const OLD = 3.3; // heat above 3: thick old wax, pale all through (waxen, ../wax.js)
 
 // a few long ones close together, short ones beside them, and then nothing: [where, how long, how thick]
@@ -27,6 +27,21 @@ export function cascade(X, x, z, r, y0, y1, a, { half = 1.25, foot = 0.7, short 
     let T = (thick * (0.3 + 1.9 * swell) + 0.2 * lump) * side; T = L >= 1 ? T : T * max(0, end) - 0.2 * max(0, -end); T += lip * high ** 1.5 * side; if (L >= 0.98) T += foot * low ** 2 * (0.66 + 0.2 * sin(s * 11 + s0) + 0.14 * sin(s * 23 + s2)) * side;
     if (!lip) T -= 0.55 * max(0, 1 - D / (0.4 + 3.4 * abs(s - mid) ** 1.3 + 0.3 * sin(s * 7 + s2) ** 2)); // it begins as one tongue on the bare shaft, and grows wider
     T -= 0.14 * (1 - side); return [x + sin(d) * (r + T), y0 + k * H + 0.02, z + cos(d) * (r + T), 3 + min(0.95, pale + 0.3 * lump - 0.08 + 0.1 * low)];
+  });
+}
+// The same on the piers of the crossing and the hall: broad skins that lie close round the shaft, and thick single runs over them, each straight down and
+// round at its end. Where they have reached the floor they spread in a wide foot. Nothing is broken and nothing is marbled: the colour follows the shape
+export function runs(X, x, z, r, y0, y1, a, { half = 1.25, foot = 0.7, thick = 0.16, lip = 0.3 } = {}) {
+  const R = X.R, H = y1 - y0, s0 = R(TAU), wide = half * r, list = [];
+  const put = (n, w0, w1, k0, k1, long) => { for (let i = 0; i < n; i++) { const s = ((i + 0.5) / n * 2 - 1) * 0.9 + R(-0.08, 0.08); list.push([s, R(w0, w1) / wide, R(k0, k1) * thick, long(s) * H, R(TAU)]); } };
+  put(5, 0.42, 0.66, 0.45, 0.85, (s) => (foot && abs(s) < 0.3 ? 1.4 : R(0.2, 0.75) * (1.1 - 0.5 * abs(s))) * (foot ? 1 : 0.9 - 0.4 * abs(s))); // skins
+  put(round(wide * 2.7), 0.11, 0.24, 0.9, 1.8, (s) => (foot && R() < 0.3 ? 1.4 : R(0.2, 0.9) * (1 - 0.3 * abs(s)))); // runs
+  X.grid(46, 64, (t, u) => {
+    const s = u * 2 - 1, D = t * H, left = H - D, high = max(0, 1 - D / 0.9), low = max(0, 1 - left / (0.45 + foot * 1.1)), side = 1 - abs(s) ** 7; let sum = 0;
+    for (const [m, w, k, L, q] of list) { const d = (s - m - 0.02 * sin(D * 0.9 + q)) / w, e = max(0, 1 - (L - D) / 0.28), c2 = d * d + (L - D < 0 ? 9 : e * e); if (c2 < 1) sum += (k * sqrt(1 - c2) * (1 + 0.55 * exp(-(((L - D - 0.2) / 0.22) ** 2)) + 0.1 * sin(D * 1.3 + q))) ** 4; }
+    let T = sum ** 0.25; const body = min(1, T / thick); T -= T < 0.02 ? 0.2 : 0.05; T = T * side + lip * high ** 1.6 * side * (0.55 + 0.45 * sin(s * 5 + s0));
+    const tongue = 0.62 + 0.25 * sin(s * 6 + s0) + 0.13 * sin(s * 11 + s0 * 2); if (foot) T += foot * low ** 2.2 * tongue * max(0, 1 - s * s) ** 0.5;
+    T -= 0.14 * (1 - side); const d = a + half * s; return [x + sin(d) * (r + T), y0 + left + 0.02, z + cos(d) * (r + T), 3 + min(0.85, 0.12 + 0.44 * body + 0.2 * high + 0.14 * low)];
   });
 }
 const ledge = (S, F, w, h, k) => { const [x, y, z] = F.world([0, 0, 0]), n = F.world([0, 0, 1]), yaw = Math.atan2(n[0] - x, n[2] - z); return { x, y, z, yaw, n: [n[0] - x, n[2] - z] }; };

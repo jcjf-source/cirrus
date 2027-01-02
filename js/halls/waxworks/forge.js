@@ -91,8 +91,10 @@ export function forge(c, S, name) {
     if (S.fit) {
       g.computeBoundingBox();
       const { min, max } = g.boundingBox;
+      const k = matrix.getMaxScaleOnAxis(), turn = k > 1.001 ? matrix.clone().scale(new T.Vector3(1/k,1/k,1/k)) : matrix; // the survey wants the size in the box
+      if (turn !== matrix) { min.multiplyScalar(k); max.multiplyScalar(k); }
       return S.part(what ?? name, of =>
-        stone(S.fit, min.toArray(), max.toArray(), matrix.elements, matrix.elements.slice(12,15), { what: what ?? name, of }));
+        stone(S.fit, min.toArray(), max.toArray(), turn.elements, matrix.elements.slice(12,15), { what: what ?? name, of }));
     }
     const key = fibres.has(colour) ? 'fibre' : woods.has(colour) ? 'timber' : matte.has(colour) ? 'chalk' : 'metal';
     if (!batches.has(key)) batches.set(key, { P: [], N: [], K: [], U: [], I: [] });
@@ -147,7 +149,7 @@ export function forge(c, S, name) {
     };
     const rod = (a,b,r,colour,n=10,end=r) => span(a,b,h=>new T.CylinderGeometry(end,r,h,n),colour);
     const beam = (a,b,w,d,colour,bv=0.024) => span(a,b,h=>cut(w,h,d,bv),colour);
-    const child = (p,a) => frame(transform(p,a));
+    const child = (p,a,k = 1) => frame(transform(p,a).multiply(new T.Matrix4().makeScale(k,k,k)));
     return { fit:S.fit, world, put, box, lathe, ring, rod, beam, child };
   }
 

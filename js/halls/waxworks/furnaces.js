@@ -7,7 +7,7 @@ import { wheel, studs } from './sluice.js';
 
 const { sin, cos, PI, hypot, max } = Math;
 
-function firebed(c,F,r,h) {
+export function firebed(c,F,r,h) {
   F.rod([0,0,0],[0,h,0],r,iron,32,r*0.96);
   F.ring([0,h-0.024,0],r*0.96,0.091,steel,[H,0,0],40);
   const { R } = c;
@@ -23,12 +23,12 @@ function firebed(c,F,r,h) {
 
 // A firebox underneath, with a waist drawn in towards the cast lip.
 // The shoulder silts up in service. The lower part almost disappears in soot.
-function kettle(c,F,r,h) {
+export function kettle(c,F,r,h,metal=bronze) {
   const profile = [[0,0.296],[0.43,0.3],[0.63,0.33],[0.77,0.38],[0.872,0.444],
     [0.942,0.51],[0.979,0.564],[0.988,0.619],[0.984,0.67],[0.958,0.725],
     [0.91,0.79],[0.853,0.84],[0.803,0.9],[0.79,0.94],[0.794,0.965],
     [0.835,0.98],[0.834,0.995],[0.794,1],[0.745,0.99],[0.737,0.94],[0.714,0.86],[0,0.84]];
-  F.lathe([0,0,0],profile.map(([a,b])=>[a*r,b*h]),bronze,56);
+  F.lathe([0,0,0],profile.map(([a,b])=>[a*r,b*h]),metal,56);
   for (const [rad,k,t,colour] of [[0.63,0.33,0.053,iron],[0.984,0.624,0.026,iron],
     [0.986,0.647,0.014,brass],[0.984,0.657,0.031,copper],[0.79,0.938,0.014,iron],[0.827,0.989,0.018,brass]]) {
     F.ring([0,k*h,0],rad*r,t*r,colour,[H,0,0],56);

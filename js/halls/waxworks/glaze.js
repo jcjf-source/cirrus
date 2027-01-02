@@ -11,7 +11,14 @@ const head = `varying vec2 at; uniform vec4 runs[${N}], ways[${M}], fields[4]; u
   float eddy(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(grain(i),grain(i+vec2(1.,0.)),f.x),mix(grain(i+vec2(0.,1.)),grain(i+1.),f.x),f.y); }
   float cloudy(vec2 p){ return eddy(p)*.56+eddy(p*2.3+5.)*.28+eddy(p*5.1+9.)*.16; }
   // how far it is to the nearest channel, and where along it: runs are [x, z, half its width, half its length]
-  vec2 shore(){ float d=1e3, s=0.; for(int i=0;i<${N};i++){ vec4 r=runs[i]; if(r.z<=0.) continue; vec2 a=at-r.xy, q=abs(a)-r.zw; float k=length(max(q,0.)); if(k<d){ d=k; s=(r.z<r.w?a.y+sign(a.x)*31.:a.x+sign(a.y)*57.)+float(i)*13.; } } return vec2(d,s); }`;
+  vec2 shoreAt(vec2 at){ float d=1e3, s=0.; for(int i=0;i<${N};i++){ vec4 r=runs[i]; if(r.z<=0.) continue; vec2 a=at-r.xy, q=abs(a)-r.zw; float k=length(max(q,0.)); if(k<d){ d=k; s=(r.z<r.w?a.y+sign(a.x)*31.:a.x+sign(a.y)*57.)+float(i)*13.; } } return vec2(d,s); }
+  vec2 shore(){ return shoreAt(at); }
+  // how far inside the spilled wax a place lies (below 0: outside). It ran over the edge in a few places only, lay there in a broad lap, and from that
+  // a broad tongue went on and stopped round. None of it reaches the medallion
+  float tongues(vec2 s, vec2 at){ float c0=floor(s.y/7.), best=-1.; vec2 bent=s+vec2(.5,.9)*(vec2(eddy(at*.55+3.),eddy(at*.5+17.))-.5)*smoothstep(.1,.9,s.x);
+    for(int i=-1;i<2;i++) { float c=c0+float(i), r=grain(vec2(c,4.)); if(grain(vec2(c,8.))<.42) continue; float u=bent.y-(c+.3+.4*r)*7.; float lap=(.85+.75*r)*exp(-u*u/(1.3+2.6*r))-bent.x; best=max(best,lap);
+      float q=grain(vec2(c,20.)), l=.9+1.1*q, v=u-(q-.5)*1.6*bent.x, w=.5+.34*grain(vec2(c,30.)), t=w-(bent.x>l?length(vec2(v,bent.x-l)):abs(v)), m=clamp(.5+(best-t)/1.3,0.,1.); best=mix(t,best,m)+.33*m*(1.-m); }
+    return eye.z>0.?min(best,(distance(at,eye.xy)-eye.z-.5)):best; }`;
 // out = what is there, times a colour. So joints, grain and light all stay as they are
 const tint = (u) => new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2.5, polygonOffsetUnits: -2.5,
   blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.DstColorFactor, blendDst: T.SrcAlphaFactor, vertexShader: 'varying vec2 at; void main(){ at=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -34,10 +41,12 @@ function skin(u) {
   m.onBeforeCompile = (s, r) => { before.call(m, s, r); Object.assign(s.uniforms, u);
     s.vertexShader = 'varying vec2 at;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n at=position.xz;');
     s.fragmentShader = head + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      vec2 sh=shore(); float patch_=smoothstep(.5,.66,eddy(vec2(sh.y*.19,3.))), reach=.02+2.1*patch_*(.25+.75*eddy(vec2(sh.y*.62,8.)))*(.55+.45*eddy(vec2(sh.y*1.9,1.)));
-      float lie=1.-(sh.x-.34)/reach+(1.3*(eddy(at*.95)-.5)+.5*(eddy(at*2.3+4.)-.5))*patch_, body=smoothstep(.42,.95,lie);
-      float edge=smoothstep(.1,.16,lie)*step(.25,patch_)*step(.05,sh.x), rim=smoothstep(.1,.2,lie)*(1.-smoothstep(.2,.42,lie)); // lobes with a round lip
-      diffuseColor.rgb=(mix(vec3(.2,.155,.1),vec3(.31,.25,.165),body)+vec3(.07,.06,.042)*rim)*(.85+.3*eddy(at*1.3)); diffuseColor.a=edge*(.72+.2*body); if(diffuseColor.a<.01) discard;`);
+      // a few thick tongues of it, each round at its end, with a lip that catches the light and its own small shadow on the flags
+      vec2 sh=shore(); float lie=tongues(sh,at), on=smoothstep(0.,.05,lie)*step(.05,sh.x), thick=smoothstep(.0,.3,lie);
+      float shade=smoothstep(-.14,0.,lie)*(1.-on)*step(.05,sh.x);
+      diffuseColor.rgb=mix(vec3(.02,.014,.01),mix(vec3(.17,.108,.05),vec3(.27,.19,.1),thick)*(.9+.2*eddy(at*.8)),on); diffuseColor.a=max(on*(.82+.14*thick),shade*.5); if(diffuseColor.a<.01) discard;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec2 e=vec2(.05,0.), g=vec2(tongues(shoreAt(at+e.xy),at+e.xy)-lie,tongues(shoreAt(at+e.yx),at+e.yx)-lie)/.05; float bend=(1.-smoothstep(.04,.34,lie))*on; vec3 up=vec3(-g.x*.9*bend-.12*(eddy(at*1.6)-.5),1.,-g.y*.9*bend-.12*(eddy(at*1.6+9.)-.5)); normal=normalize((viewMatrix*vec4(normalize(up),0.)).xyz); }`);
   };
   m.customProgramCacheKey = () => 'wax skins'; return m;
 }
