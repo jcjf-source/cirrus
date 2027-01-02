@@ -13,6 +13,7 @@ import { brass, bronze, crate, iron, oak, old, pine, steel, turned } from '../vi
 import { chain, gear } from '../processional/engines.js';
 import { sconce } from '../processional/building.js';
 import { ruinBay } from './ruin.js';
+import { aedicule, facing, ledge, quoins } from './dressing.js';
 
 const { sin, cos, PI, abs, max, min, hypot, round, atan2 } = Math, H = PI / 2;
 const rust = [0.2, 0.115, 0.07], black = [0.24, 0.165, 0.1];
@@ -41,6 +42,9 @@ export function girder(q, x, z, y, W, { low = 27.6, high = 34, bell = 10.4 } = {
   const { S, M } = q, F = M.child([x, y, z], 0), rod = (a, b, w, m = iron) => F.beam(a, b, w, w, m, 0.03);
   for (const s of SIDES) {
     const X = x + s * W; masonry(q, X, y - 11, z, 6.2, 13, 5.8, 0, 0.44, { row: 0.95, long: 1.7 }); masonry(q, X, y + 2, z, 5.3, high - 1.6, 4.9, 0, 0.5, { row: 0.86, long: 1.6 }); for (const [Y, h, o, t] of [[2, 0.5, 0.8, 0.6], [2.5, 0.4, 0.4, 0.66], [12, 0.5, 0.9, 0.7], [11.6, 0.4, 0.5, 0.6], [25.2, 0.5, 0.9, 0.7], [24.8, 0.4, 0.5, 0.6], [high + 0.4, 0.4, 0.5, 0.6], [high + 0.8, 0.6, 1.1, 0.72]]) masonry(q, X, y + Y, z, 5.3 + o, h, 4.9 + o, 0, t, { row: h, long: 1.7 });
+    // pale stones up its corners, and on its face, over the gallery, a tall niche with a saint between two thin shafts
+    quoins(q, X, z, y + 2.9, 8.7, 5.3, 4.9, 0, { corners: [[-1, 1], [1, 1]] }); quoins(q, X, z, y + 12.6, 12.1, 5.3, 4.9, 0, { size: 1.25, corners: [[-1, 1], [1, 1], [-s, -1]] }); quoins(q, X, z, y + 26.2, high - 26, 5.3, 4.9, 0, { corners: [[-1, 1], [1, 1]] }); quoins(q, X, z, y - 10.8, 12.6, 6.2, 5.8, 0, { size: 1.5, row: 0.95, corners: [[-1, 1], [1, 1]] }); ledge(q, X, z, y + 25.1, 5.3, 4.9, 0, { out: 0.75 }); ledge(q, X, z, y + 11.5, 5.3, 4.9, 0, { out: 0.6 });
+    { const e = line(q.c, { x: X - 2.6, y: z + 2.45 }, { x: X + 2.6, y: z + 2.45 }, { x: 0, y: -1 }, y); aedicule(q, e, { y: y + 15.6, v: -0.2, w: 2.0, spring: 4.2, who: s < 0 ? 'pray' : 'bowl' }); S.along(e, -0.1, y + 21.9, 0.34, 0.5, { tone: 0.72, piece: 1.3 }); S.along(e, -0.1, y + 14.0, 0.3, 0.5, { tone: 0.7, piece: 1.3 }); shelfOf(q, (u, v) => e.at(u, -0.62 - v), y + 15.62, [0, 1], 2.6, { v: 0, each: 0.8, k: 1.5, drop: 2.2, light: 1.6, wax: 1 }); }
     // the tower ends in a broken head
     masonry(q, X + s * 0.7, y + high + 1.4, z, 3.7, 1.7 + s * 0.6, 4.3, 0, 0.48, { row: 0.75, long: 1.3 }); S.block(X - s * 1.6, y + high + 1.72, z + 0.6, 1, 0.64, 1.6, 0.2, 0.5, { b: 0.09, roll: 0.06 });
     // pilasters on its face, with a lamp
@@ -69,7 +73,11 @@ export const LOW = 9.4;
 export function courtPier(q, x, z, y, o, tall, seed) {
   const { S } = q, yaw = atan2(o[0], o[1]); masonry(q, x, y - 9, z, 2.5, 9, 2.5, yaw, 0.4, { row: 0.9, long: 1.3 }); S.block(x, y - 0.14, z, 3.6, 0.32, 3.6, yaw, 0.6, { b: 0.05 }); column(q, x, z, y, 2, 5, yaw, { n: 8, tone: 0.56, wax: 0.35, mouth: seed % 2 === 0 ? [-o[0], -o[1]] : undefined }); if (seed % 2) sconce(q, x - o[0] * 0.95, y + 3.4, z - o[1] * 0.95, [-o[0], -o[1]], { torch: seed % 4 === 1, k: 1.2 });
   masonry(q, x + o[0] * 0.1, y + 5, z + o[1] * 0.1, 1.5, LOW - 5, 1.7, yaw, 0.52, { row: 0.62 }); S.block(x - o[0] * 0.75, y + 5.05, z - o[1] * 0.75, 0.62, 0.5, 0.5, yaw, 0.66, { b: 0.06 }); { const n = [-o[0], -o[1]]; S.add(new T.CylinderGeometry(0.2, 0.2, LOW - 5.4, 8), [x + n[0] * 0.8, y + 5 + (LOW - 5) / 2, z + n[1] * 0.8], { tone: 0.62 }); }
-  if (!tall) return; const X = x + o[0] * 1.4, Z = z + o[1] * 1.4, top = y + LOW + 0.6; masonry(q, X, top - 0.02, Z, 2.0, tall * 0.55, 2.3, yaw, 0.5, { row: 0.66, long: 1.1 }); for (const [Y, h, e] of [[0, 0.5, 0.4], [tall * 0.55, 0.4, 0.4]]) S.block(X, top + Y + h / 2, Z, 2 + e, h, 2.3 + e, yaw, 0.68, { b: 0.06 }); masonry(q, X, top + tall * 0.55 + 0.38, Z, 1.8, tall * 0.45 - 0.7, 1.9, yaw, 0.48, { row: 0.62, long: 1 }); for (let i = 0; i < 3; i++) S.block(X + S.R(-0.4, 0.4), top + tall - 0.1 + S.R(0, 0.2), Z + S.R(-0.4, 0.4), S.R(0.6, 1), 0.6, S.R(0.6, 1), yaw + S.R(-0.3, 0.3), 0.5, { b: 0.09, roll: S.R(-0.1, 0.1) });
+  quoins(q, x + o[0] * 0.1, z + o[1] * 0.1, y + 5.3, LOW - 5.7, 1.5, 1.7, yaw, { size: 0.62, out: 0.05, row: 0.55, corners: [[-1, -1], [1, -1]] });
+  if (!tall) return; const X = x + o[0] * 1.4, Z = z + o[1] * 1.4, top = y + LOW + 0.6; masonry(q, X, top - 0.02, Z, 2.0, tall * 0.55, 2.3, yaw, 0.5, { row: 0.66, long: 1.1 }); for (const [Y, h, e] of [[0, 0.5, 0.4], [tall * 0.55, 0.4, 0.4]]) S.block(X, top + Y + h / 2, Z, 2 + e, h, 2.3 + e, yaw, 0.68, { b: 0.06 }); masonry(q, X, top + tall * 0.55 + 0.38, Z, 1.8, tall * 0.45 - 0.7, 1.9, yaw, 0.48, { row: 0.62, long: 1 }); // its corners are of pale stone, and a cluster of thin shafts goes up its face to where a vault once sprang
+  quoins(q, X, Z, top + 0.5, tall * 0.55 - 0.5, 2, 2.3, yaw, { size: 0.72, out: 0.06, row: 0.66 }); quoins(q, X, Z, top + tall * 0.55 + 0.4, tall * 0.45 - 0.9, 1.8, 1.9, yaw, { size: 0.64, out: 0.05, row: 0.62 }); ledge(q, X, Z, top + tall * 0.55 + 0.06, 2, 2.3, yaw, { out: 0.34 });
+  if (tall > 8) for (const [u, r] of [[-0.42, 0.13], [0, 0.2], [0.42, 0.13]]) { const g = [X - o[0] * (1.15 + r * 0.6) + o[1] * u, Z - o[1] * (1.15 + r * 0.6) - o[0] * u], h = tall * 0.55 - 0.9; S.add(new T.CylinderGeometry(r, r, h, 8), [g[0], top + 0.4 + h / 2, g[1]], { tone: 0.74 }); for (const t of [0.34, 0.68]) S.add(new T.CylinderGeometry(r * 1.5, r * 1.5, 0.16, 8), [g[0], top + 0.4 + h * t, g[1]], { tone: 0.8 }); }
+  for (let i = 0; i < 3; i++) S.block(X + S.R(-0.4, 0.4), top + tall - 0.1 + S.R(0, 0.2), Z + S.R(-0.4, 0.4), S.R(0.6, 1), 0.6, S.R(0.6, 1), yaw + S.R(-0.3, 0.3), 0.5, { b: 0.09, roll: S.R(-0.1, 0.1) });
 }
 // One bay between two piers a and b: a round arch, the wall and the gallery over it, a floor and a back wall. o: out of the court
 export function courtBay(q, a, b, y, o, { back, deep = 6, seed = 0, saint: holy = false }) {
@@ -85,7 +93,12 @@ export function courtBay(q, a, b, y, o, { back, deep = 6, seed = 0, saint: holy 
 // What still stands of the next storey: two openings over each bay of the back wall, and a top that came down in steps
 function upper(q, e, y, v, L, seed) {
   const { S } = q, W = L * 1.22, o = { y: y + 0.9, w: 2.1, spring: 1.9, q: 0.8, orders: 2, t: 0.26, deep: 1.1, back: 0.12, v, tone: 0.56, piece: 0.55 }, jag = broken(-1.3, 1.3, seed + 4, 1.5), top = (u) => y + 4.6 + jag(u) + 0.5 * sin(u * 0.8 + seed), lights = [-0.25, 0.25].map((k) => k * W).filter((m) => [-1.3, -0.6, 0, 0.6, 1.3].every((k) => top(m + k) > o.y + o.spring + rise(o.w, o.q) * (1 - abs(k) * 0.5) + 0.75)), hole = within(o.w, o.y + o.spring, o.q, 0.44);
-  for (const u of lights) { arch(S, e, { ...o, u }); jambs(S, e, { ...o, u }); } wall(S, e, { from: -W / 2, to: W / 2, y: y + 0.3, v, top, hole: (u, Y) => Y > o.y - 0.1 && lights.some((m) => hole(u - m, Y)), d: 0.9, w: 1.25, h: 0.56, tone: 0.44 }); S.along(e, v - 0.2, y + 0.14, 0.3, 1.3, { L: W, tone: 0.62, piece: 1.4 }); S.along(e, v - 0.44, y + 0.62, 0.24, 0.5, { L: W, tone: 0.6, piece: 1.3 });
+  for (const u of lights) { arch(S, e, { ...o, u }); jambs(S, e, { ...o, u }); } wall(S, e, { from: -W / 2, to: W / 2, y: y + 0.3, v, top, hole: (u, Y) => Y > o.y - 0.1 && lights.some((m) => hole(u - m, Y)), d: 0.9, w: 1.25, h: 0.56, tone: 0.44 }); 
+  // large pale stones once covered all of it: they are left round the openings and low down, and small dark ones show where they fell. Between the openings a flat pilaster
+  facing(q, e, { from: -W / 2, to: W / 2, y: y + 0.84, v: v - 0.56, top: (u) => min(top(u) - 0.7, y + 2.6 + 1.5 * sin(u * 0.6 + seed * 1.7)), hole: (u, Y) => lights.some((m) => hole((u - m) * 0.94, Y)), seed: seed + 21 });
+  for (const [u, k] of [[-W / 2 + 0.5, 1], [0, 1], [W / 2 - 0.5, 1]]) { const h = min(top(u - 0.3), top(u + 0.3), top(u)) - y - 1.3; if (h < 1.4) continue; for (let i = 0, n = round(h / 0.6); i < n; i++) { const [p, l] = e.at(u, v - 0.66); S.block(p, y + 0.84 + (i + 0.5) * (h / n), l, i % 2 ? 0.95 : 0.66, h / n - 0.02, 0.5, e.yaw, [0.9, 0.91, 0.93].map((a) => a * k * S.R(0.86, 1.1)), { b: 0.05 }); } const [p, l] = e.at(u, v - 0.66); S.block(p, y + 0.84 + h + 0.13, l, 1.25, 0.26, 0.66, e.yaw, 0.74, { b: 0.06 }); }
+  { const [p, l] = e.at(0, v - 3.4); q.c.w.lamps.push([p, y + 2.4, l, 1.9, y, 0xffb468, 9]); }
+  S.along(e, v - 0.2, y + 0.14, 0.3, 1.3, { L: W, tone: 0.62, piece: 1.4 }); S.along(e, v - 0.44, y + 0.62, 0.24, 0.5, { L: W, tone: 0.6, piece: 1.3 });
 }
 // Where the ring stops: the next arch broke off over its pier, and the wall behind comes down to the floor in steps. t: along the ring, room: how far
 export function courtEnd(q, p, t, y, o, { room, back, deep, seed }) {
@@ -93,6 +106,7 @@ export function courtEnd(q, p, t, y, o, { room, back, deep, seed }) {
   ruinBay(q, e, { y, H: 5, up: 3, w: 2, left: LOW - 4.9, right: LOW - 4.9, fallen: first ? [f, 0] : [0, f], seed, tone: 0.48, deep: 1.5, t: 0.36, orders: 2 });
   if (!back) return; const len = min(room + 0.6, 4.2), jag = broken(-0.5, 0.6, seed + 9, 1.1), d0 = (u) => 3.7 - s * u; // how far along from the pier
   wall(S, e, { from: first ? -3.7 : 3.7 - len, to: first ? len - 3.7 : 3.7, y: y - 0.02, v: deep, top: (u) => { const k = max(0, d0(u) / len); return y - 1.5 + (LOW + 2.2) * (1 - k) ** 1.15 + jag(u); }, d: 1.05, w: 1.15, h: 0.62, tone: 0.42 }); for (const [Y, k] of [[-1.3, 1], [-2.9, 0.8], [-5, 0.5]]) { const l = len * k + 0.6, [x, z] = at(l / 2 - 0.6, deep); masonry(q, x, y + Y, z, l, Y < -4 ? 2.1 : Y < -2 ? 1.6 : 1.28, 1.2, e.yaw, 0.36, { row: 0.72, long: 1.2 }); }
+  facing(q, e, { from: first ? -3.7 : 3.7 - len, to: first ? len - 3.7 : 3.7, y: y + 0.3, v: deep - 0.64, top: (u) => { const k = max(0, d0(u) / len); return y - 0.6 + (LOW - 2.6) * (1 - k) ** 1.1; }, seed: seed + 3 }); for (const Y of [0.05, 4.9]) { const l = Y > 1 ? len * 0.42 : len * 0.92, [x, z] = at(l / 2 - 0.2, deep - 0.7); S.block(x, y + Y + 0.15, z, l, 0.3, 0.6, e.yaw, 0.72, { b: 0.06 }); }
   for (let r = 0; r < 4; r++) { const l = len * [0.9, 0.6, 0.8, 0.5][r], [x, z] = at(l / 2, 0.2 + r * 1.55); if (c.lay.shapeOf(...at(l, 0.2 + r * 1.55))) continue; S.block(x, y - 0.3, z, l, 0.52, 1.5, e.yaw, 0.46, { b: 0.06 }); S.block(...at(l / 2 - 0.3, 0.2 + r * 1.55).toSpliced(1, 0, y - 1.1), l * 0.8, 1.1, 1.5, e.yaw, 0.38, { b: 0.1 }); }
   for (let i = 0; i < 7; i++) { const [x, z] = at(0.4 + S.R(0, len * 0.4), S.R(1.2, deep - 1)), k = S.R(0.35, 0.95); if (c.lay.shapeOf(x, z)) continue; S.block(x, y - 0.04 + k * 0.28, z, k * 1.2, k * 0.62, k * 0.8, S.R(TAU), 0.52 * S.R(0.85, 1.15), { b: 0.07, roll: S.R(-0.1, 0.1) }); }
 }

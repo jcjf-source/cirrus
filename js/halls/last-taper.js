@@ -6,7 +6,7 @@ import { CASTER, T, TAU } from '../gfx.js';
 import { arch, broken, jambs, pier, rib, tracery, wall, within } from './gothic.js';
 import { H, SIDES } from './mason.js';
 import { boulder, turned } from './stone.js';
-import { crown, links } from './wax.js';
+import { bank, crown, links } from './wax.js';
 import { cloud, mist, wisp } from './air.js';
 import { age, border, hole, runner } from './ground.js';
 import { bell, column, islet, lying } from './ruins.js';
@@ -15,6 +15,7 @@ import { arches, chests, crumble, put, rubble, shelf, storeys } from './tithe-ro
 import { craft } from './craft.js';
 import { cast, yard } from './yard.js';
 import { saint } from './saint.js';
+import { blaze } from './waxworks/molten.js';
 import { altar, candle, climb, course, drift, pour, stream } from './taper.js';
 import { apronOf, braced, brazier, chord, coil, compass, dead, drier, flyer, inlay, jar, minster, niche, nicheHole, oilLamp, prop, rack, ring, spire, stall, vat, vaultBay, web, windlass } from './choir-kit.js';
 
@@ -50,6 +51,17 @@ function intact(c, S, X, e, { y = e.y, h1 = 6.6, h2 = 2, bay = 6, tone = 0.5, to
 const graves = (c, y, L) => { for (const [x, z, yaw = 0, n] of L) c.mark('ledger', x, z, 2.1, { yaw: yaw + c.R(-0.03, 0.03), y, ...(n !== undefined && { n }) }); };
 const embers = (c, X, L, y) => { for (const [x, z, n = 4, k = 1] of L) cluster(c, X, x, z, y, { n, size: k }); };
 const ashes = (c, X, L, y) => { for (const [x, z, n = 4, k = 1, smoke = 0] of L) dead(c, X, x, z, y, { n, size: k, smoke }); };
+// Candles that were set down together and have run into one low mound: the tall ones in the middle. lit: how many of them still burn
+function heap(c, X, L, y) {
+  for (const [x, z, n = 9, k = 1, lit = 0.5, smoke = 0] of L) { const R = X.R, a0 = R(TAU), put = []; bank(X, x, y - 0.02, z, 2.5 * k, 1.9 * k, 0.2 * k, 0, { yaw: a0 }); c.spill(x, z, 1.1 * k, y - c.base);
+    for (let t = 0; t < n * 9 && put.length < n; t++) { const i = put.length, f = sqrt((i + 0.3) / n), a = R(TAU), d = 0.92 * k * f, r_ = (i < n * 0.3 ? R(0.14, 0.2) : R(0.085, 0.13)) * k, p = [x + cos(a0) * sin(a) * d + sin(a0) * cos(a) * d * 0.75, z - sin(a0) * sin(a) * d + cos(a0) * cos(a) * d * 0.75, r_]; if (put.some((q) => hypot(q[0] - p[0], q[1] - p[1]) < q[2] + r_ + 0.02)) continue; put.push(p); X.candle(p[0], y + 0.16 * k * (1 - f * f), p[1], r_, (i < n * 0.3 ? R(0.8, 1.35) : R(0.25, 0.7)) * k, { burn: (i * 0.618 + 0.3) % 1 < lit, on: 'wax' }); }
+    if (lit) { c.w.lamps.push([x, y + 1.3, z + 0.3, 0.6 * k, y, 0xffc088, 6]); spill(c.w, x, y, z, 3.4 * k, { power: 0.26 }); } if (smoke) wisp(c, x + 0.3, y + 2.6, z, 3.2, 5.4, 0.3, 0.1); }
+}
+// Moonlight that comes in over a broken wall, as a shaft in the dust. a: where it enters, b: the middle of where it falls, r: how wide
+let moon; function shaft(c, a, b, r) {
+  if (c.w.fit) return; moon ??= new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.FrontSide, blending: T.AdditiveBlending, userData: { keep: true }, vertexShader: 'varying vec3 n, e; varying float t; void main(){ vec4 p=modelViewMatrix*vec4(position,1.); n=normalize(normalMatrix*normal); e=normalize(-p.xyz); t=uv.y; gl_Position=projectionMatrix*p; }', fragmentShader: 'varying vec3 n, e; varying float t; void main(){ float k=pow(abs(dot(normalize(n),normalize(e))),2.2)*smoothstep(0.,.22,t)*(1.-smoothstep(.72,1.,t)*.9); gl_FragColor=vec4(vec3(.36,.49,.78)*k*.085,1.); }' });
+  const A = new T.Vector3(...a), B = new T.Vector3(...b), g = new T.CylinderGeometry(r * 0.5, r, A.distanceTo(B), 28, 1, true), m = new T.Mesh(g, moon); m.position.copy(A).lerp(B, 0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), A.clone().sub(B).normalize()); m.renderOrder = 5; m.name = 'mist'; c.w.g.add(m);
+}
 // what hangs over the heads is only there from below: from above one looks past it, and only its shadow stays
 const overhead = (c, id, y) => c.watching.push(({ cam }) => { const layer = cam.position.y > y ? CASTER : 0; for (const m of c.made[id] ?? []) m.layers.set(layer); });
 
@@ -91,7 +103,8 @@ function choir(c, p, B) {
   for (const [x, z, k] of [[-20, -47.6, 2.2], [-20, -56.4, 2.6], [-19.6, -65, 2.8], [3, -52, 1.6]]) c.w.lamps.push([x, y + 5, z, k, y, 0x7d93bf, 14]); mist(c, -19.4, y + 5, -71.6, 15, 12, 0x7888a4, 0.15);
   // the one fire, and everything that has gone out round it
   const b = zone(c, 'choir-west-brazier'); brazier(c, B, b.x, b.y, y, { yaw: 0.2 }); embers(c, X, [[-7.6, -47.4, 3], [-10.4, -51.2, 3, 0.9], [-24.2, -48.4, 3, 0.9], [-24, -58.4, 3, 0.9], [-15.2, -67.8, 4, 0.9]], y); const w = zone(c, 'choir-cold-wax'); drift(B, w.x, y, w.y, 2.2, 1.2, { yaw: 0.44, seed: 4 }); stream(B, [[w.x + 1.4, w.y - 0.4], [w.x + 4, w.y - 2], [w.x + 7, w.y - 1.4], [w.x + 10.6, w.y - 3]], y, { wide: 0.5, seed: 3 }); stream(B, [[w.x - 1.4, w.y + 0.6], [w.x - 2.6, w.y + 2.4], [w.x - 2.2, w.y + 4.4]], y, { wide: 0.42, seed: 6 });
-  ashes(c, X, [[-9.4, -44.6, 7, 1.2, 1], [-9.6, -54.6, 5, 1.1], [-9.6, -59, 6, 1.1, 0.9], [-14.8, -64, 4], [-3, -69.6, 7, 1.1, 1], [5.6, -69.2, 5], [9.4, -66.8, 4], [17.8, -46.6, 5, 1, 0.8], [18.8, -58.6, 4], [w.x - 2.4, w.y + 1.4, 4, 1, 0.8], [w.x + 1.8, w.y - 1.6, 5], [-14.6, -38.2, 5], [-22.6, -45.6, 5, 1, 0.8], [13.4, -38, 4], [6.6, -37.4, 4], [-6.8, -37.6, 5]], y);
+  // they stand in heaps, each in its own wax, and half of those still burn
+  heap(c, X, [[-9.6, -45.2, 11, 1.15, 0.6, 1], [-9.8, -57, 10, 1.1, 0], [-3.6, -69.4, 12, 1.2, 0.6], [7.2, -69, 9, 1, 0], [17.6, -47.4, 10, 1.1, 0.5], [18.6, -58.8, 8, 1, 0, 1], [-22.8, -46.4, 9, 1, 0.5], [-14.8, -65, 8, 1, 0], [10, -37.8, 9, 1.05, 0.5], [-6.4, -37.8, 8, 1, 0], [w.x - 2.6, w.y + 1.6, 7, 0.8, 0.45, 1], [w.x + 1.9, w.y - 1.9, 6, 0.75, 0.6]], y);
   c.mark('rose', 2.4, -53.6, 12, { y, yaw: 0 }); runner(S, [0, -35.6], [0, -46.6], 5, y, { tone: 0.54 }); runner(S, [2.4, -60.4], [2.4, -71.4], 5, y, { tone: 0.54 }); graves(c, y, [[-6.4, -44], [-6.4, -62.6, 0, 2], [10.6, -44.2], [14, -44.2, 0, 1], [10.8, -64], [-18.4, -48.2, H], [-18.8, -59.6, H, 3]]);
   column(c, S, 13.6, -40.6, 2.3, y, { n: 4, r: 0.78, tone: 0.56 }); rubble(S, 16.8, -50.4, 2, 2.6, 0.7, y, { n: 7, tone: 0.6 }); rubble(S, 19.6, -61.8, 3.4, 2.4, 1.2, y, { n: 11, tone: 0.56 }); rubble(S, -16.6, -39.6, 2.6, 1.8, 0.9, y, { n: 7, tone: 0.56 }); rubble(S, 8.6, -69.8, 3.4, 1.8, 1, y, { n: 8, tone: 0.56 });
   hole(c, S, 15.4, -56.4, 1.7, y, { tone: 0.56 }); put(c, 'hallAltar', 1, -70.6, 0, 1, y); put(c, 'hallTitheRackUnlit', -14.8, -41.4, -0.7, 1, y); for (const [x, z] of [[-8.8, -56.4], [-23.6, -58]]) put(c, 'hallWorksTree', x, z, H, 1, y); void R;
@@ -178,6 +191,18 @@ function fragment(c, S, X, e, u, { y = e.y, w = 14.5, h = 15.4, K = 1.32, fall =
   if (who) { const [m, n] = f.at(0, -0.72); saint(S, m, y + 1.74 * K, n, e.yaw, { k: 1.18, pose: who, tone: 1.05 }); } c.solid(x, z, 1.7, 1.4, e.yaw, { y, h: 6 }); c.solid(...f.at(0, 0.5), w / 2, 0.9, e.yaw, { y, h: 6 });
   return f;
 }
+// Past the edge in the north-east a saint as tall as a house still holds out a bowl with fire in it, on what is left of a tower. Wax of many years hangs from the bowl and covers its feet
+function watcher(c, S, X, x, z, y) {
+  const k = 3.05, yaw = -0.85, n = [sin(yaw), cos(yaw)], t = [n[1], -n[0]], f = (u, v) => [x + t[0] * u + n[0] * v, z + t[1] * u + n[1] * v], top = y - 0.6; c.rock(S, x, z, 6.4, y - 9, 219, 1.5);
+  for (const [Y, h, w, tone] of [[-10, 5.4, 6.6, 0.4], [-4.6, 0.5, 7.2, 0.62], [-4.1, 2.9, 5.6, 0.5], [-1.2, 0.3, 6.2, 0.62], [-0.9, 0.3, 6.6, 0.7]]) { const m = round(w / 1.5), q = max(1, round(h / 0.75)); for (let j = 0; j < q; j++) for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) { if (a && b && a < m - 1 && b < m - 1 && !(j === q - 1)) continue; const [e, g] = f(((a + 0.5) / m - 0.5) * w, ((b + 0.5) / m - 0.5) * w); S.block(e, y + Y + ((j + 0.5) * h) / q, g, w / m - 0.02, h / q - 0.02, w / m - 0.02, yaw, tone * S.R(0.86, 1.13), { b: 0.05 }); } }
+  for (const a of SIDES) for (const b of SIDES) { const [e, g] = f(a * 2.5, b * 2.5); S.block(e, y - 2.7, g, 1, 2.8, 1, yaw, 0.68, { b: 0.1 }); }
+  saint(S, x, top - 0.04, z, yaw, { k, pose: 'bowl', tone: 0.92 });
+  // the back of a niche behind it, broken off over its shoulder
+  for (let i = 0; i < 15; i++) for (let j = 0; j < 4; j++) { const Y = i * 0.78; if (Y > 11.4 - j * 1.9 + sin(i + j * 2) * 0.5) continue; const [e, g] = f(-2.25 + (j + (i % 2) * 0.3) * 1.25, -2.15); S.block(e, top + Y + 0.39, g, 1.24, 0.76, 1.1, yaw, 0.5 * S.R(0.85, 1.12), { b: 0.06 }); } { const [e, g] = f(-2.7, -1.5); pier(S, e, g, { y: top, h: 10.6, r: 0.42, n: 6, yaw, tone: 0.66, snapped: true, capital: false }); }
+  if (c.w.fit) return; const bowl = f(0, 0.6 * k), Y = top + 2.2 * k; blaze(c, bowl[0], Y + 0.3, bowl[1], 0.66); blaze(c, bowl[0] + 0.3, Y + 0.24, bowl[1] + 0.2, 0.4); c.w.halos.push([bowl[0], Y + 1.4, bowl[1], 8, 0xb06a28]); const lit = f(0, 3.4); c.w.lamps.push([lit[0], Y + 0.9, lit[1], 5.5, y, 0xffb060, 15], [lit[0], top + 2.4, lit[1], 3.4, y, 0xffb060, 10]);
+  X.run(bowl[0] + n[0] * 0.26 * k, Y - 0.06, bowl[1] + n[1] * 0.26 * k, n, 1.3, Array.from({ length: 8 }, (_, i) => [(i - 3.5) * 0.17, X.R(0.5, 2.6), X.R(0.06, 0.12)]), { deep: 0.3, out: 0.08, h: 0.05, skin: 0.1, wide: 0.13, join: 0.66, cap: 2.0 });
+  for (const [u, v, m] of [[-1.9, 1.9, 9], [0.1, 2.3, 10], [1.9, 1.8, 9], [-2.6, 0.2, 5], [2.6, 0.1, 5]]) { const [e, g] = f(u, v); bank(X, e, top, g, 1.9, 1.4, 0.3, m, { yaw, size: 0.17 }); } const e = f(0, 3.3); X.run(e[0], top + 0.04, e[1], n, 5.6, Array.from({ length: 18 }, (_, i) => [(i - 8.5) * 0.31, X.R() < 0.4 ? X.R(2.4, 4.4) : X.R(0.6, 1.9), X.R(0.08, 0.15)]), { deep: 1.0, out: 0.16, h: 0.08, skin: 0.1, wide: 0.15, join: 0.66, cap: 2.4 });
+}
 function transept(c, p, B) {
   const { S, X } = c.area('transept'), y = 4; const E = c.edges(p.id);
   for (const e of E) {
@@ -203,6 +228,11 @@ function transept(c, p, B) {
   stream(B, [[35, -185.8], [32.8, -183.2], [29.6, -180.5], [25.8, -182.2], [24, -186.6], [20.6, -189.4], [18, -192.6]], y, { wide: 0.72, seed: 8 }); stream(B, [[24.4, -185.4], [21.8, -184], [20.8, -181.8]], y, { wide: 0.42, seed: 13 }); stream(B, [[30.2, -180.8], [32.2, -178.4], [32.8, -176.2]], y, { wide: 0.5, seed: 14 }); drift(B, 32.8, y, -175.4, 2, 1.1, { seed: 9, yaw: 0.7 }); drift(B, 12, y, -169, 3.6, 1.6, { seed: 10 }); drift(B, 12, y, -210.4, 4.6, 1.5, { seed: 12 });
   for (const id of ['transept-brazier-nw', 'transept-brazier-ne']) { const b = zone(c, id); brazier(c, B, b.x, b.y, y, { yaw: b.x * 0.1 }); }
   ashes(c, X, [[8.6, -210.6, 8, 1.2, 1], [15.4, -210.2, 7, 1.1], [35.8, -199.6, 7, 1.1, 1], [37.6, -186.4, 6, 1.1], [37.4, -181, 6, 1, 0.9], [-13.6, -186.4, 7, 1.2], [-13.4, -200.8, 5], [24.4, -168.6, 6, 1.1], [2.6, -168.4, 6, 1.1, 0.9], [9.6, -168.6, 6], [31.6, -174.4, 5], [-6.6, -170.4, 4]], y); embers(c, X, [[5.2, -210.2, 4, 0.9], [18.8, -210.2, 4, 0.9], [-0.4, -209.6, 3, 0.9], [24.4, -209.6, 3, 0.9]], y);
+  // in the west, under the wall, pilgrims went on setting down candles long after the rest had gone out
+  heap(c, X, [[-13.7, -200.2, 14, 1.35, 0.9], [-14.2, -197, 10, 1.15, 0.8], [-11.6, -203.6, 11, 1.2, 0.85]], y); c.w.lamps.push([-12.6, y + 3.4, -199.4, 1.3, y, 0xffc088, 13]);
+  // the moon stands over the broken east wall, and its light lies across the floor in the shape of a window
+  shaft(c, [43, y + 27, -214], [0, y - 0.5, -188], 6.5); cast(c, 'window', 0, y, -187, 18, 24, { yaw: -0.95, colour: 0x5a78b4, blur: 7 }); c.w.lamps.push([0, y + 6, -187, 1.9, y, 0x8fb0f0, 17]);
+  watcher(c, S, X, 40.9, -206.6, y);
   // the floor of the fight: rings and circles that cross, let into the flags
   lampFloor(c, 12, y, -188.6, 11, 'vaults');
   // round it a kerb, and bands of long stones that go on to the walls; between them some quarters are laid in setts, others in great slabs, and feet have worn paths
@@ -246,7 +276,9 @@ function round_choir(c, p, B) {
   /* the wall */
   for (const [i, d] of PIERS.entries()) { const [x, z] = compass(p, d, RP - 0.5), a = -(d * PI) / 180, last = i === PIERS.length - 1; pier(S, x, z, { y, h: last ? 11 : SPRING, r: i ? 1.0 : 1.35, yaw: a, tone: 0.6, snapped: last, capital: !last }); const [m, n] = compass(p, d, RP + 1.0); for (let h = 0; h < (last ? 11.4 : 21); h += 0.78) S.block(m, y + h + 0.39, n, 2.7 + 0.1 * (round(h / 0.78) % 2), 0.77, 2.2, a, 0.48 * S.R(0.86, 1.1), { b: 0.05 }); }
   KIND.forEach((kind, i) => {
-    const e = chord(c, p, PIERS[i], PIERS[i + 1], RP), L = e.L, o = { y, w: L - 3.4, spring: SPRING, q: 0.74, v: 0.35 }, great = within(o.w, SPRING, 0.74, 0.9), end = i === KIND.length - 1, rough = broken(-1, 1.2, 141 + i, 1.4), ruin = (u) => { const b = bearing(...e.at(u)); return y + 20.6 - max(0, b - 17) * 0.62 + rough(u); }, crest = end ? ruin : () => y + 21.6;
+    const e = chord(c, p, PIERS[i], PIERS[i + 1], RP), L = e.L, o = { y, w: L - 3.4, spring: SPRING, q: 0.74, v: 0.35 }, great = within(o.w, SPRING, 0.74, 0.9), end = i === KIND.length - 1, rough = broken(-1, 1.2, 141 + i, 1.4), ruin = (u) => { const b = bearing(...e.at(u)); return y + 20.6 - max(0, b - 17) * 0.62 + rough(u); }, 
+      // the next storey stood on it: here and there some courses of that are left, high beside the piers, and in other places the wall has come down to the vault
+      tooth = broken(-0.5, 1.5, 211 + i, 1.15), notch = 0.9 * sin(i * 2.4), crest = end ? ruin : (u) => { const k = abs(2 * u) / L, high = PIERS[i] > -90 ? 1 : 0.35; return y + 20.5 + high * (4.6 * max(0, k - 0.42 + 0.16 * sin(u * 0.9 + i * 2)) + notch * (1 - k) + tooth(u)) + (1 - high) * 0.9; };
     if (kind === 'door') { const q = { u: 0, y, w: 4.2, spring: 6, q: 0.56, v: 0.3 }, open = within(4.2, 6, 0.56, 0.8); wall(S, e, { y, v: 0.3, d: 1.5, tone: 0.5, top: y + SPRING - 0.4, hole: (u, h) => open(u, h - y) }); arch(S, e, { ...q, orders: 3, t: 0.36, deep: 2.2, tone: 0.62 }); jambs(S, e, { ...q, orders: 3, t: 0.36, deep: 2.2, tone: 0.6 }); wall(S, e, { from: -3.4, to: 3.4, y, v: 2.4, d: 0.7, tone: 0.22, top: y + 9.4 }); wall(S, e, { from: -3.6, to: 3.6, y, v: 3.0, d: 0.5, tone: 0.46, top: y + 9.8 }); rubble(S, ...e.at(0, 1.2), 3.6, 1.8, 2.4, y, { yaw: e.yaw, n: 16, tone: 0.42 }); }
     if (kind === 'saints') { const U = i === 5 ? [-2.35, 2.35] : [-2.2, 2.2], q = { w: 2.6, spring: 6.4, q: 0.5 }, holes = U.map((u) => nicheHole(u, q)); wall(S, e, { y, v: 0.3, d: 1.5, tone: 0.52, top: y + SPRING - 0.4, hole: (u, h) => holes.some((f_) => f_(u, h - y)) }); U.forEach((u, j) => niche(c, S, X, B, e, { ...q, u, v: 0.3, k: 1.24, plinth: 1.75, tone: 0.58, turn: (j ? 1 : -1) * 0.1, who: i === 5 ? 'pray' : (i + j) % 2 ? 'pray' : 'bowl' })); S.along(e, -0.35, y + 10.4, 0.26, 0.5, { tone: 0.64, L: L - 1.6 }); }
     if (kind === 'arcade') { const m = 3, w = (L - 2.4) / m, a = { y, w: w - 0.9, spring: 4.6, q: 0.5, v: 0.3 }, open = within(a.w, 4.6, 0.5, 0.2); for (let j = 0; j < m; j++) { const u = (j + 0.5 - m / 2) * w; arch(S, e, { ...a, u, orders: 1, t: 0.3, deep: 1.0, tone: 0.64 }); if (j) { const [x, z] = e.at(u - w / 2, 0.3); pier(S, x, z, { y, h: 4.7, r: 0.36, yaw: e.yaw, tone: 0.66 }); } } for (const s of SIDES) { const [x, z] = e.at(s * (m * w) / 2, 0.3); pier(S, x, z, { y, h: 4.7, r: 0.3, yaw: e.yaw, tone: 0.62 }); }
@@ -263,6 +295,8 @@ function round_choir(c, p, B) {
   for (const [i, d] of [[1, 1], [3, -1], [5, 1], [6, 1]]) { const e = chord(c, p, PIERS[i] - 2, PIERS[i] + 2, RP - 1.4); oilLamp(c, S, B, e, { u: 0, v: -0.1, y: y + 8.6, out: 1.5, drop: 2.6, k: 1.25 }); void d; }
   /* the vault: ribs from every pier to one boss, and thin stone between them */
   const D = c.area('dome').S, boss = y + SPRING + PEAK, q8 = 0.8, up = (t) => { const u = 0.5 - t / 2; return sqrt(max(0, q8 * q8 - (u + q8 - 0.5) ** 2)) / sqrt(q8 * q8 - (q8 - 0.5) ** 2); }, foot = (d) => compass(p, d, RP - 0.7);
+  // of the ribs that carried it, as much as one sees from above: each ends where it broke, over a stump of wall
+  for (const [i, d] of PIERS.slice(1, -1).entries()) { const [x, z] = compass(p, d, RP + 1), h = [3.4, 5.6, 2.6, 6.4, 3.8, 1.6][i], a = -(d * PI) / 180; for (let j = 0, Y = 20.9; Y < 21 + h; j++, Y += 0.74) { const k = 1 - (Y - 21) / (h + 3.4); S.block(x + sin(j * 2.3 + i) * 0.1, y + Y + 0.37, z, 2.9 * k + 0.35 * sin(j * 2.9 + i), 0.73, 2.1, a + 0.02 * sin(j * 3), 0.52 * S.R(0.86, 1.12), { b: 0.07 }); } for (let j = 0; j < 5; j++) { const t = j / 5, [m, n] = compass(p, d, RP - 0.2 - t * 2.6 * (h / 5)); if (j > h - 0.6) break; S.block(m, y + 21 + 0.5 + j * 0.62, n, 1.0 - t * 0.25, 0.66, 1.3, a, 0.66 * S.R(0.9, 1.1), { b: 0.08, pitch: 0.5 }); } }
   for (const d of PIERS.slice(0, -1)) { const [x, z] = foot(d); rib(D, [x, y + SPRING, z], [2 * p.x - x, y + SPRING, 2 * p.z - z], { peak: boss, to: 0.5, n: 44, stub: true, w: 0.8, d: 0.95, q: q8, tone: 0.62 }); }
   D.part('boss', () => { D.add(turned([[0, -1.1], [0.3, -0.95], [0.24, -0.7], [0.7, -0.4], [1.15, -0.1], [1.2, 0.3], [0.9, 0.6], [0, 0.7]], 16), [p.x, boss - 0.1, p.z], { tone: 0.66 }); });
   for (let i = 0; i < PIERS.length - 2; i++) { const [a, b] = [foot(PIERS[i]), foot(PIERS[i + 1])], pos = [], n = 22, m = 10, P = (t, s) => { const x = a[0] + (b[0] - a[0]) * s, z = a[1] + (b[1] - a[1]) * s, g = sqrt(max(0, 1 - (2 * s - 1) ** 2)); return [x + (p.x - x) * t, y + SPRING + 0.3 + max(up(t) * PEAK, 7.4 * g), z + (p.z - z) * t]; }; for (let j = 0; j < n; j++) for (let k = 0; k < m; k++) { const A = P(j / n, k / m), Q = P((j + 1) / n, k / m), C = P((j + 1) / n, (k + 1) / m), E = P(j / n, (k + 1) / m); pos.push(...A, ...C, ...Q, ...A, ...E, ...C); } web(D, pos, 0.56); }
@@ -284,7 +318,7 @@ function round_choir(c, p, B) {
   for (const d of [215, 146, 62, -62, 0]) { const [x, z] = compass(p, d, 16.6); c.mark('rose', x, z, 4.4, { y, yaw: d }); } hole(c, S, ...compass(p, 118, 17.6), 1.5, y); hole(c, S, ...compass(p, -150, 13.6), 1.2, y); for (const [d, r, k] of [[150, 19, 8], [100, 19, 8], [190, 15, 7], [-120, 16, 7], [30, 17, 6]]) c.mark('crack', ...compass(p, d, r), k, { y });
   /* fire */
   for (const id of ['west-side-lamp', 'east-side-lamp']) { const b = zone(c, id); brazier(c, B, b.x, b.y, y, { k: 1.08, yaw: 0.3 }); }
-  for (const [d, r, n, k] of [[-120, 21, 8, 1.35], [-115, 20.2, 5, 1], [-121, 19.3, 3, 0.8], [-70, 20.9, 8, 1.4], [-65, 20, 5, 1], [-74.5, 20.1, 4, 0.9], [14, 20.8, 8, 1.35], [19.5, 20.4, 5, 1], [10, 19.8, 3, 0.8], [70, 20.4, 7, 1.3], [75, 20.6, 5, 1], [108, 20.6, 8, 1.4], [113.5, 20.4, 6, 1.1], [110, 19.1, 4, 0.9], [158, 20.6, 8, 1.35], [163, 20.3, 5, 1], [-166, 20.7, 6, 1.2]]) { cluster(c, X, ...compass(p, d, r), y, { n, size: k, wide: 0.9, pool: 0.75 }); }
+  for (const [d, r, n, k] of [[-120, 21, 8, 1.35], [-115, 20.2, 5, 1], [-121, 19.3, 3, 0.8], [-70, 20.9, 8, 1.4], [-65, 20, 5, 1], [-74.5, 20.1, 4, 0.9], [14, 20.8, 8, 1.35], [19.5, 20.4, 5, 1], [10, 19.8, 3, 0.8], [70, 20.4, 7, 1.3], [75, 20.6, 5, 1], [107, 20.8, 4, 1.1], [113.5, 20.6, 3, 0.9], [158, 20.6, 8, 1.35], [163, 20.3, 5, 1], [-166, 20.7, 6, 1.2]]) { cluster(c, X, ...compass(p, d, r), y, { n, size: k, wide: 0.9, pool: 0.75 }); }
   c.w.lamps.push([p.x - 3, y + 17.5, p.z - 5, 1.5, y, 0xffb878, 24]); altar(c, S, X, B, [p.x, p.z], y); for (const [d, h] of [[-95, 5], [-68, 7], [20, 8]]) wisp(c, ...((q) => [q[0], y + h, q[1]])(compass(p, d, 17)), 4, 9, 0.2, 0.1);
   yard(c, { S }, p, { y, r0: 12.4, r1: 21, tone: 0.5, bands: [22, 68, 112, 158, 202, 248, 292, 338].map((a) => [a, 1.3]), fields: [[26, 64, 12.6, 16.3], [116, 154, 12.6, 16.3], [206, 244, 12.6, 16.3], [296, 334, 12.6, 16.3], [72, 108, 17, 21], [252, 288, 17, 21]], keep: (x, z) => [215, 146, 62, -62, 0].some((d) => ((q) => hypot(q[0] - x, q[1] - z) < 2.4)(compass(p, d, 16.6))) || [[118, 17.6], [-150, 13.6]].some(([d, r]) => ((q) => hypot(q[0] - x, q[1] - z) < 1.8)(compass(p, d, r))) });
   age(c, p, { each: 80, keep: [[p.x, p.z, 7]] }); c.rock(S, p.x, p.z, 25, y - 9, 151, 0.9); for (const d of [60, 100, 150, 190]) c.rock(S, ...compass(p, d, 13), 12, y - 10, 152 + d, 1.4);
