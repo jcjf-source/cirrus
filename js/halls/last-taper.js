@@ -3,6 +3,8 @@
 import { lampFloor } from './roundel.js';
 import { spill } from './spill.js';
 import { CASTER, T, TAU } from '../gfx.js';
+import { wicks } from '../firelight.js';
+import { halos } from '../gothic.js';
 import { arch, broken, jambs, pier, rib, tracery, wall, within } from './gothic.js';
 import { H, SIDES } from './mason.js';
 import { boulder, turned } from './stone.js';
@@ -301,9 +303,10 @@ function round_choir(c, p, B) {
   D.part('boss', () => { D.add(turned([[0, -1.1], [0.3, -0.95], [0.24, -0.7], [0.7, -0.4], [1.15, -0.1], [1.2, 0.3], [0.9, 0.6], [0, 0.7]], 16), [p.x, boss - 0.1, p.z], { tone: 0.66 }); });
   for (let i = 0; i < PIERS.length - 2; i++) { const [a, b] = [foot(PIERS[i]), foot(PIERS[i + 1])], pos = [], n = 22, m = 10, P = (t, s) => { const x = a[0] + (b[0] - a[0]) * s, z = a[1] + (b[1] - a[1]) * s, g = sqrt(max(0, 1 - (2 * s - 1) ** 2)); return [x + (p.x - x) * t, y + SPRING + 0.3 + max(up(t) * PEAK, 7.4 * g), z + (p.z - z) * t]; }; for (let j = 0; j < n; j++) for (let k = 0; k < m; k++) { const A = P(j / n, k / m), Q = P((j + 1) / n, k / m), C = P((j + 1) / n, (k + 1) / m), E = P(j / n, (k + 1) / m); pos.push(...A, ...C, ...Q, ...A, ...E, ...C); } web(D, pos, 0.56); }
   overhead(c, 'dome', y + SPRING + 3); c.calm.add('dome');
-  { c.calm.add('crown'); const { S: S1, X: X1 } = c.area('crown'); crown(c, S1, X1, [p.x, y + 12.2, p.z], 2.75, y + 17.2, boss - 1.0, { k: 1.45, main: 0.5, thin: 0.26, turn: 0.5, arms: 6, at: Array.from({ length: 10 }, (_, i) => (i / 10) * TAU + 0.2) });
-    // where the camera that follows him would look past its ring from close by, all of it is away, and not only what stands before him
-    c.watching.push(({ cam }) => { const o = cam.position, near = o.y > y + 16.6 && hypot(o.x - p.x, o.z - p.z) < 27 ? CASTER : 0; for (const m of c.made.crown ?? []) m.layers.set(near); }); }
+  { c.calm.add('crown'); const { wicks: lit = (c.w.wicks = []), halos: shine } = c.w, n = [lit.length, shine.length]; const { S: S1, X: X1 } = c.area('crown'); crown(c, S1, X1, [p.x, y + 12.2, p.z], 2.75, y + 17.2, boss - 1.0, { k: 1.45, main: 0.5, thin: 0.26, turn: 0.5, arms: 6, at: Array.from({ length: 10 }, (_, i) => (i / 10) * TAU + 0.2) });
+    // it hangs from the dome, so it is there as long as the dome is: all of it, with its flames, or nothing
+    const own = c.w.fit ? [] : [wicks(lit.splice(n[0]), c.w.time, true), halos(shine.splice(n[1]), c.w.time, true)]; for (const m of own) c.w.g.add(m);
+    c.watching.push(({ cam }) => { const away = cam.position.y > y + SPRING + 3; for (const m of c.made.crown ?? []) m.layers.set(away ? CASTER : 0); for (const m of own) m.visible = !away; }); }
   /* the open side: a low balustrade, broken in places, under all the wax that has gone over it */
   const rim = c.edges(p.id).map((e) => ({ e, d: bearing(e.x, e.z) })).filter(({ d }) => (d > 44 && (d < 59 || d > 76)) || d < -140), tone = [0.6, 0.58, 0.56];
   for (const { e, d } of rim) { const gap = (d > 172 && d < 180) || (d > 84 && d < 92), h = 0.62, at = (u, v = 0) => e.at(u, v); S.ledge(e, { y: y + 0.1, v: 0.62, deep: 1.3, band: 0.42, tone }); S.under(e, { y: y - 0.7, v: 0.5, down: 7, tone: 0.44, h: 0.86, w: 1.5 }); c.crag(S, e, y - 5, 1); if (!gap) S.rail(e, { y: y + 0.06, h, tone, loose: true }); else { S.along(e, 0, y + 0.06, 0.12, 0.46, { tone }); for (const u of [-0.32, 0.3]) S.baluster(...((q) => [q[0], y + 0.16, q[1]])(at(u * e.L)), 0.34, tone); }

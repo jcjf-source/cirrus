@@ -103,7 +103,7 @@ export function lampOnFloor(q, x, z, y, h = 1.15) {
 
 // The great lantern: a house of bronze with eight sides on a carved foot, open arches with candles and a fire in it, and a dome of pierced leaves.
 // s 1: 5.2 m high and 4.2 m wide
-export function greatLantern(q, x, z, y, s = 1, { shutters = false } = {}) {
+export function greatLantern(q, x, z, y, s = 1, { shutters = false, glow = 1 } = {}) {
   const { S, M, c } = q, N = 8, F = M.child([x, y, z], PI / N), P = (i, r, Y) => { const a = (i / N) * TAU; return [sin(a) * r * s, Y * s, cos(a) * r * s]; }, L = (Y, prof, m, n = N) => F.lathe([0, Y * s, 0], prof.map((v) => v.map((t) => t * s)), m, n, n === N ? PI / N : 0);
   const base = 1.5, side = 2 * sin(PI / N);
   L(0, [[2.1, 0], [2.1, 0.16], [1.95, 0.22], [1.95, 0.34], [1.78, 0.42], [1.78, 1.18], [1.9, 1.26], [2.02, 1.32], [2.02, 1.46], [1.84, 1.5], [0, 1.5]], bronze);
@@ -121,6 +121,6 @@ export function greatLantern(q, x, z, y, s = 1, { shutters = false } = {}) {
   L(base + 1.7, [[1.66, 0], [1.9, 0.06], [1.94, 0.18], [2.04, 0.24], [2.04, 0.36], [1.86, 0.42], [1.76, 0.6], [1.6, 0.6], [1.6, 0.1]], bronze); { const Y0 = base + 2.32; L(Y0, Array.from({ length: 9 }, (_, i) => [1.68 * cos((i / 8) * H * 0.86), 1.1 * sin((i / 8) * H * 0.86)]), bronze); L(Y0 + 1.0, [[0.4, 0], [0.5, 0.08], [0.42, 0.14], [0.34, 0.16], [0.34, 0.46], [0.48, 0.52], [0.46, 0.6], [0.24, 0.78], [0.1, 0.84], [0.14, 0.94], [0, 1.0]], brass, 16); F.ring([0, (Y0 + 2.12) * s, 0], 0.19 * s, 0.045 * s, old, 0, 18, 6); }
   if (shutters) for (const v of SIDES) { const G = F.child([v * 1.75 * s, (base + 0.95) * s, 0.5 * s], v * 0.9 + H); G.box([0, 0, 0], [1.05 * s, 1.7 * s, 0.07 * s], bronze, 0, 0.01); for (let j = 0; j < 9; j++) G.box([0, (-0.68 + j * 0.17) * s, 0.05 * s], [0.86 * s, 0.12 * s, 0.04 * s], brass, [0.5, 0, 0], 0); }
   // what burns in it, and the light that falls out between the posts
-  const Y = y + base * s; cluster(q, x, Y, z, { r: 1.0 * s, n: round(24 * max(0.5, s)), k: 1.5 * max(0.55, s), light: 0, deep: 1 }); if (s > 0.8) { blaze(c, x, Y + 0.7, z, 0.5); for (let i = 0; i < N; i++) { const a = ((i + 1) / N) * TAU, r = 1.9 * s, X = x + sin(a) * r, Z = z + cos(a) * r; drip(q, X, y + 1.5 * s, Z, [sin(a), cos(a)], 1.2, { drop: 0.7, near: true, deep: 0.3 }); for (let j = 0; j < 3; j++) { const b = a + (j - 1) * 0.2; taper(q, x + sin(b) * 1.72 * s, y + 1.5 * s, z + cos(b) * 1.72 * s, 0.07, S.R(0.25, 0.6), { halo: j === 1 }); } } }
-  c.w.halos.push([x, Y + 0.9 * s, z, 9 * s, 0xffa040]); c.w.lamps.push([x, Y + 1.0 * s, z, 3.4 * max(0.5, s), y, 0xffa850, 17 * max(0.55, s)]);
+  const Y = y + base * s; cluster(q, x, Y, z, { r: 1.0 * s, n: round(24 * max(0.5, s)), k: 1.5 * max(0.55, s), light: 0, deep: 1 }); if (s > 0.8) { blaze(c, x, Y + 0.7, z, 0.5 * Math.sqrt(glow)); for (let i = 0; i < N; i++) { const a = ((i + 1) / N) * TAU, r = 1.9 * s, X = x + sin(a) * r, Z = z + cos(a) * r; drip(q, X, y + 1.5 * s, Z, [sin(a), cos(a)], 1.2, { drop: 0.7, near: true, deep: 0.3 }); for (let j = 0; j < 3; j++) { const b = a + (j - 1) * 0.2; taper(q, x + sin(b) * 1.72 * s, y + 1.5 * s, z + cos(b) * 1.72 * s, 0.07, S.R(0.25, 0.6), { halo: j === 1 }); } } }
+  c.w.halos.push([x, Y + 0.9 * s, z, 9 * s * glow, 0xffa040]); c.w.lamps.push([x, Y + 1.0 * s, z, 3.4 * glow * max(0.5, s), y, 0xffa850, 17 * max(0.55, s)]);
 }

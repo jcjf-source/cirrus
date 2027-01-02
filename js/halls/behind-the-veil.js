@@ -13,6 +13,7 @@ import { crowned, flight, railed, steps } from './cathedral/hidden.js';
 import { beam, spot } from './cathedral/light.js';
 import { surroundings, walk } from './cathedral/precinct.js';
 import { runner } from './ground.js';
+import { links } from './wax.js';
 import { cluster, fall, shelfOf } from './vigil/candles.js';
 import { SIDES, line, masonry, parapet } from './vigil/masonry.js';
 import { woods } from './waxworks/forge.js';
@@ -21,7 +22,7 @@ import { lampFloor } from './roundel.js';
 import { arch, pier } from './cathedral/vault.js';
 import { cast, rings as bands, shades, uplight, warmths } from './trodden.js';
 import { INLAY, courtRings, instrument, rings } from './processional/building.js';
-import { brazier, chain } from './processional/engines.js';
+import { brazier } from './processional/engines.js';
 import { book, papers, stack as books } from './processional/furnishings.js';
 
 const { PI, sin, cos, min, max, abs, round, hypot } = Math, H = PI / 2;
@@ -110,8 +111,10 @@ function aisles(k, q, c, p) {
   // behind the row of shelves in the north goes an aisle with an outer wall of its own, half of it fallen. It stands past the edge of the floor
   { const P = [[-3, -5], [6.25, -4.25], [15.5, -3.5], [24.75, -2.75], [34, -2]], z = -10.1; k.ruin([-10, z], [37, z], [4, 8.6, 11.5, 12.6, 11.6, 9.6, 7.2, 4.8, 8.2, 11.8, 12.4, 7], 2.4); P.forEach(([x, n], i) => { pier(k, [x, z + 0.5], 9.7, 1.5); arch(k, [x, n], [x, z + 0.5], 9.7, 3.4, { band: 0.6, depth: 1.1, trim: true, spandrel: i === 3 ? undefined : 13.6, cut: i === 3 ? [0.5, 0.36] : undefined }); }); }
   // in the one bay that has no shelves the greatest lantern of the archive hangs from the crown of the arch, over the edge of the floor
-  { const A = [15.5, -3.5], B = [24.75, -2.75], a = Math.atan2(0.75, 9.25), e = 1.95 * 0.36, [x, Y, z] = k.tip(over(A, a, e * 0.52, 0), over(B, a, -e * 0.52, 0), 9.7, hypot(9.25, 0.75) * 0.66, { band: e, depth: 1.95 * 0.7, trim: true }, 0, 1), y = p.y + 5.1, s = 0.95;
-    greatLantern(q, x, z, y, s); crowned(q, x, z, y, s); q.M.child([x, y, z], PI / 8).lathe([0, -1.15 * s, 0], [[0, 0], [0.1, 0.06], [0.05, 0.16], [0.2, 0.3], [0.24, 0.42], [0.14, 0.5], [0.7, 0.72], [1.5, 0.94], [2.0, 1.16]].map((v) => v.map((t) => t * s)), bronze, 8); chain(q, [x, y + 7.1 * s, z], [x, Y + 0.1, z], 0.3);
+  { const A = [15.5, -3.5], B = [24.75, -2.75], a = Math.atan2(0.75, 9.25), e = 1.95 * 0.36, [x, Y, z] = k.tip(over(A, a, e * 0.52, 0), over(B, a, -e * 0.52, 0), 9.7, hypot(9.25, 0.75) * 0.66, { band: e, depth: 1.95 * 0.7, trim: true }, 0, 1), y = p.y + 6.5, s = 0.86;
+    greatLantern(q, x, z, y, s, { glow: 0.45 }); crowned(q, x, z, y, s, { spire: false }); q.M.child([x, y, z], PI / 8).lathe([0, -1.15 * s, 0], [[0, 0], [0.1, 0.06], [0.05, 0.16], [0.2, 0.3], [0.24, 0.42], [0.14, 0.5], [0.7, 0.72], [1.5, 0.94], [2.0, 1.16]].map((v) => v.map((t) => t * s)), bronze, 8);
+    // a bracket of iron clasps the crown of the arch, a hook comes down from it, and the chain is as thick as a thigh
+    { const F = q.M.child([x, 0, z], -a), IRON = [0.34, 0.27, 0.21], top = y + 7.72 * s; F.box([0, Y - 0.02, 0], [1.5, 0.16, 1.7], IRON, 0, 0.03); for (const v of SIDES) { F.box([v * 0.68, Y + 0.45, 0], [0.16, 1.0, 1.7], IRON, 0, 0.03); F.beam([v * 0.62, Y - 0.06, 0], [v * 0.1, Y - 0.55, 0], 0.13, 0.2, IRON, 0.02); } F.rod([0, Y, 0], [0, Y - 0.6, 0], 0.11, IRON, 8); F.ring([0, Y - 0.78, 0], 0.22, 0.07, IRON, 0, 18, 7); links(q.S, [x, top, z], [x, Y - 0.92, z], 0, 0.52, [0.5, 0.38, 0.25]); }
     cast(c.w, 'lattice', x, p.y + 0.01, z, 56, 56, { yaw: PI / 8 - a, colour: 0xffc07a, power: 5 }); warmths(c.w, p.y + 0.01, [[x - 1, z + 6, 20, 13, 1.4, 0.2]]); }
   for (const [x, z, a] of [[-5, 20, rad(-22)], [23, 6, rad(19)]]) { // the two runs in the middle: an end with a blind window in it, a cornice, and what was left lying on top
     const G = q.M.child([x, p.y, z], -a), B = (u, h0, v, w, h, d, t) => { const [X, Z] = over([x, z], a, u, v); q.S.block(X, p.y + h0 + h / 2, Z, w, h, d, -a, t, { b: 0.04 }); };
