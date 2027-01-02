@@ -87,8 +87,23 @@ export function height(x, z) {
   }
   return h;
 }
+// A planned level has real storeys, and its scenery already stands at their height. A fight there still runs at y = 0 (js/fight_floor.js):
+// everybody and everything in it is drawn on the floor below it. STOREYS carries the same heights to the shader of the warnings.
+let storeys = null;
+const level0 = () => new T.DataTexture(new Float32Array(1), 1, 1, T.RedFormat, T.FloatType);
+export const STOREYS = { map: { value: null }, box: { value: new T.Vector4(0, 0, 1, 0) } };
+export function stand(floor) {
+  if (storeys === floor && STOREYS.map.value) return;
+  storeys = floor;
+  STOREYS.map.value?.dispose();
+  const map = (STOREYS.map.value = floor ? new T.DataTexture(floor.y, floor.w, floor.h, T.RedFormat, T.FloatType) : level0());
+  map.needsUpdate = true;
+  if (floor) STOREYS.box.value.set(floor.x0, floor.z0, 1 / floor.cell, 1);
+  else STOREYS.box.value.set(0, 0, 1, 0);
+}
+export const floorAt = (x, z) => (storeys ? storeys.height(x, z) : 0);
 // the same, from the ground the camera looks at: how much higher a thing is drawn than it stands
-export const rel = (x, z) => (at ? height(x, z) - height(ref[0], ref[1]) : 0);
+export const rel = (x, z) => (storeys ? storeys.height(x, z) : at ? height(x, z) - height(ref[0], ref[1]) : 0);
 // and that ground itself
 export const level = () => height(ref[0], ref[1]);
 export function look(x, z) {

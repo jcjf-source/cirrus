@@ -1035,6 +1035,7 @@ export class UI {
     if (g.practice?.lab) return this.labStatus?.() || '';
     if (g.bossDead) {
       if (!g.s.finished || g.atShip) return '';
+      if (g.paths) return 'Follow the gold tip to the way out';
       return g.here === g.bossAt ? 'Airship · Head to the right edge of the court' : 'Follow the gold tip back to the airship';
     }
     if (run) {

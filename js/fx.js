@@ -27,6 +27,7 @@ import {
   dash,
 } from './fxkit.js';
 import { Skills } from './fxskills.js';
+import { floorAt } from './lift.js';
 import { Blows } from './fxblows.js';
 import { volleyGuides } from './champion_tells.js';
 export const DANGER = 0xf0302e;
@@ -113,6 +114,7 @@ class Core {
     this.pts.renderOrder = 6;
     scene.add(this.pts);
     for (let i = 0; i < N; i++) this.pt.push({ l: 0 });
+    this.pts.userData.still = true;
     const pool = (n, geo, mat, coloured, shadow) => {
       const m = new T.InstancedMesh(geo, mat, n);
       m.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -139,11 +141,13 @@ class Core {
     this.spm = pool(this.K, body, stone, false, true);
     this.vem = pool(this.K, seam, light, true);
     this.slm = pool(60, slabGeo(), stone, true, true);
+    for (const m of [this.shm, this.spm, this.vem, this.slm]) m.userData.still = true;
     // streaking sparks
     this.Q = 150;
     this.sk = many(this.Q);
     this.qi = 0;
     this.skm = pool(this.Q, dash(), light, true);
+    this.skm.userData.still = true;
     // chain links and their hooks
     this.lkm = pool(280, linkGeo(), stone);
     this.hkm = pool(24, hookGeo(), stone);
@@ -163,6 +167,7 @@ class Core {
     p.k = SOFT;
     Object.assign(p, o);
     p.k += Math.random() * 0.99;
+    p.up = floorAt(x, z); // the floor it came from
     p.m = p.l;
     const c = tint(o.c ?? 0xffffff);
     p.r = c.r;
@@ -197,6 +202,7 @@ class Core {
         v = rand(0.3, 1) * sp;
       p.x = x;
       p.y = y + rand(-0.3, 0.5);
+      p.up = floorAt(x, z);
       p.z = z;
       p.vx = Math.sin(a) * v + dx;
       p.vz = Math.cos(a) * v + dz;
@@ -218,6 +224,7 @@ class Core {
       p.x = x;
       p.y = y;
       p.z = z;
+      p.up = floorAt(x, z);
       p.vx = Math.sin(a) * v * k + dx * v;
       p.vy = rand(-0.1, 0.8) * sp * 0.6;
       p.vz = Math.cos(a) * v * k + dz * v;
@@ -306,6 +313,7 @@ class Core {
     const p = this.sp[(this.ki = (this.ki + 1) % this.K)];
     p.x = x;
     p.z = z;
+    p.up = floorAt(x, z);
     p.s = s * rand(0.8, 1.2);
     p.t = -delay;
     p.l = 1;
@@ -492,7 +500,7 @@ class Core {
         puff = (p.k >= PUFF && p.k < FEATHER) || (p.k >= DUST && p.k < STRAW);
       const whole = p.k >= FEATHER && !puff;
       P[j * 3] = p.x;
-      P[j * 3 + 1] = p.y;
+      P[j * 3 + 1] = p.y + p.up;
       P[j * 3 + 2] = p.z;
       K[j * 3] = p.r;
       K[j * 3 + 1] = p.gc;
@@ -528,7 +536,7 @@ class Core {
         p.w *= 0.5;
       }
       p.rx += p.w * dt;
-      O.position.set(p.x, p.y, p.z);
+      O.position.set(p.x, p.y + p.up, p.z);
       O.rotation.set(p.rx, p.ry, 0);
       O.scale.setScalar(p.s * Math.min(1, p.l * 3));
       O.updateMatrix();
@@ -560,7 +568,7 @@ class Core {
         k = end > 0 ? 1 - (end / 0.42) ** 2 : up + Math.sin(Math.min(1, Math.max(0, t - 0.075) / 0.16) * Math.PI) * 0.16;
       if (p.slab) {
         if (n >= 60) continue;
-        O.position.set(p.x, -0.2 - (1 - Math.min(1, k)) * 0.75 * p.s, p.z);
+        O.position.set(p.x, p.up - 0.2 - (1 - Math.min(1, k)) * 0.75 * p.s, p.z);
         O.rotation.set(-p.rx * Math.min(1.1, k), p.ry, 0, 'YXZ');
         O.scale.setScalar(p.s);
         O.updateMatrix();
@@ -568,7 +576,7 @@ class Core {
         this.slm.setMatrixAt(n++, O.matrix);
         continue;
       }
-      O.position.set(p.x, -0.12 - (1 - Math.min(1, k)) * 1.6 * p.s, p.z);
+      O.position.set(p.x, p.up - 0.12 - (1 - Math.min(1, k)) * 1.6 * p.s, p.z);
       O.rotation.set(p.rx + Math.max(0, end) * p.rx * 0.8, p.ry, p.rz, 'YXZ');
       O.scale.set(p.s, p.s * Math.max(1, k), p.s);
       O.updateMatrix();
@@ -603,8 +611,9 @@ class Core {
       p.y += p.vy * dt;
       p.z += p.vz * dt;
       const k = p.l / p.m;
-      O.position.set(p.x, p.y, p.z);
-      O.lookAt(p.x + p.vx, p.y + p.vy, p.z + p.vz);
+      const y = p.y + p.up;
+      O.position.set(p.x, y, p.z);
+      O.lookAt(p.x + p.vx, y + p.vy, p.z + p.vz);
       O.scale.set(p.w * k, p.w * k, Math.min(1.7, Math.hypot(p.vx, p.vy, p.vz) * 0.06 * p.len));
       O.updateMatrix();
       this.skm.setMatrixAt(j, O.matrix);

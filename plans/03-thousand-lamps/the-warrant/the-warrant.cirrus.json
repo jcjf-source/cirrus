@@ -25,7 +25,7 @@
       "id": "silent-passage",
       "type": "room",
       "name": "Silent passage",
-      "notes": "No enemies. A hushed cold gallery running south behind the cathedral transept, lined with unlit bronze sconces and thin ribbons of white smoke.",
+      "notes": "A small fight on the way. A hushed cold gallery running south behind the cathedral transept, lined with unlit bronze sconces and thin ribbons of white smoke.",
       "refs": [
         {
           "file": "02_silent_passage_and_upper_walk.jpg"
@@ -202,7 +202,7 @@
       "id": "further-terrace",
       "type": "room",
       "name": "Further terrace",
-      "notes": "No enemies. Matches the upper ruined-arcade walk looking down into The Snuffer’s round court from 09_the_snuffer_court.jpg — lets you study the house-sized hanging bell and last fire bowl before dropping in, and bridges straight from Silent passage as a high shortcut.",
+      "notes": "A small fight on the way. Matches the upper ruined-arcade walk looking down into The Snuffer’s round court from 09_the_snuffer_court.jpg — lets you study the house-sized hanging bell and last fire bowl before dropping in, and bridges straight from Silent passage as a high shortcut.",
       "refs": [
         {
           "file": "01_snuffer_court_climax.jpg"
@@ -724,6 +724,97 @@
       "parent": "aisle-of-saints",
       "enemy": "lampthief",
       "count": 1,
+      "radius": 2
+    },
+    {
+      "id": "silent-passage-waxknight-2",
+      "type": "enemy",
+      "name": "Silent watch",
+      "notes": "The first guard of the long walk.",
+      "refs": [],
+      "x": -150.7,
+      "y": -27.8,
+      "parent": "silent-passage",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "silent-passage-votary-2",
+      "type": "enemy",
+      "name": "Silent watch",
+      "notes": "The first guard of the long walk.",
+      "refs": [],
+      "x": -151.9,
+      "y": -34.2,
+      "parent": "silent-passage",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "dead-candle-store-crowd-2",
+      "type": "enemy",
+      "name": "Spent candles",
+      "notes": "A crowd between the shelves.",
+      "refs": [],
+      "x": -52.3,
+      "y": 69.7,
+      "parent": "dead-candle-store",
+      "enemy": "pilgrim",
+      "count": 10,
+      "radius": 4
+    },
+    {
+      "id": "dead-candle-store-votary-2",
+      "type": "enemy",
+      "name": "Spent candles",
+      "notes": "A crowd between the shelves.",
+      "refs": [],
+      "x": -54.3,
+      "y": 67.1,
+      "parent": "dead-candle-store",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "aisle-of-saints-crowd-2",
+      "type": "enemy",
+      "name": "Saints’ crowd",
+      "notes": "A crowd on the way to the chest.",
+      "refs": [],
+      "x": 12.9,
+      "y": 84.5,
+      "parent": "aisle-of-saints",
+      "enemy": "pilgrim",
+      "count": 9,
+      "radius": 4
+    },
+    {
+      "id": "further-terrace-lampthief-2",
+      "type": "enemy",
+      "name": "Terrace hunters",
+      "notes": "The last fight before the bell.",
+      "refs": [],
+      "x": 20,
+      "y": -22,
+      "parent": "further-terrace",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "further-terrace-wickrunner-2",
+      "type": "enemy",
+      "name": "Terrace hunters",
+      "notes": "The last fight before the bell.",
+      "refs": [],
+      "x": 24,
+      "y": -22,
+      "parent": "further-terrace",
+      "enemy": "wickrunner",
+      "count": 2,
       "radius": 2
     },
     {

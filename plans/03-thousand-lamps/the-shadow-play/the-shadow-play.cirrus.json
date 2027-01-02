@@ -82,7 +82,7 @@
       "id": "cutting-room",
       "type": "room",
       "name": "Cutting room",
-      "notes": "No enemies. Backstage workshop hung with crooked wooden tree-silhouettes, spare pale linen bolts and blackened tin stencils. A false backdrop rack along the west wall conceals the secret Lens closet.",
+      "notes": "A small fight on the way. Backstage workshop hung with crooked wooden tree-silhouettes, spare pale linen bolts and blackened tin stencils. A false backdrop rack along the west wall conceals the secret Lens closet.",
       "refs": [
         {
           "file": "02_cutting_room_and_backstage.jpg"
@@ -755,6 +755,84 @@
       "enemy": "wickrunner",
       "count": 2,
       "radius": 4.5
+    },
+    {
+      "id": "empty-benches-crowd-2",
+      "type": "enemy",
+      "name": "The audience",
+      "notes": "Pilgrims who sit through the play, and their usher.",
+      "refs": [],
+      "x": -102.7,
+      "y": 74.3,
+      "parent": "empty-benches",
+      "enemy": "pilgrim",
+      "count": 12,
+      "radius": 4
+    },
+    {
+      "id": "empty-benches-waxknight-2",
+      "type": "enemy",
+      "name": "The audience",
+      "notes": "Pilgrims who sit through the play, and their usher.",
+      "refs": [],
+      "x": -100.3,
+      "y": 76,
+      "parent": "empty-benches",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "cutting-room-lampthief-2",
+      "type": "enemy",
+      "name": "Cutters",
+      "notes": "A Thief among the cut shadows.",
+      "refs": [],
+      "x": -117.6,
+      "y": -41.4,
+      "parent": "cutting-room",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "cutting-room-wickrunner-2",
+      "type": "enemy",
+      "name": "Cutters",
+      "notes": "A Thief among the cut shadows.",
+      "refs": [],
+      "x": -116,
+      "y": -36.4,
+      "parent": "cutting-room",
+      "enemy": "wickrunner",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "cutting-room-votary-2",
+      "type": "enemy",
+      "name": "Cutters",
+      "notes": "A Thief among the cut shadows.",
+      "refs": [],
+      "x": -112.5,
+      "y": -40.4,
+      "parent": "cutting-room",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "lamp-hoist-crowd-2",
+      "type": "enemy",
+      "name": "Hoist hands",
+      "notes": "A crowd round the hoist.",
+      "refs": [],
+      "x": 21.5,
+      "y": 69.5,
+      "parent": "lamp-hoist",
+      "enemy": "pilgrim",
+      "count": 8,
+      "radius": 4
     },
     {
       "id": "chest-lens",

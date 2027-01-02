@@ -82,7 +82,7 @@
       "id": "west-drip-ring",
       "type": "room",
       "name": "West drip ring",
-      "notes": "No enemies. Curved outer ring-gallery embracing the west curve of the 46 m Candle Tower drum, lined with tall Gothic arches coated in thick white frozen wax ribs. A soot-blackened iron ash-chute screen on the far west curve conceals the secret Furnace of spent ash.",
+      "notes": "A small fight on the way. Curved outer ring-gallery embracing the west curve of the 46 m Candle Tower drum, lined with tall Gothic arches coated in thick white frozen wax ribs. A soot-blackened iron ash-chute screen on the far west curve conceals the secret Furnace of spent ash.",
       "refs": [
         {
           "file": "02_crescent_drip_ring_and_furnace.jpg"
@@ -171,7 +171,7 @@
       "id": "inner-vestibule",
       "type": "room",
       "name": "Inner vestibule",
-      "notes": "No enemies. A hushed vaulted threshold crowning the north-west lip of the ring-walk, looking south-east down into the colossal blazing hollow of Ignace’s 46 m brass drip-tray drum before descending onto the floor.",
+      "notes": "A small fight on the way. A hushed vaulted threshold crowning the north-west lip of the ring-walk, looking south-east down into the colossal blazing hollow of Ignace’s 46 m brass drip-tray drum before descending onto the floor.",
       "refs": [
         {
           "file": "01_the_citadel_ignace_drum_climax.jpg"
@@ -670,6 +670,110 @@
       "parent": "east-lantern-ring",
       "enemy": "votary",
       "count": 2,
+      "radius": 4
+    },
+    {
+      "id": "ash-vestibule-crowd-2",
+      "type": "enemy",
+      "name": "Ash sweepers",
+      "notes": "A crowd before the drum.",
+      "refs": [],
+      "x": -19.9,
+      "y": 54.1,
+      "parent": "ash-vestibule",
+      "enemy": "pilgrim",
+      "count": 10,
+      "radius": 4
+    },
+    {
+      "id": "ash-vestibule-votary-2",
+      "type": "enemy",
+      "name": "Ash sweepers",
+      "notes": "A crowd before the drum.",
+      "refs": [],
+      "x": -17.3,
+      "y": 52.7,
+      "parent": "ash-vestibule",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "west-drip-ring-porter-2",
+      "type": "enemy",
+      "name": "Drip ring crew",
+      "notes": "A Candlemother who mends the Porter.",
+      "refs": [],
+      "x": -78.7,
+      "y": -25.8,
+      "parent": "west-drip-ring",
+      "enemy": "porter",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "west-drip-ring-wickrunner-2",
+      "type": "enemy",
+      "name": "Drip ring crew",
+      "notes": "A Candlemother who mends the Porter.",
+      "refs": [],
+      "x": -83.8,
+      "y": -28.6,
+      "parent": "west-drip-ring",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "west-drip-ring-candle-2",
+      "type": "enemy",
+      "name": "Drip ring crew",
+      "notes": "A Candlemother who mends the Porter.",
+      "refs": [],
+      "x": -83.7,
+      "y": -27,
+      "parent": "west-drip-ring",
+      "enemy": "candle",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "east-lantern-ring-wickrunner-2",
+      "type": "enemy",
+      "name": "Lantern ring runners",
+      "notes": "They come from the other side of the ring.",
+      "refs": [],
+      "x": 108.4,
+      "y": -4.6,
+      "parent": "east-lantern-ring",
+      "enemy": "wickrunner",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "inner-vestibule-lampthief-2",
+      "type": "enemy",
+      "name": "Inner watch",
+      "notes": "A Thief in a crowd.",
+      "refs": [],
+      "x": -49.2,
+      "y": -100.1,
+      "parent": "inner-vestibule",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "inner-vestibule-crowd-2",
+      "type": "enemy",
+      "name": "Inner watch",
+      "notes": "A Thief in a crowd.",
+      "refs": [],
+      "x": -50,
+      "y": -103,
+      "parent": "inner-vestibule",
+      "enemy": "pilgrim",
+      "count": 8,
       "radius": 4
     },
     {

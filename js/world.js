@@ -204,6 +204,7 @@ class Ground {
         o.x = this.lock.x + (dx / d) * m;
         o.z = this.lock.z + (dz / d) * m;
       }
+      L.keep?.(o, pad); // a hall leaves things standing inside the ring
     } else if (L.keep) L.keep(o, pad); // the floor of a drawn plan
     else clampToLand(L, o, pad);
     const x = o.x, z = o.z, near = solids && this.rocksBy(x, z, pad);

@@ -82,7 +82,7 @@
       "id": "chandlers-loft",
       "type": "room",
       "name": "The chandlers’ loft",
-      "notes": "No enemies. A hushed, sheltered gallery lined along the west wall with wooden shelves of unlit spare tapers, coils of pale wick and stone saint niches. Narrow broken windows on the east look out over the collapsed cliff ambulatory below. Past the bend, cold wind whistles faintly through a blind reliquary screen on the west wall, hiding a secret door.",
+      "notes": "A small fight on the way. A hushed, sheltered gallery lined along the west wall with wooden shelves of unlit spare tapers, coils of pale wick and stone saint niches. Narrow broken windows on the east look out over the collapsed cliff ambulatory below. Past the bend, cold wind whistles faintly through a blind reliquary screen on the west wall, hiding a secret door.",
       "refs": [
         {
           "file": "04_the_last_taper_props_turnaround.jpg"
@@ -168,7 +168,7 @@
       "id": "fallen-ambulatory",
       "type": "room",
       "name": "The fallen ambulatory",
-      "notes": "No enemies. A dramatic open-air cliff ledge where the eastern choir wall has sheared completely away into the cloud sea. Broken flying buttress ribs arch overhead into empty night air. Looking north-west up past the jagged piers gives the first distant glimpse of the warm golden halo from The Last Taper high on the rim.",
+      "notes": "A small fight on the way. A dramatic open-air cliff ledge where the eastern choir wall has sheared completely away into the cloud sea. Broken flying buttress ribs arch overhead into empty night air. Looking north-west up past the jagged piers gives the first distant glimpse of the warm golden halo from The Last Taper high on the rim.",
       "refs": [
         {
           "file": "02_choir_that_went_out_and_ambulatory.jpg"
@@ -291,7 +291,7 @@
       "id": "saints-cloister",
       "type": "room",
       "name": "The saints’ cloister",
-      "notes": "No enemies. A tight, solemn curved arcade lined with hooded stone saints standing in pointed niches, each holding an empty unlit bronze dish. Warm golden firelight spills down the steps ahead from The Last Taper, pulling the eye toward the lone surviving flame.",
+      "notes": "A small fight on the way. A tight, solemn curved arcade lined with hooded stone saints standing in pointed niches, each holding an empty unlit bronze dish. Warm golden firelight spills down the steps ahead from The Last Taper, pulling the eye toward the lone surviving flame.",
       "refs": [
         {
           "file": "04_the_last_taper_props_turnaround.jpg"
@@ -1372,6 +1372,123 @@
       "enemy": "lampthief",
       "count": 1,
       "radius": 2
+    },
+    {
+      "id": "extinguished-choir-crowd-2",
+      "type": "enemy",
+      "name": "Cold congregation",
+      "notes": "Pilgrims who still stand where the choir sang.",
+      "refs": [],
+      "x": 11.4,
+      "y": -40.2,
+      "parent": "extinguished-choir",
+      "enemy": "pilgrim",
+      "count": 9,
+      "radius": 4
+    },
+    {
+      "id": "chandlers-loft-candle-2",
+      "type": "enemy",
+      "name": "Loft keepers",
+      "notes": "A Candlemother who mends the others: reach her first.",
+      "refs": [],
+      "x": -46.8,
+      "y": -134,
+      "parent": "chandlers-loft",
+      "enemy": "candle",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "chandlers-loft-votary-2",
+      "type": "enemy",
+      "name": "Loft keepers",
+      "notes": "A Candlemother who mends the others: reach her first.",
+      "refs": [],
+      "x": -51.8,
+      "y": -137.4,
+      "parent": "chandlers-loft",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "fallen-ambulatory-waxknight-2",
+      "type": "enemy",
+      "name": "Ambulatory patrol",
+      "notes": "The Runner can light what the Knight hides behind.",
+      "refs": [],
+      "x": 42.2,
+      "y": -98.6,
+      "parent": "fallen-ambulatory",
+      "enemy": "waxknight",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "fallen-ambulatory-wickrunner-2",
+      "type": "enemy",
+      "name": "Ambulatory patrol",
+      "notes": "The Runner can light what the Knight hides behind.",
+      "refs": [],
+      "x": 46.5,
+      "y": -101.4,
+      "parent": "fallen-ambulatory",
+      "enemy": "wickrunner",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "fallen-ambulatory-votary-2",
+      "type": "enemy",
+      "name": "Ambulatory patrol",
+      "notes": "The Runner can light what the Knight hides behind.",
+      "refs": [],
+      "x": 41.9,
+      "y": -103.8,
+      "parent": "fallen-ambulatory",
+      "enemy": "votary",
+      "count": 2,
+      "radius": 2
+    },
+    {
+      "id": "snuffed-transept-crowd-2",
+      "type": "enemy",
+      "name": "Transept crowd",
+      "notes": "A crowd between the two guards of the transept.",
+      "refs": [],
+      "x": -10.5,
+      "y": -198.1,
+      "parent": "snuffed-transept",
+      "enemy": "pilgrim",
+      "count": 10,
+      "radius": 4
+    },
+    {
+      "id": "saints-cloister-lampthief-2",
+      "type": "enemy",
+      "name": "Cloister thief",
+      "notes": "The Thief runs for the lamps while the votaries hold you.",
+      "refs": [],
+      "x": -41.6,
+      "y": -245.8,
+      "parent": "saints-cloister",
+      "enemy": "lampthief",
+      "count": 1,
+      "radius": 1.5
+    },
+    {
+      "id": "saints-cloister-votary-2",
+      "type": "enemy",
+      "name": "Cloister thief",
+      "notes": "The Thief runs for the lamps while the votaries hold you.",
+      "refs": [],
+      "x": -36.1,
+      "y": -248.3,
+      "parent": "saints-cloister",
+      "enemy": "votary",
+      "count": 3,
+      "radius": 2.5
     },
     {
       "id": "chest-kept",
