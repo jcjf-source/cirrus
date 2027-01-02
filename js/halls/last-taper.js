@@ -303,7 +303,7 @@ function round_choir(c, p, B) {
   overhead(c, 'dome', y + SPRING + 3); c.calm.add('dome');
   { c.calm.add('crown'); const { S: S1, X: X1 } = c.area('crown'); crown(c, S1, X1, [p.x, y + 12.2, p.z], 2.75, y + 17.2, boss - 1.0, { k: 1.45, main: 0.5, thin: 0.26, turn: 0.5, arms: 6, at: Array.from({ length: 10 }, (_, i) => (i / 10) * TAU + 0.2) });
     // where the camera that follows him would look past its ring from close by, all of it is away, and not only what stands before him
-    c.watching.push(({ cam }) => { const o = cam.position, near = o.y > y + 9.5 && hypot(o.x - p.x, o.z - p.z) < 27 ? CASTER : 0; for (const m of c.made.crown ?? []) m.layers.set(near); }); }
+    c.watching.push(({ cam }) => { const o = cam.position, near = o.y > y + 16.6 && hypot(o.x - p.x, o.z - p.z) < 27 ? CASTER : 0; for (const m of c.made.crown ?? []) m.layers.set(near); }); }
   /* the open side: a low balustrade, broken in places, under all the wax that has gone over it */
   const rim = c.edges(p.id).map((e) => ({ e, d: bearing(e.x, e.z) })).filter(({ d }) => (d > 44 && (d < 59 || d > 76)) || d < -140), tone = [0.6, 0.58, 0.56];
   for (const { e, d } of rim) { const gap = (d > 172 && d < 180) || (d > 84 && d < 92), h = 0.62, at = (u, v = 0) => e.at(u, v); S.ledge(e, { y: y + 0.1, v: 0.62, deep: 1.3, band: 0.42, tone }); S.under(e, { y: y - 0.7, v: 0.5, down: 7, tone: 0.44, h: 0.86, w: 1.5 }); c.crag(S, e, y - 5, 1); if (!gap) S.rail(e, { y: y + 0.06, h, tone, loose: true }); else { S.along(e, 0, y + 0.06, 0.12, 0.46, { tone }); for (const u of [-0.32, 0.3]) S.baluster(...((q) => [q[0], y + 0.16, q[1]])(at(u * e.L)), 0.34, tone); }
