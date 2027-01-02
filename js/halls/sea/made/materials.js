@@ -89,6 +89,21 @@ const TIDE = `{ float ty=vSea.y+.3*(texture2D(tideN,vSea.xz*.13+vSea.y*.05).r-.5
   float dry=smoothstep(.35,.85,ty)*smoothstep(1.7,.95,ty); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.49,.45),dry*hold*.26*smoothstep(.3,.75,texture2D(tideN,vSea.xz*.9+vSea.y*vec2(1.3,.9)).g));
   float lum=dot(diffuseColor.rgb,vec3(.33))/max(.02,dot(vColor,vec3(.33))), blown=(DUST>.0?smoothstep(.34,.6,texture2D(tideN,vSea.xz*.029+.17).r*.72+texture2D(tideN,vSea.xz*.09+.3).g*.2+texture2D(tideN,vSea.xz*.71).r*.09+(lum-.7)*.5+DUST*.45):smoothstep(.47,.72,texture2D(tideN,vSea.xz*.037+.17).r*.55+texture2D(tideN,vSea.xz*.17+.3).g*.3+(lum-.7)*.32+.07))*smoothstep(.55,.9,vSeaN.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.615,.585)*(.62+.45*lum),min(1.,blown*SALTY));
   slick=wet*hold; }`;
+// Rain collects on the upward faces of the ship's planks far above
+// the high tide. The broad patches cross joints, then break up in
+// the direction of the wood grain. No second surface over the deck.
+const RAIN = `
+  #ifdef USE_MAP
+  {
+    float squall=texture2D(tideN, vSea.xz*vec2(.026,.041)).g*.63
+        +texture2D(tideN, vSea.xz*.107+.61).b*.24
+        +texture2D(tideN, vMapUv*vec2(.14,1.4)).r*.13;
+    float damp=smoothstep(.435,.64,squall)*smoothstep(.64,.97,vSeaN.y);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.72,.78,.84),damp);
+    slick=max(slick,.78*damp);
+  }
+  #endif
+`;
 const open = (m, key, { share = 1, tide = 0, salt = 0, dust = 0, more } = {}) => {
   const before = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
@@ -96,7 +111,7 @@ const open = (m, key, { share = 1, tide = 0, salt = 0, dust = 0, more } = {}) =>
     s.uniforms.tideN = EVEN;
     s.vertexShader = 'varying vec3 vSea, vSeaN;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vSea=(modelMatrix*vec4(transformed,1.)).xyz; vSeaN=normalize(mat3(modelMatrix)*objectNormal);');
     s.fragmentShader = `varying vec3 vSea, vSeaN; uniform sampler2D tideN;\n#define TIDAL ${tide.toFixed(2)}\n#define SALTY ${salt.toFixed(2)}\n#define DUST ${dust.toFixed(3)}\nfloat slick=0., still=0.;\n` + s.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (tide ? TIDE : ''))
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (tide ? TIDE : '') + (key === 'wood' ? RAIN : ''))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.26,slick*.75);');
     more?.(s);
   };
@@ -137,6 +152,48 @@ const MAKE = {
     const q = document.createElement('canvas'); q.width = 1024; q.height = 256; const c = q.getContext('2d'), D = c.createImageData(1024, 256), g = [5, 11, 27, 60].map((n, s) => ({ n, v: Array.from({ length: n * n }, (_, i) => rng(i * 37 + s * 11 + 5)()) })), at = ({ n, v }, x, y) => { const X = x * n, Y = y * n, i = floor(X), j = floor(Y), u = (X - i) ** 2 * (3 - 2 * (X - i)), w = (Y - j) ** 2 * (3 - 2 * (Y - j)), V = (a, b) => v[(((b % n) + n) % n) * n + (((a % n) + n) % n)]; return (V(i, j) * (1 - u) + V(i + 1, j) * u) * (1 - w) + (V(i, j + 1) * (1 - u) + V(i + 1, j + 1) * u) * w; };
     for (let y = 0; y < 256; y++) for (let x = 0; x < 1024; x++) { const n = x >> 8, u = (x & 255) / 255, v = y / 255, r = hypot(u - 0.5, v - 0.5) * 2, N = at(g[0], u + n * 0.3, v) * 0.5 + at(g[1], u, v + n * 0.2) * 0.3 + at(g[2], u, v) * 0.2, fine = at(g[3], u, v); let a; if (n === 3) { const t = min(abs(u - 0.2 - 0.03 * sin(v * 9)), abs(u - 0.8 - 0.03 * sin(v * 9 + 0.4))); a = max(0, 1 - t / 0.09) ** 0.8 * min(1, 6 * v, 6 * (1 - v)) * max(0, min(1, (N - 0.3) * 4)) * 0.75; } else { a = max(0, min(1, (N * 2.1 - 0.28 - r * 0.85) * (n === 1 ? 2.2 : 5))) * max(0, min(1, (1 - r) * 5)) * (n === 1 ? 0.62 : 0.45 + 0.5 * fine); } const o = (y * 1024 + x) * 4; D.data[o] = D.data[o + 1] = D.data[o + 2] = 200 + 55 * fine; D.data[o + 3] = 255 * a; }
     c.putImageData(D, 0, 0); const t = new T.CanvasTexture(q); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.MeshStandardMaterial({ map: own(t), vertexColors: true, transparent: true, depthWrite: false, roughness: 0.62, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); m.name = 'Sea stain'; return own(m);
+  },
+  // Water crossing stone is thin enough to show the mortar towards
+  // the end of the run. Both noise fields travel down the same chute.
+  // The crest breaks where the falling water meets the paving.
+  sluice: () => {
+    const m=new T.MeshStandardMaterial({
+      side:T.DoubleSide, transparent:true, depthWrite:false, roughness:.28
+    });
+    m.forceSinglePass=true;
+    m.name='Sluice';
+    m.customProgramCacheKey=()=>'tidal sluice';
+    m.onBeforeCompile=s=>{
+      s.uniforms.tideN=EVEN;
+      s.vertexShader='varying vec2 race;\n'+s.vertexShader
+        .replace('#include <begin_vertex>','#include <begin_vertex>\n race=uv;');
+      s.fragmentShader='varying vec2 race;uniform sampler2D tideN;\n'+s.fragmentShader
+        .replace('#include <color_fragment>',`
+          float seaTime=0.;
+          #ifdef USE_FOG
+            seaTime=fogNear;
+          #endif
+          float edge=abs(race.x*2.-1.), d=race.y;
+          vec2 slide=vec2((race.x-.5)*(1.+.48*d),d);
+          float chop=texture2D(tideN,slide*vec2(2.1,1.08)-vec2(.0,.283)*seaTime).r;
+          vec2 small=slide*vec2(5.4,3.6)+.34*chop-vec2(.0,.811)*seaTime;
+          vec2 noise=texture2D(tideN,small).gb;
+          float crest=1.-smoothstep(.06,.27,abs(d-.42+.14*(chop-.5)));
+          float ripple=chop*.57+noise.r*.43;
+          float foam=smoothstep(.54,.75,ripple+.27*crest);
+          float line=1.-smoothstep(.009,.044,abs(noise.g-.54));
+          vec3 brine=mix(vec3(.018,.043,.089),vec3(.082,.19,.218),smoothstep(.15,.8,ripple));
+          vec3 bubbles=mix(vec3(.47,.65,.65),vec3(.84,.88,.79),noise.g);
+          vec3 salt=mix(brine,bubbles,foam);
+          diffuseColor.rgb=mix(salt,vec3(.72,.46,.14),line*.41*(1.-foam));
+          float flow=d+.21*(.5-ripple)+edge*edge*.13;
+          diffuseColor.a=(1.-smoothstep(.58,1.,flow))*(1.-smoothstep(.64,.98,edge))
+            *(.80+.2*max(crest,foam));
+        `)
+        .replace('#include <roughnessmap_fragment>',
+          '#include <roughnessmap_fragment>\n roughnessFactor=mix(.20,.67,foam);');
+    };
+    return own(m);
   },
   // the back of a wave: the same dark blue, with gold thrown up along its crest
   wave: () => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, side: T.DoubleSide }); m.onBeforeCompile = (s) => { s.uniforms.tideN = EVEN; s.vertexShader = 'varying vec3 vSea;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vSea=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = 'varying vec3 vSea; uniform sampler2D tideN;\n' + s.fragmentShader.replace('#include <color_fragment>', '{ float n=texture2D(tideN,vSea.xz*.21+vSea.y*.16).r*.5+texture2D(tideN,vSea.zx*.63+vSea.y*.4).g*.5, w=smoothstep(.62,.74,vColor.r+(n-.5)*.9), lace=smoothstep(.56,.66,texture2D(tideN,vSea.xz*.37+vSea.y*.3).r)*.5*smoothstep(.1,.5,vColor.r); diffuseColor.rgb=mix(mix(vec3(.004,.011,.036),vec3(.016,.05,.14),vColor.r),vec3(.62,.4,.13),max(w*.8,lace)); }').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(.55,.9,smoothstep(.3,.6,diffuseColor.r));'); }; m.customProgramCacheKey = () => 'sea wave'; m.name = 'Sea wave'; return own(m); },

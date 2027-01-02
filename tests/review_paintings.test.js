@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gestures } from '../tools/cathedral-review/controls.js';
 import { inner, finale } from '../tools/cathedral-review/levels.js';
-import { sea } from '../tools/cathedral-review/sea-levels.js';
+import { sea, detailView as seaDetail, keyView } from '../tools/cathedral-review/sea-levels.js';
 import { hours,detailView } from '../tools/cathedral-review/hours-levels.js';
 import { levelPaintings, realmPaintings, roomPainting } from '../tools/cathedral-review/references.js';
 
@@ -28,18 +28,32 @@ test('room and painting navigation agree in both directions across the review ca
   assert.equal(paths.size,112);
 });
 
-test('each Court level has a close-up that keeps its eye position beside the painting',()=>{
-  for(const {rooms,detail} of hours){
-    const matches=rooms.filter(r=>detailView(r.id,16/9));
+for(const [realm,levels,close] of [['Court',hours,detailView],['Sea',sea,seaDetail],['Sea key view',sea,keyView]])
+test('each '+realm+' level has a close-up that keeps its eye position beside the painting',()=>{
+  for(const {rooms,detail} of levels){
+    const matches=rooms.filter(r=>close(r.id,16/9));
     assert.equal(matches.length,1);
     assert.equal(matches[0],rooms[detail.room]);
     assert.ok(detail.label.length>0);
-    const full=detailView(matches[0].id,16/9),narrow=detailView(matches[0].id,.91);
+    const full=close(matches[0].id,16/9),narrow=close(matches[0].id,.91);
     assert.deepEqual({...narrow,fov:full.fov},full);
     assert.ok(full.radius>0&&full.target.length===3&&full.target.every(Number.isFinite));
     assert.ok(Math.abs(Math.tan(full.fov*Math.PI/360)*16/9-Math.tan(narrow.fov*Math.PI/360)*.91)<1e-6);
   }
-  assert.equal(detailView('other-room',1),null);
+  assert.equal(close('other-room',1),null);
+});
+
+test('the original sea survey still builds without a canvas or game renderer',async()=>{
+  const {ShaderChunk}=await import('../js/three.js');
+  const {build}=await import('../tools/cathedral-review/scene.js');
+  const shadow=ShaderChunk.shadowmap_pars_fragment;
+  const hall=await import('../js/halls/sea/survey.js');
+  const model=build(sea[0].doc,true,hall);
+  assert.equal(ShaderChunk.shadowmap_pars_fragment,shadow);
+  assert.equal(model.work.finished,false);
+  assert.equal(model.work.material().name,'Silent Sea greybox');
+  assert.ok(model.g.children.some(m=>m.userData.layer==='deck'));
+  model.dispose();
 });
 
 test('the two High Water plans have independent reference sets',()=>{

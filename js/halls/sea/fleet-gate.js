@@ -1,19 +1,20 @@
 // Admiralty Pier. A powder quay and a prize quay converge before the
 // crossed guns. The aperture narrows only at the two severed sterns.
+import { at, angle } from '../cathedral/blocks.js';
 import { S, bollard, lamp, pile, wreck, drum, rail, crane, cable, chain, plank, solid } from './kit.js';
-import { made } from './made/made.js';
+import { made, WORKS } from './made/made.js';
 import { barrel } from './vessels.js';
 import { cask, shot, gun, signal, hold, stores, grating } from './fleet-cargo.js';
 
 const sides=[-1,1];
 
 const stern=made('gilt-stern',(k,s)=>{
-  const p=[s*8,-130],pos=(x,z)=>[p[0]+s*x,p[1]+z];
-  const box=(x,z,w,d,y,h,c)=>k.box(pos(x,z),w,d,y,h,c);
+  const w0=1.72,p=[s*11.1,-130],pos=(x,z)=>[p[0]+s*x*w0,p[1]+z];
+  const box=(x,z,w,d,y,h,c)=>k.box(pos(x,z),w*w0,d,y,h,c);
   // Hollow-looking tumblehome and the keel. The two hulls share a
   // level top, but the break in the planking is different on each.
   box(0,0,3,7.76,-5.8,6.42,S.tar);
-  const belt=(b,w,t,W,d,c)=>k.section(p,0,[[-w,b],[w,b],[W,t],[-W,t]],d,c);
+  const belt=(b,w,t,W,d,c)=>k.section(p,0,[[-w*w0,b],[w*w0,b],[W*w0,t],[-W*w0,t]],d,c);
   belt(-1,1.22,4.1,2.85,7.44,S.timber);
   belt(3.98,2.85,6.83,2.72,7.51,S.tar);
   belt(6.72,2.72,10.93,2.44,7.32,S.timber);
@@ -42,9 +43,9 @@ const stern=made('gilt-stern',(k,s)=>{
   box(0,3.56,.68,.68,10.88,2.21,S.tar);
   lamp(k,pos(0,3.54),1.18,.68,12.79);
   // The guns pass on opposite sides, leaving real air between them.
-  const z=s*1.17;
+  const z=-s*2.04;
   box(-1.92,z,2.04,2.33,7.48,1.67,S.tar);
-  barrel(k,pos(.56,z),[-3.58*s,-130+z],8.79,13.02,.83);
+  barrel(k,pos(0,z),[-7.4*s,-130+z],8.79,18.65,1.42);
   for(let i=0;i<3;i++){
     const x=s*(10.61+1.67*i),l=[x,-133.52],r=[x+2.2*s,-137.22];
     k.footing(l,1.16,1.22,6.2);
@@ -56,6 +57,7 @@ const stern=made('gilt-stern',(k,s)=>{
 function gate(k) {
   for(const s of sides) {
     stern(k,s);
+    if(k.finished)WORKS.bedStraps(k,s*11.1,[-125.1,-123.22],8.84);
     const x=s*24;
     signal(k,[x,-118.8],s*.15,8.2);
     for(const z of [-112,-103,-94]) grating(k,[s*27,z],4,5);
@@ -75,20 +77,32 @@ function approach(k) {
       const anchor=[s*(4.1+i*4.45),180];
       if(i%2)lamp(k,anchor,3.72);else bollard(k,anchor);
     }
-    stores(k,[s*21,205],s*.52);
+    stores(k,[s*24.5,206],s*.52);
     signal(k,[s*28,199],s*-.31,7.26);
-    for(const x of [7,10])k.bar([s*x,208],[s*32,182+(x-7)],.26,.002,.015,S.shoal);
+    // Follow the centre of each ramp back onto the salt. Keep the
+    // wreck and the drum on the outer shoulders of the two slipways.
+    const road=k.c.lay.B.find(b=>b.id===(s<0?'p-twin-mag':'p-twin-prize'));
+    const a=angle(road.A,road.C);
+    for(const side of sides) {
+      const way=t=>at(road.A,a,t,side*1.12);
+      k.bar(way(-36),way(-.06),.26,.002,.015,S.shoal);
+    }
+    const shoulder=at(road.A,a,-11.25,s*8.9);
+    if(s>0)wreck(k,shoulder,a+Math.PI/2,.96);
+    else drum(k,shoulder,2,2.8);
   }
-  wreck(k,[29,190],-.74,.96);
-  drum(k,[-26,194],2,2.8);
   chain(k,[-32,191],[-10,184],-.78,-.78,0,.91);
 }
 function magazine(k) {
-  crane(k,[-113,76],-.86,1.19);
+  const tray=[-113,70.9], scale=1.19;
+  crane(k,[tray[0],tray[1]+7.37*scale],-Math.PI/2,scale);
   stores(k,[-118,98],-1.52);
+  // Load from either shoulder of the nine metre road to the spur.
+  // Keep the west tray under the jib and the east pair clear of the
+  // diagonal to Muster bridge, including their collision footprints.
+  for (const p of [tray,[-94,70.9],[-94,76.2]]) shot(k,p);
   for(const i of [-1,0,1]){
     const v=i*6.7;
-    shot(k,[-101+v,77],.06);
     cask(k,[-121,108+v]);
     cask(k,[-118.9,108+v]);
   }
@@ -213,7 +227,9 @@ function tornQuarter(k,s) {
 
 export function dockyards(k) {
   for(const s of sides) {
-    tornQuarter(k,s);
+    // The finished hull is lofted with open gun decks in scenes.js.
+    if(!k.finished) tornQuarter(k,s);
+    else k.c.sea?.shadow(s*15,-145,12,7,s*.89);
     const wrecks=s<0?[[43,-169,1.44,.72],[67,23,1.87,-.38],[55,131,1.62,.58],[29,144,1.18,.19],[132,26,1.94,.98]]:
       [[36,-185,1.66,1.77],[62,29,1.76,.44],[58,128,1.17,1.37],[132,26,1.2,1.04]];
     for(const [x,z,h,a] of wrecks) {

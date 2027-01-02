@@ -55,7 +55,41 @@ WORKS.floodlight = (k, p, a, h = 4.8) => WORKS.lamp(k, p, h, 1.15);
 WORKS.seaRib = (k, p, a, s) => { const P = place(k, p, a), T = [[0, 0, 1.26], [1.21, 5.6, 1.03], [0.78, 10.4, 0.88], [-1.37, 14.7, 0.68], [-4.15, 17.8, 0.44], [-7.1, 19.5, 0.13]], C = curve(T, 5); k.tube(C.map(([u, y]) => P(u * s, (y ? y : -0.6) * s)), (t) => { const x = t * (C.length - 1), i = min(C.length - 2, floor(x)); return s * (C[i][2] + (C[i + 1][2] - C[i][2]) * (x - i)) * (1 + 0.04 * sin(x * 1.9)); }, ['chalk', [0.5, 0.45, 0.37]], { n: 14, wide: 0.86, tone: (t, v) => (0.6 + 0.5 * min(1, t * 1.8)) * (0.9 + 0.12 * sin(v * 40)) });
   for (const [y, r, h] of [[10, 1.0, 0.7]]) for (let i = 0; i < 6; i++) k.tube(Array.from({ length: 18 }, (_, j) => { const t = (j / 18) * TAU; return P((0.78 + r * cos(t)) * s, (y + (i * h) / 5 + 0.03 * sin(t + i)) * s, r * 0.92 * sin(t) * s); }), 0.08 * s, i % 5 ? ROPE : F('rust'), { n: 5, closed: true }); crust(k, P, 1.5 * s, p[0], 26); for (let i = 0; i < 26; i++) { const f = 0.5 + 4.6 * pick(i, s) ** 2, t = pick(i, p[1]) * TAU, r = (1.2 - f * 0.05) * s, q = P((f * 0.19 + r * cos(t) * 0.86) * s, f * s, r * sin(t)); k.lump(q, [0.24 * s, 0.24 * s, 0.24 * s], i, Ch(i % 4 ? 'sand' : 'pale'), { detail: 1, rough: 0.15 }); } };
 void angle; void box2; void len; void lerp; void ceil; void hypot;
-WORKS['torn-ribs'] = (k, p, a, n, s = 1, broken = 0) => { // both sides of a wreck, rising out of the salt at their own angles
+// On a walkable bank the frames spring from the keel shoe. Keep both
+// strakes on its sides and start the flare above a visitor's head. The
+// long floor timbers and the fastenings share the original 2.48 m centres.
+function strandedFrames(k, p, a, n, s, broken) {
+  const P=place(k,p,a), half=(n-1)*1.24*s;
+  const axis=sub(P(1,0),P(0,0));
+  const salt=shade(W('bone'),.79),tar=shade(W('timber'),.67);
+  bank(k,p,a,half+1.55*s,1.9*s,.19);
+  k.box(p,2*half+1.18*s,1.87*s,-.29,.81*s+.29,tar,a);
+  k.box(p,2*half+1.11*s,1.5*s,.80*s,.25*s,W('oak'),a);
+  // The two surviving oak courses tie the foot of each frame to the
+  // next one. End a broken course on a frame rather than between them.
+  for (const e of [-1,1]) for(const [h,v,end] of [[.78,1.01,n-1],[1.24,1.06,e<0?n-2:n-1]]) {
+    const to=end*2.48*s-half;
+    k.beam([P(-half-.42*s,h*s,e*v*s),P(to+.42*s,h*s,e*v*s)],.19*s,.43*s,shade(W('oak'),h*.32+.47));
+    for(let j=0;j<=end;j++){
+      const u=j*2.48*s-half;
+      k.spindle(P(u,h*s,e*(v+.055)*s),P(u,h*s,e*(v+.14)*s),[[.073*s,0],[.072*s,.58],[.05*s,1],[0,1]],F('iron'),{n:8});
+    }
+  }
+  const rise=2.5+.24*s;
+  for(let j=0;j<n;j++) for(const e of [1,-1]){
+    const u=j*2.48*s-half, r=pick(j,p[0],e), snap=broken&(1<<j);
+    const lift=(1+1.1*(j/(n-1)-.5)**2)*(.89+.21*r)*(e<0?.85:1);
+    const profile=curve([[.54*s,.06],[.67*s,1.23*s],[.78*s,rise],[1.92*s,rise+1.53*s*lift],
+      [3.13*s,rise+3.14*s*lift],[2.17*s,rise+4.55*s*lift]],4);
+    const full=profile.length, m=snap?9+floor(5*r):e<0?floor(full*(.73+.27*r)):full;
+    const path=profile.slice(0,m).map(([v,h],i)=>P(u+s*.27*(r-.5)*max(0,i-9)/10,h,e*v));
+    bent(k,path,t=>[(.76-.44*t)*s,(.64-.28*t)*s],shade(salt,.79+.45*r),axis,
+      {seed:r,split:(m<full?.66:.24)*s,tone:t=>.69+min(.36,t*.95)});
+  }
+}
+WORKS['torn-ribs'] = (k, p, a, n, s = 1, broken = 0) => {
+  if(k.part.enter) return strandedFrames(k,p,a,n,s,broken);
+  // Outside the route show the much broader waterline of the wreck.
   const l = (n - 1) * 1.24 * s; bank(k, p, a, l + 2.2 * s, 3.1 * s, 0.26); const P = place(k, p, a); k.beam([P(-l - s, 0.1, 0), P(0, 0.22 * s, 0), P(l + s, 0.12, 0)], 0.9 * s, 0.7 * s, shade(W('timber'), 0.8));
   for (let i = 0; i < n; i++) for (const e of [1, -1]) { const u = i * 2.48 * s - l, r = pick(i, p[0], e), lift = (1 + (i / (n - 1) - 0.5) ** 2 * 1.1) * (0.86 + 0.24 * r) * (e < 0 ? 0.72 : 1), end = broken & (1 << i) ? 0.45 + 0.2 * r : e < 0 ? 0.6 + 0.4 * r : 1, C = curve([[0.1, -0.3], [2.2, 0.55], [3.35, 2.5], [3.1, 4.7], [1.9, 6.35]], 5), m = max(6, round(end * C.length)), path = C.slice(0, m).map(([v, y], j) => P(u + 0.3 * s * (r - 0.5) * (j / 8), y * s * lift, e * v * s * 0.92)); if (pick(i, e, 4) < 0.1) continue; bent(k, path, (t) => [(0.86 - 0.5 * t) * s, (0.62 - 0.26 * t) * s], shade(W('bone'), 0.6 + 0.35 * r), sub(P(1, 0, 0), P(0, 0, 0)), { seed: r, split: end < 1 ? 0.8 * s : 0.3 * s, tone: (t) => 0.6 + 0.5 * min(1, t * 2) }); }
   for (const [f, h] of [[0.5, 0.95], [0.86, 1.5]]) k.beam([-1, -0.3, 0.4, pick(f, n) < 0.5 ? 0.6 : 0.95].map((t) => P(t * l, h * 1.5 * s, (2.55 + 0.6 * f) * s)), 0.13 * s, 0.42 * s, shade(W('oak'), 0.7)); };

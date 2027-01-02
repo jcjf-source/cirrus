@@ -4,9 +4,13 @@ import { admiralty, dockyards } from './fleet-gate.js';
 export const fleetRooms={...admiralty,...citadel};
 export const fleetBack={'admiralty-pier':dockyards,'the-citadel':hull};
 export const fleetEdits={
-  // The plan's two 6 m markers were centred 28 m apart. Fit the
-  // intended 22 m gate around the actual 10 m gangway.
-  'z-gun-gate-w':{x:-8},'z-gun-gate-e':{x:8},
+  // The two piles of keel blocks now sit under the actual hulls.
+  // Their inside shoulders clear the 10 m width of the gangway.
+  'z-gun-gate-w':{x:-11.1,y:-129.76,w:9.72,h:8.34},
+  'z-gun-gate-e':{x:11.1,y:-129.76,w:9.72,h:8.34},
+  // Carry both edges of the descending companionway onto the boat.
+  // The short exposed return used to turn its rail back across the stair.
+  'p-quarter-boat':{b:{room:'dispatch-boat',x:-.2593,y:.2604}},
   // Cut the southern gunwale back to the two sides of the waist stair.
   'z-vesper-southrim':{solid:false},
   'z-stern-gallery':{y:-127,w:10,h:30},
@@ -18,7 +22,7 @@ export const fleetViews={
   'powder-hulk':      [[-7,1,-86,9,6],    [-82,10,[164,2,96],12,68]],
   'muster-bridge':    [[0,13,2,12,11],    [6,14,[0,3.6,10],35,54]],
   'gunners-spur':     [[-8,8,-34,11,10],  [-31,14,[-93,1.91,-45],27,58]],
-  'muster-yard':      [[0,9,2,7,11],     [1,4,[0,8.41,-115],43,49]],
+  'muster-yard':      [[0,9,0,5.8,15],     [1,4,[0,8.41,-115],43,49]],
   'last-gangway':     [[-2,2,-4,9,11],    [-6,9,[0,7,-206],23,54]],
 
   'the-offing':        [[-8,0,-33,8,11],    [-31,4,[-176,6.7,130],38,60]],

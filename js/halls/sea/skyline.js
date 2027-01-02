@@ -23,6 +23,7 @@ export function skyline(c,bench) {
     ship.layer='surrounds';
     if(folder==='salt-harbour')flagship(ship,[-17,-23],0);
     else flagship(ship,[-24.39,-269],-1.05);
+    if(c.finished)ship.reserveShoals();
     ship.flush();
   }
   const center=d=>{

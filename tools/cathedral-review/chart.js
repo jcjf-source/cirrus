@@ -1,10 +1,10 @@
 // The twelve-stage chooser also works from the stills without WebGL.
 import { $ } from './controls.js';
 
-export function chart(levels,visit,stop,hours=false,collection){
+export function chart(levels,visit,stop,hours=false,collection,seaArt=false){
   const title=collection?.title??(hours?'The Court of Hours':'The Silent Sea');
   document.body.dataset.review=hours?'hours':'sea';
-  const environment=hours&&!collection;
+  const environment=hours&&!collection||seaArt;
   if(environment){
     document.querySelector('.identity .eyebrow').textContent='Cirrus · Environment review';
     $('comment').setAttribute('aria-label','Environment feedback');
@@ -37,6 +37,14 @@ export function chart(levels,visit,stop,hours=false,collection){
   $('back').insertAdjacentHTML('afterend',hours?
     '<button id="clock" data-icon="clock" aria-label="Clockwork motion" aria-pressed="true" data-tip="Pause clockwork · T"></button>':
     '<button id="water" data-icon="water" aria-label="Water" aria-pressed="true" data-tip="Water · T"></button>');
+  if(seaArt){
+    document.body.dataset.seaArt='';
+    $('guide').querySelector('.fine').textContent='The dark figure is 1.8 m tall. Walk follows the rises in the salt and the decks of the wrecks. This review has no combat or campaign progress.';
+    $('water').insertAdjacentHTML('afterend',
+      '<button id="clock" data-icon="motion" aria-label="Sea motion" aria-pressed="true" data-tip="Pause sea motion · K"></button>');
+    $('guide').querySelector('dl').insertAdjacentHTML('afterbegin',
+      '<dt>Motion</dt><dd>K starts or pauses the waves, clouds and lamps. Measuring or placing a note pauses motion.</dd>');
+  }
   $('plan').insertAdjacentHTML('beforebegin',`
     <dialog id="atlas" aria-labelledby="atlasTitle">
       <div class="dialog-top">
@@ -51,12 +59,14 @@ export function chart(levels,visit,stop,hours=false,collection){
     '<dt>Water</dt><dd>T reveals the keel and footings. Water is 0.34 m below the salt flats. Walk follows the dry route.</dd>');
   $('inspectGuide').textContent='V shows the whole route. G shows the 1 m grid. C cuts 3.8 m above this floor. B hides '+(hours?'the distant galleries and towers.':'distant shores and ships.');
   if(environment){
-    // Keep both actions available in the chooser on a narrow phone.
+    // Keep the study cameras available in the chooser on a narrow phone.
     // Only a linked review with matching stills has the comparison slider.
+    const wide=id=>seaArt?'<button id="'+id+'Key" type="button">Key view</button>':'';
     const actions=id=>'<button id="'+id+'Detail" type="button">Close-up</button>'+
-      (window.roomComparison?'<a id="'+id+'Compare" href="compare/index.html" title="Compare this room with the greybox">Compare</a>':'');
-    $('atlasTitle').parentNode.insertAdjacentHTML('afterend','<div id="reviewActions">'+actions('review')+'</div>');
+      (window.roomComparison?'<a id="'+id+'Compare" href="compare/index.html" title="Compare versions of this room">Compare</a>':'');
+    $('atlasTitle').parentNode.insertAdjacentHTML('afterend','<div id="reviewActions">'+wide('review')+actions('review')+'</div>');
     $('artClose').insertAdjacentHTML('beforebegin',actions('art'));
+    if(seaArt)$('artOptions').insertAdjacentHTML('afterbegin',wide('art'));
   }
   if(window.roomGallery&&!window.roomComparison){
     $('atlasTitle').parentNode.insertAdjacentHTML('afterend','<a class="still-gallery" href="Views/">Room gallery</a>');

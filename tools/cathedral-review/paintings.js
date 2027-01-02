@@ -102,12 +102,14 @@ export function paintings(levels,visit,stop,realmName='The Court of Hours'){
     $('artLevel').textContent=realm?realmName:levels[level].number+' · '+levels[level].doc.name;
     strip();choose(index());
   }
-  function locate(i,j){
+  function locate(i,j,keyView=false){
     const changed=level!==i,moved=changed||room!==j;
     level=i;room=j;
-    if(moved&&follow&&!fromChip)selected=roomPainting(levels[i],j,byLevel[i]);
+    const showKey=keyView&&follow&&!realm&&selected!==0;
+    if(keyView&&follow)selected=0;
+    else if(moved&&follow&&!fromChip)selected=roomPainting(levels[i],j,byLevel[i]);
     if(!byLevel[i][selected])selected=0;
-    if(!enabled||panel.hidden||!moved)return;
+    if(!enabled||panel.hidden||(!moved&&!showKey))return;
     if(changed&&!realm)sync();else if(!realm)choose(selected);
   }
 

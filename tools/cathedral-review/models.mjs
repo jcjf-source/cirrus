@@ -20,7 +20,7 @@ const levels=chosen?.levels??(clockwork?hours:maritime?sea:process.argv.includes
 // canvas at import time. Keep the headless geometry path independent.
 const hall=chosen?await halls[chosen.id]():
   clockwork?await import('../../js/halls/hours.js'):
-  maritime?await import('../../js/halls/sea.js'):undefined;
+  maritime?await import('../../js/halls/sea/survey.js'):undefined;
 const out=resolve(process.argv.slice(2).find(a=>!a.startsWith('--'))??(chosen?'handover/'+chosen.id:clockwork?'handover/court-of-hours':maritime?'handover/silent-sea':'handover/greyboxes'));
 mkdirSync(out,{recursive:true});
 function binary({g,lay,work}){

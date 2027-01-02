@@ -1,7 +1,7 @@
 // The Breakwater. Shells accumulate along the dry ridge. The five inner
 // faces of the far fan are the only nacre at the edge of the duel.
 import { at, len, polar, rad } from '../cathedral/blocks.js';
-import { made } from './made/made.js';
+import { made, WORKS } from './made/made.js';
 import { S, solid, lamp, bollard, rock, wreck, cable, plank, chain } from './kit.js';
 import { boards, frames, rib, shoal } from './east-shore.js';
 
@@ -230,15 +230,19 @@ function empty(k) {
 function fan(k) {
   const z=k.c.lay.items.get('z-nacre-fan'),p=[z.x,z.y];
   const pos=(x,v)=>at(p,0,x,v);
-  k.box(p,z.h,z.w,0,.36,S.stone);
-  k.box(p,15.75,4.82,.35,.18,S.timber);
+  if(k.finished) WORKS.cradle(k,p);
+  else {
+    k.box(p,z.h,z.w,0,.36,S.stone);
+    k.box(p,15.75,4.82,.35,.18,S.timber);
+  }
   for(const i of [-2,-1,0,1,2]) {
     const dir=Math.sign(i),n=abs(i);
     blade(k,pos(i*1.43,-.19),rad(-i*4),[3.25,3.18,3.27][n],[9.31,8.28,6.21][n],
-      dir*[0,1.58,3.45][n],1.24,true,.53);
+      dir*[0,1.58,3.45][n],1.24,true,.53,{hinge:p,index:i});
+    if(k.finished) continue;
     const q=pos(i*2.85,-2.14);
     k.box(pos(i*2.85,0),.43,4.96,.35,.31,S.oak);
-    k.rake(q,pos(i*2.85,-1),.43,.46,(k.finished?1.9:3.84)-.43*n,.45,S.timber);
+    k.rake(q,pos(i*2.85,-1),.43,.46,3.84-.43*n,.45,S.timber);
     k.box(q,.63,.69,.46,.32,S.tar);
     if(n===2) {
       const e=pos(dir*7.18,-.35);
@@ -250,24 +254,36 @@ function fan(k) {
       k.drum(e,.23,3.26,.12,S.iron,6);
     }
   }
-  k.box(pos(0,-1.6),13,.47,2.62,.36,S.timber);
+  if(!k.finished) k.box(pos(0,-1.6),13,.47,2.62,.36,S.timber);
   dish(k,pos(0,.53),0,14.3,3.92,2.52,true);
 }
 
 function bed(k) {
   const z0=k.c.lay.items.get('z-nacre-fan');
+  if(k.finished) for(const u of [-7,0,7]) k.heavy.push([z0.x+u,z0.y,4.8]);
   fan(k.finished?k.warp({o:[z0.x,0,z0.y-1.2],scale:[1.42,1.45,1.3]}):k);
   // Shallow, worn limestone treads. The southern chord stays at .55 m.
   // The boardwalks meet open notches. No pearl marks on the fight floor.
-  const o=[18,92];
-  for(const [a,b,h] of [[-47,-7,1.02],[60,87,.97],[92,133,.84],[139,155,.54],
-    [205,225,.54],[227,240,.78],[259,281,.84],[-58,-51,1.1]]) {
+  const o=[k.part.x,k.part.z];
+  // Both deck edges enter the circle at an angle. The 12 m road to
+  // the hinge occupies 231–257 degrees, the 13 m road from the valves
+  // 282–308 degrees. End the steps outside the full width of each cut.
+  if(k.finished) for(const b of k.c.lay.B) {
+    const from=k.c.lay.P[b.a]===k.part;
+    if(!from&&k.c.lay.P[b.b]!==k.part)continue;
+    const d=from?b.s0-6:b.s1+6;
+    k.heavy.push([b.A[0]+b.d[0]*d,b.A[1]+b.d[1]*d,b.w+1]);
+  }
+  for(const [a,b,h] of [[-50,-7,1.02],[60,87,.97],[92,133,.84],[139,155,.54],
+    [205,229,.54],[259,280,.84]]) {
+    const oak=k.finished&&a>=60&&b<=133;
+    if(oak) WORKS.crescent(k,o,a,b,h);
     const n=Math.ceil((b-a)/6);
     for(let i=0;i<n;i++) {
       const l=a+(b-a)*i/n,r=a+(b-a)*(i+1)/n;
       const q=(d,t)=>polar(o,d,t);
       const plan=(d,w)=>[q(d-w,l),q(d,l),q(d,r),q(d-w,r)];
-      for(const j of [0,1,2]) k.slab(plan(32.02,3.2-j*.87),j*h/3,h/3,[S.pale,S.sand,S.pale][j]);
+      for(let j=0;j<(oak?2:3);j++) k.slab(plan(32.02,3.2-j*.87),j*h/3,h/3,[S.pale,S.sand,S.pale][j]);
       k.stop(plan(32.02,h>.74?2.33:1.46));
       k.record(q(31,(l+r)/2),len(q(31,l),q(31,r)),2,0,h,rad((l+r)/2),S.sand,'rim step');
     }

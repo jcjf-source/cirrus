@@ -1,7 +1,7 @@
 // One tower, seen first at the far end of the survey line. The 25°
 // heel applies to every course, gallery bracket, pane and lightning rod.
 import { at, polar, rad } from '../cathedral/blocks.js';
-import { made } from './made/made.js';
+import { made, WORKS } from './made/made.js';
 import { S, plank } from './kit.js';
 import { inclined, arc, crook } from './outliers-rig.js';
 
@@ -19,7 +19,23 @@ function masonry(b,near) {
         const r=radius(t), a=i*22.5-11.2;
         return [side(a,r-.67),side(a,r),side(a+22.4,r),side(a+22.4,r-.67)];
       };
-      b.slab(ring(y),y,1.38,(i+3*j)%11?S.pale:S.sand,ring(y+1.38));
+      if(b.finished && near && (j===2&&i===6 || j===3&&i===6 || j===4&&i===5 || j===4&&i===10)) {
+        // The bitten edges of a blown-out course leave the recessed
+        // inner cylinder visible. Keep one jamb and a strip of the sill in bond.
+        const l=ring(y), r=ring(y+1.38);
+        const mid=(loop,t)=>loop.map(([x,z],i)=>{
+          const [u,v]=loop[3-i];
+          return [x+(u-x)*t,z+(v-z)*t];
+        });
+        const broken=mid(l,.32), top=mid(r,.13);
+        // Saw a sloping notch through the upper arris.
+        b.slab(l,y,.46,S.sand,l);
+        b.slab([l[0],l[1],broken[1],broken[0]],y+.46,.92,S.stone,
+          [r[0],r[1],top[1],top[0]]);
+        continue;
+      }
+      const block=b.finished ? WORKS.towerCourse(i,j) : (i+3*j)%11 ? S.pale : S.sand;
+      b.slab(ring(y),y,1.38,block,ring(y+1.38));
     }
   }
   for(const [r,y,h,c,R] of [[4.18,0,.6,S.stone,4.04],[4.02,.6,.4,S.chalk,3.94],
@@ -103,6 +119,7 @@ export function tower(k,p,a=0,near=true) {
   k.drum(p,4.73,1.34,1.12,S.pale,12,3.84,a);
   const b=inclined(k,p,a,.87,rad(25));
   masonry(b,near);
+  if(k.finished&&near) WORKS.towerBands(b);
   gallery(b,near);
   lantern(b,near);
   for(const s of [-1,1]) for(const x of [-3.95,0,3.95]){
