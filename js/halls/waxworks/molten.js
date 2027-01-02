@@ -28,8 +28,10 @@ const noise = `
     f=f*f*(3.-2.*f);
     return mix(mix(grain(i),grain(i+vec2(1.,0.)),f.x),mix(grain(i+vec2(0.,1.)),grain(i+1.),f.x),f.y);
   }
-  // wax from deep amber (0) over honey to cream gold (1)
-  vec3 honeyed(float k) { k=clamp(k,0.,1.); return mix(mix(vec3(.2,.058,.006),vec3(.52,.215,.03),smoothstep(0.,.5,k)),vec3(.86,.5,.165),smoothstep(.45,1.,k)); }
+  // wax from a dark ember red (0) over orange to a hot yellow (1)
+  vec3 honeyed(float k) { k=clamp(k,0.,1.); return mix(mix(vec3(.13,.022,.002),vec3(.66,.17,.012),smoothstep(0.,.5,k)),vec3(1.12,.5,.085),smoothstep(.5,1.,k)); }
+  // thin white hot veins that the stream draws out and folds
+  float veins(vec2 q) { vec2 w=vec2(eddy(q*.9+waxClock*.06),eddy(q*.9+7.3))-.5; vec2 e=q*vec2(1.5,.6)+w*2.4; float a=eddy(e)*.6+eddy(e*2.3+4.)*.28+eddy(e*5.+9.)*.12; float on=smoothstep(.35,.65,eddy(q*.7+21.)); return ((1.-smoothstep(.0,.07,abs(a-.5)))*.8+.35*(1.-smoothstep(.0,.05,abs(a-.64))))*on; }
   // broad slow swells. x: how high, y: how far it slopes towards the light, z: which way it drifts
   float swell(vec2 q) { vec2 w=vec2(eddy(q*.45+vec2(waxClock*.05,0.)),eddy(q*.45+7.3))-.5; return eddy(q*vec2(.95,.5)+w*2.6)*.72+eddy(q*vec2(1.9,1.1)+w*3.4+5.)*.28; }
   vec3 silk(vec2 q) { float a=swell(q), b=swell(q+vec2(.12,-.16)); return vec3(smoothstep(.2,.8,a),(a-b)*5.,eddy(q*.4+3.)); }
@@ -149,9 +151,9 @@ export const CREAM = `vec2 m=(localWax-.5)*flow.xy; float face=clamp(dot(normali
       o=mix(o,vec3(.36,.25,.13),smoothstep(.74,.86,low+.3*(eddy(vec2(along*.8,2.))-.5))*.85); } // the line it has left on the wall
     else { vec2 at=m+ray.xy*deep, half_=hf-lean*deep; float D=max(abs(at.x)/half_.x,1.-(half_.y-abs(at.y))/half_.x); vec2 q=vec2(at.x,at.y-flow.z*waxClock*.22);
       vec3 v=silk(q); float heart=1.-smoothstep(.1,1.,abs(at.x/half_.x+.5*(v.z-.5)));
-      o=honeyed(-.12+.64*v.x+.14*heart+.38*h)+vec3(.17,.115,.05)*smoothstep(.12,.55,v.y)*(.5+.6*h);
+      o=honeyed(-.16+.66*v.x+.2*heart+.3*h)+vec3(.95,.62,.22)*veins(q)*(.25+.75*heart)*(.4+.6*h)+vec3(.12,.06,.015)*smoothstep(.12,.55,v.y)*(.5+.6*h);
       float edge=D+.34*(eddy(vec2(q.y*.55,at.x>0.?3.:9.))-.5), skin=smoothstep(.72,.8,edge); // it lies on the wax as a soft lip, with a shadow before it
-      o*=1.-.3*smoothstep(.6,.73,edge)*(1.-skin); o=mix(o,mix(vec3(.27,.155,.06),vec3(.39,.255,.12),smoothstep(.76,.95,edge)*(.7+.5*v.x))*(.72+.4*h),skin*.92); } }
+      o*=1.-.3*smoothstep(.6,.73,edge)*(1.-skin); o=mix(o,mix(vec3(.16,.06,.014),vec3(.07,.035,.014),smoothstep(.76,.95,edge))*(.6+.8*eddy(at*6.)),skin*.94); } }
   totalEmissiveRadiance=o;`;
 function liquid(c, geometry, at, d, rotation, ends = [0.6, 0.6], rolls = 0) {
   if (c.w.fit) return;
@@ -188,7 +190,7 @@ export function flow(c, [x,y,z], w, h, yaw, speed = 1, tilt = -H, heat = 1, ends
       warm(c,x+sin(yaw)*u,y+0.53,z+cos(yaw)*u,(ends ? 0.55 : 0.8)*w*heat*dim*hot(u));
     }
     const on = c.lay?.shapeOf(x,z) && c.lay.ground(x,z);
-    if (heat===1 && Math.abs(on-y)<0.4) spill(c.w,x,on+(sunk ? 0.088:0.03),z,6,{size:[w/2,h/2],yaw,colour:sunk ? 0xffa557:0xffa044,power:dim*(ends ? 0.26+0.2*(ends[0]+ends[1]) : 0.62)});
+    if (heat===1 && Math.abs(on-y)<0.4) spill(c.w,x,on+(sunk ? 0.088:0.03),z,6,{size:[w/2,h/2],yaw,colour:sunk ? 0xff8a33:0xffa044,power:(sunk ? 0.62 : dim)*(ends ? 0.26+0.2*(ends[0]+ends[1]) : 0.62)});
   }
 }
 

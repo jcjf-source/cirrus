@@ -77,14 +77,14 @@ function flue(c, p, S) {
       [1.6,1.44,1.06],{pitch:-Math.atan2(k-h,b-a),b:0.012,glow:true});
   }
   let t = -1;
-  c.lay.canStrike = player => t < 0 && Math.abs(player.z-z) < 2.65 && Math.hypot(player.x-x,player.z-z) < 3.83;
+  c.lay.canStrike = player => t < 0 && Math.hypot(player.x-x,player.z-z) < 4.6;
   c.watching.push((g,dt) => {
     const { act } = g.p;
     if (t < 0) {
       // Visitors on a stick or touch screen can also shoulder the cracked
       // mortar with a roll. Passing along the wall leaves the panel alone.
       const roll = g.exploring && act?.id==='dodge' && Math.abs(g.p.x-x)<1.47 && Math.abs(g.p.z-z)<1.58;
-      if (!c.lay.canStrike(g.p) || !(roll || act?.id==='attack' && act.t>=0.16)) return;
+      if (!c.lay.canStrike(g.p) || !(roll || act && act.id!=='dodge' && act.id!=='arrive' && act.t>=0.16)) return;
       g.shake?.(0.2);
       import('../../audio.js').then(({sfx})=>sfx('fissure'));
       t=0;

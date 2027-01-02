@@ -17,8 +17,8 @@ const head = `varying vec2 at; uniform vec4 runs[${N}], ways[${M}], fields[4]; u
   // a broad tongue went on and stopped round. None of it reaches the medallion
   float tongues(vec2 s, vec2 at){ float c0=floor(s.y/7.), best=-1.; vec2 bent=s+vec2(.5,.9)*(vec2(eddy(at*.55+3.),eddy(at*.5+17.))-.5)*smoothstep(.1,.9,s.x);
     for(int i=-1;i<2;i++) { float c=c0+float(i), r=grain(vec2(c,4.)); if(grain(vec2(c,8.))<.42) continue; float u=bent.y-(c+.3+.4*r)*7.; float lap=(.85+.75*r)*exp(-u*u/(1.3+2.6*r))-bent.x; best=max(best,lap);
-      float q=grain(vec2(c,20.)), l=.9+1.1*q, v=u-(q-.5)*1.6*bent.x, w=.5+.34*grain(vec2(c,30.)), t=w-(bent.x>l?length(vec2(v,bent.x-l)):abs(v)), m=clamp(.5+(best-t)/1.3,0.,1.); best=mix(t,best,m)+.33*m*(1.-m); }
-    return eye.z>0.?min(best,(distance(at,eye.xy)-eye.z-.5)):best; }`;
+      float q=grain(vec2(c,20.)), l=.7+.7*q, v=u-(q-.5)*1.6*bent.x, w=.5+.34*grain(vec2(c,30.)), t=w-(bent.x>l?length(vec2(v,bent.x-l)):abs(v)), m=clamp(.5+(best-t)/1.3,0.,1.); best=mix(t,best,m)+.33*m*(1.-m); }
+    best+=.34*(eddy(at*1.7+2.)-.5)+.2*(eddy(at*4.3)-.5); vec2 cell=floor(at*1.3), spot=fract(at*1.3)-.5-.5*(vec2(grain(cell+3.),grain(cell+11.))-.5); float drop=.24*grain(cell)-.06-length(spot+.12*(eddy(at*5.)-.5))*.9; if(s.x<2.6&&best>-.45) best=max(best,drop); return eye.z>0.?min(best,(distance(at,eye.xy)-eye.z-.5)):best; }`;
 // out = what is there, times a colour. So joints, grain and light all stay as they are
 const tint = (u) => new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2.5, polygonOffsetUnits: -2.5,
   blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.DstColorFactor, blendDst: T.SrcAlphaFactor, vertexShader: 'varying vec2 at; void main(){ at=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -41,10 +41,12 @@ function skin(u) {
   m.onBeforeCompile = (s, r) => { before.call(m, s, r); Object.assign(s.uniforms, u);
     s.vertexShader = 'varying vec2 at;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n at=position.xz;');
     s.fragmentShader = head + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      // a few thick tongues of it, each round at its end, with a lip that catches the light and its own small shadow on the flags
+      // it splashed over and set: ivory, with a ragged edge that catches the light and its own small shadow on the flags, and still warm beside the channel
       vec2 sh=shore(); float lie=tongues(sh,at), on=smoothstep(0.,.05,lie)*step(.05,sh.x), thick=smoothstep(.0,.3,lie);
       float shade=smoothstep(-.14,0.,lie)*(1.-on)*step(.05,sh.x);
-      diffuseColor.rgb=mix(vec3(.02,.014,.01),mix(vec3(.17,.108,.05),vec3(.27,.19,.1),thick)*(.9+.2*eddy(at*.8)),on); diffuseColor.a=max(on*(.82+.14*thick),shade*.5); if(diffuseColor.a<.01) discard;`)
+      diffuseColor.rgb=mix(vec3(.02,.014,.01),mix(vec3(.3,.2,.1),vec3(.48,.37,.235),thick)*(.84+.32*eddy(at*2.1)),on); diffuseColor.a=max(on*(.82+.14*thick),shade*.5); if(diffuseColor.a<.01) discard;`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      totalEmissiveRadiance+=vec3(.5,.16,.02)*on*exp(-sh.x*3.2);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { vec2 e=vec2(.05,0.), g=vec2(tongues(shoreAt(at+e.xy),at+e.xy)-lie,tongues(shoreAt(at+e.yx),at+e.yx)-lie)/.05; float bend=(1.-smoothstep(.04,.34,lie))*on; vec3 up=vec3(-g.x*.9*bend-.12*(eddy(at*1.6)-.5),1.,-g.y*.9*bend-.12*(eddy(at*1.6+9.)-.5)); normal=normalize((viewMatrix*vec4(normalize(up),0.)).xyz); }`);
   };
