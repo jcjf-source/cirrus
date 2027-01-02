@@ -9,7 +9,7 @@ import { spillOver } from './melt.js';
 import { studs } from './sluice.js';
 
 const { sin, cos, PI, hypot, atan2, round } = Math;
-const red = copper.map((v,i)=>v*[1.25,1.22,1.2][i]), worn = ivory.map(v=>v*0.72), aged = ivory.map((v,i)=>v*[0.86,0.8,0.7][i]);
+const red = copper.map((v,i)=>v*[0.56,0.62,0.72][i]), worn = ivory.map(v=>v*0.72), aged = ivory.map((v,i)=>v*[0.86,0.8,0.7][i]);
 
 // wax that dripped here for years, and the floor that so many feet have blackened. All of it is flat
 function traces(c,F,list,y) {

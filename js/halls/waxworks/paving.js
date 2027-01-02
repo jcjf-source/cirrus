@@ -123,17 +123,17 @@ function kerb(S,x,z,y) {
   });
 }
 
-// The four quarters round the medallion. Each is one great panel in a frame of pale stones with a dark line inside it, which keeps its distance from the
+// The four quarters round the medallion. Each is one great panel in a frame of pale stones, which keeps its distance from the
 // channels, and no two are filled alike: setts on the slant round a plate of slate, great flags on the slant, the beds that tapers were cast in, and
 // stones over the dead
 function quarters(c,S,M,y) {
-  const look=c.look['sluice-crossing'], shape=(sx,sz,d)=>{ const k=0.42*d; const R=8.9+d, a0=Math.asin((3.5+d)/R), arc=Array.from({length:7},(_,i)=>{ const a=a0+(PI/2-2*a0)*i/6; return [R*sin(a),R*cos(a)]; }); return [...arc,[27.8-d,3.5+d],[27.8-d,9.9-k],[14.1-k,23.8-d],[3.5+d,23.8-d]].map(([a,b])=>[-12+sx*a,-215+sz*b]); };
-  const ring=(L,w,tone,piece)=>{ for (let i=0;i<L.length;i++) { const [x,z]=L[i],[X,Z]=L[(i+1)%L.length],l=hypot(X-x,Z-z),n=Math.max(1,round(l/piece)),yaw=atan2(X-x,Z-z); for (let j=0;j<n;j++) { const u=(j+0.5)/n; S.block(x+u*(X-x),y-0.046+S.R(-0.004,0.004),z+u*(Z-z),w,0.129,l/n-0.018,yaw,tone*S.R(0.88,1.12),{b:0.015,jit:0.1}); } } };
+  const look=c.look['sluice-crossing'], shape=(sx,sz,d)=>{ const k=0.42*d; const R=6.2, a0=Math.asin((3.5+d)/R), arc=Array.from({length:7},(_,i)=>{ const a=a0+(PI/2-2*a0)*i/6; return [R*sin(a),R*cos(a)]; }); return [...arc,[27.8-d,3.5+d],[27.8-d,9.9-k],[14.1-k,23.8-d],[3.5+d,23.8-d]].map(([a,b])=>[-12+sx*a,-215+sz*b]); };
+  const ring=(L,w,tone,piece)=>{ for (let i=0;i<L.length;i++) { const [x,z]=L[i],[X,Z]=L[(i+1)%L.length],l=hypot(X-x,Z-z),n=Math.max(1,round(l/piece)),yaw=atan2(X-x,Z-z); for (let j=0;j<n;j++) { const u=(j+0.5)/n; if (hypot(x+u*(X-x)+12,z+u*(Z-z)+215)<6.5) continue; S.block(x+u*(X-x),y-0.046+S.R(-0.004,0.004),z+u*(Z-z),w,0.129,l/n-0.018,yaw,tone*S.R(0.88,1.12),{b:0.015,jit:0.1}); } } };
   const flat=(L)=>L.map(([a,b])=>[a,y+0.006,b]), box=(x,z,w,h,a)=>[[-w,-h],[w,-h],[w,h],[-w,h]].map(([u,v])=>[x+cos(a)*u+sin(a)*v,z-sin(a)*u+cos(a)*v]);
   for (const [sx,sz,kind] of [[-1,-1,0],[1,-1,1],[-1,1,2],[1,1,3]]) {
     const q=c.overlay.bind(c), x=-12+sx*13.6, z=-215+sz*11.2;
     q([flat(shape(sx,sz,0.3))],'flags',look,kind===1 ? 0.95:1.1,kind===3 ? 0:kind===2 ? H:PI/4);
-    S.part('paving',()=>{ ring(shape(sx,sz,0),0.9,0.66,1.9); ring(shape(sx,sz,0.64),0.26,0.2,2.6); if (kind!==2) ring(shape(sx,sz,1.6),0.2,0.72,2.2); });
+    S.part('paving',()=>{ ring(shape(sx,sz,0),0.9,0.66,1.9); if (kind!==2) ring(shape(sx,sz,1.6),0.2,0.72,2.2); });
     if (kind===0) { // a plate of slate, its corners towards the channels
       for (const [r,w,t] of [[3.6,0.6,0.86],[3.15,0.22,0.2]]) S.part('paving',()=>ring(box(x,z,r,r,PI/4),w,t,1.6));
       q([flat(box(x,z,3.05,3.05,PI/4)).map(([a,h,b])=>[a,h+0.004,b])],'flags',look,0.5,PI/4); cover(M,x,y,z,0.9,1);
